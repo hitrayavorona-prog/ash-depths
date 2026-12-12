@@ -876,6 +876,7 @@ function renderHome(){
     html=back('Снаряжение')+`<canvas id="shp" width="192" height="192" style="width:110px;height:110px;display:block;margin:0 auto 6px;border-radius:50%;border:1px solid var(--line);background:radial-gradient(circle at 50% 60%,#2e2833,#141116 70%)"></canvas>
     <p class="hint" style="text-align:center;margin-bottom:8px">Урон ${atkMin()}–${atkMax()} · броня ${armorPts()} · здоровье ${maxHp()}${gsum('blk')?` · блок ${gsum('blk')}%`:''}${gsum('flee')?` · побег +${gsum('flee')}%`:''}</p>
     ${SLOTS.map(slot).join('')}
+    ${o.stash.some(it=>better(it,h[slotOf(it.type)]))?'<button class="main" data-auto="1" style="width:100%;margin:12px 0 4px">Экипировать лучшее со склада</button>':''}
     <h2>Склад</h2>${o.stash.length?o.stash.map((it,i)=>`<div class="row">${ic(it,'s:'+i)}<div><b>${itemName(it)}</b>${better(it,h[slotOf(it.type)])?' <span class="up" title="лучше надетого">▲</span>':''}<small>${itemTxt(it)}</small></div><button data-eq="${i}">Надеть</button></div>`).join(''):'<div class="empty">Пока пусто. Вещи из рюкзака попадают сюда, когда вы возвращаетесь живым.</div>'}`;
   }else if(tab==='arena'){
     html=back('Арена')+`<p class="hint">Здесь вы вкладываете очки, полученные за уровни. Каждый уровень даёт 3 очка.</p>
@@ -903,6 +904,7 @@ $('#home').addEventListener('click',e=>{
   if(d.perk)return perkDialog();
   if(d.new)return dialog('Начать с нуля?','<p>Герой, убежище и склад будут стёрты.</p>',[['Да, с нуля',()=>{tab='hub';newRun()}],['Отмена']]);
   if(d.st){if(!h.pts)return;h[d.st]++;h.pts--}
+  else if(d.auto){const got=[];SLOTS.forEach(([k,t])=>{let bi=-1;o.stash.forEach((it,i)=>{if(it.type===t&&better(it,bi<0?h[k]:o.stash[bi]))bi=i});if(bi>=0){const it=o.stash.splice(bi,1)[0];if(h[k])o.stash.push(h[k]);h[k]=it;got.push(it.name)}});if(got.length)setTimeout(()=>dialog('Герой экипирован',`<p>Надето: ${got.join(', ')}. Прежние вещи убраны на склад.</p>`,[['Отлично']]),0)}
   else if(d.unequip){o.stash.push(h[d.unequip]);h[d.unequip]=null}
   else if(d.eq!==undefined){const it=o.stash.splice(+d.eq,1)[0],k=slotOf(it.type);if(h[k])o.stash.push(h[k]);h[k]=it}
   else if(d.sell!==undefined){const it=o.stash.splice(+d.sell,1)[0];o.gold+=itemVal(it)}
