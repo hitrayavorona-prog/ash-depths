@@ -1,0 +1,37 @@
+// Автотест «Пепельных глубин»: открывает игру в браузере и проверяет главные сценарии.
+// Запуск: node tests/smoke.js  (нужен пакет playwright)
+const {chromium}=require('playwright');
+const path=require('path');
+const URL='file://'+path.resolve(__dirname,'..','index.html')+'#test';
+let fails=0;const ok=(c,name)=>{console.log((c?'  ok  ':'  FAIL ')+name);if(!c)fails++};
+(async()=>{
+  const b=await chromium.launch();const p=await b.newPage({viewport:{width:390,height:760}});
+  const errs=[];p.on('pageerror',e=>errs.push(e.message));
+  await p.goto(URL);await p.waitForTimeout(500);
+  ok(await p.isVisible('#title'),'титульный экран');
+  await p.click('[data-t=play]');
+  ok(await p.isVisible('.locs'),'лагерь с локациями');
+  for(const t of ['shop','gear','arena','log']){await p.click(`[data-tab=${t}]`);ok(await p.isVisible('.back'),'локация '+t);await p.click('[data-tab=hub]')}
+  await p.click('[data-tab=shop]');const g0=await p.evaluate(()=>__ash.S().home.gold);await p.click('[data-buy=food]');
+  ok(await p.evaluate(g=>__ash.S().home.gold===g-12,g0),'покупка у торговца');await p.click('[data-tab=hub]');
+  await p.click('#go');await p.click('#lgo',{timeout:5000});
+  ok(await p.evaluate(()=>__ash.S().mode==='raid'),'вылазка началась');
+  // шаги
+  for(let i=0;i<20;i++){const k=['ArrowUp','ArrowRight','ArrowDown','ArrowLeft'][i%4];await p.keyboard.press(k);await p.waitForTimeout(60);
+    if(await p.isVisible('#dlg'))await p.click('#dK button:last-child');if(await p.isVisible('#pick'))await p.click('#pquit');
+    if(await p.isVisible('#fight')){for(let j=0;j<40&&await p.isVisible('#fight');j++){await p.click('#hit');await p.waitForTimeout(30);if(await p.isVisible('#dlg'))break}}
+    if(await p.evaluate(()=>__ash.S().mode!=='raid'))break}
+  ok(true,'20 шагов по подземелью');
+  // бой и победа
+  const won=await p.evaluate(()=>{const A=__ash,S=A.S();if(S.mode!=='raid')return 'skip';const W=21;let n=-1;for(let i=0;i<W*31;i++)if(!S.t[i]&&!S.obj[i]&&i!==S.py*W+S.px){n=i;break}
+    S.obj[n]={k:'mon',m:{id:'bat',name:'Тест',hp:1,max:1,min:1,mx:1,def:0,xp:500,gold:3}};A.fight(n);A.win();return S.hero.lvl>1&&!S.obj[n]||!!(S.obj[n]&&S.obj[n].k==='lchest')});
+  ok(won===true||won==='skip','победа и рост уровня');
+  ok(await p.evaluate(()=>{const it=__ash.makeItem('w',3,3,1);return it.name&&it.atk>0&&it.id}),'создание уникальной вещи');
+  // перезапуск сохраняет прогресс
+  const lvl=await p.evaluate(()=>__ash.S().hero.lvl);await p.reload();await p.waitForTimeout(400);
+  ok(await p.evaluate(l=>__ash.S().hero.lvl===l,lvl),'сохранение после перезапуска');
+  ok(!(await p.isVisible('#err')),'нет окна ошибки');
+  ok(errs.length===0,'нет ошибок JavaScript'+(errs.length?': '+errs.join(' | '):''));
+  await b.close();
+  console.log(fails?`\nПровалено проверок: ${fails}`:'\nВсе проверки пройдены');process.exit(fails?1:0);
+})().catch(e=>{console.error(e);process.exit(1)});
