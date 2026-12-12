@@ -26,6 +26,7 @@ let fails=0;const ok=(c,name)=>{console.log((c?'  ok  ':'  FAIL ')+name);if(!c)f
   const won=await p.evaluate(()=>{const A=__ash,S=A.S();if(S.mode!=='raid')return 'skip';const W=21;let n=-1;for(let i=0;i<W*31;i++)if(!S.t[i]&&!S.obj[i]&&i!==S.py*W+S.px){n=i;break}
     S.obj[n]={k:'mon',m:{id:'bat',name:'Тест',hp:1,max:1,min:1,mx:1,def:0,xp:500,gold:3}};A.fight(n);A.win();return S.hero.lvl>1&&!S.obj[n]||!!(S.obj[n]&&S.obj[n].k==='lchest')});
   ok(won===true||won==='skip','победа и рост уровня');
+  ok(await p.evaluate(()=>{const A=__ash,S=A.S();if(S.mode!=='raid')return true;A.enterFloor(5);const n=S.obj.findIndex(o=>o&&o.k==='mon'&&o.m.boss);if(n<0)return false;A.fight(n);S.obj[n].m.hp=0;A.win();document.querySelector('#fight').hidden=true;return (S.home.gates||[]).includes(6)&&!S.sealed}),'босс 5-го этажа открывает врата');
   ok(await p.evaluate(()=>{const it=__ash.makeItem('w',3,3,1);return it.name&&it.atk>0&&it.id}),'создание уникальной вещи');
   // перезапуск сохраняет прогресс
   const lvl=await p.evaluate(()=>__ash.S().hero.lvl);await p.reload();await p.waitForTimeout(400);
