@@ -366,7 +366,7 @@ function hud(){
   $('#foesW').hidden=!rd;if(rd){const t=$('#foes');t.textContent=S.torch;t.style.color=S.torch<=0?'#ff5a4f':S.torch<=30?'#ffa04a':''}
   $('#pot').textContent='Зелье ×'+h.potions;$('#pot').disabled=!h.potions;$('#me').textContent=h.pts?`Герой +${h.pts}`:'Герой';
 }
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function save(){S.ts=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function dialog(title,body,btns){
   $('#dT').textContent=title;$('#dB').innerHTML=body;$('#dB').onclick=null;
   $('#dK').innerHTML=btns.map((b,i)=>`<button data-i="${i}" class="${i===0?'main':''}">${b[0]}</button>`).join('');
@@ -1010,8 +1010,9 @@ $('#tbtn').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;const k
   else if(k==='new')dialog('Начать с нуля?','<p>Герой, убежище и склад будут стёрты.</p>',[['Да, с нуля',()=>{newRun();$('#title').hidden=true}],['Отмена']]);
 };
 function start(data){
-  let s=data&&data.hero&&data.home?data:null;
-  if(!s){try{s=JSON.parse(localStorage.getItem(KEY))}catch(e){}}
+  let s=data&&data.hero&&data.home?data:null,ls=null;
+  try{ls=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+  if(ls&&ls.hero&&ls.home&&(!s||(ls.ts||0)>=(s.ts||0)))s=ls;
   if(!s){try{const v=JSON.parse(localStorage.getItem(OLD));if(v&&v.hero){const h=migrate(v.hero);const home=newHome();home.gold+=h.gold||0;home.potions+=h.potions||0;h.potions=0;delete h.gold;s={mode:'home',hero:h,home}}}catch(e){}}
   if(s&&s.hero&&s.home){S=s;migrate(S.hero);
     if(S.home.picks===undefined)S.home.picks=3;
