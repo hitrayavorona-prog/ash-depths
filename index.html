@@ -1031,8 +1031,8 @@ function round(kind){
   entry(Lx('Раунд ')+F.r,lines+enemyHits());after();
 }
 function after(){S.fr=(S.fr||0)+1;if(H_().hp<=0)return die();fui();hud();save()}
-function heroAttack(n){const o=S.obj[n];if(!o||o.k!=='mon')return;if(RM)return fight(n);const t0=performance.now();FX.push({k:'hl',n,t0},{k:'imp',n,t0:t0+170});lock=1;stopMove();try{navigator.vibrate&&navigator.vibrate(25)}catch(e){}
-  setTimeout(()=>{lock=0;if(S.obj[n]===o)fight(n)},380)}
+function heroAttack(n){const o=S.obj[n];if(!o||o.k!=='mon')return;const t0=performance.now();FX.push({k:'hl',n,t0},{k:'imp',n,t0:t0+300},{k:'flash',t0:t0+300});lock=1;stopMove();try{navigator.vibrate&&navigator.vibrate(25)}catch(e){}
+  setTimeout(()=>{lock=0;if(S.obj[n]===o)fight(n)},620)}
 let DEATHQ=[];
 const DKIND=id=>({skel:'bones',dknight:'bones',spider:'squash',bat:'fall',golem:'crumble',mimic:'crumble'})[id]||'ash';
 function closeFight(){$('#fight').hidden=true;F=null;flushPend();const t0=performance.now();DEATHQ.forEach(d=>FX.push(deathFx(d,t0)));DEATHQ=[]}
@@ -1923,7 +1923,7 @@ function frame(ts){
       for(let i=0;i<W*H;i++){const v=S.seen[i];id.data[i*4]=r0;id.data[i*4+1]=g0;id.data[i*4+2]=b0;id.data[i*4+3]=v>=2?0:v===1?190:255}fc.putImageData(id,0,0);
       ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(fogC,ox,oy,W*CS,H*CS)}
     for(const[om,X,Y]of glimpse){if(om.k==='mon'){aura(om.m,X,Y);ctx.globalAlpha=.85;ctx.drawImage(sprite(om.m.id),X,Y,CS,CS)}else{ctx.globalAlpha=.7;ctx.drawImage(sprite(om.k,ov(om)),X,Y,CS,CS)}ctx.globalAlpha=1}
-    let hx=ox+ax*CS,hy=oy+ay*CS;{const L=FX.find(f=>f.k==='hl');if(L){const q=Math.min(1,(performance.now()-L.t0)/350),e=Math.sin(q*Math.PI)*.5;hx+=((L.n%W)-ax)*e*CS;hy+=(((L.n/W)|0)-ay)*e*CS}}
+    let hx=ox+ax*CS,hy=oy+ay*CS;{const L=FX.find(f=>f.k==='hl');if(L){const q=Math.min(1,(performance.now()-L.t0)/600),dx=(L.n%W)-ax,dy=((L.n/W)|0)-ay;let e,j=0;if(q<.25)e=-.15*Math.sin(q/.25*Math.PI/2);else if(q<.5){const u=(q-.25)/.25;e=-.15+.85*u*u;j=Math.sin(u*Math.PI)*.35}else{const u=(q-.5)/.5;e=.7*(1-u*u*(3-2*u))}hx+=dx*e*CS;hy+=dy*e*CS-j*CS}}
     ctx.drawImage(sprite('hero'),hx,hy-(S.moving&&!RM?Math.abs(Math.sin(ts/85))*CS*.07:0),CS,CS);
     const cx=hx+CS/2,cy=hy+CS/2,fl=1+Math.sin(ts/170)*.03+Math.sin(ts/53)*.015;
     if(S.surf){const g=ctx.createRadialGradient(cx,cy,CS*3,cx,cy,Math.max(w,h)*.8);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(20,28,22,.45)');ctx.fillStyle=g;ctx.fillRect(0,0,w,h)}
