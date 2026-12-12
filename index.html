@@ -215,7 +215,7 @@ canvas.ic[data-ic]{cursor:pointer}
     <canvas id="camp" aria-label="Убежище у костра"></canvas>
     <div id="homeBody"></div>
   </main>
-  <footer id="raidBar"><div id="msg">Тапните по клетке рядом с героем — или ведите пальцем по экрану, и герой пойдёт, пока вы держите.</div><button id="pot">Зелье ×0</button><button id="me">Герой</button></footer>
+  <footer id="raidBar"><div id="msg">Ведите пальцем по экрану — герой пойдёт в ту сторону. Тап по врагу — оценить его.</div><button id="pot">Зелье ×0</button><button id="me">Герой</button></footer>
   <div id="load" hidden><canvas id="lc"></canvas><div class="lt"><span id="lsub">Вылазка начинается</span><h2 id="ln"></h2><p id="lx"></p><div class="lb"><i id="lp"></i></div><button id="lgo" class="main">В путь</button></div></div>
   <div id="pick" class="ov" hidden><div class="card"><h2 id="pT">Замок</h2><div class="lockv" id="pins"></div><div id="pfx"></div><div class="lockbar" id="lbar"><div class="zn" id="pzn"></div><div class="mk" id="pmk"></div></div><p id="pk"></p><button id="ptry" class="main">Поддеть штифт</button><div class="btns"><button id="pquit">Отступить</button></div></div></div>
   <div id="qte" class="ov" hidden><div class="card"><h2 id="qT">Ловушка!</h2><div class="qbox" id="qbox"><div class="qt"></div><div class="qr" id="qR"></div></div><p id="qX"></p><button id="qgo" class="main" style="width:100%">Увернуться!</button></div></div>
@@ -430,21 +430,10 @@ function chaseTick(){
     const o=S.obj[c.n];if(!o||o.k!=='mon'){L.splice(L.indexOf(c),1);continue}
     const b=info(o.m);c.t++;
     if(d[c.n]>2&&Math.random()<(1-b.persist)+.04*c.t+(has('runner')?.08:0)){L.splice(L.indexOf(c),1);o.m.spotted=0;lost.push(o.m.name);continue}
-    const sp=spd(o.m),moves=Math.floor(sp)+(Math.random()<sp%1?1:0);c.mv=moves;
-    for(let i=0;i<moves;i++){
-      const x=c.n%W,y=(c.n/W)|0;let best=-1,bd=d[c.n];
-      for(const[dx,dy]of D4){const X=x+dx,Y=y+dy;if(X<0||Y<0||X>=W||Y>=H)continue;const q=Y*W+X;
-        if(S.t[q]||d[q]<0||d[q]>=bd)continue;
-        if(q!==P&&(S.obj[q]||(X===S.ex&&Y===S.ey)||(X===S.ox&&Y===S.oy)))continue;
-        best=q;bd=d[q]}
-      if(best<0)break;
-      if(best===P){caught.push(c.n);break}
-      S.obj[best]=o;S.obj[c.n]=null;c.n=best;
-    }
   }
   if(caught.length){S.chasers=L.filter(c=>!caught.includes(c.n));const t0=performance.now();caught.forEach(n=>FX.push({k:'lunge',n,id:S.obj[n].m.id,t0}));FX.push({k:'flash',t0:t0+200});lock=1;walking=null;try{navigator.vibrate&&navigator.vibrate(80)}catch(e){}
     say(caught.length>1?'Вас догнали!':`Враг «${S.obj[caught[0]].m.name}» догнал вас!`);setTimeout(()=>{lock=0;ambush(caught)},550);return}
-  const parts=L.map(c=>`${S.obj[c.n].m.name} — ${d[c.n]} ${plural(d[c.n],'клетка','клетки','клеток')}`);
+  const parts=L.map(c=>`${S.obj[c.n].m.name} — ${d[c.n]} ${plural(d[c.n],'шаг','шага','шагов')}`);
   if(parts.length)say((L.length>1?'За вами гонятся: ':'Погоня: ')+parts.join(', ')+(lost.length?`. ${lost.join(', ')} отстал(и).`:''));
   else if(lost.length)say(`${lost.join(', ')} потерял(и) ваш след.`);
 }
@@ -816,7 +805,7 @@ function win(){
     else if(!m.elite&&r<.29)drop+=' Добыча: '+gear();}
   if(m.id==='mimic')drop+=' Из пасти мимика выпало: '+gear(S.floor>=3&&Math.random()<.15?2:1);
   if(chestDrop)S.obj[F.n]={k:'lchest',tier:lockTier(S.floor)};
-  else if(!q.length){S.px=F.n%W;S.py=(F.n/W)|0;reveal(S.px,S.py)}
+  else if(!q.length){reveal(F.n%W,(F.n/W)|0)}
   let up=false,perkUp=false;while(h.xp>=need(h.lvl)){h.xp-=need(h.lvl);h.lvl++;h.pts+=3;up=true;if(h.lvl%3===0){h.perkPts=(h.perkPts||0)+1;perkUp=true}}
   drop+=mup;
   if(up){h.hp=maxHp();upPending=true}
@@ -1001,7 +990,7 @@ function sheet(){
 /* ---------- drawing ---------- */
 const cv=$('#cv'),ctx=cv.getContext('2d'),view=$('#view');
 let FX=[],lock=0,FXs=0;const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
-let CS=48,dpr=1,camX=0,camY=0,ax=0,ay=0,snap=true,cache={},last=0;
+let fogC=null,CS=48,dpr=1,camX=0,camY=0,ax=0,ay=0,snap=true,cache={},last=0;
 function grad(c,x0,y0,x1,y1,a,b){const g=c.createLinearGradient(x0,y0,x1,y1);g.addColorStop(0,a);g.addColorStop(1,b);return g}
 function ell(c,x,y,rx,ry,f){c.beginPath();c.ellipse(x,y,rx,ry,0,0,7);c.fillStyle=f;c.fill()}
 function shadow(c){ell(c,50,88,24,6,'rgba(0,0,0,.5)')}
@@ -1326,7 +1315,7 @@ function frame(ts){
   if(!inRaid()&&S)drawCamp(ts);
   if(inRaid()&&view.clientWidth){
     const w=view.clientWidth,h=view.clientHeight;
-    const k=snap?1:Math.min(1,dt*14);ax+=(S.px-ax)*k;ay+=(S.py-ay)*k;
+    moveHero(dt);chaseMove(dt);ax=S.hx-.5;ay=S.hy-.5;
     let tx=(ax+.5)*CS-w/2,ty=(ay+.5)*CS-h/2;
     const mw=W*CS,mh=H*CS;
     tx=mw<=w?(mw-w)/2:Math.max(-CS*.5,Math.min(mw-w+CS*.5,tx));
@@ -1334,7 +1323,7 @@ function frame(ts){
     const kc=snap?1:Math.min(1,dt*8);camX+=(tx-camX)*kc;camY+=(ty-camY)*kc;snap=false;
     ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle=`rgb(${B.vr})`;ctx.fillRect(0,0,w,h);
     const x0=Math.max(0,Math.floor(camX/CS)),y0=Math.max(0,Math.floor(camY/CS)),x1=Math.min(W-1,Math.ceil((camX+w)/CS)),y1=Math.min(H-1,Math.ceil((camY+h)/CS));
-    const sj=FXs*CS*.14,ox=Math.round(-camX+(Math.random()-.5)*sj),oy=Math.round(-camY+(Math.random()-.5)*sj),glows=[],far=[],stairs=[];
+    const sj=FXs*CS*.14,ox=Math.round(-camX+(Math.random()-.5)*sj),oy=Math.round(-camY+(Math.random()-.5)*sj),glows=[],far=[],stairs=[],glimpse=[];
     for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){
       const n=y*W+x,sv=S.seen[n],ob=S.obj[n];if(ob&&ob.k==='brazier'&&!ob.used)far.push([ox+x*CS,oy+y*CS]);if(x===S.ex&&y===S.ey)stairs.push([ox+x*CS,oy+y*CS,sv]);if(!sv)continue;
       const X=ox+x*CS,Y=oy+y*CS,hv=((x*7349)^(y*1931))%3;
@@ -1343,14 +1332,18 @@ function frame(ts){
         continue}
       ctx.drawImage(sprite('floor',hv),X,Y,CS,CS);
       if(y>0&&S.t[n-W]){const sg=ctx.createLinearGradient(0,Y,0,Y+CS*.25);sg.addColorStop(0,'rgba(0,0,0,.45)');sg.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=sg;ctx.fillRect(X,Y,CS,CS*.25)}
-      if(sv<2){ctx.fillStyle=`rgba(${B.vr},.74)`;ctx.fillRect(X,Y,CS,CS);const om=S.obj[n];if(om&&om.k==='mon'&&om.m.spotted&&!FX.some(f=>f.k==='lunge'&&f.n===n)){aura(om.m,X,Y);ctx.globalAlpha=.85;ctx.drawImage(sprite(om.m.id),X,Y,CS,CS);ctx.globalAlpha=1}else if(om&&(om.k==='chest'||om.k==='lchest')){ctx.globalAlpha=.7;ctx.drawImage(sprite(om.k,ov(om)),X,Y,CS,CS);ctx.globalAlpha=1}continue}
+      if(sv<2){const om=S.obj[n];if(om&&((om.k==='mon'&&om.m.spotted&&!isChasing(n)&&!FX.some(f=>f.k==='lunge'&&f.n===n))||om.k==='chest'||om.k==='lchest'))glimpse.push([om,X,Y]);continue}
       const dk=S.dec&&S.dec[n]?B.dec[S.dec[n]-1]:null;if(dk){ctx.drawImage(sprite(dk),X,Y,CS,CS);if(GLOWDEC[dk])glows.push([X+CS/2,Y+CS*.6])}
       if(x===S.ex&&y===S.ey)ctx.drawImage(sprite('exit'),X,Y,CS,CS);
       if(x===S.ox&&y===S.oy){ctx.drawImage(sprite('out'),X,Y,CS,CS);glows.push([X+CS/2,Y+CS/2])}
-      const o=S.obj[n];if(o&&!(o.k==='trap'&&!o.found)&&!FX.some(f=>f.k==='lunge'&&f.n===n)){if(o.k==='mon')aura(o.m,X,Y);ctx.drawImage(sprite(o.k==='mon'?o.m.id:o.k,ov(o)),X,Y,CS,CS);if(o.k==='mon')badge(o.m,X,Y)}
+      const o=S.obj[n];if(o&&!(o.k==='trap'&&!o.found)&&!(o.k==='mon'&&isChasing(n))&&!FX.some(f=>f.k==='lunge'&&f.n===n)){if(o.k==='mon')aura(o.m,X,Y);ctx.drawImage(sprite(o.k==='mon'?o.m.id:o.k,ov(o)),X,Y,CS,CS);if(o.k==='mon')badge(o.m,X,Y)}
     }
+    {if(!fogC){fogC=document.createElement('canvas')}if(fogC.width!==W||fogC.height!==H){fogC.width=W;fogC.height=H}const fc=fogC.getContext('2d'),id=fc.createImageData(W,H),[r0,g0,b0]=B.vr.split(',').map(Number);
+      for(let i=0;i<W*H;i++){const v=S.seen[i];id.data[i*4]=r0;id.data[i*4+1]=g0;id.data[i*4+2]=b0;id.data[i*4+3]=v>=2?0:v===1?190:255}fc.putImageData(id,0,0);
+      ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(fogC,ox,oy,W*CS,H*CS)}
+    for(const[om,X,Y]of glimpse){if(om.k==='mon'){aura(om.m,X,Y);ctx.globalAlpha=.85;ctx.drawImage(sprite(om.m.id),X,Y,CS,CS)}else{ctx.globalAlpha=.7;ctx.drawImage(sprite(om.k,ov(om)),X,Y,CS,CS)}ctx.globalAlpha=1}
     const hx=ox+ax*CS,hy=oy+ay*CS;
-    ctx.drawImage(sprite('hero'),hx,hy,CS,CS);
+    ctx.drawImage(sprite('hero'),hx,hy-(S.moving&&!RM?Math.abs(Math.sin(ts/85))*CS*.07:0),CS,CS);
     const cx=hx+CS/2,cy=hy+CS/2,fl=1+Math.sin(ts/170)*.03+Math.sin(ts/53)*.015;
     const TL=S.torch>30?1:S.torch>0?.55+.45*S.torch/30:.38;
     const g=ctx.createRadialGradient(cx,cy,CS*2*fl*TL,cx,cy,CS*6.5*fl*TL);
@@ -1360,16 +1353,12 @@ function frame(ts){
     for(const[fx,fy,sv]of stairs){const pl=.75+Math.sin(ts/400)*.25,cx2=fx+CS/2,cy2=fy+CS/2,q=ctx.createRadialGradient(cx2,cy2,0,cx2,cy2,CS*2);q.addColorStop(0,`rgba(120,190,255,${.38*pl})`);q.addColorStop(1,'rgba(120,190,255,0)');ctx.fillStyle=q;ctx.fillRect(fx-CS*1.5,fy-CS*1.5,CS*4,CS*4);if(sv<2){ctx.globalAlpha=.85;ctx.drawImage(sprite('exit'),fx,fy,CS,CS);ctx.globalAlpha=1}}
     for(const[fx,fy]of far){const fl2=1+Math.sin(ts/150+fx)*.06,q=ctx.createRadialGradient(fx+CS/2,fy+CS/2,0,fx+CS/2,fy+CS/2,CS*1.7*fl2);q.addColorStop(0,'rgba(255,160,70,.45)');q.addColorStop(1,'rgba(255,160,70,0)');ctx.fillStyle=q;ctx.fillRect(fx-CS*1.2,fy-CS*1.2,CS*3.4,CS*3.4);ctx.drawImage(sprite('brazier',0),fx,fy,CS,CS)}
     for(const[gx,gy]of glows){const q=ctx.createRadialGradient(gx,gy,0,gx,gy,CS*1.3);q.addColorStop(0,`rgba(${B.glow},.28)`);q.addColorStop(1,`rgba(${B.glow},0)`);ctx.fillStyle=q;ctx.fillRect(gx-CS*1.3,gy-CS*1.3,CS*2.6,CS*2.6)}
-    if(!walking&&!busy()){const pl=.55+Math.sin(ts/300)*.2;for(const[dx,dy]of D4){const x=S.px+dx,y=S.py+dy;if(x<0||y<0||x>=W||y>=H||S.t[y*W+x])continue;
-      const n=y*W+x,o=S.obj[n],X=ox+x*CS,Y=oy+y*CS,mon=S.seen[n]&&o&&o.k==='mon'&&!o.m.coward;
-      ctx.strokeStyle=mon?`rgba(226,72,63,${pl+.2})`:B.acc;ctx.globalAlpha=mon?1:pl;ctx.lineWidth=2;
-      ctx.beginPath();ctx.roundRect(X+4,Y+4,CS-8,CS-8,8);ctx.stroke();ctx.globalAlpha=1}}
     ctx.setLineDash([5,4]);ctx.strokeStyle='rgba(220,215,205,.6)';ctx.lineWidth=2;
-    for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const o=S.obj[y*W+x];if(o&&o.k==='mon'&&o.m.coward&&o.m.spotted&&S.seen[y*W+x]&&!isChasing(y*W+x)){ctx.beginPath();ctx.roundRect(ox+x*CS+3,oy+y*CS+3,CS-6,CS-6,8);ctx.stroke()}}
+    for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const o=S.obj[y*W+x];if(o&&o.k==='mon'&&o.m.coward&&o.m.spotted&&S.seen[y*W+x]&&!isChasing(y*W+x)){ctx.beginPath();ctx.ellipse(ox+x*CS+CS/2,oy+y*CS+CS*.86,CS*.36,CS*.12,0,0,7);ctx.stroke()}}
     ctx.setLineDash([]);
-    for(const c of CH()){if(!S.obj[c.n])continue;const n=c.n,X=ox+(n%W)*CS,Y=oy+((n/W)|0)*CS,pl=.55+Math.sin(ts/160)*.35;
-      ctx.globalAlpha=.9;ctx.drawImage(sprite(S.obj[n].m.id),X,Y,CS,CS);ctx.globalAlpha=1;
-      ctx.strokeStyle=`rgba(226,72,63,${pl})`;ctx.lineWidth=3;ctx.beginPath();ctx.roundRect(X+2,Y+2,CS-4,CS-4,8);ctx.stroke();}
+    for(const c of CH()){const o=S.obj[c.n];if(!o||FX.some(f=>f.k==='lunge'&&f.n===c.n))continue;const fx=c.fx===undefined?c.n%W+.5:c.fx,fy=c.fy===undefined?((c.n/W)|0)+.5:c.fy,X=ox+(fx-.5)*CS,Y=oy+(fy-.5)*CS,pl=.55+Math.sin(ts/160)*.35;
+      ctx.strokeStyle=`rgba(226,72,63,${pl})`;ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(X+CS/2,Y+CS*.86,CS*.4,CS*.14,0,0,7);ctx.stroke();aura(o.m,X,Y);
+      ctx.drawImage(sprite(o.m.id),X,Y-(RM?0:Math.abs(Math.sin(ts/70+c.n))*CS*.05),CS,CS);badge(o.m,X,Y)}
     const now=performance.now();FX=FX.filter(f=>now-f.t0<1100);let shake=0;
     for(const f of FX){const p=(now-f.t0)/1000;if(p<0)continue;
       if(f.k==='alert'&&S.obj[f.n]){const X=ox+(f.n%W)*CS+CS/2,Y=oy+((f.n/W)|0)*CS;
@@ -1388,28 +1377,64 @@ function frame(ts){
 
 /* ---------- events ---------- */
 let drag=null,holdDir=null,holdT=0;const joy=$('#joy');
-function holdWalk(){if(!holdDir||busy()||walking||!S||!S.t)return;const[dx,dy]=holdDir,x=S.px+dx,y=S.py+dy;
-  if(x<0||y<0||x>=W||y>=H||S.t[y*W+x])return;const n=y*W+x,o=S.obj[n];
-  if(o&&o.k==='mon'&&S.seen[n]){holdDir=null;return enemyCard(n)}
-  walking=[n];step()}
+const HSPD=2.4,HR=.3,KEYD={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0],w:[0,-1],s:[0,1],a:[-1,0],d:[1,0],'ц':[0,-1],'ы':[0,1],'ф':[-1,0],'в':[1,0]},keys={},mv={x:0,y:0};let bumpT=0,dmap=null,dkey=-1,dmapT=0;
+function solidAt(X,Y){if(X<0||Y<0||X>=W||Y>=H)return 2;const n=Y*W+X;if(S.t[n])return 2;if(X===S.px&&Y===S.py)return 0;const o=S.obj[n];return o&&o.k==='mon'?1:0}
+function hitAt(x,y){const x0=Math.floor(x-HR),x1=Math.floor(x+HR),y0=Math.floor(y-HR),y1=Math.floor(y+HR);let r=-1;
+  for(let Y=y0;Y<=y1;Y++)for(let X=x0;X<=x1;X++){const k=solidAt(X,Y);if(!k)continue;const cx=Math.max(X,Math.min(x,X+1)),cy=Math.max(Y,Math.min(y,Y+1));if((cx-x)**2+(cy-y)**2<HR*HR){if(k===2)return -2;r=Y*W+X}}
+  return r}
+function stopMove(){mv.x=mv.y=0;drag=null;joy.hidden=true;for(const k in keys)delete keys[k]}
+function moveHero(dt){
+  if(S.hx===undefined||Math.floor(S.hx)!==S.px||Math.floor(S.hy)!==S.py){S.hx=S.px+.5;S.hy=S.py+.5}
+  let vx=mv.x,vy=mv.y;for(const k in keys){const d=KEYD[k];if(d){vx+=d[0];vy+=d[1]}}
+  const l=Math.hypot(vx,vy);S.moving=0;if(l<.12||busy()||lock)return;if(l>1){vx/=l;vy/=l}
+  const sp=HSPD*dt,ox=S.px,oy=S.py;S.moving=1;let bump=-1,h;
+  h=hitAt(S.hx+vx*sp,S.hy);if(h===-1)S.hx+=vx*sp;else if(h>=0)bump=h;
+  h=hitAt(S.hx,S.hy+vy*sp);if(h===-1)S.hy+=vy*sp;else if(h>=0)bump=h;
+  const tx=Math.floor(S.hx),ty=Math.floor(S.hy);
+  if(tx!==ox||ty!==oy){walking=[ty*W+tx];step();
+    if(S.px!==tx||S.py!==ty){S.hx=Math.min(ox+.99,Math.max(ox+.01,S.hx));S.hy=Math.min(oy+.99,Math.max(oy+.01,S.hy));stopMove()}}
+  if(bump>=0&&!busy()&&performance.now()>bumpT){const o=S.obj[bump];if(!o||o.k!=='mon')return;bumpT=performance.now()+700;stopMove();
+    if(isChasing(bump))return caughtBy([bump]);
+    if(S.seen[bump]===2)return enemyCard(bump);
+    S.seen[bump]=2;say(`Из тумана выходит враг «${o.m.name}»!`);fight(bump)}
+}
+function caughtBy(caught){S.chasers=CH().filter(c=>!caught.includes(c.n));const t0=performance.now();caught.forEach(n=>FX.push({k:'lunge',n,id:S.obj[n].m.id,t0}));FX.push({k:'flash',t0:t0+200});lock=1;walking=null;stopMove();try{navigator.vibrate&&navigator.vibrate(80)}catch(e){}
+  say(caught.length>1?'Вас догнали!':`Враг «${S.obj[caught[0]].m.name}» догнал вас!`);setTimeout(()=>{lock=0;ambush(caught)},550)}
+function chaseMove(dt){
+  const L=CH();if(!L.length||busy())return;
+  const P=S.py*W+S.px,now=performance.now();if(dkey!==P||!dmap||now-dmapT>500){dmap=bfs(S.t.map((v,i)=>v||(i!==P&&((S.obj[i]&&S.obj[i].k!=='mon')||(i%W===S.ex&&((i/W)|0)===S.ey)||(i%W===S.ox&&((i/W)|0)===S.oy)))?1:0),P);dkey=P;dmapT=now}
+  const caught=[];
+  for(const c of L){const o=S.obj[c.n];if(!o||o.k!=='mon')continue;
+    if(c.fx===undefined){c.fx=c.n%W+.5;c.fy=((c.n/W)|0)+.5}
+    if(c.w===undefined)c.w=.5;if(c.w>0){c.w-=dt;continue}
+    const v=HSPD*spd(o.m)*.85*dt,x=c.n%W,y=(c.n/W)|0;let tx=x+.5,ty=y+.5;
+    if(dmap[c.n]<=1){tx=S.hx;ty=S.hy}
+    else if(Math.hypot(tx-c.fx,ty-c.fy)<.06){let best=-1,bd=dmap[c.n];
+      for(const[dx,dy]of D4){const X=x+dx,Y=y+dy;if(X<0||Y<0||X>=W||Y>=H)continue;const q=Y*W+X;
+        if(S.t[q]||dmap[q]<0||dmap[q]>=bd)continue;if(q!==P&&(S.obj[q]||(X===S.ex&&Y===S.ey)||(X===S.ox&&Y===S.oy)))continue;best=q;bd=dmap[q]}
+      if(best===P){tx=S.hx;ty=S.hy}else if(best>=0){S.obj[best]=o;S.obj[c.n]=null;c.n=best;tx=best%W+.5;ty=((best/W)|0)+.5}}
+    const dx=tx-c.fx,dy=ty-c.fy,l=Math.hypot(dx,dy);if(l>0){const k=Math.min(1,v/l);c.fx+=dx*k;c.fy+=dy*k}
+    if(Math.hypot(S.hx-c.fx,S.hy-c.fy)<.75)caught.push(c.n)}
+  if(caught.length)caughtBy(caught)}
 function joyShow(){if(!drag||!drag.moved){joy.hidden=true;return}const r=$('#view').getBoundingClientRect();joy.hidden=false;
   joy.style.left=(drag.x-r.left)+'px';joy.style.top=(drag.y-r.top)+'px';const dx=drag.cx-drag.x,dy=drag.cy-drag.y,l=Math.hypot(dx,dy),k=Math.min(1,34/(l||1));
   joy.firstChild.style.transform=`translate(${dx*k}px,${dy*k}px)`}
 cv.addEventListener('pointerdown',e=>{if(!inRaid())return;drag={x:e.clientX,y:e.clientY,cx:e.clientX,cy:e.clientY,moved:false};try{cv.setPointerCapture(e.pointerId)}catch(_){}});
-cv.addEventListener('pointermove',e=>{if(!drag)return;drag.cx=e.clientX;drag.cy=e.clientY;const dx=drag.cx-drag.x,dy=drag.cy-drag.y;
-  if(Math.hypot(dx,dy)<22){if(drag.moved){holdDir=null}joyShow();return}
-  drag.moved=true;const nd=Math.abs(dx)>=Math.abs(dy)?[Math.sign(dx),0]:[0,Math.sign(dy)];const was=holdDir;holdDir=nd;joyShow();if(!walking&&!holdT)holdWalk()});
-const dragEnd=()=>{holdDir=null;drag=null;joy.hidden=true};
+cv.addEventListener('pointermove',e=>{if(!drag)return;drag.cx=e.clientX;drag.cy=e.clientY;const dx=drag.cx-drag.x,dy=drag.cy-drag.y,l=Math.hypot(dx,dy);
+  if(l>10)drag.moved=true;if(!drag.moved)return;const k=l<10?0:Math.min(1,l/40)/l;mv.x=dx*k;mv.y=dy*k;joyShow()});
+const dragEnd=()=>{mv.x=mv.y=0;drag=null;joy.hidden=true};
 cv.addEventListener('pointercancel',dragEnd);
-cv.addEventListener('pointerup',e=>{const moved=drag&&drag.moved;dragEnd();if(!inRaid()||moved)return;const r=cv.getBoundingClientRect();go(Math.floor((e.clientX-r.left+camX)/CS),Math.floor((e.clientY-r.top+camY)/CS))});
+cv.addEventListener('pointerup',e=>{const moved=drag&&drag.moved;dragEnd();if(!inRaid()||moved||busy())return;const r=cv.getBoundingClientRect(),X=Math.floor((e.clientX-r.left+camX)/CS),Y=Math.floor((e.clientY-r.top+camY)/CS);if(X<0||Y<0||X>=W||Y>=H)return;const n=Y*W+X,o=S.obj[n];
+  if(o&&o.k==='mon'&&S.seen[n]===2)enemyCard(n);else say('Ведите пальцем по экрану — герой пойдёт в ту сторону.')});
 addEventListener('keydown',e=>{
-  if(busy())return;const d={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0],w:[0,-1],s:[0,1],a:[-1,0],d:[1,0]}[e.key];
-  if(d){e.preventDefault();go(S.px+d[0],S.py+d[1])}
+  const d=KEYD[e.key];if(d){e.preventDefault();keys[e.key]=1}
 });
+addEventListener('keyup',e=>{delete keys[e.key]});
+addEventListener('blur',()=>{for(const k in keys)delete keys[k]});
 $('#hit').onclick=()=>round();
 $('#sk').onclick=e=>{const b=e.target.closest('[data-k]');if(b&&!b.disabled)round(b.dataset.k)};
 $('#fpot').onclick=()=>{const v=drink(true);if(v){F.r++;pop('#sH','+'+v,'h');entry('Раунд '+F.r,`<span class="heal">Вы пьёте зелье: +${v} здоровья.</span>`+enemyHits());after()}};
-$('#flee').onclick=()=>{const m=F.m;if(Math.random()<Math.max(.1,fleeChance(m)-.1*F.queue.filter(n=>S.obj[n]).length)){const all=[F.n,...F.queue].filter(n=>S.obj[n]);all.forEach(n=>{if(!isChasing(n)&&!S.obj[n].m.boss)CH().push({n,t:0})});closeFight();say(all.length>1?`Вы вырвались! За вами гонятся: ${all.map(n=>S.obj[n].m.name).join(', ')}.`:`Вы вырвались! Враг «${m.name}» (${SPEEDTXT(m)}) бросается в погоню.`);hud();save()}else{F.r++;entry('Раунд '+F.r,'<span>Вы пытаетесь убежать, но враг не отпускает.</span>'+enemyHits());after()}};
+$('#flee').onclick=()=>{const m=F.m;if(Math.random()<Math.max(.1,fleeChance(m)-.1*F.queue.filter(n=>S.obj[n]).length)){const all=[F.n,...F.queue].filter(n=>S.obj[n]);all.forEach(n=>{const c=CH().find(c=>c.n===n);if(c)c.w=1.4;else if(!S.obj[n].m.boss)CH().push({n,t:0,w:1.4})});closeFight();say(all.length>1?`Вы вырвались! За вами гонятся: ${all.map(n=>S.obj[n].m.name).join(', ')}.`:`Вы вырвались! Враг «${m.name}» (${SPEEDTXT(m)}) бросается в погоню.`);hud();save()}else{F.r++;entry('Раунд '+F.r,'<span>Вы пытаетесь убежать, но враг не отпускает.</span>'+enemyHits());after()}};
 $('#pot').onclick=()=>drink(false);
 $('#me').onclick=sheet;
 
@@ -1437,7 +1462,7 @@ function drawTitle(ts){
 }
 $('#tbtn').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;const k=b.dataset.t;
   if(k==='play'){$('#title').hidden=true;if(!inRaid())drawCamp();else snap=true}
-  else if(k==='rules')dialog('Как играть',`<ul class="rules"><li><b>Убежище.</b> Отсюда вы уходите на вылазки. Каждая стоит 1 паёк еды: без еды выйдете с половиной здоровья.</li><li><b>Шаги.</b> Тапайте по подсвеченной клетке рядом с героем или ведите пальцем в нужную сторону: герой идёт, пока палец на экране. Туман рассеивается по мере пути.</li><li><b>Факел.</b> Каждый шаг сжигает масло. Когда свет гаснет, из тьмы выходят твари.</li><li><b>Монстры.</b> Заметив вас, трусливые держатся в стороне, а агрессивные бросаются в погоню. Тапните по врагу, чтобы оценить его. Иногда на этаж забредает <b>пришелец из глубин</b> (фиолетовый круг): он намного сильнее остальных — бегите или рискните ради хорошей вещи.</li><li><b>Сундуки.</b> Запертые открываются отмычкой или силой — внутри редкие вещи. Сундуки видно даже в полутени тумана.</li><li><b>Лестница вниз</b> ведёт на следующий, более опасный этаж. Она в самой дальней части этажа, а её голубой свет пробивается сквозь туман.</li><li><b>Ловушки</b> спрятаны в полу. Если заметите — обойдите или обезвредьте. Сработала — успейте тапнуть, когда кольцо совпадёт с кругом. Ловушка не убивает, но ранит.</li><li><b>Мимики</b> притворяются сундуками. Присмотритесь: у них видны зубы.</li><li><b>Алтари</b> дают благословение за кровь или наудачу за молитву.</li><li><b>Жаровни.</b> Их свет виден издалека. Шагните к жаровне, чтобы подлить огня в факел (+35), — каждая горит один раз.</li><li><b>Снаряжение.</b> Оружие, щит, шлем, доспех и обувь видны прямо на герое. Редкость: обычное, редкое, эпическое и уникальное.</li><li><b>Выход.</b> Добыча ваша, только если донесёте её до выхода на поверхность. Погибнете — потеряете всё, что несли и что было надето. Уровень остаётся.</li><li><b>Рост героя.</b> За уровень — 3 очка характеристик. Каждые 3 уровня — талант на выбор. Победы оружием одного вида растят мастерство и открывают его особое свойство. Всё это смотрите на Арене.</li><li><b>Глубина.</b> Чем ниже этаж, тем сильнее враги и богаче добыча. Каждый 5-й этаж охраняет Страж глубин. Победа над ним открывает Врата глубин: следующие вылазки можно начинать сразу ниже.</li><li><b>Метка на враге</b> показывает его силу относительно вас: серая — ничтожный (награды почти нет), зелёная — лёгкий, жёлтая — по силам, оранжевая — опасный, красная с черепом — смертельно опасный.</li></ul>`,[['Понятно']]);
+  else if(k==='rules')dialog('Как играть',`<ul class="rules"><li><b>Убежище.</b> Отсюда вы уходите на вылазки. Каждая стоит 1 паёк еды: без еды выйдете с половиной здоровья.</li><li><b>Движение.</b> Положите палец на экран и ведите в любую сторону — герой идёт свободно, пока палец на экране (на компьютере — стрелки или WASD). Туман рассеивается по мере пути.</li><li><b>Факел.</b> Каждый шаг сжигает масло. Когда свет гаснет, из тьмы выходят твари.</li><li><b>Монстры.</b> Заметив вас, трусливые держатся в стороне, а агрессивные бросаются в погоню. Тапните по врагу, чтобы оценить его. Иногда на этаж забредает <b>пришелец из глубин</b> (фиолетовый круг): он намного сильнее остальных — бегите или рискните ради хорошей вещи.</li><li><b>Сундуки.</b> Запертые открываются отмычкой или силой — внутри редкие вещи. Сундуки видно даже в полутени тумана.</li><li><b>Лестница вниз</b> ведёт на следующий, более опасный этаж. Она в самой дальней части этажа, а её голубой свет пробивается сквозь туман.</li><li><b>Ловушки</b> спрятаны в полу. Если заметите — обойдите или обезвредьте. Сработала — успейте тапнуть, когда кольцо совпадёт с кругом. Ловушка не убивает, но ранит.</li><li><b>Мимики</b> притворяются сундуками. Присмотритесь: у них видны зубы.</li><li><b>Алтари</b> дают благословение за кровь или наудачу за молитву.</li><li><b>Жаровни.</b> Их свет виден издалека. Шагните к жаровне, чтобы подлить огня в факел (+35), — каждая горит один раз.</li><li><b>Снаряжение.</b> Оружие, щит, шлем, доспех и обувь видны прямо на герое. Редкость: обычное, редкое, эпическое и уникальное.</li><li><b>Выход.</b> Добыча ваша, только если донесёте её до выхода на поверхность. Погибнете — потеряете всё, что несли и что было надето. Уровень остаётся.</li><li><b>Рост героя.</b> За уровень — 3 очка характеристик. Каждые 3 уровня — талант на выбор. Победы оружием одного вида растят мастерство и открывают его особое свойство. Всё это смотрите на Арене.</li><li><b>Глубина.</b> Чем ниже этаж, тем сильнее враги и богаче добыча. Каждый 5-й этаж охраняет Страж глубин. Победа над ним открывает Врата глубин: следующие вылазки можно начинать сразу ниже.</li><li><b>Метка на враге</b> показывает его силу относительно вас: серая — ничтожный (награды почти нет), зелёная — лёгкий, жёлтая — по силам, оранжевая — опасный, красная с черепом — смертельно опасный.</li></ul>`,[['Понятно']]);
   else if(k==='new')dialog('Начать с нуля?','<p>Герой, убежище и склад будут стёрты.</p>',[['Да, с нуля',()=>{newRun();$('#title').hidden=true}],['Отмена']]);
 };
 function start(data){
