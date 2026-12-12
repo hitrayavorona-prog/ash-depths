@@ -11,7 +11,7 @@ let fails=0;const ok=(c,name)=>{console.log((c?'  ok  ':'  FAIL ')+name);if(!c)f
   ok(await p.isVisible('#title'),'титульный экран');
   await p.click('[data-t=play]');
   ok(await p.isVisible('.locs'),'лагерь с локациями');
-  for(const t of ['shop','gear','arena','log']){await p.click(`[data-tab=${t}]`);ok(await p.isVisible('.back'),'локация '+t);await p.click('[data-tab=hub]')}
+  for(const t of ['shop','gear','smith','arena','log']){await p.click(`[data-tab=${t}]`);ok(await p.isVisible('.back'),'локация '+t);await p.click('[data-tab=hub]')}
   await p.click('[data-tab=shop]');const g0=await p.evaluate(()=>__ash.S().home.gold);await p.click('[data-buy=food]');
   ok(await p.evaluate(g=>__ash.S().home.gold===g-12,g0),'покупка у торговца');await p.click('[data-tab=hub]');
   await p.click('#go');await p.click('#lgo',{timeout:5000});
@@ -29,6 +29,7 @@ let fails=0;const ok=(c,name)=>{console.log((c?'  ok  ':'  FAIL ')+name);if(!c)f
   ok(await p.evaluate(()=>{const A=__ash,S=A.S();if(S.mode!=='raid')return true;A.enterFloor(5);const n=S.obj.findIndex(o=>o&&o.k==='mon'&&o.m.boss);if(n<0)return false;A.fight(n);S.obj[n].m.hp=0;A.win();document.querySelector('#fight').hidden=true;return (S.home.gates||[]).includes(6)&&!S.sealed}),'босс 5-го этажа открывает врата');
   ok(await p.evaluate(()=>{const it=__ash.makeItem('w',3,3,1);return it.name&&it.atk>0&&it.id}),'создание уникальной вещи');
   ok(await p.evaluate(()=>{for(let i=0;i<40;i++){const t=['w','a','h','s','b'][i%5],r=__ash.makeItem(t,i%7,1),e=__ash.makeItem(t,i%7,2);if(!/ [а-яё]+/.test(r.name)||!e.name.startsWith('«')||/undefined/.test(r.name+e.name))return false}return true}),'названия редких и эпических вещей');
+  ok(await p.evaluate(()=>{const A=__ash,o=A.S().home;o.mat={scale:0,moon:0,soul:0,heart:0};const g=A.salvage(A.makeItem('w',4,0));const it=A.makeItem('w',4,2,0),a0=it.atk;it.up=3;A.applyUp(it);const b=A.makeItem('a',2,1);let ok=true;for(let i=0;i<5&&A.canReforge(b);i++){const sf=b.sf;A.reforge(b);ok=ok&&b.sf!==sf&&!/undefined/.test(b.name)}return g.scale===3&&it.atk>a0&&it.b0.atk===a0&&ok}),'кузница: разбор, улучшение, перековка');
   // перезапуск сохраняет прогресс
   const lvl=await p.evaluate(()=>__ash.S().hero.lvl);await p.reload();await p.waitForTimeout(400);
   ok(await p.evaluate(l=>__ash.S().hero.lvl===l,lvl),'сохранение после перезапуска');

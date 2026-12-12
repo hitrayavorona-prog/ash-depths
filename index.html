@@ -187,7 +187,7 @@ button .i{margin-right:6px;vertical-align:-.22em}.skills button .i{display:block
 .bag{color:var(--gold);font-weight:700}
 .ic{flex:none!important;width:44px;height:44px;display:block;border:1px solid var(--line);border-radius:8px;background:radial-gradient(circle at 50% 55%,#2e2833,#121014 75%)}
 .up{color:#9fe0a0;font-weight:700}
-.locs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 8px}
+.locs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 8px}.locs .loc:last-child:nth-child(odd){grid-column:1/-1}
 .loc{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 8px 10px;min-height:0;text-align:center;background:linear-gradient(#262028,#19151c);border-radius:12px}
 .loc canvas{width:60px;height:60px;display:block;margin-bottom:4px}
 .loc b{font:700 16px Cinzel,Georgia,serif;color:var(--ink)}
@@ -206,6 +206,11 @@ canvas.ic[data-ic]{cursor:pointer}
 .sheet dt{color:var(--dim)}.sheet dd{margin:0;font-weight:700}
 @media(max-width:380px){.stats{gap:10px;font-size:14px}h1{font-size:20px}}
 .setb{border:1px solid #5fd38a55;background:#5fd38a10;border-radius:10px;padding:8px 10px;margin:0 0 10px;font-size:13px;line-height:1.45;color:var(--dim)}.setb .seth{color:#5fd38a;font-weight:600;margin-bottom:3px}.setb .on{color:#c9f5d4}.setb .on::before{content:'✓ ';color:#5fd38a}
+.mats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:4px 0 6px}.mats>div{background:#1b171d;border:1px solid var(--line);border-radius:10px;padding:6px 2px;text-align:center;font-size:11px;color:var(--dim);line-height:1.2}.mats canvas{width:30px;height:30px;display:block;margin:0 auto 2px}.mats b{display:block;font-size:17px}
+.smsg{min-height:1.4em;text-align:center;font-size:13px;margin-bottom:4px}.smsg.flash{animation:smf 1.6s ease}@keyframes smf{0%{transform:scale(1.15);text-shadow:0 0 12px #ffb347}100%{transform:none}}
+.upn{color:#ffb347;font-family:Cinzel,serif;font-weight:800}
+.cost{background:#1b171d;border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:8px 0;font-size:14px}.cost .ch{font-weight:700;color:var(--gold);margin-bottom:4px;text-align:center}.cost>div:not(.ch):not(.risk){display:flex;align-items:center;gap:8px;padding:2px 0}.cost>div b{margin-left:auto}.cost .no b{color:#ff7a70}.cost .mi{width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center}.cost .risk{font-size:12px;color:var(--dim);margin-top:4px}
+#dlg .card.forge{animation:forge .7s ease}@keyframes forge{0%{box-shadow:0 0 0 #ffb34700}30%{box-shadow:0 0 60px #ffb347aa;transform:scale(1.02)}100%{box-shadow:0 0 0 #ffb34700;transform:none}}
 </style>
 </head>
 <body>
@@ -355,7 +360,7 @@ const newHome=()=>({gold:20,food:3,potions:2,oil:2,picks:3,stash:[],raids:0,save
 const inRaid=()=>S&&S.mode==='raid';
 const score=it=>(it.atk||0)*3+(it.arm||0)*2+(it.hp||0)/2+(it.blk||0)/2+(it.flee||0)/3;
 const itemVal=it=>Math.round(score(it)*1.7*(RAR[it.r||0].v/RAR[it.r||0].k));
-const itemName=it=>`<span style="color:${setOf(it)?SETS[it.sf].c:RAR[it.r||0].c}">${it.name}</span>`;
+const itemName=it=>`<span style="color:${setOf(it)?SETS[it.sf].c:RAR[it.r||0].c}">${it.name}${it.up?' +'+it.up:''}</span>`;
 const itemTxt=it=>[it.r>=2?baseName(it).toLowerCase():'',it.r?RAR[it.r].n:'',it.atk?`урон +${it.atk}`:'',it.arm?`броня ${it.arm}`:'',it.hp?`здоровье +${it.hp}`:'',it.blk?`блок ${it.blk}%`:'',it.flee?`побег +${it.flee}%`:''].filter(Boolean).join(' · ');
 const better=(a,b)=>!b||score(a)>score(b);
 function migrate(h){
@@ -519,7 +524,7 @@ function hud(){
 function save(){S.ts=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function dialog(title,body,btns){
   $('#dT').textContent=title;$('#dT').style.textAlign='center';$('#dB').innerHTML=body;$('#dB').onclick=null;
-  $('#dK').innerHTML=btns.map((b,i)=>`<button data-i="${i}" class="${i===0?'main':''}">${b[0]}</button>`).join('');
+  $('#dK').innerHTML=btns.map((b,i)=>`<button data-i="${i}" class="${i===0?'main':''}"${b[2]?' disabled':''}>${b[0]}</button>`).join('');
   $('#dK').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('#dlg').hidden=true;btns[+b.dataset.i][1]&&btns[+b.dataset.i][1]()};
   $('#dlg').hidden=false;decor($('#dB'));$('#dK button').focus({preventScroll:true});$('#dlg .card').scrollTop=0;
 }
@@ -880,7 +885,7 @@ function showRaid(){$('#home').hidden=true;$('#view').hidden=false;$('#raidBar')
 function showHome(){tab='hub';$('#home').hidden=false;$('#view').hidden=true;$('#raidBar').hidden=true;renderHome();hud();drawCamp()}
 const SHOP=[['potion','Зелье лечения','лечит 40% здоровья',20],['food','Паёк еды','нужен для сытой вылазки',12],['oil','Фляга масла','+20 к факелу, берётся до 2 на вылазку',10],['picks','Отмычка','для запертых сундуков, берётся до 5 на вылазку',8],['ps','Зелье стремительности','30 с: шаг в 1,5 раза быстрее, побег +15%. До 2 на вылазку',30],['pm','Зелье ярости','45 с: удары на 35% сильнее. До 2 на вылазку',35]];
 let tab='hub';
-const LOCS=[['shop','Торговец','припасы и скупка'],['gear','Снаряжение','вещи и склад'],['arena','Арена','характеристики и приёмы'],['log','Летопись','ваши вылазки']];
+const LOCS=[['shop','Торговец','припасы и скупка'],['gear','Снаряжение','вещи и склад'],['smith','Кузница','разбор и улучшение'],['arena','Арена','характеристики и приёмы'],['log','Летопись','ваши вылазки']];
 function locIcon(cv,k){const c=cv.getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,cv.width,cv.height);c.scale(cv.width/100,cv.height/100);
   if(k==='shop'){c.beginPath();c.moveTo(30,40);c.quadraticCurveTo(18,88,50,88);c.quadraticCurveTo(82,88,70,40);c.closePath();c.fillStyle=grad(c,0,40,0,88,'#a87a46','#5c3d1f');c.fill();
     c.fillStyle='#5c3d1f';c.fillRect(34,32,32,9);c.strokeStyle='#d1a54c';c.lineWidth=3;c.beginPath();c.moveTo(36,41);c.lineTo(64,41);c.stroke();
@@ -888,16 +893,78 @@ function locIcon(cv,k){const c=cv.getContext('2d');c.setTransform(1,0,0,1,0,0);c
   else if(k==='gear'){c.fillStyle='#4a3a2c';c.fillRect(48,70,4,22);c.fillRect(34,90,32,4);c.save();c.translate(0,-6);gA(c,{t:2,r:0,v:2});gH(c,{t:2,r:0,v:1});c.restore()}
   else if(k==='arena'){[[-.6,'#e3e9f2'],[.6,'#e3e9f2']].forEach(([a])=>{c.save();c.translate(50,56);c.rotate(a);c.fillStyle=grad(c,-3,0,3,0,'#f4f6fa','#8a909a');c.beginPath();c.moveTo(-3,10);c.lineTo(-3,-30);c.lineTo(0,-38);c.lineTo(3,-30);c.lineTo(3,10);c.fill();c.fillStyle='#d1a54c';c.fillRect(-10,10,20,4);c.fillStyle='#4a3222';c.fillRect(-2,14,4,12);c.restore()});
     c.beginPath();c.moveTo(36,60);c.lineTo(64,60);c.lineTo(64,72);c.quadraticCurveTo(64,84,50,90);c.quadraticCurveTo(36,84,36,72);c.closePath();c.fillStyle=grad(c,36,60,64,90,'#a3262a','#5e1416');c.fill();c.strokeStyle='#d1a54c';c.lineWidth=2.5;c.stroke()}
+  else if(k==='smith'){const gl=c.createRadialGradient(50,70,2,50,70,40);gl.addColorStop(0,'rgba(255,140,50,.5)');gl.addColorStop(1,'rgba(255,140,50,0)');c.fillStyle=gl;c.fillRect(0,0,100,100);
+    c.beginPath();c.moveTo(14,50);c.lineTo(80,50);c.quadraticCurveTo(92,50,94,42);c.lineTo(80,62);c.lineTo(66,62);c.lineTo(62,72);c.lineTo(70,86);c.lineTo(30,86);c.lineTo(38,72);c.lineTo(34,62);c.lineTo(24,62);c.quadraticCurveTo(14,60,14,50);c.closePath();c.fillStyle=grad(c,0,50,0,86,'#8d96a3','#3a3f48');c.fill();c.strokeStyle='#22252b';c.lineWidth=2.5;c.stroke();c.fillStyle='rgba(255,255,255,.25)';c.fillRect(20,50,58,3);
+    c.save();c.translate(56,30);c.rotate(-.6);c.fillStyle='#6b4a2e';c.fillRect(-3,-4,6,34);c.fillStyle=grad(c,-14,-14,14,0,'#c9ced6','#5c626c');c.fillRect(-15,-14,30,12);c.restore();
+    c.fillStyle='#ffd36a';[[30,40],[38,34],[24,32],[44,42]].forEach(([x,y])=>{c.beginPath();c.arc(x,y,1.8,0,7);c.fill()})}
   else{c.fillStyle=grad(c,0,20,0,86,'#d8c8a0','#9c8a62');c.beginPath();c.roundRect(26,18,48,68,4);c.fill();c.fillStyle='#6b4a2e';c.fillRect(22,14,56,8);c.fillRect(22,82,56,8);
     c.strokeStyle='#6b5a3a';c.lineWidth=2;for(let y=32;y<76;y+=9){c.beginPath();c.moveTo(33,y);c.lineTo(67-(y%18?8:0),y);c.stroke()}ell(c,62,74,6,6,'#a3262a')}
 }
+/* ---------- кузница ---------- */
+const MATN={scale:['Окалина','#b8b2a8','чешуйки металла, осыпавшиеся при ковке'],moon:['Лунная сталь','#7fb4ff','сталь, закалённая в холодной воде глубин'],soul:['Пепел душ','#c77dff','память прежних хозяев эпических вещей'],heart:['Тлеющее сердце','#ffa23d','уголь, что не гаснет никогда']};
+const MATK=['scale','moon','soul','heart'];
+const UPCAP=[3,4,5,6],UPOPEN=4;
+const UPC=[null,{m:{scale:3},g:20,f:0},{m:{scale:5},g:40,f:0},{m:{scale:6,moon:1},g:80,f:.1},{m:{moon:4},g:150,f:.25},{m:{soul:3},g:300,f:.4,ore:3},{m:{heart:1,soul:2},g:600,f:.55,ore:4}];
+const UPK=['atk','arm','hp','blk','flee'];
+const mats=()=>{const o=S.home;if(!o.mat)o.mat={scale:0,moon:0,soul:0,heart:0};return o.mat};
+const matTxt=m=>MATK.filter(k=>m[k]).map(k=>`<span style="color:${MATN[k][1]}">${MATN[k][0]} ×${m[k]}</span>`).join(', ');
+const upCap=it=>UPCAP[it.r||0];
+const upCost=it=>UPC[(it.up||0)+1]||null;
+const canPay=c=>{const m=mats();return S.home.gold>=c.g&&MATK.every(k=>(m[k]||0)>=(c.m[k]||0))};
+function applyUp(it){if(!it.b0){it.b0={};UPK.forEach(k=>{if(it[k])it.b0[k]=it[k]})}const u=it.up||0;
+  UPK.forEach(k=>{const b=it.b0[k];if(!b)return;let v=b+Math.max(u,Math.round(b*.08*u));if(k==='blk'||k==='flee')v=Math.min(50,v);it[k]=v})}
+function salvage(it){const t=it.t||0,r=it.r||0,o={};const add=(k,n)=>{if(n>0)o[k]=(o[k]||0)+n};
+  if(r===0)add('scale',1+Math.floor(t/2));
+  else if(r===1){add('moon',1+Math.floor(t/3));if(Math.random()<.3)add('scale',R(1,2))}
+  else if(r===2){add('soul',1+Math.floor(t/3));if(Math.random()<.3)add('moon',1)}
+  else{add('heart',1);add('soul',R(1,2))}
+  add('scale',it.up||0);return o}
+const REF_G=50;
+const canReforge=it=>it&&(it.r===1||it.r===2)&&!setOf(it)&&SUF[it.sf]&&SUF[it.sf][1];
+function reforge(it){const old=SUF[it.sf][1],mul=[0,1,1.6,2][it.r],base=it.b0||it;
+  base[old]=Math.max(0,(base[old]||0)-SUFV(old,it.t||0,mul));if(!base[old])delete base[old];
+  let i;do{i=R(0,SUF.length-1)}while(!sufOk(it.type,i)||!SUF[i][1]||i===it.sf);it.sf=i;const k=SUF[i][1];
+  base[k]=(base[k]||0)+SUFV(k,it.t||0,mul);if(k==='blk'||k==='flee')base[k]=Math.min(45,base[k]);
+  if(it.b0){UPK.forEach(k=>{if(!it.b0[k])delete it[k]});applyUp(it)}
+  if(it.r===1)it.name=baseName(it)+' '+SUF[i][0];return SUF[i][0]}
+const SMITH_SAY=['Молот опускается, металл поёт.','Искры гаснут на наковальне.','Кузнец довольно хмыкает.'];
+const SMITH_FAIL=['Металл треснул по шву — работа пошла прахом, но вещь цела.','Закалка не взялась. Кузнец сплёвывает в горн.','Молот соскользнул. Материалы сгорели, вещь уцелела.'];
+function upDialog(key,back){const it=itemBy(key);if(!it)return;const o=S.home,m=mats(),u=it.up||0,cap=upCap(it),c=upCost(it);
+  const nx=JSON.parse(JSON.stringify(it));nx.up=u+1;applyUp(nx);
+  const rows=UPK.filter(k=>it[k]).map(k=>`<dt>${({atk:'Урон',arm:'Броня',hp:'Здоровье',blk:'Блок щитом',flee:'Побег'})[k]}</dt><dd>${it[k]}${u<cap&&c&&u+1<=UPOPEN?` → <b style="color:#9fe0a0">${nx[k]}</b>`:''}</dd>`).join('');
+  let st='',btn=[];
+  if(u>=cap)st=`<p class="hint" style="text-align:center">Предел для ${RAR[it.r||0].n.replace('ое','ой')} вещи: +${cap}. Сильнее эту вещь не сделать.</p>`;
+  else if(u+1>UPOPEN)st=`<p class="hint" style="text-align:center">Ступень +${u+1} требует руды. Она появится вместе с горным делом.</p>`;
+  else{const ok=canPay(c);st=`<div class="cost"><div class="ch">Ступень +${u+1}</div>${MATK.filter(k=>c.m[k]).map(k=>`<div class="${(m[k]||0)>=c.m[k]?'':'no'}"><canvas class="mi" width="44" height="44" data-mat="${k}"></canvas>${MATN[k][0]}<b>${m[k]||0} / ${c.m[k]}</b></div>`).join('')}<div class="${o.gold>=c.g?'':'no'}"><span class="mi">${I('coin')}</span>Золото<b>${o.gold} / ${c.g}</b></div><div class="risk">${c.f?`Шанс неудачи ${Math.round(c.f*100)}%: материалы и золото пропадут, вещь останется целой.`:'Без риска.'}</div></div>`;
+    btn.push([`Улучшить до +${u+1}`,()=>{if(!canPay(c))return;MATK.forEach(k=>m[k]-=(c.m[k]||0));o.gold-=c.g;const ok=Math.random()>=c.f;
+      if(ok){it.up=u+1;applyUp(it)}const h=H_();h.hp=maxHp();save();renderHome();hud();
+      dialog(ok?'Успех!':'Неудача',`<canvas class="ic" id="icb" width="192" height="192" style="width:96px;height:96px;margin:0 auto 10px;${ok?'box-shadow:0 0 28px #ffb34799;border-color:#ffb347':'filter:grayscale(.6)'}"></canvas><p style="text-align:center">${ok?`${pick(SMITH_SAY)}<br>Теперь это <b>${itemName(it)}</b>.`:pick(SMITH_FAIL)}</p>`,[['К вещи',()=>upDialog(key,back)],['Готово',back||null]]);itemIcon($('#icb'),it);if(ok)smithFx()},!ok]);}
+  if(canReforge(it))btn.push([`Перековать · 1 пепел, ${REF_G} зол.`,()=>{if((m.soul||0)<1||o.gold<REF_G)return;m.soul--;o.gold-=REF_G;const nm=reforge(it);save();renderHome();hud();dialog('Перековка',`<p style="text-align:center">Новое свойство — «${nm}». ${itemTxt(it)}.</p>`,[['Хорошо',()=>upDialog(key,back)]])},(m.soul||0)<1||o.gold<REF_G]);
+  btn.push([back?'Назад':'Закрыть',back||null]);
+  dialog(it.name,`<canvas class="ic" id="icb" width="192" height="192" style="width:84px;height:84px;margin:0 auto 8px;border-color:${RAR[it.r||0].c}"></canvas><p style="text-align:center;margin-bottom:8px">${RAR[it.r||0].n} · улучшение +${u} из ${cap}</p><dl class="sheet">${rows}</dl>${st}${canReforge(it)?`<p class="hint">Перековка заменит свойство «${SUF[it.sf][0]}» на случайное другое.</p>`:''}`,btn);
+  $('#dT').innerHTML=itemName(it);itemIcon($('#icb'),it);matIcons($('#dB'));
+}
+const salvagePreview=it=>{const t=it.t||0,r=it.r||0,o={};if(r===0)o.scale=1+Math.floor(t/2);else if(r===1)o.moon=1+Math.floor(t/3);else if(r===2)o.soul=1+Math.floor(t/3);else{o.heart=1;o.soul='1–2'}if(it.up)o.scale=(o.scale||0)+it.up;return o};
+function salvageDlg(i,back){const o=S.home,it=o.stash[i];if(!it)return;const go=()=>{if(o.stash[i]!==it)return;o.stash.splice(i,1);const got=salvage(it),m=mats();MATK.forEach(k=>m[k]+=(got[k]||0));save();renderHome();hud();floatHome(got);back&&back()};
+  if((it.r||0)>=2||it.up)dialog('Разобрать?',`<p style="text-align:center">${it.name.startsWith('«')?'Вещь '+itemName(it):'Вещь «'+itemName(it)+'»'} будет разобрана на материалы. Вернуть её будет нельзя.</p>`,[['Разобрать',go],['Отмена',back||null]]);else go()}
+function floatHome(got){const t=$('#smithMsg');if(t){t.innerHTML='Получено: '+matTxt(got);t.classList.remove('flash');void t.offsetWidth;t.classList.add('flash')}}
+function smithFx(){const c=$('#dlg .card');if(!c)return;c.classList.remove('forge');void c.offsetWidth;c.classList.add('forge')}
+function matIcon(cv,k){const c=cv.getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,cv.width,cv.height);c.scale(cv.width/100,cv.height/100);const col=MATN[k][1];
+  const gl=c.createRadialGradient(50,55,4,50,55,50);gl.addColorStop(0,col+'55');gl.addColorStop(1,col+'00');c.fillStyle=gl;c.fillRect(0,0,100,100);
+  if(k==='scale'){[[30,58,14,-.4],[56,48,16,.3],[48,70,13,.9],[70,66,11,-.2]].forEach(([x,y,r,a])=>{c.save();c.translate(x,y);c.rotate(a);c.beginPath();c.moveTo(-r,0);c.lineTo(-r*.3,-r*.7);c.lineTo(r,-r*.3);c.lineTo(r*.6,r*.6);c.lineTo(-r*.5,r*.6);c.closePath();c.fillStyle=grad(c,-r,-r,r,r,'#d8d2c8','#6e665c');c.fill();c.strokeStyle='#3a342e';c.lineWidth=2;c.stroke();c.restore()})}
+  else if(k==='moon'){c.save();c.translate(50,56);c.beginPath();c.moveTo(-34,8);c.lineTo(-22,-14);c.lineTo(30,-14);c.lineTo(36,8);c.closePath();c.fillStyle=grad(c,-34,-14,36,8,'#dbeaff','#4f7fc4');c.fill();c.beginPath();c.moveTo(-34,8);c.lineTo(36,8);c.lineTo(30,18);c.lineTo(-30,18);c.closePath();c.fillStyle='#35598f';c.fill();c.strokeStyle='#1f3558';c.lineWidth=2;c.stroke();c.fillStyle='rgba(255,255,255,.6)';c.fillRect(-18,-10,30,3);c.restore()}
+  else if(k==='soul'){c.beginPath();c.moveTo(16,80);c.quadraticCurveTo(50,30,84,80);c.closePath();c.fillStyle=grad(c,0,40,0,80,'#b58ae0','#4a2a6e');c.fill();c.fillStyle='#e9d6ff';[[42,58],[56,52],[50,66],[64,70],[36,72]].forEach(([x,y])=>{c.beginPath();c.arc(x,y,2.2,0,7);c.fill()});
+    c.strokeStyle='rgba(220,190,255,.7)';c.lineWidth=2.5;c.beginPath();c.moveTo(50,46);c.bezierCurveTo(40,36,60,28,48,16);c.stroke()}
+  else{c.beginPath();c.moveTo(50,84);c.bezierCurveTo(14,60,22,26,42,30);c.quadraticCurveTo(50,32,50,40);c.quadraticCurveTo(50,32,58,30);c.bezierCurveTo(78,26,86,60,50,84);c.fillStyle=grad(c,30,30,70,84,'#ffd27a','#c2410c');c.fill();c.strokeStyle='#5a1a06';c.lineWidth=2.5;c.stroke();
+    c.strokeStyle='#fff3c4';c.lineWidth=2;c.beginPath();c.moveTo(40,48);c.lineTo(50,60);c.lineTo(46,68);c.stroke()}}
+function matIcons(root){root.querySelectorAll('canvas[data-mat]').forEach(cv=>matIcon(cv,cv.dataset.mat))}
 function renderHome(){
   const o=S.home,h=H_(),B_=$('#homeBody');
   const ic=(it,key)=>`<canvas class="ic" width="88" height="88" data-ic="${key}" style="border-color:${RAR[it.r||0].c}"></canvas>`;
   const back=t=>`<div class="back"><button data-tab="hub">← Лагерь</button><h2>${t}</h2><span style="color:var(--gold);font-weight:700;white-space:nowrap">${o.gold} зол.</span></div>`;
   let html='';
   if(tab==='hub'){
-    const sub={shop:`${o.potions} зелий · ${o.picks||0} отмычек`,gear:o.stash.length?`на складе ${o.stash.length} ${plural(o.stash.length,'вещь','вещи','вещей')}`:'склад пуст',arena:`уровень ${h.lvl}`,log:`вылазок ${o.saved}/${o.raids}`};
+    const sub={shop:`${o.potions} зелий · ${o.picks||0} отмычек`,gear:o.stash.length?`на складе ${o.stash.length} ${plural(o.stash.length,'вещь','вещи','вещей')}`:'склад пуст',arena:`уровень ${h.lvl}`,smith:MATK.some(k=>mats()[k])?MATK.filter(k=>mats()[k]).map(k=>({scale:'окалина',moon:'сталь',soul:'пепел',heart:'сердце'})[k]+' '+mats()[k]).slice(0,3).join(' · '):'материалов нет',log:`вылазок ${o.saved}/${o.raids}`};
     html=`<div class="res mini"><div class="gd">${I('coin')}<span>Золото</span><b>${o.gold}</b></div><div>${I('food')}<span>Еда</span><b>${o.food}</b></div><div>${I('potion')}<span>Зелья</span><b>${o.potions}</b></div><div>${I('oil')}<span>Масло</span><b>${o.oil||0}</b></div><div>${I('key')}<span>Отмычки</span><b>${o.picks||0}</b></div><div>${I('chest')}<span>Вещей</span><b>${o.stash.length}</b></div></div>
     <button id="go" class="main">На вылазку${o.food?' · −1 еда':''}</button>
     <p class="hint">${o.food?'Сытым выйдете с полным здоровьем.':'Еды нет: выйдете с половиной здоровья.'} Возьмёте до 3 зелий, 5 отмычек и 2 фляг масла (факел на ${60+Math.min(2,o.oil||0)*20} шагов).${(o.gates||[]).length?` Открыты врата: ${o.gates.slice().sort((a,b)=>a-b).map(f=>f+'-й').join(', ')} этаж.`:''}</p>
@@ -913,6 +980,14 @@ function renderHome(){
     ${SLOTS.map(slot).join('')}
     ${o.stash.some(it=>better(it,h[slotOf(it.type)]))?'<button class="main" data-auto="1" style="width:100%;margin:12px 0 4px">Экипировать лучшее со склада</button>':''}
     <h2>Склад</h2>${o.stash.length?o.stash.map((it,i)=>`<div class="row">${ic(it,'s:'+i)}<div><b>${itemName(it)}</b>${better(it,h[slotOf(it.type)])?' <span class="up" title="лучше надетого">▲</span>':''}<small>${itemTxt(it)}</small></div><button data-eq="${i}">Надеть</button></div>`).join(''):'<div class="empty">Пока пусто. Вещи из рюкзака попадают сюда, когда вы возвращаетесь живым.</div>'}`;
+  }else if(tab==='smith'){const m=mats(),eq=SLOTS.filter(([k])=>h[k]).map(([k])=>['h:'+k,h[k]]),st=o.stash.map((it,i)=>['s:'+i,it]);
+    const urow=([key,it])=>{const u=it.up||0,cap=upCap(it),c=upCost(it),tx=u>=cap?'предел':u+1>UPOPEN?'нужна руда':`+${u+1}: ${MATK.filter(k=>c.m[k]).map(k=>c.m[k]+' '+MATN[k][0].toLowerCase()).join(', ')}, ${c.g} зол.`;
+      return `<div class="row">${ic(it,key)}<div><b>${itemName(it)}</b><small>${key[0]==='h'?'надето · ':''}${tx}</small></div><button data-up="${key}"${u>=cap||u+1>UPOPEN?' disabled':canPay(c)?' class="can"':''}>${I('burst')}Улучшить</button></div>`};
+    html=back('Кузница')+`<p class="hint">«Принеси, что не нужно, — разберу на материал. Принеси материал — сделаю твою вещь крепче». Неудача при улучшении сжигает материалы, но не вещь.</p>
+    <div class="mats">${MATK.map(k=>`<div title="${MATN[k][2]}"><canvas class="mi" width="60" height="60" data-mat="${k}"></canvas><span>${MATN[k][0]}</span><b style="color:${MATN[k][1]}">${m[k]||0}</b></div>`).join('')}</div>
+    <div id="smithMsg" class="smsg"></div>
+    <h2>Улучшение</h2>${[...eq,...st].length?[...eq,...st].map(urow).join(''):'<div class="empty">Нечего улучшать: ни надетых вещей, ни вещей на складе.</div>'}
+    <h2>Разбор</h2><p class="hint" style="margin-bottom:4px">Серые вещи дают окалину, синие — лунную сталь, фиолетовые — пепел душ, оранжевые — тлеющее сердце. Разбираются только вещи со склада.</p>${st.length?st.map(([key,it],i)=>{const g=Object.entries(salvagePreview(it)).map(([k,v])=>`<span style="color:${MATN[k][1]}">${v} ${MATN[k][0].toLowerCase()}</span>`).join(', ');return `<div class="row">${ic(it,key)}<div><b>${itemName(it)}</b><small>даст: ${g} · или продать за ${itemVal(it)} зол.</small></div><button data-salv="${i}">Разобрать</button></div>`}).join(''):'<div class="empty">Склад пуст. Разбирать нечего.</div>'}`;
   }else if(tab==='arena'){
     html=back('Арена')+`<p class="hint">Здесь вы вкладываете очки, полученные за уровни. Каждый уровень даёт 3 очка.</p>
     ${ptsBox(h)}
@@ -927,7 +1002,7 @@ function renderHome(){
     <button data-new="1" style="width:100%">Начать игру заново</button>`;
   }
   B_.innerHTML=html;
-  perkIcons(B_);decor(B_);B_.querySelectorAll('canvas[data-ic]').forEach(cv=>{const[a,b]=cv.dataset.ic.split(':');itemIcon(cv,a==='h'?h[b]:o.stash[+b])});
+  perkIcons(B_);decor(B_);matIcons(B_);B_.querySelectorAll('canvas[data-ic]').forEach(cv=>{const[a,b]=cv.dataset.ic.split(':');itemIcon(cv,a==='h'?h[b]:o.stash[+b])});
   B_.querySelectorAll('canvas[data-loc]').forEach(cv=>locIcon(cv,cv.dataset.loc));
   const sp=$('#shp');if(sp)portrait(sp,'hero');
 }
@@ -937,6 +1012,8 @@ $('#home').addEventListener('click',e=>{
   if(t.id==='go')return raidMenu();
   if(d.tab){tab=d.tab;renderHome();$('#home').scrollTop=tab==='hub'?0:$('#camp').offsetHeight;return}
   if(d.perk)return perkDialog();
+  if(d.up)return upDialog(d.up,()=>{});
+  if(d.salv!==undefined)return salvageDlg(+d.salv);
   if(d.new)return dialog('Начать с нуля?','<p>Герой, убежище и склад будут стёрты.</p>',[['Да, с нуля',()=>{tab='hub';newRun()}],['Отмена']]);
   if(d.st){if(!h.pts)return;h[d.st]++;h.pts--}
   else if(d.auto){const got=[];SLOTS.forEach(([k,t])=>{let bi=-1;o.stash.forEach((it,i)=>{if(it.type===t&&better(it,bi<0?h[k]:o.stash[bi]))bi=i});if(bi>=0){const it=o.stash.splice(bi,1)[0];if(h[k])o.stash.push(h[k]);h[k]=it;got.push(it.name)}});if(got.length)setTimeout(()=>dialog('Герой экипирован',`<p>Надето: ${got.join(', ')}. Прежние вещи убраны на склад.</p>`,[['Отлично']]),0)}
@@ -1033,7 +1110,7 @@ const IC={
  dot:'<path d="M12 7l5 5-5 5-5-5z"/>'};
 const I=(n,c='')=>`<svg class="i ${c}" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${IC[n]||IC.dot}</svg>`;
 const DTI=[['Уровень','star'],['Урон','sword'],['Крит','target'],['Здоровье','heart'],['Броня','armor'],['Блок','shield'],['Побег','boot'],['Приёмы','scroll'],['Побеждено','skull'],['Рюкзак','chest'],['Отмычки','key'],['Алтарь','flame'],['Мастерство','swords'],['Цена','coin'],['Нрав','eye'],['Удар','sword'],['Скорость','wind'],['Прогноз','swords'],['Пришелец','star'],['Босс','crown'],['Элита','crown'],['Вылаз','map'],['Вернул','map'],['Погиб','skull'],['Глубже','star'],['Лучш','star'],['Золот','coin'],['Вещ','chest']];
-const H2I={'Скупка':'coin','Склад':'chest','Таланты':'star','Мастерство':'swords','Приёмы':'scroll','Добыча':'chest'};
+const H2I={'Улучшение':'burst','Разбор':'gem','Скупка':'coin','Склад':'chest','Таланты':'star','Мастерство':'swords','Приёмы':'scroll','Добыча':'chest'};
 function decor(root){if(!root)return;
   root.querySelectorAll('dl.sheet dt').forEach(dt=>{if(dt.querySelector('.i'))return;const t=dt.textContent.trim(),m=DTI.find(([k])=>t.startsWith(k));dt.insertAdjacentHTML('afterbegin',I(m?m[1]:'dot','dt'))});
   root.querySelectorAll('h2').forEach(h=>{if(h.querySelector('.i')||h.closest('.back'))return;const n=H2I[h.textContent.trim()];if(n)h.insertAdjacentHTML('afterbegin',I(n,'h2i'))})}
@@ -1125,6 +1202,7 @@ function itemCard(key,back){
   if(key[0]==='g'){const n=+key.split(':')[1],o=S.obj[n],near=Math.hypot(S.hx-(n%W+.5),S.hy-(((n/W)|0)+.5))<=2.6;
     if(near){btn.push(['Надеть',()=>{if(S.obj[n]!==o)return;S.obj[n]=null;const old=maxHp();if(h[sl])S.bag.items.push(h[sl]);h[sl]=it;h.hp=Math.min(maxHp(),h.hp+Math.max(0,maxHp()-old));floatTxt('Надето: '+it.name,RAR[it.r||0].c);save();hud()}],['В рюкзак',()=>{if(S.obj[n]!==o)return;S.obj[n]=null;grantLoot(o.L)}],['Оставить']);dialog(it.name,body+'',btn);$('#dT').innerHTML=itemName(it);itemIcon($('#icb'),it);return}
     else{btn.push(['Закрыть']);dialog(it.name,body+'<p style="text-align:center;color:var(--dim)">Подойдите ближе, чтобы взять.</p>',btn);$('#dT').innerHTML=itemName(it);itemIcon($('#icb'),it);return}}
+  if(key[0]==='s'&&!inRaid()){const i=+key.split(':')[1];btn.push(['Кузница',()=>upDialog(key)],['Разобрать',()=>salvageDlg(i)])}
   if(worn&&inRaid())btn.push(['Снять в рюкзак',()=>{S.bag.items.push(it);h[sl]=null;h.hp=Math.min(h.hp,maxHp());save();hud();back&&back()}]);
   btn.push([back?'Назад':'Закрыть',back||null]);
   dialog(it.name,body,btn);$('#dT').innerHTML=itemName(it);$('#dT').style.textAlign='center';itemIcon($('#icb'),it);
@@ -1229,7 +1307,8 @@ function itemIcon(cv,it){if(!it)return;const c=cv.getContext('2d');c.setTransfor
   const b=itemBox(it),k=Math.min(2.2,80/Math.max(b[2],b[3]));const rr=it.r||0;if(rr){const col=RAR[rr].c,g=c.createRadialGradient(50,50,4,50,50,62);g.addColorStop(0,col+(rr>=2?'55':'33'));g.addColorStop(1,col+'00');c.fillStyle=g;c.fillRect(0,0,100,100);
     if(rr>=3){c.save();c.translate(50,50);c.fillStyle=col+'22';for(let i=0;i<8;i++){c.rotate(Math.PI/4);c.beginPath();c.moveTo(-3,0);c.lineTo(0,-50);c.lineTo(3,0);c.fill()}c.restore()}
     if(rr>=2){c.fillStyle=col;for(let i=0;i<(rr>=3?7:4);i++){const x=8+sr(it,i+5)*84,y=8+sr(it,i+20)*84,z=1+sr(it,i+40)*1.6;c.beginPath();c.moveTo(x,y-z*2);c.lineTo(x+z*.5,y-z*.5);c.lineTo(x+z*2,y);c.lineTo(x+z*.5,y+z*.5);c.lineTo(x,y+z*2);c.lineTo(x-z*.5,y+z*.5);c.lineTo(x-z*2,y);c.lineTo(x-z*.5,y-z*.5);c.closePath();c.fill()}}}
-  c.save();c.translate(50,50);c.scale(k,k);c.translate(-(b[0]+b[2]/2),-(b[1]+b[3]/2));GD[it.type](c,it);c.restore()}
+  c.save();c.translate(50,50);c.scale(k,k);c.translate(-(b[0]+b[2]/2),-(b[1]+b[3]/2));GD[it.type](c,it);c.restore();
+  if(it.up){c.font='800 22px Cinzel,serif';c.textAlign='right';c.lineWidth=4;c.strokeStyle='#000';c.strokeText('+'+it.up,95,95);c.fillStyle=it.up>=4?'#ffb347':'#ffe9a8';c.fillText('+'+it.up,95,95)}}
 const heroSig=()=>{const h=S&&S.hero;return h?SLOTS.map(([k])=>h[k]?h[k].type+h[k].t+h[k].r+h[k].v+(h[k].r?'.'+h[k].s:''):'-').join(''):'0'};
 const ART={
   floor(c,v){
@@ -1634,7 +1713,7 @@ function drawTitle(ts){
 }
 $('#tbtn').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;const k=b.dataset.t;
   if(k==='play'){$('#title').hidden=true;if(!inRaid())drawCamp();else snap=true}
-  else if(k==='rules')dialog('Как играть',`<ul class="rules"><li><b>Убежище.</b> Отсюда вы уходите на вылазки. Каждая стоит 1 паёк еды: без еды выйдете с половиной здоровья.</li><li><b>Движение.</b> Положите палец на экран и ведите в любую сторону — герой идёт свободно, пока палец на экране (на компьютере — стрелки или WASD). Туман рассеивается по мере пути.</li><li><b>Факел.</b> Каждый шаг сжигает масло. Когда свет гаснет, из тьмы выходят твари.</li><li><b>Монстры.</b> Заметив вас, трусливые держатся в стороне, а агрессивные бросаются в погоню. Тапните по врагу, чтобы оценить его. Иногда на этаж забредает <b>пришелец из глубин</b> (фиолетовый круг): он намного сильнее остальных — бегите или рискните ради хорошей вещи.</li><li><b>Сундуки.</b> Запертые открываются отмычкой или силой — внутри редкие вещи. Сундуки видно даже в полутени тумана.</li><li><b>Лестница вниз</b> ведёт на следующий, более опасный этаж. Она в самой дальней части этажа, а её голубой свет пробивается сквозь туман.</li><li><b>Ловушки</b> спрятаны в полу. Если заметите — обойдите или обезвредьте. Сработала — успейте тапнуть, когда кольцо совпадёт с кругом. Ловушка не убивает, но ранит.</li><li><b>Мимики</b> притворяются сундуками. Присмотритесь: у них видны зубы.</li><li><b>Алтари</b> дают благословение за кровь или наудачу за молитву.</li><li><b>Жаровни.</b> Их свет виден издалека. Шагните к жаровне, чтобы подлить огня в факел (+35), — каждая горит один раз.</li><li><b>Снаряжение.</b> Оружие, щит, шлем, доспех и обувь видны прямо на герое. Редкость: обычное, редкое, эпическое и уникальное.</li><li><b>Сеты.</b> Редкие вещи «забытого легиона», «из глубин» и «павшего рыцаря» (их имена зелёные) собираются в комплекты. Чем больше вещей одного сета надето — от 2 до 5, — тем сильнее бонус. Сами по себе они слабее обычных редких вещей.</li><li><b>Выход.</b> Добыча ваша, только если донесёте её до выхода на поверхность. Погибнете — потеряете всё, что несли и что было надето. Уровень остаётся.</li><li><b>Рост героя.</b> За уровень — 3 очка характеристик. Каждые 3 уровня — талант на выбор. Победы оружием одного вида растят мастерство и открывают его особое свойство. Всё это смотрите на Арене.</li><li><b>Глубина.</b> Чем ниже этаж, тем сильнее враги и богаче добыча. Каждый 5-й этаж охраняет Страж глубин. Победа над ним открывает Врата глубин: следующие вылазки можно начинать сразу ниже.</li><li><b>Метка на враге</b> показывает его силу относительно вас: серая — ничтожный (награды почти нет), зелёная — лёгкий, жёлтая — по силам, оранжевая — опасный, красная с черепом — смертельно опасный.</li></ul>`,[['Понятно']]);
+  else if(k==='rules')dialog('Как играть',`<ul class="rules"><li><b>Убежище.</b> Отсюда вы уходите на вылазки. Каждая стоит 1 паёк еды: без еды выйдете с половиной здоровья.</li><li><b>Движение.</b> Положите палец на экран и ведите в любую сторону — герой идёт свободно, пока палец на экране (на компьютере — стрелки или WASD). Туман рассеивается по мере пути.</li><li><b>Факел.</b> Каждый шаг сжигает масло. Когда свет гаснет, из тьмы выходят твари.</li><li><b>Монстры.</b> Заметив вас, трусливые держатся в стороне, а агрессивные бросаются в погоню. Тапните по врагу, чтобы оценить его. Иногда на этаж забредает <b>пришелец из глубин</b> (фиолетовый круг): он намного сильнее остальных — бегите или рискните ради хорошей вещи.</li><li><b>Сундуки.</b> Запертые открываются отмычкой или силой — внутри редкие вещи. Сундуки видно даже в полутени тумана.</li><li><b>Лестница вниз</b> ведёт на следующий, более опасный этаж. Она в самой дальней части этажа, а её голубой свет пробивается сквозь туман.</li><li><b>Ловушки</b> спрятаны в полу. Если заметите — обойдите или обезвредьте. Сработала — успейте тапнуть, когда кольцо совпадёт с кругом. Ловушка не убивает, но ранит.</li><li><b>Мимики</b> притворяются сундуками. Присмотритесь: у них видны зубы.</li><li><b>Алтари</b> дают благословение за кровь или наудачу за молитву.</li><li><b>Жаровни.</b> Их свет виден издалека. Шагните к жаровне, чтобы подлить огня в факел (+35), — каждая горит один раз.</li><li><b>Снаряжение.</b> Оружие, щит, шлем, доспех и обувь видны прямо на герое. Редкость: обычное, редкое, эпическое и уникальное.</li><li><b>Кузница.</b> Ненужные вещи со склада можно разобрать на материалы: серые дают окалину, синие — лунную сталь, фиолетовые — пепел душ, оранжевые — тлеющее сердце. Из материалов кузнец улучшает вещи до +4 (позже, с рудой, до +6). Чем выше ступень, тем больше шанс неудачи — тогда сгорают материалы, но не вещь.</li><li><b>Сеты.</b> Редкие вещи «забытого легиона», «из глубин» и «павшего рыцаря» (их имена зелёные) собираются в комплекты. Чем больше вещей одного сета надето — от 2 до 5, — тем сильнее бонус. Сами по себе они слабее обычных редких вещей.</li><li><b>Выход.</b> Добыча ваша, только если донесёте её до выхода на поверхность. Погибнете — потеряете всё, что несли и что было надето. Уровень остаётся.</li><li><b>Рост героя.</b> За уровень — 3 очка характеристик. Каждые 3 уровня — талант на выбор. Победы оружием одного вида растят мастерство и открывают его особое свойство. Всё это смотрите на Арене.</li><li><b>Глубина.</b> Чем ниже этаж, тем сильнее враги и богаче добыча. Каждый 5-й этаж охраняет Страж глубин. Победа над ним открывает Врата глубин: следующие вылазки можно начинать сразу ниже.</li><li><b>Метка на враге</b> показывает его силу относительно вас: серая — ничтожный (награды почти нет), зелёная — лёгкий, жёлтая — по силам, оранжевая — опасный, красная с черепом — смертельно опасный.</li></ul>`,[['Понятно']]);
   else if(k==='new')dialog('Начать с нуля?','<p>Герой, убежище и склад будут стёрты.</p>',[['Да, с нуля',()=>{newRun();$('#title').hidden=true}],['Отмена']]);
 };
 function start(data){
@@ -1651,7 +1730,7 @@ function start(data){
   if(inRaid()&&S.t)snap=true;else title();
   requestAnimationFrame(frame);
 }
-if(location.hash==="#test")window.__ash={portrait,S:()=>S,maxHp,armorPts,blk,SP,baseName,SUF,makeItem,fight,win,ambush,showHome,gear,enterFloor,go,perkDialog,P:()=>P,F:()=>F};
+if(location.hash==="#test")window.__ash={portrait,S:()=>S,salvage,applyUp,upDialog,salvageDlg,reforge,canReforge,maxHp,armorPts,blk,SP,baseName,SUF,makeItem,fight,win,ambush,showHome,gear,enterFloor,go,perkDialog,P:()=>P,F:()=>F};
 window.claude?.hot?.snapshot?.(()=>S);
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
