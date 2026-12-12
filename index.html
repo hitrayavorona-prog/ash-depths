@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Пепельные глубины</title>
-<meta name="claude:search" content="Пошаговая extraction-игра в тёмном фэнтези с факелом, который гаснет с каждым шагом, элитными монстрами, редкой добычей и боссом каждые пять этажей: из убежища у костра герой уходит на вылазки в один из случайных биомов (крипта, затопленные пещеры, топи, огненные недра) с экраном загрузки, шагая по одной клетке в четыре стороны, открывает карту, скрытую туманом, собирает золото, еду, зелья и снаряжение, замечает монстров на соседних клетках; трусливые держатся в стороне, агрессивные бросаются в погоню с красной вспышкой и восклицательным знаком, иногда толпой, и тогда бой идёт с ними по очереди; и должен донести добычу до выхода, иначе потеряет её. В убежище есть склад, снаряжение и торговец. Бой пошаговый: удар и приёмы, которые открываются с уровнями; урон зависит от характеристик и снаряжения, каждый раунд виден в логе. Запертые сундуки вскрываются мини-игрой с отмычками или силой. Титульный экран с порталом и правилами. Пять слотов снаряжения (оружие, щит, шлем, доспех, обувь) процедурно рисуются прямо на герое, от потёртых до теневых и уникальных вещей; жаровни, видимые сквозь туман, подливают огня в факел; монстры роняют масло, зелья, отмычки, вещи и запертые сундуки. Рогалик, dungeon crawler, мобильная RPG для Telegram Mini App.">
+<meta name="claude:search" content="Пошаговая extraction-игра в тёмном фэнтези с факелом, который гаснет с каждым шагом, элитными монстрами, редкой добычей и боссом каждые пять этажей: из убежища у костра герой уходит на вылазки в один из случайных биомов (крипта, затопленные пещеры, топи, огненные недра) с экраном загрузки, шагая по одной клетке в четыре стороны, открывает карту, скрытую туманом, собирает золото, еду, зелья и снаряжение, замечает монстров на соседних клетках; трусливые держатся в стороне, агрессивные бросаются в погоню с красной вспышкой и восклицательным знаком, иногда толпой, и тогда бой идёт с ними по очереди; и должен донести добычу до выхода, иначе потеряет её. В лагере есть локации: торговец, снаряжение со складом, арена для прокачки и летопись. Бой пошаговый: удар и приёмы, которые открываются с уровнями; урон зависит от характеристик и снаряжения, каждый раунд виден в логе. Запертые сундуки вскрываются мини-игрой с отмычками или силой. Титульный экран с порталом и правилами. Пять слотов снаряжения (оружие, щит, шлем, доспех, обувь) процедурно рисуются прямо на герое, от потёртых до теневых и уникальных вещей; жаровни, видимые сквозь туман, подливают огня в факел; монстры роняют масло, зелья, отмычки, вещи и запертые сундуки. Рогалик, dungeon crawler, мобильная RPG для Telegram Mini App.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800&family=Alegreya+Sans:wght@400;500;700&display=swap" rel="stylesheet">
@@ -124,6 +124,16 @@ button.main{background:linear-gradient(#c8312b,#8f1f1a);border-color:#e2483f;fon
 .bag{color:var(--gold);font-weight:700}
 .ic{flex:none!important;width:44px;height:44px;display:block;border:1px solid var(--line);border-radius:8px;background:radial-gradient(circle at 50% 55%,#2e2833,#121014 75%)}
 .up{color:#9fe0a0;font-weight:700}
+.locs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 8px}
+.loc{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 8px 10px;min-height:0;text-align:center;background:linear-gradient(#262028,#19151c);border-radius:12px}
+.loc canvas{width:60px;height:60px;display:block;margin-bottom:4px}
+.loc b{font:700 16px Cinzel,Georgia,serif;color:var(--ink)}
+.loc small{font-weight:500;font-size:13px;color:var(--dim);line-height:1.2}
+.loc .bdg{position:absolute;top:8px;right:8px;background:var(--red);color:#fff;font-size:12px;font-weight:700;border-radius:10px;padding:1px 7px}
+.back{display:flex;align-items:center;gap:10px;margin:0 0 6px}
+.back button{min-height:40px;padding:0 12px;font-size:14px}
+.back h2{margin:0!important;flex:1}
+.res.mini{grid-template-columns:repeat(3,minmax(0,1fr))}.res.mini div{padding:6px 10px}.res.mini b{font-size:18px}
 .slots{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:0 0 12px}
 .slots button{padding:4px 2px 2px;min-height:0;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;font-weight:500;color:var(--dim);background:none;border:0}
 .slots .ic{width:52px;height:52px}
@@ -666,32 +676,69 @@ function die(){
   fui();hud();
 }
 function showRaid(){$('#home').hidden=true;$('#view').hidden=false;$('#raidBar').hidden=false;resize()}
-function showHome(){$('#home').hidden=false;$('#view').hidden=true;$('#raidBar').hidden=true;renderHome();hud();drawCamp()}
+function showHome(){tab='hub';$('#home').hidden=false;$('#view').hidden=true;$('#raidBar').hidden=true;renderHome();hud();drawCamp()}
 const SHOP=[['potion','Зелье лечения','лечит 40% здоровья',20],['food','Паёк еды','нужен для сытой вылазки',12],['oil','Фляга масла','+20 к факелу, берётся до 2 на вылазку',10],['picks','Отмычка','для запертых сундуков, берётся до 5 на вылазку',8]];
+let tab='hub';
+const LOCS=[['shop','Торговец','припасы и скупка'],['gear','Снаряжение','вещи и склад'],['arena','Арена','характеристики и приёмы'],['log','Летопись','ваши вылазки']];
+function locIcon(cv,k){const c=cv.getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,cv.width,cv.height);c.scale(cv.width/100,cv.height/100);
+  if(k==='shop'){c.beginPath();c.moveTo(30,40);c.quadraticCurveTo(18,88,50,88);c.quadraticCurveTo(82,88,70,40);c.closePath();c.fillStyle=grad(c,0,40,0,88,'#a87a46','#5c3d1f');c.fill();
+    c.fillStyle='#5c3d1f';c.fillRect(34,32,32,9);c.strokeStyle='#d1a54c';c.lineWidth=3;c.beginPath();c.moveTo(36,41);c.lineTo(64,41);c.stroke();
+    for(const[x,y]of[[22,80],[78,82],[70,74]]){ell(c,x,y,9,4,'#9a7420');ell(c,x,y-2,9,4,'#ffd36a')}c.fillStyle='#ffd36a';c.font='800 22px Cinzel,serif';c.textAlign='center';c.fillText('¤',50,72)}
+  else if(k==='gear'){c.fillStyle='#4a3a2c';c.fillRect(48,70,4,22);c.fillRect(34,90,32,4);c.save();c.translate(0,-6);gA(c,{t:2,r:0,v:2});gH(c,{t:2,r:0,v:1});c.restore()}
+  else if(k==='arena'){[[-.6,'#e3e9f2'],[.6,'#e3e9f2']].forEach(([a])=>{c.save();c.translate(50,56);c.rotate(a);c.fillStyle=grad(c,-3,0,3,0,'#f4f6fa','#8a909a');c.beginPath();c.moveTo(-3,10);c.lineTo(-3,-30);c.lineTo(0,-38);c.lineTo(3,-30);c.lineTo(3,10);c.fill();c.fillStyle='#d1a54c';c.fillRect(-10,10,20,4);c.fillStyle='#4a3222';c.fillRect(-2,14,4,12);c.restore()});
+    c.beginPath();c.moveTo(36,60);c.lineTo(64,60);c.lineTo(64,72);c.quadraticCurveTo(64,84,50,90);c.quadraticCurveTo(36,84,36,72);c.closePath();c.fillStyle=grad(c,36,60,64,90,'#a3262a','#5e1416');c.fill();c.strokeStyle='#d1a54c';c.lineWidth=2.5;c.stroke()}
+  else{c.fillStyle=grad(c,0,20,0,86,'#d8c8a0','#9c8a62');c.beginPath();c.roundRect(26,18,48,68,4);c.fill();c.fillStyle='#6b4a2e';c.fillRect(22,14,56,8);c.fillRect(22,82,56,8);
+    c.strokeStyle='#6b5a3a';c.lineWidth=2;for(let y=32;y<76;y+=9){c.beginPath();c.moveTo(33,y);c.lineTo(67-(y%18?8:0),y);c.stroke()}ell(c,62,74,6,6,'#a3262a')}
+}
 function renderHome(){
-  const o=S.home,h=H_();
+  const o=S.home,h=H_(),B_=$('#homeBody');
   const ic=(it,key)=>`<canvas class="ic" width="88" height="88" data-ic="${key}" style="border-color:${RAR[it.r||0].c}"></canvas>`;
-  const slot=([k,t,n,empty])=>`<div class="row">${h[k]?ic(h[k],'h:'+k):'<span class="ic"></span>'}<div><b>${n}: ${h[k]?itemName(h[k]):empty}</b><small>${h[k]?itemTxt(h[k]):'ничего не надето'}</small></div>${h[k]?`<button data-unequip="${k}">Снять</button>`:''}</div>`;
-  $('#homeBody').innerHTML=`
-  <div class="res"><div class="gd"><span>Золото</span><b>${o.gold}</b></div><div><span>Еда</span><b>${o.food}</b></div><div><span>Зелья</span><b>${o.potions}</b></div><div><span>Масло</span><b>${o.oil||0}</b></div><div><span>Отмычки</span><b>${o.picks||0}</b></div><div><span>Вылазки</span><b>${o.saved}/${o.raids}</b></div></div>
-  <button id="go" class="main">На вылазку${o.food?' · −1 еда':''}</button>
-  <p class="hint">${o.food?'Сытым вы выходите с полным здоровьем.':'Еды нет: выйдете голодным, с половиной здоровья.'} С собой возьмёте до 3 зелий, до 5 отмычек и до 2 фляг масла: факел горит ${60+Math.min(2,o.oil||0)*20} шагов. Если погибнете, потеряете всё, что несёте и что надето.${o.best?` Глубже всего вы были на ${o.best}-м этаже.`:''}</p>
-  <h2>Снаряжение</h2>${SLOTS.map(slot).join('')}
-  <h2>Склад</h2>${o.stash.length?o.stash.map((it,i)=>`<div class="row">${ic(it,'s:'+i)}<div><b>${itemName(it)}</b>${better(it,h[slotOf(it.type)])?' <span class="up" title="лучше надетого">▲</span>':''}<small>${itemTxt(it)}</small></div><button data-eq="${i}">Надеть</button><button data-sell="${i}">Продать · ${itemVal(it)}</button></div>`).join(''):'<div class="empty">Пока пусто. Вещи из рюкзака попадают сюда, когда вы возвращаетесь живым.</div>'}
-  <h2>Торговец</h2>${SHOP.map(([k,n,d,p])=>`<div class="row"><div><b>${n}</b><small>${d}</small></div><button data-buy="${k}"${o.gold<p?' disabled':''}>Купить · ${p}</button></div>`).join('')}
-  <h2>Герой</h2><div class="row"><div><b>Уровень ${h.lvl}</b><small>Урон ${atkMin()}–${atkMax()}, броня ${armorPts()}, здоровье ${maxHp()}</small></div><button id="homeMe">${h.pts?`Прокачка +${h.pts}`:'Подробнее'}</button></div>`;
-  $('#homeBody').querySelectorAll('canvas[data-ic]').forEach(cv=>{const[a,b]=cv.dataset.ic.split(':');itemIcon(cv,a==='h'?h[b]:o.stash[+b])});
+  const back=t=>`<div class="back"><button data-tab="hub">← Лагерь</button><h2>${t}</h2><span style="color:var(--gold);font-weight:700;white-space:nowrap">${o.gold} зол.</span></div>`;
+  let html='';
+  if(tab==='hub'){
+    const sub={shop:`${o.potions} зелий · ${o.picks||0} отмычек`,gear:o.stash.length?`на складе ${o.stash.length} ${plural(o.stash.length,'вещь','вещи','вещей')}`:'склад пуст',arena:`уровень ${h.lvl}`,log:`вылазок ${o.saved}/${o.raids}`};
+    html=`<div class="res mini"><div class="gd"><span>Золото</span><b>${o.gold}</b></div><div><span>Еда</span><b>${o.food}</b></div><div><span>Зелья</span><b>${o.potions}</b></div><div><span>Масло</span><b>${o.oil||0}</b></div><div><span>Отмычки</span><b>${o.picks||0}</b></div><div><span>Вещей</span><b>${o.stash.length}</b></div></div>
+    <button id="go" class="main">На вылазку${o.food?' · −1 еда':''}</button>
+    <p class="hint">${o.food?'Сытым выйдете с полным здоровьем.':'Еды нет: выйдете с половиной здоровья.'} Возьмёте до 3 зелий, 5 отмычек и 2 фляг масла (факел на ${60+Math.min(2,o.oil||0)*20} шагов).</p>
+    <div class="locs">${LOCS.map(([k,n])=>`<button class="loc" data-tab="${k}"><canvas width="120" height="120" data-loc="${k}"></canvas><b>${n}</b><small>${sub[k]}</small>${k==='arena'&&h.pts?`<span class="bdg">+${h.pts}</span>`:k==='gear'&&o.stash.some(it=>better(it,h[slotOf(it.type)]))?'<span class="bdg" style="background:#3c8a4a">▲</span>':''}</button>`).join('')}</div>`;
+  }else if(tab==='shop'){
+    html=back('Торговец')+`<p class="hint">«Припасы для тех, кто спускается во тьму. Добычу тоже возьму — по честной цене».</p>
+    ${SHOP.map(([k,n,d,p])=>`<div class="row"><div><b>${n}</b> <span style="color:var(--dim)">(есть ${k==='potion'?o.potions:k==='food'?o.food:k==='oil'?(o.oil||0):(o.picks||0)})</span><small>${d}</small></div><button data-buy="${k}"${o.gold<p?' disabled':''}>Купить · ${p}</button></div>`).join('')}
+    <h2>Скупка</h2>${o.stash.length?o.stash.map((it,i)=>`<div class="row">${ic(it,'s:'+i)}<div><b>${itemName(it)}</b><small>${itemTxt(it)}</small></div><button data-sell="${i}">Продать · ${itemVal(it)}</button></div>`).join(''):'<div class="empty">Продавать нечего: склад пуст.</div>'}`;
+  }else if(tab==='gear'){
+    const slot=([k,t,n,empty])=>`<div class="row">${h[k]?ic(h[k],'h:'+k):'<span class="ic"></span>'}<div><b>${n}: ${h[k]?itemName(h[k]):empty}</b><small>${h[k]?itemTxt(h[k]):'ничего не надето'}</small></div>${h[k]?`<button data-unequip="${k}">Снять</button>`:''}</div>`;
+    html=back('Снаряжение')+`<canvas id="shp" width="192" height="192" style="width:110px;height:110px;display:block;margin:0 auto 6px;border-radius:50%;border:1px solid var(--line);background:radial-gradient(circle at 50% 60%,#2e2833,#141116 70%)"></canvas>
+    <p class="hint" style="text-align:center;margin-bottom:8px">Урон ${atkMin()}–${atkMax()} · броня ${armorPts()} · здоровье ${maxHp()}${gsum('blk')?` · блок ${gsum('blk')}%`:''}${gsum('flee')?` · побег +${gsum('flee')}%`:''}</p>
+    ${SLOTS.map(slot).join('')}
+    <h2>Склад</h2>${o.stash.length?o.stash.map((it,i)=>`<div class="row">${ic(it,'s:'+i)}<div><b>${itemName(it)}</b>${better(it,h[slotOf(it.type)])?' <span class="up" title="лучше надетого">▲</span>':''}<small>${itemTxt(it)}</small></div><button data-eq="${i}">Надеть</button></div>`).join(''):'<div class="empty">Пока пусто. Вещи из рюкзака попадают сюда, когда вы возвращаетесь живым.</div>'}`;
+  }else if(tab==='arena'){
+    html=back('Арена')+`<p class="hint">Здесь вы вкладываете очки, полученные за уровни. Каждый уровень даёт 3 очка.</p>
+    ${h.pts?`<p class="pts" style="color:var(--gold);font-weight:700">Свободных очков: ${h.pts}</p>`:''}
+    ${STATS.map(([k,n,d])=>`<div class="st"><span><b style="font-size:16px;color:var(--ink)">${n}</b> · ${d}</span><b>${h[k]}</b><button data-st="${k}" aria-label="Повысить: ${n}"${h.pts?'':' disabled'}>+</button></div>`).join('')}
+    <dl class="sheet" style="margin-top:12px"><dt>Уровень</dt><dd>${h.lvl} (опыт ${h.xp} / ${need(h.lvl)})</dd><dt>Урон</dt><dd>${atkMin()}–${atkMax()}</dd><dt>Крит / уклонение</dt><dd>${Math.round(crit()*100)}% / ${Math.round(dodge()*100)}%</dd><dt>Здоровье</dt><dd>${maxHp()}</dd></dl>
+    <h2>Приёмы</h2>${SKILLS.map(k=>`<div class="row"><div><b style="${h.lvl<k.lvl?'opacity:.5':''}">${k.name}</b><small>${k.info} · перезарядка ${k.cd} ${plural(k.cd,'ход','хода','ходов')}${h.lvl<k.lvl?` · откроется на ${k.lvl}-м уровне`:''}</small></div></div>`).join('')}`;
+  }else{
+    html=back('Летопись')+`<dl class="sheet"><dt>Вылазок начато</dt><dd>${o.raids}</dd><dt>Вернулись живым</dt><dd>${o.saved}</dd><dt>Погибли</dt><dd>${o.lost}</dd><dt>Самый глубокий этаж</dt><dd>${o.best||'—'}</dd><dt>Врагов повержено</dt><dd>${h.kills}</dd><dt>Уровень героя</dt><dd>${h.lvl}</dd></dl>
+    <p class="hint">Здесь будут записаны ваши подвиги. Когда появятся другие игроки, летопись станет таблицей лучших.</p>
+    <button data-new="1" style="width:100%">Начать игру заново</button>`;
+  }
+  B_.innerHTML=html;
+  B_.querySelectorAll('canvas[data-ic]').forEach(cv=>{const[a,b]=cv.dataset.ic.split(':');itemIcon(cv,a==='h'?h[b]:o.stash[+b])});
+  B_.querySelectorAll('canvas[data-loc]').forEach(cv=>locIcon(cv,cv.dataset.loc));
+  const sp=$('#shp');if(sp)portrait(sp,'hero');
 }
 $('#home').addEventListener('click',e=>{
-  const icn=e.target.closest('canvas[data-ic]');if(icn&&S)return itemCard(icn.dataset.ic.replace(/^h:/,'h:'));
+  const icn=e.target.closest('canvas[data-ic]');if(icn&&S)return itemCard(icn.dataset.ic);
   const t=e.target.closest('button');if(!t||!S)return;const o=S.home,h=H_(),d=t.dataset;
   if(t.id==='go')return startRaid();
-  if(t.id==='homeMe')return sheet();
-  if(d.unequip){o.stash.push(h[d.unequip]);h[d.unequip]=null}
+  if(d.tab){tab=d.tab;renderHome();$('#home').scrollTop=tab==='hub'?0:$('#camp').offsetHeight;return}
+  if(d.new)return dialog('Начать с нуля?','<p>Герой, убежище и склад будут стёрты.</p>',[['Да, с нуля',()=>{tab='hub';newRun()}],['Отмена']]);
+  if(d.st){if(!h.pts)return;h[d.st]++;h.pts--}
+  else if(d.unequip){o.stash.push(h[d.unequip]);h[d.unequip]=null}
   else if(d.eq!==undefined){const it=o.stash.splice(+d.eq,1)[0],k=slotOf(it.type);if(h[k])o.stash.push(h[k]);h[k]=it}
   else if(d.sell!==undefined){const it=o.stash.splice(+d.sell,1)[0];o.gold+=itemVal(it)}
   else if(d.buy){const p=SHOP.find(x=>x[0]===d.buy);if(o.gold<p[3])return;o.gold-=p[3];if(d.buy==='potion')o.potions++;else if(d.buy==='oil')o.oil=(o.oil||0)+1;else if(d.buy==='picks')o.picks=(o.picks||0)+1;else o.food++}
-  h.hp=maxHp();save();renderHome();hud();
+  h.hp=maxHp();save();renderHome();hud();drawCamp();
 });
 function drawCamp(ts){
   const c=$('#camp');if($('#home').hidden)return;
