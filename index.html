@@ -45,7 +45,8 @@ label.ins{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px 
 .doll{display:grid;grid-template-columns:72px 1fr 72px;gap:10px;margin:8px 0 4px}
 .doll .dc{display:flex;flex-direction:column;gap:12px;justify-content:center}
 .doll .dmid{min-width:0}
-.doll canvas{display:block;width:100%;height:262px}
+.doll .dmid{position:relative;height:262px;overflow:hidden}
+.doll canvas{position:absolute;inset:0;display:block;width:100%;height:100%}
 .dstats{display:flex;justify-content:center;gap:8px;margin:6px 0 10px;flex-wrap:wrap}
 .dstats span,.pill{display:inline-flex;align-items:center;gap:6px;background:linear-gradient(#211b20,#141115);border:1px solid #3e3124;border-radius:999px;padding:4px 12px 4px 8px;box-shadow:inset 0 1px 0 #ffffff0d}
 .dstats .i,.pill .i{width:18px;height:18px;color:#c9a24a}
@@ -71,7 +72,8 @@ h2.ctr{text-align:center;font-size:16px;color:var(--dim);margin:14px 0 8px}
 #dK button{min-width:calc(33% - 8px)}
 .med:active .mr{transform:scale(.95)}
 .niche{grid-column:2;grid-row:1/5;align-self:stretch;background:none;border:0;padding:0;min-height:0;border-radius:0;position:relative}
-.niche canvas{display:block;width:100%;height:100%;min-height:clamp(400px,calc(100vh - 250px),640px)}
+.niche{min-height:clamp(400px,calc(100vh - 250px),640px);overflow:hidden}
+.niche canvas{position:absolute;inset:0;display:block;width:100%;height:100%}
 .pills{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:4px 0 8px}
 .pill.gd b{color:var(--gold)}
 #camp{display:none!important}
