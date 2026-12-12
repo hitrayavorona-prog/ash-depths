@@ -14,7 +14,7 @@ let fails=0;const ok=(c,name)=>{console.log((c?'  ok  ':'  FAIL ')+name);if(!c)f
   for(const t of ['shop','gear','smith','arena','log']){await p.click(`[data-tab=${t}]`);ok(await p.isVisible('.back'),'локация '+t);await p.click('[data-tab=hub]')}
   await p.click('[data-tab=shop]');const g0=await p.evaluate(()=>__ash.S().home.gold);await p.click('[data-buy=food]');
   ok(await p.evaluate(g=>__ash.S().home.gold===g-12,g0),'покупка у торговца');await p.click('[data-tab=hub]');
-  await p.click('#go');await p.click('#lgo',{timeout:5000});
+  await p.click('#go');await p.click('[data-depart]');await p.click('#lgo',{timeout:5000});
   ok(await p.evaluate(()=>__ash.S().mode==='raid'),'вылазка началась');
   // шаги
   for(let i=0;i<20;i++){const k=['ArrowUp','ArrowRight','ArrowDown','ArrowLeft'][i%4];await p.keyboard.press(k);await p.waitForTimeout(60);

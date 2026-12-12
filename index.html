@@ -35,6 +35,36 @@ h1{font:800 24px/1.05 Cinzel,'Noto Serif Thai',Georgia,serif;margin:0;color:var(
 #joy i{position:absolute;left:27px;top:27px;width:30px;height:30px;border-radius:50%;background:rgba(255,220,170,.45);box-shadow:0 0 12px rgba(255,180,90,.5)}
 html,body{touch-action:manipulation}
 label.ins{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid #29242d;cursor:pointer}label.ins input{width:22px;height:22px;accent-color:#d1a54c;flex:none}label.ins span{flex:1;display:flex;flex-direction:column}label.ins small{color:var(--dim)}.insc{color:var(--gold);white-space:nowrap}.instot{margin-top:10px;text-align:right}
+.pslots{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:2px 0 8px}
+.pslot{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;background:#1b171d;border:1px solid var(--line);border-radius:10px;padding:7px 2px 5px;font-size:11px;line-height:1.15;color:var(--dim);text-align:center;min-height:92px;transition:border-color .15s,box-shadow .15s}
+.pslot .ic,.pslot .slot0{width:50px;height:50px}
+.pslot .ic{touch-action:none;cursor:grab}
+.pslot.tgt{border-color:var(--gold);box-shadow:0 0 0 2px rgba(227,177,76,.4) inset}
+.pslot.bad{animation:shk .3s}
+.pslot .seal{position:absolute;top:-6px;right:-5px;width:20px;height:20px;border-radius:50%;background:#3b2a12;border:1px solid var(--gold);color:var(--gold);font-size:12px;line-height:18px;font-weight:700}
+.pslot button.x{min-height:0;padding:1px 7px;font-size:11px;margin-top:auto}
+.prepst .row .ic{touch-action:none;cursor:grab}
+.prepst.drop{outline:2px dashed var(--gold);outline-offset:4px;border-radius:10px}
+.dghost{position:fixed;pointer-events:none;z-index:99;width:58px;height:58px;transform:translate(-50%,-60%) scale(1.12);opacity:.92;filter:drop-shadow(0 6px 10px #000)}
+.take{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;color:var(--dim);margin:2px 0 10px}
+.take b{color:var(--ink,#eee)}
+#prepBar{position:sticky;bottom:0;display:flex;gap:8px;padding:12px 0 calc(10px + env(safe-area-inset-bottom));margin-top:10px;background:linear-gradient(rgba(12,11,14,0),var(--bg) 28%);z-index:5}
+#prepBar button{flex:1;min-height:48px}
+#prepBar .insb{flex:.8;border-color:var(--gold);color:var(--gold)}
+#insDr{position:fixed;left:0;right:0;bottom:0;max-width:560px;margin:0 auto;max-height:82vh;overflow:auto;background:#17131a;border:1px solid var(--gold);border-bottom:0;border-radius:16px 16px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom));z-index:45;box-shadow:0 -10px 40px #000;animation:drin .28s ease-out}
+@keyframes drin{from{transform:translateY(100%)}to{transform:none}}
+#insShade{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:44}
+#insDr h3{margin:0 0 6px;color:var(--gold);text-align:center}
+#insDr .depth{display:flex;align-items:center;justify-content:center;gap:12px;margin:10px 0;font-size:15px}
+#insDr .depth button{min-height:36px;width:42px;padding:0;font-size:20px}
+#insDr .depth b{color:var(--gold);font-size:18px}
+button.insrow{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:8px 6px;margin:0;border:0;border-top:1px solid #29242d;border-radius:0;background:none;min-height:0;font:inherit;color:inherit}
+button.insrow .ck{width:24px;height:24px;flex:none;border:2px solid var(--line);border-radius:6px;display:flex;align-items:center;justify-content:center;color:#120e08;font-weight:900}
+button.insrow.on .ck{background:var(--gold);border-color:var(--gold)}
+button.insrow span.t{flex:1;display:flex;flex-direction:column}
+button.insrow small{color:var(--dim)}
+button.insrow .pr{text-align:right;white-space:nowrap;font-size:13px}
+button.insrow .pr b{color:var(--gold)}
 #cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:pointer}
 footer{display:flex;gap:10px;align-items:center;padding:10px 16px 12px}
 #msg{flex:1;font-size:14px;color:var(--dim);line-height:1.3;height:3.9em;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;align-self:center}#msg::-webkit-scrollbar{display:none}
@@ -272,6 +302,7 @@ Object.assign(TH_DICT,{"Замок поддался!":"แม่กุญแจ�
 Object.assign(TH_DICT,{"Дальше":"ต่อไป"});
 Object.assign(TH_DICT,{"<p class=\"hint\">«Припасы для тех, кто спускается во тьму. Добычу тоже возьму — по честной цене».</p>\n    {0}\n    <h2>Снаряжение</h2><p class=\"hint\" style=\"margin-bottom:4px\">{1}</p>{2}\n    <h2>Скупка</h2>{3}": "<p class=\"hint\">«เสบียงสำหรับผู้ที่ลงไปในความมืด ของที่ได้มาข้ารับซื้อด้วย ในราคายุติธรรม»</p>\n    {0}\n    <h2>อุปกรณ์</h2><p class=\"hint\" style=\"margin-bottom:4px\">{1}</p>{2}\n    <h2>รับซื้อ</h2>{3}", "<canvas class=\"ic\" id=\"icb\" width=\"192\" height=\"192\" style=\"width:96px;height:96px;margin:0 auto 10px;border-color:{0};box-shadow:0 0 18px {1}55\"></canvas>\n  <p style=\"text-align:center;margin-bottom:10px\"><span style=\"color:{2}\">{3}</span>{4} · {5}{6}</p>{7}\n  <dl class=\"sheet\">{8}{9}{10}</dl>\n  {11}{12}<p style=\"font-size:12px;opacity:.6;margin:0 0 10px\">Метка вещи: #{13}</p>": "<canvas class=\"ic\" id=\"icb\" width=\"192\" height=\"192\" style=\"width:96px;height:96px;margin:0 auto 10px;border-color:{0};box-shadow:0 0 18px {1}55\"></canvas>\n  <p style=\"text-align:center;margin-bottom:10px\"><span style=\"color:{2}\">{3}</span>{4} · {5}{6}</p>{7}\n  <dl class=\"sheet\">{8}{9}{10}</dl>\n  {11}{12}<p style=\"font-size:12px;opacity:.6;margin:0 0 10px\">รหัสไอเท็ม: #{13}</p>", "Склад переполнен": "คลังเต็มเกินไป", "<p>На складе {0} {1}, а места только на {2}. Продай, разбери или надень лишнее — или расширь склад в Постройках. Новая добыча иначе не поместится.</p>": "<p>ในคลังมีของ {0} {1} แต่มีที่แค่ {2} ช่อง ขาย แยกชิ้นส่วน หรือสวมของที่เกินออกไป หรือขยายคลังในสิ่งก่อสร้าง ไม่อย่างนั้นของที่ได้ใหม่จะไม่มีที่เก็บ</p>", "К торговцу": "ไปหาพ่อค้า", "Постройки": "สิ่งก่อสร้าง", "Кладовая": "ห้องเก็บเสบียง", "брать в вылазку до {0} зелий": "พกยาออกสำรวจได้สูงสุด {0} ขวด", "Очаг": "เตาผิง", "лечение вне боя +{0}%, без еды выходишь с {1}% здоровья": "ฟื้นพลังนอกการต่อสู้ +{0}% ถ้าไม่มีอาหารจะออกเดินทางด้วยพลังชีวิต {1}%", "Горн кузницы": "เตาหลอมของโรงตีเหล็ก", "шанс неудачи улучшения −{0}%": "โอกาสเสริมพลังล้มเหลว −{0}%", "Склад": "คลัง", "мест на складе: {0}": "ช่องในคลัง: {0}", "Убранство зала": "การตกแต่งห้อง", "простые деревянные рамки": "กรอบไม้ธรรมดา", "бронзовые рамки для голов": "กรอบสำริดสำหรับหัว", "серебряные рамки": "กรอบเงิน", "золотые рамки": "กรอบทอง", "улучшай убежище": "พัฒนาที่หลบภัย", "склад {0} / {1}": "คลัง {0} / {1}", "уровней: {0} из {1}": "ระดับ: {0} จาก {1}", "Товар обновляется после каждой вылазки.": "สินค้าจะเปลี่ยนใหม่หลังการออกสำรวจแต่ละครั้ง", "<div class=\"row\">{0}<div><b style=\"color:{1}\">{2}</b>{3}<small>{4}</small></div><button data-mbuy=\"{5}\"{6}>Купить · {7}</button></div>": "<div class=\"row\">{0}<div><b style=\"color:{1}\">{2}</b>{3}<small>{4}</small></div><button data-mbuy=\"{5}\"{6}>ซื้อ · {7}</button></div>", "<div class=\"empty\">Всё раскуплено. Загляни после следующей вылазки.</div>": "<div class=\"empty\">ขายหมดแล้ว แวะมาใหม่หลังการออกสำรวจครั้งหน้า</div>", "<p class=\"hint\">Каждая постройка улучшает убежище навсегда. Нужны золото и материалы из кузницы.</p>": "<p class=\"hint\">สิ่งก่อสร้างแต่ละอย่างพัฒนาที่หลบภัยไปตลอดกาล ต้องใช้ทองและวัตถุดิบจากโรงตีเหล็ก</p>", "{0} зол.": "{0} ทอง", "сейчас: {0}": "ตอนนี้: {0}", "ещё не построено": "ยังไม่ได้สร้าง", "<br>дальше: {0} · {1}": "<br>ขั้นต่อไป: {0} · {1}", "Улучшить": "พัฒนา", "Построить": "สร้าง", "<button data-bld=\"{0}\"{1}>{2}</button>": "<button data-bld=\"{0}\"{1}>{2}</button>", "<button disabled>Готово</button>": "<button disabled>เต็มแล้ว</button>", "<div class=\"row\"><span class=\"rowi\">{0}</span><div style=\"flex:1\"><b>{1}</b> <span style=\"color:var(--gold)\">{2}<span style=\"color:var(--dim)\">{3}</span></span><small>{4}{5}</small></div>{6}</div>": "<div class=\"row\"><span class=\"rowi\">{0}</span><div style=\"flex:1\"><b>{1}</b> <span style=\"color:var(--gold)\">{2}<span style=\"color:var(--dim)\">{3}</span></span><small>{4}{5}</small></div>{6}</div>", "Склад полон": "คลังเต็ม", "<p>Купленную вещь некуда положить. Освободи место на складе или расширь его в Постройках.</p>": "<p>ไม่มีที่วางของที่ซื้อ เคลียร์ที่ในคลังหรือขยายคลังในสิ่งก่อสร้าง</p>", "<p>Готово! {0} — уровень {1}. {2}.</p>": "<p>เสร็จแล้ว! {0} ระดับ {1} {2}</p>", "<dt>Цена покупки</dt><dd>{0} золота</dd>": "<dt>ราคาซื้อ</dt><dd>{0} ทอง</dd>", "<dt>Цена у торговца</dt><dd>{0} золота</dd>": "<dt>ราคาที่พ่อค้า</dt><dd>{0} ทอง</dd>", "Купить · {0}": "ซื้อ · {0}", "Отлично": "ยอดเยี่ยม"});
 Object.assign(TH_DICT,{"Залог у Пелены": "มัดจำแก่ม่านหมอก", "<p>Оставь Пелене залог за вещи, которые боишься потерять. Погибнешь — застрахованная вещь вернётся к тебе. Вернёшься живым — Пелена отдаст половину залога. Рюкзак не страхуется.</p>": "<p>วางมัดจำแก่ม่านหมอกสำหรับของที่เจ้ากลัวจะเสียไป หากเจ้าตาย ของที่มัดจำไว้จะกลับมาหาเจ้า หากกลับมาอย่างปลอดภัย ม่านหมอกจะคืนมัดจำให้ครึ่งหนึ่ง ของในกระเป๋าไม่ได้รับการคุ้มครอง</p>", "<p class=\"instot\">Залог: <b id=\"insT\">0</b> из {0} зол.</p>": "<p class=\"instot\">มัดจำ: <b id=\"insT\">0</b> จาก {0} ทอง</p>", "Пелена приняла залог: {0} зол. за {1} {2}.": "ม่านหมอกรับมัดจำแล้ว: {0} ทอง สำหรับ {1} {2}", "<p>Пелена вернула половину залога: +{0} зол.</p>": "<p>ม่านหมอกคืนมัดจำครึ่งหนึ่ง: +{0} ทอง</p>", "<p style=\"color:var(--gold)\">Пелена сдержала слово и вернула по залогу: {0}.</p>": "<p style=\"color:var(--gold)\">ม่านหมอกรักษาสัญญาและคืนของที่มัดจำไว้: {0}</p>"});
+Object.assign(TH_DICT,{"Ты глубже {0}-го этажа — сюда рука Пелены не дотянется. Погибнешь здесь — залог сгорит, вещи пропадут.": "เจ้าลงมาลึกกว่าชั้น {0} แล้ว — มือของม่านหมอกเอื้อมมาไม่ถึง หากตายที่นี่ มัดจำจะมอดไหม้ และของจะสูญหาย", "зол.": "ทอง", "Не хватает на залог": "มัดจำไม่พอ", "<p>На отмеченный залог не хватает золота или материалов. Сними отметку с части вещей или выбери этаж поближе — а можно пойти и без залога.</p>": "<p>ทองหรือวัสดุไม่พอสำหรับมัดจำที่เลือกไว้ ยกเลิกบางชิ้น หรือเลือกชั้นที่ตื้นกว่า — หรือจะออกเดินทางโดยไม่วางมัดจำก็ได้</p>", "Пелена приняла залог за {0} {1}: {2} зол. и материалы. Её рука дотянется до {3}-го этажа.": "ม่านหมอกรับมัดจำสำหรับของ {0} {1}: {2} ทองพร้อมวัสดุ มือของนางจะเอื้อมถึงชั้น {3}", "<p style=\"color:#ff7a70\">Залог у Пелены действует только до {0}-го этажа. Ниже, если погибнешь, застрахованные вещи пропадут.</p>": "<p style=\"color:#ff7a70\">มัดจำของม่านหมอกคุ้มครองถึงชั้น {0} เท่านั้น หากตายลึกกว่านั้น ของที่มัดจำไว้จะสูญหาย</p>", "<p style=\"color:#ff7a70\">Ты пал глубже {0}-го этажа — туда Пелена не дотянулась. Залог сгорел вместе с вещами.</p>": "<p style=\"color:#ff7a70\">เจ้าล้มลงลึกกว่าชั้น {0} — ม่านหมอกเอื้อมไปไม่ถึง มัดจำมอดไหม้ไปพร้อมกับของ</p>", "снять": "ถอด", "Сборы": "เตรียมตัว", "<p class=\"hint\" style=\"margin-bottom:6px\">Собери героя в дорогу: перетащи вещь со склада на нужное место или нажми «Надеть». Нажми на вещь, чтобы рассмотреть её.</p>": "<p class=\"hint\" style=\"margin-bottom:6px\">เตรียมฮีโร่ให้พร้อมออกเดินทาง: ลากของจากคลังไปวางในช่องที่ตรงกัน หรือกด «สวม» แตะที่ของเพื่อดูรายละเอียด</p>", "<p class=\"hint\" style=\"text-align:center;margin-bottom:4px\">Урон {0}–{1} · броня {2} · здоровье {3}</p>": "<p class=\"hint\" style=\"text-align:center;margin-bottom:4px\">ความเสียหาย {0}–{1} · เกราะ {2} · พลังชีวิต {3}</p>", "<div class=\"take\"><span>С собой:</span><span>еда <b>{0}</b></span><span>зелья <b>{1}</b></span><span>отмычки <b>{2}</b></span><span>масло <b>{3}</b></span></div>": "<div class=\"take\"><span>นำติดตัว:</span><span>อาหาร <b>{0}</b></span><span>ยา <b>{1}</b></span><span>ที่สะเดาะ <b>{2}</b></span><span>น้ำมัน <b>{3}</b></span></div>", "<button data-auto=\"1\" style=\"width:100%;margin:0 0 6px\">Надеть лучшее со склада</button>": "<button data-auto=\"1\" style=\"width:100%;margin:0 0 6px\">สวมของที่ดีที่สุดจากคลัง</button>", "<h2>Склад <span style=\"color:var(--dim);font-size:14px;font-weight:400\">{0} / {1}</span></h2>": "<h2>คลัง <span style=\"color:var(--dim);font-size:14px;font-weight:400\">{0} / {1}</span></h2>", "Залог": "มัดจำ", "<p class=\"hint\">Отметь вещи, которые боишься потерять. Погибнешь не глубже выбранного этажа — отмеченные вещи вернутся к тебе. Вернёшься живым — Пелена отдаст половину золота; материалы сгорают в печати всегда. Рюкзак не страхуется.</p>": "<p class=\"hint\">เลือกของที่เจ้ากลัวจะเสียไป หากตายไม่ลึกกว่าชั้นที่เลือก ของที่เลือกไว้จะกลับมาหาเจ้า หากกลับมาอย่างปลอดภัย ม่านหมอกจะคืนทองให้ครึ่งหนึ่ง ส่วนวัสดุจะมอดไหม้ในตราผนึกเสมอ เป้ไม่ได้รับความคุ้มครอง</p>", "<div class=\"depth\"><button data-insd=\"-1\"{0}>‹</button><span>Пелена дотянется до <b>{1}</b>-го этажа</span><button data-insd=\"1\"{2}>›</button></div>": "<div class=\"depth\"><button data-insd=\"-1\"{0}>‹</button><span>ม่านหมอกเอื้อมถึงชั้น <b>{1}</b></span><button data-insd=\"1\"{2}>›</button></div>", "<p class=\"hint\" style=\"text-align:center;margin-top:-4px\">Чем глубже, тем дороже: цена ×{0}. Глубже {1}-го этажа залог не действует.</p>": "<p class=\"hint\" style=\"text-align:center;margin-top:-4px\">ยิ่งลึกยิ่งแพง: ราคา ×{0} ลึกกว่าชั้น {1} มัดจำจะไม่คุ้มครอง</p>", "<div class=\"empty\">На герое ничего не надето — страховать нечего.</div>": "<div class=\"empty\">ฮีโร่ไม่ได้สวมอะไรเลย — ไม่มีอะไรให้มัดจำ</div>", "<p class=\"instot\">Итого: {0}</p>": "<p class=\"instot\">รวม: {0}</p>", "<p class=\"instot\" style=\"color:#ff7a70\">Не хватает — сними отметку с части вещей или выбери этаж поближе.</p>": "<p class=\"instot\" style=\"color:#ff7a70\">ไม่พอ — ยกเลิกบางชิ้น หรือเลือกชั้นที่ตื้นกว่า</p>", "Эта вещь надевается в другое место: {0}.": "ของชิ้นนี้ต้องสวมที่ช่องอื่น: {0}"});
 const Lx=s=>LANG==='th'&&typeof s==='string'&&TH_DICT[s]!=null?TH_DICT[s]:s;
 function Lt(q,...v){if(LANG==='th'){const k=q.map((s,i)=>i?'{'+(i-1)+'}'+s:s).join('');const r=TH_DICT[k];if(r!=null)return r.replace(/\{(\d+)\}/g,(m,i)=>v[+i])}let o=q[0];for(let i=0;i<v.length;i++)o+=v[i]+q[i+1];return o}
 </script>
@@ -506,6 +537,7 @@ function enterFloor(f){
   reveal(S.px,S.py);ax=S.px;ay=S.py;snap=true;
   const mt=[S.mood==='lair'?Lx('Здесь логово: врагов больше, среди них чаще элита — зато больше золота.'):S.mood==='calm'?Lx('Здесь непривычно тихо: врагов мало, сундуков больше.'):'',S.deepN?Lx('Чуется что-то чужое — на этаж забрёл пришелец из глубин. Смотри на метки врагов.'):''].filter(Boolean).join(' ');
   if(mt)setTimeout(()=>{if(inRaid())say(mt)},1600);
+  if((S.ins||[]).length&&f>(S.insD||99)&&!S.insW){S.insW=1;setTimeout(()=>{if(inRaid())say(Lt`Ты глубже ${S.insD}-го этажа — сюда рука Пелены не дотянется. Погибнешь здесь — залог сгорит, вещи пропадут.`)},mt?5200:2600)}
   return changed;
 }
 function genSurf(){for(let k=0;k<30;k++){const g=genSurf1();if(g.ok||k===29){delete g.ok;return g}}}
@@ -543,7 +575,7 @@ function backToSurf(){const sv=S.sv;if(!sv)return extract();setDims(VW,VH);
   setBiome('meadow');reveal(S.px,S.py);ax=S.px;ay=S.py;snap=true;save();hud();loading(Lx('Тихая долина'),{k:S.bag&&S.bag.heads&&S.bag.heads.length?'upboss':'up',id:S.bag&&S.bag.heads&&S.bag.heads.length?S.bag.heads[S.bag.heads.length-1].id:0});say(Lx('Ты выбрался обратно в Тихую долину. Добыча всё ещё при тебе — донеси её до путевого камня.'))}
 function wayMenu(){dialog(Lx('Путевой камень'),Lt`<p>Огонь в руне связан с твоим костром. Коснёшься — и Пелена вернёт тебя в убежище вместе с добычей: <span class="bag">${bagTxt()}</span>.</p>`,[[Lx('В убежище'),extract],[Lx('Остаться'),()=>say(Lx('Путевой камень видно издалека — вернёшься, когда захочешь.'))]])}
 function newRun(){S={mode:'home',hero:newHero(),home:newHome()};S.hero.hp=maxHp();save();showHome()}
-const MAPK=['bf','mood','deepN','t','dec','fog','biome','b0','torch','sealed','seen','obj','px','py','ex','ey','ox','oy','floor','bag','chasers','picks','cd','bl','relics','pcdT','pcdR','surf','sv','dun','maxF','ins'];
+const MAPK=['bf','mood','deepN','t','dec','fog','biome','b0','torch','sealed','seen','obj','px','py','ex','ey','ox','oy','floor','bag','chasers','picks','cd','bl','relics','pcdT','pcdR','surf','sv','dun','maxF','ins','insD','insW'];
 const info=m=>MON.find(x=>x.id===m.id)||MON[0];
 const spd=m=>info(m).speed+(m.spd||0);
 const fleeChance=m=>m.boss?.3:Math.max(.15,Math.min(.9,.65-(spd(m)-1)*.3+(buff('spd')?.15:0)+stA('agi')*.01+(gsum('flee')+SP('flee'))/100+(has('runner')?.15:0)));
@@ -572,14 +604,25 @@ function ambush(list,how=Lx('догнал тебя!')){
   F.amb=0;F.m=S.obj[list[0]].m;F.r++;entry(list.length>1?Lx('Тебя окружили'):how===Lx('догнал тебя!')?Lx('Погоня'):Lx('Засада'),txt);after();
 }
 const gateCost=f=>1+Math.floor((f-1)/5);
-function raidMenu(){const o=S.home;if(o.stash.length>stashCap())return dialog(Lx('Склад переполнен'),Lt`<p>На складе ${o.stash.length} ${plural(o.stash.length,Lx('вещь'),Lx('вещи'),Lx('вещей'))}, а места только на ${stashCap()}. Продай, разбери или надень лишнее — или расширь склад в Постройках. Новая добыча иначе не поместится.</p>`,[[Lx('К торговцу'),()=>{tab='shop';renderHome()}],[Lx('Постройки'),()=>{tab='build';renderHome()}],[Lx('Отмена')]]);
-  const h=H_(),eq=SLOTS.filter(([k])=>h[k]);if(!eq.length)return startRaid();const pref=o.insP||[];
-  const row=([k,t,n])=>{const it=h[k],c=insCost(it);return `<label class="ins"><input type="checkbox" data-ins="${k}" data-c="${c}"${pref.includes(k)?' checked':''}><span><b style="color:${RAR[it.r||0].c}">${itemName(it)}</b><small>${n}${it.up?' · +'+it.up:''}</small></span><b class="insc">${c}</b></label>`};
-  dialog(Lx('Залог у Пелены'),Lx('<p>Оставь Пелене залог за вещи, которые боишься потерять. Погибнешь — застрахованная вещь вернётся к тебе. Вернёшься живым — Пелена отдаст половину залога. Рюкзак не страхуется.</p>')+eq.map(row).join('')+Lt`<p class="instot">Залог: <b id="insT">0</b> из ${o.gold} зол.</p>`,
-    [[Lx('В путь'),()=>{const sel=[...document.querySelectorAll('#dB [data-ins]:checked')].map(x=>x.dataset.ins),ins=sel.map(k=>{const it=h[k];it.id=it.id||newId();return{id:it.id,c:insCost(it)}}),tot=ins.reduce((a,x)=>a+x.c,0);if(tot>o.gold)return;o.gold-=tot;o.insP=sel;startRaid();if(ins.length){S.ins=ins;save();setTimeout(()=>say(Lt`Пелена приняла залог: ${tot} зол. за ${ins.length} ${plural(ins.length,Lx('вещь'),Lx('вещи'),Lx('вещей'))}.`),2200)}}],[Lx('Отмена')]]);
-  const upd=()=>{let t=0;document.querySelectorAll('#dB [data-ins]').forEach(x=>{if(x.checked)t+=+x.dataset.c});$('#insT').textContent=t;$('#insT').style.color=t>o.gold?'#ff7a70':'';const b=$('#dK button.main');if(b)b.disabled=t>o.gold};
-  $('#dB').onchange=upd;upd()}
-const insCost=it=>Math.max(5,Math.round(itemVal(it)*(1+.25*(it.up||0))));
+function raidMenu(){tab='prep';insOpen=0;renderHome();$('#home').scrollTop=$('#camp').offsetHeight}
+let insOpen=0;
+const insMul=N=>1+.3*(N-1);
+const insCost=(it,N)=>Math.max(10,Math.round(itemVal(it)*2*(1+.25*(it.up||0))*insMul(N)/5)*5);
+const INSM=[['scale',2],['moon',1],['soul',1],['soul',2]];
+const insMat=it=>{const[k,n]=INSM[it.r||0];return{[k]:n}};
+const insDepths=()=>{const mx=Math.max(3,Math.ceil((S.home.best||0)/3)*3+3),a=[];for(let n=3;n<=mx;n+=3)a.push(n);return a};
+const insD=()=>{const a=insDepths(),d=S.home.insD||3;return a.includes(d)?d:a[a.length-1]};
+const insSel=()=>{const h=H_();return(S.home.insP||[]).filter(k=>h[k])};
+const insTot=()=>{const h=H_(),N=insD(),c={g:0,m:{}};insSel().forEach(k=>{c.g+=insCost(h[k],N);const m=insMat(h[k]);for(const q in m)c.m[q]=(c.m[q]||0)+m[q]});return c};
+const costTxt=(c,col)=>{const m=mats();return[`<span style="color:${!col||S.home.gold>=c.g?'var(--gold)':'#ff7a70'}">${c.g} ${Lx('зол.')}</span>`,...MATK.filter(q=>c.m[q]).map(q=>`<span style="color:${!col||(m[q]||0)>=c.m[q]?MATN[q][1]:'#ff7a70'}">${MATN[q][0].toLowerCase()} ×${c.m[q]}</span>`)].join(' · ')};
+function depart(){const o=S.home,h=H_();
+  if(o.stash.length>stashCap())return dialog(Lx('Склад переполнен'),Lt`<p>На складе ${o.stash.length} ${plural(o.stash.length,Lx('вещь'),Lx('вещи'),Lx('вещей'))}, а места только на ${stashCap()}. Продай, разбери или надень лишнее — или расширь склад в Постройках. Новая добыча иначе не поместится.</p>`,[[Lx('К торговцу'),()=>{tab='shop';renderHome()}],[Lx('Постройки'),()=>{tab='build';renderHome()}],[Lx('Отмена')]]);
+  const sel=insSel(),N=insD(),c=insTot();
+  if(sel.length&&!canPay(c)){insOpen=1;renderHome();return dialog(Lx('Не хватает на залог'),Lx('<p>На отмеченный залог не хватает золота или материалов. Сними отметку с части вещей или выбери этаж поближе — а можно пойти и без залога.</p>'),[[Lx('Понятно')]])}
+  const ins=sel.map(k=>{const it=h[k];it.id=it.id||newId();return{id:it.id,c:insCost(it,N)}});
+  if(ins.length){o.gold-=c.g;const m=mats();MATK.forEach(q=>m[q]-=(c.m[q]||0))}
+  insOpen=0;startRaid();
+  if(ins.length){S.ins=ins;S.insD=N;save();setTimeout(()=>say(Lt`Пелена приняла залог за ${ins.length} ${plural(ins.length,Lx('вещь'),Lx('вещи'),Lx('вещей'))}: ${c.g} зол. и материалы. Её рука дотянется до ${N}-го этажа.`),2200)}}
 function startRaid(start=1){
   const h=H_(),o=S.home;let hungry=false;
   if(start>1){o.food-=gateCost(start);h.hp=maxHp()}
@@ -1023,7 +1066,7 @@ function gear(force){
 }
 function askExit(){
   if(S.sealed){dialog(Lx('Лестница запечатана'),Lt`<p>Чёрная печать держит проход вниз, пока жив Страж глубин. Он где-то рядом с лестницей.</p>`,[[Lx('Понятно')]]);return}
-  dialog(Lx('Лестница вниз'),Lt`<p>Спуститься на этаж ${S.floor+1}? Там опаснее, но и добыча богаче. Вернуться сюда не получится.${S.floor+1>3?Lx(' Глубже 3-го этажа выход на поверхность есть не на каждом этаже.'):''}${(S.floor+1)%5===0?Lx(' Внизу ждёт Страж глубин.'):''}</p><p>Масла в факеле: ${S.torch}.</p>`,
+  dialog(Lx('Лестница вниз'),Lt`<p>Спуститься на этаж ${S.floor+1}? Там опаснее, но и добыча богаче. Вернуться сюда не получится.${S.floor+1>3?Lx(' Глубже 3-го этажа выход на поверхность есть не на каждом этаже.'):''}${(S.floor+1)%5===0?Lx(' Внизу ждёт Страж глубин.'):''}</p><p>Масла в факеле: ${S.torch}.</p>`+((S.ins||[]).length&&S.floor+1>(S.insD||99)&&S.floor<=(S.insD||99)?Lt`<p style="color:#ff7a70">Залог у Пелены действует только до ${S.insD}-го этажа. Ниже, если погибнешь, застрахованные вещи пропадут.</p>`:''),
     [[Lx('Спуститься'),()=>{enterFloor(S.floor+1);save();hud();loading(Lt`Спуск на этаж ${S.floor}`,{k:'down'},Lt`${B.name} · этаж ${S.floor}`);
       say(S.floor%5===0?Lx('Здесь обитает Страж глубин. Лестница вниз запечатана, пока он жив.'):Lt`Этаж ${S.floor}. Здесь холоднее.`)}],[Lx('Остаться'),()=>say(Lx('Лестница никуда не денется.'))]]);
 }
@@ -1150,13 +1193,13 @@ function win(){
 function die(){
   const h=H_(),o=S.home,lost=[];
   const b=bagTxt();if(b!==Lx('пусто'))lost.push(b);
-  const iid=(S.ins||[]).map(x=>x.id),back=[];SLOTS.forEach(([k])=>{if(h[k]&&iid.includes(h[k].id))back.push([k,h[k]])});((S.bag&&S.bag.items)||[]).forEach(it=>{if(iid.includes(it.id))back.push([slotOf(it.type),it])});
+  const dfl=S.surf?0:(S.floor||0),deep=(S.ins||[]).length&&dfl>(S.insD||99),insN=S.insD,iid=deep?[]:(S.ins||[]).map(x=>x.id),back=[];SLOTS.forEach(([k])=>{if(h[k]&&iid.includes(h[k].id))back.push([k,h[k]])});((S.bag&&S.bag.items)||[]).forEach(it=>{if(iid.includes(it.id))back.push([slotOf(it.type),it])});
   SLOTS.forEach(([k])=>{if(h[k]&&!iid.includes(h[k].id))lost.push(h[k].name)});if(potCount(h))lost.push(Lx('зелья: ')+potCount(h));if(S.picks)lost.push(Lx('отмычки: ')+S.picks);
   entry(Lx('Поражение'),Lt`<span class="end">Ты пал в бою с врагом «${F.m.name}».</span>`);
   F.over=true;F.done=()=>{closeFight();
     SLOTS.forEach(([k])=>h[k]=null);back.forEach(([k,it])=>{if(!h[k])h[k]=it;else o.stash.push(it)});h.potions=h.ps=h.pm=0;o.lost++;o.best=Math.max(o.best,S.floor||0,S.maxF||0);
     const fl=S.floor;MAPK.forEach(k=>delete S[k]);S.mode='home';h.hp=maxHp();save();showHome();
-    dialog(Lx('Ты пал'),Lt`<p>Тебя без сознания вытащили к убежищу. Уровень и навыки остались с тобой, но на ${fl}-м этаже потеряно: <span class="bag">${lost.join(', ')||Lx('ничего')}</span>.</p>`+(back.length?Lt`<p style="color:var(--gold)">Пелена сдержала слово и вернула по залогу: ${back.map(x=>x[1].name).join(', ')}.</p>`:''),[[Lx('К костру')]])};
+    dialog(Lx('Ты пал'),Lt`<p>Тебя без сознания вытащили к убежищу. Уровень и навыки остались с тобой, но на ${fl}-м этаже потеряно: <span class="bag">${lost.join(', ')||Lx('ничего')}</span>.</p>`+(back.length?Lt`<p style="color:var(--gold)">Пелена сдержала слово и вернула по залогу: ${back.map(x=>x[1].name).join(', ')}.</p>`:'')+(deep?Lt`<p style="color:#ff7a70">Ты пал глубже ${insN}-го этажа — туда Пелена не дотянулась. Залог сгорел вместе с вещами.</p>`:''),[[Lx('К костру')]])};
   fui();hud();
 }
 function showRaid(){$('#home').hidden=true;$('#view').hidden=false;$('#raidBar').hidden=false;resize()}
@@ -1358,6 +1401,23 @@ function renderHome(){
     <h2>Таланты</h2>${h.perkPts?Lt`<button data-perk="1" class="main" style="width:100%;margin-bottom:8px">Выбрать талант (${h.perkPts})</button>`:''}${(h.perks||[]).length?(h.perks||[]).map(id=>{const p=PERKS.find(x=>x[0]===id);return `<div class="row prow"><canvas width="104" height="104" data-pi="${id}"></canvas><div><b>${p[1]}</b><small>${p[2]}</small></div></div>`}).join(''):Lt`<div class="empty">Первый талант — на 3-м уровне, дальше каждые 3 уровня.</div>`}
     <h2>Мастерство</h2><p class="hint" style="margin-bottom:4px">Растёт с каждой победой оружием этого вида (щит — если он надет).</p>${MAST.map(([k,n,e,per])=>{const x=(h.mast||{})[k]||0,r=mRank(k),nx=MSTEP[r];return Lt`<div class="row"><div><b>${n} · ступень ${r} из 4</b><small>${r?Lt`сейчас: ${e} ${k==='sword'||k==='shield'?'+'+r*3+'%':(k==='axe'?r*6:r*5)+'%'}`:per+Lx(' за ступень')}${nx?Lt` · побед: ${x} / ${nx}`:Lx(' · высшая ступень')}</small><div class="xp" style="margin-top:4px"><i style="width:${nx?Math.min(100,x/nx*100):100}%"></i></div></div></div>`}).join('')}
     <h2>Приёмы</h2>${SKILLS.map(k=>Lt`<div class="row"><div><b style="${h.lvl<k.lvl?'opacity:.5':''}">${k.name}</b><small>${k.info} · перезарядка ${k.cd} с${h.lvl<k.lvl?Lt` · откроется на ${k.lvl}-м уровне`:''}</small></div></div>`).join('')}`;
+  }else if(tab==='prep'){const N=insD(),sel=insSel(),c=insTot(),ok=!sel.length||canPay(c),dp=insDepths(),di=dp.indexOf(N);
+    const ps=([k,t,n,empty])=>`<div class="pslot" data-slot="${k}">${h[k]?ic(h[k],'h:'+k):`<span class="ic slot0">${I({weapon:'sword',shield:'shield',helmet:'helm',armor:'armor',boots:'boot'}[k])}</span>`}<span>${n}</span>${sel.includes(k)?'<span class="seal">✦</span>':''}${h[k]?`<button class="x" data-unequip="${k}">${Lx('снять')}</button>`:''}</div>`;
+    html=back(Lx('Сборы'))+Lx('<p class="hint" style="margin-bottom:6px">Собери героя в дорогу: перетащи вещь со склада на нужное место или нажми «Надеть». Нажми на вещь, чтобы рассмотреть её.</p>')
+    +`<div class="pslots">${SLOTS.map(ps).join('')}</div>`
+    +Lt`<p class="hint" style="text-align:center;margin-bottom:4px">Урон ${atkMin()}–${atkMax()} · броня ${armorPts()} · здоровье ${maxHp()}</p>`
+    +Lt`<div class="take"><span>С собой:</span><span>еда <b>${o.food?1:0}</b></span><span>зелья <b>${Math.min(potMax(),o.potions)}</b></span><span>отмычки <b>${Math.min(5,o.picks||0)}</b></span><span>масло <b>${Math.min(2,o.oil||0)}</b></span></div>`
+    +(o.stash.some(it=>better(it,h[slotOf(it.type)]))?Lx('<button data-auto="1" style="width:100%;margin:0 0 6px">Надеть лучшее со склада</button>'):'')
+    +Lt`<h2>Склад <span style="color:var(--dim);font-size:14px;font-weight:400">${o.stash.length} / ${stashCap()}</span></h2>`
+    +`<div class="prepst" id="prepSt">`+(o.stash.length?o.stash.map((it,i)=>`<div class="row" data-drag="${i}">${ic(it,'s:'+i)}<div><b style="color:${RAR[it.r||0].c}">${itemName(it)}</b>${better(it,h[slotOf(it.type)])?Lx(' <span class="up" title="лучше надетого">▲</span>'):''}<small>${itemTxt(it)}</small></div><button data-eq="${i}">${Lx('Надеть')}</button></div>`).join(''):Lx('<div class="empty">Склад пуст.</div>'))+`</div>`
+    +`<div id="prepBar"><button class="insb" data-inso="1">${Lx('Залог')}${sel.length?' · '+sel.length:''}</button><button class="main" data-depart="1">${Lx('В путь')}${o.food?Lx(' · −1 еда'):''}</button></div>`
+    +(insOpen?`<div id="insShade" data-insc="1"></div><div id="insDr"><h3>${Lx('Залог у Пелены')}</h3>`
+      +Lx('<p class="hint">Отметь вещи, которые боишься потерять. Погибнешь не глубже выбранного этажа — отмеченные вещи вернутся к тебе. Вернёшься живым — Пелена отдаст половину золота; материалы сгорают в печати всегда. Рюкзак не страхуется.</p>')
+      +Lt`<div class="depth"><button data-insd="-1"${di<=0?' disabled':''}>‹</button><span>Пелена дотянется до <b>${N}</b>-го этажа</span><button data-insd="1"${di>=dp.length-1?' disabled':''}>›</button></div>`
+      +Lt`<p class="hint" style="text-align:center;margin-top:-4px">Чем глубже, тем дороже: цена ×${insMul(N).toFixed(1)}. Глубже ${N}-го этажа залог не действует.</p>`
+      +(SLOTS.filter(([k])=>h[k]).map(([k,t,n])=>{const it=h[k],on=sel.includes(k);return `<button class="insrow${on?' on':''}" data-insk="${k}"><span class="ck">${on?'✓':''}</span><span class="t"><b style="color:${RAR[it.r||0].c}">${itemName(it)}</b><small>${n}${it.up?' · +'+it.up:''}</small></span><span class="pr">${costTxt({g:insCost(it,N),m:insMat(it)})}</span></button>`}).join('')||Lx('<div class="empty">На герое ничего не надето — страховать нечего.</div>'))
+      +(sel.length?Lt`<p class="instot">Итого: ${costTxt(c,1)}</p>`+(ok?'':Lx('<p class="instot" style="color:#ff7a70">Не хватает — сними отметку с части вещей или выбери этаж поближе.</p>')):'')
+      +`<button class="main" data-insc="1" style="width:100%;margin-top:10px">${Lx('Готово')}</button></div>`:'');
   }else if(tab==='build'){const m=mats();
     html=back(Lx('Постройки'))+Lx('<p class="hint">Каждая постройка улучшает убежище навсегда. Нужны золото и материалы из кузницы.</p>')
     +BLD.map(([k,n,ico,_,eff])=>{const lv=bl(k),c=bldCost(k,lv),can=c&&canPay(c),need=c?[Lt`${c.g} зол.`,...MATK.filter(q=>c.m[q]).map(q=>`<span style="color:${(m[q]||0)>=c.m[q]?MATN[q][1]:'#ff7a70'}">${c.m[q]} ${MATN[q][0].toLowerCase()}</span>`)].join(', '):'';
@@ -1378,9 +1438,16 @@ function renderHome(){
   const sp=$('#shp');if(sp)portrait(sp,'hero');
 }
 $('#home').addEventListener('click',e=>{
+  if(e.target.id==='insShade'){insOpen=0;return renderHome()}
+  if(dragJust)return;
   const icn=e.target.closest('canvas[data-ic]');if(icn&&S)return itemCard(icn.dataset.ic);
   const t=e.target.closest('button');if(!t||!S)return;const o=S.home,h=H_(),d=t.dataset;
   if(t.id==='go')return raidMenu();
+  if(d.depart)return depart();
+  if(d.inso){insOpen=1;return renderHome()}
+  if(d.insc!==undefined&&t.tagName==='BUTTON'){insOpen=0;return renderHome()}
+  if(d.insk){const a=o.insP=(o.insP||[]).filter(k=>h[k]);const i=a.indexOf(d.insk);if(i<0)a.push(d.insk);else a.splice(i,1);save();return renderHome()}
+  if(d.insd){const dp=insDepths(),i=dp.indexOf(insD())+ +d.insd;if(dp[i]){o.insD=dp[i];save()}return renderHome()}
   if(d.tab){tab=d.tab;renderHome();$('#home').scrollTop=tab==='hub'?0:$('#camp').offsetHeight;return}
   if(d.perk)return perkDialog();
   if(d.up)return upDialog(d.up,()=>{});
@@ -1396,6 +1463,24 @@ $('#home').addEventListener('click',e=>{
   else if(d.buy){const p=SHOP.find(x=>x[0]===d.buy);if(o.gold<p[3])return;o.gold-=p[3];if(d.buy==='potion')o.potions++;else if(d.buy==='oil')o.oil=(o.oil||0)+1;else if(d.buy==='picks')o.picks=(o.picks||0)+1;else if(d.buy==='ps'||d.buy==='pm')o[d.buy]=(o[d.buy]||0)+1;else o.food++}
   h.hp=maxHp();save();renderHome();hud();drawCamp();
 });
+let dragJust=0;
+(()=>{let dg=null;const home=$('#home');
+  const clr=()=>home.querySelectorAll('.pslot.tgt,.prepst.drop').forEach(x=>x.classList.remove('tgt','drop'));
+  home.addEventListener('pointerdown',e=>{if(tab!=='prep'||insOpen||!S)return;const cv=e.target.closest('canvas[data-ic]');if(!cv)return;const[a,b]=cv.dataset.ic.split(':');if(a!=='s'&&a!=='h')return;
+    dg={a,b,x:e.clientX,y:e.clientY,cv,on:0,id:e.pointerId}});
+  addEventListener('pointermove',e=>{if(!dg||e.pointerId!==dg.id)return;const dx=e.clientX-dg.x,dy=e.clientY-dg.y;
+    if(!dg.on){if(dx*dx+dy*dy<81)return;dg.on=1;const g=dg.g=document.createElement('canvas');g.className='ic dghost';g.width=g.height=88;g.getContext('2d').drawImage(dg.cv,0,0);document.body.appendChild(g);dg.cv.style.opacity=.35;
+      const o=S.home,h=H_(),it=dg.a==='s'?o.stash[+dg.b]:h[dg.b];if(dg.a==='s'&&it){const el=home.querySelector(`.pslot[data-slot="${slotOf(it.type)}"]`);el&&el.classList.add('tgt')}else{const st=$('#prepSt');st&&st.classList.add('drop')}}
+    e.preventDefault();dg.g.style.left=e.clientX+'px';dg.g.style.top=e.clientY+'px'},{passive:false});
+  const end=e=>{if(!dg||e.pointerId!==dg.id)return;const g=dg;dg=null;if(!g.on)return;g.g.remove();g.cv.style.opacity='';clr();dragJust=1;setTimeout(()=>dragJust=0,60);
+    if(e.type==='pointercancel')return;const el=document.elementFromPoint(e.clientX,e.clientY),o=S.home,h=H_();
+    if(g.a==='s'){const it=o.stash[+g.b],sl=el&&el.closest('.pslot');if(!it||!sl)return;const k=slotOf(it.type);
+      if(sl.dataset.slot!==k){sl.classList.add('bad');setTimeout(()=>sl.classList.remove('bad'),320);say(Lt`Эта вещь надевается в другое место: ${SLOTS.find(x=>x[0]===k)[2].toLowerCase()}.`);return}
+      o.stash.splice(+g.b,1);if(h[k])o.stash.push(h[k]);h[k]=it}
+    else{if(!el||!el.closest('#prepSt')||!h[g.b])return;o.stash.push(h[g.b]);h[g.b]=null}
+    h.hp=maxHp();save();renderHome();hud()};
+  addEventListener('pointerup',end);addEventListener('pointercancel',end);
+})();
 function drawCamp(ts){
   const c=$('#camp');if($('#home').hidden)return;
   const w=c.clientWidth,hh=c.clientHeight,r=Math.min(3,devicePixelRatio||1);
