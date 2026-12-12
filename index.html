@@ -607,7 +607,7 @@ function genSurf1(){
   for(let k=0;k<R(5,7);k++)place(c=>d[c]>3,()=>({k:'food'}));
   for(let k=0;k<2;k++)place(c=>d[c]>5,()=>({k:'potion'}));
   const dec=t.map(v=>!v&&Math.random()<.22?R(1,3):0),ok=open.length>=1600&&dens.length===4&&ways.every(c=>c>=0);
-  return{ok,t,dec,fog:2,sealed:false,mood:0,deepN:0,seen:new Array(W*H).fill(0),obj,px:sx,py:sy,hx:sx+.5,hy:sy+.5,ex:-1,ey:-1,ox:-1,oy:-1,floor:0,surf:1,biome:'meadow',dun:null,chasers:[]};
+  return{ok,t,dec,fog:2,sealed:false,mood:0,deepN:0,seen:new Array(W*H).fill(0),obj,px:sx,py:sy,hx:sx+.5,hy:sy+.5,ex:-1,ey:-1,ox:-1,oy:-1,floor:0,surf:1,biome:'meadow',dun:null,chasers:[],ret:[]};
 }
 function enterSurf(){Object.assign(S,genSurf());setBiome('meadow');reveal(S.px,S.py);ax=S.px;ay=S.py;snap=true}
 const gatesOf=b=>{const o=S.home;return((o.bg&&o.bg[b])||[]).slice().sort((a,c)=>a-c)};
@@ -616,21 +616,22 @@ function denMenu(n){const o=S.obj[n],b=BIOMES[o.b],hm=S.home,g=gatesOf(o.b);
   for(const f of g){const c=gateCost(f);opts.push([Lt`Врата · ${f}-й этаж · ${c} еды`,()=>{if(hm.food<c)return;hm.food-=c;enterDen(n,f)},hm.food<c])}
   opts.push([Lx('Отойти'),()=>say(Lx('Вход никуда не денется: его видно по свету.'))]);
   dialog(b.name,Lt`<p>${b.text}</p><p>Подземелье уходит вниз этаж за этажом: чем глубже, тем опаснее и богаче. На каждом 5-м этаже — Страж глубин.</p>${g.length?Lt`<p>Открыты врата: ${g.map(f=>f+Lx('-й')).join(', ')} этаж. Еда на врата берётся из запасов убежища (там ${hm.food}).</p>`:Lx('<p>Победи Стража глубин — и откроются врата, чтобы в следующий раз начать глубже.</p>')}`,opts)}
-function enterDen(n,f){const b=S.obj[n].b,sv={n};['t','dec','seen','obj'].forEach(k=>sv[k]=S[k]);S.sv=sv;S.dun=b;S.chasers=[];
+function enterDen(n,f){const b=S.obj[n].b,sv={n};['t','dec','seen','obj'].forEach(k=>sv[k]=S[k]);S.sv=sv;S.dun=b;S.chasers=[];S.ret=[];
   enterFloor(f);save();hud();loading(Lt`${B.name} · этаж ${f}`,{k:'down'});say(f>1?Lt`Врата глубин: ${B.name}, этаж ${f}.`:`${B.name}. ${B.text}`)}
 function backToSurf(){const sv=S.sv;if(!sv)return extract();setDims(VW,VH);
-  Object.assign(S,{t:sv.t,dec:sv.dec,seen:sv.seen,obj:sv.obj,fog:2,sealed:false,mood:0,deepN:0,ex:-1,ey:-1,ox:-1,oy:-1,floor:0,surf:1,biome:'meadow',dun:null,chasers:[]});delete S.sv;
+  Object.assign(S,{t:sv.t,dec:sv.dec,seen:sv.seen,obj:sv.obj,fog:2,sealed:false,mood:0,deepN:0,ex:-1,ey:-1,ox:-1,oy:-1,floor:0,surf:1,biome:'meadow',dun:null,chasers:[],ret:[]});delete S.sv;
   let p=sv.n;for(const[dx,dy]of D4){const q=sv.n+dy*W+dx;if(!S.t[q]&&!S.obj[q]){p=q;break}}S.px=p%W;S.py=(p/W)|0;S.hx=S.px+.5;S.hy=S.py+.5;
   setBiome('meadow');reveal(S.px,S.py);ax=S.px;ay=S.py;snap=true;save();hud();loading(Lx('Тихая долина'),{k:S.bag&&S.bag.heads&&S.bag.heads.length?'upboss':'up',id:S.bag&&S.bag.heads&&S.bag.heads.length?S.bag.heads[S.bag.heads.length-1].id:0});say(Lx('Ты выбрался обратно в Тихую долину. Добыча всё ещё при тебе — донеси её до путевого камня.'))}
 function wayMenu(){dialog(Lx('Путевой камень'),Lt`<p>Огонь в руне связан с твоим костром. Коснёшься — и Пелена вернёт тебя в убежище вместе с добычей: <span class="bag">${bagTxt()}</span>.</p>`,[[Lx('В убежище'),extract],[Lx('Остаться'),()=>say(Lx('Путевой камень видно издалека — вернёшься, когда захочешь.'))]])}
 function newRun(){S={mode:'home',hero:newHero(),home:newHome()};S.hero.hp=maxHp();save();showHome()}
-const MAPK=['bf','mood','deepN','t','dec','fog','biome','b0','torch','sealed','seen','obj','px','py','ex','ey','ox','oy','floor','bag','chasers','picks','cd','bl','relics','pcdT','pcdR','surf','sv','dun','maxF','ins','insD','insW'];
+const MAPK=['ret','bf','mood','deepN','t','dec','fog','biome','b0','torch','sealed','seen','obj','px','py','ex','ey','ox','oy','floor','bag','chasers','picks','cd','bl','relics','pcdT','pcdR','surf','sv','dun','maxF','ins','insD','insW'];
 const info=m=>MON.find(x=>x.id===m.id)||MON[0];
 const spd=m=>info(m).speed+(m.spd||0);
 const fleeChance=m=>m.boss?.3:Math.max(.15,Math.min(.9,.65-(spd(m)-1)*.3+(buff('spd')?.15:0)+stA('agi')*.01+(gsum('flee')+SP('flee'))/100+(has('runner')?.15:0)));
 const SPEEDTXT=m=>{const v=spd(m);return v>=1.5?Lx('очень быстрый'):v>1.1?Lx('быстрый'):v<.8?Lx('медленный'):Lx('бежит с тобой вровень')};
 function chaseDist(){const p=S.py*W+S.px,d=bfs(S.t,p);return d}
 const CH=()=>S.chasers||(S.chasers=[]);
+const RT=()=>S.ret||(S.ret=[]);const retAt=n=>RT().find(r=>r.n===n);
 const isChasing=n=>CH().some(c=>c.n===n);
 const plural=(d,a,b,c)=>d===1?a:d<5?b:c;
 function chaseTick(){
@@ -639,7 +640,7 @@ function chaseTick(){
   for(const c of L.slice()){
     const o=S.obj[c.n];if(!o||o.k!=='mon'){L.splice(L.indexOf(c),1);continue}
     const b=info(o.m);c.t++;
-    if(d[c.n]>2&&Math.random()<(1-b.persist)+.04*c.t+(has('runner')?.08:0)){L.splice(L.indexOf(c),1);o.m.spotted=0;lost.push(o.m.name);continue}
+    if(d[c.n]>2&&Math.random()<(1-b.persist)+.04*c.t+(has('runner')?.08:0)){L.splice(L.indexOf(c),1);o.m.spotted=0;lost.push(o.m.name);if(o.m.hn!==undefined&&o.m.hn!==c.n)RT().push({n:c.n,fx:c.fx,fy:c.fy,w:1.6+Math.random()});continue}
   }
   if(caught.length){S.chasers=L.filter(c=>!caught.includes(c.n));const t0=performance.now();caught.forEach(n=>FX.push({k:'lunge',n,id:S.obj[n].m.id,t0}));FX.push({k:'flash',t0:t0+200});lock=1;walking=null;try{navigator.vibrate&&navigator.vibrate(80)}catch(e){}
     say(caught.length>1?Lx('Тебя догнали!'):Lt`Враг «${S.obj[caught[0]].m.name}» догнал тебя!`);setTimeout(()=>{lock=0;ambush(caught)},550);return}
@@ -2332,7 +2333,7 @@ function frame(ts){
   if(!inRaid()&&S)drawCamp(ts);
   if(inRaid()&&view.clientWidth){
     const w=view.clientWidth,h=view.clientHeight;
-    moveHero(dt);chaseMove(dt);ax=S.hx-.5;ay=S.hy-.5;
+    moveHero(dt);chaseMove(dt);retMove(dt);ax=S.hx-.5;ay=S.hy-.5;
     let tx=(ax+.5)*CS-w/2,ty=(ay+.5)*CS-h/2;
     const mw=W*CS,mh=H*CS;
     tx=mw<=w?(mw-w)/2:Math.max(-CS*.5,Math.min(mw-w+CS*.5,tx));
@@ -2354,7 +2355,7 @@ function frame(ts){
       if(x===S.ex&&y===S.ey)ctx.drawImage(sprite('exit'),X,Y,CS,CS);
       if(x===S.ox&&y===S.oy){ctx.drawImage(sprite('out'),X,Y,CS,CS);glows.push([X+CS/2,Y+CS/2])}
       const o=S.obj[n];if(o&&o.k==='loot'){if(!FX.some(f=>f.k==='fly'&&f.to===n&&performance.now()-f.t0<450)){const bob=RM?0:Math.sin(ts/380+n)*CS*.04,col=lootCol(o.L);ctx.save();ctx.globalAlpha=.5+Math.sin(ts/500+n)*.15;const g=ctx.createRadialGradient(X+CS/2,Y+CS*.6,0,X+CS/2,Y+CS*.6,CS*.55);g.addColorStop(0,col);g.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=g;ctx.fillRect(X,Y,CS,CS);ctx.restore();const k=o.L.t==='gear'?.72:.9;ctx.drawImage(lootSpr(o.L),X+CS*(1-k)/2,Y+CS*(1-k)/2-bob,CS*k,CS*k)}}
-      else if(o&&!(o.k==='trap'&&!o.found)&&!(o.k==='mon'&&isChasing(n))&&!FX.some(f=>f.k==='lunge'&&f.n===n)){if(o.k==='mon')aura(o.m,X,Y);ctx.drawImage(sprite(o.k==='mon'?o.m.id:o.k,ov(o)),X,Y,CS,CS);if(o.k==='mon')badge(o.m,X,Y)}
+      else if(o&&!(o.k==='trap'&&!o.found)&&!(o.k==='mon'&&(isChasing(n)||retAt(n)))&&!FX.some(f=>f.k==='lunge'&&f.n===n)){if(o.k==='mon')aura(o.m,X,Y);ctx.drawImage(sprite(o.k==='mon'?o.m.id:o.k,ov(o)),X,Y,CS,CS);if(o.k==='mon')badge(o.m,X,Y)}
     }
     {if(!fogC){fogC=document.createElement('canvas')}if(fogC.width!==W||fogC.height!==H){fogC.width=W;fogC.height=H}const fc=fogC.getContext('2d'),id=fc.createImageData(W,H),[r0,g0,b0]=B.vr.split(',').map(Number);
       for(let i=0;i<W*H;i++){const v=S.seen[i];id.data[i*4]=r0;id.data[i*4+1]=g0;id.data[i*4+2]=b0;id.data[i*4+3]=v>=2?0:v===1?190:255}fc.putImageData(id,0,0);
@@ -2385,6 +2386,8 @@ function frame(ts){
     ctx.setLineDash([5,4]);ctx.strokeStyle='rgba(220,215,205,.6)';ctx.lineWidth=2;
     for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const o=S.obj[y*W+x];if(o&&o.k==='mon'&&o.m.coward&&o.m.spotted&&S.seen[y*W+x]&&!isChasing(y*W+x)){ctx.beginPath();ctx.ellipse(ox+x*CS+CS/2,oy+y*CS+CS*.86,CS*.36,CS*.12,0,0,7);ctx.stroke()}}
     ctx.setLineDash([]);
+    for(const r of RT()){const o=S.obj[r.n];if(!o||o.k!=='mon'||isChasing(r.n)||S.seen[r.n]!==2)continue;const fx=r.fx===undefined?r.n%W+.5:r.fx,fy=r.fy===undefined?((r.n/W)|0)+.5:r.fy,X=ox+(fx-.5)*CS,Y=oy+(fy-.5)*CS;
+      aura(o.m,X,Y);ctx.drawImage(sprite(o.m.id),X,Y-(RM||r.w>0?0:Math.abs(Math.sin(ts/140+r.n))*CS*.03),CS,CS);badge(o.m,X,Y);if(r.w>0){ctx.fillStyle='rgba(240,220,170,.9)';ctx.font=`700 ${Math.round(CS*.32)}px Cinzel,serif`;ctx.textAlign='center';ctx.fillText('?',X+CS/2,Y-CS*.02)}}
     for(const c of CH()){const o=S.obj[c.n];if(!o||FX.some(f=>f.k==='lunge'&&f.n===c.n))continue;const fx=c.fx===undefined?c.n%W+.5:c.fx,fy=c.fy===undefined?((c.n/W)|0)+.5:c.fy,X=ox+(fx-.5)*CS,Y=oy+(fy-.5)*CS,pl=.55+Math.sin(ts/160)*.35;
       ctx.strokeStyle=`rgba(226,72,63,${pl})`;ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(X+CS/2,Y+CS*.86,CS*.4,CS*.14,0,0,7);ctx.stroke();aura(o.m,X,Y);
       ctx.drawImage(sprite(o.m.id),X,Y-(RM?0:Math.abs(Math.sin(ts/70+c.n))*CS*.05),CS,CS);badge(o.m,X,Y)}
@@ -2473,7 +2476,8 @@ function chaseMove(dt){
   const P=S.py*W+S.px,now=performance.now();if(dkey!==P||!dmap||now-dmapT>500){dmap=bfs(S.t.map((v,i)=>v||(i!==P&&((S.obj[i]&&S.obj[i].k!=='mon')||(i%W===S.ex&&((i/W)|0)===S.ey)||(i%W===S.ox&&((i/W)|0)===S.oy)))?1:0),P);dkey=P;dmapT=now}
   const caught=[];
   for(const c of L){const o=S.obj[c.n];if(!o||o.k!=='mon')continue;
-    if(c.fx===undefined){c.fx=c.n%W+.5;c.fy=((c.n/W)|0)+.5}
+    if(o.m.hn===undefined)o.m.hn=c.n;
+    if(c.fx===undefined){const r=retAt(c.n);c.fx=r&&r.fx!==undefined?r.fx:c.n%W+.5;c.fy=r&&r.fy!==undefined?r.fy:((c.n/W)|0)+.5}
     if(c.w===undefined)c.w=.5;if(c.w>0){c.w-=dt;continue}
     const v=HSPD*spd(o.m)*.85*dt,x=c.n%W,y=(c.n/W)|0;let tx=x+.5,ty=y+.5;
     if(dmap[c.n]<=1){tx=S.hx;ty=S.hy}
@@ -2484,6 +2488,18 @@ function chaseMove(dt){
     const dx=tx-c.fx,dy=ty-c.fy,l=Math.hypot(dx,dy);if(l>0){const k=Math.min(1,v/l);c.fx+=dx*k;c.fy+=dy*k}
     if(Math.hypot(S.hx-c.fx,S.hy-c.fy)<.75)caught.push(c.n)}
   if(caught.length)caughtBy(caught)}
+function retMove(dt){const R=RT();if(!R.length||busy())return;const P=S.py*W+S.px;
+  for(const r of R.slice()){const o=S.obj[r.n];if(!o||o.k!=='mon'||o.m.hn===undefined||isChasing(r.n)){R.splice(R.indexOf(r),1);continue}
+    if(r.fx===undefined){r.fx=r.n%W+.5;r.fy=((r.n/W)|0)+.5}
+    if(r.w>0){r.w-=dt;continue}
+    const x=r.n%W,y=(r.n/W)|0,cx=x+.5,cy=y+.5;
+    if(Math.hypot(cx-r.fx,cy-r.fy)<.06){r.fx=cx;r.fy=cy;if(r.n===o.m.hn){R.splice(R.indexOf(r),1);continue}
+      if(!r.d||r.dt>3){r.d=bfs(S.t.map((v,i)=>v||(i!==r.n&&i!==o.m.hn&&S.obj[i]&&S.obj[i].k!=='mon')?1:0),o.m.hn);r.dt=0}
+      let best=-1,bd=r.d[r.n]<0?1e9:r.d[r.n];
+      for(const[dx,dy]of D4){const X=x+dx,Y=y+dy;if(X<0||Y<0||X>=W||Y>=H)continue;const q=Y*W+X;if(S.t[q]||r.d[q]<0||r.d[q]>=bd||q===P||S.obj[q]||(X===S.ex&&Y===S.ey)||(X===S.ox&&Y===S.oy))continue;best=q;bd=r.d[q]}
+      if(best<0){r.dt=(r.dt||0)+dt;if(r.dt>6)R.splice(R.indexOf(r),1);continue}
+      S.obj[best]=o;S.obj[r.n]=null;if(S.seen[best]<2&&S.seen[r.n]===2)o.m.spotted=0;r.n=best;r.dt=0}
+    const tx=r.n%W+.5,ty=((r.n/W)|0)+.5,dx=tx-r.fx,dy=ty-r.fy,l=Math.hypot(dx,dy),v=HSPD*spd(o.m)*.45*dt;if(l>0){const k=Math.min(1,v/l);r.fx+=dx*k;r.fy+=dy*k}}}
 function joyShow(){if(!drag||!drag.moved){joy.hidden=true;return}const r=$('#view').getBoundingClientRect();joy.hidden=false;
   joy.style.left=(drag.x-r.left)+'px';joy.style.top=(drag.y-r.top)+'px';const dx=drag.cx-drag.x,dy=drag.cy-drag.y,l=Math.hypot(dx,dy),k=Math.min(1,34/(l||1));
   joy.firstChild.style.transform=`translate(${dx*k}px,${dy*k}px)`}
