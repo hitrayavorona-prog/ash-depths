@@ -10,7 +10,7 @@ let fails=0;const ok=(c,name)=>{console.log((c?'  ok  ':'  FAIL ')+name);if(!c)f
   await p.goto(URL);await p.waitForTimeout(500);
   ok(await p.isVisible('#title'),'титульный экран');
   await p.click('[data-t=play]');
-  ok(await p.isVisible('.locs'),'лагерь с локациями');
+  ok(await p.isVisible('.hall'),'лагерь с локациями');
   for(const t of ['shop','gear','smith','arena','log']){await p.click(`[data-tab=${t}]`);ok(await p.isVisible('.back'),'локация '+t);await p.click('[data-tab=hub]')}
   await p.click('[data-tab=shop]');const g0=await p.evaluate(()=>__ash.S().home.gold);await p.click('[data-buy=food]');
   ok(await p.evaluate(g=>__ash.S().home.gold===g-12,g0),'покупка у торговца');await p.click('[data-tab=hub]');
