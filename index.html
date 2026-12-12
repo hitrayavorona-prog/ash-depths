@@ -345,7 +345,7 @@ function enterFloor(f){
   return changed;
 }
 function newRun(){S={mode:'home',hero:newHero(),home:newHome()};S.hero.hp=maxHp();save();showHome()}
-const MAPK=['t','dec','fog','biome','b0','torch','sealed','seen','obj','px','py','ex','ey','ox','oy','floor','bag','chasers','picks'];
+const MAPK=['t','dec','fog','biome','b0','torch','sealed','seen','obj','px','py','ex','ey','ox','oy','floor','bag','chasers','picks','cd'];
 const info=m=>MON.find(x=>x.id===m.id)||MON[0];
 const spd=m=>info(m).speed+(m.spd||0);
 const fleeChance=m=>m.boss?.3:Math.max(.15,Math.min(.9,.65-(spd(m)-1)*.3+H_().agi*.01+gsum('flee')/100+(has('runner')?.15:0)));
@@ -422,7 +422,7 @@ function hud(){
 }
 function save(){S.ts=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function dialog(title,body,btns){
-  $('#dT').textContent=title;$('#dB').innerHTML=body;$('#dB').onclick=null;
+  $('#dT').textContent=title;$('#dT').style.textAlign='';$('#dB').innerHTML=body;$('#dB').onclick=null;
   $('#dK').innerHTML=btns.map((b,i)=>`<button data-i="${i}" class="${i===0?'main':''}">${b[0]}</button>`).join('');
   $('#dK').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('#dlg').hidden=true;btns[+b.dataset.i][1]&&btns[+b.dataset.i][1]()};
   $('#dlg').hidden=false;$('#dK button').focus();
@@ -487,7 +487,7 @@ function step(){
   if(!walking||!walking.length||busy()){walking=null;return}
   const n=walking.shift(),x=n%W,y=(n/W)|0,o=S.obj[n];
   if(o&&o.k==='mon'){walking=null;const fresh=S.seen[n]<2;S.seen[n]=2;if(fresh)say(`Из тумана выходит враг «${o.m.name}»!`);fight(n);return}
-  S.px=x;S.py=y;reveal(x,y);torchTick();
+  S.px=x;S.py=y;reveal(x,y);torchTick();if(S.cd)for(const k in S.cd)if(S.cd[k]>0)S.cd[k]--;
   let stop=false;
   if(o){if(o.k==='brazier'){if(!o.used){o.used=1;S.torch=Math.min(100,S.torch+35);say('Вы зажгли факел от жаровни: +35 к свету.')}else say('Жаровня прогорела, здесь только остывшие угли.')}else if(o.k==='lchest')setTimeout(()=>{if(!lock&&!busy()&&S.obj[n]===o)lockMenu(n)},0);else take(n,o);stop=true}
   if((x===S.ex&&y===S.ey)||(x===S.ox&&y===S.oy)){if(CH().length){S.chasers=[];say('Вы оторвались от погони.')}}
@@ -599,7 +599,7 @@ function fight(n,queue=[],log){
   queue=queue.slice();const P0=S.py*W+S.px,adj=q=>Math.abs(q%W-P0%W)+Math.abs(((q/W)|0)-((P0/W)|0))===1;
   for(const c of CH())if(c.n!==n&&!queue.includes(c.n)&&S.obj[c.n]&&S.obj[c.n].k==='mon'&&adj(c.n))queue.push(c.n);
   S.chasers=CH().filter(c=>c.n!==n&&!queue.includes(c.n));
-  F={n,m:S.obj[n].m,log:log||[],r:0,over:false,cd:{},guard:false,bleed:null,queue};
+  F={n,m:S.obj[n].m,log:log||[],r:0,over:false,cd:S.cd||(S.cd={}),guard:false,bleed:null,queue};
   $('.vs').textContent=queue.length?`против · ещё ${queue.length}`:'против';
   $('#fEn').textContent=F.m.name;
   portrait($('#pH'),'hero');portrait($('#pE'),F.m.id);
@@ -840,7 +840,7 @@ function itemCard(key,back){
   if(key[0]==='b')btn.push(['Надеть',()=>{const i=+key.split(':')[1],old=maxHp();S.bag.items.splice(i,1);if(h[sl])S.bag.items.push(h[sl]);h[sl]=it;h.hp=Math.min(maxHp(),h.hp+Math.max(0,maxHp()-old));save();hud();say(`Вы надели: ${it.name}.`);back&&back()}]);
   if(worn&&inRaid())btn.push(['Снять в рюкзак',()=>{S.bag.items.push(it);h[sl]=null;h.hp=Math.min(h.hp,maxHp());save();hud();back&&back()}]);
   btn.push([back?'Назад':'Закрыть',back||null]);
-  dialog(it.name,body,btn);$('#dT').innerHTML=itemName(it);itemIcon($('#icb'),it);
+  dialog(it.name,body,btn);$('#dT').innerHTML=itemName(it);$('#dT').style.textAlign='center';itemIcon($('#icb'),it);
 }
 function sheet(){
   const h=H_();
