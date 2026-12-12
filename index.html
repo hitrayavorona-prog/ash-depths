@@ -80,6 +80,14 @@ button.main{background:linear-gradient(#c8312b,#8f1f1a);border-color:#e2483f;fon
 .card .pts{color:var(--gold);font-weight:700;margin:0 0 10px}
 #dlg{position:fixed;z-index:50}
 #pick{position:fixed;z-index:45}
+#qte{position:fixed;z-index:46;background:rgba(40,6,6,.72)}
+#qte .card{text-align:center}#qte h2{color:#ff7a70}
+.qbox{position:relative;width:200px;height:200px;margin:4px auto 10px;touch-action:manipulation;cursor:pointer}
+.qt,.qr{position:absolute;left:50%;top:50%;width:80px;height:80px;margin:-40px 0 0 -40px;border-radius:50%}
+.qt{border:4px solid rgba(255,255,255,.85);box-shadow:0 0 16px rgba(255,255,255,.3)}
+.qr{border:4px solid #ff5a4f;will-change:transform}.qr.hot{border-color:#9fe0a0;box-shadow:0 0 18px #9fe0a0}
+#qte.ok .qt{border-color:#9fe0a0}#qte.bad .card{animation:shk2 .45s}
+#qX{min-height:2.6em}
 .lockbar{position:relative;height:56px;margin:6px 0 12px;background:#121014;border:1px solid var(--line);border-radius:10px;overflow:hidden;touch-action:manipulation;cursor:pointer}
 .lockbar .zn{position:absolute;top:0;bottom:0;background:linear-gradient(rgba(120,220,120,.55),rgba(60,150,70,.55));border-inline:2px solid #9fe0a0}
 .lockbar .mk{position:absolute;top:4px;bottom:4px;width:6px;margin-left:-3px;background:var(--ink);border-radius:3px;box-shadow:0 0 10px rgba(255,240,200,.8)}
@@ -94,7 +102,9 @@ button.main{background:linear-gradient(#c8312b,#8f1f1a);border-color:#e2483f;fon
 .pin .dr{top:0;height:26px;background:linear-gradient(#a7adb5,#5f646d)}
 .pin .kp{top:28px;height:30px;background:linear-gradient(#c9ced6,#7d828d)}
 .pin .sp{top:-14px;height:14px;left:7px;width:6px;background:repeating-linear-gradient(#777 0 2px,transparent 2px 4px)}
-.pin.on .dr,.pin.on .kp{transform:translateY(-16px)}
+.pin.on .dr,.pin.on .kp{transform:translateY(-22px)!important}
+.pin.top .kp{box-shadow:0 0 0 2px var(--ink),0 0 10px rgba(255,211,106,.6)}
+#lbar{display:none}
 .pin.on .kp{background:linear-gradient(#ffe9a8,#d6a43a);box-shadow:0 0 12px #ffd36a}
 .pin.cur .kp{box-shadow:0 0 0 2px var(--ink)}
 .pin.jump .kp{animation:jmp .45s}.pin.fall .kp,.pin.fall .dr{animation:fall .5s}
@@ -205,6 +215,7 @@ canvas.ic[data-ic]{cursor:pointer}
   <footer id="raidBar"><div id="msg">Тапните по жёлтой клетке рядом с героем, чтобы шагнуть в туман.</div><button id="pot">Зелье ×0</button><button id="me">Герой</button></footer>
   <div id="load" hidden><canvas id="lc"></canvas><div class="lt"><span id="lsub">Вылазка начинается</span><h2 id="ln"></h2><p id="lx"></p><div class="lb"><i id="lp"></i></div><button id="lgo" class="main">В путь</button></div></div>
   <div id="pick" class="ov" hidden><div class="card"><h2 id="pT">Замок</h2><div class="lockv" id="pins"></div><div id="pfx"></div><div class="lockbar" id="lbar"><div class="zn" id="pzn"></div><div class="mk" id="pmk"></div></div><p id="pk"></p><button id="ptry" class="main">Поддеть штифт</button><div class="btns"><button id="pquit">Отступить</button></div></div></div>
+  <div id="qte" class="ov" hidden><div class="card"><h2 id="qT">Ловушка!</h2><div class="qbox" id="qbox"><div class="qt"></div><div class="qr" id="qR"></div></div><p id="qX"></p><button id="qgo" class="main" style="width:100%">Увернуться!</button></div></div>
   <div id="title" hidden><canvas id="tc"></canvas><div class="tt"><h2 class="logo"><small>ВЫЛАЗКИ ВО ТЬМУ</small>Пепельные<br>глубины</h2><p>Спускайтесь во тьму, пока горит факел. Выносите добычу к костру — или потеряйте всё.</p><div class="tb" id="tbtn"></div><div class="tm" id="tmeta"></div></div></div>
   <div id="dlg" class="ov" hidden>
     <div class="card"><h2 id="dT"></h2><div id="dB"></div><div class="btns" id="dK"></div></div>
@@ -229,6 +240,7 @@ const MON=[
   {id:'dknight',name:'Мёртвый рыцарь',hp:55,min:7,max:12,def:4,xp:27,gold:[12,22],from:4,speed:0.8,persist:0.95,coward:0.05},
   {id:'golem',name:'Пепельный голем',hp:105,min:10,max:16,def:5,xp:45,gold:[20,35],from:7,speed:0.5,persist:0.97,coward:0},
   {id:'horror',name:'Тварь из тьмы',hp:38,min:8,max:13,def:1,xp:22,gold:[4,10],from:999,speed:1.25,persist:0.98,coward:0},
+  {id:'mimic',name:'Мимик',hp:44,min:6,max:11,def:2,xp:24,gold:[15,30],from:999,speed:0,persist:1,coward:0},
   {id:'boss',name:'Страж глубин',hp:150,min:11,max:17,def:4,xp:90,gold:[50,80],from:999,speed:0.8,persist:1,coward:0}
 ];
 const AFX=[['броня','броня +12',m=>{m.def+=3}],['бешенство','удар сильнее на 40%',m=>{m.min=Math.round(m.min*1.4);m.mx=Math.round(m.mx*1.4)}],['живучесть','здоровья на 80% больше',m=>{m.hp=m.max=Math.round(m.max*1.8)}],['стремительность','быстрее обычного',m=>{m.spd=.5}]];
@@ -283,7 +295,7 @@ const wKind=()=>{const w=H_().weapon;return w?['sword','axe','mace'][w.v||0]:nul
 const blk=()=>gsum('blk')+(H_().shield?mRank('shield')*3:0);
 const crit=()=>Math.min(.5,.05+H_().agi*.01+(wKind()==='sword'?mRank('sword')*.03:0));
 const dodge=()=>Math.min(.3,.03+H_().agi*.008);
-const need=l=>15+l*15;
+const need=l=>Math.round(15*l+3*l*l);
 const SKILLS=[
   {id:'power',name:'Мощный удар',lvl:2,cd:3,info:'двойной урон'},
   {id:'guard',name:'Оборона',lvl:4,cd:4,info:'−70% урона по вам, слабый удар'},
@@ -316,8 +328,8 @@ function bfs(t,s){
   return d;
 }
 function mkMon(b,f){
-  const k=1+.2*(f-1),hp=Math.round(b.hp*k);
-  return{id:b.id,name:b.name,hp,max:hp,min:Math.round(b.min*k),mx:Math.round(b.max*k),def:b.def+Math.floor((f-1)/3),xp:Math.round(b.xp*k),gold:R(b.gold[0],b.gold[1])*f};
+  const k=1+.2*(f-1),kh=1+.3*(f-1),kd=1+.22*(f-1),hp=Math.round(b.hp*kh);
+  return{id:b.id,name:b.name,hp,max:hp,min:Math.round(b.min*kd),mx:Math.round(b.max*kd),def:b.def+Math.floor((f-1)/3),xp:Math.round(b.xp*k),gold:R(b.gold[0],b.gold[1])*f};
 }
 function monster(f){
   const pool=MON.filter(m=>m.from<=f&&(!m.to||f<=m.to));
@@ -349,10 +361,12 @@ function gen(f){
   for(let i=free.length-1;i>0;i--){const j=R(0,i);[free[i],free[j]]=[free[j],free[i]]}
   const put=(n,mk)=>{for(let i=0;i<n&&free.length;i++)obj[free.pop()]=mk()};
   if(f<=2){const near=free.filter(i=>d[i]<=9);if(near.length){const c=pick(near);free.splice(free.indexOf(c),1);obj[c]={k:'lchest',tier:0}}}
-  put(Math.min(5+f,14),()=>({k:'mon',m:monster(f)}));
+  put(Math.min(6+f,16),()=>({k:'mon',m:monster(f)}));
+  put(R(2,3)+Math.floor(f/3),()=>({k:'trap',kind:pick(['spikes','darts','rocks'])}));
+  if(Math.random()<.6)put(1,()=>({k:'altar'}));
   put(2,()=>({k:'brazier'}));
   put(R(2,3),()=>({k:'potion'}));
-  put(R(2,3),()=>({k:'chest'}));
+  put(R(2,3),()=>({k:'chest',mimic:f>=2&&Math.random()<.15}));
   put(f<3?1:R(1,2),()=>({k:'lchest',tier:lockTier(f)}));
   put(R(3,5),()=>({k:'gold',v:R(3,9)*f}));
   put(R(1,3),()=>({k:'food'}));
@@ -371,7 +385,7 @@ function enterFloor(f){
   return changed;
 }
 function newRun(){S={mode:'home',hero:newHero(),home:newHome()};S.hero.hp=maxHp();save();showHome()}
-const MAPK=['t','dec','fog','biome','b0','torch','sealed','seen','obj','px','py','ex','ey','ox','oy','floor','bag','chasers','picks','cd'];
+const MAPK=['t','dec','fog','biome','b0','torch','sealed','seen','obj','px','py','ex','ey','ox','oy','floor','bag','chasers','picks','cd','bl'];
 const info=m=>MON.find(x=>x.id===m.id)||MON[0];
 const spd=m=>info(m).speed+(m.spd||0);
 const fleeChance=m=>m.boss?.3:Math.max(.15,Math.min(.9,.65-(spd(m)-1)*.3+H_().agi*.01+gsum('flee')/100+(has('runner')?.15:0)));
@@ -405,10 +419,10 @@ function chaseTick(){
   if(parts.length)say((L.length>1?'За вами гонятся: ':'Погоня: ')+parts.join(', ')+(lost.length?`. ${lost.join(', ')} отстал(и).`:''));
   else if(lost.length)say(`${lost.join(', ')} потерял(и) ваш след.`);
 }
-function ambush(list){
+function ambush(list,how='догнал вас!'){
   fight(list[0],list.slice(1));
-  let txt='';F.amb=1;for(const n of list){const m=S.obj[n].m;F.m=m;txt+=`<span class="hurt">Враг «${m.name}» догнал вас!</span>`+enemyHits()}
-  F.amb=0;F.m=S.obj[list[0]].m;F.r++;entry(list.length>1?'Вас окружили':'Погоня',txt);after();
+  let txt='';F.amb=1;for(const n of list){const m=S.obj[n].m;F.m=m;txt+=`<span class="hurt">Враг «${m.name}» ${how}</span>`+enemyHits()}
+  F.amb=0;F.m=S.obj[list[0]].m;F.r++;entry(list.length>1?'Вас окружили':how==='догнал вас!'?'Погоня':'Засада',txt);after();
 }
 const gateCost=f=>1+Math.floor((f-1)/5);
 function raidMenu(){
@@ -463,7 +477,7 @@ function dialog(title,body,btns){
   $('#dK').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('#dlg').hidden=true;btns[+b.dataset.i][1]&&btns[+b.dataset.i][1]()};
   $('#dlg').hidden=false;$('#dK button').focus();
 }
-const busy=()=>lock||!inRaid()||!$('#fight').hidden||!$('#dlg').hidden||!$('#pick').hidden||!$('#title').hidden||!$('#load').hidden;
+const busy=()=>lock||!inRaid()||!$('#fight').hidden||!$('#dlg').hidden||!$('#pick').hidden||!$('#qte').hidden||!$('#title').hidden||!$('#load').hidden;
 
 /* ---------- movement ---------- */
 function path(tx,ty){
@@ -501,6 +515,8 @@ function spawnHorror(){
 }
 function spot(){
   const msgs=[];
+  for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){const X=S.px+i,Y=S.py+j;if(X<0||Y<0||X>=W||Y>=H)continue;const o=S.obj[Y*W+X];
+    if(o&&o.k==='trap'&&!o.found&&!o.chk){o.chk=1;if(Math.random()<.2+H_().agi*.02+(has('scout')?.3:0)){o.found=1;msgs.push(`Вы заметили ловушку: ${TRAPS[o.kind].n.toLowerCase()}. Обойдите её или попробуйте обезвредить.`)}}}
   for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){const X=S.px+i,Y=S.py+j;if(X<0||Y<0||X>=W||Y>=H)continue;const n=Y*W+X,o=S.obj[n];
     if(!o||o.k!=='mon'||o.m.spotted)continue;o.m.spotted=1;
     if(o.m.coward===undefined)o.m.coward=Math.random()<info(o.m).coward;
@@ -523,10 +539,13 @@ function go(tx,ty){
 function step(){
   if(!walking||!walking.length||busy()){walking=null;return}
   const n=walking.shift(),x=n%W,y=(n/W)|0,o=S.obj[n];
+  if(o&&o.k==='trap'&&o.found){walking=null;return trapMenu(n)}
+  if(o&&o.k==='chest'&&o.mimic){walking=null;const m=mkMon(MON.find(x=>x.id==='mimic'),S.floor);m.spotted=1;m.coward=false;S.obj[n]={k:'mon',m};S.seen[n]=2;
+    const t0=performance.now();FX.push({k:'lunge',n,id:'mimic',t0},{k:'flash',t0:t0+150});lock=1;try{navigator.vibrate&&navigator.vibrate(90)}catch(e){}say('Сундук распахивает пасть — это мимик!');setTimeout(()=>{lock=0;ambush([n],'бросается на вас!')},550);save();return}
   if(o&&o.k==='mon'){walking=null;const fresh=S.seen[n]<2;S.seen[n]=2;if(fresh)say(`Из тумана выходит враг «${o.m.name}»!`);fight(n);return}
   S.px=x;S.py=y;reveal(x,y);torchTick();if(S.cd)for(const k in S.cd)if(S.cd[k]>0)S.cd[k]--;
   let stop=false;
-  if(o){if(o.k==='brazier'){if(!o.used){o.used=1;S.torch=Math.min(100,S.torch+35);say('Вы зажгли факел от жаровни: +35 к свету.')}else say('Жаровня прогорела, здесь только остывшие угли.')}else if(o.k==='lchest')setTimeout(()=>{if(!lock&&!busy()&&S.obj[n]===o)lockMenu(n)},0);else take(n,o);stop=true}
+  if(o){if(o.k==='altar')setTimeout(()=>{if(!lock&&!busy())altarMenu(o)},0);else if(o.k==='brazier'){if(!o.used){o.used=1;S.torch=Math.min(100,S.torch+35);say('Вы зажгли факел от жаровни: +35 к свету.')}else say('Жаровня прогорела, здесь только остывшие угли.')}else if(o.k==='lchest')setTimeout(()=>{if(!lock&&!busy()&&S.obj[n]===o)lockMenu(n)},0);else take(n,o);stop=true}
   if((x===S.ex&&y===S.ey)||(x===S.ox&&y===S.oy)){if(CH().length){S.chasers=[];say('Вы оторвались от погони.')}}
   else chaseTick();
   spot();
@@ -543,6 +562,7 @@ function take(n,o){
   else if(o.k==='gold'){const v=gm(o.v);b.gold+=v;say(`Горсть монет: +${v} золота в рюкзак.`)}
   else if(o.k==='food'){b.food++;say('Найдена еда. Пригодится в убежище.')}
   else if(o.k==='oil'){S.torch=Math.min(100,S.torch+25);say('Фляга масла: факел +25.')}
+  else if(o.k==='trap'){setTimeout(()=>springTrap(o.kind),0)}
   else if(o.k==='chest'){
     const r=Math.random();
     if(r<.08)say('Сундук пуст. Кто-то побывал здесь раньше.');
@@ -567,7 +587,7 @@ function lockLoot(n,tier,broken){
   const o=S.obj[n],b=S.bag,h=H_();S.obj[n]=null;
   const v=gm(R(12,24)*S.floor*(1+tier*.5));b.gold+=v;const out=[`${v} золота`];
   let msg='';
-  if(!broken){msg=gear(Math.random()<.06*tier?3:Math.random()<.2+.15*tier?2:1)}
+  if(!broken){msg=gear(S.floor>=4&&Math.random()<.06*tier?3:Math.random()<.2+.15*tier?2:1)}
   if(Math.random()<.35){if(Math.random()<.5){h.potions++;out.push('зелье лечения')}else{S.torch=Math.min(100,S.torch+25);out.push('масло (+25 к факелу)')}}
   hud();save();
   return `Сундук открыт: ${out.join(', ')}. `+(broken?'Вещь внутри разбилась от удара.':msg);
@@ -581,11 +601,13 @@ let P=null;
 function pickStart(n){
   const o=S.obj[n],L=LOCKS[o.tier];
   P={n,tier:o.tier,L,set:0,t0:performance.now(),z:0,busy:0};pickZone();
-  $('#pT').textContent=L.n;$('#pick').hidden=false;pickUi('Тапните, когда метка в зелёной зоне.');$('#ptry').focus();
+  $('#pT').textContent=L.n;$('#pick').hidden=false;pickUi('Отмычка подбрасывает штифт. Жмите, когда он замрёт наверху у золотой линии.');$('#ptry').focus();
   requestAnimationFrame(pickTick);
 }
-function pickZone(){const w=Math.min(.5,(P.L.zone+H_().agi*.006)*(has('burglar')?1.4:1));P.w=w;P.z=.06+Math.random()*(.88-w);P.sw=Math.max(600,P.L.sweep-P.set*90);P.t0=performance.now()}
-function pickPos(ts){const q=((ts-P.t0)/P.sw)%2;return q<1?q:2-q}
+function pickZone(){const w=Math.min(.34,(P.L.zone*.75+H_().agi*.004)*(has('burglar')?1.4:1));P.w=w;P.z=0;P.sw=Math.max(650,(P.L.sweep-P.set*80)*(.85+Math.random()*.35));P.t0=performance.now()}
+function pickPh(ts){const t=(((ts-P.t0)%P.sw)+P.sw)%P.sw/P.sw,w=P.w,e=x=>1-(1-x)*(1-x);
+  if(t<.3)return{p:e(t/.3),hold:t>.27};if(t<.3+w)return{p:1,hold:true};if(t<.3+w+.22)return{p:1-e((t-.3-w)/.22),hold:t<.3+w+.025};return{p:0,hold:false}}
+function pickPos(ts){return pickPh(ts).p}
 function pickFx(t,c){const e=$('#pfx');e.textContent=t;e.className=c;void e.offsetWidth;e.className=c+' go'}
 function pickUi(t,fx={}){
   const L=$('#pins');L.innerHTML=Array.from({length:P.L.pins},(_,i)=>`<div class="pin${i<P.set?' on':''}${i===P.set?' cur':''}${fx.jump===i?' jump':''}${fx.fall===i?' fall':''}"><i class="sp"></i><i class="dr"></i><i class="kp"></i></div>`).join('')+`<div class="lp${fx.broke?' broke':''}"><b></b><u></u></div>`;
@@ -595,12 +617,16 @@ function pickUi(t,fx={}){
   $('#pzn').style.left=P.z*100+'%';$('#pzn').style.width=P.w*100+'%';
   $('#pk').innerHTML=(t?t:'&nbsp;')+`<div class="picks" title="Отмычки">${Array.from({length:Math.min(10,Math.max(S.picks||0,0))},()=>'<i></i>').join('')}${fx.broke?'<i class="x"></i>':''}</div><span style="font-size:12px">отмычек: ${S.picks||0}</span>`;
 }
-function pickTick(ts){if(!P||$('#pick').hidden)return;if(!P.busy)$('#pmk').style.left=pickPos(ts)*100+'%';requestAnimationFrame(pickTick)}
+function pickTick(ts){if(!P||$('#pick').hidden)return;
+  if(!P.busy){const ph=pickPh(ts),pin=$('#pins .pin.cur'),lp=$('#pins .lp');
+    if(pin){pin.querySelectorAll('.dr,.kp').forEach(e=>{e.style.transition='none';e.style.transform=`translateY(${-22*ph.p}px)`});pin.classList.toggle('top',ph.hold)}
+    if(lp){lp.style.transition='none';lp.style.transformOrigin='0 50%';lp.style.transform=`rotate(${-Math.atan2(22*ph.p,lp.offsetWidth)*57.3}deg)`}}
+  requestAnimationFrame(pickTick)}
 function pickClose(){$('#pick').hidden=true;P=null}
 function pickTry(){
-  if(!P||P.busy)return;const now=performance.now(),x=pickPos(now),bar=$('#lbar');
+  if(!P||P.busy)return;const now=performance.now(),bar=$('#lbar');
   bar.classList.remove('bad','ok');void bar.offsetWidth;
-  if(x>=P.z&&x<=P.z+P.w){
+  if(pickPh(now).hold){
     P.set++;bar.classList.add('ok');try{navigator.vibrate&&navigator.vibrate(20)}catch(e){}
     if(P.set>=P.L.pins){const n=P.n,t=P.tier;P.busy=1;pickUi('Замок поддался!',{jump:P.set-1});pickFx('Открыто!','g');setTimeout(()=>{pickClose();say(lockLoot(n,t,false))},900);return}
     pickZone();pickUi('Штифт встал на место. Следующий!',{jump:P.set-1});pickFx('Щёлк!','g');return}
@@ -614,8 +640,49 @@ function pickTry(){
   pickZone();pickUi(drop?'Мимо — штифт сорвался вниз.':'Мимо. Отмычка уцелела.',{fall:drop?P.set:-1});pickFx('Мимо','n');save();
 }
 $('#ptry').onclick=pickTry;
-$('#lbar').addEventListener('pointerdown',e=>{e.preventDefault();pickTry()});
+$('#qgo').onclick=qteTry;$('#qbox').addEventListener('pointerdown',e=>{e.preventDefault();qteTry()});
+$('#pins').addEventListener('pointerdown',e=>{e.preventDefault();pickTry()});
 $('#pquit').onclick=()=>{pickClose();save();hud();say('Вы отступили от замка. Сундук остался на месте.')};
+const TRAPS={spikes:{n:'Шипы',dmg:.18,t:1050,txt:'Из пола выстреливают шипы!'},darts:{n:'Дротики',dmg:.12,t:850,txt:'Из стены летят дротики!'},rocks:{n:'Обвал',dmg:.15,t:1150,txt:'С потолка сыплются камни!',noise:1}};
+const BLESS={might:['Ярость','+20% к урону до конца вылазки'],ward:['Защита','−20% урона по вам до конца вылазки'],weak:['Слабость','−20% к урону до конца вылазки']};
+function noise(r){const d=bfs(S.t,S.py*W+S.px);let c=0;for(let i=0;i<W*H;i++){const o=S.obj[i];if(!o||o.k!=='mon'||o.m.boss||d[i]<1||d[i]>r||isChasing(i))continue;
+  if(o.m.coward===undefined)o.m.coward=Math.random()<info(o.m).coward;if(o.m.coward)continue;o.m.spotted=1;CH().push({n:i,t:0});FX.push({k:'alert',n:i,t0:performance.now()});c++}return c}
+function trapMenu(n){
+  const o=S.obj[n],T=TRAPS[o.kind],ch=Math.min(.9,.45+H_().agi*.025);
+  dialog(`Ловушка: ${T.n.toLowerCase()}`,`<p>Вы заметили ловушку на этой клетке. Можно обойти её другой дорогой или попробовать обезвредить. Неудача — и она сработает.</p>`,
+    [[`Обезвредить · ${Math.round(ch*100)}%`,()=>{S.obj[n]=null;if(Math.random()<ch){const v=gm(R(3,7)*S.floor);S.bag.gold+=v;say(`Ловушка обезврежена. Из механизма вы вынули детали на ${v} золота.`);hud();save()}else{say('Механизм щёлкает в руках…');springTrap(o.kind)}}],['Обойти',()=>say('Вы решили не рисковать.')]]);
+}
+let Q=null;
+function springTrap(kind){
+  const T=TRAPS[kind];Q={kind,T,t0:performance.now()+350,win:Math.min(.5,.3+H_().agi*.01),done:0};
+  $('#qT').textContent=`Ловушка! ${T.n}`;$('#qX').textContent=T.txt+' Тапните, когда кольцо совпадёт с кругом.';$('#qR').style.transform='scale(2.6)';$('#qte').hidden=false;$('#qte').classList.remove('ok','bad');
+  try{navigator.vibrate&&navigator.vibrate(40)}catch(e){}
+  const tick=ts=>{if(!Q||Q.done)return;const k=Math.max(0,(ts-Q.t0)/Q.T.t),sc=2.6-2.2*k;$('#qR').style.transform=`scale(${Math.max(.4,sc)})`;$('#qR').classList.toggle('hot',Math.abs(sc-1)<=Q.win/2);if(sc<=.4)return qteEnd(false);requestAnimationFrame(tick)};
+  requestAnimationFrame(tick);
+}
+function qteTry(){if(!Q||Q.done)return;const k=Math.max(0,(performance.now()-Q.t0)/Q.T.t),sc=2.6-2.2*k;qteEnd(Math.abs(sc-1)<=Q.win/2)}
+function qteEnd(ok){
+  const T=Q.T,h=H_();Q.done=1;$('#qte').classList.add(ok?'ok':'bad');let msg;
+  if(ok){msg=`Вы увернулись: ${T.n.toLowerCase()} не задели вас.`;$('#qX').textContent='Увернулись!'}
+  else{const d=Math.max(1,Math.round(maxHp()*T.dmg*(1-red(armorPts())*.5)));h.hp=Math.max(1,h.hp-d);msg=`${T.n}: −${d} здоровья.${h.hp===1?' Вы едва живы!':''}`;$('#qX').textContent=`−${d} здоровья`;
+    FX.push({k:'flash',t0:performance.now()});try{navigator.vibrate&&navigator.vibrate([80,40,80])}catch(e){}}
+  if(T.noise){const c=noise(6);if(c)msg+=` Грохот разбудил врагов поблизости: ${c}.`}
+  setTimeout(()=>{$('#qte').hidden=true;Q=null;say(msg);hud();save()},ok?600:800);
+}
+function altarMenu(o){
+  if(o.used)return say('Алтарь потух. Его сила иссякла.');
+  const h=H_(),cost=Math.round(maxHp()*.2);
+  const bless=()=>{const r=pick(['might','ward','light','life']);o.used=1;
+    if(r==='light'){S.torch=Math.min(100,S.torch+40);say('Алтарь вспыхивает: факел +40.')}
+    else if(r==='life'){h.hp=maxHp();say('Тёплый свет исцеляет все раны.')}
+    else{S.bl=r;say(`Благословение «${BLESS[r][0]}»: ${BLESS[r][1]}.`)}hud();save()};
+  const curse=()=>{const r=pick(['weak','dark','wake']);o.used=1;
+    if(r==='dark'){S.torch=Math.max(0,S.torch-25);say('Алтарь гасит свет вокруг: факел −25.')}
+    else if(r==='wake'){const c=noise(8);say(`Алтарь издаёт вой. ${c?`Проснулись враги: ${c}.`:'К счастью, рядом никого.'}`)}
+    else{S.bl='weak';say(`Проклятие «${BLESS.weak[0]}»: ${BLESS.weak[1]}.`)}hud();save()};
+  dialog('Древний алтарь',`<p>На камне тлеют руны. Алтарь откликается на кровь — или на молитву, но тогда неизвестно, чем ответит.</p><dl class="sheet"><dt>Кровь</dt><dd>−${cost} здоровья, точно благословение</dd><dt>Молитва</dt><dd>бесплатно: благословение или проклятие</dd></dl>${S.bl?`<p>Сейчас на вас: «${BLESS[S.bl][0]}». Новое благословение заменит его.</p>`:''}`,
+    [...(h.hp>cost?[[`Кровь · −${cost}`,()=>{h.hp-=cost;bless()}]]:[]),['Помолиться',()=>Math.random()<.55?bless():curse()],['Уйти']]);
+}
 function gear(force){
   const h=H_(),f=S.floor,t=Math.min(6,Math.floor((f-1)/2)+R(0,1));
   const rar=force!==undefined?force:(f>=4&&Math.random()<.003*f)?3:(f>=3&&Math.random()<.01+.015*f)?2:Math.random()<.1+.03*f?1:0;
@@ -665,6 +732,7 @@ function enemyHits(){
   if(F.stun&&!F.amb){F.stun=0;return `<span class="blk">${m.name} оглушён и пропускает удар.</span>`+sideHits()}
   if(Math.random()<dodge()){pop('#sH','уклон','b');return `<span class="blk">${m.name} атакует — вы уклонились.</span>`}
   const cr=Math.random()<.06;let d=R(m.min,m.mx)*(1-red(armorPts()));if(cr)d*=1.7;
+  if(S.bl==='ward')d*=.8;
   let note='';const bk=blk();if(bk&&Math.random()<bk/100){d*=.5;note=', щит принял удар'}if(F.guard){d*=.3;note+=', оборона поглотила большую часть';}
   d=Math.max(1,Math.round(d));h.hp-=d;pop('#sH','−'+d);
   return `<span class="hurt">${m.name} бьёт: −${d} вам${cr?', сокрушительный удар':''}${note}.</span>`+(F.amb?'':sideHits());
@@ -680,6 +748,7 @@ function strike(mult,label){
   const m=F.m;
   if(Math.random()<.04)return{t:`<span class="blk">${label}: враг увернулся.</span>`,pop:['уклон','b']};
   if(has('berserk'))mult*=1+.5*Math.max(0,1-H_().hp/maxHp());
+  if(S.bl==='might')mult*=1.2;else if(S.bl==='weak')mult*=.8;
   const cr=Math.random()<crit();let d=R(atkMin(),atkMax())*mult*(1-redM(m.def*4));if(cr)d*=1.75;d=Math.max(1,Math.round(d));
   m.hp-=d;return{t:`<span class="hit">${label}: −${d} врагу${cr?', критический удар':''}.</span>`,pop:['−'+d],d};
 }
@@ -716,6 +785,7 @@ function win(){
     else if(r<.17){h.potions++;drop+=' Выпало зелье лечения.'}
     else if(r<.23){S.picks=(S.picks||0)+1;drop+=' Выпала отмычка.'}
     else if(!m.elite&&r<.33)drop+=' Добыча: '+gear();}
+  if(m.id==='mimic')drop+=' Из пасти мимика выпало: '+gear(Math.random()<.3?2:1);
   if(chestDrop)S.obj[F.n]={k:'lchest',tier:lockTier(S.floor)};
   else if(!q.length){S.px=F.n%W;S.py=(F.n/W)|0;reveal(S.px,S.py)}
   let up=false,perkUp=false;while(h.xp>=need(h.lvl)){h.xp-=need(h.lvl);h.lvl++;h.pts+=3;up=true;if(h.lvl%3===0){h.perkPts=(h.perkPts||0)+1;perkUp=true}}
@@ -892,7 +962,7 @@ function sheet(){
   const body=()=>`<canvas id="shp" width="192" height="192" style="width:96px;height:96px;display:block;margin:0 auto 8px;border-radius:50%;border:1px solid var(--line);background:radial-gradient(circle at 50% 60%,#2e2833,#141116 70%)"></canvas>
   <div class="slots">${SLOTS.map(([k,t,n])=>h[k]?`<button data-it="h:${k}"><canvas class="ic" width="104" height="104" data-ic="h:${k}" style="border-color:${RAR[h[k].r||0].c}"></canvas>${n}</button>`:`<button disabled><span class="ic"></span>${n}</button>`).join('')}</div>
   ${bag.length?`<p class="ctl">В рюкзаке — нажмите, чтобы рассмотреть или надеть:</p><div class="slots">${bag.map((it,i)=>`<button data-it="b:${i}"><canvas class="ic" width="104" height="104" data-ic="b:${i}" style="border-color:${RAR[it.r||0].c}"></canvas>${better(it,h[slotOf(it.type)])?'<span class="up">▲</span>':''}</button>`).join('')}</div>`:''}${h.pts?`<p class="pts">Свободных очков: ${h.pts}</p>`:''}${STATS.map(([k,n,d])=>`<div class="st"><span><b style="font-size:16px;color:var(--ink)">${n}</b> · ${d}</span><b>${h[k]}</b><button data-st="${k}" aria-label="Повысить: ${n}"${h.pts?'':' disabled'}>+</button></div>`).join('')}
-  <dl class="sheet"><dt>Уровень</dt><dd>${h.lvl} (опыт ${h.xp} / ${need(h.lvl)})</dd><dt>Здоровье</dt><dd>${h.hp} / ${maxHp()}</dd><dt>Урон</dt><dd>${atkMin()}–${atkMax()}</dd><dt>Крит / уклонение</dt><dd>${Math.round(crit()*100)}% / ${Math.round(dodge()*100)}%</dd><dt>Броня</dt><dd>${armorPts()} (−${Math.round(red(armorPts())*100)}% урона)</dd>${blk()?`<dt>Блок щитом</dt><dd>${blk()}% (−50% урона)</dd>`:''}${gsum('flee')?`<dt>Побег</dt><dd>+${gsum('flee')}%</dd>`:''}<dt>Приёмы</dt><dd>${SKILLS.filter(k=>h.lvl>=k.lvl).map(k=>k.name).join(', ')||'пока нет'}</dd><dt>Побеждено</dt><dd>${h.kills}</dd>${inRaid()?`<dt>Рюкзак</dt><dd>${bagTxt()}</dd><dt>Отмычки</dt><dd>${S.picks||0}</dd>`:''}</dl>`;
+  <dl class="sheet"><dt>Уровень</dt><dd>${h.lvl} (опыт ${h.xp} / ${need(h.lvl)})</dd><dt>Здоровье</dt><dd>${h.hp} / ${maxHp()}</dd><dt>Урон</dt><dd>${atkMin()}–${atkMax()}</dd><dt>Крит / уклонение</dt><dd>${Math.round(crit()*100)}% / ${Math.round(dodge()*100)}%</dd><dt>Броня</dt><dd>${armorPts()} (−${Math.round(red(armorPts())*100)}% урона)</dd>${blk()?`<dt>Блок щитом</dt><dd>${blk()}% (−50% урона)</dd>`:''}${gsum('flee')?`<dt>Побег</dt><dd>+${gsum('flee')}%</dd>`:''}<dt>Приёмы</dt><dd>${SKILLS.filter(k=>h.lvl>=k.lvl).map(k=>k.name).join(', ')||'пока нет'}</dd><dt>Побеждено</dt><dd>${h.kills}</dd>${inRaid()&&S.bl?`<dt>Алтарь</dt><dd>${BLESS[S.bl][0]}: ${BLESS[S.bl][1]}</dd>`:''}${inRaid()?`<dt>Рюкзак</dt><dd>${bagTxt()}</dd><dt>Отмычки</dt><dd>${S.picks||0}</dd>`:''}</dl>`;
   dialog('Герой',body(),[['Закрыть'],...(h.perkPts?[['Талант',perkDialog]]:[]),['Новая игра',()=>dialog('Начать с нуля?','<p>Герой, убежище и склад будут стёрты.</p>',[['Да, с нуля',newRun],['Отмена']])]]);
   $('#dB').onclick=e=>{const it=e.target.closest('[data-it]');if(it)return itemCard(it.dataset.it,sheet);const b=e.target.closest('[data-st]');if(!b||!h.pts)return;const old=maxHp();h[b.dataset.st]++;h.pts--;h.hp+=maxHp()-old;$('#dB').innerHTML=body();drawDlg();hud();save()};
   drawDlg();
@@ -986,8 +1056,11 @@ const ART={
     c.fillStyle='#5a4630';c.fillRect(35,62,30,3);
     c.beginPath();c.arc(50,33,13,0,7);c.fillStyle=grad(c,38,20,62,46,'#ecc19c','#c08a66');c.fill();
     c.fillStyle='#5a3a22';c.beginPath();c.ellipse(50,28,14,9,0,Math.PI,2*Math.PI);c.fill();c.fillRect(36,27,4,8);c.fillRect(60,27,4,8);
-    ell(c,45,35,1.6,1.9,'#2a1a10');ell(c,55,35,1.6,1.9,'#2a1a10');
-    c.strokeStyle='#8a5a40';c.lineWidth=1.2;c.beginPath();c.moveTo(47,40);c.quadraticCurveTo(50,42,53,40);c.stroke();
+    c.fillStyle='rgba(70,45,30,.22)';c.beginPath();c.ellipse(50,41,9,4.5,0,0,Math.PI);c.fill();
+    ell(c,45,35.5,1.7,1.4,'#1e140c');ell(c,55,35.5,1.7,1.4,'#1e140c');
+    c.strokeStyle='#3a2414';c.lineWidth=1.8;c.lineCap='round';c.beginPath();c.moveTo(41.5,31.5);c.lineTo(47.5,33);c.moveTo(58.5,31.5);c.lineTo(52.5,33);c.stroke();
+    c.strokeStyle='#7a4a34';c.lineWidth=1.3;c.beginPath();c.moveTo(47,41.5);c.lineTo(53,41.2);c.stroke();
+    c.strokeStyle='rgba(150,80,60,.6)';c.lineWidth=1;c.beginPath();c.moveTo(57,36.5);c.lineTo(59.5,40);c.stroke();
     ell(c,33,68,4,4,'#d9a882');ell(c,67,68,4,4,'#d9a882');
     if(h.boots)gB(c,h.boots);if(h.armor)gA(c,h.armor);if(h.helmet)gH(c,h.helmet);if(h.weapon)gW(c,h.weapon);if(h.shield)gS(c,h.shield);
   },
@@ -1040,12 +1113,39 @@ const ART={
     ell(c,46,46,2.6,2.6,'#ff3b30');ell(c,54,46,2.6,2.6,'#ff3b30');
     c.fillStyle='#f0e6d6';c.beginPath();c.moveTo(46,53);c.lineTo(47.5,58);c.lineTo(49,53);c.moveTo(51,53);c.lineTo(52.5,58);c.lineTo(54,53);c.fill();
   },
-  chest(c){
+  chest(c,v){
     ell(c,50,84,30,6,'rgba(0,0,0,.5)');
     c.fillStyle=grad(c,0,52,0,82,'#8c5a2a','#4f3016');c.fillRect(22,52,56,30);
     c.beginPath();c.moveTo(22,52);c.quadraticCurveTo(22,34,50,34);c.quadraticCurveTo(78,34,78,52);c.closePath();c.fillStyle=grad(c,0,34,0,52,'#a46c35','#6b4220');c.fill();
     c.fillStyle='#d1a54c';c.fillRect(30,36,6,46);c.fillRect(64,36,6,46);c.fillRect(22,50,56,4);
+    if(v){c.fillStyle='#efe6d6';for(const x of[38,41,58,61]){c.beginPath();c.moveTo(x,54);c.lineTo(x+1.5,58);c.lineTo(x+3,54);c.fill()}}
     c.fillStyle='#e8c46a';c.beginPath();c.roundRect(44,50,12,14,2);c.fill();c.fillStyle='#2a1a0d';c.fillRect(48.5,55,3,5);
+  },
+  mimic(c){
+    shadow(c);
+    c.fillStyle=grad(c,0,58,0,86,'#8c5a2a','#4f3016');c.fillRect(22,58,56,28);
+    c.fillStyle='#3a0d10';c.beginPath();c.moveTo(22,58);c.lineTo(78,58);c.lineTo(74,46);c.lineTo(26,46);c.closePath();c.fill();
+    c.fillStyle='#c0303a';c.beginPath();c.ellipse(52,58,14,5,.2,0,7);c.fill();
+    c.save();c.translate(50,46);c.rotate(-.35);c.beginPath();c.moveTo(-28,0);c.quadraticCurveTo(-28,-18,0,-18);c.quadraticCurveTo(28,-18,28,0);c.closePath();c.fillStyle=grad(c,0,-18,0,0,'#a46c35','#6b4220');c.fill();
+    c.fillStyle='#d1a54c';c.fillRect(-28,-3,56,4);c.fillStyle='#efe6d6';for(let x=-24;x<24;x+=6){c.beginPath();c.moveTo(x,1);c.lineTo(x+3,8);c.lineTo(x+6,1);c.fill()}c.restore();
+    c.fillStyle='#efe6d6';for(let x=24;x<76;x+=6){c.beginPath();c.moveTo(x,58);c.lineTo(x+3,51);c.lineTo(x+6,58);c.fill()}
+    c.fillStyle='#d1a54c';c.fillRect(30,58,6,28);c.fillRect(64,58,6,28);
+    ell(c,40,38,3,3,'#ffd36a');ell(c,58,32,3,3,'#ffd36a');ell(c,40,38,1.2,1.6,'#1a0707');ell(c,58,32,1.2,1.6,'#1a0707');
+  },
+  trap(c,v){
+    c.fillStyle='rgba(0,0,0,.35)';c.beginPath();c.roundRect(18,30,64,52,6);c.fill();
+    c.strokeStyle='rgba(255,90,79,.8)';c.lineWidth=3;c.setLineDash([6,4]);c.beginPath();c.roundRect(18,30,64,52,6);c.stroke();c.setLineDash([]);
+    if(v===0){c.fillStyle='#b9bdc5';for(let i=0;i<4;i++)for(let j=0;j<3;j++){const x=28+i*14,y=44+j*13;c.beginPath();c.moveTo(x-4,y+5);c.lineTo(x,y-5);c.lineTo(x+4,y+5);c.fill()}}
+    else if(v===1){c.fillStyle='#5d626c';c.fillRect(24,50,52,10);c.fillStyle='#1a1416';for(let i=0;i<4;i++){c.beginPath();c.arc(32+i*12,55,2.5,0,7);c.fill()}}
+    else{c.fillStyle='#6a5c62';[[36,52,9],[56,48,11],[48,66,8],[66,64,7]].forEach(([x,y,r])=>{c.beginPath();c.arc(x,y,r,0,7);c.fill()})}
+  },
+  altar(c,v){
+    shadow(c);
+    c.fillStyle=grad(c,0,50,0,86,'#6a6470','#2c2830');c.beginPath();c.moveTo(30,86);c.lineTo(34,56);c.lineTo(66,56);c.lineTo(70,86);c.closePath();c.fill();
+    c.fillStyle=grad(c,0,44,0,58,'#8a8490','#45404c');c.fillRect(24,46,52,10);
+    if(!v){c.save();c.shadowColor='#c77dff';c.shadowBlur=10;c.strokeStyle='#e0b0ff';c.lineWidth=2.5;c.beginPath();c.moveTo(44,64);c.lineTo(50,74);c.lineTo(56,64);c.moveTo(50,60);c.lineTo(50,80);c.stroke();c.restore();
+      c.fillStyle='rgba(199,125,255,.85)';c.beginPath();c.moveTo(42,46);c.quadraticCurveTo(44,30,50,20);c.quadraticCurveTo(56,30,58,46);c.closePath();c.fill()}
+    else{c.strokeStyle='#4a4450';c.lineWidth=2;c.beginPath();c.moveTo(44,64);c.lineTo(50,74);c.lineTo(56,64);c.stroke()}
   },
   lchest(c,v){
     ell(c,50,84,30,6,'rgba(0,0,0,.5)');
@@ -1130,7 +1230,7 @@ const ART={
     c.strokeStyle='#7fc4d6';c.lineWidth=3;c.beginPath();c.roundRect(12,12,76,76,8);c.stroke();
   }
 };
-const ov=o=>o.k==='lchest'?o.tier:o.k==='brazier'?(o.used?1:0):0;
+const ov=o=>o.k==='lchest'?o.tier:o.k==='brazier'||o.k==='altar'?(o.used?1:0):o.k==='chest'?(o.mimic?1:0):o.k==='trap'?['spikes','darts','rocks'].indexOf(o.kind):0;
 function badge(m,X,Y){const z=danger(m,true),r=Math.max(5,CS*.14),x=X+r+2,y=Y+r+2;
   ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fillStyle=z.lv[1];ctx.fill();ctx.lineWidth=1.5;ctx.strokeStyle='rgba(0,0,0,.75)';ctx.stroke();
   if(z.q<1){ctx.fillStyle='#1a0707';ctx.font=`800 ${Math.round(r*1.5)}px sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('☠',x,y+1)}}
@@ -1177,7 +1277,7 @@ function frame(ts){
       const dk=S.dec&&S.dec[n]?B.dec[S.dec[n]-1]:null;if(dk){ctx.drawImage(sprite(dk),X,Y,CS,CS);if(GLOWDEC[dk])glows.push([X+CS/2,Y+CS*.6])}
       if(x===S.ex&&y===S.ey)ctx.drawImage(sprite('exit'),X,Y,CS,CS);
       if(x===S.ox&&y===S.oy){ctx.drawImage(sprite('out'),X,Y,CS,CS);glows.push([X+CS/2,Y+CS/2])}
-      const o=S.obj[n];if(o&&!FX.some(f=>f.k==='lunge'&&f.n===n)){if(o.k==='mon')aura(o.m,X,Y);ctx.drawImage(sprite(o.k==='mon'?o.m.id:o.k,ov(o)),X,Y,CS,CS);if(o.k==='mon')badge(o.m,X,Y)}
+      const o=S.obj[n];if(o&&!(o.k==='trap'&&!o.found)&&!FX.some(f=>f.k==='lunge'&&f.n===n)){if(o.k==='mon')aura(o.m,X,Y);ctx.drawImage(sprite(o.k==='mon'?o.m.id:o.k,ov(o)),X,Y,CS,CS);if(o.k==='mon')badge(o.m,X,Y)}
     }
     const hx=ox+ax*CS,hy=oy+ay*CS;
     ctx.drawImage(sprite('hero'),hx,hy,CS,CS);
@@ -1253,7 +1353,7 @@ function drawTitle(ts){
 }
 $('#tbtn').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;const k=b.dataset.t;
   if(k==='play'){$('#title').hidden=true;if(!inRaid())drawCamp();else snap=true}
-  else if(k==='rules')dialog('Как играть',`<ul class="rules"><li><b>Убежище.</b> Отсюда вы уходите на вылазки. Каждая стоит 1 паёк еды: без еды выйдете с половиной здоровья.</li><li><b>Шаги.</b> Тапайте по подсвеченной клетке рядом с героем. Туман рассеивается по мере пути.</li><li><b>Факел.</b> Каждый шаг сжигает масло. Когда свет гаснет, из тьмы выходят твари.</li><li><b>Монстры.</b> Заметив вас, трусливые держатся в стороне, а агрессивные бросаются в погоню. Тапните по врагу, чтобы оценить его.</li><li><b>Сундуки.</b> Запертые открываются отмычкой или силой — внутри редкие вещи. Сундуки видно даже в полутени тумана.</li><li><b>Лестница вниз</b> ведёт на следующий, более опасный этаж. Она в самой дальней части этажа, а её голубой свет пробивается сквозь туман.</li><li><b>Жаровни.</b> Их свет виден издалека. Шагните к жаровне, чтобы подлить огня в факел (+35), — каждая горит один раз.</li><li><b>Снаряжение.</b> Оружие, щит, шлем, доспех и обувь видны прямо на герое. Редкость: обычное, редкое, эпическое и уникальное.</li><li><b>Выход.</b> Добыча ваша, только если донесёте её до выхода на поверхность. Погибнете — потеряете всё, что несли и что было надето. Уровень остаётся.</li><li><b>Рост героя.</b> За уровень — 3 очка характеристик. Каждые 3 уровня — талант на выбор. Победы оружием одного вида растят мастерство и открывают его особое свойство. Всё это смотрите на Арене.</li><li><b>Глубина.</b> Чем ниже этаж, тем сильнее враги и богаче добыча. Каждый 5-й этаж охраняет Страж глубин. Победа над ним открывает Врата глубин: следующие вылазки можно начинать сразу ниже.</li><li><b>Метка на враге</b> показывает его силу относительно вас: серая — ничтожный (награды почти нет), зелёная — лёгкий, жёлтая — по силам, оранжевая — опасный, красная с черепом — смертельно опасный.</li></ul>`,[['Понятно']]);
+  else if(k==='rules')dialog('Как играть',`<ul class="rules"><li><b>Убежище.</b> Отсюда вы уходите на вылазки. Каждая стоит 1 паёк еды: без еды выйдете с половиной здоровья.</li><li><b>Шаги.</b> Тапайте по подсвеченной клетке рядом с героем. Туман рассеивается по мере пути.</li><li><b>Факел.</b> Каждый шаг сжигает масло. Когда свет гаснет, из тьмы выходят твари.</li><li><b>Монстры.</b> Заметив вас, трусливые держатся в стороне, а агрессивные бросаются в погоню. Тапните по врагу, чтобы оценить его.</li><li><b>Сундуки.</b> Запертые открываются отмычкой или силой — внутри редкие вещи. Сундуки видно даже в полутени тумана.</li><li><b>Лестница вниз</b> ведёт на следующий, более опасный этаж. Она в самой дальней части этажа, а её голубой свет пробивается сквозь туман.</li><li><b>Ловушки</b> спрятаны в полу. Если заметите — обойдите или обезвредьте. Сработала — успейте тапнуть, когда кольцо совпадёт с кругом. Ловушка не убивает, но ранит.</li><li><b>Мимики</b> притворяются сундуками. Присмотритесь: у них видны зубы.</li><li><b>Алтари</b> дают благословение за кровь или наудачу за молитву.</li><li><b>Жаровни.</b> Их свет виден издалека. Шагните к жаровне, чтобы подлить огня в факел (+35), — каждая горит один раз.</li><li><b>Снаряжение.</b> Оружие, щит, шлем, доспех и обувь видны прямо на герое. Редкость: обычное, редкое, эпическое и уникальное.</li><li><b>Выход.</b> Добыча ваша, только если донесёте её до выхода на поверхность. Погибнете — потеряете всё, что несли и что было надето. Уровень остаётся.</li><li><b>Рост героя.</b> За уровень — 3 очка характеристик. Каждые 3 уровня — талант на выбор. Победы оружием одного вида растят мастерство и открывают его особое свойство. Всё это смотрите на Арене.</li><li><b>Глубина.</b> Чем ниже этаж, тем сильнее враги и богаче добыча. Каждый 5-й этаж охраняет Страж глубин. Победа над ним открывает Врата глубин: следующие вылазки можно начинать сразу ниже.</li><li><b>Метка на враге</b> показывает его силу относительно вас: серая — ничтожный (награды почти нет), зелёная — лёгкий, жёлтая — по силам, оранжевая — опасный, красная с черепом — смертельно опасный.</li></ul>`,[['Понятно']]);
   else if(k==='new')dialog('Начать с нуля?','<p>Герой, убежище и склад будут стёрты.</p>',[['Да, с нуля',()=>{newRun();$('#title').hidden=true}],['Отмена']]);
 };
 function start(data){
@@ -1270,7 +1370,7 @@ function start(data){
   title();
   requestAnimationFrame(frame);
 }
-if(location.hash==='#test')window.__ash={S:()=>S,makeItem,fight,win,ambush,showHome,gear,enterFloor,go,perkDialog,P:()=>P,F:()=>F};
+if(location.hash==="#test")window.__ash={portrait,S:()=>S,makeItem,fight,win,ambush,showHome,gear,enterFloor,go,perkDialog,P:()=>P,F:()=>F};
 window.claude?.hot?.snapshot?.(()=>S);
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
