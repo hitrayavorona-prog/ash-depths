@@ -28,6 +28,7 @@ let fails=0;const ok=(c,name)=>{console.log((c?'  ok  ':'  FAIL ')+name);if(!c)f
   ok(won===true||won==='skip','победа и рост уровня');
   ok(await p.evaluate(()=>{const A=__ash,S=A.S();if(S.mode!=='raid')return true;A.enterFloor(5);const n=S.obj.findIndex(o=>o&&o.k==='mon'&&o.m.boss);if(n<0)return false;A.fight(n);S.obj[n].m.hp=0;A.win();document.querySelector('#fight').hidden=true;return (S.home.gates||[]).includes(6)&&!S.sealed}),'босс 5-го этажа открывает врата');
   ok(await p.evaluate(()=>{const it=__ash.makeItem('w',3,3,1);return it.name&&it.atk>0&&it.id}),'создание уникальной вещи');
+  ok(await p.evaluate(()=>{for(let i=0;i<40;i++){const t=['w','a','h','s','b'][i%5],r=__ash.makeItem(t,i%7,1),e=__ash.makeItem(t,i%7,2);if(!/ [а-яё]+/.test(r.name)||!e.name.startsWith('«')||/undefined/.test(r.name+e.name))return false}return true}),'названия редких и эпических вещей');
   // перезапуск сохраняет прогресс
   const lvl=await p.evaluate(()=>__ash.S().hero.lvl);await p.reload();await p.waitForTimeout(400);
   ok(await p.evaluate(l=>__ash.S().hero.lvl===l,lvl),'сохранение после перезапуска');
