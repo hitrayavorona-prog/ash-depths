@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Пепельные глубины</title>
+<title>Ashdelve</title>
 <meta name="claude:search" content="Пошаговая extraction-игра в тёмном фэнтези с факелом, который гаснет с каждым шагом, элитными монстрами, редкой добычей и боссом каждые пять этажей: из убежища у костра герой уходит на вылазки в один из случайных биомов (крипта, затопленные пещеры, топи, огненные недра) с экраном загрузки, шагая по одной клетке в четыре стороны, открывает карту, скрытую туманом, собирает золото, еду, зелья и снаряжение, замечает монстров на соседних клетках; трусливые держатся в стороне, агрессивные бросаются в погоню с красной вспышкой и восклицательным знаком, иногда толпой, и тогда бой идёт с ними по очереди; и должен донести добычу до выхода, иначе потеряет её. В лагере есть локации: торговец, снаряжение со складом, арена для прокачки и летопись. Бой пошаговый: удар и приёмы, которые открываются с уровнями; урон зависит от характеристик и снаряжения, каждый раунд виден в логе. Запертые сундуки вскрываются мини-игрой с отмычками или силой. Титульный экран с порталом и правилами. Пять слотов снаряжения (оружие, щит, шлем, доспех, обувь) процедурно рисуются прямо на герое, от потёртых до теневых и уникальных вещей; жаровни, видимые сквозь туман, подливают огня в факел; монстры роняют масло, зелья, отмычки, вещи и запертые сундуки. Рогалик, dungeon crawler, мобильная RPG для Telegram Mini App.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -30,6 +30,11 @@ h1{font:800 24px/1.05 Cinzel,'Noto Serif Thai',Georgia,serif;margin:0;color:var(
 .stats{display:flex;gap:14px;font-size:15px;color:var(--dim);white-space:nowrap}
 .stats b{color:var(--ink);font-weight:700}
 .stats .g b{color:var(--gold)}
+#res{display:flex;gap:11px}#res[hidden],.stats .g[hidden]{display:none}#res span{display:inline-flex;align-items:center;gap:3px}#res .i{width:19px;height:19px;margin:0}#res b{font-size:15px}#res .gd b{color:var(--gold)}
+.stats{justify-content:space-between}.hud .stats{grid-column:1/-1}
+.plogo{display:block;image-rendering:pixelated;image-rendering:crisp-edges}
+h1 .plogo{height:28px;width:auto}
+.tt .logo .plogo{width:min(84vw,360px);height:auto;margin:0 auto 8px}
 #view{position:relative;flex:1;overflow:hidden;background:#060507;border-block:1px solid var(--line)}
 #joy{position:absolute;z-index:3;width:84px;height:84px;margin:-42px 0 0 -42px;border-radius:50%;border:2px solid rgba(255,220,170,.35);background:rgba(255,220,170,.06);pointer-events:none}
 #joy i{position:absolute;left:27px;top:27px;width:30px;height:30px;border-radius:50%;background:rgba(255,220,170,.45);box-shadow:0 0 12px rgba(255,180,90,.5)}
@@ -64,7 +69,7 @@ h2.ctr{text-align:center;font-size:16px;color:var(--dim);margin:14px 0 8px}
 .niche{min-height:clamp(400px,calc(100vh - 250px),640px);overflow:hidden}
 .niche canvas{position:absolute;inset:0;display:block;width:100%;height:100%}
 .hero2{display:grid;grid-template-columns:1.25fr 1fr;gap:12px;margin:6px 0 10px;align-items:stretch}
-.hero2 .niche{grid-column:auto;grid-row:auto;min-height:clamp(300px,calc(100vh - 470px),460px)}
+.hero2 .niche{grid-column:auto;grid-row:auto;min-height:clamp(220px,calc(100vh - 460px),470px)}
 .hstat{display:flex;flex-direction:column;gap:4px;justify-content:center;font-size:14px}
 .hstat .hl{font:700 20px Cinzel,'Noto Serif Thai',Georgia,serif;color:var(--gold)}
 .hstat p{margin:0;display:flex;align-items:center;gap:6px}.hstat p b{font:700 17px Cinzel,'Noto Serif Thai',Georgia,serif}.hstat .i{width:18px;height:18px;color:#c9a24a}
@@ -73,7 +78,7 @@ h2.ctr{text-align:center;font-size:16px;color:var(--dim);margin:14px 0 8px}
 #go.gobig{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;margin:0 0 10px;padding:8px;background:linear-gradient(#9a2a22,#6e1a16);border:3px solid #d9b050;outline:2px solid #0c0809;border-radius:0;color:#fff;font:700 21px Cinzel,'Noto Serif Thai',Georgia,serif;box-shadow:0 0 16px rgba(227,177,76,.18)}
 #go.gobig canvas{width:46px;height:46px}#go.gobig span{display:flex;flex-direction:column;align-items:flex-start;line-height:1.1}#go.gobig small{font:600 13px 'Alegreya Sans',sans-serif;color:#f3d9b0}
 #go.gobig:active{transform:scale(.98)}
-.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:10px}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:4px}
 .tile{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px 6px;min-height:0;background:radial-gradient(circle at 50% 35%,#2b221d,#15100e 80%);border:3px solid #6e5224;outline:2px solid #0c0809;border-radius:0;color:var(--ink)}
 .tile canvas{width:52px;height:52px}.tile b{font:700 12px/1.15 Cinzel,'Noto Serif Thai',Georgia,serif;text-align:center;max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .tile:active{transform:scale(.96)}
@@ -229,7 +234,7 @@ button .i{margin-right:6px;vertical-align:-.22em}.skills button .i{display:block
 #tc{position:absolute;inset:0;width:100%;height:100%;display:block}
 .tt{position:relative;margin-top:auto;padding:0 24px max(30px,env(safe-area-inset-bottom));text-align:center;display:flex;flex-direction:column;align-items:center}
 .tt .logo{font:800 clamp(38px,11vw,62px)/.95 Cinzel,'Noto Serif Thai',Georgia,serif;margin:0 0 10px;color:#f4e3c4;text-shadow:0 0 24px rgba(255,120,40,.55),0 3px 0 #2a0f08}
-.tt .logo small{display:block;font-size:.42em;letter-spacing:.32em;color:#e3b14c;margin-bottom:6px}
+.tt .logo small{display:block;font-size:.4em;letter-spacing:.18em;color:#e3b14c;margin-bottom:6px}
 .tt p{margin:0 0 20px;max-width:24em;color:#d9cfbf;font-size:16px}
 .tt .tb{display:grid;gap:10px;width:100%;max-width:300px}
 .tt .tb button{min-height:50px}
@@ -278,7 +283,7 @@ button .i{margin-right:6px;vertical-align:-.22em}.skills button .i{display:block
 canvas.ic[data-ic]{cursor:pointer}
 .sheet{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0 0 14px}
 .sheet dt{color:var(--dim)}.sheet dd{margin:0;font-weight:700}
-@media(max-width:380px){.stats{gap:10px;font-size:14px}h1{font-size:20px}}
+@media(max-width:380px){.stats{gap:10px;font-size:14px}h1{font-size:20px}#res{gap:8px}h1 .plogo{height:25px}}
 .setb{border:1px solid #5fd38a55;background:#5fd38a10;border-radius:10px;padding:8px 10px;margin:0 0 10px;font-size:13px;line-height:1.45;color:var(--dim)}.setb .seth{color:#5fd38a;font-weight:600;margin-bottom:3px}.setb .on{color:#c9f5d4}.setb .on::before{content:'✓ ';color:#5fd38a}
 .mats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:4px 0 6px}.mats>div{background:#1b171d;border:1px solid var(--line);border-radius:10px;padding:6px 2px;text-align:center;font-size:11px;color:var(--dim);line-height:1.2}.mats canvas{width:30px;height:30px;display:block;margin:0 auto 2px}.mats b{display:block;font-size:17px}
 .smsg{min-height:1.4em;text-align:center;font-size:13px;margin-bottom:4px}.smsg.flash{animation:smf 1.6s ease}@keyframes smf{0%{transform:scale(1.15);text-shadow:0 0 12px #ffb347}100%{transform:none}}
@@ -295,10 +300,10 @@ canvas.ic[data-ic]{cursor:pointer}
 </head>
 <body>
 <div id="app">
-  <header><h1>Пепельные глубины</h1><span id="floor">Этаж 1</span></header>
+  <header><h1><canvas class="plogo" width="51" height="11" aria-label="Ashdelve"></canvas></h1><span id="floor">Этаж 1</span></header>
   <div class="hud">
     <div class="bar"><i id="hpb"></i><span id="hpt"></span></div>
-    <div class="stats"><span><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3.5l2.5 5.3 5.8.7-4.3 4 1.1 5.8L12 16.5l-5.1 2.8 1.1-5.8-4.3-4 5.8-.7z"/></svg>Ур. <b id="lvl">1</b></span><span class="g"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4.5"/></svg><span id="goldL">Золото</span> <b id="gold">0</b></span></div>
+    <div class="stats"><span><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3.5l2.5 5.3 5.8.7-4.3 4 1.1 5.8L12 16.5l-5.1 2.8 1.1-5.8-4.3-4 5.8-.7z"/></svg>Ур. <b id="lvl">1</b></span><span id="res"></span><span class="g"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4.5"/></svg><span id="goldL">Золото</span> <b id="gold">0</b></span></div>
     <div class="xp"><i id="xpb"></i></div>
     <div class="stats"><span id="foesW"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2.5 1.4-4 2.4-5 .3 1.6 1 2.6 2 3 0-3 .6-5.5.6-8z"/></svg>Факел <b id="foes">0</b></span><span id="bfs"></span></div>
   </div>
@@ -327,7 +332,7 @@ canvas.ic[data-ic]{cursor:pointer}
   <div id="pick" class="ov" hidden><div class="card"><h2 id="pT">Замок</h2><div class="lockv" id="pins"></div><div id="pfx"></div><div class="lockbar" id="lbar"><div class="zn" id="pzn"></div><div class="mk" id="pmk"></div></div><p id="pk"></p><button id="ptry" class="main">Поддеть штифт</button><div class="btns"><button id="pquit">Отступить</button></div></div></div>
   <div id="mg" class="ov" hidden><div class="card"><h2 id="mgT"></h2><p id="mgX"></p><canvas id="mgC"></canvas><div class="btns" id="mgK"></div></div></div>
   <div id="qte" class="ov" hidden><div class="card"><h2 id="qT">Ловушка!</h2><div class="qbox" id="qbox"><div class="qt"></div><div class="qr" id="qR"></div></div><p id="qX"></p><button id="qgo" class="main" style="width:100%">Увернуться!</button></div></div>
-  <div id="title" hidden><canvas id="tc"></canvas><div class="tt"><h2 class="logo"><small>ВЫЛАЗКИ ВО ТЬМУ</small>Пепельные<br>глубины</h2><p>Спускайся во тьму, пока горит факел. Выноси добычу к костру — или потеряешь всё.</p><div class="tb" id="tbtn"></div><div class="tm" id="tmeta"></div><div class="tlang" id="tlang"></div></div></div>
+  <div id="title" hidden><canvas id="tc"></canvas><div class="tt"><h2 class="logo"><canvas class="plogo" width="51" height="11" aria-label="Ashdelve"></canvas><small>Пепельные глубины</small></h2><p>Спускайся во тьму, пока горит факел. Выноси добычу к костру — или потеряешь всё.</p><div class="tb" id="tbtn"></div><div class="tm" id="tmeta"></div><div class="tlang" id="tlang"></div></div></div>
   <div id="dlg" class="ov" hidden>
     <div class="card"><h2 id="dT"></h2><div id="dB"></div><div class="btns" id="dK"></div></div>
   </div>
@@ -701,7 +706,8 @@ function hud(){
   $('#hpb').style.width=Math.max(0,h.hp/mh*100)+'%';$('#hpt').textContent=Lt`Здоровье ${Math.max(0,h.hp)} / ${mh}`;
   $('#xpb').style.width=(h.xp/need(h.lvl)*100)+'%';
   $('#lvl').textContent=h.lvl;
-  $('#goldL').textContent=rd?Lx('В рюкзаке'):Lx('Золото');$('#gold').textContent=rd?S.bag.gold:S.home.gold;
+  $('#goldL').textContent=Lx('В рюкзаке');$('#gold').textContent=rd?S.bag.gold:0;$('.stats .g').hidden=!rd;const R=$('#res');R.hidden=rd;
+  if(!rd){const o=S.home;R.innerHTML=[['coin',o.gold,Lx('золото'),'gd'],['food',o.food,Lx('еда')],['potion',o.potions,Lx('зелья')],['oil',o.oil||0,Lx('масло')],['key',o.picks||0,Lx('отмычки')]].map(([k,v,n,c])=>`<span class="${c||''}" title="${n}" aria-label="${n} ${v}">${I(k)}<b>${v}</b></span>`).join('')}
   $('#floor').textContent=rd?(S.surf?B.name:Lt`${B.short} · этаж ${S.floor}`):Lx('Убежище');
   $('#foesW').hidden=!rd||!!S.surf;if(rd){const t=$('#foes');t.textContent=S.torch;t.style.color=S.torch<=0?'#ff5a4f':S.torch<=30?'#ffa04a':''}
   $('#pot').innerHTML=I('potion')+Lx('Зелья ×')+potCount(h)+(!potReady()&&h.potions?` · ${potWait(false)}`:'');$('#pot').disabled=!potCount(h);if(rd)bfUi();$('#me').innerHTML=I('helm')+(h.pts?Lt`Герой +${h.pts}`:Lx('Герой'));
@@ -1440,13 +1446,12 @@ function renderHome(){
     const bd=k=>k==='arena'&&(h.pts||h.perkPts)?`<span class="bdg">${h.perkPts?'★':'+'+h.pts}</span>`:k==='gear'&&o.stash.some(it=>better(it,h[slotOf(it.type)]))?'<span class="bdg" style="background:#3c8a4a">▲</span>':'';
     const tile=(k,n)=>`<button class="tile" data-tab="${k}"><canvas width="96" height="96" data-loc="${k}"></canvas><b>${n}</b>${bd(k)}</button>`;
     html=`<div class="hero2"><button class="niche" data-hero="1" aria-label="${LN.gear}"><canvas class="nichecv"></canvas></button><div class="hstat">`
-      +Lt`<b class="hl">Ур. ${h.lvl}</b>`+`<div class="hbar"><i style="width:${Math.round(100*h.hp/maxHp())}%"></i></div><small>`+Lt`здоровье ${h.hp}/${maxHp()}`+`</small>`
-      +`<p>${I('sword')}<b>${atkMin()}–${atkMax()}</b> <small>${Lx('урон')}</small></p><p>${I('shield')}<b>${armorPts()}</b> <small>${Lx('броня')}</small></p>`
+      +`<p>${I('sword')}<b>${atkMin()}–${atkMax()}</b> <small>${Lx('урон')}</small></p><p>${I('shield')}<b>${armorPts()}</b> <small>${Lx('броня')}</small></p><p>${I('heart')}<b>${maxHp()}</b> <small>${Lx('здоровье')}</small></p>`
       +(gsum('blk')?`<p class="hs">${Lt`блок ${gsum('blk')}%`}</p>`:'')+(gsum('flee')?`<p class="hs">${Lt`побег +${gsum('flee')}%`}</p>`:'')
       +`<p class="hs">${Lt`вылазок ${o.saved}/${o.raids}`}</p>`+(o.best?`<p class="hs">${Lt`рекорд: ${o.best}-й этаж`}</p>`:'')+`</div></div>`
       +`<button id="go" class="gobig"><canvas width="64" height="64" data-loc="go"></canvas><span>${Lx('В путь')}<small>${o.food?Lx('−1 еда'):Lx('без еды')}</small></span></button>`
       +`<div class="tiles">`+[['gear',LN.gear],['shop',LN.shop],['smith',LN.smith],['build',LN.build],['arena',LN.arena],['trophy',Lx('Трофеи')],['log',LN.log],['rest',Lx('Отдых')]].map(([k,n])=>tile(k,n)).join('')+`</div>`
-      +`<div class="pills">${[['coin',o.gold,Lx('золото'),1],['food',o.food,Lx('еда')],['potion',o.potions,Lx('зелья')],['oil',o.oil||0,Lx('масло')],['key',o.picks||0,Lx('отмычки')]].map(([ic_,v,n,gd])=>`<span class="pill${gd?' gd':''}">${I(ic_)}<b>${v}</b><small>${n}</small></span>`).join('')}</div>`;
+      ;
   }else if(tab==='shop'){
     html=back(Lx('Торговец'))+Lt`<p class="hint">«Припасы для тех, кто спускается во тьму. Добычу тоже возьму — по честной цене».</p>
     ${SHOP.map(([k,n,d,p])=>Lt`<div class="row"><span class="rowi">${I({potion:'potion',food:'food',oil:'oil',picks:'key',ps:'wind',pm:'burst'}[k]||'dot')}</span><div style="flex:1"><b>${n}</b> <span style="color:var(--dim)">(есть ${k==='potion'?o.potions:k==='food'?o.food:k==='oil'?(o.oil||0):k==='ps'?(o.ps||0):k==='pm'?(o.pm||0):(o.picks||0)})</span><small>${d}</small></div><button data-buy="${k}"${o.gold<p?' disabled':''}>Купить · ${p}</button></div>`).join('')}
@@ -2505,6 +2510,14 @@ $('#me').onclick=sheet;
 /* ---------- boot ---------- */
 const TITLE={id:'title',sky:['#07050a','#3a160c'],glow:'255,110,40',lay:['#2c1510','#1b0d0a','#0b0605']};
 function rulesDlg(){dialog(Lx('Как играть'),Lt`<ul class="rules"><li><b>Убежище.</b> Отсюда ты уходишь на вылазки. Каждая стоит 1 паёк еды: без еды пойдёшь с половиной здоровья.</li><li><b>Тихая долина.</b> Из убежища ты выходишь в Долину — каждый раз новую. Входы в подземелья (склеп, пещеры, топи, недра) видно издалека по столбам света, путевые камни с горящей руной возвращают домой. Подземелье выбираешь сам: Врата глубин у каждого свои.</li><li><b>Движение.</b> Коснись места на карте — герой сам дойдёт туда по разведанным тропам. Или положи палец и веди в любую сторону — герой идёт, пока палец на экране (на компьютере — стрелки или WASD). Туман рассеивается по мере пути.</li><li><b>Факел.</b> Каждый шаг сжигает масло. Когда свет гаснет, из тьмы выходят твари.</li><li><b>Монстры.</b> Заметив тебя, трусливые держатся в стороне, а агрессивные бросаются в погоню. Тапни по врагу, чтобы оценить его. Иногда на этаж забредает <b>пришелец из глубин</b> (фиолетовый круг): он намного сильнее остальных — беги или рискни ради хорошей вещи.</li><li><b>Сундуки.</b> Запертые открываются отмычкой или силой — внутри редкие вещи. Сундуки видно даже в полутени тумана.</li><li><b>Лестница вниз</b> ведёт на следующий, более опасный этаж. Она в самой дальней части этажа, а её голубой свет пробивается сквозь туман.</li><li><b>Ловушки</b> спрятаны в полу. Если заметишь — обойди или обезвредь: у каждой ловушки своя мини-игра (шипы — запомнить пружины, дротики — перерезать нити, обвал — удержать подпорку), а награда — золото и материалы для кузницы. Сработала — успей тапнуть, когда кольцо совпадёт с кругом. Ловушка не убивает, но ранит.</li><li><b>Мимики</b> притворяются сундуками. Присмотрись: у них видны зубы.</li><li><b>Алтари</b> дают благословение за кровь или наудачу за молитву.</li><li><b>Находки</b> — грибы, перья, клыки, монеты и другие диковины. Каждая даёт бонус до конца вылазки, бонусы складываются. Всё, что действует на героя сейчас, видно в окне «Герой».</li><li><b>Жаровни.</b> Их свет виден издалека. Шагни к жаровне, чтобы подлить огня в факел (+35), — каждая горит один раз.</li><li><b>Снаряжение.</b> Оружие, щит, шлем, доспех и обувь видны прямо на герое. Редкость: обычное, редкое, эпическое и уникальное.</li><li><b>Кузница.</b> Ненужные вещи со склада можно разобрать на материалы: серые дают окалину, синие — лунную сталь, фиолетовые — пепел душ, оранжевые — тлеющее сердце. Из материалов кузнец улучшает вещи до +4 (позже, с рудой, до +6). Чем выше ступень, тем больше шанс неудачи — тогда сгорают материалы, но не вещь.</li><li><b>Сеты.</b> Редкие вещи «забытого легиона», «из глубин» и «павшего рыцаря» (их имена зелёные) собираются в комплекты. Чем больше вещей одного сета надето — от 2 до 5, — тем сильнее бонус. Сами по себе они слабее обычных редких вещей.</li><li><b>Выход.</b> Добыча твоя, только если донесёшь её до выхода из подземелья или до путевого камня в Долине. Погибнешь — потеряешь всё, что нёс и что было надето. Уровень остаётся.</li><li><b>Рост героя.</b> За уровень — 3 очка характеристик. Каждые 3 уровня — талант на выбор. Победы оружием одного вида растят мастерство и открывают его особое свойство. Всё это смотри на Арене.</li><li><b>Глубина.</b> Чем ниже этаж, тем сильнее враги и богаче добыча. Каждый 5-й этаж охраняет Страж глубин. Победа над ним открывает Врата глубин этого подземелья: у его входа можно сразу спуститься ниже.</li><li><b>Метка на враге</b> показывает его силу относительно тебя: серая — ничтожный (награды почти нет), зелёная — лёгкий, жёлтая — по силам, оранжевая — опасный, красная с черепом — смертельно опасный.</li></ul>`,[[Lx('Понятно')]]);}
+const PLG={A:['.###.','#...#','#...#','#####','#...#','#...#','#...#'],S:['.####','#....','#....','.###.','....#','....#','####.'],H:['#...#','#...#','#...#','#####','#...#','#...#','#...#'],D:['####.','#...#','#...#','#...#','#...#','#...#','####.'],E:['#####','#....','#....','####.','#....','#....','#####'],L:['#....','#....','#....','#....','#....','#....','#####'],V:['#...#','#...#','#...#','#...#','#...#','.#.#.','..#..']};
+function paintLogo(cv){const c=cv.getContext('2d'),W=51,Hh=11,on=new Set();c.clearRect(0,0,W,Hh);
+  [...'ASHDELVE'].forEach((ch,i)=>PLG[ch].forEach((r,y)=>[...r].forEach((p,x)=>{if(p==='#')on.add((2+i*6+x)+','+(2+y))})));
+  const ROW=['#fff1b8','#ffd25a','#ffb43c','#f58a2c','#e0602a','#b8401f','#86281a'];
+  for(const k of on){const[x,y]=k.split(',').map(Number);c.fillStyle='#1a0905';c.fillRect(x-1,y-1,3,3)}
+  for(const k of on){const[x,y]=k.split(',').map(Number);c.fillStyle='#3a1208';c.fillRect(x+1,y+1,1,1)}
+  for(const k of on){const[x,y]=k.split(',').map(Number);c.fillStyle=ROW[y-2];c.fillRect(x,y,1,1);if(!on.has(x+','+(y-1))&&y<5){c.fillStyle='#fffbe6';c.fillRect(x,y,1,1)}}}
+document.querySelectorAll('canvas.plogo').forEach(paintLogo);
 function title(){
   const T=$('#title'),h=S.hero,o=S.home,prog=h.lvl>1||o.raids>0;
   const b=[[inRaid()?Lx('Продолжить вылазку'):Lx('Играть'),'play','main']];
