@@ -31,6 +31,8 @@ h1{font:800 24px/1.05 Cinzel,Georgia,serif;margin:0;color:var(--ink)}
 .stats b{color:var(--ink);font-weight:700}
 .stats .g b{color:var(--gold)}
 #view{position:relative;flex:1;overflow:hidden;background:#060507;border-block:1px solid var(--line)}
+#joy{position:absolute;z-index:3;width:84px;height:84px;margin:-42px 0 0 -42px;border-radius:50%;border:2px solid rgba(255,220,170,.35);background:rgba(255,220,170,.06);pointer-events:none}
+#joy i{position:absolute;left:27px;top:27px;width:30px;height:30px;border-radius:50%;background:rgba(255,220,170,.45);box-shadow:0 0 12px rgba(255,180,90,.5)}
 #cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:pointer}
 footer{display:flex;gap:10px;align-items:center;padding:10px 16px 12px}
 #msg{flex:1;font-size:15px;color:var(--dim);line-height:1.25}
@@ -194,7 +196,7 @@ canvas.ic[data-ic]{cursor:pointer}
     <div class="stats"><span id="foesW">Факел <b id="foes">0</b></span></div>
   </div>
   <div id="view">
-    <canvas id="cv" aria-label="Карта подземелья"></canvas>
+    <div id="joy" hidden><i></i></div><canvas id="cv" aria-label="Карта подземелья"></canvas>
     <div id="fight" class="ov" hidden>
       <div class="card">
         <div class="duel">
@@ -213,7 +215,7 @@ canvas.ic[data-ic]{cursor:pointer}
     <canvas id="camp" aria-label="Убежище у костра"></canvas>
     <div id="homeBody"></div>
   </main>
-  <footer id="raidBar"><div id="msg">Тапните по жёлтой клетке рядом с героем, чтобы шагнуть в туман.</div><button id="pot">Зелье ×0</button><button id="me">Герой</button></footer>
+  <footer id="raidBar"><div id="msg">Тапните по клетке рядом с героем — или ведите пальцем по экрану, и герой пойдёт, пока вы держите.</div><button id="pot">Зелье ×0</button><button id="me">Герой</button></footer>
   <div id="load" hidden><canvas id="lc"></canvas><div class="lt"><span id="lsub">Вылазка начинается</span><h2 id="ln"></h2><p id="lx"></p><div class="lb"><i id="lp"></i></div><button id="lgo" class="main">В путь</button></div></div>
   <div id="pick" class="ov" hidden><div class="card"><h2 id="pT">Замок</h2><div class="lockv" id="pins"></div><div id="pfx"></div><div class="lockbar" id="lbar"><div class="zn" id="pzn"></div><div class="mk" id="pmk"></div></div><p id="pk"></p><button id="ptry" class="main">Поддеть штифт</button><div class="btns"><button id="pquit">Отступить</button></div></div></div>
   <div id="qte" class="ov" hidden><div class="card"><h2 id="qT">Ловушка!</h2><div class="qbox" id="qbox"><div class="qt"></div><div class="qr" id="qR"></div></div><p id="qX"></p><button id="qgo" class="main" style="width:100%">Увернуться!</button></div></div>
@@ -350,11 +352,14 @@ function mkMon(b,f){
   const k=1+.2*(f-1),kh=1+.3*(f-1),kd=1+.22*(f-1),hp=Math.round(b.hp*kh);
   return{id:b.id,name:b.name,hp,max:hp,min:Math.round(b.min*kd),mx:Math.round(b.max*kd),def:b.def+Math.floor((f-1)/3),xp:Math.round(b.xp*k),gold:R(b.gold[0],b.gold[1])*f};
 }
-function monster(f){
+function wanderer(f){
+  const pool=MON.filter(m=>m.from<999&&m.from<=f+4&&m.id!=='bat'),deep=pool.filter(m=>m.from>f),b=pick(deep.length&&Math.random()<.7?deep:pool);
+  const df=f+R(3,5),m=mkMon(b,df);m.deep=df;m.coward=false;m.xp=Math.round(m.xp*1.3);m.gold=Math.round(m.gold*1.3);return m}
+function monster(f,lair){
   const pool=MON.filter(m=>m.from<=f&&(!m.to||f<=m.to));
   const b=Math.random()<.35?pool[pool.length-1]:pick(pool);
   const m=mkMon(b,f);
-  if(f>=2&&Math.random()<Math.min(.35,.06+.02*f)){const a=pick(AFX);a[2](m);m.elite=a[0];m.xp=Math.round(m.xp*2.2);m.gold=Math.round(m.gold*2.2)}
+  if(f>=2&&Math.random()<Math.min(.5,(.06+.02*f)*(lair?2:1))){const a=pick(AFX);a[2](m);m.elite=a[0];m.xp=Math.round(m.xp*2.2);m.gold=Math.round(m.gold*2.2)}
   return m;
 }
 function gen(f){
@@ -380,7 +385,10 @@ function gen(f){
   for(let i=free.length-1;i>0;i--){const j=R(0,i);[free[i],free[j]]=[free[j],free[i]]}
   const put=(n,mk)=>{for(let i=0;i<n&&free.length;i++)obj[free.pop()]=mk()};
   if(f<=2){const near=free.filter(i=>d[i]<=9);if(near.length){const c=pick(near);free.splice(free.indexOf(c),1);obj[c]={k:'lchest',tier:0}}}
-  put(Math.min(6+f,16),()=>({k:'mon',m:monster(f)}));
+  const mood=f%5===0?0:(()=>{const r=Math.random();return r<.18?'lair':r<.33?'calm':0})();
+  put(Math.max(3,Math.min(6+f,16)+(mood==='lair'?4:mood==='calm'?-3:0)),()=>({k:'mon',m:monster(f,mood==='lair')}));
+  let deepN=0;{const far=free.filter(i=>d[i]>=8);if(Math.random()<(f<=3?.3:.22)+(mood==='lair'?.3:0)&&far.length){const c=pick(far);free.splice(free.indexOf(c),1);obj[c]={k:'mon',m:wanderer(f)};deepN=1}}
+  if(mood==='lair')put(3,()=>({k:'gold',v:R(5,12)*f}));if(mood==='calm')put(2,()=>({k:'chest',mimic:f>=2&&Math.random()<.15}));
   put(R(2,3)+Math.floor(f/3),()=>({k:'trap',kind:pick(['spikes','darts','rocks'])}));
   if(Math.random()<.6)put(1,()=>({k:'altar'}));
   put(2,()=>({k:'brazier'}));
@@ -391,7 +399,7 @@ function gen(f){
   put(R(1,3),()=>({k:'food'}));
   put(R(1,2),()=>({k:'oil'}));
   const dec=t.map(v=>!v&&Math.random()<.17?R(1,3):0);
-  return{t,dec,fog:2,sealed,seen:new Array(W*H).fill(0),obj,px:st.cx,py:st.cy,ex:ex.cx,ey:ex.cy,ox:oc<0?-1:oc%W,oy:oc<0?-1:(oc/W)|0};
+  return{t,dec,fog:2,sealed,mood,deepN,seen:new Array(W*H).fill(0),obj,px:st.cx,py:st.cy,ex:ex.cx,ey:ex.cy,ox:oc<0?-1:oc%W,oy:oc<0?-1:(oc/W)|0};
 }
 const lockTier=f=>{const r=Math.random();return r<Math.min(.35,.04*f)?2:r<Math.min(.75,.25+.06*f)?1:0};
 const LOCKS=[{n:'Простой замок',pins:2,zone:.27,sweep:1150},{n:'Прочный замок',pins:3,zone:.21,sweep:1000},{n:'Мастерский замок',pins:4,zone:.16,sweep:900}];
@@ -401,10 +409,12 @@ function enterFloor(f){
   const nb=biomeFor(f),changed=nb!==S.biome;S.biome=nb;setBiome(nb);
   const m=gen(f);Object.assign(S,m,{floor:f});
   reveal(S.px,S.py);ax=S.px;ay=S.py;snap=true;
+  const mt=[S.mood==='lair'?'Здесь логово: врагов больше, среди них чаще элита — зато больше золота.':S.mood==='calm'?'Здесь непривычно тихо: врагов мало, сундуков больше.':'',S.deepN?'Чуется что-то чужое — на этаж забрёл пришелец из глубин. Смотрите на метки врагов.':''].filter(Boolean).join(' ');
+  if(mt)setTimeout(()=>{if(inRaid())say(mt)},1600);
   return changed;
 }
 function newRun(){S={mode:'home',hero:newHero(),home:newHome()};S.hero.hp=maxHp();save();showHome()}
-const MAPK=['t','dec','fog','biome','b0','torch','sealed','seen','obj','px','py','ex','ey','ox','oy','floor','bag','chasers','picks','cd','bl'];
+const MAPK=['mood','deepN','t','dec','fog','biome','b0','torch','sealed','seen','obj','px','py','ex','ey','ox','oy','floor','bag','chasers','picks','cd','bl'];
 const info=m=>MON.find(x=>x.id===m.id)||MON[0];
 const spd=m=>info(m).speed+(m.spd||0);
 const fleeChance=m=>m.boss?.3:Math.max(.15,Math.min(.9,.65-(spd(m)-1)*.3+H_().agi*.01+gsum('flee')/100+(has('runner')?.15:0)));
@@ -515,7 +525,7 @@ function danger(m,full){
 }
 function enemyCard(n){
   const m=S.obj[n].m,z=danger(m);
-  dialog(m.name,`<p style="color:${z.lv[1]};font-weight:700;margin-bottom:8px">${z.lv[0]}</p><dl class="sheet">${m.boss?'<dt>Босс</dt><dd>охраняет лестницу, за победу — эпическая вещь</dd>':''}${m.elite?`<dt>Элита</dt><dd>${m.elite}: ${AFX.find(a=>a[0]===m.elite)[1]}; награда больше, выпадет вещь</dd>`:''}<dt>Нрав</dt><dd>${m.boss?'стоит на страже':isChasing(n)?'агрессивный, преследует вас':m.coward?'трусливый, сам не нападёт':'агрессивный'}</dd><dt>Здоровье</dt><dd>${m.hp} / ${m.max}</dd><dt>Удар</dt><dd>${m.min}–${m.mx}</dd><dt>Скорость</dt><dd>${SPEEDTXT(m)}</dd><dt>Прогноз</dt><dd>вы победите за ≈${z.k} ${z.k===1?'удар':z.k<5?'удара':'ударов'}, он вас — за ≈${z.d}</dd></dl><p>${isChasing(n)?'Если не нападёте сами, он нагонит вас и ударит первым.':'Если обойдёте, враг останется на месте.'}</p>`,
+  dialog(m.name,`<p style="color:${z.lv[1]};font-weight:700;margin-bottom:8px">${z.lv[0]}</p><dl class="sheet">${m.boss?'<dt>Босс</dt><dd>охраняет лестницу, за победу — эпическая вещь</dd>':''}${m.deep?`<dt>Пришелец</dt><dd>забрёл с ${m.deep}-го этажа: силён не по глубине, но за победу — редкая вещь или лучше</dd>`:''}${m.elite?`<dt>Элита</dt><dd>${m.elite}: ${AFX.find(a=>a[0]===m.elite)[1]}; награда больше, выпадет вещь</dd>`:''}<dt>Нрав</dt><dd>${m.boss?'стоит на страже':isChasing(n)?'агрессивный, преследует вас':m.coward?'трусливый, сам не нападёт':'агрессивный'}</dd><dt>Здоровье</dt><dd>${m.hp} / ${m.max}</dd><dt>Удар</dt><dd>${m.min}–${m.mx}</dd><dt>Скорость</dt><dd>${SPEEDTXT(m)}</dd><dt>Прогноз</dt><dd>вы победите за ≈${z.k} ${z.k===1?'удар':z.k<5?'удара':'ударов'}, он вас — за ≈${z.d}</dd></dl><p>${isChasing(n)?'Если не нападёте сами, он нагонит вас и ударит первым.':'Если обойдёте, враг останется на месте.'}</p>`,
     [['В бой',()=>fight(n)],['Обойти',()=>say(`Вы решили не связываться с врагом «${m.name}».`)]]);
 }
 function torchTick(){
@@ -572,7 +582,7 @@ function step(){
   if(x===S.ex&&y===S.ey){stop=true;askExit()}
   else if(x===S.ox&&y===S.oy){stop=true;askOut()}
   save();hud();
-  if(stop||!walking||!walking.length){walking=null;return}
+  if(stop||!walking||!walking.length){walking=null;if(!stop&&holdDir&&!holdT)holdT=setTimeout(()=>{holdT=0;holdWalk()},170);return}
   setTimeout(step,115);
 }
 function take(n,o){
@@ -796,7 +806,7 @@ function win(){
   let mup='';{const M=h.mast||(h.mast={}),gain=k=>{const r0=mRank(k);M[k]=(M[k]||0)+1;const r1=mRank(k);if(r1>r0){const d=MAST.find(x=>x[0]===k);mup+=` Мастерство «${d[1]}»: ступень ${r1}!`}};const wk=wKind();if(!triv){if(wk)gain(wk);if(h.shield)gain('shield')}}
   S.obj[F.n]=null;
   const q=F.queue.filter(n=>S.obj[n]&&S.obj[n].k==='mon');
-  let drop='',chestDrop=false;if(m.boss){S.sealed=false;const o=S.home,gf=S.floor+1;o.gates=o.gates||[];if(!o.gates.includes(gf)){o.gates.push(gf);drop+=` Открыты Врата глубин: теперь вылазку можно начинать с ${gf}-го этажа!`}drop=' Печать с лестницы снята!'+drop+' '+gear(S.floor>=10&&Math.random()<.15?3:2)}else if(m.elite)drop=' Трофей: '+gear(S.floor>=3&&Math.random()<.1?2:1);
+  let drop='',chestDrop=false;if(m.boss){S.sealed=false;const o=S.home,gf=S.floor+1;o.gates=o.gates||[];if(!o.gates.includes(gf)){o.gates.push(gf);drop+=` Открыты Врата глубин: теперь вылазку можно начинать с ${gf}-го этажа!`}drop=' Печать с лестницы снята!'+drop+' '+gear(S.floor>=10&&Math.random()<.15?3:2)}else if(m.elite)drop=' Трофей: '+gear(S.floor>=3&&Math.random()<.1?2:1);if(m.deep)drop+=' Трофей пришельца из глубин: '+gear(Math.random()<.12?2:1);
   if(triv)drop+=' Враг слишком слаб для вас: награда мала. Спускайтесь глубже.';
   if(!m.boss&&!triv){const r=Math.random(),hor=m.id==='horror';
     if(Math.random()<(m.elite?.35:.06)){chestDrop=true;drop+=' Враг охранял запертый сундук!'}
@@ -1308,7 +1318,7 @@ function resize(){
   snap=true;
 }
 const roV=new ResizeObserver(resize);roV.observe(view);
-function aura(m,X,Y){if(!m.elite&&!m.boss)return;ctx.beginPath();ctx.ellipse(X+CS/2,Y+CS*.86,CS*.4,CS*.13,0,0,7);ctx.fillStyle=m.boss?'rgba(226,40,40,.45)':'rgba(240,190,80,.4)';ctx.fill();ctx.strokeStyle=m.boss?'#ff4a3d':'#f0c060';ctx.lineWidth=2;ctx.stroke()}
+function aura(m,X,Y){if(!m.elite&&!m.boss&&!m.deep)return;ctx.beginPath();ctx.ellipse(X+CS/2,Y+CS*.86,CS*.4,CS*.13,0,0,7);ctx.fillStyle=m.boss?'rgba(226,40,40,.45)':m.deep?'rgba(150,80,255,.45)':'rgba(240,190,80,.4)';ctx.fill();ctx.strokeStyle=m.boss?'#ff4a3d':m.deep?'#a070ff':'#f0c060';ctx.lineWidth=2;ctx.stroke()}
 function frame(ts){
   const dt=Math.min(.05,(ts-last)/1000||0);last=ts;
   if(!inRaid()&&S)drawCamp(ts);
@@ -1375,7 +1385,21 @@ function frame(ts){
 }
 
 /* ---------- events ---------- */
-cv.addEventListener('pointerup',e=>{if(!inRaid())return;const r=cv.getBoundingClientRect();go(Math.floor((e.clientX-r.left+camX)/CS),Math.floor((e.clientY-r.top+camY)/CS))});
+let drag=null,holdDir=null,holdT=0;const joy=$('#joy');
+function holdWalk(){if(!holdDir||busy()||walking||!S||!S.t)return;const[dx,dy]=holdDir,x=S.px+dx,y=S.py+dy;
+  if(x<0||y<0||x>=W||y>=H||S.t[y*W+x])return;const n=y*W+x,o=S.obj[n];
+  if(o&&o.k==='mon'&&S.seen[n]){holdDir=null;return enemyCard(n)}
+  walking=[n];step()}
+function joyShow(){if(!drag||!drag.moved){joy.hidden=true;return}const r=$('#view').getBoundingClientRect();joy.hidden=false;
+  joy.style.left=(drag.x-r.left)+'px';joy.style.top=(drag.y-r.top)+'px';const dx=drag.cx-drag.x,dy=drag.cy-drag.y,l=Math.hypot(dx,dy),k=Math.min(1,34/(l||1));
+  joy.firstChild.style.transform=`translate(${dx*k}px,${dy*k}px)`}
+cv.addEventListener('pointerdown',e=>{if(!inRaid())return;drag={x:e.clientX,y:e.clientY,cx:e.clientX,cy:e.clientY,moved:false};try{cv.setPointerCapture(e.pointerId)}catch(_){}});
+cv.addEventListener('pointermove',e=>{if(!drag)return;drag.cx=e.clientX;drag.cy=e.clientY;const dx=drag.cx-drag.x,dy=drag.cy-drag.y;
+  if(Math.hypot(dx,dy)<22){if(drag.moved){holdDir=null}joyShow();return}
+  drag.moved=true;const nd=Math.abs(dx)>=Math.abs(dy)?[Math.sign(dx),0]:[0,Math.sign(dy)];const was=holdDir;holdDir=nd;joyShow();if(!walking&&!holdT)holdWalk()});
+const dragEnd=()=>{holdDir=null;drag=null;joy.hidden=true};
+cv.addEventListener('pointercancel',dragEnd);
+cv.addEventListener('pointerup',e=>{const moved=drag&&drag.moved;dragEnd();if(!inRaid()||moved)return;const r=cv.getBoundingClientRect();go(Math.floor((e.clientX-r.left+camX)/CS),Math.floor((e.clientY-r.top+camY)/CS))});
 addEventListener('keydown',e=>{
   if(busy())return;const d={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0],w:[0,-1],s:[0,1],a:[-1,0],d:[1,0]}[e.key];
   if(d){e.preventDefault();go(S.px+d[0],S.py+d[1])}
@@ -1411,7 +1435,7 @@ function drawTitle(ts){
 }
 $('#tbtn').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;const k=b.dataset.t;
   if(k==='play'){$('#title').hidden=true;if(!inRaid())drawCamp();else snap=true}
-  else if(k==='rules')dialog('Как играть',`<ul class="rules"><li><b>Убежище.</b> Отсюда вы уходите на вылазки. Каждая стоит 1 паёк еды: без еды выйдете с половиной здоровья.</li><li><b>Шаги.</b> Тапайте по подсвеченной клетке рядом с героем. Туман рассеивается по мере пути.</li><li><b>Факел.</b> Каждый шаг сжигает масло. Когда свет гаснет, из тьмы выходят твари.</li><li><b>Монстры.</b> Заметив вас, трусливые держатся в стороне, а агрессивные бросаются в погоню. Тапните по врагу, чтобы оценить его.</li><li><b>Сундуки.</b> Запертые открываются отмычкой или силой — внутри редкие вещи. Сундуки видно даже в полутени тумана.</li><li><b>Лестница вниз</b> ведёт на следующий, более опасный этаж. Она в самой дальней части этажа, а её голубой свет пробивается сквозь туман.</li><li><b>Ловушки</b> спрятаны в полу. Если заметите — обойдите или обезвредьте. Сработала — успейте тапнуть, когда кольцо совпадёт с кругом. Ловушка не убивает, но ранит.</li><li><b>Мимики</b> притворяются сундуками. Присмотритесь: у них видны зубы.</li><li><b>Алтари</b> дают благословение за кровь или наудачу за молитву.</li><li><b>Жаровни.</b> Их свет виден издалека. Шагните к жаровне, чтобы подлить огня в факел (+35), — каждая горит один раз.</li><li><b>Снаряжение.</b> Оружие, щит, шлем, доспех и обувь видны прямо на герое. Редкость: обычное, редкое, эпическое и уникальное.</li><li><b>Выход.</b> Добыча ваша, только если донесёте её до выхода на поверхность. Погибнете — потеряете всё, что несли и что было надето. Уровень остаётся.</li><li><b>Рост героя.</b> За уровень — 3 очка характеристик. Каждые 3 уровня — талант на выбор. Победы оружием одного вида растят мастерство и открывают его особое свойство. Всё это смотрите на Арене.</li><li><b>Глубина.</b> Чем ниже этаж, тем сильнее враги и богаче добыча. Каждый 5-й этаж охраняет Страж глубин. Победа над ним открывает Врата глубин: следующие вылазки можно начинать сразу ниже.</li><li><b>Метка на враге</b> показывает его силу относительно вас: серая — ничтожный (награды почти нет), зелёная — лёгкий, жёлтая — по силам, оранжевая — опасный, красная с черепом — смертельно опасный.</li></ul>`,[['Понятно']]);
+  else if(k==='rules')dialog('Как играть',`<ul class="rules"><li><b>Убежище.</b> Отсюда вы уходите на вылазки. Каждая стоит 1 паёк еды: без еды выйдете с половиной здоровья.</li><li><b>Шаги.</b> Тапайте по подсвеченной клетке рядом с героем или ведите пальцем в нужную сторону: герой идёт, пока палец на экране. Туман рассеивается по мере пути.</li><li><b>Факел.</b> Каждый шаг сжигает масло. Когда свет гаснет, из тьмы выходят твари.</li><li><b>Монстры.</b> Заметив вас, трусливые держатся в стороне, а агрессивные бросаются в погоню. Тапните по врагу, чтобы оценить его. Иногда на этаж забредает <b>пришелец из глубин</b> (фиолетовый круг): он намного сильнее остальных — бегите или рискните ради хорошей вещи.</li><li><b>Сундуки.</b> Запертые открываются отмычкой или силой — внутри редкие вещи. Сундуки видно даже в полутени тумана.</li><li><b>Лестница вниз</b> ведёт на следующий, более опасный этаж. Она в самой дальней части этажа, а её голубой свет пробивается сквозь туман.</li><li><b>Ловушки</b> спрятаны в полу. Если заметите — обойдите или обезвредьте. Сработала — успейте тапнуть, когда кольцо совпадёт с кругом. Ловушка не убивает, но ранит.</li><li><b>Мимики</b> притворяются сундуками. Присмотритесь: у них видны зубы.</li><li><b>Алтари</b> дают благословение за кровь или наудачу за молитву.</li><li><b>Жаровни.</b> Их свет виден издалека. Шагните к жаровне, чтобы подлить огня в факел (+35), — каждая горит один раз.</li><li><b>Снаряжение.</b> Оружие, щит, шлем, доспех и обувь видны прямо на герое. Редкость: обычное, редкое, эпическое и уникальное.</li><li><b>Выход.</b> Добыча ваша, только если донесёте её до выхода на поверхность. Погибнете — потеряете всё, что несли и что было надето. Уровень остаётся.</li><li><b>Рост героя.</b> За уровень — 3 очка характеристик. Каждые 3 уровня — талант на выбор. Победы оружием одного вида растят мастерство и открывают его особое свойство. Всё это смотрите на Арене.</li><li><b>Глубина.</b> Чем ниже этаж, тем сильнее враги и богаче добыча. Каждый 5-й этаж охраняет Страж глубин. Победа над ним открывает Врата глубин: следующие вылазки можно начинать сразу ниже.</li><li><b>Метка на враге</b> показывает его силу относительно вас: серая — ничтожный (награды почти нет), зелёная — лёгкий, жёлтая — по силам, оранжевая — опасный, красная с черепом — смертельно опасный.</li></ul>`,[['Понятно']]);
   else if(k==='new')dialog('Начать с нуля?','<p>Герой, убежище и склад будут стёрты.</p>',[['Да, с нуля',()=>{newRun();$('#title').hidden=true}],['Отмена']]);
 };
 function start(data){
