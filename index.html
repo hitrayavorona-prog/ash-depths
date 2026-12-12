@@ -328,8 +328,8 @@ function chaseTick(){
 }
 function ambush(list){
   fight(list[0],list.slice(1));
-  let txt='';for(const n of list){const m=S.obj[n].m;F.m=m;txt+=`<span class="hurt">Враг «${m.name}» догнал вас!</span>`+enemyHits()}
-  F.m=S.obj[list[0]].m;F.r++;entry(list.length>1?'Вас окружили':'Погоня',txt);after();
+  let txt='';F.amb=1;for(const n of list){const m=S.obj[n].m;F.m=m;txt+=`<span class="hurt">Враг «${m.name}» догнал вас!</span>`+enemyHits()}
+  F.amb=0;F.m=S.obj[list[0]].m;F.r++;entry(list.length>1?'Вас окружили':'Погоня',txt);after();
 }
 function startRaid(){
   const h=H_(),o=S.home;let hungry=false;
@@ -543,12 +543,14 @@ function drink(inFight){
 
 /* ---------- fight ---------- */
 function fight(n,queue=[],log){
+  queue=queue.slice();const P0=S.py*W+S.px,adj=q=>Math.abs(q%W-P0%W)+Math.abs(((q/W)|0)-((P0/W)|0))===1;
+  for(const c of CH())if(c.n!==n&&!queue.includes(c.n)&&S.obj[c.n]&&S.obj[c.n].k==='mon'&&adj(c.n))queue.push(c.n);
   S.chasers=CH().filter(c=>c.n!==n&&!queue.includes(c.n));
   F={n,m:S.obj[n].m,log:log||[],r:0,over:false,cd:{},guard:false,bleed:null,queue};
   $('.vs').textContent=queue.length?`против · ещё ${queue.length}`:'против';
   $('#fEn').textContent=F.m.name;
   portrait($('#pH'),'hero');portrait($('#pE'),F.m.id);
-  entry(log?'Следующий враг':'Начало боя',`<span>${log?`В бой вступает «${F.m.name}».`:`Перед вами враг «${F.m.name}». Жмите «Удар».`}${queue.length?` Ждут своей очереди: ${queue.map(q=>S.obj[q].m.name).join(', ')}.`:''}</span>`);
+  entry(log?'Следующий враг':'Начало боя',`<span>${log?`В бой вступает «${F.m.name}».`:`Перед вами враг «${F.m.name}». Жмите «Удар».`}${queue.length?` Рядом ещё: ${queue.map(q=>S.obj[q].m.name).join(', ')} — они будут бить сбоку, пока ждут очереди.`:''}</span>`);
   $('#fight').hidden=false;fui();
 }
 function entry(t,body){F.log.unshift(`<li><b>${t}</b>${body}</li>`);F.log=F.log.slice(0,60);$('#flog').innerHTML=F.log.join('');$('#flog').scrollTop=0}
@@ -568,7 +570,14 @@ function enemyHits(){
   const cr=Math.random()<.06;let d=R(m.min,m.mx)*(1-red(armorPts()));if(cr)d*=1.7;
   let note='';if(F.guard){d*=.3;note=', оборона поглотила большую часть';}
   d=Math.max(1,Math.round(d));h.hp-=d;pop('#sH','−'+d);
-  return `<span class="hurt">${m.name} бьёт: −${d} вам${cr?', сокрушительный удар':''}${note}.</span>`;
+  return `<span class="hurt">${m.name} бьёт: −${d} вам${cr?', сокрушительный удар':''}${note}.</span>`+(F.amb?'':sideHits());
+}
+function sideHits(){
+  let t='';for(const q of F.queue){const o=S.obj[q];if(!o||o.k!=='mon'||Math.random()>.35)continue;const m=o.m;
+    if(Math.random()<dodge()){t+=`<span class="blk">${m.name} заходит сбоку — вы уклонились.</span>`;continue}
+    const d=Math.max(1,Math.round(R(m.min,m.mx)*(1-red(armorPts()))*(F.guard?.3:1)));H_().hp-=d;pop('#sH','−'+d);
+    t+=`<span class="hurt">${m.name} бьёт сбоку: −${d}.</span>`}
+  return t;
 }
 function strike(mult,label){
   const m=F.m;
@@ -978,7 +987,7 @@ addEventListener('keydown',e=>{
 $('#hit').onclick=()=>round();
 $('#sk').onclick=e=>{const b=e.target.closest('[data-k]');if(b&&!b.disabled)round(b.dataset.k)};
 $('#fpot').onclick=()=>{const v=drink(true);if(v){F.r++;pop('#sH','+'+v,'h');entry('Раунд '+F.r,`<span class="heal">Вы пьёте зелье: +${v} здоровья.</span>`+enemyHits());after()}};
-$('#flee').onclick=()=>{const m=F.m;if(Math.random()<fleeChance(m)){const all=[F.n,...F.queue].filter(n=>S.obj[n]);all.forEach(n=>{if(!isChasing(n)&&!S.obj[n].m.boss)CH().push({n,t:0})});closeFight();say(all.length>1?`Вы вырвались! За вами гонятся: ${all.map(n=>S.obj[n].m.name).join(', ')}.`:`Вы вырвались! Враг «${m.name}» (${SPEEDTXT(m)}) бросается в погоню.`);hud();save()}else{F.r++;entry('Раунд '+F.r,'<span>Вы пытаетесь убежать, но враг не отпускает.</span>'+enemyHits());after()}};
+$('#flee').onclick=()=>{const m=F.m;if(Math.random()<Math.max(.1,fleeChance(m)-.1*F.queue.filter(n=>S.obj[n]).length)){const all=[F.n,...F.queue].filter(n=>S.obj[n]);all.forEach(n=>{if(!isChasing(n)&&!S.obj[n].m.boss)CH().push({n,t:0})});closeFight();say(all.length>1?`Вы вырвались! За вами гонятся: ${all.map(n=>S.obj[n].m.name).join(', ')}.`:`Вы вырвались! Враг «${m.name}» (${SPEEDTXT(m)}) бросается в погоню.`);hud();save()}else{F.r++;entry('Раунд '+F.r,'<span>Вы пытаетесь убежать, но враг не отпускает.</span>'+enemyHits());after()}};
 $('#pot').onclick=()=>drink(false);
 $('#me').onclick=sheet;
 
