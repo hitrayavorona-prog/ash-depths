@@ -124,6 +124,11 @@ button.main{background:linear-gradient(#c8312b,#8f1f1a);border-color:#e2483f;fon
 .bag{color:var(--gold);font-weight:700}
 .ic{flex:none!important;width:44px;height:44px;display:block;border:1px solid var(--line);border-radius:8px;background:radial-gradient(circle at 50% 55%,#2e2833,#121014 75%)}
 .up{color:#9fe0a0;font-weight:700}
+.slots{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:0 0 12px}
+.slots button{padding:4px 2px 2px;min-height:0;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;font-weight:500;color:var(--dim);background:none;border:0}
+.slots .ic{width:52px;height:52px}
+.ctl{font-size:14px;color:var(--dim);margin:0 0 6px}
+canvas.ic[data-ic]{cursor:pointer}
 .sheet{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0 0 14px}
 .sheet dt{color:var(--dim)}.sheet dd{margin:0;font-weight:700}
 @media(max-width:380px){.stats{gap:10px;font-size:14px}h1{font-size:20px}}
@@ -198,9 +203,10 @@ function makeItem(type,t,r,v=R(0,2)){
   else if(type==='h'){it.arm=q(1+t+R(0,1)*.5);it.hp=q(3+t*3)}
   else if(type==='s'){it.arm=q(1+t*1.5);it.blk=Math.min(40,q(6+t*2))}
   else{it.arm=q(1+t*.7);it.flee=Math.min(40,q(4+t*2))}
-  it.name=r===3?UNQ[type][v]:baseName(it);return it;
+  it.name=r===3?UNQ[type][v]:baseName(it);it.id=newId();return it;
 }
-function migItem(it){if(!it||it.t!==undefined)return it;const i=it.type==='w'?WPN.indexOf(it.name):ARM.indexOf(it.name);it.t=Math.max(0,i);it.v=it.name==='Кольчуга'?1:0;if(it.def!==undefined){it.arm=it.def*3;delete it.def}return it}
+const newId=()=>Date.now().toString(36).slice(-5)+Math.random().toString(36).slice(2,6);
+function migItem(it){if(it&&!it.id)it.id=newId();if(!it||it.t!==undefined)return it;const i=it.type==='w'?WPN.indexOf(it.name):ARM.indexOf(it.name);it.t=Math.max(0,i);it.v=it.name==='Кольчуга'?1:0;if(it.def!==undefined){it.arm=it.def*3;delete it.def}return it}
 const WPN=['Ржавый меч','Железный меч','Тесак ветерана','Секира палача','Клинок пепла','Рунный клинок','Клинок бездны'];
 const ARM=['Стёганка','Кольчуга','Чешуйчатый доспех','Латы стража','Доспех пепла','Рунные латы','Панцирь бездны'];
 const BIOMES={
@@ -677,6 +683,7 @@ function renderHome(){
   $('#homeBody').querySelectorAll('canvas[data-ic]').forEach(cv=>{const[a,b]=cv.dataset.ic.split(':');itemIcon(cv,a==='h'?h[b]:o.stash[+b])});
 }
 $('#home').addEventListener('click',e=>{
+  const icn=e.target.closest('canvas[data-ic]');if(icn&&S)return itemCard(icn.dataset.ic.replace(/^h:/,'h:'));
   const t=e.target.closest('button');if(!t||!S)return;const o=S.home,h=H_(),d=t.dataset;
   if(t.id==='go')return startRaid();
   if(t.id==='homeMe')return sheet();
@@ -739,13 +746,33 @@ function drawLoad(ts,c=$('#lc'),B=window.__B()){
   const s=Math.min(w,h)*.22;g.drawImage(sprite('hero',0,128),w/2-s/2,h*.84-s,s,s);
 }
 const STATS=[['str','Сила','урон'],['agi','Ловкость','крит и уклонение'],['vit','Выносливость','здоровье']];
+const itemBy=key=>{const[a,b]=key.split(':');return a==='h'?H_()[b]:a==='b'?(S.bag&&S.bag.items[+b]):S.home.stash[+b]};
+function drawDlg(){const p=$('#shp');if(p)portrait(p,'hero');$('#dB').querySelectorAll('canvas[data-ic]').forEach(cv=>itemIcon(cv,itemBy(cv.dataset.ic)))}
+function itemCard(key,back){
+  const it=itemBy(key);if(!it)return;const h=H_(),sl=slotOf(it.type),worn=key[0]==='h',cur=worn?null:h[sl];
+  const ST=[['Урон','atk',''],['Броня','arm',''],['Здоровье','hp',''],['Блок щитом','blk','%'],['Побег','flee','%']].filter(r=>it[r[1]]||(cur&&cur[r[1]]));
+  const df=k=>{if(!cur)return '';const d=(it[k]||0)-(cur[k]||0);return d?` <span style="color:${d>0?'#9fe0a0':'#ff7a70'}">(${d>0?'+':''}${d})</span>`:''};
+  const r=RAR[it.r||0],slotName=SLOTS.find(x=>x[0]===sl)[2];
+  const body=`<canvas class="ic" id="icb" width="192" height="192" style="width:96px;height:96px;margin:0 auto 10px;border-color:${r.c};box-shadow:0 0 18px ${r.c}55"></canvas>
+  <p style="text-align:center;margin-bottom:10px"><span style="color:${r.c}">${r.n}</span> · ${slotName.toLowerCase()}${it.r===3?' · '+baseName(it).toLowerCase():''}</p>
+  <dl class="sheet">${ST.map(([n,k,u])=>`<dt>${n}</dt><dd>${it[k]?(k==='atk'||k==='hp'||k==='flee'?'+':'')+it[k]+u:'—'}${df(k)}</dd>`).join('')}<dt>Цена у торговца</dt><dd>${itemVal(it)} золота</dd></dl>
+  ${cur?`<p>Сейчас надето: ${itemName(cur)}. В скобках — разница с ним.</p>`:worn?'<p>Надето на герое.</p>':''}<p style="font-size:12px;opacity:.6;margin:0 0 10px">Метка вещи: #${it.id||'—'}</p>`;
+  const btn=[];
+  if(key[0]==='b')btn.push(['Надеть',()=>{const i=+key.split(':')[1],old=maxHp();S.bag.items.splice(i,1);if(h[sl])S.bag.items.push(h[sl]);h[sl]=it;h.hp=Math.min(maxHp(),h.hp+Math.max(0,maxHp()-old));save();hud();say(`Вы надели: ${it.name}.`);back&&back()}]);
+  if(worn&&inRaid())btn.push(['Снять в рюкзак',()=>{S.bag.items.push(it);h[sl]=null;h.hp=Math.min(h.hp,maxHp());save();hud();back&&back()}]);
+  btn.push([back?'Назад':'Закрыть',back||null]);
+  dialog(it.name,body,btn);$('#dT').innerHTML=itemName(it);itemIcon($('#icb'),it);
+}
 function sheet(){
   const h=H_();
-  const body=()=>`<canvas id="shp" width="192" height="192" style="width:96px;height:96px;display:block;margin:0 auto 8px;border-radius:50%;border:1px solid var(--line);background:radial-gradient(circle at 50% 60%,#2e2833,#141116 70%)"></canvas>${h.pts?`<p class="pts">Свободных очков: ${h.pts}</p>`:''}${STATS.map(([k,n,d])=>`<div class="st"><span><b style="font-size:16px;color:var(--ink)">${n}</b> · ${d}</span><b>${h[k]}</b><button data-st="${k}" aria-label="Повысить: ${n}"${h.pts?'':' disabled'}>+</button></div>`).join('')}
-  <dl class="sheet"><dt>Уровень</dt><dd>${h.lvl} (опыт ${h.xp} / ${need(h.lvl)})</dd><dt>Здоровье</dt><dd>${h.hp} / ${maxHp()}</dd><dt>Урон</dt><dd>${atkMin()}–${atkMax()}</dd><dt>Крит / уклонение</dt><dd>${Math.round(crit()*100)}% / ${Math.round(dodge()*100)}%</dd><dt>Броня</dt><dd>${armorPts()} (−${Math.round(red(armorPts())*100)}% урона)</dd>${gsum('blk')?`<dt>Блок щитом</dt><dd>${gsum('blk')}% (−50% урона)</dd>`:''}${gsum('flee')?`<dt>Побег</dt><dd>+${gsum('flee')}%</dd>`:''}${SLOTS.map(([k,t,n,e])=>`<dt>${n}</dt><dd>${h[k]?itemName(h[k]):e}</dd>`).join('')}<dt>Приёмы</dt><dd>${SKILLS.filter(k=>h.lvl>=k.lvl).map(k=>k.name).join(', ')||'пока нет'}</dd><dt>Побеждено</dt><dd>${h.kills}</dd>${inRaid()?`<dt>Рюкзак</dt><dd>${bagTxt()}</dd><dt>Отмычки</dt><dd>${S.picks||0}</dd>`:''}</dl>`;
+  const bag=inRaid()?S.bag.items:[];
+  const body=()=>`<canvas id="shp" width="192" height="192" style="width:96px;height:96px;display:block;margin:0 auto 8px;border-radius:50%;border:1px solid var(--line);background:radial-gradient(circle at 50% 60%,#2e2833,#141116 70%)"></canvas>
+  <div class="slots">${SLOTS.map(([k,t,n])=>h[k]?`<button data-it="h:${k}"><canvas class="ic" width="104" height="104" data-ic="h:${k}" style="border-color:${RAR[h[k].r||0].c}"></canvas>${n}</button>`:`<button disabled><span class="ic"></span>${n}</button>`).join('')}</div>
+  ${bag.length?`<p class="ctl">В рюкзаке — нажмите, чтобы рассмотреть или надеть:</p><div class="slots">${bag.map((it,i)=>`<button data-it="b:${i}"><canvas class="ic" width="104" height="104" data-ic="b:${i}" style="border-color:${RAR[it.r||0].c}"></canvas>${better(it,h[slotOf(it.type)])?'<span class="up">▲</span>':''}</button>`).join('')}</div>`:''}${h.pts?`<p class="pts">Свободных очков: ${h.pts}</p>`:''}${STATS.map(([k,n,d])=>`<div class="st"><span><b style="font-size:16px;color:var(--ink)">${n}</b> · ${d}</span><b>${h[k]}</b><button data-st="${k}" aria-label="Повысить: ${n}"${h.pts?'':' disabled'}>+</button></div>`).join('')}
+  <dl class="sheet"><dt>Уровень</dt><dd>${h.lvl} (опыт ${h.xp} / ${need(h.lvl)})</dd><dt>Здоровье</dt><dd>${h.hp} / ${maxHp()}</dd><dt>Урон</dt><dd>${atkMin()}–${atkMax()}</dd><dt>Крит / уклонение</dt><dd>${Math.round(crit()*100)}% / ${Math.round(dodge()*100)}%</dd><dt>Броня</dt><dd>${armorPts()} (−${Math.round(red(armorPts())*100)}% урона)</dd>${gsum('blk')?`<dt>Блок щитом</dt><dd>${gsum('blk')}% (−50% урона)</dd>`:''}${gsum('flee')?`<dt>Побег</dt><dd>+${gsum('flee')}%</dd>`:''}<dt>Приёмы</dt><dd>${SKILLS.filter(k=>h.lvl>=k.lvl).map(k=>k.name).join(', ')||'пока нет'}</dd><dt>Побеждено</dt><dd>${h.kills}</dd>${inRaid()?`<dt>Рюкзак</dt><dd>${bagTxt()}</dd><dt>Отмычки</dt><dd>${S.picks||0}</dd>`:''}</dl>`;
   dialog('Герой',body(),[['Закрыть'],['Новая игра',()=>dialog('Начать с нуля?','<p>Герой, убежище и склад будут стёрты.</p>',[['Да, с нуля',newRun],['Отмена']])]]);
-  $('#dB').onclick=e=>{const b=e.target.closest('[data-st]');if(!b||!h.pts)return;const old=maxHp();h[b.dataset.st]++;h.pts--;h.hp+=maxHp()-old;$('#dB').innerHTML=body();portrait($('#shp'),'hero');hud();save()};
-  portrait($('#shp'),'hero');
+  $('#dB').onclick=e=>{const it=e.target.closest('[data-it]');if(it)return itemCard(it.dataset.it,sheet);const b=e.target.closest('[data-st]');if(!b||!h.pts)return;const old=maxHp();h[b.dataset.st]++;h.pts--;h.hp+=maxHp()-old;$('#dB').innerHTML=body();drawDlg();hud();save()};
+  drawDlg();
 }
 /* ---------- drawing ---------- */
 const cv=$('#cv'),ctx=cv.getContext('2d'),view=$('#view');
