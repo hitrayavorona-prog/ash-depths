@@ -87,6 +87,32 @@ button.main{background:linear-gradient(#c8312b,#8f1f1a);border-color:#e2483f;fon
 @keyframes shk{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 @media(prefers-reduced-motion:reduce){.lockbar.bad{animation:none;border-color:var(--red2)}}
 .pins{display:flex;gap:8px;justify-content:center;margin:4px 0 6px}
+.lockv{position:relative;height:104px;margin:4px auto 10px;max-width:300px;background:linear-gradient(#3e3439,#1d181e);border:2px solid #5e5056;border-radius:14px;display:flex;justify-content:center;gap:16px;padding:14px 18px 0;overflow:hidden}
+.lockv::before{content:'';position:absolute;left:0;right:0;top:44px;height:2px;background:rgba(255,211,106,.35)}
+.pin{position:relative;width:20px;height:64px}
+.pin i{position:absolute;left:3px;width:14px;border-radius:3px;transition:transform .2s cubic-bezier(.3,1.7,.5,1),background .2s}
+.pin .dr{top:0;height:26px;background:linear-gradient(#a7adb5,#5f646d)}
+.pin .kp{top:28px;height:30px;background:linear-gradient(#c9ced6,#7d828d)}
+.pin .sp{top:-14px;height:14px;left:7px;width:6px;background:repeating-linear-gradient(#777 0 2px,transparent 2px 4px)}
+.pin.on .dr,.pin.on .kp{transform:translateY(-16px)}
+.pin.on .kp{background:linear-gradient(#ffe9a8,#d6a43a);box-shadow:0 0 12px #ffd36a}
+.pin.cur .kp{box-shadow:0 0 0 2px var(--ink)}
+.pin.jump .kp{animation:jmp .45s}.pin.fall .kp,.pin.fall .dr{animation:fall .5s}
+@keyframes jmp{0%{filter:brightness(2.2)}100%{filter:none}}
+@keyframes fall{0%{transform:translateY(-16px)}60%{transform:translateY(6px)}100%{transform:none}}
+.lp{position:absolute;left:0;bottom:12px;height:7px;transition:width .2s}
+.lp b,.lp u{position:absolute;top:0;height:7px;background:linear-gradient(#e6e9ee,#8a909a);border-radius:2px;transition:transform .5s,opacity .5s}
+.lp b{left:0;right:22px}.lp u{right:0;width:22px}.lp u::after{content:'';position:absolute;right:0;top:-10px;width:6px;height:12px;background:#c9ced6;border-radius:2px}
+.lp.broke u{transform:translate(18px,40px) rotate(70deg);opacity:0}.lp.broke b{transform:rotate(-6deg);transform-origin:left}
+#pfx{position:absolute;left:0;right:0;top:92px;z-index:3;text-align:center;font:800 26px Cinzel,serif;pointer-events:none;opacity:0;text-shadow:0 2px 6px #000}
+#pfx.go{animation:pfx 1s ease-out}
+#pfx.g{color:#9fe0a0}#pfx.r{color:#ff5a4f;font-size:30px}#pfx.n{color:#c8c0b4;font-size:22px}
+@keyframes pfx{0%{opacity:0;transform:scale(.6)}15%{opacity:1;transform:scale(1.2)}70%{opacity:1;transform:scale(1)}100%{opacity:0;transform:translateY(-24px)}}
+#pick .card{position:relative}
+#pick .card.shake{animation:shk2 .45s;box-shadow:0 0 0 2px var(--red2),0 0 50px rgba(226,72,63,.55)}
+@keyframes shk2{15%{transform:translate(-10px,3px) rotate(-1deg)}35%{transform:translate(9px,-3px) rotate(1deg)}55%{transform:translate(-6px,2px)}75%{transform:translate(4px,-1px)}}
+@media(prefers-reduced-motion:reduce){#pick .card.shake,.pin.fall .kp,.pin.fall .dr,#pfx.go{animation:none}#pfx.go{opacity:1}}
+.picks{display:flex;gap:5px;justify-content:center;margin-top:4px}.picks i{width:16px;height:5px;border-radius:2px;background:#c9ced6}.picks i.x{background:#5a3030}
 .pins i{width:18px;height:30px;border-radius:5px;border:2px solid var(--line);background:#121014}
 .pins i.on{background:linear-gradient(#ffe08a,#c99a2e);border-color:#ffe08a}
 #pk{font-size:14px;color:var(--dim);text-align:center;min-height:2.6em;margin:0 0 10px}
@@ -178,7 +204,7 @@ canvas.ic[data-ic]{cursor:pointer}
   </main>
   <footer id="raidBar"><div id="msg">Тапните по жёлтой клетке рядом с героем, чтобы шагнуть в туман.</div><button id="pot">Зелье ×0</button><button id="me">Герой</button></footer>
   <div id="load" hidden><canvas id="lc"></canvas><div class="lt"><span id="lsub">Вылазка начинается</span><h2 id="ln"></h2><p id="lx"></p><div class="lb"><i id="lp"></i></div><button id="lgo" class="main">В путь</button></div></div>
-  <div id="pick" class="ov" hidden><div class="card"><h2 id="pT">Замок</h2><div class="pins" id="pins"></div><div class="lockbar" id="lbar"><div class="zn" id="pzn"></div><div class="mk" id="pmk"></div></div><p id="pk"></p><button id="ptry" class="main">Поддеть штифт</button><div class="btns"><button id="pquit">Отступить</button></div></div></div>
+  <div id="pick" class="ov" hidden><div class="card"><h2 id="pT">Замок</h2><div class="lockv" id="pins"></div><div id="pfx"></div><div class="lockbar" id="lbar"><div class="zn" id="pzn"></div><div class="mk" id="pmk"></div></div><p id="pk"></p><button id="ptry" class="main">Поддеть штифт</button><div class="btns"><button id="pquit">Отступить</button></div></div></div>
   <div id="title" hidden><canvas id="tc"></canvas><div class="tt"><h2 class="logo"><small>ВЫЛАЗКИ ВО ТЬМУ</small>Пепельные<br>глубины</h2><p>Спускайтесь во тьму, пока горит факел. Выносите добычу к костру — или потеряйте всё.</p><div class="tb" id="tbtn"></div><div class="tm" id="tmeta"></div></div></div>
   <div id="dlg" class="ov" hidden>
     <div class="card"><h2 id="dT"></h2><div id="dB"></div><div class="btns" id="dK"></div></div>
@@ -549,10 +575,14 @@ function pickStart(n){
 }
 function pickZone(){const w=Math.min(.5,(P.L.zone+H_().agi*.006)*(has('burglar')?1.4:1));P.w=w;P.z=.06+Math.random()*(.88-w);P.sw=Math.max(600,P.L.sweep-P.set*90);P.t0=performance.now()}
 function pickPos(ts){const q=((ts-P.t0)/P.sw)%2;return q<1?q:2-q}
-function pickUi(t){
-  $('#pins').innerHTML=Array.from({length:P.L.pins},(_,i)=>`<i class="${i<P.set?'on':''}"></i>`).join('');
+function pickFx(t,c){const e=$('#pfx');e.textContent=t;e.className=c;void e.offsetWidth;e.className=c+' go'}
+function pickUi(t,fx={}){
+  const L=$('#pins');L.innerHTML=Array.from({length:P.L.pins},(_,i)=>`<div class="pin${i<P.set?' on':''}${i===P.set?' cur':''}${fx.jump===i?' jump':''}${fx.fall===i?' fall':''}"><i class="sp"></i><i class="dr"></i><i class="kp"></i></div>`).join('')+`<div class="lp${fx.broke?' broke':''}"><b></b><u></u></div>`;
+  const cur=L.querySelectorAll('.pin')[Math.min(P.set,P.L.pins-1)];const lp=L.querySelector('.lp');
+  if(cur)lp.style.width=(cur.offsetLeft+cur.offsetWidth/2+6)+'px';
+  if(fx.broke)setTimeout(()=>{if(P&&!P.busy)pickUi(t)},650);
   $('#pzn').style.left=P.z*100+'%';$('#pzn').style.width=P.w*100+'%';
-  $('#pk').innerHTML=(t?t+'<br>':'')+`Отмычек: ${S.picks||0}`;
+  $('#pk').innerHTML=(t?t:'&nbsp;')+`<div class="picks" title="Отмычки">${Array.from({length:Math.min(10,Math.max(S.picks||0,0))},()=>'<i></i>').join('')}${fx.broke?'<i class="x"></i>':''}</div><span style="font-size:12px">отмычек: ${S.picks||0}</span>`;
 }
 function pickTick(ts){if(!P||$('#pick').hidden)return;if(!P.busy)$('#pmk').style.left=pickPos(ts)*100+'%';requestAnimationFrame(pickTick)}
 function pickClose(){$('#pick').hidden=true;P=null}
@@ -560,15 +590,17 @@ function pickTry(){
   if(!P||P.busy)return;const now=performance.now(),x=pickPos(now),bar=$('#lbar');
   bar.classList.remove('bad','ok');void bar.offsetWidth;
   if(x>=P.z&&x<=P.z+P.w){
-    P.set++;bar.classList.add('ok');try{navigator.vibrate&&navigator.vibrate(15)}catch(e){}
-    if(P.set>=P.L.pins){const n=P.n,t=P.tier;P.busy=1;pickUi('Щёлк! Замок поддался.');setTimeout(()=>{pickClose();say(lockLoot(n,t,false))},450);return}
-    pickZone();pickUi('Штифт встал на место!');return}
+    P.set++;bar.classList.add('ok');try{navigator.vibrate&&navigator.vibrate(20)}catch(e){}
+    if(P.set>=P.L.pins){const n=P.n,t=P.tier;P.busy=1;pickUi('Замок поддался!',{jump:P.set-1});pickFx('Открыто!','g');setTimeout(()=>{pickClose();say(lockLoot(n,t,false))},900);return}
+    pickZone();pickUi('Штифт встал на место. Следующий!',{jump:P.set-1});pickFx('Щёлк!','g');return}
   bar.classList.add('bad');try{navigator.vibrate&&navigator.vibrate([30,40,30])}catch(e){}
   const drop=P.set>0;if(drop)P.set--;torchTick();
   if(Math.random()<(has('burglar')?.2:.4)){S.picks--;save();hud();
-    if(S.picks<=0){P.busy=1;pickUi('Отмычка сломалась. Больше нет.');setTimeout(()=>{pickClose();say('Последняя отмычка сломалась. Сундук остался запертым — можно попробовать силой.')},700);return}
-    pickZone();pickUi(`Хрусь! Отмычка сломалась${drop?', штифт сорвался':''}.`);return}
-  pickZone();pickUi(drop?'Мимо — штифт сорвался.':'Мимо.');save();
+    const cd=$('#pick .card');cd.classList.remove('shake');void cd.offsetWidth;cd.classList.add('shake');try{navigator.vibrate&&navigator.vibrate([70,40,90])}catch(e){}
+    pickFx('Хрусь!','r');
+    if(S.picks<=0){P.busy=1;pickUi('Отмычка сломалась. Больше отмычек нет.',{broke:1,fall:drop?P.set:-1});setTimeout(()=>{pickClose();say('Последняя отмычка сломалась. Сундук остался запертым — можно попробовать силой.')},1300);return}
+    pickZone();pickUi(`Отмычка сломалась${drop?', и штифт сорвался вниз':''}! Берёте новую.`,{broke:1,fall:drop?P.set:-1});return}
+  pickZone();pickUi(drop?'Мимо — штифт сорвался вниз.':'Мимо. Отмычка уцелела.',{fall:drop?P.set:-1});pickFx('Мимо','n');save();
 }
 $('#ptry').onclick=pickTry;
 $('#lbar').addEventListener('pointerdown',e=>{e.preventDefault();pickTry()});
