@@ -365,7 +365,7 @@ const MAST=[['sword','Меч','крит','+3% к шансу крита'],['axe',
 const MSTEP=[5,15,35,70];
 const mRank=k=>{const x=(H_().mast||{})[k]||0;let r=0;for(const t of MSTEP)if(x>=t)r++;return r};
 const wKind=()=>{const w=H_().weapon;return w?['sword','axe','mace'][w.v||0]:null};
-const blk=()=>gsum('blk')+SP('blk')+(H_().shield?mRank('shield')*3:0);
+const blk=()=>gsum('blk')+(H_().shield?SP('blk'):0)+(H_().shield?mRank('shield')*3:0);
 const crit=()=>Math.min(.5,.05+stA('agi')*.01+(wKind()==='sword'?mRank('sword')*.03:0));
 const dodge=()=>Math.min(.3,.03+stA('agi')*.008);
 const need=l=>Math.round(18*l+4*l*l);
@@ -1943,6 +1943,22 @@ function start(data){
   if(inRaid()&&S.t)snap=true;else title();
   requestAnimationFrame(frame);
 }
+if(location.hash==="#test")window.__inv=function(){const E=[],h=S.hero,o=S.home,fin=(v,n)=>{if(typeof v!=='number'||!isFinite(v))E.push(n+' не число: '+v)},nn=(v,n)=>{fin(v,n);if(v<0)E.push(n+' < 0: '+v)};
+  ['hp','xp','lvl','str','agi','vit','pts','kills'].forEach(k=>fin(h[k],'hero.'+k));['gold','food','potions'].forEach(k=>nn(o[k],'home.'+k));['ps','pm','picks','oil'].forEach(k=>o[k]!==undefined&&nn(o[k],'home.'+k));
+  if(o.mat)MATK.forEach(k=>nn(o.mat[k]||0,'mat.'+k));nn(h.potions||0,'hero.potions');nn(h.ps||0,'hero.ps');nn(h.pm||0,'hero.pm');
+  const mh=maxHp();fin(mh,'maxHp');if(h.hp>mh)E.push(`hp ${h.hp} > max ${mh}`);if(h.hp<=0&&!(F&&F.over))E.push('hp<=0 вне смерти: '+h.hp);
+  const ids=new Set(),chk=(it,w)=>{if(!it)return;if(!['w','a','h','s','b'].includes(it.type))E.push(w+' тип '+it.type);if(!(it.r>=0&&it.r<=3))E.push(w+' редкость '+it.r);
+    UPK.forEach(k=>{if(it[k]!==undefined)nn(it[k],w+'.'+k)});if(!it.name||/undefined|NaN/.test(it.name))E.push(w+' имя '+it.name);if((it.up||0)>upCap(it))E.push(w+' up>cap');
+    if(it.id){if(ids.has(it.id))E.push('дубль вещи '+it.id+' '+it.name);ids.add(it.id)}};
+  SLOTS.forEach(([k,t])=>{const it=h[k];chk(it,'надето.'+k);if(it&&it.type!==t)E.push('не тот слот '+k+' '+it.type)});o.stash.forEach((it,i)=>chk(it,'склад'+i));
+  if(inRaid()){if(!S.t||S.t.length!==W*H)E.push('карта');if(S.t[S.py*W+S.px])E.push('герой в стене');fin(S.hx===undefined?0:S.hx,'hx');nn(S.torch,'torch');if(S.torch>100)E.push('torch>100');
+    S.bag.items.forEach((it,i)=>chk(it,'рюкзак'+i));nn(S.bag.gold,'bag.gold');nn(S.bag.food,'bag.food');nn(S.picks||0,'picks');
+    CH().forEach(c=>{const m=S.obj[c.n];if(!m||m.k!=='mon')E.push('погоня за пустой клеткой '+c.n)});
+    S.obj.forEach((x,n)=>{if(x&&S.t[n])E.push('объект в стене '+n+' '+x.k);if(x&&x.k==='mon'){fin(x.m.hp,'mon.hp');if(x.m.hp<=0)E.push('мёртвый монстр на карте '+x.m.name)}if(x&&x.k==='loot'&&!x.L)E.push('пустой лут')})}
+  else MAPK.forEach(k=>{if(S[k]!==undefined&&k!=='bl')E.push('ключ вылазки дома: '+k)});
+  for(const sel of ['.hud','#msg','#homeBody','#dB','#flog','#mgX']){const el=$(sel);if(el&&!el.closest('[hidden]')&&/undefined|NaN|\[object/.test(el.textContent))E.push('текст '+sel+': '+el.textContent.match(/.{0,40}(undefined|NaN|\[object).{0,20}/)[0])}
+  try{JSON.parse(JSON.stringify(S))}catch(e){E.push('save '+e.message)}
+  return E};
 if(location.hash==="#test")window.__ash={portrait,S:()=>S,salvage,applyUp,upDialog,salvageDlg,reforge,canReforge,maxHp,armorPts,blk,SP,baseName,SUF,makeItem,fight,win,ambush,showHome,gear,enterFloor,go,perkDialog,P:()=>P,F:()=>F};
 window.claude?.hot?.snapshot?.(()=>S);
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
