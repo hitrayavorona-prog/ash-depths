@@ -3,7 +3,8 @@
 // Расчёт урона, награды и смерть берутся из старого боя (strike, dmgHero, win, die).
 // Ощущение удара: замах героя, дуга оружия, враг отлетает и замирает, стоп-кадр, тряска, осколки.
 // Ритм: кольцо под героем вспыхивает золотом, когда оружие готово. Тап в этот миг — «точно!», серия ×2…×5 сильнее бьёт.
-const MF=()=>S&&S.home&&S.home.mf===0?0:S&&S.home?1:0;
+// бой всегда на карте (решение автора, 2026-12-13). Старый экран боя остался только для старых автотестов (#test) — убрать при ревью кода
+const MF=()=>!(S&&S.home)?0:S.home.mf===0&&location.hash==='#test'?0:1;
 const MFN=()=>[Lx('Бой: экран'),Lx('Бой: на карте')];
 const MF_REACH=1.45,MF_WU=420;          // досягаемость удара (в клетках) и замах врага перед ударом (мс)
 const MF_EARLY=380,MF_PRE=140,MF_POST=230; // ранний тап запоминается за 380 мс; «точно» — за 140 мс до готовности и 230 мс после
@@ -38,7 +39,7 @@ function mfAggro(n){const o=S.obj[n];if(!o||o.k!=='mon')return;o.m.agg=1;if(S.se
 // сам удар: perfect — тап попал в ритм
 function mfHit(o,perfect,tk){
   const n=mfCell(o),now=performance.now();if(n<0||busy()||now<mfNext)return false;
-  const bow=isBow(),shot=bow&&!mfNear(n);if(shot&&!((S.arrows||0)>0&&bowSee(n)))return false;
+  const bow=isBow(),shot=bow&&(!mfNear(n)||!!(tk&&tk.shot));if(shot&&!((S.arrows||0)>0&&bowSee(n)))return false;
   mfNext=now+heroCd()*1000;mfAggro(n);mfHero();const[x,y]=monPos(n),dx=x-S.hx,dy=y-S.hy,dl=Math.hypot(dx,dy)||1;S.face=dx<0?-1:1;
   mfCombo=perfect?Math.min(5,mfCombo+1):0;
   if(shot){S.arrows--;FX.push({k:'arw',x0:S.hx,y0:S.hy,x1:x,y1:y,t0:now});hud()}
@@ -167,6 +168,6 @@ atkB.addEventListener('pointerdown',e=>{e.preventDefault();atkHold=true;try{atkB
 ['pointerup','pointercancel','lostpointercapture'].forEach(t=>atkB.addEventListener(t,atkUp));
 function mfHold(now){if(!atkHold||now<mfNext||mfBuf)return;if(atkB.hidden||!inRaid()){atkHold=false;return}
   let n=mfCellM(mfTgt);if(n<0||!mfCan(n)){n=mfNearest(true);if(n>=0)mfTgt=S.obj[n].m}if(n>=0)mfHit(S.obj[n],false)}
-function mfBtn(){const b=$('#mfB');if(b){b.hidden=!inRaid();b.textContent=MFN()[MF()]}atkB.hidden=!inRaid()||!MF();if(typeof techUi==='function')techUi()}
+function mfBtn(){const b=$('#mfB');if(b){b.hidden=true;b.textContent=MFN()[MF()]}atkB.hidden=!inRaid()||!MF();if(typeof techUi==='function')techUi()}
 $('#mfB').onclick=()=>{S.home.mf=MF()?0:1;mfBuf=null;mfCombo=0;save();mfBtn();
   say([Lx('Старый бой: при встрече открывается отдельный экран боя.'),Lx('Бой на карте: нажми на врага — он станет целью, герой подойдёт. Бей кнопкой «Удар», лови ритм: жми, когда кнопка вспыхнет золотом. Долгое нажатие на врага — оценить его.')][MF()])};

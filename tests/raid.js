@@ -574,6 +574,26 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     ok(r.k5r&&!r.wall&&!r.sword,'лук: владение добавляет зоркости; за стеной и без лука — не видно',JSON.stringify(r));
     ok(r.trip>=.5&&r.boss[0]&&r.boss[1],'лук: стрела сбивает погоню с шага на 0,5 с, Стража — нет',JSON.stringify(r));await done(p,'лук-2')}
 
+  // 30v. Лук, часть 3: приёмы «Отскок», «Пронзающая стрела», «Пригвоздить»; без стрел не срабатывают
+  {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const A=__ash,out={};newRun();const S=A.S(),h=S.hero,o=S.home,[W,H]=A.WH();o.mf=1;
+      wear(o.stash.splice(o.stash.findIndex(x=>x.v===3),1)[0],x=>o.stash.push(x));h.mx={bow:A.mxTot(30)};startRaid();S.dun='crypt';A.enterFloor(1);['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);
+      const room=()=>{for(let i=0;i<W*H;i++){S.t[i]=(i%W===0||i%W===W-1||i<W||i>=W*(H-1))?1:0;S.obj[i]=null;S.seen[i]=0}S.px=8;S.py=8;S.hx=8.5;S.hy=8.5;S.torch=100;S.chasers=[];S.ret=[];S.tcd={}};
+      const mon=(n,x)=>{S.obj[n]={k:'mon',m:Object.assign({id:'skel',name:'x',f:1,vs:1,hp:9999,max:9999,min:0,mx:0,def:0,xp:1,gold:1},x||{})};S.seen[n]=2;return S.obj[n]};
+      const zz=t=>new Promise(f=>setTimeout(f,t)),R0=Math.random;Math.random=()=>.6;
+      room();mfBtn();await zz(100);out.list=A.techList().join();out.btns=document.querySelectorAll('#tkB button').length;
+      room();const a=mon(8*W+9);let a0=S.arrows;out.leap=[techUse('leap'),S.px,S.arrows===a0-1,a.m.hp<9999];
+      await zz(1200);room();mon(8*W+9);for(const q of [8*W+7,7*W+7,9*W+7])S.t[q]=1;out.stuck=[techUse('leap'),S.px];
+      await zz(1200);room();const l1=mon(8*W+10),l2=mon(8*W+12),off=mon(10*W+11);a0=S.arrows;out.pierce=[techUse('pierce'),l1.m.hp<9999,l2.m.hp<9999,off.m.hp===9999,S.arrows===a0-1];
+      await zz(1200);room();const pn=mon(8*W+11);out.pin=[techUse('pin'),!!pn.m.pinT,(A.CH().find(c=>c.n===8*W+11)||{}).w>=2.9];
+      await zz(1200);room();mon(8*W+11);S.arrows=0;out.noArw=[techUse('pin'),!S.tcd.pin];
+      Math.random=R0;return out});
+    ok(r.list==='leap,pierce,pin'&&r.btns===3,'лук: при владении 30 — три приёма лука и три кнопки',JSON.stringify(r));
+    ok(r.leap[0]&&r.leap[1]===7&&r.leap[2]&&r.leap[3],'лук: «Отскок» — выстрел в упор тратит стрелу, герой отпрыгнул назад',JSON.stringify(r));
+    ok(r.stuck[0]&&r.stuck[1]===8,'лук: «Отскок» у стены — выстрел есть, прыжка нет',JSON.stringify(r));
+    ok(r.pierce.every(Boolean),'лук: «Пронзающая стрела» ранит всех на линии, остальных нет, одна стрела',JSON.stringify(r));
+    ok(r.pin.every(Boolean),'лук: «Пригвоздить» — враг 3 с стоит на месте',JSON.stringify(r));
+    ok(!r.noArw[0]&&r.noArw[1],'лук: без стрел приём не срабатывает и перезарядка не тратится',JSON.stringify(r));await done(p,'лук-3')}
+
   // 31. Бой на карте («тап»): удар не чаще скорости оружия; далёкий враг — герой идёт к нему; смерть на карте ведёт домой
   {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const S=__ash.S();startRaid();S.dun='crypt';enterFloor(2);const [W,H]=__ash.WH();['load','dlg'].forEach(i=>document.getElementById(i).hidden=true);
       for(let i=0;i<W*H;i++){const o=S.obj[i];if(o&&o.k==='mon')S.obj[i]=null}S.chasers=[];
