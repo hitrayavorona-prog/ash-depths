@@ -515,6 +515,15 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       return {txt:li.map(x=>x.textContent).join(' | '),col:li.some(x=>x.style.color)}});
     ok(/Заказ:/.test(r.txt)&&/сорван/.test(r.txt)&&r.col,'журнал: заказы попадают в журнал цветной строкой',JSON.stringify(r));await done(p,'журнал заказов')}
 
+  // 30r. Взлом второго сундука: окно открывается чистым — без «Открыто!» от прошлого замка
+  {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const A=__ash,S=A.S(),[W]=A.WH();startRaid();S.dun='crypt';A.enterFloor(1);['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);S.picks=5;
+      const P0=S.py*W+S.px,cells=[];for(const d of [1,-1,W,-W])if(!S.t[P0+d]&&!S.obj[P0+d])cells.push(P0+d);
+      S.obj[cells[0]]={k:'lchest',tier:0};S.obj[cells[1]]={k:'lchest',tier:0};pickStart(cells[0]);
+      // первый замок взломан (как после последнего штифта)
+      const e=document.getElementById('pfx');e.textContent='Открыто!';e.className='g go';document.getElementById('lbar').classList.add('ok');pickClose();
+      pickStart(cells[1]);return {txt:e.textContent,cls:e.className,bar:document.getElementById('lbar').className}});
+    ok(r.txt===''&&!/go/.test(r.cls)&&!/ok/.test(r.bar),'взлом: окно нового замка без надписи «Открыто!» от прошлого',JSON.stringify(r));await done(p,'взлом второго сундука')}
+
   // 31. Бой на карте («тап»): удар не чаще скорости оружия; далёкий враг — герой идёт к нему; смерть на карте ведёт домой
   {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const S=__ash.S();startRaid();S.dun='crypt';enterFloor(2);const [W,H]=__ash.WH();['load','dlg'].forEach(i=>document.getElementById(i).hidden=true);
       for(let i=0;i<W*H;i++){const o=S.obj[i];if(o&&o.k==='mon')S.obj[i]=null}S.chasers=[];
