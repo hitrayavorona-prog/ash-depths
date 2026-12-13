@@ -36,6 +36,11 @@ h1{font:800 24px/1.05 Cinzel,'Noto Serif Thai',Georgia,serif;margin:0;color:var(
 h1 .plogo{height:28px;width:auto}
 .tt .logo .plogo{width:min(84vw,360px);height:auto;margin:0 auto 8px}
 #view{position:relative;flex:1;overflow:hidden;background:#060507;border-block:1px solid var(--line)}
+#fxbar{position:absolute;z-index:2;top:8px;left:8px;display:flex;gap:4px;padding:4px;min-height:0;background:rgba(10,7,8,.72);border:2px solid #5a4424;outline:1px solid #0c0809;border-radius:0}
+#fxbar[hidden]{display:none}
+#fxbar .fi{position:relative;width:30px;height:30px;display:flex;align-items:center;justify-content:center}#fxbar .fi canvas{width:30px;height:30px}#fxbar .fi .i{width:22px;height:22px}
+#fxbar .fi b{position:absolute;right:-3px;bottom:-4px;font:700 11px 'Alegreya Sans',sans-serif;color:#fff;text-shadow:0 0 3px #000,0 0 3px #000}
+#fxbar .fi.new{animation:fxnew 1.2s ease-out 2}@keyframes fxnew{0%{transform:scale(1.6);filter:brightness(2)}100%{transform:scale(1);filter:none}}
 #joy{position:absolute;z-index:3;width:84px;height:84px;margin:-42px 0 0 -42px;border-radius:50%;border:2px solid rgba(255,220,170,.35);background:rgba(255,220,170,.06);pointer-events:none}
 #joy i{position:absolute;left:27px;top:27px;width:30px;height:30px;border-radius:50%;background:rgba(255,220,170,.45);box-shadow:0 0 12px rgba(255,180,90,.5)}
 html,body{touch-action:manipulation}
@@ -308,7 +313,7 @@ canvas.ic[data-ic]{cursor:pointer}
     <div class="stats"><span id="foesW"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2.5 1.4-4 2.4-5 .3 1.6 1 2.6 2 3 0-3 .6-5.5.6-8z"/></svg>Факел <b id="foes">0</b></span><span id="bfs"></span></div>
   </div>
   <div id="view">
-    <div id="joy" hidden><i></i></div><canvas id="cv" aria-label="Карта подземелья"></canvas>
+    <div id="joy" hidden><i></i></div><button id="fxbar" hidden aria-label="Действует сейчас"></button><canvas id="cv" aria-label="Карта подземелья"></canvas>
     <div id="fight" class="ov" hidden>
       <div class="card">
         <div class="duel">
@@ -353,6 +358,7 @@ Object.assign(TH_DICT,{" От удара разбилось всё хрупко�
 Object.assign(TH_DICT,{"−1 еда": "−1 อาหาร", "без еды": "ไม่มีอาหาร", "золото": "ทอง", "еда": "อาหาร", "зелья": "ยา", "масло": "น้ำมัน", "отмычки": "ที่สะเดาะ", "<button class=\"main\" data-auto=\"1\" style=\"width:100%;margin:4px 0 4px\">Экипировать лучшее со склада</button>": "<button class=\"main\" data-auto=\"1\" style=\"width:100%;margin:4px 0 4px\">สวมของที่ดีที่สุดจากคลัง</button>", "<h2 class=\"ctr\">Склад: {0} / {1}</h2>": "<h2 class=\"ctr\">คลัง: {0} / {1}</h2>", "<p class=\"hint\" style=\"text-align:center;margin-top:8px\">Нажми на вещь, чтобы рассмотреть её, надеть, продать или разобрать. Вещь можно перетащить на героя, а надетую — обратно на склад.</p>": "<p class=\"hint\" style=\"text-align:center;margin-top:8px\">แตะที่ของเพื่อดูรายละเอียด สวม ขาย หรือแยกชิ้นส่วน ลากของไปวางบนฮีโร่ได้ และลากของที่สวมอยู่กลับเข้าคลังได้</p>", "Перетащи вещь со склада на героя. Нажми на вещь, чтобы рассмотреть её.": "ลากของจากคลังไปวางบนฮีโร่ แตะที่ของเพื่อดูรายละเอียด", "Продать · {0}": "ขาย · {0}", "Снять": "ถอด"});
 Object.assign(TH_DICT,{"<b class=\"hl\">Ур. {0}</b>": "<b class=\"hl\">เลเวล {0}</b>", "здоровье {0}/{1}": "พลังชีวิต {0}/{1}", "рекорд: {0}-й этаж": "สถิติ: ชั้นที่ {0}", "Трофеи": "ถ้วยรางวัล", "Отдых": "พักผ่อน", "<p class=\"hint\">Тёплый костёр, тишина и пара минут, чтобы перевести дух.</p>": "<p class=\"hint\">กองไฟอุ่น ๆ ความเงียบ และเวลาสักครู่ให้ได้พักหายใจ</p>", "<h2>Язык</h2>": "<h2>ภาษา</h2>", "Главное меню": "เมนูหลัก", "Русский": "Русский"});
 Object.assign(TH_DICT,{"Арсенал":"อุปกรณ์"});
+Object.assign(TH_DICT,{"Действует сейчас":"มีผลอยู่ตอนนี้"});
 const Lx=s=>LANG==='th'&&typeof s==='string'&&TH_DICT[s]!=null?TH_DICT[s]:s;
 function Lt(q,...v){if(LANG==='th'){const k=q.map((s,i)=>i?'{'+(i-1)+'}'+s:s).join('');const r=TH_DICT[k];if(r!=null)return r.replace(/\{(\d+)\}/g,(m,i)=>v[+i])}let o=q[0];for(let i=0;i<v.length;i++)o+=v[i]+q[i+1];return o}
 </script>
@@ -711,7 +717,7 @@ function hud(){
   $('#goldL').textContent=Lx('В рюкзаке');$('#gold').textContent=rd?S.bag.gold:0;$('.stats .g').hidden=!rd;const R=$('#res');R.hidden=rd;
   if(!rd){const o=S.home;R.innerHTML=[['coin',o.gold,Lx('золото'),'gd'],['food',o.food,Lx('еда')],['potion',o.potions,Lx('зелья')],['oil',o.oil||0,Lx('масло')],['key',o.picks||0,Lx('отмычки')]].map(([k,v,n,c])=>`<span class="${c||''}" title="${n}" aria-label="${n} ${v}">${I(k)}<b>${v}</b></span>`).join('')}
   $('#floor').textContent=rd?(S.surf?B.name:Lt`${B.short} · этаж ${S.floor}`):Lx('Убежище');
-  $('#foesW').hidden=!rd||!!S.surf;if(rd){const t=$('#foes');t.textContent=S.torch;t.style.color=S.torch<=0?'#ff5a4f':S.torch<=30?'#ffa04a':''}
+  fxBar();$('#foesW').hidden=!rd||!!S.surf;if(rd){const t=$('#foes');t.textContent=S.torch;t.style.color=S.torch<=0?'#ff5a4f':S.torch<=30?'#ffa04a':''}
   $('#pot').innerHTML=I('potion')+Lx('Зелья ×')+potCount(h)+(!potReady()&&h.potions?` · ${potWait(false)}`:'');$('#pot').disabled=!potCount(h);if(rd)bfUi();$('#me').innerHTML=I('helm')+(h.pts?Lt`Герой +${h.pts}`:Lx('Герой'));
 }
 function save(){S.ts=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
@@ -1089,6 +1095,14 @@ function activeFx(){const h=H_(),rows=[];const row=(ic,col,n,d)=>rows.push(`<div
   Object.keys(SETS).forEach(sf=>{const c=setCnt(+sf);if(c>=2)row(I('armor'),'#5fd38a',Lt`Сет «${SETS[sf].n}» ${c}/5`,SETS[sf].b.filter(([n])=>c>=n).map(x=>x[2]).join('; '))});
   (h.perks||[]).forEach(id=>{const p=PERKS.find(x=>x[0]===id);if(p)row(I('star'),'#e8dccb',Lx('Талант «')+p[1]+'»',p[2])});
   return rows.length?Lt`<h2 style="margin-top:12px">Действует сейчас</h2>${rows.join('')}`:''}
+let fxSig='',fxNew='';
+function fxBar(){const B=$('#fxbar');if(!B)return;const rd=inRaid();const cnt={};if(rd&&S.relics)S.relics.forEach(id=>cnt[id]=(cnt[id]||0)+1);
+  const sig=rd?JSON.stringify([cnt,S.bl||'']):'';if(sig===fxSig)return;const old=fxSig;fxSig=sig;
+  const ids=Object.keys(cnt);if(!rd||(!ids.length&&!S.bl)){B.hidden=true;B.innerHTML='';return}
+  let oc={};try{oc=old?JSON.parse(old)[0]:{}}catch(e){}
+  B.innerHTML=(S.bl?`<span class="fi" style="color:${S.bl==='weak'?'#ff7a70':'#ffd36a'}">${I(S.bl==='weak'?'skull':'flame')}</span>`:'')+ids.map(id=>`<span class="fi${(oc[id]||0)<cnt[id]&&old?' new':''}"><canvas width="60" height="60" data-rl="${id}"></canvas>${cnt[id]>1?`<b>×${cnt[id]}</b>`:''}</span>`).join('');
+  B.hidden=false;B.setAttribute('aria-label',Lx('Действует сейчас'));drawRelicIcons(B)}
+$('#fxbar').onclick=()=>{if(busy())return;const html=activeFx();dialog(Lx('Действует сейчас'),html.replace(/<h2[^>]*>.*?<\/h2>/,''),[[Lx('Понятно')]]);drawRelicIcons($('#dB'))};
 function drawRelicIcons(root){root.querySelectorAll('canvas[data-rl]').forEach(cv=>{const c=cv.getContext('2d');c.setTransform(cv.width/100,0,0,cv.height/100,0,0);relicDraw(c,cv.dataset.rl)})}
 function altarMenu(o){
   if(o.used)return say(Lx('Алтарь потух. Его сила иссякла.'));
