@@ -62,7 +62,7 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
   {const p=await fresh();const r=await p.evaluate(()=>{const A=__ash,S=A.S();startRaid();S.dun='crypt';enterFloor(1);const [W]=A.WH();['load','dlg'].forEach(i=>document.getElementById(i).hidden=true);
     const n=S.obj.findIndex(x=>x&&x.k==='mon');const m=S.obj[n].m;m.hn=n;
     // монстр «пробежал» две клетки от поста и потерял след
-    const d=bfs(S.t,n);let far=-1;for(let i=0;i<d.length;i++)if(d[i]===2&&!S.obj[i]&&!S.t[i]){far=i;break}
+    const d=bfs(S.t,n),P0=S.py*W+S.px,dp0=bfs(S.t,P0);let far=-1;for(let i=0;i<d.length;i++)if(d[i]===2&&!S.obj[i]&&!S.t[i]&&dp0[i]>2){far=i;break}
     S.obj[far]=S.obj[n];S.obj[n]=null;S.chasers=[{n:far,t:999,left:1,fx:far%W+.5,fy:((far/W)|0)+.5}];
     const P=S.py*W+S.px,dp=bfs(S.t,P);const mr=Math.random;Math.random=()=>0;chaseTick();Math.random=mr;
     const lost=!S.chasers.length&&S.ret.length===1&&dp[far]>2;
