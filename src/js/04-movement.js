@@ -99,7 +99,7 @@ function take(n,o){
   else if(o.k==='chest'){
     const r=Math.random(),L=[];
     if(r<.08){say(Lx('Сундук пуст. Кто-то побывал здесь раньше.'));chestFx(n,'chest',0);return}
-    else if(r<.34)L.push({t:'gold',v:gm(R(14,28)*GF(S.floor))});
+    else if(r<.39)L.push({t:'gold',v:gm(R(14,28)*GF(S.floor))});
     else if(r<.48){const x=Math.random();L.push({t:x<.7?'potion':x<.85?'ps':'pm'})}
     else if(r<.6)L.push({t:'food',c:R(1,2)});
     else if(r<.72)L.push({t:'oil'});

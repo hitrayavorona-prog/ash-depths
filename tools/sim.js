@@ -67,7 +67,7 @@ const BOT=([RAIDS,POL])=>{const GATES=!/nog/.test(POL);const TL=22,RAD=/dive|pus
      if(nb&&nb.c.m.scale&&(m.scale||0)<nb.c.m.scale&&(it.r||0)===0||nb&&nb.c.m.moon&&(m.moon||0)<nb.c.m.moon&&it.r===1){const g=salvage(it);MATK.forEach(k=>m[k]+=(g[k]||0));st.salv++}
      else{o.gold+=itemVal(it);st.sold+=itemVal(it);apprXp()}o.stash.splice(i,1)}
    (o.orders||[]).forEach((q,i)=>{});for(let i=(o.orders||[]).length-1;i>=0;i--)if(o.orders[i].done){const g0=o.gold;ordClaim(i);st.ordG+=o.gold-g0}
-   const pr=k=>SHOP.find(x=>x[0]===k)[3],buy=(k,n)=>{for(let j=0;j<n;j++){if(o.gold<pr(k))return;o.gold-=pr(k);st.buy+=pr(k);if(k==='potion')o.potions++;else o[k]=(o[k]||0)+1}};
+   const pr=k=>shopP(SHOP.find(x=>x[0]===k)[3]),buy=(k,n)=>{for(let j=0;j<n;j++){if(o.gold<pr(k))return;o.gold-=pr(k);st.buy+=pr(k);if(k==='potion')o.potions++;else o[k]=(o[k]||0)+1}};
    const RES=pr('food')+pr('potion')*potMax()+pr('oil')*2+pr('picks')*2;
    for(let g=0;g<4;g++){const nb=nextB();if(!nb||!canPay(nb.c)||o.gold-nb.c.g<RES)break;const m=mats();MATK.forEach(k=>m[k]-=(nb.c.m[k]||0));o.gold-=nb.c.g;(o.bld=o.bld||{})[nb.k]=bl(nb.k)+1;(o.blog=o.blog||[]).push([nb.k,bl(nb.k),r+1])}
    if(o.food<1)buy('food',1);buy('potion',Math.max(0,potMax()-o.potions));buy('oil',Math.max(0,2-(o.oil||0)));buy('picks',Math.max(0,2-(o.picks||0)));

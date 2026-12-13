@@ -1,6 +1,8 @@
 function showRaid(){$('#home').hidden=true;$('#view').hidden=false;$('#raidBar').hidden=false;resize()}
 function showHome(){tab='hub';$('#home').hidden=false;$('#view').hidden=true;$('#raidBar').hidden=true;renderHome();hud();drawCamp()}
 const SHOP=[['potion',Lx('Зелье лечения'),Lx('лечит 40% здоровья'),20],['food',Lx('Паёк еды'),Lx('нужен для сытой вылазки'),12],['oil',Lx('Фляга масла'),Lx('+20 к факелу, берётся до 2 на вылазку'),10],['picks',Lx('Отмычка'),Lx('для запертых сундуков, берётся до 5 на вылазку'),8],['ps',Lx('Зелье стремительности'),Lx('30 с: шаг в 1,5 раза быстрее, побег +15%. До 2 на вылазку'),30],['pm',Lx('Зелье ярости'),Lx('45 с: удары на 35% сильнее. До 2 на вылазку'),35]];
+// цена припасов растёт вместе с золотом: × (множитель золота рекордного этажа ÷ множитель 1-го этажа)
+const shopP=p=>Math.round(p*GF(Math.max(1,(S&&S.home&&S.home.best)||1))/GF(1));
 const bl=k=>((S&&S.home&&S.home.bld)||{})[k]||0,potMax=()=>3+bl('pantry'),stashCap=()=>30+15*bl('store');
 const BLD=[['pantry',Lx('Кладовая'),'potion',1,n=>Lt`брать в вылазку до ${3+n} зелий`],['hearth',Lx('Очаг'),'flame',1.3,n=>Lt`лечение вне боя +${40*n}%, без еды выходишь с ${50+10*n}% здоровья`],['forge',Lx('Горн кузницы'),'burst',1.6,n=>Lt`шанс неудачи улучшения −${5*n}%`],['store',Lx('Склад'),'chest',.7,n=>Lt`мест на складе: ${30+15*n}`],['hall',Lx('Убранство зала'),'crown',1,n=>[Lx('простые деревянные рамки'),Lx('бронзовые рамки для голов'),Lx('серебряные рамки'),Lx('золотые рамки')][n]]];
 const bldCost=(k,n)=>{const b=BLD.find(x=>x[0]===k),base=[300,900,2500][n];return n>2?null:{g:Math.round(base*b[3]/50)*50,m:[{},{scale:6},{moon:3}][n]}};

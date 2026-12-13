@@ -373,6 +373,14 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     ok(sh[1].maxNon===0&&sh[3].maxNon<=1&&sh[3].blue>.3&&sh[3].blue<.6,'торговец: на 1-м рекорде без синих, дальше не больше одной особой вещи',JSON.stringify(sh));
     ok(sh[3].b>=sh[3].c*2.5&&sh[8].c>sh[1].c,'торговец: синие заметно дороже, товар растёт с рекордом');await done(p,'экономика')}
 
+  // 33b. Цены припасов растут с рекордом глубины; покупка списывает новую цену
+  {const p=await fresh();const r=await p.evaluate(()=>{const S=__ash.S(),o=S.home;o.gold=1000;o.best=0;showHome();document.querySelector('[data-tab=shop]').click();
+    const btn=()=>document.querySelector('[data-buy=potion]').textContent,b0=btn(),hint0=/Цены на припасы растут/.test(document.getElementById("home").innerText);
+    o.best=10;showHome();document.querySelector('[data-tab=shop]').click();const b10=btn(),g=o.gold;document.querySelector('[data-buy=potion]').click();
+    return {b0,b10,paid:g-o.gold,pot:o.potions,hint:/Цены на припасы растут/.test(document.getElementById("home").innerText),hint0}});
+    ok(/20$/.test(r.b0)&&!r.hint0,'цены: при рекорде 0–1 зелье 20, без подсказки',r.b0);ok(/155$/.test(r.b10)&&r.hint,'цены: при рекорде 10 зелье 155 и подсказка',r.b10);
+    ok(r.paid===155,'цены: списано 155',r.paid);await done(p,'цены припасов')}
+
   // 34. Рюкзак: 8 мест; сила и сумка добавляют; полный рюкзак — вещь с земли меняется на выбранную, старая остаётся лежать; выбросить можно
   {const p=await fresh();const r=await p.evaluate(()=>{const S=__ash.S(),h=S.hero;startRaid();S.dun='crypt';enterFloor(1);['load','dlg'].forEach(i=>document.getElementById(i).hidden=true);const [W]=__ash.WH();
       for(let i=0;i<S.obj.length;i++){const o=S.obj[i];if(o&&o.k==='mon')S.obj[i]=null}S.chasers=[];
