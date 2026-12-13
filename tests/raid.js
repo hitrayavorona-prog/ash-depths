@@ -182,6 +182,17 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     const n=S.obj.findIndex(o=>o&&o.k==='mon'&&!o.m.boss);A.fight(n);const norm=document.getElementById('pEx').hidden&&!document.getElementById('sE').classList.contains('boss');return {boss,norm}});
     ok(r.boss&&r.norm,'портрет: Страж выходит за рамку, обычный враг внутри',JSON.stringify(r));await done(p,'рамка босса')}
 
+  // 21. Легенда — золотая рамка с короной; приметы тени, паука и рыцаря называют свою сигнальную часть
+  {const p=await fresh();const r=await p.evaluate(()=>{const A=__ash,S=A.S();startRaid();S.dun='crypt';enterFloor(5);['load','dlg'].forEach(i=>document.getElementById(i).hidden=true);
+    const n=S.obj.findIndex(o=>o&&o.k==='mon'&&!o.m.boss),m=S.obj[n].m,sE=document.getElementById('sE');Object.assign(m,{id:'dknight',legend:true,elite:null,deep:0});
+    A.fight(n);const leg=sE.classList.contains('legend')&&!sE.classList.contains('boss')&&!document.getElementById('pEx').hidden;
+    const px=document.getElementById('pEx').getContext('2d').getImageData(144,40,1,1).data[3]>0;closeFight();
+    m.legend=false;A.fight(n);const off=!sE.classList.contains('legend')&&document.getElementById('pEx').hidden;closeFight();
+    const sig=id=>{m.id=id;m.elite='бешенство';return monSigns(m)};
+    return {leg,px,off,sh:sig('shade').includes('капюшоне'),sp:sig('spider').includes('брюшке'),dk:sig('dknight').includes('герб'),sk:sig('skel').includes('глаза')}});
+    ok(r.leg&&r.px&&r.off,'легенда: золотая рамка и корона, у обычного врага их нет',JSON.stringify(r));
+    ok(r.sh&&r.sp&&r.dk&&r.sk,'приметы: свет в капюшоне, узор на брюшке, прорезь и герб, у скелета — глаза',JSON.stringify(r));await done(p,'рамка легенды')}
+
   await b.close();
   console.log(fails?`\nПровалено проверок: ${fails}`:'\nВсе проверки вылазки пройдены');process.exit(fails?1:0);
 })();
