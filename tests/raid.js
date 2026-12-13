@@ -129,6 +129,19 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     ok(r.d.dlg&&!r.d.pick&&r.e.pick,'обучение: первый замок объясняет, затем открывается');
     ok(!r.f.dlg&&r.f.pick,'обучение: второй замок — сразу');await done(p,'обучение')}
 
+  // 16. Советы: по одному, с паузой, каждый один раз, не в бою, выключаются
+  {const p=await fresh();const r=await p.evaluate(()=>{const A=__ash,S=A.S();startRaid();S.dun='crypt';enterFloor(1);['load','dlg'].forEach(i=>document.getElementById(i).hidden=true);
+    const tip=()=>document.getElementById('tip'),vis=()=>!tip().hidden;A.tipGap();
+    S.bag.gold=5;tipCheck();const a=vis()&&/рюкзак/.test(tip().textContent);
+    S.torch=20;tip().hidden=true;tipCheck();const gap=!vis();// пауза между советами
+    A.tipGap();tipCheck();const b=vis()&&!/рюкзак/.test(tip().textContent);
+    tip().hidden=true;A.tipGap();S.torch=100;S.seen.fill(0);S.relics=[];tipCheck();const once=!vis();// показанные не повторяются, остальные ждут своего момента
+    S.relics=['x'];document.getElementById('fight').hidden=false;A.tipGap();tipCheck();const fight=!vis();document.getElementById('fight').hidden=true;
+    localStorage.setItem('ashdelve_tut',JSON.stringify(Object.assign(JSON.parse(localStorage.getItem('ashdelve_tut')),{off:1})));A.tipGap();tipCheck();const off=!vis();
+    return {a,gap,b,once,fight,off}});
+    ok(r.a,'советы: появляется совет про рюкзак',JSON.stringify(r));ok(r.gap,'советы: между советами пауза');ok(r.b,'советы: следующий совет — другой');
+    ok(r.once,'советы: показанный не повторяется');ok(r.fight,'советы: не во время боя');ok(r.off,'советы: выключаются в «Отдыхе»');await done(p,'советы')}
+
   await b.close();
   console.log(fails?`\nПровалено проверок: ${fails}`:'\nВсе проверки вылазки пройдены');process.exit(fails?1:0);
 })();

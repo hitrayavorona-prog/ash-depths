@@ -36,6 +36,11 @@ h1{font:800 24px/1.05 Cinzel,'Noto Serif Thai',Georgia,serif;margin:0;color:var(
 h1 .plogo{height:28px;width:auto}
 .tt .logo .plogo{width:min(84vw,360px);height:auto;margin:0 auto 8px}
 #view{position:relative;flex:1;overflow:hidden;background:#060507;border-block:1px solid var(--line)}
+#tip{position:absolute;z-index:3;left:8px;right:8px;top:8px;display:flex;gap:8px;align-items:flex-start;padding:8px 10px;background:rgba(14,10,8,.92);border:2px solid #a8834a;outline:1px solid #0c0809;color:#e8dccb;font-size:13.5px;line-height:1.35;cursor:pointer;animation:tipIn .25s ease-out}
+#tip.fx{top:52px}#tip b{color:#ffd36a;font-size:11px;letter-spacing:.06em;text-transform:uppercase;display:block;margin-bottom:1px}#tip .x{margin-left:auto;opacity:.6;font-size:16px;line-height:1;padding-left:6px}
+#tip.out{opacity:0;transform:translateY(-6px);transition:opacity .3s,transform .3s}
+@keyframes tipIn{from{opacity:0;transform:translateY(-8px)}}
+@media(prefers-reduced-motion:reduce){#tip{animation:none}#tip.out{transition:none}}
 #fxbar{position:absolute;z-index:2;top:8px;left:8px;display:flex;gap:4px;padding:4px;min-height:0;background:rgba(10,7,8,.72);border:2px solid #5a4424;outline:1px solid #0c0809;border-radius:0}
 #fxbar[hidden]{display:none}
 #fxbar .fi{position:relative;width:30px;height:30px;display:flex;align-items:center;justify-content:center}#fxbar .fi canvas{width:30px;height:30px}#fxbar .fi .i{width:22px;height:22px}
@@ -322,7 +327,7 @@ canvas.ic[data-ic]{cursor:pointer}
     <div class="stats"><span id="foesW"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2.5 1.4-4 2.4-5 .3 1.6 1 2.6 2 3 0-3 .6-5.5.6-8z"/></svg>Факел <b id="foes">0</b></span><span id="bfs"></span></div>
   </div>
   <div id="view">
-    <div id="joy" hidden><i></i></div><button id="fxbar" hidden aria-label="Действует сейчас"></button><canvas id="cv" aria-label="Карта подземелья"></canvas>
+    <div id="joy" hidden><i></i></div><button id="fxbar" hidden aria-label="Действует сейчас"></button><div id="tip" role="status" aria-live="polite" hidden></div><canvas id="cv" aria-label="Карта подземелья"></canvas>
     <div id="fight" class="ov" hidden>
       <div class="card">
         <div class="duel">
@@ -372,6 +377,7 @@ Object.assign(TH_DICT,{"очень быстрый": "เร็วมาก", "б
 Object.assign(TH_DICT,{"<canvas class=\"ic\" width=\"88\" height=\"88\" data-mon=\"{0}\"></canvas><div><b>{1}</b> <span style=\"color:var(--dim)\">· повержено: {2}</span><small>{3}</small></div>":"<canvas class=\"ic\" width=\"88\" height=\"88\" data-mon=\"{0}\"></canvas><div><b>{1}</b> <span style=\"color:var(--dim)\">· ล้มได้: {2}</span><small>{3}</small></div>"});
 Object.assign(TH_DICT,{"Ловушка обезврежена! В рюкзак: {0} золота.": "ปลดกับดักสำเร็จ! เข้ากระเป๋า: {0} ทอง", "Ловушка обезврежена! В рюкзак: {0} золота и материалы. Материалы останутся твоими, если донесёшь их до выхода.": "ปลดกับดักสำเร็จ! เข้ากระเป๋า: {0} ทองและวัตถุดิบ วัตถุดิบจะเป็นของเจ้า ถ้านำไปถึงทางออกได้"});
 Object.assign(TH_DICT,{"Как взломать замок": "วิธีสะเดาะกุญแจ", "<p>В замке несколько штифтов — их видно сверху. Отмычка подбрасывает текущий штифт вверх и вниз.</p><p>Когда штифт <b>замер наверху у золотой линии</b>, а на полоске горит зелёная зона, — жми. Штифт встанет на место, и ты перейдёшь к следующему.</p><p>Промахнёшься — штифт может сорваться вниз, а отмычка — сломаться. Спешить некуда: дождись удобного момента. «Отступить» — уйти от замка без потерь.</p>": "<p>ในกุญแจมีสลักหลายอัน — มองเห็นได้ด้านบน เหล็กสะเดาะจะดันสลักอันปัจจุบันขึ้นลง</p><p>เมื่อสลัก<b>ค้างอยู่ด้านบนตรงเส้นสีทอง</b> และแถบมีโซนสีเขียวสว่างอยู่ — กดเลย สลักจะเข้าที่ แล้วไปต่อที่อันถัดไป</p><p>ถ้าพลาด สลักอาจหล่นลง และเหล็กสะเดาะอาจหัก ไม่ต้องรีบ รอจังหวะที่ดี «ถอย» — ออกจากกุญแจโดยไม่เสียอะไร</p>", "Понятно, начать": "เข้าใจแล้ว เริ่มเลย", "Сработала ловушка!": "กับดักทำงาน!", "<p>Ловушку можно избежать, если среагировать вовремя.</p><div class=\"tutq\"><div class=\"qt\"></div><div class=\"qr\"></div></div><div class=\"tutl\"><span><i style=\"border-color:#ff5a4f\"></i>рано или поздно</span><span><i style=\"border-color:#9fe0a0\"></i>жми!</span></div><p>Красное кольцо сжимается к белому кругу. Когда кольцо совпадёт с кругом, оно станет <b style=\"color:#9fe0a0\">зелёным</b> — тапни в этот момент. Успел — ловушка не заденет. Не успел — получишь урон, но ловушка никогда не убивает.</p><p class=\"hint\" style=\"margin:0\">Чем выше ловкость, тем шире зелёное окно.</p>": "<p>หลบกับดักได้ ถ้าตอบสนองทันเวลา</p><div class=\"tutq\"><div class=\"qt\"></div><div class=\"qr\"></div></div><div class=\"tutl\"><span><i style=\"border-color:#ff5a4f\"></i>เร็วหรือช้าไป</span><span><i style=\"border-color:#9fe0a0\"></i>กดเลย!</span></div><p>วงแหวนสีแดงจะหดเข้าหาวงกลมสีขาว เมื่อวงแหวนทับกับวงกลม มันจะกลายเป็น<b style=\"color:#9fe0a0\">สีเขียว</b> — แตะตอนนั้น ทันเวลา — กับดักไม่โดน ไม่ทัน — จะเสียพลังชีวิต แต่กับดักไม่มีวันทำให้ตาย</p><p class=\"hint\" style=\"margin:0\">ยิ่งคล่องแคล่วสูง ช่องสีเขียวยิ่งกว้าง</p>", " Приготовься…": " เตรียมตัว…", "Тапни, когда кольцо станет зелёным!": "แตะเมื่อวงแหวนเป็นสีเขียว!", "Показать обучение заново": "แสดงบทสอนอีกครั้ง", "Обучение": "บทสอน", "<p>Объяснения снова появятся, когда ты впервые встретишь ловушку или замок.</p>": "<p>คำอธิบายจะปรากฏอีกครั้งเมื่อเจอกับดักหรือกุญแจครั้งแรก</p>"});
+Object.assign(TH_DICT,{"Тебя заметили! Беги к лестнице или выходу наверх — там погоня оборвётся. Или прими бой: из боя тоже можно сбежать.": "เจ้าถูกพบแล้ว! วิ่งไปที่บันไดหรือทางออกด้านบน — การไล่ล่าจะจบตรงนั้น หรือสู้เลยก็ได้ ระหว่างต่อสู้ก็หนีได้เหมือนกัน", "Добыча лежит в рюкзаке. Она станет твоей, только если вернёшься в убежище. Погибнешь — рюкзак пропадёт.": "ของที่ได้อยู่ในเป้ มันจะเป็นของเจ้าก็ต่อเมื่อกลับถึงที่พักเท่านั้น ถ้าตาย — เป้จะหายไป", "Это лестница вниз. Глубже — опаснее, но и добыча богаче.": "นี่คือบันไดลง ยิ่งลึกยิ่งอันตราย แต่ของก็ยิ่งดี", "Это выход наверх — путь обратно в долину. Оттуда добычу можно донести до путевого камня.": "นี่คือทางออกด้านบน — ทางกลับสู่หุบเขา จากที่นั่นนำของไปถึงหินนำทางได้", "Факел гаснет с каждым шагом. Подбирай масло, а когда станет темно — из мрака полезут Твари. Не задерживайся.": "คบไฟมอดลงทุกก้าว เก็บน้ำมันไว้ และเมื่อมืดลง — อสูรจะคลานออกมาจากความมืด อย่าชักช้า", "Реликвия действует до конца вылазки. Все действующие эффекты — в значке слева вверху: нажми на него.": "วัตถุโบราณมีผลจนจบการบุก ผลทั้งหมดที่ใช้อยู่ดูได้ที่ไอคอนมุมซ้ายบน: แตะที่มัน", "Совет": "คำแนะนำ", "Советы в вылазке: выключены": "คำแนะนำระหว่างบุก: ปิด", "Советы в вылазке: включены": "คำแนะนำระหว่างบุก: เปิด", "<p>Объяснения и советы снова появятся, когда ты впервые встретишь ловушку, замок, погоню и другое.</p>": "<p>คำอธิบายและคำแนะนำจะปรากฏอีกครั้งเมื่อเจอกับดัก กุญแจ การไล่ล่า และอื่น ๆ ครั้งแรก</p>"});
 const Lx=s=>LANG==='th'&&typeof s==='string'&&TH_DICT[s]!=null?TH_DICT[s]:s;
 function Lt(q,...v){if(LANG==='th'){const k=q.map((s,i)=>i?'{'+(i-1)+'}'+s:s).join('');const r=TH_DICT[k];if(r!=null)return r.replace(/\{(\d+)\}/g,(m,i)=>v[+i])}let o=q[0];for(let i=0;i<v.length;i++)o+=v[i]+q[i+1];return o}
 </script>
@@ -731,7 +737,7 @@ function hud(){
   $('#goldL').textContent=Lx('В рюкзаке');$('#gold').textContent=rd?S.bag.gold:0;$('.stats .g').hidden=!rd;const R=$('#res');R.hidden=rd;
   if(!rd){const o=S.home;R.innerHTML=[['coin',o.gold,Lx('золото'),'gd'],['food',o.food,Lx('еда')],['potion',o.potions,Lx('зелья')],['oil',o.oil||0,Lx('масло')],['key',o.picks||0,Lx('отмычки')]].map(([k,v,n,c])=>`<span class="${c||''}" title="${n}" aria-label="${n} ${v}">${I(k)}<b>${v}</b></span>`).join('')}
   $('#floor').textContent=rd?(S.surf?B.name:Lt`${B.short} · этаж ${S.floor}`):Lx('Убежище');
-  document.body.classList.toggle('infight',!$('#fight').hidden&&rd);fxBar();$('#foesW').hidden=!rd||!!S.surf;if(rd){const t=$('#foes');t.textContent=S.torch;t.style.color=S.torch<=0?'#ff5a4f':S.torch<=30?'#ffa04a':''}
+  document.body.classList.toggle('infight',!$('#fight').hidden&&rd);if((!rd||!$('#fight').hidden)&&!$('#tip').hidden){$('#tip').hidden=true;clearTimeout(tipT)}fxBar();$('#foesW').hidden=!rd||!!S.surf;if(rd){const t=$('#foes');t.textContent=S.torch;t.style.color=S.torch<=0?'#ff5a4f':S.torch<=30?'#ffa04a':''}
   $('#pot').innerHTML=I('potion')+Lx('Зелья ×')+potCount(h)+(!potReady()&&h.potions?` · ${potWait(false)}`:'');$('#pot').disabled=!potCount(h);if(rd)bfUi();$('#me').innerHTML=I('helm')+(h.pts?Lt`Герой +${h.pts}`:Lx('Герой'));
 }
 function save(){S.ts=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
@@ -816,7 +822,7 @@ function step(){
   if(busy()&&!$('#fight').hidden){walking=null;save();hud();return}
   if(x===S.ex&&y===S.ey){stop=true;askExit()}
   else if(x===S.ox&&y===S.oy){stop=true;askOut()}
-  save();hud();
+  save();hud();tipCheck();
   if(stop||!walking||!walking.length){walking=null;if(!stop&&holdDir&&!holdT)holdT=setTimeout(()=>{holdT=0;holdWalk()},170);return}
   setTimeout(step,115);
 }
@@ -1062,6 +1068,23 @@ function tutSeen(k){try{return!!JSON.parse(localStorage.getItem(TUTK)||'{}')[k]}
 function tutMark(k){try{const o=JSON.parse(localStorage.getItem(TUTK)||'{}');o[k]=1;localStorage.setItem(TUTK,JSON.stringify(o))}catch(e){}}
 // обучение при первой встрече: объяснение и кнопка «Начать»; игра стоит, пока игрок не готов
 function teach(k,title,body,go){dialog(title,body,[[Lx('Понятно, начать'),()=>{tutMark(k);go()}]])}
+/* ---------- советы: короткие, ненавязчивые, каждый — один раз и только в нужный момент ---------- */
+// не больше одного совета за раз, пауза между советами, никогда во время боя и окон; можно выключить в «Отдыхе»
+const TIPS=[
+ ['chase',()=>CH().length>0,Lx('Тебя заметили! Беги к лестнице или выходу наверх — там погоня оборвётся. Или прими бой: из боя тоже можно сбежать.')],
+ ['bag',()=>S.bag&&(S.bag.gold>0||S.bag.items.length||S.bag.food>0),Lx('Добыча лежит в рюкзаке. Она станет твоей, только если вернёшься в убежище. Погибнешь — рюкзак пропадёт.')],
+ ['stairs',()=>!S.surf&&S.ex>=0&&S.seen[S.ey*W+S.ex]===2,Lx('Это лестница вниз. Глубже — опаснее, но и добыча богаче.')],
+ ['exitup',()=>!S.surf&&S.ox>=0&&S.seen[S.oy*W+S.ox]===2,Lx('Это выход наверх — путь обратно в долину. Оттуда добычу можно донести до путевого камня.')],
+ ['torch',()=>!S.surf&&S.torch<=30,Lx('Факел гаснет с каждым шагом. Подбирай масло, а когда станет темно — из мрака полезут Твари. Не задерживайся.')],
+ ['relic',()=>(S.relics||[]).length>0,Lx('Реликвия действует до конца вылазки. Все действующие эффекты — в значке слева вверху: нажми на него.')]];
+const TIPGAP=30000;let tipT=0,tipLast=-1e9;
+function tipsOff(){return tutSeen('off')}
+function tipHide(){const e=$('#tip');if(e.hidden)return;clearTimeout(tipT);e.classList.add('out');setTimeout(()=>{e.hidden=true;e.classList.remove('out')},300);tipLast=performance.now()}
+function tipCheck(){if(!inRaid()||busy()||tipsOff()||!$('#tip').hidden||performance.now()-tipLast<TIPGAP)return;
+  const t=TIPS.find(([k,c])=>!tutSeen('h:'+k)&&c());if(!t)return;tutMark('h:'+t[0]);
+  const e=$('#tip');e.innerHTML=`<div><b>${Lx('Совет')}</b>${t[2]}</div><span class="x" aria-hidden="true">×</span>`;e.classList.toggle('fx',!$('#fxbar').hidden);e.classList.remove('out');e.hidden=false;
+  clearTimeout(tipT);tipT=setTimeout(tipHide,Math.max(6500,t[2].length*65));tipLast=performance.now()}
+$('#tip').onclick=tipHide;setInterval(tipCheck,1500);
 let Q=null;
 function springTrap(kind,ready){
   if(!tutSeen('qte'))return teach('qte',Lx('Сработала ловушка!'),Lx('<p>Ловушку можно избежать, если среагировать вовремя.</p><div class="tutq"><div class="qt"></div><div class="qr"></div></div><div class="tutl"><span><i style="border-color:#ff5a4f"></i>рано или поздно</span><span><i style="border-color:#9fe0a0"></i>жми!</span></div><p>Красное кольцо сжимается к белому кругу. Когда кольцо совпадёт с кругом, оно станет <b style="color:#9fe0a0">зелёным</b> — тапни в этот момент. Успел — ловушка не заденет. Не успел — получишь урон, но ловушка никогда не убивает.</p><p class="hint" style="margin:0">Чем выше ловкость, тем шире зелёное окно.</p>'),()=>springTrap(kind,600));
@@ -1552,7 +1575,7 @@ function renderHome(){
   }else if(tab==='rest'){
     html=back(Lx('Отдых'))+Lx('<p class="hint">Тёплый костёр, тишина и пара минут, чтобы перевести дух.</p>')
     +Lx('<h2>Язык</h2>')+`<div class="lrow">${[['ru','Русский'],['th','ภาษาไทย']].map(([k,n])=>`<button data-lng="${k}" class="${LANG===k?'main':''}">${n}</button>`).join('')}</div>`
-    +`<button data-rules="1" style="width:100%;margin-top:14px">${Lx('Как играть')}</button><button data-tut="1" style="width:100%;margin-top:8px">${Lx('Показать обучение заново')}</button><button data-title="1" style="width:100%;margin-top:8px">${Lx('Главное меню')}</button>`;
+    +`<button data-rules="1" style="width:100%;margin-top:14px">${Lx('Как играть')}</button><button data-tips="1" style="width:100%;margin-top:8px">${tipsOff()?Lx('Советы в вылазке: выключены'):Lx('Советы в вылазке: включены')}</button><button data-tut="1" style="width:100%;margin-top:8px">${Lx('Показать обучение заново')}</button><button data-title="1" style="width:100%;margin-top:8px">${Lx('Главное меню')}</button>`;
   }else{
     html=back(Lx('Летопись'))+Lt`<dl class="sheet"><dt>Вылазок начато</dt><dd>${o.raids}</dd><dt>Вернулся живым</dt><dd>${o.saved}</dd><dt>Гибелей</dt><dd>${o.lost}</dd><dt>Самый глубокий этаж</dt><dd>${o.best||'—'}</dd><dt>Врата глубин</dt><dd>${ORDER.filter(b=>gatesOf(b).length).map(b=>BIOMES[b].short+': '+gatesOf(b).join(', ')).join('; ')||Lx('ещё не открыты')}</dd><dt>Врагов повержено</dt><dd>${h.kills}</dd><dt>Уровень героя</dt><dd>${h.lvl}</dd></dl>
     <p class="hint">Здесь будут записаны твои подвиги. Когда появятся другие игроки, летопись станет таблицей лучших.</p>
@@ -1575,7 +1598,8 @@ $('#home').addEventListener('click',e=>{
   if(d.bst)return bestiaryCard(d.bst);
   if(d.lng){if(d.lng!==LANG){try{save();localStorage.setItem('ashdepths_lang',d.lng)}catch(x){}location.reload()}return}
   if(d.rules)return rulesDlg();
-  if(d.tut){try{localStorage.removeItem(TUTK)}catch(e){}return dialog(Lx('Обучение'),Lx('<p>Объяснения снова появятся, когда ты впервые встретишь ловушку или замок.</p>'),[[Lx('Хорошо')]])}
+  if(d.tips){try{const o=JSON.parse(localStorage.getItem(TUTK)||'{}');if(o.off)delete o.off;else o.off=1;localStorage.setItem(TUTK,JSON.stringify(o))}catch(e){}return renderHome()}
+  if(d.tut){try{const off=tutSeen('off');localStorage.removeItem(TUTK);if(off)tutMark('off')}catch(e){}return dialog(Lx('Обучение'),Lx('<p>Объяснения и советы снова появятся, когда ты впервые встретишь ловушку, замок, погоню и другое.</p>'),[[Lx('Хорошо')]])}
   if(d.title){tab='hub';renderHome();return title()}
   if(d.inso){insOpen=1;return renderHome()}
   if(d.insc!==undefined&&t.tagName==='BUTTON'){insOpen=0;return renderHome()}
@@ -2652,7 +2676,7 @@ if(location.hash==="#test")window.__inv=function(){const E=[],h=S.hero,o=S.home,
   for(const sel of ['.hud','#msg','#homeBody','#dB','#flog','#mgX']){const el=$(sel);if(el&&!el.closest('[hidden]')&&/undefined|NaN|\[object/.test(el.textContent))E.push(Lx('текст ')+sel+': '+el.textContent.match(/.{0,40}(undefined|NaN|\[object).{0,20}/)[0])}
   try{JSON.parse(JSON.stringify(S))}catch(e){E.push('save '+e.message)}
   return E};
-if(location.hash==="#test")window.__ash={WH:()=>[W,H],potMax,stA,CH:()=>CH(),RT:()=>RT(),fleeNow,cam:()=>({CS,camX,camY}),tp:()=>tpath,portrait,S:()=>S,salvage,applyUp,upDialog,salvageDlg,reforge,canReforge,maxHp,armorPts,blk,SP,baseName,SUF,makeItem,fight,win,ambush,showHome,gear,enterFloor,go,perkDialog,P:()=>P,F:()=>F};
+if(location.hash==="#test")window.__ash={tipGap:()=>{tipLast=-1e9},WH:()=>[W,H],potMax,stA,CH:()=>CH(),RT:()=>RT(),fleeNow,cam:()=>({CS,camX,camY}),tp:()=>tpath,portrait,S:()=>S,salvage,applyUp,upDialog,salvageDlg,reforge,canReforge,maxHp,armorPts,blk,SP,baseName,SUF,makeItem,fight,win,ambush,showHome,gear,enterFloor,go,perkDialog,P:()=>P,F:()=>F};
 window.claude?.hot?.snapshot?.(()=>S);
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
