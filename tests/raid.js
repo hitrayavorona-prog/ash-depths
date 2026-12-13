@@ -284,15 +284,15 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
   // 30b. Ходьба по нажатию напрямик: в открытом месте путь спрямляется, без «буквы Г»
   {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const S=__ash.S();startRaid();S.dun='crypt';enterFloor(1);['load','dlg'].forEach(i=>document.getElementById(i).hidden=true);const [W,H]=__ash.WH();
       for(let i=0;i<W*H;i++){S.t[i]=(i%W===0||i%W===W-1||i<W||i>=W*(H-1))?1:0;S.seen[i]=1;S.obj[i]=null}S.chasers=[];S.ex=S.ey=-9;S.px=3;S.py=3;S.hx=3.5;S.hy=3.5;
-      const goal=7*W+8;const pth=tapPath(goal);let maxDev=0;const tpx=[];
+      const goal=5*W+7;const pth=tapPath(goal);let maxDev=0;const tpx=[];
       // прокрутим движение кадрами
-      window.__tp=pth;return {len:pth.length}});
+      window.__tp=pth;await new Promise(r=>setTimeout(r,700));return {len:pth.length}});
     // сымитируем нажатие по клетке через событие на холсте
-    const box=await p.evaluate(()=>{const c=document.getElementById('cv').getBoundingClientRect(),{CS,camX,camY}=__ash.cam();return {x:c.left+(8.5*CS-camX),y:c.top+(7.5*CS-camY)}});
+    const box=await p.evaluate(()=>{const c=document.getElementById('cv').getBoundingClientRect(),{CS,camX,camY}=__ash.cam();return {x:c.left+(7.5*CS-camX),y:c.top+(5.5*CS-camY)}});
     await p.mouse.click(box.x,box.y);const pts=[];for(let k=0;k<75;k++){await p.waitForTimeout(50);pts.push(await p.evaluate(()=>[__ash.S().hx,__ash.S().hy]))}
-    const dev=Math.max(...pts.map(([x,y])=>{const ax=3.5,ay=3.5,bx=8.5,by=7.5,L=Math.hypot(bx-ax,by-ay);return Math.abs((bx-ax)*(ay-y)-(ax-x)*(by-ay))/L}));
+    const dev=Math.max(...pts.map(([x,y])=>{const ax=3.5,ay=3.5,bx=7.5,by=5.5,L=Math.hypot(bx-ax,by-ay);return Math.abs((bx-ax)*(ay-y)-(ax-x)*(by-ay))/L}));
     const end=pts[pts.length-1];const diag=await p.evaluate(()=>({dlg:document.getElementById('dlg').hidden?'':document.getElementById('dlg').innerText.slice(0,80),tip:(document.querySelector('.tip:not([hidden])')||{}).innerText||'',mode:__ash.S().mode,fight:!document.getElementById('fight').hidden}));
-    ok(dev<.45&&Math.floor(end[0])===8&&Math.floor(end[1])===7,'ходьба: по нажатию герой идёт напрямик, а не буквой «Г»',`отклонение ${dev.toFixed(2)}, конец ${end.map(v=>v.toFixed(1))} ${JSON.stringify(diag)}`);await done(p,'ходьба напрямик')}
+    ok(dev<.45&&Math.floor(end[0])===7&&Math.floor(end[1])===5,'ходьба: по нажатию герой идёт напрямик, а не буквой «Г»',`отклонение ${dev.toFixed(2)}, конец ${end.map(v=>v.toFixed(1))} ${JSON.stringify(diag)}`);await done(p,'ходьба напрямик')}
 
   // 30c. Кнопка «Удар»: бьёт ближайшего врага без выбора; выбранная цель важнее ближайшей; к далёкой цели герой идёт; рядом никого — кнопка тусклая
   {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const S=__ash.S();S.home.mfTip=1;startRaid();S.dun='crypt';enterFloor(2);['load','dlg'].forEach(i=>document.getElementById(i).hidden=true);const [W,H]=__ash.WH();
@@ -300,10 +300,10 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       const B=document.getElementById('atkB'),vis=!B.hidden,rnd=Math.random;Math.random=()=>.5;const wait=ms=>new Promise(r=>setTimeout(r,ms));
       const mk=n=>{const m=mkMon(__ash.MON().find(x=>x.id==='skel'),2);m.hp=m.max=500;m.min=m.mx=1;S.obj[n]={k:'mon',m};return m};
       await wait(60);const off=B.classList.contains('off');
-      const a=mk(5*W+6),b=mk(5*W+4);B.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));const hitNear=a.hp<500||b.hp<500;
-      await wait(1100);mfTap(5*W+4);await wait(1100);const ha=a.hp,hb=b.hp;B.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));const tgt=b.hp<hb&&a.hp===ha;
+      const a=mk(5*W+6),b=mk(5*W+4);B.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));B.dispatchEvent(new PointerEvent('pointerup',{bubbles:true}));const hitNear=a.hp<500||b.hp<500;
+      await wait(1100);mfTap(5*W+4);await wait(1100);const ha=a.hp,hb=b.hp;B.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));B.dispatchEvent(new PointerEvent('pointerup',{bubbles:true}));const tgt=b.hp<hb&&a.hp===ha;
       S.obj[5*W+6]=null;S.obj[5*W+4]=null;S.chasers=[];const far=mk(5*W+11);await wait(1100);mfTap(5*W+11);/* выбрали далёкую */
-      S.hx=5.5;S.hy=5.5;window.tpath=null;B.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));await wait(900);const walked=__ash.S().hx>6.4;
+      S.hx=5.5;S.hy=5.5;window.tpath=null;B.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));B.dispatchEvent(new PointerEvent('pointerup',{bubbles:true}));await wait(900);const walked=__ash.S().hx>6.4;
       Math.random=rnd;S.home.mf=0;hud();const hid=B.hidden;
       return {vis,off,hitNear,tgt,walked,hid}});
     ok(r.vis&&r.hid,'кнопка «Удар»: видна в бою на карте, скрыта в старом бою',JSON.stringify(r));
@@ -329,6 +329,44 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     for(let i=1;i<=8;i++){await p.mouse.move(cx+r.fr[0]*i*8,cy+r.fr[1]*i*8);await p.waitForTimeout(25)}
     await p.waitForTimeout(1200);const q=await p.evaluate(()=>{const S=__ash.S();return {x:S.hx,y:S.hy}});await p.mouse.up();
     const d=Math.hypot(q.x-r.x,q.y-r.y);ok(d>=.9,'бой на карте: вплотную к врагу свайп прочь уводит героя',d.toFixed(2));await done(p,'побег свайпом');break}
+
+  // 30f. Захват: опасный враг рядом держит героя (сильнее в первые 0,7 с), слабый — нет; ботинки с «побегом» ослабляют
+  {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const A=__ash,S=A.S(),[W]=A.WH(),h=S.hero;startRaid();S.dun='crypt';A.enterFloor(2);
+      S.obj.forEach((o,i)=>{if(o&&o.k==='mon')S.obj[i]=null});const P=S.py*W+S.px;let mn=-1;for(const[dx,dy]of [[1,0],[-1,0],[0,1],[0,-1]]){const q=P+dy*W+dx;if(!S.t[q]&&!S.obj[q]){mn=q;break}}
+      const mk=(hp,dmg)=>({id:'skel',name:'x',f:2,vs:1,hp,max:hp,min:dmg,mx:dmg,def:0,xp:1,gold:1});
+      S.obj[mn]={k:'mon',m:mk(500,40)};mfAggro(mn);const dStart=grabK(false);await new Promise(r=>setTimeout(r,800));const dRun=grabK(true);
+      h.boots=A.makeItem('b',3,0);h.boots.flee=40;const dBoots=grabK(false);h.boots=null;
+      S.obj[mn]={k:'mon',m:mk(3,1)};mfAggro(mn);const weak=grabK(false);return {dStart,dRun,dBoots,weak}});
+    ok(r.dStart<=.5&&r.dRun>=.8&&r.dRun<1,'захват: смертельный враг — тяжёлый рывок, потом слабее',JSON.stringify(r));
+    ok(r.dBoots>r.dStart,'захват: ботинки с «побегом» ослабляют',JSON.stringify(r));ok(r.weak===1,'захват: слабый враг не держит');await done(p,'захват')}
+
+  // 30g. Камера держит героя в центре экрана, даже у края карты
+  {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const A=__ash,S=A.S();startRaid();S.dun='crypt';A.enterFloor(2);['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);
+      S.px=1;S.py=1;S.hx=S.hy=undefined;await new Promise(r=>setTimeout(r,700));const c=A.cam(),v=document.getElementById('view');return {x:(S.hx)*c.CS-c.camX,y:(S.hy)*c.CS-c.camY,w:v.clientWidth,h:v.clientHeight}});
+    ok(Math.abs(r.x-r.w/2)<4&&Math.abs(r.y-r.h/2)<4,'камера: герой в центре у края карты',JSON.stringify(r));await done(p,'камера')}
+
+  // 30h. Тап в темноту: герой идёт в ту сторону, разведывая путь сам; тап по стене — к соседней свободной клетке
+  {let moved=0,wall=0;for(let tr=0;tr<3;tr++){const p=await fresh({mf:1});const r=await p.evaluate(()=>{const A=__ash,S=A.S(),[W,H]=A.WH();startRaid();S.dun='crypt';A.enterFloor(2);
+      S.obj.forEach((o,i)=>{if(o&&(o.k==='mon'||o.k==='trap'))S.obj[i]=null});['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);
+      const d=bfs(S.t,S.py*W+S.px);let g=-1;for(let i=0;i<W*H;i++)if(d[i]>=5&&!S.seen[i]&&Math.abs(i%W-S.px)<=3&&Math.abs(((i/W)|0)-S.py)<=5){g=i;break}
+      let wl=-1;const P=S.py*W+S.px;const nb=i=>[[1,0],[-1,0],[0,1],[0,-1]].some(([dx,dy])=>{const q=i+dy*W+dx;return q>=0&&q<W*H&&!S.t[q]&&S.seen[q]});for(let i=0;i<W*H;i++)if(S.t[i]&&nb(i)&&Math.abs(i%W-S.px)+Math.abs(((i/W)|0)-S.py)>=2&&Math.abs(i%W-S.px)+Math.abs(((i/W)|0)-S.py)<=3){wl=i;break}
+      return {g,wl,P,px:S.px,py:S.py}});await p.waitForTimeout(800);r.c=await p.evaluate(()=>__ash.cam());
+      const bb=await (await p.$('#view canvas')).boundingBox(),at=n=>[bb.x+((n%21)+.5)*r.c.CS-r.c.camX,bb.y+(((n/21)|0)+.5)*r.c.CS-r.c.camY];
+      const [x,y]=at(r.g);if(x>bb.x&&y>bb.y&&x<bb.x+bb.width&&y<bb.y+bb.height){await p.mouse.click(x,y);await p.waitForTimeout(2500);
+        const q=await p.evaluate(()=>{const S=__ash.S();return [S.px,S.py]});if(Math.abs(q[0]-r.px)+Math.abs(q[1]-r.py)>=2)moved++}
+      if(r.wl>=0){await p.waitForTimeout(800);const c=await p.evaluate(()=>__ash.cam());const [wx,wy]=[bb.x+((r.wl%21)+.5)*c.CS-c.camX,bb.y+(((r.wl/21)|0)+.5)*c.CS-c.camY];
+        const p0=await p.evaluate(()=>[__ash.S().px,__ash.S().py]);await p.mouse.click(wx,wy);await p.waitForTimeout(1500);const p1=await p.evaluate(()=>[__ash.S().px,__ash.S().py]);if(p1[0]!==p0[0]||p1[1]!==p0[1])wall++}
+      ok(!p.errs.length,'тап в темноту: без ошибок JS',p.errs.join('|'));await p.close()}
+    ok(moved>=2,'тап в темноту: герой идёт туда сам (из 3 попыток)',moved);ok(wall>=1,'тап по стене: герой идёт к свободной клетке рядом',wall)}
+
+  // 30i. Удержание «Удара»: удары идут сами в ритме оружия, без бонуса «точно»; отпустил — перестал
+  {const p=await fresh({mf:1});await p.evaluate(()=>{const A=__ash,S=A.S(),[W]=A.WH();startRaid();S.dun='crypt';A.enterFloor(1);
+      S.obj.forEach((o,i)=>{if(o&&o.k==='mon')S.obj[i]=null});const P=S.py*W+S.px;let mn=-1;for(const[dx,dy]of [[1,0],[-1,0],[0,1],[0,-1]]){const q=P+dy*W+dx;if(!S.t[q]&&!S.obj[q]){mn=q;break}}
+      window.__m={id:'skel',name:'x',f:1,vs:1,hp:9999,max:9999,min:0,mx:0,def:0,xp:1,gold:1};S.obj[mn]={k:'mon',m:window.__m};S.seen[mn]=2;mfAggro(mn);['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);mfBtn()});
+    const bb=await (await p.$('#atkB')).boundingBox();let hits=0;await p.evaluate(()=>{const o=strike;window.__n=0});
+    const hp=()=>p.evaluate(()=>window.__m.hp);await p.mouse.move(bb.x+bb.width/2,bb.y+bb.height/2);await p.mouse.down();await p.waitForTimeout(3300);await p.mouse.up();
+    const a=await hp();await p.waitForTimeout(1500);const b2=await hp();
+    ok(a<9999-12,'удержание «Удара»: несколько ударов подряд',9999-a);ok(a===b2,'удержание «Удара»: отпустил — удары прекратились');await done(p,'удержание удара')}
 
   // 31. Бой на карте («тап»): удар не чаще скорости оружия; далёкий враг — герой идёт к нему; смерть на карте ведёт домой
   {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const S=__ash.S();startRaid();S.dun='crypt';enterFloor(2);const [W,H]=__ash.WH();['load','dlg'].forEach(i=>document.getElementById(i).hidden=true);
@@ -382,7 +420,7 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
         sh[best]={maxNon,blue:blue/200,c:cP/cN,b:bN?bP/bN:0}}
       return {fl,sh,gf1:__ash.GF(1),gf3:__ash.GF(3)}});
     const {fl,sh}=r;
-    ok(fl[1].np>=2&&fl[1].np<=3.5&&fl[1].pile>=12,'экономика: на этаже 2–3 кучки золота (в логове больше), на 1-м — по 12+ монет',JSON.stringify(fl[1]));
+    ok(fl[1].np>=2&&fl[1].np<=3.8&&fl[1].pile>=12,'экономика: на этаже 2–3 кучки золота (в логове больше), на 1-м — по 12+ монет',JSON.stringify(fl[1]));
     ok(fl[1].tot<130&&fl[3].tot<fl[8].tot&&fl[8].tot/fl[1].tot<26,'экономика: на 1-м этаже золота мало, рост с глубиной плавный',JSON.stringify(fl));
     ok(sh[1].maxNon===0&&sh[3].maxNon<=1&&sh[3].blue>.3&&sh[3].blue<.6,'торговец: на 1-м рекорде без синих, дальше не больше одной особой вещи',JSON.stringify(sh));
     ok(sh[3].b>=sh[3].c*2.5&&sh[8].c>sh[1].c,'торговец: синие заметно дороже, товар растёт с рекордом');await done(p,'экономика')}

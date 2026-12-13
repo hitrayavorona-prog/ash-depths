@@ -5,7 +5,7 @@ function solidAt(X,Y){if(X<0||Y<0||X>=W||Y>=H)return 2;const n=Y*W+X;if(S.t[n])r
 function hitAt(x,y){const x0=Math.floor(x-HR),x1=Math.floor(x+HR),y0=Math.floor(y-HR),y1=Math.floor(y+HR);let r=-1;
   for(let Y=y0;Y<=y1;Y++)for(let X=x0;X<=x1;X++){const k=solidAt(X,Y);if(!k)continue;const cx=Math.max(X,Math.min(x,X+1)),cy=Math.max(Y,Math.min(y,Y+1));if((cx-x)**2+(cy-y)**2<HR*HR){if(k===2)return -2;r=Y*W+X}}
   return r}
-let tpath=null,tst=0,tlast=0;
+let tpath=null,tst=0,tlast=0,farGoal=null,grab0=0,grabSay=0;
 function tapPath(n){const P=S.py*W+S.px;if(n===P||S.t[n]||!S.seen[n])return null;const PASS={food:1,potion:1,gold:1,loot:1};
   const ok=i=>!S.t[i]&&S.seen[i]&&(i===n||!S.obj[i]||PASS[S.obj[i].k]),prev=new Int32Array(W*H).fill(-1);prev[P]=P;const q=[P];
   for(let k=0;k<q.length;k++){const c=q[k];if(c===n)break;const x=c%W,y=(c/W)|0;for(const[dx,dy]of D4){const X=x+dx,Y=y+dy;if(X<0||Y<0||X>=W||Y>=H)continue;const m=Y*W+X;if(prev[m]>=0||!ok(m))continue;prev[m]=c;q.push(m)}}
@@ -14,17 +14,44 @@ function tapPath(n){const P=S.py*W+S.px;if(n===P||S.t[n]||!S.seen[n])return null
 function clearLine(x0,y0,x1,y1,goal){const PASS={food:1,potion:1,gold:1,loot:1},d=Math.hypot(x1-x0,y1-y0),st=Math.max(1,Math.ceil(d/.12)),r=HR+.04;
   const bad=(x,y)=>{const X=Math.floor(x),Y=Math.floor(y);if(X<0||Y<0||X>=W||Y>=H)return true;const i=Y*W+X;if(X===S.px&&Y===S.py)return false;if(S.t[i]||!S.seen[i])return true;const o=S.obj[i];return !!(o&&!PASS[o.k]&&i!==goal)};
   for(let s=1;s<=st;s++){const t=s/st,x=x0+(x1-x0)*t,y=y0+(y1-y0)*t;if(bad(x-r,y-r)||bad(x+r,y-r)||bad(x-r,y+r)||bad(x+r,y+r))return false}return true}
-function stopMove(){tpath=null;mv.x=mv.y=0;drag=null;joy.hidden=true;for(const k in keys)delete keys[k]}
-function moveHero(dt){
+function stopMove(){tpath=null;farGoal=null;mv.x=mv.y=0;drag=null;joy.hidden=true;for(const k in keys)delete keys[k]}
+// «захват»: враг рядом бьёт тебя — сорваться с места тяжелее. Чем опаснее враг, тем сильнее держит.
+// Тяжелее всего — первые 0,7 с рывка; дальше держит слабо, чтобы убежать было можно. Свойство «побег» (ботинки) и талант «Беглец» ослабляют захват.
+function grabK(was){if(!MF())return 1;let q=99;for(let n=0;n<W*H;n++){const o=S.obj[n];if(!o||o.k!=='mon')continue;if((o.m.agg||isChasing(n))&&mfNear(n))q=Math.min(q,danger(o.m).q)}
+  if(q>=3){grab0=0;return 1}const now=performance.now();if(!was)grab0=now;
+  const st=grab0&&now-grab0<700;let k=q>=1.6?(st?.85:1):q>=1?(st?.65:.92):(st?.45:.85);
+  const free=Math.min(.7,gsum('flee')/100*1.5+(has('runner')?.3:0));k=1-(1-k)*(1-free);
+  if(k<.8&&now>grabSay){grabSay=now+2500;FX.push({k:'htxt',dx:0,t:Lx('Тебя держат!'),col:'#ff9a5a',t0:now})}
+  return k}
+// тап в туман или по стене: герой идёт к ближайшей знакомой клетке в ту сторону и разведывает путь дальше сам
+const seenMons=()=>{let c=0;for(let i=0;i<W*H;i++){const o=S.obj[i];if(o&&o.k==='mon'&&S.seen[i]===2)c++}return c};
+function towardCell(n,tried){const P=S.py*W+S.px,gx=n%W+.5,gy=((n/W)|0)+.5,PASS={food:1,potion:1,gold:1,loot:1},d=new Int32Array(W*H).fill(-1);d[P]=0;const q=[P];
+  const ok=i=>!S.t[i]&&S.seen[i]&&(!S.obj[i]||PASS[S.obj[i].k]),dist=i=>Math.hypot(i%W+.5-gx,((i/W)|0)+.5-gy),
+    edge=i=>D4.some(([dx,dy])=>{const X=i%W+dx,Y=((i/W)|0)+dy;return X>=0&&Y>=0&&X<W&&Y<H&&!S.seen[Y*W+X]});
+  const h0=dist(P);let best=-1,bs=1e9;
+  for(let k=0;k<q.length;k++){const c=q[k],x=c%W,y=(c/W)|0;
+    // цель: ближе к точке тапа; если прямой дороги нет — край разведанного (за ним может быть обход)
+    if(c!==P&&!(tried&&tried.has(c))&&(dist(c)<h0-.5||edge(c)&&dist(c)<h0+1)){const v=dist(c)+d[c]*.35;if(v<bs){bs=v;best=c}}
+    for(const[dx,dy]of D4){const X=x+dx,Y=y+dy;if(X<0||Y<0||X>=W||Y>=H)continue;const m=Y*W+X;if(d[m]>=0||!ok(m))continue;d[m]=d[c]+1;q.push(m)}}
+  return best}
+function goToward(n,tried){const c=towardCell(n,tried);if(c<0)return false;const pth=tapPath(c);if(!pth)return false;tpath=pth;tpath.t=0;tpath.goal=c;if(tried)tried.add(c);return true}
+function farStep(){const g=farGoal;if(busy()){farGoal=null;return}
+  if(seenMons()>g.mons){farGoal=null;say(Lx('Впереди враг — ты остановился.'));return}
+  const P=S.py*W+S.px,dd=Math.hypot(P%W-g.n%W,((P/W)|0)-((g.n/W)|0));
+  if(P===g.n||dd<1.5||(S.seen[g.n]&&S.t[g.n]&&dd<3))return farGoal=null;
+  if(++g.legs>8||!goToward(g.n,g.tried)){farGoal=null;say(Lx('Дальше в ту сторону пути не видно — попробуй другой дорогой.'))}}
+function moveHero(dt){const was=S.moving;
   if(S.hx===undefined||Math.floor(S.hx)!==S.px||Math.floor(S.hy)!==S.py){S.hx=S.px+.5;S.hy=S.py+.5}
   let vx=mv.x,vy=mv.y;for(const k in keys){const d=KEYD[k];if(d){vx+=d[0];vy+=d[1]}}
+  if(Math.hypot(vx,vy)>=.12||busy())farGoal=null;
   if(tpath&&(Math.hypot(vx,vy)>=.12||busy()))tpath=null;
+  if(!tpath&&farGoal&&!lock)farStep();
   if(tpath&&!lock&&tpath.length>1){for(let k=tpath.length-1;k>=1;k--){const q=tpath[k];if(clearLine(S.hx,S.hy,q%W+.5,((q/W)|0)+.5,tpath.goal)){tpath.splice(0,k);break}}}
   if(tpath&&!lock){const q=tpath[0],X=q%W,Y=(q/W)|0;if(S.px===X&&S.py===Y){const dx=X+.5-S.hx,dy=Y+.5-S.hy;if(tpath.length===1||Math.hypot(dx,dy)<.18)tpath.shift()}
     if(!tpath.length)tpath=null;else{const q2=tpath[0],dx=q2%W+.5-S.hx,dy=((q2/W)|0)+.5-S.hy,d=Math.hypot(dx,dy);if(d>.001){vx=dx/d;vy=dy/d}
       const now=performance.now();if(Math.hypot(S.hx-tlast,S.hy-tst)>.02){tlast=S.hx;tst=S.hy;tpath.t=now}else if(now-(tpath.t||now)>700)tpath=null;if(tpath&&!tpath.t)tpath.t=now}}
   const l=Math.hypot(vx,vy);S.moving=0;if(l<.12||busy()||lock)return;if(Math.abs(vx)>.2)S.face=vx<0?-1:1;if(l>1){vx/=l;vy/=l}
-  const sp=HSPD*(buff('spd')?1.5:1)*dt,ox=S.px,oy=S.py;S.moving=1;let bump=-1,h;
+  const sp=HSPD*(buff('spd')?1.5:1)*grabK(was)*dt,ox=S.px,oy=S.py;S.moving=1;let bump=-1,h;
   // враг мог догнать и встать вплотную, так что герой уже касается его клетки: шаг ПРОЧЬ от неё разрешён, иначе герой «прилипает» и не может убежать
   const away=(h,nx,ny)=>{const cx=h%W+.5,cy=((h/W)|0)+.5;return (nx-cx)**2+(ny-cy)**2>(S.hx-cx)**2+(S.hy-cy)**2};
   h=hitAt(S.hx+vx*sp,S.hy);if(h===-1||h>=0&&hitAt(S.hx,S.hy)===h&&away(h,S.hx+vx*sp,S.hy))S.hx+=vx*sp;else if(h>=0)bump=h;
@@ -101,9 +128,11 @@ cv.addEventListener('pointermove',e=>{if(!drag)return;drag.cx=e.clientX;drag.cy=
   if(l>10)drag.moved=true;if(!drag.moved)return;const k=l<10?0:Math.min(1,l/40)/l;mv.x=dx*k;mv.y=dy*k;joyShow()});
 const dragEnd=()=>{mv.x=mv.y=0;drag=null;joy.hidden=true};
 cv.addEventListener('pointercancel',dragEnd);
-cv.addEventListener('pointerup',e=>{const moved=drag&&drag.moved,held=drag?performance.now()-drag.t0:0;dragEnd();if(!inRaid()||moved||busy())return;const r=cv.getBoundingClientRect(),wx=(e.clientX-r.left+camX)/CS,wy=(e.clientY-r.top+camY)/CS,X=Math.floor(wx),Y=Math.floor(wy);if(X<0||Y<0||X>=W||Y>=H)return;const n=Y*W+X,o=S.obj[n];
+cv.addEventListener('pointerup',e=>{const moved=drag&&drag.moved,held=drag?performance.now()-drag.t0:0;dragEnd();if(!inRaid()||moved||busy())return;const r=cv.getBoundingClientRect(),wx=(e.clientX-r.left+camX)/CS,wy=(e.clientY-r.top+camY)/CS,X=Math.max(0,Math.min(W-1,Math.floor(wx))),Y=Math.max(0,Math.min(H-1,Math.floor(wy)));farGoal=null;const n=Y*W+X,o=S.obj[n];
   if(MF()){const m=mfPick(wx,wy);if(m>=0){if(held>450)enemyCard(m);else mfTap(m);return}}
-  if(o&&o.k==='mon'&&S.seen[n]===2)enemyCard(n);else if(o&&o.k==='loot'&&S.seen[n])lootCard(n);else if(n!==S.py*W+S.px){const pth=tapPath(n);if(pth){tpath=pth;tpath.t=0;tpath.goal=n}else say(Lx('Туда не пройти: путь туда ещё не разведан.'))}});
+  if(o&&o.k==='mon'&&S.seen[n]===2)enemyCard(n);else if(o&&o.k==='loot'&&S.seen[n])lootCard(n);else if(n!==S.py*W+S.px){let pth=tapPath(n);
+    if(!pth&&S.t[n]&&(S.seen[n]||D4.some(([dx,dy])=>{const XX=X+dx,YY=Y+dy;return XX>=0&&YY>=0&&XX<W&&YY<H&&S.seen[YY*W+XX]&&!S.t[YY*W+XX]}))){let b=-1,bd=2.3;for(let j=-2;j<=2;j++)for(let i=-2;i<=2;i++){const XX=X+i,YY=Y+j;if(XX<0||YY<0||XX>=W||YY>=H)continue;const m=YY*W+XX;if(S.t[m]||!S.seen[m]||m===S.py*W+S.px)continue;const dd=Math.hypot(XX+.5-wx,YY+.5-wy);if(dd<bd&&tapPath(m)){bd=dd;b=m}}if(b>=0)pth=tapPath(b)}
+    if(pth){tpath=pth;tpath.t=0;tpath.goal=pth[pth.length-1]}else{const tried=new Set();if(goToward(n,tried))farGoal={n,mons:seenMons(),tried,legs:0};else say(Lx('Туда не пройти: путь туда ещё не разведан.'))}}});
 addEventListener('keydown',e=>{
   const d=KEYD[e.key];if(d){e.preventDefault();keys[e.key]=1}
   if(e.key===' '&&!e.repeat&&typeof mfAtk==='function'&&!$('#atkB').hidden&&$('#dlg').hidden&&document.activeElement.tagName!=='BUTTON'){e.preventDefault();mfAtk()}
