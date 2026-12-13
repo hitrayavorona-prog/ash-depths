@@ -8,7 +8,12 @@ const MF=()=>!(S&&S.home)?0:S.home.mf===0&&location.hash==='#test'?0:1;
 const MFN=()=>[Lx('Бой: экран'),Lx('Бой: на карте')];
 const MF_REACH=1.45,MF_WU=420;          // досягаемость удара (в клетках) и замах врага перед ударом (мс)
 const MF_EARLY=380,MF_PRE=140,MF_POST=230; // ранний тап запоминается за 380 мс; «точно» — за 140 мс до готовности и 230 мс после
-const WSPD={sword:1,axe:1.2,mace:1.4,bow:1.1,staff:1.2}; // сек между ударами героя по виду оружия
+const WSPD={sword:1,axe:1.2,mace:1.4,bow:1.1,staff:1.2,dagger:.6};
+// кинжал: быстрый слабый удар (×0,6), сила от ловкости. «Врасплох»: враг ещё не заметил героя (или заметил только что, когда герой
+// подошёл вплотную, — не дольше SURP_MS) — первый удар кинжалом ×2,5, +0,5 за ступень владения. Стража врасплох не застать
+const DAG_K=.6,SURP_K=2.5,SURP_MS=1000;
+const isDagW=()=>wKind()==='dagger';
+const surpK=()=>SURP_K+.5*mRank('dagger'); // сек между ударами героя по виду оружия
 // лук: стреляет по видимому врагу в пределах дальности (4 клетки, +1 за ступень владения), если есть стрелы и прямая видимость.
 // Вплотную — слабый удар луком (×0,4). Бронированные (белая примета) почти не чувствуют стрел (×0,5).
 const BOW_R=4,BOW_NEAR=.4,BOW_ARM=.5,BOW_TRIP=.5;
@@ -50,10 +55,11 @@ function mfAggro(n){const o=S.obj[n];if(!o||o.k!=='mon')return;o.m.agg=1;if(S.se
 function mfHit(o,perfect,tk){
   const n=mfCell(o),now=performance.now();if(n<0||busy()||now<mfNext)return false;
   const bow=isBow(),stf=isStaff(),rng=bow||stf,shot=rng&&(!mfNear(n)||!!(tk&&tk.shot));if(shot&&!canShoot(n))return false;
+  const amb=!shot&&isDagW()&&!o.m.boss&&!o.m.agg&&((!o.m.spotted&&!isChasing(n))||(o.m.surp&&now-o.m.surp<SURP_MS));o.m.surp=0;
   mfNext=now+heroCd()*1000;mfAggro(n);mfHero();const[x,y]=monPos(n),dx=x-S.hx,dy=y-S.hy,dl=Math.hypot(dx,dy)||1;S.face=dx<0?-1:1;
   mfCombo=perfect?Math.min(5,mfCombo+1):0;
   if(shot){if(bow){S.arrows--;FX.push({k:'arw',x0:S.hx,y0:S.hy,x1:x,y1:y,t0:now})}else{H_().chg-=1;FX.push({k:'bolt',x0:S.hx,y0:S.hy,x1:x,y1:y,t0:now})}hud()}
-  const bm=shot?(bow?(elOf(o.m)===0?BOW_ARM:1):STAFF_K):rng?BOW_NEAR:1,lb=tk?tk.l:shot?(bow?Lx('Выстрел'):Lx('Заряд')):bow?Lx('Удар луком'):stf?Lx('Удар посохом'):Lx('Ты бьёшь');
+  const bm=shot?(bow?(elOf(o.m)===0?BOW_ARM:1):STAFF_K):rng?BOW_NEAR:isDagW()?DAG_K*(amb?surpK():1):1,lb=tk?tk.l:shot?(bow?Lx('Выстрел'):Lx('Заряд')):bow?Lx('Удар луком'):stf?Lx('Удар посохом'):Lx('Ты бьёшь');
   if((tk&&tk.pierce)||(shot&&stf))o.m.crush=1;/* магия посоха бьёт сквозь броню */const s=strike((1+.08*mfCombo)*(tk?tk.k:1)*bm,lb,o.m);
   if(shot&&bow&&!s.miss&&Math.random()<.5)o.m.arw=(o.m.arw||0)+1; // половину попавших стрел можно подобрать после победы
   // выстрел в погоне: стрела сбивает бегущего к тебе врага с шага (Стража не сбить)
@@ -61,6 +67,7 @@ function mfHit(o,perfect,tk){
     if(!S.home.tripTip){S.home.tripTip=1;say(Lx('Стрела сбила погоню с шага: враг на полсекунды замер. Стреляй, пока он бежит, — успеешь выстрелить лишний раз.'))}}}
   if(shot&&elOf(o.m)===0&&!S.home.arwTip){S.home.arwTip=1;say(Lx('Белая примета — броня: стрелы почти не берут этого врага. Лучше обойти или встретить вплотную другим оружием.'))}delete o.m.crush;if(tk&&tk.after)tk.after(o,s);mxPassive(o,s);
   if(tk)FX.push({k:'mtxt',o,t:tk.l,col:'#ffe29a',t0:now+60,up:.6});
+  if(amb){FX.push({k:'mtxt',o,t:Lx('врасплох!'),col:'#c79dff',t0:now+40,up:.7,big:true});if(!S.home.surpTip){S.home.surpTip=1;say(Lx('Врасплох! Враг не ждал удара — первый удар кинжалом бьёт в 2,5 раза сильнее. Подкрадывайся со слабым факелом и бей, пока над врагом нет «!».'))}}
   // враг отлетает чуть назад и на миг замирает (позиция погони сама вернёт его на клетку)
   const c=CH().find(c=>c.n===n);if(c&&!s.miss){if(c.fx===undefined){c.fx=n%W+.5;c.fy=((n/W)|0)+.5}const cx=n%W+.5,cy=((n/W)|0)+.5,k=s.cr?.32:.22;
     c.fx=Math.max(cx-.38,Math.min(cx+.38,c.fx+dx/dl*k));c.fy=Math.max(cy-.38,Math.min(cy+.38,c.fy+dy/dl*k));c.w=Math.max(c.w||0,s.cr?.22:.12)}

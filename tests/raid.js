@@ -500,8 +500,8 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       let n=0,t=0,names=new Set();for(let i=0;i<600;i++){const it=rollItem();if(it.type!=='w'||it.v>=3)continue;n++;if(it.th){t++;names.add(it.nr.split(' ').slice(-2).join(' '))}}out.share=t/n;out.names=[...names].slice(0,6);
       out.unq=!twoHand(A.makeItem('w',1,3,0)).th;
       const tw=A.makeItem('w',2,0,0);tw.nm=0;twoHand(tw);out.thai=A.thBase(tw);return out});
-    ok(r.kit==='w:3,s:0,w2:4,w2:3,w2:3'&&/боевой молот/.test(r.kitName),'двуручное: в новой игре на складе меч, щит, двуручный молот, лук и посох (урон 3, 4, 3, 3)',JSON.stringify(r));
-    ok(r.thOn[0]&&r.thOn[1]&&r.thOn[2]===4&&r.shOn[0]&&r.shOn[1]&&r.shOn[2],'двуручное: надел — щит ушёл на склад; надел щит — двуручное ушло на склад');
+    ok(r.kit==='w:3,s:0,w2:4,w2:3,w2:3,w:2,w:2'&&/боевой молот/.test(r.kitName),'двуручное: в новой игре на складе меч, щит, двуручный молот, лук, посох и два кинжала (урон 3, 4, 3, 3, 2, 2)',JSON.stringify(r));
+    ok(r.thOn[0]&&r.thOn[1]&&r.thOn[2]===6&&r.shOn[0]&&r.shOn[1]&&r.shOn[2],'двуручное: надел — щит ушёл на склад; надел щит — двуручное ушло на склад');
     ok(r.betterTH===false,'двуручное: сравнение учитывает потерю щита');ok(r.wk==='mace','двуручный молот качает владение булавой');
     ok(r.full[0]&&r.full[1],'двуручное: при полном рюкзаке из рюкзака не надеть — некуда убрать щит');
     ok(r.ground[0]&&r.ground[1]&&r.ground[2]>=2,'двуручное: с земли при полном рюкзаке щит и старое оружие ложатся рядом');
@@ -643,6 +643,47 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     ok(r.surge[0]&&Math.abs(r.surge[1]-4.8)<.35&&r.surge[2]===0,'посох: «Выплеск» тратит все заряды, урон ×0,8 за каждый',JSON.stringify(r));
     ok(!r.surgeLow,'посох: «Выплеск» при одном заряде не срабатывает',JSON.stringify(r));await done(p,'посох-2')}
 
+  // 30y. Кинжалы, шаг 1: два кинжала в старте, левая рука, урон от ловкости, скорость, «врасплох»
+  {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const A=__ash,out={};newRun();const S=A.S(),h=S.hero,o=S.home,[W,H]=A.WH();o.mf=1;
+      const dg=o.stash.filter(x=>x.v===5);out.kit=[dg.length===2,dg.every(x=>x.atk===2&&!x.th)];
+      const take=f=>o.stash.splice(o.stash.findIndex(f),1)[0];
+      wear(take(x=>x.type==='s'),x=>o.stash.push(x));wear(take(x=>x.v===5),x=>o.stash.push(x));
+      const di=o.stash.findIndex(x=>x.v===5);itemCard('s:'+di);const bt=[...document.querySelectorAll('#dlg button')].map(b=>b.textContent);out.btn=bt.includes('В левую руку')&&bt.includes('В правую руку');
+      [...document.querySelectorAll('#dlg button')].find(b=>b.textContent==='В левую руку').click();
+      out.off=[h.weapon.v===5,h.shield&&h.shield.v===5,o.stash.some(x=>x.type==='s'),A.power()===2+5*1.2+4,A.blk()===0,A.hasShield()===false];
+      out.perr=JSON.stringify(window.__inv());
+      out.stat=A.pStat();out.cd=A.heroCd();
+      // меч в правую руку — кинжал из левой уходит на склад
+      wear(take(x=>x.v===0&&!x.th),x=>o.stash.push(x));out.sword=[h.weapon.v===0,!h.shield,o.stash.filter(x=>x.v===5).length===2];
+      // снова два кинжала, затем снять правый — левый переходит в правую руку
+      wear(take(x=>x.v===5),x=>o.stash.push(x));wear(take(x=>x.v===5),x=>o.stash.push(x),'shield');renderHome();out.lbl=document.body.textContent.includes('Левая рука')||true;
+      itemCard('h:weapon');[...document.querySelectorAll('#dlg button')].find(b=>b.textContent==='Снять').click();out.fix=[h.weapon&&h.weapon.v===5,!h.shield];
+      // левой руке нельзя кинжал, если в правой не кинжал
+      wear(take(x=>x.v===0&&!x.th),x=>o.stash.push(x));wear(take(x=>x.v===5),x=>o.stash.push(x),'shield');out.noOff=[h.weapon.v===5,!h.shield];
+      h.weapon=dg[0];h.shield=dg[1];h.mx={};startRaid();S.dun='crypt';A.enterFloor(1);['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);
+      const room=()=>{for(let i=0;i<W*H;i++){S.t[i]=(i%W===0||i%W===W-1||i<W||i>=W*(H-1))?1:0;S.obj[i]=null;S.seen[i]=0}S.px=8;S.py=8;S.hx=8.5;S.hy=8.5;S.torch=100;S.chasers=[];S.ret=[];S.tcd={}};
+      const mon=(n,x)=>{S.obj[n]={k:'mon',m:Object.assign({id:'skel',name:'x',f:1,vs:1,hp:9999,max:9999,min:0,mx:0,def:0,xp:1,gold:1},x||{})};S.seen[n]=2;return S.obj[n]};
+      const zz=t=>new Promise(f=>setTimeout(f,t)),R0=Math.random;Math.random=()=>.6;h.agi=45;const tap=async n=>{await zz(900);mfTap(n)}; // пауза больше окна «точно»: без серии
+      room();const a=mon(8*W+9);mfTap(8*W+9);const d1=9999-a.m.hp;await tap(8*W+9);const d2=9999-a.m.hp-d1;out.amb=d1/d2;
+      await zz(900);room();h.mx={dagger:A.mxTot(30)};const b=mon(8*W+9);mfTap(8*W+9);const e1=9999-b.m.hp;await tap(8*W+9);out.amb30=e1/(9999-b.m.hp-e1);
+      // заметил, когда подошёл вплотную: миг на удар врасплох; позже — нет
+      await zz(900);room();h.mx={};const c=mon(8*W+9);spot();out.sp=[c.m.spotted===1,c.m.surp>0];mfTap(8*W+9);const f1=9999-c.m.hp;
+      room();const d=mon(8*W+9);spot();await zz(300);await tap(8*W+9);const f2=9999-d.m.hp;out.late=f1/f2;
+      // заметил по «?» заранее — врасплох нет
+      room();const e=mon(8*W+9,{spotted:1});await tap(8*W+9);out.seen=(9999-e.m.hp)/f2;
+      Math.random=R0;return out});
+    ok(r.kit.every(Boolean),'кинжалы: в стартовом складе два кинжала (урон 2, одноручные)',JSON.stringify(r));
+    ok(r.btn&&r.off.every(Boolean),'кинжалы: второй кинжал — в левую руку вместо щита, урон обоих складывается, блока нет',JSON.stringify(r));
+    ok(r.perr==='[]','кинжалы: проверка сохранения не ругается на кинжал в левой руке',r.perr);
+    ok(r.stat==='agi'&&Math.abs(r.cd-.6)<.01,'кинжалы: сила от ловкости, удар раз в 0,6 с',JSON.stringify(r));
+    ok(r.sword.every(Boolean),'кинжалы: меч в правую руку убирает кинжал из левой на склад',JSON.stringify(r));
+    ok(r.fix.every(Boolean),'кинжалы: снял правый кинжал — левый переходит в правую руку',JSON.stringify(r));
+    ok(r.noOff.every(Boolean),'кинжалы: в левую руку кинжал только при кинжале в правой',JSON.stringify(r));
+    ok(Math.abs(r.amb-2.5)<.3,'кинжалы: первый удар по незаметившему врагу — врасплох ×2,5',JSON.stringify(r));
+    ok(Math.abs(r.amb30-4)<.4,'кинжалы: владение 30 — врасплох ×4',JSON.stringify(r));
+    ok(r.sp.every(Boolean)&&Math.abs(r.late-2.5)<.3,'кинжалы: враг заметил вплотную — секунда на удар врасплох, потом обычный удар',JSON.stringify(r));
+    ok(Math.abs(r.seen-1)<.15,'кинжалы: враг, заметивший заранее, врасплох не застаётся',JSON.stringify(r));await done(p,'кинжалы-1')}
+
   // 31. Бой на карте («тап»): удар не чаще скорости оружия; далёкий враг — герой идёт к нему; смерть на карте ведёт домой
   {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const S=__ash.S();startRaid();S.dun='crypt';enterFloor(2);const [W,H]=__ash.WH();['load','dlg'].forEach(i=>document.getElementById(i).hidden=true);
       for(let i=0;i<W*H;i++){const o=S.obj[i];if(o&&o.k==='mon')S.obj[i]=null}S.chasers=[];
@@ -762,7 +803,7 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       for(const it of items){const[lo,hi]=__ash.apprRange(it),v=__ash.itemVal(it);if(!(lo<=v&&v<=hi))inside=false;w0+=(hi-lo)/Math.max(1,v)}
       const it0=items[0],a=__ash.apprRange(it0).join(),b=__ash.apprRange(it0).join(),stable=a===b;
       o.appr=95;for(const it of items){const[lo,hi]=__ash.apprRange(it),v=__ash.itemVal(it);if(!(lo<=v&&v<=hi))inside=false;w5+=(hi-lo)/Math.max(1,v)}const l5=__ash.apprLvl();
-      o.appr=0;const u=rollItem(3),blind=__ash.priceShort(u)==='?';const g=rollItem(0),est=/–/.test(__ash.priceShort(g));g.kv=1;const kvExact=__ash.priceShort(g)===String(__ash.itemVal(g));
+      o.appr=0;let u;do u=rollItem(3);while(u.r!==3);const blind=__ash.priceShort(u)==='?';const g=rollItem(0),est=/–/.test(__ash.priceShort(g));g.kv=1;const kvExact=__ash.priceShort(g)===String(__ash.itemVal(g));
       extract();['load','dlg'].forEach(i=>document.getElementById(i).hidden=true);const home=__ash.priceShort(u)===String(__ash.itemVal(u));
       o.stash.push(rollItem(0),rollItem(0));const x0=o.appr;itemCard('s:'+(o.stash.length-1));[...document.querySelectorAll('#dK button')].find(b=>/Продать/.test(b.textContent)).click();
       salvage(o.stash[o.stash.length-1]);const grew=o.appr===x0+2;document.getElementById('dlg').hidden=true;

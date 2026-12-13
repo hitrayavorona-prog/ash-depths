@@ -67,7 +67,7 @@ function spot(){
   const msgs=[];
   // ловушки больше не замечаются на ходу рядом — только когда на них наступаешь (см. step)
   for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){const X=S.px+i,Y=S.py+j;if(X<0||Y<0||X>=W||Y>=H)continue;const n=Y*W+X,o=S.obj[n];
-    if(!o||o.k!=='mon'||o.m.spotted)continue;const t=notice(n);if(t)msgs.push(t)}
+    if(!o||o.k!=='mon'||o.m.spotted)continue;const t=notice(n);if(t){msgs.push(t);if(!o.m.agg)o.m.surp=performance.now()}} // подошёл вплотную незамеченным — миг на удар «врасплох»
   if(msgs.length)say(msgs.join(' ')+(msgs.length>1?Lx(' Осторожно!'):''));
   return msgs.length;
 }

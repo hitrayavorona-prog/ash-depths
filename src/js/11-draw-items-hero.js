@@ -167,8 +167,13 @@ function pxBuild(h,back,icon){
     else{if(n===0){dome(3,7,12,19);R(12,7,8,1,M[2])}else if(n===1){dome(3,7,11,20);box(11,8,2,6,M);box(19,8,2,6,M)}else{dome(3,6,12,19);const C=['#8a8f97','#5a5f67'];for(let y=7;y<=16;y++)for(let x=11;x<=20;x++)if((y>=7&&(x<=12||x>=19))||y>=14){set(x,y,(x+y)%2?C[0]:C[1])}}}
     if(back)for(let y=5;y<=13;y++)shade(y,[[12,19]],M);
     if(M[3]&&(Hm.t||0)>=4&&!back){set(13,5,M[3]);set(18,5,M[3])}}
+  // кинжал: короткий клинок, рукоять на x=gx (правая рука 24, левая 9)
+  const dagger=(D,gx)=>{const M=pxMat(D,'metal'),n=D.nm||0,G=D.r>=2||(D.t||0)>=3?PXGOLD:M;const bot=n===1?42:n===2?39:40,bw=n===1?1:2; // обратный хват: клинок вниз из кулака
+    R(gx,27,1,4,'#3a2414');set(gx,26,G[1]);R(gx-1,31,3+(bw-1),1,G[0]);set(gx-1,31,G[2]);
+    for(let y=32;y<=bot;y++){if(bw===1)set(gx,y,y===bot?M[1]:M[0]);else{set(gx,y,M[1]);if(y<bot)set(gx+1,y,M[2])}}if(n===2)set(gx+1,bot-1,M[0]);if(M[3]&&(D.t||0)>=4)set(gx,35,M[3])};
+  if(Sd&&!back&&Sd.type==='w'){cur='shield';dagger(Sd,9);if(!icon)box(8,29,3,3,SK)}
   // --- shield (left side)
-  if(Sd&&!back){cur='shield';const M=pxMat(Sd,'metal'),v=Sd.v||0,n=Sd.nm||0,wood=(Sd.t||0)<=1&&Sd.r<3,face=wood?['#7a5634','#9a7048','#52381f']:M,paint=PXC[Math.floor(pxRnd(Sd,4)*PXC.length)],em=Math.floor(pxRnd(Sd,5)*4);
+  if(Sd&&!back&&Sd.type==='s'){cur='shield';const M=pxMat(Sd,'metal'),v=Sd.v||0,n=Sd.nm||0,wood=(Sd.t||0)<=1&&Sd.r<3,face=wood?['#7a5634','#9a7048','#52381f']:M,paint=PXC[Math.floor(pxRnd(Sd,4)*PXC.length)],em=Math.floor(pxRnd(Sd,5)*4);
     const setC=Sd.sf>=12&&Sd.sf<=14?{12:'#5fd38a',13:'#5fb7d3',14:'#d35f5f'}[Sd.sf]:PXGOLD[0];
     let shape;// spans list from y0
     if(v===0){if(n===0)shape={y:20,s:[[3,13],[3,13],[3,13],[3,13],[3,13],[3,13],[3,13],[4,12],[4,12],[5,11],[6,10],[7,9],[8,8]]};else if(n===1)shape='r6';else shape={y:18,s:[[4,12],[3,13],[3,13],[3,13],[3,13],[3,13],[4,12],[4,12],[4,12],[5,11],[5,11],[6,10],[6,10],[7,9],[7,9],[8,8]]}}
@@ -180,7 +185,8 @@ function pxBuild(h,back,icon){
     if(M[3]&&(Sd.t||0)>=4){set(5,24,M[3]);set(11,30,M[3])}}
   // --- weapon (right side), grip x24
   if(W&&!back){cur='weapon';const M=pxMat(W,'metal'),v=W.v||0,n=W.nm||0,WD=['#6b4a2c','#8a6238','#47301b'],G=W.r>=2||(W.t||0)>=3?PXGOLD:pxMat(W,'metal');
-    if(v===3){for(let y=4;y<=30;y++){const o=Math.round(3*Math.sin(Math.PI*(y-4)/26));set(24+o,y,y%4?WD[0]:WD[2]);set(25+o,y,WD[1])}for(let y=5;y<=29;y++)set(23,y,'#e8dcc4');R(26,16,2,3,'#3a2414');set(24,3,M[1]);set(24,31,M[1]);if(n===2){set(27,10,M[0]);set(27,22,M[0])}}
+    if(v===5)dagger(W,24);
+    else if(v===3){for(let y=4;y<=30;y++){const o=Math.round(3*Math.sin(Math.PI*(y-4)/26));set(24+o,y,y%4?WD[0]:WD[2]);set(25+o,y,WD[1])}for(let y=5;y<=29;y++)set(23,y,'#e8dcc4');R(26,16,2,3,'#3a2414');set(24,3,M[1]);set(24,31,M[1]);if(n===2){set(27,10,M[0]);set(27,22,M[0])}}
     else if(v===4){for(let y=8;y<=33;y++)set(24,y,y%3?WD[0]:WD[2]);for(let y=10;y<=30;y+=6)set(25,y,WD[1]);const C=n===0?['#9fd0ff','#4a7ad0','#eef8ff']:n===1?['#c79dff','#7044d0','#f4ecff']:['#ff9a6a','#c0442a','#fff0e4'];
       R(23,3,3,4,C[0]);set(24,2,C[2]);set(23,3,C[2]);set(23,4,C[2]);R(22,4,1,2,C[1]);R(26,4,1,2,C[1]);set(24,7,C[1]);R(22,7,5,1,G[0]);set(22,7,G[2]);set(26,7,G[2])}
     else if(v===0){const bw=n===1?2:n===2?4:3,x0=24-Math.floor(bw/2),top=n===1?3:n===2?8:6;for(let y=top;y<=26;y++)for(let i=0;i<bw;i++)set(x0+i,y,i===0?M[1]:i===bw-1?M[2]:M[0]);if(n!==2){set(24,top-1,M[1])}else{R(x0,top-1,bw-1,1,M[0])}
@@ -193,7 +199,7 @@ function pxBuild(h,back,icon){
     // двуручное: длинная рукоять (у меча ещё и клинок длиннее)
     if(W.th&&v!==3){if(v===0){const tp=n===1?3:n===2?8:6;for(let y=Math.max(0,tp-5);y<tp;y++){set(23,y,M[1]);set(24,y,M[0]);set(25,y,M[2])}for(let y=32;y<=37;y++)set(24,y,y%2?'#3a2414':'#5a3a20');set(24,38,G[1])}
       else{for(let y=34;y<=42;y++)set(24,y,y%3?WD[0]:WD[2]);set(24,43,G[1])}}
-    if(M[3]&&(W.t||0)>=4)for(let i=0;i<3;i++)set(24,10+i*5,M[3]);}
+    if(M[3]&&(W.t||0)>=4&&v!==5)for(let i=0;i<3;i++)set(24,10+i*5,M[3]);}
   if(!back&&!icon){cur='body';box(23,29,3,3,SK)}
   return {B,O};
 }

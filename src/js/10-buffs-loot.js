@@ -72,27 +72,29 @@ function setBlock(it){const sf=setOf(it);if(sf===null)return '';const st=SETS[sf
   return Lt`<div class="setb"><div class="seth">Сет «${st.n}» · надето ${c} из 5</div>${st.b.map(([n,,t])=>Lt`<div class="${c>=n?'on':''}">${n} вещи: ${t}</div>`).join('')}</div>`}
 function setsActive(){return Object.keys(SETS).map(Number).map(sf=>[sf,setCnt(sf)]).filter(([,c])=>c>=2).map(([sf,c])=>Lt`<dt>Сет</dt><dd>«${SETS[sf].n}» ${c}/5: ${SETS[sf].b.filter(([n])=>c>=n).map(x=>x[2]).join('; ')}</dd>`).join('')}
 function itemCard(key,back){
-  const it=itemBy(key);if(!it)return;const h=H_(),sl=slotOf(it.type),worn=key[0]==='h',cur=worn?null:h[sl];
+  const it=itemBy(key);if(!it)return;const h=H_(),worn=key[0]==='h',sl=worn?key.slice(2):slotOf(it.type),cur=worn?null:h[sl],two=!worn&&canOff(it); // two — кинжал: можно в правую или левую руку
   const ST=[[Lx('Урон'),'atk',''],[Lx('Броня'),'arm',''],[Lx('Здоровье'),'hp',''],[Lx('Блок щитом'),'blk','%'],[Lx('Побег'),'flee','%']].filter(r=>it[r[1]]||(cur&&cur[r[1]]));
   const df=k=>{if(!cur)return '';const d=(it[k]||0)-(cur[k]||0);return d?` <span style="color:${d>0?'#9fe0a0':'#ff7a70'}">(${d>0?'+':''}${d})</span>`:''};
-  const r=RAR[it.r||0],slotName=SLOTS.find(x=>x[0]===sl)[2];
+  const r=RAR[it.r||0],slotName=SLOTS.find(x=>x[0]===slotOf(it.type))[2];
   const body=Lt`<canvas class="ic" id="icb" width="192" height="192" style="width:96px;height:96px;margin:0 auto 10px;border-color:${r.c};box-shadow:0 0 18px ${r.c}55"></canvas>
   <p style="text-align:center;margin-bottom:10px"><span style="color:${r.c}">${r.n}</span>${setOf(it)?Lt` · <span style="color:${SETS[it.sf].c}">сет</span>`:''} · ${slotName.toLowerCase()}${it.r>=2?' · '+baseName(it).toLowerCase():''}</p>${it.r===3?`<p class="lore">${UL[it.type][it.v||0]}</p>`:it.r===2&&it.lore!==undefined?`<p class="lore">${EL[it.lore]}</p>`:''}
   <dl class="sheet">${ST.map(([n,k,u])=>`<dt>${n}</dt><dd>${it[k]?(k==='atk'||k==='hp'||k==='flee'?'+':'')+it[k]+u:'—'}${df(k)}</dd>`).join('')}${it.type==='w'||it.type==='s'?(()=>{const mk=it.type==='s'?'shield':WK[it.v||0],d=MAST.find(x=>x[0]===mk);return Lt`<dt>Владение</dt><dd>${d[1]}: уровень ${mLvl(mk)} из 30</dd>`+(isTH(it)?Lx('<dt>Хват</dt><dd>двуручное: щит не надеть, урон выше</dd>'):'')})():''}${key[0]==='m'?Lt`<dt>Цена покупки</dt><dd>${buyVal(it)} золота</dd>`:priceRow(it)}</dl>
   ${setBlock(it)}${cur?Lt`<p>Сейчас надето: ${itemName(cur)}. В скобках — разница с ним.</p>`:worn?Lx('<p>Надето на герое.</p>'):''}<p style="font-size:12px;opacity:.6;margin:0 0 10px">Метка вещи: #${it.id||'—'}</p>`;
   const btn=[];
-  if(key[0]==='b')btn.push([Lx('Надеть'),()=>{const i=+key.split(':')[1];if(S.bag.items[i]!==it)return;if(handOff(it).length>bagFree()+1){say(Lx('Рюкзак полон — некуда убрать вторую руку. Освободи место.'));return}S.bag.items.splice(i,1);wear(it,x=>S.bag.items.push(x));save();hud();say(Lt`Ты надел: ${it.name}.`);back&&back()}],[Lx('Выбросить'),()=>{const i=+key.split(':')[1];if(S.bag.items[i]!==it)return;bagDrop(i);back&&back()}]);
+  const bw=side=>()=>{const i=+key.split(':')[1];if(S.bag.items[i]!==it)return;if(handOff(it,side).length>bagFree()+1){say(Lx('Рюкзак полон — некуда убрать вторую руку. Освободи место.'));return}S.bag.items.splice(i,1);wear(it,x=>S.bag.items.push(x),side);save();hud();say(Lt`Ты надел: ${it.name}.`);back&&back()};
+  if(key[0]==='b')btn.push(...(two?[[Lx('В правую руку'),bw()],[Lx('В левую руку'),bw('shield')]]:[[Lx('Надеть'),bw()]]),[Lx('Выбросить'),()=>{const i=+key.split(':')[1];if(S.bag.items[i]!==it)return;bagDrop(i);back&&back()}]);
   if(key[0]==='g'){const n=+key.split(':')[1],o=S.obj[n],near=Math.hypot(S.hx-(n%W+.5),S.hy-(((n/W)|0)+.5))<=2.6;
     const full=bagFree()<=0;
-    if(near){btn.push([Lx('Надеть'),()=>{if(S.obj[n]!==o)return;S.obj[n]=null;wear(it,was=>{if(bagFree()>0)S.bag.items.push(was);else{dropNear(n,was);say(Lt`Рюкзак полон — ${was.name} осталось лежать на земле.`)}});floatTxt(Lx('Надето: ')+it.name,RAR[it.r||0].c);save();hud()}],full?[Lx('Поменять…'),()=>swapDlg(n)]:[Lx('В рюкзак'),()=>{if(S.obj[n]!==o)return;if(bagFree()<=0)return swapDlg(n);S.obj[n]=null;grantLoot(o.L)}],[Lx('Оставить')]);dialog(it.name,body+(full?`<p style="color:#ff7a70;text-align:center">${bagFullTxt()}</p>`:`<p class="hint" style="text-align:center">${bagLine()}</p>`),btn);$('#dT').innerHTML=itemName(it);itemIcon($('#icb'),it);return}
+    if(near){const gw=side=>()=>{if(S.obj[n]!==o)return;S.obj[n]=null;wear(it,was=>{if(bagFree()>0)S.bag.items.push(was);else{dropNear(n,was);say(Lt`Рюкзак полон — ${was.name} осталось лежать на земле.`)}},side);floatTxt(Lx('Надето: ')+it.name,RAR[it.r||0].c);save();hud()};btn.push(...(two?[[Lx('В правую руку'),gw()],[Lx('В левую руку'),gw('shield')]]:[[Lx('Надеть'),gw()]]),full?[Lx('Поменять…'),()=>swapDlg(n)]:[Lx('В рюкзак'),()=>{if(S.obj[n]!==o)return;if(bagFree()<=0)return swapDlg(n);S.obj[n]=null;grantLoot(o.L)}],[Lx('Оставить')]);dialog(it.name,body+(full?`<p style="color:#ff7a70;text-align:center">${bagFullTxt()}</p>`:`<p class="hint" style="text-align:center">${bagLine()}</p>`),btn);$('#dT').innerHTML=itemName(it);itemIcon($('#icb'),it);return}
     else{btn.push([Lx('Закрыть')]);dialog(it.name,body+Lx('<p style="text-align:center;color:var(--dim)">Подойди ближе, чтобы взять.</p>'),btn);$('#dT').innerHTML=itemName(it);itemIcon($('#icb'),it);return}}
   if(key[0]==='s'&&!inRaid()){const i=+key.split(':')[1],o=S.home,ok=()=>o.stash[i]===it;
-    btn.push([Lx('Надеть'),()=>{if(!ok())return;o.stash.splice(i,1);wear(it,x=>o.stash.push(x));save();renderHome();hud()}],
+    const sw=side=>()=>{if(!ok())return;o.stash.splice(i,1);wear(it,x=>o.stash.push(x),side);save();renderHome();hud()};
+    btn.push(...(two?[[Lx('В правую руку'),sw()],[Lx('В левую руку'),sw('shield')]]:[[Lx('Надеть'),sw()]]),
       [Lt`Продать · ${itemVal(it)}`,()=>{if(!ok())return;o.stash.splice(i,1);o.gold+=itemVal(it);apprXp();save();renderHome();hud()}],
       [Lx('Кузница'),()=>upDialog(key)],[Lx('Разобрать'),()=>salvageDlg(i)])}
-  if(worn&&!inRaid()&&S.mode==='home')btn.push([Lx('Снять'),()=>{if(h[sl]!==it)return;S.home.stash.push(it);h[sl]=null;h.hp=maxHp();save();renderHome();hud()}],[Lx('Кузница'),()=>upDialog(key)]);
+  if(worn&&!inRaid()&&S.mode==='home')btn.push([Lx('Снять'),()=>{if(h[sl]!==it)return;S.home.stash.push(it);h[sl]=null;fixHands();h.hp=maxHp();save();renderHome();hud()}],[Lx('Кузница'),()=>upDialog(key)]);
   if(key[0]==='m'){const i=+key.split(':')[1],pr=buyVal(it);btn.push([Lt`Купить · ${pr}`,()=>{const b=document.querySelector(`#homeBody [data-mbuy="${i}"]`);if(b&&!b.disabled)b.click()},S.home.gold<pr])}
-  if(worn&&inRaid())btn.push([Lx('Снять в рюкзак'),()=>{if(bagFree()<=0)return;S.bag.items.push(it);h[sl]=null;h.hp=Math.min(h.hp,maxHp());save();hud();back&&back()},bagFree()<=0]);
+  if(worn&&inRaid())btn.push([Lx('Снять в рюкзак'),()=>{if(bagFree()<=0)return;S.bag.items.push(it);h[sl]=null;fixHands();h.hp=Math.min(h.hp,maxHp());save();hud();back&&back()},bagFree()<=0]);
   btn.push([back?Lx('Назад'):Lx('Закрыть'),back||null]);
   dialog(it.name,body,btn);$('#dT').innerHTML=itemName(it);$('#dT').style.textAlign='center';itemIcon($('#icb'),it);
 }

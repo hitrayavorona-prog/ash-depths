@@ -98,7 +98,7 @@ function renderHome(){
   const ic=(it,key)=>`<canvas class="ic" width="88" height="88" data-ic="${key}" style="border-color:${RAR[it.r||0].c}"></canvas>`;
   const back=t=>Lt`<div class="back"><button data-tab="hub">← Лагерь</button><h2>${t}</h2><span style="color:var(--gold);font-weight:700;white-space:nowrap">${o.gold} зол.</span></div>`;
   const SL=Object.fromEntries(SLOTS.map(x=>[x[0],x]));
-  const slotEl=(k,sel)=>`<div class="pslot" data-slot="${k}">${h[k]?ic(h[k],'h:'+k):`<span class="slot0">${I({weapon:'sword',shield:'shield',helmet:'helm',armor:'armor',boots:'boot'}[k])}</span><small>${SL[k][2]}</small>`}${sel&&sel.includes(k)&&h[k]?'<span class="seal">✦</span>':''}</div>`;
+  const slotEl=(k,sel)=>`<div class="pslot" data-slot="${k}">${h[k]?ic(h[k],'h:'+k):`<span class="slot0">${I({weapon:'sword',shield:'shield',helmet:'helm',armor:'armor',boots:'boot'}[k])}</span><small>${k==='shield'&&isDag(h.weapon)?Lx('Левая рука'):SL[k][2]}</small>`}${sel&&sel.includes(k)&&h[k]?'<span class="seal">✦</span>':''}</div>`;
   const doll=sel=>`<div class="doll"><div class="dc">${['helmet','armor','boots'].map(k=>slotEl(k,sel)).join('')}</div><div class="dmid"><canvas class="nichecv"></canvas></div><div class="dc">${['weapon','shield'].map(k=>slotEl(k,sel)).join('')}</div></div>`
     +`<div class="dstats"><span>${I('sword')}<b>${atkMin()}–${atkMax()}</b><small>${Lx('урон')}</small></span><span>${I('shield')}<b>${armorPts()}</b><small>${Lx('броня')}</small></span><span>${I('heart')}<b>${maxHp()}</b><small>${Lx('здоровье')}</small></span></div>`
     +(gsum('blk')||gsum('flee')?`<p class="hint" style="text-align:center;margin:-4px 0 8px">${[gsum('blk')?Lt`блок ${gsum('blk')}%`:'',gsum('flee')?Lt`побег +${gsum('flee')}%`:''].filter(Boolean).join(' · ')}</p>`:'');
@@ -143,7 +143,7 @@ function renderHome(){
     <h2>Таланты</h2>${h.perkPts?Lt`<button data-perk="1" class="main" style="width:100%;margin-bottom:8px">Выбрать талант (${h.perkPts})</button>`:''}${(h.perks||[]).length?(h.perks||[]).map(id=>{const p=PERKS.find(x=>x[0]===id);return `<div class="row prow"><canvas width="104" height="104" data-pi="${id}"></canvas><div><b>${p[1]}</b><small>${p[2]}</small></div></div>`}).join(''):Lt`<div class="empty">Первый талант — на 3-м уровне, дальше каждые 3 уровня.</div>`}
     ${masteryHtml(h)}`;
   }else if(tab==='prep'){const N=insD(),sel=insSel(),c=insTot(),ok=!sel.length||canPay(c),dp=insDepths(),di=dp.indexOf(N);
-    const ps=([k,t,n,empty])=>`<div class="pslot" data-slot="${k}">${h[k]?ic(h[k],'h:'+k):`<span class="ic slot0">${I({weapon:'sword',shield:'shield',helmet:'helm',armor:'armor',boots:'boot'}[k])}</span>`}<span>${n}</span>${sel.includes(k)?'<span class="seal">✦</span>':''}${h[k]?`<button class="x" data-unequip="${k}">${Lx('снять')}</button>`:''}</div>`;
+    const ps=([k,t,n,empty])=>`<div class="pslot" data-slot="${k}">${h[k]?ic(h[k],'h:'+k):`<span class="ic slot0">${I({weapon:'sword',shield:'shield',helmet:'helm',armor:'armor',boots:'boot'}[k])}</span>`}<span>${k==='shield'&&isDag(h.weapon)?Lx('Левая рука'):n}</span>${sel.includes(k)?'<span class="seal">✦</span>':''}${h[k]?`<button class="x" data-unequip="${k}">${Lx('снять')}</button>`:''}</div>`;
     html=back(Lx('Сборы'))+doll(sel)
     +noWpnHint()
     +Lt`<div class="take"><span>С собой:</span><span>еда <b>${o.food?1:0}</b></span><span>зелья <b>${Math.min(potMax(),o.potions)}</b></span><span>отмычки <b>${Math.min(5,o.picks||0)}</b></span><span>масло <b>${Math.min(2,o.oil||0)}</b></span></div>`
@@ -208,8 +208,8 @@ $('#home').addEventListener('click',e=>{
   if(d.new)return dialog(Lx('Начать с нуля?'),Lx('<p>Герой, убежище и склад будут стёрты.</p>'),[[Lx('Да, с нуля'),()=>{tab='hub';newRun()}],[Lx('Отмена')]]);
   if(d.st){if(!h.pts)return;h[d.st]++;h.pts--}
   else if(d.auto){const got=[];SLOTS.forEach(([k,t])=>{let bi=-1;o.stash.forEach((it,i)=>{if(it.type===t&&better(it,bi<0?h[k]:o.stash[bi]))bi=i});if(bi>=0){const it=o.stash.splice(bi,1)[0];wear(it,x=>o.stash.push(x));got.push(it.name)}});if(got.length)setTimeout(()=>dialog(Lx('Герой экипирован'),Lt`<p>Надето: ${got.join(', ')}. Прежние вещи убраны на склад.</p>`,[[Lx('Отлично')]]),0)}
-  else if(d.unequip){o.stash.push(h[d.unequip]);h[d.unequip]=null}
-  else if(d.eq!==undefined){const it=o.stash.splice(+d.eq,1)[0],k=slotOf(it.type);if(h[k])o.stash.push(h[k]);h[k]=it}
+  else if(d.unequip){o.stash.push(h[d.unequip]);h[d.unequip]=null;fixHands()}
+  else if(d.eq!==undefined){const it=o.stash.splice(+d.eq,1)[0];wear(it,x=>o.stash.push(x))}
   else if(d.sell!==undefined){const it=o.stash.splice(+d.sell,1)[0];o.gold+=itemVal(it);apprXp()}
   else if(d.mbuy!==undefined){const st=mStock(),it=st[+d.mbuy];if(!it||o.gold<buyVal(it))return;if(o.stash.length>=stashCap())return dialog(Lx('Склад полон'),Lx('<p>Купленную вещь некуда положить. Освободи место на складе или расширь его в Постройках.</p>'),[[Lx('Понятно')]]);o.gold-=buyVal(it);st.splice(+d.mbuy,1);o.stash.push(it)}
   else if(d.bld){const lv=bl(d.bld),c=bldCost(d.bld,lv);if(!c||!canPay(c))return;const m=mats();MATK.forEach(k=>m[k]-=(c.m[k]||0));o.gold-=c.g;(o.bld=o.bld||{})[d.bld]=lv+1;const b=BLD.find(x=>x[0]===d.bld);setTimeout(()=>dialog(b[1],Lt`<p>Готово! ${b[1]} — уровень ${lv+1}. ${b[4](lv+1)}.</p>`,[[Lx('Отлично')]]),0)}
@@ -229,9 +229,10 @@ let dragJust=0;
   const end=e=>{if(!dg||e.pointerId!==dg.id)return;const g=dg;dg=null;if(!g.on)return;g.g.remove();g.cv.style.opacity='';clr();dragJust=1;setTimeout(()=>dragJust=0,60);
     if(e.type==='pointercancel')return;const el=document.elementFromPoint(e.clientX,e.clientY),o=S.home,h=H_();
     if(g.a==='s'){const it=o.stash[+g.b],sl=el&&el.closest('.pslot');if(!it||!sl)return;const k=slotOf(it.type);
+      if(sl.dataset.slot==='shield'&&canOff(it)){o.stash.splice(+g.b,1);wear(it,x=>o.stash.push(x),'shield');h.hp=maxHp();save();renderHome();hud();return}
       if(sl.dataset.slot!==k){sl.classList.add('bad');setTimeout(()=>sl.classList.remove('bad'),320);say(Lt`Эта вещь надевается в другое место: ${SLOTS.find(x=>x[0]===k)[2].toLowerCase()}.`);return}
       o.stash.splice(+g.b,1);wear(it,x=>o.stash.push(x))}
-    else{if(!el||!el.closest('#prepSt')||!h[g.b])return;o.stash.push(h[g.b]);h[g.b]=null}
+    else{if(!el||!el.closest('#prepSt')||!h[g.b])return;o.stash.push(h[g.b]);h[g.b]=null;fixHands()}
     h.hp=maxHp();save();renderHome();hud()};
   addEventListener('pointerup',end);addEventListener('pointercancel',end);
 })();
@@ -383,6 +384,7 @@ bow:'<path d="M7 3c6 3 6 15 0 18"/><path d="M7 3v18"/><path d="M4 12h14"/><path 
  agi:'<path d="M20 4C12 4 6 10 6 18l-2 2M6 18c6 0 10-4 12-8M9.5 14.5h5"/>',
 int:'<path d="M12 3l2.3 5.2 5.7.6-4.3 3.8 1.3 5.6L12 15.3 7 18.2l1.3-5.6L4 8.8l5.7-.6z"/>',
 staff:'<path d="M6 21L16 7"/><circle cx="17.5" cy="5.5" r="2.5"/><path d="M20.5 2.5l-1 1M21 7h-1.2"/>',
+dagger:'<path d="M14 4l6-1-1 6-8 8-3-3z"/><path d="M7 13l4 4M5 19l3-3"/>',
  wind:'<path d="M3 8h10a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M3 16h7"/>',
  scroll:'<path d="M7 4h11a2 2 0 0 1 2 2v1.5h-4M7 4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2V7.5"/><path d="M9 10h6M9 14h5"/>',
  helm:'<path d="M4.5 15a7.5 7.5 0 0 1 15 0v4h-15z"/><path d="M4.5 15h15M12 7.5V19"/>',
