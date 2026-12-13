@@ -358,7 +358,7 @@ function drawScene(g,w,h,ts,L){
     g.save();g.beginPath();g.ellipse(hx+hs/2,hy+hs*.48,hs*.5,hs*.48,0,0,7);g.clip();g.translate(hx+hs/2,hy);g.scale(k,k);g.translate(-50,-6);ART[L.id](g);g.restore()}
   g.restore();
 }
-const STATS=[['str',Lx('Сила'),Lx('урон')],['agi',Lx('Ловкость'),Lx('крит и уклонение')],['vit',Lx('Выносливость'),Lx('здоровье')]];
+const STATS=[['str',Lx('Сила'),Lx('урон в ближнем бою')],['agi',Lx('Ловкость'),Lx('урон лука, крит, уклонение')],['vit',Lx('Выносливость'),Lx('здоровье')],['int',Lx('Разум'),Lx('урон посоха, мана, зелья')]];
 const itemBy=key=>{const[a,b]=key.split(':');return a==='m'?(S.home.mstock||[])[+b]:a==='h'?H_()[b]:a==='b'?(S.bag&&S.bag.items[+b]):a==='g'?(S.obj&&S.obj[+b]&&S.obj[+b].k==='loot'?S.obj[+b].L.it:null):S.home.stash[+b]};
 function drawDlg(){const p=$('#shp');if(p)portrait(p,'hero');drawRelicIcons($('#dB'));$('#dB').querySelectorAll('canvas[data-ic]').forEach(cv=>itemIcon(cv,itemBy(cv.dataset.ic)))}
 const IC={
@@ -381,6 +381,8 @@ bow:'<path d="M7 3c6 3 6 15 0 18"/><path d="M7 3v18"/><path d="M4 12h14"/><path 
  flame:'<path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2.5 1.4-4 2.4-5 .3 1.6 1 2.6 2 3 0-3 .6-5.5.6-8z"/>',
  str:'<path d="M6.5 7v10M17.5 7v10M3.5 9.5v5M20.5 9.5v5M6.5 12h11"/>',
  agi:'<path d="M20 4C12 4 6 10 6 18l-2 2M6 18c6 0 10-4 12-8M9.5 14.5h5"/>',
+int:'<path d="M12 3l2.3 5.2 5.7.6-4.3 3.8 1.3 5.6L12 15.3 7 18.2l1.3-5.6L4 8.8l5.7-.6z"/>',
+staff:'<path d="M6 21L16 7"/><circle cx="17.5" cy="5.5" r="2.5"/><path d="M20.5 2.5l-1 1M21 7h-1.2"/>',
  wind:'<path d="M3 8h10a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M3 16h7"/>',
  scroll:'<path d="M7 4h11a2 2 0 0 1 2 2v1.5h-4M7 4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2V7.5"/><path d="M9 10h6M9 14h5"/>',
  helm:'<path d="M4.5 15a7.5 7.5 0 0 1 15 0v4h-15z"/><path d="M4.5 15h15M12 7.5V19"/>',

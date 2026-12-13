@@ -61,7 +61,7 @@ const BOT=([RAIDS,POL])=>{const GATES=!/nog/.test(POL);const TL=22,RAD=/dive|pus
  for(let r=0;r<RAIDS;r++){
    const o=O(),h=HR();st={boss:0,start:1,xp0:HR().xp,steps:0,i:r+1,dark:0,hz:0,hr:0,pot:0,fights:0,foodF:0,eat:0,trapAv:0,trapDodge:0,trapHit:0,bagDrop:0,pickUsed:0,buy:0,sold:0,ordG:0,salv:0};
    // ---- дома: надеть лучшее, разобрать/продать, заказы, постройки, припасы
-   for(let i=o.stash.length-1;i>=0;i--){const it=o.stash[i],k=slotOf(it.type);if(!(it.type==='w'&&it.v===3)&&better(it,h[k])){o.stash.splice(i,1);wear(it,x=>o.stash.push(x))}}
+   for(let i=o.stash.length-1;i>=0;i--){const it=o.stash[i],k=slotOf(it.type);if(!(it.type==='w'&&it.v>=3)&&better(it,h[k])){o.stash.splice(i,1);wear(it,x=>o.stash.push(x))}}
    const nextB=()=>{let best=null;for(const[k]of BLD){const c=bldCost(k,bl(k));if(c&&(!best||c.g<best.c.g))best={k,c}}return best};
    for(let i=o.stash.length-1;i>=0;i--){const it=o.stash[i],nb=nextB(),m=mats();
      if(nb&&nb.c.m.scale&&(m.scale||0)<nb.c.m.scale&&(it.r||0)===0||nb&&nb.c.m.moon&&(m.moon||0)<nb.c.m.moon&&it.r===1){const g=salvage(it);MATK.forEach(k=>m[k]+=(g[k]||0));st.salv++}

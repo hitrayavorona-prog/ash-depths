@@ -106,7 +106,7 @@ function rollItem(force,boost,minB){
   const f=S.floor,p=itemPow(f);
   const rar=force!==undefined?force:rollRar(f,boost,minB);
   const it=makeItem(pick(['w','w','a','a','h','s','b']),Math.min(6,p),rar,R(0,2),p);
-  if(it.type==='w'&&Math.random()<.18)return makeBow(Math.min(6,p),rar,p); // лук — почти каждое пятое оружие
+  if(it.type==='w'){const q=Math.random();if(q<.18)return makeBow(Math.min(6,p),rar,p);if(q<.33)return makeStaff(Math.min(6,p),rar,p)} // лук — почти каждое пятое оружие, посох — примерно каждое седьмое
   return it.type==='w'&&Math.random()<.3?twoHand(it):it; // треть оружия — двуручное
 }
 function gear(force){
@@ -135,7 +135,7 @@ function drink(inFight){
   const h=H_();if(!h.potions)return false;
   if(!potReady()){say(Lt`Зелье ещё не улеглось. Следующее — через ${potWait(inFight)}.`);return false}
   const mh=maxHp();if(h.hp>=mh&&!inFight){say(Lx('Ты и так полон сил.'));return false}
-  const v=Math.round(mh*(has('alch')?.6:.4));h.potions--;oqPot();S.pcdT=Date.now()+PCD_S*1000;S.pcdR=S.fr||0;h.hp=Math.min(mh,h.hp+v);
+  const v=Math.round(mh*(has('alch')?.6:.4)*intK());h.potions--;oqPot();S.pcdT=Date.now()+PCD_S*1000;S.pcdR=S.fr||0;h.hp=Math.min(mh,h.hp+v);
   if(!inFight)say(Lt`Ты выпил зелье: +${v} здоровья.`);hud();save();return v;
 }
 

@@ -181,6 +181,8 @@ function pxBuild(h,back,icon){
   // --- weapon (right side), grip x24
   if(W&&!back){cur='weapon';const M=pxMat(W,'metal'),v=W.v||0,n=W.nm||0,WD=['#6b4a2c','#8a6238','#47301b'],G=W.r>=2||(W.t||0)>=3?PXGOLD:pxMat(W,'metal');
     if(v===3){for(let y=4;y<=30;y++){const o=Math.round(3*Math.sin(Math.PI*(y-4)/26));set(24+o,y,y%4?WD[0]:WD[2]);set(25+o,y,WD[1])}for(let y=5;y<=29;y++)set(23,y,'#e8dcc4');R(26,16,2,3,'#3a2414');set(24,3,M[1]);set(24,31,M[1]);if(n===2){set(27,10,M[0]);set(27,22,M[0])}}
+    else if(v===4){for(let y=8;y<=33;y++)set(24,y,y%3?WD[0]:WD[2]);for(let y=10;y<=30;y+=6)set(25,y,WD[1]);const C=n===0?['#9fd0ff','#4a7ad0','#eef8ff']:n===1?['#c79dff','#7044d0','#f4ecff']:['#ff9a6a','#c0442a','#fff0e4'];
+      R(23,3,3,4,C[0]);set(24,2,C[2]);set(23,3,C[2]);set(23,4,C[2]);R(22,4,1,2,C[1]);R(26,4,1,2,C[1]);set(24,7,C[1]);R(22,7,5,1,G[0]);set(22,7,G[2]);set(26,7,G[2])}
     else if(v===0){const bw=n===1?2:n===2?4:3,x0=24-Math.floor(bw/2),top=n===1?3:n===2?8:6;for(let y=top;y<=26;y++)for(let i=0;i<bw;i++)set(x0+i,y,i===0?M[1]:i===bw-1?M[2]:M[0]);if(n!==2){set(24,top-1,M[1])}else{R(x0,top-1,bw-1,1,M[0])}
       if(bw>=3)for(let y=top+2;y<24;y++)set(24,y,M[1]);R(21,27,7,1,G[0]);set(21,27,G[2]);set(27,27,G[2]);R(24,28,1,4,'#3a2414');set(24,32,G[1])}
     else{const hTop=v===1?7:n===1?4:9;for(let y=hTop;y<=33;y++)set(24,y,y%3?WD[0]:WD[2]);

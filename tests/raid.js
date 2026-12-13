@@ -483,10 +483,10 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       newRun();const S2=A.S(),h2=S2.hero,o2=S2.home;out.kit=o2.stash.map(x=>x.type+(x.th?'2':'')+':'+(x.atk||0)).join(',');out.kitName=o2.stash[2].name;
       const pull=k=>o2.stash.splice(o2.stash.findIndex(k),1)[0];
       wear(pull(x=>x.type==='w'&&!x.th),x=>o2.stash.push(x));wear(pull(x=>x.type==='s'),x=>o2.stash.push(x));
-      out.betterTH=A.better(o2.stash.find(x=>x.th&&x.v!==3),h2.weapon);
-      wear(pull(x=>x.th&&x.v!==3),x=>o2.stash.push(x));out.thOn=[!!(h2.weapon&&h2.weapon.th),h2.shield===null,o2.stash.length];
+      out.betterTH=A.better(o2.stash.find(x=>x.th&&(x.v||0)<3),h2.weapon);
+      wear(pull(x=>x.th&&(x.v||0)<3),x=>o2.stash.push(x));out.thOn=[!!(h2.weapon&&h2.weapon.th),h2.shield===null,o2.stash.length];
       out.wk=A.wKind();
-      wear(pull(x=>x.type==='s'),x=>o2.stash.push(x));out.shOn=[h2.weapon===null,!!h2.shield,o2.stash.some(x=>x.th&&x.v!==3)];
+      wear(pull(x=>x.type==='s'),x=>o2.stash.push(x));out.shOn=[h2.weapon===null,!!h2.shield,o2.stash.some(x=>x.th&&(x.v||0)<3)];
       // в вылазке: рюкзак полон, щит надет — двуручное из рюкзака не надеть
       h2.weapon=null;startRaid();S2.dun='crypt';A.enterFloor(1);['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);
       const th=twoHand(A.makeItem('w',1,0,1));S2.bag.items=[th];while(A.bagCap()>S2.bag.items.length)S2.bag.items.push(A.makeItem('h',0,0));h2.weapon=A.makeItem('w',1,0,0);
@@ -497,11 +497,11 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       await new Promise(f=>setTimeout(f,30));[...document.querySelectorAll('#dK button')].find(b=>b.textContent==='Надеть').click();
       out.ground=[h2.weapon===th2,!h2.shield,S2.obj.filter(x=>x&&x.k==='loot').length];
       // добыча: около трети оружия двуручное, у него свои названия; уникальное не бывает двуручным
-      let n=0,t=0,names=new Set();for(let i=0;i<600;i++){const it=rollItem();if(it.type!=='w'||it.v===3)continue;n++;if(it.th){t++;names.add(it.nr.split(' ').slice(-2).join(' '))}}out.share=t/n;out.names=[...names].slice(0,6);
+      let n=0,t=0,names=new Set();for(let i=0;i<600;i++){const it=rollItem();if(it.type!=='w'||it.v>=3)continue;n++;if(it.th){t++;names.add(it.nr.split(' ').slice(-2).join(' '))}}out.share=t/n;out.names=[...names].slice(0,6);
       out.unq=!twoHand(A.makeItem('w',1,3,0)).th;
       const tw=A.makeItem('w',2,0,0);tw.nm=0;twoHand(tw);out.thai=A.thBase(tw);return out});
-    ok(r.kit==='w:3,s:0,w2:4,w2:3'&&/боевой молот/.test(r.kitName),'двуручное: в новой игре на складе меч, щит, двуручный молот и лук (урон 3, 4, 3)',JSON.stringify(r));
-    ok(r.thOn[0]&&r.thOn[1]&&r.thOn[2]===3&&r.shOn[0]&&r.shOn[1]&&r.shOn[2],'двуручное: надел — щит ушёл на склад; надел щит — двуручное ушло на склад');
+    ok(r.kit==='w:3,s:0,w2:4,w2:3,w2:3'&&/боевой молот/.test(r.kitName),'двуручное: в новой игре на складе меч, щит, двуручный молот, лук и посох (урон 3, 4, 3, 3)',JSON.stringify(r));
+    ok(r.thOn[0]&&r.thOn[1]&&r.thOn[2]===4&&r.shOn[0]&&r.shOn[1]&&r.shOn[2],'двуручное: надел — щит ушёл на склад; надел щит — двуручное ушло на склад');
     ok(r.betterTH===false,'двуручное: сравнение учитывает потерю щита');ok(r.wk==='mace','двуручный молот качает владение булавой');
     ok(r.full[0]&&r.full[1],'двуручное: при полном рюкзаке из рюкзака не надеть — некуда убрать щит');
     ok(r.ground[0]&&r.ground[1]&&r.ground[2]>=2,'двуручное: с земли при полном рюкзаке щит и старое оружие ложатся рядом');
@@ -593,6 +593,34 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     ok(r.pierce.every(Boolean),'лук: «Пронзающая стрела» ранит всех на линии, остальных нет, одна стрела',JSON.stringify(r));
     ok(r.pin.every(Boolean),'лук: «Пригвоздить» — враг 3 с стоит на месте',JSON.stringify(r));
     ok(!r.noArw[0]&&r.noArw[1],'лук: без стрел приём не срабатывает и перезарядка не тратится',JSON.stringify(r));await done(p,'лук-3')}
+
+  // 30w. Посох и «Разум»: стартовый склад, урон по стилю (меч — Сила, лук — Ловкость, посох — Разум), мана, заряд сквозь броню, зелья
+  {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const A=__ash,out={};newRun();const S=A.S(),h=S.hero,o=S.home,[W,H]=A.WH();o.mf=1;
+      const st=o.stash.find(x=>x.type==='w'&&x.v===4);out.kit=[!!st,!!(st&&st.th),h.int];const old={lvl:3,str:6,agi:5,vit:5,pts:0};migrate(old);out.mig=old.int;
+      const pw=(w,k)=>{h.weapon=w;w.atk=3;h.str=h.agi=h.int=5;h[k]=25;return A.power()};
+      out.style=[pw(A.makeItem('w',0,0,0),'str')-pw(A.makeItem('w',0,0,0),'agi'),pw(makeBow(0,0,0),'agi')-pw(makeBow(0,0,0),'str'),pw(makeStaff(0,0,0),'int')-pw(makeStaff(0,0,0),'str')];
+      h.str=h.agi=h.int=5;h.weapon=null;wear(o.stash.splice(o.stash.indexOf(st),1)[0],x=>o.stash.push(x));
+      startRaid();S.dun='crypt';A.enterFloor(1);['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);hud();out.mana=[h.mana,A.maxMana()];out.hud=!document.getElementById('mnW').hidden;
+      h.int=10;out.m10=A.maxMana();h.mx={staff:A.mxTot(10)};out.mr=A.maxMana();h.int=5;h.mx={};h.mana=20;
+      const room=()=>{for(let i=0;i<W*H;i++){S.t[i]=(i%W===0||i%W===W-1||i<W||i>=W*(H-1))?1:0;S.obj[i]=null;S.seen[i]=0}S.px=8;S.py=8;S.hx=8.5;S.hy=8.5;S.torch=100;S.chasers=[];S.ret=[]};
+      const mon=(n,x)=>{S.obj[n]={k:'mon',m:Object.assign({id:'skel',name:'x',f:1,vs:1,hp:9999,max:9999,min:0,mx:0,def:0,xp:1,gold:1},x||{})};S.seen[n]=2;return S.obj[n]};
+      const zz=t=>new Promise(f=>setTimeout(f,t)),R0=Math.random;Math.random=()=>.6;
+      room();mon(8*W+11);mon(8*W+12);out.reach=[A.mfCan(8*W+11),A.mfCan(8*W+12)];
+      room();const a=mon(8*W+11);mfTap(8*W+11);const d0=9999-a.m.hp;out.bolt=[d0>0,h.mana===17];
+      await zz(1300);room();const b=mon(8*W+11,{def:10,elite:A.AFX()[0][0]});h.mana=20;mfTap(8*W+11);out.armor=(9999-b.m.hp)/d0;
+      await zz(1300);room();const c=mon(8*W+9);mfTap(8*W+9);out.melee=(9999-c.m.hp)/d0;
+      room();mon(8*W+11);h.mana=2;out.noMana=!A.mfCan(8*W+11);h.mana=0;await zz(1700);out.regen=h.mana>=1;
+      Math.random=R0;h.potions=2;S.pcdT=0;h.hp=1;h.int=5;drink();const v5=h.hp-1;S.pcdT=0;h.hp=1;h.int=15;drink();const v15=h.hp-1;out.pot=v15/v5;h.int=5;
+      let n=0,sN=0;for(let i=0;i<800;i++){const it=rollItem();if(it.type!=='w')continue;n++;if(it.v===4)sN++}out.share=sN/n;
+      h.weapon=A.makeItem('w',0,0,0);hud();out.hudOff=document.getElementById('mnW').hidden;return out});
+    ok(r.kit[0]&&r.kit[1]&&r.kit[2]===5&&r.mig===5,'посох: в новой игре на складе двуручный посох, «Разум» 5 (и в старых сохранениях)',JSON.stringify(r));
+    ok(r.style.every(x=>Math.abs(x-24)<.01),'урон по стилю: меч от Силы, лук от Ловкости, посох от Разума',JSON.stringify(r.style));
+    ok(r.mana[0]===20&&r.mana[1]===20&&r.m10===30&&r.mr===35&&r.hud&&r.hudOff,'посох: мана 20, +2 за Разум, +5 за ступень владения; счётчик только с посохом',JSON.stringify(r));
+    ok(r.reach[0]&&!r.reach[1]&&r.bolt[0]&&r.bolt[1],'посох: заряд на 3 клетки (не дальше), стоит 3 маны',JSON.stringify(r));
+    ok(Math.abs(r.armor-1)<.01&&r.melee>.3&&r.melee<.6,'посох: заряд сквозь броню, вплотную слабый удар',JSON.stringify(r));
+    ok(r.noMana&&r.regen,'посох: без маны издалека не бьёт, мана восстанавливается сама',JSON.stringify(r));
+    ok(r.pot>1.15&&r.pot<1.25,'Разум: зелья лечат сильнее (+2% за очко сверх 5)',JSON.stringify(r));
+    ok(r.share>.09&&r.share<.22,'посох: примерно каждое седьмое найденное оружие',JSON.stringify(r));await done(p,'посох')}
 
   // 31. Бой на карте («тап»): удар не чаще скорости оружия; далёкий враг — герой идёт к нему; смерть на карте ведёт домой
   {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const S=__ash.S();startRaid();S.dun='crypt';enterFloor(2);const [W,H]=__ash.WH();['load','dlg'].forEach(i=>document.getElementById(i).hidden=true);

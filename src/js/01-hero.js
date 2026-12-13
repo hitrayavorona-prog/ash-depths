@@ -3,14 +3,19 @@ const H_=()=>S.hero;
 const wAtk=()=>gsum('atk');
 const gsum=k=>{const h=H_();return SLOTS.reduce((a,[sl])=>a+(h[sl]&&h[sl][k]||0),0)};
 const maxHp=()=>{const h=H_();return Math.round((40+stA('vit')*6+h.lvl*4+gsum('hp'))*(has('tough')?1.15:1)*(1+SP('hp')))};
-const power=()=>2+stA('str')*1.2+wAtk();
+// урон по стилю: ближний бой — от Силы, лук — от Ловкости, посох — от Разума
+const pStat=()=>{const k=wKind();return k==='bow'?'agi':k==='staff'?'int':'str'};
+const power=()=>2+stA(pStat())*1.2+wAtk();
+// мана (посох): запас от Разума и владения посохом; Разум сверх 5 усиливает зелья лечения (+2% за очко)
+const maxMana=()=>10+stA('int')*2+mRank('staff')*5;
+const intK=()=>1+Math.max(0,stA('int')-5)*.02;
 const atkMin=()=>Math.round(power()*.85),atkMax=()=>Math.round(power()*1.15);
 const armorPts=()=>Math.round(gsum('arm')*(1+SP('arm')));
 const red=a=>Math.min(.75,a/(a+25)),redM=a=>a/(a+15);
 const PERKS=[['night',Lx('Ночное зрение'),Lx('факел горит на 25% дольше')],['burglar',Lx('Взломщик'),Lx('зелёная зона на замке шире, отмычки ломаются вдвое реже')],['looter',Lx('Мародёр'),Lx('+40% золота с монстров, сундуков и находок')],['runner',Lx('Беглец'),Lx('+15% к шансу побега, погоня быстрее теряет след')],['berserk',Lx('Берсерк'),Lx('чем меньше здоровья, тем сильнее удар (до +50%)')],['tough',Lx('Закалка'),Lx('+15% к максимальному здоровью')],['alch',Lx('Алхимик'),Lx('зелья лечат 60% здоровья вместо 40%')],['brute',Lx('Громила'),Lx('взлом силой: +20% к шансу, вещи бьются реже')],['scout',Lx('Следопыт'),Lx('туман рассеивается на две клетки вокруг')]];
 const has=k=>!!(S&&S.hero&&(S.hero.perks||[]).includes(k));
 const gm=v=>Math.round(v*(has('looter')?1.4:1)*(1+RB('gold')));
-const MAST=[['sword',Lx('Меч'),Lx('крит'),Lx('+4% к шансу крита')],['axe',Lx('Топор'),Lx('кровотечение'),Lx('шанс кровотечения 8%')],['mace',Lx('Булава'),Lx('оглушение'),Lx('шанс оглушить 6%')],['bow',Lx('Лук'),Lx('дальность'),Lx('+1 клетка дальности')],['shield',Lx('Щит'),Lx('блок'),Lx('+4% к блоку')]];
+const MAST=[['sword',Lx('Меч'),Lx('крит'),Lx('+4% к шансу крита')],['axe',Lx('Топор'),Lx('кровотечение'),Lx('шанс кровотечения 8%')],['mace',Lx('Булава'),Lx('оглушение'),Lx('шанс оглушить 6%')],['bow',Lx('Лук'),Lx('дальность'),Lx('+1 клетка дальности')],['staff',Lx('Посох'),Lx('мана'),Lx('+5 к запасу маны')],['shield',Lx('Щит'),Lx('блок'),Lx('+4% к блоку')]];
 const MSTEP=[5,15,35,70]; // старые ступени (только для пересчёта сохранений)
 // владение: 30 уровней на вид оружия и щит. Опыт — за победы, по силе врага. +1% урона за уровень оружия;
 // постоянный бонус (крит / кровотечение / оглушение / блок) — на 10, 20 и 30 уровнях; приёмы — на 5, 15, 25.
@@ -22,7 +27,8 @@ const mXp=k=>{const l=mLvl(k);return l>=MXMAX?[1,1]:[(((H_().mx||{})[k])||0)-mxT
 const mRank=k=>{const l=mLvl(k);return l>=30?3:l>=20?2:l>=10?1:0};
 // опыт владения за победу: слабые (серая метка) — ничего, опасные — больше; элита ×2, Страж и легенда ×5
 const mxGainOf=(m,triv)=>{if(triv)return 0;const q=danger(m,true).q;let g=q>=3?2:q>=1.6?3:q>=1?5:8;if(m.elite)g*=2;if(m.boss||m.legend)g*=5;return g};
-const wKind=()=>{const w=H_().weapon;return w?['sword','axe','mace','bow'][w.v||0]:null};
+const WK=['sword','axe','mace','bow','staff'];
+const wKind=()=>{const w=H_().weapon;return w?WK[w.v||0]:null};
 const blk=()=>gsum('blk')+(H_().shield?SP('blk'):0)+(H_().shield?mRank('shield')*4:0);
 const crit=()=>Math.min(.5,.05+stA('agi')*.01+(wKind()==='sword'?mRank('sword')*.04:0));
 const dodge=()=>Math.min(.3,.03+stA('agi')*.008);
@@ -32,7 +38,7 @@ const SKILLS=[
   {id:'guard',name:Lx('Оборона'),lvl:4,cd:20,info:Lx('−70% урона по тебе, слабый удар')},
   {id:'bleed',name:Lx('Рваная рана'),lvl:6,cd:30,info:Lx('удар и кровотечение на 3 хода')}
 ];
-function newHero(){return{lvl:1,xp:0,str:5,agi:5,vit:5,pts:0,hp:0,potions:0,weapon:null,armor:null,shield:null,helmet:null,boots:null,kills:0,perks:[],perkPts:0,mast:{},mx:{}}}
+function newHero(){return{lvl:1,xp:0,str:5,agi:5,vit:5,int:5,pts:0,hp:0,potions:0,weapon:null,armor:null,shield:null,helmet:null,boots:null,kills:0,perks:[],perkPts:0,mast:{},mx:{}}}
 const newHome=()=>({gold:20,food:3,potions:2,oil:2,picks:3,stash:[],raids:0,saved:0,lost:0,best:0});
 const inRaid=()=>S&&S.mode==='raid';
 const score=it=>(it.atk||0)*3+(it.arm||0)*2+(it.hp||0)/2+(it.blk||0)/2+(it.flee||0)/3;
@@ -49,6 +55,7 @@ function wear(it,put){const h=H_(),sl=slotOf(it.type),old=maxHp(),off=handOff(it
   h.hp=inRaid()?Math.min(maxHp(),h.hp+Math.max(0,maxHp()-old)):maxHp();return off}
 function migrate(h){
   if(h.str===undefined){Object.assign(h,{str:5,agi:5,vit:5,pts:(h.lvl-1)*3});delete h.baseHp;delete h.bMin;delete h.bMax}
+  if(h.int===undefined)h.int=5; // «Разум» (посох) появился позже: у всех начинается с 5, как остальные
   // старое мастерство (число побед, 4 ступени) → уровни владения: ступень = 5 уровней, накопленное не пропадает
   if(!h.mx){h.mx={};const M=h.mast||{};for(const[k]of MAST){const x=M[k]||0;let r=0;while(r<4&&x>=MSTEP[r])r++;const a=r?MSTEP[r-1]:0,b=MSTEP[r]||a,fr=r<4&&b>a?(x-a)/(b-a):0;h.mx[k]=mxTot(Math.min(20,r*5+Math.floor(fr*5)))}}
   return h;
