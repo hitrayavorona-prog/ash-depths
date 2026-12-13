@@ -78,9 +78,9 @@ h2.ctr{text-align:center;font-size:16px;color:var(--dim);margin:14px 0 8px}
 #go.gobig{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;margin:0 0 10px;padding:8px;background:linear-gradient(#9a2a22,#6e1a16);border:3px solid #d9b050;outline:2px solid #0c0809;border-radius:0;color:#fff;font:700 21px Cinzel,'Noto Serif Thai',Georgia,serif;box-shadow:0 0 16px rgba(227,177,76,.18)}
 #go.gobig canvas{width:46px;height:46px}#go.gobig span{display:flex;flex-direction:column;align-items:flex-start;line-height:1.1}#go.gobig small{font:600 13px 'Alegreya Sans',sans-serif;color:#f3d9b0}
 #go.gobig:active{transform:scale(.98)}
-.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:4px}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:4px}
 .tile{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px 6px;min-height:0;background:radial-gradient(circle at 50% 35%,#2b221d,#15100e 80%);border:3px solid #6e5224;outline:2px solid #0c0809;border-radius:0;color:var(--ink)}
-.tile canvas{width:52px;height:52px}.tile b{font:700 12px/1.15 Cinzel,'Noto Serif Thai',Georgia,serif;text-align:center;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.tile canvas{width:52px;height:52px}.tile b{font:700 12px/1.15 Cinzel,'Noto Serif Thai',Georgia,serif;text-align:center;max-width:100%;white-space:nowrap;letter-spacing:0}
 .tile:active{transform:scale(.96)}
 .tile .bdg{position:absolute;top:-4px;right:-4px;background:var(--red);color:#fff;font:700 12px 'Alegreya Sans',sans-serif;outline:2px solid #0c0809;padding:0 5px}
 .lrow{display:flex;gap:8px}.lrow button{flex:1}
@@ -1513,7 +1513,7 @@ function renderHome(){
   }
   B_.innerHTML=html;
   perkIcons(B_);decor(B_);matIcons(B_);B_.querySelectorAll('canvas[data-ic]').forEach(cv=>{const[a,b]=cv.dataset.ic.split(':');itemIcon(cv,a==='h'?h[b]:a==='m'?(o.mstock||[])[+b]:o.stash[+b])});
-  B_.querySelectorAll('canvas[data-loc]').forEach(cv=>locIcon(cv,cv.dataset.loc));
+  B_.querySelectorAll('canvas[data-loc]').forEach(cv=>locIcon(cv,cv.dataset.loc));fitTiles();
   B_.querySelectorAll('canvas[data-tro]').forEach(cv=>{const t=o.tro[+cv.dataset.tro];troIcon(cv,t.id,t.lg)});B_.querySelectorAll('canvas[data-mon]').forEach(cv=>troIcon(cv,cv.dataset.mon,0,1));
   const sp=$('#shp');if(sp)portrait(sp,'hero');
 }
@@ -2488,6 +2488,10 @@ function chaseMove(dt){
     const dx=tx-c.fx,dy=ty-c.fy,l=Math.hypot(dx,dy);if(l>0){const k=Math.min(1,v/l);c.fx+=dx*k;c.fy+=dy*k}
     if(Math.hypot(S.hx-c.fx,S.hy-c.fy)<.75)caught.push(c.n)}
   if(caught.length)caughtBy(caught)}
+function fitTiles(){const L=[...document.querySelectorAll('.tile b')];if(!L.length)return;L.forEach(b=>{b.style.fontSize='';b.style.letterSpacing=''});
+  let f=12;const over=()=>L.some(b=>b.scrollWidth>b.parentNode.clientWidth-6);while(over()&&f>10){f-=.5;L.forEach(b=>b.style.fontSize=f+'px')}
+  if(over())L.forEach(b=>{if(b.scrollWidth>b.parentNode.clientWidth-6)b.style.letterSpacing='-.05em'})}
+addEventListener('resize',()=>{if(document.querySelector('.tile'))fitTiles()});try{document.fonts&&document.fonts.ready.then(()=>{if(document.querySelector('.tile'))fitTiles()})}catch(e){}
 function retMove(dt){const R=RT();if(!R.length||busy())return;const P=S.py*W+S.px;
   for(const r of R.slice()){const o=S.obj[r.n];if(!o||o.k!=='mon'||o.m.hn===undefined||isChasing(r.n)){R.splice(R.indexOf(r),1);continue}
     if(r.fx===undefined){r.fx=r.n%W+.5;r.fy=((r.n/W)|0)+.5}
