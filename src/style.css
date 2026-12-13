@@ -216,6 +216,7 @@ button .i{margin-right:6px;vertical-align:-.22em}.skills button .i{display:block
 .card .lore{text-align:center;font-style:italic;font-size:13px;opacity:.75;margin:-4px 0 10px}
 .card .pts{color:var(--gold);font-weight:700;margin:0 0 10px}
 #dlg{position:fixed;z-index:50}
+#dlg.low{align-items:flex-end;background:rgba(6,5,7,.35);padding-bottom:24px}
 #pick{position:fixed;z-index:45}
 #qte{position:fixed;z-index:46;background:rgba(40,6,6,.72)}
 #qte .card{text-align:center}#qte h2{color:#ff7a70}

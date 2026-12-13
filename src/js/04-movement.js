@@ -242,8 +242,9 @@ const trapDiff=()=>Math.max(0,Math.min(1.2,(S.floor-1)/8-(stA('agi')-5)*.03));
 const diffTxt=d=>d<.35?Lx('лёгкая'):d<.75?Lx('средняя'):Lx('трудная');
 function trapMenu(n){
   const o=S.obj[n],T=TRAPS[o.kind],M=TRAPMG[o.kind],d=trapDiff();S.hx=S.px+.5;S.hy=S.py+.5;stopMove();
-  dialog(Lt`Ловушка: ${T.n.toLowerCase()}`,Lt`<p>Перед тобой ловушка — на клетке, куда ты шагнул. Обойди её или обезвредь.</p><dl class="sheet"><dt>Как</dt><dd>${M.g.toLowerCase()}</dd><dt>Сложность</dt><dd>${diffTxt(d)}</dd><dt>Награда</dt><dd>${M.r}</dd><dt>Неудача</dt><dd>ловушка сработает</dd></dl>`,
+  dialog(Lt`Ловушка: ${T.n.toLowerCase()}`,'<canvas id="trc" width="192" height="192" style="width:72px;height:72px;display:block;margin:0 auto 6px;border:2px solid #ff4a3d;border-radius:8px;background:#1a1416"></canvas>'+Lt`<p>Перед тобой ловушка — на клетке, куда ты шагнул. Обойди её или обезвредь.</p><dl class="sheet"><dt>Как</dt><dd>${M.g.toLowerCase()}</dd><dt>Сложность</dt><dd>${diffTxt(d)}</dd><dt>Награда</dt><dd>${M.r}</dd><dt>Неудача</dt><dd>ловушка сработает</dd></dl>`,
     [[Lx('Обезвредить'),()=>miniGame(o.kind,d,ok=>{if(S.obj[n]!==o)return;S.obj[n]=null;if(ok)trapReward(o.kind);else{say(Lx('Механизм щёлкает в руках…'));springTrap(o.kind)}})],[Lx('Обойти'),()=>say(Lx('Ты решил не рисковать.'))]]);
+  $('#dlg').classList.add('low');const tc=$('#trc');if(tc)tc.getContext('2d').drawImage(sprite('trap',ov(o),96),0,0,192,192);
 }
 function trapReward(kind){const b=S.bag,f=S.floor;if(!b.mat)b.mat={};const add=(k,n)=>{b.mat[k]=(b.mat[k]||0)+n;floatTxt(`+${n} ${MATN[k][0].toLowerCase()}`,MATN[k][1])};
   const v=gm(R(3,7)*f*(kind==='darts'?1.6:1));b.gold+=v;floatTxt(Lt`+${v} золота`,'#ffd36a');
