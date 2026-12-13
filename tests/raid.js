@@ -63,7 +63,7 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     const n=S.obj.findIndex(x=>x&&x.k==='mon');const m=S.obj[n].m;m.hn=n;
     // монстр «пробежал» две клетки от поста и потерял след
     const d=bfs(S.t,n);let far=-1;for(let i=0;i<d.length;i++)if(d[i]===2&&!S.obj[i]&&!S.t[i]){far=i;break}
-    S.obj[far]=S.obj[n];S.obj[n]=null;S.chasers=[{n:far,t:999,fx:far%W+.5,fy:((far/W)|0)+.5}];
+    S.obj[far]=S.obj[n];S.obj[n]=null;S.chasers=[{n:far,t:999,left:1,fx:far%W+.5,fy:((far/W)|0)+.5}];
     const P=S.py*W+S.px,dp=bfs(S.t,P);const mr=Math.random;Math.random=()=>0;chaseTick();Math.random=mr;
     const lost=!S.chasers.length&&S.ret.length===1&&dp[far]>2;
     for(let k=0;k<400;k++)retMove(.05);
@@ -141,6 +141,19 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     return {a,gap,b,once,fight,off}});
     ok(r.a,'советы: появляется совет про рюкзак',JSON.stringify(r));ok(r.gap,'советы: между советами пауза');ok(r.b,'советы: следующий совет — другой');
     ok(r.once,'советы: показанный не повторяется');ok(r.fight,'советы: не во время боя');ok(r.off,'советы: выключаются в «Отдыхе»');await done(p,'советы')}
+
+  // 17. Упорство погони: каждый враг гонится по-своему
+  {const p=await fresh();const r=await p.evaluate(()=>{const A=__ash,S=A.S();startRaid();S.dun='crypt';enterFloor(1);
+    const MON=A.MON();const len=id=>chaseLen(mkMon(MON.find(x=>x.id===id),3));
+    const L={bat:len('bat'),spider:len('spider'),ghoul:len('ghoul'),dknight:len('dknight')};
+    // мышь «гонится» вдали от героя: должна отстать за свой запас шагов, а не за 1–2
+    const [W]=A.WH(),P=S.py*W+S.px,d=bfs(S.t,P);let far=-1;for(let i=0;i<d.length;i++)if(d[i]>=5&&d[i]<=10&&!S.obj[i]){far=i;break}
+    S.obj.forEach((o,i)=>{if(o&&o.k==='mon')S.obj[i]=null});
+    const steps=id=>{const m=mkMon(MON.find(x=>x.id===id),3);S.obj[far]={k:'mon',m};S.chasers=[{n:far,t:0}];let k=0;while(S.chasers.length&&k<99){chaseTick();k++}S.obj[far]=null;S.ret=[];return k};
+    const run=id=>{let a=0;for(let i=0;i<20;i++)a+=steps(id);return a/20};
+    return {L,bat:run('bat'),dk:run('dknight')}});
+    ok(r.L.bat<r.L.spider&&r.L.spider<r.L.ghoul&&r.L.ghoul<r.L.dknight,'погоня: упорство растёт от мыши к рыцарю',JSON.stringify(r));
+    ok(r.bat>=3&&r.bat<=7,'погоня: мышь отстаёт за 3–7 шагов');ok(r.dk>=17,'погоня: мёртвый рыцарь гонится 17+ шагов');await done(p,'упорство погони')}
 
   await b.close();
   console.log(fails?`\nПровалено проверок: ${fails}`:'\nВсе проверки вылазки пройдены');process.exit(fails?1:0);
