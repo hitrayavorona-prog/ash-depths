@@ -148,8 +148,8 @@ function die(){
   const h=H_(),o=S.home,lost=[];
   const b=bagTxt();if(b!==Lx('пусто'))lost.push(b);
   const dfl=S.surf?0:(S.floor||0),deep=(S.ins||[]).length&&dfl>(S.insD||99),insN=S.insD,iid=deep?[]:(S.ins||[]).map(x=>x.id),back=[];SLOTS.forEach(([k])=>{if(h[k]&&iid.includes(h[k].id))back.push([k,h[k]])});((S.bag&&S.bag.items)||[]).forEach(it=>{if(iid.includes(it.id))back.push([slotOf(it.type),it])});
-  SLOTS.forEach(([k])=>{if(h[k]&&!iid.includes(h[k].id))lost.push(h[k].name)});if(potCount(h))lost.push(Lx('зелья: ')+potCount(h));if(S.picks)lost.push(Lx('отмычки: ')+S.picks);
-  const rs=S.rs||{k:0,xp:0,lv:h.lvl},bg=S.bag||{gold:0,food:0,items:[]},extra=[];SLOTS.forEach(([k])=>{if(h[k]&&!iid.includes(h[k].id))extra.push(h[k].name)});if(potCount(h))extra.push(Lx('зелья: ')+potCount(h));if(S.picks)extra.push(Lx('отмычки: ')+S.picks);
+  SLOTS.forEach(([k])=>{if(h[k]&&!iid.includes(h[k].id))lost.push(h[k].name)});if(potCount(h))lost.push(Lx('зелья: ')+potCount(h));if(S.picks)lost.push(Lx('отмычки: ')+S.picks);if(S.arrows)lost.push(Lx('стрелы: ')+S.arrows);
+  const rs=S.rs||{k:0,xp:0,lv:h.lvl},bg=S.bag||{gold:0,food:0,items:[]},extra=[];SLOTS.forEach(([k])=>{if(h[k]&&!iid.includes(h[k].id))extra.push(h[k].name)});if(potCount(h))extra.push(Lx('зелья: ')+potCount(h));if(S.picks)extra.push(Lx('отмычки: ')+S.picks);if(S.arrows)extra.push(Lx('стрелы: ')+S.arrows);
   const sd={fl:dfl,k:rs.k,xp:rs.xp,lv:h.lvl-rs.lv,lvl:h.lvl,gold:bg.gold,food:bg.food,mat:bg.mat,heads:(bg.heads||[]).length,items:(bg.items||[]).filter(it=>!iid.includes(it.id)),extra,back:back.map(x=>x[1]),deep,insN,ordLost:ordLost(),sack:!!h.sack,tip:deathTip(F.m,potCount(h),bg.gold+bg.items.length)};
   entry(Lx('Поражение'),Lt`<span class="end">Ты пал в бою с врагом «${F.m.name}».</span>`);
   F.over=true;F.done=()=>{closeFight();

@@ -122,9 +122,9 @@ function backToSurf(){const sv=S.sv;if(!sv)return extract();setDims(VW,VH);
   setBiome('meadow');reveal(S.px,S.py);ax=S.px;ay=S.py;snap=true;save();hud();loading(Lx('Тихая долина'),{k:S.bag&&S.bag.heads&&S.bag.heads.length?'upboss':'up',id:S.bag&&S.bag.heads&&S.bag.heads.length?S.bag.heads[S.bag.heads.length-1].id:0});say(Lx('Ты выбрался обратно в Тихую долину. Добыча всё ещё при тебе — донеси её до путевого камня.')+' '+Lx('За спиной Пелена затянула вход: в это подземелье до конца вылазки уже не вернуться.'))}
 function wayMenu(){dialog(Lx('Путевой камень'),Lt`<p>Огонь в руне связан с твоим костром. Коснёшься — и Пелена вернёт тебя в убежище вместе с добычей: <span class="bag">${bagTxt()}</span>.</p>`,[[Lx('В убежище'),extract],[Lx('Остаться'),()=>say(Lx('Путевой камень видно издалека — вернёшься, когда захочешь.'))]])}
 // новая игра: на складе простое оружие разных стилей — игрок сам выбирает, с чем идти (классов нет, сменить можно всегда)
-const startKit=()=>{const w=makeItem('w',0,0,0),m=makeItem('w',0,0,2);w.atk=m.atk=3;w.nm=m.nm=0;w.nr=w.name=baseNameRu(w);locItem(w);return [w,makeItem('s',0,0),twoHand(m)]}; // урон 3 и 4 (двуручное)
-function newRun(){S={mode:'home',hero:newHero(),home:newHome()};S.home.stash=startKit();S.hero.hp=maxHp();save();showHome()}
-const MAPK=['rs','ret','bf','mood','deepN','t','dec','fog','biome','b0','torch','sealed','seen','obj','px','py','ex','ey','ox','oy','floor','bag','chasers','picks','cd','bl','relics','pcdT','pcdR','surf','sv','dun','maxF','ins','insD','insW','oq'];
+const startKit=()=>{const w=makeItem('w',0,0,0),m=makeItem('w',0,0,2);w.atk=m.atk=3;w.nm=m.nm=0;w.nr=w.name=baseNameRu(w);locItem(w);const b=makeBow(0,0,0);b.atk=3;b.nm=0;b.nr=b.name=baseNameRu(b);locItem(b);return [w,makeItem('s',0,0),twoHand(m),b]}; // урон 3 и 4 (двуручное)
+function newRun(){S={mode:'home',hero:newHero(),home:newHome()};S.home.stash=startKit();S.home.arrows=15;S.hero.hp=maxHp();save();showHome()}
+const MAPK=['rs','ret','bf','mood','deepN','t','dec','fog','biome','b0','torch','sealed','seen','obj','px','py','ex','ey','ox','oy','floor','bag','chasers','picks','cd','bl','relics','pcdT','pcdR','surf','sv','dun','maxF','ins','insD','insW','oq','arrows'];
 const info=m=>MON.find(x=>x.id===m.id)||MON[0];
 const spd=m=>info(m).speed+(m.spd||0);
 const fleeChance=m=>m.boss?.3:Math.max(.15,Math.min(.9,.65-(spd(m)-1)*.3+(buff('spd')?.15:0)+stA('agi')*.01+(gsum('flee')+SP('flee'))/100+(has('runner')?.15:0)));
@@ -184,7 +184,8 @@ function startRaid(start=1){
   else if(o.food>0){o.food--;h.hp=maxHp()}else{hungry=true;h.hp=Math.ceil(maxHp()*(.5+.1*bl('hearth')))}
   h.potions=Math.min(potMax(),o.potions);o.potions-=h.potions;h.ps=Math.min(2,o.ps||0);o.ps=(o.ps||0)-h.ps;h.pm=Math.min(2,o.pm||0);o.pm=(o.pm||0)-h.pm;o.raids++;
   const fl=Math.min(2,o.oil||0);o.oil=(o.oil||0)-fl;
-  const pk=Math.min(5,o.picks||0);o.picks=(o.picks||0)-pk;S.picks=pk;
+  const pk=Math.min(5,o.picks||0);o.picks=(o.picks||0)-pk;S.picks=pk;S.arrows=o.arrows||0;o.arrows=0; // стрелы берутся все
+  if(wKind()==='bow'&&!o.bowTip){o.bowTip=1;setTimeout(()=>{if(inRaid())say(Lx('Лук: нажми на врага вдали — герой выстрелит, если враг на виду и стрелы есть. Вплотную лук бьёт слабо — отходи и стреляй снова.'))},2500)}
   apprMark();S.mode='raid';S.bag={gold:0,food:0,items:[]};ordStart();S.oq={kill:{},elite:0,lchest:0,deep:{},kills:0,pot:0};S.rs={k:0,xp:0,lv:h.lvl,g0:gearSig()};LOG=[];S.b0=R(0,3);S.torch=60+fl*20;S.maxF=0;enterSurf();
   save();showRaid();hud();loading(undefined,{k:'depart'},undefined,Lx('Ты выходишь из убежища и идёшь по лесной тропе к Пелене. За ней — Тихая долина и входы в подземелья.'));
   say(Lx('Пелена выпустила тебя в Тихой долине. ')+(hungry?Lx('Ты вышел голодным: только половина здоровья. '):'')+Lx('Ищи входы в подземелья — их видно по столбам света. Путевой камень вернёт тебя к костру.'));
@@ -194,7 +195,7 @@ function bagTxt(){const b=S.bag,p=[];if(b.gold)p.push(b.gold+Lx(' золота')
 function gearSig(){const h=H_();return SLOTS.map(([k])=>h[k]?JSON.stringify(Object.assign({},h[k],{kv:0})):'')}
 function extract(){
   const h=H_(),o=S.home,b=S.bag;
-  b.items.forEach(it=>it.kv=1);apprMark();o.gold+=b.gold;o.food+=b.food;o.stash.push(...b.items);if(b.mat){const m=mats();MATK.forEach(k=>m[k]+=(b.mat[k]||0))}o.potions+=h.potions;h.potions=0;o.ps=(o.ps||0)+(h.ps||0);o.pm=(o.pm||0)+(h.pm||0);h.ps=h.pm=0;o.picks=(o.picks||0)+(S.picks||0);o.saved++;o.best=Math.max(o.best,S.floor||0,S.maxF||0);
+  b.items.forEach(it=>it.kv=1);apprMark();o.gold+=b.gold;o.food+=b.food;o.stash.push(...b.items);if(b.mat){const m=mats();MATK.forEach(k=>m[k]+=(b.mat[k]||0))}o.potions+=h.potions;h.potions=0;o.ps=(o.ps||0)+(h.ps||0);o.pm=(o.pm||0)+(h.pm||0);h.ps=h.pm=0;o.picks=(o.picks||0)+(S.picks||0);o.arrows=(o.arrows||0)+(S.arrows||0);o.saved++;o.best=Math.max(o.best,S.floor||0,S.maxF||0);
   const hd=b.heads||[];if(hd.length)(o.tro=o.tro||[]).push(...hd);const ref=Math.floor((S.ins||[]).reduce((a,x)=>a+x.c,0)/2);o.gold+=ref;
   const ord=ordApply(),rs=S.rs||{k:0,xp:0,lv:h.lvl},sd={ord,fl:Math.max(S.floor||0,S.maxF||0),k:rs.k,xp:rs.xp,lv:h.lvl-rs.lv,lvl:h.lvl,gold:b.gold+0,food:b.food,mat:b.mat,heads:hd.length,items:b.items.slice(),ref,wore:rs.g0?SLOTS.map(([k],i)=>h[k]&&gearSig()[i]!==rs.g0[i]?h[k]:null).filter(Boolean):[]};
   const road=!!S.surf,txt=bagTxt(),sc=road?{k:'road',id:hd.length?hd[hd.length-1].id:0}:hd.length?{k:'upboss',id:hd[hd.length-1].id}:{k:'up'};MAPK.forEach(k=>delete S[k]);S.mode='home';h.hp=maxHp();save();showHome();

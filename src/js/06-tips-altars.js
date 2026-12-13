@@ -106,6 +106,7 @@ function rollItem(force,boost,minB){
   const f=S.floor,p=itemPow(f);
   const rar=force!==undefined?force:rollRar(f,boost,minB);
   const it=makeItem(pick(['w','w','a','a','h','s','b']),Math.min(6,p),rar,R(0,2),p);
+  if(it.type==='w'&&Math.random()<.18)return makeBow(Math.min(6,p),rar,p); // лук — почти каждое пятое оружие
   return it.type==='w'&&Math.random()<.3?twoHand(it):it; // треть оружия — двуручное
 }
 function gear(force){

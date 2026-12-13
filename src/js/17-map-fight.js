@@ -7,7 +7,15 @@ const MF=()=>S&&S.home&&S.home.mf===0?0:S&&S.home?1:0;
 const MFN=()=>[Lx('Бой: экран'),Lx('Бой: на карте')];
 const MF_REACH=1.45,MF_WU=420;          // досягаемость удара (в клетках) и замах врага перед ударом (мс)
 const MF_EARLY=380,MF_PRE=140,MF_POST=230; // ранний тап запоминается за 380 мс; «точно» — за 140 мс до готовности и 230 мс после
-const WSPD={sword:1,axe:1.2,mace:1.4};     // сек между ударами героя по виду оружия
+const WSPD={sword:1,axe:1.2,mace:1.4,bow:1.1}; // сек между ударами героя по виду оружия
+// лук: стреляет по видимому врагу в пределах дальности (4 клетки, +1 за ступень владения), если есть стрелы и прямая видимость.
+// Вплотную — слабый удар луком (×0,4). Бронированные (белая примета) почти не чувствуют стрел (×0,5).
+const BOW_R=4,BOW_NEAR=.4,BOW_ARM=.5;
+const isBow=()=>wKind()==='bow';
+const bowR=()=>BOW_R+mRank('bow');
+function bowSee(n){if(S.seen[n]!==2)return false;mfHero();const[x,y]=monPos(n);return Math.hypot(x-S.hx,y-S.hy)<=bowR()&&los(S.px,S.py,n%W,(n/W)|0)}
+// достаёт ли герой врага: вплотную — всегда; луком со стрелами — и издалека
+const mfCan=n=>mfNear(n)||(isBow()&&(S.arrows||0)>0&&bowSee(n));
 let mfNext=0,mfBuf=null,mfCombo=0,mfStop=0,mfEng=false; // готовность удара, запомненный тап, серия, стоп-кадр, враг рядом
 let mfTgt=null,mfSayT=0;                // выбранная цель (сам монстр, а не клетка: враг двигается)
 const heroCd=()=>(WSPD[wKind()]||.9)/(buff('spd')?1.25:1);
@@ -20,20 +28,25 @@ const mfNear=n=>{mfHero();const[x,y]=monPos(n);return Math.hypot(x-S.hx,y-S.hy)<
 // враг из точки нажатия: с запасом, чтобы попасть пальцем по мелкой цели было легко
 function mfPick(wx,wy){let best=-1,bd=.85;for(let n=0;n<W*H;n++){const o=S.obj[n];if(!o||o.k!=='mon'||S.seen[n]!==2)continue;const[x,y]=monPos(n),d=Math.hypot(x-wx,y-wy);if(d<bd){bd=d;best=n}}return best}
 // ближайший видимый враг на расстоянии удара
-function mfNearest(){mfHero();let best=-1,bd=1e9;for(let n=0;n<W*H;n++){const o=S.obj[n];if(!o||o.k!=='mon'||S.seen[n]!==2)continue;const[x,y]=monPos(n),d=Math.hypot(x-S.hx,y-S.hy);if(d<=MF_REACH&&d<bd){bd=d;best=n}}return best}
+function mfNearest(far){mfHero();let best=-1,bd=1e9;for(let n=0;n<W*H;n++){const o=S.obj[n];if(!o||o.k!=='mon'||S.seen[n]!==2)continue;const[x,y]=monPos(n),d=Math.hypot(x-S.hx,y-S.hy);if((d<=MF_REACH||far&&mfCan(n))&&d<bd){bd=d;best=n}}return best}
 function mfAggro(n){const o=S.obj[n];if(!o||o.k!=='mon')return;o.m.agg=1;if(S.seen[n]<2)S.seen[n]=2;if(!o.m.boss&&!isChasing(n))CH().push({n,t:0,w:.15})}
 // сам удар: perfect — тап попал в ритм
 function mfHit(o,perfect,tk){
   const n=mfCell(o),now=performance.now();if(n<0||busy()||now<mfNext)return false;
+  const bow=isBow(),shot=bow&&!mfNear(n);if(shot&&!((S.arrows||0)>0&&bowSee(n)))return false;
   mfNext=now+heroCd()*1000;mfAggro(n);mfHero();const[x,y]=monPos(n),dx=x-S.hx,dy=y-S.hy,dl=Math.hypot(dx,dy)||1;S.face=dx<0?-1:1;
   mfCombo=perfect?Math.min(5,mfCombo+1):0;
-  if(tk&&tk.pierce)o.m.crush=1;const s=strike((1+.08*mfCombo)*(tk?tk.k:1),tk?tk.l:Lx('Ты бьёшь'),o.m);delete o.m.crush;if(tk&&tk.after)tk.after(o,s);mxPassive(o,s);
+  if(shot){S.arrows--;FX.push({k:'arw',x0:S.hx,y0:S.hy,x1:x,y1:y,t0:now});hud()}
+  const bm=shot?(o.m.el===0?BOW_ARM:1):bow?BOW_NEAR:1,lb=tk?tk.l:shot?Lx('Выстрел'):bow?Lx('Удар луком'):Lx('Ты бьёшь');
+  if(tk&&tk.pierce)o.m.crush=1;const s=strike((1+.08*mfCombo)*(tk?tk.k:1)*bm,lb,o.m);
+  if(shot&&!s.miss&&Math.random()<.5)o.m.arw=(o.m.arw||0)+1; // половину попавших стрел можно подобрать после победы
+  if(shot&&o.m.el===0&&!S.home.arwTip){S.home.arwTip=1;say(Lx('Белая примета — броня: стрелы почти не берут этого врага. Лучше обойти или встретить вплотную другим оружием.'))}delete o.m.crush;if(tk&&tk.after)tk.after(o,s);mxPassive(o,s);
   if(tk)FX.push({k:'mtxt',o,t:tk.l,col:'#ffe29a',t0:now+60,up:.6});
   // враг отлетает чуть назад и на миг замирает (позиция погони сама вернёт его на клетку)
   const c=CH().find(c=>c.n===n);if(c&&!s.miss){if(c.fx===undefined){c.fx=n%W+.5;c.fy=((n/W)|0)+.5}const cx=n%W+.5,cy=((n/W)|0)+.5,k=s.cr?.32:.22;
     c.fx=Math.max(cx-.38,Math.min(cx+.38,c.fx+dx/dl*k));c.fy=Math.max(cy-.38,Math.min(cy+.38,c.fy+dy/dl*k));c.w=Math.max(c.w||0,s.cr?.22:.12)}
   if(!s.miss&&!RM)mfStop=now+(s.cr?90:55);
-  FX.push({k:'hsw',dx:dx/dl,dy:dy/dl,t0:now},{k:'arc',dx:dx/dl,dy:dy/dl,t0:now,cr:!!s.cr},{k:'mhit',o,t0:now,miss:!!s.miss,cr:!!s.cr},
+  if(!shot)FX.push({k:'hsw',dx:dx/dl,dy:dy/dl,t0:now},{k:'arc',dx:dx/dl,dy:dy/dl,t0:now,cr:!!s.cr});FX.push({k:'mhit',o,t0:now,miss:!!s.miss,cr:!!s.cr},
     {k:'mtxt',o,t:s.miss?Lx('уклон'):s.pop[0]+(s.cr?'!':''),col:s.miss?'#c8d8f0':s.cr?'#ffd36a':'#fff0e0',big:!!s.cr||mfCombo>=3,t0:now});
   if(!s.miss){FX.push({k:'shk',a:s.cr?.7:.35,t0:now});const P=[];for(let i=0;i<(s.cr?10:6);i++)P.push({vx:dx/dl*(.6+Math.random())+(Math.random()-.5)*1.4,vy:dy/dl*(.6+Math.random())-Math.random()*1.2,c:['#fff4e0','#d8463a','#8a1a1a','#e8dcc4'][i%4]});FX.push({k:'deb',x,y,P,t0:now})}
   if(mfCombo>=2)FX.push({k:'mtxt',o,t:Lx('точно')+' ×'+mfCombo,col:'#ffe066',t0:now+90,up:.35});
@@ -47,6 +60,7 @@ function mfTryTap(o){const now=performance.now(),left=mfNext-now;
   if(left<=MF_EARLY){mfBuf={o,perfect:left<=MF_PRE};return true}
   mfCombo=0;FX.push({k:'mcd',t0:now});return false}
 function mfWin(n){const o=S.obj[n];if(mfBuf&&mfBuf.o===o)mfBuf=null;
+  if(o&&o.m.arw){S.arrows=(S.arrows||0)+o.m.arw;floatTxt(Lx('Стрелы подобраны: ')+o.m.arw,'#e3d3a8');delete o.m.arw}
   S.chasers=CH().filter(c=>c.n!==n);S.ret=RT().filter(r=>r.n!==n);
   F={n,m:o.m,log:[],r:1,over:false,cd:S.cd||(S.cd={}),guard:false,bleed:null,queue:[]};
   win();const d=F&&F.done;if(d)d();hud();save()}
@@ -64,14 +78,15 @@ function mfEnemyHit(n,o){if(techDef(n,o))return;const m=o.m,z=dmgHero(m,techGuar
   hud();if(h.hp<=0)mfDie(m)}
 // нажатие по врагу на карте: рядом — удар, далеко — герой идёт к нему
 function mfTap(n){const o=S.obj[n];if(!o||o.k!=='mon')return;mfTgt=o.m;
-  if(mfNear(n))mfTryTap(o);
+  if(mfCan(n))mfTryTap(o);
+  else if(isBow()&&!(S.arrows>0)&&!mfNear(n)){const now=performance.now();if(now>mfSayT){mfSayT=now+3000;say(Lx('Стрелы кончились — лук бьёт только вплотную и слабо.'))}mfAggro(n);const pth=tapPath(n);if(pth){tpath=pth;tpath.t=0;tpath.goal=n}}
   else{mfAggro(n);const pth=tapPath(n);if(pth){tpath=pth;tpath.t=0;tpath.goal=n}}}
 // кнопка «Удар»: бьёт выбранную цель; если её нет рядом — ближайшего врага; если рядом никого — идёт к выбранной цели
 function mfAtk(){if(!inRaid()||!MF()||busy()||F)return false;
   let n=mfCellM(mfTgt);
-  if(n<0||!mfNear(n)){const k=mfNearest();if(k>=0){n=k;mfTgt=S.obj[k].m}}
+  if(n<0||!mfCan(n)){const k=mfNearest(true);if(k>=0){n=k;mfTgt=S.obj[k].m}}
   if(n<0){const now=performance.now();FX.push({k:'mcd',t0:now});if(now>mfSayT){mfSayT=now+2500;say(Lx('Рядом нет врага. Нажми на врага на карте, чтобы выбрать цель, — герой подойдёт сам.'))}return false}
-  if(!mfNear(n)){mfTap(n);return true}
+  if(!mfCan(n)){mfTap(n);return true}
   return mfTryTap(S.obj[n])}
 // упёрся во врага на ходу — первый удар
 function mfBump(n){const o=S.obj[n];if(!o||o.k!=='mon')return;
@@ -89,7 +104,9 @@ function mapFightTick(){
     if(!m.wu&&now>=m.at-MF_WU)m.wu=now;            // замах: видно красную метку
     if(now>=m.at){m.wu=0;m.at=now+monCd(m)*1000;mfEnemyHit(n,o);if(F||busy())return}}
   mfEng=eng;if(!eng&&now>mfNext+1500)mfCombo=0;mfHold(now);
-  if(mfBuf&&now>=mfNext){const b=mfBuf;mfBuf=null;const n=mfCell(b.o);if(n>=0&&mfNear(n))mfHit(b.o,b.perfect&&eng)}}
+  if(mfBuf&&now>=mfNext){const b=mfBuf;mfBuf=null;const n=mfCell(b.o);if(n>=0&&mfCan(n))mfHit(b.o,b.perfect&&eng)}
+  // с луком герой идёт к цели только до выстрела: враг в дальности и на виду — стоп и выстрел
+  if(isBow()&&tpath&&tpath.goal>=0){const g=tpath.goal,o=S.obj[g];if(o&&o.k==='mon'&&!mfNear(g)&&mfCan(g)){tpath=null;stopMove();mfTryTap(o)}}}
 // смещение героя при замахе (используется при рисовании героя)
 function mfHeroOff(){const f=FX.find(f=>f.k==='hsw');if(!f||RM)return[0,0];const q=(performance.now()-f.t0)/150;if(q<0||q>1)return[0,0];const e=Math.sin(q*Math.PI)*.26;return[f.dx*e*CS,f.dy*e*CS]}
 // рисование поверх карты: полоски здоровья, замах врага, вспышки, дуга, осколки, цифры, кольцо ритма
@@ -119,6 +136,9 @@ function mfDraw(ox,oy,ts){
         if(f.cr){ctx.beginPath();ctx.moveTo(ex,sy);ctx.lineTo(ex+(sx-ex)*q,sy+(ey-sy)*q);ctx.stroke()}ctx.restore()}}
     // дуга оружия от героя в сторону врага
     if(f.k==='arc'&&p<.18&&!RM){const a0=Math.atan2(f.dy,f.dx),q=p/.18,cx=HX+f.dx*CS*.2,cy=HY+f.dy*CS*.2;ctx.save();ctx.strokeStyle=`rgba(255,250,235,${.9*(1-q)})`;ctx.lineWidth=f.cr?7:5;ctx.lineCap='round';ctx.beginPath();ctx.arc(cx,cy,CS*.55,a0-1.1+q*.6,a0-1.1+q*.6+1.3);ctx.stroke();ctx.restore()}
+    // летящая стрела от героя к врагу
+    if(f.k==='arw'&&p<.16){const q=p/.16,x=f.x0+(f.x1-f.x0)*q,y=f.y0+(f.y1-f.y0)*q,l=Math.hypot(f.x1-f.x0,f.y1-f.y0)||1,ux=(f.x1-f.x0)/l,uy=(f.y1-f.y0)/l,X=ox+x*CS,Y=oy+(y-.15)*CS,L=CS*.42;
+      ctx.save();ctx.lineCap='round';ctx.strokeStyle='#d8c8a8';ctx.lineWidth=Math.max(2,u*.7);ctx.beginPath();ctx.moveTo(X-ux*L,Y-uy*L);ctx.lineTo(X,Y);ctx.stroke();ctx.fillStyle='#e8e4dc';ctx.beginPath();ctx.moveTo(X+ux*u*2.4,Y+uy*u*2.4);ctx.lineTo(X-uy*u*1.3,Y+ux*u*1.3);ctx.lineTo(X+uy*u*1.3,Y-ux*u*1.3);ctx.fill();ctx.restore()}
     // пиксельные осколки
     if(f.k==='deb'&&p<.5){const g=CS*.1;ctx.save();ctx.globalAlpha=1-p/.5;for(const d of f.P){ctx.fillStyle=d.c;ctx.fillRect(Math.round(ox+(f.x+d.vx*p)*CS),Math.round(oy+(f.y-.1+d.vy*p+2.4*p*p)*CS),Math.max(2,g*.5|0),Math.max(2,g*.5|0))}ctx.restore()}
     // враг рвётся вперёд, когда бьёт
@@ -130,15 +150,15 @@ function mfDraw(ox,oy,ts){
     if(f.k==='mcd'&&p<.3){ctx.save();ctx.strokeStyle=`rgba(200,200,200,${.6*(1-p/.3)})`;ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(HX,HY+CS*.36,CS*(.42+p*.4),CS*(.15+p*.14),0,0,7);ctx.stroke();ctx.restore()}}}
 // кнопка «Удар»: кольцо по краю наполняется, пока оружие готовится; золотая — «бей сейчас» (ритм); тусклая — рядом никого
 const atkB=$('#atkB');atkB.innerHTML='<span>'+I('sword')+'<b>'+Lx('Удар')+'</b></span>';
-function mfAtkUi(now){if(atkB.hidden)return;const left=mfNext-now,cd=heroCd()*1000,p=left>0?1-left/cd:1,gold=left<=0&&-left<=MF_POST&&mfEng,
-  live=mfNearest()>=0||mfCellM(mfTgt)>=0,st=(gold?'g':'')+(live?'':'o')+Math.round(p*50);if(atkB._st===st)return;atkB._st=st;
+function mfAtkUi(now){if(atkB.hidden)return;{const bw=isBow();if(atkB._bw!==bw){atkB._bw=bw;atkB._st='';atkB.innerHTML='<span>'+I(bw?'bow':'sword')+'<b>'+(bw?Lx('Выстрел'):Lx('Удар'))+'</b></span>'}}const left=mfNext-now,cd=heroCd()*1000,p=left>0?1-left/cd:1,gold=left<=0&&-left<=MF_POST&&mfEng,
+  live=mfNearest(true)>=0||mfCellM(mfTgt)>=0,st=(gold?'g':'')+(live?'':'o')+Math.round(p*50);if(atkB._st===st)return;atkB._st=st;
   atkB.style.setProperty('--p',(p*100).toFixed(1)+'%');atkB.classList.toggle('gold',gold);atkB.classList.toggle('off',!live)}
 // удержание «Удара»: герой бьёт сам, как только оружие готово (без бонуса «точно» — его даёт только нажатие в ритм)
 let atkHold=false;const atkUp=()=>{atkHold=false};
 atkB.addEventListener('pointerdown',e=>{e.preventDefault();atkHold=true;try{atkB.setPointerCapture(e.pointerId)}catch(_){}mfAtk()});
 ['pointerup','pointercancel','lostpointercapture'].forEach(t=>atkB.addEventListener(t,atkUp));
 function mfHold(now){if(!atkHold||now<mfNext||mfBuf)return;if(atkB.hidden||!inRaid()){atkHold=false;return}
-  let n=mfCellM(mfTgt);if(n<0||!mfNear(n)){n=mfNearest();if(n>=0)mfTgt=S.obj[n].m}if(n>=0)mfHit(S.obj[n],false)}
+  let n=mfCellM(mfTgt);if(n<0||!mfCan(n)){n=mfNearest(true);if(n>=0)mfTgt=S.obj[n].m}if(n>=0)mfHit(S.obj[n],false)}
 function mfBtn(){const b=$('#mfB');if(b){b.hidden=!inRaid();b.textContent=MFN()[MF()]}atkB.hidden=!inRaid()||!MF();if(typeof techUi==='function')techUi()}
 $('#mfB').onclick=()=>{S.home.mf=MF()?0:1;mfBuf=null;mfCombo=0;save();mfBtn();
   say([Lx('Старый бой: при встрече открывается отдельный экран боя.'),Lx('Бой на карте: нажми на врага — он станет целью, герой подойдёт. Бей кнопкой «Удар», лови ритм: жми, когда кнопка вспыхнет золотом. Долгое нажатие на врага — оценить его.')][MF()])};

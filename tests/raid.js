@@ -483,10 +483,10 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       newRun();const S2=A.S(),h2=S2.hero,o2=S2.home;out.kit=o2.stash.map(x=>x.type+(x.th?'2':'')+':'+(x.atk||0)).join(',');out.kitName=o2.stash[2].name;
       const pull=k=>o2.stash.splice(o2.stash.findIndex(k),1)[0];
       wear(pull(x=>x.type==='w'&&!x.th),x=>o2.stash.push(x));wear(pull(x=>x.type==='s'),x=>o2.stash.push(x));
-      out.betterTH=A.better(o2.stash.find(x=>x.th),h2.weapon);
-      wear(pull(x=>x.th),x=>o2.stash.push(x));out.thOn=[!!(h2.weapon&&h2.weapon.th),h2.shield===null,o2.stash.length];
+      out.betterTH=A.better(o2.stash.find(x=>x.th&&x.v!==3),h2.weapon);
+      wear(pull(x=>x.th&&x.v!==3),x=>o2.stash.push(x));out.thOn=[!!(h2.weapon&&h2.weapon.th),h2.shield===null,o2.stash.length];
       out.wk=A.wKind();
-      wear(pull(x=>x.type==='s'),x=>o2.stash.push(x));out.shOn=[h2.weapon===null,!!h2.shield,o2.stash.some(x=>x.th)];
+      wear(pull(x=>x.type==='s'),x=>o2.stash.push(x));out.shOn=[h2.weapon===null,!!h2.shield,o2.stash.some(x=>x.th&&x.v!==3)];
       // в вылазке: рюкзак полон, щит надет — двуручное из рюкзака не надеть
       h2.weapon=null;startRaid();S2.dun='crypt';A.enterFloor(1);['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);
       const th=twoHand(A.makeItem('w',1,0,1));S2.bag.items=[th];while(A.bagCap()>S2.bag.items.length)S2.bag.items.push(A.makeItem('h',0,0));h2.weapon=A.makeItem('w',1,0,0);
@@ -497,11 +497,11 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       await new Promise(f=>setTimeout(f,30));[...document.querySelectorAll('#dK button')].find(b=>b.textContent==='Надеть').click();
       out.ground=[h2.weapon===th2,!h2.shield,S2.obj.filter(x=>x&&x.k==='loot').length];
       // добыча: около трети оружия двуручное, у него свои названия; уникальное не бывает двуручным
-      let n=0,t=0,names=new Set();for(let i=0;i<600;i++){const it=rollItem();if(it.type!=='w')continue;n++;if(it.th){t++;names.add(it.nr.split(' ').slice(-2).join(' '))}}out.share=t/n;out.names=[...names].slice(0,6);
+      let n=0,t=0,names=new Set();for(let i=0;i<600;i++){const it=rollItem();if(it.type!=='w'||it.v===3)continue;n++;if(it.th){t++;names.add(it.nr.split(' ').slice(-2).join(' '))}}out.share=t/n;out.names=[...names].slice(0,6);
       out.unq=!twoHand(A.makeItem('w',1,3,0)).th;
       const tw=A.makeItem('w',2,0,0);tw.nm=0;twoHand(tw);out.thai=A.thBase(tw);return out});
-    ok(r.kit==='w:3,s:0,w2:4'&&/боевой молот/.test(r.kitName),'двуручное: в новой игре на складе меч, щит и двуручный молот (урон 3 и 4)',JSON.stringify(r));
-    ok(r.thOn[0]&&r.thOn[1]&&r.thOn[2]===2&&r.shOn[0]&&r.shOn[1]&&r.shOn[2],'двуручное: надел — щит ушёл на склад; надел щит — двуручное ушло на склад');
+    ok(r.kit==='w:3,s:0,w2:4,w2:3'&&/боевой молот/.test(r.kitName),'двуручное: в новой игре на складе меч, щит, двуручный молот и лук (урон 3, 4, 3)',JSON.stringify(r));
+    ok(r.thOn[0]&&r.thOn[1]&&r.thOn[2]===3&&r.shOn[0]&&r.shOn[1]&&r.shOn[2],'двуручное: надел — щит ушёл на склад; надел щит — двуручное ушло на склад');
     ok(r.betterTH===false,'двуручное: сравнение учитывает потерю щита');ok(r.wk==='mace','двуручный молот качает владение булавой');
     ok(r.full[0]&&r.full[1],'двуручное: при полном рюкзаке из рюкзака не надеть — некуда убрать щит');
     ok(r.ground[0]&&r.ground[1]&&r.ground[2]>=2,'двуручное: с земли при полном рюкзаке щит и старое оружие ложатся рядом');
@@ -523,6 +523,38 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       const e=document.getElementById('pfx');e.textContent='Открыто!';e.className='g go';document.getElementById('lbar').classList.add('ok');pickClose();
       pickStart(cells[1]);return {txt:e.textContent,cls:e.className,bar:document.getElementById('lbar').className}});
     ok(r.txt===''&&!/go/.test(r.cls)&&!/ok/.test(r.bar),'взлом: окно нового замка без надписи «Открыто!» от прошлого',JSON.stringify(r));await done(p,'взлом второго сундука')}
+
+  // 30s. Лук: стартовый склад, стрелы в вылазку и обратно, выстрел издалека, дальность и стены, слабость вплотную, броня, подбор стрел, магазин
+  {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const A=__ash,out={};newRun();const S=A.S(),h=S.hero,o=S.home,[W,H]=A.WH();o.mf=1;
+      out.kit=[o.stash.some(x=>x.type==='w'&&x.v===3&&x.th),o.arrows];
+      wear(o.stash.splice(o.stash.findIndex(x=>x.v===3),1)[0],x=>o.stash.push(x));
+      startRaid();S.dun='crypt';A.enterFloor(1);['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);out.take=[S.arrows,o.arrows];
+      out.hud=!document.getElementById('arwW').hidden&&document.getElementById('arw').textContent==='15';
+      const room=()=>{for(let i=0;i<W*H;i++){S.t[i]=(i%W===0||i%W===W-1||i<W||i>=W*(H-1))?1:0;S.obj[i]=null;S.seen[i]=0}S.px=8;S.py=8;S.hx=8.5;S.hy=8.5;S.torch=100;S.chasers=[];S.ret=[]};
+      const mon=(n,x)=>{S.obj[n]={k:'mon',m:Object.assign({id:'skel',name:'x',f:1,vs:1,hp:9999,max:9999,min:0,mx:0,def:0,xp:1,gold:1},x||{})};S.seen[n]=2;return S.obj[n]};
+      const zz=t=>new Promise(f=>setTimeout(f,t)),R0=Math.random;Math.random=()=>.6;
+      room();const far=mon(8*W+11);let h0=far.m.hp;const a0=S.arrows;out.can3=A.mfCan(8*W+11);mfTap(8*W+11);const shotD=h0-far.m.hp;out.shot=[S.arrows===a0-1,shotD>0];
+      room();mon(8*W+15);out.can7=A.mfCan(8*W+15);
+      room();mon(8*W+11);for(let y=1;y<H-1;y++)S.t[y*W+10]=1;out.wall=A.mfCan(8*W+11);
+      room();const near=mon(8*W+9);await zz(1200);h0=near.m.hp;const a1=S.arrows;mfTap(8*W+9);out.melee=[(h0-near.m.hp)/shotD,S.arrows===a1];
+      room();const arm=mon(8*W+11,{el:0});await zz(1200);h0=arm.m.hp;mfTap(8*W+11);out.arm=(h0-arm.m.hp)/shotD;document.getElementById('dlg').hidden=true;
+      room();S.arrows=0;mon(8*W+11);out.noArw=!A.mfCan(8*W+11);
+      room();S.arrows=5;const k=mon(8*W+11,{hp:1,max:50});k.m.arw=3;mfWin(8*W+11);out.pick=S.arrows;['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);
+      Math.random=R0;S.arrows=7;extract();out.back=o.arrows;['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);
+      const g0=o.gold=100;const ar0=o.arrows;showHome();document.querySelector('[data-tab="shop"]').click();document.querySelector('button[data-buy="arrows"]').click();out.buy=o.arrows-ar0;
+      h.shield=A.makeItem('s',0,0);const bow2=makeBow(1,0,1);wear(bow2,x=>o.stash.push(x));out.hands=!h.shield;
+      let n=0,b=0,u=0;for(let i=0;i<800;i++){const it=rollItem();if(it.type!=='w')continue;n++;if(it.v===3){b++;if(it.r===3)u++}}out.share=b/n;out.unq=u;
+      h.weapon=A.makeItem('w',0,0,0);startRaid();['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);out.hudOff=document.getElementById('arwW').hidden;
+      return out});
+    ok(r.kit[0]&&r.kit[1]===15,'лук: в новой игре на складе лук и 15 стрел',JSON.stringify(r));
+    ok(r.take[0]===15&&r.take[1]===0&&r.hud,'лук: стрелы берутся в вылазку, счётчик стрел наверху');ok(r.hudOff,'лук: без лука счётчика стрел нет');
+    ok(r.can3&&r.shot[0]&&r.shot[1],'лук: выстрел по врагу в 3 клетках тратит стрелу и ранит');
+    ok(!r.can7&&!r.wall&&r.noArw,'лук: дальше 4 клеток, за стеной и без стрел — не выстрелить');
+    ok(r.melee[0]>.3&&r.melee[0]<.5&&r.melee[1],'лук: вплотную — слабый удар луком (×0,4), стрела не тратится');
+    ok(r.arm>.4&&r.arm<.6,'лук: бронированный (белая примета) получает от стрел вполовину');
+    ok(r.pick===8&&r.back===7,'лук: стрелы подбираются после победы и возвращаются домой');ok(r.buy===10,'лук: у торговца стрелы пачкой по 10');
+    ok(r.hands,'лук двуручный: щит снимается');ok(r.share>.1&&r.share<.26&&r.unq===0,'лук: почти каждое пятое найденное оружие, уникальных луков нет');
+    await done(p,'лук')}
 
   // 31. Бой на карте («тап»): удар не чаще скорости оружия; далёкий враг — герой идёт к нему; смерть на карте ведёт домой
   {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const S=__ash.S();startRaid();S.dun='crypt';enterFloor(2);const [W,H]=__ash.WH();['load','dlg'].forEach(i=>document.getElementById(i).hidden=true);
