@@ -215,6 +215,15 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       return {sealed,others,txt:/Пелена/.test(txt),noEnter:!/Спуститься/.test(btn),open2:/Спуститься/.test(btn2),surf:!!T.surf}});
     ok(r.sealed&&r.others&&r.txt&&r.noEnter&&r.open2&&r.surf,'долина: покинутый вход затянут, другие открыты',JSON.stringify(r));await done(p,'покинутый вход')}
 
+  // 25. Подсказки погони: у преследователя запоминается полный запас сил, на последней трети он «выдыхается»
+  {const p=await fresh();const r=await p.evaluate(()=>{const S=__ash.S();startRaid();S.dun='crypt';enterFloor(3);['load','dlg'].forEach(i=>document.getElementById(i).hidden=true);
+      S.seen=S.seen.map(()=>2);noise(30);const c=S.chasers[0];if(!c)return {none:1};
+      const W=S.t.length===3600?60:21;let far=-1;const d=bfs(S.t,c.n);for(let i=0;i<S.t.length;i++)if(!S.t[i]&&!S.obj[i]&&d[i]>4){far=i;break}
+      if(far>=0){S.px=far%W;S.py=(far/W)|0;S.hx=S.px+.5;S.hy=S.py+.5}chaseTick();const lm=c.lm,first=c.left;
+      let low=false;for(let k=0;k<60&&S.chasers.includes(c);k++){chaseTick();if(c.pt){low=c.left<=c.lm*.35;break}}
+      return {lm,first,low,pt:!!c.pt}});
+    ok(!r.none&&r.lm>0&&r.lm>=r.first&&r.low&&r.pt,'погоня: запас сил помнится, на трети — «выдыхается»',JSON.stringify(r));await done(p,'подсказки погони')}
+
   await b.close();
   console.log(fails?`\nПровалено проверок: ${fails}`:'\nВсе проверки вылазки пройдены');process.exit(fails?1:0);
 })();
