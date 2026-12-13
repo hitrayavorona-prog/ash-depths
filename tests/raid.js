@@ -328,12 +328,26 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     ok(r.chasing,'бой на карте: враг после удара вступает в бой');
     ok(r.home,'бой на карте: гибель на карте заканчивает вылазку');await done(p,'бой на карте тап')}
 
-  // 32. Найденная ловушка: отметка «!» на её клетке, окно говорит, что ловушка впереди, герой стоит в центре своей клетки
+  // 32. Ловушка не видна заранее: проходя рядом, её не замечаешь; наступил — с шансом успел остановиться (окно), иначе она срабатывает
   {const p=await fresh();const r=await p.evaluate(()=>{const S=__ash.S();startRaid();S.dun='crypt';enterFloor(1);['load','dlg'].forEach(i=>document.getElementById(i).hidden=true);const [W]=__ash.WH();
-      const P=S.py*W+S.px,q=[P+1,P-1,P+W,P-W].find(q=>!S.t[q]&&!S.obj[q]);S.obj[q]={k:'trap',kind:'spikes'};const rnd=Math.random;Math.random=()=>0;spot();Math.random=rnd;
-      const found=S.obj[q].found===1,mark=__ash.FX().some(f=>f.k==='alert'&&f.n===q);S.hx=S.px+.95;trapMenu(q);
-      return {found,mark,centered:Math.abs(S.hx-(S.px+.5))<.01,text:/Перед тобой ловушка/.test(document.getElementById('dlg').textContent)}});
-    ok(r.found&&r.mark&&r.centered&&r.text,'ловушка: отметка на клетке, текст «впереди», герой не заходит на неё',JSON.stringify(r));await done(p,'найденная ловушка')}
+      for(let i=0;i<S.obj.length;i++){const o=S.obj[i];if(o&&o.k==='mon')S.obj[i]=null}S.chasers=[];
+      const P=S.py*W+S.px,q=[P+1,P-1,P+W,P-W].find(q=>!S.t[q]&&!S.obj[q]);S.obj[q]={k:'trap',kind:'spikes'};const rnd=Math.random;Math.random=()=>0;spot();const nearHidden=!S.obj[q].found;
+      go(q%W,(q/W)|0);Math.random=rnd;const px=S.py*W+S.px;
+      return {nearHidden,found:S.obj[q]&&S.obj[q].found===1,stayed:px===P,text:/успел остановиться/.test(document.getElementById('dlg').textContent)}});
+    ok(r.nearHidden&&r.found&&r.stayed&&r.text,'ловушка: рядом не видна; наступил и успел — остановился, окно',JSON.stringify(r));
+    const r2=await p.evaluate(()=>{const S=__ash.S(),[W]=__ash.WH();document.getElementById('dlg').hidden=true;const P=S.py*W+S.px,q=[P+1,P-1,P+W,P-W].find(q=>!S.t[q]&&!S.obj[q]);S.obj[q]={k:'trap',kind:'darts'};
+      const rnd=Math.random;Math.random=()=>.99;go(q%W,(q/W)|0);Math.random=rnd;return {sprung:!S.obj[q]}});
+    ok(r2.sprung,'ловушка: не успел заметить — она срабатывает');await done(p,'найденная ловушка')}
+
+  // 32a. Наступил на спрятанную ловушку, успел, «Обойти» — она видна на полу (сквозной путь, как у игрока)
+  {const p=await fresh({mf:1});const q=await p.evaluate(()=>{const S=__ash.S();startRaid();S.dun='crypt';enterFloor(1);['load','dlg'].forEach(i=>document.getElementById(i).hidden=true);const [W,H]=__ash.WH();
+      for(let i=0;i<W*H;i++){S.t[i]=(i%W===0||i%W===W-1||i<W||i>=W*(H-1))?1:0;S.seen[i]=0;S.obj[i]=null}S.chasers=[];S.ex=S.ey=-9;S.px=4;S.py=5;S.hx=4.5;S.hy=5.5;reveal(4,5);
+      const q=5*W+5;S.obj[q]={k:'trap',kind:'rocks'};Math.random=()=>0;return q});
+    await p.keyboard.down('ArrowRight');await p.waitForTimeout(700);await p.keyboard.up('ArrowRight');await p.waitForTimeout(200);
+    const st=await p.evaluate(q=>{const t=document.getElementById('dlg').textContent,b=[...document.querySelectorAll('#dK button')].find(b=>/Обойти/.test(b.textContent));if(b)b.click();return {dlg:/Ловушка/.test(t),seen:__ash.S().seen[q]}},q);
+    let red=0;for(let t=0;t<3;t++){await p.waitForTimeout(t?280:400);red=Math.max(red,await p.evaluate(q=>{const [W]=__ash.WH(),{CS,camX,camY}=__ash.cam(),cv=document.getElementById('cv'),c=cv.getContext('2d'),k=cv.width/cv.clientWidth,X=(q%W)*CS-camX,Y=((q/W)|0)*CS-camY;
+      const d=c.getImageData(Math.round(X*k),Math.round(Y*k),Math.round(CS*k),Math.round(CS*k)).data;let n=0;for(let i=0;i<d.length;i+=4)if(d[i]>150&&d[i+1]<90&&d[i+2]<80)n++;return n},q))}
+    ok(st.dlg&&red>20,'ловушка: наступил, успел, «Обойти» — ловушка видна на полу',`окно ${st.dlg}, клетка seen=${st.seen}, красных точек ${red}`);await done(p,'ловушка после «Обойти»')}
 
   // 32b. Найденная ловушка видна на карте, даже если её клетка в полутени (герой на неё не наступал) — и после «Обойти»
   {const p=await fresh();const q=await p.evaluate(()=>{const S=__ash.S();startRaid();S.dun='swamp';enterFloor(1);['load','dlg'].forEach(i=>document.getElementById(i).hidden=true);const [W]=__ash.WH();
