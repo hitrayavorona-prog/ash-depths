@@ -206,6 +206,15 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       setBiome('crypt');return bad});
     ok(!r.length,'предметы: все рисуются во всех биомах',r.slice(0,5).join('; '));await done(p,'предметы')}
 
+  // 24. Вышел из подземелья в долину — этот вход затянут до конца вылазки, остальные открыты
+  {const p=await fresh();const r=await p.evaluate(()=>{const S=__ash.S();startRaid();['load','dlg'].forEach(i=>document.getElementById(i).hidden=true);
+      const dens=S.obj.map((o,i)=>o&&o.k==='den'?i:-1).filter(i=>i>=0),n=dens[0];enterDen(n,1);['load','dlg'].forEach(i=>document.getElementById(i).hidden=true);
+      backToSurf();['load','dlg'].forEach(i=>document.getElementById(i).hidden=true);const T=__ash.S(),sealed=!!T.obj[n].sealed,others=dens.slice(1).every(i=>!T.obj[i].sealed);
+      denMenu(n);const txt=document.getElementById('dB').textContent,btn=[...document.querySelectorAll('#dK button')].map(b=>b.textContent).join('|');document.getElementById('dlg').hidden=true;
+      denMenu(dens[1]);const btn2=[...document.querySelectorAll('#dK button')].map(b=>b.textContent).join('|');document.getElementById('dlg').hidden=true;
+      return {sealed,others,txt:/Пелена/.test(txt),noEnter:!/Спуститься/.test(btn),open2:/Спуститься/.test(btn2),surf:!!T.surf}});
+    ok(r.sealed&&r.others&&r.txt&&r.noEnter&&r.open2&&r.surf,'долина: покинутый вход затянут, другие открыты',JSON.stringify(r));await done(p,'покинутый вход')}
+
   await b.close();
   console.log(fails?`\nПровалено проверок: ${fails}`:'\nВсе проверки вылазки пройдены');process.exit(fails?1:0);
 })();
