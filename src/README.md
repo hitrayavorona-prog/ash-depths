@@ -9,6 +9,7 @@ node build.js --check  # только проверить, что index.html со
 
 Правим только файлы в `src/`. `index.html` руками не трогаем: следующая сборка его перезапишет.
 Тесты (`tests/raid.js`, `tests/smoke.js`) сами запускают сборку перед проверкой.
+Бот-симуляция экономики: `NODE_PATH=$(npm root -g) node tools/sim.js [прогонов] [вылазок] [base|mid|dive|push]` — читает собранный `index.html`.
 
 ## Как устроена сборка
 
