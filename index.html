@@ -2167,6 +2167,55 @@ function pxIcon(c,it,box){const sl=PXSL[it.type],h={[sl]:it},{B,O}=pxBuild(h,fal
   const Wd=c.canvas.width,bw=x1-x0+1,bh=y1-y0+1,cell=Math.min(Wd*.78/bw,Wd*.78/bh,Wd*.16),ox=(Wd-bw*cell)/2,oy=(Wd-bh*cell)/2;c.save();c.setTransform(1,0,0,1,0,0);
   const X=x=>Math.round(ox+(x-x0)*cell),Y=y=>Math.round(oy+(y-y0)*cell);
   for(let y=y0;y<=y1;y++){let x=x0;while(x<=x1){const col=out[y*PXW+x];if(!col){x++;continue}let e=x+1;while(e<=x1&&out[y*PXW+e]===col)e++;c.fillStyle=col;c.fillRect(X(x),Y(y),X(e)-X(x),Y(y+1)-Y(y));x=e}}c.restore()}
+/* ---------- пиксельные монстры: сетка 50×50 (та же плотность пикселей, что у героя), контур и объём ---------- */
+// пиксельный движок монстров: рисуем на сетке примитивами, потом контур и объём
+function pxGrid(w,h){const g={w,h,a:new Array(w*h).fill(null)};
+  g.p=(x,y,c)=>{x=Math.round(x);y=Math.round(y);if(x>=0&&y>=0&&x<w&&y<h)g.a[y*w+x]=c};
+  g.r=(x,y,ww,hh,c)=>{for(let j=0;j<hh;j++)for(let i=0;i<ww;i++)g.p(x+i,y+j,c)};
+  g.e=(cx,cy,rx,ry,c)=>{for(let y=Math.floor(cy-ry);y<=Math.ceil(cy+ry);y++)for(let x=Math.floor(cx-rx);x<=Math.ceil(cx+rx);x++){const dx=(x-cx)/(rx+.3),dy=(y-cy)/(ry+.3);if(dx*dx+dy*dy<=1)g.p(x,y,c)}};
+  g.l=(x0,y0,x1,y1,c,t=1)=>{const n=Math.max(Math.abs(x1-x0),Math.abs(y1-y0))||1;for(let i=0;i<=n;i++){const x=x0+(x1-x0)*i/n,y=y0+(y1-y0)*i/n;for(let a=0;a<t;a++)for(let b=0;b<t;b++)g.p(x+a-(t>>1),y+b-(t>>1),c)}};
+  g.g=(x,y)=>x>=0&&y>=0&&x<w&&y<h?g.a[y*w+x]:null;
+  return g}
+// объём: светлые пиксели сверху-слева, тёмные снизу-справа у края формы (по палитре [тёмный,основной,светлый])
+function pxShade(g,ramps){const b=g.a.slice();for(let y=0;y<g.h;y++)for(let x=0;x<g.w;x++){const c=b[y*g.w+x];if(!c)continue;const R=ramps[c];if(!R)continue;
+  const up=b[(y-1)*g.w+x],lf=x>0?b[y*g.w+x-1]:null,dn=y+1<g.h?b[(y+1)*g.w+x]:null,rt=x+1<g.w?b[y*g.w+x+1]:null;
+  if(y>0&&!up||!lf)g.a[y*g.w+x]=R[2];else if(!dn||!rt)g.a[y*g.w+x]=R[0]}}
+function pxOut(g,col='#140e12'){const b=g.a.slice();for(let y=0;y<g.h;y++)for(let x=0;x<g.w;x++){if(b[y*g.w+x])continue;for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const X=x+dx,Y=y+dy;if(X>=0&&Y>=0&&X<g.w&&Y<g.h&&b[Y*g.w+X]&&b[Y*g.w+X]!=='#ff4a3a'){g.a[y*g.w+x]=col;break}}}}
+function M_skel(G){const g=G(50,50),B='b',K='k',E='e',S='s',W='w',R='r';
+  // рёберная клетка — тёмная подложка, чтобы рёбра читались
+  g.e(25,24,5,5,K);
+  // череп
+  g.e(25,8,5,5,B);g.r(21,12,9,2,B);g.r(22,14,7,2,B);
+  g.r(21,8,3,3,K);g.r(27,8,3,3,K);g.p(22,9,E);g.p(28,9,E);g.p(22,8,'E');g.p(28,8,'E');g.p(25,11,K);g.p(24,12,K);
+  // ржавый шлем стража
+  g.e(25,5,6,4,'h');g.r(18,6,15,2,'h');g.r(24,3,2,8,'H');g.p(20,4,'r');g.p(30,5,'r');
+  for(let x=22;x<=28;x+=2)g.p(x,14,K);
+  // шея, ключицы, позвоночник
+  g.l(25,16,25,32,B,2);g.l(17,18,33,18,B,2);
+  for(const y of[20,23,26]){g.l(20,y,30,y,B);g.p(19,y+1,B);g.p(31,y+1,B)}
+  // таз
+  g.e(25,33,5,2,B);g.p(23,33,K);g.p(27,33,K);
+  // лоскут истлевшей ткани на поясе
+  g.r(21,34,9,2,'c');g.l(22,36,21,39,'c',2);g.l(28,36,29,38,'c',2);g.p(25,36,'c');g.p(25,37,'c');
+  // рука с мечом
+  g.l(17,19,15,26,B,2);g.l(15,26,14,31,B,2);g.r(13,31,3,2,B);
+  g.l(13,30,6,10,S,2);g.l(7,11,6,10,'S');g.l(11,31,17,30,W,2);g.p(14,33,W);g.p(14,34,'r');
+  // рука со щитом
+  g.l(33,19,35,26,B,2);g.l(35,26,36,30,B,2);
+  g.e(37,30,5,5,R);g.e(37,30,4,4,W);g.r(36,29,2,2,S);
+  // ноги
+  g.l(22,35,21,41,B,2);g.l(28,35,29,41,B,2);g.r(20,40,3,2,B);g.r(28,40,3,2,B);
+  g.l(21,42,21,46,B,2);g.l(29,42,29,46,B,2);g.r(18,47,4,2,B);g.r(29,47,4,2,B);
+  return g}
+const SKEL_PAL={h:['#3f3a38','#6a625c','#8f857c'],H:'#4f4844',E:'#ffb08a',c:['#4a1c1a','#6e2a26','#8a3a32'],b:['#8a8070','#cfc6b0','#efe8d6'],k:'#1d1519',e:'#ff4a3a',s:['#5a5f67','#aeb3ba','#e1e6ec'],S:'#e1e6ec',w:['#4a2f1a','#6b4a2e','#8a6440'],r:['#5c2f1a','#8a4a2a','#a8643c']};
+const PXMON={skel:[M_skel,SKEL_PAL]},pxMonC={};
+function pxMonGrid(id){if(pxMonC[id])return pxMonC[id];const[f,pal]=PXMON[id],g=f(pxGrid),ramps={};for(const k in pal)if(Array.isArray(pal[k]))ramps[k]=pal[k];
+  pxShade(g,ramps);for(let j=0;j<g.a.length;j++){const v=g.a[j];if(v&&pal[v]!==undefined)g.a[j]=Array.isArray(pal[v])?pal[v][1]:pal[v]}pxOut(g);return pxMonC[id]=g}
+// рисует в 100×100 единицах текущей трансформации, но по целым пикселям экрана — без размытия
+function pxMon(c,id){const g=pxMonGrid(id),m=c.getTransform(),u=100/g.w;c.save();c.setTransform(1,0,0,1,0,0);
+  c.fillStyle='rgba(0,0,0,.35)';c.beginPath();c.ellipse(m.e+m.a*50,m.f+m.d*95.5,m.a*u*8,m.d*u*1.6,0,0,7);c.fill();
+  const oy=98.5-g.h*u,X=x=>Math.round(m.e+m.a*x*u),Y=y=>Math.round(m.f+m.d*(oy+y*u));
+  for(let y=0;y<g.h;y++)for(let x=0;x<g.w;x++){const v=g.a[y*g.w+x];if(v){c.fillStyle=v;c.fillRect(X(x),Y(y),X(x+1)-X(x),Y(y+1)-Y(y))}}c.restore()}
 function pxDraw(c,h,back){const {B,O}=pxBuild(h,back);const items={weapon:h.weapon,shield:h.shield,helmet:h.helmet,armor:h.armor,boots:h.boots};const {out,glow}=pxOutline(B,O,items);
   const Wd=c.canvas.width;c.save();c.setTransform(1,0,0,1,0,0);const cell=Wd*.0198,ox=(Wd-PXW*cell)/2,oy=Wd*.985-PXH*cell;
   c.fillStyle='rgba(0,0,0,.35)';c.beginPath();c.ellipse(Wd/2,oy+46*cell,cell*8,cell*1.6,0,0,7);c.fill();
@@ -2422,6 +2471,7 @@ const ART={
     c.strokeStyle='#7fc4d6';c.lineWidth=3;c.beginPath();c.roundRect(12,12,76,76,8);c.stroke();
   }
 };
+for(const id in PXMON)ART[id]=c=>pxMon(c,id);
 const ov=o=>o.k==='den'?Math.max(0,ORDER.indexOf(o.b)):o.k==='relic'?Math.max(0,RID(o.id)):o.k==='lchest'?o.tier:o.k==='brazier'||o.k==='altar'?(o.used?1:0):o.k==='chest'?(o.mimic?1:0):o.k==='trap'?['spikes','darts','rocks'].indexOf(o.kind):0;
 function badge(m,X,Y){const z=danger(m,true),r=Math.max(5,CS*.14),x=X+r+2,y=Y+r+2;
   ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fillStyle=z.lv[1];ctx.fill();ctx.lineWidth=1.5;ctx.strokeStyle='rgba(0,0,0,.75)';ctx.stroke();
