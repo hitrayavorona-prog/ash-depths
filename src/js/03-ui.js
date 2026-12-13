@@ -2,7 +2,9 @@
 let LOG=[];
 function say(t){const m=$('#msg');m.textContent=t;m.scrollTop=0;if(t&&LOG[0]!==t){LOG.unshift(t);if(LOG.length>30)LOG.length=30}}
 $('#msgW').onclick=journal;$('#msgW').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();journal()}};
-function journal(){if(!inRaid()||busy())return;dialog(Lx('Журнал событий'),LOG.length?`<ul class="jl">${LOG.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:Lx('<p>Пока ничего не случилось.</p>'),[[Lx('Закрыть')]])}
+// запись в журнал с цветом (без строки внизу экрана): заказы и другие всплывающие события
+function logNote(t,c){LOG.unshift({t,c});if(LOG.length>30)LOG.length=30}
+function journal(){if(!inRaid()||busy())return;dialog(Lx('Журнал событий'),LOG.length?`<ul class="jl">${LOG.map(t=>typeof t==='string'?`<li>${esc(t)}</li>`:`<li style="color:${t.c}">${esc(t.t)}</li>`).join('')}</ul>`:Lx('<p>Пока ничего не случилось.</p>'),[[Lx('Закрыть')]])}
 function esc(t){return String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 /* ---------- итоги вылазки ---------- */
 function raidSum(ok,d){

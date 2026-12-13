@@ -508,6 +508,13 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     ok(r.share>.2&&r.share<.4&&r.unq,'двуручное: около трети найденного оружия, уникальное — одноручное');ok(/ดาบ/.test(r.thai)&&r.thai.indexOf('สองมือ')>=0,'двуручное: тайское название');
     await done(p,'двуручное оружие')}
 
+  // 30q. Журнал: продвижение заказа (всплывающая строка над картой) записывается в журнал своим цветом
+  {const p=await fresh({mf:1});const r=await p.evaluate(()=>{const A=__ash,S=A.S(),o=S.home;startRaid();S.dun='crypt';A.enterFloor(1);['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);
+      o.orders=[{k:'kill',id:'bat',need:3,prog:0,exp:o.raids+4,rw:{g:10,m:{}}},{k:'nopot',need:5,prog:0,exp:o.raids+4,rw:{g:10,m:{}}}];const bat=A.MON().find(x=>x.id==='bat');
+      oqKill(Object.assign({},bat),false);oqPot();journal();const li=[...document.querySelectorAll('#dB .jl li')];
+      return {txt:li.map(x=>x.textContent).join(' | '),col:li.some(x=>x.style.color)}});
+    ok(/Заказ:/.test(r.txt)&&/сорван/.test(r.txt)&&r.col,'журнал: заказы попадают в журнал цветной строкой',JSON.stringify(r));await done(p,'журнал заказов')}
+
   // 31. Бой на карте («тап»): удар не чаще скорости оружия; далёкий враг — герой идёт к нему; смерть на карте ведёт домой
   {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const S=__ash.S();startRaid();S.dun='crypt';enterFloor(2);const [W,H]=__ash.WH();['load','dlg'].forEach(i=>document.getElementById(i).hidden=true);
       for(let i=0;i<W*H;i++){const o=S.obj[i];if(o&&o.k==='mon')S.obj[i]=null}S.chasers=[];
