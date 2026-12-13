@@ -266,6 +266,8 @@ button .i{margin-right:6px;vertical-align:-.22em}.skills button .i{display:block
 .hint{font-size:14px;color:var(--dim);margin:0 0 18px}
 #homeBody h2{font:700 19px Cinzel,'Noto Serif Thai',Georgia,serif;margin:20px 0 8px}
 .row{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid #29242d}
+button.row{width:100%;background:none;border:0;border-top:1px solid #29242d;border-radius:0;text-align:left;color:inherit;font:inherit;min-height:0}button.row:active{background:#ffffff08}
+button.row>div{flex:1}.row .chev{font-size:26px;color:#8a7350;padding:0 4px}
 .row>div{flex:1}.row small{display:block;color:var(--dim);font-size:14px}
 .row button{min-height:40px;padding:0 12px;font-size:14px}
 .empty{color:var(--dim);font-size:15px;padding:6px 0}
@@ -360,6 +362,8 @@ Object.assign(TH_DICT,{"−1 еда": "−1 อาหาร", "без еды": "
 Object.assign(TH_DICT,{"<b class=\"hl\">Ур. {0}</b>": "<b class=\"hl\">เลเวล {0}</b>", "здоровье {0}/{1}": "พลังชีวิต {0}/{1}", "рекорд: {0}-й этаж": "สถิติ: ชั้นที่ {0}", "Трофеи": "ถ้วยรางวัล", "Отдых": "พักผ่อน", "<p class=\"hint\">Тёплый костёр, тишина и пара минут, чтобы перевести дух.</p>": "<p class=\"hint\">กองไฟอุ่น ๆ ความเงียบ และเวลาสักครู่ให้ได้พักหายใจ</p>", "<h2>Язык</h2>": "<h2>ภาษา</h2>", "Главное меню": "เมนูหลัก", "Русский": "Русский"});
 Object.assign(TH_DICT,{"Арсенал":"อุปกรณ์"});
 Object.assign(TH_DICT,{"Действует сейчас":"มีผลอยู่ตอนนี้"});
+Object.assign(TH_DICT,{"очень быстрый": "เร็วมาก", "быстрый": "เร็ว", "как ты": "เท่ากับเจ้า", "медленный — можно убежать": "ช้า — หนีได้", "не двигается": "ไม่เคลื่อนที่", "не отстаёт": "ไม่ยอมลดละ", "упорный": "ดื้อรั้น", "быстро теряет след": "หลงร่องรอยง่าย", "осторожный: часто держится в стороне": "ระวังตัว: มักอยู่ห่าง ๆ", "иногда не нападает первым": "บางครั้งไม่โจมตีก่อน", "нападает сразу": "โจมตีทันที", "Повержено": "สังหารแล้ว", "Встречается": "พบได้ที่", "этажи {0}–{1}": "ชั้น {0}–{1}", "с {0}-го этажа": "ตั้งแต่ชั้น {0}", "Здоровье": "พลังชีวิต", "Урон": "ความเสียหาย", "Броня": "เกราะ", "Скорость": "ความเร็ว", "В погоне": "การไล่ล่า", "Нрав": "นิสัย", "Добыча": "ของที่ได้", "{0}–{1} зол. · опыт {2}": "{0}–{1} ทอง · ค่าประสบการณ์ {2}", "Цифры для {0}-го этажа: чем глубже, тем сильнее.": "ตัวเลขสำหรับชั้นที่ {0}: ยิ่งลึกยิ่งแข็งแกร่ง", "Закрыть": "ปิด"});
+Object.assign(TH_DICT,{"<canvas class=\"ic\" width=\"88\" height=\"88\" data-mon=\"{0}\"></canvas><div><b>{1}</b> <span style=\"color:var(--dim)\">· повержено: {2}</span><small>{3}</small></div>":"<canvas class=\"ic\" width=\"88\" height=\"88\" data-mon=\"{0}\"></canvas><div><b>{1}</b> <span style=\"color:var(--dim)\">· ล้มได้: {2}</span><small>{3}</small></div>"});
 const Lx=s=>LANG==='th'&&typeof s==='string'&&TH_DICT[s]!=null?TH_DICT[s]:s;
 function Lt(q,...v){if(LANG==='th'){const k=q.map((s,i)=>i?'{'+(i-1)+'}'+s:s).join('');const r=TH_DICT[k];if(r!=null)return r.replace(/\{(\d+)\}/g,(m,i)=>v[+i])}let o=q[0];for(let i=0;i<v.length;i++)o+=v[i]+q[i+1];return o}
 </script>
@@ -1440,6 +1444,17 @@ function troName(t){const b=(MON.find(x=>x.id===t.id)||{}).name||'';return t.lg?
 function troStory(t){const bn=BIOMES[t.bio]?BIOMES[t.bio].name:'',d=new Date(t.ts).toLocaleDateString(LANG==='th'?'th-TH':'ru-RU'),rw=plural(t.r,Lx('раунд'),Lx('раунда'),Lx('раундов'));
   const fight=t.hp<=20?Lt`Бой длился ${t.r} ${rw} и едва не стал последним: ты ушёл, истекая кровью (${t.hp}% здоровья).`:t.r<=3?Lt`Быстрая расправа: всего ${t.r} ${rw}, и враг пал.`:t.hp>=70?Lt`Уверенная победа за ${t.r} ${rw}: враг так и не сумел тебя всерьёз ранить.`:Lt`Долгая схватка в ${t.r} ${rw}; ты устоял с ${t.hp}% здоровья.`;
   return Lt`${bn}, ${t.f}-й этаж · ${d}. ${fight} ${LORE[t.id]||''}`}
+function bestiaryCard(id){const b=MON.find(m=>m.id===id);if(!b)return;const o=S.home,K=o.kc||{},f=Math.max(b.from,Math.min(b.to||99,o.best||1)),m=mkMon(b,f);
+  const spdW=b.speed>=1.5?Lx('очень быстрый'):b.speed>=1.2?Lx('быстрый'):b.speed>=.9?Lx('как ты'):b.speed>0?Lx('медленный — можно убежать'):Lx('не двигается');
+  const perW=b.persist>=.95?Lx('не отстаёт'):b.persist>=.85?Lx('упорный'):Lx('быстро теряет след');
+  const nrW=b.coward>=.4?Lx('осторожный: часто держится в стороне'):b.coward>=.2?Lx('иногда не нападает первым'):Lx('нападает сразу');
+  dialog(b.name,`<canvas id="bstc" width="200" height="200" style="width:120px;height:120px;display:block;margin:0 auto 8px;image-rendering:pixelated"></canvas><p class="lore" style="text-align:center">${LORE[id]||''}</p>`
+   +`<dl class="sheet"><dt>${Lx('Повержено')}</dt><dd>${K[id]||0}</dd><dt>${Lx('Встречается')}</dt><dd>${b.to?Lt`этажи ${b.from}–${b.to}`:Lt`с ${b.from}-го этажа`}</dd>`
+   +`<dt>${Lx('Здоровье')}</dt><dd>${m.max}</dd><dt>${Lx('Урон')}</dt><dd>${m.min}–${m.mx}</dd><dt>${Lx('Броня')}</dt><dd>${m.def}</dd>`
+   +`<dt>${Lx('Скорость')}</dt><dd>${spdW}</dd><dt>${Lx('В погоне')}</dt><dd>${perW}</dd><dt>${Lx('Нрав')}</dt><dd>${nrW}</dd>`
+   +`<dt>${Lx('Добыча')}</dt><dd>${Lt`${b.gold[0]*f}–${b.gold[1]*f} зол. · опыт ${m.xp}`}</dd></dl>`
+   +`<p class="hint" style="text-align:center;margin:0">${Lt`Цифры для ${f}-го этажа: чем глубже, тем сильнее.`}</p>`,[[Lx('Закрыть')]]);
+  troIcon($('#bstc'),id,0,1)}
 function troIcon(cv,id,lg,small){const c=cv.getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,cv.width,cv.height);c.scale(cv.width/100,cv.height/100);
   if(!small){c.beginPath();c.moveTo(50,6);c.quadraticCurveTo(90,8,92,40);c.quadraticCurveTo(90,80,50,96);c.quadraticCurveTo(10,80,8,40);c.quadraticCurveTo(10,8,50,6);c.fillStyle=grad(c,0,6,0,96,'#6b4a2e','#3a2614');c.fill();const hl=bl('hall');if(hl){c.strokeStyle=['','#b0763a','#c9ced6','#ffd36a'][hl];c.lineWidth=7;c.stroke()}c.strokeStyle=lg?'#ffd36a':'#a3262a';c.lineWidth=3;c.stroke();
     c.strokeStyle='rgba(0,0,0,.25)';c.lineWidth=1.5;for(const y of[30,52,74]){c.beginPath();c.moveTo(16,y);c.lineTo(84,y+2);c.stroke()}}
@@ -1517,7 +1532,7 @@ function renderHome(){
   }else if(tab==='trophy'){const T=(o.tro||[]).map((t,i)=>[t,i]).reverse(),K=o.kc||{};
     html=back(Lx('Зал трофеев'))+Lx('<p class="hint">Здесь висят головы Стражей и Легенд, которых ты одолел и донёс до убежища. Погибнешь с головой в рюкзаке — она останется в глубинах.</p>')
     +Lx('<h2>Головы</h2>')+(T.length?T.map(([t,i])=>Lt`<div class="row tro"><canvas class="ic" width="120" height="120" data-tro="${i}" style="width:64px;height:64px;border-color:${t.lg?'#ffd36a':'#ff4a3d'}"></canvas><div><b style="color:${t.lg?'#ffd36a':'#ff8a7a'}">${troName(t)}</b><small>${troStory(t)}</small></div></div>`).join(''):Lx('<div class="empty">Стены пусты. Победи Стража глубин или Легенду и вернись живым.</div>'))
-    +Lx('<h2>Бестиарий</h2>')+MON.filter(m=>K[m.id]).map(m=>Lt`<div class="row"><canvas class="ic" width="88" height="88" data-mon="${m.id}"></canvas><div><b>${m.name}</b> <span style="color:var(--dim)">· повержено: ${K[m.id]}</span><small>${LORE[m.id]||''}</small></div></div>`).join('')+(MON.some(m=>!K[m.id])?Lt`<div class="row"><canvas class="ic" width="88" height="88" data-mon="?"></canvas><div><b style="color:var(--dim)">Неизвестные твари: ${MON.filter(m=>!K[m.id]).length}</b><small>Победи их, чтобы узнать больше.</small></div></div>`:'');
+    +Lx('<h2>Бестиарий</h2>')+MON.filter(m=>K[m.id]).map(m=>`<button class="row bst" data-bst="${m.id}">`+Lt`<canvas class="ic" width="88" height="88" data-mon="${m.id}"></canvas><div><b>${m.name}</b> <span style="color:var(--dim)">· повержено: ${K[m.id]}</span><small>${LORE[m.id]||''}</small></div>`+`<span class="chev">›</span></button>`).join('')+(MON.some(m=>!K[m.id])?Lt`<div class="row"><canvas class="ic" width="88" height="88" data-mon="?"></canvas><div><b style="color:var(--dim)">Неизвестные твари: ${MON.filter(m=>!K[m.id]).length}</b><small>Победи их, чтобы узнать больше.</small></div></div>`:'');
   }else if(tab==='rest'){
     html=back(Lx('Отдых'))+Lx('<p class="hint">Тёплый костёр, тишина и пара минут, чтобы перевести дух.</p>')
     +Lx('<h2>Язык</h2>')+`<div class="lrow">${[['ru','Русский'],['th','ภาษาไทย']].map(([k,n])=>`<button data-lng="${k}" class="${LANG===k?'main':''}">${n}</button>`).join('')}</div>`
@@ -1541,6 +1556,7 @@ $('#home').addEventListener('click',e=>{
   if(t.id==='go')return raidMenu();
   if(d.depart)return depart();
   if(d.hero){tab='gear';renderHome();$('#home').scrollTop=0;return}
+  if(d.bst)return bestiaryCard(d.bst);
   if(d.lng){if(d.lng!==LANG){try{save();localStorage.setItem('ashdepths_lang',d.lng)}catch(x){}location.reload()}return}
   if(d.rules)return rulesDlg();
   if(d.title){tab='hub';renderHome();return title()}
