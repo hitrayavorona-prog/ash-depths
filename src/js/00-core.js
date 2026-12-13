@@ -58,7 +58,9 @@ const sufOk=(type,i)=>{const k=SUF[i][1];return k!=='blk'||type==='s'};
 function epicName(it){if(Math.random()<.5){const ni=R(0,EN.length-1),ai=R(0,EA.length-1),n=EN[ni];it.ep=['a',ai,ni];return `«${EA[ai][n[1]]} ${n[0]}»`}const bi=R(0,EB.length-1),gi=R(0,EG.length-1);it.ep=['b',bi,gi];return `«${EB[bi]} ${EG[gi]}»`}
 const SLOTS=[['weapon','w',Lx('Оружие'),Lx('кулаки')],['shield','s',Lx('Щит'),Lx('нет')],['helmet','h',Lx('Шлем'),Lx('нет')],['armor','a',Lx('Доспех'),Lx('льняная рубаха')],['boots','b',Lx('Обувь'),Lx('босиком')]];
 const slotOf=t=>SLOTS.find(x=>x[1]===t)[0];
-const baseNameRu=it=>{const n=NN[it.type][it.v||0][it.nm||0];return `${matF(MATS[it.t||0][it.m||0],n[1])} ${n[0]}`};
+// двуручные варианты оружия (it.th): меч, топор, булава
+const NN2=[[['двуручный меч',0],['эспадон',0],['фламберг',0]],[['двуручный топор',0],['бердыш',0],['большая секира',1]],[['боевой молот',0],['двуручная палица',1],['кувалда',1]]];
+const baseNameRu=it=>{const n=(it.type==='w'&&it.th?NN2:NN[it.type])[it.v||0][it.nm||0];return `${matF(MATS[it.t||0][it.m||0],n[1])} ${n[0]}`};
 const TH_NN={w:[['ดาบ','ดาบยาว','ดาบใหญ่'],['ขวาน','ขวานศึก','ขวานผ่า'],['กระบอง','ตะบอง','กระบองครีบ']],
  a:[['เกราะอก','ชุดเกราะเหล็ก','เกราะหน้าอก'],['เสื้อเกราะโซ่','เกราะโซ่ยาว','เกราะแผ่นหมุด'],['ชุดเกราะ','เกราะกระดอง','เกราะหนา']],
  h:[['หมวกเหล็ก','หมวกอาร์เมต','หมวกบาสซิเน็ต'],['หมวกยอดแหลม','หมวกเยริโค','หมวกปีกกว้าง'],['หมวกครึ่งหัว','หมวกคาเปลลีน','หมวกกะโหลก']],
@@ -70,7 +72,8 @@ const TH_EA=['ของแม่ม่าย','สุดท้าย','ไร้
 const TH_EN=['เสียงร่ำไห้','เสียงเรียก','เสียงกระซิบ','คำปฏิญาณ','รุ่งอรุณ','เขี้ยว','บทเพลง','คำสาบาน','ราตรี','โทสะ','ความโศก','เหล็กไน','เปลวเพลิง','ดวงตา','หัวใจ','ธงรบ'];
 const TH_EB=['หายนะ','น้ำตา','คำสาบาน','ความพิโรธ','เงา','คำสาป','กำมือ','ฝีเท้า','ทัณฑ์','ความทรงจำ'],TH_EG=['ราชันย์','คนตาย','เหว','เถ้าถ่าน','ห้วงลึก','อีกา','ภาคี','ผู้ล่วงลับ','เหมันต์','คนนอกรีต'];
 const TH_UNQ={w:['«เขี้ยวเถ้าถ่าน»','«เหล็กไนแห่งความมืด»','«ข้อโต้แย้งสุดท้าย»'],a:['«หนังผู้พิทักษ์»','«ผ้าห่อศพเถ้าถ่าน»','«เกราะอกผู้ทรยศ»'],h:['«มงกุฎถ่านเพลิง»','«สายตาคนตาย»','«หมวกไร้หน้า»'],s:['«กำแพงแห่งภาคี»','«ปราการสุดท้าย»','«ดวงตาพายุ»'],b:['«ฝีเท้าเงา»','«บูทผู้หลบหนี»','«เส้นทางถ่านเพลิง»']};
-const thBase=it=>{const r=TH_NN[it.type]&&TH_NN[it.type][it.v||0];return (r?r[it.nm||0]:'?')+(TH_MATS[it.t||0]||TH_MATS[0])[it.m||0]};
+const TH_NN2=[['ดาบสองมือ','ดาบเอสปาดอน','ดาบฟลัมแบร์ก'],['ขวานสองมือ','ขวานด้ามยาว','ขวานศึกใหญ่'],['ค้อนศึก','กระบองสองมือ','ค้อนปอนด์']];
+const thBase=it=>{const r=it.type==='w'&&it.th?TH_NN2[it.v||0]:TH_NN[it.type]&&TH_NN[it.type][it.v||0];return (r?r[it.nm||0]:'?')+(TH_MATS[it.t||0]||TH_MATS[0])[it.m||0]};
 function epicParts(it){if(it.ep)return it.ep;const n=String(it.nr||it.name||'').replace(/[«»]/g,''),i=n.indexOf(' '),a=n.slice(0,i),b=n.slice(i+1);
   if(EB.includes(a)&&EG.includes(b))return it.ep=['b',EB.indexOf(a),EG.indexOf(b)];const ea=EA.findIndex(f=>f.includes(a)),en=EN.findIndex(e=>e[0]===b);if(ea>=0&&en>=0)return it.ep=['a',ea,en];return null}
 function thName(it){if(it.r===3)return (TH_UNQ[it.type]||[])[it.v||0];if(it.r===2){const e=epicParts(it);if(!e)return null;return e[0]==='b'?`«${TH_EB[e[1]]}แห่ง${TH_EG[e[2]]}»`:`«${TH_EN[e[2]]}${TH_EA[e[1]]}»`}
@@ -90,6 +93,10 @@ function makeItem(type,t,r,v=R(0,2),p=t){
   if(r===2){it.lore=R(0,EL.length-1)}
   it.name=r===3?UNQ[type][v]:r===2?epicName(it):r===1?baseNameRu(it)+' '+SUF[it.sf][0]:baseNameRu(it);it.nr=it.name;it.nv=1;it.id=newId();return locItem(it);
 }
+// сделать оружие двуручным: урон ×1,35, своё название (уникальные остаются одноручными)
+const TH_K=1.35;
+function twoHand(it){if(!it||it.type!=='w'||it.th||it.r===3)return it;it.th=1;it.atk=Math.max(1,Math.round(it.atk*TH_K));
+  if(it.r!==2){it.nr=it.r===1?baseNameRu(it)+' '+SUF[it.sf][0]:baseNameRu(it);it.name=it.nr}return locItem(it)}
 function renItem(it){if(!it||it.nv)return it;it.nv=1;if(it.s===undefined)it.s=R(0,9999);if(it.r===1){let i;do{i=R(12,14)}while(0);it.sf=i;it.name=baseNameRu(it)+' '+SUF[i][0];it.nr=it.name}else if(it.r===2){it.lore=R(0,EL.length-1);it.name=epicName(it);it.nr=it.name}return it}
 const newId=()=>Date.now().toString(36).slice(-5)+Math.random().toString(36).slice(2,6);
 function migItem(it){if(it&&!it.id)it.id=newId();if(!it||it.t!==undefined)return it;const i=it.type==='w'?WPN.indexOf(it.name):ARM.indexOf(it.name);it.t=Math.max(0,i);it.v=it.name==='Кольчуга'?1:0;if(it.def!==undefined){it.arm=it.def*3;delete it.def}return it}

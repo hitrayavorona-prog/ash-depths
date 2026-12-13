@@ -121,7 +121,9 @@ function backToSurf(){const sv=S.sv;if(!sv)return extract();setDims(VW,VH);
   let p=sv.n;for(const[dx,dy]of D4){const q=sv.n+dy*W+dx;if(!S.t[q]&&!S.obj[q]){p=q;break}}S.px=p%W;S.py=(p/W)|0;S.hx=S.px+.5;S.hy=S.py+.5;
   setBiome('meadow');reveal(S.px,S.py);ax=S.px;ay=S.py;snap=true;save();hud();loading(Lx('Тихая долина'),{k:S.bag&&S.bag.heads&&S.bag.heads.length?'upboss':'up',id:S.bag&&S.bag.heads&&S.bag.heads.length?S.bag.heads[S.bag.heads.length-1].id:0});say(Lx('Ты выбрался обратно в Тихую долину. Добыча всё ещё при тебе — донеси её до путевого камня.')+' '+Lx('За спиной Пелена затянула вход: в это подземелье до конца вылазки уже не вернуться.'))}
 function wayMenu(){dialog(Lx('Путевой камень'),Lt`<p>Огонь в руне связан с твоим костром. Коснёшься — и Пелена вернёт тебя в убежище вместе с добычей: <span class="bag">${bagTxt()}</span>.</p>`,[[Lx('В убежище'),extract],[Lx('Остаться'),()=>say(Lx('Путевой камень видно издалека — вернёшься, когда захочешь.'))]])}
-function newRun(){S={mode:'home',hero:newHero(),home:newHome()};S.hero.hp=maxHp();save();showHome()}
+// новая игра: на складе простое оружие разных стилей — игрок сам выбирает, с чем идти (классов нет, сменить можно всегда)
+const startKit=()=>{const w=makeItem('w',0,0,0),m=makeItem('w',0,0,2);w.atk=m.atk=3;w.nm=m.nm=0;w.nr=w.name=baseNameRu(w);locItem(w);return [w,makeItem('s',0,0),twoHand(m)]}; // урон 3 и 4 (двуручное)
+function newRun(){S={mode:'home',hero:newHero(),home:newHome()};S.home.stash=startKit();S.hero.hp=maxHp();save();showHome()}
 const MAPK=['rs','ret','bf','mood','deepN','t','dec','fog','biome','b0','torch','sealed','seen','obj','px','py','ex','ey','ox','oy','floor','bag','chasers','picks','cd','bl','relics','pcdT','pcdR','surf','sv','dun','maxF','ins','insD','insW','oq'];
 const info=m=>MON.find(x=>x.id===m.id)||MON[0];
 const spd=m=>info(m).speed+(m.spd||0);

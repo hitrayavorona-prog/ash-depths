@@ -478,6 +478,36 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     ok(r['Надеть'].worn&&r['Надеть'].wore&&r['В рюкзак'].stash===1&&!r['В рюкзак'].wore,'итоги: надетое в вылазке показано отдельно, взятое в рюкзак — на складе',JSON.stringify(r));
     ok(r.sd===1,'итоги: выход из подземелья сам находит вещь, надетую по дороге');await done(p,'итоги: надетое')}
 
+  // 30p. Двуручное оружие: стартовый склад, правило рук (щит и двуручное вместе не носятся), сравнение, добыча, названия
+  {const p=await fresh();const r=await p.evaluate(async()=>{const A=__ash,S=A.S(),h=S.hero,o=S.home,[W]=A.WH(),out={};
+      newRun();const S2=A.S(),h2=S2.hero,o2=S2.home;out.kit=o2.stash.map(x=>x.type+(x.th?'2':'')+':'+(x.atk||0)).join(',');out.kitName=o2.stash[2].name;
+      const pull=k=>o2.stash.splice(o2.stash.findIndex(k),1)[0];
+      wear(pull(x=>x.type==='w'&&!x.th),x=>o2.stash.push(x));wear(pull(x=>x.type==='s'),x=>o2.stash.push(x));
+      out.betterTH=A.better(o2.stash.find(x=>x.th),h2.weapon);
+      wear(pull(x=>x.th),x=>o2.stash.push(x));out.thOn=[!!(h2.weapon&&h2.weapon.th),h2.shield===null,o2.stash.length];
+      out.wk=A.wKind();
+      wear(pull(x=>x.type==='s'),x=>o2.stash.push(x));out.shOn=[h2.weapon===null,!!h2.shield,o2.stash.some(x=>x.th)];
+      // в вылазке: рюкзак полон, щит надет — двуручное из рюкзака не надеть
+      h2.weapon=null;startRaid();S2.dun='crypt';A.enterFloor(1);['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);
+      const th=twoHand(A.makeItem('w',1,0,1));S2.bag.items=[th];while(A.bagCap()>S2.bag.items.length)S2.bag.items.push(A.makeItem('h',0,0));h2.weapon=A.makeItem('w',1,0,0);
+      itemCard('b:0');[...document.querySelectorAll('#dK button')].find(b=>b.textContent==='Надеть').click();out.full=[h2.weapon!==th,!!h2.shield];
+      // с земли при полном рюкзаке: щит и старое оружие ложатся рядом
+      const P=S2.py*W+S2.px;let q=-1;for(const d of [1,-1,W,-W])if(!S2.t[P+d]&&!S2.obj[P+d]){q=P+d;break}
+      const th2=twoHand(A.makeItem('w',1,0,2));S2.obj[q]={k:'loot',L:{t:'gear',it:th2}};take(q,S2.obj[q]);
+      await new Promise(f=>setTimeout(f,30));[...document.querySelectorAll('#dK button')].find(b=>b.textContent==='Надеть').click();
+      out.ground=[h2.weapon===th2,!h2.shield,S2.obj.filter(x=>x&&x.k==='loot').length];
+      // добыча: около трети оружия двуручное, у него свои названия; уникальное не бывает двуручным
+      let n=0,t=0,names=new Set();for(let i=0;i<600;i++){const it=rollItem();if(it.type!=='w')continue;n++;if(it.th){t++;names.add(it.nr.split(' ').slice(-2).join(' '))}}out.share=t/n;out.names=[...names].slice(0,6);
+      out.unq=!twoHand(A.makeItem('w',1,3,0)).th;
+      const tw=A.makeItem('w',2,0,0);tw.nm=0;twoHand(tw);out.thai=A.thBase(tw);return out});
+    ok(r.kit==='w:3,s:0,w2:4'&&/боевой молот/.test(r.kitName),'двуручное: в новой игре на складе меч, щит и двуручный молот (урон 3 и 4)',JSON.stringify(r));
+    ok(r.thOn[0]&&r.thOn[1]&&r.thOn[2]===2&&r.shOn[0]&&r.shOn[1]&&r.shOn[2],'двуручное: надел — щит ушёл на склад; надел щит — двуручное ушло на склад');
+    ok(r.betterTH===false,'двуручное: сравнение учитывает потерю щита');ok(r.wk==='mace','двуручный молот качает владение булавой');
+    ok(r.full[0]&&r.full[1],'двуручное: при полном рюкзаке из рюкзака не надеть — некуда убрать щит');
+    ok(r.ground[0]&&r.ground[1]&&r.ground[2]>=2,'двуручное: с земли при полном рюкзаке щит и старое оружие ложатся рядом');
+    ok(r.share>.2&&r.share<.4&&r.unq,'двуручное: около трети найденного оружия, уникальное — одноручное');ok(/ดาบ/.test(r.thai)&&r.thai.indexOf('สองมือ')>=0,'двуручное: тайское название');
+    await done(p,'двуручное оружие')}
+
   // 31. Бой на карте («тап»): удар не чаще скорости оружия; далёкий враг — герой идёт к нему; смерть на карте ведёт домой
   {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const S=__ash.S();startRaid();S.dun='crypt';enterFloor(2);const [W,H]=__ash.WH();['load','dlg'].forEach(i=>document.getElementById(i).hidden=true);
       for(let i=0;i<W*H;i++){const o=S.obj[i];if(o&&o.k==='mon')S.obj[i]=null}S.chasers=[];

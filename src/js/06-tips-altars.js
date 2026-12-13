@@ -105,12 +105,13 @@ const itemPow=f=>Math.floor((f-1)/2)+R(0,1);
 function rollItem(force,boost,minB){
   const f=S.floor,p=itemPow(f);
   const rar=force!==undefined?force:rollRar(f,boost,minB);
-  return makeItem(pick(['w','w','a','a','h','s','b']),Math.min(6,p),rar,R(0,2),p);
+  const it=makeItem(pick(['w','w','a','a','h','s','b']),Math.min(6,p),rar,R(0,2),p);
+  return it.type==='w'&&Math.random()<.3?twoHand(it):it; // треть оружия — двуручное
 }
 function gear(force){
   const h=H_(),it=rollItem(force),rar=it.r||0;
   const slot=slotOf(it.type),rn=rar?` [${RAR[rar].n}]`:'';
-  if(better(it,h[slot])){const old=maxHp();if(h[slot])S.bag.items.push(h[slot]);h[slot]=it;h.hp+=Math.max(0,maxHp()-old);return Lt`Ты надел: ${it.name}${rn} (${itemTxt(it)}).`}
+  if(better(it,h[slot])){wear(it,x=>S.bag.items.push(x));return Lt`Ты надел: ${it.name}${rn} (${itemTxt(it)}).`}
   S.bag.items.push(it);return Lt`${it.name}${rn} убрано в рюкзак (${itemTxt(it)}).`;
 }
 // привал у лестницы: паёк из рюкзака лечит половину здоровья. Нельзя во время погони. Паёк — выбор: съесть сейчас или донести домой (старт вылазки, врата)

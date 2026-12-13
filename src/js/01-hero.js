@@ -39,7 +39,14 @@ const score=it=>(it.atk||0)*3+(it.arm||0)*2+(it.hp||0)/2+(it.blk||0)/2+(it.flee|
 const itemVal=it=>Math.round(score(it)*1.7*(RAR[it.r||0].v/RAR[it.r||0].k));
 const itemName=it=>`<span style="color:${setOf(it)?SETS[it.sf].c:RAR[it.r||0].c}">${it.name}${it.up?' +'+it.up:''}</span>`;
 const itemTxt=it=>[it.r>=2?baseName(it).toLowerCase():'',it.r?RAR[it.r].n:'',it.atk?Lt`урон +${it.atk}`:'',it.arm?Lt`броня ${it.arm}`:'',it.hp?Lt`здоровье +${it.hp}`:'',it.blk?Lt`блок ${it.blk}%`:'',it.flee?Lt`побег +${it.flee}%`:''].filter(Boolean).join(' · ');
-const better=(a,b)=>!b||score(a)>score(b);
+// двуручное оружие (it.th) занимает обе руки: со щитом не носится. Сравнение учитывает, что придётся снять вторую руку
+const isTH=it=>!!(it&&it.type==='w'&&it.th);
+const better=(a,b)=>{const h=H_();let s=b?score(b):0;if(isTH(a)&&h.shield)s+=score(h.shield);if(a.type==='s'&&isTH(h.weapon))s+=score(h.weapon);return s===0||score(a)>s};
+// какие слоты придётся освободить, чтобы надеть вещь (свой слот и, если мешает, вторую руку)
+function handOff(it){const h=H_(),sl=slotOf(it.type),L=[];if(h[sl])L.push(sl);if(isTH(it)&&h.shield)L.push('shield');if(it.type==='s'&&isTH(h.weapon))L.push('weapon');return L}
+// надеть вещь; всё снятое отдаётся в put (рюкзак, склад или земля). Возвращает список снятого
+function wear(it,put){const h=H_(),sl=slotOf(it.type),old=maxHp(),off=handOff(it).map(k=>{const x=h[k];h[k]=null;return x});h[sl]=it;off.forEach(put);
+  h.hp=inRaid()?Math.min(maxHp(),h.hp+Math.max(0,maxHp()-old)):maxHp();return off}
 function migrate(h){
   if(h.str===undefined){Object.assign(h,{str:5,agi:5,vit:5,pts:(h.lvl-1)*3});delete h.baseHp;delete h.bMin;delete h.bMax}
   // старое мастерство (число побед, 4 ступени) → уровни владения: ступень = 5 уровней, накопленное не пропадает

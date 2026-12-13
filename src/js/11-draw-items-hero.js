@@ -187,6 +187,9 @@ function pxBuild(h,back,icon){
         else if(n===1){for(let y=6;y<=16;y++){const w=4-Math.abs(y-11)*.35|0;R(25,y,w+1,1,M[0]);R(23-w,y,w,1,M[0]);set(25+w,y,M[2]);set(23-w,y,M[1])}}
         else{for(let y=7;y<=12;y++){R(25,y,4,1,M[0]);set(28,y,M[2]);set(25,y,M[1])}R(22,8,2,4,M[2])}}
       else{if(n===0){box(22,7,5,6,M);set(22,6,M[1]);set(26,6,M[2])}else if(n===1){for(let y=4;y<=14;y++){const w=y<8?2:y<12?3:2;R(24-w+1,y,w*2-1,1,y<8?WD[1]:WD[0])}for(const[x,y]of[[22,6],[26,6],[21,10],[27,10],[22,13],[26,13]])set(x,y,M[1])}else{box(23,8,3,6,M);for(let y=8;y<=13;y++){set(21,y,M[0]);set(27,y,M[2]);set(22,y,M[2]);set(26,y,M[1])}set(24,7,M[1])}}}
+    // двуручное: длинная рукоять (у меча ещё и клинок длиннее)
+    if(W.th){if(v===0){const tp=n===1?3:n===2?8:6;for(let y=Math.max(0,tp-5);y<tp;y++){set(23,y,M[1]);set(24,y,M[0]);set(25,y,M[2])}for(let y=32;y<=37;y++)set(24,y,y%2?'#3a2414':'#5a3a20');set(24,38,G[1])}
+      else{for(let y=34;y<=42;y++)set(24,y,y%3?WD[0]:WD[2]);set(24,43,G[1])}}
     if(M[3]&&(W.t||0)>=4)for(let i=0;i<3;i++)set(24,10+i*5,M[3]);}
   if(!back&&!icon){cur='body';box(23,29,3,3,SK)}
   return {B,O};

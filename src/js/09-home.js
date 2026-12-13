@@ -1,3 +1,5 @@
+// подсказка новичку: без оружия, а на складе есть простое оружие на выбор
+const noWpnHint=()=>{const h=H_(),o=S.home;return (!h.weapon&&o.stash.some(it=>it.type==='w')?'<p class="hint" style="color:#ffd36a;margin:0 0 8px">'+Lx('Ты без оружия. На складе лежит простое оружие: меч со щитом или двуручный молот. Выбери, с чем идти, — сменить можно в любой момент, у каждого оружия своё владение.')+'</p>':'')};
 /* ---------- анимация у наковальни ---------- */
 function forgeAnim(it,mode,res,done){
   let ov=$('#forge');if(!ov){ov=document.createElement('div');ov.id='forge';ov.innerHTML='<canvas></canvas><div class="fres"></div>';document.body.append(ov)}
@@ -122,7 +124,7 @@ function renderHome(){
     <h2>Снаряжение</h2><p class="hint" style="margin-bottom:4px">${Lx('Товар обновляется после каждой вылазки и зависит от твоего рекорда глубины. Лучшие вещи — только в подземелье.')}</p>${mStock().length?mStock().map((it,i)=>Lt`<div class="row">${ic(it,'m:'+i)}<div><b style="color:${RAR[it.r||0].c}">${itemName(it)}</b>${better(it,h[slotOf(it.type)])?Lx(' <span class="up" title="лучше надетого">▲</span>'):''}<small>${itemTxt(it)}</small></div><button data-mbuy="${i}"${o.gold<buyVal(it)?' disabled':' class="can"'}>Купить · ${buyVal(it)}</button></div>`).join(''):Lx('<div class="empty">Всё раскуплено. Загляни после следующей вылазки.</div>')}
     <h2>Скупка</h2>${o.stash.length?o.stash.map((it,i)=>Lt`<div class="row">${ic(it,'s:'+i)}<div><b>${itemName(it)}</b><small>${itemTxt(it)}</small></div><button data-sell="${i}">Продать · ${itemVal(it)}</button></div>`).join(''):Lx('<div class="empty">Продавать нечего: склад пуст.</div>')}`;
   }else if(tab==='gear'){
-    html=back(Lx('Арсенал'))+doll()
+    html=back(Lx('Арсенал'))+doll()+noWpnHint()
     +(o.stash.some(it=>better(it,h[slotOf(it.type)]))?Lx('<button class="main" data-auto="1" style="width:100%;margin:4px 0 4px">Экипировать лучшее со склада</button>'):'')
     +Lt`<h2 class="ctr">Склад: ${o.stash.length} / ${stashCap()}</h2>`+sgrid()
     +Lx('<p class="hint" style="text-align:center;margin-top:8px">Нажми на вещь, чтобы рассмотреть её, надеть, продать или разобрать. Вещь можно перетащить на героя, а надетую — обратно на склад.</p>');
@@ -144,6 +146,7 @@ function renderHome(){
   }else if(tab==='prep'){const N=insD(),sel=insSel(),c=insTot(),ok=!sel.length||canPay(c),dp=insDepths(),di=dp.indexOf(N);
     const ps=([k,t,n,empty])=>`<div class="pslot" data-slot="${k}">${h[k]?ic(h[k],'h:'+k):`<span class="ic slot0">${I({weapon:'sword',shield:'shield',helmet:'helm',armor:'armor',boots:'boot'}[k])}</span>`}<span>${n}</span>${sel.includes(k)?'<span class="seal">✦</span>':''}${h[k]?`<button class="x" data-unequip="${k}">${Lx('снять')}</button>`:''}</div>`;
     html=back(Lx('Сборы'))+doll(sel)
+    +noWpnHint()
     +Lt`<div class="take"><span>С собой:</span><span>еда <b>${o.food?1:0}</b></span><span>зелья <b>${Math.min(potMax(),o.potions)}</b></span><span>отмычки <b>${Math.min(5,o.picks||0)}</b></span><span>масло <b>${Math.min(2,o.oil||0)}</b></span></div>`
     +`<p class="hint" style="margin:-4px 0 8px">${o.food?Lx('Сытым пойдёшь с полным здоровьем.'):Lx('Еды нет — пойдёшь с половиной здоровья.')} ${Lx('Перетащи вещь со склада на героя. Нажми на вещь, чтобы рассмотреть её.')}</p>`
     +(o.stash.some(it=>better(it,h[slotOf(it.type)]))?Lx('<button data-auto="1" style="width:100%;margin:0 0 6px">Надеть лучшее со склада</button>'):'')
@@ -206,7 +209,7 @@ $('#home').addEventListener('click',e=>{
   if(d.salv!==undefined)return salvageDlg(+d.salv);
   if(d.new)return dialog(Lx('Начать с нуля?'),Lx('<p>Герой, убежище и склад будут стёрты.</p>'),[[Lx('Да, с нуля'),()=>{tab='hub';newRun()}],[Lx('Отмена')]]);
   if(d.st){if(!h.pts)return;h[d.st]++;h.pts--}
-  else if(d.auto){const got=[];SLOTS.forEach(([k,t])=>{let bi=-1;o.stash.forEach((it,i)=>{if(it.type===t&&better(it,bi<0?h[k]:o.stash[bi]))bi=i});if(bi>=0){const it=o.stash.splice(bi,1)[0];if(h[k])o.stash.push(h[k]);h[k]=it;got.push(it.name)}});if(got.length)setTimeout(()=>dialog(Lx('Герой экипирован'),Lt`<p>Надето: ${got.join(', ')}. Прежние вещи убраны на склад.</p>`,[[Lx('Отлично')]]),0)}
+  else if(d.auto){const got=[];SLOTS.forEach(([k,t])=>{let bi=-1;o.stash.forEach((it,i)=>{if(it.type===t&&better(it,bi<0?h[k]:o.stash[bi]))bi=i});if(bi>=0){const it=o.stash.splice(bi,1)[0];wear(it,x=>o.stash.push(x));got.push(it.name)}});if(got.length)setTimeout(()=>dialog(Lx('Герой экипирован'),Lt`<p>Надето: ${got.join(', ')}. Прежние вещи убраны на склад.</p>`,[[Lx('Отлично')]]),0)}
   else if(d.unequip){o.stash.push(h[d.unequip]);h[d.unequip]=null}
   else if(d.eq!==undefined){const it=o.stash.splice(+d.eq,1)[0],k=slotOf(it.type);if(h[k])o.stash.push(h[k]);h[k]=it}
   else if(d.sell!==undefined){const it=o.stash.splice(+d.sell,1)[0];o.gold+=itemVal(it);apprXp()}
@@ -229,7 +232,7 @@ let dragJust=0;
     if(e.type==='pointercancel')return;const el=document.elementFromPoint(e.clientX,e.clientY),o=S.home,h=H_();
     if(g.a==='s'){const it=o.stash[+g.b],sl=el&&el.closest('.pslot');if(!it||!sl)return;const k=slotOf(it.type);
       if(sl.dataset.slot!==k){sl.classList.add('bad');setTimeout(()=>sl.classList.remove('bad'),320);say(Lt`Эта вещь надевается в другое место: ${SLOTS.find(x=>x[0]===k)[2].toLowerCase()}.`);return}
-      o.stash.splice(+g.b,1);if(h[k])o.stash.push(h[k]);h[k]=it}
+      o.stash.splice(+g.b,1);wear(it,x=>o.stash.push(x))}
     else{if(!el||!el.closest('#prepSt')||!h[g.b])return;o.stash.push(h[g.b]);h[g.b]=null}
     h.hp=maxHp();save();renderHome();hud()};
   addEventListener('pointerup',end);addEventListener('pointercancel',end);
