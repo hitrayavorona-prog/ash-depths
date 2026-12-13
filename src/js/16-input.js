@@ -95,7 +95,7 @@ function chaseMove(dt){
     if(o.m.hn===undefined)o.m.hn=c.n;
     if(c.fx===undefined){const r=retAt(c.n);c.fx=r&&r.fx!==undefined?r.fx:c.n%W+.5;c.fy=r&&r.fy!==undefined?r.fy:((c.n/W)|0)+.5}
     if(c.w===undefined)c.w=.5;if(c.w>0){c.w-=dt;continue}
-    const v=HSPD*spd(o.m)*.85*dt,x=c.n%W,y=(c.n/W)|0;let tx=x+.5,ty=y+.5;
+    const v=HSPD*spd(o.m)*.85*dt*(o.m.slowT>performance.now()?.5:1),x=c.n%W,y=(c.n/W)|0;let tx=x+.5,ty=y+.5;
     if(dmap[c.n]<=1){if(MF()){tx=x+.5;ty=y+.5}else{tx=S.hx;ty=S.hy}}
     else if(Math.hypot(tx-c.fx,ty-c.fy)<.06){let best=-1,bd=dmap[c.n];
       for(const[dx,dy]of D4){const X=x+dx,Y=y+dy;if(X<0||Y<0||X>=W||Y>=H)continue;const q=Y*W+X;

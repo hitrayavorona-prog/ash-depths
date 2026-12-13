@@ -121,7 +121,7 @@ function mapFightTick(){
     if(!m.at){m.at=now+480;                       // подошёл — короткая пауза перед первым ударом
       if(!S.home.mfTip){S.home.mfTip=1;say(Lx('Враг рядом! Жми кнопку «Удар» (или на самого врага). Лови ритм: жми, когда кнопка вспыхнет золотом, — удар сильнее. Красный «!» над врагом: сейчас ударит, можно отойти.'))}}
     if(!m.wu&&now>=m.at-MF_WU)m.wu=now;            // замах: видно красную метку
-    if(now>=m.at){m.wu=0;m.at=now+monCd(m)*1000;mfEnemyHit(n,o);if(F||busy())return}}
+    if(now>=m.at){m.wu=0;m.at=now+monCd(m)*1000*(m.slowT>now?2:1);mfEnemyHit(n,o);if(F||busy())return}}
   mfEng=eng;if(!eng&&now>mfNext+1500)mfCombo=0;mfHold(now);
   if(mfBuf&&now>=mfNext){const b=mfBuf;mfBuf=null;const n=mfCell(b.o);if(n>=0&&mfCan(n))mfHit(b.o,b.perfect&&eng)}
   // с луком герой идёт к цели только до выстрела: враг в дальности и на виду — стоп и выстрел
@@ -156,6 +156,7 @@ function mfDraw(ox,oy,ts){
     // дуга оружия от героя в сторону врага
     if(f.k==='arc'&&p<.18&&!RM){const a0=Math.atan2(f.dy,f.dx),q=p/.18,cx=HX+f.dx*CS*.2,cy=HY+f.dy*CS*.2;ctx.save();ctx.strokeStyle=`rgba(255,250,235,${.9*(1-q)})`;ctx.lineWidth=f.cr?7:5;ctx.lineCap='round';ctx.beginPath();ctx.arc(cx,cy,CS*.55,a0-1.1+q*.6,a0-1.1+q*.6+1.3);ctx.stroke();ctx.restore()}
     // летящая стрела от героя к врагу
+    if(f.k==='boom'&&p>=0&&p<.35){const q=p/.35,X=ox+f.x*CS,Y=oy+(f.y-.1)*CS,r=CS*(.4+q*1.1);ctx.save();ctx.globalAlpha=1-q;const g=ctx.createRadialGradient(X,Y,1,X,Y,r);g.addColorStop(0,'rgba(255,240,200,1)');g.addColorStop(.4,'rgba(255,140,40,.9)');g.addColorStop(1,'rgba(200,40,10,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(X,Y,r,0,7);ctx.fill();ctx.restore()}
     if(f.k==='bolt'&&p<.2){const q=p/.2,x=f.x0+(f.x1-f.x0)*q,y=f.y0+(f.y1-f.y0)*q,X=ox+x*CS,Y=oy+(y-.15)*CS,r=CS*.16;
       ctx.save();const g=ctx.createRadialGradient(X,Y,1,X,Y,r*2);g.addColorStop(0,'rgba(235,225,255,1)');g.addColorStop(.35,'rgba(170,130,255,.9)');g.addColorStop(1,'rgba(120,80,255,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(X,Y,r*2,0,7);ctx.fill();ctx.restore()}
     if(f.k==='arw'&&p<.16){const q=p/.16,x=f.x0+(f.x1-f.x0)*q,y=f.y0+(f.y1-f.y0)*q,l=Math.hypot(f.x1-f.x0,f.y1-f.y0)||1,ux=(f.x1-f.x0)/l,uy=(f.y1-f.y0)/l,X=ox+x*CS,Y=oy+(y-.15)*CS,L=CS*.42;

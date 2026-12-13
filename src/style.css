@@ -379,3 +379,4 @@ canvas.ic[data-ic]{cursor:pointer}
 #adm .amsg{min-height:18px;color:#8fd18f;font-size:13px}
 #adm .amsg.go{animation:admMsg 2.4s forwards}@keyframes admMsg{0%,70%{opacity:1}100%{opacity:0}}
 #adm .main{width:100%}
+#tkB .cst{position:absolute;top:-3px;right:-3px;min-width:16px;height:16px;padding:0 3px;border-radius:8px;background:#6a4ad0;color:#fff;font-style:normal;font-size:9.5px;line-height:16px;font-weight:700}

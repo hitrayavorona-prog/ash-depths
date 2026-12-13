@@ -622,6 +622,27 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     ok(r.pot>1.15&&r.pot<1.25,'Разум: зелья лечат сильнее (+2% за очко сверх 5)',JSON.stringify(r));
     ok(r.share>.09&&r.share<.22,'посох: примерно каждое седьмое найденное оружие',JSON.stringify(r));await done(p,'посох')}
 
+  // 30x. Посох, шаг 2: приёмы «Стужа», «Огненный шар», «Выплеск»; цена в зарядах
+  {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const A=__ash,out={};newRun();const S=A.S(),h=S.hero,o=S.home,[W,H]=A.WH();o.mf=1;
+      wear(o.stash.splice(o.stash.findIndex(x=>x.v===4),1)[0],x=>o.stash.push(x));h.mx={staff:A.mxTot(30)};startRaid();S.dun='crypt';A.enterFloor(1);['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);
+      const room=()=>{for(let i=0;i<W*H;i++){S.t[i]=(i%W===0||i%W===W-1||i<W||i>=W*(H-1))?1:0;S.obj[i]=null;S.seen[i]=0}S.px=8;S.py=8;S.hx=8.5;S.hy=8.5;S.torch=100;S.chasers=[];S.ret=[];S.tcd={}};
+      const mon=(n,x)=>{S.obj[n]={k:'mon',m:Object.assign({id:'skel',name:'x',f:1,vs:1,hp:9999,max:9999,min:0,mx:0,def:0,xp:1,gold:1},x||{})};S.seen[n]=2;return S.obj[n]};
+      const zz=t=>new Promise(f=>setTimeout(f,t)),R0=Math.random;Math.random=()=>.6;
+      room();mfBtn();await zz(100);out.list=A.techList().join();out.cost=[...document.querySelectorAll('#tkB .cst')].map(e=>e.textContent).join();out.max=A.maxChg();
+      room();h.chg=9;const f=mon(8*W+11);out.frost=[techUse('frost'),f.m.slowT>performance.now()+3500,h.chg===8];
+      await zz(1300);room();h.chg=9;const a=mon(8*W+11),b=mon(9*W+11),c=mon(7*W+12),far=mon(8*W+13);out.fire=[techUse('fireball'),a.m.hp<9999,b.m.hp<9999,c.m.hp<9999,far.m.hp===9999,h.chg===7];
+      await zz(1300);room();h.chg=1;mon(8*W+11);out.fireLow=[techUse('fireball'),!S.tcd.fireball];
+      room();h.chg=1;const d1=mon(8*W+11);mfTap(8*W+11);const one=9999-d1.m.hp;
+      await zz(1300);room();h.chg=6;const g=mon(8*W+11);out.surge=[techUse('surge'),(9999-g.m.hp)/one,h.chg];
+      await zz(1300);room();h.chg=1.5;mon(8*W+11);out.surgeLow=techUse('surge');
+      Math.random=R0;return out});
+    ok(r.list==='frost,fireball,surge'&&r.cost==='1,2,'+'все'&&r.max===9,'посох: при владении 30 — три приёма, цена в зарядах на кнопках, зарядов 9',JSON.stringify(r));
+    ok(r.frost.every(Boolean),'посох: «Стужа» замедляет врага на 4 с и тратит 1 заряд',JSON.stringify(r));
+    ok(r.fire.every(Boolean),'посох: «Огненный шар» ранит цель и всех рядом с ней, дальних нет, 2 заряда',JSON.stringify(r));
+    ok(!r.fireLow[0]&&r.fireLow[1],'посох: без двух зарядов шар не срабатывает и перезарядка не тратится',JSON.stringify(r));
+    ok(r.surge[0]&&Math.abs(r.surge[1]-4.8)<.35&&r.surge[2]===0,'посох: «Выплеск» тратит все заряды, урон ×0,8 за каждый',JSON.stringify(r));
+    ok(!r.surgeLow,'посох: «Выплеск» при одном заряде не срабатывает',JSON.stringify(r));await done(p,'посох-2')}
+
   // 31. Бой на карте («тап»): удар не чаще скорости оружия; далёкий враг — герой идёт к нему; смерть на карте ведёт домой
   {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const S=__ash.S();startRaid();S.dun='crypt';enterFloor(2);const [W,H]=__ash.WH();['load','dlg'].forEach(i=>document.getElementById(i).hidden=true);
       for(let i=0;i<W*H;i++){const o=S.obj[i];if(o&&o.k==='mon')S.obj[i]=null}S.chasers=[];
