@@ -33,6 +33,7 @@ function enemyHits(){
 }
 // урон врага по герою: уклон, крит, броня, щит, оборона (общий для боя на экране и на карте)
 function dmgHero(m,guard){
+  if(admGodOn)return{dodge:1}; // админ-панель: бессмертие
   if(Math.random()<dodge())return{dodge:1};
   const cr=Math.random()<.06;let d=R(m.min,m.mx)*(1-red(armorPts()));if(cr)d*=1.7;
   if(S.bl==='ward')d*=.8;d*=1-SP('dr');

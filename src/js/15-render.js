@@ -59,7 +59,7 @@ function frame(ts){
   if(!inRaid()&&S)drawCamp(ts);
   if(inRaid()&&view.clientWidth){
     const w=view.clientWidth,h=view.clientHeight;
-    if(!(performance.now()<mfStop)){moveHero(dt);chaseMove(dt);retMove(dt);mapFightTick();if(!busy())susTick(performance.now())}fxBar();ax=S.hx-.5;ay=S.hy-.5;
+    if(!(performance.now()<mfStop)){moveHero(dt);chaseMove(dt);retMove(dt);mapFightTick();if(!busy())susTick(performance.now())}fxBar();if(admGodOn&&inRaid()&&H_().hp<maxHp())H_().hp=maxHp();ax=S.hx-.5;ay=S.hy-.5;
     let tx=(ax+.5)*CS-w/2,ty=(ay+.5)*CS-h/2;
     const mw=W*CS,mh=H*CS;
     // камера всегда держит героя в центре (как в долине); за краем карты — темнота

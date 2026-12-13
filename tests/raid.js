@@ -311,8 +311,8 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     ok(r.tgt,'кнопка «Удар»: бьёт выбранную цель, а не другого врага рядом');
     ok(r.walked,'кнопка «Удар»: к выбранной далёкой цели герой идёт сам');await done(p,'кнопка удара')}
 
-  // 30d. Временная кнопка для проверок: сразу в случайное подземелье, вылазка настоящая (долина сохранена, выход наверх работает)
-  {const p=await fresh();const r=await p.evaluate(()=>{const S=__ash.S();S.mode='home';renderHome();const b=document.getElementById('qdun');if(!b)return {nob:1};b.click();const T=__ash.S();
+  // 30d. Кнопка админ-панели для проверок: сразу в случайное подземелье, вылазка настоящая (долина сохранена, выход наверх работает)
+  {const p=await fresh();const r=await p.evaluate(()=>{const S=__ash.S();S.mode='home';renderHome();admOpen();const b=document.querySelector('#adm [data-a=quick]');if(!b)return {nob:1};b.click();const T=__ash.S();
       return {mode:T.mode,floor:T.floor,surf:T.surf,dun:!!T.dun,sv:!!T.sv}});
     ok(r.mode==='raid'&&r.floor===1&&!r.surf&&r.dun&&r.sv,'тест-кнопка: сразу в подземелье, 1-й этаж',JSON.stringify(r));await done(p,'тест-кнопка')}
 
@@ -537,7 +537,7 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       room();mon(8*W+15);out.can7=A.mfCan(8*W+15);
       room();mon(8*W+11);for(let y=1;y<H-1;y++)S.t[y*W+10]=1;out.wall=A.mfCan(8*W+11);
       room();const near=mon(8*W+9);await zz(1200);h0=near.m.hp;const a1=S.arrows;mfTap(8*W+9);out.melee=[(h0-near.m.hp)/shotD,S.arrows===a1];
-      room();const arm=mon(8*W+11,{el:0});await zz(1200);h0=arm.m.hp;mfTap(8*W+11);out.arm=(h0-arm.m.hp)/shotD;document.getElementById('dlg').hidden=true;
+      room();const arm=mon(8*W+11,{elite:A.AFX()[0][0]});await zz(1200);h0=arm.m.hp;mfTap(8*W+11);out.arm=(h0-arm.m.hp)/shotD;document.getElementById('dlg').hidden=true;
       room();S.arrows=0;mon(8*W+11);out.noArw=!A.mfCan(8*W+11);
       room();S.arrows=5;const k=mon(8*W+11,{hp:1,max:50});k.m.arw=3;mfWin(8*W+11);out.pick=S.arrows;['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);
       Math.random=R0;S.arrows=7;extract();out.back=o.arrows;['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);
@@ -684,6 +684,30 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     ok(r.l5===5&&r.w5<r.w0/3,'оценка: навык 5-го уровня заметно сужает вилку');
     ok(r.blind&&r.est&&r.kvExact&&r.home,'оценка: уникальная без навыка — «?», находка — вилка, вещь из дома и цена дома — точные');
     ok(r.grew,'оценка: навык растёт от продажи и разбора');await done(p,'оценка цены')}
+
+  // 30t. Админ-панель: открывается 5 нажатиями по логотипу, правит героя/ресурсы/вещи/этаж/врагов, «Вернуть мою игру» откатывает всё
+  {const p=await fresh();for(let i=0;i<5;i++)await p.click('header .plogo');
+    const r=await p.evaluate(()=>{const A=__ash,S=A.S(),h=S.hero,o=S.home,out={};const Q=s=>document.querySelector('#adm '+s),cl=a=>Q('[data-a='+a+']').click();
+      out.open=!document.getElementById('adm').hidden;out.snap=!!localStorage.getItem('ashdepths_admin_snap');out.g0=o.gold;
+      Q('#aLvl').value=30;cl('lvl');out.lvl=[h.lvl,h.perkPts,h.pts];
+      cl('perks');out.perks=[h.perks.length>5,h.perkPts];
+      Q('#aM_bow').value=30;Q('[data-a=mast][data-k=bow]').click();out.mb=Q('#aM_bow').value;
+      cl('gold');cl('arrows');out.res=[o.gold-out.g0,o.arrows];
+      const n=o.stash.length;Q('#aIt').value='w3';Q('#aTier').value='4';Q('#aRar').value='2';cl('item');const it=o.stash[o.stash.length-1];out.item=[o.stash.length-n,it.v,it.t,it.r];
+      Q('#aIt').value='w1';Q('#aTh').checked=true;cl('item');out.th=!!o.stash[o.stash.length-1].th;
+      cl('god');out.god=JSON.stringify(dmgHero({min:50,mx:50}));
+      Q('#aDun').value='cave';Q('#aFl').value=7;cl('go');['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);out.go=[S.mode,S.dun,S.floor,!!S.sv,S.arrows];
+      admOpen();Q('#aEl').value='0';Q('#aMon').value='skel';cl('mon');const ms=S.obj.filter(x=>x&&x.k==='mon'&&x.m.elite===A.AFX()[0][0]);out.mon=ms.length;
+      cl('map');out.map=S.seen.every(x=>x===2);h.hp=1;return out});
+    await p.waitForTimeout(300);const hp=await p.evaluate(()=>{const h=__ash.S().hero;return h.hp>1});
+    await p.evaluate(()=>{admOpen();document.querySelector('#adm [data-a=restore]').click()});await p.waitForLoadState('load');await p.waitForTimeout(500);
+    const r2=await p.evaluate(()=>{const S=__ash.S();return {lvl:S.hero.lvl,mode:S.mode,snap:!!localStorage.getItem('ashdepths_admin_snap'),stash:S.home.stash.length}});
+    ok(r.open&&r.snap,'админка: открылась по 5 нажатиям, копия игры сохранена',JSON.stringify(r));
+    ok(r.lvl[0]===30&&r.lvl[1]===10&&r.lvl[2]===87&&r.perks[0]&&r.perks[1]===0&&r.mb==='30','админка: уровень, таланты, владение',JSON.stringify(r));
+    ok(r.res[0]===1000&&r.res[1]===65&&r.item.join()==='1,3,4,2'&&r.th,'админка: золото, стрелы, лук и двуручный топор',JSON.stringify(r));
+    ok(r.god.includes('dodge')&&hp,'админка: бессмертие (удары мимо, здоровье полное)',JSON.stringify(r)+' hp '+hp);
+    ok(r.go.join()==='raid,cave,7,true,65'&&r.mon>=1&&r.map,'админка: пещеры 7-й этаж, враг с приметой, карта',JSON.stringify(r));
+    ok(r2.lvl===1&&r2.mode!=='raid'&&!r2.snap,'админка: «Вернуть мою игру» откатила всё',JSON.stringify(r2));await done(p,'админка')}
 
   await b.close();
   console.log(fails?`\nПровалено проверок: ${fails}`:'\nВсе проверки вылазки пройдены');process.exit(fails?1:0);
