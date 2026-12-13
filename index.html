@@ -196,6 +196,12 @@ button .i{margin-right:6px;vertical-align:-.22em}.skills button .i{display:block
 .qr{border:4px solid #ff5a4f;will-change:transform}.qr.hot{border-color:#9fe0a0;box-shadow:0 0 18px #9fe0a0}
 #qte.ok .qt{border-color:#9fe0a0}#qte.bad .card{animation:shk2 .45s}
 #qX{min-height:2.6em}
+.tutq{position:relative;width:150px;height:150px;margin:2px auto 8px}
+.tutq .qt,.tutq .qr{width:56px;height:56px;margin:-28px 0 0 -28px}
+.tutq .qr{animation:tq 2.2s linear infinite}
+@keyframes tq{0%{transform:scale(2.4);border-color:#ff5a4f;box-shadow:none}55%{border-color:#ff5a4f;box-shadow:none}56%{border-color:#9fe0a0;box-shadow:0 0 14px #9fe0a0}78%{border-color:#9fe0a0;box-shadow:0 0 14px #9fe0a0}79%{border-color:#ff5a4f;box-shadow:none}100%{transform:scale(.4);border-color:#ff5a4f}}
+.tutl{display:flex;justify-content:center;gap:14px;font-size:12px;margin:0 0 8px}.tutl i{display:inline-block;width:10px;height:10px;border-radius:50%;border:2px solid;margin-right:4px;vertical-align:-1px}
+@media(prefers-reduced-motion:reduce){.tutq .qr{animation:none;transform:scale(1);border-color:#9fe0a0}}
 .lockbar{position:relative;height:56px;margin:6px 0 12px;background:#121014;border:1px solid var(--line);border-radius:10px;overflow:hidden;touch-action:manipulation;cursor:pointer}
 .lockbar .zn{position:absolute;top:0;bottom:0;background:linear-gradient(rgba(120,220,120,.55),rgba(60,150,70,.55));border-inline:2px solid #9fe0a0}
 .lockbar .mk{position:absolute;top:4px;bottom:4px;width:6px;margin-left:-3px;background:var(--ink);border-radius:3px;box-shadow:0 0 10px rgba(255,240,200,.8)}
@@ -365,6 +371,7 @@ Object.assign(TH_DICT,{"Действует сейчас":"มีผลอยู�
 Object.assign(TH_DICT,{"очень быстрый": "เร็วมาก", "быстрый": "เร็ว", "как ты": "เท่ากับเจ้า", "медленный — можно убежать": "ช้า — หนีได้", "не двигается": "ไม่เคลื่อนที่", "не отстаёт": "ไม่ยอมลดละ", "упорный": "ดื้อรั้น", "быстро теряет след": "หลงร่องรอยง่าย", "осторожный: часто держится в стороне": "ระวังตัว: มักอยู่ห่าง ๆ", "иногда не нападает первым": "บางครั้งไม่โจมตีก่อน", "нападает сразу": "โจมตีทันที", "Повержено": "สังหารแล้ว", "Встречается": "พบได้ที่", "этажи {0}–{1}": "ชั้น {0}–{1}", "с {0}-го этажа": "ตั้งแต่ชั้น {0}", "Здоровье": "พลังชีวิต", "Урон": "ความเสียหาย", "Броня": "เกราะ", "Скорость": "ความเร็ว", "В погоне": "การไล่ล่า", "Нрав": "นิสัย", "Добыча": "ของที่ได้", "{0}–{1} зол. · опыт {2}": "{0}–{1} ทอง · ค่าประสบการณ์ {2}", "Цифры для {0}-го этажа: чем глубже, тем сильнее.": "ตัวเลขสำหรับชั้นที่ {0}: ยิ่งลึกยิ่งแข็งแกร่ง", "Закрыть": "ปิด"});
 Object.assign(TH_DICT,{"<canvas class=\"ic\" width=\"88\" height=\"88\" data-mon=\"{0}\"></canvas><div><b>{1}</b> <span style=\"color:var(--dim)\">· повержено: {2}</span><small>{3}</small></div>":"<canvas class=\"ic\" width=\"88\" height=\"88\" data-mon=\"{0}\"></canvas><div><b>{1}</b> <span style=\"color:var(--dim)\">· ล้มได้: {2}</span><small>{3}</small></div>"});
 Object.assign(TH_DICT,{"Ловушка обезврежена! В рюкзак: {0} золота.": "ปลดกับดักสำเร็จ! เข้ากระเป๋า: {0} ทอง", "Ловушка обезврежена! В рюкзак: {0} золота и материалы. Материалы останутся твоими, если донесёшь их до выхода.": "ปลดกับดักสำเร็จ! เข้ากระเป๋า: {0} ทองและวัตถุดิบ วัตถุดิบจะเป็นของเจ้า ถ้านำไปถึงทางออกได้"});
+Object.assign(TH_DICT,{"Как взломать замок": "วิธีสะเดาะกุญแจ", "<p>В замке несколько штифтов — их видно сверху. Отмычка подбрасывает текущий штифт вверх и вниз.</p><p>Когда штифт <b>замер наверху у золотой линии</b>, а на полоске горит зелёная зона, — жми. Штифт встанет на место, и ты перейдёшь к следующему.</p><p>Промахнёшься — штифт может сорваться вниз, а отмычка — сломаться. Спешить некуда: дождись удобного момента. «Отступить» — уйти от замка без потерь.</p>": "<p>ในกุญแจมีสลักหลายอัน — มองเห็นได้ด้านบน เหล็กสะเดาะจะดันสลักอันปัจจุบันขึ้นลง</p><p>เมื่อสลัก<b>ค้างอยู่ด้านบนตรงเส้นสีทอง</b> และแถบมีโซนสีเขียวสว่างอยู่ — กดเลย สลักจะเข้าที่ แล้วไปต่อที่อันถัดไป</p><p>ถ้าพลาด สลักอาจหล่นลง และเหล็กสะเดาะอาจหัก ไม่ต้องรีบ รอจังหวะที่ดี «ถอย» — ออกจากกุญแจโดยไม่เสียอะไร</p>", "Понятно, начать": "เข้าใจแล้ว เริ่มเลย", "Сработала ловушка!": "กับดักทำงาน!", "<p>Ловушку можно избежать, если среагировать вовремя.</p><div class=\"tutq\"><div class=\"qt\"></div><div class=\"qr\"></div></div><div class=\"tutl\"><span><i style=\"border-color:#ff5a4f\"></i>рано или поздно</span><span><i style=\"border-color:#9fe0a0\"></i>жми!</span></div><p>Красное кольцо сжимается к белому кругу. Когда кольцо совпадёт с кругом, оно станет <b style=\"color:#9fe0a0\">зелёным</b> — тапни в этот момент. Успел — ловушка не заденет. Не успел — получишь урон, но ловушка никогда не убивает.</p><p class=\"hint\" style=\"margin:0\">Чем выше ловкость, тем шире зелёное окно.</p>": "<p>หลบกับดักได้ ถ้าตอบสนองทันเวลา</p><div class=\"tutq\"><div class=\"qt\"></div><div class=\"qr\"></div></div><div class=\"tutl\"><span><i style=\"border-color:#ff5a4f\"></i>เร็วหรือช้าไป</span><span><i style=\"border-color:#9fe0a0\"></i>กดเลย!</span></div><p>วงแหวนสีแดงจะหดเข้าหาวงกลมสีขาว เมื่อวงแหวนทับกับวงกลม มันจะกลายเป็น<b style=\"color:#9fe0a0\">สีเขียว</b> — แตะตอนนั้น ทันเวลา — กับดักไม่โดน ไม่ทัน — จะเสียพลังชีวิต แต่กับดักไม่มีวันทำให้ตาย</p><p class=\"hint\" style=\"margin:0\">ยิ่งคล่องแคล่วสูง ช่องสีเขียวยิ่งกว้าง</p>", " Приготовься…": " เตรียมตัว…", "Тапни, когда кольцо станет зелёным!": "แตะเมื่อวงแหวนเป็นสีเขียว!", "Показать обучение заново": "แสดงบทสอนอีกครั้ง", "Обучение": "บทสอน", "<p>Объяснения снова появятся, когда ты впервые встретишь ловушку или замок.</p>": "<p>คำอธิบายจะปรากฏอีกครั้งเมื่อเจอกับดักหรือกุญแจครั้งแรก</p>"});
 const Lx=s=>LANG==='th'&&typeof s==='string'&&TH_DICT[s]!=null?TH_DICT[s]:s;
 function Lt(q,...v){if(LANG==='th'){const k=q.map((s,i)=>i?'{'+(i-1)+'}'+s:s).join('');const r=TH_DICT[k];if(r!=null)return r.replace(/\{(\d+)\}/g,(m,i)=>v[+i])}let o=q[0];for(let i=0;i<v.length;i++)o+=v[i]+q[i+1];return o}
 </script>
@@ -914,6 +921,7 @@ function chestAnim(tier,out,done){
 }
 let P=null;
 function pickStart(n){
+  if(!tutSeen('lock'))return teach('lock',Lx('Как взломать замок'),Lx('<p>В замке несколько штифтов — их видно сверху. Отмычка подбрасывает текущий штифт вверх и вниз.</p><p>Когда штифт <b>замер наверху у золотой линии</b>, а на полоске горит зелёная зона, — жми. Штифт встанет на место, и ты перейдёшь к следующему.</p><p>Промахнёшься — штифт может сорваться вниз, а отмычка — сломаться. Спешить некуда: дождись удобного момента. «Отступить» — уйти от замка без потерь.</p>'),()=>pickStart(n));
   const o=S.obj[n],L=LOCKS[o.tier];
   P={n,tier:o.tier,L,set:0,t0:performance.now(),z:0,busy:0};pickZone();
   $('#pT').textContent=L.n;$('#pick').hidden=false;pickUi(Lx('Отмычка подбрасывает штифт. Жми, когда он замрёт наверху у золотой линии.'));$('#ptry').focus();
@@ -1049,15 +1057,21 @@ function miniGame(kind,d,end){
     if(st==='play'){g.fillStyle='rgba(255,255,255,.06)';g.fillRect(G.hold<0?0:150,40,150,150);g.fillStyle='rgba(255,255,255,.35)';g.font='700 26px system-ui';g.fillText('◀',40,130);g.fillText('▶',260,130)}}
   raf=requestAnimationFrame(frame);
 }
+const TUTK='ashdelve_tut';
+function tutSeen(k){try{return!!JSON.parse(localStorage.getItem(TUTK)||'{}')[k]}catch(e){return false}}
+function tutMark(k){try{const o=JSON.parse(localStorage.getItem(TUTK)||'{}');o[k]=1;localStorage.setItem(TUTK,JSON.stringify(o))}catch(e){}}
+// обучение при первой встрече: объяснение и кнопка «Начать»; игра стоит, пока игрок не готов
+function teach(k,title,body,go){dialog(title,body,[[Lx('Понятно, начать'),()=>{tutMark(k);go()}]])}
 let Q=null;
-function springTrap(kind){
-  const T=TRAPS[kind];Q={kind,T,t0:performance.now()+350,win:Math.min(.5,.3+stA('agi')*.01),done:0};
-  $('#qT').textContent=Lt`Ловушка! ${T.n}`;$('#qX').textContent=T.txt+Lx(' Тапни, когда кольцо совпадёт с кругом.');$('#qR').style.transform='scale(2.6)';$('#qte').hidden=false;$('#qte').classList.remove('ok','bad');
+function springTrap(kind,ready){
+  if(!tutSeen('qte'))return teach('qte',Lx('Сработала ловушка!'),Lx('<p>Ловушку можно избежать, если среагировать вовремя.</p><div class="tutq"><div class="qt"></div><div class="qr"></div></div><div class="tutl"><span><i style="border-color:#ff5a4f"></i>рано или поздно</span><span><i style="border-color:#9fe0a0"></i>жми!</span></div><p>Красное кольцо сжимается к белому кругу. Когда кольцо совпадёт с кругом, оно станет <b style="color:#9fe0a0">зелёным</b> — тапни в этот момент. Успел — ловушка не заденет. Не успел — получишь урон, но ловушка никогда не убивает.</p><p class="hint" style="margin:0">Чем выше ловкость, тем шире зелёное окно.</p>'),()=>springTrap(kind,600));
+  const T=TRAPS[kind],wait=ready||900;Q={kind,T,t0:performance.now()+wait,win:Math.min(.5,.3+stA('agi')*.01),done:0};
+  $('#qT').textContent=Lt`Ловушка! ${T.n}`;$('#qX').textContent=T.txt+Lx(' Приготовься…');$('#qR').style.transform='scale(2.6)';$('#qR').classList.remove('hot');$('#qte').hidden=false;$('#qte').classList.remove('ok','bad');setTimeout(()=>{if(Q&&!Q.done&&Q.T===T)$('#qX').textContent=Lx('Тапни, когда кольцо станет зелёным!')},wait);
   try{navigator.vibrate&&navigator.vibrate(40)}catch(e){}
   const tick=ts=>{if(!Q||Q.done)return;const k=Math.max(0,(ts-Q.t0)/Q.T.t),sc=2.6-2.2*k;$('#qR').style.transform=`scale(${Math.max(.4,sc)})`;$('#qR').classList.toggle('hot',Math.abs(sc-1)<=Q.win/2);if(sc<=.4)return qteEnd(false);requestAnimationFrame(tick)};
   requestAnimationFrame(tick);
 }
-function qteTry(){if(!Q||Q.done)return;const k=Math.max(0,(performance.now()-Q.t0)/Q.T.t),sc=2.6-2.2*k;qteEnd(Math.abs(sc-1)<=Q.win/2)}
+function qteTry(){if(!Q||Q.done||performance.now()<Q.t0)return;const k=Math.max(0,(performance.now()-Q.t0)/Q.T.t),sc=2.6-2.2*k;qteEnd(Math.abs(sc-1)<=Q.win/2)}
 function qteEnd(ok){
   const T=Q.T,h=H_();Q.done=1;$('#qte').classList.add(ok?'ok':'bad');let msg;
   if(ok){msg=Lt`Ты увернулся: ${T.n.toLowerCase()} не задели тебя.`;$('#qX').textContent=Lx('Увернулся!')}
@@ -1538,7 +1552,7 @@ function renderHome(){
   }else if(tab==='rest'){
     html=back(Lx('Отдых'))+Lx('<p class="hint">Тёплый костёр, тишина и пара минут, чтобы перевести дух.</p>')
     +Lx('<h2>Язык</h2>')+`<div class="lrow">${[['ru','Русский'],['th','ภาษาไทย']].map(([k,n])=>`<button data-lng="${k}" class="${LANG===k?'main':''}">${n}</button>`).join('')}</div>`
-    +`<button data-rules="1" style="width:100%;margin-top:14px">${Lx('Как играть')}</button><button data-title="1" style="width:100%;margin-top:8px">${Lx('Главное меню')}</button>`;
+    +`<button data-rules="1" style="width:100%;margin-top:14px">${Lx('Как играть')}</button><button data-tut="1" style="width:100%;margin-top:8px">${Lx('Показать обучение заново')}</button><button data-title="1" style="width:100%;margin-top:8px">${Lx('Главное меню')}</button>`;
   }else{
     html=back(Lx('Летопись'))+Lt`<dl class="sheet"><dt>Вылазок начато</dt><dd>${o.raids}</dd><dt>Вернулся живым</dt><dd>${o.saved}</dd><dt>Гибелей</dt><dd>${o.lost}</dd><dt>Самый глубокий этаж</dt><dd>${o.best||'—'}</dd><dt>Врата глубин</dt><dd>${ORDER.filter(b=>gatesOf(b).length).map(b=>BIOMES[b].short+': '+gatesOf(b).join(', ')).join('; ')||Lx('ещё не открыты')}</dd><dt>Врагов повержено</dt><dd>${h.kills}</dd><dt>Уровень героя</dt><dd>${h.lvl}</dd></dl>
     <p class="hint">Здесь будут записаны твои подвиги. Когда появятся другие игроки, летопись станет таблицей лучших.</p>
@@ -1561,6 +1575,7 @@ $('#home').addEventListener('click',e=>{
   if(d.bst)return bestiaryCard(d.bst);
   if(d.lng){if(d.lng!==LANG){try{save();localStorage.setItem('ashdepths_lang',d.lng)}catch(x){}location.reload()}return}
   if(d.rules)return rulesDlg();
+  if(d.tut){try{localStorage.removeItem(TUTK)}catch(e){}return dialog(Lx('Обучение'),Lx('<p>Объяснения снова появятся, когда ты впервые встретишь ловушку или замок.</p>'),[[Lx('Хорошо')]])}
   if(d.title){tab='hub';renderHome();return title()}
   if(d.inso){insOpen=1;return renderHome()}
   if(d.insc!==undefined&&t.tagName==='BUTTON'){insOpen=0;return renderHome()}

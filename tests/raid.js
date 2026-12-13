@@ -8,8 +8,8 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
 (async()=>{
   const b=await chromium.launch();
   // свежая страница и новая игра для каждого сценария
-  const fresh=async()=>{const p=await b.newPage({viewport:{width:390,height:780}});p.errs=[];p.on('pageerror',e=>p.errs.push(e.message));
-    await p.goto(URL);await p.evaluate(()=>localStorage.clear());await p.reload();await p.waitForTimeout(300);
+  const fresh=async(o={})=>{const p=await b.newPage({viewport:{width:390,height:780}});p.errs=[];p.on('pageerror',e=>p.errs.push(e.message));
+    await p.goto(URL);await p.evaluate(t=>{localStorage.clear();if(t)localStorage.setItem('ashdelve_tut','{"qte":1,"lock":1}')},!o.newbie);await p.reload();await p.waitForTimeout(300);
     await p.evaluate(()=>{newRun();document.getElementById('title').hidden=true});return p};
   const done=async(p,name)=>{ok(!p.errs.length,name+': без ошибок JS',p.errs.join(' | '));await p.close()};
 
@@ -110,6 +110,24 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
   {const p=await fresh();const r=await p.evaluate(()=>{const S=__ash.S();startRaid();const n=S.obj.findIndex(o=>o&&o.k==='den');let miss=0;
     for(let k=0;k<40;k++){const sv=S.sv;enterDen(n,6);if(S.ox<0)miss++;backToSurf()}return miss});
     ok(r===0,'врата: на этаже прибытия есть выход наверх',r+' из 40 без выхода');await done(p,'врата')}
+
+  // 15. Обучение при первой встрече: ловушка и замок ждут кнопку «Начать», второй раз — без объяснения, но с паузой
+  {const p=await fresh({newbie:1});const r=await p.evaluate(async()=>{const S=__ash.S();startRaid();S.dun='crypt';enterFloor(1);['load','dlg'].forEach(i=>document.getElementById(i).hidden=true);
+    const dlg=()=>!document.getElementById('dlg').hidden,qte=()=>!document.getElementById('qte').hidden;const h=S.hero;
+    springTrap('spikes');const a={dlg:dlg(),qte:qte()};
+    document.querySelector('#dK button').click();const b={dlg:dlg(),qte:qte()};const hp0=h.hp;
+    qteTry();const early=qte()&&h.hp===hp0;// тап до начала не считается
+    await new Promise(r=>setTimeout(r,2600));await new Promise(r=>setTimeout(r,900));
+    springTrap('darts');const c={dlg:dlg(),qte:qte()};await new Promise(r=>setTimeout(r,2800));
+    const n=S.obj.findIndex((x,i)=>!x&&!S.t[i]);S.obj[n]={k:'lchest',tier:0};S.picks=3;pickStart(n);const d={dlg:dlg(),pick:!document.getElementById('pick').hidden};
+    document.querySelector('#dK button').click();const e={pick:!document.getElementById('pick').hidden};document.getElementById('pquit').click();
+    pickStart(n);const f={dlg:dlg(),pick:!document.getElementById('pick').hidden};
+    return {a,b,early,c,d,e,f}});
+    ok(r.a.dlg&&!r.a.qte,'обучение: первая ловушка сначала объясняет и ждёт',JSON.stringify(r));
+    ok(!r.b.dlg&&r.b.qte&&r.early,'обучение: после «Начать» кольцо ждёт, ранний тап не считается');
+    ok(!r.c.dlg&&r.c.qte,'обучение: вторая ловушка — без объяснения');
+    ok(r.d.dlg&&!r.d.pick&&r.e.pick,'обучение: первый замок объясняет, затем открывается');
+    ok(!r.f.dlg&&r.f.pick,'обучение: второй замок — сразу');await done(p,'обучение')}
 
   await b.close();
   console.log(fails?`\nПровалено проверок: ${fails}`:'\nВсе проверки вылазки пройдены');process.exit(fails?1:0);
