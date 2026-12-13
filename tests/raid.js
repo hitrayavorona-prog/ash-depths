@@ -447,6 +447,11 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     ok(r.arena,'Арена: раздел «Владение» с уровнем оружия');
     ok(r.fxOn&&r.fxOff,'приёмы на время видны в «Действует сейчас» (значок мигает) и пропадают по окончании');await done(p,'владение и приёмы')}
 
+  // 30m. Подбор с карты: золото, зелье, паёк, масло — всплывающая надпись «+ …», как у добычи из сундука
+  {const p=await fresh({mf:1});const r=await p.evaluate(()=>{const A=__ash,S=A.S();startRaid();S.dun='crypt';A.enterFloor(1);['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);
+      const res={};for(const o of [{k:'gold',v:20},{k:'potion'},{k:'food'},{k:'oil'}]){A.FX().length=0;S.obj[0]=o;take(0,o);const f=A.FX().find(x=>x.k==='txt');res[o.k]=f?f.t:''}return res});
+    ok(/\+ \d+ золота/.test(r.gold)&&/Зелье/.test(r.potion)&&r.food&&r.oil,'подбор с карты: над героем всплывает «+ …»',JSON.stringify(r));await done(p,'подбор с карты')}
+
   // 31. Бой на карте («тап»): удар не чаще скорости оружия; далёкий враг — герой идёт к нему; смерть на карте ведёт домой
   {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const S=__ash.S();startRaid();S.dun='crypt';enterFloor(2);const [W,H]=__ash.WH();['load','dlg'].forEach(i=>document.getElementById(i).hidden=true);
       for(let i=0;i<W*H;i++){const o=S.obj[i];if(o&&o.k==='mon')S.obj[i]=null}S.chasers=[];
