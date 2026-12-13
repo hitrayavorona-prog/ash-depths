@@ -10,11 +10,16 @@ function tapPath(n){const P=S.py*W+S.px;if(n===P||S.t[n]||!S.seen[n])return null
   const ok=i=>!S.t[i]&&S.seen[i]&&(i===n||!S.obj[i]||PASS[S.obj[i].k]),prev=new Int32Array(W*H).fill(-1);prev[P]=P;const q=[P];
   for(let k=0;k<q.length;k++){const c=q[k];if(c===n)break;const x=c%W,y=(c/W)|0;for(const[dx,dy]of D4){const X=x+dx,Y=y+dy;if(X<0||Y<0||X>=W||Y>=H)continue;const m=Y*W+X;if(prev[m]>=0||!ok(m))continue;prev[m]=c;q.push(m)}}
   if(prev[n]<0)return null;const path=[];for(let c=n;c!==P;c=prev[c])path.push(c);return path.reverse()}
+// прямой проход от точки до точки: герой (радиус HR) нигде не задевает стену и закрытые клетки — тогда путь можно спрямить
+function clearLine(x0,y0,x1,y1,goal){const PASS={food:1,potion:1,gold:1,loot:1},d=Math.hypot(x1-x0,y1-y0),st=Math.max(1,Math.ceil(d/.12)),r=HR+.04;
+  const bad=(x,y)=>{const X=Math.floor(x),Y=Math.floor(y);if(X<0||Y<0||X>=W||Y>=H)return true;const i=Y*W+X;if(X===S.px&&Y===S.py)return false;if(S.t[i]||!S.seen[i])return true;const o=S.obj[i];return !!(o&&!PASS[o.k]&&i!==goal)};
+  for(let s=1;s<=st;s++){const t=s/st,x=x0+(x1-x0)*t,y=y0+(y1-y0)*t;if(bad(x-r,y-r)||bad(x+r,y-r)||bad(x-r,y+r)||bad(x+r,y+r))return false}return true}
 function stopMove(){tpath=null;mv.x=mv.y=0;drag=null;joy.hidden=true;for(const k in keys)delete keys[k]}
 function moveHero(dt){
   if(S.hx===undefined||Math.floor(S.hx)!==S.px||Math.floor(S.hy)!==S.py){S.hx=S.px+.5;S.hy=S.py+.5}
   let vx=mv.x,vy=mv.y;for(const k in keys){const d=KEYD[k];if(d){vx+=d[0];vy+=d[1]}}
   if(tpath&&(Math.hypot(vx,vy)>=.12||busy()))tpath=null;
+  if(tpath&&!lock&&tpath.length>1){for(let k=tpath.length-1;k>=1;k--){const q=tpath[k];if(clearLine(S.hx,S.hy,q%W+.5,((q/W)|0)+.5,tpath.goal)){tpath.splice(0,k);break}}}
   if(tpath&&!lock){const q=tpath[0],X=q%W,Y=(q/W)|0;if(S.px===X&&S.py===Y){const dx=X+.5-S.hx,dy=Y+.5-S.hy;if(tpath.length===1||Math.hypot(dx,dy)<.18)tpath.shift()}
     if(!tpath.length)tpath=null;else{const q2=tpath[0],dx=q2%W+.5-S.hx,dy=((q2/W)|0)+.5-S.hy,d=Math.hypot(dx,dy);if(d>.001){vx=dx/d;vy=dy/d}
       const now=performance.now();if(Math.hypot(S.hx-tlast,S.hy-tst)>.02){tlast=S.hx;tst=S.hy;tpath.t=now}else if(now-(tpath.t||now)>700)tpath=null;if(tpath&&!tpath.t)tpath.t=now}}
@@ -94,7 +99,7 @@ cv.addEventListener('pointermove',e=>{if(!drag)return;drag.cx=e.clientX;drag.cy=
 const dragEnd=()=>{mv.x=mv.y=0;drag=null;joy.hidden=true};
 cv.addEventListener('pointercancel',dragEnd);
 cv.addEventListener('pointerup',e=>{const moved=drag&&drag.moved,held=drag?performance.now()-drag.t0:0;dragEnd();if(!inRaid()||moved||busy())return;const r=cv.getBoundingClientRect(),wx=(e.clientX-r.left+camX)/CS,wy=(e.clientY-r.top+camY)/CS,X=Math.floor(wx),Y=Math.floor(wy);if(X<0||Y<0||X>=W||Y>=H)return;const n=Y*W+X,o=S.obj[n];
-  if(MF()){const m=mfPick(wx,wy);if(m>=0){if(held>450)enemyCard(m);else mfTap(m);return}mfT=null}
+  if(MF()){const m=mfPick(wx,wy);if(m>=0){if(held>450)enemyCard(m);else mfTap(m);return}}
   if(o&&o.k==='mon'&&S.seen[n]===2)enemyCard(n);else if(o&&o.k==='loot'&&S.seen[n])lootCard(n);else if(n!==S.py*W+S.px){const pth=tapPath(n);if(pth){tpath=pth;tpath.t=0;tpath.goal=n}else say(Lx('Туда не пройти: путь туда ещё не разведан.'))}});
 addEventListener('keydown',e=>{
   const d=KEYD[e.key];if(d){e.preventDefault();keys[e.key]=1}
