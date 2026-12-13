@@ -407,6 +407,22 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     ok(r.vmax<=2&&r.fmax<=1&&r.vAvg>.5&&r.vAvg<1.6,'еда: в долине 0–2 пайка, на этаже 0–1',JSON.stringify(r));
     ok(r.noFood&&r.healed&&r.fullNo&&r.chaseNo,'привал: паёк лечит половину здоровья; без пайка, при полном здоровье и в погоне — нельзя');await done(p,'еда и привал')}
 
+  // 37. Оценка цены: в подземелье — вилка, правда всегда внутри; вилка постоянна; навык сужает её; уникальная без 3-го уровня — «?»; дома и для вещей из дома — точно; навык растёт от продажи и разбора
+  {const p=await fresh();const r=await p.evaluate(()=>{const S=__ash.S(),o=S.home;o.appr=0;startRaid();S.dun='crypt';enterFloor(4);['load','dlg'].forEach(i=>document.getElementById(i).hidden=true);
+      let inside=true,w0=0,w5=0,N=300;const items=[];for(let k=0;k<N;k++)items.push(rollItem(k%3));
+      for(const it of items){const[lo,hi]=__ash.apprRange(it),v=__ash.itemVal(it);if(!(lo<=v&&v<=hi))inside=false;w0+=(hi-lo)/Math.max(1,v)}
+      const it0=items[0],a=__ash.apprRange(it0).join(),b=__ash.apprRange(it0).join(),stable=a===b;
+      o.appr=95;for(const it of items){const[lo,hi]=__ash.apprRange(it),v=__ash.itemVal(it);if(!(lo<=v&&v<=hi))inside=false;w5+=(hi-lo)/Math.max(1,v)}const l5=__ash.apprLvl();
+      o.appr=0;const u=rollItem(3),blind=__ash.priceShort(u)==='?';const g=rollItem(0),est=/–/.test(__ash.priceShort(g));g.kv=1;const kvExact=__ash.priceShort(g)===String(__ash.itemVal(g));
+      extract();['load','dlg'].forEach(i=>document.getElementById(i).hidden=true);const home=__ash.priceShort(u)===String(__ash.itemVal(u));
+      o.stash.push(rollItem(0),rollItem(0));const x0=o.appr;itemCard('s:'+(o.stash.length-1));[...document.querySelectorAll('#dK button')].find(b=>/Продать/.test(b.textContent)).click();
+      salvage(o.stash[o.stash.length-1]);const grew=o.appr===x0+2;document.getElementById('dlg').hidden=true;
+      return {inside,w0:w0/N,w5:w5/N,stable,l5,blind,est,kvExact,home,grew}});
+    ok(r.inside&&r.stable,'оценка: настоящая цена всегда внутри вилки, вилка не меняется при пересмотре',JSON.stringify(r));
+    ok(r.l5===5&&r.w5<r.w0/3,'оценка: навык 5-го уровня заметно сужает вилку');
+    ok(r.blind&&r.est&&r.kvExact&&r.home,'оценка: уникальная без навыка — «?», находка — вилка, вещь из дома и цена дома — точные');
+    ok(r.grew,'оценка: навык растёт от продажи и разбора');await done(p,'оценка цены')}
+
   await b.close();
   console.log(fails?`\nПровалено проверок: ${fails}`:'\nВсе проверки вылазки пройдены');process.exit(fails?1:0);
 })();

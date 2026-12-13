@@ -63,7 +63,7 @@ const upCost=it=>UPC[(it.up||0)+1]||null,upF=c=>Math.max(0,c.f-.05*bl('forge'));
 const canPay=c=>{const m=mats();return S.home.gold>=c.g&&MATK.every(k=>(m[k]||0)>=(c.m[k]||0))};
 function applyUp(it){if(!it.b0){it.b0={};UPK.forEach(k=>{if(it[k])it.b0[k]=it[k]})}const u=it.up||0;
   UPK.forEach(k=>{const b=it.b0[k];if(!b)return;let v=b+Math.max(u,Math.round(b*.08*u));if(k==='blk'||k==='flee')v=Math.min(50,v);it[k]=v})}
-function salvage(it){const t=it.t||0,r=it.r||0,o={};const add=(k,n)=>{if(n>0)o[k]=(o[k]||0)+n};
+function salvage(it){apprXp();const t=it.t||0,r=it.r||0,o={};const add=(k,n)=>{if(n>0)o[k]=(o[k]||0)+n};
   if(r===0)add('scale',1+Math.floor(t/2));
   else if(r===1){add('moon',1+Math.floor(t/3));if(Math.random()<.3)add('scale',R(1,2))}
   else if(r===2){add('soul',1+Math.floor(t/3));if(Math.random()<.3)add('moon',1)}

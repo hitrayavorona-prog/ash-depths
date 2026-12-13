@@ -183,14 +183,14 @@ function startRaid(start=1){
   h.potions=Math.min(potMax(),o.potions);o.potions-=h.potions;h.ps=Math.min(2,o.ps||0);o.ps=(o.ps||0)-h.ps;h.pm=Math.min(2,o.pm||0);o.pm=(o.pm||0)-h.pm;o.raids++;
   const fl=Math.min(2,o.oil||0);o.oil=(o.oil||0)-fl;
   const pk=Math.min(5,o.picks||0);o.picks=(o.picks||0)-pk;S.picks=pk;
-  S.mode='raid';S.bag={gold:0,food:0,items:[]};ordStart();S.oq={kill:{},elite:0,lchest:0,deep:{},kills:0,pot:0};S.rs={k:0,xp:0,lv:h.lvl};LOG=[];S.b0=R(0,3);S.torch=60+fl*20;S.maxF=0;enterSurf();
+  apprMark();S.mode='raid';S.bag={gold:0,food:0,items:[]};ordStart();S.oq={kill:{},elite:0,lchest:0,deep:{},kills:0,pot:0};S.rs={k:0,xp:0,lv:h.lvl};LOG=[];S.b0=R(0,3);S.torch=60+fl*20;S.maxF=0;enterSurf();
   save();showRaid();hud();loading(undefined,{k:'depart'},undefined,Lx('Ты выходишь из убежища и идёшь по лесной тропе к Пелене. За ней — Тихая долина и входы в подземелья.'));
   say(Lx('Пелена выпустила тебя в Тихой долине. ')+(hungry?Lx('Ты вышел голодным: только половина здоровья. '):'')+Lx('Ищи входы в подземелья — их видно по столбам света. Путевой камень вернёт тебя к костру.'));
 }
 function bagTxt(){const b=S.bag,p=[];if(b.gold)p.push(b.gold+Lx(' золота'));if(b.food)p.push(b.food+Lx(' еды'));if(b.items.length)p.push(b.items.length+' '+(b.items.length===1?Lx('вещь'):b.items.length<5?Lx('вещи'):Lx('вещей')));if(b.mat)MATK.forEach(k=>{if(b.mat[k])p.push(MATN[k][0].toLowerCase()+' ×'+b.mat[k])});if(b.heads&&b.heads.length)p.push(Lx('трофейные головы ×')+b.heads.length);return p.join(', ')||Lx('пусто')}
 function extract(){
   const h=H_(),o=S.home,b=S.bag;
-  o.gold+=b.gold;o.food+=b.food;o.stash.push(...b.items);if(b.mat){const m=mats();MATK.forEach(k=>m[k]+=(b.mat[k]||0))}o.potions+=h.potions;h.potions=0;o.ps=(o.ps||0)+(h.ps||0);o.pm=(o.pm||0)+(h.pm||0);h.ps=h.pm=0;o.picks=(o.picks||0)+(S.picks||0);o.saved++;o.best=Math.max(o.best,S.floor||0,S.maxF||0);
+  b.items.forEach(it=>it.kv=1);apprMark();o.gold+=b.gold;o.food+=b.food;o.stash.push(...b.items);if(b.mat){const m=mats();MATK.forEach(k=>m[k]+=(b.mat[k]||0))}o.potions+=h.potions;h.potions=0;o.ps=(o.ps||0)+(h.ps||0);o.pm=(o.pm||0)+(h.pm||0);h.ps=h.pm=0;o.picks=(o.picks||0)+(S.picks||0);o.saved++;o.best=Math.max(o.best,S.floor||0,S.maxF||0);
   const hd=b.heads||[];if(hd.length)(o.tro=o.tro||[]).push(...hd);const ref=Math.floor((S.ins||[]).reduce((a,x)=>a+x.c,0)/2);o.gold+=ref;
   const ord=ordApply(),rs=S.rs||{k:0,xp:0,lv:h.lvl},sd={ord,fl:Math.max(S.floor||0,S.maxF||0),k:rs.k,xp:rs.xp,lv:h.lvl-rs.lv,lvl:h.lvl,gold:b.gold+0,food:b.food,mat:b.mat,heads:hd.length,items:b.items.slice(),ref};
   const road=!!S.surf,txt=bagTxt(),sc=road?{k:'road',id:hd.length?hd[hd.length-1].id:0}:hd.length?{k:'upboss',id:hd[hd.length-1].id}:{k:'up'};MAPK.forEach(k=>delete S[k]);S.mode='home';h.hp=maxHp();save();showHome();
