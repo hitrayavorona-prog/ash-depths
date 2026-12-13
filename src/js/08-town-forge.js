@@ -1,0 +1,95 @@
+function showRaid(){$('#home').hidden=true;$('#view').hidden=false;$('#raidBar').hidden=false;resize()}
+function showHome(){tab='hub';$('#home').hidden=false;$('#view').hidden=true;$('#raidBar').hidden=true;renderHome();hud();drawCamp()}
+const SHOP=[['potion',Lx('Зелье лечения'),Lx('лечит 40% здоровья'),20],['food',Lx('Паёк еды'),Lx('нужен для сытой вылазки'),12],['oil',Lx('Фляга масла'),Lx('+20 к факелу, берётся до 2 на вылазку'),10],['picks',Lx('Отмычка'),Lx('для запертых сундуков, берётся до 5 на вылазку'),8],['ps',Lx('Зелье стремительности'),Lx('30 с: шаг в 1,5 раза быстрее, побег +15%. До 2 на вылазку'),30],['pm',Lx('Зелье ярости'),Lx('45 с: удары на 35% сильнее. До 2 на вылазку'),35]];
+const bl=k=>((S&&S.home&&S.home.bld)||{})[k]||0,potMax=()=>3+bl('pantry'),stashCap=()=>30+15*bl('store');
+const BLD=[['pantry',Lx('Кладовая'),'potion',1,n=>Lt`брать в вылазку до ${3+n} зелий`],['hearth',Lx('Очаг'),'flame',1.3,n=>Lt`лечение вне боя +${40*n}%, без еды выходишь с ${50+10*n}% здоровья`],['forge',Lx('Горн кузницы'),'burst',1.6,n=>Lt`шанс неудачи улучшения −${5*n}%`],['store',Lx('Склад'),'chest',.7,n=>Lt`мест на складе: ${30+15*n}`],['hall',Lx('Убранство зала'),'crown',1,n=>[Lx('простые деревянные рамки'),Lx('бронзовые рамки для голов'),Lx('серебряные рамки'),Lx('золотые рамки')][n]]];
+const bldCost=(k,n)=>{const b=BLD.find(x=>x[0]===k),base=[300,900,2500][n];return n>2?null:{g:Math.round(base*b[3]/50)*50,m:[{},{scale:6},{moon:3}][n]}};
+function mStock(){const o=S.home;if(o.mstock&&o.mraid===o.raids)return o.mstock;const f=Math.max(1,o.best||1),t=()=>Math.min(6,Math.floor((f-1)/2)+R(0,1)),ty=()=>pick(['w','w','a','a','h','s','b']);
+  o.mstock=[makeItem(ty(),t(),0),makeItem(ty(),t(),0),makeItem(ty(),t(),1),makeItem(ty(),t(),Math.random()<.2&&f>=3?2:1)];o.mraid=o.raids;return o.mstock}
+const buyVal=it=>itemVal(it)*3;
+let tab='hub';
+const LOCS=[['shop',Lx('Торговец'),Lx('припасы и скупка')],['gear',Lx('Арсенал'),Lx('вещи и склад')],['smith',Lx('Кузница'),Lx('разбор и улучшение')],['arena',Lx('Арена'),Lx('характеристики и приёмы')],['build',Lx('Постройки'),Lx('улучшай убежище')],['trophy',Lx('Зал трофеев'),Lx('головы и бестиарий')],['log',Lx('Летопись'),Lx('твои вылазки')]];
+const PXIP={f:'#ffd04a',o:'#ff8a2a',O:'#c84a18',k:'#120d10',g:'#9a96a2',G:'#5e5a66',d:'#34303a',p:'#4a2596',P:'#8a5ce8',W:'#efe4ff',y:'#f2c444',Y:'#a87420',b:'#b47c42',B:'#74491f',n:'#3e2410',s:'#d4d8e0',S:'#858b97',t:'#4a4e58',r:'#c4402c',R:'#7a2216',c:'#eee2c8',C:'#a99b7f',e:'#e03030',w:'#ece2c8',x:'#a8987a',l:'#4a3a32',u:'#5aa8e8'};
+const PXI={
+go:['................','....kkkkkkkk....','...kggggggggk...','..kggkkkkkkggk..','..kgkppPPppkgk..','..kgkpPWWPpkgk..','..kgkpPWWPpkgk..','..kGkppPWPpkGk..','..kgkpppPppkgk..','..kGkppppppkGk..','..kgkppppppkgk..','..kGkppppppkGk..','.kkgkkkkkkkkgkk.','.kddddddddddddk.','.kkkkkkkkkkkkkk.','................'],
+gear:['................', '..kkkk....kkkk..', '.kssSSk..kSggGk.', '.kssssykkyggggk.', '..kksssyyggggkk.', '...ksssSSgggk...', '...ksssSSgggk...', '...kssSSSSggk...', '...ksssSSgggk...', '...kSssSSggGk...', '...kSSsSSgGGk...', '....kSSSSGGk....', '...kyyyyyyyyk...', '...kYYYyyYYYk...', '....kkkkkkkk....', '................'],
+shop:['................','......kkkk......','.....kbBBbk.....','......kyyk......','.....kbbbbk.....','....kbbbbbBk....','...kbbbyybbBk...','..kbbbyyyybbBk..','..kbbbbyybbbBk..','..kbbbbbbbbBBk..','..kBbbbbbbBBBk..','...kBBBBBBBBk...','.kyk.kkkkkk.kyk.','kyYyk......kyYyk','.kyk........kyk.','................'],
+smith:['......kkkkkkkkk.', '......ksssssssSk', '......kSSSSSSSSk', '......kSSSSSSStk', '......kkkkbbBkkk', '........kbbBk..f', '.......kbbBk.f..', '......kbbBk.kfok', '.....kbbBk.kooOk', '.kkkkkkkkkkkkkk.', 'kssssssssssssSk.', '.kkSSSSSSSSSStk.', '....kkSSSStkk...', '....kSSSSStk....', '...kssssssssk...', '...kkkkkkkkkk...'],
+build:['................','.......kk.......','......krrk......','.....krrrrk.....','....krrrrrRk....','...krrrrrrRRk...','..krrrrrrrRRRk..','.kkkkkkkkkkkkkk.','..kbbbbbbbbbbk..','..kbkkkbbkkkbk..','..kbkukbbkukbk..','..kbkkkbbkkkbk..','..kbbbbkkbbbbk..','..kBBBBknkBBBk..','..kkkkkknkkkkk..','................'],
+trophy:['................','.k............k.','.kck........kck.','..kck......kck..','..kcck....kcck..','...kkkkkkkkkk...','..kcccccccccck..','..kcccccccccck..','..kckkcccckkck..','..kckekcckekck..','..kcckkcckkcck..','..kcccckkcccck..','...kCccccccCk...','...kckckkckck...','....kkkkkkkk....','................'],
+arena:['kk............kk','ksk..........ksk','.ksk........ksk.','..ksk......ksk..','...ksk....ksk...','....ksk..ksk....','.....ksSkSk.....','......kSSk......','.....kSkkSk.....','..kk.kyk.kyk.kk.','..kykyk...kykyk.','...kyk.....kyk..','..kBk.......kBk.','.kBk.........kBk','kyk...........ky','kk.............k'],
+rest:['................','.......k........','......kfk.......','.....kffk.......','.....kfofk......','....kffoofk.....','....kfoWofk.....','...kfoWWWofk....','...kfoWWWoOk....','....kOooOOk.....','..kkkkkkkkkkk...','.kBbbBkkBbbBk...','..kkBbbBBbbkk...','...kkkkkkkkk....','................','................'],
+log:['................','...kkkkkkkkkk...','..kwwwwwwwwwwk..','..kwllllllllwk..','..kwwwwwwwwwwk..','..kwlllllllwwk..','..kwwwwwwwwwwk..','..kwllllllllwk..','..kwwwwwwwwwwk..','..kwlllllwwwwk..','..kwwwwwwwwwwk..','..kwwwwwwwrrwk..','.kkxxxxxxxRrxkk.','.kxxxxxxxxxxxxk.','.kkkkkkkkkkkkkk.','................']};
+function pxIco(c,k,W){const m=PXI[k];if(!m)return false;const n=16,cell=Math.floor(W*.95/n),o=Math.floor((W-cell*n)/2);m.forEach((row,y)=>{for(let x=0;x<n;x++){const ch=row[x];if(ch&&ch!=='.'){c.fillStyle=PXIP[ch];c.fillRect(o+x*cell,o+y*cell,cell,cell)}}});return true}
+function locIcon(cv,k){const c=cv.getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,cv.width,cv.height);if(pxIco(c,k,cv.width))return;c.scale(cv.width/100,cv.height/100);
+  if(k==='go'){const gl=c.createRadialGradient(50,54,3,50,54,42);gl.addColorStop(0,'rgba(225,205,255,.95)');gl.addColorStop(.45,'rgba(150,110,235,.5)');gl.addColorStop(1,'rgba(120,80,200,0)');c.fillStyle=gl;c.fillRect(0,0,100,100);
+    c.fillStyle=grad(c,0,60,0,94,'#d8c49a','#6b5a3e');c.beginPath();c.moveTo(40,94);c.lineTo(60,94);c.lineTo(53,58);c.lineTo(47,58);c.closePath();c.fill();
+    c.strokeStyle='#4a4048';c.lineWidth=9;c.beginPath();c.moveTo(24,94);c.lineTo(24,50);c.arc(50,50,26,Math.PI,0);c.lineTo(76,94);c.stroke();
+    c.strokeStyle='#9a8e96';c.lineWidth=2;c.stroke();for(let i=0;i<7;i++){const a=Math.PI+i*Math.PI/6;c.fillStyle='#2a2329';c.fillRect(50+Math.cos(a)*26-1,50+Math.sin(a)*26-4,2,8)}
+    c.fillStyle='rgba(255,255,255,.85)';for(const[x,y,r]of[[44,40,1.6],[57,47,1.2],[50,32,1.1],[39,55,1]]){c.beginPath();c.arc(x,y,r,0,7);c.fill()}return}
+  if(k==='shop'){c.beginPath();c.moveTo(30,40);c.quadraticCurveTo(18,88,50,88);c.quadraticCurveTo(82,88,70,40);c.closePath();c.fillStyle=grad(c,0,40,0,88,'#a87a46','#5c3d1f');c.fill();
+    c.fillStyle='#5c3d1f';c.fillRect(34,32,32,9);c.strokeStyle='#d1a54c';c.lineWidth=3;c.beginPath();c.moveTo(36,41);c.lineTo(64,41);c.stroke();
+    for(const[x,y]of[[22,80],[78,82],[70,74]]){ell(c,x,y,9,4,'#9a7420');ell(c,x,y-2,9,4,'#ffd36a')}c.fillStyle='#ffd36a';c.font='800 22px Cinzel,serif';c.textAlign='center';c.fillText('¤',50,72)}
+  else if(k==='gear'){c.fillStyle='#4a3a2c';c.fillRect(48,70,4,22);c.fillRect(34,90,32,4);c.save();c.translate(0,-6);gA(c,{t:2,r:0,v:2});gH(c,{t:2,r:0,v:1});c.restore()}
+  else if(k==='arena'){[[-.6,'#e3e9f2'],[.6,'#e3e9f2']].forEach(([a])=>{c.save();c.translate(50,56);c.rotate(a);c.fillStyle=grad(c,-3,0,3,0,'#f4f6fa','#8a909a');c.beginPath();c.moveTo(-3,10);c.lineTo(-3,-30);c.lineTo(0,-38);c.lineTo(3,-30);c.lineTo(3,10);c.fill();c.fillStyle='#d1a54c';c.fillRect(-10,10,20,4);c.fillStyle='#4a3222';c.fillRect(-2,14,4,12);c.restore()});
+    c.beginPath();c.moveTo(36,60);c.lineTo(64,60);c.lineTo(64,72);c.quadraticCurveTo(64,84,50,90);c.quadraticCurveTo(36,84,36,72);c.closePath();c.fillStyle=grad(c,36,60,64,90,'#a3262a','#5e1416');c.fill();c.strokeStyle='#d1a54c';c.lineWidth=2.5;c.stroke()}
+  else if(k==='smith'){const gl=c.createRadialGradient(50,70,2,50,70,40);gl.addColorStop(0,'rgba(255,140,50,.5)');gl.addColorStop(1,'rgba(255,140,50,0)');c.fillStyle=gl;c.fillRect(0,0,100,100);
+    c.beginPath();c.moveTo(14,50);c.lineTo(80,50);c.quadraticCurveTo(92,50,94,42);c.lineTo(80,62);c.lineTo(66,62);c.lineTo(62,72);c.lineTo(70,86);c.lineTo(30,86);c.lineTo(38,72);c.lineTo(34,62);c.lineTo(24,62);c.quadraticCurveTo(14,60,14,50);c.closePath();c.fillStyle=grad(c,0,50,0,86,'#8d96a3','#3a3f48');c.fill();c.strokeStyle='#22252b';c.lineWidth=2.5;c.stroke();c.fillStyle='rgba(255,255,255,.25)';c.fillRect(20,50,58,3);
+    c.save();c.translate(56,30);c.rotate(-.6);c.fillStyle='#6b4a2e';c.fillRect(-3,-4,6,34);c.fillStyle=grad(c,-14,-14,14,0,'#c9ced6','#5c626c');c.fillRect(-15,-14,30,12);c.restore();
+    c.fillStyle='#ffd36a';[[30,40],[38,34],[24,32],[44,42]].forEach(([x,y])=>{c.beginPath();c.arc(x,y,1.8,0,7);c.fill()})}
+  else if(k==='build'){c.fillStyle=grad(c,0,50,0,90,'#a87a46','#5c3d1f');c.fillRect(14,72,72,8);c.fillRect(20,62,60,8);c.fillRect(26,52,48,8);c.strokeStyle='#3a2612';c.lineWidth=1.5;[72,62,52].forEach(y=>{c.beginPath();c.moveTo(14,y+8);c.lineTo(86,y+8);c.stroke()});
+    c.save();c.translate(60,34);c.rotate(.6);c.fillStyle='#6b4a2e';c.fillRect(-3,-2,6,34);c.fillStyle=grad(c,-14,-14,14,0,'#c9ced6','#5c626c');c.fillRect(-14,-12,28,11);c.restore();
+    c.fillStyle='#8d949c';c.fillRect(30,26,3,24);c.beginPath();c.moveTo(26,26);c.lineTo(37,26);c.lineTo(31.5,18);c.fill()}
+  else if(k==='trophy'){c.beginPath();c.moveTo(50,10);c.quadraticCurveTo(86,12,88,42);c.quadraticCurveTo(86,78,50,92);c.quadraticCurveTo(14,78,12,42);c.quadraticCurveTo(14,12,50,10);c.fillStyle=grad(c,0,10,0,92,'#6b4a2e','#3a2614');c.fill();c.strokeStyle='#d1a54c';c.lineWidth=2.5;c.stroke();
+    c.fillStyle='#e8dcc4';c.beginPath();c.moveTo(34,40);c.quadraticCurveTo(18,28,22,12);c.quadraticCurveTo(28,28,40,34);c.fill();c.beginPath();c.moveTo(66,40);c.quadraticCurveTo(82,28,78,12);c.quadraticCurveTo(72,28,60,34);c.fill();
+    c.beginPath();c.arc(50,48,17,0,7);c.fillStyle=grad(c,33,31,67,65,'#f0e6d0','#a89a80');c.fill();c.fillRect(41,58,18,12);c.fillStyle='#1a1210';c.beginPath();c.ellipse(43,48,4.5,5,0,0,7);c.ellipse(57,48,4.5,5,0,0,7);c.fill();c.fillRect(44,64,2,6);c.fillRect(49,64,2,6);c.fillRect(54,64,2,6)}
+  else{c.fillStyle=grad(c,0,20,0,86,'#d8c8a0','#9c8a62');c.beginPath();c.roundRect(26,18,48,68,4);c.fill();c.fillStyle='#6b4a2e';c.fillRect(22,14,56,8);c.fillRect(22,82,56,8);
+    c.strokeStyle='#6b5a3a';c.lineWidth=2;for(let y=32;y<76;y+=9){c.beginPath();c.moveTo(33,y);c.lineTo(67-(y%18?8:0),y);c.stroke()}ell(c,62,74,6,6,'#a3262a')}
+}
+/* ---------- кузница ---------- */
+const MATN={scale:[Lx('Окалина'),'#b8b2a8',Lx('чешуйки металла, осыпавшиеся при ковке')],moon:[Lx('Лунная сталь'),'#7fb4ff',Lx('сталь, закалённая в холодной воде глубин')],soul:[Lx('Пепел душ'),'#c77dff',Lx('память прежних хозяев эпических вещей')],heart:[Lx('Тлеющее сердце'),'#ffa23d',Lx('уголь, что не гаснет никогда')]};
+const MATK=['scale','moon','soul','heart'];
+const UPCAP=[3,4,5,6],UPOPEN=4;
+const UPC=[null,{m:{scale:3},g:20,f:0},{m:{scale:5},g:40,f:0},{m:{scale:6,moon:1},g:80,f:.1},{m:{moon:4},g:150,f:.25},{m:{soul:3},g:300,f:.4,ore:3},{m:{heart:1,soul:2},g:600,f:.55,ore:4}];
+const UPK=['atk','arm','hp','blk','flee'];
+const mats=()=>{const o=S.home;if(!o.mat)o.mat={scale:0,moon:0,soul:0,heart:0};return o.mat};
+const matTxt=m=>MATK.filter(k=>m[k]).map(k=>`<span style="color:${MATN[k][1]}">${MATN[k][0]} ×${m[k]}</span>`).join(', ');
+const upCap=it=>UPCAP[it.r||0];
+const upCost=it=>UPC[(it.up||0)+1]||null,upF=c=>Math.max(0,c.f-.05*bl('forge'));
+const canPay=c=>{const m=mats();return S.home.gold>=c.g&&MATK.every(k=>(m[k]||0)>=(c.m[k]||0))};
+function applyUp(it){if(!it.b0){it.b0={};UPK.forEach(k=>{if(it[k])it.b0[k]=it[k]})}const u=it.up||0;
+  UPK.forEach(k=>{const b=it.b0[k];if(!b)return;let v=b+Math.max(u,Math.round(b*.08*u));if(k==='blk'||k==='flee')v=Math.min(50,v);it[k]=v})}
+function salvage(it){const t=it.t||0,r=it.r||0,o={};const add=(k,n)=>{if(n>0)o[k]=(o[k]||0)+n};
+  if(r===0)add('scale',1+Math.floor(t/2));
+  else if(r===1){add('moon',1+Math.floor(t/3));if(Math.random()<.3)add('scale',R(1,2))}
+  else if(r===2){add('soul',1+Math.floor(t/3));if(Math.random()<.3)add('moon',1)}
+  else{add('heart',1);add('soul',R(1,2))}
+  add('scale',it.up||0);return o}
+const REF_G=50;
+const canReforge=it=>it&&(it.r===1||it.r===2)&&!setOf(it)&&SUF[it.sf]&&SUF[it.sf][1];
+function reforge(it){const old=SUF[it.sf][1],mul=[0,1,1.6,2][it.r],base=it.b0||it;
+  base[old]=Math.max(0,(base[old]||0)-SUFV(old,it.t||0,mul));if(!base[old])delete base[old];
+  let i;do{i=R(0,SUF.length-1)}while(!sufOk(it.type,i)||!SUF[i][1]||i===it.sf);it.sf=i;const k=SUF[i][1];
+  base[k]=(base[k]||0)+SUFV(k,it.t||0,mul);if(k==='blk'||k==='flee')base[k]=Math.min(45,base[k]);
+  if(it.b0){UPK.forEach(k=>{if(!it.b0[k])delete it[k]});applyUp(it)}
+  if(it.r===1){it.name=baseNameRu(it)+' '+SUF[i][0];it.nr=it.name;locItem(it)}return LANG==='th'?TH_SUF[i].trim():SUF[i][0]}
+const SMITH_SAY=[Lx('Молот опускается, металл поёт.'),Lx('Искры гаснут на наковальне.'),Lx('Кузнец довольно хмыкает.')];
+const SMITH_FAIL=[Lx('Металл треснул по шву — работа пошла прахом, но вещь цела.'),Lx('Закалка не взялась. Кузнец сплёвывает в горн.'),Lx('Молот соскользнул. Материалы сгорели, вещь уцелела.')];
+function upDialog(key,back){const it=itemBy(key);if(!it)return;const o=S.home,m=mats(),u=it.up||0,cap=upCap(it),c=upCost(it);
+  const nx=JSON.parse(JSON.stringify(it));nx.up=u+1;applyUp(nx);
+  const rows=UPK.filter(k=>it[k]).map(k=>`<dt>${({atk:Lx('Урон'),arm:Lx('Броня'),hp:Lx('Здоровье'),blk:Lx('Блок щитом'),flee:Lx('Побег')})[k]}</dt><dd>${it[k]}${u<cap&&c&&u+1<=UPOPEN?` → <b style="color:#9fe0a0">${nx[k]}</b>`:''}</dd>`).join('');
+  let st='',btn=[];
+  if(u>=cap)st=Lt`<p class="hint" style="text-align:center">Предел для ${RAR[it.r||0].n.replace(Lx('ое'),Lx('ой'))} вещи: +${cap}. Сильнее эту вещь не сделать.</p>`;
+  else if(u+1>UPOPEN)st=Lt`<p class="hint" style="text-align:center">Ступень +${u+1} требует руды. Она появится вместе с горным делом.</p>`;
+  else{const ok=canPay(c);st=Lt`<div class="cost"><div class="ch">Ступень +${u+1}</div>${MATK.filter(k=>c.m[k]).map(k=>`<div class="${(m[k]||0)>=c.m[k]?'':'no'}"><canvas class="mi" width="44" height="44" data-mat="${k}"></canvas>${MATN[k][0]}<b>${m[k]||0} / ${c.m[k]}</b></div>`).join('')}<div class="${o.gold>=c.g?'':'no'}"><span class="mi">${I('coin')}</span>Золото<b>${o.gold} / ${c.g}</b></div><div class="risk">${upF(c)?Lt`Шанс неудачи ${Math.round(upF(c)*100)}%: материалы и золото пропадут, вещь останется целой.`:Lx('Без риска.')}</div></div>`;
+    btn.push([Lt`Улучшить до +${u+1}`,()=>{if(!canPay(c))return;MATK.forEach(k=>m[k]-=(c.m[k]||0));o.gold-=c.g;const ok=Math.random()>=upF(c),old=JSON.parse(JSON.stringify(it));
+      if(ok){it.up=u+1;applyUp(it)}const h=H_();h.hp=maxHp();save();renderHome();hud();
+      forgeAnim(old,'up',{ok,after:it},()=>{dialog(ok?Lx('Успех!'):Lx('Неудача'),`<canvas class="ic" id="icb" width="192" height="192" style="width:96px;height:96px;margin:0 auto 10px;${ok?'box-shadow:0 0 28px #ffb34799;border-color:#ffb347':'filter:grayscale(.6)'}"></canvas><p style="text-align:center">${ok?Lt`${pick(SMITH_SAY)}<br>Теперь это <b>${itemName(it)}</b>.`:pick(SMITH_FAIL)}</p>`,[[Lx('К вещи'),()=>upDialog(key,back)],[Lx('Готово'),back||null]]);itemIcon($('#icb'),it);if(ok)smithFx()})},!ok]);}
+  if(canReforge(it))btn.push([Lx('Перековать'),()=>{if((m.soul||0)<1||o.gold<REF_G)return;m.soul--;o.gold-=REF_G;const nm=reforge(it);save();renderHome();hud();dialog(Lx('Перековка'),Lt`<p style="text-align:center">Новое свойство — «${nm}». ${itemTxt(it)}.</p>`,[[Lx('Хорошо'),()=>upDialog(key,back)]])},(m.soul||0)<1||o.gold<REF_G]);
+  btn.push([back?Lx('Назад'):Lx('Закрыть'),back||null]);
+  dialog(it.name,Lt`<canvas class="ic" id="icb" width="192" height="192" style="width:84px;height:84px;margin:0 auto 8px;border-color:${RAR[it.r||0].c}"></canvas><p style="text-align:center;margin-bottom:8px">${RAR[it.r||0].n} · улучшение +${u} из ${cap}</p><dl class="sheet">${rows}</dl>${st}${canReforge(it)?Lt`<p class="hint">Перековка заменит свойство «${SUF[it.sf][0]}» на случайное другое. Цена: 1 пепел душ и ${REF_G} золота.</p>`:''}`,btn);
+  $('#dT').innerHTML=itemName(it);itemIcon($('#icb'),it);matIcons($('#dB'));
+}
+const salvagePreview=it=>{const t=it.t||0,r=it.r||0,o={};if(r===0)o.scale=1+Math.floor(t/2);else if(r===1)o.moon=1+Math.floor(t/3);else if(r===2)o.soul=1+Math.floor(t/3);else{o.heart=1;o.soul='1–2'}if(it.up)o.scale=(o.scale||0)+it.up;return o};
+function salvageDlg(i,back){const o=S.home,it=o.stash[i];if(!it)return;const go=()=>{if(o.stash[i]!==it)return;o.stash.splice(i,1);const got=salvage(it),m=mats();MATK.forEach(k=>m[k]+=(got[k]||0));save();renderHome();hud();forgeAnim(it,'salv',{got},()=>{floatHome(got);back&&back()})};
+  if((it.r||0)>=2||it.up)dialog(Lx('Разобрать?'),Lt`<p style="text-align:center">${it.name.startsWith('«')?Lx('Вещь ')+itemName(it):Lx('Вещь «')+itemName(it)+'»'} будет разобрана на материалы. Вернуть её будет нельзя.</p>`,[[Lx('Разобрать'),go],[Lx('Отмена'),back||null]]);else go()}

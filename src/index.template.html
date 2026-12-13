@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Ashdelve</title>
+<meta name="claude:search" content="Пошаговая extraction-игра в тёмном фэнтези с факелом, который гаснет с каждым шагом, элитными монстрами, редкой добычей и боссом каждые пять этажей: из убежища у костра герой уходит на вылазки в один из случайных биомов (крипта, затопленные пещеры, топи, огненные недра) с экраном загрузки, шагая по одной клетке в четыре стороны, открывает карту, скрытую туманом, собирает золото, еду, зелья и снаряжение, замечает монстров на соседних клетках; трусливые держатся в стороне, агрессивные бросаются в погоню с красной вспышкой и восклицательным знаком, иногда толпой, и тогда бой идёт с ними по очереди; и должен донести добычу до выхода, иначе потеряет её. В лагере есть локации: торговец, снаряжение со складом, арена для прокачки и летопись. Бой пошаговый: удар и приёмы, которые открываются с уровнями; урон зависит от характеристик и снаряжения, каждый раунд виден в логе. Запертые сундуки вскрываются мини-игрой с отмычками или силой. Титульный экран с порталом и правилами. Пять слотов снаряжения (оружие, щит, шлем, доспех, обувь) процедурно рисуются прямо на герое, от потёртых до теневых и уникальных вещей; жаровни, видимые сквозь туман, подливают огня в факел; монстры роняют масло, зелья, отмычки, вещи и запертые сундуки. Рогалик, dungeon crawler, мобильная RPG для Telegram Mini App.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800&family=Alegreya+Sans:wght@400;500;700&family=Noto+Sans+Thai:wght@400;500;700&family=Noto+Serif+Thai:wght@700;800&display=swap" rel="stylesheet">
+<style>
+@@style.css
+</style>
+</head>
+<body>
+<div id="app">
+  <header><h1><canvas class="plogo" width="51" height="11" aria-label="Ashdelve"></canvas></h1><span id="floor">Этаж 1</span></header>
+  <div class="hud">
+    <div class="bar"><i id="hpb"></i><span id="hpt"></span></div>
+    <div class="stats"><span><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3.5l2.5 5.3 5.8.7-4.3 4 1.1 5.8L12 16.5l-5.1 2.8 1.1-5.8-4.3-4 5.8-.7z"/></svg>Ур. <b id="lvl">1</b></span><span id="res"></span><span class="g"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4.5"/></svg><span id="goldL">Золото</span> <b id="gold">0</b></span></div>
+    <div class="xp"><i id="xpb"></i></div>
+    <div class="stats"><span id="foesW"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2.5 1.4-4 2.4-5 .3 1.6 1 2.6 2 3 0-3 .6-5.5.6-8z"/></svg>Факел <b id="foes">0</b></span><span id="bfs"></span></div>
+  </div>
+  <div id="view">
+    <div id="joy" hidden><i></i></div><button id="fxbar" hidden aria-label="Действует сейчас"></button><div id="tip" role="status" aria-live="polite" hidden></div><canvas id="cv" aria-label="Карта подземелья"></canvas>
+    <div id="fight" class="ov" hidden>
+      <div class="card">
+        <div class="duel">
+          <div class="side" id="sH"><canvas id="pH" width="192" height="192"></canvas><canvas class="fxc" id="xH" width="192" height="192"></canvas><b>Ты</b><div class="bar"><i id="fHh"></i><span id="fHt"></span></div></div>
+          <div class="vs">против</div>
+          <div class="side" id="sE"><canvas id="pE" width="192" height="192"></canvas><canvas id="pEx" width="288" height="288" hidden></canvas><canvas class="fxc" id="xE" width="192" height="192"></canvas><b id="fEn"></b><div class="bar"><i id="fEh"></i><span id="fEt"></span></div></div>
+        </div>
+        <ol id="flog" aria-live="polite"></ol>
+        <button id="hit" class="main">Удар</button>
+        <div class="skills" id="sk"></div>
+        <div class="frow"><button id="fpot">Зелье</button><button id="flee">Бежать</button></div>
+      </div>
+    </div>
+  </div>
+  <main id="home" hidden>
+    <canvas id="camp" aria-label="Убежище у костра"></canvas>
+    <div id="homeBody"></div>
+  </main>
+  <footer id="raidBar"><div id="msgW" role="button" tabindex="0" aria-label="Журнал событий"><div id="msg">Веди пальцем по экрану — герой пойдёт в ту сторону. Тап по врагу — оценить его.</div><span class="lgi" aria-hidden="true"></span></div><button id="pot">Зелье ×0</button><button id="me">Герой</button></footer>
+  <div id="load" hidden><canvas id="lc"></canvas><div class="lt"><span id="lsub">Вылазка начинается</span><h2 id="ln"></h2><p id="lx"></p><div class="lb"><i id="lp"></i></div><button id="lgo" class="main">В путь</button></div></div>
+  <div id="pick" class="ov" hidden><div class="card"><h2 id="pT">Замок</h2><div class="lockv" id="pins"></div><div id="pfx"></div><div class="lockbar" id="lbar"><div class="zn" id="pzn"></div><div class="mk" id="pmk"></div></div><p id="pk"></p><button id="ptry" class="main">Поддеть штифт</button><div class="btns"><button id="pquit">Отступить</button></div></div></div>
+  <div id="mg" class="ov" hidden><div class="card"><h2 id="mgT"></h2><p id="mgX"></p><canvas id="mgC"></canvas><div class="btns" id="mgK"></div></div></div>
+  <div id="qte" class="ov" hidden><div class="card"><h2 id="qT">Ловушка!</h2><div class="qbox" id="qbox"><div class="qt"></div><div class="qr" id="qR"></div></div><p id="qX"></p><button id="qgo" class="main" style="width:100%">Увернуться!</button></div></div>
+  <div id="title" hidden><canvas id="tc"></canvas><div class="tt"><h2 class="logo"><canvas class="plogo" width="51" height="11" aria-label="Ashdelve"></canvas><small>Пепельные глубины</small></h2><p>Спускайся во тьму, пока горит факел. Выноси добычу к костру — или потеряешь всё.</p><div class="tb" id="tbtn"></div><div class="tm" id="tmeta"></div><div class="tlang" id="tlang"></div></div></div>
+  <div id="dlg" class="ov" hidden>
+    <div class="card"><h2 id="dT"></h2><div id="dB"></div><div class="btns" id="dK"></div></div>
+  </div>
+</div>
+<script>
+@@i18n.js
+</script>
+<script>
+{
+@@js/00-core.js
+@@js/01-hero.js
+@@js/02-generation.js
+@@js/03-ui.js
+@@js/04-movement.js
+@@js/05-trap-games.js
+@@js/06-tips-altars.js
+@@js/07-fight.js
+@@js/08-town-forge.js
+@@js/09-home.js
+@@js/10-buffs-loot.js
+@@js/11-draw-items-hero.js
+@@js/12-px-monsters.js
+@@js/13-px-tiles.js
+@@js/14-px-objects.js
+@@js/15-render.js
+@@js/16-input.js
+@@js/17-boot.js
+}
+</script>
+</body>
+</html>

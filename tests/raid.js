@@ -1,5 +1,7 @@
 // Проверка логики вылазки: каждая механика — отдельный сценарий.
 // Запуск: node tests/raid.js  (нужен пакет playwright)
+// сначала собираем index.html из src/, чтобы тест проверял свежий код
+require('child_process').execFileSync(process.execPath,[require('path').join(__dirname,'..','build.js')],{stdio:'inherit'});
 const {chromium}=require('playwright');
 const path=require('path');
 const URL='file://'+path.resolve(__dirname,'..','index.html')+'#test';

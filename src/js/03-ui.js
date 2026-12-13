@@ -1,0 +1,51 @@
+/* ---------- ui ---------- */
+let LOG=[];
+function say(t){const m=$('#msg');m.textContent=t;m.scrollTop=0;if(t&&LOG[0]!==t){LOG.unshift(t);if(LOG.length>30)LOG.length=30}}
+$('#msgW').onclick=journal;$('#msgW').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();journal()}};
+function journal(){if(!inRaid()||busy())return;dialog(Lx('Журнал событий'),LOG.length?`<ul class="jl">${LOG.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:Lx('<p>Пока ничего не случилось.</p>'),[[Lx('Закрыть')]])}
+function esc(t){return String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+/* ---------- итоги вылазки ---------- */
+function raidSum(ok,d){
+  const tile=(v,n,c='')=>`<div class="${c}"><b>${v}</b><small>${n}</small></div>`,lv=d.lv>0;
+  const tiles=`<div class="sumt">${tile(d.fl?Lt`${d.fl}-й`:Lx('долина'),Lx('глубина'))}${tile(d.k,plural(d.k,Lx('враг повержен'),Lx('врага повержено'),Lx('врагов повержено')))}${tile('+'+d.xp,lv?Lt`опыта · уровень ${d.lvl}!`:Lx('опыта'),lv?'up':'')}</div>`;
+  const chips=(L,cls)=>L.length?`<div class="suml ${cls}">${L.join('')}</div>`:'';
+  const res=[];if(d.gold)res.push(`<span>${I('coin')}${d.gold}</span>`);if(d.food)res.push(`<span>${I('food')}${d.food}</span>`);
+  MATK.forEach(k=>{if(d.mat&&d.mat[k])res.push(`<span><canvas width="48" height="48" data-mat="${k}"></canvas>${MATN[k][0]} ×${d.mat[k]}</span>`)});
+  if(d.heads)res.push(`<span>${I('crown')}${Lx('трофейная голова')}${d.heads>1?' ×'+d.heads:''}</span>`);
+  const its=d.items.map((it,i)=>`<span style="color:${RAR[it.r||0].c}"><canvas width="48" height="48" data-si="${i}"></canvas>${esc(it.name)}</span>`);
+  let html=tiles;
+  if(ok){html+=`<p class="sumh ok">${Lx('Принесено домой')}</p>`+(res.length||its.length?chips(res,'')+chips(its,''):Lx('<p>В этот раз — ничего, кроме опыта.</p>'));
+    if(d.ref)html+=Lt`<p>Пелена вернула половину залога: +${d.ref} зол.</p>`;}
+  else{html+=`<p class="sumh bad">${d.fl?Lt`Потеряно на ${d.fl}-м этаже`:Lx('Потеряно в долине')}</p>`+(res.length||its.length||d.extra.length?chips(res,'bad')+chips(its.concat(d.extra.map(t=>`<span>${esc(t)}</span>`)),'bad'):Lx('<p>Ничего — рюкзак был пуст.</p>'));
+    if(d.back.length)html+=`<p class="sumh ok">${Lx('Вернула Пелена по залогу')}</p>`+chips(d.back.map(it=>`<span style="color:${RAR[it.r||0].c}">${esc(it.name)}</span>`),'');
+    if(d.deep)html+=Lt`<p style="color:#ff7a70">Ты пал глубже ${d.insN}-го этажа — туда Пелена не дотянулась. Залог сгорел вместе с вещами.</p>`;
+    html+=Lx('<p class="hint" style="margin:4px 0 6px">Уровень и навыки остались с тобой.</p>');
+    if(d.tip)html+=`<div class="sumtip">${d.tip}</div>`}
+  dialog(ok?Lx('Ты вернулся'):Lx('Ты пал'),html,[[ok?Lx('В убежище'):Lx('К костру')]]);
+  const B=$('#dB');matIcons(B);B.querySelectorAll('canvas[data-si]').forEach(c=>{try{itemIcon(c,d.items[+c.dataset.si])}catch(e){}});
+}
+function deathTip(m,pots,bagN){
+  if(pots)return Lx('Совет: в бою можно выпить зелье — у тебя оставались нераспитые.');
+  if(m&&!m.boss&&danger(m,true).q<1.6)return Lx('Совет: нажми на врага до боя — карточка покажет, насколько он опасен. Опасных можно обойти.');
+  if(bagN)return Lx('Совет: чем полнее рюкзак, тем раньше стоит искать выход — добыча твоя, только когда донесёшь её.');
+  return Lx('Совет: улучшай снаряжение в Кузнице, а перед глубокой вылазкой бери залог.')}
+function hud(){
+  const h=H_(),mh=maxHp(),rd=inRaid();
+  $('#hpb').style.width=Math.max(0,h.hp/mh*100)+'%';$('#hpt').textContent=Lt`Здоровье ${Math.max(0,h.hp)} / ${mh}`;
+  $('#xpb').style.width=(h.xp/need(h.lvl)*100)+'%';
+  $('#lvl').textContent=h.lvl;
+  $('#goldL').textContent=Lx('В рюкзаке');$('#gold').textContent=rd?S.bag.gold:0;$('.stats .g').hidden=!rd;const R=$('#res');R.hidden=rd;
+  if(!rd){const o=S.home;R.innerHTML=[['coin',o.gold,Lx('золото'),'gd'],['food',o.food,Lx('еда')],['potion',o.potions,Lx('зелья')],['oil',o.oil||0,Lx('масло')],['key',o.picks||0,Lx('отмычки')]].map(([k,v,n,c])=>`<span class="${c||''}" title="${n}" aria-label="${n} ${v}">${I(k)}<b>${v}</b></span>`).join('')}
+  $('#floor').textContent=rd?(S.surf?B.name:Lt`${B.short} · этаж ${S.floor}`):Lx('Убежище');
+  document.body.classList.toggle('infight',!$('#fight').hidden&&rd);if((!rd||!$('#fight').hidden)&&!$('#tip').hidden){$('#tip').hidden=true;clearTimeout(tipT)}fxBar();$('#foesW').hidden=!rd||!!S.surf;if(rd){const t=$('#foes');t.textContent=S.torch;t.style.color=S.torch<=0?'#ff5a4f':S.torch<=30?'#ffa04a':''}
+  $('#pot').innerHTML=I('potion')+Lx('Зелья ×')+potCount(h)+(!potReady()&&h.potions?` · ${potWait(false)}`:'');$('#pot').disabled=!potCount(h);if(rd)bfUi();$('#me').innerHTML=I('helm')+(h.pts?Lt`Герой +${h.pts}`:Lx('Герой'));
+}
+function save(){S.ts=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function dialog(title,body,btns){
+  $('#dT').textContent=title;$('#dT').style.textAlign='center';$('#dB').innerHTML=body;$('#dB').onclick=null;
+  $('#dK').innerHTML=btns.map((b,i)=>`<button data-i="${i}" class="${i===0?'main':''}"${b[2]?' disabled':''}>${b[0]}</button>`).join('');
+  $('#dK').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('#dlg').hidden=true;btns[+b.dataset.i][1]&&btns[+b.dataset.i][1]()};
+  $('#dlg').hidden=false;decor($('#dB'));$('#dK button').focus({preventScroll:true});$('#dlg .card').scrollTop=0;
+}
+const busy=()=>lock||!inRaid()||!$('#fight').hidden||!$('#dlg').hidden||!$('#pick').hidden||!$('#qte').hidden||!$('#mg').hidden||!$('#title').hidden||!$('#load').hidden;
+

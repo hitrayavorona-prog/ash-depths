@@ -1,0 +1,154 @@
+/* ---------- fight ---------- */
+function fight(n,queue=[],log){
+  queue=queue.slice();const P0=S.py*W+S.px,adj=q=>Math.abs(q%W-P0%W)+Math.abs(((q/W)|0)-((P0/W)|0))===1;
+  for(const c of CH())if(c.n!==n&&!queue.includes(c.n)&&S.obj[c.n]&&S.obj[c.n].k==='mon'&&adj(c.n))queue.push(c.n);
+  S.chasers=CH().filter(c=>c.n!==n&&!queue.includes(c.n));
+  F={n,m:S.obj[n].m,log:log||[],r:0,over:false,cd:S.cd||(S.cd={}),guard:false,bleed:null,queue};
+  $('.vs').textContent=queue.length?Lt`против · ещё ${queue.length}`:Lx('против');
+  $('#fEn').textContent=F.m.name;
+  portrait($('#pH'),'hero');portraitE(F.m);
+  entry(log?Lx('Следующий враг'):Lx('Начало боя'),`<span>${log?Lt`В бой вступает «${F.m.name}».`:Lt`Перед тобой враг «${F.m.name}». Жми «Удар».`}${queue.length?Lt` Рядом ещё: ${queue.map(q=>S.obj[q].m.name).join(', ')} — они будут бить сбоку, пока ждут очереди.`:''}</span>`);
+  $('#fight').hidden=false;document.body.classList.add('infight');fui();
+}
+function entry(t,body){F.log.unshift(`<li><b>${t}</b>${body}</li>`);F.log=F.log.slice(0,60);$('#flog').innerHTML=F.log.join('');$('#flog').scrollTop=0}
+function pop(side,text,cls){const dl=side==='#sH'&&F&&F.vd?F.vd:0;if(dl)return setTimeout(()=>{if(F)pop0(side,text,cls)},dl);pop0(side,text,cls)}
+function pop0(side,text,cls){const e=document.createElement('div');e.className='dmg '+(cls||'');e.textContent=text;$(side).appendChild(e);setTimeout(()=>e.remove(),950)}
+function fui(){
+  const h=H_(),m=F.m,mh=maxHp(),o=F.over;
+  $('#fHh').style.width=Math.max(0,h.hp/mh*100)+'%';$('#fHt').textContent=`${Math.max(0,h.hp)} / ${mh}`;
+  $('#fEh').style.width=Math.max(0,m.hp/m.max*100)+'%';$('#fEt').textContent=`${Math.max(0,m.hp)} / ${m.max}`;
+  $('#hit').innerHTML=o?Lx('Продолжить'):I('sword')+Lx('Удар');
+  skUi(true);
+  const pr=potReady();$('#fpot').innerHTML=I('potion')+Lx('Зелья ×')+potCount(h)+(!pr&&h.potions?` · ${potWait(true)}`:'');$('#fpot').disabled=o||!potCount(h)||(!(h.ps||h.pm)&&(h.hp>=mh||!pr));$('#flee').disabled=o;$('#flee').innerHTML=I('exit')+(o?Lx('Бежать'):Lt`Бежать · ${Math.round(fleeNow()*100)}%`);
+}
+function enemyHits(){
+  const h=H_(),m=F.m;
+  if(F.stun&&!F.amb){F.stun=0;return Lt`<span class="blk">${m.name} оглушён и пропускает удар.</span>`+sideHits()}
+  const vd=F.vd||0;fxCls('#pE','lunge',Math.max(0,vd-80));
+  if(Math.random()<dodge()){pop('#sH',Lx('уклон'),'k');xfx('H','whoosh',vd);return Lt`<span class="blk">${m.name} атакует — ты уклонился.</span>`}
+  const cr=Math.random()<.06;let d=R(m.min,m.mx)*(1-red(armorPts()));if(cr)d*=1.7;
+  if(S.bl==='ward')d*=.8;d*=1-SP('dr');
+  let note='';const bk=blk();if(bk&&Math.random()<bk/100){d*=.5;note=Lx(', щит принял удар')}if(F.guard){d*=.3;note+=Lx(', оборона поглотила большую часть');}
+  d=Math.max(1,Math.round(d));h.hp-=d;pop('#sH','−'+d,cr?'c':'');fxCls('#pH','hitF',vd);xfx('H','claw',vd);if(note)xfx('H','block',vd+60);if(cr)fxCls('#fight .card','crit',vd);
+  return Lt`<span class="hurt">${m.name} бьёт: −${d} тебе${cr?Lx(', сокрушительный удар'):''}${note}.</span>`+(F.amb?'':sideHits());
+}
+function sideHits(){
+  let t='';for(const q of F.queue){const o=S.obj[q];if(!o||o.k!=='mon'||Math.random()>.35)continue;const m=o.m;
+    if(Math.random()<dodge()){t+=Lt`<span class="blk">${m.name} заходит сбоку — ты уклонился.</span>`;continue}
+    const d=Math.max(1,Math.round(R(m.min,m.mx)*(1-red(armorPts()))*(F.guard?.3:1)*(1-SP('dr'))));H_().hp-=d;pop('#sH','−'+d);
+    t+=Lt`<span class="hurt">${m.name} бьёт сбоку: −${d}.</span>`}
+  return t;
+}
+function strike(mult,label){
+  const m=F.m;
+  if(Math.random()<.04)return{t:Lt`<span class="blk">${label}: враг увернулся.</span>`,pop:[Lx('уклон'),'k'],miss:1};
+  if(has('berserk'))mult*=1+.5*Math.max(0,1-H_().hp/maxHp());
+  if(buff('mgt'))mult*=1.35;mult*=1+SP('dmg');if(S.bl==='might')mult*=1.2;else if(S.bl==='weak')mult*=.8;
+  const cr=Math.random()<crit();let d=R(atkMin(),atkMax())*mult*(1-redM(m.def*4));if(cr)d*=1.75;d=Math.max(1,Math.round(d));
+  m.hp-=d;const ls=SP('ls'),hl=ls?Math.max(1,Math.round(d*ls)):0;if(hl)H_().hp=Math.min(maxHp(),H_().hp+hl);
+  return{t:Lt`<span class="hit">${label}: −${d} врагу${cr?Lx(', критический удар'):''}${hl?Lt`, +${hl} тебе`:''}.</span>`,pop:['−'+d,cr?'c':''],d,cr};
+}
+// ---------- эффекты боя: вспышка портрета, выпад, пиксельные росчерки поверх ----------
+let fLock=0;const fTap=fn=>{if(performance.now()<fLock)return;fn()};
+function fxCls(sel,c,dl=0){const go=()=>{const el=$(sel);if(!el)return;el.classList.remove(c);void el.offsetWidth;el.classList.add(c);setTimeout(()=>el.classList.remove(c),420)};dl?setTimeout(go,dl):go()}
+const XFX={E:[],H:[]};let xfxRaf=0;
+function xfx(side,kind,dl=0,o={}){if(RM)return;const add=()=>{XFX[side].push(Object.assign({kind,t0:performance.now(),dur:XDUR[kind]||400},o));if(!xfxRaf)xfxRaf=requestAnimationFrame(xfxDraw)};dl?setTimeout(add,dl):add()}
+const XDUR={slash:340,slash2:340,sparks:420,claw:380,drops:520,block:420,whoosh:300};
+// сетка 48×48 поверх портрета
+function xLine(c,u,x0,y0,x1,y1,p,core,edge,w=2.2){const h=Math.min(1,p/.4),a=p<.4?1:Math.max(0,1-(p-.4)/.6),dx=x1-x0,dy=y1-y0,L=Math.hypot(dx,dy),nx=-dy/L,ny=dx/L;c.globalAlpha=a;
+  for(let i=0;i<=L;i++){const t=i/L;if(t>h||t<h-.7)continue;const x=x0+dx*t,y=y0+dy*t,th=Math.sin(t*Math.PI)*w+.4;for(let k=-th;k<=th;k+=.7){c.fillStyle=Math.abs(k)<th*.45?core:edge;c.fillRect(Math.round(x+nx*k)*u,Math.round(y+ny*k)*u,u,u)}}c.globalAlpha=1}
+const XDRAW={
+  slash:(c,p,u,f)=>xLine(c,u,40,6,8,42,p,'#ffffff','#ffd36a',f.big?3.4:2.2),
+  slash2:(c,p,u)=>xLine(c,u,8,8,40,40,p,'#ffffff','#ffb040',2.6),
+  sparks:(c,p,u)=>{const a=1-p;for(let i=0;i<10;i++){const an=i/10*6.28+.4,r=4+p*18*(1-p*.4);c.globalAlpha=a;c.fillStyle=i%2?'#fff0b0':'#ffb040';c.fillRect(Math.round(24+Math.cos(an)*r)*u,Math.round(24+Math.sin(an)*r)*u,u,u)}c.globalAlpha=1},
+  claw:(c,p,u)=>{[[-6,0],[0,-2],[6,0]].forEach(([dx,dy],i)=>xLine(c,u,12+dx,8+dy,30+dx,40+dy,Math.max(0,p-i*.08),'#ffd8c8','#e2483f',1.6))},
+  drops:(c,p,u)=>{c.fillStyle='#c8261e';c.globalAlpha=1-p*.6;[[20,18],[28,22],[24,14]].forEach(([x,y],i)=>{const yy=y+p*16+i*2;c.fillRect(x*u,Math.round(yy)*u,u,u*2);c.fillRect((x-1)*u,Math.round(yy+1)*u,u*3,u)});c.globalAlpha=1},
+  block:(c,p,u)=>{c.globalAlpha=p<.6?1:1-(p-.6)/.4;pxStamp(c,['.kkkkk.','kwwwwwk','kwbbbwk','kwbbbwk','.kwbwk.','..kwk..','...k...'],{k:'#1a2030',w:'#e8f0ff',b:'#7aa0d8'},18*u,(16-p*4)*u|0,u*2);c.globalAlpha=1},
+  whoosh:(c,p,u)=>{c.globalAlpha=1-p;c.fillStyle='#c8d8f0';for(let i=0;i<3;i++)c.fillRect(Math.round(10+p*20+i*3)*u,(18+i*6)*u,u*6,u);c.globalAlpha=1}
+};
+function xfxDraw(now){xfxRaf=0;let any=false;for(const s of ['E','H']){const cv=$('#x'+s);if(!cv)continue;const c=cv.getContext('2d'),u=cv.width/48;c.clearRect(0,0,cv.width,cv.height);
+    XFX[s]=XFX[s].filter(f=>now-f.t0<f.dur);for(const f of XFX[s]){any=true;XDRAW[f.kind](c,(now-f.t0)/f.dur,u,f)}
+    if(s==='E'&&F&&F.stun&&!F.over&&!$('#fight').hidden){any=true;for(let i=0;i<3;i++){const an=now/380+i*2.09,x=24+Math.cos(an)*10,y=8+Math.sin(an)*3;c.fillStyle='#ffe066';c.fillRect(Math.round(x)*u,Math.round(y)*u,u,u);c.fillRect(Math.round(x-1)*u,Math.round(y)*u,u*3,u/2|0||1)}}}
+  if(any&&!RM)xfxRaf=requestAnimationFrame(xfxDraw)}
+// побеждённый враг рассыпается на пиксели
+function dissolve(cv,dl=180){const myF=F;setTimeout(()=>{if(!cv||F!==myF||RM){return}const c=cv.getContext('2d'),W0=cv.width,H0=cv.height,img=c.getImageData(0,0,W0,H0).data,B=6,P=[];
+  for(let y=0;y<H0;y+=B)for(let x=0;x<W0;x+=B){const i=((y+B/2|0)*W0+(x+B/2|0))*4;if(img[i+3]>40)P.push({x,y,c:`rgb(${img[i]},${img[i+1]},${img[i+2]})`,vx:(Math.random()-.5)*1.6,vy:-Math.random()*1.8,d:Math.random()*.25+(1-y/H0)*.15})}
+  const t0=performance.now(),step=now=>{if(F!==myF||$('#fight').hidden)return;const t=(now-t0)/850;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,W0,H0);let live=0;
+    for(const p of P){const q=Math.max(0,t-p.d);if(q>=1)continue;live++;c.globalAlpha=q<.1?1:1-q;const k=q*60;c.fillStyle=p.c;c.fillRect(Math.round(p.x+p.vx*k),Math.round(p.y+p.vy*k+.09*k*k),B,B)}
+    c.globalAlpha=1;if(live)requestAnimationFrame(step)};requestAnimationFrame(step)},dl)}
+function round(kind){
+  if(F.over)return F.done();
+  const m=F.m;F.r++;F.guard=false;let lines='';
+  let s;
+  if(kind==='power'){s=strike(2,Lx('Мощный удар'));setCd('power')}
+  else if(kind==='guard'){F.guard=true;s=strike(.5,Lx('Ты бьёшь из обороны'));setCd('guard')}
+  else if(kind==='bleed'){s=strike(1,Lx('Рваная рана'));if(s.d){F.bleed={n:3,d:Math.max(2,Math.round(power()*.35))};s.t+=Lx('<span class="hit">Враг истекает кровью.</span>')}setCd('bleed')}
+  else s=strike(1,Lx('Ты бьёшь'));
+  lines+=s.t;pop('#sE',...s.pop);fLock=performance.now()+420;fxCls('#pH','lunge');
+  if(s.miss)xfx('E','whoosh',90);else{fxCls('#pE','hitF',90);xfx('E','slash',60,{big:kind==='power'});if(s.cr){xfx('E','slash2',150);xfx('E','sparks',120);pop('#sE',Lx('крит!'),'cl');fxCls('#fight .card','crit',90);try{navigator.vibrate&&navigator.vibrate(40)}catch(e){}}}
+  if(s.d&&m.hp>0){const wk=wKind();
+    if(wk==='axe'&&!F.bleed&&Math.random()<mRank('axe')*.06){F.bleed={n:3,d:Math.max(2,Math.round(power()*.3))};lines+=Lx('<span class="hit">Топор рассекает плоть: кровотечение.</span>')}
+    if(wk==='mace'&&Math.random()<mRank('mace')*.05){F.stun=1;lines+=Lx('<span class="hit">Булава оглушает врага!</span>');pop('#sE',Lx('оглушён'),'s');xfx('E','sparks',200)}}
+  if(F.bleed&&m.hp>0&&kind!=='bleed'){m.hp-=F.bleed.d;{const bd=F.bleed.d;setTimeout(()=>{if(F)pop0('#sE','−'+bd,'bl')},220)}xfx('E','drops',200);lines+=Lt`<span class="hit">Кровотечение: −${F.bleed.d}.</span>`;if(--F.bleed.n<=0)F.bleed=null}
+  if(m.hp<=0){entry(Lx('Раунд ')+F.r,lines);dissolve($('#pE'));return win()}
+  F.vd=380;const eh=enemyHits();F.vd=0;entry(Lx('Раунд ')+F.r,lines+eh);after();
+}
+function after(){S.fr=(S.fr||0)+1;if(H_().hp<=0)return die();fui();hud();save()}
+function heroAttack(n){const o=S.obj[n];if(!o||o.k!=='mon')return;const t0=performance.now();FX.push({k:'hl',n,t0},{k:'imp',n,t0:t0+300},{k:'flash',t0:t0+300});lock=1;stopMove();try{navigator.vibrate&&navigator.vibrate(25)}catch(e){}
+  setTimeout(()=>{lock=0;if(S.obj[n]===o)fight(n)},620)}
+let DEATHQ=[];
+const DKIND=id=>({skel:'bones',dknight:'bones',spider:'squash',bat:'fall',golem:'crumble',mimic:'crumble'})[id]||'ash';
+function closeFight(){$('#fight').hidden=true;document.body.classList.remove('infight');F=null;flushPend();const t0=performance.now();DEATHQ.forEach(d=>FX.push(deathFx(d,t0)));DEATHQ=[]}
+function deathFx(d,t0){const r=(a,b)=>a+Math.random()*(b-a),k=DKIND(d.id),f={k:'death',n:d.n,id:d.id,v:d.v||0,kind:k,t0,deep:d.deep,boss:d.boss};
+  f.pc=Array.from({length:k==='crumble'?9:4},(_,i)=>({vx:r(-1.4,1.4),vy:r(-2.2,-.8),vr:r(-6,6),dl:i*.05,gx:r(-.35,.35)}));
+  f.pt=Array.from({length:k==='ash'?26:12},()=>({x:r(.25,.75),y:r(.3,.85),vx:r(-.25,.25),vy:r(-.9,-.3),l:r(.6,1.3)}));return f}
+let upPending=false;
+function win(){
+  const h=H_(),m=F.m,triv=!m.boss&&danger(m,true).q>=TRIV;if(triv){m.xp=Math.max(1,Math.round(m.xp*.2));m.gold=Math.max(1,Math.round(m.gold*.3))}m.gold=gm(m.gold);h.xp+=m.xp;S.bag.gold+=m.gold;h.kills++;if(S.rs){S.rs.k++;S.rs.xp+=m.xp}
+  let mup='';{const M=h.mast||(h.mast={}),gain=k=>{const r0=mRank(k);M[k]=(M[k]||0)+1;const r1=mRank(k);if(r1>r0){const d=MAST.find(x=>x[0]===k);mup+=Lt` Мастерство «${d[1]}»: ступень ${r1}!`}};const wk=wKind();if(!triv){if(wk)gain(wk);if(h.shield)gain('shield')}}
+  DEATHQ.push({n:F.n,id:m.id,v:monV(m),deep:m.deep,boss:m.boss});S.obj[F.n]=null;
+  const q=F.queue.filter(n=>S.obj[n]&&S.obj[n].k==='mon');
+  let drop='',chestDrop=false;if(m.boss){S.sealed=false;const o=S.home,gf=S.floor+1,bk=S.dun||S.biome;o.bg=o.bg||{};const GL=o.bg[bk]=o.bg[bk]||[];if(!GL.includes(gf)){GL.push(gf);drop+=Lt` Открыты врата: у входа в это подземелье теперь можно сразу спуститься на ${gf}-й этаж!`}drop=Lx(' Печать с лестницы снята!')+drop+Lx(' Трофей: ')+dropG(S.floor>=10&&Math.random()<.15?3:2,F.n)}else if(m.elite)drop=Lx(' Трофей: ')+dropG(S.floor>=3&&Math.random()<.1?2:1,F.n);if(m.deep)drop+=Lx(' Трофей пришельца из глубин: ')+dropG(Math.random()<.12?2:1,F.n);
+  if(m.legend)drop+=Lx(' Трофей легенды: ')+dropG(Math.random()<.25?3:2,F.n);
+  {const K=S.home.kc||(S.home.kc={});K[m.id]=(K[m.id]||0)+1}
+  if(m.boss||m.legend){(S.bag.heads=S.bag.heads||[]).push({id:m.id,lg:m.legend||0,f:S.floor,bio:S.dun||S.biome,r:F.r,hp:Math.min(100,Math.max(1,Math.round(h.hp/maxHp()*100))),ts:Date.now()});drop+=Lx(' Голова врага теперь в рюкзаке. Донеси её до убежища — и она займёт место в Зале трофеев.')}
+  if(triv)drop+=Lx(' Враг слишком слаб для тебя: награда мала. Спускайся глубже.');
+  if(!m.boss&&!triv){const r=Math.random(),hor=m.id==='horror';
+    if(Math.random()<(m.elite?.35:.06)){chestDrop=true;drop+=Lx(' Враг охранял запертый сундук!')}
+    if(hor?Math.random()<.5:r<.1){S.torch=Math.min(100,S.torch+25);drop+=hor?Lx(' Тварь оставила сгусток масла: факел +25.'):Lx(' У врага была фляга масла: факел +25.')}
+    else if(r<.17){PEND.push({n:F.n,L:{t:Math.random()<.8?'potion':Math.random()<.5?'ps':'pm'}});drop+=Lx(' На землю упало зелье.')}
+    else if(r<.23){PEND.push({n:F.n,L:{t:'picks',c:1}});drop+=Lx(' На землю упала отмычка.')}
+    else if(!m.elite&&r<.29)drop+=Lx(' Добыча: ')+dropG(undefined,F.n);}
+  if(m.id==='mimic')drop+=Lx(' Из пасти мимика выпало: ')+dropG(S.floor>=3&&Math.random()<.15?2:1,F.n);
+  if(chestDrop)S.obj[F.n]={k:'lchest',tier:lockTier(S.floor)};
+  else if(!q.length){reveal(F.n%W,(F.n/W)|0)}
+  let up=false,perkUp=false;while(h.xp>=need(h.lvl)){h.xp-=need(h.lvl);h.lvl++;h.pts+=3;up=true;if(h.lvl%3===0){h.perkPts=(h.perkPts||0)+1;perkUp=true}}
+  drop+=mup;
+  if(up){h.hp=maxHp();upPending=true}
+  entry(Lx('Победа'),Lt`<span class="end">Враг «${m.name}» повержен: +${m.xp} опыта, +${m.gold} золота в рюкзак.${drop}${up?Lt` Новый уровень ${h.lvl}!`:''}</span>`);
+  F.over=true;
+  const fn=F.n;F.done=q.length?()=>{const log=F.log;closeFight();fight(q[0],q.slice(1),log)}:()=>{closeFight();
+    const lvlUp=()=>{upPending=false;const k=SKILLS.find(k=>k.lvl===h.lvl);dialog(Lx('Новый уровень!'),Lt`<p>Ты достиг уровня ${h.lvl}. Здоровье восстановлено, получено 3 очка характеристик.${k?Lt` Открыт приём «${k.name}»: ${k.info}.`:''}${perkUp?Lx(' <b style="color:var(--gold)">Доступен новый талант!</b>'):''}</p>`,[[Lx('Распределить'),sheet],...(perkUp?[[Lx('Выбрать талант'),perkDialog]]:[]),[Lx('Позже')]])};
+    if(m.boss){spot();const gf=S.floor+1;dialog(Lx('Страж повержен'),Lt`<p>Печать с лестницы снята. Врата открыты навсегда: у входа в это подземелье теперь можно сразу спуститься на ${gf}-й этаж.</p><p>Можно вернуться в убежище прямо сейчас — трофей Стража заберёшь с собой. Или спуститься глубже.</p>${up?Lt`<p style="color:var(--gold)">Новый уровень ${h.lvl}! Очки характеристик сохранятся — распределишь, когда захочешь.</p>`:''}`,
+      [[Lx('В убежище'),()=>{upPending=false;flushPend();const bx=fn%W,by=(fn/W)|0;for(let i=0;i<W*H;i++){const o=S.obj[i];if(o&&o.k==='loot'&&Math.max(Math.abs(i%W-bx),Math.abs(((i/W)|0)-by))<=4){grantLoot(o.L);S.obj[i]=null}}extract()}],[Lx('Идти дальше'),()=>{if(upPending)lvlUp();else say(Lx('Лестница вниз открыта.'))}]]);return}
+    if(upPending)lvlUp();
+    else say(drop?drop.trim():Lt`Враг «${m.name}» повержен. +${m.xp} опыта, +${m.gold} золота.`);
+    spot();
+    if(S.px===S.ex&&S.py===S.ey&&$('#dlg').hidden)askExit()};
+  $('#hit').textContent=q.length?Lx('Следующий враг'):Lx('Продолжить');
+  fui();if(q.length)$('#hit').textContent=Lx('Следующий враг');hud();save();
+}
+function die(){
+  const h=H_(),o=S.home,lost=[];
+  const b=bagTxt();if(b!==Lx('пусто'))lost.push(b);
+  const dfl=S.surf?0:(S.floor||0),deep=(S.ins||[]).length&&dfl>(S.insD||99),insN=S.insD,iid=deep?[]:(S.ins||[]).map(x=>x.id),back=[];SLOTS.forEach(([k])=>{if(h[k]&&iid.includes(h[k].id))back.push([k,h[k]])});((S.bag&&S.bag.items)||[]).forEach(it=>{if(iid.includes(it.id))back.push([slotOf(it.type),it])});
+  SLOTS.forEach(([k])=>{if(h[k]&&!iid.includes(h[k].id))lost.push(h[k].name)});if(potCount(h))lost.push(Lx('зелья: ')+potCount(h));if(S.picks)lost.push(Lx('отмычки: ')+S.picks);
+  const rs=S.rs||{k:0,xp:0,lv:h.lvl},bg=S.bag||{gold:0,food:0,items:[]},extra=[];SLOTS.forEach(([k])=>{if(h[k]&&!iid.includes(h[k].id))extra.push(h[k].name)});if(potCount(h))extra.push(Lx('зелья: ')+potCount(h));if(S.picks)extra.push(Lx('отмычки: ')+S.picks);
+  const sd={fl:dfl,k:rs.k,xp:rs.xp,lv:h.lvl-rs.lv,lvl:h.lvl,gold:bg.gold,food:bg.food,mat:bg.mat,heads:(bg.heads||[]).length,items:(bg.items||[]).filter(it=>!iid.includes(it.id)),extra,back:back.map(x=>x[1]),deep,insN,tip:deathTip(F.m,potCount(h),bg.gold+bg.items.length)};
+  entry(Lx('Поражение'),Lt`<span class="end">Ты пал в бою с врагом «${F.m.name}».</span>`);
+  F.over=true;F.done=()=>{closeFight();
+    SLOTS.forEach(([k])=>h[k]=null);back.forEach(([k,it])=>{if(!h[k])h[k]=it;else o.stash.push(it)});h.potions=h.ps=h.pm=0;o.lost++;o.best=Math.max(o.best,S.floor||0,S.maxF||0);
+    const fl=S.floor;MAPK.forEach(k=>delete S[k]);S.mode='home';h.hp=maxHp();save();showHome();
+    raidSum(false,sd)};
+  fui();hud();
+}

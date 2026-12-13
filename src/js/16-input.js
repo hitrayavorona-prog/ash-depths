@@ -1,0 +1,109 @@
+/* ---------- events ---------- */
+let drag=null,holdDir=null,holdT=0;const joy=$('#joy');
+const HSPD=2.4,HR=.3,KEYD={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0],w:[0,-1],s:[0,1],a:[-1,0],d:[1,0],'ц':[0,-1],'ы':[0,1],'ф':[-1,0],'в':[1,0]},keys={},mv={x:0,y:0};let bumpT=0,dmap=null,dkey=-1,dmapT=0;
+function solidAt(X,Y){if(X<0||Y<0||X>=W||Y>=H)return 2;const n=Y*W+X;if(S.t[n])return 2;if(X===S.px&&Y===S.py)return 0;const o=S.obj[n];return o&&o.k==='mon'?1:0}
+function hitAt(x,y){const x0=Math.floor(x-HR),x1=Math.floor(x+HR),y0=Math.floor(y-HR),y1=Math.floor(y+HR);let r=-1;
+  for(let Y=y0;Y<=y1;Y++)for(let X=x0;X<=x1;X++){const k=solidAt(X,Y);if(!k)continue;const cx=Math.max(X,Math.min(x,X+1)),cy=Math.max(Y,Math.min(y,Y+1));if((cx-x)**2+(cy-y)**2<HR*HR){if(k===2)return -2;r=Y*W+X}}
+  return r}
+let tpath=null,tst=0,tlast=0;
+function tapPath(n){const P=S.py*W+S.px;if(n===P||S.t[n]||!S.seen[n])return null;const PASS={food:1,potion:1,gold:1,loot:1};
+  const ok=i=>!S.t[i]&&S.seen[i]&&(i===n||!S.obj[i]||PASS[S.obj[i].k]),prev=new Int32Array(W*H).fill(-1);prev[P]=P;const q=[P];
+  for(let k=0;k<q.length;k++){const c=q[k];if(c===n)break;const x=c%W,y=(c/W)|0;for(const[dx,dy]of D4){const X=x+dx,Y=y+dy;if(X<0||Y<0||X>=W||Y>=H)continue;const m=Y*W+X;if(prev[m]>=0||!ok(m))continue;prev[m]=c;q.push(m)}}
+  if(prev[n]<0)return null;const path=[];for(let c=n;c!==P;c=prev[c])path.push(c);return path.reverse()}
+function stopMove(){tpath=null;mv.x=mv.y=0;drag=null;joy.hidden=true;for(const k in keys)delete keys[k]}
+function moveHero(dt){
+  if(S.hx===undefined||Math.floor(S.hx)!==S.px||Math.floor(S.hy)!==S.py){S.hx=S.px+.5;S.hy=S.py+.5}
+  let vx=mv.x,vy=mv.y;for(const k in keys){const d=KEYD[k];if(d){vx+=d[0];vy+=d[1]}}
+  if(tpath&&(Math.hypot(vx,vy)>=.12||busy()))tpath=null;
+  if(tpath&&!lock){const q=tpath[0],X=q%W,Y=(q/W)|0;if(S.px===X&&S.py===Y){const dx=X+.5-S.hx,dy=Y+.5-S.hy;if(tpath.length===1||Math.hypot(dx,dy)<.18)tpath.shift()}
+    if(!tpath.length)tpath=null;else{const q2=tpath[0],dx=q2%W+.5-S.hx,dy=((q2/W)|0)+.5-S.hy,d=Math.hypot(dx,dy);if(d>.001){vx=dx/d;vy=dy/d}
+      const now=performance.now();if(Math.hypot(S.hx-tlast,S.hy-tst)>.02){tlast=S.hx;tst=S.hy;tpath.t=now}else if(now-(tpath.t||now)>700)tpath=null;if(tpath&&!tpath.t)tpath.t=now}}
+  const l=Math.hypot(vx,vy);S.moving=0;if(l<.12||busy()||lock)return;if(Math.abs(vx)>.2)S.face=vx<0?-1:1;if(l>1){vx/=l;vy/=l}
+  const sp=HSPD*(buff('spd')?1.5:1)*dt,ox=S.px,oy=S.py;S.moving=1;let bump=-1,h;
+  h=hitAt(S.hx+vx*sp,S.hy);if(h===-1)S.hx+=vx*sp;else if(h>=0)bump=h;
+  h=hitAt(S.hx,S.hy+vy*sp);if(h===-1)S.hy+=vy*sp;else if(h>=0)bump=h;
+  const tx=Math.floor(S.hx),ty=Math.floor(S.hy);
+  if(tx!==ox||ty!==oy){walking=[ty*W+tx];step();
+    if(S.px!==tx||S.py!==ty){S.hx=Math.min(ox+.99,Math.max(ox+.01,S.hx));S.hy=Math.min(oy+.99,Math.max(oy+.01,S.hy));stopMove()}}
+  if(bump>=0&&!busy()&&performance.now()>bumpT){const o=S.obj[bump];if(!o||o.k!=='mon')return;bumpT=performance.now()+700;stopMove();
+    if(isChasing(bump))return caughtBy([bump]);
+    if(S.seen[bump]===2)return enemyCard(bump);
+    S.seen[bump]=2;say(Lt`Из тумана выходит враг «${o.m.name}»!`);fight(bump)}
+}
+function drawDeath(f,p,ox,oy){const X=ox+(f.n%W)*CS,Y=oy+((f.n/W)|0)*CS,sp=sprite(f.id,f.v||0),SW=sp.width,SH=sp.height,gy=Y+CS*.86,fade=p<2.6?1:Math.max(0,1-(p-2.6)/1.5);
+  ctx.save();ctx.globalAlpha=fade;
+  if(f.kind==='bones'){const n=4;f.pc.forEach((q,i)=>{const t=Math.max(0,p-q.dl),k=Math.min(1,t/.55),sy=i*SH/n,h=CS/n;let x=X+q.gx*CS*k,y=Y+i*h+(gy-h*.5-(Y+i*h))*Math.min(1,k*k),rot=q.vr*.25*k;
+      ctx.save();ctx.translate(x+CS/2,y+h/2);ctx.rotate(rot);ctx.drawImage(sp,0,sy,SW,SH/n,-CS/2,-h/2,CS,h);ctx.restore()});
+    if(p>.5){ctx.fillStyle='rgba(232,220,192,.8)';for(let i=0;i<5;i++){ctx.fillRect(X+CS*(.2+i*.13),gy-2-(i%2)*3,CS*.12,3)}}}
+  else if(f.kind==='squash'){const k=Math.min(1,p/.18),sx=1+.5*k,syy=1-.78*k;
+    ctx.fillStyle='rgba(110,170,60,.55)';ctx.beginPath();ctx.ellipse(X+CS/2,gy,CS*.45*Math.min(1,p/.3+.2),CS*.16,0,0,7);ctx.fill();
+    for(let i=0;i<6;i++){const an=i/6*Math.PI*2,d=CS*.42*Math.min(1,p/.3);ctx.beginPath();ctx.arc(X+CS/2+Math.cos(an)*d,gy+Math.sin(an)*d*.35,CS*.04,0,7);ctx.fill()}
+    ctx.drawImage(sp,X+CS/2-CS*sx/2,gy-CS*syy*.86,CS*sx,CS*syy)}
+  else if(f.kind==='fall'){const k=Math.min(1,p/.55),y=Y+(gy-CS*.6-Y)*k*k;ctx.save();ctx.translate(X+CS/2,y+CS/2);ctx.rotate(k*Math.PI*1.2);ctx.globalAlpha=fade*(p<.55?1:.85);const s2=CS*(1-.35*k);ctx.drawImage(sp,-s2/2,-s2/2,s2,s2);ctx.restore();
+    if(p>.5){ctx.fillStyle='rgba(120,20,30,.5)';ctx.beginPath();ctx.ellipse(X+CS/2,gy,CS*.22,CS*.07,0,0,7);ctx.fill()}}
+  else if(f.kind==='crumble'){const n=3;f.pc.forEach((q,i)=>{const a=i%n,b=(i/n)|0,t=Math.max(0,p-q.dl*.6),x0=X+a*CS/n,y0=Y+b*CS/n,vx=q.vx*CS*.6,vy=q.vy*CS*.5;let x=x0+vx*t,y=y0+vy*t+CS*2.6*t*t;const yl=gy-CS/n*.5-(i%3)*3;if(y>yl){y=yl;x=x0+vx*Math.min(t,.45)}
+      ctx.save();ctx.translate(x+CS/n/2,y+CS/n/2);ctx.rotate(q.vr*Math.min(t,.5));ctx.drawImage(sp,a*SW/n,b*SH/n,SW/n,SH/n,-CS/n/2,-CS/n/2,CS/n,CS/n);ctx.restore()});
+    if(p<.8){ctx.fillStyle=`rgba(160,150,140,${.4*(1-p/.8)})`;ctx.beginPath();ctx.ellipse(X+CS/2,gy,CS*(.3+p*.6),CS*(.12+p*.15),0,0,7);ctx.fill()}}
+  else{const k=Math.min(1,p/.9);ctx.save();ctx.globalAlpha=fade*(1-k);ctx.filter=`brightness(${1-k*.7})`;ctx.drawImage(sp,X,Y+k*CS*.15,CS,CS*(1-k*.3));ctx.restore();
+    const col=f.deep?'199,125,255':f.boss?'255,140,60':'60,55,62';
+    f.pt.forEach(q=>{const t=p*1.1;if(t>q.l+.6)return;const a=Math.max(0,1-t/(q.l+.6));ctx.fillStyle=`rgba(${col},${a*.8})`;ctx.beginPath();ctx.arc(X+(q.x+q.vx*t)*CS,Y+(q.y+q.vy*t)*CS,CS*.035*(1+t),0,7);ctx.fill();ctx.fillStyle=`rgba(255,150,70,${a*.6})`;ctx.fillRect(X+(q.x+q.vx*t*1.2)*CS,Y+(q.y+q.vy*t*1.3)*CS,2,2)});
+    if(p>.4){ctx.fillStyle='rgba(70,64,70,.75)';ctx.beginPath();ctx.ellipse(X+CS/2,gy,CS*.3*Math.min(1,(p-.4)/.4),CS*.09,0,0,7);ctx.fill();ctx.fillStyle='rgba(255,120,50,.7)';if(Math.sin(p*9)>0){ctx.fillRect(X+CS*.42,gy-2,2,2);ctx.fillRect(X+CS*.58,gy-1,2,2)}}}
+  ctx.restore()}
+function caughtBy(caught){S.chasers=CH().filter(c=>!caught.includes(c.n));const t0=performance.now();caught.forEach(n=>FX.push({k:'lunge',n,id:S.obj[n].m.id,v:monV(S.obj[n].m),t0}));FX.push({k:'flash',t0:t0+200});lock=1;walking=null;stopMove();try{navigator.vibrate&&navigator.vibrate(80)}catch(e){}
+  say(caught.length>1?Lx('Тебя догнали!'):Lt`Враг «${S.obj[caught[0]].m.name}» догнал тебя!`);setTimeout(()=>{lock=0;ambush(caught)},550)}
+function chaseMove(dt){
+  const L=CH();if(!L.length||busy())return;
+  const P=S.py*W+S.px,now=performance.now();if(dkey!==P||!dmap||now-dmapT>500){dmap=bfs(S.t.map((v,i)=>v||(i!==P&&((S.obj[i]&&S.obj[i].k!=='mon')||(i%W===S.ex&&((i/W)|0)===S.ey)||(i%W===S.ox&&((i/W)|0)===S.oy)))?1:0),P);dkey=P;dmapT=now}
+  const caught=[];
+  for(const c of L){const o=S.obj[c.n];if(!o||o.k!=='mon')continue;
+    if(o.m.hn===undefined)o.m.hn=c.n;
+    if(c.fx===undefined){const r=retAt(c.n);c.fx=r&&r.fx!==undefined?r.fx:c.n%W+.5;c.fy=r&&r.fy!==undefined?r.fy:((c.n/W)|0)+.5}
+    if(c.w===undefined)c.w=.5;if(c.w>0){c.w-=dt;continue}
+    const v=HSPD*spd(o.m)*.85*dt,x=c.n%W,y=(c.n/W)|0;let tx=x+.5,ty=y+.5;
+    if(dmap[c.n]<=1){tx=S.hx;ty=S.hy}
+    else if(Math.hypot(tx-c.fx,ty-c.fy)<.06){let best=-1,bd=dmap[c.n];
+      for(const[dx,dy]of D4){const X=x+dx,Y=y+dy;if(X<0||Y<0||X>=W||Y>=H)continue;const q=Y*W+X;
+        if(S.t[q]||dmap[q]<0||dmap[q]>=bd)continue;if(q!==P&&(S.obj[q]||(X===S.ex&&Y===S.ey)||(X===S.ox&&Y===S.oy)))continue;best=q;bd=dmap[q]}
+      if(best===P){tx=S.hx;ty=S.hy}else if(best>=0){S.obj[best]=o;S.obj[c.n]=null;c.n=best;tx=best%W+.5;ty=((best/W)|0)+.5}}
+    const dx=tx-c.fx,dy=ty-c.fy,l=Math.hypot(dx,dy);if(l>0){const k=Math.min(1,v/l);c.fx+=dx*k;c.fy+=dy*k}
+    if(Math.hypot(S.hx-c.fx,S.hy-c.fy)<.75)caught.push(c.n)}
+  if(caught.length)caughtBy(caught)}
+function fitTiles(){const L=[...document.querySelectorAll('.tile b')];if(!L.length)return;L.forEach(b=>{b.style.fontSize='';b.style.letterSpacing=''});
+  let f=12;const over=()=>L.some(b=>b.scrollWidth>b.parentNode.clientWidth-6);while(over()&&f>10){f-=.5;L.forEach(b=>b.style.fontSize=f+'px')}
+  if(over())L.forEach(b=>{if(b.scrollWidth>b.parentNode.clientWidth-6)b.style.letterSpacing='-.05em'})}
+addEventListener('resize',()=>{if(document.querySelector('.tile'))fitTiles()});try{document.fonts&&document.fonts.ready.then(()=>{if(document.querySelector('.tile'))fitTiles()})}catch(e){}
+function retMove(dt){const R=RT();if(!R.length||busy())return;const P=S.py*W+S.px;
+  for(const r of R.slice()){const o=S.obj[r.n];if(!o||o.k!=='mon'||o.m.hn===undefined||isChasing(r.n)){R.splice(R.indexOf(r),1);continue}
+    if(r.fx===undefined){r.fx=r.n%W+.5;r.fy=((r.n/W)|0)+.5}
+    if(r.w>0){r.w-=dt;continue}
+    const x=r.n%W,y=(r.n/W)|0,cx=x+.5,cy=y+.5;
+    if(Math.hypot(cx-r.fx,cy-r.fy)<.06){r.fx=cx;r.fy=cy;if(r.n===o.m.hn){R.splice(R.indexOf(r),1);continue}
+      if(!r.d||r.dt>3){const ex=S.ey*W+S.ex,ou=S.oy*W+S.ox;r.d=bfs(S.t.map((v,i)=>v||(i!==r.n&&i!==o.m.hn&&((S.obj[i]&&S.obj[i].k!=='mon')||(S.ex>=0&&i===ex)||(S.ox>=0&&i===ou)))?1:0),o.m.hn);r.dt=0}
+      let best=-1,bd=r.d[r.n]<0?1e9:r.d[r.n];
+      for(const[dx,dy]of D4){const X=x+dx,Y=y+dy;if(X<0||Y<0||X>=W||Y>=H)continue;const q=Y*W+X;if(S.t[q]||r.d[q]<0||r.d[q]>=bd||q===P||S.obj[q]||(X===S.ex&&Y===S.ey)||(X===S.ox&&Y===S.oy))continue;best=q;bd=r.d[q]}
+      if(best<0){r.dt=(r.dt||0)+dt;r.st=(r.st||0)+dt;if(r.st>6){o.m.hn=r.n;R.splice(R.indexOf(r),1)}continue}r.st=0;
+      S.obj[best]=o;S.obj[r.n]=null;if(S.seen[best]<2&&S.seen[r.n]===2)o.m.spotted=0;r.n=best;r.dt=0}
+    const tx=r.n%W+.5,ty=((r.n/W)|0)+.5,dx=tx-r.fx,dy=ty-r.fy,l=Math.hypot(dx,dy),v=HSPD*spd(o.m)*.45*dt;if(l>0){const k=Math.min(1,v/l);r.fx+=dx*k;r.fy+=dy*k}}}
+function joyShow(){if(!drag||!drag.moved){joy.hidden=true;return}const r=$('#view').getBoundingClientRect();joy.hidden=false;
+  joy.style.left=(drag.x-r.left)+'px';joy.style.top=(drag.y-r.top)+'px';const dx=drag.cx-drag.x,dy=drag.cy-drag.y,l=Math.hypot(dx,dy),k=Math.min(1,34/(l||1));
+  joy.firstChild.style.transform=`translate(${dx*k}px,${dy*k}px)`}
+cv.addEventListener('pointerdown',e=>{if(!inRaid())return;drag={x:e.clientX,y:e.clientY,cx:e.clientX,cy:e.clientY,moved:false};try{cv.setPointerCapture(e.pointerId)}catch(_){}});
+cv.addEventListener('pointermove',e=>{if(!drag)return;drag.cx=e.clientX;drag.cy=e.clientY;const dx=drag.cx-drag.x,dy=drag.cy-drag.y,l=Math.hypot(dx,dy);
+  if(l>10)drag.moved=true;if(!drag.moved)return;const k=l<10?0:Math.min(1,l/40)/l;mv.x=dx*k;mv.y=dy*k;joyShow()});
+const dragEnd=()=>{mv.x=mv.y=0;drag=null;joy.hidden=true};
+cv.addEventListener('pointercancel',dragEnd);
+cv.addEventListener('pointerup',e=>{const moved=drag&&drag.moved;dragEnd();if(!inRaid()||moved||busy())return;const r=cv.getBoundingClientRect(),X=Math.floor((e.clientX-r.left+camX)/CS),Y=Math.floor((e.clientY-r.top+camY)/CS);if(X<0||Y<0||X>=W||Y>=H)return;const n=Y*W+X,o=S.obj[n];
+  if(o&&o.k==='mon'&&S.seen[n]===2)enemyCard(n);else if(o&&o.k==='loot'&&S.seen[n])lootCard(n);else if(n!==S.py*W+S.px){const pth=tapPath(n);if(pth){tpath=pth;tpath.t=0;tpath.goal=n}else say(Lx('Туда не пройти: путь туда ещё не разведан.'))}});
+addEventListener('keydown',e=>{
+  const d=KEYD[e.key];if(d){e.preventDefault();keys[e.key]=1}
+});
+addEventListener('keyup',e=>{delete keys[e.key]});
+document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});['gesturestart','gesturechange'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
+addEventListener('blur',()=>{for(const k in keys)delete keys[k]});
+$('#hit').onclick=()=>fTap(()=>round());
+$('#sk').onclick=e=>{const b=e.target.closest('[data-k]');if(b&&!b.disabled)fTap(()=>round(b.dataset.k))};
+$('#fpot').onclick=()=>potMenu(true);
+$('#flee').onclick=()=>{const m=F.m;if(Math.random()<fleeNow()){const all=[F.n,...F.queue].filter(n=>S.obj[n]);all.forEach(n=>{const c=CH().find(c=>c.n===n);if(c)c.w=1.4;else if(!S.obj[n].m.boss)CH().push({n,t:0,w:1.4})});closeFight();say(all.length>1?Lt`Ты вырвался! За тобой гонятся: ${all.map(n=>S.obj[n].m.name).join(', ')}.`:Lt`Ты вырвался! Враг «${m.name}» (${SPEEDTXT(m)}) бросается в погоню.`);hud();save()}else{F.r++;entry(Lx('Раунд ')+F.r,Lx('<span>Ты пытаешься убежать, но враг не отпускает.</span>')+enemyHits());after()}};
+$('#pot').onclick=()=>potMenu(false);
+$('#me').onclick=sheet;
+

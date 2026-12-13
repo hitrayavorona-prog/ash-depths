@@ -1,0 +1,202 @@
+/* ---------- generation ---------- */
+function carve(t,a,b){
+  let x=a.cx,y=a.cy;
+  const sx=()=>{while(x!==b.cx){x+=Math.sign(b.cx-x);t[y*W+x]=0}};
+  const sy=()=>{while(y!==b.cy){y+=Math.sign(b.cy-y);t[y*W+x]=0}};
+  if(Math.random()<.5){sx();sy()}else{sy();sx()}
+}
+function bfs(t,s){
+  const d=new Array(W*H).fill(-1);d[s]=0;const q=[s];
+  for(let i=0;i<q.length;i++){const c=q[i],x=c%W,y=(c/W)|0;
+    for(const[dx,dy]of D4){const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=W||ny>=H)continue;const n=ny*W+nx;if(t[n]||d[n]>=0)continue;d[n]=d[c]+1;q.push(n)}}
+  return d;
+}
+function mkMon(b,f){
+  const k=1+.2*(f-1),kh=1+.3*(f-1),kd=1+.22*(f-1),hp=Math.round(b.hp*kh);
+  return{id:b.id,name:b.name,f,vs:R(0,999),hp,max:hp,min:Math.round(b.min*kd),mx:Math.round(b.max*kd),def:b.def+Math.floor((f-1)/3),xp:Math.round(b.xp*k),gold:R(b.gold[0],b.gold[1])*f};
+}
+function wanderer(f){
+  const pool=MON.filter(m=>m.from<999&&m.from<=f+4&&m.id!=='bat'),deep=pool.filter(m=>m.from>f),b=pick(deep.length&&Math.random()<.7?deep:pool);
+  const df=f+R(3,5),m=mkMon(b,df);m.deep=df;m.coward=false;m.xp=Math.round(m.xp*1.3);m.gold=Math.round(m.gold*1.3);return m}
+const LEGT=[Lx('Старый Клык'),Lx('Безглазая Мать'),Lx('Король Праха'),Lx('Шепчущий'),Lx('Гнилозуб'),Lx('Хозяин Пепла'),Lx('Вдовий Крик'),Lx('Железная Челюсть'),Lx('Тот, Кто Ждёт'),Lx('Чёрный Псалом')];
+function legend(f){const pool=MON.filter(m=>m.from<999&&m.from<=f+1&&m.id!=='bat'),b=pick(pool),m=mkMon(b,f+1),i=R(0,LEGT.length-1);
+  m.hp=m.max=Math.round(m.max*2.3);m.min=Math.round(m.min*1.3);m.mx=Math.round(m.mx*1.3);m.def+=2;m.xp=Math.round(m.xp*4);m.gold=Math.round(m.gold*4);m.legend=i+1;m.name=LEGT[i];m.coward=false;return m}
+const LORE={bat:Lx('Слепая летучая тварь. Чует кровь за десяток шагов и никогда не нападает одна.'),skel:Lx('Кости павшего стражника, которые так и не узнали, что служба окончена.'),spider:Lx('Плетёт сети поперёк коридоров и ждёт неделями. Яд не смертелен, но жжёт.'),ghoul:Lx('Пожиратель мертвечины. Стал сильнее, когда в подземельях стало больше мертвецов.'),shade:Lx('Сгусток тьмы, оставшийся от того, кто слишком долго жил без света.'),dknight:Lx('Рыцарь, давший клятву стоять до конца. Конец так и не наступил.'),golem:Lx('Пепел, спрессованный древней волей. Медленный, но бьёт как обвал.'),horror:Lx('Приходит, когда гаснет факел. Никто не видел её при свете.'),mimic:Lx('Сундук, который голоден. Жадность — его лучшая приманка.'),boss:Lx('Хранитель лестницы и печати. Пока он жив, путь вниз закрыт.')};
+function monster(f,lair){
+  const pool=MON.filter(m=>m.from<=f&&(!m.to||f<=m.to));
+  const b=Math.random()<.35?pool[pool.length-1]:pick(pool);
+  const m=mkMon(b,f);
+  if(f>=2&&Math.random()<Math.min(.5,(.06+.02*f)*(lair?2:1))){const a=pick(AFX);a[2](m);m.elite=a[0];m.xp=Math.round(m.xp*2.2);m.gold=Math.round(m.gold*2.2)}
+  return m;
+}
+function gen(f,needOut){
+  const t=new Array(W*H).fill(1),rooms=[];
+  for(let k=0;k<300&&rooms.length<9+Math.min(f,4);k++){
+    const w=R(3,6),h=R(3,6),x=R(1,W-w-1),y=R(1,H-h-1);
+    if(rooms.some(r=>x<r.x+r.w+1&&x+w+1>r.x&&y<r.y+r.h+1&&y+h+1>r.y))continue;
+    rooms.push({x,y,w,h,cx:x+(w>>1),cy:y+(h>>1)});
+    for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++)t[j*W+i]=0;
+  }
+  const con=[rooms[0]];
+  for(const r of rooms.slice(1)){let b=con[0],bd=1e9;for(const c of con){const d=Math.abs(c.cx-r.cx)+Math.abs(c.cy-r.cy);if(d<bd){bd=d;b=c}}carve(t,r,b);con.push(r)}
+  for(let k=0;k<2;k++){const a=pick(rooms),b=pick(rooms);if(a!==b)carve(t,a,b)}
+  const st=rooms[0],s=st.cy*W+st.cx,d=bfs(t,s);
+  let ex=rooms[1];for(const r of rooms)if(d[r.cy*W+r.cx]>d[ex.cy*W+ex.cx])ex=r;
+  const mids=rooms.filter(r=>r!==st&&r!==ex).sort((a,b)=>d[a.cy*W+a.cx]-d[b.cy*W+b.cx]);
+  const ou=mids.length?mids[Math.floor(mids.length*(.35+Math.random()*.4))]:st;
+  const hasOut=needOut||f<=3||Math.random()<.55;
+  const oc=!hasOut?-1:ou===st?(st.cy*W+st.cx+1):(ou.cy*W+ou.cx);
+  const obj=new Array(W*H).fill(null),free=[];let sealed=false;
+  if(f%5===0){const e=ex.cy*W+ex.cx;for(const[dx,dy]of D4){const q=e+dy*W+dx;if(!t[q]&&q!==oc){const m=mkMon(MON.find(x=>x.id==='boss'),f);m.boss=1;m.coward=false;obj[q]={k:'mon',m};sealed=true;break}}}
+  for(let i=0;i<W*H;i++)if(!t[i]&&!obj[i]&&d[i]>2&&i!==ex.cy*W+ex.cx&&i!==oc)free.push(i);
+  for(let i=free.length-1;i>0;i--){const j=R(0,i);[free[i],free[j]]=[free[j],free[i]]}
+  const put=(n,mk)=>{for(let i=0;i<n&&free.length;i++)obj[free.pop()]=mk()};
+  if(f<=2){const near=free.filter(i=>d[i]<=9);if(near.length){const c=pick(near);free.splice(free.indexOf(c),1);obj[c]={k:'lchest',tier:0}}}
+  const mood=f%5===0?0:(()=>{const r=Math.random();return r<.18?'lair':r<.33?'calm':0})();
+  put(Math.max(3,Math.min(6+f,16)+(mood==='lair'?4:mood==='calm'?-3:0)),()=>({k:'mon',m:monster(f,mood==='lair')}));
+  let deepN=0;{const far=free.filter(i=>d[i]>=8);if(Math.random()<(f<=3?.3:.22)+(mood==='lair'?.3:0)&&far.length){const c=pick(far);free.splice(free.indexOf(c),1);obj[c]={k:'mon',m:wanderer(f)};deepN=1}}
+  if(f>=3&&f%5&&Math.random()<.1){const far=free.filter(i=>d[i]>=10);if(far.length){const c=pick(far);free.splice(free.indexOf(c),1);obj[c]={k:'mon',m:legend(f)}}}
+  if(mood==='lair')put(3,()=>({k:'gold',v:R(5,12)*f}));if(mood==='calm')put(2,()=>({k:'chest',mimic:f>=2&&Math.random()<.15}));
+  put(R(2,3)+Math.floor(f/3),()=>({k:'trap',kind:pick(['spikes','darts','rocks'])}));
+  if(Math.random()<.6)put(1,()=>({k:'altar'}));
+  if(Math.random()<.45)put(1,()=>({k:'relic',id:pick(RELICS)[0]}));
+  put(2,()=>({k:'brazier'}));
+  put(R(2,3),()=>({k:'potion'}));
+  put(R(2,3),()=>({k:'chest',mimic:f>=2&&Math.random()<.15}));
+  put(f<3?1:R(1,2),()=>({k:'lchest',tier:lockTier(f)}));
+  put(R(3,5),()=>({k:'gold',v:R(3,9)*f}));
+  put(R(1,3),()=>({k:'food'}));
+  put(R(1,2),()=>({k:'oil'}));
+  const dec=t.map(v=>!v&&Math.random()<.17?R(1,3):0);
+  return{t,dec,fog:2,sealed,mood,deepN,seen:new Array(W*H).fill(0),obj,px:st.cx,py:st.cy,ex:ex.cx,ey:ex.cy,ox:oc<0?-1:oc%W,oy:oc<0?-1:(oc/W)|0};
+}
+const lockTier=f=>{const r=Math.random();return r<Math.min(.35,.04*f)?2:r<Math.min(.75,.25+.06*f)?1:0};
+const LOCKS=[{n:Lx('Простой замок'),pins:2,zone:.27,sweep:1150},{n:Lx('Прочный замок'),pins:3,zone:.21,sweep:1000},{n:Lx('Мастерский замок'),pins:4,zone:.16,sweep:900}];
+const ORDER=['crypt','cave','swamp','forge'];
+const biomeFor=f=>S.dun||ORDER[((S.b0||0)+Math.floor((f-1)/3))%4];
+function enterFloor(f,needOut){
+  setDims(DW,DH);S.surf=0;S.maxF=Math.max(S.maxF||0,f);const nb=biomeFor(f),changed=nb!==S.biome;S.biome=nb;setBiome(nb);
+  const m=gen(f,needOut);Object.assign(S,m,{floor:f,chasers:[],ret:[]});
+  reveal(S.px,S.py);ax=S.px;ay=S.py;snap=true;
+  const mt=[S.mood==='lair'?Lx('Здесь логово: врагов больше, среди них чаще элита — зато больше золота.'):S.mood==='calm'?Lx('Здесь непривычно тихо: врагов мало, сундуков больше.'):'',S.deepN?Lx('Чуется что-то чужое — на этаж забрёл пришелец из глубин. Смотри на метки врагов.'):''].filter(Boolean).join(' ');
+  if(mt)setTimeout(()=>{if(inRaid())say(mt)},1600);
+  if((S.ins||[]).length&&f>(S.insD||99)&&!S.insW){S.insW=1;setTimeout(()=>{if(inRaid())say(Lt`Ты глубже ${S.insD}-го этажа — сюда рука Пелены не дотянется. Погибнешь здесь — залог сгорит, вещи пропадут.`)},mt?5200:2600)}
+  return changed;
+}
+function genSurf(){for(let k=0;k<30;k++){const g=genSurf1();if(g.ok||k===29){delete g.ok;return g}}}
+function genSurf1(){
+  setDims(VW,VH);const t=new Array(W*H).fill(0),inb=(x,y)=>x>=0&&y>=0&&x<W&&y<H;
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(x<2||y<2||x>=W-2||y>=H-2||((x<3||y<3||x>=W-3||y>=H-3)&&Math.random()<.5))t[y*W+x]=1;
+  for(let k=0;k<34;k++){const cx=R(3,W-4),cy=R(3,H-4),r=R(1,2);for(let j=-r;j<=r;j++)for(let i=-r;i<=r;i++)if(inb(cx+i,cy+j)&&i*i+j*j<=r*r+1&&Math.random()<.75)t[(cy+j)*W+cx+i]=1}
+  for(let k=0;k<50;k++)t[R(3,H-4)*W+R(3,W-4)]=1;
+  let s=-1;for(let k=0;k<200&&s<0;k++){const x=R(W/2-8,W/2+8),y=R(H/2-8,H/2+8);s=y*W+x}
+  {const sx=s%W,sy=(s/W)|0;for(let j=-4;j<=4;j++)for(let i=-4;i<=4;i++)if(i*i+j*j<=18)t[(sy+j)*W+sx+i]=0}
+  const sx=s%W,sy=(s/W)|0;for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++)t[(sy+j)*W+sx+i]=0;
+  const d=bfs(t,s);for(let i=0;i<W*H;i++)if(!t[i]&&d[i]<0)t[i]=1;
+  const obj=new Array(W*H).fill(null),dist=(a,b)=>Math.hypot(a%W-b%W,((a/W)|0)-((b/W)|0)),open=[];for(let i=0;i<W*H;i++)if(!t[i]&&i!==s)open.push(i);
+  const place=(ok,mk)=>{for(let tr=0;tr<600;tr++){const c=pick(open);if(obj[c]||!ok(c,tr))continue;obj[c]=mk();return c}const c=open.find(c=>!obj[c]&&d[c]>3);if(c===undefined)return -1;obj[c]=mk();return c};
+  const dens=[];for(const b of ORDER.slice().sort(()=>Math.random()-.5)){const c=place((c,tr)=>d[c]>=(tr<400?20:12)&&dens.every(e=>dist(c,e)>=(tr<400?18:10)),()=>({k:'den',b}));if(c>=0)dens.push(c)}
+  const ways=[];ways.push(place((c,tr)=>d[c]>=8&&d[c]<=(tr<400?16:26)&&dens.every(e=>dist(c,e)>=5),()=>({k:'way'})));
+  for(let k=0;k<2;k++)ways.push(place((c,tr)=>dens.every(e=>dist(c,e)>=5)&&ways.every(e=>e<0||dist(c,e)>=(tr<400?16:8)),()=>({k:'way'})));
+  for(let k=0;k<R(5,7);k++)place(c=>d[c]>3,()=>({k:'food'}));
+  for(let k=0;k<2;k++)place(c=>d[c]>5,()=>({k:'potion'}));
+  const dec=t.map(v=>!v&&Math.random()<.22?R(1,3):0),ok=open.length>=1600&&dens.length===4&&ways.every(c=>c>=0);
+  return{ok,t,dec,fog:2,sealed:false,mood:0,deepN:0,seen:new Array(W*H).fill(0),obj,px:sx,py:sy,hx:sx+.5,hy:sy+.5,ex:-1,ey:-1,ox:-1,oy:-1,floor:0,surf:1,biome:'meadow',dun:null,chasers:[],ret:[]};
+}
+function enterSurf(){Object.assign(S,genSurf());setBiome('meadow');reveal(S.px,S.py);ax=S.px;ay=S.py;snap=true}
+const gatesOf=b=>{const o=S.home;return((o.bg&&o.bg[b])||[]).slice().sort((a,c)=>a-c)};
+function denMenu(n){const o=S.obj[n],b=BIOMES[o.b],hm=S.home,g=gatesOf(o.b);
+  if(o.sealed)return dialog(b.name,Lx('<p>Серая Пелена затянула вход, как только ты вышел. До конца вылазки сюда не попасть: в долине есть другие входы, а в следующую вылазку этот снова откроется.</p>'),[[Lx('Понятно'),()=>{}]]);
+  const opts=[[Lx('Спуститься · 1-й этаж'),()=>enterDen(n,1)]];
+  for(const f of g){const c=gateCost(f);opts.push([Lt`Врата · ${f}-й этаж · ${c} еды`,()=>{if(hm.food<c)return;hm.food-=c;enterDen(n,f)},hm.food<c])}
+  opts.push([Lx('Отойти'),()=>say(Lx('Вход никуда не денется: его видно по свету.'))]);
+  dialog(b.name,Lt`<p>${b.text}</p><p>Подземелье уходит вниз этаж за этажом: чем глубже, тем опаснее и богаче. На каждом 5-м этаже — Страж глубин.</p>${g.length?Lt`<p>Открыты врата: ${g.map(f=>f+Lx('-й')).join(', ')} этаж. Еда на врата берётся из запасов убежища (там ${hm.food}).</p>`:Lx('<p>Победи Стража глубин — и откроются врата, чтобы в следующий раз начать глубже.</p>')}`,opts)}
+function enterDen(n,f){const b=S.obj[n].b,sv={n};['t','dec','seen','obj'].forEach(k=>sv[k]=S[k]);S.sv=sv;S.dun=b;S.chasers=[];S.ret=[];
+  enterFloor(f,f>1);save();hud();loading(Lt`${B.name} · этаж ${f}`,{k:'down'});say(f>1?Lt`Врата глубин: ${B.name}, этаж ${f}.`:`${B.name}. ${B.text}`)}
+function backToSurf(){const sv=S.sv;if(!sv)return extract();setDims(VW,VH);
+  Object.assign(S,{t:sv.t,dec:sv.dec,seen:sv.seen,obj:sv.obj,fog:2,sealed:false,mood:0,deepN:0,ex:-1,ey:-1,ox:-1,oy:-1,floor:0,surf:1,biome:'meadow',dun:null,chasers:[],ret:[]});delete S.sv;
+  const dn=S.obj[sv.n];if(dn&&dn.k==='den')dn.sealed=1;
+  let p=sv.n;for(const[dx,dy]of D4){const q=sv.n+dy*W+dx;if(!S.t[q]&&!S.obj[q]){p=q;break}}S.px=p%W;S.py=(p/W)|0;S.hx=S.px+.5;S.hy=S.py+.5;
+  setBiome('meadow');reveal(S.px,S.py);ax=S.px;ay=S.py;snap=true;save();hud();loading(Lx('Тихая долина'),{k:S.bag&&S.bag.heads&&S.bag.heads.length?'upboss':'up',id:S.bag&&S.bag.heads&&S.bag.heads.length?S.bag.heads[S.bag.heads.length-1].id:0});say(Lx('Ты выбрался обратно в Тихую долину. Добыча всё ещё при тебе — донеси её до путевого камня.')+' '+Lx('За спиной Пелена затянула вход: в это подземелье до конца вылазки уже не вернуться.'))}
+function wayMenu(){dialog(Lx('Путевой камень'),Lt`<p>Огонь в руне связан с твоим костром. Коснёшься — и Пелена вернёт тебя в убежище вместе с добычей: <span class="bag">${bagTxt()}</span>.</p>`,[[Lx('В убежище'),extract],[Lx('Остаться'),()=>say(Lx('Путевой камень видно издалека — вернёшься, когда захочешь.'))]])}
+function newRun(){S={mode:'home',hero:newHero(),home:newHome()};S.hero.hp=maxHp();save();showHome()}
+const MAPK=['rs','ret','bf','mood','deepN','t','dec','fog','biome','b0','torch','sealed','seen','obj','px','py','ex','ey','ox','oy','floor','bag','chasers','picks','cd','bl','relics','pcdT','pcdR','surf','sv','dun','maxF','ins','insD','insW'];
+const info=m=>MON.find(x=>x.id===m.id)||MON[0];
+const spd=m=>info(m).speed+(m.spd||0);
+const fleeChance=m=>m.boss?.3:Math.max(.15,Math.min(.9,.65-(spd(m)-1)*.3+(buff('spd')?.15:0)+stA('agi')*.01+(gsum('flee')+SP('flee'))/100+(has('runner')?.15:0)));
+const fleeNow=()=>F?Math.max(.1,fleeChance(F.m)-.1*F.queue.filter(n=>S.obj[n]).length):0;
+const SPEEDTXT=m=>{const v=spd(m);return v>=1.5?Lx('очень быстрый'):v>1.1?Lx('быстрый'):v<.8?Lx('медленный'):Lx('бежит с тобой вровень')};
+// упорство погони: сколько шагов враг гонится, пока ты не рядом. Мышь отстаёт за 4–5 шагов, мёртвый рыцарь — за двадцать с лишним
+function chaseLen(m){const b=info(m);return Math.max(3,Math.round((4+(b.persist-.7)/.3*24)*(m.elite||m.legend?1.4:1)*(has('runner')?.7:1)))}
+function chaseDist(){const p=S.py*W+S.px,d=bfs(S.t,p);return d}
+const CH=()=>S.chasers||(S.chasers=[]);
+const RT=()=>S.ret||(S.ret=[]);const retAt=n=>RT().find(r=>r.n===n);
+const isChasing=n=>CH().some(c=>c.n===n);
+const plural=(d,a,b,c)=>d===1?a:d<5?b:c;
+function chaseTick(){
+  const L=CH();if(!L.length)return;
+  const P=S.py*W+S.px,d=chaseDist(),caught=[],lost=[];
+  for(const c of L.slice()){
+    const o=S.obj[c.n];if(!o||o.k!=='mon'){L.splice(L.indexOf(c),1);continue}
+    c.t++;if(c.left===undefined){c.left=Math.round(chaseLen(o.m)*(.8+Math.random()*.4));c.lm=c.left}if(d[c.n]>2)c.left--;if(c.lm&&!c.pt&&c.left<=c.lm*.35)c.pt=Date.now();
+    if(d[c.n]>2&&(c.left<=0||d[c.n]<0||d[c.n]>14)){L.splice(L.indexOf(c),1);o.m.spotted=0;lost.push(o.m.name);if(o.m.hn!==undefined&&o.m.hn!==c.n)RT().push({n:c.n,fx:c.fx,fy:c.fy,w:1.6+Math.random()});continue}
+  }
+  if(caught.length){S.chasers=L.filter(c=>!caught.includes(c.n));const t0=performance.now();caught.forEach(n=>FX.push({k:'lunge',n,id:S.obj[n].m.id,v:monV(S.obj[n].m),t0}));FX.push({k:'flash',t0:t0+200});lock=1;walking=null;try{navigator.vibrate&&navigator.vibrate(80)}catch(e){}
+    say(caught.length>1?Lx('Тебя догнали!'):Lt`Враг «${S.obj[caught[0]].m.name}» догнал тебя!`);setTimeout(()=>{lock=0;ambush(caught)},550);return}
+  const parts=L.map(c=>`${S.obj[c.n].m.name} — ${d[c.n]} ${plural(d[c.n],Lx('шаг'),Lx('шага'),Lx('шагов'))}`);
+  if(parts.length)say((L.length>1?Lx('За тобой гонятся: '):Lx('Погоня: '))+parts.join(', ')+(lost.length?Lt`. ${lost.join(', ')} отстал(и).`:''));
+  else if(lost.length)say(Lt`${lost.join(', ')} потерял(и) твой след.`);
+}
+function ambush(list,how=Lx('догнал тебя!')){
+  fight(list[0],list.slice(1));
+  let txt='';F.amb=1;for(const n of list){const m=S.obj[n].m;F.m=m;txt+=Lt`<span class="hurt">Враг «${m.name}» ${how}</span>`+enemyHits()}
+  F.amb=0;F.m=S.obj[list[0]].m;F.r++;entry(list.length>1?Lx('Тебя окружили'):how===Lx('догнал тебя!')?Lx('Погоня'):Lx('Засада'),txt);after();
+}
+const gateCost=f=>1+Math.floor((f-1)/5);
+function raidMenu(){tab='prep';insOpen=0;renderHome();$('#home').scrollTop=$('#camp').offsetHeight}
+let insOpen=0;
+const insMul=N=>1+.3*(N-1);
+const insCost=(it,N)=>Math.max(10,Math.round(itemVal(it)*2*(1+.25*(it.up||0))*insMul(N)/5)*5);
+const INSM=[['scale',2],['moon',1],['soul',1],['soul',2]];
+const insMat=it=>{const[k,n]=INSM[it.r||0];return{[k]:n}};
+const insDepths=()=>{const mx=Math.max(3,Math.ceil((S.home.best||0)/3)*3+3),a=[];for(let n=3;n<=mx;n+=3)a.push(n);return a};
+const insD=()=>{const a=insDepths(),d=S.home.insD||3;return a.includes(d)?d:a[a.length-1]};
+const insSel=()=>{const h=H_();return(S.home.insP||[]).filter(k=>h[k])};
+const insTot=()=>{const h=H_(),N=insD(),c={g:0,m:{}};insSel().forEach(k=>{c.g+=insCost(h[k],N);const m=insMat(h[k]);for(const q in m)c.m[q]=(c.m[q]||0)+m[q]});return c};
+const costTxt=(c,col)=>{const m=mats();return[`<span style="color:${!col||S.home.gold>=c.g?'var(--gold)':'#ff7a70'}">${c.g} ${Lx('зол.')}</span>`,...MATK.filter(q=>c.m[q]).map(q=>`<span style="color:${!col||(m[q]||0)>=c.m[q]?MATN[q][1]:'#ff7a70'}">${MATN[q][0].toLowerCase()} ×${c.m[q]}</span>`)].join(' · ')};
+function depart(){const o=S.home,h=H_();
+  if(o.stash.length>stashCap())return dialog(Lx('Склад переполнен'),Lt`<p>На складе ${o.stash.length} ${plural(o.stash.length,Lx('вещь'),Lx('вещи'),Lx('вещей'))}, а места только на ${stashCap()}. Продай, разбери или надень лишнее — или расширь склад в Постройках. Новая добыча иначе не поместится.</p>`,[[Lx('К торговцу'),()=>{tab='shop';renderHome()}],[Lx('Постройки'),()=>{tab='build';renderHome()}],[Lx('Отмена')]]);
+  const sel=insSel(),N=insD(),c=insTot();
+  if(sel.length&&!canPay(c)){insOpen=1;renderHome();return dialog(Lx('Не хватает на залог'),Lx('<p>На отмеченный залог не хватает золота или материалов. Сними отметку с части вещей или выбери этаж поближе — а можно пойти и без залога.</p>'),[[Lx('Понятно')]])}
+  const ins=sel.map(k=>{const it=h[k];it.id=it.id||newId();return{id:it.id,c:insCost(it,N)}});
+  if(ins.length){o.gold-=c.g;const m=mats();MATK.forEach(q=>m[q]-=(c.m[q]||0))}
+  insOpen=0;startRaid();
+  if(ins.length){S.ins=ins;S.insD=N;save();setTimeout(()=>say(Lt`Пелена приняла залог за ${ins.length} ${plural(ins.length,Lx('вещь'),Lx('вещи'),Lx('вещей'))}: ${c.g} зол. и материалы. Её рука дотянется до ${N}-го этажа.`),2200)}}
+function startRaid(start=1){
+  const h=H_(),o=S.home;let hungry=false;
+  if(start>1){o.food-=gateCost(start);h.hp=maxHp()}
+  else if(o.food>0){o.food--;h.hp=maxHp()}else{hungry=true;h.hp=Math.ceil(maxHp()*(.5+.1*bl('hearth')))}
+  h.potions=Math.min(potMax(),o.potions);o.potions-=h.potions;h.ps=Math.min(2,o.ps||0);o.ps=(o.ps||0)-h.ps;h.pm=Math.min(2,o.pm||0);o.pm=(o.pm||0)-h.pm;o.raids++;
+  const fl=Math.min(2,o.oil||0);o.oil=(o.oil||0)-fl;
+  const pk=Math.min(5,o.picks||0);o.picks=(o.picks||0)-pk;S.picks=pk;
+  S.mode='raid';S.bag={gold:0,food:0,items:[]};S.rs={k:0,xp:0,lv:h.lvl};LOG=[];S.b0=R(0,3);S.torch=60+fl*20;S.maxF=0;enterSurf();
+  save();showRaid();hud();loading(undefined,{k:'depart'},undefined,Lx('Ты выходишь из убежища и идёшь по лесной тропе к Пелене. За ней — Тихая долина и входы в подземелья.'));
+  say(Lx('Пелена выпустила тебя в Тихой долине. ')+(hungry?Lx('Ты вышел голодным: только половина здоровья. '):'')+Lx('Ищи входы в подземелья — их видно по столбам света. Путевой камень вернёт тебя к костру.'));
+}
+function bagTxt(){const b=S.bag,p=[];if(b.gold)p.push(b.gold+Lx(' золота'));if(b.food)p.push(b.food+Lx(' еды'));if(b.items.length)p.push(b.items.length+' '+(b.items.length===1?Lx('вещь'):b.items.length<5?Lx('вещи'):Lx('вещей')));if(b.mat)MATK.forEach(k=>{if(b.mat[k])p.push(MATN[k][0].toLowerCase()+' ×'+b.mat[k])});if(b.heads&&b.heads.length)p.push(Lx('трофейные головы ×')+b.heads.length);return p.join(', ')||Lx('пусто')}
+function extract(){
+  const h=H_(),o=S.home,b=S.bag;
+  o.gold+=b.gold;o.food+=b.food;o.stash.push(...b.items);if(b.mat){const m=mats();MATK.forEach(k=>m[k]+=(b.mat[k]||0))}o.potions+=h.potions;h.potions=0;o.ps=(o.ps||0)+(h.ps||0);o.pm=(o.pm||0)+(h.pm||0);h.ps=h.pm=0;o.picks=(o.picks||0)+(S.picks||0);o.saved++;o.best=Math.max(o.best,S.floor||0,S.maxF||0);
+  const hd=b.heads||[];if(hd.length)(o.tro=o.tro||[]).push(...hd);const ref=Math.floor((S.ins||[]).reduce((a,x)=>a+x.c,0)/2);o.gold+=ref;
+  const rs=S.rs||{k:0,xp:0,lv:h.lvl},sd={fl:Math.max(S.floor||0,S.maxF||0),k:rs.k,xp:rs.xp,lv:h.lvl-rs.lv,lvl:h.lvl,gold:b.gold+0,food:b.food,mat:b.mat,heads:hd.length,items:b.items.slice(),ref};
+  const road=!!S.surf,txt=bagTxt(),sc=road?{k:'road',id:hd.length?hd[hd.length-1].id:0}:hd.length?{k:'upboss',id:hd[hd.length-1].id}:{k:'up'};MAPK.forEach(k=>delete S[k]);S.mode='home';h.hp=maxHp();save();showHome();
+  sc.done=()=>raidSum(true,sd);
+  loading(road?Lx('Дорога домой'):Lx('Подъём к свету'),sc,Lx('Убежище'),road?(hd.length?Lx('Ты сворачиваешь с поляны на лесную тропу с мешком добычи и головой поверженного врага. Вдали уже светится окно убежища.'):Lx('Ты сворачиваешь с поляны на лесную тропу. Мешок оттягивает плечо, а вдали уже светится окно убежища.')):hd.length?Lx('Ты выбираешься наверх с мешком добычи и головой поверженного врага. У костра тебя уже ждут.'):Lx('Ты выбираешься наверх с мешком добычи. Впереди тёплый свет костра.'),Lx('К костру'));
+}
+function askOut(){
+  dialog(Lx('Выход на поверхность'),Lt`<p>Отсюда можно вернуться в убежище${S.sv?Lx(' или подняться в Тихую долину и поискать другие подземелья'):''}. В рюкзаке: <span class="bag">${bagTxt()}</span>.</p><p>Если пойдёшь дальше и погибнешь, потеряешь всё, что несёшь.</p>`,
+    [[Lx('В убежище'),extract],...(S.sv?[[Lx('Наверх, в долину'),backToSurf]]:[]),[Lx('Остаться'),()=>say(Lx('Выход отмечен на карте светом.'))]]);
+}
+function reveal(x,y){if(S.surf){for(let j=-5;j<=5;j++)for(let i=-5;i<=5;i++){if(i*i+j*j>28)continue;const X=x+i,Y=y+j;if(X<0||Y<0||X>=W||Y>=H)continue;S.seen[Y*W+X]=2}return}if(has('scout'))for(let j=-2;j<=2;j++)for(let i=-2;i<=2;i++){const X=x+i,Y=y+j;if(X<0||Y<0||X>=W||Y>=H)continue;const n=Y*W+X;if(!S.seen[n])S.seen[n]=1}
+  S.seen[y*W+x]=2;for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){const X=x+i,Y=y+j;if(X<0||Y<0||X>=W||Y>=H)continue;const n=Y*W+X;if(S.t[n])S.seen[n]=2;else if(!S.seen[n])S.seen[n]=1}}
+

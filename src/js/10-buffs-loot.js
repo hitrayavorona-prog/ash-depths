@@ -1,0 +1,103 @@
+/* ---------- buffs & potions ---------- */
+const BUFF={spd:[30,Lx('Стремительность'),Lx('быстрее шаг, легче побег'),'wind'],mgt:[45,Lx('Ярость'),Lx('удары на 35% сильнее'),'burst']};
+const buff=k=>S&&S.bf&&S.bf[k]>Date.now();
+const POTS=[['potion',Lx('Зелье лечения'),Lx('лечит 40% здоровья; следующее — через 3 раунда боя или 20 с'),0],['ps',Lx('Зелье стремительности'),Lx('30 с: шаг в 1,5 раза быстрее, побег +15%'),1],['pm',Lx('Зелье ярости'),Lx('45 с: удары на 35% сильнее'),2]];
+const potCount=h=>(h.potions||0)+(h.ps||0)+(h.pm||0);
+function drinkElixir(k,inFight){const h=H_(),b=k==='ps'?'spd':'mgt';if(!h[k])return false;h[k]--;S.bf=S.bf||{};S.bf[b]=Math.max(Date.now(),S.bf[b]||0)+BUFF[b][0]*1000;
+  const t=Lt`Ты выпил зелье: «${BUFF[b][1]}» на ${BUFF[b][0]} секунд — ${BUFF[b][2]}.`;if(!inFight)say(t);floatTxt(BUFF[b][1]+'!','#9fd0ff');hud();save();return t}
+function potMenu(inFight){const h=H_(),mh=maxHp(),pc=k=>k==='potion'?h.potions:h[k],opts=POTS.filter(p=>pc(p[0])>0);
+  if(!opts.length)return;
+  const pr=potReady();if(opts.length===1&&opts[0][0]==='potion')return inFight?fightDrink('potion'):drink(false);
+  dialog(Lx('Зелья'),Lt`<p>Что выпить?${inFight?Lx(' Глоток займёт ход — враг успеет ударить.'):''}${pr?'':Lt` Зелье лечения можно выпить через ${potWait(inFight)}: два подряд организм не примет.`}</p>`,[...opts.map(p=>[`${p[1]} ×${pc(p[0])}${p[0]==='potion'&&!pr?' · '+potWait(inFight):''}`,()=>inFight?fightDrink(p[0]):p[0]==='potion'?drink(false):drinkElixir(p[0],false),p[0]==='potion'&&!pr]),[Lx('Отмена')]]);
+  $('#dB').insertAdjacentHTML('beforeend',opts.map(p=>`<div class="row"><canvas class="ic" width="88" height="88" data-pot="${p[3]}"></canvas><div><b>${p[1]}</b><small>${p[2]}</small></div></div>`).join(''));
+  $('#dB').querySelectorAll('canvas[data-pot]').forEach(cv=>{const c=cv.getContext('2d');c.drawImage(sprite('potion',+cv.dataset.pot,88),0,0,88,88)})}
+function fightDrink(k){if(!F||F.over)return;let line;
+  if(k==='potion'){const v=drink(true);if(!v)return;pop('#sH','+'+v,'h');line=Lt`<span class="heal">Ты пьёшь зелье: +${v} здоровья.</span>`}
+  else{const t=drinkElixir(k,true);if(!t)return;line=`<span class="heal">${t}</span>`}
+  F.r++;entry(Lx('Раунд ')+F.r,line+enemyHits());after()}
+/* ---------- loot on the floor ---------- */
+const LOOTN={gold:[Lx('Золото'),Lx('монеты в рюкзак')],potion:[Lx('Зелье лечения'),Lx('лечит 40% здоровья')],ps:[Lx('Зелье стремительности'),Lx('30 с: шаг в 1,5 раза быстрее, побег +15%')],pm:[Lx('Зелье ярости'),Lx('45 с: удары на 35% сильнее')],food:[Lx('Паёк еды'),Lx('пригодится в убежище')],oil:[Lx('Фляга масла'),Lx('факел +25')],picks:[Lx('Отмычка'),Lx('для запертых сундуков')]};
+const lootName=L=>L.t==='gear'?L.it.name:L.t==='gold'?Lt`${L.v} золота`:(L.c>1?`${LOOTN[L.t][0]} ×${L.c}`:LOOTN[L.t][0]);
+const lootCol=L=>L.t==='gear'?RAR[L.it.r||0].c:L.t==='gold'?'#e3b14c':L.t==='ps'?'#6aa8ff':L.t==='pm'?'#ff8a3d':L.t==='potion'?'#ff5a4f':'#d8d0c4';
+const LCV={};
+function lootSpr(L){if(L.t==='gear'){const k=L.it.id;if(!LCV[k]){const cv=document.createElement('canvas');cv.width=cv.height=96;itemIcon(cv,L.it);LCV[k]=cv}return LCV[k]}
+  return L.t==='potion'?sprite('potion',0):L.t==='ps'?sprite('potion',1):L.t==='pm'?sprite('potion',2):sprite(L.t==='picks'?'pick':L.t)}
+function grantLoot(L){const h=H_(),b=S.bag;
+  if(L.t==='gold')b.gold+=L.v;else if(L.t==='potion')h.potions+=L.c||1;else if(L.t==='ps'||L.t==='pm')h[L.t]=(h[L.t]||0)+(L.c||1);
+  else if(L.t==='food')b.food+=L.c||1;else if(L.t==='oil')S.torch=Math.min(100,S.torch+25);else if(L.t==='picks')S.picks=(S.picks||0)+(L.c||1);else if(L.t==='gear')b.items.push(L.it);
+  floatTxt('+ '+lootName(L),lootCol(L));hud();save()}
+function chestFx(n,s,v){FX.push({k:'copen',n,s,v,t0:performance.now()});try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}}
+function floatTxt(t,col){FX.push({k:'txt',t,col,t0:performance.now()+FX.filter(f=>f.k==='txt'&&performance.now()-f.t0<300).length*260})}
+function spill(n0,list){const P=S.py*W+S.px,seen=new Set([n0]),q=[[n0,0]],c=[];
+  while(q.length){const[n,d]=q.shift();if(n!==n0&&n!==P&&!S.obj[n]&&!(n%W===S.ex&&((n/W)|0)===S.ey)&&!(n%W===S.ox&&((n/W)|0)===S.oy))c.push(n);if(d>=3)continue;
+    for(const[dx,dy]of D4){const x=n%W+dx,y=((n/W)|0)+dy;if(x<0||y<0||x>=W||y>=H)continue;const m=y*W+x;if(S.t[m]||seen.has(m))continue;seen.add(m);q.push([m,d+1])}}
+  const now=performance.now();list.forEach((L,i)=>{const t=c.shift();if(t===undefined){grantLoot(L);return}S.obj[t]={k:'loot',L};S.seen[t]=2;FX.push({k:'fly',from:n0,to:t,L,t0:now+120+i*110})});save()}
+function lootCard(n){const o=S.obj[n];if(!o||o.k!=='loot')return;const L=o.L,near=Math.hypot(S.hx-(n%W+.5),S.hy-(((n/W)|0)+.5))<=2.6;
+  if(L.t==='gear')return itemCard('g:'+n);
+  dialog(lootName(L),`<canvas class="ic" id="icb" width="192" height="192" style="width:96px;height:96px;margin:0 auto 10px;display:block;border-color:${lootCol(L)}"></canvas><p style="text-align:center">${LOOTN[L.t][1]}.</p>${near?'':Lx('<p style="text-align:center;color:var(--dim)">Подойди ближе, чтобы взять.</p>')}`,
+    near?[[Lx('Взять'),()=>{if(S.obj[n]!==o)return;S.obj[n]=null;grantLoot(L)}],[Lx('Оставить')]]:[[Lx('Закрыть')]]);
+  const c=$('#icb').getContext('2d');c.drawImage(lootSpr(L),0,0,192,192)}
+let PEND=[];
+function dropG(force,n){const it=rollItem(force);PEND.push({n,L:{t:'gear',it}});return Lt`«${it.name.replace(/[«»]/g,'')}» [${RAR[it.r||0].n}] — упало на землю.`}
+function flushPend(){if(!PEND.length||!inRaid())return PEND=[];const g={};PEND.forEach(x=>(g[x.n]=g[x.n]||[]).push(x.L));PEND=[];for(const n in g)spill(+n,g[n])}
+const ptsBox=h=>h.pts?Lt`<div class="ptsbox"><b>${h.pts}</b><span>${plural(h.pts,Lx('свободное очко'),Lx('свободных очка'),Lx('свободных очков'))} характеристик. Нажимай «+», чтобы вложить.</span></div>`:Lt`<div class="ptsbox off"><b>0</b><span>Свободных очков нет. Следующие 3 очка — на ${h.lvl+1}-м уровне.</span></div>`;
+function perkIcons(root){root.querySelectorAll('canvas[data-pi]').forEach(cv=>perkIcon(cv,cv.dataset.pi))}
+function perkIcon(cv,id){const c=cv.getContext('2d');c.setTransform(cv.width/100,0,0,cv.height/100,0,0);c.clearRect(0,0,100,100);
+  const g=c.createRadialGradient(50,42,6,50,50,50);g.addColorStop(0,'#3a2c24');g.addColorStop(1,'#16110f');c.beginPath();c.arc(50,50,47,0,7);c.fillStyle=g;c.fill();c.lineWidth=3;c.strokeStyle='#c9a24a';c.stroke();
+  const G='#f0c86a',D='#7a5420';c.fillStyle=G;c.strokeStyle=G;c.lineWidth=5;c.lineCap='round';c.lineJoin='round';c.save();c.shadowColor='rgba(255,190,90,.6)';c.shadowBlur=8;
+  const P={
+   night(){c.beginPath();c.moveTo(18,50);c.quadraticCurveTo(50,20,82,50);c.quadraticCurveTo(50,80,18,50);c.closePath();c.stroke();c.beginPath();c.arc(50,50,11,0,7);c.fill();c.fillStyle='#16110f';c.beginPath();c.arc(50,50,5,0,7);c.fill()},
+   burglar(){c.beginPath();c.arc(36,40,13,0,7);c.stroke();c.beginPath();c.moveTo(45,49);c.lineTo(76,80);c.moveTo(62,66);c.lineTo(70,58);c.moveTo(70,74);c.lineTo(77,67);c.stroke()},
+   looter(){[[38,64],[62,64],[50,46]].forEach(([x,y])=>{c.beginPath();c.ellipse(x,y,15,9,0,0,7);c.fill();c.fillStyle=D;c.beginPath();c.ellipse(x,y-1,9,5,0,0,7);c.fill();c.fillStyle=G})},
+   runner(){c.beginPath();c.moveTo(44,24);c.lineTo(44,62);c.lineTo(74,66);c.quadraticCurveTo(78,74,70,76);c.lineTo(36,76);c.lineTo(36,24);c.closePath();c.fill();c.lineWidth=4;[[14,40,28],[10,52,26],[16,64,24]].forEach(([x,y,l])=>{c.beginPath();c.moveTo(x,y);c.lineTo(l,y);c.stroke()})},
+   berserk(){c.fillStyle='#ff6a4a';c.shadowColor='rgba(255,80,40,.7)';c.beginPath();c.moveTo(50,16);c.quadraticCurveTo(72,46,66,62);c.quadraticCurveTo(60,82,50,82);c.quadraticCurveTo(40,82,34,62);c.quadraticCurveTo(28,46,50,16);c.fill();c.fillStyle=G;c.beginPath();c.moveTo(50,44);c.quadraticCurveTo(60,60,56,68);c.quadraticCurveTo(50,76,44,68);c.quadraticCurveTo(40,60,50,44);c.fill()},
+   tough(){c.beginPath();c.moveTo(50,80);c.bezierCurveTo(14,56,18,24,40,26);c.quadraticCurveTo(48,28,50,36);c.quadraticCurveTo(52,28,60,26);c.bezierCurveTo(82,24,86,56,50,80);c.fill();c.fillStyle=D;c.fillRect(46,40,8,24);c.fillRect(38,48,24,8)},
+   alch(){c.beginPath();c.moveTo(43,20);c.lineTo(57,20);c.lineTo(57,40);c.lineTo(74,70);c.quadraticCurveTo(78,80,68,80);c.lineTo(32,80);c.quadraticCurveTo(22,80,26,70);c.lineTo(43,40);c.closePath();c.lineWidth=4;c.stroke();c.fillStyle='#6fe08a';c.shadowColor='rgba(110,224,138,.7)';c.beginPath();c.moveTo(34,62);c.lineTo(66,62);c.lineTo(72,72);c.quadraticCurveTo(74,77,68,77);c.lineTo(32,77);c.quadraticCurveTo(26,77,28,72);c.closePath();c.fill()},
+   brute(){c.save();c.translate(50,50);c.rotate(-.6);c.fillStyle='#8a5a32';c.fillRect(-4,-8,8,42);c.fillStyle=G;c.beginPath();c.roundRect(-22,-30,44,22,4);c.fill();c.fillStyle=D;c.fillRect(-22,-22,44,4);c.restore()},
+   scout(){c.lineWidth=4;c.beginPath();c.arc(50,50,30,0,7);c.stroke();c.beginPath();c.moveTo(50,24);c.lineTo(58,50);c.lineTo(50,76);c.lineTo(42,50);c.closePath();c.stroke();c.beginPath();c.moveTo(50,24);c.lineTo(58,50);c.lineTo(42,50);c.closePath();c.fill()}
+  };(P[id]||P.tough)();c.restore()}
+function perkOffer(){const h=H_();h.perks=h.perks||[];if(!h.offer||!h.offer.length){const pool=PERKS.filter(p=>!h.perks.includes(p[0])).map(p=>p[0]);for(let i=pool.length-1;i>0;i--){const j=R(0,i);[pool[i],pool[j]]=[pool[j],pool[i]]}h.offer=pool.slice(0,3);save()}return h.offer}
+function perkDialog(){
+  const h=H_();if(!h.perkPts)return;const off=perkOffer();if(!off.length)return;
+  dialog(Lx('Выбери талант'),Lt`<p>Талант остаётся с героем навсегда, даже после гибели. Выбор один из трёх${h.perkPts>1?Lt` (доступно выборов: ${h.perkPts})`:''}.</p>${off.map(id=>{const p=PERKS.find(x=>x[0]===id);return `<button class="perkc" data-pk="${id}"><canvas width="104" height="104" data-pi="${id}"></canvas><span><b>${p[1]}</b><small>${p[2]}</small></span></button>`}).join('')}<p class="hint" style="text-align:center;margin:4px 0 0">Нажми на талант, чтобы выбрать его.</p>`,[[Lx('Позже')]]);
+  $('#dK button').classList.remove('main');perkIcons($('#dB'));
+  $('#dB').onclick=e=>{const b=e.target.closest('[data-pk]');if(!b)return;const id=b.dataset.pk,p=PERKS.find(x=>x[0]===id);$('#dlg').hidden=true;h.perks.push(id);h.perkPts--;h.offer=[];save();hud();if(!inRaid())renderHome();say(Lt`Новый талант: ${p[1]}.`);if(h.perkPts>0)perkDialog()};
+}
+function setBlock(it){const sf=setOf(it);if(sf===null)return '';const st=SETS[sf],c=setCnt(sf);
+  return Lt`<div class="setb"><div class="seth">Сет «${st.n}» · надето ${c} из 5</div>${st.b.map(([n,,t])=>Lt`<div class="${c>=n?'on':''}">${n} вещи: ${t}</div>`).join('')}</div>`}
+function setsActive(){return Object.keys(SETS).map(Number).map(sf=>[sf,setCnt(sf)]).filter(([,c])=>c>=2).map(([sf,c])=>Lt`<dt>Сет</dt><dd>«${SETS[sf].n}» ${c}/5: ${SETS[sf].b.filter(([n])=>c>=n).map(x=>x[2]).join('; ')}</dd>`).join('')}
+function itemCard(key,back){
+  const it=itemBy(key);if(!it)return;const h=H_(),sl=slotOf(it.type),worn=key[0]==='h',cur=worn?null:h[sl];
+  const ST=[[Lx('Урон'),'atk',''],[Lx('Броня'),'arm',''],[Lx('Здоровье'),'hp',''],[Lx('Блок щитом'),'blk','%'],[Lx('Побег'),'flee','%']].filter(r=>it[r[1]]||(cur&&cur[r[1]]));
+  const df=k=>{if(!cur)return '';const d=(it[k]||0)-(cur[k]||0);return d?` <span style="color:${d>0?'#9fe0a0':'#ff7a70'}">(${d>0?'+':''}${d})</span>`:''};
+  const r=RAR[it.r||0],slotName=SLOTS.find(x=>x[0]===sl)[2];
+  const body=Lt`<canvas class="ic" id="icb" width="192" height="192" style="width:96px;height:96px;margin:0 auto 10px;border-color:${r.c};box-shadow:0 0 18px ${r.c}55"></canvas>
+  <p style="text-align:center;margin-bottom:10px"><span style="color:${r.c}">${r.n}</span>${setOf(it)?Lt` · <span style="color:${SETS[it.sf].c}">сет</span>`:''} · ${slotName.toLowerCase()}${it.r>=2?' · '+baseName(it).toLowerCase():''}</p>${it.r===3?`<p class="lore">${UL[it.type][it.v||0]}</p>`:it.r===2&&it.lore!==undefined?`<p class="lore">${EL[it.lore]}</p>`:''}
+  <dl class="sheet">${ST.map(([n,k,u])=>`<dt>${n}</dt><dd>${it[k]?(k==='atk'||k==='hp'||k==='flee'?'+':'')+it[k]+u:'—'}${df(k)}</dd>`).join('')}${it.type==='w'||it.type==='s'?(()=>{const mk=it.type==='s'?'shield':['sword','axe','mace'][it.v||0],d=MAST.find(x=>x[0]===mk);return Lt`<dt>Мастерство</dt><dd>${d[1]}: ступень ${mRank(mk)} из 4</dd>`})():''}${key[0]==='m'?Lt`<dt>Цена покупки</dt><dd>${buyVal(it)} золота</dd>`:Lt`<dt>Цена у торговца</dt><dd>${itemVal(it)} золота</dd>`}</dl>
+  ${setBlock(it)}${cur?Lt`<p>Сейчас надето: ${itemName(cur)}. В скобках — разница с ним.</p>`:worn?Lx('<p>Надето на герое.</p>'):''}<p style="font-size:12px;opacity:.6;margin:0 0 10px">Метка вещи: #${it.id||'—'}</p>`;
+  const btn=[];
+  if(key[0]==='b')btn.push([Lx('Надеть'),()=>{const i=+key.split(':')[1],old=maxHp();S.bag.items.splice(i,1);if(h[sl])S.bag.items.push(h[sl]);h[sl]=it;h.hp=Math.min(maxHp(),h.hp+Math.max(0,maxHp()-old));save();hud();say(Lt`Ты надел: ${it.name}.`);back&&back()}]);
+  if(key[0]==='g'){const n=+key.split(':')[1],o=S.obj[n],near=Math.hypot(S.hx-(n%W+.5),S.hy-(((n/W)|0)+.5))<=2.6;
+    if(near){btn.push([Lx('Надеть'),()=>{if(S.obj[n]!==o)return;S.obj[n]=null;const old=maxHp();if(h[sl])S.bag.items.push(h[sl]);h[sl]=it;h.hp=Math.min(maxHp(),h.hp+Math.max(0,maxHp()-old));floatTxt(Lx('Надето: ')+it.name,RAR[it.r||0].c);save();hud()}],[Lx('В рюкзак'),()=>{if(S.obj[n]!==o)return;S.obj[n]=null;grantLoot(o.L)}],[Lx('Оставить')]);dialog(it.name,body+'',btn);$('#dT').innerHTML=itemName(it);itemIcon($('#icb'),it);return}
+    else{btn.push([Lx('Закрыть')]);dialog(it.name,body+Lx('<p style="text-align:center;color:var(--dim)">Подойди ближе, чтобы взять.</p>'),btn);$('#dT').innerHTML=itemName(it);itemIcon($('#icb'),it);return}}
+  if(key[0]==='s'&&!inRaid()){const i=+key.split(':')[1],o=S.home,ok=()=>o.stash[i]===it;
+    btn.push([Lx('Надеть'),()=>{if(!ok())return;o.stash.splice(i,1);if(h[sl])o.stash.push(h[sl]);h[sl]=it;h.hp=maxHp();save();renderHome();hud()}],
+      [Lt`Продать · ${itemVal(it)}`,()=>{if(!ok())return;o.stash.splice(i,1);o.gold+=itemVal(it);save();renderHome();hud()}],
+      [Lx('Кузница'),()=>upDialog(key)],[Lx('Разобрать'),()=>salvageDlg(i)])}
+  if(worn&&!inRaid()&&S.mode==='home')btn.push([Lx('Снять'),()=>{if(h[sl]!==it)return;S.home.stash.push(it);h[sl]=null;h.hp=maxHp();save();renderHome();hud()}],[Lx('Кузница'),()=>upDialog(key)]);
+  if(key[0]==='m'){const i=+key.split(':')[1],pr=buyVal(it);btn.push([Lt`Купить · ${pr}`,()=>{const b=document.querySelector(`#homeBody [data-mbuy="${i}"]`);if(b&&!b.disabled)b.click()},S.home.gold<pr])}
+  if(worn&&inRaid())btn.push([Lx('Снять в рюкзак'),()=>{S.bag.items.push(it);h[sl]=null;h.hp=Math.min(h.hp,maxHp());save();hud();back&&back()}]);
+  btn.push([back?Lx('Назад'):Lx('Закрыть'),back||null]);
+  dialog(it.name,body,btn);$('#dT').innerHTML=itemName(it);$('#dT').style.textAlign='center';itemIcon($('#icb'),it);
+}
+function sheet(){
+  const h=H_();
+  const bag=inRaid()?S.bag.items:[];
+  const body=()=>Lt`<canvas id="shp" width="192" height="192" style="width:96px;height:96px;display:block;margin:0 auto 8px;border-radius:50%;border:1px solid var(--line);background:radial-gradient(circle at 50% 60%,#2e2833,#141116 70%)"></canvas>
+  <div class="slots">${SLOTS.map(([k,t,n])=>h[k]?`<button data-it="h:${k}"><canvas class="ic" width="104" height="104" data-ic="h:${k}" style="border-color:${RAR[h[k].r||0].c}"></canvas>${n}</button>`:`<button disabled><span class="ic slot0">${I({weapon:'sword',shield:'shield',helmet:'helm',armor:'armor',boots:'boot'}[k])}</span>${n}</button>`).join('')}</div>
+  ${bag.length?Lt`<p class="ctl">В рюкзаке — нажми, чтобы рассмотреть или надеть:</p><div class="slots">${bag.map((it,i)=>`<button data-it="b:${i}"><canvas class="ic" width="104" height="104" data-ic="b:${i}" style="border-color:${RAR[it.r||0].c}"></canvas>${better(it,h[slotOf(it.type)])?'<span class="up">▲</span>':''}</button>`).join('')}</div>`:''}${ptsBox(h)}${STATS.map(([k,n,d])=>Lt`<div class="st"><span>${I(k==='vit'?'heart':k)}<b style="font-size:16px;color:var(--ink)">${n}</b> · ${d}</span><b>${h[k]}${RB(k)?`<span style="color:#9fe0a0;font-size:13px"> +${RB(k)}</span>`:''}</b><button data-st="${k}" aria-label="Повысить: ${n}"${h.pts?' class="can"':' disabled'}>+</button></div>`).join('')}
+  <dl class="sheet"><dt>Уровень</dt><dd>${h.lvl} (опыт ${h.xp} / ${need(h.lvl)})</dd><dt>Здоровье</dt><dd>${h.hp} / ${maxHp()}</dd><dt>Урон</dt><dd>${atkMin()}–${atkMax()}</dd><dt>Крит / уклонение</dt><dd>${Math.round(crit()*100)}% / ${Math.round(dodge()*100)}%</dd><dt>Броня</dt><dd>${armorPts()} (−${Math.round(red(armorPts())*100)}% урона)</dd>${blk()?Lt`<dt>Блок щитом</dt><dd>${blk()}% (−50% урона)</dd>`:''}${gsum('flee')?Lt`<dt>Побег</dt><dd>+${gsum('flee')}%</dd>`:''}${setsActive()}<dt>Приёмы</dt><dd>${SKILLS.filter(k=>h.lvl>=k.lvl).map(k=>k.name).join(', ')||Lx('пока нет')}</dd><dt>Побеждено</dt><dd>${h.kills}</dd>${inRaid()?Lt`<dt>Рюкзак</dt><dd>${bagTxt()}</dd><dt>Отмычки</dt><dd>${S.picks||0}</dd>`:''}</dl>${activeFx()}`;
+  dialog(Lx('Герой'),body(),[[Lx('Закрыть')],...(h.perkPts?[[Lx('Талант'),perkDialog]]:[]),[Lx('Новая игра'),()=>dialog(Lx('Начать с нуля?'),Lx('<p>Герой, убежище и склад будут стёрты.</p>'),[[Lx('Да, с нуля'),newRun],[Lx('Отмена')]])]]);
+  $('#dB').onclick=e=>{const it=e.target.closest('[data-it]');if(it)return itemCard(it.dataset.it,sheet);const b=e.target.closest('[data-st]');if(!b||!h.pts)return;const old=maxHp();h[b.dataset.st]++;h.pts--;h.hp+=maxHp()-old;$('#dB').innerHTML=body();drawDlg();hud();save()};
+  drawDlg();
+}
