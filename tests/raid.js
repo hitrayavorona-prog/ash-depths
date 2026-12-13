@@ -218,11 +218,22 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
   // 25. Подсказки погони: у преследователя запоминается полный запас сил, на последней трети он «выдыхается»
   {const p=await fresh();const r=await p.evaluate(()=>{const S=__ash.S();startRaid();S.dun='crypt';enterFloor(3);['load','dlg'].forEach(i=>document.getElementById(i).hidden=true);
       S.seen=S.seen.map(()=>2);noise(30);const c=S.chasers[0];if(!c)return {none:1};
-      const W=S.t.length===3600?60:21;let far=-1;const d=bfs(S.t,c.n);for(let i=0;i<S.t.length;i++)if(!S.t[i]&&!S.obj[i]&&d[i]>4){far=i;break}
+      const W=S.t.length===3600?60:21;let far=-1;const d=bfs(S.t,c.n);for(let i=0;i<S.t.length;i++)if(!S.t[i]&&!S.obj[i]&&d[i]>4&&d[i]<10){far=i;break}
       if(far>=0){S.px=far%W;S.py=(far/W)|0;S.hx=S.px+.5;S.hy=S.py+.5}chaseTick();const lm=c.lm,first=c.left;
       let low=false;for(let k=0;k<60&&S.chasers.includes(c);k++){chaseTick();if(c.pt){low=c.left<=c.lm*.35;break}}
       return {lm,first,low,pt:!!c.pt}});
     ok(!r.none&&r.lm>0&&r.lm>=r.first&&r.low&&r.pt,'погоня: запас сил помнится, на трети — «выдыхается»',JSON.stringify(r));await done(p,'подсказки погони')}
+
+  // 26. Эффекты боя: удар — вспышка врага и росчерк; ответ врага приходит позже; победа — враг рассыпается
+  {const p=await fresh();const r=await p.evaluate(async()=>{const S=__ash.S();startRaid();S.dun='crypt';enterFloor(2);['load','dlg'].forEach(i=>document.getElementById(i).hidden=true);
+      const n=S.obj.findIndex(o=>o&&o.k==='mon'&&!o.m.boss);S.obj[n].m.hp=S.obj[n].m.max=999;__ash.fight(n);await new Promise(r=>setTimeout(r,300));
+      const px=id=>{const c=document.getElementById(id),d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let k=0;for(let i=3;i<d.length;i+=4)if(d[i])k++;return k};
+      round();const lunge=document.getElementById('pH').classList.contains('lunge');
+      await new Promise(r=>setTimeout(r,120));const flash=document.getElementById('pE').classList.contains('hitF')||__ash.F().m.hp===999,slash=px('xE')>0;const popsH0=document.querySelectorAll('#sH .dmg').length;
+      await new Promise(r=>setTimeout(r,400));const late=popsH0===0&&document.querySelectorAll('#sH .dmg').length>0;
+      const before=px('pE');__ash.F().m.hp=1;await new Promise(r=>setTimeout(r,500));round();await new Promise(r=>setTimeout(r,1400));const after=px('pE');
+      return {flash,lunge,slash,late,popsH0,gone:after<before*.1,over:!!__ash.F().over}});
+    ok(r.flash&&r.lunge&&r.slash&&r.late&&r.gone&&r.over,'бой: вспышка, выпад, росчерк, ответ с задержкой, враг рассыпается',JSON.stringify(r));await done(p,'эффекты боя')}
 
   await b.close();
   console.log(fails?`\nПровалено проверок: ${fails}`:'\nВсе проверки вылазки пройдены');process.exit(fails?1:0);

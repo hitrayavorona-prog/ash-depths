@@ -182,6 +182,17 @@ button.main{background:linear-gradient(#c8312b,#8f1f1a);border-color:#e2483f;fon
 .dmg{position:absolute;left:50%;top:30px;transform:translateX(-50%);font:800 26px Cinzel,'Noto Serif Thai',serif;color:#ff5a4f;text-shadow:0 2px 4px #000;pointer-events:none;animation:up .9s ease-out forwards}
 .dmg.b{color:#9cc2f0;font-size:18px}.dmg.h{color:#9fe0a0}
 @keyframes up{to{transform:translate(-50%,-34px);opacity:0}}
+.side .fxc{position:absolute;left:50%;top:0;width:96px;height:96px;margin:0;border:0;background:none;border-radius:0;transform:translateX(-50%);pointer-events:none;z-index:3;image-rendering:pixelated}
+#fight .side #pE.hitF,#fight .side #pH.hitF{animation:hitF .3s linear}
+@keyframes hitF{0%{filter:brightness(3.2) saturate(0);transform:translateX(5px)}30%{filter:brightness(1.7);transform:translateX(-4px)}65%{filter:none;transform:translateX(2px)}100%{transform:none}}
+#fight .side #pH.lunge{animation:lungeR .26s ease-out}#fight .side #pE.lunge{animation:lungeL .26s ease-out}
+@keyframes lungeR{40%{transform:translateX(14px) scale(1.06)}}@keyframes lungeL{40%{transform:translateX(-14px) scale(1.06)}}
+#fight .card.crit{animation:shk2 .35s}
+#fHh{transition:width .25s ease .36s}
+.dmg.c{color:#ffd36a;font-size:34px;text-shadow:0 0 10px rgba(255,160,40,.85),0 2px 4px #000}
+.dmg.cl{top:16px;font-size:14px;color:#fff0b0;letter-spacing:.08em}.dmg.s{color:#ffe066;font-size:16px;top:8px}.dmg.bl{color:#ff7a6a;font-size:18px;top:46px}.dmg.k{color:#c8d8f0;font-size:17px}
+@media(prefers-reduced-motion:reduce){#fight .side #pE.hitF,#fight .side #pH.hitF,#fight .side #pH.lunge,#fight .side #pE.lunge,#fight .card.crit{animation:none}#fHh{transition:none}}
+
 @media(prefers-reduced-motion:reduce){.dmg{animation:none;opacity:0}}
 .side canvas{width:84px;height:84px}
 .skills{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:10px}
@@ -353,9 +364,9 @@ canvas.ic[data-ic]{cursor:pointer}
     <div id="fight" class="ov" hidden>
       <div class="card">
         <div class="duel">
-          <div class="side" id="sH"><canvas id="pH" width="192" height="192"></canvas><b>Ты</b><div class="bar"><i id="fHh"></i><span id="fHt"></span></div></div>
+          <div class="side" id="sH"><canvas id="pH" width="192" height="192"></canvas><canvas class="fxc" id="xH" width="192" height="192"></canvas><b>Ты</b><div class="bar"><i id="fHh"></i><span id="fHt"></span></div></div>
           <div class="vs">против</div>
-          <div class="side" id="sE"><canvas id="pE" width="192" height="192"></canvas><canvas id="pEx" width="288" height="288" hidden></canvas><b id="fEn"></b><div class="bar"><i id="fEh"></i><span id="fEt"></span></div></div>
+          <div class="side" id="sE"><canvas id="pE" width="192" height="192"></canvas><canvas id="pEx" width="288" height="288" hidden></canvas><canvas class="fxc" id="xE" width="192" height="192"></canvas><b id="fEn"></b><div class="bar"><i id="fEh"></i><span id="fEt"></span></div></div>
         </div>
         <ol id="flog" aria-live="polite"></ol>
         <button id="hit" class="main">Удар</button>
@@ -412,6 +423,7 @@ Object.assign(TH_DICT,{'белый свет в капюшоне — броня':
 'золотая корона и рамка — легенда':'มงกุฎและกรอบทอง — ตำนาน'});
 Object.assign(TH_DICT,{'За спиной Пелена затянула вход: в это подземелье до конца вылазки уже не вернуться.':'ม่านหมอกปิดทางเข้าด้านหลังเจ้าแล้ว: จะกลับเข้าดันเจี้ยนนี้ไม่ได้จนกว่าการออกสำรวจจะจบ','<p>Серая Пелена затянула вход, как только ты вышел. До конца вылазки сюда не попасть: в долине есть другие входы, а в следующую вылазку этот снова откроется.</p>':'<p>ม่านหมอกสีเทาปิดทางเข้าทันทีที่เจ้าออกมา จะเข้ามาที่นี่ไม่ได้จนกว่าการออกสำรวจจะจบ ในหุบเขายังมีทางเข้าอื่น และในการออกสำรวจครั้งหน้าทางนี้จะเปิดอีกครั้ง</p>','Понятно':'เข้าใจแล้ว'});
 Object.assign(TH_DICT,{'выдыхается':'เริ่มหมดแรง'});
+Object.assign(TH_DICT,{'крит!':'คริติคอล!','оглушён':'มึนงง'});
 const Lx=s=>LANG==='th'&&typeof s==='string'&&TH_DICT[s]!=null?TH_DICT[s]:s;
 function Lt(q,...v){if(LANG==='th'){const k=q.map((s,i)=>i?'{'+(i-1)+'}'+s:s).join('');const r=TH_DICT[k];if(r!=null)return r.replace(/\{(\d+)\}/g,(m,i)=>v[+i])}let o=q[0];for(let i=0;i<v.length;i++)o+=v[i]+q[i+1];return o}
 </script>
@@ -1284,7 +1296,8 @@ function fight(n,queue=[],log){
   $('#fight').hidden=false;document.body.classList.add('infight');fui();
 }
 function entry(t,body){F.log.unshift(`<li><b>${t}</b>${body}</li>`);F.log=F.log.slice(0,60);$('#flog').innerHTML=F.log.join('');$('#flog').scrollTop=0}
-function pop(side,text,cls){const e=document.createElement('div');e.className='dmg '+(cls||'');e.textContent=text;$(side).appendChild(e);setTimeout(()=>e.remove(),950)}
+function pop(side,text,cls){const dl=side==='#sH'&&F&&F.vd?F.vd:0;if(dl)return setTimeout(()=>{if(F)pop0(side,text,cls)},dl);pop0(side,text,cls)}
+function pop0(side,text,cls){const e=document.createElement('div');e.className='dmg '+(cls||'');e.textContent=text;$(side).appendChild(e);setTimeout(()=>e.remove(),950)}
 function fui(){
   const h=H_(),m=F.m,mh=maxHp(),o=F.over;
   $('#fHh').style.width=Math.max(0,h.hp/mh*100)+'%';$('#fHt').textContent=`${Math.max(0,h.hp)} / ${mh}`;
@@ -1296,11 +1309,12 @@ function fui(){
 function enemyHits(){
   const h=H_(),m=F.m;
   if(F.stun&&!F.amb){F.stun=0;return Lt`<span class="blk">${m.name} оглушён и пропускает удар.</span>`+sideHits()}
-  if(Math.random()<dodge()){pop('#sH',Lx('уклон'),'b');return Lt`<span class="blk">${m.name} атакует — ты уклонился.</span>`}
+  const vd=F.vd||0;fxCls('#pE','lunge',Math.max(0,vd-80));
+  if(Math.random()<dodge()){pop('#sH',Lx('уклон'),'k');xfx('H','whoosh',vd);return Lt`<span class="blk">${m.name} атакует — ты уклонился.</span>`}
   const cr=Math.random()<.06;let d=R(m.min,m.mx)*(1-red(armorPts()));if(cr)d*=1.7;
   if(S.bl==='ward')d*=.8;d*=1-SP('dr');
   let note='';const bk=blk();if(bk&&Math.random()<bk/100){d*=.5;note=Lx(', щит принял удар')}if(F.guard){d*=.3;note+=Lx(', оборона поглотила большую часть');}
-  d=Math.max(1,Math.round(d));h.hp-=d;pop('#sH','−'+d);
+  d=Math.max(1,Math.round(d));h.hp-=d;pop('#sH','−'+d,cr?'c':'');fxCls('#pH','hitF',vd);xfx('H','claw',vd);if(note)xfx('H','block',vd+60);if(cr)fxCls('#fight .card','crit',vd);
   return Lt`<span class="hurt">${m.name} бьёт: −${d} тебе${cr?Lx(', сокрушительный удар'):''}${note}.</span>`+(F.amb?'':sideHits());
 }
 function sideHits(){
@@ -1312,13 +1326,41 @@ function sideHits(){
 }
 function strike(mult,label){
   const m=F.m;
-  if(Math.random()<.04)return{t:Lt`<span class="blk">${label}: враг увернулся.</span>`,pop:[Lx('уклон'),'b']};
+  if(Math.random()<.04)return{t:Lt`<span class="blk">${label}: враг увернулся.</span>`,pop:[Lx('уклон'),'k'],miss:1};
   if(has('berserk'))mult*=1+.5*Math.max(0,1-H_().hp/maxHp());
   if(buff('mgt'))mult*=1.35;mult*=1+SP('dmg');if(S.bl==='might')mult*=1.2;else if(S.bl==='weak')mult*=.8;
   const cr=Math.random()<crit();let d=R(atkMin(),atkMax())*mult*(1-redM(m.def*4));if(cr)d*=1.75;d=Math.max(1,Math.round(d));
   m.hp-=d;const ls=SP('ls'),hl=ls?Math.max(1,Math.round(d*ls)):0;if(hl)H_().hp=Math.min(maxHp(),H_().hp+hl);
-  return{t:Lt`<span class="hit">${label}: −${d} врагу${cr?Lx(', критический удар'):''}${hl?Lt`, +${hl} тебе`:''}.</span>`,pop:['−'+d],d};
+  return{t:Lt`<span class="hit">${label}: −${d} врагу${cr?Lx(', критический удар'):''}${hl?Lt`, +${hl} тебе`:''}.</span>`,pop:['−'+d,cr?'c':''],d,cr};
 }
+// ---------- эффекты боя: вспышка портрета, выпад, пиксельные росчерки поверх ----------
+let fLock=0;const fTap=fn=>{if(performance.now()<fLock)return;fn()};
+function fxCls(sel,c,dl=0){const go=()=>{const el=$(sel);if(!el)return;el.classList.remove(c);void el.offsetWidth;el.classList.add(c);setTimeout(()=>el.classList.remove(c),420)};dl?setTimeout(go,dl):go()}
+const XFX={E:[],H:[]};let xfxRaf=0;
+function xfx(side,kind,dl=0,o={}){if(RM)return;const add=()=>{XFX[side].push(Object.assign({kind,t0:performance.now(),dur:XDUR[kind]||400},o));if(!xfxRaf)xfxRaf=requestAnimationFrame(xfxDraw)};dl?setTimeout(add,dl):add()}
+const XDUR={slash:340,slash2:340,sparks:420,claw:380,drops:520,block:420,whoosh:300};
+// сетка 48×48 поверх портрета
+function xLine(c,u,x0,y0,x1,y1,p,core,edge,w=2.2){const h=Math.min(1,p/.4),a=p<.4?1:Math.max(0,1-(p-.4)/.6),dx=x1-x0,dy=y1-y0,L=Math.hypot(dx,dy),nx=-dy/L,ny=dx/L;c.globalAlpha=a;
+  for(let i=0;i<=L;i++){const t=i/L;if(t>h||t<h-.7)continue;const x=x0+dx*t,y=y0+dy*t,th=Math.sin(t*Math.PI)*w+.4;for(let k=-th;k<=th;k+=.7){c.fillStyle=Math.abs(k)<th*.45?core:edge;c.fillRect(Math.round(x+nx*k)*u,Math.round(y+ny*k)*u,u,u)}}c.globalAlpha=1}
+const XDRAW={
+  slash:(c,p,u,f)=>xLine(c,u,40,6,8,42,p,'#ffffff','#ffd36a',f.big?3.4:2.2),
+  slash2:(c,p,u)=>xLine(c,u,8,8,40,40,p,'#ffffff','#ffb040',2.6),
+  sparks:(c,p,u)=>{const a=1-p;for(let i=0;i<10;i++){const an=i/10*6.28+.4,r=4+p*18*(1-p*.4);c.globalAlpha=a;c.fillStyle=i%2?'#fff0b0':'#ffb040';c.fillRect(Math.round(24+Math.cos(an)*r)*u,Math.round(24+Math.sin(an)*r)*u,u,u)}c.globalAlpha=1},
+  claw:(c,p,u)=>{[[-6,0],[0,-2],[6,0]].forEach(([dx,dy],i)=>xLine(c,u,12+dx,8+dy,30+dx,40+dy,Math.max(0,p-i*.08),'#ffd8c8','#e2483f',1.6))},
+  drops:(c,p,u)=>{c.fillStyle='#c8261e';c.globalAlpha=1-p*.6;[[20,18],[28,22],[24,14]].forEach(([x,y],i)=>{const yy=y+p*16+i*2;c.fillRect(x*u,Math.round(yy)*u,u,u*2);c.fillRect((x-1)*u,Math.round(yy+1)*u,u*3,u)});c.globalAlpha=1},
+  block:(c,p,u)=>{c.globalAlpha=p<.6?1:1-(p-.6)/.4;pxStamp(c,['.kkkkk.','kwwwwwk','kwbbbwk','kwbbbwk','.kwbwk.','..kwk..','...k...'],{k:'#1a2030',w:'#e8f0ff',b:'#7aa0d8'},18*u,(16-p*4)*u|0,u*2);c.globalAlpha=1},
+  whoosh:(c,p,u)=>{c.globalAlpha=1-p;c.fillStyle='#c8d8f0';for(let i=0;i<3;i++)c.fillRect(Math.round(10+p*20+i*3)*u,(18+i*6)*u,u*6,u);c.globalAlpha=1}
+};
+function xfxDraw(now){xfxRaf=0;let any=false;for(const s of ['E','H']){const cv=$('#x'+s);if(!cv)continue;const c=cv.getContext('2d'),u=cv.width/48;c.clearRect(0,0,cv.width,cv.height);
+    XFX[s]=XFX[s].filter(f=>now-f.t0<f.dur);for(const f of XFX[s]){any=true;XDRAW[f.kind](c,(now-f.t0)/f.dur,u,f)}
+    if(s==='E'&&F&&F.stun&&!F.over&&!$('#fight').hidden){any=true;for(let i=0;i<3;i++){const an=now/380+i*2.09,x=24+Math.cos(an)*10,y=8+Math.sin(an)*3;c.fillStyle='#ffe066';c.fillRect(Math.round(x)*u,Math.round(y)*u,u,u);c.fillRect(Math.round(x-1)*u,Math.round(y)*u,u*3,u/2|0||1)}}}
+  if(any&&!RM)xfxRaf=requestAnimationFrame(xfxDraw)}
+// побеждённый враг рассыпается на пиксели
+function dissolve(cv,dl=180){const myF=F;setTimeout(()=>{if(!cv||F!==myF||RM){return}const c=cv.getContext('2d'),W0=cv.width,H0=cv.height,img=c.getImageData(0,0,W0,H0).data,B=6,P=[];
+  for(let y=0;y<H0;y+=B)for(let x=0;x<W0;x+=B){const i=((y+B/2|0)*W0+(x+B/2|0))*4;if(img[i+3]>40)P.push({x,y,c:`rgb(${img[i]},${img[i+1]},${img[i+2]})`,vx:(Math.random()-.5)*1.6,vy:-Math.random()*1.8,d:Math.random()*.25+(1-y/H0)*.15})}
+  const t0=performance.now(),step=now=>{if(F!==myF||$('#fight').hidden)return;const t=(now-t0)/850;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,W0,H0);let live=0;
+    for(const p of P){const q=Math.max(0,t-p.d);if(q>=1)continue;live++;c.globalAlpha=q<.1?1:1-q;const k=q*60;c.fillStyle=p.c;c.fillRect(Math.round(p.x+p.vx*k),Math.round(p.y+p.vy*k+.09*k*k),B,B)}
+    c.globalAlpha=1;if(live)requestAnimationFrame(step)};requestAnimationFrame(step)},dl)}
 function round(kind){
   if(F.over)return F.done();
   const m=F.m;F.r++;F.guard=false;let lines='';
@@ -1327,13 +1369,14 @@ function round(kind){
   else if(kind==='guard'){F.guard=true;s=strike(.5,Lx('Ты бьёшь из обороны'));setCd('guard')}
   else if(kind==='bleed'){s=strike(1,Lx('Рваная рана'));if(s.d){F.bleed={n:3,d:Math.max(2,Math.round(power()*.35))};s.t+=Lx('<span class="hit">Враг истекает кровью.</span>')}setCd('bleed')}
   else s=strike(1,Lx('Ты бьёшь'));
-  lines+=s.t;pop('#sE',...s.pop);
+  lines+=s.t;pop('#sE',...s.pop);fLock=performance.now()+420;fxCls('#pH','lunge');
+  if(s.miss)xfx('E','whoosh',90);else{fxCls('#pE','hitF',90);xfx('E','slash',60,{big:kind==='power'});if(s.cr){xfx('E','slash2',150);xfx('E','sparks',120);pop('#sE',Lx('крит!'),'cl');fxCls('#fight .card','crit',90);try{navigator.vibrate&&navigator.vibrate(40)}catch(e){}}}
   if(s.d&&m.hp>0){const wk=wKind();
     if(wk==='axe'&&!F.bleed&&Math.random()<mRank('axe')*.06){F.bleed={n:3,d:Math.max(2,Math.round(power()*.3))};lines+=Lx('<span class="hit">Топор рассекает плоть: кровотечение.</span>')}
-    if(wk==='mace'&&Math.random()<mRank('mace')*.05){F.stun=1;lines+=Lx('<span class="hit">Булава оглушает врага!</span>')}}
-  if(F.bleed&&m.hp>0&&kind!=='bleed'){m.hp-=F.bleed.d;lines+=Lt`<span class="hit">Кровотечение: −${F.bleed.d}.</span>`;if(--F.bleed.n<=0)F.bleed=null}
-  if(m.hp<=0){entry(Lx('Раунд ')+F.r,lines);return win()}
-  entry(Lx('Раунд ')+F.r,lines+enemyHits());after();
+    if(wk==='mace'&&Math.random()<mRank('mace')*.05){F.stun=1;lines+=Lx('<span class="hit">Булава оглушает врага!</span>');pop('#sE',Lx('оглушён'),'s');xfx('E','sparks',200)}}
+  if(F.bleed&&m.hp>0&&kind!=='bleed'){m.hp-=F.bleed.d;{const bd=F.bleed.d;setTimeout(()=>{if(F)pop0('#sE','−'+bd,'bl')},220)}xfx('E','drops',200);lines+=Lt`<span class="hit">Кровотечение: −${F.bleed.d}.</span>`;if(--F.bleed.n<=0)F.bleed=null}
+  if(m.hp<=0){entry(Lx('Раунд ')+F.r,lines);dissolve($('#pE'));return win()}
+  F.vd=380;const eh=enemyHits();F.vd=0;entry(Lx('Раунд ')+F.r,lines+eh);after();
 }
 function after(){S.fr=(S.fr||0)+1;if(H_().hp<=0)return die();fui();hud();save()}
 function heroAttack(n){const o=S.obj[n];if(!o||o.k!=='mon')return;const t0=performance.now();FX.push({k:'hl',n,t0},{k:'imp',n,t0:t0+300},{k:'flash',t0:t0+300});lock=1;stopMove();try{navigator.vibrate&&navigator.vibrate(25)}catch(e){}
@@ -3039,10 +3082,10 @@ function retMove(dt){const R=RT();if(!R.length||busy())return;const P=S.py*W+S.p
     if(r.w>0){r.w-=dt;continue}
     const x=r.n%W,y=(r.n/W)|0,cx=x+.5,cy=y+.5;
     if(Math.hypot(cx-r.fx,cy-r.fy)<.06){r.fx=cx;r.fy=cy;if(r.n===o.m.hn){R.splice(R.indexOf(r),1);continue}
-      if(!r.d||r.dt>3){r.d=bfs(S.t.map((v,i)=>v||(i!==r.n&&i!==o.m.hn&&S.obj[i]&&S.obj[i].k!=='mon')?1:0),o.m.hn);r.dt=0}
+      if(!r.d||r.dt>3){const ex=S.ey*W+S.ex,ou=S.oy*W+S.ox;r.d=bfs(S.t.map((v,i)=>v||(i!==r.n&&i!==o.m.hn&&((S.obj[i]&&S.obj[i].k!=='mon')||(S.ex>=0&&i===ex)||(S.ox>=0&&i===ou)))?1:0),o.m.hn);r.dt=0}
       let best=-1,bd=r.d[r.n]<0?1e9:r.d[r.n];
       for(const[dx,dy]of D4){const X=x+dx,Y=y+dy;if(X<0||Y<0||X>=W||Y>=H)continue;const q=Y*W+X;if(S.t[q]||r.d[q]<0||r.d[q]>=bd||q===P||S.obj[q]||(X===S.ex&&Y===S.ey)||(X===S.ox&&Y===S.oy))continue;best=q;bd=r.d[q]}
-      if(best<0){r.dt=(r.dt||0)+dt;if(r.dt>6)R.splice(R.indexOf(r),1);continue}
+      if(best<0){r.dt=(r.dt||0)+dt;r.st=(r.st||0)+dt;if(r.st>6){o.m.hn=r.n;R.splice(R.indexOf(r),1)}continue}r.st=0;
       S.obj[best]=o;S.obj[r.n]=null;if(S.seen[best]<2&&S.seen[r.n]===2)o.m.spotted=0;r.n=best;r.dt=0}
     const tx=r.n%W+.5,ty=((r.n/W)|0)+.5,dx=tx-r.fx,dy=ty-r.fy,l=Math.hypot(dx,dy),v=HSPD*spd(o.m)*.45*dt;if(l>0){const k=Math.min(1,v/l);r.fx+=dx*k;r.fy+=dy*k}}}
 function joyShow(){if(!drag||!drag.moved){joy.hidden=true;return}const r=$('#view').getBoundingClientRect();joy.hidden=false;
@@ -3061,8 +3104,8 @@ addEventListener('keydown',e=>{
 addEventListener('keyup',e=>{delete keys[e.key]});
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});['gesturestart','gesturechange'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
 addEventListener('blur',()=>{for(const k in keys)delete keys[k]});
-$('#hit').onclick=()=>round();
-$('#sk').onclick=e=>{const b=e.target.closest('[data-k]');if(b&&!b.disabled)round(b.dataset.k)};
+$('#hit').onclick=()=>fTap(()=>round());
+$('#sk').onclick=e=>{const b=e.target.closest('[data-k]');if(b&&!b.disabled)fTap(()=>round(b.dataset.k))};
 $('#fpot').onclick=()=>potMenu(true);
 $('#flee').onclick=()=>{const m=F.m;if(Math.random()<fleeNow()){const all=[F.n,...F.queue].filter(n=>S.obj[n]);all.forEach(n=>{const c=CH().find(c=>c.n===n);if(c)c.w=1.4;else if(!S.obj[n].m.boss)CH().push({n,t:0,w:1.4})});closeFight();say(all.length>1?Lt`Ты вырвался! За тобой гонятся: ${all.map(n=>S.obj[n].m.name).join(', ')}.`:Lt`Ты вырвался! Враг «${m.name}» (${SPEEDTXT(m)}) бросается в погоню.`);hud();save()}else{F.r++;entry(Lx('Раунд ')+F.r,Lx('<span>Ты пытаешься убежать, но враг не отпускает.</span>')+enemyHits());after()}};
 $('#pot').onclick=()=>potMenu(false);
