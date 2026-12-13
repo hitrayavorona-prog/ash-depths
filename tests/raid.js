@@ -368,6 +368,33 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     const a=await hp();await p.waitForTimeout(1500);const b2=await hp();
     ok(a<9999-12,'удержание «Удара»: несколько ударов подряд',9999-a);ok(a===b2,'удержание «Удара»: отпустил — удары прекратились');await done(p,'удержание удара')}
 
+  // 30j. Обзор от факела: полный — 3 клетки, погасший — 1; стена закрывает видимость
+  {const p=await fresh({mf:1});const r=await p.evaluate(()=>{const A=__ash,S=A.S(),[W,H]=A.WH();startRaid();S.dun='crypt';A.enterFloor(2);
+      const room=()=>{for(let i=0;i<W*H;i++){S.t[i]=(i%W===0||i%W===W-1||i<W||i>=W*(H-1))?1:0;S.seen[i]=0;S.obj[i]=null}S.px=10;S.py=15};
+      room();S.torch=100;reveal(10,15);const full={d3:S.seen[15*W+13],d5:S.seen[15*W+15]};
+      room();S.torch=0;reveal(10,15);const dark={d1:S.seen[15*W+11],d2:S.seen[15*W+12]};
+      room();S.torch=100;for(let y=1;y<H-1;y++)S.t[y*W+11]=1;reveal(10,15);const wall=S.seen[15*W+12];
+      return {full,dark,wall}});
+    ok(r.full.d3===2&&r.full.d5!==2,'обзор: полный факел — видно 3 клетки, не 5',JSON.stringify(r));
+    ok(r.dark.d1===2&&r.dark.d2!==2,'обзор: погасший факел — видно 1 клетку');ok(r.wall!==2,'обзор: за стеной не видно');await done(p,'обзор')}
+
+  // 30k. Чуткость: мышь слышит за 3 клетки, страж — нет; «?» даёт 0,7 с отойти; слабый факел и стена прячут героя
+  {const p=await fresh({mf:1});const r=await p.evaluate(()=>{const A=__ash,S=A.S(),[W,H]=A.WH();startRaid();S.dun='crypt';A.enterFloor(2);
+      const room=()=>{for(let i=0;i<W*H;i++){S.t[i]=(i%W===0||i%W===W-1||i<W||i>=W*(H-1))?1:0;S.seen[i]=2;S.obj[i]=null}S.chasers=[];S.ret=[];S.px=10;S.py=15;S.hx=10.5;S.hy=15.5;S.torch=50};
+      const put=(id,x,y)=>{const m=mkMon(A.MON().find(q=>q.id===id),2);m.coward=false;S.obj[y*W+x]={k:'mon',m};return m};
+      const ch=n=>A.CH().some(c=>c.n===n);const o={};
+      room();const sk=put('skel',12,15);susTick(1000);o.skel=!!sk.sus;
+      room();const bt=put('bat',13,15);susTick(1000);o.batSus=!!bt.sus&&!ch(15*W+13);susTick(1500);o.batEarly=ch(15*W+13);susTick(1800);o.batNotice=ch(15*W+13);
+      room();const b2=put('bat',13,15);susTick(1000);S.px=3;S.py=15;S.hx=3.5;S.hy=15.5;susTick(1800);o.escaped=!b2.sus&&!ch(15*W+13);
+      room();S.torch=0;const b3=put('bat',13,15);susTick(1000);o.darkBat=!!b3.sus;
+      room();for(let y=1;y<H-1;y++)S.t[y*W+12]=1;const b4=put('bat',13,15);susTick(1000);o.wallBat=!!b4.sus;
+      room();const b5=put('bat',13,15);enemyCard(15*W+13);o.card=/Чутьё/.test(document.getElementById('dlg').innerText)&&/издалека/.test(document.getElementById('dlg').innerText);
+      return o});
+    ok(!r.skel,'чуткость: страж в 2 клетках не почуял',JSON.stringify(r));ok(r.batSus&&!r.batEarly,'чуткость: мышь в 3 клетках — «?», но ещё не напала');
+    ok(r.batNotice,'чуткость: не ушёл за 0,7 с — мышь бросается в погоню');ok(r.escaped,'чуткость: успел отойти — мышь не заметила');
+    ok(!r.darkBat,'чуткость: с погасшим факелом мышь в 3 клетках не почуяла');ok(!r.wallBat,'чуткость: за стеной не чуют');
+    ok(r.card,'чуткость: в карточке врага строка «Чутьё: замечает издалека»');await done(p,'чуткость')}
+
   // 31. Бой на карте («тап»): удар не чаще скорости оружия; далёкий враг — герой идёт к нему; смерть на карте ведёт домой
   {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const S=__ash.S();startRaid();S.dun='crypt';enterFloor(2);const [W,H]=__ash.WH();['load','dlg'].forEach(i=>document.getElementById(i).hidden=true);
       for(let i=0;i<W*H;i++){const o=S.obj[i];if(o&&o.k==='mon')S.obj[i]=null}S.chasers=[];

@@ -25,7 +25,7 @@ function monSigns(m){if(!PXMON[m.id])return'';const t=pxTier(m.f||S.floor||1),el
   return`<dt>${Lx('Приметы')}</dt><dd>${L.join('; ')}</dd>`}
 function enemyCard(n){
   const m=S.obj[n].m,z=danger(m);
-  dialog(m.name,(PXMON[m.id]?'<canvas id="ecv" width="240" height="240" style="width:110px;height:110px;display:block;margin:-6px auto 4px"></canvas>':'')+Lt`<p style="color:${z.lv[1]};font-weight:700;margin-bottom:8px">${z.lv[0]}</p><dl class="sheet">${m.legend?Lt`<dt>Легенда</dt><dd>${MON.find(x=>x.id===m.id).name} невиданной силы. О таких шепчутся у костров, встречаются они редко. За победу — эпическая или уникальная вещь и голова для Зала трофеев</dd>`:''}${m.boss?Lx('<dt>Босс</dt><dd>охраняет лестницу, за победу — эпическая вещь</dd>'):''}${m.deep?Lt`<dt>Пришелец</dt><dd>забрёл с ${m.deep}-го этажа: силён не по глубине, но за победу — редкая вещь или лучше</dd>`:''}${(m.elite?Lt`<dt>Элита</dt><dd>${m.elite}: ${AFX.find(a=>a[0]===m.elite)[1]}; награда больше, выпадет вещь</dd>`:'')+monSigns(m)}<dt>Нрав</dt><dd>${m.boss?Lx('стоит на страже'):isChasing(n)?Lx('агрессивный, преследует тебя'):m.coward?Lx('трусливый, сам не нападёт'):Lx('агрессивный')}</dd><dt>Здоровье</dt><dd>${m.hp} / ${m.max}</dd><dt>Удар</dt><dd>${m.min}–${m.mx}</dd><dt>Скорость</dt><dd>${SPEEDTXT(m)}</dd><dt>Прогноз</dt><dd>ты победишь за ≈${z.k} ${z.k===1?Lx('удар'):z.k<5?Lx('удара'):Lx('ударов')}, он тебя — за ≈${z.d}</dd></dl><p>${isChasing(n)?Lx('Если не нападёшь сам, он нагонит тебя и ударит первым.'):Lx('Если обойдёшь, враг останется на месте.')}</p>`,
+  dialog(m.name,(PXMON[m.id]?'<canvas id="ecv" width="240" height="240" style="width:110px;height:110px;display:block;margin:-6px auto 4px"></canvas>':'')+Lt`<p style="color:${z.lv[1]};font-weight:700;margin-bottom:8px">${z.lv[0]}</p><dl class="sheet">${m.legend?Lt`<dt>Легенда</dt><dd>${MON.find(x=>x.id===m.id).name} невиданной силы. О таких шепчутся у костров, встречаются они редко. За победу — эпическая или уникальная вещь и голова для Зала трофеев</dd>`:''}${m.boss?Lx('<dt>Босс</dt><dd>охраняет лестницу, за победу — эпическая вещь</dd>'):''}${m.deep?Lt`<dt>Пришелец</dt><dd>забрёл с ${m.deep}-го этажа: силён не по глубине, но за победу — редкая вещь или лучше</dd>`:''}${(m.elite?Lt`<dt>Элита</dt><dd>${m.elite}: ${AFX.find(a=>a[0]===m.elite)[1]}; награда больше, выпадет вещь</dd>`:'')+monSigns(m)+senseRow(m)}<dt>Нрав</dt><dd>${m.boss?Lx('стоит на страже'):isChasing(n)?Lx('агрессивный, преследует тебя'):m.coward?Lx('трусливый, сам не нападёт'):Lx('агрессивный')}</dd><dt>Здоровье</dt><dd>${m.hp} / ${m.max}</dd><dt>Удар</dt><dd>${m.min}–${m.mx}</dd><dt>Скорость</dt><dd>${SPEEDTXT(m)}</dd><dt>Прогноз</dt><dd>ты победишь за ≈${z.k} ${z.k===1?Lx('удар'):z.k<5?Lx('удара'):Lx('ударов')}, он тебя — за ≈${z.d}</dd></dl><p>${isChasing(n)?Lx('Если не нападёшь сам, он нагонит тебя и ударит первым.'):Lx('Если обойдёшь, враг останется на месте.')}</p>`,
     [[Lx('В бой'),()=>heroAttack(n)],[Lx('Обойти'),()=>say(Lt`Ты решил не связываться с врагом «${m.name}».`)]]);
   const ec=$('#ecv');if(ec)portrait(ec,m.id,monV(m));
 }
@@ -43,15 +43,31 @@ function spawnHorror(){
   S.obj[n]={k:'mon',m};CH().push({n,t:0});FX.push({k:'alert',n,t0:performance.now()},{k:'edge',t0:performance.now()});
   setTimeout(()=>say(Lx('Из тьмы выползает Тварь и идёт на свет твоего факела!')),0);
 }
+// чуткость: на каком расстоянии вид врага замечает героя (клетки). Яркий факел выдаёт тебя раньше, слабый — позже; ловкость и «Разведчик» помогают красться.
+const SENSE={bat:3.5,shade:3,spider:2.5,ghoul:2,dknight:2,skel:1.5,golem:1.5,horror:4},SUS_T=700;
+const senseBase=m=>SENSE[m.id]||2;
+function senseR(m){let r=senseBase(m)+(S.torch>60?.5:S.torch>30?0:S.torch>0?-.5:-1)-Math.max(0,stA('agi')-5)*.05-(has('scout')?.3:0);return Math.max(1.2,r)}
+const senseTxt=m=>{const b=senseBase(m);return b>=3?Lx('замечает издалека'):b<=1.6?Lx('замечает только вблизи'):Lx('замечает на среднем расстоянии')};
+const senseRow=m=>m.boss?'':'<dt>'+Lx('Чутьё')+'</dt><dd>'+senseTxt(m)+'</dd>';
+// враг заметил героя: трус держится в стороне, остальные бросаются в погоню. Возвращает строку для сообщения.
+function notice(n){const o=S.obj[n];if(!o||o.k!=='mon'||o.m.spotted)return'';o.m.spotted=1;o.m.sus=0;
+  if(o.m.coward===undefined)o.m.coward=Math.random()<info(o.m).coward;
+  if(o.m.boss)return Lt`${o.m.name} охраняет лестницу вниз. Он не преследует, но и не пропустит.`;
+  if(o.m.coward)return Lt`«${o.m.name}» заметил тебя, но держится в стороне.`;
+  if(!isChasing(n))CH().push({n,t:0});FX.push({k:'alert',n,t0:performance.now()},{k:'edge',t0:performance.now()});return Lt`«${o.m.name}» заметил тебя и бросается в атаку!`}
+// каждый кадр: враг в радиусе чуткости и в прямой видимости — над ним «?»; герой не ушёл за SUS_T — враг заметил его
+function susTick(now){if(S.surf||!S.t)return;if(S.hx===undefined){S.hx=S.px+.5;S.hy=S.py+.5}const msgs=[];
+  for(let n=0;n<W*H;n++){const o=S.obj[n];if(!o||o.k!=='mon')continue;const m=o.m;if(m.spotted||m.boss||isChasing(n)){m.sus=0;continue}
+    const x=n%W,y=(n/W)|0,d=Math.hypot(x+.5-S.hx,y+.5-S.hy);
+    if(d>senseR(m)||!los(S.px,S.py,x,y)){m.sus=0;continue}
+    if(!m.sus){m.sus=now;FX.push({k:'sus',n,t0:now});if(S.home&&!S.home.susTip){S.home.susTip=1;say(Lx('Над врагом «?» — он что-то почуял. Отойди, пока не заметил, или нападай первым. Слабый факел и ловкость помогают красться.'))}}
+    else if(now-m.sus>=SUS_T){const t=notice(n);if(t)msgs.push(t)}}
+  if(msgs.length)say(msgs.join(' ')+(msgs.length>1?Lx(' Осторожно!'):''))}
 function spot(){
   const msgs=[];
   // ловушки больше не замечаются на ходу рядом — только когда на них наступаешь (см. step)
   for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){const X=S.px+i,Y=S.py+j;if(X<0||Y<0||X>=W||Y>=H)continue;const n=Y*W+X,o=S.obj[n];
-    if(!o||o.k!=='mon'||o.m.spotted)continue;o.m.spotted=1;
-    if(o.m.coward===undefined)o.m.coward=Math.random()<info(o.m).coward;
-    if(o.m.boss)msgs.push(Lt`${o.m.name} охраняет лестницу вниз. Он не преследует, но и не пропустит.`);
-    else if(o.m.coward)msgs.push(Lt`«${o.m.name}» заметил тебя, но держится в стороне.`);
-    else{if(!isChasing(n))CH().push({n,t:0});FX.push({k:'alert',n,t0:performance.now()},{k:'edge',t0:performance.now()});msgs.push(Lt`«${o.m.name}» заметил тебя и бросается в атаку!`)}}
+    if(!o||o.k!=='mon'||o.m.spotted)continue;const t=notice(n);if(t)msgs.push(t)}
   if(msgs.length)say(msgs.join(' ')+(msgs.length>1?Lx(' Осторожно!'):''));
   return msgs.length;
 }
