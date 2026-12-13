@@ -169,6 +169,13 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     ok(s1.t==='Ты вернулся'&&/2-й/.test(s1.b)&&/77/.test(s1.b)&&/\b3\b/.test(s1.b)&&/\+40/.test(s1.b)&&s1.ic===1,'итоги: глубина, враги, опыт, золото и вещь с иконкой',JSON.stringify(s1).slice(0,200));
     await done(p,'журнал и итоги')}
 
+  // 19. Облик монстров: глубина, элита, легенда меняют внешность; одинаковый враг рисуется одинаково
+  {const p=await fresh();const r=await p.evaluate(()=>{const A=__ash,S=A.S();startRaid();S.dun='crypt';enterFloor(1);const B=A.MON().find(x=>x.id==='skel');
+    const sig=m=>{const g=pxMonGrid(m.id,monV(m));return g.a.join(',')};
+    const a=mkMon(B,2),b=Object.assign({},a),c=mkMon(B,8);c.vs=a.vs;const e=Object.assign({},a,{elite:'бешенство'}),l=Object.assign({},a,{legend:1});
+    return {same:sig(a)===sig(b),tier:sig(a)!==sig(c),elite:sig(a)!==sig(e),legend:sig(a)!==sig(l),card:(()=>{const n=S.obj.findIndex((x,i)=>!x&&!S.t[i]);S.obj[n]={k:'mon',m:e};enemyCard(n);return /рога — элита/.test(document.getElementById('dB').textContent)})()}});
+    ok(r.same&&r.tier&&r.elite&&r.legend,'облик: глубина, элита и легенда видны по внешности',JSON.stringify(r));ok(r.card,'облик: карточка врага объясняет приметы');await done(p,'облик монстров')}
+
   await b.close();
   console.log(fails?`\nПровалено проверок: ${fails}`:'\nВсе проверки вылазки пройдены');process.exit(fails?1:0);
 })();
