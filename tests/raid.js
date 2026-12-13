@@ -200,6 +200,12 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       out[id]={err,face:id==='meadow'||px(a,.8)!==px(f,.8)}}setBiome('crypt');return out});
     const bad=Object.entries(r).filter(([k,v])=>v.err||!v.face);ok(!bad.length,'плитки: пять биомов, пол и стены рисуются, у стены есть лицевая сторона',JSON.stringify(bad));await done(p,'плитки')}
 
+  // 23. Предметы: каждый рисуется во всех биомах, без ошибок и не пустой
+  {const p=await fresh();const r=await p.evaluate(()=>{const ids='bones candle urn puddle crystal stal shroom reeds moss lava ember rock brazier chest trap altar lchest potion pick gold food out oil tuft flowers bush den way exit'.split(' '),bad=[];
+      for(const b of ['crypt','cave','swamp','forge','meadow']){setBiome(b);for(const id of ids)for(const v of [0,1,2,3]){try{const c=sprite(id,v,40),d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let n=0;for(let i=3;i<d.length;i+=4)if(d[i])n++;if(n<20)bad.push(b+':'+id+v+' пусто')}catch(e){bad.push(b+':'+id+v+' '+e.message)}}}
+      setBiome('crypt');return bad});
+    ok(!r.length,'предметы: все рисуются во всех биомах',r.slice(0,5).join('; '));await done(p,'предметы')}
+
   await b.close();
   console.log(fails?`\nПровалено проверок: ${fails}`:'\nВсе проверки вылазки пройдены');process.exit(fails?1:0);
 })();
