@@ -230,10 +230,10 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
   {const p=await fresh();const r=await p.evaluate(async()=>{const S=__ash.S();startRaid();S.dun='crypt';enterFloor(2);['load','dlg'].forEach(i=>document.getElementById(i).hidden=true);
       const n=S.obj.findIndex(o=>o&&o.k==='mon'&&!o.m.boss);S.obj[n].m.hp=S.obj[n].m.max=999;__ash.fight(n);await new Promise(r=>setTimeout(r,300));
       const px=id=>{const c=document.getElementById(id),d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let k=0;for(let i=3;i<d.length;i+=4)if(d[i])k++;return k};
-      round();const lunge=document.getElementById('pH').classList.contains('lunge');
-      await new Promise(r=>setTimeout(r,120));const flash=document.getElementById('pE').classList.contains('hitF')||__ash.F().m.hp===999,slash=px('xE')>0;const popsH0=document.querySelectorAll('#sH .dmg').length;
-      await new Promise(r=>setTimeout(r,400));const late=popsH0===0&&document.querySelectorAll('#sH .dmg').length>0;
-      const before=px('pE');__ash.F().m.hp=1;await new Promise(r=>setTimeout(r,500));round();await new Promise(r=>setTimeout(r,1400));const after=px('pE');
+      document.getElementById('sE').click();const lunge=document.getElementById('pH').classList.contains('lunge');
+      await new Promise(r=>setTimeout(r,220));const flash=document.getElementById('pE').classList.contains('hitF')||__ash.F().m.hp===999,slash=px('xE')>0;const popsH0=document.querySelectorAll('#sH .dmg').length;
+      await new Promise(r=>setTimeout(r,700));const late=popsH0===0&&document.querySelectorAll('#sH .dmg').length>0;
+      const before=px('pE');__ash.F().m.hp=1;await new Promise(r=>setTimeout(r,800));round();await new Promise(r=>setTimeout(r,1800));const after=px('pE');
       return {flash,lunge,slash,late,popsH0,gone:after<before*.1,over:!!__ash.F().over}});
     ok(r.flash&&r.lunge&&r.slash&&r.late&&r.gone&&r.over,'бой: вспышка, выпад, росчерк, ответ с задержкой, враг рассыпается',JSON.stringify(r));await done(p,'эффекты боя')}
 
@@ -246,6 +246,13 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       await new Promise(r=>setTimeout(r,1500));const f=__ash.FX().find(f=>f.k==='txt'&&f.col==='#ff5a4f');
       return {picks:S.picks,txt:f&&f.t,closed:document.getElementById('pick').hidden,tries}});
     ok(r.picks===0&&r.txt==='Все отмычки сломаны!'&&r.closed,'отмычки: после последней — красная надпись',JSON.stringify(r));await done(p,'последняя отмычка')}
+
+  // 28. Удар нажатием на врага: подсказка до первого нажатия, раунд идёт, повторное нажатие во время анимации не считается
+  {const p=await fresh();const r=await p.evaluate(async()=>{const S=__ash.S();startRaid();S.dun='crypt';enterFloor(2);['load','dlg'].forEach(i=>document.getElementById(i).hidden=true);
+      const n=S.obj.findIndex(o=>o&&o.k==='mon'&&!o.m.boss);S.obj[n].m.hp=S.obj[n].m.max=999;__ash.fight(n);const hint=!!document.getElementById('tapE');
+      const e=document.getElementById('sE');e.click();e.click();const r1=__ash.F().r;await new Promise(r=>setTimeout(r,800));e.click();const r2=__ash.F().r;
+      __ash.closeFight&&__ash.closeFight();return {hint,r1,r2,gone:!document.getElementById('tapE'),flag:S.home.tapE}});
+    ok(r.hint&&r.r1===1&&r.r2===2&&r.gone&&r.flag===1,'бой: удар нажатием на врага, подсказка исчезает, двойное нажатие не считается',JSON.stringify(r));await done(p,'нажатие на врага')}
 
   await b.close();
   console.log(fails?`\nПровалено проверок: ${fails}`:'\nВсе проверки вылазки пройдены');process.exit(fails?1:0);

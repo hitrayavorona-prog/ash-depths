@@ -33,5 +33,7 @@ Object.assign(TH_DICT,{'За спиной Пелена затянула вход
 Object.assign(TH_DICT,{'выдыхается':'เริ่มหมดแรง'});
 Object.assign(TH_DICT,{'крит!':'คริติคอล!','оглушён':'มึนงง'});
 Object.assign(TH_DICT,{"Все отмычки сломаны!": "ที่สะเดาะหักหมดแล้ว!"});
+Object.assign(TH_DICT,{"нажми на врага, чтобы ударить": "แตะที่ศัตรูเพื่อโจมตี"});
+Object.assign(TH_DICT,{"Перед тобой враг «{0}». Нажимай на врага или «Удар».": "ศัตรู «{0}» อยู่ตรงหน้า แตะที่ศัตรูหรือกด «โจมตี»"});
 const Lx=s=>LANG==='th'&&typeof s==='string'&&TH_DICT[s]!=null?TH_DICT[s]:s;
 function Lt(q,...v){if(LANG==='th'){const k=q.map((s,i)=>i?'{'+(i-1)+'}'+s:s).join('');const r=TH_DICT[k];if(r!=null)return r.replace(/\{(\d+)\}/g,(m,i)=>v[+i])}let o=q[0];for(let i=0;i<v.length;i++)o+=v[i]+q[i+1];return o}

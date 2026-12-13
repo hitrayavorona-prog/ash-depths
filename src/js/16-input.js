@@ -101,6 +101,7 @@ addEventListener('keyup',e=>{delete keys[e.key]});
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});['gesturestart','gesturechange'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
 addEventListener('blur',()=>{for(const k in keys)delete keys[k]});
 $('#hit').onclick=()=>fTap(()=>round());
+$('#sE').onclick=()=>{if(!F||F.over)return;const o=S.home;if(!o.tapE){o.tapE=1;const t=$('#tapE');if(t)t.remove()}fTap(()=>round())};
 $('#sk').onclick=e=>{const b=e.target.closest('[data-k]');if(b&&!b.disabled)fTap(()=>round(b.dataset.k))};
 $('#fpot').onclick=()=>potMenu(true);
 $('#flee').onclick=()=>{const m=F.m;if(Math.random()<fleeNow()){const all=[F.n,...F.queue].filter(n=>S.obj[n]);all.forEach(n=>{const c=CH().find(c=>c.n===n);if(c)c.w=1.4;else if(!S.obj[n].m.boss)CH().push({n,t:0,w:1.4})});closeFight();say(all.length>1?Lt`Ты вырвался! За тобой гонятся: ${all.map(n=>S.obj[n].m.name).join(', ')}.`:Lt`Ты вырвался! Враг «${m.name}» (${SPEEDTXT(m)}) бросается в погоню.`);hud();save()}else{F.r++;entry(Lx('Раунд ')+F.r,Lx('<span>Ты пытаешься убежать, но враг не отпускает.</span>')+enemyHits());after()}};

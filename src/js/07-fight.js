@@ -1,5 +1,6 @@
 /* ---------- fight ---------- */
 function fight(n,queue=[],log){
+  if(!S.home.tapE&&!$('#tapE'))$('#sE').insertAdjacentHTML('beforeend','<small id="tapE">'+Lx('нажми на врага, чтобы ударить')+'</small>');
   queue=queue.slice();const P0=S.py*W+S.px,adj=q=>Math.abs(q%W-P0%W)+Math.abs(((q/W)|0)-((P0/W)|0))===1;
   for(const c of CH())if(c.n!==n&&!queue.includes(c.n)&&S.obj[c.n]&&S.obj[c.n].k==='mon'&&adj(c.n))queue.push(c.n);
   S.chasers=CH().filter(c=>c.n!==n&&!queue.includes(c.n));
@@ -7,12 +8,12 @@ function fight(n,queue=[],log){
   $('.vs').textContent=queue.length?Lt`против · ещё ${queue.length}`:Lx('против');
   $('#fEn').textContent=F.m.name;
   portrait($('#pH'),'hero');portraitE(F.m);
-  entry(log?Lx('Следующий враг'):Lx('Начало боя'),`<span>${log?Lt`В бой вступает «${F.m.name}».`:Lt`Перед тобой враг «${F.m.name}». Жми «Удар».`}${queue.length?Lt` Рядом ещё: ${queue.map(q=>S.obj[q].m.name).join(', ')} — они будут бить сбоку, пока ждут очереди.`:''}</span>`);
+  entry(log?Lx('Следующий враг'):Lx('Начало боя'),`<span>${log?Lt`В бой вступает «${F.m.name}».`:Lt`Перед тобой враг «${F.m.name}». Нажимай на врага или «Удар».`}${queue.length?Lt` Рядом ещё: ${queue.map(q=>S.obj[q].m.name).join(', ')} — они будут бить сбоку, пока ждут очереди.`:''}</span>`);
   $('#fight').hidden=false;document.body.classList.add('infight');fui();
 }
 function entry(t,body){F.log.unshift(`<li><b>${t}</b>${body}</li>`);F.log=F.log.slice(0,60);$('#flog').innerHTML=F.log.join('');$('#flog').scrollTop=0}
 function pop(side,text,cls){const dl=side==='#sH'&&F&&F.vd?F.vd:0;if(dl)return setTimeout(()=>{if(F)pop0(side,text,cls)},dl);pop0(side,text,cls)}
-function pop0(side,text,cls){const e=document.createElement('div');e.className='dmg '+(cls||'');e.textContent=text;$(side).appendChild(e);setTimeout(()=>e.remove(),950)}
+function pop0(side,text,cls){const e=document.createElement('div');e.className='dmg '+(cls||'');e.textContent=text;$(side).appendChild(e);setTimeout(()=>e.remove(),1250)}
 function fui(){
   const h=H_(),m=F.m,mh=maxHp(),o=F.over;
   $('#fHh').style.width=Math.max(0,h.hp/mh*100)+'%';$('#fHt').textContent=`${Math.max(0,h.hp)} / ${mh}`;
@@ -50,10 +51,10 @@ function strike(mult,label){
 }
 // ---------- эффекты боя: вспышка портрета, выпад, пиксельные росчерки поверх ----------
 let fLock=0;const fTap=fn=>{if(performance.now()<fLock)return;fn()};
-function fxCls(sel,c,dl=0){const go=()=>{const el=$(sel);if(!el)return;el.classList.remove(c);void el.offsetWidth;el.classList.add(c);setTimeout(()=>el.classList.remove(c),420)};dl?setTimeout(go,dl):go()}
+function fxCls(sel,c,dl=0){const go=()=>{const el=$(sel);if(!el)return;el.classList.remove(c);void el.offsetWidth;el.classList.add(c);setTimeout(()=>el.classList.remove(c),620)};dl?setTimeout(go,dl):go()}
 const XFX={E:[],H:[]};let xfxRaf=0;
 function xfx(side,kind,dl=0,o={}){if(RM)return;const add=()=>{XFX[side].push(Object.assign({kind,t0:performance.now(),dur:XDUR[kind]||400},o));if(!xfxRaf)xfxRaf=requestAnimationFrame(xfxDraw)};dl?setTimeout(add,dl):add()}
-const XDUR={slash:340,slash2:340,sparks:420,claw:380,drops:520,block:420,whoosh:300};
+const XDUR={slash:460,slash2:460,sparks:560,claw:510,drops:700,block:560,whoosh:400};
 // сетка 48×48 поверх портрета
 function xLine(c,u,x0,y0,x1,y1,p,core,edge,w=2.2){const h=Math.min(1,p/.4),a=p<.4?1:Math.max(0,1-(p-.4)/.6),dx=x1-x0,dy=y1-y0,L=Math.hypot(dx,dy),nx=-dy/L,ny=dx/L;c.globalAlpha=a;
   for(let i=0;i<=L;i++){const t=i/L;if(t>h||t<h-.7)continue;const x=x0+dx*t,y=y0+dy*t,th=Math.sin(t*Math.PI)*w+.4;for(let k=-th;k<=th;k+=.7){c.fillStyle=Math.abs(k)<th*.45?core:edge;c.fillRect(Math.round(x+nx*k)*u,Math.round(y+ny*k)*u,u,u)}}c.globalAlpha=1}
@@ -73,7 +74,7 @@ function xfxDraw(now){xfxRaf=0;let any=false;for(const s of ['E','H']){const cv=
 // побеждённый враг рассыпается на пиксели
 function dissolve(cv,dl=180){const myF=F;setTimeout(()=>{if(!cv||F!==myF||RM){return}const c=cv.getContext('2d'),W0=cv.width,H0=cv.height,img=c.getImageData(0,0,W0,H0).data,B=6,P=[];
   for(let y=0;y<H0;y+=B)for(let x=0;x<W0;x+=B){const i=((y+B/2|0)*W0+(x+B/2|0))*4;if(img[i+3]>40)P.push({x,y,c:`rgb(${img[i]},${img[i+1]},${img[i+2]})`,vx:(Math.random()-.5)*1.6,vy:-Math.random()*1.8,d:Math.random()*.25+(1-y/H0)*.15})}
-  const t0=performance.now(),step=now=>{if(F!==myF||$('#fight').hidden)return;const t=(now-t0)/850;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,W0,H0);let live=0;
+  const t0=performance.now(),step=now=>{if(F!==myF||$('#fight').hidden)return;const t=(now-t0)/1100;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,W0,H0);let live=0;
     for(const p of P){const q=Math.max(0,t-p.d);if(q>=1)continue;live++;c.globalAlpha=q<.1?1:1-q;const k=q*60;c.fillStyle=p.c;c.fillRect(Math.round(p.x+p.vx*k),Math.round(p.y+p.vy*k+.09*k*k),B,B)}
     c.globalAlpha=1;if(live)requestAnimationFrame(step)};requestAnimationFrame(step)},dl)}
 function round(kind){
@@ -84,14 +85,14 @@ function round(kind){
   else if(kind==='guard'){F.guard=true;s=strike(.5,Lx('Ты бьёшь из обороны'));setCd('guard')}
   else if(kind==='bleed'){s=strike(1,Lx('Рваная рана'));if(s.d){F.bleed={n:3,d:Math.max(2,Math.round(power()*.35))};s.t+=Lx('<span class="hit">Враг истекает кровью.</span>')}setCd('bleed')}
   else s=strike(1,Lx('Ты бьёшь'));
-  lines+=s.t;pop('#sE',...s.pop);fLock=performance.now()+420;fxCls('#pH','lunge');
-  if(s.miss)xfx('E','whoosh',90);else{fxCls('#pE','hitF',90);xfx('E','slash',60,{big:kind==='power'});if(s.cr){xfx('E','slash2',150);xfx('E','sparks',120);pop('#sE',Lx('крит!'),'cl');fxCls('#fight .card','crit',90);try{navigator.vibrate&&navigator.vibrate(40)}catch(e){}}}
+  lines+=s.t;pop('#sE',...s.pop);fLock=performance.now()+700;fxCls('#pH','lunge');
+  if(s.miss)xfx('E','whoosh',140);else{fxCls('#pE','hitF',140);xfx('E','slash',110,{big:kind==='power'});if(s.cr){xfx('E','slash2',230);xfx('E','sparks',190);pop('#sE',Lx('крит!'),'cl');fxCls('#fight .card','crit',140);try{navigator.vibrate&&navigator.vibrate(40)}catch(e){}}}
   if(s.d&&m.hp>0){const wk=wKind();
     if(wk==='axe'&&!F.bleed&&Math.random()<mRank('axe')*.06){F.bleed={n:3,d:Math.max(2,Math.round(power()*.3))};lines+=Lx('<span class="hit">Топор рассекает плоть: кровотечение.</span>')}
-    if(wk==='mace'&&Math.random()<mRank('mace')*.05){F.stun=1;lines+=Lx('<span class="hit">Булава оглушает врага!</span>');pop('#sE',Lx('оглушён'),'s');xfx('E','sparks',200)}}
-  if(F.bleed&&m.hp>0&&kind!=='bleed'){m.hp-=F.bleed.d;{const bd=F.bleed.d;setTimeout(()=>{if(F)pop0('#sE','−'+bd,'bl')},220)}xfx('E','drops',200);lines+=Lt`<span class="hit">Кровотечение: −${F.bleed.d}.</span>`;if(--F.bleed.n<=0)F.bleed=null}
+    if(wk==='mace'&&Math.random()<mRank('mace')*.05){F.stun=1;lines+=Lx('<span class="hit">Булава оглушает врага!</span>');pop('#sE',Lx('оглушён'),'s');xfx('E','sparks',320)}}
+  if(F.bleed&&m.hp>0&&kind!=='bleed'){m.hp-=F.bleed.d;{const bd=F.bleed.d;setTimeout(()=>{if(F)pop0('#sE','−'+bd,'bl')},380)}xfx('E','drops',340);lines+=Lt`<span class="hit">Кровотечение: −${F.bleed.d}.</span>`;if(--F.bleed.n<=0)F.bleed=null}
   if(m.hp<=0){entry(Lx('Раунд ')+F.r,lines);dissolve($('#pE'));return win()}
-  F.vd=380;const eh=enemyHits();F.vd=0;entry(Lx('Раунд ')+F.r,lines+eh);after();
+  F.vd=640;const eh=enemyHits();F.vd=0;entry(Lx('Раунд ')+F.r,lines+eh);after();
 }
 function after(){S.fr=(S.fr||0)+1;if(H_().hp<=0)return die();fui();hud();save()}
 function heroAttack(n){const o=S.obj[n];if(!o||o.k!=='mon')return;const t0=performance.now();FX.push({k:'hl',n,t0},{k:'imp',n,t0:t0+300},{k:'flash',t0:t0+300});lock=1;stopMove();try{navigator.vibrate&&navigator.vibrate(25)}catch(e){}

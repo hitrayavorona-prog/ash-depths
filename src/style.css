@@ -168,16 +168,17 @@ button.main{background:linear-gradient(#c8312b,#8f1f1a);border-color:#e2483f;fon
 #flog span{display:block;color:var(--ink)}
 #flog .hit{color:#f2b8a6}#flog .hurt{color:#ff7a70}#flog .blk{color:#9cc2f0}#flog .heal{color:#9fe0a0}#flog .end{color:var(--gold);font-weight:700}
 .side{position:relative}
-.dmg{position:absolute;left:50%;top:30px;transform:translateX(-50%);font:800 26px Cinzel,'Noto Serif Thai',serif;color:#ff5a4f;text-shadow:0 2px 4px #000;pointer-events:none;animation:up .9s ease-out forwards}
+.dmg{position:absolute;left:50%;top:30px;transform:translateX(-50%);font:800 26px Cinzel,'Noto Serif Thai',serif;color:#ff5a4f;text-shadow:0 2px 4px #000;pointer-events:none;animation:up 1.2s ease-out forwards}
 .dmg.b{color:#9cc2f0;font-size:18px}.dmg.h{color:#9fe0a0}
 @keyframes up{to{transform:translate(-50%,-34px);opacity:0}}
 .side .fxc{position:absolute;left:50%;top:0;width:96px;height:96px;margin:0;border:0;background:none;border-radius:0;transform:translateX(-50%);pointer-events:none;z-index:3;image-rendering:pixelated}
-#fight .side #pE.hitF,#fight .side #pH.hitF{animation:hitF .3s linear}
+#fight .side #pE.hitF,#fight .side #pH.hitF{animation:hitF .42s linear}
 @keyframes hitF{0%{filter:brightness(3.2) saturate(0);transform:translateX(5px)}30%{filter:brightness(1.7);transform:translateX(-4px)}65%{filter:none;transform:translateX(2px)}100%{transform:none}}
-#fight .side #pH.lunge{animation:lungeR .26s ease-out}#fight .side #pE.lunge{animation:lungeL .26s ease-out}
+#fight .side #pH.lunge{animation:lungeR .38s ease-out}#fight .side #pE.lunge{animation:lungeL .38s ease-out}
 @keyframes lungeR{40%{transform:translateX(14px) scale(1.06)}}@keyframes lungeL{40%{transform:translateX(-14px) scale(1.06)}}
-#fight .card.crit{animation:shk2 .35s}
-#fHh{transition:width .25s ease .36s}
+#fight .card.crit{animation:shk2 .48s}
+#sE{cursor:pointer;-webkit-tap-highlight-color:transparent}#sE:active #pE{transform:scale(.97)}#tapE{display:block;font-size:12px;color:var(--mut,#a99b7f);margin-top:2px;animation:tapP 1.6s ease-in-out infinite}@keyframes tapP{50%{opacity:.45}}
+#fHh{transition:width .35s ease .62s}
 .dmg.c{color:#ffd36a;font-size:34px;text-shadow:0 0 10px rgba(255,160,40,.85),0 2px 4px #000}
 .dmg.cl{top:16px;font-size:14px;color:#fff0b0;letter-spacing:.08em}.dmg.s{color:#ffe066;font-size:16px;top:8px}.dmg.bl{color:#ff7a6a;font-size:18px;top:46px}.dmg.k{color:#c8d8f0;font-size:17px}
 @media(prefers-reduced-motion:reduce){#fight .side #pE.hitF,#fight .side #pH.hitF,#fight .side #pH.lunge,#fight .side #pE.lunge,#fight .card.crit{animation:none}#fHh{transition:none}}
