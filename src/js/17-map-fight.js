@@ -10,7 +10,12 @@ const MF_EARLY=380,MF_PRE=140,MF_POST=230; // ранний тап запомин
 const WSPD={sword:1,axe:1.2,mace:1.4,bow:1.1}; // сек между ударами героя по виду оружия
 // лук: стреляет по видимому врагу в пределах дальности (4 клетки, +1 за ступень владения), если есть стрелы и прямая видимость.
 // Вплотную — слабый удар луком (×0,4). Бронированные (белая примета) почти не чувствуют стрел (×0,5).
-const BOW_R=4,BOW_NEAR=.4,BOW_ARM=.5;
+const BOW_R=4,BOW_NEAR=.4,BOW_ARM=.5,BOW_TRIP=.5;
+// «Зоркий глаз»: с луком враги в темноте видны на всю дальность выстрела (прямая видимость, без стен). Открывается только клетка врага.
+function keenReveal(x,y){if(S.surf||wKind()!=='bow')return;const r=bowR(),L=lightR()+.3;let far=false;
+  for(let j=-r;j<=r;j++)for(let i=-r;i<=r;i++){const X=x+i,Y=y+j;if(X<1||Y<1||X>=W-1||Y>=H-1)continue;const n=Y*W+X,o=S.obj[n],d=Math.hypot(i,j);
+    if(!o||o.k!=='mon'||S.seen[n]===2||d>r||!los(x,y,X,Y))continue;S.seen[n]=2;if(d>L)far=true}
+  if(far&&!S.home.keenTip){S.home.keenTip=1;say(Lx('Зоркий глаз: с луком ты замечаешь врагов в темноте на всю дальность выстрела. Владение луком добавляет дальности.'))}}
 const isBow=()=>wKind()==='bow';
 const bowR=()=>BOW_R+mRank('bow');
 function bowSee(n){if(S.seen[n]!==2)return false;mfHero();const[x,y]=monPos(n);return Math.hypot(x-S.hx,y-S.hy)<=bowR()&&los(S.px,S.py,n%W,(n/W)|0)}
@@ -40,6 +45,9 @@ function mfHit(o,perfect,tk){
   const bm=shot?(elOf(o.m)===0?BOW_ARM:1):bow?BOW_NEAR:1,lb=tk?tk.l:shot?Lx('Выстрел'):bow?Lx('Удар луком'):Lx('Ты бьёшь');
   if(tk&&tk.pierce)o.m.crush=1;const s=strike((1+.08*mfCombo)*(tk?tk.k:1)*bm,lb,o.m);
   if(shot&&!s.miss&&Math.random()<.5)o.m.arw=(o.m.arw||0)+1; // половину попавших стрел можно подобрать после победы
+  // выстрел в погоне: стрела сбивает бегущего к тебе врага с шага (Стража не сбить)
+  if(shot&&!s.miss&&o.m.hp>0&&!o.m.boss){const c=CH().find(c=>c.n===n);if(c){c.w=Math.max(c.w||0,BOW_TRIP);FX.push({k:'mtxt',o,t:Lx('сбит с шага'),col:'#9fd0ff',t0:now+80,up:.45});
+    if(!S.home.tripTip){S.home.tripTip=1;say(Lx('Стрела сбила погоню с шага: враг на полсекунды замер. Стреляй, пока он бежит, — успеешь выстрелить лишний раз.'))}}}
   if(shot&&elOf(o.m)===0&&!S.home.arwTip){S.home.arwTip=1;say(Lx('Белая примета — броня: стрелы почти не берут этого врага. Лучше обойти или встретить вплотную другим оружием.'))}delete o.m.crush;if(tk&&tk.after)tk.after(o,s);mxPassive(o,s);
   if(tk)FX.push({k:'mtxt',o,t:tk.l,col:'#ffe29a',t0:now+60,up:.6});
   // враг отлетает чуть назад и на миг замирает (позиция погони сама вернёт его на клетку)

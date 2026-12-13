@@ -556,6 +556,24 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     ok(r.hands,'лук двуручный: щит снимается');ok(r.share>.1&&r.share<.26&&r.unq===0,'лук: почти каждое пятое найденное оружие, уникальных луков нет');
     await done(p,'лук')}
 
+  // 30u. Лук, часть 2: зоркий глаз (враги в темноте видны на дальность выстрела) и выстрел в погоне (сбивает с шага)
+  {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const A=__ash,out={};newRun();const S=A.S(),h=S.hero,o=S.home,[W,H]=A.WH();o.mf=1;
+      wear(o.stash.splice(o.stash.findIndex(x=>x.v===3),1)[0],x=>o.stash.push(x));startRaid();S.dun='crypt';A.enterFloor(1);['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);
+      const room=()=>{for(let i=0;i<W*H;i++){S.t[i]=(i%W===0||i%W===W-1||i<W||i>=W*(H-1))?1:0;S.obj[i]=null;S.seen[i]=0}S.px=8;S.py=8;S.hx=8.5;S.hy=8.5;S.torch=100;S.chasers=[];S.ret=[]};
+      const mon=(n,x)=>{S.obj[n]={k:'mon',m:Object.assign({id:'skel',name:'x',f:1,vs:1,hp:9999,max:9999,min:0,mx:0,def:0,xp:1,gold:1},x||{})};return S.obj[n]};
+      const look=n=>{reveal(8,8);return S.seen[n]===2};
+      room();mon(8*W+12);mon(8*W+13);out.k4=look(8*W+12);out.k5=look(8*W+13);out.floor=S.seen[8*W+12-W]===2;
+      h.mx={bow:A.mxTot(10)};room();mon(8*W+13);out.k5r=look(8*W+13);
+      room();mon(8*W+12);for(let y=1;y<H-1;y++)S.t[y*W+10]=1;out.wall=look(8*W+12);
+      const bw=h.weapon;h.weapon=A.makeItem('w',0,0,0);room();mon(8*W+12);out.sword=look(8*W+12);h.weapon=bw;h.mx={};
+      const R0=Math.random;Math.random=()=>.6;
+      room();const m=mon(8*W+11);S.seen[8*W+11]=2;mfTap(8*W+11);const c=A.CH().find(c=>c.n===8*W+11);out.trip=c?c.w:-1;
+      await new Promise(f=>setTimeout(f,1300));room();const b=mon(8*W+11,{boss:1});S.seen[8*W+11]=2;const hb=b.m.hp;mfTap(8*W+11);out.boss=[hb>b.m.hp,!A.CH().some(c=>c.n===8*W+11&&c.w>=.5)];
+      Math.random=R0;return out});
+    ok(r.k4&&!r.k5&&!r.floor,'лук: зоркий глаз — враг в темноте в 4 клетках виден, в 5 нет, пол вокруг не открывается',JSON.stringify(r));
+    ok(r.k5r&&!r.wall&&!r.sword,'лук: владение добавляет зоркости; за стеной и без лука — не видно',JSON.stringify(r));
+    ok(r.trip>=.5&&r.boss[0]&&r.boss[1],'лук: стрела сбивает погоню с шага на 0,5 с, Стража — нет',JSON.stringify(r));await done(p,'лук-2')}
+
   // 31. Бой на карте («тап»): удар не чаще скорости оружия; далёкий враг — герой идёт к нему; смерть на карте ведёт домой
   {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const S=__ash.S();startRaid();S.dun='crypt';enterFloor(2);const [W,H]=__ash.WH();['load','dlg'].forEach(i=>document.getElementById(i).hidden=true);
       for(let i=0;i<W*H;i++){const o=S.obj[i];if(o&&o.k==='mon')S.obj[i]=null}S.chasers=[];
