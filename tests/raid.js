@@ -12,7 +12,7 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
   // свежая страница и новая игра для каждого сценария
   const fresh=async(o={})=>{const p=await b.newPage({viewport:{width:390,height:780}});p.errs=[];p.on('pageerror',e=>p.errs.push(e.message));
     await p.goto(URL);await p.evaluate(t=>{localStorage.clear();if(t)localStorage.setItem('ashdelve_tut','{"qte":1,"lock":1}')},!o.newbie);await p.reload();await p.waitForTimeout(300);
-    await p.evaluate(()=>{newRun();document.getElementById('title').hidden=true});return p};
+    await p.evaluate(mf=>{newRun();__ash.S().home.mf=mf;document.getElementById('title').hidden=true},o.mf||0);return p};
   const done=async(p,name)=>{ok(!p.errs.length,name+': без ошибок JS',p.errs.join(' | '));await p.close()};
 
   // 1. Старт вылазки: еда, здоровье, зелья, масло, отмычки
@@ -264,6 +264,29 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     ok(r.b.blue>r.a.blue&&r.c.blue>r.b.blue&&r.c.uniq>r.b.uniq,'добыча: редкость растёт с глубиной');
     ok(r.c.atk>r.b.atk*1.8&&r.b.atk>r.a.atk*2,'добыча: сила вещей растёт и глубже 12-го этажа',`${r.a.atk.toFixed(1)} ${r.b.atk.toFixed(1)} ${r.c.atk.toFixed(1)}`);
     ok(r.c.tmax<=6&&r.named&&r.p===20&&r.t===6,'добыча: материал и название не выходят за 6-ю ступень');await done(p,'глубина без потолка')}
+
+  // 30. Бой на карте («авто»): нажал на врага рядом — герой бьёт сам, враг замахивается и бьёт в ответ, победа без экрана боя
+  {const p=await fresh({mf:2});const r=await p.evaluate(async()=>{const S=__ash.S();startRaid();S.dun='crypt';enterFloor(2);const [W,H]=__ash.WH();['load','dlg'].forEach(i=>document.getElementById(i).hidden=true);
+      for(let i=0;i<W*H;i++){const o=S.obj[i];if(o&&o.k==='mon')S.obj[i]=null}S.chasers=[];
+      const P=S.py*W+S.px,adj=[P+1,P-1,P+W,P-W].find(q=>!S.t[q]&&!S.obj[q]);const m=mkMon(__ash.MON().find(x=>x.id==='skel'),2);m.hp=m.max=40;m.min=m.mx=2;S.obj[adj]={k:'mon',m};S.seen[adj]=2;
+      const h=S.hero;h.hp=__ash.maxHp();const hp0=h.hp;const rnd=Math.random;Math.random=()=>.5;mfTap(adj);Math.random=rnd;const t1=m.hp<40;let wu=false;
+      for(let k=0;k<90&&S.obj[adj]&&S.obj[adj].k==='mon';k++){await new Promise(r=>setTimeout(r,100));if(m.wu)wu=true}
+      return {t1,wu,dead:!S.obj[adj]||S.obj[adj].k!=='mon',hurt:h.hp<hp0,fightHidden:document.getElementById('fight').hidden,kills:h.kills,xp:h.xp>0||h.lvl>1,mode:S.mode}});
+    ok(r.t1&&r.dead&&r.kills===1&&r.xp,'бой на карте: нажатие бьёт, герой добивает врага сам, награда получена',JSON.stringify(r));
+    ok(r.wu&&r.hurt,'бой на карте: враг замахивается (красная метка) и бьёт в ответ');
+    ok(r.fightHidden&&r.mode==='raid','бой на карте: экран боя не открывался');await done(p,'бой на карте авто')}
+
+  // 31. Бой на карте («тап»): удар не чаще скорости оружия; далёкий враг — герой идёт к нему; смерть на карте ведёт домой
+  {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const S=__ash.S();startRaid();S.dun='crypt';enterFloor(2);const [W,H]=__ash.WH();['load','dlg'].forEach(i=>document.getElementById(i).hidden=true);
+      for(let i=0;i<W*H;i++){const o=S.obj[i];if(o&&o.k==='mon')S.obj[i]=null}S.chasers=[];
+      const P=S.py*W+S.px,adj=[P+1,P-1,P+W,P-W].find(q=>!S.t[q]&&!S.obj[q]);const m=mkMon(__ash.MON().find(x=>x.id==='skel'),2);m.hp=m.max=999;S.obj[adj]={k:'mon',m};S.seen[adj]=2;
+      const rnd=Math.random;Math.random=()=>.5;mfTap(adj);const a=m.hp;mfTap(adj);const b=m.hp;Math.random=rnd;await new Promise(r=>setTimeout(r,1100));Math.random=()=>.5;mfTap(adj);Math.random=rnd;const c=m.hp;
+      const chasing=__ash.CH().some(c=>c.n===adj)||m.agg===1;S.hero.hp=1;m.min=m.mx=50;let home=false;
+      for(let k=0;k<40;k++){await new Promise(r=>setTimeout(r,150));if(S.mode==='home'){home=true;break}}
+      return {once:a<999&&b===a,again:c<b,chasing,home}});
+    ok(r.once&&r.again,'бой на карте: второе нажатие сразу не бьёт, после перезарядки — бьёт',JSON.stringify(r));
+    ok(r.chasing,'бой на карте: враг после удара вступает в бой');
+    ok(r.home,'бой на карте: гибель на карте заканчивает вылазку');await done(p,'бой на карте тап')}
 
   await b.close();
   console.log(fails?`\nПровалено проверок: ${fails}`:'\nВсе проверки вылазки пройдены');process.exit(fails?1:0);

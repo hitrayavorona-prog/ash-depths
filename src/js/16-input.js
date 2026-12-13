@@ -26,6 +26,7 @@ function moveHero(dt){
   if(tx!==ox||ty!==oy){walking=[ty*W+tx];step();
     if(S.px!==tx||S.py!==ty){S.hx=Math.min(ox+.99,Math.max(ox+.01,S.hx));S.hy=Math.min(oy+.99,Math.max(oy+.01,S.hy));stopMove()}}
   if(bump>=0&&!busy()&&performance.now()>bumpT){const o=S.obj[bump];if(!o||o.k!=='mon')return;bumpT=performance.now()+700;stopMove();
+    if(MF())return mfBump(bump);
     if(isChasing(bump))return caughtBy([bump]);
     if(S.seen[bump]===2)return enemyCard(bump);
     S.seen[bump]=2;say(Lt`Из тумана выходит враг «${o.m.name}»!`);fight(bump)}
@@ -60,13 +61,13 @@ function chaseMove(dt){
     if(c.fx===undefined){const r=retAt(c.n);c.fx=r&&r.fx!==undefined?r.fx:c.n%W+.5;c.fy=r&&r.fy!==undefined?r.fy:((c.n/W)|0)+.5}
     if(c.w===undefined)c.w=.5;if(c.w>0){c.w-=dt;continue}
     const v=HSPD*spd(o.m)*.85*dt,x=c.n%W,y=(c.n/W)|0;let tx=x+.5,ty=y+.5;
-    if(dmap[c.n]<=1){tx=S.hx;ty=S.hy}
+    if(dmap[c.n]<=1){if(MF()){tx=x+.5;ty=y+.5}else{tx=S.hx;ty=S.hy}}
     else if(Math.hypot(tx-c.fx,ty-c.fy)<.06){let best=-1,bd=dmap[c.n];
       for(const[dx,dy]of D4){const X=x+dx,Y=y+dy;if(X<0||Y<0||X>=W||Y>=H)continue;const q=Y*W+X;
         if(S.t[q]||dmap[q]<0||dmap[q]>=bd)continue;if(q!==P&&(S.obj[q]||(X===S.ex&&Y===S.ey)||(X===S.ox&&Y===S.oy)))continue;best=q;bd=dmap[q]}
-      if(best===P){tx=S.hx;ty=S.hy}else if(best>=0){S.obj[best]=o;S.obj[c.n]=null;c.n=best;tx=best%W+.5;ty=((best/W)|0)+.5}}
+      if(best===P){if(!MF()){tx=S.hx;ty=S.hy}}else if(best>=0){S.obj[best]=o;S.obj[c.n]=null;c.n=best;tx=best%W+.5;ty=((best/W)|0)+.5}}
     const dx=tx-c.fx,dy=ty-c.fy,l=Math.hypot(dx,dy);if(l>0){const k=Math.min(1,v/l);c.fx+=dx*k;c.fy+=dy*k}
-    if(Math.hypot(S.hx-c.fx,S.hy-c.fy)<.75)caught.push(c.n)}
+    if(!MF()&&Math.hypot(S.hx-c.fx,S.hy-c.fy)<.75)caught.push(c.n)}
   if(caught.length)caughtBy(caught)}
 function fitTiles(){const L=[...document.querySelectorAll('.tile b')];if(!L.length)return;L.forEach(b=>{b.style.fontSize='';b.style.letterSpacing=''});
   let f=12;const over=()=>L.some(b=>b.scrollWidth>b.parentNode.clientWidth-6);while(over()&&f>10){f-=.5;L.forEach(b=>b.style.fontSize=f+'px')}
@@ -87,12 +88,13 @@ function retMove(dt){const R=RT();if(!R.length||busy())return;const P=S.py*W+S.p
 function joyShow(){if(!drag||!drag.moved){joy.hidden=true;return}const r=$('#view').getBoundingClientRect();joy.hidden=false;
   joy.style.left=(drag.x-r.left)+'px';joy.style.top=(drag.y-r.top)+'px';const dx=drag.cx-drag.x,dy=drag.cy-drag.y,l=Math.hypot(dx,dy),k=Math.min(1,34/(l||1));
   joy.firstChild.style.transform=`translate(${dx*k}px,${dy*k}px)`}
-cv.addEventListener('pointerdown',e=>{if(!inRaid())return;drag={x:e.clientX,y:e.clientY,cx:e.clientX,cy:e.clientY,moved:false};try{cv.setPointerCapture(e.pointerId)}catch(_){}});
+cv.addEventListener('pointerdown',e=>{if(!inRaid())return;drag={x:e.clientX,y:e.clientY,cx:e.clientX,cy:e.clientY,moved:false,t0:performance.now()};try{cv.setPointerCapture(e.pointerId)}catch(_){}});
 cv.addEventListener('pointermove',e=>{if(!drag)return;drag.cx=e.clientX;drag.cy=e.clientY;const dx=drag.cx-drag.x,dy=drag.cy-drag.y,l=Math.hypot(dx,dy);
   if(l>10)drag.moved=true;if(!drag.moved)return;const k=l<10?0:Math.min(1,l/40)/l;mv.x=dx*k;mv.y=dy*k;joyShow()});
 const dragEnd=()=>{mv.x=mv.y=0;drag=null;joy.hidden=true};
 cv.addEventListener('pointercancel',dragEnd);
-cv.addEventListener('pointerup',e=>{const moved=drag&&drag.moved;dragEnd();if(!inRaid()||moved||busy())return;const r=cv.getBoundingClientRect(),X=Math.floor((e.clientX-r.left+camX)/CS),Y=Math.floor((e.clientY-r.top+camY)/CS);if(X<0||Y<0||X>=W||Y>=H)return;const n=Y*W+X,o=S.obj[n];
+cv.addEventListener('pointerup',e=>{const moved=drag&&drag.moved,held=drag?performance.now()-drag.t0:0;dragEnd();if(!inRaid()||moved||busy())return;const r=cv.getBoundingClientRect(),wx=(e.clientX-r.left+camX)/CS,wy=(e.clientY-r.top+camY)/CS,X=Math.floor(wx),Y=Math.floor(wy);if(X<0||Y<0||X>=W||Y>=H)return;const n=Y*W+X,o=S.obj[n];
+  if(MF()){const m=mfPick(wx,wy);if(m>=0){if(held>450)enemyCard(m);else mfTap(m);return}mfT=null}
   if(o&&o.k==='mon'&&S.seen[n]===2)enemyCard(n);else if(o&&o.k==='loot'&&S.seen[n])lootCard(n);else if(n!==S.py*W+S.px){const pth=tapPath(n);if(pth){tpath=pth;tpath.t=0;tpath.goal=n}else say(Lx('Туда не пройти: путь туда ещё не разведан.'))}});
 addEventListener('keydown',e=>{
   const d=KEYD[e.key];if(d){e.preventDefault();keys[e.key]=1}

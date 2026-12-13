@@ -29,7 +29,7 @@ function deathTip(m,pots,bagN){
   if(m&&!m.boss&&danger(m,true).q<1.6)return Lx('Совет: нажми на врага до боя — карточка покажет, насколько он опасен. Опасных можно обойти.');
   if(bagN)return Lx('Совет: чем полнее рюкзак, тем раньше стоит искать выход — добыча твоя, только когда донесёшь её.');
   return Lx('Совет: улучшай снаряжение в Кузнице, а перед глубокой вылазкой бери залог.')}
-function hud(){
+function hud(){mfBtn();
   const h=H_(),mh=maxHp(),rd=inRaid();
   $('#hpb').style.width=Math.max(0,h.hp/mh*100)+'%';$('#hpt').textContent=Lt`Здоровье ${Math.max(0,h.hp)} / ${mh}`;
   $('#xpb').style.width=(h.xp/need(h.lvl)*100)+'%';

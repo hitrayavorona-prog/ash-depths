@@ -26,12 +26,18 @@ function enemyHits(){
   const h=H_(),m=F.m;
   if(F.stun&&!F.amb){F.stun=0;return Lt`<span class="blk">${m.name} оглушён и пропускает удар.</span>`+sideHits()}
   const vd=F.vd||0;fxCls('#pE','lunge',Math.max(0,vd-80));
-  if(Math.random()<dodge()){pop('#sH',Lx('уклон'),'k');xfx('H','whoosh',vd);return Lt`<span class="blk">${m.name} атакует — ты уклонился.</span>`}
+  const z=dmgHero(m,F.guard);
+  if(z.dodge){pop('#sH',Lx('уклон'),'k');xfx('H','whoosh',vd);return Lt`<span class="blk">${m.name} атакует — ты уклонился.</span>`}
+  const{d,cr,note}=z;h.hp-=d;pop('#sH','−'+d,cr?'c':'');fxCls('#pH','hitF',vd);xfx('H','claw',vd);if(note)xfx('H','block',vd+60);if(cr)fxCls('#fight .card','crit',vd);
+  return Lt`<span class="hurt">${m.name} бьёт: −${d} тебе${cr?Lx(', сокрушительный удар'):''}${note}.</span>`+(F.amb?'':sideHits());
+}
+// урон врага по герою: уклон, крит, броня, щит, оборона (общий для боя на экране и на карте)
+function dmgHero(m,guard){
+  if(Math.random()<dodge())return{dodge:1};
   const cr=Math.random()<.06;let d=R(m.min,m.mx)*(1-red(armorPts()));if(cr)d*=1.7;
   if(S.bl==='ward')d*=.8;d*=1-SP('dr');
-  let note='';const bk=blk();if(bk&&Math.random()<bk/100){d*=.5;note=Lx(', щит принял удар')}if(F.guard){d*=.3;note+=Lx(', оборона поглотила большую часть');}
-  d=Math.max(1,Math.round(d));h.hp-=d;pop('#sH','−'+d,cr?'c':'');fxCls('#pH','hitF',vd);xfx('H','claw',vd);if(note)xfx('H','block',vd+60);if(cr)fxCls('#fight .card','crit',vd);
-  return Lt`<span class="hurt">${m.name} бьёт: −${d} тебе${cr?Lx(', сокрушительный удар'):''}${note}.</span>`+(F.amb?'':sideHits());
+  let note='';const bk=blk();if(bk&&Math.random()<bk/100){d*=.5;note=Lx(', щит принял удар')}if(guard){d*=.3;note+=Lx(', оборона поглотила большую часть');}
+  return{d:Math.max(1,Math.round(d)),cr,note,bk:!!note};
 }
 function sideHits(){
   let t='';for(const q of F.queue){const o=S.obj[q];if(!o||o.k!=='mon'||Math.random()>.35)continue;const m=o.m;
@@ -40,8 +46,7 @@ function sideHits(){
     t+=Lt`<span class="hurt">${m.name} бьёт сбоку: −${d}.</span>`}
   return t;
 }
-function strike(mult,label){
-  const m=F.m;
+function strike(mult,label,m=F.m){
   if(Math.random()<.04)return{t:Lt`<span class="blk">${label}: враг увернулся.</span>`,pop:[Lx('уклон'),'k'],miss:1};
   if(has('berserk'))mult*=1+.5*Math.max(0,1-H_().hp/maxHp());
   if(buff('mgt'))mult*=1.35;mult*=1+SP('dmg');if(S.bl==='might')mult*=1.2;else if(S.bl==='weak')mult*=.8;
@@ -95,7 +100,7 @@ function round(kind){
   F.vd=640;const eh=enemyHits();F.vd=0;entry(Lx('Раунд ')+F.r,lines+eh);after();
 }
 function after(){S.fr=(S.fr||0)+1;if(H_().hp<=0)return die();fui();hud();save()}
-function heroAttack(n){const o=S.obj[n];if(!o||o.k!=='mon')return;const t0=performance.now();FX.push({k:'hl',n,t0},{k:'imp',n,t0:t0+300},{k:'flash',t0:t0+300});lock=1;stopMove();try{navigator.vibrate&&navigator.vibrate(25)}catch(e){}
+function heroAttack(n){const o=S.obj[n];if(!o||o.k!=='mon')return;if(MF())return mfTap(n);const t0=performance.now();FX.push({k:'hl',n,t0},{k:'imp',n,t0:t0+300},{k:'flash',t0:t0+300});lock=1;stopMove();try{navigator.vibrate&&navigator.vibrate(25)}catch(e){}
   setTimeout(()=>{lock=0;if(S.obj[n]===o)fight(n)},620)}
 let DEATHQ=[];
 const DKIND=id=>({skel:'bones',dknight:'bones',spider:'squash',bat:'fall',golem:'crumble',mimic:'crumble'})[id]||'ash';
