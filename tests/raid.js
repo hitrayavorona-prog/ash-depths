@@ -395,6 +395,18 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     ok(r.lost&&r.expired,'заказы: при гибели сделанное пропадает (видно в итогах), старые заказы сгорают');
     ok(r.left4&&r.alive3&&r.gone4,'заказы: заказ действует ровно 4 вылазки');ok(r.triv,'заказы: слабые враги (серая метка) не засчитываются');await done(p,'доска заказов')}
 
+  // 36. Еда: в долине 0–2 пайка, на этаже 0–1; привал у лестницы — паёк из рюкзака лечит половину здоровья, не во время погони и не при полном здоровье
+  {const p=await fresh();const r=await p.evaluate(()=>{const S=__ash.S(),h=S.hero;let vf=0,vmax=0,ff=0,fmax=0;
+      for(let k=0;k<30;k++){startRaid();const n=S.obj.filter(o=>o&&o.k==='food').length;vf+=n;vmax=Math.max(vmax,n);S.dun='crypt';enterFloor(2);const m=S.obj.filter(o=>o&&o.k==='food').length;ff+=m;fmax=Math.max(fmax,m);extract()}
+      startRaid();S.dun='crypt';enterFloor(1);['load','dlg'].forEach(i=>document.getElementById(i).hidden=true);S.chasers=[];
+      const mh=__ash.maxHp();h.hp=10;S.bag.food=0;askExit();const noFood=!/Привал ·/.test(document.getElementById('dK').textContent);
+      S.bag.food=2;askExit();const b=[...document.querySelectorAll('#dK button')].find(x=>/Привал ·/.test(x.textContent));b.click();const healed=h.hp===10+Math.round(mh*.5)&&S.bag.food===1;
+      h.hp=mh;askExit();const fullNo=!/Привал ·/.test(document.getElementById('dK').textContent);
+      h.hp=10;S.chasers=[{n:0,t:0}];askExit();const chaseNo=!/Привал ·/.test(document.getElementById('dK').textContent)&&/погоня/.test(document.getElementById('dB').textContent);S.chasers=[];document.getElementById('dlg').hidden=true;
+      return {vAvg:vf/30,vmax,fAvg:ff/30,fmax,noFood,healed,fullNo,chaseNo}});
+    ok(r.vmax<=2&&r.fmax<=1&&r.vAvg>.5&&r.vAvg<1.6,'еда: в долине 0–2 пайка, на этаже 0–1',JSON.stringify(r));
+    ok(r.noFood&&r.healed&&r.fullNo&&r.chaseNo,'привал: паёк лечит половину здоровья; без пайка, при полном здоровье и в погоне — нельзя');await done(p,'еда и привал')}
+
   await b.close();
   console.log(fails?`\nПровалено проверок: ${fails}`:'\nВсе проверки вылазки пройдены');process.exit(fails?1:0);
 })();

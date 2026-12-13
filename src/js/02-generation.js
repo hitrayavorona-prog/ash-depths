@@ -67,7 +67,7 @@ function gen(f,needOut){
   put(R(2,3),()=>({k:'chest',mimic:f>=2&&Math.random()<.15}));
   put(f<3?1:R(1,2),()=>({k:'lchest',tier:lockTier(f)}));
   put(R(2,3),()=>({k:'gold',v:Math.round(R(16,30)*GF(f))}));
-  put(R(1,3),()=>({k:'food'}));
+  put(R(0,1),()=>({k:'food'}));
   put(R(1,2),()=>({k:'oil'}));
   const dec=t.map(v=>!v&&Math.random()<.17?R(1,3):0);
   return{t,dec,fog:2,sealed,mood,deepN,seen:new Array(W*H).fill(0),obj,px:st.cx,py:st.cy,ex:ex.cx,ey:ex.cy,ox:oc<0?-1:oc%W,oy:oc<0?-1:(oc/W)|0};
@@ -100,7 +100,7 @@ function genSurf1(){
   const dens=[];for(const b of ORDER.slice().sort(()=>Math.random()-.5)){const c=place((c,tr)=>d[c]>=(tr<400?20:12)&&dens.every(e=>dist(c,e)>=(tr<400?18:10)),()=>({k:'den',b}));if(c>=0)dens.push(c)}
   const ways=[];ways.push(place((c,tr)=>d[c]>=8&&d[c]<=(tr<400?16:26)&&dens.every(e=>dist(c,e)>=5),()=>({k:'way'})));
   for(let k=0;k<2;k++)ways.push(place((c,tr)=>dens.every(e=>dist(c,e)>=5)&&ways.every(e=>e<0||dist(c,e)>=(tr<400?16:8)),()=>({k:'way'})));
-  for(let k=0;k<R(5,7);k++)place(c=>d[c]>3,()=>({k:'food'}));
+  {const nf=R(0,2);for(let k=0;k<nf;k++)place(c=>d[c]>3,()=>({k:'food'}))}
   for(let k=0;k<2;k++)place(c=>d[c]>5,()=>({k:'potion'}));
   const dec=t.map(v=>!v&&Math.random()<.22?R(1,3):0),ok=open.length>=1600&&dens.length===4&&ways.every(c=>c>=0);
   return{ok,t,dec,fog:2,sealed:false,mood:0,deepN:0,seen:new Array(W*H).fill(0),obj,px:sx,py:sy,hx:sx+.5,hy:sy+.5,ex:-1,ey:-1,ox:-1,oy:-1,floor:0,surf:1,biome:'meadow',dun:null,chasers:[],ret:[]};

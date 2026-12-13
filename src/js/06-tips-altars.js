@@ -112,11 +112,18 @@ function gear(force){
   if(better(it,h[slot])){const old=maxHp();if(h[slot])S.bag.items.push(h[slot]);h[slot]=it;h.hp+=Math.max(0,maxHp()-old);return Lt`Ты надел: ${it.name}${rn} (${itemTxt(it)}).`}
   S.bag.items.push(it);return Lt`${it.name}${rn} убрано в рюкзак (${itemTxt(it)}).`;
 }
+// привал у лестницы: паёк из рюкзака лечит половину здоровья. Нельзя во время погони. Паёк — выбор: съесть сейчас или донести домой (старт вылазки, врата)
+const REST_HP=.5;
+const canRest=()=>S.bag&&S.bag.food>0&&H_().hp<maxHp()&&!CH().length;
+function restTxt(){const b=S.bag||{},h=H_();if(!b.food)return Lx('<p class="hint">Привал: нужен паёк в рюкзаке — он лечит половину здоровья.</p>');
+  if(CH().length)return Lx('<p class="hint">Привал невозможен: за тобой погоня.</p>');if(h.hp>=maxHp())return '';
+  return Lt`<p class="hint">Привал: съешь паёк — +${Math.round(maxHp()*REST_HP)} здоровья. Пайков в рюкзаке: ${b.food}.</p>`}
+function restBtn(){return canRest()?[[Lx('Привал · 1 паёк'),()=>{if(!canRest())return;const h=H_(),v=Math.min(maxHp()-h.hp,Math.round(maxHp()*REST_HP));S.bag.food--;h.hp+=v;floatTxt(Lt`Привал: +${v} здоровья`,'#9fe0a0');say(Lt`Ты перевёл дух у лестницы и съел паёк: +${v} здоровья. Пайков осталось: ${S.bag.food}.`);hud();save();askExit()}]]:[]}
 function askExit(){
   if(S.sealed){dialog(Lx('Лестница запечатана'),Lt`<p>Чёрная печать держит проход вниз, пока жив Страж глубин. Он где-то рядом с лестницей.</p>`,[[Lx('Понятно')]]);return}
-  dialog(Lx('Лестница вниз'),Lt`<p>Спуститься на этаж ${S.floor+1}? Там опаснее, но и добыча богаче. Вернуться сюда не получится.${S.floor+1>3?Lx(' Глубже 3-го этажа выход на поверхность есть не на каждом этаже.'):''}${(S.floor+1)%5===0?Lx(' Внизу ждёт Страж глубин.'):''}</p><p>Масла в факеле: ${S.torch}.</p>`+((S.ins||[]).length&&S.floor+1>(S.insD||99)&&S.floor<=(S.insD||99)?Lt`<p style="color:#ff7a70">Залог у Пелены действует только до ${S.insD}-го этажа. Ниже, если погибнешь, застрахованные вещи пропадут.</p>`:''),
+  dialog(Lx('Лестница вниз'),Lt`<p>Спуститься на этаж ${S.floor+1}? Там опаснее, но и добыча богаче. Вернуться сюда не получится.${S.floor+1>3?Lx(' Глубже 3-го этажа выход на поверхность есть не на каждом этаже.'):''}${(S.floor+1)%5===0?Lx(' Внизу ждёт Страж глубин.'):''}</p><p>Масла в факеле: ${S.torch}.</p>`+restTxt()+((S.ins||[]).length&&S.floor+1>(S.insD||99)&&S.floor<=(S.insD||99)?Lt`<p style="color:#ff7a70">Залог у Пелены действует только до ${S.insD}-го этажа. Ниже, если погибнешь, застрахованные вещи пропадут.</p>`:''),
     [[Lx('Спуститься'),()=>{enterFloor(S.floor+1);save();hud();loading(Lt`Спуск на этаж ${S.floor}`,{k:'down'},Lt`${B.name} · этаж ${S.floor}`);
-      say(S.floor%5===0?Lx('Здесь обитает Страж глубин. Лестница вниз запечатана, пока он жив.'):Lt`Этаж ${S.floor}. Здесь холоднее.`)}],[Lx('Остаться'),()=>say(Lx('Лестница никуда не денется.'))]]);
+      say(S.floor%5===0?Lx('Здесь обитает Страж глубин. Лестница вниз запечатана, пока он жив.'):Lt`Этаж ${S.floor}. Здесь холоднее.`)}],...restBtn(),[Lx('Остаться'),()=>say(Lx('Лестница никуда не денется.'))]]);
 }
 const PCD_S=20,PCD_R=3;
 const potReady=()=>!S.pcdT||Date.now()>=S.pcdT||((S.fr||0)-(S.pcdR||0))>=PCD_R;

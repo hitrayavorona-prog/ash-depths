@@ -91,7 +91,7 @@ function take(n,o){
   const b=S.bag,h=H_();S.obj[n]=null;
   if(o.k==='potion'){h.potions++;say(Lx('Найдено зелье лечения.'))}
   else if(o.k==='gold'){const v=gm(o.v);b.gold+=v;say(Lt`Горсть монет: +${v} золота в рюкзак.`)}
-  else if(o.k==='food'){b.food++;say(Lx('Найдена еда. Пригодится в убежище.'))}
+  else if(o.k==='food'){b.food++;say(Lx('Найден паёк. Съешь его на привале у лестницы вниз — или донеси до убежища.'))}
   else if(o.k==='oil'){S.torch=Math.min(100,S.torch+25);say(Lx('Фляга масла: факел +25.'))}
   else if(o.k==='trap'){setTimeout(()=>springTrap(o.kind),0)}
   else if(o.k==='chest'){
