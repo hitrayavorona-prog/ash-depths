@@ -463,6 +463,21 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     ok(r2.ps===1&&r2.spd&&r2.closed,'окно зелий: нажатие на строку выпивает зелье и закрывает окно',JSON.stringify(r2));
     ok(r2.noDrink,'окно зелий: зелье лечения на перезарядке серое и не пьётся');await done(p,'окно зелий')}
 
+  // 30o. Итоги вылазки: вещь, надетая в подземелье, видна в разделе «Надето в вылазке»; «В рюкзак» — на складе
+  {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const A=__ash,S=A.S(),h=S.hero,[W]=A.WH(),out={};
+      for(const mode of ['Надеть','В рюкзак']){h.shield=null;startRaid();S.dun='crypt';A.enterFloor(1);['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);
+        const P=S.py*W+S.px;let q=-1;for(const d of [1,-1,W,-W])if(!S.t[P+d]&&!S.obj[P+d]){q=P+d;break}
+        const it=A.makeItem('s',1,0);S.obj[q]={k:'loot',L:{t:'gear',it}};take(q,S.obj[q]);await new Promise(f=>setTimeout(f,30));
+        [...document.querySelectorAll('#dK button')].find(x=>x.textContent===mode).click();const st0=S.home.stash.length;
+        extract();document.getElementById('load').hidden=true;raidSum(true,{fl:1,k:0,xp:0,lv:0,lvl:1,gold:0,food:0,mat:{},heads:0,items:mode==='Надеть'?[]:[it],ref:0,ord:[],wore:mode==='Надеть'?[h.shield]:[]});
+        const txt=document.getElementById('dB').innerText;out[mode]={worn:!!h.shield,stash:S.home.stash.length-st0,wore:/надето в вылазке/i.test(txt)};document.getElementById('dlg').hidden=true}
+      // и сам extract собирает список надетого
+      h.shield=null;startRaid();S.dun='crypt';A.enterFloor(1);['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);h.shield=A.makeItem('s',2,1);
+      extract();await new Promise(f=>setTimeout(f,100));document.getElementById('lgo').click();await new Promise(f=>setTimeout(f,100));
+      out.sd=/надето в вылазке/i.test(document.getElementById('dB').innerText)?1:0;return out});
+    ok(r['Надеть'].worn&&r['Надеть'].wore&&r['В рюкзак'].stash===1&&!r['В рюкзак'].wore,'итоги: надетое в вылазке показано отдельно, взятое в рюкзак — на складе',JSON.stringify(r));
+    ok(r.sd===1,'итоги: выход из подземелья сам находит вещь, надетую по дороге');await done(p,'итоги: надетое')}
+
   // 31. Бой на карте («тап»): удар не чаще скорости оружия; далёкий враг — герой идёт к нему; смерть на карте ведёт домой
   {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const S=__ash.S();startRaid();S.dun='crypt';enterFloor(2);const [W,H]=__ash.WH();['load','dlg'].forEach(i=>document.getElementById(i).hidden=true);
       for(let i=0;i<W*H;i++){const o=S.obj[i];if(o&&o.k==='mon')S.obj[i]=null}S.chasers=[];

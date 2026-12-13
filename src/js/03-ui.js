@@ -14,7 +14,8 @@ function raidSum(ok,d){
   if(d.heads)res.push(`<span>${I('crown')}${Lx('трофейная голова')}${d.heads>1?' ×'+d.heads:''}</span>`);
   const its=d.items.map((it,i)=>`<span style="color:${RAR[it.r||0].c}"><canvas width="48" height="48" data-si="${i}"></canvas>${esc(it.name)}</span>`);
   let html=tiles;
-  if(ok){html+=`<p class="sumh ok">${Lx('Принесено домой')}</p>`+(res.length||its.length?chips(res,'')+chips(its,''):Lx('<p>В этот раз — ничего, кроме опыта.</p>'));
+  if(ok){html+=`<p class="sumh ok">${Lx('Принесено домой')}</p>`+(res.length||its.length||(d.wore&&d.wore.length)?chips(res,'')+chips(its,''):Lx('<p>В этот раз — ничего, кроме опыта.</p>'));
+    if(d.wore&&d.wore.length)html+=`<p class="sumh ok">${Lx('Надето в вылазке')}</p>`+chips(d.wore.map((it,i)=>`<span style="color:${RAR[it.r||0].c}"><canvas width="48" height="48" data-wi="${i}"></canvas>${esc(it.name)}</span>`),'')+'<p class="hint">'+Lx('Эти вещи на герое, а не на складе.')+'</p>';
     if(d.ref)html+=Lt`<p>Пелена вернула половину залога: +${d.ref} зол.</p>`;
     if(d.ord&&d.ord.length)html+=`<p class="sumh ok">${Lx('Заказы выполнены')}</p>`+chips(d.ord.map(t=>`<span>${esc(t)}</span>`),'')+Lx('<p class="hint">Награду забери на доске заказов.</p>');}
   else{html+=`<p class="sumh bad">${d.fl?Lt`Потеряно на ${d.fl}-м этаже`:Lx('Потеряно в долине')}</p>`+(res.length||its.length||d.extra.length?chips(res,'bad')+chips(its.concat(d.extra.map(t=>`<span>${esc(t)}</span>`)),'bad'):Lx('<p>Ничего — рюкзак был пуст.</p>'));
@@ -24,7 +25,7 @@ function raidSum(ok,d){
     html+=Lx('<p class="hint" style="margin:4px 0 6px">Уровень и навыки остались с тобой.</p>');
     if(d.tip)html+=`<div class="sumtip">${d.tip}</div>`}
   dialog(ok?Lx('Ты вернулся'):Lx('Ты пал'),html,[[ok?Lx('В убежище'):Lx('К костру')]]);
-  const B=$('#dB');matIcons(B);B.querySelectorAll('canvas[data-si]').forEach(c=>{try{itemIcon(c,d.items[+c.dataset.si])}catch(e){}});
+  const B=$('#dB');matIcons(B);B.querySelectorAll('canvas[data-si]').forEach(c=>{try{itemIcon(c,d.items[+c.dataset.si])}catch(e){}});B.querySelectorAll('canvas[data-wi]').forEach(c=>{try{itemIcon(c,d.wore[+c.dataset.wi])}catch(e){}});
 }
 function deathTip(m,pots,bagN){
   if(pots)return Lx('Совет: в бою можно выпить зелье — у тебя оставались нераспитые.');
