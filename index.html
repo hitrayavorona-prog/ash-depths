@@ -89,6 +89,7 @@ h2.ctr{text-align:center;font-size:16px;color:var(--dim);margin:14px 0 8px}
 #go.gobig{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;margin:0 0 10px;padding:8px;background:linear-gradient(#9a2a22,#6e1a16);border:3px solid #d9b050;outline:2px solid #0c0809;border-radius:0;color:#fff;font:700 21px Cinzel,'Noto Serif Thai',Georgia,serif;box-shadow:0 0 16px rgba(227,177,76,.18)}
 #go.gobig canvas{width:46px;height:46px}#go.gobig span{display:flex;flex-direction:column;align-items:flex-start;line-height:1.1}#go.gobig small{font:600 13px 'Alegreya Sans',sans-serif;color:#f3d9b0}
 #go.gobig:active{transform:scale(.98)}
+.qdun{display:block;width:100%;margin:-4px 0 10px;padding:7px;min-height:0;font-size:13px;background:transparent;border:1px dashed #8a6a3a;color:#d9b050}
 .tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:4px}
 .tile{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px 6px;min-height:0;background:radial-gradient(circle at 50% 35%,#2b221d,#15100e 80%);border:3px solid #6e5224;outline:2px solid #0c0809;border-radius:0;color:var(--ink)}
 .tile canvas{width:52px;height:52px}.tile b{font:700 12px/1.15 Cinzel,'Noto Serif Thai',Georgia,serif;text-align:center;max-width:100%;white-space:nowrap;letter-spacing:0}
@@ -451,6 +452,7 @@ Object.assign(TH_DICT,{
 'Враг рядом! Жми кнопку «Удар» (или на самого врага). Лови ритм: жми, когда кнопка вспыхнет золотом, — удар сильнее. Красный «!» над врагом: сейчас ударит, можно отойти.':'ศัตรูอยู่ใกล้! กดปุ่ม «โจมตี» (หรือแตะที่ศัตรูเลย) จับจังหวะ: กดตอนที่ปุ่มเปล่งแสงสีทอง — การโจมตีจะแรงขึ้น เครื่องหมาย «!» สีแดงเหนือศัตรู: มันกำลังจะโจมตี ถอยหลบได้',
 'Бой на карте: нажми на врага — он станет целью, герой подойдёт. Бей кнопкой «Удар», лови ритм: жми, когда кнопка вспыхнет золотом. Долгое нажатие на врага — оценить его.':'ต่อสู้บนแผนที่: แตะศัตรู — มันจะกลายเป็นเป้าหมาย ฮีโร่จะเดินเข้าไป โจมตีด้วยปุ่ม «โจมตี» จับจังหวะ: กดตอนที่ปุ่มเปล่งแสงสีทอง กดค้างที่ศัตรู — ประเมินศัตรู'
 });
+Object.assign(TH_DICT,{'Тест: сразу в подземелье':'ทดสอบ: ลงดันเจี้ยนทันที'});
 const Lx=s=>LANG==='th'&&typeof s==='string'&&TH_DICT[s]!=null?TH_DICT[s]:s;
 function Lt(q,...v){if(LANG==='th'){const k=q.map((s,i)=>i?'{'+(i-1)+'}'+s:s).join('');const r=TH_DICT[k];if(r!=null)return r.replace(/\{(\d+)\}/g,(m,i)=>v[+i])}let o=q[0];for(let i=0;i<v.length;i++)o+=v[i]+q[i+1];return o}
 </script>
@@ -759,6 +761,8 @@ function ambush(list,how=Lx('догнал тебя!')){
   F.amb=0;F.m=S.obj[list[0]].m;F.r++;entry(list.length>1?Lx('Тебя окружили'):how===Lx('догнал тебя!')?Lx('Погоня'):Lx('Засада'),txt);after();
 }
 const gateCost=f=>1+Math.floor((f-1)/5);
+// ВРЕМЕННО, для проверок: обычная вылазка, но сразу вход в случайное открытое подземелье (1-й этаж), без поиска по долине
+function quickDun(){depart();if(!inRaid()||!S.surf)return;const d=[];S.obj.forEach((o,i)=>{if(o&&o.k==='den'&&!o.sealed)d.push(i)});if(d.length)enterDen(pick(d),1)}
 function raidMenu(){tab='prep';insOpen=0;renderHome();$('#home').scrollTop=$('#camp').offsetHeight}
 let insOpen=0;
 const insMul=N=>1+.3*(N-1);
@@ -1687,6 +1691,7 @@ function renderHome(){
       +(gsum('blk')?`<p class="hs">${Lt`блок ${gsum('blk')}%`}</p>`:'')+(gsum('flee')?`<p class="hs">${Lt`побег +${gsum('flee')}%`}</p>`:'')
       +`<p class="hs">${Lt`вылазок ${o.saved}/${o.raids}`}</p>`+(o.best?`<p class="hs">${Lt`рекорд: ${o.best}-й этаж`}</p>`:'')+`</div></div>`
       +`<button id="go" class="gobig"><canvas width="64" height="64" data-loc="go"></canvas><span>${Lx('В путь')}<small>${o.food?Lx('−1 еда'):Lx('без еды')}</small></span></button>`
+      +`<button id="qdun" class="qdun">${Lx('Тест: сразу в подземелье')}</button>`
       +`<div class="tiles">`+[['gear',LN.gear],['shop',LN.shop],['smith',LN.smith],['build',LN.build],['arena',LN.arena],['trophy',Lx('Трофеи')],['log',LN.log],['rest',Lx('Отдых')]].map(([k,n])=>tile(k,n)).join('')+`</div>`
       ;
   }else if(tab==='shop'){
@@ -1759,6 +1764,7 @@ $('#home').addEventListener('click',e=>{
   const icn=e.target.closest('canvas[data-ic]');if(icn&&S)return itemCard(icn.dataset.ic);
   const t=e.target.closest('button');if(!t||!S)return;const o=S.home,h=H_(),d=t.dataset;
   if(t.id==='go')return raidMenu();
+  if(t.id==='qdun')return quickDun();
   if(d.depart)return depart();
   if(d.hero){tab='gear';renderHome();$('#home').scrollTop=0;return}
   if(d.bst)return bestiaryCard(d.bst);

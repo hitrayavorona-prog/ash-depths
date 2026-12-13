@@ -153,6 +153,8 @@ function ambush(list,how=Lx('догнал тебя!')){
   F.amb=0;F.m=S.obj[list[0]].m;F.r++;entry(list.length>1?Lx('Тебя окружили'):how===Lx('догнал тебя!')?Lx('Погоня'):Lx('Засада'),txt);after();
 }
 const gateCost=f=>1+Math.floor((f-1)/5);
+// ВРЕМЕННО, для проверок: обычная вылазка, но сразу вход в случайное открытое подземелье (1-й этаж), без поиска по долине
+function quickDun(){depart();if(!inRaid()||!S.surf)return;const d=[];S.obj.forEach((o,i)=>{if(o&&o.k==='den'&&!o.sealed)d.push(i)});if(d.length)enterDen(pick(d),1)}
 function raidMenu(){tab='prep';insOpen=0;renderHome();$('#home').scrollTop=$('#camp').offsetHeight}
 let insOpen=0;
 const insMul=N=>1+.3*(N-1);

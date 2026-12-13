@@ -311,6 +311,11 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     ok(r.tgt,'кнопка «Удар»: бьёт выбранную цель, а не другого врага рядом');
     ok(r.walked,'кнопка «Удар»: к выбранной далёкой цели герой идёт сам');await done(p,'кнопка удара')}
 
+  // 30d. Временная кнопка для проверок: сразу в случайное подземелье, вылазка настоящая (долина сохранена, выход наверх работает)
+  {const p=await fresh();const r=await p.evaluate(()=>{const S=__ash.S();S.mode='home';renderHome();const b=document.getElementById('qdun');if(!b)return {nob:1};b.click();const T=__ash.S();
+      return {mode:T.mode,floor:T.floor,surf:T.surf,dun:!!T.dun,sv:!!T.sv}});
+    ok(r.mode==='raid'&&r.floor===1&&!r.surf&&r.dun&&r.sv,'тест-кнопка: сразу в подземелье, 1-й этаж',JSON.stringify(r));await done(p,'тест-кнопка')}
+
   // 31. Бой на карте («тап»): удар не чаще скорости оружия; далёкий враг — герой идёт к нему; смерть на карте ведёт домой
   {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const S=__ash.S();startRaid();S.dun='crypt';enterFloor(2);const [W,H]=__ash.WH();['load','dlg'].forEach(i=>document.getElementById(i).hidden=true);
       for(let i=0;i<W*H;i++){const o=S.obj[i];if(o&&o.k==='mon')S.obj[i]=null}S.chasers=[];

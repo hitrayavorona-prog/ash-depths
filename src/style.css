@@ -78,6 +78,7 @@ h2.ctr{text-align:center;font-size:16px;color:var(--dim);margin:14px 0 8px}
 #go.gobig{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;margin:0 0 10px;padding:8px;background:linear-gradient(#9a2a22,#6e1a16);border:3px solid #d9b050;outline:2px solid #0c0809;border-radius:0;color:#fff;font:700 21px Cinzel,'Noto Serif Thai',Georgia,serif;box-shadow:0 0 16px rgba(227,177,76,.18)}
 #go.gobig canvas{width:46px;height:46px}#go.gobig span{display:flex;flex-direction:column;align-items:flex-start;line-height:1.1}#go.gobig small{font:600 13px 'Alegreya Sans',sans-serif;color:#f3d9b0}
 #go.gobig:active{transform:scale(.98)}
+.qdun{display:block;width:100%;margin:-4px 0 10px;padding:7px;min-height:0;font-size:13px;background:transparent;border:1px dashed #8a6a3a;color:#d9b050}
 .tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:4px}
 .tile{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px 6px;min-height:0;background:radial-gradient(circle at 50% 35%,#2b221d,#15100e 80%);border:3px solid #6e5224;outline:2px solid #0c0809;border-radius:0;color:var(--ink)}
 .tile canvas{width:52px;height:52px}.tile b{font:700 12px/1.15 Cinzel,'Noto Serif Thai',Georgia,serif;text-align:center;max-width:100%;white-space:nowrap;letter-spacing:0}
