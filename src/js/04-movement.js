@@ -223,7 +223,7 @@ function pickTry(){
   if(Math.random()<(has('burglar')?.2:.4)){S.picks--;save();hud();
     const cd=$('#pick .card');cd.classList.remove('shake');void cd.offsetWidth;cd.classList.add('shake');try{navigator.vibrate&&navigator.vibrate([70,40,90])}catch(e){}
     pickFx(Lx('Хрусь!'),'r');
-    if(S.picks<=0){P.busy=1;pickUi(Lx('Отмычка сломалась. Больше отмычек нет.'),{broke:1,fall:drop?P.set:-1});setTimeout(()=>{pickClose();say(Lx('Последняя отмычка сломалась. Сундук остался запертым — можно попробовать силой.'))},1300);return}
+    if(S.picks<=0){P.busy=1;pickUi(Lx('Отмычка сломалась. Больше отмычек нет.'),{broke:1,fall:drop?P.set:-1});setTimeout(()=>{pickClose();floatTxt(Lx('Все отмычки сломаны!'),'#ff5a4f');say(Lx('Последняя отмычка сломалась. Сундук остался запертым — можно попробовать силой.'))},1300);return}
     pickZone();pickUi(Lt`Отмычка сломалась${drop?Lx(', и штифт сорвался вниз'):''}! Берёшь новую.`,{broke:1,fall:drop?P.set:-1});return}
   pickZone();pickUi(drop?Lx('Мимо — штифт сорвался вниз.'):Lx('Мимо. Отмычка уцелела.'),{fall:drop?P.set:-1});pickFx(Lx('Мимо'),'n');save();
 }

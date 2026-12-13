@@ -237,6 +237,16 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       return {flash,lunge,slash,late,popsH0,gone:after<before*.1,over:!!__ash.F().over}});
     ok(r.flash&&r.lunge&&r.slash&&r.late&&r.gone&&r.over,'бой: вспышка, выпад, росчерк, ответ с задержкой, враг рассыпается',JSON.stringify(r));await done(p,'эффекты боя')}
 
+  // 27. Последняя отмычка ломается: над героем всплывает красная надпись
+  {const p=await fresh();const r=await p.evaluate(async()=>{const S=__ash.S();startRaid();S.dun='crypt';enterFloor(1);['load','dlg'].forEach(i=>document.getElementById(i).hidden=true);
+      const n=S.obj.findIndex((x,i)=>!x&&!S.t[i]);let tries=0;Math.random=()=>0;
+      while(tries<20){tries++;S.obj[n]={k:'lchest',tier:0};S.picks=1;pickStart(n);const b=document.querySelector('#dK button');if(b)b.click();
+        for(let k=0;k<80&&S.picks>0&&!__ash.P().busy;k++){pickTry();await new Promise(r=>setTimeout(r,23))}
+        if(S.picks<=0)break;await new Promise(r=>setTimeout(r,1000))}
+      await new Promise(r=>setTimeout(r,1500));const f=__ash.FX().find(f=>f.k==='txt'&&f.col==='#ff5a4f');
+      return {picks:S.picks,txt:f&&f.t,closed:document.getElementById('pick').hidden,tries}});
+    ok(r.picks===0&&r.txt==='Все отмычки сломаны!'&&r.closed,'отмычки: после последней — красная надпись',JSON.stringify(r));await done(p,'последняя отмычка')}
+
   await b.close();
   console.log(fails?`\nПровалено проверок: ${fails}`:'\nВсе проверки вылазки пройдены');process.exit(fails?1:0);
 })();

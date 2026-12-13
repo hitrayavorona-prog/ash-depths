@@ -424,6 +424,7 @@ Object.assign(TH_DICT,{'белый свет в капюшоне — броня':
 Object.assign(TH_DICT,{'За спиной Пелена затянула вход: в это подземелье до конца вылазки уже не вернуться.':'ม่านหมอกปิดทางเข้าด้านหลังเจ้าแล้ว: จะกลับเข้าดันเจี้ยนนี้ไม่ได้จนกว่าการออกสำรวจจะจบ','<p>Серая Пелена затянула вход, как только ты вышел. До конца вылазки сюда не попасть: в долине есть другие входы, а в следующую вылазку этот снова откроется.</p>':'<p>ม่านหมอกสีเทาปิดทางเข้าทันทีที่เจ้าออกมา จะเข้ามาที่นี่ไม่ได้จนกว่าการออกสำรวจจะจบ ในหุบเขายังมีทางเข้าอื่น และในการออกสำรวจครั้งหน้าทางนี้จะเปิดอีกครั้ง</p>','Понятно':'เข้าใจแล้ว'});
 Object.assign(TH_DICT,{'выдыхается':'เริ่มหมดแรง'});
 Object.assign(TH_DICT,{'крит!':'คริติคอล!','оглушён':'มึนงง'});
+Object.assign(TH_DICT,{"Все отмычки сломаны!": "ที่สะเดาะหักหมดแล้ว!"});
 const Lx=s=>LANG==='th'&&typeof s==='string'&&TH_DICT[s]!=null?TH_DICT[s]:s;
 function Lt(q,...v){if(LANG==='th'){const k=q.map((s,i)=>i?'{'+(i-1)+'}'+s:s).join('');const r=TH_DICT[k];if(r!=null)return r.replace(/\{(\d+)\}/g,(m,i)=>v[+i])}let o=q[0];for(let i=0;i<v.length;i++)o+=v[i]+q[i+1];return o}
 </script>
@@ -1054,7 +1055,7 @@ function pickTry(){
   if(Math.random()<(has('burglar')?.2:.4)){S.picks--;save();hud();
     const cd=$('#pick .card');cd.classList.remove('shake');void cd.offsetWidth;cd.classList.add('shake');try{navigator.vibrate&&navigator.vibrate([70,40,90])}catch(e){}
     pickFx(Lx('Хрусь!'),'r');
-    if(S.picks<=0){P.busy=1;pickUi(Lx('Отмычка сломалась. Больше отмычек нет.'),{broke:1,fall:drop?P.set:-1});setTimeout(()=>{pickClose();say(Lx('Последняя отмычка сломалась. Сундук остался запертым — можно попробовать силой.'))},1300);return}
+    if(S.picks<=0){P.busy=1;pickUi(Lx('Отмычка сломалась. Больше отмычек нет.'),{broke:1,fall:drop?P.set:-1});setTimeout(()=>{pickClose();floatTxt(Lx('Все отмычки сломаны!'),'#ff5a4f');say(Lx('Последняя отмычка сломалась. Сундук остался запертым — можно попробовать силой.'))},1300);return}
     pickZone();pickUi(Lt`Отмычка сломалась${drop?Lx(', и штифт сорвался вниз'):''}! Берёшь новую.`,{broke:1,fall:drop?P.set:-1});return}
   pickZone();pickUi(drop?Lx('Мимо — штифт сорвался вниз.'):Lx('Мимо. Отмычка уцелела.'),{fall:drop?P.set:-1});pickFx(Lx('Мимо'),'n');save();
 }
@@ -3047,7 +3048,7 @@ if(location.hash==="#test")window.__inv=function(){const E=[],h=S.hero,o=S.home,
   for(const sel of ['.hud','#msg','#homeBody','#dB','#flog','#mgX']){const el=$(sel);if(el&&!el.closest('[hidden]')&&/undefined|NaN|\[object/.test(el.textContent))E.push(Lx('текст ')+sel+': '+el.textContent.match(/.{0,40}(undefined|NaN|\[object).{0,20}/)[0])}
   try{JSON.parse(JSON.stringify(S))}catch(e){E.push('save '+e.message)}
   return E};
-if(location.hash==="#test")window.__ash={MON:()=>MON,tipGap:()=>{tipLast=-1e9},WH:()=>[W,H],potMax,stA,CH:()=>CH(),RT:()=>RT(),fleeNow,cam:()=>({CS,camX,camY}),tp:()=>tpath,portrait,S:()=>S,salvage,applyUp,upDialog,salvageDlg,reforge,canReforge,maxHp,armorPts,blk,SP,baseName,SUF,makeItem,fight,win,ambush,showHome,gear,enterFloor,go,perkDialog,P:()=>P,F:()=>F};
+if(location.hash==="#test")window.__ash={MON:()=>MON,FX:()=>FX,tipGap:()=>{tipLast=-1e9},WH:()=>[W,H],potMax,stA,CH:()=>CH(),RT:()=>RT(),fleeNow,cam:()=>({CS,camX,camY}),tp:()=>tpath,portrait,S:()=>S,salvage,applyUp,upDialog,salvageDlg,reforge,canReforge,maxHp,armorPts,blk,SP,baseName,SUF,makeItem,fight,win,ambush,showHome,gear,enterFloor,go,perkDialog,P:()=>P,F:()=>F};
 window.claude?.hot?.snapshot?.(()=>S);
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
