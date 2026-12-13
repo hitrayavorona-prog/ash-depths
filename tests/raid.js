@@ -294,6 +294,23 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     const end=pts[pts.length-1];const diag=await p.evaluate(()=>({dlg:document.getElementById('dlg').hidden?'':document.getElementById('dlg').innerText.slice(0,80),tip:(document.querySelector('.tip:not([hidden])')||{}).innerText||'',mode:__ash.S().mode,fight:!document.getElementById('fight').hidden}));
     ok(dev<.45&&Math.floor(end[0])===8&&Math.floor(end[1])===7,'ходьба: по нажатию герой идёт напрямик, а не буквой «Г»',`отклонение ${dev.toFixed(2)}, конец ${end.map(v=>v.toFixed(1))} ${JSON.stringify(diag)}`);await done(p,'ходьба напрямик')}
 
+  // 30c. Кнопка «Удар»: бьёт ближайшего врага без выбора; выбранная цель важнее ближайшей; к далёкой цели герой идёт; рядом никого — кнопка тусклая
+  {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const S=__ash.S();S.home.mfTip=1;startRaid();S.dun='crypt';enterFloor(2);['load','dlg'].forEach(i=>document.getElementById(i).hidden=true);const [W,H]=__ash.WH();
+      for(let i=0;i<W*H;i++){S.t[i]=(i%W===0||i%W===W-1||i<W||i>=W*(H-1))?1:0;S.seen[i]=2;S.obj[i]=null}S.chasers=[];S.ex=S.ey=-9;S.px=5;S.py=5;S.hx=5.5;S.hy=5.5;hud();
+      const B=document.getElementById('atkB'),vis=!B.hidden,rnd=Math.random;Math.random=()=>.5;const wait=ms=>new Promise(r=>setTimeout(r,ms));
+      const mk=n=>{const m=mkMon(__ash.MON().find(x=>x.id==='skel'),2);m.hp=m.max=500;m.min=m.mx=1;S.obj[n]={k:'mon',m};return m};
+      await wait(60);const off=B.classList.contains('off');
+      const a=mk(5*W+6),b=mk(5*W+4);B.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));const hitNear=a.hp<500||b.hp<500;
+      await wait(1100);mfTap(5*W+4);await wait(1100);const ha=a.hp,hb=b.hp;B.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));const tgt=b.hp<hb&&a.hp===ha;
+      S.obj[5*W+6]=null;S.obj[5*W+4]=null;S.chasers=[];const far=mk(5*W+11);await wait(1100);mfTap(5*W+11);/* выбрали далёкую */
+      S.hx=5.5;S.hy=5.5;window.tpath=null;B.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));await wait(900);const walked=__ash.S().hx>6.4;
+      Math.random=rnd;S.home.mf=0;hud();const hid=B.hidden;
+      return {vis,off,hitNear,tgt,walked,hid}});
+    ok(r.vis&&r.hid,'кнопка «Удар»: видна в бою на карте, скрыта в старом бою',JSON.stringify(r));
+    ok(r.off&&r.hitNear,'кнопка «Удар»: рядом никого — тусклая; враг рядом — бьёт без выбора цели');
+    ok(r.tgt,'кнопка «Удар»: бьёт выбранную цель, а не другого врага рядом');
+    ok(r.walked,'кнопка «Удар»: к выбранной далёкой цели герой идёт сам');await done(p,'кнопка удара')}
+
   // 31. Бой на карте («тап»): удар не чаще скорости оружия; далёкий враг — герой идёт к нему; смерть на карте ведёт домой
   {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const S=__ash.S();startRaid();S.dun='crypt';enterFloor(2);const [W,H]=__ash.WH();['load','dlg'].forEach(i=>document.getElementById(i).hidden=true);
       for(let i=0;i<W*H;i++){const o=S.obj[i];if(o&&o.k==='mon')S.obj[i]=null}S.chasers=[];
