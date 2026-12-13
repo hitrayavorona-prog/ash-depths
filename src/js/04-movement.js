@@ -117,7 +117,7 @@ function lockMenu(n){
   dialog(Lx('Запертый сундук'),Lt`<p><b style="color:var(--ink)">${L.n}</b>: ${L.pins} ${plural(L.pins,Lx('штифт'),Lx('штифта'),Lx('штифтов'))}. Внутри наверняка вещь, и редкая попадается чаще, чем просто на полу.</p>${chased?Lx('<p style="color:#ff7a70">За тобой гонятся — сейчас не до замков. Оторвись и вернись.</p>'):Lt`<p>${pk?Lx('Отмычкой: лови момент, когда метка в зелёной зоне. Промах сбивает штифт, а отмычка может сломаться.'):Lx('Отмычек нет — их продаёт торговец в убежище.')} Силой: при удаче что-то внутри может разбиться, при неудаче сундук разлетится в щепки.</p>`}`,btn);
 }
 function lockLoot(n,tier,broken){
-  const o=S.obj[n],b=S.bag,h=H_();S.obj[n]=null;
+  const o=S.obj[n],b=S.bag,h=H_();S.obj[n]=null;oqChest();
   const L=[{t:'gold',v:gm(R(20,36)*GF(S.floor)*(1+tier*.5))}];
   if(!broken)L.push({t:'gear',it:rollItem(undefined,2+tier*.5,.25)});
   if(!broken&&Math.random()<.35)L.push({t:Math.random()<.5?'potion':'oil'});

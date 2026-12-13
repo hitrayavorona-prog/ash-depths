@@ -113,10 +113,11 @@ function renderHome(){
       +`<p class="hs">${Lt`вылазок ${o.saved}/${o.raids}`}</p>`+(o.best?`<p class="hs">${Lt`рекорд: ${o.best}-й этаж`}</p>`:'')+`</div></div>`
       +`<button id="go" class="gobig"><canvas width="64" height="64" data-loc="go"></canvas><span>${Lx('В путь')}<small>${o.food?Lx('−1 еда'):Lx('без еды')}</small></span></button>`
       +`<button id="qdun" class="qdun">${Lx('Тест: сразу в подземелье')}</button>`
+      +boardHtml()
       +`<div class="tiles">`+[['gear',LN.gear],['shop',LN.shop],['smith',LN.smith],['build',LN.build],['arena',LN.arena],['trophy',Lx('Трофеи')],['log',LN.log],['rest',Lx('Отдых')]].map(([k,n])=>tile(k,n)).join('')+`</div>`
       ;
   }else if(tab==='shop'){
-    html=back(Lx('Торговец'))+Lt`<p class="hint">«Припасы для тех, кто спускается во тьму. Добычу тоже возьму — по честной цене».</p>
+    html=back(Lx('Торговец'))+sackHtml()+Lt`<p class="hint">«Припасы для тех, кто спускается во тьму. Добычу тоже возьму — по честной цене».</p>
     ${SHOP.map(([k,n,d,p])=>Lt`<div class="row"><span class="rowi">${I({potion:'potion',food:'food',oil:'oil',picks:'key',ps:'wind',pm:'burst'}[k]||'dot')}</span><div style="flex:1"><b>${n}</b> <span style="color:var(--dim)">(есть ${k==='potion'?o.potions:k==='food'?o.food:k==='oil'?(o.oil||0):k==='ps'?(o.ps||0):k==='pm'?(o.pm||0):(o.picks||0)})</span><small>${d}</small></div><button data-buy="${k}"${o.gold<p?' disabled':''}>Купить · ${p}</button></div>`).join('')}
     <h2>Снаряжение</h2><p class="hint" style="margin-bottom:4px">${Lx('Товар обновляется после каждой вылазки и зависит от твоего рекорда глубины. Лучшие вещи — только в подземелье.')}</p>${mStock().length?mStock().map((it,i)=>Lt`<div class="row">${ic(it,'m:'+i)}<div><b style="color:${RAR[it.r||0].c}">${itemName(it)}</b>${better(it,h[slotOf(it.type)])?Lx(' <span class="up" title="лучше надетого">▲</span>'):''}<small>${itemTxt(it)}</small></div><button data-mbuy="${i}"${o.gold<buyVal(it)?' disabled':' class="can"'}>Купить · ${buyVal(it)}</button></div>`).join(''):Lx('<div class="empty">Всё раскуплено. Загляни после следующей вылазки.</div>')}
     <h2>Скупка</h2>${o.stash.length?o.stash.map((it,i)=>Lt`<div class="row">${ic(it,'s:'+i)}<div><b>${itemName(it)}</b><small>${itemTxt(it)}</small></div><button data-sell="${i}">Продать · ${itemVal(it)}</button></div>`).join(''):Lx('<div class="empty">Продавать нечего: склад пуст.</div>')}`;
@@ -186,6 +187,8 @@ $('#home').addEventListener('click',e=>{
   const t=e.target.closest('button');if(!t||!S)return;const o=S.home,h=H_(),d=t.dataset;
   if(t.id==='go')return raidMenu();
   if(t.id==='qdun')return quickDun();
+  if(d.oclaim!==undefined)return ordClaim(+d.oclaim);
+  if(d.sack){if(h.sack||o.gold<SACK_G)return;o.gold-=SACK_G;h.sack={cap:2};save();renderHome();hud();return}
   if(d.depart)return depart();
   if(d.hero){tab='gear';renderHome();$('#home').scrollTop=0;return}
   if(d.bst)return bestiaryCard(d.bst);

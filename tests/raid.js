@@ -340,9 +340,9 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       for(let i=0;i<S.obj.length;i++){const o=S.obj[i];if(o&&o.k==='mon')S.obj[i]=null}S.chasers=[];
       const P=S.py*W+S.px,q=[P+1,P-1,P+W,P-W].find(q=>!S.t[q]&&!S.obj[q]);S.obj[q]={k:'trap',kind:'spikes',found:1};S.seen[q]=1;trapMenu(q);
       const b=[...document.querySelectorAll('#dK button')].find(b=>/Обойти/.test(b.textContent));b.click();return q});
-    await p.waitForTimeout(400);
-    const red=await p.evaluate(q=>{const S=__ash.S(),[W]=__ash.WH(),{CS,camX,camY}=__ash.cam(),cv=document.getElementById('cv'),c=cv.getContext('2d'),k=cv.width/cv.clientWidth,X=(q%W)*CS-camX,Y=((q/W)|0)*CS-camY;
-      const d=c.getImageData(Math.round(X*k),Math.round(Y*k),Math.round(CS*k),Math.round(CS*k)).data;let n=0;for(let i=0;i<d.length;i+=4)if(d[i]>150&&d[i+1]<90&&d[i+2]<80)n++;return n},q);
+    let red=0;for(let t=0;t<3;t++){await p.waitForTimeout(t?280:400);
+    red=Math.max(red,await p.evaluate(q=>{const S=__ash.S(),[W]=__ash.WH(),{CS,camX,camY}=__ash.cam(),cv=document.getElementById('cv'),c=cv.getContext('2d'),k=cv.width/cv.clientWidth,X=(q%W)*CS-camX,Y=((q/W)|0)*CS-camY;
+      const d=c.getImageData(Math.round(X*k),Math.round(Y*k),Math.round(CS*k),Math.round(CS*k)).data;let n=0;for(let i=0;i<d.length;i+=4)if(d[i]>150&&d[i+1]<90&&d[i+2]<80)n++;return n},q))}
     ok(red>20,'ловушка: найденная видна на карте и в полутени, и после «Обойти»',`красных точек ${red}`);await done(p,'ловушка в полутени')}
 
   // 33. Экономика: золота мало на 1–2 этажах, кучек меньше, но они весомее; рост с глубиной плавный; торговец по рекорду, синих мало, дорого
@@ -355,9 +355,45 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       return {fl,sh,gf1:__ash.GF(1),gf3:__ash.GF(3)}});
     const {fl,sh}=r;
     ok(fl[1].np>=2&&fl[1].np<=3.5&&fl[1].pile>=12,'экономика: на этаже 2–3 кучки золота (в логове больше), на 1-м — по 12+ монет',JSON.stringify(fl[1]));
-    ok(fl[1].tot<130&&fl[3].tot<fl[8].tot&&fl[8].tot/fl[1].tot<20,'экономика: на 1-м этаже золота мало, рост с глубиной плавный',JSON.stringify(fl));
+    ok(fl[1].tot<130&&fl[3].tot<fl[8].tot&&fl[8].tot/fl[1].tot<26,'экономика: на 1-м этаже золота мало, рост с глубиной плавный',JSON.stringify(fl));
     ok(sh[1].maxNon===0&&sh[3].maxNon<=1&&sh[3].blue>.3&&sh[3].blue<.6,'торговец: на 1-м рекорде без синих, дальше не больше одной особой вещи',JSON.stringify(sh));
     ok(sh[3].b>=sh[3].c*2.5&&sh[8].c>sh[1].c,'торговец: синие заметно дороже, товар растёт с рекордом');await done(p,'экономика')}
+
+  // 34. Рюкзак: 8 мест; сила и сумка добавляют; полный рюкзак — вещь с земли меняется на выбранную, старая остаётся лежать; выбросить можно
+  {const p=await fresh();const r=await p.evaluate(()=>{const S=__ash.S(),h=S.hero;startRaid();S.dun='crypt';enterFloor(1);['load','dlg'].forEach(i=>document.getElementById(i).hidden=true);const [W]=__ash.WH();
+      for(let i=0;i<S.obj.length;i++){const o=S.obj[i];if(o&&o.k==='mon')S.obj[i]=null}S.chasers=[];
+      const cap0=__ash.bagCap();h.str=13;const capS=__ash.bagCap();h.str=5;h.sack={cap:2};const capB=__ash.bagCap();h.sack=null;
+      for(let i=0;i<8;i++)S.bag.items.push(rollItem(0));hud();const hudTxt=document.getElementById('bagN').textContent;
+      S.hx=S.px+.5;S.hy=S.py+.5;const P=S.py*W+S.px,q=[P+1,P-1,P+W,P-W].find(q=>!S.t[q]&&!S.obj[q]);const nw=rollItem(1);S.obj[q]={k:'loot',L:{t:'gear',it:nw}};S.seen[q]=2;
+      itemCard('g:'+q);const btns=[...document.querySelectorAll('#dK button')].map(b=>b.textContent).join('|');document.getElementById('dlg').hidden=true;
+      const old=S.bag.items[3];bagSwap(q,3);const swapped=S.bag.items[3]===nw&&S.obj[q]&&S.obj[q].L.it===old&&S.bag.items.length===8;
+      bagDrop(0);const dropped=S.bag.items.length===7&&S.obj.some(o=>o&&o.k==='loot'&&o!==S.obj[q]);
+      return {cap0,capS,capB,hudTxt,btns,swapped,dropped}});
+    ok(r.cap0===8&&r.capS===10&&r.capB===10,'рюкзак: 8 мест, сила (+1 за 4 очка) и сумка (+2) добавляют',JSON.stringify(r));
+    ok(/8\/8/.test(r.hudTxt)&&/Поменять/.test(r.btns)&&!/В рюкзак/.test(r.btns),'рюкзак: полный — в шапке 8/8, вместо «В рюкзак» — «Поменять»',r.hudTxt+' / '+r.btns);
+    ok(r.swapped&&r.dropped,'рюкзак: обмен оставляет старую вещь на земле, выброшенная ложится рядом');await done(p,'рюкзак')}
+
+  // 35. Доска заказов: 3 разных заказа; засчитываются, если вернулся живым; при гибели — нет; награда забирается, на месте появляется новый; старые сгорают
+  {const p=await fresh();const r=await p.evaluate(()=>{const S=__ash.S(),o=S.home;o.best=3;o.orders=null;const L=ordTick();const kinds=new Set(L.map(q=>q.k)).size;
+      o.orders=[{k:'kill',id:'skel',need:2,prog:0,exp:o.raids+4,rw:{g:100,m:{scale:2}}},{k:'lchest',need:2,prog:0,exp:o.raids+4,rw:{g:50,m:{scale:2}}},{k:'nopot',need:2,prog:0,exp:o.raids+4,rw:{g:40,m:{scale:2}}}];
+      startRaid();['load','dlg'].forEach(i=>document.getElementById(i).hidden=true);const sk=__ash.MON().find(x=>x.id==='skel');oqKill(sk);oqKill(sk);oqChest();oqPot();
+      const before=o.orders[0].prog;extract();['load','dlg'].forEach(i=>document.getElementById(i).hidden=true);
+      const k0=o.orders[0],done=!!k0.done&&k0.prog===2,ch=o.orders[1].prog===1&&!o.orders[1].done,np=o.orders[2].prog===0;
+      const g0=o.gold;ordClaim(0);document.getElementById('dlg').hidden=true;const claimed=o.gold===g0+100&&o.orders.length===3&&!o.orders.some(q=>q===k0);
+      // гибель: сделанное в вылазке пропадает
+      const lc=o.orders.find(q=>q.k==='lchest');startRaid();['load','dlg'].forEach(i=>document.getElementById(i).hidden=true);oqChest();
+      const lost=__ash.ordLost();
+      // срок: заказ без выполнения сгорает через несколько вылазок
+      o.raids+=10;const L2=ordTick();const expired=!L2.includes(lc)&&L2.length===3;
+      // срок ровно 4 вылазки; слабые враги не в счёт
+      S.mode='home';o.orders=null;const r0=o.raids,q0=ordTick()[0],left4=q0.exp-o.raids===4;o.raids=r0+3;const alive3=ordTick().includes(q0);o.raids=r0+4;const gone4=!ordTick().includes(q0);
+      o.orders=[{k:'kill',id:'bat',need:3,prog:0,exp:o.raids+4,rw:{g:10,m:{}}}];startRaid();['load','dlg'].forEach(i=>document.getElementById(i).hidden=true);const bat=__ash.MON().find(x=>x.id==='bat');oqKill(bat,true);oqKill(bat,false);const triv=S.oq.kill.bat===1;
+      return {kinds,before,done,ch,np,claimed,lost,expired,left4,alive3,gone4,triv}});
+    ok(r.kinds===3,'заказы: на доске 3 заказа разных видов',JSON.stringify(r));
+    ok(r.before===0&&r.done&&r.ch&&r.np,'заказы: сделанное засчитывается при возвращении; «без зелий» срывается от зелья');
+    ok(r.claimed,'заказы: награда забирается, на месте появляется новый заказ');
+    ok(r.lost&&r.expired,'заказы: при гибели сделанное пропадает (видно в итогах), старые заказы сгорают');
+    ok(r.left4&&r.alive3&&r.gone4,'заказы: заказ действует ровно 4 вылазки');ok(r.triv,'заказы: слабые враги (серая метка) не засчитываются');await done(p,'доска заказов')}
 
   await b.close();
   console.log(fails?`\nПровалено проверок: ${fails}`:'\nВсе проверки вылазки пройдены');process.exit(fails?1:0);

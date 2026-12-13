@@ -15,10 +15,12 @@ function raidSum(ok,d){
   const its=d.items.map((it,i)=>`<span style="color:${RAR[it.r||0].c}"><canvas width="48" height="48" data-si="${i}"></canvas>${esc(it.name)}</span>`);
   let html=tiles;
   if(ok){html+=`<p class="sumh ok">${Lx('Принесено домой')}</p>`+(res.length||its.length?chips(res,'')+chips(its,''):Lx('<p>В этот раз — ничего, кроме опыта.</p>'));
-    if(d.ref)html+=Lt`<p>Пелена вернула половину залога: +${d.ref} зол.</p>`;}
+    if(d.ref)html+=Lt`<p>Пелена вернула половину залога: +${d.ref} зол.</p>`;
+    if(d.ord&&d.ord.length)html+=`<p class="sumh ok">${Lx('Заказы выполнены')}</p>`+chips(d.ord.map(t=>`<span>${esc(t)}</span>`),'')+Lx('<p class="hint">Награду забери на доске заказов.</p>');}
   else{html+=`<p class="sumh bad">${d.fl?Lt`Потеряно на ${d.fl}-м этаже`:Lx('Потеряно в долине')}</p>`+(res.length||its.length||d.extra.length?chips(res,'bad')+chips(its.concat(d.extra.map(t=>`<span>${esc(t)}</span>`)),'bad'):Lx('<p>Ничего — рюкзак был пуст.</p>'));
     if(d.back.length)html+=`<p class="sumh ok">${Lx('Вернула Пелена по залогу')}</p>`+chips(d.back.map(it=>`<span style="color:${RAR[it.r||0].c}">${esc(it.name)}</span>`),'');
     if(d.deep)html+=Lt`<p style="color:#ff7a70">Ты пал глубже ${d.insN}-го этажа — туда Пелена не дотянулась. Залог сгорел вместе с вещами.</p>`;
+    if(d.sack)html+=Lx('<p style="color:#ff7a70">Сумка потеряна вместе со снаряжением.</p>');if(d.ordLost)html+=Lx('<p style="color:#ff7a70">Сделанное для заказов в этой вылазке не засчитано.</p>');
     html+=Lx('<p class="hint" style="margin:4px 0 6px">Уровень и навыки остались с тобой.</p>');
     if(d.tip)html+=`<div class="sumtip">${d.tip}</div>`}
   dialog(ok?Lx('Ты вернулся'):Lx('Ты пал'),html,[[ok?Lx('В убежище'):Lx('К костру')]]);
@@ -29,7 +31,7 @@ function deathTip(m,pots,bagN){
   if(m&&!m.boss&&danger(m,true).q<1.6)return Lx('Совет: нажми на врага до боя — карточка покажет, насколько он опасен. Опасных можно обойти.');
   if(bagN)return Lx('Совет: чем полнее рюкзак, тем раньше стоит искать выход — добыча твоя, только когда донесёшь её.');
   return Lx('Совет: улучшай снаряжение в Кузнице, а перед глубокой вылазкой бери залог.')}
-function hud(){mfBtn();
+function hud(){mfBtn();bagHud();
   const h=H_(),mh=maxHp(),rd=inRaid();
   $('#hpb').style.width=Math.max(0,h.hp/mh*100)+'%';$('#hpt').textContent=Lt`Здоровье ${Math.max(0,h.hp)} / ${mh}`;
   $('#xpb').style.width=(h.xp/need(h.lvl)*100)+'%';
