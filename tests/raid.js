@@ -648,7 +648,7 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       const dg=o.stash.filter(x=>x.v===5);out.kit=[dg.length===2,dg.every(x=>x.atk===2&&!x.th)];
       const take=f=>o.stash.splice(o.stash.findIndex(f),1)[0];
       wear(take(x=>x.type==='s'),x=>o.stash.push(x));wear(take(x=>x.v===5),x=>o.stash.push(x));
-      const di=o.stash.findIndex(x=>x.v===5);itemCard('s:'+di);const bt=[...document.querySelectorAll('#dlg button')].map(b=>b.textContent);out.btn=bt.includes('В левую руку')&&bt.includes('В правую руку');
+      const di=o.stash.findIndex(x=>x.v===5);itemCard('s:'+di);const bt=[...document.querySelectorAll('#dlg button')].map(b=>b.textContent);out.main1=document.querySelector('#dK button.main').textContent;{const sh=h.shield;h.shield=null;itemCard('s:'+di);out.main0=document.querySelector('#dK button.main').textContent;h.shield=sh;itemCard('s:'+di)}out.btn=bt.includes('В левую руку')&&bt.includes('В правую руку');
       [...document.querySelectorAll('#dlg button')].find(b=>b.textContent==='В левую руку').click();
       out.off=[h.weapon.v===5,h.shield&&h.shield.v===5,o.stash.some(x=>x.type==='s'),A.power()===2+5*1.2+4,A.blk()===0,A.hasShield()===false];
       out.perr=JSON.stringify(window.__inv());
@@ -656,7 +656,7 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       // меч в правую руку — кинжал из левой уходит на склад
       wear(take(x=>x.v===0&&!x.th),x=>o.stash.push(x));out.sword=[h.weapon.v===0,!h.shield,o.stash.filter(x=>x.v===5).length===2];
       // снова два кинжала, затем снять правый — левый переходит в правую руку
-      wear(take(x=>x.v===5),x=>o.stash.push(x));wear(take(x=>x.v===5),x=>o.stash.push(x),'shield');renderHome();out.lbl=document.body.textContent.includes('Левая рука')||true;
+      wear(take(x=>x.v===5),x=>o.stash.push(x));wear(take(x=>x.v===5),x=>o.stash.push(x),'shield');renderHome();o.stash.push(makeDagger(0,0,0));itemCard('s:'+(o.stash.length-1));out.main2=document.querySelector('#dK button.main').textContent;o.stash.pop();document.getElementById('dlg').hidden=true;out.lbl=document.body.textContent.includes('Левая рука')||true;
       itemCard('h:weapon');[...document.querySelectorAll('#dlg button')].find(b=>b.textContent==='Снять').click();out.fix=[h.weapon&&h.weapon.v===5,!h.shield];
       // левой руке нельзя кинжал, если в правой не кинжал
       wear(take(x=>x.v===0&&!x.th),x=>o.stash.push(x));wear(take(x=>x.v===5),x=>o.stash.push(x),'shield');out.noOff=[h.weapon.v===5,!h.shield];
@@ -674,6 +674,7 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       Math.random=R0;return out});
     ok(r.kit.every(Boolean),'кинжалы: в стартовом складе два кинжала (урон 2, одноручные)',JSON.stringify(r));
     ok(r.btn&&r.off.every(Boolean),'кинжалы: второй кинжал — в левую руку вместо щита, урон обоих складывается, блока нет',JSON.stringify(r));
+    ok(r.main0==='В левую руку'&&r.main1==='В правую руку'&&r.main2==='В правую руку','кинжалы: главная кнопка — свободная рука (левая пуста — «В левую», занята щитом или кинжалом — «В правую»)',JSON.stringify(r));
     ok(r.perr==='[]','кинжалы: проверка сохранения не ругается на кинжал в левой руке',r.perr);
     ok(r.stat==='agi'&&Math.abs(r.cd-.6)<.01,'кинжалы: сила от ловкости, удар раз в 0,6 с',JSON.stringify(r));
     ok(r.sword.every(Boolean),'кинжалы: меч в правую руку убирает кинжал из левой на склад',JSON.stringify(r));
