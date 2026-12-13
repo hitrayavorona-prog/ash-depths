@@ -20,18 +20,18 @@ function keenReveal(x,y){if(S.surf||wKind()!=='bow')return;const r=bowR(),L=ligh
 const isBow=()=>wKind()==='bow';
 const bowR=()=>BOW_R+mRank('bow');
 function bowSee(n){if(S.seen[n]!==2)return false;mfHero();const[x,y]=monPos(n);return Math.hypot(x-S.hx,y-S.hy)<=bowR()&&los(S.px,S.py,n%W,(n/W)|0)}
-// посох: заряд магии на 3 клетки (без зоркого глаза), стоит 3 маны, бьёт сквозь броню, урон ×0,85; мана восстанавливается сама
-const STAFF_R=3,STAFF_K=.85,MANA_BOLT=3,MANA_REG=1/1.5;
+// посох: заряд магии на 3 клетки (без зоркого глаза), тратит 1 заряд, бьёт сквозь броню, урон ×0,85; новый заряд копится сам за 4,5 с
+const STAFF_R=3,STAFF_K=.85,CHG_REG=1/4.5;
 const isStaff=()=>wKind()==='staff',isRng=()=>isBow()||isStaff();
 function staffSee(n){if(S.seen[n]!==2)return false;mfHero();const[x,y]=monPos(n);return Math.hypot(x-S.hx,y-S.hy)<=STAFF_R+.05&&los(S.px,S.py,n%W,(n/W)|0)}
 // может ли выстрелить издалека прямо сейчас: лук — стрелы и дальность, посох — мана и дальность
-const canShoot=n=>isBow()?(S.arrows||0)>0&&bowSee(n):isStaff()?(H_().mana||0)>=MANA_BOLT&&staffSee(n):false;
+const canShoot=n=>isBow()?(S.arrows||0)>0&&bowSee(n):isStaff()?(H_().chg||0)>=1&&staffSee(n):false;
 // достаёт ли герой врага: вплотную — всегда; луком или посохом — и издалека
 const mfCan=n=>mfNear(n)||canShoot(n);
-// мана: восстанавливается в вылазке каждый кадр; счётчик наверху обновляется, когда меняется целое число
-let manaT=0;function manaTick(){const now=performance.now(),dt=Math.min(1,Math.max(0,(now-manaT)/1000));manaT=now;if(!inRaid())return;const h=H_(),mx=maxMana();if(h.mana===undefined)h.mana=mx;if(h.mana>=mx){h.mana=mx;return}
-  const a=Math.floor(h.mana);h.mana=Math.min(mx,h.mana+dt*MANA_REG);if(Math.floor(h.mana)!==a&&wKind()==='staff')manaHud()}
-function manaHud(){const e=$('#mn');if(!e)return;const h=H_(),v=Math.floor(h.mana||0);e.textContent=v+'/'+maxMana();e.style.color=v<MANA_BOLT?'#ff5a4f':''}
+// заряды посоха копятся в вылазке каждый кадр; счётчик наверху обновляется, когда набран целый заряд
+let chgT=0;function chgTick(){const now=performance.now(),dt=Math.min(1,Math.max(0,(now-chgT)/1000));chgT=now;if(!inRaid())return;const h=H_(),mx=maxChg();if(h.chg===undefined)h.chg=mx;if(h.chg>=mx){h.chg=mx;return}
+  const a=Math.floor(h.chg);h.chg=Math.min(mx,h.chg+dt*CHG_REG);if(Math.floor(h.chg)!==a&&wKind()==='staff')chgHud()}
+function chgHud(){const e=$('#mn');if(!e)return;const h=H_(),v=Math.floor(h.chg||0);e.textContent=v+'/'+maxChg();e.style.color=v<1?'#ff5a4f':''}
 let mfNext=0,mfBuf=null,mfCombo=0,mfStop=0,mfEng=false; // готовность удара, запомненный тап, серия, стоп-кадр, враг рядом
 let mfTgt=null,mfSayT=0;                // выбранная цель (сам монстр, а не клетка: враг двигается)
 const heroCd=()=>(WSPD[wKind()]||.9)/(buff('spd')?1.25:1);
@@ -52,7 +52,7 @@ function mfHit(o,perfect,tk){
   const bow=isBow(),stf=isStaff(),rng=bow||stf,shot=rng&&(!mfNear(n)||!!(tk&&tk.shot));if(shot&&!canShoot(n))return false;
   mfNext=now+heroCd()*1000;mfAggro(n);mfHero();const[x,y]=monPos(n),dx=x-S.hx,dy=y-S.hy,dl=Math.hypot(dx,dy)||1;S.face=dx<0?-1:1;
   mfCombo=perfect?Math.min(5,mfCombo+1):0;
-  if(shot){if(bow){S.arrows--;FX.push({k:'arw',x0:S.hx,y0:S.hy,x1:x,y1:y,t0:now})}else{H_().mana-=MANA_BOLT;FX.push({k:'bolt',x0:S.hx,y0:S.hy,x1:x,y1:y,t0:now})}hud()}
+  if(shot){if(bow){S.arrows--;FX.push({k:'arw',x0:S.hx,y0:S.hy,x1:x,y1:y,t0:now})}else{H_().chg-=1;FX.push({k:'bolt',x0:S.hx,y0:S.hy,x1:x,y1:y,t0:now})}hud()}
   const bm=shot?(bow?(elOf(o.m)===0?BOW_ARM:1):STAFF_K):rng?BOW_NEAR:1,lb=tk?tk.l:shot?(bow?Lx('Выстрел'):Lx('Заряд')):bow?Lx('Удар луком'):stf?Lx('Удар посохом'):Lx('Ты бьёшь');
   if((tk&&tk.pierce)||(shot&&stf))o.m.crush=1;/* магия посоха бьёт сквозь броню */const s=strike((1+.08*mfCombo)*(tk?tk.k:1)*bm,lb,o.m);
   if(shot&&bow&&!s.miss&&Math.random()<.5)o.m.arw=(o.m.arw||0)+1; // половину попавших стрел можно подобрать после победы
@@ -98,7 +98,7 @@ function mfEnemyHit(n,o){if(techDef(n,o))return;const m=o.m,z=dmgHero(m,techGuar
 // нажатие по врагу на карте: рядом — удар, далеко — герой идёт к нему
 function mfTap(n){const o=S.obj[n];if(!o||o.k!=='mon')return;mfTgt=o.m;
   if(mfCan(n))mfTryTap(o);
-  else if(isRng()&&!mfNear(n)&&(isBow()?!(S.arrows>0):(H_().mana||0)<MANA_BOLT)){const now=performance.now();if(now>mfSayT){mfSayT=now+3000;say(isBow()?Lx('Стрелы кончились — лук бьёт только вплотную и слабо.'):Lx('Маны не хватает на заряд — подожди, она восстанавливается. Вплотную посох бьёт слабо.'))}mfAggro(n);const pth=tapPath(n);if(pth){tpath=pth;tpath.t=0;tpath.goal=n}}
+  else if(isRng()&&!mfNear(n)&&(isBow()?!(S.arrows>0):(H_().chg||0)<1)){const now=performance.now();if(now>mfSayT){mfSayT=now+3000;say(isBow()?Lx('Стрелы кончились — лук бьёт только вплотную и слабо.'):Lx('Заряды кончились — новый набирается сам за несколько секунд. Вплотную посох бьёт слабо.'))}mfAggro(n);const pth=tapPath(n);if(pth){tpath=pth;tpath.t=0;tpath.goal=n}}
   else{mfAggro(n);const pth=tapPath(n);if(pth){tpath=pth;tpath.t=0;tpath.goal=n}}}
 // кнопка «Удар»: бьёт выбранную цель; если её нет рядом — ближайшего врага; если рядом никого — идёт к выбранной цели
 function mfAtk(){if(!inRaid()||!MF()||busy()||F)return false;

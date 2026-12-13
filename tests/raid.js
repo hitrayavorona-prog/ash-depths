@@ -600,25 +600,25 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       const pw=(w,k)=>{h.weapon=w;w.atk=3;h.str=h.agi=h.int=5;h[k]=25;return A.power()};
       out.style=[pw(A.makeItem('w',0,0,0),'str')-pw(A.makeItem('w',0,0,0),'agi'),pw(makeBow(0,0,0),'agi')-pw(makeBow(0,0,0),'str'),pw(makeStaff(0,0,0),'int')-pw(makeStaff(0,0,0),'str')];
       h.str=h.agi=h.int=5;h.weapon=null;wear(o.stash.splice(o.stash.indexOf(st),1)[0],x=>o.stash.push(x));
-      startRaid();S.dun='crypt';A.enterFloor(1);['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);hud();out.mana=[h.mana,A.maxMana()];out.hud=!document.getElementById('mnW').hidden;
-      h.int=10;out.m10=A.maxMana();h.mx={staff:A.mxTot(10)};out.mr=A.maxMana();h.int=5;h.mx={};h.mana=20;
+      startRaid();S.dun='crypt';A.enterFloor(1);['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);hud();out.mana=[h.chg,A.maxChg()];out.hud=!document.getElementById('mnW').hidden;
+      h.int=10;out.m10=A.maxChg();h.int=5;h.mx={staff:A.mxTot(10)};out.mr=A.maxChg();h.mx={};h.chg=6;
       const room=()=>{for(let i=0;i<W*H;i++){S.t[i]=(i%W===0||i%W===W-1||i<W||i>=W*(H-1))?1:0;S.obj[i]=null;S.seen[i]=0}S.px=8;S.py=8;S.hx=8.5;S.hy=8.5;S.torch=100;S.chasers=[];S.ret=[]};
       const mon=(n,x)=>{S.obj[n]={k:'mon',m:Object.assign({id:'skel',name:'x',f:1,vs:1,hp:9999,max:9999,min:0,mx:0,def:0,xp:1,gold:1},x||{})};S.seen[n]=2;return S.obj[n]};
       const zz=t=>new Promise(f=>setTimeout(f,t)),R0=Math.random;Math.random=()=>.6;
       room();mon(8*W+11);mon(8*W+12);out.reach=[A.mfCan(8*W+11),A.mfCan(8*W+12)];
-      room();const a=mon(8*W+11);mfTap(8*W+11);const d0=9999-a.m.hp;out.bolt=[d0>0,h.mana===17];
-      await zz(1300);room();const b=mon(8*W+11,{def:10,elite:A.AFX()[0][0]});h.mana=20;mfTap(8*W+11);out.armor=(9999-b.m.hp)/d0;
+      room();const a=mon(8*W+11);mfTap(8*W+11);const d0=9999-a.m.hp;out.bolt=[d0>0,h.chg===5];
+      await zz(1300);room();const b=mon(8*W+11,{def:10,elite:A.AFX()[0][0]});h.chg=6;mfTap(8*W+11);out.armor=(9999-b.m.hp)/d0;
       await zz(1300);room();const c=mon(8*W+9);mfTap(8*W+9);out.melee=(9999-c.m.hp)/d0;
-      room();mon(8*W+11);h.mana=2;out.noMana=!A.mfCan(8*W+11);h.mana=0;await zz(1700);out.regen=h.mana>=1;
+      room();mon(8*W+11);h.chg=.5;out.noMana=!A.mfCan(8*W+11);h.chg=0;await zz(4700);out.regen=h.chg>=1;
       Math.random=R0;h.potions=2;S.pcdT=0;h.hp=1;h.int=5;drink();const v5=h.hp-1;S.pcdT=0;h.hp=1;h.int=15;drink();const v15=h.hp-1;out.pot=v15/v5;h.int=5;
       let n=0,sN=0;for(let i=0;i<800;i++){const it=rollItem();if(it.type!=='w')continue;n++;if(it.v===4)sN++}out.share=sN/n;
       h.weapon=A.makeItem('w',0,0,0);hud();out.hudOff=document.getElementById('mnW').hidden;return out});
     ok(r.kit[0]&&r.kit[1]&&r.kit[2]===5&&r.mig===5,'посох: в новой игре на складе двуручный посох, «Разум» 5 (и в старых сохранениях)',JSON.stringify(r));
     ok(r.style.every(x=>Math.abs(x-24)<.01),'урон по стилю: меч от Силы, лук от Ловкости, посох от Разума',JSON.stringify(r.style));
-    ok(r.mana[0]===20&&r.mana[1]===20&&r.m10===30&&r.mr===35&&r.hud&&r.hudOff,'посох: мана 20, +2 за Разум, +5 за ступень владения; счётчик только с посохом',JSON.stringify(r));
-    ok(r.reach[0]&&!r.reach[1]&&r.bolt[0]&&r.bolt[1],'посох: заряд на 3 клетки (не дальше), стоит 3 маны',JSON.stringify(r));
+    ok(r.mana[0]===6&&r.mana[1]===6&&r.m10===6&&r.mr===7&&r.hud&&r.hudOff,'посох: 6 зарядов, Разум их не меняет, +1 за ступень владения; счётчик только с посохом',JSON.stringify(r));
+    ok(r.reach[0]&&!r.reach[1]&&r.bolt[0]&&r.bolt[1],'посох: заряд на 3 клетки (не дальше), тратит 1 заряд',JSON.stringify(r));
     ok(Math.abs(r.armor-1)<.01&&r.melee>.3&&r.melee<.6,'посох: заряд сквозь броню, вплотную слабый удар',JSON.stringify(r));
-    ok(r.noMana&&r.regen,'посох: без маны издалека не бьёт, мана восстанавливается сама',JSON.stringify(r));
+    ok(r.noMana&&r.regen,'посох: без зарядов издалека не бьёт, заряд копится сам',JSON.stringify(r));
     ok(r.pot>1.15&&r.pot<1.25,'Разум: зелья лечат сильнее (+2% за очко сверх 5)',JSON.stringify(r));
     ok(r.share>.09&&r.share<.22,'посох: примерно каждое седьмое найденное оружие',JSON.stringify(r));await done(p,'посох')}
 
