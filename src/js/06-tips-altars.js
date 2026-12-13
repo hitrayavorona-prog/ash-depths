@@ -66,16 +66,17 @@ function relicMenu(n){const o=S.obj[n];if(!o)return;const r=RELICS[RID(o.id)],ha
 function activeFx(){const h=H_(),rows=[];const row=(ic,col,n,d)=>rows.push(`<div class="fxr"><span style="color:${col}">${ic}</span><div><b style="color:${col}">${n}</b><small>${d}</small></div></div>`);
   if(inRaid()&&S.bl)row(I(S.bl==='weak'?'skull':'flame'),S.bl==='weak'?'#ff7a70':'#ffd36a',(S.bl==='weak'?Lx('Проклятие'):Lx('Благословение'))+' «'+BLESS[S.bl][0]+'»',BLESS[S.bl][1]);
   for(const k in BUFF)if(buff(k))row(I(BUFF[k][3]),k==='spd'?'#6fb4ff':'#ff9a5a',BUFF[k][1],Lt`${BUFF[k][2]} · ещё ${Math.ceil((S.bf[k]-Date.now())/1000)} с`);
+  for(const[id,col,ms]of techFx()){const t=TECH.find(x=>x.id===id);row(I(t.ic),col,t.n,Lt`${t.d} · ещё ${Math.ceil(ms/1000)} с`)}
   if(inRaid()&&S.relics){const cnt={};S.relics.forEach(id=>cnt[id]=(cnt[id]||0)+1);for(const id in cnt){const r=RELICS[RID(id)];row(`<canvas class="rli" width="56" height="56" data-rl="${id}"></canvas>`,r[5],r[1]+(cnt[id]>1?' ×'+cnt[id]:''),r[4]+Lx(' · до конца вылазки'))}}
   Object.keys(SETS).forEach(sf=>{const c=setCnt(+sf);if(c>=2)row(I('armor'),'#5fd38a',Lt`Сет «${SETS[sf].n}» ${c}/5`,SETS[sf].b.filter(([n])=>c>=n).map(x=>x[2]).join('; '))});
   (h.perks||[]).forEach(id=>{const p=PERKS.find(x=>x[0]===id);if(p)row(I('star'),'#e8dccb',Lx('Талант «')+p[1]+'»',p[2])});
   return rows.length?Lt`<h2 style="margin-top:12px">Действует сейчас</h2>${rows.join('')}`:''}
 let fxSig='';
 function fxBar(){const B=$('#fxbar');if(!B)return;const rd=inRaid();const cnt={};if(rd&&S.relics)S.relics.forEach(id=>cnt[id]=(cnt[id]||0)+1);
-  const sig=rd?JSON.stringify([cnt,S.bl||'']):'';if(sig===fxSig)return;const old=fxSig;fxSig=sig;
-  const ids=Object.keys(cnt);if(!rd||(!ids.length&&!S.bl)){B.hidden=true;B.innerHTML='';return}
+  const tf=techFx();for(const k in BUFF)if(rd&&buff(k))tf.push(['b:'+k,k==='spd'?'#6fb4ff':'#ff9a5a',S.bf[k]-Date.now()]);const sig=rd?JSON.stringify([cnt,S.bl||'',tf.map(x=>x[0]+(x[2]<800?'!':''))]):'';if(sig===fxSig)return;const old=fxSig;fxSig=sig;
+  const ids=Object.keys(cnt);if(!rd||(!ids.length&&!S.bl&&!tf.length)){B.hidden=true;B.innerHTML='';return}
   let oc={};try{oc=old?JSON.parse(old)[0]:{}}catch(e){}
-  B.innerHTML=(S.bl?`<span class="fi" style="color:${S.bl==='weak'?'#ff7a70':'#ffd36a'}">${I(S.bl==='weak'?'skull':'flame')}</span>`:'')+ids.map(id=>`<span class="fi${(oc[id]||0)<cnt[id]&&old?' new':''}"><canvas width="60" height="60" data-rl="${id}"></canvas>${cnt[id]>1?`<b>×${cnt[id]}</b>`:''}</span>`).join('');
+  B.innerHTML=(S.bl?`<span class="fi" style="color:${S.bl==='weak'?'#ff7a70':'#ffd36a'}">${I(S.bl==='weak'?'skull':'flame')}</span>`:'')+tf.map(([id,col,ms])=>`<span class="fi tk${ms<800?' end':''}" style="color:${col}">${I(id.startsWith('b:')?BUFF[id.slice(2)][3]:TECH.find(x=>x.id===id).ic)}</span>`).join('')+ids.map(id=>`<span class="fi${(oc[id]||0)<cnt[id]&&old?' new':''}"><canvas width="60" height="60" data-rl="${id}"></canvas>${cnt[id]>1?`<b>×${cnt[id]}</b>`:''}</span>`).join('');
   B.hidden=false;B.setAttribute('aria-label',Lx('Действует сейчас'));drawRelicIcons(B)}
 $('#fxbar').onclick=()=>{if(busy())return;const html=activeFx();dialog(Lx('Действует сейчас'),html.replace(/<h2[^>]*>.*?<\/h2>/,''),[[Lx('Понятно')]]);drawRelicIcons($('#dB'))};
 function drawRelicIcons(root){root.querySelectorAll('canvas[data-rl]').forEach(cv=>{const c=cv.getContext('2d');c.setTransform(cv.width/100,0,0,cv.height/100,0,0);relicDraw(c,cv.dataset.rl)})}

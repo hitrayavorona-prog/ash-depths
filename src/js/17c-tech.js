@@ -22,7 +22,9 @@ function mxUpTxt(k,l0,l1){const d=MAST.find(x=>x[0]===k);let t=Lt` Владен�
 function mxPassive(o,s){if(s.miss||o.m.hp<=0)return;const wk=wKind(),now=performance.now();
   if(wk==='axe'&&!o.m.bl&&Math.random()<mRank('axe')*.08){o.m.bl={left:3,d:Math.max(2,Math.round(power()*.3)),next:now+1000};FX.push({k:'mtxt',o,t:Lx('кровотечение'),col:'#e2483f',t0:now+120,up:.35})}
   if(wk==='mace'&&!(o.m.stunT>now)&&Math.random()<mRank('mace')*.06){const c=mfCell(o);if(c>=0)stunMon(c,o,1500)}}
-let tkGuard=0,tkParry=0,tkWall=0;
+var tkGuard=0,tkParry=0,tkWall=0; // var: панель «Действует сейчас» читает их и до загрузки этого файла
+// действующие сейчас приёмы на время: [id, цвет, сколько мс осталось]
+function techFx(){const now=performance.now(),L=[];if(!inRaid())return L;for(const[id,t,c]of [['guard',tkGuard,'#ffe29a'],['wall',tkWall,'#9cc2f0'],['parry',tkParry,'#ffe066']])if(now<t)L.push([id,c,t-now]);return L}
 const techOpen=t=>t.w==='shield'?!!H_().shield&&mLvl('shield')>=t.lv:wKind()===t.w&&mLvl(t.w)>=t.lv;
 const techList=()=>TECH.filter(techOpen);
 const techCd=id=>Math.max(0,(((S.tcd||{})[id]||0)-Date.now())/1000);

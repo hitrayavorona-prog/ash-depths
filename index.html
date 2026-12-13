@@ -46,6 +46,7 @@ h1 .plogo{height:28px;width:auto}
 #fxbar[hidden]{display:none}
 #fxbar .fi{position:relative;width:30px;height:30px;display:flex;align-items:center;justify-content:center}#fxbar .fi canvas{width:30px;height:30px}#fxbar .fi .i{width:22px;height:22px}
 #fxbar .fi b{position:absolute;right:-3px;bottom:-4px;font:700 11px 'Alegreya Sans',sans-serif;color:#fff;text-shadow:0 0 3px #000,0 0 3px #000}
+#fxbar .fi.tk{animation:fxtk .7s ease-in-out infinite alternate}#fxbar .fi.tk.end{animation-duration:.18s}@keyframes fxtk{0%{opacity:1;filter:drop-shadow(0 0 4px currentColor)}100%{opacity:.35;filter:none}}
 #fxbar .fi.new{animation:fxnew 1.2s ease-out 2}@keyframes fxnew{0%{transform:scale(1.6);filter:brightness(2)}100%{transform:scale(1);filter:none}}
 #joy{position:absolute;z-index:3;width:84px;height:84px;margin:-42px 0 0 -42px;border-radius:50%;border:2px solid rgba(255,220,170,.35);background:rgba(255,220,170,.06);pointer-events:none}
 #joy i{position:absolute;left:27px;top:27px;width:30px;height:30px;border-radius:50%;background:rgba(255,220,170,.45);box-shadow:0 0 12px rgba(255,180,90,.5)}
@@ -1324,16 +1325,17 @@ function relicMenu(n){const o=S.obj[n];if(!o)return;const r=RELICS[RID(o.id)],ha
 function activeFx(){const h=H_(),rows=[];const row=(ic,col,n,d)=>rows.push(`<div class="fxr"><span style="color:${col}">${ic}</span><div><b style="color:${col}">${n}</b><small>${d}</small></div></div>`);
   if(inRaid()&&S.bl)row(I(S.bl==='weak'?'skull':'flame'),S.bl==='weak'?'#ff7a70':'#ffd36a',(S.bl==='weak'?Lx('Проклятие'):Lx('Благословение'))+' «'+BLESS[S.bl][0]+'»',BLESS[S.bl][1]);
   for(const k in BUFF)if(buff(k))row(I(BUFF[k][3]),k==='spd'?'#6fb4ff':'#ff9a5a',BUFF[k][1],Lt`${BUFF[k][2]} · ещё ${Math.ceil((S.bf[k]-Date.now())/1000)} с`);
+  for(const[id,col,ms]of techFx()){const t=TECH.find(x=>x.id===id);row(I(t.ic),col,t.n,Lt`${t.d} · ещё ${Math.ceil(ms/1000)} с`)}
   if(inRaid()&&S.relics){const cnt={};S.relics.forEach(id=>cnt[id]=(cnt[id]||0)+1);for(const id in cnt){const r=RELICS[RID(id)];row(`<canvas class="rli" width="56" height="56" data-rl="${id}"></canvas>`,r[5],r[1]+(cnt[id]>1?' ×'+cnt[id]:''),r[4]+Lx(' · до конца вылазки'))}}
   Object.keys(SETS).forEach(sf=>{const c=setCnt(+sf);if(c>=2)row(I('armor'),'#5fd38a',Lt`Сет «${SETS[sf].n}» ${c}/5`,SETS[sf].b.filter(([n])=>c>=n).map(x=>x[2]).join('; '))});
   (h.perks||[]).forEach(id=>{const p=PERKS.find(x=>x[0]===id);if(p)row(I('star'),'#e8dccb',Lx('Талант «')+p[1]+'»',p[2])});
   return rows.length?Lt`<h2 style="margin-top:12px">Действует сейчас</h2>${rows.join('')}`:''}
 let fxSig='';
 function fxBar(){const B=$('#fxbar');if(!B)return;const rd=inRaid();const cnt={};if(rd&&S.relics)S.relics.forEach(id=>cnt[id]=(cnt[id]||0)+1);
-  const sig=rd?JSON.stringify([cnt,S.bl||'']):'';if(sig===fxSig)return;const old=fxSig;fxSig=sig;
-  const ids=Object.keys(cnt);if(!rd||(!ids.length&&!S.bl)){B.hidden=true;B.innerHTML='';return}
+  const tf=techFx();for(const k in BUFF)if(rd&&buff(k))tf.push(['b:'+k,k==='spd'?'#6fb4ff':'#ff9a5a',S.bf[k]-Date.now()]);const sig=rd?JSON.stringify([cnt,S.bl||'',tf.map(x=>x[0]+(x[2]<800?'!':''))]):'';if(sig===fxSig)return;const old=fxSig;fxSig=sig;
+  const ids=Object.keys(cnt);if(!rd||(!ids.length&&!S.bl&&!tf.length)){B.hidden=true;B.innerHTML='';return}
   let oc={};try{oc=old?JSON.parse(old)[0]:{}}catch(e){}
-  B.innerHTML=(S.bl?`<span class="fi" style="color:${S.bl==='weak'?'#ff7a70':'#ffd36a'}">${I(S.bl==='weak'?'skull':'flame')}</span>`:'')+ids.map(id=>`<span class="fi${(oc[id]||0)<cnt[id]&&old?' new':''}"><canvas width="60" height="60" data-rl="${id}"></canvas>${cnt[id]>1?`<b>×${cnt[id]}</b>`:''}</span>`).join('');
+  B.innerHTML=(S.bl?`<span class="fi" style="color:${S.bl==='weak'?'#ff7a70':'#ffd36a'}">${I(S.bl==='weak'?'skull':'flame')}</span>`:'')+tf.map(([id,col,ms])=>`<span class="fi tk${ms<800?' end':''}" style="color:${col}">${I(id.startsWith('b:')?BUFF[id.slice(2)][3]:TECH.find(x=>x.id===id).ic)}</span>`).join('')+ids.map(id=>`<span class="fi${(oc[id]||0)<cnt[id]&&old?' new':''}"><canvas width="60" height="60" data-rl="${id}"></canvas>${cnt[id]>1?`<b>×${cnt[id]}</b>`:''}</span>`).join('');
   B.hidden=false;B.setAttribute('aria-label',Lx('Действует сейчас'));drawRelicIcons(B)}
 $('#fxbar').onclick=()=>{if(busy())return;const html=activeFx();dialog(Lx('Действует сейчас'),html.replace(/<h2[^>]*>.*?<\/h2>/,''),[[Lx('Понятно')]]);drawRelicIcons($('#dB'))};
 function drawRelicIcons(root){root.querySelectorAll('canvas[data-rl]').forEach(cv=>{const c=cv.getContext('2d');c.setTransform(cv.width/100,0,0,cv.height/100,0,0);relicDraw(c,cv.dataset.rl)})}
@@ -2912,7 +2914,7 @@ function frame(ts){
   if(!inRaid()&&S)drawCamp(ts);
   if(inRaid()&&view.clientWidth){
     const w=view.clientWidth,h=view.clientHeight;
-    if(!(performance.now()<mfStop)){moveHero(dt);chaseMove(dt);retMove(dt);mapFightTick();if(!busy())susTick(performance.now())}ax=S.hx-.5;ay=S.hy-.5;
+    if(!(performance.now()<mfStop)){moveHero(dt);chaseMove(dt);retMove(dt);mapFightTick();if(!busy())susTick(performance.now())}fxBar();ax=S.hx-.5;ay=S.hy-.5;
     let tx=(ax+.5)*CS-w/2,ty=(ay+.5)*CS-h/2;
     const mw=W*CS,mh=H*CS;
     // камера всегда держит героя в центре (как в долине); за краем карты — темнота
@@ -3408,7 +3410,9 @@ function mxUpTxt(k,l0,l1){const d=MAST.find(x=>x[0]===k);let t=Lt` Владен�
 function mxPassive(o,s){if(s.miss||o.m.hp<=0)return;const wk=wKind(),now=performance.now();
   if(wk==='axe'&&!o.m.bl&&Math.random()<mRank('axe')*.08){o.m.bl={left:3,d:Math.max(2,Math.round(power()*.3)),next:now+1000};FX.push({k:'mtxt',o,t:Lx('кровотечение'),col:'#e2483f',t0:now+120,up:.35})}
   if(wk==='mace'&&!(o.m.stunT>now)&&Math.random()<mRank('mace')*.06){const c=mfCell(o);if(c>=0)stunMon(c,o,1500)}}
-let tkGuard=0,tkParry=0,tkWall=0;
+var tkGuard=0,tkParry=0,tkWall=0; // var: панель «Действует сейчас» читает их и до загрузки этого файла
+// действующие сейчас приёмы на время: [id, цвет, сколько мс осталось]
+function techFx(){const now=performance.now(),L=[];if(!inRaid())return L;for(const[id,t,c]of [['guard',tkGuard,'#ffe29a'],['wall',tkWall,'#9cc2f0'],['parry',tkParry,'#ffe066']])if(now<t)L.push([id,c,t-now]);return L}
 const techOpen=t=>t.w==='shield'?!!H_().shield&&mLvl('shield')>=t.lv:wKind()===t.w&&mLvl(t.w)>=t.lv;
 const techList=()=>TECH.filter(techOpen);
 const techCd=id=>Math.max(0,(((S.tcd||{})[id]||0)-Date.now())/1000);

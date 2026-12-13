@@ -416,7 +416,7 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       const hp0=h.hp;h0=a.m.hp;techUse('parry');a.m.mn=5;a.m.mx=5;mfEnemyHit(free[0],a);out.parry=[h.hp===hp0,a.m.hp<h0];
       // «Стена»: полный блок; «Оборона»: урон −70%
       techUse('wall');mfEnemyHit(free[0],a);out.wall=h.hp===hp0;
-      techUse('guard');out.guard=A.techGuard();
+      techUse('guard');out.guard=A.techGuard();await zz(100);out.fxOn=!!document.querySelector('#fxbar .fi.tk')&&/Оборона/.test(activeFx());
       // «Вихрь»: бьёт и второго врага рядом
       const b=put(free[1],mk('skel'));await zz(1300);const ha=a.m.hp,hb=b.m.hp;techUse('whirl');out.whirl=[a.m.hp<ha,b.m.hp<hb];
       // «Толчок»: враг отлетает на клетку от героя
@@ -425,7 +425,7 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       h.weapon=A.makeItem('w',1,0,1);lv('axe',25);const c=put(free[0],mk('skel',{def:30}));mfTgt=c.m;await zz(1300);
       h0=c.m.hp;mfHit(c,false);const armd=h0-c.m.hp;await zz(1300);techUse('rend');out.rend=!!c.m.bl;const hb2=c.m.hp;await zz(1250);out.bleed=c.m.hp<hb2;
       await zz(300);techUse('sunder');out.sund=c.m.sund>performance.now();await zz(1300);h0=c.m.hp;mfHit(c,false);out.sundD=(h0-c.m.hp)>armd*1.5;
-      c.m.hp=1000;await zz(1300);h0=c.m.hp;techUse('exec');const ed=h0-c.m.hp;out.exec=ed>armd*2;S.obj[free[0]]=null;
+      c.m.hp=1000;await zz(1300);out.fxOff=!document.querySelector('#fxbar .fi.tk')&&!/Оборона/.test(activeFx());h0=c.m.hp;techUse('exec');const ed=h0-c.m.hp;out.exec=ed>armd*2;S.obj[free[0]]=null;
       // булава: «Оглушение» — враг не бьёт; «Сокрушение» — сквозь броню
       h.weapon=A.makeItem('w',1,0,2);lv('mace',25);const d=put(free[0],mk('skel',{def:30}));mfTgt=d.m;await zz(1500);
       h0=d.m.hp;mfHit(d,false);const md=h0-d.m.hp;await zz(1500);techUse('stun');out.stun=d.m.stunT>performance.now()+1500;
@@ -444,7 +444,8 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     ok(r.whirl[0]&&r.whirl[1]&&r.bash,'«Вихрь» бьёт всех рядом, «Толчок» отбрасывает врага');
     ok(r.rend&&r.bleed&&r.sund&&r.sundD&&r.exec,'топор: кровотечение, раскол брони, казнь');
     ok(r.stun&&r.crush,'булава: оглушение, сокрушение сквозь броню');
-    ok(r.arena,'Арена: раздел «Владение» с уровнем оружия');await done(p,'владение и приёмы')}
+    ok(r.arena,'Арена: раздел «Владение» с уровнем оружия');
+    ok(r.fxOn&&r.fxOff,'приёмы на время видны в «Действует сейчас» (значок мигает) и пропадают по окончании');await done(p,'владение и приёмы')}
 
   // 31. Бой на карте («тап»): удар не чаще скорости оружия; далёкий враг — герой идёт к нему; смерть на карте ведёт домой
   {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const S=__ash.S();startRaid();S.dun='crypt';enterFloor(2);const [W,H]=__ash.WH();['load','dlg'].forEach(i=>document.getElementById(i).hidden=true);
