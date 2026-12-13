@@ -49,8 +49,8 @@ function sideHits(){
 function strike(mult,label,m=F.m){
   if(Math.random()<.04)return{t:Lt`<span class="blk">${label}: враг увернулся.</span>`,pop:[Lx('уклон'),'k'],miss:1};
   if(has('berserk'))mult*=1+.5*Math.max(0,1-H_().hp/maxHp());
-  if(buff('mgt'))mult*=1.35;mult*=1+SP('dmg');if(S.bl==='might')mult*=1.2;else if(S.bl==='weak')mult*=.8;
-  const cr=Math.random()<crit();let d=R(atkMin(),atkMax())*mult*(1-redM(m.def*4));if(cr)d*=1.75;d=Math.max(1,Math.round(d));
+  if(buff('mgt'))mult*=1.35;{const wk=wKind();if(wk)mult*=1+.01*mLvl(wk)}mult*=1+SP('dmg');if(S.bl==='might')mult*=1.2;else if(S.bl==='weak')mult*=.8;
+  const cr=Math.random()<crit();let d=R(atkMin(),atkMax())*mult*(1-redM((m.crush||(m.sund&&m.sund>performance.now())?0:m.def)*4));if(cr)d*=1.75;d=Math.max(1,Math.round(d));
   m.hp-=d;const ls=SP('ls'),hl=ls?Math.max(1,Math.round(d*ls)):0;if(hl)H_().hp=Math.min(maxHp(),H_().hp+hl);
   return{t:Lt`<span class="hit">${label}: −${d} врагу${cr?Lx(', критический удар'):''}${hl?Lt`, +${hl} тебе`:''}.</span>`,pop:['−'+d,cr?'c':''],d,cr};
 }
@@ -93,8 +93,8 @@ function round(kind){
   lines+=s.t;pop('#sE',...s.pop);fLock=performance.now()+700;fxCls('#pH','lunge');
   if(s.miss)xfx('E','whoosh',140);else{fxCls('#pE','hitF',140);xfx('E','slash',110,{big:kind==='power'});if(s.cr){xfx('E','slash2',230);xfx('E','sparks',190);pop('#sE',Lx('крит!'),'cl');fxCls('#fight .card','crit',140);try{navigator.vibrate&&navigator.vibrate(40)}catch(e){}}}
   if(s.d&&m.hp>0){const wk=wKind();
-    if(wk==='axe'&&!F.bleed&&Math.random()<mRank('axe')*.06){F.bleed={n:3,d:Math.max(2,Math.round(power()*.3))};lines+=Lx('<span class="hit">Топор рассекает плоть: кровотечение.</span>')}
-    if(wk==='mace'&&Math.random()<mRank('mace')*.05){F.stun=1;lines+=Lx('<span class="hit">Булава оглушает врага!</span>');pop('#sE',Lx('оглушён'),'s');xfx('E','sparks',320)}}
+    if(wk==='axe'&&!F.bleed&&Math.random()<mRank('axe')*.08){F.bleed={n:3,d:Math.max(2,Math.round(power()*.3))};lines+=Lx('<span class="hit">Топор рассекает плоть: кровотечение.</span>')}
+    if(wk==='mace'&&Math.random()<mRank('mace')*.06){F.stun=1;lines+=Lx('<span class="hit">Булава оглушает врага!</span>');pop('#sE',Lx('оглушён'),'s');xfx('E','sparks',320)}}
   if(F.bleed&&m.hp>0&&kind!=='bleed'){m.hp-=F.bleed.d;{const bd=F.bleed.d;setTimeout(()=>{if(F)pop0('#sE','−'+bd,'bl')},380)}xfx('E','drops',340);lines+=Lt`<span class="hit">Кровотечение: −${F.bleed.d}.</span>`;if(--F.bleed.n<=0)F.bleed=null}
   if(m.hp<=0){entry(Lx('Раунд ')+F.r,lines);dissolve($('#pE'));return win()}
   F.vd=640;const eh=enemyHits();F.vd=0;entry(Lx('Раунд ')+F.r,lines+eh);after();
@@ -111,7 +111,7 @@ function deathFx(d,t0){const r=(a,b)=>a+Math.random()*(b-a),k=DKIND(d.id),f={k:'
 let upPending=false;
 function win(){
   const h=H_(),m=F.m,triv=!m.boss&&danger(m,true).q>=TRIV;if(triv){m.xp=Math.max(1,Math.round(m.xp*.2));m.gold=Math.max(1,Math.round(m.gold*.3))}m.gold=gm(m.gold);h.xp+=m.xp;S.bag.gold+=m.gold;h.kills++;if(S.rs){S.rs.k++;S.rs.xp+=m.xp}
-  let mup='';{const M=h.mast||(h.mast={}),gain=k=>{const r0=mRank(k);M[k]=(M[k]||0)+1;const r1=mRank(k);if(r1>r0){const d=MAST.find(x=>x[0]===k);mup+=Lt` Мастерство «${d[1]}»: ступень ${r1}!`}};const wk=wKind();if(!triv){if(wk)gain(wk);if(h.shield)gain('shield')}}
+  let mup='';{const X=h.mx||(h.mx={}),g=mxGainOf(m,triv),gain=k=>{const l0=mLvl(k);X[k]=(X[k]||0)+g;const l1=mLvl(k);if(l1>l0)mup+=mxUpTxt(k,l0,l1)};const wk=wKind();if(g){if(wk)gain(wk);if(h.shield)gain('shield')}if(mup&&MF())setTimeout(()=>say(mup.trim()),0)}
   DEATHQ.push({n:F.n,id:m.id,v:monV(m),deep:m.deep,boss:m.boss});S.obj[F.n]=null;
   const q=F.queue.filter(n=>S.obj[n]&&S.obj[n].k==='mon');
   oqKill(m,triv);let drop='',chestDrop=false;if(m.boss){S.sealed=false;const o=S.home,gf=S.floor+1,bk=S.dun||S.biome;o.bg=o.bg||{};const GL=o.bg[bk]=o.bg[bk]||[];if(!GL.includes(gf)){GL.push(gf);drop+=Lt` Открыты врата: у входа в это подземелье теперь можно сразу спуститься на ${gf}-й этаж!`}drop=Lx(' Печать с лестницы снята!')+drop+Lx(' Трофей: ')+dropG(S.floor>=10&&Math.random()<.15?3:2,F.n)}else if(m.elite)drop=Lx(' Трофей: ')+dropG(S.floor>=3&&Math.random()<.1?2:1,F.n);if(m.deep)drop+=Lx(' Трофей пришельца из глубин: ')+dropG(Math.random()<.12?2:1,F.n);
@@ -134,7 +134,7 @@ function win(){
   entry(Lx('Победа'),Lt`<span class="end">Враг «${m.name}» повержен: +${m.xp} опыта, +${m.gold} золота в рюкзак.${drop}${up?Lt` Новый уровень ${h.lvl}!`:''}</span>`);
   F.over=true;
   const fn=F.n;F.done=q.length?()=>{const log=F.log;closeFight();fight(q[0],q.slice(1),log)}:()=>{closeFight();
-    const lvlUp=()=>{upPending=false;const k=SKILLS.find(k=>k.lvl===h.lvl);dialog(Lx('Новый уровень!'),Lt`<p>Ты достиг уровня ${h.lvl}. Здоровье восстановлено, получено 3 очка характеристик.${k?Lt` Открыт приём «${k.name}»: ${k.info}.`:''}${perkUp?Lx(' <b style="color:var(--gold)">Доступен новый талант!</b>'):''}</p>`,[[Lx('Распределить'),sheet],...(perkUp?[[Lx('Выбрать талант'),perkDialog]]:[]),[Lx('Позже')]])};
+    const lvlUp=()=>{upPending=false;const k=!MF()&&SKILLS.find(k=>k.lvl===h.lvl);dialog(Lx('Новый уровень!'),Lt`<p>Ты достиг уровня ${h.lvl}. Здоровье восстановлено, получено 3 очка характеристик.${k?Lt` Открыт приём «${k.name}»: ${k.info}.`:''}${perkUp?Lx(' <b style="color:var(--gold)">Доступен новый талант!</b>'):''}</p>`,[[Lx('Распределить'),sheet],...(perkUp?[[Lx('Выбрать талант'),perkDialog]]:[]),[Lx('Позже')]])};
     if(m.boss){spot();const gf=S.floor+1;dialog(Lx('Страж повержен'),Lt`<p>Печать с лестницы снята. Врата открыты навсегда: у входа в это подземелье теперь можно сразу спуститься на ${gf}-й этаж.</p><p>Можно вернуться в убежище прямо сейчас — трофей Стража заберёшь с собой. Или спуститься глубже.</p>${up?Lt`<p style="color:var(--gold)">Новый уровень ${h.lvl}! Очки характеристик сохранятся — распределишь, когда захочешь.</p>`:''}`,
       [[Lx('В убежище'),()=>{upPending=false;flushPend();const bx=fn%W,by=(fn/W)|0;for(let i=0;i<W*H;i++){const o=S.obj[i];if(o&&o.k==='loot'&&Math.max(Math.abs(i%W-bx),Math.abs(((i/W)|0)-by))<=4){grantLoot(o.L);S.obj[i]=null}}extract()}],[Lx('Идти дальше'),()=>{if(upPending)lvlUp();else say(Lx('Лестница вниз открыта.'))}]]);return}
     if(upPending)lvlUp();

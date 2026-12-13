@@ -10,12 +10,20 @@ const red=a=>Math.min(.75,a/(a+25)),redM=a=>a/(a+15);
 const PERKS=[['night',Lx('Ночное зрение'),Lx('факел горит на 25% дольше')],['burglar',Lx('Взломщик'),Lx('зелёная зона на замке шире, отмычки ломаются вдвое реже')],['looter',Lx('Мародёр'),Lx('+40% золота с монстров, сундуков и находок')],['runner',Lx('Беглец'),Lx('+15% к шансу побега, погоня быстрее теряет след')],['berserk',Lx('Берсерк'),Lx('чем меньше здоровья, тем сильнее удар (до +50%)')],['tough',Lx('Закалка'),Lx('+15% к максимальному здоровью')],['alch',Lx('Алхимик'),Lx('зелья лечат 60% здоровья вместо 40%')],['brute',Lx('Громила'),Lx('взлом силой: +20% к шансу, вещи бьются реже')],['scout',Lx('Следопыт'),Lx('туман рассеивается на две клетки вокруг')]];
 const has=k=>!!(S&&S.hero&&(S.hero.perks||[]).includes(k));
 const gm=v=>Math.round(v*(has('looter')?1.4:1)*(1+RB('gold')));
-const MAST=[['sword',Lx('Меч'),Lx('крит'),Lx('+3% к шансу крита')],['axe',Lx('Топор'),Lx('кровотечение'),Lx('шанс кровотечения 6%')],['mace',Lx('Булава'),Lx('оглушение'),Lx('шанс оглушить 5%')],['shield',Lx('Щит'),Lx('блок'),Lx('+3% к блоку')]];
-const MSTEP=[5,15,35,70];
-const mRank=k=>{const x=(H_().mast||{})[k]||0;let r=0;for(const t of MSTEP)if(x>=t)r++;return r};
+const MAST=[['sword',Lx('Меч'),Lx('крит'),Lx('+4% к шансу крита')],['axe',Lx('Топор'),Lx('кровотечение'),Lx('шанс кровотечения 8%')],['mace',Lx('Булава'),Lx('оглушение'),Lx('шанс оглушить 6%')],['shield',Lx('Щит'),Lx('блок'),Lx('+4% к блоку')]];
+const MSTEP=[5,15,35,70]; // старые ступени (только для пересчёта сохранений)
+// владение: 30 уровней на вид оружия и щит. Опыт — за победы, по силе врага. +1% урона за уровень оружия;
+// постоянный бонус (крит / кровотечение / оглушение / блок) — на 10, 20 и 30 уровнях; приёмы — на 5, 15, 25.
+const MXN=l=>10+4*l,MXMAX=30;
+const mxTot=l=>{let s=0;for(let i=0;i<l;i++)s+=MXN(i);return s};
+const mLvl=k=>{let x=((H_().mx||{})[k])||0,l=0;while(l<MXMAX&&x>=MXN(l)){x-=MXN(l);l++}return l};
+const mXp=k=>{const l=mLvl(k);return l>=MXMAX?[1,1]:[(((H_().mx||{})[k])||0)-mxTot(l),MXN(l)]};
+const mRank=k=>{const l=mLvl(k);return l>=30?3:l>=20?2:l>=10?1:0};
+// опыт владения за победу: слабые (серая метка) — ничего, опасные — больше; элита ×2, Страж и легенда ×5
+const mxGainOf=(m,triv)=>{if(triv)return 0;const q=danger(m,true).q;let g=q>=3?2:q>=1.6?3:q>=1?5:8;if(m.elite)g*=2;if(m.boss||m.legend)g*=5;return g};
 const wKind=()=>{const w=H_().weapon;return w?['sword','axe','mace'][w.v||0]:null};
-const blk=()=>gsum('blk')+(H_().shield?SP('blk'):0)+(H_().shield?mRank('shield')*3:0);
-const crit=()=>Math.min(.5,.05+stA('agi')*.01+(wKind()==='sword'?mRank('sword')*.03:0));
+const blk=()=>gsum('blk')+(H_().shield?SP('blk'):0)+(H_().shield?mRank('shield')*4:0);
+const crit=()=>Math.min(.5,.05+stA('agi')*.01+(wKind()==='sword'?mRank('sword')*.04:0));
 const dodge=()=>Math.min(.3,.03+stA('agi')*.008);
 const need=l=>Math.round(18*l+4*l*l);
 const SKILLS=[
@@ -23,7 +31,7 @@ const SKILLS=[
   {id:'guard',name:Lx('Оборона'),lvl:4,cd:20,info:Lx('−70% урона по тебе, слабый удар')},
   {id:'bleed',name:Lx('Рваная рана'),lvl:6,cd:30,info:Lx('удар и кровотечение на 3 хода')}
 ];
-function newHero(){return{lvl:1,xp:0,str:5,agi:5,vit:5,pts:0,hp:0,potions:0,weapon:null,armor:null,shield:null,helmet:null,boots:null,kills:0,perks:[],perkPts:0,mast:{}}}
+function newHero(){return{lvl:1,xp:0,str:5,agi:5,vit:5,pts:0,hp:0,potions:0,weapon:null,armor:null,shield:null,helmet:null,boots:null,kills:0,perks:[],perkPts:0,mast:{},mx:{}}}
 const newHome=()=>({gold:20,food:3,potions:2,oil:2,picks:3,stash:[],raids:0,saved:0,lost:0,best:0});
 const inRaid=()=>S&&S.mode==='raid';
 const score=it=>(it.atk||0)*3+(it.arm||0)*2+(it.hp||0)/2+(it.blk||0)/2+(it.flee||0)/3;
@@ -33,6 +41,8 @@ const itemTxt=it=>[it.r>=2?baseName(it).toLowerCase():'',it.r?RAR[it.r].n:'',it.
 const better=(a,b)=>!b||score(a)>score(b);
 function migrate(h){
   if(h.str===undefined){Object.assign(h,{str:5,agi:5,vit:5,pts:(h.lvl-1)*3});delete h.baseHp;delete h.bMin;delete h.bMax}
+  // старое мастерство (число побед, 4 ступени) → уровни владения: ступень = 5 уровней, накопленное не пропадает
+  if(!h.mx){h.mx={};const M=h.mast||{};for(const[k]of MAST){const x=M[k]||0;let r=0;while(r<4&&x>=MSTEP[r])r++;const a=r?MSTEP[r-1]:0,b=MSTEP[r]||a,fr=r<4&&b>a?(x-a)/(b-a):0;h.mx[k]=mxTot(Math.min(20,r*5+Math.floor(fr*5)))}}
   return h;
 }
 

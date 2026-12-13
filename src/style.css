@@ -354,3 +354,9 @@ canvas.ic[data-ic]{cursor:pointer}
 #mg{position:fixed;z-index:47;background:rgba(10,8,12,.8)}#mg .card{text-align:center}#mg canvas{width:min(84vw,300px);height:min(67vw,240px);display:block;margin:6px auto 10px;border-radius:12px;touch-action:none}#mg #mgX{min-height:2.8em}
 #mg.ok h2{color:#9fe0a0}#mg.bad .card{animation:shk2 .45s}#mg.bad h2{color:#ff7a70}
 .fxr{display:flex;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}.fxr>span{width:30px;height:30px;flex:none;display:flex;align-items:center;justify-content:center}.fxr>span .i{width:22px;height:22px}.fxr small{display:block;color:var(--dim);font-size:12.5px}.fxr canvas.rli{width:30px;height:30px}
+
+#tkB button{position:absolute;z-index:3;width:54px;height:54px;min-height:0;padding:0;border:none;border-radius:50%;background:conic-gradient(#ffe29a var(--p,100%),rgba(255,226,154,.16) 0);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;color:#fff0e0;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;box-shadow:0 2px 8px rgba(0,0,0,.5)}
+#tkB button::before{content:'';position:absolute;inset:4px;border-radius:50%;background:radial-gradient(circle at 50% 35%,#4a3a5a,#1c1424);z-index:-1}
+#tkB button{isolation:isolate}#tkB .i{width:20px;height:20px}#tkB b{font-size:9px;line-height:1;max-width:48px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#tkB button.cd{opacity:.6}#tkB button:active{transform:scale(.92)}
+.tchs{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}.tch{font-size:12px;padding:1px 6px;border-radius:6px;background:#1a1620;color:var(--dim)}.tch.on{color:var(--gold,#e3b14c);background:#2a2214}.tch i{font-style:normal;opacity:.8}

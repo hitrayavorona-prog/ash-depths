@@ -135,6 +135,7 @@ cv.addEventListener('pointerup',e=>{const moved=drag&&drag.moved,held=drag?perfo
     if(pth){tpath=pth;tpath.t=0;tpath.goal=pth[pth.length-1]}else{const tried=new Set();if(goToward(n,tried))farGoal={n,mons:seenMons(),tried,legs:0};else say(Lx('Туда не пройти: путь туда ещё не разведан.'))}}});
 addEventListener('keydown',e=>{
   const d=KEYD[e.key];if(d){e.preventDefault();keys[e.key]=1}
+  if(/^[1-6]$/.test(e.key)&&typeof techList==='function'&&$('#dlg').hidden){const t=techList()[+e.key-1];if(t){e.preventDefault();techUse(t.id)}}
   if(e.key===' '&&!e.repeat&&typeof mfAtk==='function'&&!$('#atkB').hidden&&$('#dlg').hidden&&document.activeElement.tagName!=='BUTTON'){e.preventDefault();mfAtk()}
 });
 addEventListener('keyup',e=>{delete keys[e.key]});
