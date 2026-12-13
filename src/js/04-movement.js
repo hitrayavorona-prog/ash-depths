@@ -46,7 +46,7 @@ function spawnHorror(){
 function spot(){
   const msgs=[];
   for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){const X=S.px+i,Y=S.py+j;if(X<0||Y<0||X>=W||Y>=H)continue;const o=S.obj[Y*W+X];
-    if(o&&o.k==='trap'&&!o.found&&!o.chk){o.chk=1;if(Math.random()<.2+stA('agi')*.02+(has('scout')?.3:0)){o.found=1;msgs.push(Lt`Ты заметил ловушку: ${TRAPS[o.kind].n.toLowerCase()}. Обойди её или попробуй обезвредить.`)}}}
+    if(o&&o.k==='trap'&&!o.found&&!o.chk){o.chk=1;if(Math.random()<.2+stA('agi')*.02+(has('scout')?.3:0)){o.found=1;FX.push({k:'alert',n:Y*W+X,t0:performance.now()});if(typeof stopMove==='function')stopMove();msgs.push(Lt`Ты заметил ловушку: ${TRAPS[o.kind].n.toLowerCase()}. Обойди её или попробуй обезвредить.`)}}}
   for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){const X=S.px+i,Y=S.py+j;if(X<0||Y<0||X>=W||Y>=H)continue;const n=Y*W+X,o=S.obj[n];
     if(!o||o.k!=='mon'||o.m.spotted)continue;o.m.spotted=1;
     if(o.m.coward===undefined)o.m.coward=Math.random()<info(o.m).coward;
@@ -241,8 +241,8 @@ const TRAPMG={spikes:{g:Lx('Заклинить плиту'),d:Lx('Под пли�
 const trapDiff=()=>Math.max(0,Math.min(1.2,(S.floor-1)/8-(stA('agi')-5)*.03));
 const diffTxt=d=>d<.35?Lx('лёгкая'):d<.75?Lx('средняя'):Lx('трудная');
 function trapMenu(n){
-  const o=S.obj[n],T=TRAPS[o.kind],M=TRAPMG[o.kind],d=trapDiff();
-  dialog(Lt`Ловушка: ${T.n.toLowerCase()}`,Lt`<p>Ты заметил ловушку на этой клетке. Обойди её или обезвредь.</p><dl class="sheet"><dt>Как</dt><dd>${M.g.toLowerCase()}</dd><dt>Сложность</dt><dd>${diffTxt(d)}</dd><dt>Награда</dt><dd>${M.r}</dd><dt>Неудача</dt><dd>ловушка сработает</dd></dl>`,
+  const o=S.obj[n],T=TRAPS[o.kind],M=TRAPMG[o.kind],d=trapDiff();S.hx=S.px+.5;S.hy=S.py+.5;stopMove();
+  dialog(Lt`Ловушка: ${T.n.toLowerCase()}`,Lt`<p>Перед тобой ловушка — на клетке, куда ты шагнул. Обойди её или обезвредь.</p><dl class="sheet"><dt>Как</dt><dd>${M.g.toLowerCase()}</dd><dt>Сложность</dt><dd>${diffTxt(d)}</dd><dt>Награда</dt><dd>${M.r}</dd><dt>Неудача</dt><dd>ловушка сработает</dd></dl>`,
     [[Lx('Обезвредить'),()=>miniGame(o.kind,d,ok=>{if(S.obj[n]!==o)return;S.obj[n]=null;if(ok)trapReward(o.kind);else{say(Lx('Механизм щёлкает в руках…'));springTrap(o.kind)}})],[Lx('Обойти'),()=>say(Lx('Ты решил не рисковать.'))]]);
 }
 function trapReward(kind){const b=S.bag,f=S.floor;if(!b.mat)b.mat={};const add=(k,n)=>{b.mat[k]=(b.mat[k]||0)+n;floatTxt(`+${n} ${MATN[k][0].toLowerCase()}`,MATN[k][1])};

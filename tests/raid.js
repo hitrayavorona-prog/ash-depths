@@ -288,6 +288,13 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     ok(r.chasing,'бой на карте: враг после удара вступает в бой');
     ok(r.home,'бой на карте: гибель на карте заканчивает вылазку');await done(p,'бой на карте тап')}
 
+  // 32. Найденная ловушка: отметка «!» на её клетке, окно говорит, что ловушка впереди, герой стоит в центре своей клетки
+  {const p=await fresh();const r=await p.evaluate(()=>{const S=__ash.S();startRaid();S.dun='crypt';enterFloor(1);['load','dlg'].forEach(i=>document.getElementById(i).hidden=true);const [W]=__ash.WH();
+      const P=S.py*W+S.px,q=[P+1,P-1,P+W,P-W].find(q=>!S.t[q]&&!S.obj[q]);S.obj[q]={k:'trap',kind:'spikes'};const rnd=Math.random;Math.random=()=>0;spot();Math.random=rnd;
+      const found=S.obj[q].found===1,mark=__ash.FX().some(f=>f.k==='alert'&&f.n===q);S.hx=S.px+.95;trapMenu(q);
+      return {found,mark,centered:Math.abs(S.hx-(S.px+.5))<.01,text:/Перед тобой ловушка/.test(document.getElementById('dlg').textContent)}});
+    ok(r.found&&r.mark&&r.centered&&r.text,'ловушка: отметка на клетке, текст «впереди», герой не заходит на неё',JSON.stringify(r));await done(p,'найденная ловушка')}
+
   await b.close();
   console.log(fails?`\nПровалено проверок: ${fails}`:'\nВсе проверки вылазки пройдены');process.exit(fails?1:0);
 })();
