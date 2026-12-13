@@ -4,9 +4,13 @@ const SHOP=[['potion',Lx('Зелье лечения'),Lx('лечит 40% здо�
 const bl=k=>((S&&S.home&&S.home.bld)||{})[k]||0,potMax=()=>3+bl('pantry'),stashCap=()=>30+15*bl('store');
 const BLD=[['pantry',Lx('Кладовая'),'potion',1,n=>Lt`брать в вылазку до ${3+n} зелий`],['hearth',Lx('Очаг'),'flame',1.3,n=>Lt`лечение вне боя +${40*n}%, без еды выходишь с ${50+10*n}% здоровья`],['forge',Lx('Горн кузницы'),'burst',1.6,n=>Lt`шанс неудачи улучшения −${5*n}%`],['store',Lx('Склад'),'chest',.7,n=>Lt`мест на складе: ${30+15*n}`],['hall',Lx('Убранство зала'),'crown',1,n=>[Lx('простые деревянные рамки'),Lx('бронзовые рамки для голов'),Lx('серебряные рамки'),Lx('золотые рамки')][n]]];
 const bldCost=(k,n)=>{const b=BLD.find(x=>x[0]===k),base=[300,900,2500][n];return n>2?null:{g:Math.round(base*b[3]/50)*50,m:[{},{scale:6},{moon:3}][n]}};
-function mStock(){const o=S.home;if(o.mstock&&o.mraid===o.raids)return o.mstock;const f=Math.max(1,o.best||1),t=()=>Math.min(6,Math.floor((f-1)/2)+R(0,1)),ty=()=>pick(['w','w','a','a','h','s','b']);
-  o.mstock=[makeItem(ty(),t(),0),makeItem(ty(),t(),0),makeItem(ty(),t(),1),makeItem(ty(),t(),Math.random()<.2&&f>=3?2:1)];o.mraid=o.raids;return o.mstock}
-const buyVal=it=>itemVal(it)*3;
+// товар торговца: по рекорду глубины, но чуть слабее того, что лежит на рекордном этаже; лучшие вещи — из подземелья.
+// 3 обычные вещи и одна «особая»: редкая с шансом 45% (с рекорда 2+), эпическая 12% (с рекорда 4+).
+function mStock(){const o=S.home;if(o.mstock&&o.mraid===o.raids)return o.mstock;const f=Math.max(1,o.best||1),ty=()=>pick(['w','w','a','a','h','s','b']),
+    mk=r=>{const p=Math.max(0,Math.floor((f-2)/2)+R(0,1));return makeItem(ty(),Math.min(6,p),r,0,p)},x=Math.random(),sr=f>=4&&x<.12?2:f>=2&&x<.45?1:0;
+  o.mstock=[mk(0),mk(0),mk(0),mk(sr)];o.mraid=o.raids;return o.mstock}
+// цена покупки: обычная ×4 к цене продажи, редкая ×8, эпическая ×12 — хорошая вещь стоит пары удачных вылазок
+const buyVal=it=>itemVal(it)*[4,8,12,12][it.r||0];
 let tab='hub';
 const LOCS=[['shop',Lx('Торговец'),Lx('припасы и скупка')],['gear',Lx('Арсенал'),Lx('вещи и склад')],['smith',Lx('Кузница'),Lx('разбор и улучшение')],['arena',Lx('Арена'),Lx('характеристики и приёмы')],['build',Lx('Постройки'),Lx('улучшай убежище')],['trophy',Lx('Зал трофеев'),Lx('головы и бестиарий')],['log',Lx('Летопись'),Lx('твои вылазки')]];
 const PXIP={f:'#ffd04a',o:'#ff8a2a',O:'#c84a18',k:'#120d10',g:'#9a96a2',G:'#5e5a66',d:'#34303a',p:'#4a2596',P:'#8a5ce8',W:'#efe4ff',y:'#f2c444',Y:'#a87420',b:'#b47c42',B:'#74491f',n:'#3e2410',s:'#d4d8e0',S:'#858b97',t:'#4a4e58',r:'#c4402c',R:'#7a2216',c:'#eee2c8',C:'#a99b7f',e:'#e03030',w:'#ece2c8',x:'#a8987a',l:'#4a3a32',u:'#5aa8e8'};

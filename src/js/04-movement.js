@@ -97,13 +97,13 @@ function take(n,o){
   else if(o.k==='chest'){
     const r=Math.random(),L=[];
     if(r<.08){say(Lx('Сундук пуст. Кто-то побывал здесь раньше.'));chestFx(n,'chest',0);return}
-    else if(r<.34)L.push({t:'gold',v:gm(R(8,20)*S.floor)});
+    else if(r<.34)L.push({t:'gold',v:gm(R(14,28)*GF(S.floor))});
     else if(r<.48){const x=Math.random();L.push({t:x<.7?'potion':x<.85?'ps':'pm'})}
     else if(r<.6)L.push({t:'food',c:R(1,2)});
     else if(r<.72)L.push({t:'oil'});
     else if(r<.8)L.push({t:'picks',c:R(1,2)});
     else L.push({t:'gear',it:rollItem()});
-    if(Math.random()<.4)L.push({t:'gold',v:gm(R(3,9)*S.floor)});
+    if(Math.random()<.4)L.push({t:'gold',v:gm(R(5,12)*GF(S.floor))});
     chestFx(n,'chest',0);spill(n,L);say(Lt`Сундук открыт! Добыча высыпалась рядом: ${L.map(lootName).join(', ')}. Нажми на предмет, чтобы рассмотреть.`);
   }
 }
@@ -118,7 +118,7 @@ function lockMenu(n){
 }
 function lockLoot(n,tier,broken){
   const o=S.obj[n],b=S.bag,h=H_();S.obj[n]=null;
-  const L=[{t:'gold',v:gm(R(12,24)*S.floor*(1+tier*.5))}];
+  const L=[{t:'gold',v:gm(R(20,36)*GF(S.floor)*(1+tier*.5))}];
   if(!broken)L.push({t:'gear',it:rollItem(undefined,2+tier*.5,.25)});
   if(!broken&&Math.random()<.35)L.push({t:Math.random()<.5?'potion':'oil'});
   if(!broken&&Math.random()<.25)L.push({t:Math.random()<.5?'ps':'pm'});
@@ -247,6 +247,6 @@ function trapMenu(n){
   $('#dlg').classList.add('low');const tc=$('#trc');if(tc)tc.getContext('2d').drawImage(sprite('trap',ov(o),96),0,0,192,192);
 }
 function trapReward(kind){const b=S.bag,f=S.floor;if(!b.mat)b.mat={};const add=(k,n)=>{b.mat[k]=(b.mat[k]||0)+n;floatTxt(`+${n} ${MATN[k][0].toLowerCase()}`,MATN[k][1])};
-  const v=gm(R(3,7)*f*(kind==='darts'?1.6:1));b.gold+=v;floatTxt(Lt`+${v} золота`,'#ffd36a');
+  const v=gm(R(6,12)*GF(f)*(kind==='darts'?1.6:1));b.gold+=v;floatTxt(Lt`+${v} золота`,'#ffd36a');
   if(kind==='spikes')add('scale',R(1,2));if(kind==='rocks'){add('scale',1);if(Math.random()<.25)add('moon',1)}
   say(kind==='darts'?Lt`Ловушка обезврежена! В рюкзак: ${v} золота.`:Lt`Ловушка обезврежена! В рюкзак: ${v} золота и материалы. Материалы останутся твоими, если донесёшь их до выхода.`);hud();save()}

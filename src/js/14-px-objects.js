@@ -84,7 +84,7 @@ const PXO={
   oil(g){g.r(10,5,5,2,'#3a2a1a');g.r(11,7,3,3,'#6a4a2a');g.e(12.5,15,5,6,'#b0601a');g.e(12,14.5,4,5,'#e89a3a');g.e(11,13,2,2.5,'#ffcf6a');g.p(10,12,'#fff0c0');g.r(8,16,9,1,'#8a4a14');return{sh:[12.5,21.5,6,1.5]}}
 };
 for(const id in PXO)ART[id]=(c,v)=>pxObj(c,id,v);
-const ov=o=>o.k==='den'?Math.max(0,ORDER.indexOf(o.b))+(o.sealed?4:0):o.k==='relic'?Math.max(0,RID(o.id)):o.k==='lchest'?o.tier:o.k==='brazier'||o.k==='altar'?(o.used?1:0):o.k==='chest'?(o.mimic?1:0):o.k==='gold'?(o.v<(S.floor||1)*6?0:o.v<(S.floor||1)*9?1:2):o.k==='trap'?['spikes','darts','rocks'].indexOf(o.kind):0;
+const ov=o=>o.k==='den'?Math.max(0,ORDER.indexOf(o.b))+(o.sealed?4:0):o.k==='relic'?Math.max(0,RID(o.id)):o.k==='lchest'?o.tier:o.k==='brazier'||o.k==='altar'?(o.used?1:0):o.k==='chest'?(o.mimic?1:0):o.k==='gold'?(o.v<GF(S.floor||1)*20?0:o.v<GF(S.floor||1)*26?1:2):o.k==='trap'?['spikes','darts','rocks'].indexOf(o.kind):0;
 // пиксельный штамп по строкам: символ → цвет из pal, '.' — пусто; u — размер пикселя на экране
 function pxStamp(c,rows,pal,x,y,u){for(let j=0;j<rows.length;j++){const r=rows[j];for(let i=0;i<r.length;i++){const k=pal[r[i]];if(k){c.fillStyle=k;c.fillRect(Math.round(x+i*u),Math.round(y+j*u),u,u)}}}}
 const PXU=()=>Math.max(2,Math.round(CS/18));

@@ -345,6 +345,20 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       const d=c.getImageData(Math.round(X*k),Math.round(Y*k),Math.round(CS*k),Math.round(CS*k)).data;let n=0;for(let i=0;i<d.length;i+=4)if(d[i]>150&&d[i+1]<90&&d[i+2]<80)n++;return n},q);
     ok(red>20,'ловушка: найденная видна на карте и в полутени, и после «Обойти»',`красных точек ${red}`);await done(p,'ловушка в полутени')}
 
+  // 33. Экономика: золота мало на 1–2 этажах, кучек меньше, но они весомее; рост с глубиной плавный; торговец по рекорду, синих мало, дорого
+  {const p=await fresh();const r=await p.evaluate(()=>{const S=__ash.S(),o=S.home;startRaid();S.dun='crypt';const fl={};
+      for(const f of [1,3,8]){let piles=0,np=0,mon=0,N=40;for(let k=0;k<N;k++){enterFloor(f);for(const x of S.obj){if(!x)continue;if(x.k==='gold'){piles+=x.v;np++}if(x.k==='mon')mon+=x.m.gold}}
+        fl[f]={np:np/N,pile:piles/np,tot:(piles+mon)/N}}
+      const sh={};for(const best of [1,3,8]){o.best=best;let nonC=0,maxNon=0,blue=0,cP=0,bP=0,cN=0,bN=0;for(let k=0;k<200;k++){o.raids=5000+k+best*1000;const st=mStock();const nc=st.filter(i=>i.r>0).length;maxNon=Math.max(maxNon,nc);nonC+=nc;
+          for(const it of st){if(it.r===0){cP+=__ash.buyVal(it);cN++}if(it.r===1){blue++;bP+=__ash.buyVal(it);bN++}}}
+        sh[best]={maxNon,blue:blue/200,c:cP/cN,b:bN?bP/bN:0}}
+      return {fl,sh,gf1:__ash.GF(1),gf3:__ash.GF(3)}});
+    const {fl,sh}=r;
+    ok(fl[1].np>=2&&fl[1].np<=3.5&&fl[1].pile>=12,'экономика: на этаже 2–3 кучки золота (в логове больше), на 1-м — по 12+ монет',JSON.stringify(fl[1]));
+    ok(fl[1].tot<130&&fl[3].tot<fl[8].tot&&fl[8].tot/fl[1].tot<20,'экономика: на 1-м этаже золота мало, рост с глубиной плавный',JSON.stringify(fl));
+    ok(sh[1].maxNon===0&&sh[3].maxNon<=1&&sh[3].blue>.3&&sh[3].blue<.6,'торговец: на 1-м рекорде без синих, дальше не больше одной особой вещи',JSON.stringify(sh));
+    ok(sh[3].b>=sh[3].c*2.5&&sh[8].c>sh[1].c,'торговец: синие заметно дороже, товар растёт с рекордом');await done(p,'экономика')}
+
   await b.close();
   console.log(fails?`\nПровалено проверок: ${fails}`:'\nВсе проверки вылазки пройдены');process.exit(fails?1:0);
 })();

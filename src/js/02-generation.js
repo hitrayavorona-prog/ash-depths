@@ -11,9 +11,11 @@ function bfs(t,s){
     for(const[dx,dy]of D4){const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=W||ny>=H)continue;const n=ny*W+nx;if(t[n]||d[n]>=0)continue;d[n]=d[c]+1;q.push(n)}}
   return d;
 }
+// золото по глубине: на 1–2 этажах мало, дальше растёт плавно (раньше — просто × номер этажа, и вместе с числом врагов выходило слишком круто)
+const GF=f=>.6+.45*(Math.max(1,f)-1);
 function mkMon(b,f){
   const k=1+.2*(f-1),kh=1+.3*(f-1),kd=1+.22*(f-1),hp=Math.round(b.hp*kh);
-  return{id:b.id,name:b.name,f,vs:R(0,999),hp,max:hp,min:Math.round(b.min*kd),mx:Math.round(b.max*kd),def:b.def+Math.floor((f-1)/3),xp:Math.round(b.xp*k),gold:R(b.gold[0],b.gold[1])*f};
+  return{id:b.id,name:b.name,f,vs:R(0,999),hp,max:hp,min:Math.round(b.min*kd),mx:Math.round(b.max*kd),def:b.def+Math.floor((f-1)/3),xp:Math.round(b.xp*k),gold:Math.round(R(b.gold[0],b.gold[1])*GF(f))};
 }
 function wanderer(f){
   const pool=MON.filter(m=>m.from<999&&m.from<=f+4&&m.id!=='bat'),deep=pool.filter(m=>m.from>f),b=pick(deep.length&&Math.random()<.7?deep:pool);
@@ -56,7 +58,7 @@ function gen(f,needOut){
   put(Math.max(3,Math.min(6+f,16)+(mood==='lair'?4:mood==='calm'?-3:0)),()=>({k:'mon',m:monster(f,mood==='lair')}));
   let deepN=0;{const far=free.filter(i=>d[i]>=8);if(Math.random()<(f<=3?.3:.22)+(mood==='lair'?.3:0)&&far.length){const c=pick(far);free.splice(free.indexOf(c),1);obj[c]={k:'mon',m:wanderer(f)};deepN=1}}
   if(f>=3&&f%5&&Math.random()<.1){const far=free.filter(i=>d[i]>=10);if(far.length){const c=pick(far);free.splice(free.indexOf(c),1);obj[c]={k:'mon',m:legend(f)}}}
-  if(mood==='lair')put(3,()=>({k:'gold',v:R(5,12)*f}));if(mood==='calm')put(2,()=>({k:'chest',mimic:f>=2&&Math.random()<.15}));
+  if(mood==='lair')put(3,()=>({k:'gold',v:Math.round(R(20,40)*GF(f))}));if(mood==='calm')put(2,()=>({k:'chest',mimic:f>=2&&Math.random()<.15}));
   put(R(2,3)+Math.floor(f/3),()=>({k:'trap',kind:pick(['spikes','darts','rocks'])}));
   if(Math.random()<.6)put(1,()=>({k:'altar'}));
   if(Math.random()<.45)put(1,()=>({k:'relic',id:pick(RELICS)[0]}));
@@ -64,7 +66,7 @@ function gen(f,needOut){
   put(R(2,3),()=>({k:'potion'}));
   put(R(2,3),()=>({k:'chest',mimic:f>=2&&Math.random()<.15}));
   put(f<3?1:R(1,2),()=>({k:'lchest',tier:lockTier(f)}));
-  put(R(3,5),()=>({k:'gold',v:R(3,9)*f}));
+  put(R(2,3),()=>({k:'gold',v:Math.round(R(16,30)*GF(f))}));
   put(R(1,3),()=>({k:'food'}));
   put(R(1,2),()=>({k:'oil'}));
   const dec=t.map(v=>!v&&Math.random()<.17?R(1,3):0);

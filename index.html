@@ -453,6 +453,7 @@ Object.assign(TH_DICT,{
 'Бой на карте: нажми на врага — он станет целью, герой подойдёт. Бей кнопкой «Удар», лови ритм: жми, когда кнопка вспыхнет золотом. Долгое нажатие на врага — оценить его.':'ต่อสู้บนแผนที่: แตะศัตรู — มันจะกลายเป็นเป้าหมาย ฮีโร่จะเดินเข้าไป โจมตีด้วยปุ่ม «โจมตี» จับจังหวะ: กดตอนที่ปุ่มเปล่งแสงสีทอง กดค้างที่ศัตรู — ประเมินศัตรู'
 });
 Object.assign(TH_DICT,{'Тест: сразу в подземелье':'ทดสอบ: ลงดันเจี้ยนทันที'});
+Object.assign(TH_DICT,{'Товар обновляется после каждой вылазки и зависит от твоего рекорда глубины. Лучшие вещи — только в подземелье.':'สินค้าจะเปลี่ยนหลังการออกสำรวจทุกครั้ง และขึ้นกับสถิติชั้นลึกที่สุดของคุณ ของดีที่สุดหาได้ในดันเจี้ยนเท่านั้น'});
 const Lx=s=>LANG==='th'&&typeof s==='string'&&TH_DICT[s]!=null?TH_DICT[s]:s;
 function Lt(q,...v){if(LANG==='th'){const k=q.map((s,i)=>i?'{'+(i-1)+'}'+s:s).join('');const r=TH_DICT[k];if(r!=null)return r.replace(/\{(\d+)\}/g,(m,i)=>v[+i])}let o=q[0];for(let i=0;i<v.length;i++)o+=v[i]+q[i+1];return o}
 </script>
@@ -619,9 +620,11 @@ function bfs(t,s){
     for(const[dx,dy]of D4){const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=W||ny>=H)continue;const n=ny*W+nx;if(t[n]||d[n]>=0)continue;d[n]=d[c]+1;q.push(n)}}
   return d;
 }
+// золото по глубине: на 1–2 этажах мало, дальше растёт плавно (раньше — просто × номер этажа, и вместе с числом врагов выходило слишком круто)
+const GF=f=>.6+.45*(Math.max(1,f)-1);
 function mkMon(b,f){
   const k=1+.2*(f-1),kh=1+.3*(f-1),kd=1+.22*(f-1),hp=Math.round(b.hp*kh);
-  return{id:b.id,name:b.name,f,vs:R(0,999),hp,max:hp,min:Math.round(b.min*kd),mx:Math.round(b.max*kd),def:b.def+Math.floor((f-1)/3),xp:Math.round(b.xp*k),gold:R(b.gold[0],b.gold[1])*f};
+  return{id:b.id,name:b.name,f,vs:R(0,999),hp,max:hp,min:Math.round(b.min*kd),mx:Math.round(b.max*kd),def:b.def+Math.floor((f-1)/3),xp:Math.round(b.xp*k),gold:Math.round(R(b.gold[0],b.gold[1])*GF(f))};
 }
 function wanderer(f){
   const pool=MON.filter(m=>m.from<999&&m.from<=f+4&&m.id!=='bat'),deep=pool.filter(m=>m.from>f),b=pick(deep.length&&Math.random()<.7?deep:pool);
@@ -664,7 +667,7 @@ function gen(f,needOut){
   put(Math.max(3,Math.min(6+f,16)+(mood==='lair'?4:mood==='calm'?-3:0)),()=>({k:'mon',m:monster(f,mood==='lair')}));
   let deepN=0;{const far=free.filter(i=>d[i]>=8);if(Math.random()<(f<=3?.3:.22)+(mood==='lair'?.3:0)&&far.length){const c=pick(far);free.splice(free.indexOf(c),1);obj[c]={k:'mon',m:wanderer(f)};deepN=1}}
   if(f>=3&&f%5&&Math.random()<.1){const far=free.filter(i=>d[i]>=10);if(far.length){const c=pick(far);free.splice(free.indexOf(c),1);obj[c]={k:'mon',m:legend(f)}}}
-  if(mood==='lair')put(3,()=>({k:'gold',v:R(5,12)*f}));if(mood==='calm')put(2,()=>({k:'chest',mimic:f>=2&&Math.random()<.15}));
+  if(mood==='lair')put(3,()=>({k:'gold',v:Math.round(R(20,40)*GF(f))}));if(mood==='calm')put(2,()=>({k:'chest',mimic:f>=2&&Math.random()<.15}));
   put(R(2,3)+Math.floor(f/3),()=>({k:'trap',kind:pick(['spikes','darts','rocks'])}));
   if(Math.random()<.6)put(1,()=>({k:'altar'}));
   if(Math.random()<.45)put(1,()=>({k:'relic',id:pick(RELICS)[0]}));
@@ -672,7 +675,7 @@ function gen(f,needOut){
   put(R(2,3),()=>({k:'potion'}));
   put(R(2,3),()=>({k:'chest',mimic:f>=2&&Math.random()<.15}));
   put(f<3?1:R(1,2),()=>({k:'lchest',tier:lockTier(f)}));
-  put(R(3,5),()=>({k:'gold',v:R(3,9)*f}));
+  put(R(2,3),()=>({k:'gold',v:Math.round(R(16,30)*GF(f))}));
   put(R(1,3),()=>({k:'food'}));
   put(R(1,2),()=>({k:'oil'}));
   const dec=t.map(v=>!v&&Math.random()<.17?R(1,3):0);
@@ -960,13 +963,13 @@ function take(n,o){
   else if(o.k==='chest'){
     const r=Math.random(),L=[];
     if(r<.08){say(Lx('Сундук пуст. Кто-то побывал здесь раньше.'));chestFx(n,'chest',0);return}
-    else if(r<.34)L.push({t:'gold',v:gm(R(8,20)*S.floor)});
+    else if(r<.34)L.push({t:'gold',v:gm(R(14,28)*GF(S.floor))});
     else if(r<.48){const x=Math.random();L.push({t:x<.7?'potion':x<.85?'ps':'pm'})}
     else if(r<.6)L.push({t:'food',c:R(1,2)});
     else if(r<.72)L.push({t:'oil'});
     else if(r<.8)L.push({t:'picks',c:R(1,2)});
     else L.push({t:'gear',it:rollItem()});
-    if(Math.random()<.4)L.push({t:'gold',v:gm(R(3,9)*S.floor)});
+    if(Math.random()<.4)L.push({t:'gold',v:gm(R(5,12)*GF(S.floor))});
     chestFx(n,'chest',0);spill(n,L);say(Lt`Сундук открыт! Добыча высыпалась рядом: ${L.map(lootName).join(', ')}. Нажми на предмет, чтобы рассмотреть.`);
   }
 }
@@ -981,7 +984,7 @@ function lockMenu(n){
 }
 function lockLoot(n,tier,broken){
   const o=S.obj[n],b=S.bag,h=H_();S.obj[n]=null;
-  const L=[{t:'gold',v:gm(R(12,24)*S.floor*(1+tier*.5))}];
+  const L=[{t:'gold',v:gm(R(20,36)*GF(S.floor)*(1+tier*.5))}];
   if(!broken)L.push({t:'gear',it:rollItem(undefined,2+tier*.5,.25)});
   if(!broken&&Math.random()<.35)L.push({t:Math.random()<.5?'potion':'oil'});
   if(!broken&&Math.random()<.25)L.push({t:Math.random()<.5?'ps':'pm'});
@@ -1110,7 +1113,7 @@ function trapMenu(n){
   $('#dlg').classList.add('low');const tc=$('#trc');if(tc)tc.getContext('2d').drawImage(sprite('trap',ov(o),96),0,0,192,192);
 }
 function trapReward(kind){const b=S.bag,f=S.floor;if(!b.mat)b.mat={};const add=(k,n)=>{b.mat[k]=(b.mat[k]||0)+n;floatTxt(`+${n} ${MATN[k][0].toLowerCase()}`,MATN[k][1])};
-  const v=gm(R(3,7)*f*(kind==='darts'?1.6:1));b.gold+=v;floatTxt(Lt`+${v} золота`,'#ffd36a');
+  const v=gm(R(6,12)*GF(f)*(kind==='darts'?1.6:1));b.gold+=v;floatTxt(Lt`+${v} золота`,'#ffd36a');
   if(kind==='spikes')add('scale',R(1,2));if(kind==='rocks'){add('scale',1);if(Math.random()<.25)add('moon',1)}
   say(kind==='darts'?Lt`Ловушка обезврежена! В рюкзак: ${v} золота.`:Lt`Ловушка обезврежена! В рюкзак: ${v} золота и материалы. Материалы останутся твоими, если донесёшь их до выхода.`);hud();save()}
 /* ---------- мини-игры ловушек ---------- */
@@ -1488,9 +1491,13 @@ const SHOP=[['potion',Lx('Зелье лечения'),Lx('лечит 40% здо�
 const bl=k=>((S&&S.home&&S.home.bld)||{})[k]||0,potMax=()=>3+bl('pantry'),stashCap=()=>30+15*bl('store');
 const BLD=[['pantry',Lx('Кладовая'),'potion',1,n=>Lt`брать в вылазку до ${3+n} зелий`],['hearth',Lx('Очаг'),'flame',1.3,n=>Lt`лечение вне боя +${40*n}%, без еды выходишь с ${50+10*n}% здоровья`],['forge',Lx('Горн кузницы'),'burst',1.6,n=>Lt`шанс неудачи улучшения −${5*n}%`],['store',Lx('Склад'),'chest',.7,n=>Lt`мест на складе: ${30+15*n}`],['hall',Lx('Убранство зала'),'crown',1,n=>[Lx('простые деревянные рамки'),Lx('бронзовые рамки для голов'),Lx('серебряные рамки'),Lx('золотые рамки')][n]]];
 const bldCost=(k,n)=>{const b=BLD.find(x=>x[0]===k),base=[300,900,2500][n];return n>2?null:{g:Math.round(base*b[3]/50)*50,m:[{},{scale:6},{moon:3}][n]}};
-function mStock(){const o=S.home;if(o.mstock&&o.mraid===o.raids)return o.mstock;const f=Math.max(1,o.best||1),t=()=>Math.min(6,Math.floor((f-1)/2)+R(0,1)),ty=()=>pick(['w','w','a','a','h','s','b']);
-  o.mstock=[makeItem(ty(),t(),0),makeItem(ty(),t(),0),makeItem(ty(),t(),1),makeItem(ty(),t(),Math.random()<.2&&f>=3?2:1)];o.mraid=o.raids;return o.mstock}
-const buyVal=it=>itemVal(it)*3;
+// товар торговца: по рекорду глубины, но чуть слабее того, что лежит на рекордном этаже; лучшие вещи — из подземелья.
+// 3 обычные вещи и одна «особая»: редкая с шансом 45% (с рекорда 2+), эпическая 12% (с рекорда 4+).
+function mStock(){const o=S.home;if(o.mstock&&o.mraid===o.raids)return o.mstock;const f=Math.max(1,o.best||1),ty=()=>pick(['w','w','a','a','h','s','b']),
+    mk=r=>{const p=Math.max(0,Math.floor((f-2)/2)+R(0,1));return makeItem(ty(),Math.min(6,p),r,0,p)},x=Math.random(),sr=f>=4&&x<.12?2:f>=2&&x<.45?1:0;
+  o.mstock=[mk(0),mk(0),mk(0),mk(sr)];o.mraid=o.raids;return o.mstock}
+// цена покупки: обычная ×4 к цене продажи, редкая ×8, эпическая ×12 — хорошая вещь стоит пары удачных вылазок
+const buyVal=it=>itemVal(it)*[4,8,12,12][it.r||0];
 let tab='hub';
 const LOCS=[['shop',Lx('Торговец'),Lx('припасы и скупка')],['gear',Lx('Арсенал'),Lx('вещи и склад')],['smith',Lx('Кузница'),Lx('разбор и улучшение')],['arena',Lx('Арена'),Lx('характеристики и приёмы')],['build',Lx('Постройки'),Lx('улучшай убежище')],['trophy',Lx('Зал трофеев'),Lx('головы и бестиарий')],['log',Lx('Летопись'),Lx('твои вылазки')]];
 const PXIP={f:'#ffd04a',o:'#ff8a2a',O:'#c84a18',k:'#120d10',g:'#9a96a2',G:'#5e5a66',d:'#34303a',p:'#4a2596',P:'#8a5ce8',W:'#efe4ff',y:'#f2c444',Y:'#a87420',b:'#b47c42',B:'#74491f',n:'#3e2410',s:'#d4d8e0',S:'#858b97',t:'#4a4e58',r:'#c4402c',R:'#7a2216',c:'#eee2c8',C:'#a99b7f',e:'#e03030',w:'#ece2c8',x:'#a8987a',l:'#4a3a32',u:'#5aa8e8'};
@@ -1697,7 +1704,7 @@ function renderHome(){
   }else if(tab==='shop'){
     html=back(Lx('Торговец'))+Lt`<p class="hint">«Припасы для тех, кто спускается во тьму. Добычу тоже возьму — по честной цене».</p>
     ${SHOP.map(([k,n,d,p])=>Lt`<div class="row"><span class="rowi">${I({potion:'potion',food:'food',oil:'oil',picks:'key',ps:'wind',pm:'burst'}[k]||'dot')}</span><div style="flex:1"><b>${n}</b> <span style="color:var(--dim)">(есть ${k==='potion'?o.potions:k==='food'?o.food:k==='oil'?(o.oil||0):k==='ps'?(o.ps||0):k==='pm'?(o.pm||0):(o.picks||0)})</span><small>${d}</small></div><button data-buy="${k}"${o.gold<p?' disabled':''}>Купить · ${p}</button></div>`).join('')}
-    <h2>Снаряжение</h2><p class="hint" style="margin-bottom:4px">${Lx('Товар обновляется после каждой вылазки.')}</p>${mStock().length?mStock().map((it,i)=>Lt`<div class="row">${ic(it,'m:'+i)}<div><b style="color:${RAR[it.r||0].c}">${itemName(it)}</b>${better(it,h[slotOf(it.type)])?Lx(' <span class="up" title="лучше надетого">▲</span>'):''}<small>${itemTxt(it)}</small></div><button data-mbuy="${i}"${o.gold<buyVal(it)?' disabled':' class="can"'}>Купить · ${buyVal(it)}</button></div>`).join(''):Lx('<div class="empty">Всё раскуплено. Загляни после следующей вылазки.</div>')}
+    <h2>Снаряжение</h2><p class="hint" style="margin-bottom:4px">${Lx('Товар обновляется после каждой вылазки и зависит от твоего рекорда глубины. Лучшие вещи — только в подземелье.')}</p>${mStock().length?mStock().map((it,i)=>Lt`<div class="row">${ic(it,'m:'+i)}<div><b style="color:${RAR[it.r||0].c}">${itemName(it)}</b>${better(it,h[slotOf(it.type)])?Lx(' <span class="up" title="лучше надетого">▲</span>'):''}<small>${itemTxt(it)}</small></div><button data-mbuy="${i}"${o.gold<buyVal(it)?' disabled':' class="can"'}>Купить · ${buyVal(it)}</button></div>`).join(''):Lx('<div class="empty">Всё раскуплено. Загляни после следующей вылазки.</div>')}
     <h2>Скупка</h2>${o.stash.length?o.stash.map((it,i)=>Lt`<div class="row">${ic(it,'s:'+i)}<div><b>${itemName(it)}</b><small>${itemTxt(it)}</small></div><button data-sell="${i}">Продать · ${itemVal(it)}</button></div>`).join(''):Lx('<div class="empty">Продавать нечего: склад пуст.</div>')}`;
   }else if(tab==='gear'){
     html=back(Lx('Арсенал'))+doll()
@@ -2760,7 +2767,7 @@ const PXO={
   oil(g){g.r(10,5,5,2,'#3a2a1a');g.r(11,7,3,3,'#6a4a2a');g.e(12.5,15,5,6,'#b0601a');g.e(12,14.5,4,5,'#e89a3a');g.e(11,13,2,2.5,'#ffcf6a');g.p(10,12,'#fff0c0');g.r(8,16,9,1,'#8a4a14');return{sh:[12.5,21.5,6,1.5]}}
 };
 for(const id in PXO)ART[id]=(c,v)=>pxObj(c,id,v);
-const ov=o=>o.k==='den'?Math.max(0,ORDER.indexOf(o.b))+(o.sealed?4:0):o.k==='relic'?Math.max(0,RID(o.id)):o.k==='lchest'?o.tier:o.k==='brazier'||o.k==='altar'?(o.used?1:0):o.k==='chest'?(o.mimic?1:0):o.k==='gold'?(o.v<(S.floor||1)*6?0:o.v<(S.floor||1)*9?1:2):o.k==='trap'?['spikes','darts','rocks'].indexOf(o.kind):0;
+const ov=o=>o.k==='den'?Math.max(0,ORDER.indexOf(o.b))+(o.sealed?4:0):o.k==='relic'?Math.max(0,RID(o.id)):o.k==='lchest'?o.tier:o.k==='brazier'||o.k==='altar'?(o.used?1:0):o.k==='chest'?(o.mimic?1:0):o.k==='gold'?(o.v<GF(S.floor||1)*20?0:o.v<GF(S.floor||1)*26?1:2):o.k==='trap'?['spikes','darts','rocks'].indexOf(o.kind):0;
 // пиксельный штамп по строкам: символ → цвет из pal, '.' — пусто; u — размер пикселя на экране
 function pxStamp(c,rows,pal,x,y,u){for(let j=0;j<rows.length;j++){const r=rows[j];for(let i=0;i<r.length;i++){const k=pal[r[i]];if(k){c.fillStyle=k;c.fillRect(Math.round(x+i*u),Math.round(y+j*u),u,u)}}}}
 const PXU=()=>Math.max(2,Math.round(CS/18));
@@ -3245,7 +3252,7 @@ if(location.hash==="#test")window.__inv=function(){const E=[],h=S.hero,o=S.home,
   for(const sel of ['.hud','#msg','#homeBody','#dB','#flog','#mgX']){const el=$(sel);if(el&&!el.closest('[hidden]')&&/undefined|NaN|\[object/.test(el.textContent))E.push(Lx('текст ')+sel+': '+el.textContent.match(/.{0,40}(undefined|NaN|\[object).{0,20}/)[0])}
   try{JSON.parse(JSON.stringify(S))}catch(e){E.push('save '+e.message)}
   return E};
-if(location.hash==="#test")window.__ash={MON:()=>MON,FX:()=>FX,tipGap:()=>{tipLast=-1e9},WH:()=>[W,H],potMax,stA,CH:()=>CH(),RT:()=>RT(),fleeNow,cam:()=>({CS,camX,camY}),tp:()=>tpath,portrait,S:()=>S,salvage,applyUp,upDialog,salvageDlg,reforge,canReforge,maxHp,armorPts,blk,SP,baseName,SUF,makeItem,fight,win,ambush,showHome,gear,enterFloor,go,perkDialog,P:()=>P,F:()=>F};
+if(location.hash==="#test")window.__ash={MON:()=>MON,FX:()=>FX,buyVal:it=>buyVal(it),GF:f=>GF(f),tipGap:()=>{tipLast=-1e9},WH:()=>[W,H],potMax,stA,CH:()=>CH(),RT:()=>RT(),fleeNow,cam:()=>({CS,camX,camY}),tp:()=>tpath,portrait,S:()=>S,salvage,applyUp,upDialog,salvageDlg,reforge,canReforge,maxHp,armorPts,blk,SP,baseName,SUF,makeItem,fight,win,ambush,showHome,gear,enterFloor,go,perkDialog,P:()=>P,F:()=>F};
 window.claude?.hot?.snapshot?.(()=>S);
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
