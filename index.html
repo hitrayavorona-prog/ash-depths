@@ -364,6 +364,7 @@ Object.assign(TH_DICT,{"Арсенал":"อุปกรณ์"});
 Object.assign(TH_DICT,{"Действует сейчас":"มีผลอยู่ตอนนี้"});
 Object.assign(TH_DICT,{"очень быстрый": "เร็วมาก", "быстрый": "เร็ว", "как ты": "เท่ากับเจ้า", "медленный — можно убежать": "ช้า — หนีได้", "не двигается": "ไม่เคลื่อนที่", "не отстаёт": "ไม่ยอมลดละ", "упорный": "ดื้อรั้น", "быстро теряет след": "หลงร่องรอยง่าย", "осторожный: часто держится в стороне": "ระวังตัว: มักอยู่ห่าง ๆ", "иногда не нападает первым": "บางครั้งไม่โจมตีก่อน", "нападает сразу": "โจมตีทันที", "Повержено": "สังหารแล้ว", "Встречается": "พบได้ที่", "этажи {0}–{1}": "ชั้น {0}–{1}", "с {0}-го этажа": "ตั้งแต่ชั้น {0}", "Здоровье": "พลังชีวิต", "Урон": "ความเสียหาย", "Броня": "เกราะ", "Скорость": "ความเร็ว", "В погоне": "การไล่ล่า", "Нрав": "นิสัย", "Добыча": "ของที่ได้", "{0}–{1} зол. · опыт {2}": "{0}–{1} ทอง · ค่าประสบการณ์ {2}", "Цифры для {0}-го этажа: чем глубже, тем сильнее.": "ตัวเลขสำหรับชั้นที่ {0}: ยิ่งลึกยิ่งแข็งแกร่ง", "Закрыть": "ปิด"});
 Object.assign(TH_DICT,{"<canvas class=\"ic\" width=\"88\" height=\"88\" data-mon=\"{0}\"></canvas><div><b>{1}</b> <span style=\"color:var(--dim)\">· повержено: {2}</span><small>{3}</small></div>":"<canvas class=\"ic\" width=\"88\" height=\"88\" data-mon=\"{0}\"></canvas><div><b>{1}</b> <span style=\"color:var(--dim)\">· ล้มได้: {2}</span><small>{3}</small></div>"});
+Object.assign(TH_DICT,{"Ловушка обезврежена! В рюкзак: {0} золота.": "ปลดกับดักสำเร็จ! เข้ากระเป๋า: {0} ทอง", "Ловушка обезврежена! В рюкзак: {0} золота и материалы. Материалы останутся твоими, если донесёшь их до выхода.": "ปลดกับดักสำเร็จ! เข้ากระเป๋า: {0} ทองและวัตถุดิบ วัตถุดิบจะเป็นของเจ้า ถ้านำไปถึงทางออกได้"});
 const Lx=s=>LANG==='th'&&typeof s==='string'&&TH_DICT[s]!=null?TH_DICT[s]:s;
 function Lt(q,...v){if(LANG==='th'){const k=q.map((s,i)=>i?'{'+(i-1)+'}'+s:s).join('');const r=TH_DICT[k];if(r!=null)return r.replace(/\{(\d+)\}/g,(m,i)=>v[+i])}let o=q[0];for(let i=0;i<v.length;i++)o+=v[i]+q[i+1];return o}
 </script>
@@ -547,7 +548,7 @@ function monster(f,lair){
   if(f>=2&&Math.random()<Math.min(.5,(.06+.02*f)*(lair?2:1))){const a=pick(AFX);a[2](m);m.elite=a[0];m.xp=Math.round(m.xp*2.2);m.gold=Math.round(m.gold*2.2)}
   return m;
 }
-function gen(f){
+function gen(f,needOut){
   const t=new Array(W*H).fill(1),rooms=[];
   for(let k=0;k<300&&rooms.length<9+Math.min(f,4);k++){
     const w=R(3,6),h=R(3,6),x=R(1,W-w-1),y=R(1,H-h-1);
@@ -562,7 +563,7 @@ function gen(f){
   let ex=rooms[1];for(const r of rooms)if(d[r.cy*W+r.cx]>d[ex.cy*W+ex.cx])ex=r;
   const mids=rooms.filter(r=>r!==st&&r!==ex).sort((a,b)=>d[a.cy*W+a.cx]-d[b.cy*W+b.cx]);
   const ou=mids.length?mids[Math.floor(mids.length*(.35+Math.random()*.4))]:st;
-  const hasOut=f<=3||Math.random()<.55;
+  const hasOut=needOut||f<=3||Math.random()<.55;
   const oc=!hasOut?-1:ou===st?(st.cy*W+st.cx+1):(ou.cy*W+ou.cx);
   const obj=new Array(W*H).fill(null),free=[];let sealed=false;
   if(f%5===0){const e=ex.cy*W+ex.cx;for(const[dx,dy]of D4){const q=e+dy*W+dx;if(!t[q]&&q!==oc){const m=mkMon(MON.find(x=>x.id==='boss'),f);m.boss=1;m.coward=false;obj[q]={k:'mon',m};sealed=true;break}}}
@@ -592,9 +593,9 @@ const lockTier=f=>{const r=Math.random();return r<Math.min(.35,.04*f)?2:r<Math.m
 const LOCKS=[{n:Lx('Простой замок'),pins:2,zone:.27,sweep:1150},{n:Lx('Прочный замок'),pins:3,zone:.21,sweep:1000},{n:Lx('Мастерский замок'),pins:4,zone:.16,sweep:900}];
 const ORDER=['crypt','cave','swamp','forge'];
 const biomeFor=f=>S.dun||ORDER[((S.b0||0)+Math.floor((f-1)/3))%4];
-function enterFloor(f){
+function enterFloor(f,needOut){
   setDims(DW,DH);S.surf=0;S.maxF=Math.max(S.maxF||0,f);const nb=biomeFor(f),changed=nb!==S.biome;S.biome=nb;setBiome(nb);
-  const m=gen(f);Object.assign(S,m,{floor:f});
+  const m=gen(f,needOut);Object.assign(S,m,{floor:f,chasers:[],ret:[]});
   reveal(S.px,S.py);ax=S.px;ay=S.py;snap=true;
   const mt=[S.mood==='lair'?Lx('Здесь логово: врагов больше, среди них чаще элита — зато больше золота.'):S.mood==='calm'?Lx('Здесь непривычно тихо: врагов мало, сундуков больше.'):'',S.deepN?Lx('Чуется что-то чужое — на этаж забрёл пришелец из глубин. Смотри на метки врагов.'):''].filter(Boolean).join(' ');
   if(mt)setTimeout(()=>{if(inRaid())say(mt)},1600);
@@ -629,7 +630,7 @@ function denMenu(n){const o=S.obj[n],b=BIOMES[o.b],hm=S.home,g=gatesOf(o.b);
   opts.push([Lx('Отойти'),()=>say(Lx('Вход никуда не денется: его видно по свету.'))]);
   dialog(b.name,Lt`<p>${b.text}</p><p>Подземелье уходит вниз этаж за этажом: чем глубже, тем опаснее и богаче. На каждом 5-м этаже — Страж глубин.</p>${g.length?Lt`<p>Открыты врата: ${g.map(f=>f+Lx('-й')).join(', ')} этаж. Еда на врата берётся из запасов убежища (там ${hm.food}).</p>`:Lx('<p>Победи Стража глубин — и откроются врата, чтобы в следующий раз начать глубже.</p>')}`,opts)}
 function enterDen(n,f){const b=S.obj[n].b,sv={n};['t','dec','seen','obj'].forEach(k=>sv[k]=S[k]);S.sv=sv;S.dun=b;S.chasers=[];S.ret=[];
-  enterFloor(f);save();hud();loading(Lt`${B.name} · этаж ${f}`,{k:'down'});say(f>1?Lt`Врата глубин: ${B.name}, этаж ${f}.`:`${B.name}. ${B.text}`)}
+  enterFloor(f,f>1);save();hud();loading(Lt`${B.name} · этаж ${f}`,{k:'down'});say(f>1?Lt`Врата глубин: ${B.name}, этаж ${f}.`:`${B.name}. ${B.text}`)}
 function backToSurf(){const sv=S.sv;if(!sv)return extract();setDims(VW,VH);
   Object.assign(S,{t:sv.t,dec:sv.dec,seen:sv.seen,obj:sv.obj,fog:2,sealed:false,mood:0,deepN:0,ex:-1,ey:-1,ox:-1,oy:-1,floor:0,surf:1,biome:'meadow',dun:null,chasers:[],ret:[]});delete S.sv;
   let p=sv.n;for(const[dx,dy]of D4){const q=sv.n+dy*W+dx;if(!S.t[q]&&!S.obj[q]){p=q;break}}S.px=p%W;S.py=(p/W)|0;S.hx=S.px+.5;S.hy=S.py+.5;
@@ -640,6 +641,7 @@ const MAPK=['ret','bf','mood','deepN','t','dec','fog','biome','b0','torch','seal
 const info=m=>MON.find(x=>x.id===m.id)||MON[0];
 const spd=m=>info(m).speed+(m.spd||0);
 const fleeChance=m=>m.boss?.3:Math.max(.15,Math.min(.9,.65-(spd(m)-1)*.3+(buff('spd')?.15:0)+stA('agi')*.01+(gsum('flee')+SP('flee'))/100+(has('runner')?.15:0)));
+const fleeNow=()=>F?Math.max(.1,fleeChance(F.m)-.1*F.queue.filter(n=>S.obj[n]).length):0;
 const SPEEDTXT=m=>{const v=spd(m);return v>=1.5?Lx('очень быстрый'):v>1.1?Lx('быстрый'):v<.8?Lx('медленный'):Lx('бежит с тобой вровень')};
 function chaseDist(){const p=S.py*W+S.px,d=bfs(S.t,p);return d}
 const CH=()=>S.chasers||(S.chasers=[]);
@@ -801,7 +803,7 @@ function step(){
   S.px=x;S.py=y;reveal(x,y);torchTick();
   let stop=false;
   if(o){if(o.k==='den'||o.k==='way')setTimeout(()=>{if(!lock&&!busy()&&S.obj[n]===o)(o.k==='den'?denMenu(n):wayMenu())},0);else if(o.k==='altar')setTimeout(()=>{if(!lock&&!busy())altarMenu(o)},0);else if(o.k==='relic')setTimeout(()=>{if(!lock&&!busy()&&S.obj[n]===o)relicMenu(n)},0);else if(o.k==='brazier'){if(!o.used){o.used=1;S.torch=Math.min(100,S.torch+35);say(Lx('Ты зажёг факел от жаровни: +35 к свету.'))}else say(Lx('Жаровня прогорела, здесь только остывшие угли.'))}else if(o.k==='lchest')setTimeout(()=>{if(!lock&&!busy()&&S.obj[n]===o)lockMenu(n)},0);else take(n,o);stop=true}
-  if((x===S.ex&&y===S.ey)||(x===S.ox&&y===S.oy)){if(CH().length){S.chasers=[];say(Lx('Ты оторвался от погони.'))}}
+  if((x===S.ex&&y===S.ey)||(x===S.ox&&y===S.oy)){if(CH().length){CH().forEach(c=>{const o=S.obj[c.n];if(o&&o.k==='mon'){o.m.spotted=0;if(o.m.hn!==undefined&&o.m.hn!==c.n)RT().push({n:c.n,fx:c.fx,fy:c.fy,w:1.2})}});S.chasers=[];say(Lx('Ты оторвался от погони.'))}}
   else chaseTick();
   spot();
   if(busy()&&!$('#fight').hidden){walking=null;save();hud();return}
@@ -973,7 +975,7 @@ function trapMenu(n){
 function trapReward(kind){const b=S.bag,f=S.floor;if(!b.mat)b.mat={};const add=(k,n)=>{b.mat[k]=(b.mat[k]||0)+n;floatTxt(`+${n} ${MATN[k][0].toLowerCase()}`,MATN[k][1])};
   const v=gm(R(3,7)*f*(kind==='darts'?1.6:1));b.gold+=v;floatTxt(Lt`+${v} золота`,'#ffd36a');
   if(kind==='spikes')add('scale',R(1,2));if(kind==='rocks'){add('scale',1);if(Math.random()<.25)add('moon',1)}
-  say(Lt`Ловушка обезврежена! В рюкзак: ${v} золота${kind!=='darts'?Lx(' и материалы'):''}. Материалы останутся твоими, если донесёшь их до выхода.`);hud();save()}
+  say(kind==='darts'?Lt`Ловушка обезврежена! В рюкзак: ${v} золота.`:Lt`Ловушка обезврежена! В рюкзак: ${v} золота и материалы. Материалы останутся твоими, если донесёшь их до выхода.`);hud();save()}
 /* ---------- мини-игры ловушек ---------- */
 function miniGame(kind,d,end){
   const ov=$('#mg'),cv=$('#mgC'),K=$('#mgK'),M=TRAPMG[kind],Wc=300,Hc=240,dpr=Math.min(3,devicePixelRatio||1);
@@ -1172,7 +1174,7 @@ function fui(){
   $('#fEh').style.width=Math.max(0,m.hp/m.max*100)+'%';$('#fEt').textContent=`${Math.max(0,m.hp)} / ${m.max}`;
   $('#hit').innerHTML=o?Lx('Продолжить'):I('sword')+Lx('Удар');
   skUi(true);
-  const pr=potReady();$('#fpot').innerHTML=I('potion')+Lx('Зелья ×')+potCount(h)+(!pr&&h.potions?` · ${potWait(true)}`:'');$('#fpot').disabled=o||!potCount(h)||(!(h.ps||h.pm)&&(h.hp>=mh||!pr));$('#flee').disabled=o;$('#flee').innerHTML=I('exit')+(o?Lx('Бежать'):Lt`Бежать · ${Math.round(fleeChance(m)*100)}%`);
+  const pr=potReady();$('#fpot').innerHTML=I('potion')+Lx('Зелья ×')+potCount(h)+(!pr&&h.potions?` · ${potWait(true)}`:'');$('#fpot').disabled=o||!potCount(h)||(!(h.ps||h.pm)&&(h.hp>=mh||!pr));$('#flee').disabled=o;$('#flee').innerHTML=I('exit')+(o?Lx('Бежать'):Lt`Бежать · ${Math.round(fleeNow()*100)}%`);
 }
 function enemyHits(){
   const h=H_(),m=F.m;
@@ -2555,7 +2557,7 @@ addEventListener('blur',()=>{for(const k in keys)delete keys[k]});
 $('#hit').onclick=()=>round();
 $('#sk').onclick=e=>{const b=e.target.closest('[data-k]');if(b&&!b.disabled)round(b.dataset.k)};
 $('#fpot').onclick=()=>potMenu(true);
-$('#flee').onclick=()=>{const m=F.m;if(Math.random()<Math.max(.1,fleeChance(m)-.1*F.queue.filter(n=>S.obj[n]).length)){const all=[F.n,...F.queue].filter(n=>S.obj[n]);all.forEach(n=>{const c=CH().find(c=>c.n===n);if(c)c.w=1.4;else if(!S.obj[n].m.boss)CH().push({n,t:0,w:1.4})});closeFight();say(all.length>1?Lt`Ты вырвался! За тобой гонятся: ${all.map(n=>S.obj[n].m.name).join(', ')}.`:Lt`Ты вырвался! Враг «${m.name}» (${SPEEDTXT(m)}) бросается в погоню.`);hud();save()}else{F.r++;entry(Lx('Раунд ')+F.r,Lx('<span>Ты пытаешься убежать, но враг не отпускает.</span>')+enemyHits());after()}};
+$('#flee').onclick=()=>{const m=F.m;if(Math.random()<fleeNow()){const all=[F.n,...F.queue].filter(n=>S.obj[n]);all.forEach(n=>{const c=CH().find(c=>c.n===n);if(c)c.w=1.4;else if(!S.obj[n].m.boss)CH().push({n,t:0,w:1.4})});closeFight();say(all.length>1?Lt`Ты вырвался! За тобой гонятся: ${all.map(n=>S.obj[n].m.name).join(', ')}.`:Lt`Ты вырвался! Враг «${m.name}» (${SPEEDTXT(m)}) бросается в погоню.`);hud();save()}else{F.r++;entry(Lx('Раунд ')+F.r,Lx('<span>Ты пытаешься убежать, но враг не отпускает.</span>')+enemyHits());after()}};
 $('#pot').onclick=()=>potMenu(false);
 $('#me').onclick=sheet;
 
@@ -2635,7 +2637,7 @@ if(location.hash==="#test")window.__inv=function(){const E=[],h=S.hero,o=S.home,
   for(const sel of ['.hud','#msg','#homeBody','#dB','#flog','#mgX']){const el=$(sel);if(el&&!el.closest('[hidden]')&&/undefined|NaN|\[object/.test(el.textContent))E.push(Lx('текст ')+sel+': '+el.textContent.match(/.{0,40}(undefined|NaN|\[object).{0,20}/)[0])}
   try{JSON.parse(JSON.stringify(S))}catch(e){E.push('save '+e.message)}
   return E};
-if(location.hash==="#test")window.__ash={cam:()=>({CS,camX,camY}),tp:()=>tpath,portrait,S:()=>S,salvage,applyUp,upDialog,salvageDlg,reforge,canReforge,maxHp,armorPts,blk,SP,baseName,SUF,makeItem,fight,win,ambush,showHome,gear,enterFloor,go,perkDialog,P:()=>P,F:()=>F};
+if(location.hash==="#test")window.__ash={WH:()=>[W,H],potMax,stA,CH:()=>CH(),RT:()=>RT(),fleeNow,cam:()=>({CS,camX,camY}),tp:()=>tpath,portrait,S:()=>S,salvage,applyUp,upDialog,salvageDlg,reforge,canReforge,maxHp,armorPts,blk,SP,baseName,SUF,makeItem,fight,win,ambush,showHome,gear,enterFloor,go,perkDialog,P:()=>P,F:()=>F};
 window.claude?.hot?.snapshot?.(()=>S);
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }

@@ -1,0 +1,116 @@
+// Проверка логики вылазки: каждая механика — отдельный сценарий.
+// Запуск: node tests/raid.js  (нужен пакет playwright)
+const {chromium}=require('playwright');
+const path=require('path');
+const URL='file://'+path.resolve(__dirname,'..','index.html')+'#test';
+let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c||!extra?'':' → '+extra));if(!c)fails++};
+
+(async()=>{
+  const b=await chromium.launch();
+  // свежая страница и новая игра для каждого сценария
+  const fresh=async()=>{const p=await b.newPage({viewport:{width:390,height:780}});p.errs=[];p.on('pageerror',e=>p.errs.push(e.message));
+    await p.goto(URL);await p.evaluate(()=>localStorage.clear());await p.reload();await p.waitForTimeout(300);
+    await p.evaluate(()=>{newRun();document.getElementById('title').hidden=true});return p};
+  const done=async(p,name)=>{ok(!p.errs.length,name+': без ошибок JS',p.errs.join(' | '));await p.close()};
+
+  // 1. Старт вылазки: еда, здоровье, зелья, масло, отмычки
+  {const p=await fresh();const r=await p.evaluate(()=>{const S=__ash.S(),o=S.home,h=S.hero;o.food=3;o.potions=9;o.oil=5;o.picks=8;h.hp=1;startRaid();
+    return {food:o.food,hpFull:h.hp===__ash.maxHp(),pot:h.potions,potHome:o.potions,potMax:__ash.potMax(),torch:S.torch,oil:o.oil,picks:S.picks,picksHome:o.picks,mode:S.mode,surf:S.surf,raids:o.raids}});
+    ok(r.food===2,'старт: съеден 1 паёк');ok(r.hpFull,'старт: здоровье полное');
+    ok(r.pot===Math.min(9,r.potMax)&&r.pot+r.potHome===9,'старт: зелья взяты не больше лимита, остальные дома');
+    ok(r.torch===100&&r.oil===3,'старт: 2 масла ушли в факел (60+2×20)');ok(r.picks===5&&r.picksHome===3,'старт: не больше 5 отмычек');
+    ok(r.mode==='raid'&&r.surf===1&&r.raids===1,'старт: вылазка в долине, счётчик вылазок');await done(p,'старт')}
+
+  // 2. Голодный старт
+  {const p=await fresh();const r=await p.evaluate(()=>{const S=__ash.S();S.home.food=0;startRaid();return [S.hero.hp,__ash.maxHp()]});
+    ok(r[0]===Math.ceil(r[1]*.5),'без еды: половина здоровья',JSON.stringify(r));await done(p,'голодный старт')}
+
+  // 3. Генерация этажей: инварианты на 1–15 этажах
+  {const p=await fresh();const r=await p.evaluate(()=>{const S=__ash.S();startRaid();const errs=[];
+    const reach=(t,s)=>bfs(t,s);
+    for(let f=1;f<=15;f++)for(let k=0;k<12;k++){S.dun='crypt';enterFloor(f,k%3===0);const [W]=__ash.WH();const s=S.py*W+S.px,e=S.ey*W+S.ex,d=reach(S.t,s);
+      if(S.t[s])errs.push(f+': старт в стене');if(d[e]<0)errs.push(f+': лестница вниз недостижима');
+      if(S.ox>=0){const q=S.oy*W+S.ox;if(S.t[q]||d[q]<0)errs.push(f+': выход наверх недостижим')}
+      if(f<=3&&S.ox<0)errs.push(f+': нет выхода наверх на 1–3 этаже');if(k%3===0&&S.ox<0)errs.push(f+': нет выхода на этаже прибытия через Врата');
+      if(f%5===0){const bi=S.obj.findIndex(o=>o&&o.k==='mon'&&o.m.boss);if(bi<0||!S.sealed)errs.push(f+': нет Стража/печати');else if(Math.abs(bi%W-S.ex)+Math.abs(((bi/W)|0)-S.ey)!==1)errs.push(f+': Страж не у лестницы')}
+      S.obj.forEach((o,i)=>{if(!o)return;if(S.t[i])errs.push(f+': объект в стене '+o.k);if(i===s||i===e)errs.push(f+': объект на старте/лестнице '+o.k);if(o.k!=='mon'&&d[i]<0)errs.push(f+': недостижимый объект '+o.k)});
+      if(S.chasers.length||S.ret.length)errs.push(f+': погоня перенеслась на новый этаж')}
+    return errs.slice(0,6)});
+    ok(!r.length,'генерация 180 этажей: всё достижимо, выходы на месте',r.join('; '));await done(p,'генерация')}
+
+  // 4. Смерть без залога: надетое и рюкзак теряются, склад цел
+  {const p=await fresh();const r=await p.evaluate(()=>{const A=__ash,S=A.S(),h=S.hero,o=S.home;h.weapon=A.makeItem('w',2,1);o.stash=[A.makeItem('a',1,0)];startRaid();
+    S.dun='crypt';enterFloor(2);S.bag.gold=77;S.bag.items.push(A.makeItem('h',1,0));const n=S.obj.findIndex(x=>x&&x.k==='mon');A.fight(n);h.hp=0;die();A.F().done();
+    return {mode:S.mode,weapon:h.weapon,stash:o.stash.length,gold:o.gold,lost:o.lost,hp:h.hp===__ash.maxHp(),keys:['bag','obj','t','chasers'].filter(k=>k in S),dlg:document.getElementById('dB').textContent}});
+    ok(r.mode==='home'&&!r.weapon,'смерть: надетое оружие потеряно');ok(r.stash===1,'смерть: склад не тронут');ok(r.gold===20,'смерть: золото из рюкзака не дошло домой');
+    ok(r.lost===1&&r.hp,'смерть: счётчик гибелей, здоровье восстановлено');ok(!r.keys.length,'смерть: данные вылазки очищены',r.keys.join());
+    ok(/2-м этаже/.test(r.dlg),'смерть: в сообщении верный этаж',r.dlg.slice(0,80));await done(p,'смерть')}
+
+  // 5. Залог: в пределах глубины вещь возвращается, глубже — сгорает
+  for(const [fl,back] of [[3,true],[4,false]]){const p=await fresh();const r=await p.evaluate(([fl])=>{const A=__ash,S=A.S(),h=S.hero,o=S.home;h.armor=A.makeItem('a',3,1);o.gold=5000;o.insP=['armor'];o.insD=3;o.mat={scale:9,moon:9,soul:9,heart:9};
+    depart();const g=o.gold;S.dun='crypt';enterFloor(fl);const n=S.obj.findIndex(x=>x&&x.k==='mon');A.fight(n);h.hp=0;die();A.F().done();return {armor:!!h.armor,paid:g<5000,ins:S.ins}},[fl]);
+    ok(r.paid,'залог: оплачен при выходе');ok(r.armor===back,back?'залог: смерть на 3-м этаже — броня вернулась':'залог: смерть на 4-м (глубже 3-го) — броня сгорела');await done(p,'залог '+fl)}
+
+  // 6. Выход с добычей: всё переносится домой, залог возвращается наполовину
+  {const p=await fresh();const r=await p.evaluate(()=>{const A=__ash,S=A.S(),h=S.hero,o=S.home;h.armor=A.makeItem('a',2,0);o.gold=5000;o.insP=['armor'];o.insD=3;o.mat={scale:9,moon:9,soul:9,heart:9};o.picks=4;o.potions=2;
+    depart();const g0=o.gold,c=S.ins.reduce((a,x)=>a+x.c,0);S.bag.gold=50;S.bag.food=2;S.bag.items.push(A.makeItem('b',1,0));S.bag.mat={scale:3};S.picks=2;const f0=o.food,s0=o.stash.length,m0=o.mat.scale;
+    extract();return {gold:o.gold-g0,exp:50+Math.floor(c/2),food:o.food-f0,stash:o.stash.length-s0,scale:o.mat.scale-m0,picks:o.picks,pot:o.potions,mode:S.mode,saved:o.saved,keys:['bag','ins','obj'].filter(k=>k in S)}});
+    ok(r.gold===r.exp,'выход: золото из рюкзака + половина залога',r.gold+' vs '+r.exp);ok(r.food===2&&r.stash===1&&r.scale===3,'выход: еда, вещи и материалы дома');
+    ok(r.picks===2&&r.pot===2,'выход: оставшиеся отмычки и зелья вернулись');ok(r.mode==='home'&&r.saved===1&&!r.keys.length,'выход: вылазка закрыта, данные очищены',r.keys.join());await done(p,'выход')}
+
+  // 7. Погоня: потеряв след, монстр возвращается на пост; спуск по лестнице сбрасывает погоню
+  {const p=await fresh();const r=await p.evaluate(()=>{const A=__ash,S=A.S();startRaid();S.dun='crypt';enterFloor(1);const [W]=A.WH();['load','dlg'].forEach(i=>document.getElementById(i).hidden=true);
+    const n=S.obj.findIndex(x=>x&&x.k==='mon');const m=S.obj[n].m;m.hn=n;
+    // монстр «пробежал» две клетки от поста и потерял след
+    const d=bfs(S.t,n);let far=-1;for(let i=0;i<d.length;i++)if(d[i]===2&&!S.obj[i]&&!S.t[i]){far=i;break}
+    S.obj[far]=S.obj[n];S.obj[n]=null;S.chasers=[{n:far,t:999,fx:far%W+.5,fy:((far/W)|0)+.5}];
+    const P=S.py*W+S.px,dp=bfs(S.t,P);const mr=Math.random;Math.random=()=>0;chaseTick();Math.random=mr;
+    const lost=!S.chasers.length&&S.ret.length===1&&dp[far]>2;
+    for(let k=0;k<400;k++)retMove(.05);
+    const home=S.obj[n]&&S.obj[n].m===m&&!S.ret.length;const dbg={ret:S.ret.length,at:S.obj.findIndex(x=>x&&x.m===m),n};
+    S.chasers=[{n,t:0}];enterFloor(2);return {lost,home,dbg,far:dp[far],reset:!S.chasers.length&&!S.ret.length}});
+    ok(r.lost,'погоня: монстр теряет след и уходит на пост',JSON.stringify(r));ok(r.home,'погоня: монстр дошёл до своей клетки',JSON.stringify(r));ok(r.reset,'погоня: на новом этаже никто не гонится');await done(p,'погоня')}
+
+  // 8. Побег: на кнопке тот же шанс, что и на деле (с учётом врагов рядом)
+  {const p=await fresh();const r=await p.evaluate(()=>{const A=__ash,S=A.S();startRaid();S.dun='crypt';enterFloor(3);
+    const ms=S.obj.map((o,i)=>o&&o.k==='mon'&&!o.m.boss?i:-1).filter(i=>i>=0);A.fight(ms[0],ms.slice(1,3));
+    const shown=+document.getElementById('flee').textContent.match(/(\d+)%/)[1];return {shown,real:Math.round(A.fleeNow()*100),q:A.F().queue.length}});
+    ok(r.shown===r.real,'побег: процент на кнопке = настоящий шанс',JSON.stringify(r));await done(p,'побег')}
+
+  // 9. Сундуки: разбитый силой — только золото; вскрытый отмычкой — с вещью
+  {const p=await fresh();const r=await p.evaluate(()=>{const A=__ash,S=A.S();startRaid();S.dun='crypt';enterFloor(3);const [W]=A.WH();let br=0,okI=0,N=60;
+    for(let k=0;k<N;k++){const n=S.obj.findIndex((o,i)=>!o&&!S.t[i]);S.obj[n]={k:'lchest',tier:1};lockLoot(n,1,true);
+      const L=S.obj.filter(o=>o&&o.k==='loot');if(L.every(o=>o.L.t==='gold'))br++;S.obj.forEach((o,i)=>{if(o&&o.k==='loot')S.obj[i]=null});
+      S.obj[n]={k:'lchest',tier:1};lockLoot(n,1,false);if(S.obj.some(o=>o&&o.k==='loot'&&o.L.t==='gear'))okI++;S.obj.forEach((o,i)=>{if(o&&o.k==='loot')S.obj[i]=null})}
+    return {br,okI,N}});
+    ok(r.br===r.N,'сундук силой: уцелело только золото',JSON.stringify(r));ok(r.okI===r.N,'сундук отмычкой: всегда есть вещь',JSON.stringify(r));await done(p,'сундуки')}
+
+  // 10. Ловушки не убивают; дротики — только золото
+  {const p=await fresh();const r=await p.evaluate(()=>{const S=__ash.S(),h=S.hero;startRaid();S.dun='crypt';enterFloor(6);h.hp=2;
+    springTrap('spikes');qteEnd(false);const hp=h.hp;S.bag.mat={};trapReward('darts');return {hp,mat:Object.keys(S.bag.mat).length,msg:document.getElementById('msg').textContent}});
+    ok(r.hp>=1,'ловушка: не убивает (здоровье ≥ 1)');ok(r.mat===0&&!/материал/.test(r.msg),'дротики: только золото и без слов про материалы',r.msg);await done(p,'ловушки')}
+
+  // 11. Факел: гаснет по шагам, в темноте приходят Твари
+  {const p=await fresh();const r=await p.evaluate(()=>{const S=__ash.S();startRaid();S.dun='crypt';enterFloor(2);S.torch=2;torchTick();torchTick();const t=S.torch;let hor=0;
+    for(let k=0;k<200;k++){torchTick();}hor=S.obj.filter(o=>o&&o.k==='mon'&&o.m.id==='horror').length;return {t,hor,ch:S.chasers.length}});
+    ok(r.t===0,'факел: гаснет до нуля');ok(r.hor>0&&r.hor<=3+r.ch,'факел: в темноте появляются Твари',JSON.stringify(r));await done(p,'факел')}
+
+  // 12. Артефакт: даёт эффект и пропадает после вылазки
+  {const p=await fresh();const r=await p.evaluate(()=>{const A=__ash,S=A.S();startRaid();S.dun='crypt';enterFloor(1);const s0=__ash.stA('str');S.relics=['shroom'];const s1=__ash.stA('str');const bar=!document.getElementById('fxbar').hidden||(hud(),!document.getElementById('fxbar').hidden);
+    extract();return {s0,s1,bar,after:__ash.stA('str'),left:'relics' in S}});
+    ok(r.s1===r.s0+1,'артефакт: +1 к силе во время вылазки',JSON.stringify(r));ok(r.bar,'артефакт: виден в полоске на карте');ok(r.after===r.s0&&!r.left,'артефакт: после вылазки эффект снят');await done(p,'артефакт')}
+
+  // 13. Сохранение посреди вылазки: после перезагрузки всё на месте
+  {const p=await fresh();await p.evaluate(()=>{const S=__ash.S();startRaid();S.dun='crypt';enterFloor(2);S.bag.gold=33;S.torch=41;save()});
+    const before=await p.evaluate(()=>{const S=__ash.S();return JSON.stringify([S.floor,S.px,S.py,S.bag.gold,S.torch,S.obj.filter(Boolean).length])});
+    await p.reload();await p.waitForTimeout(400);const after=await p.evaluate(()=>{const S=__ash.S();return JSON.stringify([S.floor,S.px,S.py,S.bag.gold,S.torch,S.obj.filter(Boolean).length])});
+    ok(before===after,'сохранение: вылазка восстановилась после перезагрузки',before+' vs '+after);await done(p,'сохранение')}
+
+  // 14. Врата: этаж прибытия всегда с выходом наверх
+  {const p=await fresh();const r=await p.evaluate(()=>{const S=__ash.S();startRaid();const n=S.obj.findIndex(o=>o&&o.k==='den');let miss=0;
+    for(let k=0;k<40;k++){const sv=S.sv;enterDen(n,6);if(S.ox<0)miss++;backToSurf()}return miss});
+    ok(r===0,'врата: на этаже прибытия есть выход наверх',r+' из 40 без выхода');await done(p,'врата')}
+
+  await b.close();
+  console.log(fails?`\nПровалено проверок: ${fails}`:'\nВсе проверки вылазки пройдены');process.exit(fails?1:0);
+})();
