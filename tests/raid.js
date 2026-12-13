@@ -155,6 +155,20 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     ok(r.L.bat<r.L.spider&&r.L.spider<r.L.ghoul&&r.L.ghoul<r.L.dknight,'погоня: упорство растёт от мыши к рыцарю',JSON.stringify(r));
     ok(r.bat>=3&&r.bat<=7,'погоня: мышь отстаёт за 3–7 шагов');ok(r.dk>=17,'погоня: мёртвый рыцарь гонится 17+ шагов');await done(p,'упорство погони')}
 
+  // 18. Журнал событий и экран итогов
+  {const p=await fresh();const r=await p.evaluate(()=>{const A=__ash,S=A.S(),h=S.hero;startRaid();S.dun='crypt';enterFloor(2);['load','dlg'].forEach(i=>document.getElementById(i).hidden=true);
+    say('первое');say('второе');say('второе');say('третье');document.getElementById('msgW').click();
+    const jl=[...document.querySelectorAll('#dB .jl li')].map(l=>l.textContent);document.getElementById('dlg').hidden=true;
+    S.rs.k=3;S.rs.xp=40;S.bag.gold=77;S.bag.items.push(A.makeItem('w',1,1));S.bag.mat={scale:2};extract();__ash.S();
+    // итоги показываются после экрана подъёма: вызываем напрямую то, что он вызовет
+    return {jl}});
+    ok(r.jl.join('|')==='третье|второе|первое'||r.jl.slice(0,3).join('|')==='третье|второе|первое','журнал: новые сверху, без повторов',JSON.stringify(r.jl));
+    await p.waitForFunction(()=>!document.getElementById('load').hidden||!document.getElementById('dlg').hidden,null,{timeout:5000}).catch(()=>{});
+    for(let k=0;k<40;k++){const v=await p.evaluate(()=>!document.getElementById('dlg').hidden&&document.getElementById('dT').textContent);if(v)break;await p.evaluate(()=>{const b=document.getElementById('lgo');if(b&&!document.getElementById('load').hidden)b.click()});await p.waitForTimeout(250)}
+    const s1=await p.evaluate(()=>({t:document.getElementById('dT').textContent,b:document.getElementById('dB').textContent,ic:document.querySelectorAll('#dB canvas[data-si]').length}));
+    ok(s1.t==='Ты вернулся'&&/2-й/.test(s1.b)&&/77/.test(s1.b)&&/\b3\b/.test(s1.b)&&/\+40/.test(s1.b)&&s1.ic===1,'итоги: глубина, враги, опыт, золото и вещь с иконкой',JSON.stringify(s1).slice(0,200));
+    await done(p,'журнал и итоги')}
+
   await b.close();
   console.log(fails?`\nПровалено проверок: ${fails}`:'\nВсе проверки вылазки пройдены');process.exit(fails?1:0);
 })();

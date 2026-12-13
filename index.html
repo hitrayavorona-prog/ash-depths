@@ -129,6 +129,15 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 button:disabled{opacity:.45;cursor:default}
 button.main{background:linear-gradient(#c8312b,#8f1f1a);border-color:#e2483f;font-size:17px}
 .infight .hud,.infight #raidBar{display:none}
+#msgW{flex:1;min-width:0;display:flex;align-items:center;gap:6px;cursor:pointer;align-self:stretch}#msgW #msg{flex:1}
+#msgW .lgi{color:var(--dim);opacity:.7;flex:none;align-self:center}#msgW .lgi .i{width:16px;height:16px}#msgW:active .lgi{opacity:1;color:var(--gold)}
+.jl{list-style:none;margin:0;padding:0;max-height:55vh;overflow-y:auto}.jl li{padding:7px 0;border-bottom:1px solid var(--line);font-size:14px;line-height:1.35}.jl li:first-child{color:var(--txt,#e8dccb)}.jl li:not(:first-child){color:var(--dim)}
+.sumt{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:2px 0 12px}.sumt div{background:#121014;border:1px solid var(--line);padding:8px 4px;text-align:center}.sumt b{display:block;font-size:20px;color:#f1e6d2}.sumt small{font-size:11.5px;color:var(--dim)}
+.sumt .up b{color:var(--gold)}
+.sumh{font-size:12px;letter-spacing:.06em;text-transform:uppercase;margin:4px 0 6px;color:var(--dim)}.sumh.ok{color:#9fe0a0}.sumh.bad{color:#ff7a70}
+.suml{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}.suml span{display:inline-flex;align-items:center;gap:5px;background:#121014;border:1px solid var(--line);padding:4px 8px 4px 5px;font-size:13.5px}
+.suml span .i{width:16px;height:16px;color:var(--gold)}.suml canvas{width:24px;height:24px;image-rendering:pixelated}.suml.bad span{opacity:.75;text-decoration:line-through;text-decoration-color:rgba(255,90,80,.7)}
+.sumtip{border-left:3px solid var(--gold);padding:6px 10px;background:rgba(214,168,74,.07);font-size:13.5px;margin:6px 0 2px}
 .ov{position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(6,5,7,.78)}
 .ov[hidden]{display:none}
 .card{width:100%;padding:14px!important;max-width:440px;max-height:100%;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
@@ -346,7 +355,7 @@ canvas.ic[data-ic]{cursor:pointer}
     <canvas id="camp" aria-label="Убежище у костра"></canvas>
     <div id="homeBody"></div>
   </main>
-  <footer id="raidBar"><div id="msg">Веди пальцем по экрану — герой пойдёт в ту сторону. Тап по врагу — оценить его.</div><button id="pot">Зелье ×0</button><button id="me">Герой</button></footer>
+  <footer id="raidBar"><div id="msgW" role="button" tabindex="0" aria-label="Журнал событий"><div id="msg">Веди пальцем по экрану — герой пойдёт в ту сторону. Тап по врагу — оценить его.</div><span class="lgi" aria-hidden="true"></span></div><button id="pot">Зелье ×0</button><button id="me">Герой</button></footer>
   <div id="load" hidden><canvas id="lc"></canvas><div class="lt"><span id="lsub">Вылазка начинается</span><h2 id="ln"></h2><p id="lx"></p><div class="lb"><i id="lp"></i></div><button id="lgo" class="main">В путь</button></div></div>
   <div id="pick" class="ov" hidden><div class="card"><h2 id="pT">Замок</h2><div class="lockv" id="pins"></div><div id="pfx"></div><div class="lockbar" id="lbar"><div class="zn" id="pzn"></div><div class="mk" id="pmk"></div></div><p id="pk"></p><button id="ptry" class="main">Поддеть штифт</button><div class="btns"><button id="pquit">Отступить</button></div></div></div>
   <div id="mg" class="ov" hidden><div class="card"><h2 id="mgT"></h2><p id="mgX"></p><canvas id="mgC"></canvas><div class="btns" id="mgK"></div></div></div>
@@ -379,6 +388,7 @@ Object.assign(TH_DICT,{"Ловушка обезврежена! В рюкзак: 
 Object.assign(TH_DICT,{"Как взломать замок": "วิธีสะเดาะกุญแจ", "<p>В замке несколько штифтов — их видно сверху. Отмычка подбрасывает текущий штифт вверх и вниз.</p><p>Когда штифт <b>замер наверху у золотой линии</b>, а на полоске горит зелёная зона, — жми. Штифт встанет на место, и ты перейдёшь к следующему.</p><p>Промахнёшься — штифт может сорваться вниз, а отмычка — сломаться. Спешить некуда: дождись удобного момента. «Отступить» — уйти от замка без потерь.</p>": "<p>ในกุญแจมีสลักหลายอัน — มองเห็นได้ด้านบน เหล็กสะเดาะจะดันสลักอันปัจจุบันขึ้นลง</p><p>เมื่อสลัก<b>ค้างอยู่ด้านบนตรงเส้นสีทอง</b> และแถบมีโซนสีเขียวสว่างอยู่ — กดเลย สลักจะเข้าที่ แล้วไปต่อที่อันถัดไป</p><p>ถ้าพลาด สลักอาจหล่นลง และเหล็กสะเดาะอาจหัก ไม่ต้องรีบ รอจังหวะที่ดี «ถอย» — ออกจากกุญแจโดยไม่เสียอะไร</p>", "Понятно, начать": "เข้าใจแล้ว เริ่มเลย", "Сработала ловушка!": "กับดักทำงาน!", "<p>Ловушку можно избежать, если среагировать вовремя.</p><div class=\"tutq\"><div class=\"qt\"></div><div class=\"qr\"></div></div><div class=\"tutl\"><span><i style=\"border-color:#ff5a4f\"></i>рано или поздно</span><span><i style=\"border-color:#9fe0a0\"></i>жми!</span></div><p>Красное кольцо сжимается к белому кругу. Когда кольцо совпадёт с кругом, оно станет <b style=\"color:#9fe0a0\">зелёным</b> — тапни в этот момент. Успел — ловушка не заденет. Не успел — получишь урон, но ловушка никогда не убивает.</p><p class=\"hint\" style=\"margin:0\">Чем выше ловкость, тем шире зелёное окно.</p>": "<p>หลบกับดักได้ ถ้าตอบสนองทันเวลา</p><div class=\"tutq\"><div class=\"qt\"></div><div class=\"qr\"></div></div><div class=\"tutl\"><span><i style=\"border-color:#ff5a4f\"></i>เร็วหรือช้าไป</span><span><i style=\"border-color:#9fe0a0\"></i>กดเลย!</span></div><p>วงแหวนสีแดงจะหดเข้าหาวงกลมสีขาว เมื่อวงแหวนทับกับวงกลม มันจะกลายเป็น<b style=\"color:#9fe0a0\">สีเขียว</b> — แตะตอนนั้น ทันเวลา — กับดักไม่โดน ไม่ทัน — จะเสียพลังชีวิต แต่กับดักไม่มีวันทำให้ตาย</p><p class=\"hint\" style=\"margin:0\">ยิ่งคล่องแคล่วสูง ช่องสีเขียวยิ่งกว้าง</p>", " Приготовься…": " เตรียมตัว…", "Тапни, когда кольцо станет зелёным!": "แตะเมื่อวงแหวนเป็นสีเขียว!", "Показать обучение заново": "แสดงบทสอนอีกครั้ง", "Обучение": "บทสอน", "<p>Объяснения снова появятся, когда ты впервые встретишь ловушку или замок.</p>": "<p>คำอธิบายจะปรากฏอีกครั้งเมื่อเจอกับดักหรือกุญแจครั้งแรก</p>"});
 Object.assign(TH_DICT,{"Тебя заметили! Беги к лестнице или выходу наверх — там погоня оборвётся. Или прими бой: из боя тоже можно сбежать.": "เจ้าถูกพบแล้ว! วิ่งไปที่บันไดหรือทางออกด้านบน — การไล่ล่าจะจบตรงนั้น หรือสู้เลยก็ได้ ระหว่างต่อสู้ก็หนีได้เหมือนกัน", "Добыча лежит в рюкзаке. Она станет твоей, только если вернёшься в убежище. Погибнешь — рюкзак пропадёт.": "ของที่ได้อยู่ในเป้ มันจะเป็นของเจ้าก็ต่อเมื่อกลับถึงที่พักเท่านั้น ถ้าตาย — เป้จะหายไป", "Это лестница вниз. Глубже — опаснее, но и добыча богаче.": "นี่คือบันไดลง ยิ่งลึกยิ่งอันตราย แต่ของก็ยิ่งดี", "Это выход наверх — путь обратно в долину. Оттуда добычу можно донести до путевого камня.": "นี่คือทางออกด้านบน — ทางกลับสู่หุบเขา จากที่นั่นนำของไปถึงหินนำทางได้", "Факел гаснет с каждым шагом. Подбирай масло, а когда станет темно — из мрака полезут Твари. Не задерживайся.": "คบไฟมอดลงทุกก้าว เก็บน้ำมันไว้ และเมื่อมืดลง — อสูรจะคลานออกมาจากความมืด อย่าชักช้า", "Реликвия действует до конца вылазки. Все действующие эффекты — в значке слева вверху: нажми на него.": "วัตถุโบราณมีผลจนจบการบุก ผลทั้งหมดที่ใช้อยู่ดูได้ที่ไอคอนมุมซ้ายบน: แตะที่มัน", "Совет": "คำแนะนำ", "Советы в вылазке: выключены": "คำแนะนำระหว่างบุก: ปิด", "Советы в вылазке: включены": "คำแนะนำระหว่างบุก: เปิด", "<p>Объяснения и советы снова появятся, когда ты впервые встретишь ловушку, замок, погоню и другое.</p>": "<p>คำอธิบายและคำแนะนำจะปรากฏอีกครั้งเมื่อเจอกับดัก กุญแจ การไล่ล่า และอื่น ๆ ครั้งแรก</p>"});
 Object.assign(TH_DICT,{"Тебя заметили! Попробуй убежать: одни враги быстро выдыхаются, другие гонятся долго. Лестница и выход наверх обрывают любую погоню. Или прими бой — из боя тоже можно сбежать.": "เจ้าถูกพบแล้ว! ลองวิ่งหนีดู: ศัตรูบางตัวเหนื่อยเร็ว บางตัวไล่ตามนาน บันไดและทางออกด้านบนตัดการไล่ล่าได้ทุกครั้ง หรือสู้เลยก็ได้ — ระหว่างต่อสู้ก็หนีได้เหมือนกัน"});
+Object.assign(TH_DICT,{"Журнал событий": "บันทึกเหตุการณ์", "<p>Пока ничего не случилось.</p>": "<p>ยังไม่มีอะไรเกิดขึ้น</p>", "{0}-й": "ชั้น {0}", "долина": "หุบเขา", "глубина": "ความลึก", "враг повержен": "ศัตรูที่ล้มได้", "врага повержено": "ศัตรูที่ล้มได้", "врагов повержено": "ศัตรูที่ล้มได้", "опыта · уровень {0}!": "ค่าประสบการณ์ · เลเวล {0}!", "опыта": "ค่าประสบการณ์", "трофейная голова": "หัวถ้วยรางวัล", "Принесено домой": "นำกลับบ้าน", "<p>В этот раз — ничего, кроме опыта.</p>": "<p>รอบนี้ไม่ได้อะไรนอกจากค่าประสบการณ์</p>", "Потеряно на {0}-м этаже": "สูญเสียที่ชั้น {0}", "Потеряно в долине": "สูญเสียในหุบเขา", "<p>Ничего — рюкзак был пуст.</p>": "<p>ไม่มีอะไร — เป้ว่างเปล่า</p>", "Вернула Пелена по залогу": "ม่านหมอกคืนให้ตามมัดจำ", "<p class=\"hint\" style=\"margin:4px 0 6px\">Уровень и навыки остались с тобой.</p>": "<p class=\"hint\" style=\"margin:4px 0 6px\">เลเวลและทักษะยังอยู่กับเจ้า</p>", "Совет: в бою можно выпить зелье — у тебя оставались нераспитые.": "คำแนะนำ: ระหว่างต่อสู้ดื่มยาได้ — เจ้ายังมียาเหลืออยู่", "Совет: нажми на врага до боя — карточка покажет, насколько он опасен. Опасных можно обойти.": "คำแนะนำ: แตะศัตรูก่อนสู้ — การ์ดจะบอกว่ามันอันตรายแค่ไหน ตัวที่อันตรายเลี่ยงได้", "Совет: чем полнее рюкзак, тем раньше стоит искать выход — добыча твоя, только когда донесёшь её.": "คำแนะนำ: เป้ยิ่งเต็ม ยิ่งควรหาทางออกเร็ว — ของจะเป็นของเจ้าเมื่อนำกลับถึงเท่านั้น", "Совет: улучшай снаряжение в Кузнице, а перед глубокой вылазкой бери залог.": "คำแนะนำ: อัปเกรดอุปกรณ์ที่โรงตีเหล็ก และวางมัดจำก่อนบุกลึก", "Пропустил сообщение? Нажми на строку внизу экрана — там журнал последних событий.": "พลาดข้อความไปเหรอ? แตะแถบล่างสุดของจอ — มีบันทึกเหตุการณ์ล่าสุดอยู่"});
 const Lx=s=>LANG==='th'&&typeof s==='string'&&TH_DICT[s]!=null?TH_DICT[s]:s;
 function Lt(q,...v){if(LANG==='th'){const k=q.map((s,i)=>i?'{'+(i-1)+'}'+s:s).join('');const r=TH_DICT[k];if(r!=null)return r.replace(/\{(\d+)\}/g,(m,i)=>v[+i])}let o=q[0];for(let i=0;i<v.length;i++)o+=v[i]+q[i+1];return o}
 </script>
@@ -651,7 +661,7 @@ function backToSurf(){const sv=S.sv;if(!sv)return extract();setDims(VW,VH);
   setBiome('meadow');reveal(S.px,S.py);ax=S.px;ay=S.py;snap=true;save();hud();loading(Lx('Тихая долина'),{k:S.bag&&S.bag.heads&&S.bag.heads.length?'upboss':'up',id:S.bag&&S.bag.heads&&S.bag.heads.length?S.bag.heads[S.bag.heads.length-1].id:0});say(Lx('Ты выбрался обратно в Тихую долину. Добыча всё ещё при тебе — донеси её до путевого камня.'))}
 function wayMenu(){dialog(Lx('Путевой камень'),Lt`<p>Огонь в руне связан с твоим костром. Коснёшься — и Пелена вернёт тебя в убежище вместе с добычей: <span class="bag">${bagTxt()}</span>.</p>`,[[Lx('В убежище'),extract],[Lx('Остаться'),()=>say(Lx('Путевой камень видно издалека — вернёшься, когда захочешь.'))]])}
 function newRun(){S={mode:'home',hero:newHero(),home:newHome()};S.hero.hp=maxHp();save();showHome()}
-const MAPK=['ret','bf','mood','deepN','t','dec','fog','biome','b0','torch','sealed','seen','obj','px','py','ex','ey','ox','oy','floor','bag','chasers','picks','cd','bl','relics','pcdT','pcdR','surf','sv','dun','maxF','ins','insD','insW'];
+const MAPK=['rs','ret','bf','mood','deepN','t','dec','fog','biome','b0','torch','sealed','seen','obj','px','py','ex','ey','ox','oy','floor','bag','chasers','picks','cd','bl','relics','pcdT','pcdR','surf','sv','dun','maxF','ins','insD','insW'];
 const info=m=>MON.find(x=>x.id===m.id)||MON[0];
 const spd=m=>info(m).speed+(m.spd||0);
 const fleeChance=m=>m.boss?.3:Math.max(.15,Math.min(.9,.65-(spd(m)-1)*.3+(buff('spd')?.15:0)+stA('agi')*.01+(gsum('flee')+SP('flee'))/100+(has('runner')?.15:0)));
@@ -710,7 +720,7 @@ function startRaid(start=1){
   h.potions=Math.min(potMax(),o.potions);o.potions-=h.potions;h.ps=Math.min(2,o.ps||0);o.ps=(o.ps||0)-h.ps;h.pm=Math.min(2,o.pm||0);o.pm=(o.pm||0)-h.pm;o.raids++;
   const fl=Math.min(2,o.oil||0);o.oil=(o.oil||0)-fl;
   const pk=Math.min(5,o.picks||0);o.picks=(o.picks||0)-pk;S.picks=pk;
-  S.mode='raid';S.bag={gold:0,food:0,items:[]};S.b0=R(0,3);S.torch=60+fl*20;S.maxF=0;enterSurf();
+  S.mode='raid';S.bag={gold:0,food:0,items:[]};S.rs={k:0,xp:0,lv:h.lvl};LOG=[];S.b0=R(0,3);S.torch=60+fl*20;S.maxF=0;enterSurf();
   save();showRaid();hud();loading(undefined,{k:'depart'},undefined,Lx('Ты выходишь из убежища и идёшь по лесной тропе к Пелене. За ней — Тихая долина и входы в подземелья.'));
   say(Lx('Пелена выпустила тебя в Тихой долине. ')+(hungry?Lx('Ты вышел голодным: только половина здоровья. '):'')+Lx('Ищи входы в подземелья — их видно по столбам света. Путевой камень вернёт тебя к костру.'));
 }
@@ -719,8 +729,9 @@ function extract(){
   const h=H_(),o=S.home,b=S.bag;
   o.gold+=b.gold;o.food+=b.food;o.stash.push(...b.items);if(b.mat){const m=mats();MATK.forEach(k=>m[k]+=(b.mat[k]||0))}o.potions+=h.potions;h.potions=0;o.ps=(o.ps||0)+(h.ps||0);o.pm=(o.pm||0)+(h.pm||0);h.ps=h.pm=0;o.picks=(o.picks||0)+(S.picks||0);o.saved++;o.best=Math.max(o.best,S.floor||0,S.maxF||0);
   const hd=b.heads||[];if(hd.length)(o.tro=o.tro||[]).push(...hd);const ref=Math.floor((S.ins||[]).reduce((a,x)=>a+x.c,0)/2);o.gold+=ref;
+  const rs=S.rs||{k:0,xp:0,lv:h.lvl},sd={fl:Math.max(S.floor||0,S.maxF||0),k:rs.k,xp:rs.xp,lv:h.lvl-rs.lv,lvl:h.lvl,gold:b.gold+0,food:b.food,mat:b.mat,heads:hd.length,items:b.items.slice(),ref};
   const road=!!S.surf,txt=bagTxt(),sc=road?{k:'road',id:hd.length?hd[hd.length-1].id:0}:hd.length?{k:'upboss',id:hd[hd.length-1].id}:{k:'up'};MAPK.forEach(k=>delete S[k]);S.mode='home';h.hp=maxHp();save();showHome();
-  sc.done=()=>dialog(Lx('Ты вернулся'),Lt`<p>Добыча доставлена в убежище: <span class="bag">${txt}</span>. Надетое снаряжение, оставшиеся зелья и отмычки тоже при тебе.</p>${(hd.length?Lx('<p style="color:var(--gold)">Трофейная голова заняла место в Зале трофеев.</p>'):'')+(ref?Lt`<p>Пелена вернула половину залога: +${ref} зол.</p>`:'')}`,[[Lx('К костру')]]);
+  sc.done=()=>raidSum(true,sd);
   loading(road?Lx('Дорога домой'):Lx('Подъём к свету'),sc,Lx('Убежище'),road?(hd.length?Lx('Ты сворачиваешь с поляны на лесную тропу с мешком добычи и головой поверженного врага. Вдали уже светится окно убежища.'):Lx('Ты сворачиваешь с поляны на лесную тропу. Мешок оттягивает плечо, а вдали уже светится окно убежища.')):hd.length?Lx('Ты выбираешься наверх с мешком добычи и головой поверженного врага. У костра тебя уже ждут.'):Lx('Ты выбираешься наверх с мешком добычи. Впереди тёплый свет костра.'),Lx('К костру'));
 }
 function askOut(){
@@ -731,7 +742,36 @@ function reveal(x,y){if(S.surf){for(let j=-5;j<=5;j++)for(let i=-5;i<=5;i++){if(
   S.seen[y*W+x]=2;for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){const X=x+i,Y=y+j;if(X<0||Y<0||X>=W||Y>=H)continue;const n=Y*W+X;if(S.t[n])S.seen[n]=2;else if(!S.seen[n])S.seen[n]=1}}
 
 /* ---------- ui ---------- */
-function say(t){const m=$('#msg');m.textContent=t;m.scrollTop=0}
+let LOG=[];
+function say(t){const m=$('#msg');m.textContent=t;m.scrollTop=0;if(t&&LOG[0]!==t){LOG.unshift(t);if(LOG.length>30)LOG.length=30}}
+$('#msgW').onclick=journal;$('#msgW').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();journal()}};
+function journal(){if(!inRaid()||busy())return;dialog(Lx('Журнал событий'),LOG.length?`<ul class="jl">${LOG.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:Lx('<p>Пока ничего не случилось.</p>'),[[Lx('Закрыть')]])}
+function esc(t){return String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+/* ---------- итоги вылазки ---------- */
+function raidSum(ok,d){
+  const tile=(v,n,c='')=>`<div class="${c}"><b>${v}</b><small>${n}</small></div>`,lv=d.lv>0;
+  const tiles=`<div class="sumt">${tile(d.fl?Lt`${d.fl}-й`:Lx('долина'),Lx('глубина'))}${tile(d.k,plural(d.k,Lx('враг повержен'),Lx('врага повержено'),Lx('врагов повержено')))}${tile('+'+d.xp,lv?Lt`опыта · уровень ${d.lvl}!`:Lx('опыта'),lv?'up':'')}</div>`;
+  const chips=(L,cls)=>L.length?`<div class="suml ${cls}">${L.join('')}</div>`:'';
+  const res=[];if(d.gold)res.push(`<span>${I('coin')}${d.gold}</span>`);if(d.food)res.push(`<span>${I('food')}${d.food}</span>`);
+  MATK.forEach(k=>{if(d.mat&&d.mat[k])res.push(`<span><canvas width="48" height="48" data-mat="${k}"></canvas>${MATN[k][0]} ×${d.mat[k]}</span>`)});
+  if(d.heads)res.push(`<span>${I('crown')}${Lx('трофейная голова')}${d.heads>1?' ×'+d.heads:''}</span>`);
+  const its=d.items.map((it,i)=>`<span style="color:${RAR[it.r||0].c}"><canvas width="48" height="48" data-si="${i}"></canvas>${esc(it.name)}</span>`);
+  let html=tiles;
+  if(ok){html+=`<p class="sumh ok">${Lx('Принесено домой')}</p>`+(res.length||its.length?chips(res,'')+chips(its,''):Lx('<p>В этот раз — ничего, кроме опыта.</p>'));
+    if(d.ref)html+=Lt`<p>Пелена вернула половину залога: +${d.ref} зол.</p>`;}
+  else{html+=`<p class="sumh bad">${d.fl?Lt`Потеряно на ${d.fl}-м этаже`:Lx('Потеряно в долине')}</p>`+(res.length||its.length||d.extra.length?chips(res,'bad')+chips(its.concat(d.extra.map(t=>`<span>${esc(t)}</span>`)),'bad'):Lx('<p>Ничего — рюкзак был пуст.</p>'));
+    if(d.back.length)html+=`<p class="sumh ok">${Lx('Вернула Пелена по залогу')}</p>`+chips(d.back.map(it=>`<span style="color:${RAR[it.r||0].c}">${esc(it.name)}</span>`),'');
+    if(d.deep)html+=Lt`<p style="color:#ff7a70">Ты пал глубже ${d.insN}-го этажа — туда Пелена не дотянулась. Залог сгорел вместе с вещами.</p>`;
+    html+=Lx('<p class="hint" style="margin:4px 0 6px">Уровень и навыки остались с тобой.</p>');
+    if(d.tip)html+=`<div class="sumtip">${d.tip}</div>`}
+  dialog(ok?Lx('Ты вернулся'):Lx('Ты пал'),html,[[ok?Lx('В убежище'):Lx('К костру')]]);
+  const B=$('#dB');matIcons(B);B.querySelectorAll('canvas[data-si]').forEach(c=>{try{itemIcon(c,d.items[+c.dataset.si])}catch(e){}});
+}
+function deathTip(m,pots,bagN){
+  if(pots)return Lx('Совет: в бою можно выпить зелье — у тебя оставались нераспитые.');
+  if(m&&!m.boss&&danger(m,true).q<1.6)return Lx('Совет: нажми на врага до боя — карточка покажет, насколько он опасен. Опасных можно обойти.');
+  if(bagN)return Lx('Совет: чем полнее рюкзак, тем раньше стоит искать выход — добыча твоя, только когда донесёшь её.');
+  return Lx('Совет: улучшай снаряжение в Кузнице, а перед глубокой вылазкой бери залог.')}
 function hud(){
   const h=H_(),mh=maxHp(),rd=inRaid();
   $('#hpb').style.width=Math.max(0,h.hp/mh*100)+'%';$('#hpt').textContent=Lt`Здоровье ${Math.max(0,h.hp)} / ${mh}`;
@@ -1079,6 +1119,7 @@ const TIPS=[
  ['stairs',()=>!S.surf&&S.ex>=0&&S.seen[S.ey*W+S.ex]===2,Lx('Это лестница вниз. Глубже — опаснее, но и добыча богаче.')],
  ['exitup',()=>!S.surf&&S.ox>=0&&S.seen[S.oy*W+S.ox]===2,Lx('Это выход наверх — путь обратно в долину. Оттуда добычу можно донести до путевого камня.')],
  ['torch',()=>!S.surf&&S.torch<=30,Lx('Факел гаснет с каждым шагом. Подбирай масло, а когда станет темно — из мрака полезут Твари. Не задерживайся.')],
+ ['log',()=>LOG.length>=6,Lx('Пропустил сообщение? Нажми на строку внизу экрана — там журнал последних событий.')],
  ['relic',()=>(S.relics||[]).length>0,Lx('Реликвия действует до конца вылазки. Все действующие эффекты — в значке слева вверху: нажми на него.')]];
 const TIPGAP=30000;let tipT=0,tipLast=-1e9;
 function tipsOff(){return tutSeen('off')}
@@ -1269,7 +1310,7 @@ function deathFx(d,t0){const r=(a,b)=>a+Math.random()*(b-a),k=DKIND(d.id),f={k:'
   f.pt=Array.from({length:k==='ash'?26:12},()=>({x:r(.25,.75),y:r(.3,.85),vx:r(-.25,.25),vy:r(-.9,-.3),l:r(.6,1.3)}));return f}
 let upPending=false;
 function win(){
-  const h=H_(),m=F.m,triv=!m.boss&&danger(m,true).q>=TRIV;if(triv){m.xp=Math.max(1,Math.round(m.xp*.2));m.gold=Math.max(1,Math.round(m.gold*.3))}m.gold=gm(m.gold);h.xp+=m.xp;S.bag.gold+=m.gold;h.kills++;
+  const h=H_(),m=F.m,triv=!m.boss&&danger(m,true).q>=TRIV;if(triv){m.xp=Math.max(1,Math.round(m.xp*.2));m.gold=Math.max(1,Math.round(m.gold*.3))}m.gold=gm(m.gold);h.xp+=m.xp;S.bag.gold+=m.gold;h.kills++;if(S.rs){S.rs.k++;S.rs.xp+=m.xp}
   let mup='';{const M=h.mast||(h.mast={}),gain=k=>{const r0=mRank(k);M[k]=(M[k]||0)+1;const r1=mRank(k);if(r1>r0){const d=MAST.find(x=>x[0]===k);mup+=Lt` Мастерство «${d[1]}»: ступень ${r1}!`}};const wk=wKind();if(!triv){if(wk)gain(wk);if(h.shield)gain('shield')}}
   DEATHQ.push({n:F.n,id:m.id,deep:m.deep,boss:m.boss});S.obj[F.n]=null;
   const q=F.queue.filter(n=>S.obj[n]&&S.obj[n].k==='mon');
@@ -1308,11 +1349,13 @@ function die(){
   const b=bagTxt();if(b!==Lx('пусто'))lost.push(b);
   const dfl=S.surf?0:(S.floor||0),deep=(S.ins||[]).length&&dfl>(S.insD||99),insN=S.insD,iid=deep?[]:(S.ins||[]).map(x=>x.id),back=[];SLOTS.forEach(([k])=>{if(h[k]&&iid.includes(h[k].id))back.push([k,h[k]])});((S.bag&&S.bag.items)||[]).forEach(it=>{if(iid.includes(it.id))back.push([slotOf(it.type),it])});
   SLOTS.forEach(([k])=>{if(h[k]&&!iid.includes(h[k].id))lost.push(h[k].name)});if(potCount(h))lost.push(Lx('зелья: ')+potCount(h));if(S.picks)lost.push(Lx('отмычки: ')+S.picks);
+  const rs=S.rs||{k:0,xp:0,lv:h.lvl},bg=S.bag||{gold:0,food:0,items:[]},extra=[];SLOTS.forEach(([k])=>{if(h[k]&&!iid.includes(h[k].id))extra.push(h[k].name)});if(potCount(h))extra.push(Lx('зелья: ')+potCount(h));if(S.picks)extra.push(Lx('отмычки: ')+S.picks);
+  const sd={fl:dfl,k:rs.k,xp:rs.xp,lv:h.lvl-rs.lv,lvl:h.lvl,gold:bg.gold,food:bg.food,mat:bg.mat,heads:(bg.heads||[]).length,items:(bg.items||[]).filter(it=>!iid.includes(it.id)),extra,back:back.map(x=>x[1]),deep,insN,tip:deathTip(F.m,potCount(h),bg.gold+bg.items.length)};
   entry(Lx('Поражение'),Lt`<span class="end">Ты пал в бою с врагом «${F.m.name}».</span>`);
   F.over=true;F.done=()=>{closeFight();
     SLOTS.forEach(([k])=>h[k]=null);back.forEach(([k,it])=>{if(!h[k])h[k]=it;else o.stash.push(it)});h.potions=h.ps=h.pm=0;o.lost++;o.best=Math.max(o.best,S.floor||0,S.maxF||0);
     const fl=S.floor;MAPK.forEach(k=>delete S[k]);S.mode='home';h.hp=maxHp();save();showHome();
-    dialog(Lx('Ты пал'),Lt`<p>Тебя без сознания вытащили к убежищу. Уровень и навыки остались с тобой, но на ${fl}-м этаже потеряно: <span class="bag">${lost.join(', ')||Lx('ничего')}</span>.</p>`+(back.length?Lt`<p style="color:var(--gold)">Пелена сдержала слово и вернула по залогу: ${back.map(x=>x[1].name).join(', ')}.</p>`:'')+(deep?Lt`<p style="color:#ff7a70">Ты пал глубже ${insN}-го этажа — туда Пелена не дотянулась. Залог сгорел вместе с вещами.</p>`:''),[[Lx('К костру')]])};
+    raidSum(false,sd)};
   fui();hud();
 }
 function showRaid(){$('#home').hidden=true;$('#view').hidden=false;$('#raidBar').hidden=false;resize()}
@@ -1799,6 +1842,7 @@ const IC={
  gem:'<path d="M6 4h12l3.5 5L12 20.5 2.5 9z"/><path d="M2.5 9h19M9 4l3 16.5L15 4"/>',
  dot:'<path d="M12 7l5 5-5 5-5-5z"/>'};
 const I=(n,c='')=>`<svg class="i ${c}" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${IC[n]||IC.dot}</svg>`;
+$('#msgW').querySelector('.lgi').innerHTML=I('scroll');
 const DTI=[[Lx('Уровень'),'star'],[Lx('Урон'),'sword'],[Lx('Крит'),'target'],[Lx('Здоровье'),'heart'],[Lx('Броня'),'armor'],[Lx('Блок'),'shield'],[Lx('Побег'),'boot'],[Lx('Приёмы'),'scroll'],[Lx('Побеждено'),'skull'],[Lx('Рюкзак'),'chest'],[Lx('Отмычки'),'key'],[Lx('Алтарь'),'flame'],[Lx('Мастерство'),'swords'],[Lx('Цена'),'coin'],[Lx('Нрав'),'eye'],[Lx('Удар'),'sword'],[Lx('Скорость'),'wind'],[Lx('Прогноз'),'swords'],[Lx('Пришелец'),'star'],[Lx('Босс'),'crown'],[Lx('Элита'),'crown'],[Lx('Вылаз'),'map'],[Lx('Вернул'),'map'],[Lx('Погиб'),'skull'],[Lx('Глубже'),'star'],[Lx('Лучш'),'star'],[Lx('Золот'),'coin'],[Lx('Вещ'),'chest']];
 const H2I={'Улучшение':'burst','Разбор':'gem','Скупка':'coin','Склад':'chest','Таланты':'star','Мастерство':'swords','Приёмы':'scroll','Добыча':'chest'};Object.assign(H2I,{'เสริมพลัง':'burst','แยกชิ้นส่วน':'gem','รับซื้อ':'coin','คลัง':'chest','พรสวรรค์':'star','ความชำนาญ':'swords','ท่าโจมตี':'scroll','ของที่ได้':'chest'});
 function decor(root){if(!root)return;
