@@ -176,6 +176,12 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     return {same:sig(a)===sig(b),tier:sig(a)!==sig(c),elite:sig(a)!==sig(e),legend:sig(a)!==sig(l),card:(()=>{const n=S.obj.findIndex((x,i)=>!x&&!S.t[i]);S.obj[n]={k:'mon',m:e};enemyCard(n);return /рога — элита/.test(document.getElementById('dB').textContent)})()}});
     ok(r.same&&r.tier&&r.elite&&r.legend,'облик: глубина, элита и легенда видны по внешности',JSON.stringify(r));ok(r.card,'облик: карточка врага объясняет приметы');await done(p,'облик монстров')}
 
+  // 20. Страж глубин проламывает рамку портрета, обычные враги — нет
+  {const p=await fresh();const r=await p.evaluate(()=>{const A=__ash,S=A.S();startRaid();S.dun='crypt';enterFloor(5);['load','dlg'].forEach(i=>document.getElementById(i).hidden=true);
+    const b=S.obj.findIndex(o=>o&&o.k==='mon'&&o.m.boss);A.fight(b);const boss=!document.getElementById('pEx').hidden&&document.getElementById('sE').classList.contains('boss');closeFight();
+    const n=S.obj.findIndex(o=>o&&o.k==='mon'&&!o.m.boss);A.fight(n);const norm=document.getElementById('pEx').hidden&&!document.getElementById('sE').classList.contains('boss');return {boss,norm}});
+    ok(r.boss&&r.norm,'портрет: Страж выходит за рамку, обычный враг внутри',JSON.stringify(r));await done(p,'рамка босса')}
+
   await b.close();
   console.log(fails?`\nПровалено проверок: ${fails}`:'\nВсе проверки вылазки пройдены');process.exit(fails?1:0);
 })();
