@@ -452,6 +452,17 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       const res={};for(const o of [{k:'gold',v:20},{k:'potion'},{k:'food'},{k:'oil'}]){A.FX().length=0;S.obj[0]=o;take(0,o);const f=A.FX().find(x=>x.k==='txt');res[o.k]=f?f.t:''}return res});
     ok(/\+ \d+ золота/.test(r.gold)&&/Зелье/.test(r.potion)&&r.food&&r.oil,'подбор с карты: над героем всплывает «+ …»',JSON.stringify(r));await done(p,'подбор с карты')}
 
+  // 30n. Окно зелий: зелье пьётся нажатием на его строку, кнопок под зелья нет; зелье лечения на перезарядке не пьётся
+  {const p=await fresh({mf:1});await p.evaluate(()=>{const A=__ash,S=A.S(),h=S.hero;startRaid();S.dun='crypt';A.enterFloor(1);['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);
+      h.potions=3;h.ps=2;h.hp=10;potMenu(false)});
+    const r1=await p.evaluate(()=>({rows:document.querySelectorAll('#dB .potr').length,btns:[...document.querySelectorAll('#dK button')].map(b=>b.textContent).join('|')}));
+    await p.click('#dB .potr[data-pi="1"]');await p.waitForTimeout(150);
+    const r2=await p.evaluate(()=>{const S=__ash.S(),h=S.hero;const a={ps:h.ps,spd:S.bf&&S.bf.spd>Date.now(),closed:document.getElementById('dlg').hidden};
+      drink(false);const p0=h.potions;potMenu(false);const off=document.querySelector('#dB .potr[data-pi="0"]').classList.contains('off');document.querySelector('#dB .potr[data-pi="0"]').click();a.noDrink=h.potions===p0&&off&&!document.getElementById('dlg').hidden;return a});
+    ok(r1.rows===2&&r1.btns==='Отмена','окно зелий: строки зелий, из кнопок — только «Отмена»',JSON.stringify(r1));
+    ok(r2.ps===1&&r2.spd&&r2.closed,'окно зелий: нажатие на строку выпивает зелье и закрывает окно',JSON.stringify(r2));
+    ok(r2.noDrink,'окно зелий: зелье лечения на перезарядке серое и не пьётся');await done(p,'окно зелий')}
+
   // 31. Бой на карте («тап»): удар не чаще скорости оружия; далёкий враг — герой идёт к нему; смерть на карте ведёт домой
   {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const S=__ash.S();startRaid();S.dun='crypt';enterFloor(2);const [W,H]=__ash.WH();['load','dlg'].forEach(i=>document.getElementById(i).hidden=true);
       for(let i=0;i<W*H;i++){const o=S.obj[i];if(o&&o.k==='mon')S.obj[i]=null}S.chasers=[];

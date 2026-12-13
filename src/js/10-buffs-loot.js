@@ -8,8 +8,12 @@ function drinkElixir(k,inFight){const h=H_(),b=k==='ps'?'spd':'mgt';if(!h[k])ret
 function potMenu(inFight){const h=H_(),mh=maxHp(),pc=k=>k==='potion'?h.potions:h[k],opts=POTS.filter(p=>pc(p[0])>0);
   if(!opts.length)return;
   const pr=potReady();if(opts.length===1&&opts[0][0]==='potion')return inFight?fightDrink('potion'):drink(false);
-  dialog(Lx('Зелья'),Lt`<p>Что выпить?${inFight?Lx(' Глоток займёт ход — враг успеет ударить.'):''}${pr?'':Lt` Зелье лечения можно выпить через ${potWait(inFight)}: два подряд организм не примет.`}</p>`,[...opts.map(p=>[`${p[1]} ×${pc(p[0])}${p[0]==='potion'&&!pr?' · '+potWait(inFight):''}`,()=>inFight?fightDrink(p[0]):p[0]==='potion'?drink(false):drinkElixir(p[0],false),p[0]==='potion'&&!pr]),[Lx('Отмена')]]);
-  $('#dB').insertAdjacentHTML('beforeend',opts.map(p=>`<div class="row"><canvas class="ic" width="88" height="88" data-pot="${p[3]}"></canvas><div><b>${p[1]}</b><small>${p[2]}</small></div></div>`).join(''));
+  // зелье пьётся нажатием на его строку (кнопок под каждое зелье нет — просьба автора)
+  const use=p=>inFight?fightDrink(p[0]):p[0]==='potion'?drink(false):drinkElixir(p[0],false),off=p=>p[0]==='potion'&&!pr;
+  dialog(Lx('Зелья'),Lt`<p>Что выпить?${inFight?Lx(' Глоток займёт ход — враг успеет ударить.'):''}${pr?'':Lt` Зелье лечения можно выпить через ${potWait(inFight)}: два подряд организм не примет.`}</p>`+'<p class="hint">'+Lx('Нажми на зелье, чтобы выпить.')+'</p>',[[Lx('Отмена')]]);$('#dK button').classList.remove('main');
+  $('#dB').insertAdjacentHTML('beforeend',opts.map((p,i)=>`<div class="row potr${off(p)?' off':''}" role="button" tabindex="0" data-pi="${i}"><canvas class="ic" width="88" height="88" data-pot="${p[3]}"></canvas><div><b>${p[1]} ×${pc(p[0])}${off(p)?' · '+potWait(inFight):''}</b><small>${p[2]}</small></div></div>`).join(''));
+  $('#dB').onclick=e=>{const r=e.target.closest('.potr');if(!r||r.classList.contains('off'))return;$('#dlg').hidden=true;use(opts[+r.dataset.pi])};
+  $('#dB').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){const r=e.target.closest('.potr');if(r){e.preventDefault();r.click()}}};
   $('#dB').querySelectorAll('canvas[data-pot]').forEach(cv=>{const c=cv.getContext('2d');c.drawImage(sprite('potion',+cv.dataset.pot,88),0,0,88,88)})}
 function fightDrink(k){if(!F||F.over)return;let line;
   if(k==='potion'){const v=drink(true);if(!v)return;pop('#sH','+'+v,'h');line=Lt`<span class="heal">Ты пьёшь зелье: +${v} здоровья.</span>`}
