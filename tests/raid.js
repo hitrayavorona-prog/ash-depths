@@ -254,6 +254,17 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       __ash.closeFight&&__ash.closeFight();return {hint,r1,r2,gone:!document.getElementById('tapE'),flag:S.home.tapE}});
     ok(r.hint&&r.r1===1&&r.r2===2&&r.gone&&r.flag===1,'бой: удар нажатием на врага, подсказка исчезает, двойное нажатие не считается',JSON.stringify(r));await done(p,'нажатие на врага')}
 
+  // 29. Глубина без потолка: редкость растёт с этажом плавно, сила вещей растёт и глубже 12-го, материал не выходит за 6
+  {const p=await fresh();const r=await p.evaluate(()=>{const S=__ash.S();startRaid();const st=f=>{S.floor=f;const c=[0,0,0,0],l=[0,0,0,0];let atk=0,na=0,tmax=0;
+      for(let i=0;i<3000;i++){const it=rollItem();c[it.r]++;tmax=Math.max(tmax,it.t);if(it.type==='w'&&it.r===0){atk+=it.atk;na++}l[rollItem(undefined,2,.25).r]++}
+      return {blue:c[1]/3000,epic:c[2]/3000,uniq:c[3]/3000,lockBlue:(l[1]+l[2]+l[3])/3000,atk:atk/na,tmax}};
+    const a=st(1),b=st(12),c=st(30);const it=makeItem('w',6,1,0,20);
+    return {a,b,c,named:typeof it.name==='string'&&it.name.length>3&&!/undefined/.test(it.name),p:it.p,t:it.t}});
+    ok(r.a.blue<.05&&r.a.epic===0&&r.a.lockBlue>.18&&r.a.lockBlue<.33,'добыча: на 1-м этаже синие редки, в запертом сундуке ~25%',JSON.stringify(r.a));
+    ok(r.b.blue>r.a.blue&&r.c.blue>r.b.blue&&r.c.uniq>r.b.uniq,'добыча: редкость растёт с глубиной');
+    ok(r.c.atk>r.b.atk*1.8&&r.b.atk>r.a.atk*2,'добыча: сила вещей растёт и глубже 12-го этажа',`${r.a.atk.toFixed(1)} ${r.b.atk.toFixed(1)} ${r.c.atk.toFixed(1)}`);
+    ok(r.c.tmax<=6&&r.named&&r.p===20&&r.t===6,'добыча: материал и название не выходят за 6-ю ступень');await done(p,'глубина без потолка')}
+
   await b.close();
   console.log(fails?`\nПровалено проверок: ${fails}`:'\nВсе проверки вылазки пройдены');process.exit(fails?1:0);
 })();

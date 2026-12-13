@@ -94,10 +94,17 @@ function altarMenu(o){
   dialog(Lx('Древний алтарь'),Lt`<p>${o.tx}</p><dl class="sheet"><dt>Кровь</dt><dd>−${cost} здоровья, точно благословение</dd><dt>Молитва</dt><dd>бесплатно: благословение или проклятие</dd></dl>${S.bl?Lt`<p>Сейчас на тебе: «${BLESS[S.bl][0]}». Новое благословение заменит его.</p>`:''}`,
     [...(h.hp>cost?[[Lt`Кровь · −${cost}`,()=>{h.hp-=cost;bless()}]]:[]),[Lx('Помолиться'),()=>Math.random()<.55?bless():curse()],[Lx('Уйти')]]);
 }
-function rollItem(force){
-  const f=S.floor,t=Math.min(6,Math.floor((f-1)/2)+R(0,1));
-  const rar=force!==undefined?force:(f>=6&&Math.random()<.0015*f)?3:(f>=3&&Math.random()<Math.min(.06,.006*(f-2)))?2:Math.random()<Math.min(.35,.05+.02*f)?1:0;
-  return makeItem(pick(['w','w','a','a','h','s','b']),t,rar);
+// шансы редкости растут с каждым этажом плавно и без ступенек, медленно подходя к пределу
+function rarP(f){const e=(d,s)=>d>0?1-Math.exp(-d/s):0;return[.02+.35*e(f-1,12),.13*e(f-3,18),.035*e(f-6,25)]}
+// boost — множитель удачи (запертый сундук, элита); minB — нижняя граница шанса синей
+function rollRar(f,boost=1,minB=0){const[b,p,o]=rarP(f),x=Math.random();
+  if(x<o*boost)return 3;if(x<(o+p)*boost)return 2;if(x<(o+p)*boost+Math.min(.6,Math.max(minB,b*boost)))return 1;return 0}
+// сила вещи растёт с глубиной без предела, а ступень материала (название, рисунок) — до 6
+const itemPow=f=>Math.floor((f-1)/2)+R(0,1);
+function rollItem(force,boost,minB){
+  const f=S.floor,p=itemPow(f);
+  const rar=force!==undefined?force:rollRar(f,boost,minB);
+  return makeItem(pick(['w','w','a','a','h','s','b']),Math.min(6,p),rar,R(0,2),p);
 }
 function gear(force){
   const h=H_(),it=rollItem(force),rar=it.r||0;

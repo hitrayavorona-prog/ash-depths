@@ -77,8 +77,9 @@ function thName(it){if(it.r===3)return (TH_UNQ[it.type]||[])[it.v||0];if(it.r===
   return thBase(it)+(it.r===1&&TH_SUF[it.sf]!=null?TH_SUF[it.sf]:'')}
 function locItem(it){if(!it||typeof it!=='object'||!it.type)return it;if(it.nr===undefined)it.nr=it.name;it.name=LANG==='th'?(thName(it)||it.nr):it.nr;return it}
 const baseName=it=>LANG==='th'?thBase(it):baseNameRu(it);
-function makeItem(type,t,r,v=R(0,2)){
-  const k=RAR[r].k,it={type,t,r,v},q=x=>Math.max(1,Math.round(x*k));
+// t — ступень материала и вида (0..6, задаёт название и рисунок); p — сила вещи, растёт с глубиной без потолка (по умолчанию = t)
+function makeItem(type,t,r,v=R(0,2),p=t){
+  const k=RAR[r].k,it={type,t,r,v},q=x=>Math.max(1,Math.round(x*k));if(p>t)it.p=p;t=p;
   if(type==='w')it.atk=q(2+t*2+R(0,2));
   else if(type==='a'){it.arm=q(2+t*2.5+R(0,1));it.hp=q(6+t*6)}
   else if(type==='h'){it.arm=q(1+t+R(0,1)*.5);it.hp=q(3+t*3)}

@@ -68,9 +68,9 @@ function salvage(it){const t=it.t||0,r=it.r||0,o={};const add=(k,n)=>{if(n>0)o[k
 const REF_G=50;
 const canReforge=it=>it&&(it.r===1||it.r===2)&&!setOf(it)&&SUF[it.sf]&&SUF[it.sf][1];
 function reforge(it){const old=SUF[it.sf][1],mul=[0,1,1.6,2][it.r],base=it.b0||it;
-  base[old]=Math.max(0,(base[old]||0)-SUFV(old,it.t||0,mul));if(!base[old])delete base[old];
+  base[old]=Math.max(0,(base[old]||0)-SUFV(old,it.p??it.t??0,mul));if(!base[old])delete base[old];
   let i;do{i=R(0,SUF.length-1)}while(!sufOk(it.type,i)||!SUF[i][1]||i===it.sf);it.sf=i;const k=SUF[i][1];
-  base[k]=(base[k]||0)+SUFV(k,it.t||0,mul);if(k==='blk'||k==='flee')base[k]=Math.min(45,base[k]);
+  base[k]=(base[k]||0)+SUFV(k,it.p??it.t??0,mul);if(k==='blk'||k==='flee')base[k]=Math.min(45,base[k]);
   if(it.b0){UPK.forEach(k=>{if(!it.b0[k])delete it[k]});applyUp(it)}
   if(it.r===1){it.name=baseNameRu(it)+' '+SUF[i][0];it.nr=it.name;locItem(it)}return LANG==='th'?TH_SUF[i].trim():SUF[i][0]}
 const SMITH_SAY=[Lx('Молот опускается, металл поёт.'),Lx('Искры гаснут на наковальне.'),Lx('Кузнец довольно хмыкает.')];

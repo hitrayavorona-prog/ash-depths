@@ -114,12 +114,12 @@ function lockMenu(n){
   if(!chased&&pk)btn.push([Lt`Отмычкой (есть ${pk})`,()=>pickStart(n)]);
   if(!chased)btn.push([Lt`Силой · ${Math.round(fc*100)}%`,()=>forceOpen(n)]);
   btn.push([Lx('Оставить'),()=>say(Lt`${L.n} подождёт. Сундук останется здесь.`)]);
-  dialog(Lx('Запертый сундук'),Lt`<p><b style="color:var(--ink)">${L.n}</b>: ${L.pins} ${plural(L.pins,Lx('штифт'),Lx('штифта'),Lx('штифтов'))}. Внутри наверняка хорошая вещь — редкая или лучше.</p>${chased?Lx('<p style="color:#ff7a70">За тобой гонятся — сейчас не до замков. Оторвись и вернись.</p>'):Lt`<p>${pk?Lx('Отмычкой: лови момент, когда метка в зелёной зоне. Промах сбивает штифт, а отмычка может сломаться.'):Lx('Отмычек нет — их продаёт торговец в убежище.')} Силой: при удаче что-то внутри может разбиться, при неудаче сундук разлетится в щепки.</p>`}`,btn);
+  dialog(Lx('Запертый сундук'),Lt`<p><b style="color:var(--ink)">${L.n}</b>: ${L.pins} ${plural(L.pins,Lx('штифт'),Lx('штифта'),Lx('штифтов'))}. Внутри наверняка вещь, и редкая попадается чаще, чем просто на полу.</p>${chased?Lx('<p style="color:#ff7a70">За тобой гонятся — сейчас не до замков. Оторвись и вернись.</p>'):Lt`<p>${pk?Lx('Отмычкой: лови момент, когда метка в зелёной зоне. Промах сбивает штифт, а отмычка может сломаться.'):Lx('Отмычек нет — их продаёт торговец в убежище.')} Силой: при удаче что-то внутри может разбиться, при неудаче сундук разлетится в щепки.</p>`}`,btn);
 }
 function lockLoot(n,tier,broken){
   const o=S.obj[n],b=S.bag,h=H_();S.obj[n]=null;
   const L=[{t:'gold',v:gm(R(12,24)*S.floor*(1+tier*.5))}];
-  if(!broken)L.push({t:'gear',it:rollItem(S.floor>=6&&Math.random()<.02*tier?3:S.floor>=3&&Math.random()<.05+.04*tier?2:1)});
+  if(!broken)L.push({t:'gear',it:rollItem(undefined,2+tier*.5,.25)});
   if(!broken&&Math.random()<.35)L.push({t:Math.random()<.5?'potion':'oil'});
   if(!broken&&Math.random()<.25)L.push({t:Math.random()<.5?'ps':'pm'});
   chestFx(n,'lchest',tier);spill(n,L);hud();save();
