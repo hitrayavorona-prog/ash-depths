@@ -85,7 +85,7 @@ const BOT=([RAIDS,POL])=>{const GATES=!/nog/.test(POL);const TL=22,RAD=/dive|pus
      if(sealed){ // Страж запер лестницу, выхода нет — придётся драться
        const bi=s.obj.findIndex(x=>x&&x.k==='mon'&&x.m.boss);walk(bi);if(!fightAt(bi)){dead=true;break}}
      walk(s.ey*W+s.ex);f++}
-   st.dead=dead;st.lvl=h.lvl;
+   st.dead=dead;st.lvl=h.lvl;st.ml=wKind()?mLvl(wKind()):0;st.mlb=Math.max(...['sword','axe','mace'].map(k=>mLvl(k)));st.wk=wKind()||'-';
    if(!dead){st.bagG=s.bag.gold;st.items=s.bag.items.reduce((a,it)=>a+itemVal(it),0);st.potLeft=h.potions;extract()}
    else{st.bagG=0;st.items=0;st.potLeft=0}
    st.gold=O().gold;st.bld=Object.values(O().bld||{}).reduce((a,x)=>a+x,0);raids.push(st);A.FX().length=0}
@@ -101,6 +101,7 @@ console.table(rows);
 const bl={};all.forEach(a=>a.blog.forEach(([k,l,r])=>{const key=l;(bl[key]=bl[key]||[]).push(r)}));
 for(const l in bl){const a=bl[l].filter((x,i,arr)=>true);console.log('постройка ур.'+l+': первая к вылазке',Math.min(...a),'медиана всех',a.sort((x,y)=>x-y)[a.length>>1],'шт',a.length)}
 const first=lv=>all.map(a=>{const x=a.blog.find(z=>z[1]===lv);return x?x[2]:'—'});
+{const fr=L=>all.map(a=>{const i=a.raids.findIndex(r=>r.ml>=L);return i<0?'-':i+1}).join(' ');console.log('владение оружием: ур.5 (1-й приём) к вылазке:',fr(5),'| ур.10:',fr(10),'| ур.15:',fr(15));const fb=L=>all.map(a=>{const i=a.raids.findIndex(r=>r.mlb>=L);return i<0?'-':i+1}).join(' ');console.log('  лучшее из оружий: ур.5 к вылазке:',fb(5),'| ур.10:',fb(10));console.log('  оружие по вылазкам:',all.map(a=>a.raids.map(r=>r.wk[0]).join('')).join(' '));}
 console.log('первая постройка ур.1 по прогонам:',first(1).join(' '));console.log('первая ур.2:',first(2).join(' '));console.log('первая ур.3:',first(3).join(' '));
 console.log('конец: ',all.map(a=>a.stats.join('/')+' '+a.perks.join(',')+' '+a.gear.join(' ')).join('\n       '));
 await b.close()})();
