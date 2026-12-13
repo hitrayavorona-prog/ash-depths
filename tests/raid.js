@@ -335,6 +335,16 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       return {found,mark,centered:Math.abs(S.hx-(S.px+.5))<.01,text:/Перед тобой ловушка/.test(document.getElementById('dlg').textContent)}});
     ok(r.found&&r.mark&&r.centered&&r.text,'ловушка: отметка на клетке, текст «впереди», герой не заходит на неё',JSON.stringify(r));await done(p,'найденная ловушка')}
 
+  // 32b. Найденная ловушка видна на карте, даже если её клетка в полутени (герой на неё не наступал) — и после «Обойти»
+  {const p=await fresh();const q=await p.evaluate(()=>{const S=__ash.S();startRaid();S.dun='swamp';enterFloor(1);['load','dlg'].forEach(i=>document.getElementById(i).hidden=true);const [W]=__ash.WH();
+      for(let i=0;i<S.obj.length;i++){const o=S.obj[i];if(o&&o.k==='mon')S.obj[i]=null}S.chasers=[];
+      const P=S.py*W+S.px,q=[P+1,P-1,P+W,P-W].find(q=>!S.t[q]&&!S.obj[q]);S.obj[q]={k:'trap',kind:'spikes',found:1};S.seen[q]=1;trapMenu(q);
+      const b=[...document.querySelectorAll('#dK button')].find(b=>/Обойти/.test(b.textContent));b.click();return q});
+    await p.waitForTimeout(400);
+    const red=await p.evaluate(q=>{const S=__ash.S(),[W]=__ash.WH(),{CS,camX,camY}=__ash.cam(),cv=document.getElementById('cv'),c=cv.getContext('2d'),k=cv.width/cv.clientWidth,X=(q%W)*CS-camX,Y=((q/W)|0)*CS-camY;
+      const d=c.getImageData(Math.round(X*k),Math.round(Y*k),Math.round(CS*k),Math.round(CS*k)).data;let n=0;for(let i=0;i<d.length;i+=4)if(d[i]>150&&d[i+1]<90&&d[i+2]<80)n++;return n},q);
+    ok(red>20,'ловушка: найденная видна на карте и в полутени, и после «Обойти»',`красных точек ${red}`);await done(p,'ловушка в полутени')}
+
   await b.close();
   console.log(fails?`\nПровалено проверок: ${fails}`:'\nВсе проверки вылазки пройдены');process.exit(fails?1:0);
 })();
