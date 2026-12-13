@@ -316,6 +316,20 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       return {mode:T.mode,floor:T.floor,surf:T.surf,dun:!!T.dun,sv:!!T.sv}});
     ok(r.mode==='raid'&&r.floor===1&&!r.surf&&r.dun&&r.sv,'тест-кнопка: сразу в подземелье, 1-й этаж',JSON.stringify(r));await done(p,'тест-кнопка')}
 
+  // 30e. Бой на карте: враг догнал и стоит вплотную — свайп прочь уводит героя (раньше герой «прилипал»)
+  for(let tr=0;tr<3;tr++){const p=await fresh({mf:1});const r=await p.evaluate(()=>{const A=__ash,S=A.S(),[W]=A.WH();startRaid();S.dun='crypt';A.enterFloor(3);
+      S.obj.forEach((o,i)=>{if(o&&o.k==='mon')S.obj[i]=null});const P=S.py*W+S.px,N=[[1,0],[-1,0],[0,1],[0,-1]];
+      let mn=-1,fr=null;for(const[dx,dy]of N){const q=P+dy*W+dx;if(S.t[q]||S.obj[q])continue;if(mn<0)mn=q;else if(!fr&&!S.t[P-dy*W-dx]===false){}}
+      for(const[dx,dy]of N){const q=P+dy*W+dx;if(q===mn||S.t[q]||S.obj[q])continue;const a=mn%W-P%W,b=((mn/W)|0)-((P/W)|0);if(dx===-a&&dy===-b){fr=[dx,dy];break}if(!fr)fr=[dx,dy]}
+      const m=makeMonFor(mn);function makeMonFor(n){const b=A.MON().find(x=>x.id==='skel');return {id:b.id,name:b.name,f:9,vs:1,hp:400,max:400,min:3,mx:5,def:3,xp:1,gold:1}}
+      S.obj[mn]={k:'mon',m};S.seen[mn]=2;mfAggro(mn);S.hx=S.px+.5+(mn%W-S.px)*.45;S.hy=S.py+.5+(((mn/W)|0)-S.py)*.45;
+      ['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);return {fr,x:S.hx,y:S.hy}});
+    if(!r.fr){await p.close();continue}
+    const bb=await (await p.$('#view canvas')).boundingBox(),cx=bb.x+bb.width/2,cy=bb.y+bb.height/2;await p.mouse.move(cx,cy);await p.mouse.down();
+    for(let i=1;i<=8;i++){await p.mouse.move(cx+r.fr[0]*i*8,cy+r.fr[1]*i*8);await p.waitForTimeout(25)}
+    await p.waitForTimeout(1200);const q=await p.evaluate(()=>{const S=__ash.S();return {x:S.hx,y:S.hy}});await p.mouse.up();
+    const d=Math.hypot(q.x-r.x,q.y-r.y);ok(d>=.9,'бой на карте: вплотную к врагу свайп прочь уводит героя',d.toFixed(2));await done(p,'побег свайпом');break}
+
   // 31. Бой на карте («тап»): удар не чаще скорости оружия; далёкий враг — герой идёт к нему; смерть на карте ведёт домой
   {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const S=__ash.S();startRaid();S.dun='crypt';enterFloor(2);const [W,H]=__ash.WH();['load','dlg'].forEach(i=>document.getElementById(i).hidden=true);
       for(let i=0;i<W*H;i++){const o=S.obj[i];if(o&&o.k==='mon')S.obj[i]=null}S.chasers=[];

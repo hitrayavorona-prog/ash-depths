@@ -2982,13 +2982,16 @@ function moveHero(dt){
       const now=performance.now();if(Math.hypot(S.hx-tlast,S.hy-tst)>.02){tlast=S.hx;tst=S.hy;tpath.t=now}else if(now-(tpath.t||now)>700)tpath=null;if(tpath&&!tpath.t)tpath.t=now}}
   const l=Math.hypot(vx,vy);S.moving=0;if(l<.12||busy()||lock)return;if(Math.abs(vx)>.2)S.face=vx<0?-1:1;if(l>1){vx/=l;vy/=l}
   const sp=HSPD*(buff('spd')?1.5:1)*dt,ox=S.px,oy=S.py;S.moving=1;let bump=-1,h;
-  h=hitAt(S.hx+vx*sp,S.hy);if(h===-1)S.hx+=vx*sp;else if(h>=0)bump=h;
-  h=hitAt(S.hx,S.hy+vy*sp);if(h===-1)S.hy+=vy*sp;else if(h>=0)bump=h;
+  // враг мог догнать и встать вплотную, так что герой уже касается его клетки: шаг ПРОЧЬ от неё разрешён, иначе герой «прилипает» и не может убежать
+  const away=(h,nx,ny)=>{const cx=h%W+.5,cy=((h/W)|0)+.5;return (nx-cx)**2+(ny-cy)**2>(S.hx-cx)**2+(S.hy-cy)**2};
+  h=hitAt(S.hx+vx*sp,S.hy);if(h===-1||h>=0&&hitAt(S.hx,S.hy)===h&&away(h,S.hx+vx*sp,S.hy))S.hx+=vx*sp;else if(h>=0)bump=h;
+  h=hitAt(S.hx,S.hy+vy*sp);if(h===-1||h>=0&&hitAt(S.hx,S.hy)===h&&away(h,S.hx,S.hy+vy*sp))S.hy+=vy*sp;else if(h>=0)bump=h;
   const tx=Math.floor(S.hx),ty=Math.floor(S.hy);
   if(tx!==ox||ty!==oy){walking=[ty*W+tx];step();
     if(S.px!==tx||S.py!==ty){S.hx=Math.min(ox+.99,Math.max(ox+.01,S.hx));S.hy=Math.min(oy+.99,Math.max(oy+.01,S.hy));stopMove()}}
-  if(bump>=0&&!busy()&&performance.now()>bumpT){const o=S.obj[bump];if(!o||o.k!=='mon')return;bumpT=performance.now()+700;stopMove();
+  if(bump>=0&&!busy()&&performance.now()>bumpT){const o=S.obj[bump];if(!o||o.k!=='mon')return;bumpT=performance.now()+700;
     if(MF())return mfBump(bump);
+    stopMove();
     if(isChasing(bump))return caughtBy([bump]);
     if(S.seen[bump]===2)return enemyCard(bump);
     S.seen[bump]=2;say(Lt`Из тумана выходит враг «${o.m.name}»!`);fight(bump)}
