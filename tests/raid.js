@@ -193,6 +193,13 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     ok(r.leg&&r.px&&r.off,'легенда: золотая рамка и корона, у обычного врага их нет',JSON.stringify(r));
     ok(r.sh&&r.sp&&r.dk&&r.sk,'приметы: свет в капюшоне, узор на брюшке, прорезь и герб, у скелета — глаза',JSON.stringify(r));await done(p,'рамка легенды')}
 
+  // 22. Плитки: все биомы рисуют пол и стены; у стены с полом перед ней есть лицевая кладка
+  {const p=await fresh();const r=await p.evaluate(()=>{const out={};for(const id of ['crypt','cave','swamp','forge','meadow']){setBiome(id);let err='';
+      try{for(const v of [0,3,7,8,17,25,33,64+2,128+39])sprite('floor',v,40);for(let k=0;k<6;k++)for(let m=0;m<16;m++)sprite('wall',k*16+m,40)}catch(e){err=e.message}
+      const px=(c,y)=>c.getContext('2d').getImageData(c.width>>1,Math.floor(c.height*y),1,1).data.join(),a=sprite('wall',0,40),f=sprite('wall',1,40);
+      out[id]={err,face:id==='meadow'||px(a,.8)!==px(f,.8)}}setBiome('crypt');return out});
+    const bad=Object.entries(r).filter(([k,v])=>v.err||!v.face);ok(!bad.length,'плитки: пять биомов, пол и стены рисуются, у стены есть лицевая сторона',JSON.stringify(bad));await done(p,'плитки')}
+
   await b.close();
   console.log(fails?`\nПровалено проверок: ${fails}`:'\nВсе проверки вылазки пройдены');process.exit(fails?1:0);
 })();
