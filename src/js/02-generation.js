@@ -86,7 +86,6 @@ function enterFloor(f,needOut){
   reveal(S.px,S.py);ax=S.px;ay=S.py;snap=true;
   const mt=[S.mood==='lair'?Lx('Здесь логово: врагов больше, среди них чаще элита — зато больше золота.'):S.mood==='calm'?Lx('Здесь непривычно тихо: врагов мало, сундуков больше.'):'',S.deepN?Lx('Чуется что-то чужое — на этаж забрёл пришелец из глубин. Смотри на метки врагов.'):''].filter(Boolean).join(' ');
   if(mt)setTimeout(()=>{if(inRaid())say(mt)},1600);
-  if((S.ins||[]).length&&f>(S.insD||99)&&!S.insW){S.insW=1;setTimeout(()=>{if(inRaid())say(Lt`Ты глубже ${S.insD}-го этажа — сюда рука Пелены не дотянется. Погибнешь здесь — залог сгорит, вещи пропадут.`)},mt?5200:2600)}
   return changed;
 }
 function genSurf(){for(let k=0;k<30;k++){const g=genSurf1();if(g.ok||k===29){delete g.ok;return g}}}
@@ -164,25 +163,13 @@ function ambush(list,how=Lx('догнал тебя!')){
 const gateCost=f=>1+Math.floor((f-1)/5);
 // ВРЕМЕННО, для проверок: обычная вылазка, но сразу вход в случайное открытое подземелье (1-й этаж), без поиска по долине
 function quickDun(){depart();if(!inRaid()||!S.surf)return;const d=[];S.obj.forEach((o,i)=>{if(o&&o.k==='den'&&!o.sealed)d.push(i)});if(d.length)enterDen(pick(d),1)}
-function raidMenu(){tab='prep';insOpen=0;renderHome();$('#home').scrollTop=$('#camp').offsetHeight}
-let insOpen=0;
-const insMul=N=>1+.3*(N-1);
-const insCost=(it,N)=>Math.max(10,Math.round(itemVal(it)*2*(1+.25*(it.up||0))*insMul(N)/5)*5);
-const INSM=[['scale',2],['moon',1],['soul',1],['soul',2]];
-const insMat=it=>{const[k,n]=INSM[it.r||0];return{[k]:n}};
-const insDepths=()=>{const mx=Math.max(3,Math.ceil((S.home.best||0)/3)*3+3),a=[];for(let n=3;n<=mx;n+=3)a.push(n);return a};
-const insD=()=>{const a=insDepths(),d=S.home.insD||3;return a.includes(d)?d:a[a.length-1]};
-const insSel=()=>{const h=H_();return(S.home.insP||[]).filter(k=>h[k])};
-const insTot=()=>{const h=H_(),N=insD(),c={g:0,m:{}};insSel().forEach(k=>{c.g+=insCost(h[k],N);const m=insMat(h[k]);for(const q in m)c.m[q]=(c.m[q]||0)+m[q]});return c};
+function raidMenu(){tab='prep';renderHome();$('#home').scrollTop=$('#camp').offsetHeight}
+// залог Пелены отменён (правило поражения, 2026-12-14). Если в сохранении вылазка с уплаченным залогом — золото вернётся целиком
+const insRefund=()=>(S.ins||[]).reduce((a,x)=>a+(x.c||0),0);
 const costTxt=(c,col)=>{const m=mats();return[`<span style="color:${!col||S.home.gold>=c.g?'var(--gold)':'#ff7a70'}">${c.g} ${Lx('зол.')}</span>`,...MATK.filter(q=>c.m[q]).map(q=>`<span style="color:${!col||(m[q]||0)>=c.m[q]?MATN[q][1]:'#ff7a70'}">${MATN[q][0].toLowerCase()} ×${c.m[q]}</span>`)].join(' · ')};
 function depart(){const o=S.home,h=H_();
   if(o.stash.length>stashCap())return dialog(Lx('Склад переполнен'),Lt`<p>На складе ${o.stash.length} ${plural(o.stash.length,Lx('вещь'),Lx('вещи'),Lx('вещей'))}, а места только на ${stashCap()}. Продай, разбери или надень лишнее — или расширь склад в Постройках. Новая добыча иначе не поместится.</p>`,[[Lx('К торговцу'),()=>{tab='shop';renderHome()}],[Lx('Постройки'),()=>{tab='build';renderHome()}],[Lx('Отмена')]]);
-  const sel=insSel(),N=insD(),c=insTot();
-  if(sel.length&&!canPay(c)){insOpen=1;renderHome();return dialog(Lx('Не хватает на залог'),Lx('<p>На отмеченный залог не хватает золота или материалов. Сними отметку с части вещей или выбери этаж поближе — а можно пойти и без залога.</p>'),[[Lx('Понятно')]])}
-  const ins=sel.map(k=>{const it=h[k];it.id=it.id||newId();return{id:it.id,c:insCost(it,N)}});
-  if(ins.length){o.gold-=c.g;const m=mats();MATK.forEach(q=>m[q]-=(c.m[q]||0))}
-  insOpen=0;startRaid();
-  if(ins.length){S.ins=ins;S.insD=N;save();setTimeout(()=>say(Lt`Пелена приняла залог за ${ins.length} ${plural(ins.length,Lx('вещь'),Lx('вещи'),Lx('вещей'))}: ${c.g} зол. и материалы. Её рука дотянется до ${N}-го этажа.`),2200)}}
+  startRaid()}
 function startRaid(start=1){
   const h=H_(),o=S.home;let hungry=false;
   if(start>1){o.food-=gateCost(start);h.hp=maxHp()}
@@ -203,7 +190,7 @@ function gearSig(){const h=H_();return SLOTS.map(([k])=>h[k]?JSON.stringify(Obje
 function extract(){
   const h=H_(),o=S.home,b=S.bag;
   b.items.forEach(it=>it.kv=1);apprMark();o.gold+=b.gold;o.food+=b.food;o.stash.push(...b.items);if(b.mat){const m=mats();MATK.forEach(k=>m[k]+=(b.mat[k]||0))}o.potions+=h.potions;h.potions=0;o.ps=(o.ps||0)+(h.ps||0);o.pm=(o.pm||0)+(h.pm||0);h.ps=h.pm=0;o.picks=(o.picks||0)+(S.picks||0);o.arrows=(o.arrows||0)+(S.arrows||0);o.saved++;o.best=Math.max(o.best,S.floor||0,S.maxF||0);
-  const hd=b.heads||[];if(hd.length)(o.tro=o.tro||[]).push(...hd);const ref=Math.floor((S.ins||[]).reduce((a,x)=>a+x.c,0)/2);o.gold+=ref;
+  const hd=b.heads||[];if(hd.length)(o.tro=o.tro||[]).push(...hd);const ref=insRefund();o.gold+=ref; // залог отменён (2026-12-14): уплаченный в старых сохранениях — назад целиком
   const ord=ordApply(),rs=S.rs||{k:0,xp:0,lv:h.lvl},sd={ord,fl:Math.max(S.floor||0,S.maxF||0),k:rs.k,xp:rs.xp,lv:h.lvl-rs.lv,lvl:h.lvl,gold:b.gold+0,food:b.food,mat:b.mat,heads:hd.length,items:b.items.slice(),ref,wore:rs.g0?SLOTS.map(([k],i)=>h[k]&&gearSig()[i]!==rs.g0[i]?h[k]:null).filter(Boolean):[]};
   const road=!!S.surf,txt=bagTxt(),sc=road?{k:'road',id:hd.length?hd[hd.length-1].id:0}:hd.length?{k:'upboss',id:hd[hd.length-1].id}:{k:'up'};MAPK.forEach(k=>delete S[k]);S.mode='home';h.hp=maxHp();save();showHome();
   sc.done=()=>raidSum(true,sd);

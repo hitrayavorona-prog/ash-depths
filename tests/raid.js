@@ -78,16 +78,19 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     ok(r.row&&r.poor.every(Boolean),'починка: строка у кузнеца; не хватает золота — вещь надломлена, ничего не списано',JSON.stringify(r));
     ok(r.can&&r.fixed.every(Boolean),'починка: ¼ цены целой вещи и 1 лунная сталь (редкая) — надлом снят',JSON.stringify(r));await done(p,'починка')}
 
-  // 5. Залог: в пределах глубины вещь возвращается, глубже — сгорает
-  for(const [fl,back] of [[3,true],[7,false]]){const p=await fresh();const r=await p.evaluate(([fl])=>{const A=__ash,S=A.S(),h=S.hero,o=S.home;h.armor=A.makeItem('a',3,1);o.gold=5000;o.insP=['armor'];o.insD=3;o.mat={scale:9,moon:9,soul:9,heart:9};
-    depart();const g=o.gold;S.dun='crypt';enterFloor(fl);const n=S.obj.findIndex(x=>x&&x.k==='mon');A.fight(n);h.hp=0;die();A.F().done();return {armor:!!h.armor,paid:g<5000,ins:S.ins}},[fl]);
-    ok(r.paid,'залог: оплачен при выходе');ok(r.armor===back,back?'залог: на 3-м этаже — броня при герое':'залог: гибель на 7-м (глубже залога и рекорда) — броня сгорела');await done(p,'залог '+fl)}
+  // 5. Залога у Пелены больше нет (2026-12-14): на сборах нет кнопки; выход не берёт плату; залог из старого сохранения возвращается целиком
+  {const p=await fresh();const r=await p.evaluate(async()=>{const A=__ash,S=A.S(),h=S.hero,o=S.home,out={};const zz=t=>new Promise(f=>setTimeout(f,t));o.gold=500;
+    document.getElementById('title').hidden=true;raidMenu();await zz(50);out.btn=!document.querySelector('[data-inso]')&&!/Залог/.test(document.getElementById('home').textContent);
+    depart();out.free=o.gold===500&&!S.ins;S.ins=[{id:'x',c:40},{id:'y',c:25}];extract();out.g=o.gold;for(let i=0;i<40&&!/Залога у Пелены больше нет/.test(document.getElementById('dB').textContent);i++){const L=document.getElementById('load');if(L&&!L.hidden)document.getElementById('lgo').click();await zz(150)}out.ref=o.gold===565&&/Залога у Пелены больше нет/.test(document.getElementById('dB').textContent);
+    return out});
+    ok(r.btn&&r.free,'залог убран: на сборах нет кнопки «Залог», выход ничего не списывает',JSON.stringify(r));
+    ok(r.ref,'залог из старого сохранения: при возвращении — назад целиком, с пояснением',JSON.stringify(r));await done(p,'залог убран')}
 
-  // 6. Выход с добычей: всё переносится домой, залог возвращается наполовину
-  {const p=await fresh();const r=await p.evaluate(()=>{const A=__ash,S=A.S(),h=S.hero,o=S.home;h.armor=A.makeItem('a',2,0);o.gold=5000;o.insP=['armor'];o.insD=3;o.mat={scale:9,moon:9,soul:9,heart:9};o.picks=4;o.potions=2;
-    depart();const g0=o.gold,c=S.ins.reduce((a,x)=>a+x.c,0);S.bag.gold=50;S.bag.food=2;S.bag.items.push(A.makeItem('b',1,0));S.bag.mat={scale:3};S.picks=2;const f0=o.food,s0=o.stash.length,m0=o.mat.scale;
+  // 6. Выход с добычей: всё переносится домой
+  {const p=await fresh();const r=await p.evaluate(()=>{const A=__ash,S=A.S(),h=S.hero,o=S.home;h.armor=A.makeItem('a',2,0);o.gold=5000;o.mat={scale:9,moon:9,soul:9,heart:9};o.picks=4;o.potions=2;
+    depart();const g0=o.gold,c=0;S.bag.gold=50;S.bag.food=2;S.bag.items.push(A.makeItem('b',1,0));S.bag.mat={scale:3};S.picks=2;const f0=o.food,s0=o.stash.length,m0=o.mat.scale;
     extract();return {gold:o.gold-g0,exp:50+Math.floor(c/2),food:o.food-f0,stash:o.stash.length-s0,scale:o.mat.scale-m0,picks:o.picks,pot:o.potions,mode:S.mode,saved:o.saved,keys:['bag','ins','obj'].filter(k=>k in S)}});
-    ok(r.gold===r.exp,'выход: золото из рюкзака + половина залога',r.gold+' vs '+r.exp);ok(r.food===2&&r.stash===1&&r.scale===3,'выход: еда, вещи и материалы дома');
+    ok(r.gold===r.exp,'выход: золото из рюкзака',r.gold+' vs '+r.exp);ok(r.food===2&&r.stash===1&&r.scale===3,'выход: еда, вещи и материалы дома');
     ok(r.picks===2&&r.pot===2,'выход: оставшиеся отмычки и зелья вернулись');ok(r.mode==='home'&&r.saved===1&&!r.keys.length,'выход: вылазка закрыта, данные очищены',r.keys.join());await done(p,'выход')}
 
   // 7. Погоня: потеряв след, монстр возвращается на пост; спуск по лестнице сбрасывает погоню
