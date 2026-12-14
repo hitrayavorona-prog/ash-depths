@@ -58,7 +58,7 @@ const BOT=([RAIDS,POL,WPN])=>{const GATES=!/nog/.test(POL);const TL=22,RAD=/dive
      if(op.pierce||(op.shot&&wk==='staff'))m.crush=1;
      if(op.shot&&wk==='bow'){S.arrows--}else if(op.shot&&wk==='staff'&&!op.free){h.chg-=1}
      HC++;const r=strike((op.tk?1:1.08)*k*bm,'',m);delete m.crush;m.stunT=m.slowT=m.pinT=0;m.sund=0;
-     if(op.shot&&wk==='bow'&&!r.miss&&Math.random()<.5)m.arw=(m.arw||0)+1;
+     if(op.shot&&wk==='bow'&&!r.miss&&Math.random()<(typeof BOW_PICK!=='undefined'?BOW_PICK:.5))m.arw=(m.arw||0)+1;
      if(!r.miss&&!op.side&&m.hp>0){if(wk==='axe'&&!bl&&Math.random()<mRank('axe')*.08)bl={left:3,d:Math.max(2,Math.round(power()*.3)),next:T+1};
        if(wk==='mace'&&stunE<=T&&Math.random()<mRank('mace')*.06)stun(1)}
      return r};

@@ -919,8 +919,9 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       const n=8*W+11,m={id:'bat',name:'x',f:1,vs:1,hp:9999,max:9999,min:0,mx:0,def:0,xp:1,gold:1,spotted:1,agg:1};S.obj[n]={k:'mon',m};S.chasers=[{n,t:0,w:0}];
       const R0=Math.random;Math.random=()=>.6;const zz=t=>new Promise(f=>setTimeout(f,t)),trips=()=>A.fx().filter(f=>f.k==='mtxt'&&f.t==='сбит с шага').length;
       const back=()=>{for(let q=0;q<W*H;q++)if(S.obj[q]&&S.obj[q].m===m)S.obj[q]=null;S.obj[n]={k:'mon',m};S.chasers=[{n,t:0,w:0}]};
-      mfHit(S.obj[n],false);const t1=m.tripT,w1=S.chasers[0].w;await zz(1200);back();mfHit(S.obj[n],false);const t2=m.tripT,w2=S.chasers[0].w;await zz(2100);back();mfHit(S.obj[n],false);const t3=m.tripT,w3=S.chasers[0].w;Math.random=R0;return {a:t1>0&&w1>=.5,b:t2===t1&&w2<.5,c:t3>t1&&w3>=.5,trips:trips()}});
-    ok(r.a&&r.b&&r.c,'лук: «сбит с шага» не чаще раза в 3 с на врага',JSON.stringify(r));await done(p,'лук-подсечка')}
+      mfHit(S.obj[n],false);const t1=m.tripT,w1=S.chasers[0].w;await zz(1200);back();mfHit(S.obj[n],false);const t2=m.tripT,w2=S.chasers[0].w;await zz(2100);back();mfHit(S.obj[n],false);const t3=m.tripT,w3=S.chasers[0].w;Math.random=R0;return {a:t1>0&&w1>=.5,b:t2===t1&&w2<.5,c:t3>t1&&w3>=.5,trips:trips(),arw:m.arw||0}});
+    ok(r.a&&r.b&&r.c,'лук: «сбит с шага» не чаще раза в 3 с на врага',JSON.stringify(r));
+    ok(r.arw===3,'лук: попавшую стрелу можно подобрать в ¾ случаев (бросок .6 — подбирается)',JSON.stringify(r));await done(p,'лук-подсечка')}
 
   // 30ac. Темп боя: по умолчанию «Основной» (враги бьют реже, но сильнее, замах и «?» дольше); в админке можно вернуть прежний быстрый; выбор запоминается
   {const p=await fresh({mf:1});for(let i=0;i<5;i++)await p.click('header .plogo');
