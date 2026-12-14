@@ -50,14 +50,15 @@ function senseR(m){let r=senseBase(m)+(S.torch>60?.5:S.torch>30?0:S.torch>0?-.5:
 const senseTxt=m=>{const b=senseBase(m);return b>=3?Lx('замечает издалека'):b<=1.6?Lx('замечает только вблизи'):Lx('замечает на среднем расстоянии')};
 const senseRow=m=>m.boss?'':'<dt>'+Lx('Чутьё')+'</dt><dd>'+senseTxt(m)+'</dd>';
 // враг заметил героя: трус держится в стороне, остальные бросаются в погоню. Возвращает строку для сообщения.
-function notice(n){const o=S.obj[n];if(!o||o.k!=='mon'||o.m.spotted)return'';o.m.spotted=1;o.m.sus=0;
+function notice(n){const o=S.obj[n];if(!o||o.k!=='mon'||o.m.spotted)return'';if(o.m.dummy)return''; // манекен тренировки: стоит на месте и никого не замечает
+  o.m.spotted=1;o.m.sus=0;
   if(o.m.coward===undefined)o.m.coward=Math.random()<info(o.m).coward;
   if(o.m.boss)return Lt`${o.m.name} охраняет лестницу вниз. Он не преследует, но и не пропустит.`;
   if(o.m.coward)return Lt`«${o.m.name}» заметил тебя, но держится в стороне.`;
   if(!isChasing(n))CH().push({n,t:0});FX.push({k:'alert',n,t0:performance.now()},{k:'edge',t0:performance.now()});return Lt`«${o.m.name}» заметил тебя и бросается в атаку!`}
 // каждый кадр: враг в радиусе чуткости и в прямой видимости — над ним «?»; герой не ушёл за SUS_T — враг заметил его
 function susTick(now){if(S.surf||!S.t)return;if(S.hx===undefined){S.hx=S.px+.5;S.hy=S.py+.5}const msgs=[];
-  for(let n=0;n<W*H;n++){const o=S.obj[n];if(!o||o.k!=='mon')continue;const m=o.m;if(m.spotted||m.boss||isChasing(n)){m.sus=0;continue}
+  for(let n=0;n<W*H;n++){const o=S.obj[n];if(!o||o.k!=='mon')continue;const m=o.m;if(m.spotted||m.boss||m.dummy||isChasing(n)){m.sus=0;continue}
     const x=n%W,y=(n/W)|0,d=Math.hypot(x+.5-S.hx,y+.5-S.hy);
     if(d>senseR(m)||!los(S.px,S.py,x,y)){m.sus=0;continue}
     if(!m.sus){m.sus=now;FX.push({k:'sus',n,t0:now});if(S.home&&!S.home.susTip){S.home.susTip=1;say(Lx('Над врагом «?» — он что-то почуял. Отойди, пока не заметил, или нападай первым. Слабый факел и ловкость помогают красться.'))}}
@@ -255,7 +256,7 @@ $('#pins').addEventListener('pointerdown',e=>{e.preventDefault();pickTry()});
 $('#pquit').onclick=()=>{pickClose();save();hud();say(Lx('Ты отступил от замка. Сундук остался на месте.'))};
 const TRAPS={spikes:{n:Lx('Шипы'),dmg:.18,t:1050,txt:Lx('Из пола выстреливают шипы!')},darts:{n:Lx('Дротики'),dmg:.12,t:850,txt:Lx('Из стены летят дротики!')},rocks:{n:Lx('Обвал'),dmg:.15,t:1150,txt:Lx('С потолка сыплются камни!'),noise:1}};
 const BLESS={might:[Lx('Ярость'),Lx('+20% к урону до конца вылазки')],ward:[Lx('Защита'),Lx('−20% урона по тебе до конца вылазки')],weak:[Lx('Слабость'),Lx('−20% к урону до конца вылазки')]};
-function noise(r){const d=bfs(S.t,S.py*W+S.px);let c=0;for(let i=0;i<W*H;i++){const o=S.obj[i];if(!o||o.k!=='mon'||o.m.boss||d[i]<1||d[i]>r||isChasing(i))continue;
+function noise(r){const d=bfs(S.t,S.py*W+S.px);let c=0;for(let i=0;i<W*H;i++){const o=S.obj[i];if(!o||o.k!=='mon'||o.m.boss||o.m.dummy||d[i]<1||d[i]>r||isChasing(i))continue;
   if(o.m.coward===undefined)o.m.coward=Math.random()<info(o.m).coward;if(o.m.coward)continue;o.m.spotted=1;CH().push({n:i,t:0});FX.push({k:'alert',n:i,t0:performance.now()});c++}return c}
 const TRAPMG={spikes:{g:Lx('Заклинить плиту'),d:Lx('Под плитой — пружины шипов. Запомни, в каком порядке они щёлкнут, и прижми их в том же порядке.'),r:Lx('детали механизма и окалина')},
   darts:{g:Lx('Перерезать нити'),d:Lx('Дротики спускаются натянутыми нитями. Режь серые нити, когда лезвие над ними, пока не вышло время. Красную — сигнальную — не трогай. Чем глубже, тем живее нити.'),r:Lx('детали механизма и золото с наконечников')},

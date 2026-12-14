@@ -695,11 +695,14 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       cl('arm','w0');cl('dummies');cl('nocd');document.getElementById('adm').hidden=true;
       const n=S.obj.findIndex(x=>x&&x.k==='mon'&&x.m.dummy);S.px=(n%W)-1;S.py=(n/W)|0;S.hx=S.px+.5;S.hy=S.py+.5;
       out.cd1=techUse('lunge');await zz(1100);out.cd2=techUse('lunge');
+      const pos0=S.obj.map((x,i)=>x&&x.m&&x.m.dummy?i:-1).filter(i=>i>=0).join();const hp0=h.hp;await zz(1600);const pos1=S.obj.map((x,i)=>x&&x.m&&x.m.dummy?i:-1).filter(i=>i>=0).join();
+      out.still=[pos0===pos1,!A.CH().length,h.hp===hp0,S.obj.every(x=>!x||!x.m||!x.m.dummy||!x.m.wu)];
       cl('nocd');out.nocdOff=!admNoCdOn;return out});
     ok(r.room[0]==='raid'&&r.room[1]&&r.room[2]>=3&&r.room[3]===30&&r.room[4]===100,'тренировка: из дома — сразу комната с манекенами, владение 30, факел полный',JSON.stringify(r));
     ok(r.L.w0[0]==='sword'&&r.L.w0t[2]&&r.L.w1[0]==='axe'&&r.L.w2[0]==='mace'&&r.L.w3[0]==='bow'&&r.L.w4[0]==='staff'&&r.L.w5[0]==='dagger'&&r.L.w3[1]>=3&&r.L.w4[1]>=3,'тренировка: оружие одной кнопкой, приёмы открыты',JSON.stringify(r));
     ok(r.sh[1],'тренировка: «+ Щит» надевает щит',JSON.stringify(r));
     ok(r.dmg==='{"dodge":1}','тренировка: манекен не ранит',r.dmg);
+    ok(r.still.every(Boolean),'тренировка: манекены стоят на месте, не гонятся и не замахиваются, даже после удара',JSON.stringify(r));
     ok(r.cd1&&r.cd2&&r.nocdOff,'тренировка: «Без перезарядки» — приём можно жать снова сразу',JSON.stringify(r));await done(p,'тренировка')}
 
   // 31. Бой на карте («тап»): удар не чаще скорости оружия; далёкий враг — герой идёт к нему; смерть на карте ведёт домой

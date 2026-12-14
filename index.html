@@ -517,9 +517,9 @@ Object.assign(TH_DICT,{"Кинжал":"มีดสั้น","врасплох"
 Object.assign(TH_DICT,{"В левой руке":"ในมือซ้าย"});
 
 Object.assign(TH_DICT,{"Двуручный меч":"ดาบสองมือ","Два кинжала":"มีดสั้นสองเล่ม","+ Щит":"+ โล่","Манекен":"หุ่นซ้อม","Тренировка приёмов":"ฝึกท่า",
-"Открытая комната с манекенами: они ходят и замахиваются, но не ранят. Всё владение — 30, все приёмы открыты.":"ห้องโล่งพร้อมหุ่นซ้อม: เดินและง้างอาวุธได้ แต่ไม่ทำร้าย ความชำนาญทั้งหมด 30 ปลดล็อกทุกท่า",
+"Открытая комната с манекенами: они стоят на месте и не бьют. Всё владение — 30, все приёмы открыты.":"ห้องโล่งพร้อมหุ่นซ้อม: ยืนนิ่งและไม่โจมตี ความชำนาญทั้งหมด 30 ปลดล็อกทุกท่า",
 "Тренировочная комната":"ห้องฝึก","Новые манекены":"หุ่นซ้อมใหม่","Без перезарядки: вкл":"ไม่มีคูลดาวน์: เปิด","Без перезарядки: выкл":"ไม่มีคูลดาวน์: ปิด",
-"Тренировочная комната: манекены не ранят. Оружие и манекены — в админ-панели.":"ห้องฝึก: หุ่นซ้อมไม่ทำร้าย อาวุธและหุ่นซ้อมอยู่ในแผงแอดมิน",
+"Тренировочная комната: манекены стоят и не бьют. Оружие и манекены — в админ-панели.":"ห้องฝึก: หุ่นซ้อมยืนนิ่งและไม่โจมตี อาวุธและหุ่นซ้อมอยู่ในแผงแอดมิน",
 "Оружие в руках: ":"อาวุธในมือ: ","Манекены поставлены.":"วางหุ่นซ้อมแล้ว","Приёмы без перезарядки.":"ท่าไม่มีคูลดาวน์","Перезарядка приёмов как обычно.":"คูลดาวน์ท่าตามปกติ"});
 
 const Lx=s=>LANG==='th'&&typeof s==='string'&&TH_DICT[s]!=null?TH_DICT[s]:s;
@@ -1052,14 +1052,15 @@ function senseR(m){let r=senseBase(m)+(S.torch>60?.5:S.torch>30?0:S.torch>0?-.5:
 const senseTxt=m=>{const b=senseBase(m);return b>=3?Lx('замечает издалека'):b<=1.6?Lx('замечает только вблизи'):Lx('замечает на среднем расстоянии')};
 const senseRow=m=>m.boss?'':'<dt>'+Lx('Чутьё')+'</dt><dd>'+senseTxt(m)+'</dd>';
 // враг заметил героя: трус держится в стороне, остальные бросаются в погоню. Возвращает строку для сообщения.
-function notice(n){const o=S.obj[n];if(!o||o.k!=='mon'||o.m.spotted)return'';o.m.spotted=1;o.m.sus=0;
+function notice(n){const o=S.obj[n];if(!o||o.k!=='mon'||o.m.spotted)return'';if(o.m.dummy)return''; // манекен тренировки: стоит на месте и никого не замечает
+  o.m.spotted=1;o.m.sus=0;
   if(o.m.coward===undefined)o.m.coward=Math.random()<info(o.m).coward;
   if(o.m.boss)return Lt`${o.m.name} охраняет лестницу вниз. Он не преследует, но и не пропустит.`;
   if(o.m.coward)return Lt`«${o.m.name}» заметил тебя, но держится в стороне.`;
   if(!isChasing(n))CH().push({n,t:0});FX.push({k:'alert',n,t0:performance.now()},{k:'edge',t0:performance.now()});return Lt`«${o.m.name}» заметил тебя и бросается в атаку!`}
 // каждый кадр: враг в радиусе чуткости и в прямой видимости — над ним «?»; герой не ушёл за SUS_T — враг заметил его
 function susTick(now){if(S.surf||!S.t)return;if(S.hx===undefined){S.hx=S.px+.5;S.hy=S.py+.5}const msgs=[];
-  for(let n=0;n<W*H;n++){const o=S.obj[n];if(!o||o.k!=='mon')continue;const m=o.m;if(m.spotted||m.boss||isChasing(n)){m.sus=0;continue}
+  for(let n=0;n<W*H;n++){const o=S.obj[n];if(!o||o.k!=='mon')continue;const m=o.m;if(m.spotted||m.boss||m.dummy||isChasing(n)){m.sus=0;continue}
     const x=n%W,y=(n/W)|0,d=Math.hypot(x+.5-S.hx,y+.5-S.hy);
     if(d>senseR(m)||!los(S.px,S.py,x,y)){m.sus=0;continue}
     if(!m.sus){m.sus=now;FX.push({k:'sus',n,t0:now});if(S.home&&!S.home.susTip){S.home.susTip=1;say(Lx('Над врагом «?» — он что-то почуял. Отойди, пока не заметил, или нападай первым. Слабый факел и ловкость помогают красться.'))}}
@@ -1257,7 +1258,7 @@ $('#pins').addEventListener('pointerdown',e=>{e.preventDefault();pickTry()});
 $('#pquit').onclick=()=>{pickClose();save();hud();say(Lx('Ты отступил от замка. Сундук остался на месте.'))};
 const TRAPS={spikes:{n:Lx('Шипы'),dmg:.18,t:1050,txt:Lx('Из пола выстреливают шипы!')},darts:{n:Lx('Дротики'),dmg:.12,t:850,txt:Lx('Из стены летят дротики!')},rocks:{n:Lx('Обвал'),dmg:.15,t:1150,txt:Lx('С потолка сыплются камни!'),noise:1}};
 const BLESS={might:[Lx('Ярость'),Lx('+20% к урону до конца вылазки')],ward:[Lx('Защита'),Lx('−20% урона по тебе до конца вылазки')],weak:[Lx('Слабость'),Lx('−20% к урону до конца вылазки')]};
-function noise(r){const d=bfs(S.t,S.py*W+S.px);let c=0;for(let i=0;i<W*H;i++){const o=S.obj[i];if(!o||o.k!=='mon'||o.m.boss||d[i]<1||d[i]>r||isChasing(i))continue;
+function noise(r){const d=bfs(S.t,S.py*W+S.px);let c=0;for(let i=0;i<W*H;i++){const o=S.obj[i];if(!o||o.k!=='mon'||o.m.boss||o.m.dummy||d[i]<1||d[i]>r||isChasing(i))continue;
   if(o.m.coward===undefined)o.m.coward=Math.random()<info(o.m).coward;if(o.m.coward)continue;o.m.spotted=1;CH().push({n:i,t:0});FX.push({k:'alert',n:i,t0:performance.now()});c++}return c}
 const TRAPMG={spikes:{g:Lx('Заклинить плиту'),d:Lx('Под плитой — пружины шипов. Запомни, в каком порядке они щёлкнут, и прижми их в том же порядке.'),r:Lx('детали механизма и окалина')},
   darts:{g:Lx('Перерезать нити'),d:Lx('Дротики спускаются натянутыми нитями. Режь серые нити, когда лезвие над ними, пока не вышло время. Красную — сигнальную — не трогай. Чем глубже, тем живее нити.'),r:Lx('детали механизма и золото с наконечников')},
@@ -3334,7 +3335,7 @@ const mfNear=n=>{mfHero();const[x,y]=monPos(n);return Math.hypot(x-S.hx,y-S.hy)<
 function mfPick(wx,wy){let best=-1,bd=.85;for(let n=0;n<W*H;n++){const o=S.obj[n];if(!o||o.k!=='mon'||S.seen[n]!==2)continue;const[x,y]=monPos(n),d=Math.hypot(x-wx,y-wy);if(d<bd){bd=d;best=n}}return best}
 // ближайший видимый враг на расстоянии удара
 function mfNearest(far){mfHero();let best=-1,bd=1e9;for(let n=0;n<W*H;n++){const o=S.obj[n];if(!o||o.k!=='mon'||S.seen[n]!==2)continue;const[x,y]=monPos(n),d=Math.hypot(x-S.hx,y-S.hy);if((d<=MF_REACH||far&&mfCan(n))&&d<bd){bd=d;best=n}}return best}
-function mfAggro(n){const o=S.obj[n];if(!o||o.k!=='mon')return;o.m.agg=1;if(S.seen[n]<2)S.seen[n]=2;if(!o.m.boss&&!isChasing(n))CH().push({n,t:0,w:.15})}
+function mfAggro(n){const o=S.obj[n];if(!o||o.k!=='mon')return;o.m.agg=1;if(S.seen[n]<2)S.seen[n]=2;if(!o.m.boss&&!o.m.dummy&&!isChasing(n))CH().push({n,t:0,w:.15})}
 // сам удар: perfect — тап попал в ритм
 function mfHit(o,perfect,tk){
   const n=mfCell(o),now=performance.now();if(n<0||busy()||now<mfNext)return false;
@@ -3408,7 +3409,7 @@ function mapFightTick(){
   for(let n=0;n<W*H;n++){const o=S.obj[n];if(!o||o.k!=='mon')continue;const m=o.m;if(m.at&&Math.abs(m.at-now)>5000)m.at=m.wu=0;
     if(m.stunT&&m.stunT>now){m.wu=0;if(m.at)m.at=Math.max(m.at,m.stunT+250);if((m.agg||isChasing(n))&&mfNear(n))eng=true;continue}
     if(!(m.agg||isChasing(n))||!mfNear(n)){m.at=0;m.wu=0;continue}
-    eng=true;
+    eng=true;if(m.dummy){m.at=0;m.wu=0;continue} // манекен не бьёт
     if(!m.at){m.at=now+480;                       // подошёл — короткая пауза перед первым ударом
       if(!S.home.mfTip){S.home.mfTip=1;say(Lx('Враг рядом! Жми кнопку «Удар» (или на самого врага). Лови ритм: жми, когда кнопка вспыхнет золотом, — удар сильнее. Красный «!» над врагом: сейчас ударит, можно отойти.'))}}
     if(!m.wu&&now>=m.at-MF_WU)m.wu=now;            // замах: видно красную метку
@@ -3706,7 +3707,7 @@ function admGymRoom(){const h=H_();h.mx={};MAST.forEach(([k])=>h.mx[k]=mxTot(30)
 function admDraw(){const h=H_(),o=S.home,rd=inRaid(),sl=admSlots(),num=(id,v,mx)=>`<input id="${id}" type="number" min="0" max="${mx}" value="${v}" inputmode="numeric">`;
   const opt=(L,sel)=>L.map(([v,n])=>`<option value="${v}"${v==sel?' selected':''}>${n}</option>`).join('');
   admEl.innerHTML=`<div class="acard"><div class="ahd"><b>${Lx('Админ-панель')}</b><button data-a="close">✕</button></div><div class="amsg"></div>
-  <h3>${Lx('Тренировка приёмов')}</h3><p class="hint">${Lx('Открытая комната с манекенами: они ходят и замахиваются, но не ранят. Всё владение — 30, все приёмы открыты.')}</p>
+  <h3>${Lx('Тренировка приёмов')}</h3><p class="hint">${Lx('Открытая комната с манекенами: они стоят на месте и не бьют. Всё владение — 30, все приёмы открыты.')}</p>
   <button class="main" data-a="gym">${Lx('Тренировочная комната')}</button>
   <div class="arow wrap">${ADM_GYM.map(([k,n])=>`<button data-a="arm" data-k="${k}"${rd&&!S.surf?'':' disabled'}>${n}</button>`).join('')}</div>
   <div class="arow wrap"><button data-a="dummies"${rd&&!S.surf?'':' disabled'}>${Lx('Новые манекены')}</button><button data-a="nocd" class="${admNoCdOn?'on':''}">${admNoCdOn?Lx('Без перезарядки: вкл'):Lx('Без перезарядки: выкл')}</button></div>
@@ -3761,7 +3762,7 @@ admEl.addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if
     if(!inRaid()){$('#dlg').hidden=true;startRaid()}
     if(S.surf){let n=S.obj.findIndex(q=>q&&q.k==='den'&&q.b===d);if(n<0)n=S.obj.findIndex(q=>q&&q.k==='den');if(n<0)return;S.obj[n].b=d;S.obj[n].sealed=0;return enterDen(n,f)}
     S.dun=d;S.chasers=[];S.ret=[];enterFloor(f,f>1);save();hud();loading(Lt`${BIOMES[d].name} · этаж ${f}`,{k:'down'});return}
-  if(a==='gym'){admEl.hidden=true;const go=()=>{if(!inRaid()||S.surf)return;['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);admGymRoom();admMsg('');say(Lx('Тренировочная комната: манекены не ранят. Оружие и манекены — в админ-панели.'))};
+  if(a==='gym'){admEl.hidden=true;const go=()=>{if(!inRaid()||S.surf)return;['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);admGymRoom();admMsg('');say(Lx('Тренировочная комната: манекены стоят и не бьют. Оружие и манекены — в админ-панели.'))};
     if(!inRaid()){$('#dlg').hidden=true;quickDun();return setTimeout(go,60)}
     if(S.surf){const n=S.obj.findIndex(q=>q&&q.k==='den');if(n<0)return;S.obj[n].sealed=0;enterDen(n,1);return setTimeout(go,60)}return go()}
   if(a==='arm'){admArm(b.dataset.k);return done(Lx('Оружие в руках: ')+(H_().weapon?H_().weapon.name:''))}

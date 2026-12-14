@@ -31,7 +31,7 @@ function admGymRoom(){const h=H_();h.mx={};MAST.forEach(([k])=>h.mx[k]=mxTot(30)
 function admDraw(){const h=H_(),o=S.home,rd=inRaid(),sl=admSlots(),num=(id,v,mx)=>`<input id="${id}" type="number" min="0" max="${mx}" value="${v}" inputmode="numeric">`;
   const opt=(L,sel)=>L.map(([v,n])=>`<option value="${v}"${v==sel?' selected':''}>${n}</option>`).join('');
   admEl.innerHTML=`<div class="acard"><div class="ahd"><b>${Lx('Админ-панель')}</b><button data-a="close">✕</button></div><div class="amsg"></div>
-  <h3>${Lx('Тренировка приёмов')}</h3><p class="hint">${Lx('Открытая комната с манекенами: они ходят и замахиваются, но не ранят. Всё владение — 30, все приёмы открыты.')}</p>
+  <h3>${Lx('Тренировка приёмов')}</h3><p class="hint">${Lx('Открытая комната с манекенами: они стоят на месте и не бьют. Всё владение — 30, все приёмы открыты.')}</p>
   <button class="main" data-a="gym">${Lx('Тренировочная комната')}</button>
   <div class="arow wrap">${ADM_GYM.map(([k,n])=>`<button data-a="arm" data-k="${k}"${rd&&!S.surf?'':' disabled'}>${n}</button>`).join('')}</div>
   <div class="arow wrap"><button data-a="dummies"${rd&&!S.surf?'':' disabled'}>${Lx('Новые манекены')}</button><button data-a="nocd" class="${admNoCdOn?'on':''}">${admNoCdOn?Lx('Без перезарядки: вкл'):Lx('Без перезарядки: выкл')}</button></div>
@@ -86,7 +86,7 @@ admEl.addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if
     if(!inRaid()){$('#dlg').hidden=true;startRaid()}
     if(S.surf){let n=S.obj.findIndex(q=>q&&q.k==='den'&&q.b===d);if(n<0)n=S.obj.findIndex(q=>q&&q.k==='den');if(n<0)return;S.obj[n].b=d;S.obj[n].sealed=0;return enterDen(n,f)}
     S.dun=d;S.chasers=[];S.ret=[];enterFloor(f,f>1);save();hud();loading(Lt`${BIOMES[d].name} · этаж ${f}`,{k:'down'});return}
-  if(a==='gym'){admEl.hidden=true;const go=()=>{if(!inRaid()||S.surf)return;['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);admGymRoom();admMsg('');say(Lx('Тренировочная комната: манекены не ранят. Оружие и манекены — в админ-панели.'))};
+  if(a==='gym'){admEl.hidden=true;const go=()=>{if(!inRaid()||S.surf)return;['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);admGymRoom();admMsg('');say(Lx('Тренировочная комната: манекены стоят и не бьют. Оружие и манекены — в админ-панели.'))};
     if(!inRaid()){$('#dlg').hidden=true;quickDun();return setTimeout(go,60)}
     if(S.surf){const n=S.obj.findIndex(q=>q&&q.k==='den');if(n<0)return;S.obj[n].sealed=0;enterDen(n,1);return setTimeout(go,60)}return go()}
   if(a==='arm'){admArm(b.dataset.k);return done(Lx('Оружие в руках: ')+(H_().weapon?H_().weapon.name:''))}
