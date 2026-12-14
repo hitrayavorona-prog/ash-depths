@@ -78,6 +78,21 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     ok(r.row&&r.poor.every(Boolean),'починка: строка у кузнеца; не хватает золота — вещь надломлена, ничего не списано',JSON.stringify(r));
     ok(r.can&&r.fixed.every(Boolean),'починка: ¼ цены целой вещи и 1 лунная сталь (редкая) — надлом снят',JSON.stringify(r));await done(p,'починка')}
 
+  // 4c2. Починка простым материалом: нет нужного — ступень ниже ×2, двумя ×5, тремя ×15; дороже материал не берётся
+  {const p=await fresh();const r=await p.evaluate(()=>{const A=__ash,S=A.S(),h=S.hero,o=S.home,out={};
+    const u=A.makeItem('w',3,3);u.crk=1;h.weapon=u;o.gold=99999;
+    const c=()=>JSON.stringify(A.fixCost(u).m);
+    o.mat={scale:99,moon:99,soul:99,heart:1};out.a=c();
+    o.mat={scale:99,moon:99,soul:2,heart:0};out.b=c();
+    o.mat={scale:99,moon:5,soul:1,heart:0};out.c=c();
+    o.mat={scale:15,moon:4,soul:1,heart:0};out.d=c();
+    o.mat={scale:14,moon:4,soul:1,heart:0};out.e=c();out.eNo=!fixItem('h:weapon')&&u.crk===1;
+    o.mat={scale:0,moon:5,soul:1,heart:0};out.f=fixItem('h:weapon')&&!u.crk&&o.mat.moon===0&&o.mat.soul===1;
+    const g=A.makeItem('w',3,0);g.crk=1;o.mat={scale:0,moon:9,soul:9,heart:9};out.g=JSON.stringify(A.fixCost(g).m);return out});
+    ok(r.a==='{"heart":1}'&&r.b==='{"soul":2}'&&r.c==='{"moon":5}'&&r.d==='{"scale":15}','починка уникальной: сердце ×1, иначе пепел ×2, лунная ×5, окалина ×15',JSON.stringify(r));
+    ok(r.e==='{"heart":1}'&&r.eNo&&r.f,'починка: не хватает ничего — просит своё и не чинит; лунная ×5 списана',JSON.stringify(r));
+    ok(r.g==='{"scale":1}','серую вещь дорогим материалом не чинят',JSON.stringify(r));await done(p,'починка простым материалом')}
+
   // 4d. За пределами Пелены: у лестницы вниз — предупреждение, если следующий этаж глубже рекорда; на таком этаже — одно сообщение и красноватый номер этажа
   {const p=await fresh();const r=await p.evaluate(async()=>{const A=__ash,S=A.S(),o=S.home,out={};const zz=t=>new Promise(f=>setTimeout(f,t));o.best=6;startRaid();S.dun='crypt';
     ['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);
@@ -1000,7 +1015,7 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
   {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const A=__ash,out={};newRun();const S=A.S(),h=S.hero,o=S.home,[W,H]=A.WH();o.mf=1;
       wear(o.stash.splice(o.stash.findIndex(x=>x.type==='w'&&x.v===3),1)[0],x=>o.stash.push(x));startRaid();S.dun='crypt';A.enterFloor(5);['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);
       for(let i=0;i<W*H;i++){S.t[i]=(i%W===0||i%W===W-1||i<W||i>=W*(H-1))?1:0;S.obj[i]=null;S.seen[i]=2}S.px=8;S.py=8;S.hx=8.5;S.hy=8.5;S.torch=100;S.chasers=[];S.ret=[];S.tcd={};S.ex=S.ey=S.ox=S.oy=-5;S.arrows=20;delete S.arena;
-      const post=8*W+14,m=mkMon(A.MON().find(x=>x.id==='boss'),5);m.boss=1;m.coward=false;m.post=post;S.obj[post]={k:'mon',m};const zz=t=>new Promise(f=>setTimeout(f,t));
+      const post=8*W+14,m=mkMon(A.MON().find(x=>x.id==='boss'),5);m.boss=1;m.coward=false;m.post=post;m.min=m.mx=1;/* удар по 1: за 2,5 с погони Страж не должен убить героя 1-го уровня */S.obj[post]={k:'mon',m};const zz=t=>new Promise(f=>setTimeout(f,t));
       out.ring=[A.arIn(8*W+9),!A.arIn(8*W+8)];out.can=A.mfCan(post);const a0=S.arrows,hp0=m.hp;mfTap(post);A.clrPath();await zz(300);out.shot=S.arrows===a0&&m.hp===hp0;
       // вход — сперва вопрос (со счётом стрел у лучника); «Назад» — круг не заперт; «Войти» — стена поднята
       const D=()=>!document.querySelector('#dlg').hidden&&document.querySelector('#dT').textContent==='Круг пепла',K=i=>document.querySelector('#dK button[data-i="'+i+'"]').click();

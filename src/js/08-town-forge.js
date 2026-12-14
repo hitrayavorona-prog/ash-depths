@@ -83,7 +83,11 @@ const SMITH_SAY=[Lx('Молот опускается, металл поёт.'),L
 const SMITH_FAIL=[Lx('Металл треснул по шву — работа пошла прахом, но вещь цела.'),Lx('Закалка не взялась. Кузнец сплёвывает в горн.'),Lx('Молот соскользнул. Материалы сгорели, вещь уцелела.')];
 // починка надломленной вещи (правило поражения, 2026-12-14): ¼ цены целой вещи золотом (кратно 5, не меньше 5) + 1 материал её редкости
 const REPM=['scale','moon','soul','heart'];
-const fixCost=it=>{const w=Object.assign({},it);delete w.crk;return{g:Math.max(5,Math.round(itemVal(w)/4/5)*5),m:{[REPM[Math.min(3,it.r||0)]]:1}}};
+// починка (идея автора 2026-12-14): материал редкости вещи ×1; нет его — материал ступенью ниже ×2, двумя ×5, тремя ×15.
+// Берётся ближайший, которого хватает; дороже материал не тратится (чтобы случайно не сжечь сердце на серую вещь)
+const FIXX=[1,2,5,15];
+const fixOpts=it=>{const t=Math.min(3,it.r||0);return FIXX.slice(0,t+1).map((n,d)=>[REPM[t-d],n])};
+const fixCost=it=>{const w=Object.assign({},it);delete w.crk;const g=Math.max(5,Math.round(itemVal(w)/4/5)*5),m=mats(),op=fixOpts(it),[k,n]=op.find(([q,c])=>(m[q]||0)>=c)||op[0];return{g,m:{[k]:n}}};
 function fixItem(key){const it=itemBy(key);if(!it||!it.crk)return false;const c=fixCost(it);if(!canPay(c))return false;S.home.gold-=c.g;const m=mats();MATK.forEach(k=>m[k]-=(c.m[k]||0));delete it.crk;save();return true}
 function upDialog(key,back){const it=itemBy(key);if(!it)return;const o=S.home,m=mats(),u=it.up||0,cap=upCap(it),c=upCost(it);
   const nx=JSON.parse(JSON.stringify(it));nx.up=u+1;applyUp(nx);
