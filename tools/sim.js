@@ -12,6 +12,7 @@
 //   В сводке — доля врагов, убитых без единого удара по герою (медленные / быстрые).
 //   Подстройка без пересборки: KD='формула' / KH='формула' — рост удара / здоровья врагов по этажу f (в игре сейчас: удар 1+.22*(f-1)+.15*max(0,f-10), здоровье 1+.3*(f-1)).
 //   PATCH='[["было","стало"]]' — проба любой правки игры без пересборки (только для бота).
+//   KMAXB=N — сколько раз за бой со Стражем стрелок может отойти (по умолчанию как KMAX).
 //   ARW=N — у лучника всегда N стрел в начале вылазки (проверка, хватает ли стрел).
 //   Итог по этажам: время боя, потеря здоровья за бой и гибели — пишется в сводку «бои по глубине».
 const {chromium}=require('playwright');const SIMG=require('path').join(require('os').tmpdir(),'ash_simg_'+process.pid+'.html');const fs0=require('fs');{let h=fs0.readFileSync(require('path').join(__dirname,'..','index.html'),'utf8');const k='if(location.hash==="#test")window.__ash=';if(!h.includes(k))throw 'no hook';if(process.env.KD){const re=/kd=.*?(?=,hp=Math\.round\(b\.hp)/;if(!re.test(h))throw 'no kd';h=h.replace(re,'kd='+process.env.KD)}if(process.env.PATCH){for(const[x,y]of JSON.parse(process.env.PATCH)){if(!h.includes(x))throw 'no patch '+x;h=h.split(x).join(y)}}if(process.env.KH){const a='kh=1+.3*(f-1)';if(!h.includes(a))throw 'no kh';h=h.replace(a,'kh='+process.env.KH)}h=h.replace(k,'window.__ev=s=>eval(s);'+k);fs0.writeFileSync(SIMG,h)}
@@ -107,7 +108,7 @@ const BOT=([RAIDS,POL,WPN])=>{const GATES=!/nog/.test(POL);const TL=22,RAD=/dive
        if(rdy('fireball')&&h.chg>=2){tk('fireball',1,{shot:1});h.chg-=1;side(1);return}return hit(1)}
      return hit(1)};
    let trip=0,th=0,taken=0,kites=0,kiteBan=0;
-   const KITE=/1/.test(process_env_KITE),KBLK=+(process_env_KBLK||.35),KRD=+(process_env_KRD||.5),KMAX=+(process_env_KMAX||3);
+   const KITE=/1/.test(process_env_KITE),KBLK=+(process_env_KBLK||.35),KRD=+(process_env_KRD||.5),KMAX=+(process_env_KMAX||3),KMAXB=+(process_env_KMAXB||0);
    // удар врага по герою. 'dead' — герой погиб
    const swing=()=>{tm=slowE>T?slowStretch(monCd(m)*1000,(slowE-T)*1000)/1000:monCd(m);if(m.hp<=0)return;
      if(wallE>T)return;if(wk==='sword'&&rdy('parry')){use('parry');hit(2,{tk:1});return}
@@ -135,7 +136,7 @@ const BOT=([RAIDS,POL,WPN])=>{const GATES=!/nog/.test(POL);const TL=22,RAD=/dive
        dist-=Math.max(0,mv)*v0*(slowE>T?.5:1);if(dist<=1){dist=1;tm=th+firstAt()}continue}
      if(th<=tm){adv(th);tm-=th;if(m.hp<=0){win=true;break}
        // стрелок отходит: враг медленнее героя (или стоит), есть чем стрелять, есть куда и не исчерпан запас отходов
-       if(KITE&&(wk==='bow'||wk==='staff')&&kites<KMAX&&T>=kiteBan&&canShot()&&!(wk==='bow'&&rdy('leap'))){
+       if(KITE&&(wk==='bow'||wk==='staff')&&kites<(boss&&KMAXB?KMAXB:KMAX)&&T>=kiteBan&&canShot()&&!(wk==='bow'&&rdy('leap'))){
          const held=pinE>T||stunE>T,v=held?0:v0*(slowE>T?.5:1),vh=HSPD*(buff('spd')?1.5:1);
          if(vh>v*1.05){if(Math.random()<KBLK)kiteBan=T+2;else{kites++;let rd=KRD;if(tm<rd){adv(tm);rd-=tm;if(swing()==='dead')return false;if(m.hp<=0){win=true;break}}adv(rd);
            const G=wk==='bow'?3:2;adv(G/(vh-v));dist=1+G;tm=99;th=0;for(const x of ex)if(x.arr<=T)x.next=Math.max(x.next,T+Math.max(PACE().first,wuMs(x.m)+60)/1000);continue}}}
@@ -226,7 +227,7 @@ const BOT=([RAIDS,POL,WPN])=>{const GATES=!/nog/.test(POL);const TL=22,RAD=/dive
    else{st.bagG=0;st.items=0;st.potLeft=0}
    st.gold=O().gold;st.bld=Object.values(O().bld||{}).reduce((a,x)=>a+x,0);raids.push(st);A.FX().length=0}
  return {FL,raids,blog:O().blog||[],perks:HR().perks,stats:['str','agi','vit'].map(k=>HR()[k]),gear:SLOTS.map(([k])=>HR()[k]?HR()[k].t+':'+(HR()[k].r||0):'-')}};
-const res=await p.evaluate(([src,a,E])=>{window.process_env_KITE=E.KITE;window.process_env_KBLK=E.KBLK;window.process_env_KRD=E.KRD;window.process_env_KMAX=E.KMAX;window.process_env_ARW=E.ARW;window.process_env_CROWD=E.CROWD;window.process_env_AMB=E.AMB;window.process_env_CHDG=E.CHDG;return window.__ev('('+src+')')(a)},[BOT.toString(),[RAIDS,POL,WPN],{KITE:process.env.KITE||'',KBLK:process.env.KBLK||'',KRD:process.env.KRD||'',KMAX:process.env.KMAX||'',ARW:process.env.ARW||'',CROWD:process.env.CROWD||'',AMB:process.env.AMB||'',CHDG:process.env.CHDG||''}]);
+const res=await p.evaluate(([src,a,E])=>{window.process_env_KITE=E.KITE;window.process_env_KBLK=E.KBLK;window.process_env_KRD=E.KRD;window.process_env_KMAX=E.KMAX;window.process_env_KMAXB=E.KMAXB;window.process_env_ARW=E.ARW;window.process_env_CROWD=E.CROWD;window.process_env_AMB=E.AMB;window.process_env_CHDG=E.CHDG;return window.__ev('('+src+')')(a)},[BOT.toString(),[RAIDS,POL,WPN],{KITE:process.env.KITE||'',KBLK:process.env.KBLK||'',KRD:process.env.KRD||'',KMAX:process.env.KMAX||'',KMAXB:process.env.KMAXB||'',ARW:process.env.ARW||'',CROWD:process.env.CROWD||'',AMB:process.env.AMB||'',CHDG:process.env.CHDG||''}]);
 if(errs.length)console.log('ERR',errs.slice(0,3));all.push(res);await p.close()}
 require('fs').writeFileSync(process.env.OUT||require('path').join(require('os').tmpdir(),'ash_sim_'+POL+'_'+(process.env.PACE||'now')+(WPN?'_'+WPN:'')+'.json'),JSON.stringify(all)); // OUT — свой файл (для одновременных прогонов)
 // сводка по номеру вылазки (окна по 5)
