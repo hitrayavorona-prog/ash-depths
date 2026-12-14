@@ -1,5 +1,5 @@
 // Бот-симуляция экономики на настоящем коде игры (index.html, режим #test).
-// Запуск: NODE_PATH=$(npm root -g) node tools/sim.js [прогонов] [вылазок] [тип игрока]
+// Темп боя: PACE=calm (now/calm/calmer). Запуск: NODE_PATH=$(npm root -g) node tools/sim.js [прогонов] [вылазок] [тип игрока]
 // Типы игрока: base — зачищает этаж целиком, вглубь не дальше рекорда+1;
 //   mid — берёт всё в 11 шагах; dive — в 7 шагах; push — как dive, но не боится «Опасных» и идёт вглубь, пока есть силы.
 //   Добавка nog (например dive-nog) — не пользоваться Вратами. Бот всегда зажигает жаровни и подбирает масло.
@@ -9,7 +9,7 @@ const RUNS=+process.argv[2]||6,RAIDS=+process.argv[3]||40,POL=process.argv[4]||'
 (async()=>{const b=await chromium.launch();const all=[];
 for(let run=0;run<RUNS;run++){
 const p=await b.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
-await p.goto('file://'+SIMG+'#test');await p.evaluate(()=>{localStorage.clear();localStorage.setItem('ashdelve_tut','{"qte":1,"lock":1}')});await p.reload();await p.waitForTimeout(300);
+await p.goto('file://'+SIMG+'#test');await p.evaluate(()=>{localStorage.clear();localStorage.setItem('ashdelve_tut','{"qte":1,"lock":1}');localStorage.setItem('ashdepths_pace',PC)},process.env.PACE||'now');await p.reload();await p.waitForTimeout(300);
 await p.evaluate(()=>{newRun();__ash.S().home.mf=1;document.getElementById('title').hidden=true});
 const BOT=([RAIDS,POL])=>{const GATES=!/nog/.test(POL);const TL=22,RAD=/dive|push/.test(POL)?7:POL==='mid'?11:999,TD=POL==='base'?40:28;
  const A=__ash,HR=()=>S.hero,O=()=>S.home;
@@ -92,7 +92,7 @@ const BOT=([RAIDS,POL])=>{const GATES=!/nog/.test(POL);const TL=22,RAD=/dive|pus
  return {raids,blog:O().blog||[],perks:HR().perks,stats:['str','agi','vit'].map(k=>HR()[k]),gear:SLOTS.map(([k])=>HR()[k]?HR()[k].t+':'+(HR()[k].r||0):'-')}};
 const res=await p.evaluate(([src,a])=>window.__ev('('+src+')')(a),[BOT.toString(),[RAIDS,POL]]);
 if(errs.length)console.log('ERR',errs.slice(0,3));all.push(res);await p.close()}
-require('fs').writeFileSync(require('path').join(require('os').tmpdir(),'ash_sim_'+POL+'.json'),JSON.stringify(all));
+require('fs').writeFileSync(require('path').join(require('os').tmpdir(),'ash_sim_'+POL+'_'+(process.env.PACE||'now')+'.json'),JSON.stringify(all));
 // сводка по номеру вылазки (окна по 5)
 const rows=[];for(let w=0;w<RAIDS;w+=5){const R=all.flatMap(a=>a.raids.slice(w,w+5)),n=R.length,av=k=>R.reduce((x,r)=>x+(+r[k]||0),0)/n;
   const inc=av('bagG')+av('items')+av('ordG');
