@@ -384,14 +384,14 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       const put=(id,x,y)=>{const m=mkMon(A.MON().find(q=>q.id===id),2);m.coward=false;S.obj[y*W+x]={k:'mon',m};return m};
       const ch=n=>A.CH().some(c=>c.n===n);const o={};
       room();const sk=put('skel',12,15);susTick(1000);o.skel=!!sk.sus;
-      room();const bt=put('bat',13,15);susTick(1000);o.batSus=!!bt.sus&&!ch(15*W+13);susTick(1500);o.batEarly=ch(15*W+13);susTick(1800);o.batNotice=ch(15*W+13);
+      room();const bt=put('bat',13,15);susTick(1000);o.batSus=!!bt.sus&&!ch(15*W+13);susTick(1500);o.batEarly=ch(15*W+13);susTick(2300);o.batNotice=ch(15*W+13);
       room();const b2=put('bat',13,15);susTick(1000);S.px=3;S.py=15;S.hx=3.5;S.hy=15.5;susTick(1800);o.escaped=!b2.sus&&!ch(15*W+13);
       room();S.torch=0;const b3=put('bat',13,15);susTick(1000);o.darkBat=!!b3.sus;
       room();for(let y=1;y<H-1;y++)S.t[y*W+12]=1;const b4=put('bat',13,15);susTick(1000);o.wallBat=!!b4.sus;
       room();const b5=put('bat',13,15);enemyCard(15*W+13);o.card=/Чутьё/.test(document.getElementById('dlg').innerText)&&/издалека/.test(document.getElementById('dlg').innerText);
       return o});
     ok(!r.skel,'чуткость: страж в 2 клетках не почуял',JSON.stringify(r));ok(r.batSus&&!r.batEarly,'чуткость: мышь в 3 клетках — «?», но ещё не напала');
-    ok(r.batNotice,'чуткость: не ушёл за 0,7 с — мышь бросается в погоню');ok(r.escaped,'чуткость: успел отойти — мышь не заметила');
+    ok(r.batNotice,'чуткость: не ушёл за 1,2 с — мышь бросается в погоню');ok(r.escaped,'чуткость: успел отойти — мышь не заметила');
     ok(!r.darkBat,'чуткость: с погасшим факелом мышь в 3 клетках не почуяла');ok(!r.wallBat,'чуткость: за стеной не чуют');
     ok(r.card,'чуткость: в карточке врага строка «Чутьё: замечает издалека»');await done(p,'чуткость')}
 
@@ -734,16 +734,16 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     ok(r.hot,'меч: кнопка «Парирования» вспыхивает, когда враг рядом замахнулся',JSON.stringify(r));
     ok(r.parry[0]&&r.parry[1]&&r.parry[2]>1.5,'меч: «Парирование» гасит удар и отвечает примерно ×2',JSON.stringify(r));await done(p,'меч-доводка')}
 
-  // 30ac. Темп боя: по умолчанию как раньше; в админке «Спокойнее» — враги бьют реже, замах и «?» дольше, удар тяжелее; выбор запоминается
+  // 30ac. Темп боя: по умолчанию «Основной» (враги бьют реже, но сильнее, замах и «?» дольше); в админке можно вернуть прежний быстрый; выбор запоминается
   {const p=await fresh({mf:1});for(let i=0;i<5;i++)await p.click('header .plogo');
-    const r=await p.evaluate(()=>{const A=__ash,out={},Q=s=>document.querySelector('#adm '+s),bat={id:'bat',spd:0},sk={id:'skel'};
-      out.def=[A.pace(),+A.monCd(bat).toFixed(2),Math.round(A.wuMs(bat)),+A.monCd(sk).toFixed(2)];const d0=JSON.stringify([1,2,3].map(()=>{Math.random=()=>.5;return dmgHero({min:10,mx:10})}));
-      Q('[data-a=pace][data-k=calm]').click();out.calm=[A.pace(),+A.monCd(bat).toFixed(2),A.wuMs(bat),+A.monCd(sk).toFixed(2),localStorage.getItem('ashdepths_pace')];
-      const d1=dmgHero({min:10,mx:10});out.dmg=[JSON.parse(d0)[0].d,d1.d];
-      Q('[data-a=pace][data-k=now]').click();out.back=A.pace();return out});
-    ok(r.def[0]==='now'&&r.def[1]===0.59&&r.def[2]===356&&r.def[3]===1.46,'темп: по умолчанию как раньше (мышь бьёт раз в 0,59 с)',JSON.stringify(r));
-    ok(r.calm[0]==='calm'&&r.calm[1]===1.26&&r.calm[2]===650&&r.calm[3]===1.98&&r.calm[4]==='calm','темп «Спокойнее»: мышь раз в 1,26 с, скелет раз в 1,98 с, замах 0,65 с, выбор запомнен',JSON.stringify(r));
-    ok(r.dmg[1]>r.dmg[0]*1.25&&r.back==='now','темп «Спокойнее»: удар врага тяжелее; можно вернуть «как сейчас»',JSON.stringify(r));await done(p,'темп')}
+    const r=await p.evaluate(()=>{const A=__ash,out={},Q=s=>document.querySelector('#adm '+s),bat={id:'bat',spd:0},sk={id:'skel'};Math.random=()=>.5;
+      out.def=[A.pace(),+A.monCd(bat).toFixed(2),Math.round(A.wuMs(bat)),+A.monCd(sk).toFixed(2),Math.round(A.wuMs(sk))];const d0=dmgHero({min:10,mx:10}).d;
+      Q('[data-a=pace][data-k=now]').click();out.now=[A.pace(),+A.monCd(bat).toFixed(2),Math.round(A.wuMs(bat)),+A.monCd(sk).toFixed(2),localStorage.getItem('ashdepths_pace')];
+      const d1=dmgHero({min:10,mx:10}).d;out.dmg=[d0,d1];
+      Q('[data-a=pace][data-k=calm]').click();out.back=A.pace();return out});
+    ok(r.def[0]==='calm'&&r.def[1]===1&&r.def[2]===600&&r.def[3]===2.46&&r.def[4]===650,'темп: по умолчанию «Основной» — мышь бьёт раз в 1 с, скелет раз в 2,5 с, замах до 0,65 с',JSON.stringify(r));
+    ok(r.now[0]==='now'&&r.now[1]===0.59&&r.now[3]===1.46&&r.now[4]==='now','темп «Прежний»: мышь раз в 0,6 с, скелет раз в 1,5 с, выбор запомнен',JSON.stringify(r));
+    ok(r.dmg[0]===16&&r.dmg[1]===10&&r.back==='calm','темп «Основной»: удар врага ×1,6 — сложность та же, а время на реакцию больше; можно вернуть',JSON.stringify(r));await done(p,'темп')}
 
   // 31. Бой на карте («тап»): удар не чаще скорости оружия; далёкий враг — герой идёт к нему; смерть на карте ведёт домой
   {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const S=__ash.S();startRaid();S.dun='crypt';enterFloor(2);const [W,H]=__ash.WH();['load','dlg'].forEach(i=>document.getElementById(i).hidden=true);

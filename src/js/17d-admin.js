@@ -36,7 +36,7 @@ function admDraw(){const h=H_(),o=S.home,rd=inRaid(),sl=admSlots(),num=(id,v,mx)
   <div class="arow wrap">${ADM_GYM.map(([k,n])=>`<button data-a="arm" data-k="${k}"${rd&&!S.surf?'':' disabled'}>${n}</button>`).join('')}</div>
   <div class="arow wrap"><button data-a="dummies"${rd&&!S.surf?'':' disabled'}>${Lx('Новые манекены')}</button><button data-a="nocd" class="${admNoCdOn?'on':''}">${admNoCdOn?Lx('Без перезарядки: вкл'):Lx('Без перезарядки: выкл')}</button></div>
   <h3>${Lx('Темп боя')}</h3><p class="hint">${Lx('Как часто бьют враги, сколько длится замах «!» и «?». Попробуй каждый и выбери, где играть приятнее.')}</p>
-  <div class="arow wrap">${[['now',Lx('Как сейчас')],['calm',Lx('Спокойнее')],['calmer',Lx('Ещё спокойнее')]].map(([k,n])=>`<button data-a="pace" data-k="${k}" class="${paceK===k?'on':''}">${n}</button>`).join('')}</div>
+  <div class="arow wrap">${[['now',Lx('Прежний, быстрый')],['calm',Lx('Основной')],['calmer',Lx('Ещё спокойнее')]].map(([k,n])=>`<button data-a="pace" data-k="${k}" class="${paceK===k?'on':''}">${n}</button>`).join('')}</div>
   <p class="hint">${(p=>Lt`Сейчас: замах ${(p.wu/1000).toFixed(2)} с, «?» ${(p.sus/1000).toFixed(1)} с, удар мыши раз в ${(p.cdB/Math.pow(1.6,p.cdP)).toFixed(2)} с, скелета — раз в ${(p.cdB/Math.pow(.65,p.cdP)).toFixed(2)} с, урон врагов ×${p.dmg}.`)(PACE())}</p>
   <h3>${Lx('Сохранения')}</h3><p class="hint">${Lx('Твоя настоящая игра сохранена при первом открытии панели. Крути что угодно — потом верни как было.')}</p>
   <button class="main" data-a="restore"${admHasSnap()?'':' disabled'}>${Lx('Вернуть мою игру')}</button>

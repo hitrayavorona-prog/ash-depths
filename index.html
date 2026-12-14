@@ -541,6 +541,8 @@ Object.assign(TH_DICT,{"рывок к врагу (достаёт через кл
 Object.assign(TH_DICT,{"Темп боя":"จังหวะการต่อสู้","Как часто бьют враги, сколько длится замах «!» и «?». Попробуй каждый и выбери, где играть приятнее.":"ศัตรูโจมตีถี่แค่ไหน การง้าง «!» และ «?» นานเท่าไร ลองทุกแบบแล้วเลือกแบบที่เล่นสนุกที่สุด",
 "Как сейчас":"แบบตอนนี้","Спокойнее":"ช้าลง","Ещё спокойнее":"ช้าลงอีก","Сейчас: замах {0} с, «?» {1} с, удар мыши раз в {2} с, скелета — раз в {3} с, урон врагов ×{4}.":"ตอนนี้: ง้าง {0} วิ, «?» {1} วิ, ค้างคาวตีทุก {2} วิ, โครงกระดูกทุก {3} วิ, ความเสียหายศัตรู ×{4}","Темп боя переключён.":"เปลี่ยนจังหวะการต่อสู้แล้ว"});
 
+Object.assign(TH_DICT,{"Прежний, быстрый":"แบบเดิม เร็ว","Основной":"หลัก"});
+
 const Lx=s=>LANG==='th'&&typeof s==='string'&&TH_DICT[s]!=null?TH_DICT[s]:s;
 function Lt(q,...v){if(LANG==='th'){const k=q.map((s,i)=>i?'{'+(i-1)+'}'+s:s).join('');const r=TH_DICT[k];if(r!=null)return r.replace(/\{(\d+)\}/g,(m,i)=>v[+i])}let o=q[0];for(let i=0;i<v.length;i++)o+=v[i]+q[i+1];return o}
 </script>
@@ -610,8 +612,8 @@ function epicName(it){if(Math.random()<.5){const ni=R(0,EN.length-1),ai=R(0,EA.l
 // cd — враг бьёт раз в cdB/скорость^cdP секунд; wu — замах (красный «!»), мс; first — пауза перед первым ударом, мс;
 // sus — сколько «?» висит, пока враг не заметит, мс; dmg — множитель урона врагов (реже бьют — тяжелее удар).
 // Переключатель — в админ-панели (только для тестов), выбранный вариант потом станет основным.
-const PACES={now:{cdB:.95,cdP:1,wu:420,first:480,sus:700,dmg:1},calm:{cdB:1.6,cdP:.5,wu:650,first:600,sus:1200,dmg:1.4},calmer:{cdB:2,cdP:.5,wu:800,first:700,sus:1400,dmg:1.6}};
-let paceK=(()=>{try{return localStorage.getItem('ashdepths_pace')||'now'}catch(e){return 'now'}})();if(!PACES[paceK])paceK='now';
+const PACES={now:{cdB:.95,cdP:1,wu:420,first:480,sus:700,dmg:1},calm:{cdB:1.6,cdP:1,wu:650,first:600,sus:1200,dmg:1.6},calmer:{cdB:2,cdP:1,wu:800,first:700,sus:1400,dmg:2}};
+let paceK=(()=>{try{return localStorage.getItem('ashdepths_pace')||'calm'}catch(e){return 'calm'}})();if(!PACES[paceK])paceK='calm';
 const PACE=()=>PACES[paceK];
 const SLOTS=[['weapon','w',Lx('Оружие'),Lx('кулаки')],['shield','s',Lx('Щит'),Lx('нет')],['helmet','h',Lx('Шлем'),Lx('нет')],['armor','a',Lx('Доспех'),Lx('льняная рубаха')],['boots','b',Lx('Обувь'),Lx('босиком')]];
 const slotOf=t=>SLOTS.find(x=>x[1]===t)[0];
@@ -1072,7 +1074,7 @@ function spawnHorror(){
   setTimeout(()=>say(Lx('Из тьмы выползает Тварь и идёт на свет твоего факела!')),0);
 }
 // чуткость: на каком расстоянии вид врага замечает героя (клетки). Яркий факел выдаёт тебя раньше, слабый — позже; ловкость и «Разведчик» помогают красться.
-const SENSE={bat:3.5,shade:3,spider:2.5,ghoul:2,dknight:2,skel:1.5,golem:1.5,horror:4},SUS_T=700;
+const SENSE={bat:3.5,shade:3,spider:2.5,ghoul:2,dknight:2,skel:1.5,golem:1.5,horror:4};
 const senseBase=m=>SENSE[m.id]||2;
 function senseR(m){let r=senseBase(m)+(S.torch>60?.5:S.torch>30?0:S.torch>0?-.5:-1)-Math.max(0,stA('agi')-5)*.05-(has('scout')?.3:0);return Math.max(1.2,r)}
 const senseTxt=m=>{const b=senseBase(m);return b>=3?Lx('замечает издалека'):b<=1.6?Lx('замечает только вблизи'):Lx('замечает на среднем расстоянии')};
@@ -1084,7 +1086,7 @@ function notice(n){const o=S.obj[n];if(!o||o.k!=='mon'||o.m.spotted)return'';if(
   if(o.m.boss)return Lt`${o.m.name} охраняет лестницу вниз. Он не преследует, но и не пропустит.`;
   if(o.m.coward)return Lt`«${o.m.name}» заметил тебя, но держится в стороне.`;
   if(!isChasing(n))CH().push({n,t:0});FX.push({k:'alert',n,t0:performance.now()},{k:'edge',t0:performance.now()});return Lt`«${o.m.name}» заметил тебя и бросается в атаку!`}
-// каждый кадр: враг в радиусе чуткости и в прямой видимости — над ним «?»; герой не ушёл за SUS_T — враг заметил его
+// каждый кадр: враг в радиусе чуткости и в прямой видимости — над ним «?»; герой не ушёл за PACE().sus — враг заметил его
 function susTick(now){if(S.surf||!S.t)return;if(S.hx===undefined){S.hx=S.px+.5;S.hy=S.py+.5}const msgs=[];
   for(let n=0;n<W*H;n++){const o=S.obj[n];if(!o||o.k!=='mon')continue;const m=o.m;if(m.spotted||m.boss||m.dummy||isChasing(n)){m.sus=0;continue}
     const x=n%W,y=(n/W)|0,d=Math.hypot(x+.5-S.hx,y+.5-S.hy);
@@ -3868,7 +3870,7 @@ function admDraw(){const h=H_(),o=S.home,rd=inRaid(),sl=admSlots(),num=(id,v,mx)
   <div class="arow wrap">${ADM_GYM.map(([k,n])=>`<button data-a="arm" data-k="${k}"${rd&&!S.surf?'':' disabled'}>${n}</button>`).join('')}</div>
   <div class="arow wrap"><button data-a="dummies"${rd&&!S.surf?'':' disabled'}>${Lx('Новые манекены')}</button><button data-a="nocd" class="${admNoCdOn?'on':''}">${admNoCdOn?Lx('Без перезарядки: вкл'):Lx('Без перезарядки: выкл')}</button></div>
   <h3>${Lx('Темп боя')}</h3><p class="hint">${Lx('Как часто бьют враги, сколько длится замах «!» и «?». Попробуй каждый и выбери, где играть приятнее.')}</p>
-  <div class="arow wrap">${[['now',Lx('Как сейчас')],['calm',Lx('Спокойнее')],['calmer',Lx('Ещё спокойнее')]].map(([k,n])=>`<button data-a="pace" data-k="${k}" class="${paceK===k?'on':''}">${n}</button>`).join('')}</div>
+  <div class="arow wrap">${[['now',Lx('Прежний, быстрый')],['calm',Lx('Основной')],['calmer',Lx('Ещё спокойнее')]].map(([k,n])=>`<button data-a="pace" data-k="${k}" class="${paceK===k?'on':''}">${n}</button>`).join('')}</div>
   <p class="hint">${(p=>Lt`Сейчас: замах ${(p.wu/1000).toFixed(2)} с, «?» ${(p.sus/1000).toFixed(1)} с, удар мыши раз в ${(p.cdB/Math.pow(1.6,p.cdP)).toFixed(2)} с, скелета — раз в ${(p.cdB/Math.pow(.65,p.cdP)).toFixed(2)} с, урон врагов ×${p.dmg}.`)(PACE())}</p>
   <h3>${Lx('Сохранения')}</h3><p class="hint">${Lx('Твоя настоящая игра сохранена при первом открытии панели. Крути что угодно — потом верни как было.')}</p>
   <button class="main" data-a="restore"${admHasSnap()?'':' disabled'}>${Lx('Вернуть мою игру')}</button>

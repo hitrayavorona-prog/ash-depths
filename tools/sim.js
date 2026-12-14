@@ -9,7 +9,7 @@ const RUNS=+process.argv[2]||6,RAIDS=+process.argv[3]||40,POL=process.argv[4]||'
 (async()=>{const b=await chromium.launch();const all=[];
 for(let run=0;run<RUNS;run++){
 const p=await b.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
-await p.goto('file://'+SIMG+'#test');await p.evaluate(()=>{localStorage.clear();localStorage.setItem('ashdelve_tut','{"qte":1,"lock":1}');localStorage.setItem('ashdepths_pace',PC)},process.env.PACE||'now');await p.reload();await p.waitForTimeout(300);
+await p.goto('file://'+SIMG+'#test');await p.evaluate(PC=>{localStorage.clear();localStorage.setItem('ashdelve_tut','{"qte":1,"lock":1}');localStorage.setItem('ashdepths_pace',PC)},process.env.PACE||'now');await p.reload();await p.waitForTimeout(300);
 await p.evaluate(()=>{newRun();__ash.S().home.mf=1;document.getElementById('title').hidden=true});
 const BOT=([RAIDS,POL])=>{const GATES=!/nog/.test(POL);const TL=22,RAD=/dive|push/.test(POL)?7:POL==='mid'?11:999,TD=POL==='base'?40:28;
  const A=__ash,HR=()=>S.hero,O=()=>S.home;

@@ -62,8 +62,8 @@ function epicName(it){if(Math.random()<.5){const ni=R(0,EN.length-1),ai=R(0,EA.l
 // cd — враг бьёт раз в cdB/скорость^cdP секунд; wu — замах (красный «!»), мс; first — пауза перед первым ударом, мс;
 // sus — сколько «?» висит, пока враг не заметит, мс; dmg — множитель урона врагов (реже бьют — тяжелее удар).
 // Переключатель — в админ-панели (только для тестов), выбранный вариант потом станет основным.
-const PACES={now:{cdB:.95,cdP:1,wu:420,first:480,sus:700,dmg:1},calm:{cdB:1.6,cdP:.5,wu:650,first:600,sus:1200,dmg:1.4},calmer:{cdB:2,cdP:.5,wu:800,first:700,sus:1400,dmg:1.6}};
-let paceK=(()=>{try{return localStorage.getItem('ashdepths_pace')||'now'}catch(e){return 'now'}})();if(!PACES[paceK])paceK='now';
+const PACES={now:{cdB:.95,cdP:1,wu:420,first:480,sus:700,dmg:1},calm:{cdB:1.6,cdP:1,wu:650,first:600,sus:1200,dmg:1.6},calmer:{cdB:2,cdP:1,wu:800,first:700,sus:1400,dmg:2}};
+let paceK=(()=>{try{return localStorage.getItem('ashdepths_pace')||'calm'}catch(e){return 'calm'}})();if(!PACES[paceK])paceK='calm';
 const PACE=()=>PACES[paceK];
 const SLOTS=[['weapon','w',Lx('Оружие'),Lx('кулаки')],['shield','s',Lx('Щит'),Lx('нет')],['helmet','h',Lx('Шлем'),Lx('нет')],['armor','a',Lx('Доспех'),Lx('льняная рубаха')],['boots','b',Lx('Обувь'),Lx('босиком')]];
 const slotOf=t=>SLOTS.find(x=>x[1]===t)[0];
