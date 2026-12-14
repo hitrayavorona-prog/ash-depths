@@ -79,6 +79,7 @@ function stunMon(n,o,ms,lb){const now=performance.now();const left=o.m.at&&o.m.a
 function knockMon(n,o,quiet){const P=S.py*W+S.px,dx=Math.sign(n%W-P%W),dy=Math.sign(((n/W)|0)-((P/W)|0)),d=Math.abs(n%W-P%W)>=Math.abs(((n/W)|0)-((P/W)|0))?[dx,0]:[0,dy],X=n%W+d[0],Y=((n/W)|0)+d[1],q=Y*W+X;
   o.m.wu=0;o.m.at=performance.now()+monCd(o.m)*1000;if(!quiet)FX.push({k:'mtxt',o,t:Lx('отброшен'),col:'#9cc2f0',t0:performance.now()+80,up:.35});
   if(X<0||Y<0||X>=W||Y>=H||S.t[q]||S.obj[q]||q===P||(X===S.ex&&Y===S.ey)||(X===S.ox&&Y===S.oy))return false;
+  FX.push({k:'kslide',m:o.m,dx:n%W-X,dy:((n/W)|0)-Y,t0:performance.now(),dur:200});fxDust(n%W+.5,((n/W)|0)+.85,6);
   S.obj[q]=o;S.obj[n]=null;const c=CH().find(c=>c.n===n);if(c){c.n=q;c.fx=X+.5;c.fy=Y+.5;c.w=Math.max(c.w||0,.4)}const r=retAt(n);if(r){r.n=q;r.fx=X+.5;r.fy=Y+.5}return true}
 // второстепенная цель приёма по площади: урон без полной анимации
 function techSide(n,k,label,dl){const o=S.obj[n];if(!o||o.k!=='mon')return null;const s=strike(k,label,o.m),t0=performance.now()+(dl||0);FX.push({k:'mhit',o,t0,miss:!!s.miss,cr:!!s.cr},{k:'mtxt',o,t:s.miss?Lx('уклон'):s.pop[0],col:'#fff0e0',t0});return s}
@@ -92,7 +93,10 @@ function techUse(id){const t=TECH.find(x=>x.id===id);if(!t||!inRaid()||!MF()||bu
   if(id==='guard'){tkGuard=now+3000}
   else if(id==='parry'){tkParry=now+tkParryLen}
   else if(id==='wall'){tkWall=now+2000}
-  else if(id==='bash'){mfAggro(n);knockMon(n,o)}
+  else if(id==='bash'){mfAggro(n);mfHero();const[x,y]=monPos(n),dx=x-S.hx,dy=y-S.hy,dl=Math.hypot(dx,dy)||1;S.face=dx<0?-1:1;
+    // рывок щитом вперёд, глухой удар: синяя вспышка-щит в точке удара, тряска
+    FX.push({k:'hsw',dx:dx/dl,dy:dy/dl,t0:now},{k:'sbash',x:S.hx+dx/dl*.55,y:S.hy+dy/dl*.55,t0:now+40},{k:'shk',a:.55,t0:now+40});if(!RM)mfStop=Math.max(mfStop,now+60);
+    setTimeout(()=>{const c=mfCellM(o.m);if(c>=0&&inRaid())knockMon(c,o)},60);try{navigator.vibrate&&navigator.vibrate(35)}catch(e){}}
   else if(id==='lunge'){if(lungeTo>=0){const fx=S.px,fy=S.py;stopMove();tpath=null;S.px=lungeTo%W;S.py=(lungeTo/W)|0;S.hx=S.px+.5;S.hy=S.py+.5;reveal(S.px,S.py);fxJump(fx,fy,150,.08);fxDust(fx+.5,fy+.85,7)}
     const[x1,y1]=monPos(n);FX.push({k:'thr',x0:S.hx,y0:S.hy,x1,y1,t0:now+(lungeTo>=0?120:0)});
     mfHit(o,false,{k:1.8,l:t.n,dl:lungeTo>=0?120:0,after:(q,s)=>{const c=mfCell(q);if(!s.miss&&c>=0&&q.m.hp>0&&!q.m.boss)setTimeout(()=>{const c2=mfCellM(q.m);if(c2>=0&&inRaid())knockMon(c2,q)},lungeTo>=0?150:40)}})}
@@ -154,7 +158,7 @@ function techUse(id){const t=TECH.find(x=>x.id===id);if(!t||!inRaid()||!MF()||bu
   return true}
 // враг бьёт героя: «Стена» гасит удар, «Парирование» отбивает и бьёт в ответ. true — удар не прошёл
 function techDef(n,o){const now=performance.now();
-  if(now<tkWall){techSay(Lx('стена'),'#9cc2f0');return true}
+  if(now<tkWall){techSay(Lx('стена'),'#9cc2f0');fxBlock(n,'#9cc2f0',1);return true}
   if(now<tkParry){tkParry=0;mfHero();const[x,y]=monPos(n),dx=x-S.hx,dy=y-S.hy,dl=Math.hypot(dx,dy)||1;
     FX.push({k:'clang',x:S.hx+dx/dl*.5,y:S.hy+dy/dl*.5,t0:now},{k:'shk',a:.6,t0:now},{k:'tban',t:Lx('Парировал!'),col:'#ffe066',t0:now});if(!RM)mfStop=Math.max(mfStop,now+140);
     const s=strike(2,Lx('Ответный удар'),o.m);FX.push({k:'hsw',dx:dx/dl,dy:dy/dl,t0:now+140},{k:'thr',x0:S.hx,y0:S.hy,x1:x,y1:y,col:'#ffe066',t0:now+150},{k:'mhit',o,t0:now+160,miss:!!s.miss,cr:!!s.cr},{k:'mtxt',o,t:s.miss?Lx('уклон'):s.pop[0],col:'#ffd36a',big:true,t0:now+170});

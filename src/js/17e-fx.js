@@ -45,6 +45,12 @@ function execMark(now){if(now-execT>120){execT=now;execM=null;if(execOpen()&&tec
 const SKULL=['.kkk.','kwwwk','kwkwk','kwwwk','.kwk.'];
 // искры взрыва: летят во все стороны и падают
 function fxEmbers(n){const E=[];for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,sp=.8+Math.random()*1.6;E.push({vx:Math.cos(a)*sp,vy:Math.sin(a)*sp*.7-.6,c:['#fff4c0','#ffd040','#ff8a20','#e04010'][i%4]})}return E}
+// плавное отбрасывание: враг уже стоит на новой клетке, рисуем его со сдвигом из старой (в клетках)
+function kbOff(m){const now=performance.now();for(const f of FX)if(f.k==='kslide'&&f.m===m){const q=(now-f.t0)/f.dur;if(q>=0&&q<1&&!RM){const e=1-(1-q)*(1-q);return[f.dx*(1-e),f.dy*(1-e)]}}return[0,0]}
+// искры отбитого удара в точке встречи (n — клетка врага); big — «Стена»
+function fxBlock(n,col,big){mfHero();const[x,y]=monPos(n),dx=x-S.hx,dy=y-S.hy,dl=Math.hypot(dx,dy)||1,now=performance.now();
+  FX.push({k:'clang',x:S.hx+dx/dl*.45,y:S.hy+dy/dl*.45,t0:now,col,sm:!big});if(big)FX.push({k:'shk',a:.3,t0:now})}
+const SHLD=['.kkkkk.','kbbwbbk','kbwwwbk','kbbwbbk','.kbbbk.','..kbk..','...k...'];
 // пол под ногами: трещины (crater) и ударная волна (qwave). Рисуется до тумана, под врагами в погоне
 function fxFloor(ox,oy,now){const u=PXU();
   for(const f of FX){const p=(now-f.t0)/1000;if(p<0)continue;
@@ -96,8 +102,8 @@ function fxDrawKit(ox,oy,now,HX,HY){const u=PXU();
       if(q<1)for(let i=0;i<3;i++){const an=head+.2+i*.25;ctx.globalAlpha=.9-i*.25;pxDotQ(ctx,HX+Math.cos(an)*R*1.3,HY+CS*.12+Math.sin(an)*R*.8,'#ffe066',u)}
       ctx.restore()}}
     // звон парирования: лучи искр от точки встречи клинков
-    if(f.k==='clang'&&p<.4){const X=ox+f.x*CS,Y=oy+(f.y-.15)*CS,a=1-p/.4;ctx.save();ctx.globalAlpha=a;if(p<.06){ctx.fillStyle='rgba(255,250,230,.55)';ctx.fillRect(fxQ(X-CS*.5,u),fxQ(Y-CS*.5,u),fxQ(CS,u),fxQ(CS,u))}
-      for(let i=0;i<10;i++){const an=i/10*Math.PI*2+.3,r0=CS*(.08+p*.5),r1=CS*(.18+p*1.1);pxLineQ(ctx,X+Math.cos(an)*r0,Y+Math.sin(an)*r0,X+Math.cos(an)*r1,Y+Math.sin(an)*r1,i%2?'#ffe066':'#ffffff',u)}ctx.restore()}
+    if(f.k==='clang'&&p<.4){const X=ox+f.x*CS,Y=oy+(f.y-.15)*CS,a=1-p/.4;ctx.save();ctx.globalAlpha=a;if(p<.06&&!f.sm){ctx.fillStyle='rgba(255,250,230,.55)';ctx.fillRect(fxQ(X-CS*.5,u),fxQ(Y-CS*.5,u),fxQ(CS,u),fxQ(CS,u))}
+      for(let i=0;i<10;i++){const an=i/10*Math.PI*2+.3,sc=f.sm?.6:1,r0=CS*(.08+p*.5)*sc,r1=CS*(.18+p*1.1)*sc;pxLineQ(ctx,X+Math.cos(an)*r0,Y+Math.sin(an)*r0,X+Math.cos(an)*r1,Y+Math.sin(an)*r1,i%2?(f.col||'#ffe066'):'#ffffff',u)}ctx.restore()}
     // обычная стрела — тоже пиксельная
     if(f.k==='arw'&&p<.16){const q=p/.16,x=f.x0+(f.x1-f.x0)*q,y=f.y0+(f.y1-f.y0)*q,l=Math.hypot(f.x1-f.x0,f.y1-f.y0)||1;pxArrow(ctx,ox+x*CS,oy+(y-.15)*CS,(f.x1-f.x0)/l,(f.y1-f.y0)/l,u,CS*.45)}
     // «бум» по голове: белая вспышка, звезда, жёлтые лучи
@@ -142,6 +148,10 @@ function fxDrawKit(ox,oy,now,HX,HY){const u=PXU();
       pxLineQ(ctx,X0+px*jit,Y0+py*jit,X1+px*jit,Y1+py*jit,'#5a2ab8',u,w+3);pxLineQ(ctx,X0,Y0,X1,Y1,'#a070f0',u,w+1);pxLineQ(ctx,X0-px*jit*.5,Y0-py*jit*.5,X1,Y1,'#e8d8ff',u,Math.max(1,w-1));
       for(let i=0;i<8+w*2;i++){const t=((i*37)%100)/100,s=(((now/40|0)+i)%3-1)*u*(w+2);pxDotQ(ctx,X0+(X1-X0)*t+px*s,Y0+(Y1-Y0)*t+py*s,i%2?'#ffffff':'#c79dff',u)}
       const R=u*(w+3)*(1+p);for(let i=0;i<12;i++){const an=i/12*Math.PI*2;pxDotQ(ctx,X1+Math.cos(an)*R,Y1+Math.sin(an)*R,i%2?'#e8d8ff':'#a070f0',u)}ctx.restore()}
+    // «Толчок»: синий щит вспыхивает в точке удара и расходится кольцом
+    if(f.k==='sbash'&&p<.35){const X=ox+f.x*CS,Y=oy+(f.y-.15)*CS,a=1-p/.35,us=Math.max(2,Math.round(u*1.3));ctx.save();ctx.globalAlpha=a;
+      pxStamp(ctx,SHLD,{k:'#0a1420',b:'#5a8ac8',w:'#eef6ff'},fxQ(X-us*3.5,u),fxQ(Y-us*3.5,u),us);
+      for(let i=0;i<14;i++){const an=i/14*Math.PI*2,R=CS*(.25+p*1.2);pxDotQ(ctx,X+Math.cos(an)*R,Y+Math.sin(an)*R*.8,i%2?'#9cc2f0':'#eef6ff',u)}ctx.restore()}
     // название приёма: вылетает крупно, держится, тает
     if(f.k==='tban'&&p<.95){const sc=RM?1:p<.08?1.5-p/.08*.5:1,a=p>.7?(.95-p)/.25:1,X=HX,Y=HY-CS*(1.3+Math.min(p,.5)*.25);ctx.save();ctx.globalAlpha=Math.max(0,a);
       ctx.font=`900 ${Math.round(CS*.42*sc)}px "Alegreya Sans",sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';const w=ctx.measureText(f.t).width;

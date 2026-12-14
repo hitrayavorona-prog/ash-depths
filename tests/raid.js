@@ -62,9 +62,9 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
 
   // 7. Погоня: потеряв след, монстр возвращается на пост; спуск по лестнице сбрасывает погоню
   {const p=await fresh();const r=await p.evaluate(()=>{const A=__ash,S=A.S();startRaid();S.dun='crypt';enterFloor(1);const [W]=A.WH();['load','dlg'].forEach(i=>document.getElementById(i).hidden=true);
-    const n=S.obj.findIndex(x=>x&&x.k==='mon');const m=S.obj[n].m;m.hn=n;
-    // монстр «пробежал» две клетки от поста и потерял след
-    const d=bfs(S.t,n),P0=S.py*W+S.px,dp0=bfs(S.t,P0);let far=-1;for(let i=0;i<d.length;i++)if(d[i]===2&&!S.obj[i]&&!S.t[i]&&dp0[i]>2){far=i;break}
+    // монстр «пробежал» две клетки от поста и потерял след (берём монстра, у которого такая клетка есть)
+    const P0=S.py*W+S.px,dp0=bfs(S.t,P0);let n=-1,far=-1;for(let q=0;q<S.obj.length&&far<0;q++){if(!S.obj[q]||S.obj[q].k!=='mon')continue;const d=bfs(S.t,q);for(let i=0;i<d.length;i++)if(d[i]===2&&!S.obj[i]&&!S.t[i]&&dp0[i]>2){far=i;n=q;break}}
+    const m=S.obj[n].m;m.hn=n;
     S.obj[far]=S.obj[n];S.obj[n]=null;S.chasers=[{n:far,t:999,left:1,fx:far%W+.5,fy:((far/W)|0)+.5}];
     const P=S.py*W+S.px,dp=bfs(S.t,P);const mr=Math.random;Math.random=()=>0;chaseTick();Math.random=mr;
     const lost=!S.chasers.length&&S.ret.length===1&&dp[far]>2;
@@ -283,7 +283,7 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
 
   // 30b. Ходьба по нажатию напрямик: в открытом месте путь спрямляется, без «буквы Г»
   {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const S=__ash.S();startRaid();S.dun='crypt';enterFloor(1);['load','dlg'].forEach(i=>document.getElementById(i).hidden=true);const [W,H]=__ash.WH();
-      for(let i=0;i<W*H;i++){S.t[i]=(i%W===0||i%W===W-1||i<W||i>=W*(H-1))?1:0;S.seen[i]=1;S.obj[i]=null}S.chasers=[];S.ex=S.ey=-9;S.px=3;S.py=3;S.hx=3.5;S.hy=3.5;
+      for(let i=0;i<W*H;i++){S.t[i]=(i%W===0||i%W===W-1||i<W||i>=W*(H-1))?1:0;S.seen[i]=1;S.obj[i]=null}S.chasers=[];S.ex=S.ey=-9;S.ox=S.oy=-9;S.px=3;S.py=3;S.hx=3.5;S.hy=3.5;
       const goal=5*W+7;const pth=tapPath(goal);let maxDev=0;const tpx=[];
       // прокрутим движение кадрами
       window.__tp=pth;await new Promise(r=>setTimeout(r,700));return {len:pth.length}});
@@ -420,7 +420,7 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       // «Вихрь»: бьёт и второго врага рядом
       const b=put(free[1],mk('skel'));await zz(1300);const ha=a.m.hp,hb=b.m.hp;techUse('whirl');out.whirl=[a.m.hp<ha,b.m.hp<hb];
       // «Толчок»: враг отлетает на клетку от героя
-      S.obj[free[1]]=null;mfTgt=a.m;techUse('bash');out.bash=S.obj[free[0]]===null&&S.obj.indexOf(a)>=0;S.obj[S.obj.indexOf(a)]=null;
+      S.obj[free[1]]=null;mfTgt=a.m;techUse('bash');await zz(120);out.bash=S.obj[free[0]]===null&&S.obj.indexOf(a)>=0;S.obj[S.obj.indexOf(a)]=null;
       // топор: «Рваная рана» — кровотечение; «Раскол брони» — броня 0; «Казнь» — ×3 на слабом враге
       h.weapon=A.makeItem('w',1,0,1);lv('axe',25);const c=put(free[0],mk('skel',{def:30}));mfTgt=c.m;await zz(1300);
       h0=c.m.hp;mfHit(c,false);const armd=h0-c.m.hp;await zz(1300);techUse('rend');out.rend=!!c.m.bl;const hb2=c.m.hp;await zz(1250);out.bleed=c.m.hp<hb2;
@@ -810,6 +810,21 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     ok(r.frost.every(Boolean)&&r.at>1900&&r.at<2100&&r.ib,'посох: «Стужа» — осколок льда, ледяной взрыв; удар, до которого оставалась 1 с, теперь через 2 с',JSON.stringify(r));
     ok(r.fb0.every(Boolean)&&r.fb.every(Boolean),'посох: «Огненный шар» — летит, взрыв задевает соседей цели, дальнего нет, на полу выжженное пятно',JSON.stringify(r));
     ok(r.sg0[0]&&r.sg0[1]&&r.sg0[2]===0&&r.surge[0]>r.surge[1]*3,'посох: «Выплеск» — луч, тратит все заряды, урон ×0,8 за каждый',JSON.stringify(r));await done(p,'посох-доводка')}
+
+  // 30ai. Щит, доводка: искры при отбитом ударе («Оборона» — золотые, «Стена» — голубые, без урона); «Толчок» — удар щитом, враг плавно отъезжает на клетку
+  {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const A=__ash,out={};newRun();const S=A.S(),h=S.hero,o=S.home,[W,H]=A.WH();o.mf=1;
+      wear(o.stash.splice(o.stash.findIndex(x=>x.type==='w'&&x.v===0&&!x.th),1)[0],x=>o.stash.push(x));wear(o.stash.splice(o.stash.findIndex(x=>x.type==='s'),1)[0],x=>o.stash.push(x));h.mx={shield:A.mxTot(30),sword:A.mxTot(30)};
+      startRaid();S.dun='crypt';A.enterFloor(1);['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);
+      const room=()=>{for(let i=0;i<W*H;i++){S.t[i]=(i%W===0||i%W===W-1||i<W||i>=W*(H-1))?1:0;S.obj[i]=null;S.seen[i]=2}S.px=8;S.py=8;S.hx=8.5;S.hy=8.5;S.torch=100;S.chasers=[];S.ret=[];S.tcd={};S.ex=S.ey=S.ox=S.oy=-5;h.hp=A.maxHp()};
+      const mon=(n,x)=>{S.obj[n]={k:'mon',m:Object.assign({id:'skel',name:'x',f:1,vs:1,hp:9999,max:9999,min:20,mx:20,def:0,xp:1,gold:1},x||{})};return S.obj[n]};
+      const zz=t=>new Promise(f=>setTimeout(f,t)),cl=c=>A.fx().filter(f=>f.k==='clang'&&f.col===c).length,R0=Math.random;Math.random=()=>.9;
+      room();const a=mon(8*W+9);out.guard=techUse('guard');const g0=cl('#ffd23a');mfEnemyHit(8*W+9,a);out.gSpark=cl('#ffd23a')>g0;
+      await zz(200);room();const b=mon(8*W+9);out.wall=techUse('wall');const hp=h.hp,w0=cl('#9cc2f0');mfEnemyHit(8*W+9,b);out.wSpark=[cl('#9cc2f0')>w0,h.hp===hp];
+      await zz(200);room();const c=mon(8*W+9);out.bash=[techUse('bash'),A.fx().some(f=>f.k==='sbash')];await zz(120);out.moved=S.obj[8*W+10]===c&&A.fx().some(f=>f.k==='kslide'&&f.m===c.m);
+      Math.random=R0;return out});
+    ok(r.guard&&r.gSpark,'щит: «Оборона» — при каждом отбитом ударе золотые искры',JSON.stringify(r));
+    ok(r.wall&&r.wSpark.every(Boolean),'щит: «Стена» — удар не проходит, голубые искры',JSON.stringify(r));
+    ok(r.bash.every(Boolean)&&r.moved,'щит: «Толчок» — удар щитом, враг плавно отъезжает на клетку',JSON.stringify(r));await done(p,'щит-доводка')}
 
   // 30ac. Темп боя: по умолчанию «Основной» (враги бьют реже, но сильнее, замах и «?» дольше); в админке можно вернуть прежний быстрый; выбор запоминается
   {const p=await fresh({mf:1});for(let i=0;i<5;i++)await p.click('header .plogo');
