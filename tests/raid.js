@@ -581,14 +581,16 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       const mon=(n,x)=>{S.obj[n]={k:'mon',m:Object.assign({id:'skel',name:'x',f:1,vs:1,hp:9999,max:9999,min:0,mx:0,def:0,xp:1,gold:1},x||{})};S.seen[n]=2;return S.obj[n]};
       const zz=t=>new Promise(f=>setTimeout(f,t)),R0=Math.random;Math.random=()=>.6;
       room();mfBtn();await zz(100);out.list=A.techList().join();out.btns=document.querySelectorAll('#tkB button').length;
-      room();const a=mon(8*W+9);let a0=S.arrows;out.leap=[techUse('leap'),S.px,S.arrows===a0-1,a.m.hp<9999];
+      room();const a=mon(8*W+9);let a0=S.arrows;out.leap=[techUse('leap'),S.px,S.arrows===a0-1,a.m.hp<9999,a.m.stunT>performance.now()+800];
       await zz(1200);room();mon(8*W+9);for(const q of [8*W+7,7*W+7,9*W+7])S.t[q]=1;out.stuck=[techUse('leap'),S.px];
+      await zz(1200);room();mon(8*W+9);for(let y=1;y<H-1;y++)S.t[y*W+6]=1;out.one=[techUse('leap'),S.px];
       await zz(1200);room();const l1=mon(8*W+10),l2=mon(8*W+12),off=mon(10*W+11);a0=S.arrows;out.pierce=[techUse('pierce'),l1.m.hp<9999,l2.m.hp<9999,off.m.hp===9999,S.arrows===a0-1];
       await zz(1200);room();const pn=mon(8*W+11);out.pin=[techUse('pin'),!!pn.m.pinT,(A.CH().find(c=>c.n===8*W+11)||{}).w>=2.9];
       await zz(1200);room();mon(8*W+11);S.arrows=0;out.noArw=[techUse('pin'),!S.tcd.pin];
       Math.random=R0;return out});
     ok(r.list==='leap,pierce,pin'&&r.btns===3,'лук: при владении 30 — три приёма лука и три кнопки',JSON.stringify(r));
-    ok(r.leap[0]&&r.leap[1]===7&&r.leap[2]&&r.leap[3],'лук: «Отскок» — выстрел в упор тратит стрелу, герой отпрыгнул назад',JSON.stringify(r));
+    ok(r.one[0]&&r.one[1]===7,'лук: «Отскок» — если за спиной стена через клетку, прыжок на 1 клетку',JSON.stringify(r));
+    ok(r.leap[0]&&r.leap[1]===6&&r.leap[2]&&r.leap[3]&&r.leap[4],'лук: «Отскок» — выстрел в упор тратит стрелу, враг сбит с ног на 1 с, герой отпрыгнул на 2 клетки',JSON.stringify(r));
     ok(r.stuck[0]&&r.stuck[1]===8,'лук: «Отскок» у стены — выстрел есть, прыжка нет',JSON.stringify(r));
     ok(r.pierce.every(Boolean),'лук: «Пронзающая стрела» ранит всех на линии, остальных нет, одна стрела',JSON.stringify(r));
     ok(r.pin.every(Boolean),'лук: «Пригвоздить» — враг 3 с стоит на месте',JSON.stringify(r));

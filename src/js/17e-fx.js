@@ -1,0 +1,68 @@
+/* ---------- набор эффектов приёмов (пиксельный) ---------- */
+// Всё рисуется по пиксельной сетке u=PXU() — в стиле героя и врагов. Один набор на все приёмы:
+// • прыжок героя со шлейфом (hjump) и пыль (pdust); • пиксельная стрела и пронзающая стрела с огненным следом;
+// • метки на враге, пока действует эффект: звёзды (оглушён), иней (замедлен), капли (кровотечение), трещина (без брони), стрела в полу (пригвождён);
+// • ауры стоек героя (оборона, стена, парирование); • крупное название приёма с «стоп-кадром».
+const fxQ=(v,u)=>Math.floor(v/u)*u;
+function pxDotQ(c,x,y,col,u,s){c.fillStyle=col;c.fillRect(fxQ(x,u),fxQ(y,u),u*(s||1),u*(s||1))}
+// линия из пиксельных квадратов
+function pxLineQ(c,x0,y0,x1,y1,col,u,sz){const n=Math.max(1,Math.ceil(Math.hypot(x1-x0,y1-y0)/u)),k=sz||1,o=(k-1)*u/2;c.fillStyle=col;for(let i=0;i<=n;i++){const t=i/n;c.fillRect(fxQ(x0+(x1-x0)*t-o,u),fxQ(y0+(y1-y0)*t-o,u),u*k,u*k)}}
+// пиксельная стрела: древко, оперение, наконечник. ux,uy — направление (единичное)
+function pxArrow(c,X,Y,ux,uy,u,len,glow){const L=len||CS*.5,bx=X-ux*L,by=Y-uy*L;
+  if(glow){c.save();c.globalAlpha=.35;pxLineQ(c,bx,by,X,Y,glow,u*2);c.restore()}
+  pxLineQ(c,bx,by,X,Y,'#8a6238',u);pxLineQ(c,bx+ux*L*.35,by+uy*L*.35,X-ux*u,Y-uy*u,'#b08a58',u);
+  const px=-uy,py=ux;pxDotQ(c,bx-px*u,by-py*u,'#e8dcc4',u);pxDotQ(c,bx+px*u,by+py*u,'#e8dcc4',u);pxDotQ(c,bx-px*u+ux*u,by-py*u+uy*u,'#c8b898',u);pxDotQ(c,bx+px*u+ux*u,by+py*u+uy*u,'#c8b898',u);
+  pxDotQ(c,X+ux*u,Y+uy*u,'#f4f0e8',u);pxDotQ(c,X-px*u,Y-py*u,'#a8b0b8',u);pxDotQ(c,X+px*u,Y+py*u,'#a8b0b8',u)}
+// пиксельные значки
+const STAR5=['...k...','..kyk..','.kyyyk.','kyywyyk','.kyyyk.','..kyk..','...k...'];
+const ICE5=['..c..','c.w.c','.www.','c.w.c','..c..'];
+const SHBRK=['kkk.kkk','kss.ssk','ksk.ksk','.ks.sk.','.ksk.k.','..k.k..','...k...'];
+const CHAIN=['.kk.','k..k','.kk.'];
+// пыль: клубы пиксельных квадратов (в клетках карты)
+function fxDust(x,y,n,col){const P=[];for(let i=0;i<(n||8);i++){const a=Math.random()*Math.PI*2,s=.4+Math.random()*.9;P.push({vx:Math.cos(a)*s,vy:-Math.abs(Math.sin(a))*s*.6-.15,c:col||['#8a7a66','#a89478','#6a5c4c'][i%3],s:Math.random()<.35?2:1})}
+  FX.push({k:'pdust',x,y,P,t0:performance.now()})}
+// прыжок героя: герой уже стоит на новой клетке, рисуем полёт из старой (fx,fy) — дугой, со шлейфом
+function fxJump(fx,fy,dur,h){FX.push({k:'hjump',fx,fy,tx:S.px,ty:S.py,t0:performance.now(),dur:dur||380,h:h===undefined?.55:h})}
+function jumpOff(f,q){const e=1-(1-q)*(1-q);return[(f.fx-f.tx)*(1-e),(f.fy-f.ty)*(1-e),Math.sin(q*Math.PI)*f.h]}
+// крупное название приёма над героем и короткий стоп-кадр
+function fxBanner(t,col){const now=performance.now();FX.push({k:'tban',t,col:col||'#ffe29a',t0:now});if(!RM)mfStop=Math.max(mfStop,now+70)}
+// рисование: вызывается из mfDraw каждый кадр
+function fxDrawKit(ox,oy,now,HX,HY){const u=PXU();
+  for(const f of FX){const p=(now-f.t0)/1000;if(p<0)continue;
+    if(f.k==='pdust'&&p<.55){const a=1-p/.55;ctx.save();ctx.globalAlpha=a*.85;for(const d of f.P){const X=ox+(f.x+d.vx*p)*CS,Y=oy+(f.y+d.vy*p-.2*p*p)*CS;pxDotQ(ctx,X,Y,d.c,u,d.s+(p>.3?1:0))}ctx.restore()}
+    // шлейф прыжка: два бледных отпечатка героя позади
+    if(f.k==='hjump'&&!RM){const q=(now-f.t0)/f.dur;if(q>=0&&q<1){const sp=sprite('hero'),fl=S.face===-1;for(const[lag,al]of[[.14,.35],[.28,.18]]){const qq=q-lag;if(qq<0)continue;const[dx,dy,lf]=jumpOff(f,qq),X=ox+(f.tx+dx)*CS,Y=oy+(f.ty+dy-lf)*CS;
+        ctx.save();ctx.globalAlpha=al;ctx.filter='brightness(1.8) saturate(.3)';if(fl){ctx.translate(X*2+CS,0);ctx.scale(-1,1)}ctx.drawImage(sp,X,Y,CS,CS);ctx.restore()}
+      // тень на земле под летящим героем
+      const[dx,dy]=jumpOff(f,q);ctx.save();ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(ox+(f.tx+dx+.5)*CS,oy+(f.ty+dy+.9)*CS,CS*.24,CS*.06,0,0,7);ctx.fill();ctx.restore()}}
+    // пронзающая стрела: летит по всей линии, за ней тянется светящийся след
+    if(f.k==='parw'){const q=(now-f.t0)/f.dur;const l=Math.hypot(f.x1-f.x0,f.y1-f.y0)||1,ux=(f.x1-f.x0)/l,uy=(f.y1-f.y0)/l;
+      // след: каждый кусок пути светится и тает через 0,3 с после пролёта стрелы
+      {const qq=Math.min(1,q),el=(now-f.t0)/1000,sp=l/(f.dur/1000),st=.2;ctx.save();for(let d=0;d<qq*l;d+=st){const age=el-d/sp,a=Math.max(0,1-age/.3);if(a<=0)continue;const xa=ox+(f.x0+ux*d)*CS,ya=oy+(f.y0+uy*d-.15)*CS,xb=ox+(f.x0+ux*Math.min(qq*l,d+st))*CS,yb=oy+(f.y0+uy*Math.min(qq*l,d+st)-.15)*CS;
+        ctx.globalAlpha=a*.55;pxLineQ(ctx,xa,ya,xb,yb,'#ff9a30',u,3);ctx.globalAlpha=a;pxLineQ(ctx,xa,ya,xb,yb,a>.6?'#fff4d0':'#ffd070',u,1)}
+        if(q<1)for(let i=0;i<3;i++){const d=Math.max(0,q*l-.25-i*.35-((now/40|0)%3)*.08);ctx.globalAlpha=.8-i*.2;pxDotQ(ctx,ox+(f.x0+ux*d)*CS+(i-1)*u*1.5*-uy,oy+(f.y0+uy*d-.15)*CS+(i-1)*u*1.5*ux,'#ffe080',u)}ctx.restore()}
+      if(q<1){const hx=f.x0+(f.x1-f.x0)*q,hy=f.y0+(f.y1-f.y0)*q,X=ox+hx*CS,Y=oy+(hy-.15)*CS;pxArrow(ctx,X,Y,ux,uy,u,CS*.55,'#ffd070')}
+      else if(q<1.6){const a=1-(q-1)/.6,X=ox+f.x1*CS,Y=oy+(f.y1-.15)*CS;ctx.save();ctx.globalAlpha=a;for(let i=0;i<6;i++){const an=i/6*Math.PI*2,r=(q-1)*CS*1.2;pxDotQ(ctx,X+Math.cos(an)*r,Y+Math.sin(an)*r,i%2?'#ffd070':'#fff4e0',u)}ctx.restore()}}
+    // обычная стрела — тоже пиксельная
+    if(f.k==='arw'&&p<.16){const q=p/.16,x=f.x0+(f.x1-f.x0)*q,y=f.y0+(f.y1-f.y0)*q,l=Math.hypot(f.x1-f.x0,f.y1-f.y0)||1;pxArrow(ctx,ox+x*CS,oy+(y-.15)*CS,(f.x1-f.x0)/l,(f.y1-f.y0)/l,u,CS*.45)}
+    // название приёма: вылетает крупно, держится, тает
+    if(f.k==='tban'&&p<.95){const sc=RM?1:p<.08?1.5-p/.08*.5:1,a=p>.7?(.95-p)/.25:1,X=HX,Y=HY-CS*(.95+Math.min(p,.5)*.25);ctx.save();ctx.globalAlpha=Math.max(0,a);
+      ctx.font=`900 ${Math.round(CS*.42*sc)}px "Alegreya Sans",sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';const w=ctx.measureText(f.t).width;
+      ctx.fillStyle='rgba(10,6,8,.72)';ctx.fillRect(fxQ(X-w/2-u*3,u),fxQ(Y-CS*.27,u),fxQ(w+u*6,u)+u,fxQ(CS*.54,u));ctx.fillStyle=f.col;ctx.fillRect(fxQ(X-w/2-u*3,u),fxQ(Y+CS*.27,u),fxQ(w+u*6,u)+u,u);
+      ctx.lineWidth=Math.max(3,u);ctx.strokeStyle='#120a0c';ctx.strokeText(f.t,X,Y);ctx.fillStyle=f.col;ctx.fillText(f.t,X,Y);ctx.restore()}}}
+// метки на враге, пока действует эффект (X,Y — левый верхний угол клетки врага на экране)
+function fxMarks(m,X,Y,now){const u=PXU(),us=u;
+  if(m.slowT>now){if(!RM){ctx.save();ctx.globalAlpha=.38;ctx.filter='sepia(1) saturate(5) hue-rotate(170deg) brightness(1.15)';ctx.drawImage(sprite(m.id,monV(m)),X,Y,CS,CS);ctx.restore()}
+    for(let i=0;i<3;i++){const ph=(now/600+i*.37)%1,tw=ph<.5;if(!tw)continue;const sx=X+CS*(.18+.3*i)+Math.sin(i*7)*CS*.06,sy=Y+CS*(.25+.22*((i*5)%3));ctx.save();ctx.globalAlpha=1-ph*2;pxStamp(ctx,ICE5,{c:'#7ec8ff',w:'#eef8ff'},fxQ(sx,us),fxQ(sy,us),us);ctx.restore()}
+    for(let i=0;i<4;i++){const ix=X+CS*(.2+.2*i);pxDotQ(ctx,ix,Y+CS*.86,'#bfe6ff',u);pxDotQ(ctx,ix,Y+CS*.86-u,i%2?'#eef8ff':'#7ec8ff',u)}}
+  if(m.bl){for(let i=0;i<3;i++){const ph=(now/650+i/3)%1,dx=X+CS*(.34+.16*i),dy=Y+CS*(.42+.46*ph);ctx.save();ctx.globalAlpha=ph>.8?(1-ph)/.2:1;pxDotQ(ctx,dx,dy,'#c8231c',u,2);pxDotQ(ctx,dx,dy-u,'#ff6a5a',u);ctx.restore()}
+    const pl=.18+.12*Math.sin(now/140);ctx.save();ctx.globalAlpha=pl;ctx.fillStyle='#8a1010';ctx.beginPath();ctx.ellipse(X+CS/2,Y+CS*.9,CS*.2,CS*.05,0,0,7);ctx.fill();ctx.restore()}
+  if(m.sund>now){const bob=Math.round(Math.sin(now/220)*u*.5);pxStamp(ctx,SHBRK,{k:'#1a0e08',s:'#ff9a5a'},fxQ(X+CS*.76,us),fxQ(Y+CS*.08,us)+bob,us);if((now/300|0)%2)pxDotQ(ctx,X+CS*.76+us*3,Y+CS*.08+us*8+bob,'#ffd0a0',u)}
+  if(m.pinT>now){const pl=.5+.5*Math.sin(now/120);ctx.save();ctx.globalAlpha=.6+.4*pl;for(let i=0;i<16;i++){if(i%4===3)continue;const an=i/16*Math.PI*2;pxDotQ(ctx,X+CS/2+Math.cos(an)*CS*.34,Y+CS*.9+Math.sin(an)*CS*.1,i%2?'#bfe6ff':'#5a9ad8',u)}ctx.restore();
+    pxArrow(ctx,X+CS*.7,Y+CS*.95,-.5,.87,u,CS*.48,'#bfe6ff')}
+  if(m.stunT>now){for(let i=0;i<3;i++){const an=now/260+i*2.094,sx=X+CS/2+Math.cos(an)*CS*.3-us*3.5,sy=Y+CS*.02+Math.sin(an)*CS*.08-us*3.5;ctx.save();ctx.globalAlpha=Math.sin(an)<0?.55:1;pxStamp(ctx,STAR5,{k:'#2a1a04',y:'#ffd23a',w:'#fff8d0'},fxQ(sx,us),fxQ(sy,us),us);ctx.restore()}}}
+// ауры стоек героя
+function fxAura(HX,HY,now){const u=PXU();
+  if(now<tkWall){const pl=.6+.4*Math.sin(now/90);ctx.save();ctx.globalAlpha=.55*pl;for(let i=0;i<28;i++){const an=Math.PI+i/27*Math.PI;pxDotQ(ctx,HX+Math.cos(an)*CS*.62,HY+CS*.25+Math.sin(an)*CS*.82,i%3?'#9cc2f0':'#eef6ff',u)}ctx.restore()}
+  if(now<tkGuard){ctx.save();for(let i=0;i<12;i++){const an=now/420+i/12*Math.PI*2,fr=Math.sin(an)<0;ctx.globalAlpha=fr?.4:1;const x=HX+Math.cos(an)*CS*.52,y=HY+CS*.32+Math.sin(an)*CS*.17;pxDotQ(ctx,x,y,i%2?'#ffe29a':'#d8a040',u,2);if(!fr&&i%3===0)pxDotQ(ctx,x,y-u*2,'#fff4c8',u)}ctx.restore()}
+  if(now<tkParry){const g=(now/80|0)%2;ctx.save();ctx.globalAlpha=.9;const x=HX+CS*.38,y=HY-CS*.15;pxDotQ(ctx,x,y,'#fff8e0',u);if(g){pxDotQ(ctx,x-u,y,'#fff8e0',u);pxDotQ(ctx,x+u,y,'#fff8e0',u);pxDotQ(ctx,x,y-u,'#fff8e0',u);pxDotQ(ctx,x,y+u,'#fff8e0',u)}ctx.restore()}}
