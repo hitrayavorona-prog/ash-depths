@@ -193,16 +193,17 @@ const BOT=([RAIDS,POL,WPN])=>{const GATES=!/nog/.test(POL);const TL=22,RAD=/dive
          if(!isDag(cur)||it.atk>cur.atk){o.stash.splice(i,1);i=-1;wear(it,put,sl==='shield'?'shield':undefined)}continue}
        if(!h.weapon||!own(h.weapon)||better(it,h.weapon)){o.stash.splice(i,1);i=-1;wear(it,put)}}
      for(let i=o.stash.length-1;i>=0;i--){const it=o.stash[i],k=slotOf(it.type);if(it.type==='w')continue;if(it.type==='s'&&(isTH(h.weapon)||WPN==='dagger'))continue;if(better(it,h[k])){o.stash.splice(i,1);wear(it,put)}}}
-   // надломленное (правило поражения) — починить у кузнеца, если хватает золота и материала (так сделал бы игрок)
-   if(typeof fixItem==='function')for(const[k]of SLOTS){const it=h[k];if(!it||!it.crk)continue;const c=fixCost(it);if(canPay(c)){fixItem('h:'+k);st.fix=(st.fix||0)+c.g;st.fixN=(st.fixN||0)+1}else st.unfix=(st.unfix||0)+1}
    // запасное оружие своего вида не продаётся (лучшие 1–2 шт.)
    const spare=[];if(WPN){const WV=['sword','axe','mace','bow','staff','dagger'].indexOf(WPN);const L=o.stash.filter(it=>it.type==='w'&&it.v===WV&&!(WPN==='sword'&&it.th)).sort((x,y)=>(y.atk||0)-(x.atk||0)).slice(0,WPN==='dagger'?2:1);
      for(const it of L){o.stash.splice(o.stash.indexOf(it),1);spare.push(it)}}
    const nextB=()=>{let best=null;for(const[k]of BLD){const c=bldCost(k,bl(k));if(c&&(!best||c.g<best.c.g))best={k,c}}return best};
    for(let i=o.stash.length-1;i>=0;i--){const it=o.stash[i],nb=nextB(),m=mats();
-     if(nb&&nb.c.m.scale&&(m.scale||0)<nb.c.m.scale&&(it.r||0)===0||nb&&nb.c.m.moon&&(m.moon||0)<nb.c.m.moon&&it.r===1){const g=salvage(it);MATK.forEach(k=>m[k]+=(g[k]||0));st.salv++}
+     const fixNeed=typeof fixCost==='function'?SLOTS.map(([k])=>h[k]).filter(x=>x&&x.crk).map(x=>Object.keys(fixCost(x).m)[0]):[],sp=salvagePreview(it); // нужен материал для починки — разобрать, а не продать
+     if(fixNeed.some(k=>sp[k]&&(m[k]||0)<fixNeed.filter(q=>q===k).length)||nb&&nb.c.m.scale&&(m.scale||0)<nb.c.m.scale&&(it.r||0)===0||nb&&nb.c.m.moon&&(m.moon||0)<nb.c.m.moon&&it.r===1){const g=salvage(it);MATK.forEach(k=>m[k]+=(g[k]||0));st.salv++}
      else{o.gold+=itemVal(it);st.sold+=itemVal(it);apprXp()}o.stash.splice(i,1)}
    o.stash.push(...spare);
+   // надломленное (правило поражения) — починить у кузнеца, если хватает золота и материала (так сделал бы игрок)
+   if(typeof fixItem==='function')for(const[k]of SLOTS){const it=h[k];if(!it||!it.crk)continue;const c=fixCost(it);if(canPay(c)){fixItem('h:'+k);st.fix=(st.fix||0)+c.g;st.fixN=(st.fixN||0)+1}else st.unfix=(st.unfix||0)+1}
    (o.orders||[]).forEach((q,i)=>{});for(let i=(o.orders||[]).length-1;i>=0;i--)if(o.orders[i].done){const g0=o.gold;ordClaim(i);st.ordG+=o.gold-g0}
    const pr=k=>shopP(SHOP.find(x=>x[0]===k)[3]),buy=(k,n)=>{for(let j=0;j<n;j++){if(o.gold<pr(k))return;o.gold-=pr(k);st.buy+=pr(k);if(k==='potion')o.potions++;else o[k]=(o[k]||0)+1}};
    const RES=pr('food')+pr('potion')*potMax()+pr('oil')*2+pr('picks')*2;
