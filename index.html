@@ -3092,6 +3092,7 @@ function frame(ts){
       const o=S.obj[n];if(o&&o.k==='loot'){if(!FX.some(f=>f.k==='fly'&&f.to===n&&performance.now()-f.t0<450)){const bob=RM?0:Math.sin(ts/380+n)*CS*.04,col=lootCol(o.L);ctx.save();ctx.globalAlpha=.5+Math.sin(ts/500+n)*.15;const g=ctx.createRadialGradient(X+CS/2,Y+CS*.6,0,X+CS/2,Y+CS*.6,CS*.55);g.addColorStop(0,col);g.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=g;ctx.fillRect(X,Y,CS,CS);ctx.restore();const k=o.L.t==='gear'?.72:.9;ctx.drawImage(lootSpr(o.L),X+CS*(1-k)/2,Y+CS*(1-k)/2-bob,CS*k,CS*k)}}
       else if(o&&!(o.k==='trap'&&!o.found)&&!(o.k==='mon'&&(isChasing(n)||retAt(n)))&&!FX.some(f=>f.k==='lunge'&&f.n===n)){if(o.k==='mon')aura(o.m,X,Y);ctx.drawImage(o.k==='mon'?sprite(o.m.id,monV(o.m)):o.k==='brazier'&&!o.used?sprite('brazier',[0,2,3][((ts/150|0)+n)%3]):sprite(o.k,ov(o)),X,Y,CS,CS);if(o.k==='mon')badge(o.m,X,Y);if(o.k==='trap')trapsL.push([X,Y,n])}
     }
+    fxFloor(ox,oy,ts); // трещины и волна по полу — под врагами в погоне и под туманом
     {if(!fogC){fogC=document.createElement('canvas')}if(fogC.width!==W||fogC.height!==H){fogC.width=W;fogC.height=H}const fc=fogC.getContext('2d'),id=fc.createImageData(W,H),[r0,g0,b0]=B.vr.split(',').map(Number);
       for(let i=0;i<W*H;i++){const v=S.seen[i];id.data[i*4]=r0;id.data[i*4+1]=g0;id.data[i*4+2]=b0;id.data[i*4+3]=v>=2?0:v===1?190:255}fc.putImageData(id,0,0);
       ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(fogC,ox,oy,W*CS,H*CS)}
@@ -3665,7 +3666,7 @@ function pierceLine(n){mfHero();const[tx,ty]=monPos(n),dx=tx-S.hx,dy=ty-S.hy,dl=
     if(t<=0||t>r+.3||Math.abs(vx*uy-vy*ux)>.55||!los(S.px,S.py,i%W,(i/W)|0))continue;L.push(i)}return L}
 function techSay(t,col){mfHero();FX.push({k:'htxt',dx:0,t,col:col||'#ffe29a',t0:performance.now()})}
 function stunMon(n,o,ms,lb){const now=performance.now();o.m.stunT=now+ms;o.m.wu=0;if(o.m.at)o.m.at=Math.max(o.m.at,o.m.stunT+250);const c=CH().find(c=>c.n===n);if(c)c.w=Math.max(c.w||0,ms/1000);
-  FX.push({k:'mtxt',o,t:lb||Lx('оглушён'),col:'#ffe066',t0:now+120,up:.35})}
+  if(lb!==0)FX.push({k:'mtxt',o,t:lb||Lx('оглушён'),col:'#ffe066',t0:now+120,up:.35})}
 function knockMon(n,o,quiet){const P=S.py*W+S.px,dx=Math.sign(n%W-P%W),dy=Math.sign(((n/W)|0)-((P/W)|0)),d=Math.abs(n%W-P%W)>=Math.abs(((n/W)|0)-((P/W)|0))?[dx,0]:[0,dy],X=n%W+d[0],Y=((n/W)|0)+d[1],q=Y*W+X;
   o.m.wu=0;o.m.at=performance.now()+monCd(o.m)*1000;if(!quiet)FX.push({k:'mtxt',o,t:Lx('отброшен'),col:'#9cc2f0',t0:performance.now()+80,up:.35});
   if(X<0||Y<0||X>=W||Y>=H||S.t[q]||S.obj[q]||q===P||(X===S.ex&&Y===S.ey)||(X===S.ox&&Y===S.oy))return false;
@@ -3704,10 +3705,17 @@ function techUse(id){const t=TECH.find(x=>x.id===id);if(!t||!inRaid()||!MF()||bu
   else if(id==='pin')mfHit(o,false,{k:1,l:t.n,shot:1,after:(q,s)=>{const c=mfCell(q);if(s.miss||c<0||q.m.hp<=0)return;q.m.pinT=now+3000;const ch=CH().find(x=>x.n===c);if(ch)ch.w=Math.max(ch.w||0,3);
     FX.push({k:'mtxt',o:q,t:Lx('пригвождён'),col:'#9fd0ff',t0:now+120,up:.35})}});
   else if(id==='exec')mfHit(o,false,{k:o.m.hp<o.m.max/3?3:1,l:t.n});
-  else if(id==='crush')mfHit(o,false,{k:2,l:t.n,pierce:1});
+  else if(id==='crush'){// замах вверх (герой привстаёт), удар сверху: трещины в полу, осколки брони
+    const dur=230;stopMove();tpath=null;mfNext=now+dur+20;mfHero();S.face=monPos(n)[0]<S.hx?-1:1;fxJump(S.px,S.py,dur,.38);
+    setTimeout(()=>{if(!inRaid()||H_().hp<=0)return;mfNext=0;const t2=performance.now(),c=mfCellM(o.m);
+      if(c>=0&&S.obj[c]===o&&mfNear(c)){const[x,y]=monPos(c);FX.push({k:'crater',x,y:y+.32,t0:t2,R:.85,L:crackRays(.85,7)});fxDust(x,y+.35,10);
+        mfHit(o,false,{k:2,l:t.n,pierce:1,after:(q,s)=>{if(s.miss)return;const P=[];for(let i=0;i<10;i++)P.push({vx:(Math.random()-.5)*2.6,vy:-.5-Math.random()*1.5,c:['#c8ccd4','#8a929c','#f0f4f8','#5a6068'][i%4]});
+          FX.push({k:'deb',x,y,P,t0:t2},{k:'shk',a:.9,t0:t2});if(!RM)mfStop=Math.max(mfStop,t2+120)}})}
+      else{mfHero();FX.push({k:'crater',x:S.hx+S.face*.5,y:S.hy+.35,t0:t2,R:.45,L:crackRays(.45,5)},{k:'shk',a:.5,t0:t2});fxDust(S.hx+S.face*.5,S.hy+.35,8)}
+      try{navigator.vibrate&&navigator.vibrate([10,30,50])}catch(e){}},dur)}
   else if(id==='rend')mfHit(o,false,{k:1,l:t.n,after:(q,s)=>{if(!s.miss&&q.m.hp>0)q.m.bl={left:3,d:Math.max(2,Math.round(power()*.35)),next:now+1000}}});
   else if(id==='sunder')mfHit(o,false,{k:1,l:t.n,after:(q,s)=>{if(!s.miss&&q.m.hp>0){q.m.sund=now+6000;FX.push({k:'mtxt',o:q,t:Lx('без брони'),col:'#ff9a5a',t0:now+120,up:.35})}}});
-  else if(id==='stun')mfHit(o,false,{k:1,l:t.n,after:(q,s)=>{const c=mfCell(q);if(!s.miss&&c>=0)stunMon(c,q,2000)}});
+  else if(id==='stun')mfHit(o,false,{k:1,l:t.n,after:(q,s)=>{const c=mfCell(q);if(!s.miss&&c>=0){stunMon(c,q,2000);const[x,y]=monPos(c);fxBonk(x,y-.32)}}});
   else if(id==='whirl'){const side=near(),dur=380;mfHero();const[tx,ty]=monPos(n),a0=Math.atan2(ty-S.hy,tx-S.hx)-.6;FX.push({k:'hspin',t0:now,dur},{k:'wring',t0:now,dur,a0});
     // каждый враг получает удар, когда до него доходит клинок; отлетает от героя
     const dl=i=>{const[x,y]=monPos(i);let a=Math.atan2(y-S.hy,x-S.hx)-a0;while(a<0)a+=Math.PI*2;return Math.min(dur,a/(Math.PI*2.2)*dur)};
@@ -3715,9 +3723,14 @@ function techUse(id){const t=TECH.find(x=>x.id===id);if(!t||!inRaid()||!MF()||bu
     mfHit(o,false,{k:1.2,l:t.n,noArc:1,dl:dl(n),after:(q,s)=>{if(!s.miss)kb(q,dl(n))}});
     for(const i of side){const q=S.obj[i],d=dl(i);const s=techSide(i,1.2,t.n,d);if(!s)continue;if(q.m.hp<=0){mfWin(i);continue}mfAggro(i);if(!s.miss)kb(q,d)}
     try{navigator.vibrate&&navigator.vibrate([20,40,20,40,30])}catch(e){}}
-  else if(id==='quake'){const side=near(),k=.6;
-    mfHit(o,false,{k,l:t.n,after:(q,s)=>{const c=mfCell(q);if(id==='quake'&&c>=0)stunMon(c,q,2000)}});
-    for(const i of side){const q=S.obj[i];const s=techSide(i,k,t.n);if(!s)continue;if(q.m.hp<=0){mfWin(i);continue}mfAggro(i);if(id==='quake')stunMon(i,q,2000)}}
+  else if(id==='quake'){// прыжок на месте и удар в пол: волна идёт кольцом, все рядом получают удар, когда до них дошла волна, и оглушены
+    const dur=280;stopMove();tpath=null;mfNext=now+dur+20;fxJump(S.px,S.py,dur,.6);
+    setTimeout(()=>{if(!inRaid()||H_().hp<=0)return;mfNext=0;mfHero();const t2=performance.now(),k=.6,hx=S.hx,hy=S.hy,R=1.5;
+      FX.push({k:'qwave',x:hx,y:hy+.3,t0:t2,R},{k:'crater',x:hx,y:hy+.32,t0:t2,R:1.5,L:crackRays(1.5,10)},{k:'shk',a:1,t0:t2});fxDust(hx,hy+.35,14);if(!RM)mfStop=Math.max(mfStop,t2+120);
+      const dl=i=>{const[x,y]=monPos(i);return Math.max(0,Math.hypot(x-hx,y-hy)-.35)/R*450},c=mfCellM(o.m);
+      if(c>=0&&S.obj[c]===o&&mfNear(c))mfHit(o,false,{k,l:t.n,noArc:1,dl:dl(c),after:(q,s)=>{const c2=mfCell(q);if(c2>=0&&q.m.hp>0)stunMon(c2,q,2000,0)}});
+      for(let i=0;i<W*H;i++){const q=S.obj[i];if(!q||q.k!=='mon'||q===o||!mfNear(i))continue;const s=techSide(i,k,t.n,dl(i));if(!s)continue;if(q.m.hp<=0){mfWin(i);continue}mfAggro(i);stunMon(i,q,2000,0)}
+      try{navigator.vibrate&&navigator.vibrate([40,30,80])}catch(e){}},dur)}
   return true}
 // враг бьёт героя: «Стена» гасит удар, «Парирование» отбивает и бьёт в ответ. true — удар не прошёл
 function techDef(n,o){const now=performance.now();
@@ -3775,6 +3788,30 @@ function jumpOff(f,q){const e=1-(1-q)*(1-q);return[(f.fx-f.tx)*(1-e),(f.fy-f.ty)
 function fxBanner(t,col){const now=performance.now();FX.push({k:'tban',t,col:col||'#ffe29a',t0:now});if(!RM)mfStop=Math.max(mfStop,now+70)}
 // вращение героя («Вихрь»): спрайт быстро разворачивается то влево, то вправо
 function heroFlip(){const f=FX.find(f=>f.k==='hspin');if(f&&!RM){const q=(performance.now()-f.t0)/f.dur;if(q>=0&&q<1)return ((q*6)|0)%2===1}return S.face===-1}
+// трещины в полу: лучи-ломаные из точки удара (в клетках). R — длина, n — сколько лучей
+function crackRays(R,n){const L=[];for(let i=0;i<n;i++){const a=i/n*Math.PI*2+(Math.random()-.5)*.5,len=R*(.55+Math.random()*.5),P=[[0,0]];let x=0,y=0;
+  for(let j=1;j<=3;j++){const aa=a+(Math.random()-.5)*.7,st=len/3;x+=Math.cos(aa)*st;y+=Math.sin(aa)*st;P.push([x,y])}L.push(P)}return L}
+// «бум» по голове (Оглушение): вспышка-звезда и лучи
+function fxBonk(x,y){FX.push({k:'bonk',x,y,t0:performance.now()})}
+// пол под ногами: трещины (crater) и ударная волна (qwave). Рисуется до тумана, под врагами в погоне
+function fxFloor(ox,oy,now){const u=PXU();
+  for(const f of FX){const p=(now-f.t0)/1000;if(p<0)continue;
+    if(f.k==='crater'&&p<1.6){const a=p<1?1:1-(p-1)/.6,gr=Math.min(1,p/.08),X=ox+f.x*CS,Y=oy+f.y*CS;ctx.save();
+      // вмятина: тёмный овал
+      ctx.globalAlpha=.6*a;ctx.fillStyle='#0a0604';ctx.beginPath();ctx.ellipse(fxQ(X,u),fxQ(Y,u),CS*f.R*.42,CS*f.R*.16,0,0,7);ctx.fill();
+      for(const P of f.L)for(let j=1;j<P.length;j++){const t0=(j-1)/(P.length-1);if(t0>gr)break;const[x0,y0]=P[j-1],[x1,y1]=P[j];
+        const xa=X+x0*CS,ya=Y+y0*CS*.5,xb=X+x1*CS,yb=Y+y1*CS*.5;
+        // светлая кромка снизу, чёрная щель, в первые 0,4 с из щели светит жар
+        ctx.globalAlpha=a*.9;pxLineQ(ctx,xa,ya+u,xb,yb+u,'#d8c0a0',u);
+        ctx.globalAlpha=a;pxLineQ(ctx,xa,ya,xb,yb,'#050302',u,j===1?2:1);
+        if(p<.4){ctx.globalAlpha=(1-p/.4);pxLineQ(ctx,xa,ya,xb,yb,j===1?'#fff0b0':'#ff9a30',u)}}
+      ctx.restore()}
+    if(f.k==='qwave'&&p<.55){const X=ox+f.x*CS,Y=oy+f.y*CS;ctx.save();
+      for(const[lag,col,sz]of[[0,'#ffd23a',2],[.08,'#c89048',1],[.16,'#7a5a3a',1]]){const q=(p-lag)/.45;if(q<0||q>1)continue;const R=CS*(.35+f.R*q),n=Math.max(24,Math.round(R/u*1.2));
+        ctx.globalAlpha=(1-q)*(lag?.7:1);for(let i=0;i<n;i++){const an=i/n*Math.PI*2;pxDotQ(ctx,X+Math.cos(an)*R-u*(sz-1)/2,Y+Math.sin(an)*R*.45-u*(sz-1)/2,i%3?col:'#fff4c8',u,sz)}}
+      // камешки подпрыгивают на волне
+      if(!RM)for(let i=0;i<10;i++){const an=i/10*Math.PI*2+.3,q=Math.min(1,p/.4),R=CS*(.4+f.R*q),hop=Math.sin(Math.min(1,p/.3)*Math.PI)*CS*.18;ctx.globalAlpha=1-p/.55;pxDotQ(ctx,X+Math.cos(an)*R,Y+Math.sin(an)*R*.45-hop,i%2?'#8a7a66':'#c8b898',u)}
+      ctx.restore()}}}
 // рисование: вызывается из mfDraw каждый кадр
 function fxDrawKit(ox,oy,now,HX,HY){const u=PXU();
   for(const f of FX){const p=(now-f.t0)/1000;if(p<0)continue;
@@ -3807,6 +3844,11 @@ function fxDrawKit(ox,oy,now,HX,HY){const u=PXU();
       for(let i=0;i<10;i++){const an=i/10*Math.PI*2+.3,r0=CS*(.08+p*.5),r1=CS*(.18+p*1.1);pxLineQ(ctx,X+Math.cos(an)*r0,Y+Math.sin(an)*r0,X+Math.cos(an)*r1,Y+Math.sin(an)*r1,i%2?'#ffe066':'#ffffff',u)}ctx.restore()}
     // обычная стрела — тоже пиксельная
     if(f.k==='arw'&&p<.16){const q=p/.16,x=f.x0+(f.x1-f.x0)*q,y=f.y0+(f.y1-f.y0)*q,l=Math.hypot(f.x1-f.x0,f.y1-f.y0)||1;pxArrow(ctx,ox+x*CS,oy+(y-.15)*CS,(f.x1-f.x0)/l,(f.y1-f.y0)/l,u,CS*.45)}
+    // «бум» по голове: белая вспышка, звезда, жёлтые лучи
+    if(f.k==='bonk'&&p<.45){const X=ox+f.x*CS,Y=oy+f.y*CS,a=1-p/.45,u2=Math.round(u*1.5);ctx.save();ctx.globalAlpha=a;
+      if(p<.07){ctx.fillStyle='rgba(255,250,220,.6)';ctx.fillRect(fxQ(X-CS*.35,u),fxQ(Y-CS*.35,u),fxQ(CS*.7,u),fxQ(CS*.7,u))}
+      for(let i=0;i<8;i++){const an=i/8*Math.PI*2+.2,r0=CS*(.12+p*.6),r1=CS*(.22+p*1.1);pxLineQ(ctx,X+Math.cos(an)*r0,Y+Math.sin(an)*r0*.8,X+Math.cos(an)*r1,Y+Math.sin(an)*r1*.8,i%2?'#ffd23a':'#ffffff',u)}
+      if(p<.25)pxStamp(ctx,STAR5,{k:'#2a1a04',y:'#ffd23a',w:'#ffffff'},fxQ(X-u2*3.5,u),fxQ(Y-u2*3.5-p*CS*.4,u),u2);ctx.restore()}
     // название приёма: вылетает крупно, держится, тает
     if(f.k==='tban'&&p<.95){const sc=RM?1:p<.08?1.5-p/.08*.5:1,a=p>.7?(.95-p)/.25:1,X=HX,Y=HY-CS*(.95+Math.min(p,.5)*.25);ctx.save();ctx.globalAlpha=Math.max(0,a);
       ctx.font=`900 ${Math.round(CS*.42*sc)}px "Alegreya Sans",sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';const w=ctx.measureText(f.t).width;

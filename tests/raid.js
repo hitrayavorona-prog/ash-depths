@@ -429,7 +429,7 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       // булава: «Оглушение» — враг не бьёт; «Сокрушение» — сквозь броню
       h.weapon=A.makeItem('w',1,0,2);lv('mace',25);const d=put(free[0],mk('skel',{def:30}));mfTgt=d.m;await zz(1500);
       h0=d.m.hp;mfHit(d,false);const md=h0-d.m.hp;await zz(1500);techUse('stun');out.stun=d.m.stunT>performance.now()+1500;
-      await zz(1500);h0=d.m.hp;techUse('crush');out.crush=(h0-d.m.hp)>md*3;
+      await zz(1500);h0=d.m.hp;techUse('crush');await zz(350);out.crush=(h0-d.m.hp)>md*3;
       // кнопок нет в бою «на экране»
       Math.random=R0;S.home.mf=0;mfBtn();await zz(200);out.noBtns=!document.querySelectorAll('#tkB button').length;
       // Арена: раздел «Владение» с уровнем меча
@@ -733,6 +733,24 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     ok(r.whirl&&r.whirlKb.every(Boolean),'меч: «Вихрь» ранит всех рядом и отбрасывает их от героя',JSON.stringify(r));
     ok(r.hot,'меч: кнопка «Парирования» вспыхивает, когда враг рядом замахнулся',JSON.stringify(r));
     ok(r.parry[0]&&r.parry[1]&&r.parry[2]>1.5,'меч: «Парирование» гасит удар и отвечает примерно ×2',JSON.stringify(r));await done(p,'меч-доводка')}
+
+  // 30ad. Булава, доводка: «Оглушение» — звёзды и «бум»; «Сокрушение» — замах, удар сверху ×2 сквозь броню, трещины; «Землетрясение» — прыжок, волна, все рядом ранены и оглушены
+  {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const A=__ash,out={};newRun();const S=A.S(),h=S.hero,o=S.home,[W,H]=A.WH();o.mf=1;
+      wear(o.stash.splice(o.stash.findIndex(x=>x.type==="w"&&x.v===2),1)[0],x=>o.stash.push(x));h.mx={mace:A.mxTot(30)};startRaid();S.dun='crypt';A.enterFloor(1);['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);
+      const room=()=>{for(let i=0;i<W*H;i++){S.t[i]=(i%W===0||i%W===W-1||i<W||i>=W*(H-1))?1:0;S.obj[i]=null;S.seen[i]=2}S.px=8;S.py=8;S.hx=8.5;S.hy=8.5;S.torch=100;S.chasers=[];S.ret=[];S.tcd={};S.ex=S.ey=S.ox=S.oy=-5};
+      const mon=(n,x)=>{S.obj[n]={k:'mon',m:Object.assign({id:'skel',name:'x',f:1,vs:1,hp:9999,max:9999,min:0,mx:0,def:0,xp:1,gold:1,dummy:1},x||{})};return S.obj[n]};
+      const zz=t=>new Promise(f=>setTimeout(f,t)),FX=A.fx(),R0=Math.random;Math.random=()=>.6;
+      room();const a=mon(8*W+9);out.stun=[techUse('stun'),a.m.stunT>performance.now()+1500,FX.some(f=>f.k==='bonk')];
+      await zz(2200);room();const b=mon(8*W+9,{def:6});
+      const hb=b.m.hp;out.crush0=[techUse('crush'),b.m.hp===hb,A.fx().some(f=>f.k==='hjump')];await zz(400);const dCrush=hb-b.m.hp,crk=A.fx().some(f=>f.k==='crater');
+      await zz(2200);room();const c=mon(8*W+7,{def:6});const hc=c.m.hp;mfHit(c,false);const dPlain=hc-c.m.hp;out.crush=[dCrush,dPlain,crk];
+      await zz(2200);room();const d=mon(8*W+9),e=mon(7*W+8),g=mon(9*W+7),far=mon(8*W+11);const px=[S.px,S.py];
+      out.q0=[techUse('quake'),d.m.hp===9999];await zz(800);
+      out.quake=[d.m.hp<9999&&e.m.hp<9999&&g.m.hp<9999,far.m.hp===9999,[d,e,g].every(q=>q.m.stunT>performance.now()),!(far.m.stunT>0),S.px===px[0]&&S.py===px[1],A.fx().some(f=>f.k==='qwave')];
+      Math.random=R0;return out});
+    ok(r.stun.every(Boolean),'булава: «Оглушение» — враг оглушён на 2 с, над ним «бум» и звёзды',JSON.stringify(r));
+    ok(r.crush0.every(Boolean)&&r.crush[0]>r.crush[1]*2.5&&r.crush[2],'булава: «Сокрушение» — замах, потом удар сверху ×2 сквозь броню (в броне — сильно больше обычного), трещины в полу',JSON.stringify(r));
+    ok(r.q0.every(Boolean)&&r.quake.every(Boolean),'булава: «Землетрясение» — прыжок, волна, все рядом ранены и оглушены, дальний не задет, герой на месте',JSON.stringify(r));await done(p,'булава-доводка')}
 
   // 30ac. Темп боя: по умолчанию «Основной» (враги бьют реже, но сильнее, замах и «?» дольше); в админке можно вернуть прежний быстрый; выбор запоминается
   {const p=await fresh({mf:1});for(let i=0;i<5;i++)await p.click('header .plogo');

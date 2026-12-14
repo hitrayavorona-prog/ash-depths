@@ -28,6 +28,30 @@ function jumpOff(f,q){const e=1-(1-q)*(1-q);return[(f.fx-f.tx)*(1-e),(f.fy-f.ty)
 function fxBanner(t,col){const now=performance.now();FX.push({k:'tban',t,col:col||'#ffe29a',t0:now});if(!RM)mfStop=Math.max(mfStop,now+70)}
 // вращение героя («Вихрь»): спрайт быстро разворачивается то влево, то вправо
 function heroFlip(){const f=FX.find(f=>f.k==='hspin');if(f&&!RM){const q=(performance.now()-f.t0)/f.dur;if(q>=0&&q<1)return ((q*6)|0)%2===1}return S.face===-1}
+// трещины в полу: лучи-ломаные из точки удара (в клетках). R — длина, n — сколько лучей
+function crackRays(R,n){const L=[];for(let i=0;i<n;i++){const a=i/n*Math.PI*2+(Math.random()-.5)*.5,len=R*(.55+Math.random()*.5),P=[[0,0]];let x=0,y=0;
+  for(let j=1;j<=3;j++){const aa=a+(Math.random()-.5)*.7,st=len/3;x+=Math.cos(aa)*st;y+=Math.sin(aa)*st;P.push([x,y])}L.push(P)}return L}
+// «бум» по голове (Оглушение): вспышка-звезда и лучи
+function fxBonk(x,y){FX.push({k:'bonk',x,y,t0:performance.now()})}
+// пол под ногами: трещины (crater) и ударная волна (qwave). Рисуется до тумана, под врагами в погоне
+function fxFloor(ox,oy,now){const u=PXU();
+  for(const f of FX){const p=(now-f.t0)/1000;if(p<0)continue;
+    if(f.k==='crater'&&p<1.6){const a=p<1?1:1-(p-1)/.6,gr=Math.min(1,p/.08),X=ox+f.x*CS,Y=oy+f.y*CS;ctx.save();
+      // вмятина: тёмный овал
+      ctx.globalAlpha=.6*a;ctx.fillStyle='#0a0604';ctx.beginPath();ctx.ellipse(fxQ(X,u),fxQ(Y,u),CS*f.R*.42,CS*f.R*.16,0,0,7);ctx.fill();
+      for(const P of f.L)for(let j=1;j<P.length;j++){const t0=(j-1)/(P.length-1);if(t0>gr)break;const[x0,y0]=P[j-1],[x1,y1]=P[j];
+        const xa=X+x0*CS,ya=Y+y0*CS*.5,xb=X+x1*CS,yb=Y+y1*CS*.5;
+        // светлая кромка снизу, чёрная щель, в первые 0,4 с из щели светит жар
+        ctx.globalAlpha=a*.9;pxLineQ(ctx,xa,ya+u,xb,yb+u,'#d8c0a0',u);
+        ctx.globalAlpha=a;pxLineQ(ctx,xa,ya,xb,yb,'#050302',u,j===1?2:1);
+        if(p<.4){ctx.globalAlpha=(1-p/.4);pxLineQ(ctx,xa,ya,xb,yb,j===1?'#fff0b0':'#ff9a30',u)}}
+      ctx.restore()}
+    if(f.k==='qwave'&&p<.55){const X=ox+f.x*CS,Y=oy+f.y*CS;ctx.save();
+      for(const[lag,col,sz]of[[0,'#ffd23a',2],[.08,'#c89048',1],[.16,'#7a5a3a',1]]){const q=(p-lag)/.45;if(q<0||q>1)continue;const R=CS*(.35+f.R*q),n=Math.max(24,Math.round(R/u*1.2));
+        ctx.globalAlpha=(1-q)*(lag?.7:1);for(let i=0;i<n;i++){const an=i/n*Math.PI*2;pxDotQ(ctx,X+Math.cos(an)*R-u*(sz-1)/2,Y+Math.sin(an)*R*.45-u*(sz-1)/2,i%3?col:'#fff4c8',u,sz)}}
+      // камешки подпрыгивают на волне
+      if(!RM)for(let i=0;i<10;i++){const an=i/10*Math.PI*2+.3,q=Math.min(1,p/.4),R=CS*(.4+f.R*q),hop=Math.sin(Math.min(1,p/.3)*Math.PI)*CS*.18;ctx.globalAlpha=1-p/.55;pxDotQ(ctx,X+Math.cos(an)*R,Y+Math.sin(an)*R*.45-hop,i%2?'#8a7a66':'#c8b898',u)}
+      ctx.restore()}}}
 // рисование: вызывается из mfDraw каждый кадр
 function fxDrawKit(ox,oy,now,HX,HY){const u=PXU();
   for(const f of FX){const p=(now-f.t0)/1000;if(p<0)continue;
@@ -60,6 +84,11 @@ function fxDrawKit(ox,oy,now,HX,HY){const u=PXU();
       for(let i=0;i<10;i++){const an=i/10*Math.PI*2+.3,r0=CS*(.08+p*.5),r1=CS*(.18+p*1.1);pxLineQ(ctx,X+Math.cos(an)*r0,Y+Math.sin(an)*r0,X+Math.cos(an)*r1,Y+Math.sin(an)*r1,i%2?'#ffe066':'#ffffff',u)}ctx.restore()}
     // обычная стрела — тоже пиксельная
     if(f.k==='arw'&&p<.16){const q=p/.16,x=f.x0+(f.x1-f.x0)*q,y=f.y0+(f.y1-f.y0)*q,l=Math.hypot(f.x1-f.x0,f.y1-f.y0)||1;pxArrow(ctx,ox+x*CS,oy+(y-.15)*CS,(f.x1-f.x0)/l,(f.y1-f.y0)/l,u,CS*.45)}
+    // «бум» по голове: белая вспышка, звезда, жёлтые лучи
+    if(f.k==='bonk'&&p<.45){const X=ox+f.x*CS,Y=oy+f.y*CS,a=1-p/.45,u2=Math.round(u*1.5);ctx.save();ctx.globalAlpha=a;
+      if(p<.07){ctx.fillStyle='rgba(255,250,220,.6)';ctx.fillRect(fxQ(X-CS*.35,u),fxQ(Y-CS*.35,u),fxQ(CS*.7,u),fxQ(CS*.7,u))}
+      for(let i=0;i<8;i++){const an=i/8*Math.PI*2+.2,r0=CS*(.12+p*.6),r1=CS*(.22+p*1.1);pxLineQ(ctx,X+Math.cos(an)*r0,Y+Math.sin(an)*r0*.8,X+Math.cos(an)*r1,Y+Math.sin(an)*r1*.8,i%2?'#ffd23a':'#ffffff',u)}
+      if(p<.25)pxStamp(ctx,STAR5,{k:'#2a1a04',y:'#ffd23a',w:'#ffffff'},fxQ(X-u2*3.5,u),fxQ(Y-u2*3.5-p*CS*.4,u),u2);ctx.restore()}
     // название приёма: вылетает крупно, держится, тает
     if(f.k==='tban'&&p<.95){const sc=RM?1:p<.08?1.5-p/.08*.5:1,a=p>.7?(.95-p)/.25:1,X=HX,Y=HY-CS*(.95+Math.min(p,.5)*.25);ctx.save();ctx.globalAlpha=Math.max(0,a);
       ctx.font=`900 ${Math.round(CS*.42*sc)}px "Alegreya Sans",sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';const w=ctx.measureText(f.t).width;
