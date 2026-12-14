@@ -707,6 +707,17 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     ok(r.still.every(Boolean),'тренировка: манекены стоят на месте, не гонятся и не замахиваются, даже после удара',JSON.stringify(r));
     ok(r.cd1&&r.cd2&&r.nocdOff,'тренировка: «Без перезарядки» — приём можно жать снова сразу',JSON.stringify(r));await done(p,'тренировка')}
 
+  // 30aa. Лук: далёкий враг — первое нажатие выбирает цель, второе ведёт героя; кончились стрелы — крупная надпись и сообщение
+  {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const A=__ash,out={};newRun();const S=A.S(),h=S.hero,o=S.home,[W,H]=A.WH();o.mf=1;
+      wear(o.stash.splice(o.stash.findIndex(x=>x.v===3),1)[0],x=>o.stash.push(x));startRaid();S.dun='crypt';A.enterFloor(1);['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);
+      for(let i=0;i<W*H;i++){S.t[i]=(i%W===0||i%W===W-1||i<W||i>=W*(H-1))?1:0;S.obj[i]=null;S.seen[i]=2}S.px=3;S.py=8;S.hx=3.5;S.hy=8.5;S.torch=100;S.chasers=[];S.ret=[];
+      const mon=n=>{S.obj[n]={k:'mon',m:{id:'skel',name:'x',f:1,vs:1,hp:9999,max:9999,min:0,mx:0,def:0,xp:1,gold:1,dummy:1}};return S.obj[n]};
+      const far=mon(8*W+14);S.arrows=5;mfTap(8*W+14);out.first=[!A.tpath(),A.tgt()===far.m];mfTap(8*W+14);out.second=!!A.tpath()&&A.tpath().goal===8*W+14;
+      A.clrPath();S.obj[8*W+14]=null;const nr=mon(8*W+6);S.arrows=1;await new Promise(f=>setTimeout(f,1200));mfTap(8*W+6);
+      out.out=[S.arrows===0,A.fx().some(f=>f.k==='tban'&&/Стрелы кончились/.test(f.t)),/Стрелы кончились/.test(document.body.textContent)];return out});
+    ok(r.first.every(Boolean)&&r.second,'лук: далёкий враг — первое нажатие выбирает цель, второе ведёт героя',JSON.stringify(r));
+    ok(r.out.every(Boolean),'лук: последняя стрела — крупная надпись «Стрелы кончились!» и сообщение',JSON.stringify(r));await done(p,'лук-цель')}
+
   // 31. Бой на карте («тап»): удар не чаще скорости оружия; далёкий враг — герой идёт к нему; смерть на карте ведёт домой
   {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const S=__ash.S();startRaid();S.dun='crypt';enterFloor(2);const [W,H]=__ash.WH();['load','dlg'].forEach(i=>document.getElementById(i).hidden=true);
       for(let i=0;i<W*H;i++){const o=S.obj[i];if(o&&o.k==='mon')S.obj[i]=null}S.chasers=[];

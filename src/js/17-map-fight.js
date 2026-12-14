@@ -37,6 +37,9 @@ const mfCan=n=>mfNear(n)||canShoot(n);
 let chgT=0;function chgTick(){const now=performance.now(),dt=Math.min(1,Math.max(0,(now-chgT)/1000));chgT=now;if(!inRaid())return;const h=H_(),mx=maxChg();if(h.chg===undefined)h.chg=mx;if(h.chg>=mx){h.chg=mx;return}
   const a=Math.floor(h.chg);h.chg=Math.min(mx,h.chg+dt*CHG_REG);if(Math.floor(h.chg)!==a&&wKind()==='staff')chgHud()}
 function chgHud(){const e=$('#mn');if(!e)return;const h=H_(),v=Math.floor(h.chg||0);e.textContent=v+'/'+maxChg();e.style.color=v<1?'#ff5a4f':''}
+// стрелы или заряды кончились: крупная надпись над героем и сообщение (заряды — только надпись: они копятся сами)
+function ammoOut(bow){const now=performance.now();FX.push({k:'tban',t:bow?Lx('Стрелы кончились!'):Lx('Нет зарядов'),col:'#ff7a70',t0:now+250});
+  if(bow){mfSayT=now+3000;say(Lx('Стрелы кончились! Лук бьёт только вплотную и слабо. Стрелы можно подобрать после боя или купить у торговца.'))}}
 let mfNext=0,mfBuf=null,mfCombo=0,mfStop=0,mfEng=false; // готовность удара, запомненный тап, серия, стоп-кадр, враг рядом
 let mfTgt=null,mfSayT=0;                // выбранная цель (сам монстр, а не клетка: враг двигается)
 const heroCd=()=>(WSPD[wKind()]||.9)/(buff('spd')?1.25:1);
@@ -60,7 +63,7 @@ function mfHit(o,perfect,tk){
   mfCombo=perfect?Math.min(5,mfCombo+1):0;
   // попадание видно, когда снаряд долетел: обычная стрела и заряд — 0,14 с, пронзающая — по своей скорости (tk.dl)
   const tf=now+(tk&&tk.dl!==undefined?tk.dl:shot?140:0);
-  if(shot){if(bow){S.arrows--;if(!(tk&&tk.noArw))FX.push({k:'arw',x0:S.hx,y0:S.hy,x1:x,y1:y,t0:now})}else{H_().chg-=1;FX.push({k:'bolt',x0:S.hx,y0:S.hy,x1:x,y1:y,t0:now})}hud()}
+  if(shot){if(bow){S.arrows--;if(!(tk&&tk.noArw))FX.push({k:'arw',x0:S.hx,y0:S.hy,x1:x,y1:y,t0:now});if(S.arrows<=0)ammoOut(true)}else{H_().chg-=1;if(H_().chg<1)ammoOut(false);FX.push({k:'bolt',x0:S.hx,y0:S.hy,x1:x,y1:y,t0:now})}hud()}
   const bm=shot?(bow?(elOf(o.m)===0?BOW_ARM:1):STAFF_K):rng?BOW_NEAR:isDagW()?DAG_K*(amb?surpK():1):1,lb=tk?tk.l:shot?(bow?Lx('Выстрел'):Lx('Заряд')):bow?Lx('Удар луком'):stf?Lx('Удар посохом'):Lx('Ты бьёшь');
   if((tk&&tk.pierce)||(shot&&stf))o.m.crush=1;/* магия посоха бьёт сквозь броню */const s=strike((1+.08*mfCombo)*(tk?tk.k:1)*bm,lb,o.m);
   if(shot&&bow&&!s.miss&&Math.random()<.5)o.m.arw=(o.m.arw||0)+1; // половину попавших стрел можно подобрать после победы
@@ -104,10 +107,15 @@ function mfEnemyHit(n,o){if(techDef(n,o))return;const m=o.m,z=dmgHero(m,techGuar
   try{navigator.vibrate&&navigator.vibrate(z.cr?70:30)}catch(e){}
   hud();if(h.hp<=0)mfDie(m)}
 // нажатие по врагу на карте: рядом — удар, далеко — герой идёт к нему
+// лук и посох: враг вне выстрела — первое нажатие только выбирает цель, второе по ней же — герой идёт (решение автора)
+let rngSel=null;
 function mfTap(n){const o=S.obj[n];if(!o||o.k!=='mon')return;mfTgt=o.m;
-  if(mfCan(n))mfTryTap(o);
-  else if(isRng()&&!mfNear(n)&&(isBow()?!(S.arrows>0):(H_().chg||0)<1)){const now=performance.now();if(now>mfSayT){mfSayT=now+3000;say(isBow()?Lx('Стрелы кончились — лук бьёт только вплотную и слабо.'):Lx('Заряды кончились — новый набирается сам за несколько секунд. Вплотную посох бьёт слабо.'))}mfAggro(n);const pth=tapPath(n);if(pth){tpath=pth;tpath.t=0;tpath.goal=n}}
-  else{mfAggro(n);const pth=tapPath(n);if(pth){tpath=pth;tpath.t=0;tpath.goal=n}}}
+  if(mfCan(n)){rngSel=null;mfTryTap(o);return}
+  if(isRng()&&!mfNear(n)&&rngSel!==o.m){rngSel=o.m;const now=performance.now();FX.push({k:'mtxt',o,t:Lx('цель'),col:'#ffe29a',t0:now,up:.2});
+    const no=isBow()?!(S.arrows>0):(H_().chg||0)<1;if(no){if(now>mfSayT){mfSayT=now+3000;say(isBow()?Lx('Стрелы кончились — лук бьёт только вплотную и слабо. Нажми на врага ещё раз, чтобы подойти.'):Lx('Заряды кончились — новый набирается сам за несколько секунд. Нажми на врага ещё раз, чтобы подойти.'))}}
+    else if((S.home.selTip||0)<3&&now>mfSayT){S.home.selTip=(S.home.selTip||0)+1;mfSayT=now+3000;say(Lx('Цель выбрана, но она далеко или за преградой. Нажми на врага ещё раз — герой подойдёт и выстрелит, как только сможет.'))}return}
+  rngSel=null;
+  {mfAggro(n);const pth=tapPath(n);if(pth){tpath=pth;tpath.t=0;tpath.goal=n}}}
 // кнопка «Удар»: бьёт выбранную цель; если её нет рядом — ближайшего врага; если рядом никого — идёт к выбранной цели
 function mfAtk(){if(!inRaid()||!MF()||busy()||F)return false;
   let n=mfCellM(mfTgt);
