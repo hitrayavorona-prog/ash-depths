@@ -28,6 +28,25 @@ function admDummies(){const id=(admEl.querySelector('#aMon')||{}).value||'skel',
 function admGymRoom(){const h=H_();h.mx={};MAST.forEach(([k])=>h.mx[k]=mxTot(30));
   for(let y=Math.max(1,S.py-4);y<=Math.min(H-2,S.py+4);y++)for(let x=Math.max(1,S.px-6);x<=Math.min(W-2,S.px+6);x++){const q=y*W+x;S.t[q]=0;if(S.obj[q]&&S.obj[q].k!=='mon')S.obj[q]=null;S.seen[q]=2}
   S.torch=100;h.hp=maxHp();if(!h.weapon)admArm('w0');admDummies();save();hud();mfBtn()}
+// Страж и круг пепла (тест арены и рывка): перенос к кругу или в круг, сброс круга.
+// Этаж — из поля «этаж», округлённый вверх до кратного 5 (там стоит Страж). Если Страж уже жив на этом этаже — без перехода.
+function admGo(d,f){if(!inRaid()){$('#dlg').hidden=true;startRaid()}
+  if(S.surf){let n=S.obj.findIndex(q=>q&&q.k==='den'&&q.b===d);if(n<0)n=S.obj.findIndex(q=>q&&q.k==='den');if(n<0)return;S.obj[n].b=d;S.obj[n].sealed=0;return enterDen(n,f)}
+  S.dun=d;S.chasers=[];S.ret=[];enterFloor(f,f>1);save();hud();loading(Lt`${BIOMES[d].name} · этаж ${f}`,{k:'down'})}
+// круг открыт, Страж на посту с полным здоровьем, ничего не помнит
+function admArReset(){const b=arBoss();if(!b)return false;const m=b.o.m;S.arena=0;m.hp=m.max;delete m.ch;m.agg=0;m.spotted=0;m.at=0;m.wu=0;m.stunT=m.slowT=m.pinT=0;
+  S.chasers=CH().filter(c=>c.n!==b.n);S.ret=RT().filter(r=>r.n!==b.n);if(b.n!==m.post&&!S.obj[m.post]){S.obj[m.post]=b.o;S.obj[b.n]=null}m.hn=m.post;return true}
+// герой: 'out' — в шаге от круга, 'in' — в круге в 3 шагах от Стража (стена сразу поднимается). Клетка на виду у Стража, если такая есть
+function admArPlace(k){const b=arBoss(),d=arMap();if(!b||!d)return false;admArReset();const post=b.o.m.post,px=post%W,py=(post/W)|0,want=k==='in'?3:ARENA_R+1,L=[];
+  for(let q=0;q<W*H;q++)if(d[q]===want&&!S.t[q]&&!S.obj[q]&&!(q%W===S.ex&&((q/W)|0)===S.ey)&&!(q%W===S.ox&&((q/W)|0)===S.oy))L.push(q);if(!L.length)return false;
+  for(let i=0;i<W*H;i++){const o=S.obj[i];if(o&&o.k==='mon'&&!o.m.boss&&d[i]>=0&&d[i]<=ARENA_R+4)S.obj[i]=null}S.chasers=CH().filter(c=>S.obj[c.n]);S.ret=RT().filter(r=>S.obj[r.n]); // обычных врагов у круга убираем — не мешают проверке
+  const q=L.find(q=>los(q%W,(q/W)|0,px,py))??L[0];walking=null;stopMove();S.px=q%W;S.py=(q/W)|0;S.hx=S.px+.5;S.hy=S.py+.5;S.face=px<S.px?-1:1;
+  reveal(S.px,S.py);for(let i=0;i<W*H;i++)if(d[i]>=0&&d[i]<=ARENA_R+1)S.seen[i]=2;snap=true;if(k==='in')arEnter();save();hud();return true}
+function admBoss(k){const d=admEl.querySelector('#aDun').value,f=Math.max(5,Math.ceil(Math.max(1,Math.floor(+admEl.querySelector('#aFl').value||1))/5)*5);admEl.hidden=true;
+  const place=()=>{['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);if(!admArPlace(k)){admEl.hidden=false;admDraw();return admMsg(Lx('Не нашлось места у круга.'))}
+    say(k==='in'?Lt`Ты в круге Стража (этаж ${S.floor}). Замах рывка — ${(chWind()/1000).toFixed(1)} с.`:Lt`Ты у круга Стража (этаж ${S.floor}). Шаг вперёд — и стена пепла поднимется.`)};
+  if(inRaid()&&!S.surf&&S.dun===d&&S.floor===f&&arBoss())return place();
+  admGo(d,f);setTimeout(place,60)}
 function admDraw(){const h=H_(),o=S.home,rd=inRaid(),sl=admSlots(),num=(id,v,mx)=>`<input id="${id}" type="number" min="0" max="${mx}" value="${v}" inputmode="numeric">`;
   const opt=(L,sel)=>L.map(([v,n])=>`<option value="${v}"${v==sel?' selected':''}>${n}</option>`).join('');
   admEl.innerHTML=`<div class="acard"><div class="ahd"><b>${Lx('Админ-панель')}</b><button data-a="close">✕</button></div><div class="amsg"></div>
@@ -63,7 +82,10 @@ function admDraw(){const h=H_(),o=S.home,rd=inRaid(),sl=admSlots(),num=(id,v,mx)
   <div class="arow wrap"><select id="aMon">${opt(MON.filter(m=>m.from<999).map(m=>[m.id,monName(m.id)]),'skel')}</select>
   <select id="aEl">${opt([[-1,Lx('без приметы')]].concat(AFX.map((a,i)=>[i,a[0]])),-1)}</select><label class="achk"><input id="aBoss" type="checkbox">${Lx('легенда')}</label>
   <button data-a="mon"${rd?'':' disabled'}>${Lx('Поставить врага')}</button></div>
-  <p class="hint">${Lx('Враг встанет в двух клетках от героя, сила — по текущему этажу.')}</p></div>`}
+  <p class="hint">${Lx('Враг встанет в двух клетках от героя, сила — по текущему этажу.')}</p>
+  <h3>${Lx('Страж и круг пепла')}</h3><p class="hint">${Lx('Этаж берётся из поля «этаж» выше и округляется вверх до кратного 5 — там стоит Страж. Обычных врагов у круга убираем, чтобы не мешали. Замах рывка: 1,2 с на 5 этаже, 0,8 с с 20-го.')}</p>
+  <div class="arow wrap"><button data-a="bossOut">${Lx('К кругу Стража')}</button><button data-a="bossIn">${Lx('В круг к Стражу')}</button><button data-a="bossReset"${rd&&arBoss()?'':' disabled'}>${Lx('Сбросить круг')}</button></div>
+  <div class="arow wrap"><button data-a="hp10"${rd?'':' disabled'}>${Lx('Герою 10% здоровья')}</button><button data-a="boss10"${rd&&arBoss()?'':' disabled'}>${Lx('Стражу 10% здоровья')}</button></div></div>`}
 admEl.addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b)return;const a=b.dataset.a,h=H_(),o=S.home,v=id=>Math.max(0,Math.floor(+admEl.querySelector('#'+id).value||0)),done=t=>{save();hud();if(!inRaid())renderHome();admDraw();admMsg(t)};
   if(a==='close'){admEl.hidden=true;return}
   if(a==='restore'){let st=null;try{st=JSON.parse(localStorage.getItem(ADM_SNAP))}catch(x){}if(!st)return;localStorage.removeItem(ADM_SNAP);return admLoad(st)}
@@ -85,10 +107,11 @@ admEl.addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if
   if(a==='item'){const k=admEl.querySelector('#aIt').value,t=+admEl.querySelector('#aTier').value,r=+admEl.querySelector('#aRar').value,th=admEl.querySelector('#aTh').checked;
     let it=k[0]==='w'?(k==='w3'?makeBow(t,r,t):k==='w4'?makeStaff(t,r,t):k==='w5'?makeDagger(t,r,t):makeItem('w',t,r,+k[1],t)):makeItem(k,t,r,R(0,2),t);if(th&&k[0]==='w'&&+k[1]<3)it=twoHand(it);
     if(inRaid())S.bag.items.push(it);else o.stash.push(it);return done(Lx('Выдано: ')+it.name)}
-  if(a==='go'){const d=admEl.querySelector('#aDun').value,f=Math.max(1,Math.min(99,v('aFl')));admEl.hidden=true;
-    if(!inRaid()){$('#dlg').hidden=true;startRaid()}
-    if(S.surf){let n=S.obj.findIndex(q=>q&&q.k==='den'&&q.b===d);if(n<0)n=S.obj.findIndex(q=>q&&q.k==='den');if(n<0)return;S.obj[n].b=d;S.obj[n].sealed=0;return enterDen(n,f)}
-    S.dun=d;S.chasers=[];S.ret=[];enterFloor(f,f>1);save();hud();loading(Lt`${BIOMES[d].name} · этаж ${f}`,{k:'down'});return}
+  if(a==='go'){const d=admEl.querySelector('#aDun').value,f=Math.max(1,Math.min(99,v('aFl')));admEl.hidden=true;return admGo(d,f)}
+  if(a==='bossOut'||a==='bossIn')return admBoss(a==='bossIn'?'in':'out');
+  if(a==='bossReset'){admArReset();save();admEl.hidden=true;return say(Lx('Круг открыт, Страж на посту и здоров.'))}
+  if(a==='hp10'){h.hp=Math.max(1,Math.round(maxHp()*.1));return done(Lx('У героя 10% здоровья.'))}
+  if(a==='boss10'){const b=arBoss();if(b)b.o.m.hp=Math.max(1,Math.round(b.o.m.max*.1));return done(Lx('У Стража 10% здоровья.'))}
   if(a==='gym'){admEl.hidden=true;const go=()=>{if(!inRaid()||S.surf)return;['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);admGymRoom();admMsg('');say(Lx('Тренировочная комната: манекены стоят и не бьют. Оружие и манекены — в админ-панели.'))};
     if(!inRaid()){$('#dlg').hidden=true;quickDun();return setTimeout(go,60)}
     if(S.surf){const n=S.obj.findIndex(q=>q&&q.k==='den');if(n<0)return;S.obj[n].sealed=0;enterDen(n,1);return setTimeout(go,60)}return go()}

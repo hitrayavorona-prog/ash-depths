@@ -888,8 +888,8 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     ok(r.fire[0]&&r.fire[1]&&r.fire[2]>=9,'бой: «Огненный шар» задел соседа — приём не возвращается через 3 с',JSON.stringify(r));
     ok(r.leap>=3&&r.leap<=6,'бой: отскок сбивает голема с ног вдвое короче',JSON.stringify(r));await done(p,'проход-бой')}
 
-  // 30al. Смесь врагов: новинка (самый поздний тип) чаще только первые 3 этажа после появления, дальше все типы поровну — на глубине големов ~четверть, а не половина
-  {const p=await fresh({mf:1});const r=await p.evaluate(()=>{const A=__ash,S=A.S();startRaid();const cnt=f=>{let g=0,n=0;for(let k=0;k<12;k++){S.dun='crypt';A.enterFloor(f);for(const o of S.obj)if(o&&o.k==='mon'&&!o.m.boss&&!o.m.legend&&!o.m.deep){n++;if(o.m.id==='golem')g++}}return g/n};
+  // 30al. (60 этажей на замер: при 12 тест изредка падал случайно) Смесь врагов: новинка (самый поздний тип) чаще только первые 3 этажа после появления, дальше все типы поровну — на глубине големов ~четверть, а не половина
+  {const p=await fresh({mf:1});const r=await p.evaluate(()=>{const A=__ash,S=A.S();startRaid();const cnt=f=>{let g=0,n=0;for(let k=0;k<60;k++){S.dun='crypt';A.enterFloor(f);for(const o of S.obj)if(o&&o.k==='mon'&&!o.m.boss&&!o.m.legend&&!o.m.deep){n++;if(o.m.id==='golem')g++}}return g/n};
       return {f8:cnt(8),f30:cnt(30)}});
     ok(r.f8>.4&&r.f30>.15&&r.f30<.35,'враги: голем — частая новинка на 7–9 этаже, на 30-м — около четверти',JSON.stringify(r));await done(p,'смесь врагов')}
 
@@ -977,6 +977,22 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     ok(Math.abs(r.wind5-1200)<20&&Math.abs(r.wind20-800)<20,'рывок Стража: предупреждение 1,2 с на 5-м этаже, 0,8 с на 20-м',JSON.stringify(r));
     ok(r.hit[0]>=Math.round(r.hit[1]*1.4)&&r.hit[2],'рывок Стража: герой остался на линии — удар ×1,5, Страж оказался рядом',JSON.stringify(r));
     ok(r.miss.every(Boolean),'рывок Стража: шаг в сторону — промах, Страж на миг теряет равновесие',JSON.stringify(r));await done(p,'рывок')}
+
+  // 30at. Админка: перенос к кругу Стража и в круг (этаж из поля, кратный 5), сброс круга, 10% здоровья герою и Стражу; новая карта того же этажа — новый круг
+  {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const A=__ash,out={};newRun();const S=A.S(),h=S.hero,o=S.home,[W,H]=A.WH();o.mf=1;o.chTip=1;const zz=t=>new Promise(f=>setTimeout(f,t));
+      const B=a=>document.querySelector('#adm button[data-a="'+a+'"]').click();const dist=()=>arMap()[S.py*W+S.px];
+      admOpen();document.querySelector('#aFl').value=7;document.querySelector('#aDun').value='crypt';B('bossOut');await zz(250);
+      out.out=[S.floor===10,S.dun==='crypt',!!arBoss(),dist()===6,!A.arOn(),document.querySelector('#adm').hidden];
+      let nx=-1;for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const q=(S.py+dy)*W+S.px+dx;if(arMap()[q]===5&&!S.obj[q]){nx=q;break}}go(nx%W,(nx/W)|0);out.enter=A.arOn();
+      admOpen();B('hp10');out.hp=h.hp===Math.max(1,Math.round(A.maxHp()*.1));B('boss10');const b=arBoss();out.bhp=b.o.m.hp===Math.max(1,Math.round(b.o.m.max*.1));
+      B('bossReset');out.reset=[!A.arOn(),b.o.m.hp===b.o.m.max,S.obj[b.o.m.post]===b.o];
+      admOpen();B('bossIn');await zz(100);out.in=[S.floor===10,dist()===3,A.arOn()];
+      // тот же этаж заново (новая карта) — круг считается по новой карте
+      admOpen();document.querySelector('#aFl').value=10;B('go');await zz(100);['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);const b2=arBoss();out.fresh=!!b2&&arMap()[b2.o.m.post]===0&&!A.arOn();
+      return out});
+    ok(r.out.every(Boolean)&&r.enter,'админка: «К кругу Стража» — 10 этаж (7 округлено), герой в шаге от круга; шаг внутрь поднимает стену',JSON.stringify(r));
+    ok(r.hp&&r.bhp&&r.reset.every(Boolean),'админка: 10% здоровья герою и Стражу; «Сбросить круг» — стена опала, Страж здоров и на посту',JSON.stringify(r));
+    ok(r.in.every(Boolean)&&r.fresh,'админка: «В круг к Стражу» — 3 шага от Стража, стена поднята; новая карта того же этажа — круг по новой карте',JSON.stringify(r));await done(p,'админка Страж')}
 
   // 30ac. Темп боя: по умолчанию «Основной» (враги бьют реже, но сильнее, замах и «?» дольше); в админке можно вернуть прежний быстрый; выбор запоминается
   {const p=await fresh({mf:1});for(let i=0;i<5;i++)await p.click('header .plogo');
