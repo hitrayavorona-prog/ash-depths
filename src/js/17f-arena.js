@@ -16,9 +16,13 @@ const arShield=n=>{const o=S.obj[n];return !!(o&&o.k==='mon'&&o.m.boss&&MF()&&ar
 // приём-перемещение (выпад, отскок, теневой шаг) не пересекает границу круга, пока Страж жив
 const arCross=q=>!!(MF()&&arMap()&&arIn(q)!==arHero());
 // шаг героя на клетку n: вход в круг — бой; выход из поднятой стены — только через выбор
+// вход в круг — сперва вопрос (раз за этаж): путь по тапу может пройти через край круга, а запереться случайно нельзя
 function arStep(n){if(!MF())return true;const P=S.py*W+S.px;
   if(arOn()&&arIn(P)&&!arIn(n)){arEscape(n);return false}
+  if(!S.arena&&S.arOk!==S.floor&&!arIn(P)&&arIn(n)&&arBoss()){arAsk(n);return false}
   return true}
+function arAsk(n){dialog(Lx('Круг пепла'),'<p>'+Lx('Внутри — бой со Стражем до конца. Выйти можно только сквозь стену, ценой здоровья.')+'</p>'+(isBow()?'<p>'+Lt`Стрел с собой: ${S.arrows||0}.`+'</p>':''),
+  [[Lx('Войти'),()=>{S.arOk=S.floor;walking=[n];step()}],[Lx('Назад')]])}
 function arEnter(){if(!MF()||S.arena||!arHero())return;const b=arBoss();if(!b)return;
   S.arena=1;const m=b.o.m;m.agg=1;m.spotted=1;if(!isChasing(b.n))CH().push({n:b.n,t:0,w:.6});
   const t0=performance.now();FX.push({k:'arise',t0},{k:'shk',a:.5,t0});try{navigator.vibrate&&navigator.vibrate([30,40,60])}catch(e){}

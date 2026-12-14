@@ -82,7 +82,7 @@ const ORDER=['crypt','cave','swamp','forge'];
 const biomeFor=f=>S.dun||ORDER[((S.b0||0)+Math.floor((f-1)/3))%4];
 function enterFloor(f,needOut){
   setDims(DW,DH);S.surf=0;S.maxF=Math.max(S.maxF||0,f);oqDeep(f);const nb=biomeFor(f),changed=nb!==S.biome;S.biome=nb;setBiome(nb);
-  const m=gen(f,needOut);Object.assign(S,m,{floor:f,chasers:[],ret:[],arena:0}); /* стена пепла — только на своём этаже */
+  const m=gen(f,needOut);Object.assign(S,m,{floor:f,chasers:[],ret:[],arena:0,arOk:0}); /* стена пепла и ответ «Войти» — только на своём этаже */
   reveal(S.px,S.py);ax=S.px;ay=S.py;snap=true;
   const mt=[S.mood==='lair'?Lx('Здесь логово: врагов больше, среди них чаще элита — зато больше золота.'):S.mood==='calm'?Lx('Здесь непривычно тихо: врагов мало, сундуков больше.'):'',S.deepN?Lx('Чуется что-то чужое — на этаж забрёл пришелец из глубин. Смотри на метки врагов.'):''].filter(Boolean).join(' ');
   if(mt)setTimeout(()=>{if(inRaid())say(mt)},1600);
@@ -128,7 +128,7 @@ function wayMenu(){dialog(Lx('Путевой камень'),Lt`<p>Огонь в 
 // новая игра: на складе простое оружие разных стилей — игрок сам выбирает, с чем идти (классов нет, сменить можно всегда)
 const startKit=()=>{const w=makeItem('w',0,0,0),m=makeItem('w',0,0,2);w.atk=m.atk=3;w.nm=m.nm=0;w.nr=w.name=baseNameRu(w);locItem(w);const b=makeBow(0,0,0);b.atk=3;b.nm=0;b.nr=b.name=baseNameRu(b);locItem(b);const st=makeStaff(0,0,0);st.atk=3;st.nm=0;st.nr=st.name=baseNameRu(st);locItem(st);const dg=[0,1].map(()=>{const d=makeDagger(0,0,0);d.atk=2;d.nm=0;d.nr=d.name=baseNameRu(d);return locItem(d)});return [w,makeItem('s',0,0),twoHand(m),b,st,...dg]}; // урон 3 и 4 (двуручное)
 function newRun(){S={mode:'home',hero:newHero(),home:newHome()};S.home.stash=startKit();S.home.arrows=15;S.hero.hp=maxHp();save();showHome()}
-const MAPK=['rs','ret','bf','mood','deepN','t','dec','fog','biome','b0','torch','sealed','seen','obj','px','py','ex','ey','ox','oy','floor','bag','chasers','picks','cd','bl','relics','pcdT','pcdR','surf','sv','dun','maxF','ins','insD','insW','oq','arrows','arena'];
+const MAPK=['rs','ret','bf','mood','deepN','t','dec','fog','biome','b0','torch','sealed','seen','obj','px','py','ex','ey','ox','oy','floor','bag','chasers','picks','cd','bl','relics','pcdT','pcdR','surf','sv','dun','maxF','ins','insD','insW','oq','arrows','arena','arOk'];
 const info=m=>MON.find(x=>x.id===m.id)||MON[0];
 const spd=m=>info(m).speed+(m.spd||0);
 const fleeChance=m=>m.boss?.3:Math.max(.15,Math.min(.9,.65-(spd(m)-1)*.3+(buff('spd')?.15:0)+stA('agi')*.01+(gsum('flee')+SP('flee'))/100+(has('runner')?.15:0)));

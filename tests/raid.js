@@ -952,14 +952,18 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       for(let i=0;i<W*H;i++){S.t[i]=(i%W===0||i%W===W-1||i<W||i>=W*(H-1))?1:0;S.obj[i]=null;S.seen[i]=2}S.px=8;S.py=8;S.hx=8.5;S.hy=8.5;S.torch=100;S.chasers=[];S.ret=[];S.tcd={};S.ex=S.ey=S.ox=S.oy=-5;S.arrows=20;delete S.arena;
       const post=8*W+14,m=mkMon(A.MON().find(x=>x.id==='boss'),5);m.boss=1;m.coward=false;m.post=post;S.obj[post]={k:'mon',m};const zz=t=>new Promise(f=>setTimeout(f,t));
       out.ring=[A.arIn(8*W+9),!A.arIn(8*W+8)];out.can=A.mfCan(post);const a0=S.arrows,hp0=m.hp;mfTap(post);A.clrPath();await zz(300);out.shot=S.arrows===a0&&m.hp===hp0;
-      go(9,8);out.lock=[A.arOn(),A.CH().some(c=>S.obj[c.n]&&S.obj[c.n].m===m)];
+      // вход — сперва вопрос (со счётом стрел у лучника); «Назад» — круг не заперт; «Войти» — стена поднята
+      const D=()=>!document.querySelector('#dlg').hidden&&document.querySelector('#dT').textContent==='Круг пепла',K=i=>document.querySelector('#dK button[data-i="'+i+'"]').click();
+      go(9,8);out.ask=[D(),S.px===8,!A.arOn(),document.querySelector('#dB').textContent.includes('Стрел с собой: 20')];K(1);await zz(50);out.back=[S.px===8,!A.arOn()];
+      go(9,8);K(0);await zz(50);out.lock=[A.arOn(),A.CH().some(c=>S.obj[c.n]&&S.obj[c.n].m===m)];
       await zz(2500);let bn=-1;for(let i=0;i<W*H;i++)if(S.obj[i]&&S.obj[i].m===m)bn=i;out.moved=bn!==post&&A.arIn(bn);out.canIn=A.mfCan(bn);
       m.hp=m.max-100;const mh=A.maxHp?A.maxHp():0;h.hp=h.hp;const hpA=h.hp;go(8,8);out.dlg=!document.querySelector('#dlg').hidden&&document.querySelector('#dT').textContent==='Стена пепла';
       document.querySelector('#dK button[data-i="0"]').click();await zz(100);out.esc=[S.px===8,!A.arOn(),m.hp===m.max,h.hp<hpA,h.hp>=1];
       // прорыв при малом здоровье не убивает
-      go(9,8);await zz(100);h.hp=2;go(8,8);document.querySelector('#dK button[data-i="0"]').click();await zz(100);out.low=[S.px===8,h.hp===1];
+      go(9,8);await zz(100);out.again=!D();h.hp=2;go(8,8);document.querySelector('#dK button[data-i="0"]').click();await zz(100);out.low=[S.px===8,h.hp===1];
       return out});
     ok(r.ring.every(Boolean)&&!r.can&&r.shot,'арена: круг пепла 5 шагов от поста; снаружи Стража не достать — стрела не тратится',JSON.stringify(r));
+    ok(r.ask.every(Boolean)&&r.back.every(Boolean)&&r.again,'арена: вход — сперва вопрос «Круг пепла» со счётом стрел; «Назад» — круг не заперт; после «Войти» на этаже больше не спрашивает',JSON.stringify(r));
     ok(r.lock.every(Boolean)&&r.canIn&&r.moved,'арена: вошёл — стена пепла поднята, Страж идёт за героем и не выходит из круга',JSON.stringify(r));
     ok(r.dlg&&r.esc.every(Boolean),'арена: выход сквозь стену — только через выбор; −¼ здоровья, Страж залечивает раны',JSON.stringify(r));
     ok(r.low.every(Boolean),'арена: прорыв при малом здоровье оставляет 1 здоровья, не убивает',JSON.stringify(r));await done(p,'арена')}
@@ -968,7 +972,7 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
   {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const A=__ash,out={};newRun();const S=A.S(),h=S.hero,o=S.home,[W,H]=A.WH();o.mf=1;o.chTip=1;
       startRaid();S.dun='crypt';A.enterFloor(5);['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);const zz=t=>new Promise(f=>setTimeout(f,t));
       const setup=fl=>{for(let i=0;i<W*H;i++){S.t[i]=(i%W===0||i%W===W-1||i<W||i>=W*(H-1))?1:0;S.obj[i]=null;S.seen[i]=2}S.floor=fl;S.px=8;S.py=8;S.hx=8.5;S.hy=8.5;S.torch=100;S.chasers=[];S.ret=[];S.tcd={};S.ex=S.ey=S.ox=S.oy=-5;delete S.arena;
-        const post=8*W+14,m=mkMon(A.MON().find(x=>x.id==='boss'),5);m.boss=1;m.coward=false;m.post=post;S.obj[post]={k:'mon',m};h.hp=A.maxHp();go(9,8);go(10,8);return m};
+        const post=8*W+14,m=mkMon(A.MON().find(x=>x.id==='boss'),5);m.boss=1;m.coward=false;m.post=post;S.obj[post]={k:'mon',m};h.hp=A.maxHp();S.arOk=fl;go(9,8);go(10,8);return m};
       const R0=Math.random;Math.random=()=>.6;
       let m=setup(5);await zz(150);out.wind5=m.ch?Math.round(m.ch.end-m.ch.t0):-1;const d0=dmgHero(m).d,hp0=h.hp;
       await zz(1400);let bn=-1;for(let i=0;i<W*H;i++)if(S.obj[i]&&S.obj[i].m===m)bn=i;out.hit=[hp0-h.hp,d0,bn===8*W+11];
@@ -983,14 +987,14 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       const B=a=>document.querySelector('#adm button[data-a="'+a+'"]').click();const dist=()=>arMap()[S.py*W+S.px];
       admOpen();document.querySelector('#aFl').value=7;document.querySelector('#aDun').value='crypt';B('bossOut');await zz(250);
       out.out=[S.floor===10,S.dun==='crypt',!!arBoss(),dist()===6,!A.arOn(),document.querySelector('#adm').hidden];
-      let nx=-1;for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const q=(S.py+dy)*W+S.px+dx;if(arMap()[q]===5&&!S.obj[q]){nx=q;break}}go(nx%W,(nx/W)|0);out.enter=A.arOn();
+      let nx=-1;for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const q=(S.py+dy)*W+S.px+dx;if(arMap()[q]===5&&!S.obj[q]){nx=q;break}}go(nx%W,(nx/W)|0);out.asked=!document.querySelector('#dlg').hidden&&!A.arOn();document.querySelector('#dK button[data-i="0"]').click();await zz(50);out.enter=A.arOn();
       admOpen();B('hp10');out.hp=h.hp===Math.max(1,Math.round(A.maxHp()*.1));B('boss10');const b=arBoss();out.bhp=b.o.m.hp===Math.max(1,Math.round(b.o.m.max*.1));
       B('bossReset');out.reset=[!A.arOn(),b.o.m.hp===b.o.m.max,S.obj[b.o.m.post]===b.o];
       admOpen();B('bossIn');await zz(100);out.in=[S.floor===10,dist()===3,A.arOn()];
       // тот же этаж заново (новая карта) — круг считается по новой карте
       admOpen();document.querySelector('#aFl').value=10;B('go');await zz(100);['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);const b2=arBoss();out.fresh=!!b2&&arMap()[b2.o.m.post]===0&&!A.arOn();
       return out});
-    ok(r.out.every(Boolean)&&r.enter,'админка: «К кругу Стража» — 10 этаж (7 округлено), герой в шаге от круга; шаг внутрь поднимает стену',JSON.stringify(r));
+    ok(r.out.every(Boolean)&&r.asked&&r.enter,'админка: «К кругу Стража» — 10 этаж (7 округлено), герой в шаге от круга; шаг внутрь — вопрос, «Войти» поднимает стену',JSON.stringify(r));
     ok(r.hp&&r.bhp&&r.reset.every(Boolean),'админка: 10% здоровья герою и Стражу; «Сбросить круг» — стена опала, Страж здоров и на посту',JSON.stringify(r));
     ok(r.in.every(Boolean)&&r.fresh,'админка: «В круг к Стражу» — 3 шага от Стража, стена поднята; новая карта того же этажа — круг по новой карте',JSON.stringify(r));await done(p,'админка Страж')}
 
