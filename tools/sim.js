@@ -7,8 +7,9 @@
 // WPN=sword|axe|mace|bow|staff|dagger — бот играет только этим оружием (меч — со щитом, кинжалы — парой) и пользуется приёмами по мере владения.
 //   Приёмы и постоянные бонусы владения считаются в бою бота по числам игры (время боя — расчётное). Лук и посох стреляют, пока враг подходит,
 //   но не убегают от врага (не «кайтят»). Кинжал: половина врагов застаётся «врасплох» первым ударом. Без WPN — прежний бот (меч без приёмов).
+//   Подстройка без пересборки: KD='формула' / KH='формула' — рост удара / здоровья врагов по этажу f (по умолчанию 1+.22*(f-1) и 1+.3*(f-1)).
 //   Итог по этажам: время боя, потеря здоровья за бой и гибели — пишется в сводку «бои по глубине».
-const {chromium}=require('playwright');const SIMG=require('path').join(require('os').tmpdir(),'ash_simg.html');const fs0=require('fs');{let h=fs0.readFileSync(require('path').join(__dirname,'..','index.html'),'utf8');const k='if(location.hash==="#test")window.__ash=';if(!h.includes(k))throw 'no hook';h=h.replace(k,'window.__ev=s=>eval(s);'+k);fs0.writeFileSync(SIMG,h)}
+const {chromium}=require('playwright');const SIMG=require('path').join(require('os').tmpdir(),'ash_simg_'+process.pid+'.html');const fs0=require('fs');{let h=fs0.readFileSync(require('path').join(__dirname,'..','index.html'),'utf8');const k='if(location.hash==="#test")window.__ash=';if(!h.includes(k))throw 'no hook';if(process.env.KD){const a='kd=1+.22*(f-1)';if(!h.includes(a))throw 'no kd';h=h.replace(a,'kd='+process.env.KD)}if(process.env.KH){const a='kh=1+.3*(f-1)';if(!h.includes(a))throw 'no kh';h=h.replace(a,'kh='+process.env.KH)}h=h.replace(k,'window.__ev=s=>eval(s);'+k);fs0.writeFileSync(SIMG,h)}
 const RUNS=+process.argv[2]||6,RAIDS=+process.argv[3]||40,POL=process.argv[4]||'base',WPN=process.env.WPN||'';
 (async()=>{const b=await chromium.launch();const all=[];
 for(let run=0;run<RUNS;run++){
@@ -185,7 +186,7 @@ const BOT=([RAIDS,POL,WPN])=>{const GATES=!/nog/.test(POL);const TL=22,RAD=/dive
  return {FL,raids,blog:O().blog||[],perks:HR().perks,stats:['str','agi','vit'].map(k=>HR()[k]),gear:SLOTS.map(([k])=>HR()[k]?HR()[k].t+':'+(HR()[k].r||0):'-')}};
 const res=await p.evaluate(([src,a])=>window.__ev('('+src+')')(a),[BOT.toString(),[RAIDS,POL,WPN]]);
 if(errs.length)console.log('ERR',errs.slice(0,3));all.push(res);await p.close()}
-require('fs').writeFileSync(require('path').join(require('os').tmpdir(),'ash_sim_'+POL+'_'+(process.env.PACE||'now')+(WPN?'_'+WPN:'')+'.json'),JSON.stringify(all));
+require('fs').writeFileSync(process.env.OUT||require('path').join(require('os').tmpdir(),'ash_sim_'+POL+'_'+(process.env.PACE||'now')+(WPN?'_'+WPN:'')+'.json'),JSON.stringify(all)); // OUT — свой файл (для одновременных прогонов)
 // сводка по номеру вылазки (окна по 5)
 const rows=[];for(let w=0;w<RAIDS;w+=5){const R=all.flatMap(a=>a.raids.slice(w,w+5)),n=R.length,av=k=>R.reduce((x,r)=>x+(+r[k]||0),0)/n;
   const inc=av('bagG')+av('items')+av('ordG');
