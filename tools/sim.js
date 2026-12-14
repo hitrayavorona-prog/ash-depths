@@ -52,7 +52,10 @@ const BOT=([RAIDS,POL,WPN])=>{const GATES=!/nog/.test(POL);const TL=22,RAD=/dive
    if(!ex){ex=[];if(CROWD){const d=bfs(s.t,s.py*W+s.px);for(let i=0;i<W*H;i++){if(i===n)continue;const q=s.obj[i];if(!q||q.k!=='mon'||q.m.boss||q.m.dummy||q.m.hp<=0)continue;
      const x=i%W,y=(i/W)|0;if(Math.hypot(x-s.px,y-s.py)>senseR(q.m)||!los(s.px,s.py,x,y))continue;if(q.m.coward===undefined)q.m.coward=Math.random()<info(q.m).coward;if(q.m.coward)continue;
      const pd=d[i];if(pd<0||pd>14)continue;const arr=T+PACE().sus/1000+Math.max(0,pd-1)/(HSPD*Math.max(.3,spd(q.m))*.85);ex.push({n:i,m:q.m,arr,next:arr+Math.max(PACE().first,wuMs(q.m)+60)/1000})}}}
-   const exRun=()=>{for(const x of ex){if(x.m.hp<=0||x.arr>T)continue;x.hit=1;while(x.next<=T){x.next+=monCd(x.m);if(wallE>T)continue;const z=dmgHero(x.m,guardE>T);if(!z.dodge){h.hp-=z.d;taken++;hmin=Math.min(hmin,h.hp)}if(h.hp<=0){exDead=true;return}}}};
+   const exRun=()=>{for(const x of ex){if(x.m.hp<=0||x.arr>T)continue;x.hit=1;while(x.next<=T){x.next+=x.slowE>x.next?slowStretch(monCd(x.m)*1000,(x.slowE-x.next)*1000)/1000:monCd(x.m);if(wallE>T)continue;const z=dmgHero(x.m,guardE>T);if(!z.dodge){h.hp-=z.d;taken++;hmin=Math.min(hmin,h.hp)}if(h.hp<=0){exDead=true;return}}}};
+   // морозное кольцо «Стужи»: подошедшие враги замедлены, как в игре (slowMon растягивает и уже начатый замах)
+   const ring=()=>{if(!/вплотную/.test(TECH.find(t=>t.id==='frost').d))return; // правило есть в игре — по описанию приёма
+    for(const x of ex){if(x.m.hp<=0||x.arr>T)continue;const d=4*(1-(STAND[x.m.id]||0));if(!(x.slowE>T)&&x.next>T)x.next=T+slowStretch((x.next-T)*1000,d*1000)/1000;x.slowE=T+d}};
    const side=k=>{for(const x of ex){if(x.m.hp<=0||x.arr>T)continue;const r=strike(k,'',x.m);if(x.m.hp<=0)mfWin(x.n)}};
    const rdy=id=>{const t=TECH.find(x=>x.id===id);return !!t&&techOpen(t)&&!((cdT[id]||-1)>T)};
    const use=id=>{const t=TECH.find(x=>x.id===id);cdT[id]=T+t.cd*(1-SP('cd'))};
@@ -80,7 +83,7 @@ const BOT=([RAIDS,POL,WPN])=>{const GATES=!/nog/.test(POL);const TL=22,RAD=/dive
    const heroTurn=()=>{const tk=(id,k,op)=>{use(id);const r=hit(k,Object.assign({tk:1},op));if(r.miss)refund(id);return r};
      if(dist>1){ // враг подходит: стрельба
        if(wk==='bow'){if(rdy('pin')&&pinE<=T){const r=tk('pin',1,{shot:1});if(!r.miss&&!boss)pinE=T+3}else if(rdy('pierce'))tk('pierce',1.2,{shot:1});else{const r=hit(1,{shot:1});if(!r.miss&&!boss&&T>=tripE){trip+=.5;tripE=T+(typeof BOW_TRIP_CD!=='undefined'?BOW_TRIP_CD:0)}}}
-       else{if(rdy('frost')&&slowE<=T&&h.chg>=1){const r=tk('frost',1,{shot:1});if(!r.miss)slowE=T+4*sk()}
+       else{if(rdy('frost')&&slowE<=T&&h.chg>=1){const r=tk('frost',1,{shot:1});ring();if(!r.miss)slowE=T+4*sk()}
          else if(rdy('surge')&&h.chg>=Math.max(4,maxChg()-1)){const c=Math.floor(h.chg);use('surge');const r=hit(.8*c,{shot:1,tk:1});h.chg-=c-1;if(r.miss)refund('surge')}
          else if(rdy('fireball')&&h.chg>=2){const r=tk('fireball',1,{shot:1});h.chg-=1;side(1)}else hit(1,{shot:1})}
        return}
@@ -94,8 +97,11 @@ const BOT=([RAIDS,POL,WPN])=>{const GATES=!/nog/.test(POL);const TL=22,RAD=/dive
        if(rdy('shstep')&&!amb){use('shstep');amb=true;if(!boss)tm=Math.max(tm,wuMs(m)/1000+.5);return 'free'}
        if(rdy('gut')){const hl=amb||stunE>T||slowE>T||pinE>T,k=hl?1:.7;use('gut');const r=hit(k,{amb,tk:1});amb=false;if(r.miss)refund('gut');for(let i=0;i<3&&m.hp>0;i++)hit(k,{side:1,tk:1});return}
        const r=hit(1,{amb});amb=false;return r}
-     if(wk==='bow'){if(rdy('leap')&&S.arrows>0){const r=tk('leap',1,{shot:1});if(!r.miss&&!boss){stunE=Math.max(stunE,T+sk());}dist=3;tm=99;return}return hit(1)}
-     if(wk==='staff'){if(rdy('frost')&&slowE<=T&&h.chg>=1){const r=tk('frost',1,{shot:1});if(!r.miss){slowE=T+4*sk();tm=slowStretch(tm*1000,4000*sk())/1000}return}
+     if(wk==='bow'){if(rdy('leap')&&S.arrows>0){const r=tk('leap',1,{shot:1});if(!r.miss&&!boss){stunE=Math.max(stunE,T+sk());}dist=3;tm=99;
+       for(const x of ex)if(x.arr<=T)x.next=Math.max(x.next,T+2/(HSPD*Math.max(.3,spd(x.m))*.85)+Math.max(PACE().first,wuMs(x.m)+60)/1000); // отскочил на 2 клетки — подошедшим снова идти
+       return}return hit(1)}
+     if(wk==='staff'){const crowd=ex.some(x=>x.m.hp>0&&x.arr<=T&&!(x.slowE>T));if(rdy('frost')&&(slowE<=T||crowd)&&h.chg>=1){ // окружили — «Стужа» ради кольца, даже если цель уже замедлена
+       const r=tk('frost',1,{shot:1});ring();if(!r.miss){slowE=T+4*sk();tm=slowStretch(tm*1000,4000*sk())/1000}return}
        if(rdy('surge')&&h.chg>=Math.max(4,maxChg()-1)){const c=Math.floor(h.chg);use('surge');const r=hit(.8*c,{shot:1,tk:1});h.chg-=c-1;if(r.miss)refund('surge');return}
        if(rdy('fireball')&&h.chg>=2){tk('fireball',1,{shot:1});h.chg-=1;side(1);return}return hit(1)}
      return hit(1)};
