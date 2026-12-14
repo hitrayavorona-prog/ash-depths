@@ -53,7 +53,7 @@ const newHome=()=>({gold:20,food:3,potions:2,oil:2,picks:3,stash:[],raids:0,save
 const inRaid=()=>S&&S.mode==='raid';
 const score=it=>((it.atk||0)*3+(it.arm||0)*2+(it.hp||0)/2+(it.blk||0)/2+(it.flee||0)/3)*crkK(it);
 const itemVal=it=>Math.round(score(it)*1.7*(RAR[it.r||0].v/RAR[it.r||0].k));
-const itemName=it=>`<span style="color:${setOf(it)?SETS[it.sf].c:RAR[it.r||0].c}">${it.name}${it.up?' +'+it.up:''}</span>${it.crk?` <small style="color:#ff7a70">${Lx('надломлено')}</small>`:''}`;
+const itemName=(it,bare)=>`<span style="color:${setOf(it)?SETS[it.sf].c:RAR[it.r||0].c}">${it.name}${it.up?' +'+it.up:''}</span>${it.crk&&!bare?` <small style="color:#ff7a70">${Lx('надломлено')}</small>`:''}`;
 const itemTxt=(it,c=x=>Math.round(x*crkK(it)))=>[it.crk?Lx('надломлено: −30%'):'',it.r>=2?baseName(it).toLowerCase():'',it.r?RAR[it.r].n:'',it.atk?Lt`урон +${c(it.atk)}`:'',it.arm?Lt`броня ${c(it.arm)}`:'',it.hp?Lt`здоровье +${c(it.hp)}`:'',it.blk?Lt`блок ${c(it.blk)}%`:'',it.flee?Lt`побег +${c(it.flee)}%`:''].filter(Boolean).join(' · ');
 // двуручное оружие (it.th) занимает обе руки: со щитом не носится. Сравнение учитывает, что придётся снять вторую руку
 const isTH=it=>!!(it&&it.type==='w'&&it.th);
