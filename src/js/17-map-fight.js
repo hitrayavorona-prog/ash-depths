@@ -26,8 +26,8 @@ function keenReveal(x,y){if(S.surf||wKind()!=='bow')return;const r=bowR(),L=ligh
 const isBow=()=>wKind()==='bow';
 const bowR=()=>BOW_R+mRank('bow');
 function bowSee(n){if(S.seen[n]!==2)return false;mfHero();const[x,y]=monPos(n);return Math.hypot(x-S.hx,y-S.hy)<=bowR()&&los(S.px,S.py,n%W,(n/W)|0)}
-// посох: заряд магии на 3 клетки (без зоркого глаза), тратит 1 заряд, бьёт сквозь броню, урон ×0,85; новый заряд копится сам за 4,5 с
-const STAFF_R=3,STAFF_K=.85,CHG_REG=1/4.5;
+// посох: заряд магии на 3 клетки (без зоркого глаза), тратит 1 заряд, бьёт сквозь броню, урон ×0,85; новый заряд копится сам за 2 с (при 4,5 с бой посохом шёл 17–19 с и маг гиб чаще всех — замер ботом, аудит ч.2)
+const STAFF_R=3,STAFF_K=.85,CHG_REG=1/2;
 const isStaff=()=>wKind()==='staff',isRng=()=>isBow()||isStaff();
 function staffSee(n){if(S.seen[n]!==2)return false;mfHero();const[x,y]=monPos(n);return Math.hypot(x-S.hx,y-S.hy)<=STAFF_R+.05&&los(S.px,S.py,n%W,(n/W)|0)}
 // может ли выстрелить издалека прямо сейчас: лук — стрелы и дальность, посох — мана и дальность

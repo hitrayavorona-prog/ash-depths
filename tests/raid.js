@@ -611,7 +611,7 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       room();const a=mon(8*W+11);mfTap(8*W+11);const d0=9999-a.m.hp;out.bolt=[d0>0,h.chg===5];
       await zz(1300);room();const b=mon(8*W+11,{def:10,elite:A.AFX()[0][0]});h.chg=6;mfTap(8*W+11);out.armor=(9999-b.m.hp)/d0;
       await zz(1300);room();const c=mon(8*W+9);mfTap(8*W+9);out.melee=(9999-c.m.hp)/d0;
-      room();mon(8*W+11);h.chg=.5;out.noMana=!A.mfCan(8*W+11);h.chg=0;await zz(4700);out.regen=h.chg>=1;
+      room();mon(8*W+11);h.chg=.5;out.noMana=!A.mfCan(8*W+11);h.chg=0;await zz(1500);out.early=h.chg<1;await zz(700);out.regen=h.chg>=1;
       Math.random=R0;h.potions=2;S.pcdT=0;h.hp=1;h.int=5;drink();const v5=h.hp-1;S.pcdT=0;h.hp=1;h.int=15;drink();const v15=h.hp-1;out.pot=v15/v5;h.int=5;
       let n=0,sN=0;for(let i=0;i<800;i++){const it=rollItem();if(it.type!=='w')continue;n++;if(it.v===4)sN++}out.share=sN/n;
       h.weapon=A.makeItem('w',0,0,0);hud();out.hudOff=document.getElementById('mnW').hidden;return out});
@@ -620,7 +620,7 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     ok(r.mana[0]===6&&r.mana[1]===6&&r.m10===6&&r.mr===7&&r.hud&&r.hudOff,'посох: 6 зарядов, Разум их не меняет, +1 за ступень владения; счётчик только с посохом',JSON.stringify(r));
     ok(r.reach[0]&&!r.reach[1]&&r.bolt[0]&&r.bolt[1],'посох: заряд на 3 клетки (не дальше), тратит 1 заряд',JSON.stringify(r));
     ok(Math.abs(r.armor-1)<.01&&r.melee>.3&&r.melee<.6,'посох: заряд сквозь броню, вплотную слабый удар',JSON.stringify(r));
-    ok(r.noMana&&r.regen,'посох: без зарядов издалека не бьёт, заряд копится сам',JSON.stringify(r));
+    ok(r.noMana&&r.early&&r.regen,'посох: без зарядов издалека не бьёт, заряд копится сам за 2 с',JSON.stringify(r));
     ok(r.pot>1.15&&r.pot<1.25,'Разум: зелья лечат сильнее (+2% за очко сверх 5)',JSON.stringify(r));
     ok(r.share>.09&&r.share<.22,'посох: примерно каждое седьмое найденное оружие',JSON.stringify(r));await done(p,'посох')}
 
