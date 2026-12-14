@@ -71,8 +71,6 @@ function perkDialog(){
 function setBlock(it){const sf=setOf(it);if(sf===null)return '';const st=SETS[sf],c=setCnt(sf);
   return Lt`<div class="setb"><div class="seth">Сет «${st.n}» · надето ${c} из 5</div>${st.b.map(([n,,t])=>Lt`<div class="${c>=n?'on':''}">${n} вещи: ${t}</div>`).join('')}</div>`}
 function setsActive(){return Object.keys(SETS).map(Number).map(sf=>[sf,setCnt(sf)]).filter(([,c])=>c>=2).map(([sf,c])=>Lt`<dt>Сет</dt><dd>«${SETS[sf].n}» ${c}/5: ${SETS[sf].b.filter(([n])=>c>=n).map(x=>x[2]).join('; ')}</dd>`).join('')}
-// надломленная вещь: пояснение в карточке (красным — действующие числа, зачёркнуто — целые)
-const crkNote=it=>it.crk?'<p style="color:#ff7a70;text-align:center">'+Lx('Надломлено: все свойства слабее на 30%. Красным — сколько действует сейчас, зачёркнуто — у целой вещи. Кузнец починит.')+'</p>':'';
 function itemCard(key,back){
   const it=itemBy(key);if(!it)return;const h=H_(),worn=key[0]==='h',sl=worn?key.slice(2):slotOf(it.type),cur=worn?null:h[sl],two=!worn&&canOff(it); // two — кинжал: можно в правую или левую руку
   const ST=[[Lx('Урон'),'atk',''],[Lx('Броня'),'arm',''],[Lx('Здоровье'),'hp',''],[Lx('Блок щитом'),'blk','%'],[Lx('Побег'),'flee','%']].filter(r=>it[r[1]]||(cur&&cur[r[1]]));
@@ -82,7 +80,7 @@ function itemCard(key,back){
   const body=Lt`<canvas class="ic" id="icb" width="192" height="192" style="width:96px;height:96px;margin:0 auto 10px;border-color:${r.c};box-shadow:0 0 18px ${r.c}55"></canvas>
   <p style="text-align:center;margin-bottom:10px"><span style="color:${r.c}">${r.n}</span>${setOf(it)?Lt` · <span style="color:${SETS[it.sf].c}">сет</span>`:''} · ${slotName.toLowerCase()}${it.r>=2?' · '+baseName(it).toLowerCase():''}</p>${it.r===3?`<p class="lore">${UL[it.type][it.v||0]}</p>`:it.r===2&&it.lore!==undefined?`<p class="lore">${EL[it.lore]}</p>`:''}
   <dl class="sheet">${ST.map(([n,k,u])=>`<dt>${n}</dt><dd>${it[k]?(it.crk?'<b style="color:#ff7a70">':'')+(k==='atk'||k==='hp'||k==='flee'?'+':'')+ev(it,k)+u+(it.crk?`</b> <s style="opacity:.55">${it[k]}${u}</s>`:''):'—'}${df(k)}</dd>`).join('')}${it.type==='w'||it.type==='s'?(()=>{const mk=it.type==='s'?'shield':WK[it.v||0],d=MAST.find(x=>x[0]===mk);return Lt`<dt>Владение</dt><dd>${d[1]}: уровень ${mLvl(mk)} из 30</dd>`+(isTH(it)?Lx('<dt>Хват</dt><dd>двуручное: щит не надеть, урон выше</dd>'):'')})():''}${key[0]==='m'?Lt`<dt>Цена покупки</dt><dd>${buyVal(it)} золота</dd>`:priceRow(it)}</dl>
-  ${crkNote(it)+setBlock(it)}${cur?Lt`<p>Сейчас надето: ${itemName(cur)}. В скобках — разница с ним.</p>`+(two?`<p>${Lx('В левой руке')}: ${h.shield?itemName(h.shield):Lx('пусто')}</p>`:''):worn?Lx('<p>Надето на герое.</p>'):''}<p style="font-size:12px;opacity:.6;margin:0 0 10px">Метка вещи: #${it.id||'—'}</p>`;
+  ${setBlock(it)}${cur?Lt`<p>Сейчас надето: ${itemName(cur)}. В скобках — разница с ним.</p>`+(two?`<p>${Lx('В левой руке')}: ${h.shield?itemName(h.shield):Lx('пусто')}</p>`:''):worn?Lx('<p>Надето на герое.</p>'):''}<p style="font-size:12px;opacity:.6;margin:0 0 10px">Метка вещи: #${it.id||'—'}</p>`;
   const btn=[];
   // кинжал: главная (первая) кнопка — свободная левая рука; если левая занята — правая. Чтобы не надеть дважды в ту же руку
   const hands=f=>h.shield?[[Lx('В правую руку'),f()],[Lx('В левую руку'),f('shield')]]:[[Lx('В левую руку'),f('shield')],[Lx('В правую руку'),f()]];

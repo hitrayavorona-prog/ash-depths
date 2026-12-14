@@ -102,7 +102,7 @@ function renderHome(){
   const doll=()=>`<div class="doll"><div class="dc">${['helmet','armor','boots'].map(k=>slotEl(k)).join('')}</div><div class="dmid"><canvas class="nichecv"></canvas></div><div class="dc">${['weapon','shield'].map(k=>slotEl(k)).join('')}</div></div>`
     +`<div class="dstats"><span>${I('sword')}<b>${atkMin()}–${atkMax()}</b><small>${Lx('урон')}</small></span><span>${I('shield')}<b>${armorPts()}</b><small>${Lx('броня')}</small></span><span>${I('heart')}<b>${maxHp()}</b><small>${Lx('здоровье')}</small></span></div>`
     +(gsum('blk')||gsum('flee')?`<p class="hint" style="text-align:center;margin:-4px 0 8px">${[gsum('blk')?Lt`блок ${gsum('blk')}%`:'',gsum('flee')?Lt`побег +${gsum('flee')}%`:''].filter(Boolean).join(' · ')}</p>`:'');
-  const crkHint=()=>{const n=SLOTS.filter(([k])=>h[k]&&h[k].crk).length;return n?'<p class="hint" style="color:#ff8f80;margin:0 0 8px">'+Lt`Надломлено на герое: ${n} — эти вещи слабее на 30%.`+` <button data-tab="smith" style="min-height:32px;padding:2px 10px">${Lx('В кузницу')}</button></p>`:''};
+  const crkHint=()=>{const n=SLOTS.filter(([k])=>h[k]&&h[k].crk).length;return n?'<p class="hint" style="color:#ff8f80;margin:0 0 8px">'+Lt`Надломлено: ${n}`+` <button data-tab="smith" style="min-height:32px;padding:2px 10px">${Lx('В кузницу')}</button></p>`:''};
   const sgrid=()=>`<div class="sgrid" id="prepSt">${Array.from({length:Math.max(stashCap(),o.stash.length)},(_,i)=>{const it=o.stash[i];return it?`<div class="sc">${ic(it,'s:'+i)}${better(it,h[slotOf(it.type)])?'<i class="upb">▲</i>':''}</div>`:'<div class="sc"></div>'}).join('')}</div>`;
   let html='';
   if(tab==='hub'){
