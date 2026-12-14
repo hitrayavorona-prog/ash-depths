@@ -3388,7 +3388,7 @@ const surpK=()=>SURP_K+.5*mRank('dagger'); // сек между ударами �
 // лук: стреляет по видимому врагу в пределах дальности (4 клетки, +1 за ступень владения), если есть стрелы и прямая видимость.
 // Вплотную — слабый удар луком (×0,4). Бронированные (белая примета) почти не чувствуют стрел (×0,5).
 // «Сбит с шага»: стрела останавливает бегущего врага на BOW_TRIP с, но одного врага — не чаще раза в BOW_TRIP_CD с (иначе быстрый враг не добегает вовсе, подобрано ботом)
-const BOW_R=4,BOW_NEAR=.4,BOW_ARM=.5,BOW_TRIP=.5,BOW_TRIP_CD=3,BOW_PICK=.75;
+const BOW_R=4,BOW_K=1,BOW_NEAR=.4,BOW_ARM=.5,BOW_TRIP=.5,BOW_TRIP_CD=3,BOW_PICK=.75;
 // «Зоркий глаз»: с луком враги в темноте видны на всю дальность выстрела (прямая видимость, без стен). Открывается только клетка врага.
 function keenReveal(x,y){if(S.surf||wKind()!=='bow')return;const r=bowR(),L=lightR()+.3;let far=false;
   for(let j=-r;j<=r;j++)for(let i=-r;i<=r;i++){const X=x+i,Y=y+j;if(X<1||Y<1||X>=W-1||Y>=H-1)continue;const n=Y*W+X,o=S.obj[n],d=Math.hypot(i,j);
@@ -3438,7 +3438,7 @@ function mfHit(o,perfect,tk){
   // попадание видно, когда снаряд долетел: обычная стрела и заряд — 0,14 с, пронзающая — по своей скорости (tk.dl)
   const tf=now+(tk&&tk.dl!==undefined?tk.dl:shot?140:0);
   if(shot){if(bow){S.arrows--;if(!(tk&&tk.noArw))FX.push({k:'arw',x0:S.hx,y0:S.hy,x1:x,y1:y,t0:now});if(S.arrows<=0)ammoOut(true)}else{H_().chg-=1;if(H_().chg<1)ammoOut(false);if(!(tk&&tk.noArw))FX.push({k:'bolt',x0:S.hx,y0:S.hy,x1:x,y1:y,t0:now})}hud()}
-  const bm=shot?(bow?(elOf(o.m)===0?BOW_ARM:1):STAFF_K):rng?BOW_NEAR:isDagW()?DAG_K*(amb?surpK():1):1,lb=tk?tk.l:shot?(bow?Lx('Выстрел'):Lx('Заряд')):bow?Lx('Удар луком'):stf?Lx('Удар посохом'):Lx('Ты бьёшь');
+  const bm=shot?(bow?(elOf(o.m)===0?BOW_ARM:1)*BOW_K:STAFF_K):rng?BOW_NEAR:isDagW()?DAG_K*(amb?surpK():1):1,lb=tk?tk.l:shot?(bow?Lx('Выстрел'):Lx('Заряд')):bow?Lx('Удар луком'):stf?Lx('Удар посохом'):Lx('Ты бьёшь');
   if((tk&&tk.pierce)||(shot&&stf))o.m.crush=1;/* магия посоха бьёт сквозь броню */const s=strike((tk?1:1+.08*mfCombo)*(tk?tk.k:1)*bm,lb,o.m);
   if(shot&&bow&&!s.miss&&Math.random()<BOW_PICK)o.m.arw=(o.m.arw||0)+1; // ¾ попавших стрел можно подобрать после победы
   // выстрел в погоне: стрела сбивает бегущего к тебе врага с шага (Стража не сбить)

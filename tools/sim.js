@@ -65,7 +65,7 @@ const BOT=([RAIDS,POL,WPN])=>{const GATES=!/nog/.test(POL);const TL=22,RAD=/dive
    let dist=wk==='bow'?bowR():wk==='staff'?STAFF_R:1,tm=99;
    const firstAt=()=>Math.max(PACE().first,wuMs(m)+60)/1000;if(dist<=1)tm=firstAt(); // как в игре: подошёл — короткая пауза перед первым ударом
    const hit=(k,op={})=>{m.stunT=stunE>T?pn+1e7:0;m.slowT=slowE>T?pn+1e7:0;m.pinT=pinE>T?pn+1e7:0;m.sund=sundE>T?pn+1e7:0;
-     let bm=1;if(op.shot)bm=wk==='bow'?(elOf(m)===0?BOW_ARM:1):STAFF_K;else if(wk==='bow'||wk==='staff')bm=BOW_NEAR;else if(wk==='dagger'&&!op.side)bm=DAG_K*(op.amb?surpK():1);else if(wk==='dagger')bm=DAG_K;
+     let bm=1;if(op.shot)bm=wk==='bow'?(elOf(m)===0?BOW_ARM:1)*(typeof BOW_K==='number'?BOW_K:1):STAFF_K;else if(wk==='bow'||wk==='staff')bm=BOW_NEAR;else if(wk==='dagger'&&!op.side)bm=DAG_K*(op.amb?surpK():1);else if(wk==='dagger')bm=DAG_K;
      if(op.pierce||(op.shot&&wk==='staff'))m.crush=1;
      if(op.shot&&wk==='bow'){S.arrows--}else if(op.shot&&wk==='staff'&&!op.free){h.chg-=1}
      HC++;const r=strike((op.tk?1:1.08)*k*bm,'',m);delete m.crush;m.stunT=m.slowT=m.pinT=0;m.sund=0;
