@@ -88,6 +88,13 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     ok(r.s5&&r.c5&&r.s6,'Пелена: у лестницы с 6-го (рекорд 6) — предупреждение про 7-й, с 5-го — нет',JSON.stringify(r));
     ok(r.c7&&r.m7&&r.m8once,'Пелена: на 7-м — красноватый номер этажа и одно сообщение за вылазку',JSON.stringify(r));await done(p,'за пределами Пелены')}
 
+  // 4e. Надлом виден: карточка вещи — действующее красным, целое зачёркнуто; на сборах — строка с кнопкой «В кузницу»; в начале вылазки — сообщение
+  {const p=await fresh();const r=await p.evaluate(async()=>{const A=__ash,S=A.S(),h=S.hero,o=S.home,out={};const zz=t=>new Promise(f=>setTimeout(f,t));document.getElementById('title').hidden=true;
+    h.weapon=A.makeItem('w',3,1);h.weapon.atk=20;h.weapon.crk=1;itemCard('h:weapon');const B=document.getElementById('dB');out.card=[/\+14/.test(B.innerHTML),/<s[^>]*>20<\/s>/.test(B.innerHTML),/Надломлено: все свойства/.test(B.textContent)];document.getElementById('dlg').hidden=true;
+    raidMenu();await zz(50);out.prep=/Надломлено на герое: 1/.test(document.getElementById('home').textContent)&&!!document.querySelector('#home button[data-tab="smith"]');
+    startRaid();await zz(3900);out.msg=/надломленное снаряжение \(1\)/.test(document.getElementById('msg').textContent);return out});
+    ok(r.card.every(Boolean)&&r.prep&&r.msg,'надлом виден: карточка (+14, зачёркнуто 20), строка на сборах с кнопкой в кузницу, сообщение в начале вылазки',JSON.stringify(r));await done(p,'надлом виден')}
+
   // 5. Залога у Пелены больше нет (2026-12-14): на сборах нет кнопки; выход не берёт плату; залог из старого сохранения возвращается целиком
   {const p=await fresh();const r=await p.evaluate(async()=>{const A=__ash,S=A.S(),h=S.hero,o=S.home,out={};const zz=t=>new Promise(f=>setTimeout(f,t));o.gold=500;
     document.getElementById('title').hidden=true;raidMenu();await zz(50);out.btn=!document.querySelector('[data-inso]')&&!/Залог/.test(document.getElementById('home').textContent);

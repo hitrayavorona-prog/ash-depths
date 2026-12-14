@@ -564,6 +564,7 @@ Object.assign(TH_DICT,{"надломлено":"ร้าว","надломлен
 Object.assign(TH_DICT,{"Починка":"ซ่อม","Надломленные в поражении вещи слабее на 30%. Кузнец вернёт им силу за золото и материал их редкости.":"ของที่ร้าวจากความพ่ายแพ้อ่อนลง 30% ช่างตีเหล็กจะคืนพลังให้ แลกกับทองและวัสดุตามความหายาก","Починить":"ซ่อม","Вещь починена — снова в полную силу.":"ซ่อมแล้ว — กลับมาแข็งแกร่งเต็มที่","Не хватает золота или материала.":"ทองหรือวัสดุไม่พอ"});
 Object.assign(TH_DICT,{"<p>Залога у Пелены больше нет — уплаченное возвращено: +{0} зол.</p>":"<p>ม่านไม่รับมัดจำอีกแล้ว — คืนสิ่งที่จ่ายไป: +{0} ทอง</p>","Совет: улучшай снаряжение в Кузнице. Глубже рекорда ты за пределами Пелены: гибель там отнимает всё надетое.":"คำแนะนำ: เสริมพลังอุปกรณ์ที่โรงตีเหล็ก ลึกกว่าสถิติคือนอกเขตม่าน: ตายที่นั่นจะเสียทุกอย่างที่สวมอยู่"});
 Object.assign(TH_DICT,{"Ты глубже своего рекорда — за пределами Пелены. Погибнешь здесь — потеряешь всё надетое. Выше рекорда Пелена вытащит тебя к костру.":"เจ้าลงลึกกว่าสถิติแล้ว — นอกเขตม่าน ตายที่นี่จะเสียทุกอย่างที่สวมอยู่ ถ้าไม่ลึกกว่าสถิติ ม่านจะลากเจ้ากลับมาที่กองไฟ","<p style=\"color:#ff7a70\">{0}-й этаж глубже твоего рекорда — за пределами Пелены. Погибнешь там — потеряешь всё надетое.</p>":"<p style=\"color:#ff7a70\">ชั้น {0} ลึกกว่าสถิติของเจ้า — นอกเขตม่าน ตายที่นั่นจะเสียทุกอย่างที่สวมอยู่</p>"});
+Object.assign(TH_DICT,{"На тебе надломленное снаряжение ({0}) — оно слабее на 30%. Кузнец в убежище починит.":"เจ้าสวมอุปกรณ์ที่ร้าวอยู่ ({0}) — อ่อนลง 30% ช่างตีเหล็กในที่หลบภัยซ่อมได้","Надломлено на герое: {0} — эти вещи слабее на 30%.":"ของร้าวบนตัวฮีโร่: {0} — ของเหล่านี้อ่อนลง 30%","В кузницу":"ไปโรงตีเหล็ก","Надломлено: все свойства слабее на 30%. Красным — сколько действует сейчас, зачёркнуто — у целой вещи. Кузнец починит.":"ร้าว: คุณสมบัติทั้งหมดอ่อนลง 30% สีแดงคือค่าที่ใช้จริงตอนนี้ ขีดฆ่าคือค่าของของที่สมบูรณ์ ช่างตีเหล็กซ่อมได้"});
 const Lx=s=>LANG==='th'&&typeof s==='string'&&TH_DICT[s]!=null?TH_DICT[s]:s;
 function Lt(q,...v){if(LANG==='th'){const k=q.map((s,i)=>i?'{'+(i-1)+'}'+s:s).join('');const r=TH_DICT[k];if(r!=null)return r.replace(/\{(\d+)\}/g,(m,i)=>v[+i])}let o=q[0];for(let i=0;i<v.length;i++)o+=v[i]+q[i+1];return o}
 </script>
@@ -962,6 +963,7 @@ function startRaid(start=1){
   h.potions=Math.min(potMax(),o.potions);o.potions-=h.potions;h.ps=Math.min(2,o.ps||0);o.ps=(o.ps||0)-h.ps;h.pm=Math.min(2,o.pm||0);o.pm=(o.pm||0)-h.pm;o.raids++;
   const fl=Math.min(2,o.oil||0);o.oil=(o.oil||0)-fl;
   const pk=Math.min(5,o.picks||0);o.picks=(o.picks||0)-pk;S.picks=pk;S.arrows=o.arrows||0;o.arrows=0;h.chg=maxChg();delete h.mana; // стрелы берутся все; заряды посоха — полные
+  {const n=SLOTS.filter(([k])=>h[k]&&h[k].crk).length;if(n)setTimeout(()=>{if(inRaid())say(Lt`На тебе надломленное снаряжение (${n}) — оно слабее на 30%. Кузнец в убежище починит.`)},3600)}
   if(wKind()==='staff'&&!o.staffTip){o.staffTip=1;setTimeout(()=>{if(inRaid())say(Lx('Посох: нажми на врага в 3 клетках — заряд магии бьёт сквозь броню. Заряды видно наверху, новый набирается сам за несколько секунд. Вплотную посох бьёт слабо.'))},2500)}
   if(wKind()==='dagger'&&!o.dagTip){o.dagTip=1;setTimeout(()=>{if(inRaid())say(Lx('Кинжал: удары быстрые, но слабые, сила — от ловкости. Подкрадись к врагу незамеченным и ударь первым — удар «врасплох» в 2,5 раза сильнее. Во второй руке может быть ещё один кинжал.'))},2500)}
   if(wKind()==='bow'&&!o.bowTip){o.bowTip=1;setTimeout(()=>{if(inRaid())say(Lx('Лук: нажми на врага вдали — герой выстрелит, если враг на виду и стрелы есть. Вплотную лук бьёт слабо — отходи и стреляй снова.'))},2500)}
@@ -1821,7 +1823,7 @@ const fixCost=it=>{const w=Object.assign({},it);delete w.crk;return{g:Math.max(5
 function fixItem(key){const it=itemBy(key);if(!it||!it.crk)return false;const c=fixCost(it);if(!canPay(c))return false;S.home.gold-=c.g;const m=mats();MATK.forEach(k=>m[k]-=(c.m[k]||0));delete it.crk;save();return true}
 function upDialog(key,back){const it=itemBy(key);if(!it)return;const o=S.home,m=mats(),u=it.up||0,cap=upCap(it),c=upCost(it);
   const nx=JSON.parse(JSON.stringify(it));nx.up=u+1;applyUp(nx);
-  const rows=UPK.filter(k=>it[k]).map(k=>`<dt>${({atk:Lx('Урон'),arm:Lx('Броня'),hp:Lx('Здоровье'),blk:Lx('Блок щитом'),flee:Lx('Побег')})[k]}</dt><dd>${it[k]}${u<cap&&c&&u+1<=UPOPEN?` → <b style="color:#9fe0a0">${nx[k]}</b>`:''}</dd>`).join('');
+  const rows=UPK.filter(k=>it[k]).map(k=>`<dt>${({atk:Lx('Урон'),arm:Lx('Броня'),hp:Lx('Здоровье'),blk:Lx('Блок щитом'),flee:Lx('Побег')})[k]}</dt><dd>${Math.round(it[k]*crkK(it))}${u<cap&&c&&u+1<=UPOPEN?` → <b style="color:#9fe0a0">${Math.round(nx[k]*crkK(it))}</b>`:''}</dd>`).join('');
   let st='',btn=[];
   if(u>=cap)st=Lt`<p class="hint" style="text-align:center">Предел для ${RAR[it.r||0].n.replace(Lx('ое'),Lx('ой'))} вещи: +${cap}. Сильнее эту вещь не сделать.</p>`;
   else if(u+1>UPOPEN)st=Lt`<p class="hint" style="text-align:center">Ступень +${u+1} требует руды. Она появится вместе с горным делом.</p>`;
@@ -1941,6 +1943,7 @@ function renderHome(){
   const doll=()=>`<div class="doll"><div class="dc">${['helmet','armor','boots'].map(k=>slotEl(k)).join('')}</div><div class="dmid"><canvas class="nichecv"></canvas></div><div class="dc">${['weapon','shield'].map(k=>slotEl(k)).join('')}</div></div>`
     +`<div class="dstats"><span>${I('sword')}<b>${atkMin()}–${atkMax()}</b><small>${Lx('урон')}</small></span><span>${I('shield')}<b>${armorPts()}</b><small>${Lx('броня')}</small></span><span>${I('heart')}<b>${maxHp()}</b><small>${Lx('здоровье')}</small></span></div>`
     +(gsum('blk')||gsum('flee')?`<p class="hint" style="text-align:center;margin:-4px 0 8px">${[gsum('blk')?Lt`блок ${gsum('blk')}%`:'',gsum('flee')?Lt`побег +${gsum('flee')}%`:''].filter(Boolean).join(' · ')}</p>`:'');
+  const crkHint=()=>{const n=SLOTS.filter(([k])=>h[k]&&h[k].crk).length;return n?'<p class="hint" style="color:#ff8f80;margin:0 0 8px">'+Lt`Надломлено на герое: ${n} — эти вещи слабее на 30%.`+` <button data-tab="smith" style="min-height:32px;padding:2px 10px">${Lx('В кузницу')}</button></p>`:''};
   const sgrid=()=>`<div class="sgrid" id="prepSt">${Array.from({length:Math.max(stashCap(),o.stash.length)},(_,i)=>{const it=o.stash[i];return it?`<div class="sc">${ic(it,'s:'+i)}${better(it,h[slotOf(it.type)])?'<i class="upb">▲</i>':''}</div>`:'<div class="sc"></div>'}).join('')}</div>`;
   let html='';
   if(tab==='hub'){
@@ -1962,7 +1965,7 @@ function renderHome(){
     <h2>Снаряжение</h2><p class="hint" style="margin-bottom:4px">${Lx('Товар обновляется после каждой вылазки и зависит от твоего рекорда глубины. Лучшие вещи — только в подземелье.')}</p>${mStock().length?mStock().map((it,i)=>Lt`<div class="row">${ic(it,'m:'+i)}<div><b style="color:${RAR[it.r||0].c}">${itemName(it)}</b>${better(it,h[slotOf(it.type)])?Lx(' <span class="up" title="лучше надетого">▲</span>'):''}<small>${itemTxt(it)}</small></div><button data-mbuy="${i}"${o.gold<buyVal(it)?' disabled':' class="can"'}>Купить · ${buyVal(it)}</button></div>`).join(''):Lx('<div class="empty">Всё раскуплено. Загляни после следующей вылазки.</div>')}
     <h2>Скупка</h2>${o.stash.length?o.stash.map((it,i)=>Lt`<div class="row">${ic(it,'s:'+i)}<div><b>${itemName(it)}</b><small>${itemTxt(it)}</small></div><button data-sell="${i}">Продать · ${itemVal(it)}</button></div>`).join(''):Lx('<div class="empty">Продавать нечего: склад пуст.</div>')}`;
   }else if(tab==='gear'){
-    html=back(Lx('Арсенал'))+doll()+noWpnHint()
+    html=back(Lx('Арсенал'))+doll()+noWpnHint()+crkHint()
     +(o.stash.some(it=>better(it,h[slotOf(it.type)]))?Lx('<button class="main" data-auto="1" style="width:100%;margin:4px 0 4px">Экипировать лучшее со склада</button>'):'')
     +Lt`<h2 class="ctr">Склад: ${o.stash.length} / ${stashCap()}</h2>`+sgrid()
     +Lx('<p class="hint" style="text-align:center;margin-top:8px">Нажми на вещь, чтобы рассмотреть её, надеть, продать или разобрать. Вещь можно перетащить на героя, а надетую — обратно на склад.</p>');
@@ -1985,7 +1988,7 @@ function renderHome(){
   }else if(tab==='prep'){
     const ps=([k,t,n,empty])=>`<div class="pslot" data-slot="${k}">${h[k]?ic(h[k],'h:'+k):`<span class="ic slot0">${I({weapon:'sword',shield:'shield',helmet:'helm',armor:'armor',boots:'boot'}[k])}</span>`}<span>${k==='shield'&&isDag(h.weapon)?Lx('Левая рука'):n}</span>${h[k]?`<button class="x" data-unequip="${k}">${Lx('снять')}</button>`:''}</div>`;
     html=back(Lx('Сборы'))+doll()
-    +noWpnHint()
+    +noWpnHint()+crkHint()
     +Lt`<div class="take"><span>С собой:</span><span>еда <b>${o.food?1:0}</b></span><span>зелья <b>${Math.min(potMax(),o.potions)}</b></span><span>отмычки <b>${Math.min(5,o.picks||0)}</b></span><span>масло <b>${Math.min(2,o.oil||0)}</b></span></div>`
     +`<p class="hint" style="margin:-4px 0 8px">${o.food?Lx('Сытым пойдёшь с полным здоровьем.'):Lx('Еды нет — пойдёшь с половиной здоровья.')} ${Lx('Перетащи вещь со склада на героя. Нажми на вещь, чтобы рассмотреть её.')}</p>`
     +(o.stash.some(it=>better(it,h[slotOf(it.type)]))?Lx('<button data-auto="1" style="width:100%;margin:0 0 6px">Надеть лучшее со склада</button>'):'')
@@ -2311,15 +2314,18 @@ function perkDialog(){
 function setBlock(it){const sf=setOf(it);if(sf===null)return '';const st=SETS[sf],c=setCnt(sf);
   return Lt`<div class="setb"><div class="seth">Сет «${st.n}» · надето ${c} из 5</div>${st.b.map(([n,,t])=>Lt`<div class="${c>=n?'on':''}">${n} вещи: ${t}</div>`).join('')}</div>`}
 function setsActive(){return Object.keys(SETS).map(Number).map(sf=>[sf,setCnt(sf)]).filter(([,c])=>c>=2).map(([sf,c])=>Lt`<dt>Сет</dt><dd>«${SETS[sf].n}» ${c}/5: ${SETS[sf].b.filter(([n])=>c>=n).map(x=>x[2]).join('; ')}</dd>`).join('')}
+// надломленная вещь: пояснение в карточке (красным — действующие числа, зачёркнуто — целые)
+const crkNote=it=>it.crk?'<p style="color:#ff7a70;text-align:center">'+Lx('Надломлено: все свойства слабее на 30%. Красным — сколько действует сейчас, зачёркнуто — у целой вещи. Кузнец починит.')+'</p>':'';
 function itemCard(key,back){
   const it=itemBy(key);if(!it)return;const h=H_(),worn=key[0]==='h',sl=worn?key.slice(2):slotOf(it.type),cur=worn?null:h[sl],two=!worn&&canOff(it); // two — кинжал: можно в правую или левую руку
   const ST=[[Lx('Урон'),'atk',''],[Lx('Броня'),'arm',''],[Lx('Здоровье'),'hp',''],[Lx('Блок щитом'),'blk','%'],[Lx('Побег'),'flee','%']].filter(r=>it[r[1]]||(cur&&cur[r[1]]));
-  const df=k=>{if(!cur)return '';const d=(it[k]||0)-(cur[k]||0);return d?` <span style="color:${d>0?'#9fe0a0':'#ff7a70'}">(${d>0?'+':''}${d})</span>`:''};
+  const ev=(x,k)=>Math.round((x[k]||0)*crkK(x)); // надломленная вещь: свойства ×0,7 — показываем то, что действует
+  const df=k=>{if(!cur)return '';const d=ev(it,k)-ev(cur,k);return d?` <span style="color:${d>0?'#9fe0a0':'#ff7a70'}">(${d>0?'+':''}${d})</span>`:''};
   const r=RAR[it.r||0],slotName=SLOTS.find(x=>x[0]===slotOf(it.type))[2];
   const body=Lt`<canvas class="ic" id="icb" width="192" height="192" style="width:96px;height:96px;margin:0 auto 10px;border-color:${r.c};box-shadow:0 0 18px ${r.c}55"></canvas>
   <p style="text-align:center;margin-bottom:10px"><span style="color:${r.c}">${r.n}</span>${setOf(it)?Lt` · <span style="color:${SETS[it.sf].c}">сет</span>`:''} · ${slotName.toLowerCase()}${it.r>=2?' · '+baseName(it).toLowerCase():''}</p>${it.r===3?`<p class="lore">${UL[it.type][it.v||0]}</p>`:it.r===2&&it.lore!==undefined?`<p class="lore">${EL[it.lore]}</p>`:''}
-  <dl class="sheet">${ST.map(([n,k,u])=>`<dt>${n}</dt><dd>${it[k]?(k==='atk'||k==='hp'||k==='flee'?'+':'')+it[k]+u:'—'}${df(k)}</dd>`).join('')}${it.type==='w'||it.type==='s'?(()=>{const mk=it.type==='s'?'shield':WK[it.v||0],d=MAST.find(x=>x[0]===mk);return Lt`<dt>Владение</dt><dd>${d[1]}: уровень ${mLvl(mk)} из 30</dd>`+(isTH(it)?Lx('<dt>Хват</dt><dd>двуручное: щит не надеть, урон выше</dd>'):'')})():''}${key[0]==='m'?Lt`<dt>Цена покупки</dt><dd>${buyVal(it)} золота</dd>`:priceRow(it)}</dl>
-  ${setBlock(it)}${cur?Lt`<p>Сейчас надето: ${itemName(cur)}. В скобках — разница с ним.</p>`+(two?`<p>${Lx('В левой руке')}: ${h.shield?itemName(h.shield):Lx('пусто')}</p>`:''):worn?Lx('<p>Надето на герое.</p>'):''}<p style="font-size:12px;opacity:.6;margin:0 0 10px">Метка вещи: #${it.id||'—'}</p>`;
+  <dl class="sheet">${ST.map(([n,k,u])=>`<dt>${n}</dt><dd>${it[k]?(it.crk?'<b style="color:#ff7a70">':'')+(k==='atk'||k==='hp'||k==='flee'?'+':'')+ev(it,k)+u+(it.crk?`</b> <s style="opacity:.55">${it[k]}${u}</s>`:''):'—'}${df(k)}</dd>`).join('')}${it.type==='w'||it.type==='s'?(()=>{const mk=it.type==='s'?'shield':WK[it.v||0],d=MAST.find(x=>x[0]===mk);return Lt`<dt>Владение</dt><dd>${d[1]}: уровень ${mLvl(mk)} из 30</dd>`+(isTH(it)?Lx('<dt>Хват</dt><dd>двуручное: щит не надеть, урон выше</dd>'):'')})():''}${key[0]==='m'?Lt`<dt>Цена покупки</dt><dd>${buyVal(it)} золота</dd>`:priceRow(it)}</dl>
+  ${crkNote(it)+setBlock(it)}${cur?Lt`<p>Сейчас надето: ${itemName(cur)}. В скобках — разница с ним.</p>`+(two?`<p>${Lx('В левой руке')}: ${h.shield?itemName(h.shield):Lx('пусто')}</p>`:''):worn?Lx('<p>Надето на герое.</p>'):''}<p style="font-size:12px;opacity:.6;margin:0 0 10px">Метка вещи: #${it.id||'—'}</p>`;
   const btn=[];
   // кинжал: главная (первая) кнопка — свободная левая рука; если левая занята — правая. Чтобы не надеть дважды в ту же руку
   const hands=f=>h.shield?[[Lx('В правую руку'),f()],[Lx('В левую руку'),f('shield')]]:[[Lx('В левую руку'),f('shield')],[Lx('В правую руку'),f()]];

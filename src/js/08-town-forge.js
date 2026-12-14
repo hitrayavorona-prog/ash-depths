@@ -87,7 +87,7 @@ const fixCost=it=>{const w=Object.assign({},it);delete w.crk;return{g:Math.max(5
 function fixItem(key){const it=itemBy(key);if(!it||!it.crk)return false;const c=fixCost(it);if(!canPay(c))return false;S.home.gold-=c.g;const m=mats();MATK.forEach(k=>m[k]-=(c.m[k]||0));delete it.crk;save();return true}
 function upDialog(key,back){const it=itemBy(key);if(!it)return;const o=S.home,m=mats(),u=it.up||0,cap=upCap(it),c=upCost(it);
   const nx=JSON.parse(JSON.stringify(it));nx.up=u+1;applyUp(nx);
-  const rows=UPK.filter(k=>it[k]).map(k=>`<dt>${({atk:Lx('Урон'),arm:Lx('Броня'),hp:Lx('Здоровье'),blk:Lx('Блок щитом'),flee:Lx('Побег')})[k]}</dt><dd>${it[k]}${u<cap&&c&&u+1<=UPOPEN?` → <b style="color:#9fe0a0">${nx[k]}</b>`:''}</dd>`).join('');
+  const rows=UPK.filter(k=>it[k]).map(k=>`<dt>${({atk:Lx('Урон'),arm:Lx('Броня'),hp:Lx('Здоровье'),blk:Lx('Блок щитом'),flee:Lx('Побег')})[k]}</dt><dd>${Math.round(it[k]*crkK(it))}${u<cap&&c&&u+1<=UPOPEN?` → <b style="color:#9fe0a0">${Math.round(nx[k]*crkK(it))}</b>`:''}</dd>`).join('');
   let st='',btn=[];
   if(u>=cap)st=Lt`<p class="hint" style="text-align:center">Предел для ${RAR[it.r||0].n.replace(Lx('ое'),Lx('ой'))} вещи: +${cap}. Сильнее эту вещь не сделать.</p>`;
   else if(u+1>UPOPEN)st=Lt`<p class="hint" style="text-align:center">Ступень +${u+1} требует руды. Она появится вместе с горным делом.</p>`;
