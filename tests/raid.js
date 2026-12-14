@@ -797,6 +797,20 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       await new Promise(f=>setTimeout(f,1600));out.hit=M.map((m,i)=>m.hp<h0[i]);out.cd=A.S().tcd.pierce>Date.now();Math.random=R0;return out});
     ok(r.now===false&&r.q&&r.hit.every(Boolean)&&r.cd,'приём сразу после удара: кнопка ждёт и сама стреляет, когда лук готов — пронзает всех троих вплотную',JSON.stringify(r));await done(p,'приём-в-очереди')}
 
+  // 30ah. Посох, доводка: «Стужа» — осколок льда и замедление уже начатого удара; «Огненный шар» — полёт, взрыв по соседям, выжженный пол; «Выплеск» — луч по числу зарядов
+  {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const A=__ash,out={};newRun();const S=A.S(),h=S.hero,o=S.home,[W,H]=A.WH();o.mf=1;
+      wear(o.stash.splice(o.stash.findIndex(x=>x.type==='w'&&x.v===4),1)[0],x=>o.stash.push(x));h.mx={staff:A.mxTot(30)};startRaid();S.dun='crypt';A.enterFloor(1);['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);
+      const room=()=>{for(let i=0;i<W*H;i++){S.t[i]=(i%W===0||i%W===W-1||i<W||i>=W*(H-1))?1:0;S.obj[i]=null;S.seen[i]=2}S.px=8;S.py=8;S.hx=8.5;S.hy=8.5;S.torch=100;S.chasers=[];S.ret=[];S.tcd={};S.ex=S.ey=S.ox=S.oy=-5;h.chg=8};
+      const mon=(n,x)=>{S.obj[n]={k:'mon',m:Object.assign({id:'skel',name:'x',f:1,vs:1,hp:9999,max:9999,min:0,mx:0,def:0,xp:1,gold:1,dummy:1},x||{})};return S.obj[n]};
+      const zz=t=>new Promise(f=>setTimeout(f,t)),fx=k=>A.fx().some(f=>f.k===k),R0=Math.random;Math.random=()=>.6;
+      room();const a=mon(8*W+11,{dummy:0});a.m.at=performance.now()+1000;const t0=performance.now();out.frost=[techUse('frost'),fx('ishot'),a.m.slowT>t0+3900];out.at=Math.round(a.m.at-t0);await zz(400);out.ib=fx('iburst');
+      await zz(2000);room();const b=mon(8*W+11),c=mon(7*W+11),d=mon(8*W+12),far=mon(8*W+14);out.fb0=[techUse('fireball'),fx('fball'),b.m.hp<9999&&c.m.hp<9999&&d.m.hp<9999,far.m.hp===9999];await zz(450);out.fb=[fx('fboom'),fx('scorch')];
+      await zz(2000);room();const e=mon(8*W+11);h.chg=5;const he=e.m.hp;out.sg0=[techUse('surge'),fx('beam'),Math.floor(h.chg)];const ds=he-e.m.hp;
+      await zz(2000);room();const g=mon(8*W+11);h.chg=5;const hg=g.m.hp;mfHit(g,false);out.surge=[ds,hg-g.m.hp];Math.random=R0;return out});
+    ok(r.frost.every(Boolean)&&r.at>1900&&r.at<2100&&r.ib,'посох: «Стужа» — осколок льда, ледяной взрыв; удар, до которого оставалась 1 с, теперь через 2 с',JSON.stringify(r));
+    ok(r.fb0.every(Boolean)&&r.fb.every(Boolean),'посох: «Огненный шар» — летит, взрыв задевает соседей цели, дальнего нет, на полу выжженное пятно',JSON.stringify(r));
+    ok(r.sg0[0]&&r.sg0[1]&&r.sg0[2]===0&&r.surge[0]>r.surge[1]*3,'посох: «Выплеск» — луч, тратит все заряды, урон ×0,8 за каждый',JSON.stringify(r));await done(p,'посох-доводка')}
+
   // 30ac. Темп боя: по умолчанию «Основной» (враги бьют реже, но сильнее, замах и «?» дольше); в админке можно вернуть прежний быстрый; выбор запоминается
   {const p=await fresh({mf:1});for(let i=0;i<5;i++)await p.click('header .plogo');
     const r=await p.evaluate(()=>{const A=__ash,out={},Q=s=>document.querySelector('#adm '+s),bat={id:'bat',spd:0},sk={id:'skel'};Math.random=()=>.5;

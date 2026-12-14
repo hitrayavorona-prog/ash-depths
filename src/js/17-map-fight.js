@@ -65,7 +65,7 @@ function mfHit(o,perfect,tk){
   mfCombo=perfect?Math.min(5,mfCombo+1):0;
   // попадание видно, когда снаряд долетел: обычная стрела и заряд — 0,14 с, пронзающая — по своей скорости (tk.dl)
   const tf=now+(tk&&tk.dl!==undefined?tk.dl:shot?140:0);
-  if(shot){if(bow){S.arrows--;if(!(tk&&tk.noArw))FX.push({k:'arw',x0:S.hx,y0:S.hy,x1:x,y1:y,t0:now});if(S.arrows<=0)ammoOut(true)}else{H_().chg-=1;if(H_().chg<1)ammoOut(false);FX.push({k:'bolt',x0:S.hx,y0:S.hy,x1:x,y1:y,t0:now})}hud()}
+  if(shot){if(bow){S.arrows--;if(!(tk&&tk.noArw))FX.push({k:'arw',x0:S.hx,y0:S.hy,x1:x,y1:y,t0:now});if(S.arrows<=0)ammoOut(true)}else{H_().chg-=1;if(H_().chg<1)ammoOut(false);if(!(tk&&tk.noArw))FX.push({k:'bolt',x0:S.hx,y0:S.hy,x1:x,y1:y,t0:now})}hud()}
   const bm=shot?(bow?(elOf(o.m)===0?BOW_ARM:1):STAFF_K):rng?BOW_NEAR:isDagW()?DAG_K*(amb?surpK():1):1,lb=tk?tk.l:shot?(bow?Lx('Выстрел'):Lx('Заряд')):bow?Lx('Удар луком'):stf?Lx('Удар посохом'):Lx('Ты бьёшь');
   if((tk&&tk.pierce)||(shot&&stf))o.m.crush=1;/* магия посоха бьёт сквозь броню */const s=strike((1+.08*mfCombo)*(tk?tk.k:1)*bm,lb,o.m);
   if(shot&&bow&&!s.miss&&Math.random()<.5)o.m.arw=(o.m.arw||0)+1; // половину попавших стрел можно подобрать после победы
@@ -141,7 +141,7 @@ function mapFightTick(){
     if(!m.at){m.at=now+Math.max(PACE().first,wuMs(m)+60);                       // подошёл — короткая пауза перед первым ударом
       if(!S.home.mfTip){S.home.mfTip=1;say(Lx('Враг рядом! Жми кнопку «Удар» (или на самого врага). Лови ритм: жми, когда кнопка вспыхнет золотом, — удар сильнее. Красный «!» над врагом: сейчас ударит, можно отойти.'))}}
     if(!m.wu&&now>=m.at-wuMs(m))m.wu=now;            // замах: видно красную метку
-    if(now>=m.at){m.wu=0;m.at=now+monCd(m)*1000*(m.slowT>now?2:1);mfEnemyHit(n,o);if(F||busy())return}}
+    if(now>=m.at){m.wu=0;m.at=now+(m.slowT>now?slowStretch(monCd(m)*1000,m.slowT-now):monCd(m)*1000);mfEnemyHit(n,o);if(F||busy())return}}
   mfEng=eng;if(!eng&&now>mfNext+1500)mfCombo=0;mfHold(now);
   if(mfBuf&&now>=mfNext){const b=mfBuf;mfBuf=null;const n=mfCell(b.o);if(n>=0&&mfCan(n))mfHit(b.o,b.perfect&&eng)}
   // с луком герой идёт к цели только до выстрела: враг в дальности и на виду — стоп и выстрел

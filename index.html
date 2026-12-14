@@ -3390,7 +3390,7 @@ function mfHit(o,perfect,tk){
   mfCombo=perfect?Math.min(5,mfCombo+1):0;
   // попадание видно, когда снаряд долетел: обычная стрела и заряд — 0,14 с, пронзающая — по своей скорости (tk.dl)
   const tf=now+(tk&&tk.dl!==undefined?tk.dl:shot?140:0);
-  if(shot){if(bow){S.arrows--;if(!(tk&&tk.noArw))FX.push({k:'arw',x0:S.hx,y0:S.hy,x1:x,y1:y,t0:now});if(S.arrows<=0)ammoOut(true)}else{H_().chg-=1;if(H_().chg<1)ammoOut(false);FX.push({k:'bolt',x0:S.hx,y0:S.hy,x1:x,y1:y,t0:now})}hud()}
+  if(shot){if(bow){S.arrows--;if(!(tk&&tk.noArw))FX.push({k:'arw',x0:S.hx,y0:S.hy,x1:x,y1:y,t0:now});if(S.arrows<=0)ammoOut(true)}else{H_().chg-=1;if(H_().chg<1)ammoOut(false);if(!(tk&&tk.noArw))FX.push({k:'bolt',x0:S.hx,y0:S.hy,x1:x,y1:y,t0:now})}hud()}
   const bm=shot?(bow?(elOf(o.m)===0?BOW_ARM:1):STAFF_K):rng?BOW_NEAR:isDagW()?DAG_K*(amb?surpK():1):1,lb=tk?tk.l:shot?(bow?Lx('Выстрел'):Lx('Заряд')):bow?Lx('Удар луком'):stf?Lx('Удар посохом'):Lx('Ты бьёшь');
   if((tk&&tk.pierce)||(shot&&stf))o.m.crush=1;/* магия посоха бьёт сквозь броню */const s=strike((1+.08*mfCombo)*(tk?tk.k:1)*bm,lb,o.m);
   if(shot&&bow&&!s.miss&&Math.random()<.5)o.m.arw=(o.m.arw||0)+1; // половину попавших стрел можно подобрать после победы
@@ -3466,7 +3466,7 @@ function mapFightTick(){
     if(!m.at){m.at=now+Math.max(PACE().first,wuMs(m)+60);                       // подошёл — короткая пауза перед первым ударом
       if(!S.home.mfTip){S.home.mfTip=1;say(Lx('Враг рядом! Жми кнопку «Удар» (или на самого врага). Лови ритм: жми, когда кнопка вспыхнет золотом, — удар сильнее. Красный «!» над врагом: сейчас ударит, можно отойти.'))}}
     if(!m.wu&&now>=m.at-wuMs(m))m.wu=now;            // замах: видно красную метку
-    if(now>=m.at){m.wu=0;m.at=now+monCd(m)*1000*(m.slowT>now?2:1);mfEnemyHit(n,o);if(F||busy())return}}
+    if(now>=m.at){m.wu=0;m.at=now+(m.slowT>now?slowStretch(monCd(m)*1000,m.slowT-now):monCd(m)*1000);mfEnemyHit(n,o);if(F||busy())return}}
   mfEng=eng;if(!eng&&now>mfNext+1500)mfCombo=0;mfHold(now);
   if(mfBuf&&now>=mfNext){const b=mfBuf;mfBuf=null;const n=mfCell(b.o);if(n>=0&&mfCan(n))mfHit(b.o,b.perfect&&eng)}
   // с луком герой идёт к цели только до выстрела: враг в дальности и на виду — стоп и выстрел
@@ -3688,6 +3688,11 @@ function stunMs(m,att){const cd=monCd(m)*1000,big=att>=1.5;let ms=Math.min(big?4
 function stunHit(n,o,att,quiet){const m=o.m,now=performance.now();let ms=stunMs(m,att);const rep=m.drT>now?(m.drN||0)+1:0;
   if(rep>=2){if(!quiet)FX.push({k:'mtxt',o,t:Lx('устоял'),col:'#c8d8f0',t0:now+120,up:.35});return 0}
   if(rep===1)ms=Math.round(ms*.5);m.drN=rep;stunMon(n,o,ms,quiet?0:undefined);m.drT=m.stunT+6000;return ms}
+// полёт снаряда посоха: 14 клеток в секунду, не меньше 0,09 с
+function flyMs(x,y){return Math.max(90,Math.hypot(x-S.hx,y-S.hy)/14*1000)}
+// замедление: время врага течёт вдвое медленнее, пока действует, — и для уже начатого удара. r — сколько осталось до удара, L — сколько ещё длится замедление
+const slowStretch=(r,L)=>r*2<=L?r*2:L+(r-L/2);
+function slowMon(m,ms){const now=performance.now(),was=m.slowT>now;m.slowT=now+ms;if(!was&&m.at&&m.at>now)m.at=now+slowStretch(m.at-now,ms)}
 // часы удара врага стоят, пока он оглушён; после — полный замах, без внезапного удара
 function stunMon(n,o,ms,lb){const now=performance.now();const left=o.m.at&&o.m.at>now&&!(o.m.stunT>now)?o.m.at-now:0;o.m.stunT=now+ms;o.m.wu=0;if(o.m.at)o.m.at=Math.max(o.m.stunT+left,o.m.stunT+wuMs(o.m)+100);const c=CH().find(c=>c.n===n);if(c)c.w=Math.max(c.w||0,ms/1000);
   if(lb!==0)FX.push({k:'mtxt',o,t:lb||Lx('оглушён'),col:'#ffe066',t0:now+120,up:.35})}
@@ -3711,11 +3716,16 @@ function techUse(id){const t=TECH.find(x=>x.id===id);if(!t||!inRaid()||!MF()||bu
   else if(id==='lunge'){if(lungeTo>=0){const fx=S.px,fy=S.py;stopMove();tpath=null;S.px=lungeTo%W;S.py=(lungeTo/W)|0;S.hx=S.px+.5;S.hy=S.py+.5;reveal(S.px,S.py);fxJump(fx,fy,150,.08);fxDust(fx+.5,fy+.85,7)}
     const[x1,y1]=monPos(n);FX.push({k:'thr',x0:S.hx,y0:S.hy,x1,y1,t0:now+(lungeTo>=0?120:0)});
     mfHit(o,false,{k:1.8,l:t.n,dl:lungeTo>=0?120:0,after:(q,s)=>{const c=mfCell(q);if(!s.miss&&c>=0&&q.m.hp>0&&!q.m.boss)setTimeout(()=>{const c2=mfCellM(q.m);if(c2>=0&&inRaid())knockMon(c2,q)},lungeTo>=0?150:40)}})}
-  else if(id==='frost')mfHit(o,false,{k:1,l:t.n,shot:1,after:(q,s)=>{if(s.miss||q.m.hp<=0)return;q.m.slowT=now+4000;FX.push({k:'mtxt',o:q,t:Lx('замедлен'),col:'#9fe0ff',t0:now+120,up:.35})}});
+  else if(id==='frost'){mfHero();const[x,y]=monPos(n),fl=flyMs(x,y);FX.push({k:'ishot',x0:S.hx,y0:S.hy,x1:x,y1:y,t0:now,dur:fl});
+    mfHit(o,false,{k:1,l:t.n,shot:1,noArw:1,dl:fl,after:(q,s)=>{if(s.miss||q.m.hp<=0)return;slowMon(q.m,4000);setTimeout(()=>{if(inRaid())FX.push({k:'iburst',x,y,t0:performance.now()})},fl);
+      FX.push({k:'mtxt',o:q,t:Lx('замедлен'),col:'#9fe0ff',t0:now+fl+80,up:.35})}})}
   else if(id==='fireball'){const c0=n,side=[];for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const X=c0%W+dx,Y=((c0/W)|0)+dy,q=Y*W+X;if((dx||dy)&&X>=0&&Y>=0&&X<W&&Y<H&&S.obj[q]&&S.obj[q].k==='mon')side.push(q)}
-    const[bx,by]=monPos(c0);if(mfHit(o,false,{k:1,l:t.n,shot:1})){H_().chg=Math.max(0,H_().chg-1);FX.push({k:'boom',x:bx,y:by,t0:now+120});
-      for(const i of side){const q=S.obj[i];const s=techSide(i,1,t.n);if(!s)continue;if(q.m.hp<=0){mfWin(i);continue}mfAggro(i)}}}
-  else if(id==='surge'){const c=Math.floor(H_().chg);if(mfHit(o,false,{k:.8*c,l:t.n,shot:1})){H_().chg=Math.max(0,H_().chg-(c-1));techSay(Lt`выплеск ×${c}`,'#c79dff')}}
+    mfHero();const[bx,by]=monPos(c0),fl=flyMs(bx,by)*1.4;FX.push({k:'fball',x0:S.hx,y0:S.hy,x1:bx,y1:by,t0:now,dur:fl});
+    if(mfHit(o,false,{k:1,l:t.n,shot:1,noArw:1,dl:fl})){H_().chg=Math.max(0,H_().chg-1);
+      setTimeout(()=>{if(!inRaid())return;const t2=performance.now();FX.push({k:'fboom',x:bx,y:by,t0:t2,E:fxEmbers(16)},{k:'scorch',x:bx,y:by+.32,t0:t2},{k:'shk',a:.75,t0:t2});if(!RM)mfStop=Math.max(mfStop,t2+80);try{navigator.vibrate&&navigator.vibrate([20,20,50])}catch(e){}},fl);
+      for(const i of side){const q=S.obj[i];const s=techSide(i,1,t.n,fl+40);if(!s)continue;if(q.m.hp<=0){mfWin(i);continue}mfAggro(i)}}}
+  else if(id==='surge'){const c=Math.floor(H_().chg);mfHero();const[x,y]=monPos(n);
+    if(mfHit(o,false,{k:.8*c,l:t.n,shot:1,noArw:1,dl:70})){H_().chg=Math.max(0,H_().chg-(c-1));techSay(Lt`выплеск ×${c}`,'#c79dff');FX.push({k:'beam',x0:S.hx,y0:S.hy,x1:x,y1:y,t0:now,w:c},{k:'shk',a:Math.min(1,.3+.12*c),t0:now+70});if(!RM)mfStop=Math.max(mfStop,now+70+30*c)}}
   else if(id==='leap'){const q=leapCell(n);mfHit(o,false,{k:1,l:t.n,shot:1,dl:60,after:(m,s)=>{const c=mfCell(m);if(!s.miss&&c>=0&&m.m.hp>0&&!m.m.boss)stunMon(c,m,1000,Lx('сбит с ног'))}});
     if(q>=0&&H_().hp>0&&inRaid()){const fx=S.px,fy=S.py;stopMove();tpath=null;S.px=q%W;S.py=(q/W)|0;S.hx=S.px+.5;S.hy=S.py+.5;reveal(S.px,S.py);
       fxJump(fx,fy,Math.hypot(S.px-fx,S.py-fy)>1.5?420:320,.6);fxDust(fx+.5,fy+.85,9);setTimeout(()=>{if(inRaid())fxDust(S.hx,S.hy+.35,10)},Math.hypot(S.px-fx,S.py-fy)>1.5?400:300)}
@@ -3836,6 +3846,8 @@ function tkPeek(){let n=mfCellM(mfTgt);if(!(n>=0&&mfNear(n)))n=mfNearest(false);
 let execM=null,execT=0;const execOpen=()=>{const t=TECH.find(x=>x.id==='exec');return !!(t&&inRaid()&&techOpen(t))};
 function execMark(now){if(now-execT>120){execT=now;execM=null;if(execOpen()&&techCd('exec')<=0){const n=tkPeek();if(n>=0&&S.obj[n].m.hp<S.obj[n].m.max/3)execM=S.obj[n].m}}return execM}
 const SKULL=['.kkk.','kwwwk','kwkwk','kwwwk','.kwk.'];
+// искры взрыва: летят во все стороны и падают
+function fxEmbers(n){const E=[];for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,sp=.8+Math.random()*1.6;E.push({vx:Math.cos(a)*sp,vy:Math.sin(a)*sp*.7-.6,c:['#fff4c0','#ffd040','#ff8a20','#e04010'][i%4]})}return E}
 // пол под ногами: трещины (crater) и ударная волна (qwave). Рисуется до тумана, под врагами в погоне
 function fxFloor(ox,oy,now){const u=PXU();
   for(const f of FX){const p=(now-f.t0)/1000;if(p<0)continue;
@@ -3849,6 +3861,10 @@ function fxFloor(ox,oy,now){const u=PXU();
         ctx.globalAlpha=a;pxLineQ(ctx,xa,ya,xb,yb,'#050302',u,j===1?2:1);
         if(p<.4){ctx.globalAlpha=(1-p/.4);pxLineQ(ctx,xa,ya,xb,yb,j===1?'#fff0b0':'#ff9a30',u)}}
       ctx.restore()}
+    if(f.k==='scorch'&&p<2.2){const X=ox+f.x*CS,Y=oy+f.y*CS,a=p<1.4?1:1-(p-1.4)/.8;ctx.save();ctx.globalAlpha=.55*a;ctx.fillStyle='#120804';ctx.beginPath();ctx.ellipse(fxQ(X,u),fxQ(Y,u),CS*.42,CS*.16,0,0,7);ctx.fill();
+      ctx.globalAlpha=.35*a;ctx.fillStyle='#2a140a';ctx.beginPath();ctx.ellipse(fxQ(X,u),fxQ(Y,u),CS*.6,CS*.22,0,0,7);ctx.fill();
+      // тлеющие угольки
+      for(let i=0;i<7;i++){const an=i*2.4,r=CS*(.1+.07*(i%4)),gl=.5+.5*Math.sin(now/(120+i*20)+i);ctx.globalAlpha=a*gl*(p<1.6?1:.5);pxDotQ(ctx,X+Math.cos(an)*r*1.6,Y+Math.sin(an)*r*.55,i%2?'#ff8a20':'#ffd040',u)}ctx.restore()}
     if(f.k==='qwave'&&p<.55){const X=ox+f.x*CS,Y=oy+f.y*CS;ctx.save();
       for(const[lag,col,sz]of[[0,'#ffd23a',2],[.08,'#c89048',1],[.16,'#7a5a3a',1]]){const q=(p-lag)/.45;if(q<0||q>1)continue;const R=CS*(.35+f.R*q),n=Math.max(24,Math.round(R/u*1.2));
         ctx.globalAlpha=(1-q)*(lag?.7:1);for(let i=0;i<n;i++){const an=i/n*Math.PI*2;pxDotQ(ctx,X+Math.cos(an)*R-u*(sz-1)/2,Y+Math.sin(an)*R*.45-u*(sz-1)/2,i%3?col:'#fff4c8',u,sz)}}
@@ -3907,6 +3923,28 @@ function fxDrawKit(ox,oy,now,HX,HY){const u=PXU();
         if(q<1){for(let i=-3;i<=3;i++)pxDotQ(ctx,X+i*u,head+Math.abs(i)*u*.5-u,Math.abs(i)<2?'#ffffff':'#c8ccd4',u)}}
       if(q>=1){for(let i=0;i<8;i++){const an=Math.PI+i/7*Math.PI,r=CS*(.15+(p-.12)*1.4);pxDotQ(ctx,X+Math.cos(an)*r,Y+CS*.3+Math.sin(an)*r*.4,i%2?'#ff5a4f':'#fff0e0',u)}}
       if(p>=.12&&p<.22&&!RM){ctx.globalAlpha=.25*(1-(p-.12)/.1);ctx.fillStyle='#a01010';ctx.fillRect(0,0,ctx.canvas.width,ctx.canvas.height)}ctx.restore()}
+    // «Стужа»: ледяной осколок с искристым следом
+    if(f.k==='ishot'){const q=(now-f.t0)/f.dur;if(q>=0&&q<1){const l=Math.hypot(f.x1-f.x0,f.y1-f.y0)||1,ux=(f.x1-f.x0)/l,uy=(f.y1-f.y0)/l,px=-uy,py=ux,X=ox+(f.x0+(f.x1-f.x0)*q)*CS,Y=oy+(f.y0+(f.y1-f.y0)*q-.15)*CS;ctx.save();
+      for(let i=1;i<=6;i++){ctx.globalAlpha=1-i/7;pxDotQ(ctx,X-ux*u*2*i+px*u*((i*7)%3-1),Y-uy*u*2*i+py*u*((i*7)%3-1),i%2?'#bfe6ff':'#7ec8ff',u)}
+      ctx.globalAlpha=1;pxDotQ(ctx,X-u,Y-u,'#7ec8ff',u,3);pxDotQ(ctx,X,Y,'#ffffff',u);pxDotQ(ctx,X+ux*u*2,Y+uy*u*2,'#eef8ff',u);pxDotQ(ctx,X+px*u*2,Y+py*u*2,'#bfe6ff',u);pxDotQ(ctx,X-px*u*2,Y-py*u*2,'#bfe6ff',u);ctx.restore()}}
+    // ледяной взрыв: льдинки разлетаются, бледная вспышка
+    if(f.k==='iburst'&&p<.5){const X=ox+f.x*CS,Y=oy+(f.y-.15)*CS,a=1-p/.5;ctx.save();ctx.globalAlpha=a;if(p<.06){ctx.fillStyle='rgba(220,245,255,.55)';ctx.fillRect(fxQ(X-CS*.45,u),fxQ(Y-CS*.45,u),fxQ(CS*.9,u),fxQ(CS*.9,u))}
+      for(let i=0;i<6;i++){const an=i/6*Math.PI*2+.4,r=CS*(.15+p*1.1);pxStamp(ctx,ICE5,{c:'#7ec8ff',w:'#eef8ff'},fxQ(X+Math.cos(an)*r-u*2.5,u),fxQ(Y+Math.sin(an)*r*.8-u*2.5,u),u)}ctx.restore()}
+    // «Огненный шар»: крупный пиксельный шар с языками пламени и дымным следом
+    if(f.k==='fball'){const q=(now-f.t0)/f.dur;if(q>=0&&q<1){const l=Math.hypot(f.x1-f.x0,f.y1-f.y0)||1,ux=(f.x1-f.x0)/l,uy=(f.y1-f.y0)/l,cx=f.x0+(f.x1-f.x0)*q,cy=f.y0+(f.y1-f.y0)*q-.15-Math.sin(q*Math.PI)*.25,X=ox+cx*CS,Y=oy+cy*CS,fl=(now/50|0)%2;ctx.save();
+      for(let i=1;i<=9;i++){const back=i*.09;if(back>q*l+.1)break;const tx=X-ux*back*CS+Math.sin(i*1.7+now/60)*u,ty=Y-uy*back*CS-i*u*.4;ctx.globalAlpha=Math.max(0,1-i/10);pxDotQ(ctx,tx,ty,i<3?'#ffd040':i<5?'#ff8a20':i<7?'#c04010':'#3a2a22',u,i<5?2:1)}
+      ctx.globalAlpha=1;pxDotQ(ctx,X-u*3,Y-u*3,'#c03010',u,6);pxDotQ(ctx,X-u*2,Y-u*2,fl?'#ff8a20':'#ff6a10',u,4);pxDotQ(ctx,X-u,Y-u,'#ffd040',u,2);pxDotQ(ctx,X-u,Y-u,'#fff8d0',u);
+      for(let i=0;i<4;i++){const an=i/4*Math.PI*2+now/90;pxDotQ(ctx,X+Math.cos(an)*u*3.5,Y+Math.sin(an)*u*3.5,i%2?'#ffd040':'#ff8a20',u)}ctx.restore()}}
+    // взрыв: кольца огня от белого к дыму, искры падают
+    if(f.k==='fboom'&&p<.7){const X=ox+f.x*CS,Y=oy+(f.y-.15)*CS;ctx.save();if(p<.07){ctx.globalAlpha=.6;ctx.fillStyle='#fff0c0';ctx.fillRect(fxQ(X-CS*.8,u),fxQ(Y-CS*.8,u),fxQ(CS*1.6,u),fxQ(CS*1.6,u))}
+      for(const[r0,col,t1]of[[.2,'#fff4c0',.18],[.45,'#ffd040',.3],[.75,'#ff8a20',.42],[1.05,'#d04010',.55],[1.3,'#4a3428',.7]]){if(p>t1)continue;const q=p/t1,R=CS*r0*(.5+q*.9),n=Math.max(10,Math.round(R/u));ctx.globalAlpha=1-q*.7;
+        for(let i=0;i<n;i++){const an=i/n*Math.PI*2+r0*3;if((i*7+((now/60)|0))%5===0)continue;pxDotQ(ctx,X+Math.cos(an)*R,Y+Math.sin(an)*R*.75,col,u,r0<.5?2:1)}}
+      for(const e of f.E){ctx.globalAlpha=Math.max(0,1-p/.7);pxDotQ(ctx,X+e.vx*p*CS,Y+(e.vy*p+1.6*p*p)*CS,e.c,u)}ctx.restore()}
+    // «Выплеск»: луч от героя к врагу, толщина — по числу зарядов; дрожит и искрит
+    if(f.k==='beam'&&p<.42){const X0=ox+f.x0*CS,Y0=oy+(f.y0-.2)*CS,X1=ox+f.x1*CS,Y1=oy+(f.y1-.15)*CS,a=p<.18?1:1-(p-.18)/.24,w=Math.min(4,1+Math.ceil(f.w/2)),l=Math.hypot(X1-X0,Y1-Y0)||1,px=-(Y1-Y0)/l,py=(X1-X0)/l,jit=RM?0:Math.sin(now/25)*u*.7;ctx.save();ctx.globalAlpha=a;
+      pxLineQ(ctx,X0+px*jit,Y0+py*jit,X1+px*jit,Y1+py*jit,'#5a2ab8',u,w+3);pxLineQ(ctx,X0,Y0,X1,Y1,'#a070f0',u,w+1);pxLineQ(ctx,X0-px*jit*.5,Y0-py*jit*.5,X1,Y1,'#e8d8ff',u,Math.max(1,w-1));
+      for(let i=0;i<8+w*2;i++){const t=((i*37)%100)/100,s=(((now/40|0)+i)%3-1)*u*(w+2);pxDotQ(ctx,X0+(X1-X0)*t+px*s,Y0+(Y1-Y0)*t+py*s,i%2?'#ffffff':'#c79dff',u)}
+      const R=u*(w+3)*(1+p);for(let i=0;i<12;i++){const an=i/12*Math.PI*2;pxDotQ(ctx,X1+Math.cos(an)*R,Y1+Math.sin(an)*R,i%2?'#e8d8ff':'#a070f0',u)}ctx.restore()}
     // название приёма: вылетает крупно, держится, тает
     if(f.k==='tban'&&p<.95){const sc=RM?1:p<.08?1.5-p/.08*.5:1,a=p>.7?(.95-p)/.25:1,X=HX,Y=HY-CS*(1.3+Math.min(p,.5)*.25);ctx.save();ctx.globalAlpha=Math.max(0,a);
       ctx.font=`900 ${Math.round(CS*.42*sc)}px "Alegreya Sans",sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';const w=ctx.measureText(f.t).width;

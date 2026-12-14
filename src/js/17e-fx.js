@@ -43,6 +43,8 @@ function tkPeek(){let n=mfCellM(mfTgt);if(!(n>=0&&mfNear(n)))n=mfNearest(false);
 let execM=null,execT=0;const execOpen=()=>{const t=TECH.find(x=>x.id==='exec');return !!(t&&inRaid()&&techOpen(t))};
 function execMark(now){if(now-execT>120){execT=now;execM=null;if(execOpen()&&techCd('exec')<=0){const n=tkPeek();if(n>=0&&S.obj[n].m.hp<S.obj[n].m.max/3)execM=S.obj[n].m}}return execM}
 const SKULL=['.kkk.','kwwwk','kwkwk','kwwwk','.kwk.'];
+// искры взрыва: летят во все стороны и падают
+function fxEmbers(n){const E=[];for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,sp=.8+Math.random()*1.6;E.push({vx:Math.cos(a)*sp,vy:Math.sin(a)*sp*.7-.6,c:['#fff4c0','#ffd040','#ff8a20','#e04010'][i%4]})}return E}
 // пол под ногами: трещины (crater) и ударная волна (qwave). Рисуется до тумана, под врагами в погоне
 function fxFloor(ox,oy,now){const u=PXU();
   for(const f of FX){const p=(now-f.t0)/1000;if(p<0)continue;
@@ -56,6 +58,10 @@ function fxFloor(ox,oy,now){const u=PXU();
         ctx.globalAlpha=a;pxLineQ(ctx,xa,ya,xb,yb,'#050302',u,j===1?2:1);
         if(p<.4){ctx.globalAlpha=(1-p/.4);pxLineQ(ctx,xa,ya,xb,yb,j===1?'#fff0b0':'#ff9a30',u)}}
       ctx.restore()}
+    if(f.k==='scorch'&&p<2.2){const X=ox+f.x*CS,Y=oy+f.y*CS,a=p<1.4?1:1-(p-1.4)/.8;ctx.save();ctx.globalAlpha=.55*a;ctx.fillStyle='#120804';ctx.beginPath();ctx.ellipse(fxQ(X,u),fxQ(Y,u),CS*.42,CS*.16,0,0,7);ctx.fill();
+      ctx.globalAlpha=.35*a;ctx.fillStyle='#2a140a';ctx.beginPath();ctx.ellipse(fxQ(X,u),fxQ(Y,u),CS*.6,CS*.22,0,0,7);ctx.fill();
+      // тлеющие угольки
+      for(let i=0;i<7;i++){const an=i*2.4,r=CS*(.1+.07*(i%4)),gl=.5+.5*Math.sin(now/(120+i*20)+i);ctx.globalAlpha=a*gl*(p<1.6?1:.5);pxDotQ(ctx,X+Math.cos(an)*r*1.6,Y+Math.sin(an)*r*.55,i%2?'#ff8a20':'#ffd040',u)}ctx.restore()}
     if(f.k==='qwave'&&p<.55){const X=ox+f.x*CS,Y=oy+f.y*CS;ctx.save();
       for(const[lag,col,sz]of[[0,'#ffd23a',2],[.08,'#c89048',1],[.16,'#7a5a3a',1]]){const q=(p-lag)/.45;if(q<0||q>1)continue;const R=CS*(.35+f.R*q),n=Math.max(24,Math.round(R/u*1.2));
         ctx.globalAlpha=(1-q)*(lag?.7:1);for(let i=0;i<n;i++){const an=i/n*Math.PI*2;pxDotQ(ctx,X+Math.cos(an)*R-u*(sz-1)/2,Y+Math.sin(an)*R*.45-u*(sz-1)/2,i%3?col:'#fff4c8',u,sz)}}
@@ -114,6 +120,28 @@ function fxDrawKit(ox,oy,now,HX,HY){const u=PXU();
         if(q<1){for(let i=-3;i<=3;i++)pxDotQ(ctx,X+i*u,head+Math.abs(i)*u*.5-u,Math.abs(i)<2?'#ffffff':'#c8ccd4',u)}}
       if(q>=1){for(let i=0;i<8;i++){const an=Math.PI+i/7*Math.PI,r=CS*(.15+(p-.12)*1.4);pxDotQ(ctx,X+Math.cos(an)*r,Y+CS*.3+Math.sin(an)*r*.4,i%2?'#ff5a4f':'#fff0e0',u)}}
       if(p>=.12&&p<.22&&!RM){ctx.globalAlpha=.25*(1-(p-.12)/.1);ctx.fillStyle='#a01010';ctx.fillRect(0,0,ctx.canvas.width,ctx.canvas.height)}ctx.restore()}
+    // «Стужа»: ледяной осколок с искристым следом
+    if(f.k==='ishot'){const q=(now-f.t0)/f.dur;if(q>=0&&q<1){const l=Math.hypot(f.x1-f.x0,f.y1-f.y0)||1,ux=(f.x1-f.x0)/l,uy=(f.y1-f.y0)/l,px=-uy,py=ux,X=ox+(f.x0+(f.x1-f.x0)*q)*CS,Y=oy+(f.y0+(f.y1-f.y0)*q-.15)*CS;ctx.save();
+      for(let i=1;i<=6;i++){ctx.globalAlpha=1-i/7;pxDotQ(ctx,X-ux*u*2*i+px*u*((i*7)%3-1),Y-uy*u*2*i+py*u*((i*7)%3-1),i%2?'#bfe6ff':'#7ec8ff',u)}
+      ctx.globalAlpha=1;pxDotQ(ctx,X-u,Y-u,'#7ec8ff',u,3);pxDotQ(ctx,X,Y,'#ffffff',u);pxDotQ(ctx,X+ux*u*2,Y+uy*u*2,'#eef8ff',u);pxDotQ(ctx,X+px*u*2,Y+py*u*2,'#bfe6ff',u);pxDotQ(ctx,X-px*u*2,Y-py*u*2,'#bfe6ff',u);ctx.restore()}}
+    // ледяной взрыв: льдинки разлетаются, бледная вспышка
+    if(f.k==='iburst'&&p<.5){const X=ox+f.x*CS,Y=oy+(f.y-.15)*CS,a=1-p/.5;ctx.save();ctx.globalAlpha=a;if(p<.06){ctx.fillStyle='rgba(220,245,255,.55)';ctx.fillRect(fxQ(X-CS*.45,u),fxQ(Y-CS*.45,u),fxQ(CS*.9,u),fxQ(CS*.9,u))}
+      for(let i=0;i<6;i++){const an=i/6*Math.PI*2+.4,r=CS*(.15+p*1.1);pxStamp(ctx,ICE5,{c:'#7ec8ff',w:'#eef8ff'},fxQ(X+Math.cos(an)*r-u*2.5,u),fxQ(Y+Math.sin(an)*r*.8-u*2.5,u),u)}ctx.restore()}
+    // «Огненный шар»: крупный пиксельный шар с языками пламени и дымным следом
+    if(f.k==='fball'){const q=(now-f.t0)/f.dur;if(q>=0&&q<1){const l=Math.hypot(f.x1-f.x0,f.y1-f.y0)||1,ux=(f.x1-f.x0)/l,uy=(f.y1-f.y0)/l,cx=f.x0+(f.x1-f.x0)*q,cy=f.y0+(f.y1-f.y0)*q-.15-Math.sin(q*Math.PI)*.25,X=ox+cx*CS,Y=oy+cy*CS,fl=(now/50|0)%2;ctx.save();
+      for(let i=1;i<=9;i++){const back=i*.09;if(back>q*l+.1)break;const tx=X-ux*back*CS+Math.sin(i*1.7+now/60)*u,ty=Y-uy*back*CS-i*u*.4;ctx.globalAlpha=Math.max(0,1-i/10);pxDotQ(ctx,tx,ty,i<3?'#ffd040':i<5?'#ff8a20':i<7?'#c04010':'#3a2a22',u,i<5?2:1)}
+      ctx.globalAlpha=1;pxDotQ(ctx,X-u*3,Y-u*3,'#c03010',u,6);pxDotQ(ctx,X-u*2,Y-u*2,fl?'#ff8a20':'#ff6a10',u,4);pxDotQ(ctx,X-u,Y-u,'#ffd040',u,2);pxDotQ(ctx,X-u,Y-u,'#fff8d0',u);
+      for(let i=0;i<4;i++){const an=i/4*Math.PI*2+now/90;pxDotQ(ctx,X+Math.cos(an)*u*3.5,Y+Math.sin(an)*u*3.5,i%2?'#ffd040':'#ff8a20',u)}ctx.restore()}}
+    // взрыв: кольца огня от белого к дыму, искры падают
+    if(f.k==='fboom'&&p<.7){const X=ox+f.x*CS,Y=oy+(f.y-.15)*CS;ctx.save();if(p<.07){ctx.globalAlpha=.6;ctx.fillStyle='#fff0c0';ctx.fillRect(fxQ(X-CS*.8,u),fxQ(Y-CS*.8,u),fxQ(CS*1.6,u),fxQ(CS*1.6,u))}
+      for(const[r0,col,t1]of[[.2,'#fff4c0',.18],[.45,'#ffd040',.3],[.75,'#ff8a20',.42],[1.05,'#d04010',.55],[1.3,'#4a3428',.7]]){if(p>t1)continue;const q=p/t1,R=CS*r0*(.5+q*.9),n=Math.max(10,Math.round(R/u));ctx.globalAlpha=1-q*.7;
+        for(let i=0;i<n;i++){const an=i/n*Math.PI*2+r0*3;if((i*7+((now/60)|0))%5===0)continue;pxDotQ(ctx,X+Math.cos(an)*R,Y+Math.sin(an)*R*.75,col,u,r0<.5?2:1)}}
+      for(const e of f.E){ctx.globalAlpha=Math.max(0,1-p/.7);pxDotQ(ctx,X+e.vx*p*CS,Y+(e.vy*p+1.6*p*p)*CS,e.c,u)}ctx.restore()}
+    // «Выплеск»: луч от героя к врагу, толщина — по числу зарядов; дрожит и искрит
+    if(f.k==='beam'&&p<.42){const X0=ox+f.x0*CS,Y0=oy+(f.y0-.2)*CS,X1=ox+f.x1*CS,Y1=oy+(f.y1-.15)*CS,a=p<.18?1:1-(p-.18)/.24,w=Math.min(4,1+Math.ceil(f.w/2)),l=Math.hypot(X1-X0,Y1-Y0)||1,px=-(Y1-Y0)/l,py=(X1-X0)/l,jit=RM?0:Math.sin(now/25)*u*.7;ctx.save();ctx.globalAlpha=a;
+      pxLineQ(ctx,X0+px*jit,Y0+py*jit,X1+px*jit,Y1+py*jit,'#5a2ab8',u,w+3);pxLineQ(ctx,X0,Y0,X1,Y1,'#a070f0',u,w+1);pxLineQ(ctx,X0-px*jit*.5,Y0-py*jit*.5,X1,Y1,'#e8d8ff',u,Math.max(1,w-1));
+      for(let i=0;i<8+w*2;i++){const t=((i*37)%100)/100,s=(((now/40|0)+i)%3-1)*u*(w+2);pxDotQ(ctx,X0+(X1-X0)*t+px*s,Y0+(Y1-Y0)*t+py*s,i%2?'#ffffff':'#c79dff',u)}
+      const R=u*(w+3)*(1+p);for(let i=0;i<12;i++){const an=i/12*Math.PI*2;pxDotQ(ctx,X1+Math.cos(an)*R,Y1+Math.sin(an)*R,i%2?'#e8d8ff':'#a070f0',u)}ctx.restore()}
     // название приёма: вылетает крупно, держится, тает
     if(f.k==='tban'&&p<.95){const sc=RM?1:p<.08?1.5-p/.08*.5:1,a=p>.7?(.95-p)/.25:1,X=HX,Y=HY-CS*(1.3+Math.min(p,.5)*.25);ctx.save();ctx.globalAlpha=Math.max(0,a);
       ctx.font=`900 ${Math.round(CS*.42*sc)}px "Alegreya Sans",sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';const w=ctx.measureText(f.t).width;
