@@ -51,6 +51,8 @@ function kbOff(m){const now=performance.now();for(const f of FX)if(f.k==='kslide
 function fxBlock(n,col,big){mfHero();const[x,y]=monPos(n),dx=x-S.hx,dy=y-S.hy,dl=Math.hypot(dx,dy)||1,now=performance.now();
   FX.push({k:'clang',x:S.hx+dx/dl*.45,y:S.hy+dy/dl*.45,t0:now,col,sm:!big});if(big)FX.push({k:'shk',a:.3,t0:now})}
 const SHLD=['.kkkkk.','kbbwbbk','kbwwwbk','kbbwbbk','.kbbbk.','..kbk..','...k...'];
+// дымка тени (кинжалы): клубы тёмно-фиолетового дыма
+function fxPuff(n){const P=[];for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,sp=.3+Math.random()*.7;P.push({vx:Math.cos(a)*sp,vy:Math.sin(a)*sp*.6-.35,c:['#2a1a3a','#4a2a6a','#8a6ab8','#1a1024'][i%4],s:Math.random()<.4?2:1})}return P}
 // пол под ногами: трещины (crater) и ударная волна (qwave). Рисуется до тумана, под врагами в погоне
 function fxFloor(ox,oy,now){const u=PXU();
   for(const f of FX){const p=(now-f.t0)/1000;if(p<0)continue;
@@ -152,6 +154,12 @@ function fxDrawKit(ox,oy,now,HX,HY){const u=PXU();
     if(f.k==='sbash'&&p<.35){const X=ox+f.x*CS,Y=oy+(f.y-.15)*CS,a=1-p/.35,us=Math.max(2,Math.round(u*1.3));ctx.save();ctx.globalAlpha=a;
       pxStamp(ctx,SHLD,{k:'#0a1420',b:'#5a8ac8',w:'#eef6ff'},fxQ(X-us*3.5,u),fxQ(Y-us*3.5,u),us);
       for(let i=0;i<14;i++){const an=i/14*Math.PI*2,R=CS*(.25+p*1.2);pxDotQ(ctx,X+Math.cos(an)*R,Y+Math.sin(an)*R*.8,i%2?'#9cc2f0':'#eef6ff',u)}ctx.restore()}
+    // дымка тени
+    if(f.k==='smoke'&&p<.7){const a=1-p/.7;ctx.save();for(const d of f.P){ctx.globalAlpha=a*.9;pxDotQ(ctx,ox+(f.x+d.vx*p)*CS,oy+(f.y+d.vy*p)*CS,d.c,u,d.s+(p>.35?1:0))}ctx.restore()}
+    // «Теневой шаг»: бледный след силуэтов от старого места к новому
+    if(f.k==='shtrail'&&p<.35&&!RM){const sp=sprite('hero'),a=1-p/.35;ctx.save();ctx.filter='brightness(.4) saturate(.2) hue-rotate(220deg)';for(let i=1;i<=3;i++){const t=i/4,X=ox+(f.x0+(f.x1-f.x0)*t-.5)*CS,Y=oy+(f.y0+(f.y1-f.y0)*t-.5)*CS;ctx.globalAlpha=a*.25*i;ctx.drawImage(sp,X,Y,CS,CS)}ctx.restore()}
+    // «Потрошение»: быстрый росчерк накрест, руки по очереди
+    if(f.k==='xsl'&&p<.22){const X=ox+f.x*CS,Y=oy+(f.y-.1)*CS,q=Math.min(1,p/.05),a=1-Math.max(0,p-.06)/.16,L=CS*.36,x0=X-L*f.d,y0=Y-L,x1=X+L*f.d,y1=Y+L;ctx.save();ctx.globalAlpha=a*.8;pxLineQ(ctx,x0,y0,x0+(x1-x0)*q,y0+(y1-y0)*q,'#a070f0',u,2);ctx.globalAlpha=a;pxLineQ(ctx,x0,y0,x0+(x1-x0)*q,y0+(y1-y0)*q,'#ffffff',u,1);ctx.restore()}
     // название приёма: вылетает крупно, держится, тает
     if(f.k==='tban'&&p<.95){const sc=RM?1:p<.08?1.5-p/.08*.5:1,a=p>.7?(.95-p)/.25:1,X=HX,Y=HY-CS*(1.3+Math.min(p,.5)*.25);ctx.save();ctx.globalAlpha=Math.max(0,a);
       ctx.font=`900 ${Math.round(CS*.42*sc)}px "Alegreya Sans",sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';const w=ctx.measureText(f.t).width;

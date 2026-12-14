@@ -550,6 +550,8 @@ Object.assign(TH_DICT,{"удар; враг пропускает полтора �
 
 Object.assign(TH_DICT,{"кости трещат":"กระดูกร้าว","крошится":"แตกร่วน","тает":"กำลังสลาย","урон ×3, если у врага меньше трети здоровья. Кнопка вспыхивает, а над врагом череп — когда можно добить":"ความเสียหาย ×3 ถ้าศัตรูเหลือพลังชีวิตน้อยกว่าหนึ่งในสาม ปุ่มจะเรืองแสงและมีกะโหลกเหนือศัตรูเมื่อปิดฉากได้"});
 
+Object.assign(TH_DICT,{"Теневой шаг":"ก้าวเงา","Шаг":"ก้าว","появляешься за спиной врага (до 3 клеток); следующий удар — «врасплох»":"ปรากฏด้านหลังศัตรู (ไม่เกิน 3 ช่อง) การโจมตีครั้งถัดไปเป็น «จู่โจม»","Скрыться":"ซ่อนตัว","3 с тебя не видят: враги теряют след; первый удар из тени — «врасплох». Стража не обмануть":"3 วิ ไม่มีใครเห็นเจ้า ศัตรูคลาดร่องรอย การโจมตีแรกจากเงาเป็น «จู่โจม» หลอกผู้พิทักษ์ไม่ได้","Потрошение":"ฉีกไส้","Потрош.":"ฉีกไส้","4 быстрых удара по ×0,7; по беззащитному (оглушён, замедлен, пригвождён, не видит тебя) — по ×1":"โจมตีเร็ว 4 ครั้ง ครั้งละ ×0.7 ต่อศัตรูที่ไร้ทางสู้ (มึนงง ช้าลง ถูกตรึง มองไม่เห็นเจ้า) ครั้งละ ×1","За спиной врага нет места.":"ด้านหลังศัตรูไม่มีที่ว่าง","скрылся":"ซ่อนตัวแล้ว","беззащитен!":"ไร้ทางสู้!"});
+
 const Lx=s=>LANG==='th'&&typeof s==='string'&&TH_DICT[s]!=null?TH_DICT[s]:s;
 function Lt(q,...v){if(LANG==='th'){const k=q.map((s,i)=>i?'{'+(i-1)+'}'+s:s).join('');const r=TH_DICT[k];if(r!=null)return r.replace(/\{(\d+)\}/g,(m,i)=>v[+i])}let o=q[0];for(let i=0;i<v.length;i++)o+=v[i]+q[i+1];return o}
 </script>
@@ -1087,14 +1089,14 @@ function senseR(m){let r=senseBase(m)+(S.torch>60?.5:S.torch>30?0:S.torch>0?-.5:
 const senseTxt=m=>{const b=senseBase(m);return b>=3?Lx('замечает издалека'):b<=1.6?Lx('замечает только вблизи'):Lx('замечает на среднем расстоянии')};
 const senseRow=m=>m.boss?'':'<dt>'+Lx('Чутьё')+'</dt><dd>'+senseTxt(m)+'</dd>';
 // враг заметил героя: трус держится в стороне, остальные бросаются в погоню. Возвращает строку для сообщения.
-function notice(n){const o=S.obj[n];if(!o||o.k!=='mon'||o.m.spotted)return'';if(o.m.dummy)return''; // манекен тренировки: стоит на месте и никого не замечает
+function notice(n){const o=S.obj[n];if(!o||o.k!=='mon'||o.m.spotted)return'';if(o.m.dummy)return'';if(heroHidden()&&!o.m.boss)return''; // герой скрыт в тени («Скрыться») // манекен тренировки: стоит на месте и никого не замечает
   o.m.spotted=1;o.m.sus=0;
   if(o.m.coward===undefined)o.m.coward=Math.random()<info(o.m).coward;
   if(o.m.boss)return Lt`${o.m.name} охраняет лестницу вниз. Он не преследует, но и не пропустит.`;
   if(o.m.coward)return Lt`«${o.m.name}» заметил тебя, но держится в стороне.`;
   if(!isChasing(n))CH().push({n,t:0});FX.push({k:'alert',n,t0:performance.now()},{k:'edge',t0:performance.now()});return Lt`«${o.m.name}» заметил тебя и бросается в атаку!`}
 // каждый кадр: враг в радиусе чуткости и в прямой видимости — над ним «?»; герой не ушёл за PACE().sus — враг заметил его
-function susTick(now){if(S.surf||!S.t)return;if(S.hx===undefined){S.hx=S.px+.5;S.hy=S.py+.5}const msgs=[];
+function susTick(now){if(S.surf||!S.t||heroHidden())return;if(S.hx===undefined){S.hx=S.px+.5;S.hy=S.py+.5}const msgs=[];
   for(let n=0;n<W*H;n++){const o=S.obj[n];if(!o||o.k!=='mon')continue;const m=o.m;if(m.spotted||m.boss||m.dummy||isChasing(n)){m.sus=0;continue}
     const x=n%W,y=(n/W)|0,d=Math.hypot(x+.5-S.hx,y+.5-S.hy);
     if(d>senseR(m)||!los(S.px,S.py,x,y)){m.sus=0;continue}
@@ -3110,7 +3112,7 @@ function frame(ts){
     for(const[om,X,Y,n]of glimpse){if(om.k==='trap'){trapsL.push([X,Y,n]);continue}if(om.k==='mon'){aura(om.m,X,Y);ctx.globalAlpha=.85;ctx.drawImage(sprite(om.m.id,monV(om.m)),X,Y,CS,CS)}else{ctx.globalAlpha=.7;ctx.drawImage(sprite(om.k,ov(om)),X,Y,CS,CS)}ctx.globalAlpha=1}
     let hx=ox+ax*CS,hy=oy+ay*CS;{const[mx,my]=mfHeroOff();hx+=mx;hy+=my}{const L=FX.find(f=>f.k==='hl');if(L){const q=Math.min(1,(performance.now()-L.t0)/600),dx=(L.n%W)-ax,dy=((L.n/W)|0)-ay;let e,j=0;if(q<.25)e=-.15*Math.sin(q/.25*Math.PI/2);else if(q<.5){const u=(q-.25)/.25;e=-.15+.85*u*u;j=Math.sin(u*Math.PI)*.35}else{const u=(q-.5)/.5;e=.7*(1-u*u*(3-2*u))}hx+=dx*e*CS;hy+=dy*e*CS-j*CS}}
     if(tpath&&tpath.goal>=0){const gx=ox+(tpath.goal%W+.5)*CS,gy=oy+(((tpath.goal/W)|0)+.8)*CS,pu=1+Math.sin(ts/150)*.12;ctx.strokeStyle='rgba(255,230,160,.85)';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(gx,gy,CS*.3*pu,CS*.11*pu,0,0,7);ctx.stroke()}
-    {const sp=sprite('hero'),SW=sp.width,SH=sp.height,mvg=S.moving,ph=Math.sin(ts/105),by=hy-(mvg?Math.abs(ph)*CS*.05:0),fl=heroFlip();ctx.save();if(fl){ctx.translate(hx*2+CS,0);ctx.scale(-1,1)}
+    {const sp=sprite('hero'),SW=sp.width,SH=sp.height,mvg=S.moving,ph=Math.sin(ts/105),by=hy-(mvg?Math.abs(ph)*CS*.05:0),fl=heroFlip();ctx.save();if(heroHidden()){ctx.globalAlpha=.38+.08*Math.sin(ts/120);ctx.filter='saturate(.3) brightness(.7) hue-rotate(220deg)'}if(fl){ctx.translate(hx*2+CS,0);ctx.scale(-1,1)}
       if(!mvg)ctx.drawImage(sp,hx,by,CS,CS);else{// шаг: двигаются только голени и сапоги (ниже щита и руки с оружием); ноги рисуются ПОД телом и щитом
         const cut=.8,lL=Math.max(0,ph)*CS*.06,lR=Math.max(0,-ph)*CS*.06;ctx.fillStyle='rgba(0,0,0,.28)';ctx.beginPath();ctx.ellipse(hx+CS/2,hy+CS*.9,CS*.26,CS*.06,0,0,7);ctx.fill();
         ctx.drawImage(sp,0,SH*cut,SW/2,SH*(1-cut),hx,by+CS*cut-lL,CS/2,CS*(1-cut));ctx.drawImage(sp,SW/2,SH*cut,SW/2,SH*(1-cut),hx+CS/2,by+CS*cut-lR,CS/2,CS*(1-cut));
@@ -3385,7 +3387,7 @@ function mfAggro(n){const o=S.obj[n];if(!o||o.k!=='mon')return;o.m.agg=1;if(S.se
 function mfHit(o,perfect,tk){
   const n=mfCell(o),now=performance.now();if(n<0||busy()||now<mfNext)return false;
   const bow=isBow(),stf=isStaff(),rng=bow||stf,shot=rng&&(!mfNear(n)||!!(tk&&tk.shot));if(shot&&!canShoot(n))return false;
-  const amb=!shot&&isDagW()&&!o.m.boss&&!o.m.agg&&((!o.m.spotted&&!isChasing(n))||(o.m.surp&&now-o.m.surp<SURP_MS));o.m.surp=0;
+  const amb=!shot&&isDagW()&&!o.m.boss&&((!o.m.agg&&((!o.m.spotted&&!isChasing(n))||(o.m.surp&&now-o.m.surp<SURP_MS)))||now<tkAmbT||now<tkHide);o.m.surp=0;if(!shot&&isDagW()){tkAmbT=0}if(now<tkHide){tkHide=0;FX.push({k:'smoke',x:S.hx,y:S.hy,t0:now,P:fxPuff(8)})}
   mfNext=now+heroCd()*1000;mfAggro(n);mfHero();const[x,y]=monPos(n),dx=x-S.hx,dy=y-S.hy,dl=Math.hypot(dx,dy)||1;S.face=dx<0?-1:1;
   mfCombo=perfect?Math.min(5,mfCombo+1):0;
   // попадание видно, когда снаряд долетел: обычная стрела и заряд — 0,14 с, пронзающая — по своей скорости (tk.dl)
@@ -3638,6 +3640,9 @@ const TECH=[
   {id:'frost',w:'staff',lv:5,cd:10,hit:1,far:1,chg:1,ic:'staff',n:Lx('Стужа'),d:Lx('враг 4 с ходит и бьёт вдвое медленнее')},
   {id:'fireball',w:'staff',lv:15,cd:12,hit:1,far:1,chg:2,ic:'staff',n:Lx('Огненный шар'),s:Lx('Шар'),d:Lx('взрыв: цель и все враги вплотную к ней')},
   {id:'surge',w:'staff',lv:25,cd:20,hit:1,far:1,chg:'all',ic:'staff',n:Lx('Выплеск'),d:Lx('тратит все заряды: урон ×0,8 за каждый (нужно минимум 2)')},
+  {id:'shstep',w:'dagger',lv:5,cd:8,ic:'dagger',n:Lx('Теневой шаг'),s:Lx('Шаг'),d:Lx('появляешься за спиной врага (до 3 клеток); следующий удар — «врасплох»')},
+  {id:'hide',w:'dagger',lv:15,cd:20,ic:'dagger',n:Lx('Скрыться'),d:Lx('3 с тебя не видят: враги теряют след; первый удар из тени — «врасплох». Стража не обмануть')},
+  {id:'gut',w:'dagger',lv:25,cd:12,hit:1,ic:'dagger',n:Lx('Потрошение'),s:Lx('Потрош.'),d:Lx('4 быстрых удара по ×0,7; по беззащитному (оглушён, замедлен, пригвождён, не видит тебя) — по ×1')},
   {id:'guard',w:'shield',lv:5,cd:15,ic:'shield',n:Lx('Оборона'),d:Lx('3 с урон по тебе −70%')},
   {id:'bash',w:'shield',lv:15,cd:10,ic:'shield',n:Lx('Толчок'),d:Lx('отбрасывает врага на клетку и сбивает замах')},
   {id:'wall',w:'shield',lv:25,cd:25,ic:'shield',n:Lx('Стена'),d:Lx('2 с полный блок')}];
@@ -3650,6 +3655,15 @@ function mxPassive(o,s){if(s.miss||o.m.hp<=0)return;const wk=wKind(),now=perform
   if(wk==='axe'&&!o.m.bl&&Math.random()<mRank('axe')*.08){o.m.bl={left:3,d:Math.max(2,Math.round(power()*.3)),next:now+1000};FX.push({k:'mtxt',o,t:bldOf(o.m).w,col:bldOf(o.m).c[1],t0:now+120,up:.35})}
   if(wk==='mace'&&!(o.m.stunT>now)&&Math.random()<mRank('mace')*.06){const c=mfCell(o);if(c>=0)stunHit(c,o,1,!!(o.m.drT>now))}}
 var tkGuard=0,tkParry=0,tkWall=0,tkParryLen=1000;
+// кинжалы: tkAmbT — до этого времени следующий удар кинжалом «врасплох» (после «Теневого шага»); tkHide — герой скрыт в тени
+var tkAmbT=0,tkHide=0;
+const heroHidden=()=>performance.now()<tkHide;
+// «Теневой шаг»: цель — враг в 3 клетках на виду; клетка за его спиной (напротив героя), иначе сбоку за спиной
+function stepTgt(){mfHero();const ok=q=>{if(q<0||!S.obj[q]||S.obj[q].k!=='mon'||S.seen[q]!==2)return false;const[x,y]=monPos(q);return Math.hypot(x-S.hx,y-S.hy)<=3.2&&los(S.px,S.py,q%W,(q/W)|0)};
+  let n=mfCellM(mfTgt);if(!ok(n)){n=-1;let bd=9;for(let q=0;q<W*H;q++)if(ok(q)){const[x,y]=monPos(q),d=Math.hypot(x-S.hx,y-S.hy);if(d<bd){bd=d;n=q}}}return n}
+function stepCell(n){const ex=n%W,ey=(n/W)|0,sx=Math.sign(ex-S.px),sy=Math.sign(ey-S.py);for(const[dx,dy]of[[sx,sy],[sx,0],[0,sy],[sx,-sy||1],[-sx||1,sy]]){if(!dx&&!dy)continue;const X=ex+dx,Y=ey+dy;if(leapFree(X,Y)&&!(X===S.px&&Y===S.py))return Y*W+X}return -1}
+// беззащитный враг: оглушён, замедлен, пригвождён или не видит героя
+function helpless(m){const now=performance.now();return m.stunT>now||m.slowT>now||m.pinT>now||heroHidden()||now<tkAmbT||(!m.spotted&&!m.agg)}
 // враг рядом замахнулся (красный «!») — для подсветки «Парирования»
 const anyWindup=()=>{for(let n=0;n<W*H;n++){const o=S.obj[n];if(o&&o.k==='mon'&&o.m.wu&&mfNear(n))return true}return false};
 // «Выпад»: враг вплотную — бьём на месте; через клетку — рывок на свободную клетку рядом с ним
@@ -3708,10 +3722,22 @@ function techUse(id){const t=TECH.find(x=>x.id===id);if(!t||!inRaid()||!MF()||bu
   const now=performance.now();let n=-1;
   if(t.w==='staff'&&Math.floor(H_().chg||0)<(t.chg==='all'?2:t.chg)){if(now>mfSayT){mfSayT=now+2000;say(Lx('Не хватает зарядов для приёма.'))}return false}
   if(t.w==='bow'&&!(S.arrows>0)){if(now>mfSayT){mfSayT=now+2000;say(Lx('Нет стрел для приёма.'))}return false}
+  if(id==='shstep'){n=stepTgt();if(n<0||stepCell(n)<0){if(now>mfSayT){mfSayT=now+2000;say(n<0?Lx('Рядом нет врага для приёма.'):Lx('За спиной врага нет места.'))}return false}}
   if(t.hit||id==='bash'){n=id==='lunge'?lungeTgt():techTarget(!!t.far);if(n<0){if(now>mfSayT){mfSayT=now+2000;say(t.far?Lx('Нет врага на линии выстрела.'):Lx('Рядом нет врага для приёма.'))}return false}if(t.hit&&now<mfNext){tkQ={id,t0:now};mfBuf=null;tkSig='';return false}}
   (S.tcd||(S.tcd={}))[id]=admNoCdOn?0:Date.now()+t.cd*1000*(1-SP('cd'));fxBanner(t.n,TCOL[t.w]);
   const o=n>=0?S.obj[n]:null,near=()=>{const L=[];for(let i=0;i<W*H;i++){const q=S.obj[i];if(q&&q.k==='mon'&&i!==n&&mfNear(i))L.push(i)}return L};
-  if(id==='guard'){tkGuard=now+3000}
+  if(id==='shstep'){const q=stepCell(n),fx=S.px,fy=S.py;stopMove();tpath=null;mfHero();FX.push({k:'smoke',x:S.hx,y:S.hy,t0:now,P:fxPuff(12)});
+    S.px=q%W;S.py=(q/W)|0;S.hx=S.px+.5;S.hy=S.py+.5;reveal(S.px,S.py);const[x,y]=monPos(n);S.face=x<S.hx?-1:1;mfTgt=o.m;
+    FX.push({k:'shtrail',x0:fx+.5,y0:fy+.5,x1:S.hx,y1:S.hy,t0:now},{k:'smoke',x:S.hx,y:S.hy,t0:now+60,P:fxPuff(10)});
+    // враг потерял героя из виду: замах сорван, разворачивается
+    o.m.wu=0;o.m.at=Math.max(o.m.at||0,now+wuMs(o.m)+500);tkAmbT=now+1500;mfNext=Math.min(mfNext,now+120);try{navigator.vibrate&&navigator.vibrate(20)}catch(e){}}
+  else if(id==='hide'){tkHide=now+3000;tkAmbT=0;stopMove();mfHero();FX.push({k:'smoke',x:S.hx,y:S.hy,t0:now,P:fxPuff(16)});
+    // все, кто гнался или дрался, теряют след и уходят на пост (кроме Стража)
+    for(const c of CH().slice()){const q=S.obj[c.n];if(!q||q.k!=='mon'||q.m.boss)continue;q.m.spotted=0;q.m.agg=0;q.m.wu=0;q.m.at=0;q.m.sus=0;if(q.m.hn!==undefined&&q.m.hn!==c.n)RT().push({n:c.n,fx:c.fx,fy:c.fy,w:1.2})}
+    S.chasers=CH().filter(c=>{const q=S.obj[c.n];return q&&q.m.boss});
+    for(let i=0;i<W*H;i++){const q=S.obj[i];if(q&&q.k==='mon'&&!q.m.boss&&q.m.agg){q.m.agg=0;q.m.spotted=0;q.m.wu=0;q.m.at=0}}
+    techSay(Lx('скрылся'),'#d8b8ff')}
+  else if(id==='guard'){tkGuard=now+3000}
   else if(id==='parry'){tkParry=now+tkParryLen}
   else if(id==='wall'){tkWall=now+2000}
   else if(id==='bash'){mfAggro(n);mfHero();const[x,y]=monPos(n),dx=x-S.hx,dy=y-S.hy,dl=Math.hypot(dx,dy)||1;S.face=dx<0?-1:1;
@@ -3743,6 +3769,12 @@ function techUse(id){const t=TECH.find(x=>x.id===id);if(!t||!inRaid()||!MF()||bu
     for(const i of side){const q=S.obj[i];const s=techSide(i,1,t.n,at(i));if(!s)continue;if(q.m.hp<=0){mfWin(i);continue}mfAggro(i)}}
   else if(id==='pin')mfHit(o,false,{k:1,l:t.n,shot:1,after:(q,s)=>{const c=mfCell(q);if(s.miss||c<0||q.m.hp<=0)return;q.m.pinT=now+3000;const ch=CH().find(x=>x.n===c);if(ch)ch.w=Math.max(ch.w||0,3);
     FX.push({k:'mtxt',o:q,t:Lx('пригвождён'),col:'#9fd0ff',t0:now+120,up:.35})}});
+  else if(id==='gut'){const hl=helpless(o.m),k=hl?1:.7,[x,y]=monPos(n);let sd=1;
+    // 4 удара: первый — обычным ударом (с «врасплох», если положено), остальные — через 0,09 с, руки по очереди
+    mfHit(o,false,{k,l:t.n,noArc:1,after:(q,s)=>{if(!s.miss)FX.push({k:'xsl',x,y,t0:now,d:1})}});
+    for(let i=1;i<4;i++)setTimeout(()=>{if(!inRaid())return;const c=mfCellM(o.m);if(c<0||o.m.hp<=0)return;mfHero();const[x2,y2]=monPos(c),t2=performance.now(),dx=x2-S.hx,dy=y2-S.hy,dl=Math.hypot(dx,dy)||1;
+      FX.push({k:'hsw',dx:dx/dl,dy:dy/dl,t0:t2},{k:'xsl',x:x2,y:y2,t0:t2,d:i%2?-1:1});const s=techSide(c,k*DAG_K,t.n);if(s&&!s.miss)FX.push({k:'shk',a:.25+.1*i,t0:t2});if(o.m.hp<=0)mfWin(c);else mfAggro(c)},i*90);
+    if(hl)FX.push({k:'mtxt',o,t:Lx('беззащитен!'),col:'#d8b8ff',t0:now+60,up:.35})}
   else if(id==='exec'){const low=o.m.hp<o.m.max/3,[x,y]=monPos(n);
     // лезвие падает 0,12 с — цифры, брызги и стоп-кадр в миг удара
     const DL=120;FX.push({k:'guil',x,y,t0:now});mfHit(o,false,{k:low?3:1,l:t.n,noArc:1,dl:DL,after:(q,s)=>{if(s.miss)return;const kill=q.m.hp<=0;
@@ -3859,6 +3891,8 @@ function kbOff(m){const now=performance.now();for(const f of FX)if(f.k==='kslide
 function fxBlock(n,col,big){mfHero();const[x,y]=monPos(n),dx=x-S.hx,dy=y-S.hy,dl=Math.hypot(dx,dy)||1,now=performance.now();
   FX.push({k:'clang',x:S.hx+dx/dl*.45,y:S.hy+dy/dl*.45,t0:now,col,sm:!big});if(big)FX.push({k:'shk',a:.3,t0:now})}
 const SHLD=['.kkkkk.','kbbwbbk','kbwwwbk','kbbwbbk','.kbbbk.','..kbk..','...k...'];
+// дымка тени (кинжалы): клубы тёмно-фиолетового дыма
+function fxPuff(n){const P=[];for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,sp=.3+Math.random()*.7;P.push({vx:Math.cos(a)*sp,vy:Math.sin(a)*sp*.6-.35,c:['#2a1a3a','#4a2a6a','#8a6ab8','#1a1024'][i%4],s:Math.random()<.4?2:1})}return P}
 // пол под ногами: трещины (crater) и ударная волна (qwave). Рисуется до тумана, под врагами в погоне
 function fxFloor(ox,oy,now){const u=PXU();
   for(const f of FX){const p=(now-f.t0)/1000;if(p<0)continue;
@@ -3960,6 +3994,12 @@ function fxDrawKit(ox,oy,now,HX,HY){const u=PXU();
     if(f.k==='sbash'&&p<.35){const X=ox+f.x*CS,Y=oy+(f.y-.15)*CS,a=1-p/.35,us=Math.max(2,Math.round(u*1.3));ctx.save();ctx.globalAlpha=a;
       pxStamp(ctx,SHLD,{k:'#0a1420',b:'#5a8ac8',w:'#eef6ff'},fxQ(X-us*3.5,u),fxQ(Y-us*3.5,u),us);
       for(let i=0;i<14;i++){const an=i/14*Math.PI*2,R=CS*(.25+p*1.2);pxDotQ(ctx,X+Math.cos(an)*R,Y+Math.sin(an)*R*.8,i%2?'#9cc2f0':'#eef6ff',u)}ctx.restore()}
+    // дымка тени
+    if(f.k==='smoke'&&p<.7){const a=1-p/.7;ctx.save();for(const d of f.P){ctx.globalAlpha=a*.9;pxDotQ(ctx,ox+(f.x+d.vx*p)*CS,oy+(f.y+d.vy*p)*CS,d.c,u,d.s+(p>.35?1:0))}ctx.restore()}
+    // «Теневой шаг»: бледный след силуэтов от старого места к новому
+    if(f.k==='shtrail'&&p<.35&&!RM){const sp=sprite('hero'),a=1-p/.35;ctx.save();ctx.filter='brightness(.4) saturate(.2) hue-rotate(220deg)';for(let i=1;i<=3;i++){const t=i/4,X=ox+(f.x0+(f.x1-f.x0)*t-.5)*CS,Y=oy+(f.y0+(f.y1-f.y0)*t-.5)*CS;ctx.globalAlpha=a*.25*i;ctx.drawImage(sp,X,Y,CS,CS)}ctx.restore()}
+    // «Потрошение»: быстрый росчерк накрест, руки по очереди
+    if(f.k==='xsl'&&p<.22){const X=ox+f.x*CS,Y=oy+(f.y-.1)*CS,q=Math.min(1,p/.05),a=1-Math.max(0,p-.06)/.16,L=CS*.36,x0=X-L*f.d,y0=Y-L,x1=X+L*f.d,y1=Y+L;ctx.save();ctx.globalAlpha=a*.8;pxLineQ(ctx,x0,y0,x0+(x1-x0)*q,y0+(y1-y0)*q,'#a070f0',u,2);ctx.globalAlpha=a;pxLineQ(ctx,x0,y0,x0+(x1-x0)*q,y0+(y1-y0)*q,'#ffffff',u,1);ctx.restore()}
     // название приёма: вылетает крупно, держится, тает
     if(f.k==='tban'&&p<.95){const sc=RM?1:p<.08?1.5-p/.08*.5:1,a=p>.7?(.95-p)/.25:1,X=HX,Y=HY-CS*(1.3+Math.min(p,.5)*.25);ctx.save();ctx.globalAlpha=Math.max(0,a);
       ctx.font=`900 ${Math.round(CS*.42*sc)}px "Alegreya Sans",sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';const w=ctx.measureText(f.t).width;

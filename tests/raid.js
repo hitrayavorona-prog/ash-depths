@@ -826,6 +826,25 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     ok(r.wall&&r.wSpark.every(Boolean),'щит: «Стена» — удар не проходит, голубые искры',JSON.stringify(r));
     ok(r.bash.every(Boolean)&&r.moved,'щит: «Толчок» — удар щитом, враг плавно отъезжает на клетку',JSON.stringify(r));await done(p,'щит-доводка')}
 
+  // 30aj. Кинжалы, шаг 2: «Теневой шаг» — за спину врага, следующий удар «врасплох»; «Скрыться» — погоня теряет след, удар из тени «врасплох»; «Потрошение» — 4 удара, по беззащитному сильнее
+  {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const A=__ash,out={};newRun();const S=A.S(),h=S.hero,o=S.home,[W,H]=A.WH();o.mf=1;
+      for(const sd of[0,1]){const i=o.stash.findIndex(x=>x.type==='w'&&x.v===5);wear(o.stash.splice(i,1)[0],x=>o.stash.push(x),sd?'shield':undefined)}h.mx={dagger:A.mxTot(30)};
+      startRaid();S.dun='crypt';A.enterFloor(1);['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);
+      const room=()=>{for(let i=0;i<W*H;i++){S.t[i]=(i%W===0||i%W===W-1||i<W||i>=W*(H-1))?1:0;S.obj[i]=null;S.seen[i]=2}S.px=8;S.py=8;S.hx=8.5;S.hy=8.5;S.torch=100;S.chasers=[];S.ret=[];S.tcd={};S.ex=S.ey=S.ox=S.oy=-5};
+      const mon=(n,x)=>{S.obj[n]={k:'mon',m:Object.assign({id:'skel',name:'x',f:1,vs:1,hp:9999,max:9999,min:0,mx:0,def:0,xp:1,gold:1,spotted:1,agg:1},x||{})};return S.obj[n]};
+      const zz=t=>new Promise(f=>setTimeout(f,t)),R0=Math.random;Math.random=()=>.6;const said=()=>A.fx().filter(f=>f.k==='mtxt').map(f=>f.t);
+      // обычный удар по бодрствующему врагу — для сравнения
+      room();const z=mon(8*W+9);const hz=z.m.hp;mfHit(z,false);const plain=hz-z.m.hp;
+      await zz(900);room();const a=mon(8*W+10);out.step=[techUse('shstep'),S.px===11&&S.py===8];await zz(150);const ha=a.m.hp;mfHit(a,false);out.stepAmb=[(ha-a.m.hp)>plain*2,said().includes('врасплох!')];
+      await zz(900);room();const b=mon(8*W+9);b.m.hn=8*W+12;S.chasers=[{n:8*W+9,t:0}];out.hide=[techUse('hide'),!S.chasers.length,!b.m.agg&&!b.m.spotted];
+      const hb=b.m.hp;mfHit(b,false);out.hideAmb=(hb-b.m.hp)>plain*2;
+      await zz(900);room();const c=mon(8*W+9);const hc=c.m.hp;out.gut=techUse('gut');await zz(450);const dg=hc-c.m.hp;
+      await zz(900);room();const d=mon(8*W+9,{stunT:performance.now()+9000});const hd=d.m.hp;techUse('gut');await zz(450);const dh=hd-d.m.hp;out.gutD=[dg,dh,plain];
+      Math.random=R0;return out});
+    ok(r.step.every(Boolean)&&r.stepAmb.every(Boolean),'кинжалы: «Теневой шаг» — герой за спиной врага, следующий удар «врасплох»',JSON.stringify(r));
+    ok(r.hide.every(Boolean)&&r.hideAmb,'кинжалы: «Скрыться» — погоня теряет след, первый удар из тени «врасплох»',JSON.stringify(r));
+    ok(r.gut&&r.gutD[0]>r.gutD[2]*2.4&&r.gutD[1]>r.gutD[0]*1.25,'кинжалы: «Потрошение» — 4 удара (~×2,8), по оглушённому сильнее (~×4)',JSON.stringify(r));await done(p,'кинжалы-приёмы')}
+
   // 30ac. Темп боя: по умолчанию «Основной» (враги бьют реже, но сильнее, замах и «?» дольше); в админке можно вернуть прежний быстрый; выбор запоминается
   {const p=await fresh({mf:1});for(let i=0;i<5;i++)await p.click('header .plogo');
     const r=await p.evaluate(()=>{const A=__ash,out={},Q=s=>document.querySelector('#adm '+s),bat={id:'bat',spd:0},sk={id:'skel'};Math.random=()=>.5;
