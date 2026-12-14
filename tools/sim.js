@@ -11,8 +11,10 @@
 //   (стена, тупик, другой враг), не больше KMAX (3) отходов за бой; отход только от врага медленнее героя (или оглушённого/пригвождённого).
 //   В сводке — доля врагов, убитых без единого удара по герою (медленные / быстрые).
 //   Подстройка без пересборки: KD='формула' / KH='формула' — рост удара / здоровья врагов по этажу f (в игре сейчас: удар 1+.22*(f-1)+.15*max(0,f-10), здоровье 1+.3*(f-1)).
+//   PATCH='[["было","стало"]]' — проба любой правки игры без пересборки (только для бота).
+//   ARW=N — у лучника всегда N стрел в начале вылазки (проверка, хватает ли стрел).
 //   Итог по этажам: время боя, потеря здоровья за бой и гибели — пишется в сводку «бои по глубине».
-const {chromium}=require('playwright');const SIMG=require('path').join(require('os').tmpdir(),'ash_simg_'+process.pid+'.html');const fs0=require('fs');{let h=fs0.readFileSync(require('path').join(__dirname,'..','index.html'),'utf8');const k='if(location.hash==="#test")window.__ash=';if(!h.includes(k))throw 'no hook';if(process.env.KD){const re=/kd=.*?(?=,hp=Math\.round\(b\.hp)/;if(!re.test(h))throw 'no kd';h=h.replace(re,'kd='+process.env.KD)}if(process.env.KH){const a='kh=1+.3*(f-1)';if(!h.includes(a))throw 'no kh';h=h.replace(a,'kh='+process.env.KH)}h=h.replace(k,'window.__ev=s=>eval(s);'+k);fs0.writeFileSync(SIMG,h)}
+const {chromium}=require('playwright');const SIMG=require('path').join(require('os').tmpdir(),'ash_simg_'+process.pid+'.html');const fs0=require('fs');{let h=fs0.readFileSync(require('path').join(__dirname,'..','index.html'),'utf8');const k='if(location.hash==="#test")window.__ash=';if(!h.includes(k))throw 'no hook';if(process.env.KD){const re=/kd=.*?(?=,hp=Math\.round\(b\.hp)/;if(!re.test(h))throw 'no kd';h=h.replace(re,'kd='+process.env.KD)}if(process.env.PATCH){for(const[x,y]of JSON.parse(process.env.PATCH)){if(!h.includes(x))throw 'no patch '+x;h=h.split(x).join(y)}}if(process.env.KH){const a='kh=1+.3*(f-1)';if(!h.includes(a))throw 'no kh';h=h.replace(a,'kh='+process.env.KH)}h=h.replace(k,'window.__ev=s=>eval(s);'+k);fs0.writeFileSync(SIMG,h)}
 const RUNS=+process.argv[2]||6,RAIDS=+process.argv[3]||40,POL=process.argv[4]||'base',WPN=process.env.WPN||'';
 (async()=>{const b=await chromium.launch();const all=[];
 for(let run=0;run<RUNS;run++){
@@ -175,6 +177,7 @@ const BOT=([RAIDS,POL,WPN])=>{const GATES=!/nog/.test(POL);const TL=22,RAD=/dive
    const pr=k=>shopP(SHOP.find(x=>x[0]===k)[3]),buy=(k,n)=>{for(let j=0;j<n;j++){if(o.gold<pr(k))return;o.gold-=pr(k);st.buy+=pr(k);if(k==='potion')o.potions++;else o[k]=(o[k]||0)+1}};
    const RES=pr('food')+pr('potion')*potMax()+pr('oil')*2+pr('picks')*2;
    for(let g=0;g<4;g++){const nb=nextB();if(!nb||!canPay(nb.c)||o.gold-nb.c.g<RES)break;const m=mats();MATK.forEach(k=>m[k]-=(nb.c.m[k]||0));o.gold-=nb.c.g;(o.bld=o.bld||{})[nb.k]=bl(nb.k)+1;(o.blog=o.blog||[]).push([nb.k,bl(nb.k),r+1])}
+   if(WPN==='bow'&&+process_env_ARW)o.arrows=+process_env_ARW;
    if(WPN==='bow')for(let j=0;j<8&&(o.arrows||0)<40;j++){if(o.gold<pr('arrows'))break;o.gold-=pr('arrows');st.buy+=pr('arrows');o.arrows=(o.arrows||0)+10}
    if(o.food<1)buy('food',1);buy('potion',Math.max(0,potMax()-o.potions));buy('oil',Math.max(0,2-(o.oil||0)));buy('picks',Math.max(0,2-(o.picks||0)));
    const g0=o.gold;
@@ -196,7 +199,7 @@ const BOT=([RAIDS,POL,WPN])=>{const GATES=!/nog/.test(POL);const TL=22,RAD=/dive
    else{st.bagG=0;st.items=0;st.potLeft=0}
    st.gold=O().gold;st.bld=Object.values(O().bld||{}).reduce((a,x)=>a+x,0);raids.push(st);A.FX().length=0}
  return {FL,raids,blog:O().blog||[],perks:HR().perks,stats:['str','agi','vit'].map(k=>HR()[k]),gear:SLOTS.map(([k])=>HR()[k]?HR()[k].t+':'+(HR()[k].r||0):'-')}};
-const res=await p.evaluate(([src,a,E])=>{window.process_env_KITE=E.KITE;window.process_env_KBLK=E.KBLK;window.process_env_KRD=E.KRD;window.process_env_KMAX=E.KMAX;return window.__ev('('+src+')')(a)},[BOT.toString(),[RAIDS,POL,WPN],{KITE:process.env.KITE||'',KBLK:process.env.KBLK||'',KRD:process.env.KRD||'',KMAX:process.env.KMAX||''}]);
+const res=await p.evaluate(([src,a,E])=>{window.process_env_KITE=E.KITE;window.process_env_KBLK=E.KBLK;window.process_env_KRD=E.KRD;window.process_env_KMAX=E.KMAX;window.process_env_ARW=E.ARW;return window.__ev('('+src+')')(a)},[BOT.toString(),[RAIDS,POL,WPN],{KITE:process.env.KITE||'',KBLK:process.env.KBLK||'',KRD:process.env.KRD||'',KMAX:process.env.KMAX||'',ARW:process.env.ARW||''}]);
 if(errs.length)console.log('ERR',errs.slice(0,3));all.push(res);await p.close()}
 require('fs').writeFileSync(process.env.OUT||require('path').join(require('os').tmpdir(),'ash_sim_'+POL+'_'+(process.env.PACE||'now')+(WPN?'_'+WPN:'')+'.json'),JSON.stringify(all)); // OUT — свой файл (для одновременных прогонов)
 // сводка по номеру вылазки (окна по 5)
