@@ -8,9 +8,9 @@ const TECH=[
   {id:'rend',w:'axe',lv:5,cd:8,hit:1,ic:'drop',n:Lx('Рваная рана'),s:Lx('Рана'),d:Lx('удар и кровотечение на 3 с')},
   {id:'sunder',w:'axe',lv:15,cd:14,hit:1,ic:'burst',n:Lx('Раскол брони'),s:Lx('Раскол'),d:Lx('удар; 6 с враг без брони')},
   {id:'exec',w:'axe',lv:25,cd:10,hit:1,ic:'sword',n:Lx('Казнь'),d:Lx('урон ×3, если у врага меньше трети здоровья')},
-  {id:'stun',w:'mace',lv:5,cd:10,hit:1,ic:'burst',n:Lx('Оглушение'),d:Lx('удар; враг 2 с не бьёт и не ходит')},
+  {id:'stun',w:'mace',lv:5,cd:10,hit:1,ic:'burst',n:Lx('Оглушение'),d:Lx('удар; враг пропускает полтора своих удара (2–4,5 с), крепкие — меньше')},
   {id:'crush',w:'mace',lv:15,cd:9,hit:1,ic:'sword',n:Lx('Сокрушение'),s:Lx('Сокруш.'),d:Lx('урон ×2 сквозь броню')},
-  {id:'quake',w:'mace',lv:25,cd:16,hit:1,ic:'burst',n:Lx('Землетрясение'),s:Lx('Землетр.'),d:Lx('удар по всем рядом, все оглушены на 2 с')},
+  {id:'quake',w:'mace',lv:25,cd:16,hit:1,ic:'burst',n:Lx('Землетрясение'),s:Lx('Землетр.'),d:Lx('удар по всем рядом, каждый пропускает свой удар')},
   {id:'leap',w:'bow',lv:5,cd:8,hit:1,ic:'bow',n:Lx('Отскок'),d:Lx('выстрел в упор сбивает врага с ног на 1 с, а ты отпрыгиваешь на 2 клетки назад')},
   {id:'pierce',w:'bow',lv:15,cd:10,hit:1,far:1,ic:'bow',n:Lx('Пронзающая стрела'),s:Lx('Пронз.'),d:Lx('стрела летит по прямой и ранит всех врагов на линии')},
   {id:'pin',w:'bow',lv:25,cd:14,hit:1,far:1,ic:'bow',n:Lx('Пригвоздить'),s:Lx('Пригвозд.'),d:Lx('стрела пригвождает врага к полу: 3 с он не может сойти с места')},
@@ -27,7 +27,7 @@ function mxUpTxt(k,l0,l1){const d=MAST.find(x=>x[0]===k);let t=Lt` Владен�
 // пассивки владения в бою на карте: топор — кровотечение, булава — оглушение
 function mxPassive(o,s){if(s.miss||o.m.hp<=0)return;const wk=wKind(),now=performance.now();
   if(wk==='axe'&&!o.m.bl&&Math.random()<mRank('axe')*.08){o.m.bl={left:3,d:Math.max(2,Math.round(power()*.3)),next:now+1000};FX.push({k:'mtxt',o,t:Lx('кровотечение'),col:'#e2483f',t0:now+120,up:.35})}
-  if(wk==='mace'&&!(o.m.stunT>now)&&Math.random()<mRank('mace')*.06){const c=mfCell(o);if(c>=0)stunMon(c,o,1500)}}
+  if(wk==='mace'&&!(o.m.stunT>now)&&Math.random()<mRank('mace')*.06){const c=mfCell(o);if(c>=0)stunHit(c,o,1,!!(o.m.drT>now))}}
 var tkGuard=0,tkParry=0,tkWall=0,tkParryLen=1000;
 // враг рядом замахнулся (красный «!») — для подсветки «Парирования»
 const anyWindup=()=>{for(let n=0;n<W*H;n++){const o=S.obj[n];if(o&&o.k==='mon'&&o.m.wu&&mfNear(n))return true}return false};
@@ -61,7 +61,15 @@ function pierceLine(n){mfHero();const[tx,ty]=monPos(n),dx=tx-S.hx,dy=ty-S.hy,dl=
   for(let i=0;i<W*H;i++){const o=S.obj[i];if(i===n||!o||o.k!=='mon'||S.seen[i]!==2)continue;const[x,y]=monPos(i),vx=x-S.hx,vy=y-S.hy,t=vx*ux+vy*uy;
     if(t<=0||t>r+.3||Math.abs(vx*uy-vy*ux)>.55||!los(S.px,S.py,i%W,(i/W)|0))continue;L.push(i)}return L}
 function techSay(t,col){mfHero();FX.push({k:'htxt',dx:0,t,col:col||'#ffe29a',t0:performance.now()})}
-function stunMon(n,o,ms,lb){const now=performance.now();o.m.stunT=now+ms;o.m.wu=0;if(o.m.at)o.m.at=Math.max(o.m.at,o.m.stunT+250);const c=CH().find(c=>c.n===n);if(c)c.w=Math.max(c.w||0,ms/1000);
+// оглушение меряется в ударах врага: «Оглушение» — полтора удара (2–4,5 с), владение булавой и «Землетрясение» — один удар (1,2–3 с).
+// Стойкость тела укорачивает оглушение, Страж оглушается вдвое короче. Привыкание: повтор в течение 6 с после конца — вдвое короче, третий раз — «устоял»
+const STAND={bat:0,spider:0,ghoul:.1,skel:.2,dknight:.3,shade:.3,horror:.3,golem:.5};
+function stunMs(m,att){const cd=monCd(m)*1000,big=att>=1.5;let ms=Math.min(big?4500:3000,Math.max(big?2000:1200,att*cd))*(1-(STAND[m.id]||0));if(m.boss)ms*=.5;return Math.round(ms)}
+function stunHit(n,o,att,quiet){const m=o.m,now=performance.now();let ms=stunMs(m,att);const rep=m.drT>now?(m.drN||0)+1:0;
+  if(rep>=2){if(!quiet)FX.push({k:'mtxt',o,t:Lx('устоял'),col:'#c8d8f0',t0:now+120,up:.35});return 0}
+  if(rep===1)ms=Math.round(ms*.5);m.drN=rep;stunMon(n,o,ms,quiet?0:undefined);m.drT=m.stunT+6000;return ms}
+// часы удара врага стоят, пока он оглушён; после — полный замах, без внезапного удара
+function stunMon(n,o,ms,lb){const now=performance.now();const left=o.m.at&&o.m.at>now&&!(o.m.stunT>now)?o.m.at-now:0;o.m.stunT=now+ms;o.m.wu=0;if(o.m.at)o.m.at=Math.max(o.m.stunT+left,o.m.stunT+wuMs(o.m)+100);const c=CH().find(c=>c.n===n);if(c)c.w=Math.max(c.w||0,ms/1000);
   if(lb!==0)FX.push({k:'mtxt',o,t:lb||Lx('оглушён'),col:'#ffe066',t0:now+120,up:.35})}
 function knockMon(n,o,quiet){const P=S.py*W+S.px,dx=Math.sign(n%W-P%W),dy=Math.sign(((n/W)|0)-((P/W)|0)),d=Math.abs(n%W-P%W)>=Math.abs(((n/W)|0)-((P/W)|0))?[dx,0]:[0,dy],X=n%W+d[0],Y=((n/W)|0)+d[1],q=Y*W+X;
   o.m.wu=0;o.m.at=performance.now()+monCd(o.m)*1000;if(!quiet)FX.push({k:'mtxt',o,t:Lx('отброшен'),col:'#9cc2f0',t0:performance.now()+80,up:.35});
@@ -111,7 +119,7 @@ function techUse(id){const t=TECH.find(x=>x.id===id);if(!t||!inRaid()||!MF()||bu
       try{navigator.vibrate&&navigator.vibrate([10,30,50])}catch(e){}},dur)}
   else if(id==='rend')mfHit(o,false,{k:1,l:t.n,after:(q,s)=>{if(!s.miss&&q.m.hp>0)q.m.bl={left:3,d:Math.max(2,Math.round(power()*.35)),next:now+1000}}});
   else if(id==='sunder')mfHit(o,false,{k:1,l:t.n,after:(q,s)=>{if(!s.miss&&q.m.hp>0){q.m.sund=now+6000;FX.push({k:'mtxt',o:q,t:Lx('без брони'),col:'#ff9a5a',t0:now+120,up:.35})}}});
-  else if(id==='stun')mfHit(o,false,{k:1,l:t.n,after:(q,s)=>{const c=mfCell(q);if(!s.miss&&c>=0){stunMon(c,q,2000);const[x,y]=monPos(c);fxBonk(x,y-.32)}}});
+  else if(id==='stun')mfHit(o,false,{k:1,l:t.n,after:(q,s)=>{const c=mfCell(q);if(!s.miss&&c>=0){stunHit(c,q,1.5);const[x,y]=monPos(c);fxBonk(x,y-.32)}}});
   else if(id==='whirl'){const side=near(),dur=380;mfHero();const[tx,ty]=monPos(n),a0=Math.atan2(ty-S.hy,tx-S.hx)-.6;FX.push({k:'hspin',t0:now,dur},{k:'wring',t0:now,dur,a0});
     // каждый враг получает удар, когда до него доходит клинок; отлетает от героя
     const dl=i=>{const[x,y]=monPos(i);let a=Math.atan2(y-S.hy,x-S.hx)-a0;while(a<0)a+=Math.PI*2;return Math.min(dur,a/(Math.PI*2.2)*dur)};
@@ -124,8 +132,8 @@ function techUse(id){const t=TECH.find(x=>x.id===id);if(!t||!inRaid()||!MF()||bu
     setTimeout(()=>{if(!inRaid()||H_().hp<=0)return;mfNext=0;mfHero();const t2=performance.now(),k=.6,hx=S.hx,hy=S.hy,R=1.5;
       FX.push({k:'qwave',x:hx,y:hy+.3,t0:t2,R},{k:'crater',x:hx,y:hy+.32,t0:t2,R:1.5,L:crackRays(1.5,10)},{k:'shk',a:1,t0:t2});fxDust(hx,hy+.35,14);if(!RM)mfStop=Math.max(mfStop,t2+120);
       const dl=i=>{const[x,y]=monPos(i);return Math.max(0,Math.hypot(x-hx,y-hy)-.35)/R*450},c=mfCellM(o.m);
-      if(c>=0&&S.obj[c]===o&&mfNear(c))mfHit(o,false,{k,l:t.n,noArc:1,dl:dl(c),after:(q,s)=>{const c2=mfCell(q);if(c2>=0&&q.m.hp>0)stunMon(c2,q,2000,0)}});
-      for(let i=0;i<W*H;i++){const q=S.obj[i];if(!q||q.k!=='mon'||q===o||!mfNear(i))continue;const s=techSide(i,k,t.n,dl(i));if(!s)continue;if(q.m.hp<=0){mfWin(i);continue}mfAggro(i);stunMon(i,q,2000,0)}
+      if(c>=0&&S.obj[c]===o&&mfNear(c))mfHit(o,false,{k,l:t.n,noArc:1,dl:dl(c),after:(q,s)=>{const c2=mfCell(q);if(c2>=0&&q.m.hp>0)stunHit(c2,q,1,1)}});
+      for(let i=0;i<W*H;i++){const q=S.obj[i];if(!q||q.k!=='mon'||q===o||!mfNear(i))continue;const s=techSide(i,k,t.n,dl(i));if(!s)continue;if(q.m.hp<=0){mfWin(i);continue}mfAggro(i);stunHit(i,q,1,1)}
       try{navigator.vibrate&&navigator.vibrate([40,30,80])}catch(e){}},dur)}
   return true}
 // враг бьёт героя: «Стена» гасит удар, «Парирование» отбивает и бьёт в ответ. true — удар не прошёл

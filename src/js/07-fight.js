@@ -47,8 +47,12 @@ function sideHits(){
     t+=Lt`<span class="hurt">${m.name} бьёт сбоку: −${d}.</span>`}
   return t;
 }
+// уворот зависит от врага: ловкий уворачивается чаще, тяжёлый почти никогда. Оглушённый и пригвождённый не уворачивается; манекен тоже
+const DODGE={bat:.12,shade:.12,spider:.08,horror:.06,ghoul:.04,skel:.03,dknight:.02,golem:0};
+function dodgeCh(m){if(!m||m.dummy)return 0;const now=performance.now();if(m.stunT>now||m.pinT>now)return 0;
+  return (DODGE[m.id]===undefined?.04:DODGE[m.id])+(m.elite&&m.elite===AFX[3][0]?.06:0)}
 function strike(mult,label,m=F.m){
-  if(Math.random()<.04)return{t:Lt`<span class="blk">${label}: враг увернулся.</span>`,pop:[Lx('уклон'),'k'],miss:1};
+  if(Math.random()<dodgeCh(m))return{t:Lt`<span class="blk">${label}: враг увернулся.</span>`,pop:[Lx('уклон'),'k'],miss:1};
   if(has('berserk'))mult*=1+.5*Math.max(0,1-H_().hp/maxHp());
   if(buff('mgt'))mult*=1.35;{const wk=wKind();if(wk)mult*=1+.01*mLvl(wk)}mult*=1+SP('dmg');if(S.bl==='might')mult*=1.2;else if(S.bl==='weak')mult*=.8;
   const cr=Math.random()<crit();let d=R(atkMin(),atkMax())*mult*(1-redM((m.crush||(m.sund&&m.sund>performance.now())?0:m.def)*4));if(cr)d*=1.75;d=Math.max(1,Math.round(d));

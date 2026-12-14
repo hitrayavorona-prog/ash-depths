@@ -274,7 +274,7 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       // ранний тап (за 100 мс до готовности) запоминается и срабатывает сам — и это попадание в ритм
       await new Promise(r=>setTimeout(r,820));const before=m.hp;mfTap(adj);const sameNow=m.hp===before;await new Promise(r=>setTimeout(r,260));
       const buffered=m.hp<before,perfect=__ash.FX().some(f=>f.k==='mtxt'&&/точно/.test(f.t));Math.random=rnd;
-      let wu=false;for(let k=0;k<80&&S.obj[adj]&&S.obj[adj].k==='mon';k++){mfTap(adj);await new Promise(r=>setTimeout(r,120));if(m.wu)wu=true}
+      let wu=false;for(let k=0;k<150&&S.obj[adj]&&S.obj[adj].k==='mon';k++){mfTap(adj);await new Promise(r=>setTimeout(r,120));if(m.wu)wu=true}
       return {hit1,sameNow,buffered,perfect,wu,dead:!S.obj[adj]||S.obj[adj].k!=='mon',hurt:h.hp<hp0,fightHidden:document.getElementById('fight').hidden,kills:h.kills,mode:S.mode}});
     ok(r.hit1&&r.dead&&r.kills===1,'бой на карте: тапы бьют врага, победа и награда',JSON.stringify(r));
     ok(r.sameNow&&r.buffered&&r.perfect,'бой на карте: ранний тап не теряется и срабатывает в ритм — «точно»');
@@ -751,6 +751,24 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     ok(r.stun.every(Boolean),'булава: «Оглушение» — враг оглушён на 2 с, над ним «бум» и звёзды',JSON.stringify(r));
     ok(r.crush0.every(Boolean)&&r.crush[0]>r.crush[1]*2.5&&r.crush[2],'булава: «Сокрушение» — замах, потом удар сверху ×2 сквозь броню (в броне — сильно больше обычного), трещины в полу',JSON.stringify(r));
     ok(r.q0.every(Boolean)&&r.quake.every(Boolean),'булава: «Землетрясение» — прыжок, волна, все рядом ранены и оглушены, дальний не задет, герой на месте',JSON.stringify(r));await done(p,'булава-доводка')}
+
+  // 30ae. Оглушение и уворот: длительность в ударах врага, стойкость, привыкание, уворот по виду врага, промах приёма — перезарядка 3 с
+  {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const A=__ash,out={};newRun();const S=A.S(),h=S.hero,o=S.home,[W,H]=A.WH();o.mf=1;
+      wear(o.stash.splice(o.stash.findIndex(x=>x.type==='w'&&x.v===2),1)[0],x=>o.stash.push(x));h.mx={mace:A.mxTot(30)};startRaid();S.dun='crypt';A.enterFloor(1);['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);
+      for(let i=0;i<W*H;i++){S.t[i]=(i%W===0||i%W===W-1||i<W||i>=W*(H-1))?1:0;S.obj[i]=null;S.seen[i]=2}S.px=8;S.py=8;S.hx=8.5;S.hy=8.5;S.torch=100;S.chasers=[];S.ret=[];S.tcd={};S.ex=S.ey=S.ox=S.oy=-5;
+      const M=(id,x)=>Object.assign({id,name:'x',f:1,vs:1,hp:999,max:999,min:0,mx:0,def:0,xp:1,gold:1},x||{});
+      out.ms=['bat','skel','golem','ghoul'].map(id=>A.stunMs(M(id),1.5));out.boss=A.stunMs(M('skel',{boss:1}),1.5);out.one=A.stunMs(M('bat'),1);
+      out.dg=[A.dodgeCh(M('bat')),A.dodgeCh(M('golem')),A.dodgeCh(M('bat',{stunT:performance.now()+5000})),A.dodgeCh(M('bat',{dummy:1})),+A.dodgeCh(M('bat',{elite:'стремительность'})).toFixed(2)];
+      // привыкание: второй раз вдвое короче, третий — устоял
+      const q={k:'mon',m:M('skel')};S.obj[8*W+9]=q;const n=8*W+9;q.m.at=performance.now()+1000;
+      const a1=stunHit(n,q,1.5),atOk=q.m.at>=q.m.stunT+900;const a2=stunHit(n,q,1.5),a3=stunHit(n,q,1.5);out.dr=[a1,a2,a3,atOk];
+      // уворот от приёма: перезарядка только 3 с
+      S.obj[n]={k:'mon',m:M('bat')};const R0=Math.random;Math.random=()=>0;const used=techUse('stun');Math.random=R0;out.miss=[used,S.obj[n].m.hp===999,(S.tcd.stun-Date.now())<=3100,(S.tcd.stun-Date.now())>2000];
+      return out});
+    ok(r.ms[0]===2000&&r.ms[1]>2900&&r.ms[1]<3000&&r.ms[2]>=1900&&r.ms[2]<=2250&&r.ms[3]>2100&&r.ms[3]<2200&&r.boss<1500&&r.one===1200,'оглушение: в ударах врага — мышь 2 с, скелет ~3 с, голем ~2 с (каменный), Страж вдвое короче',JSON.stringify(r));
+    ok(r.dg[0]===.12&&r.dg[1]===0&&r.dg[2]===0&&r.dg[3]===0&&r.dg[4]===.18,'уворот: мышь 12%, голем 0, оглушённый и манекен не уворачиваются, «стремительность» +6%',JSON.stringify(r));
+    ok(r.dr[0]>2900&&r.dr[1]===Math.round(r.dr[0]/2)&&r.dr[2]===0&&r.dr[3],'оглушение: повтор вдвое короче, третий раз «устоял»; часы удара стоят, пока враг оглушён',JSON.stringify(r));
+    ok(r.miss.every(Boolean),'уворот от приёма: урона нет, перезарядка всего 3 с',JSON.stringify(r));await done(p,'оглушение-уворот')}
 
   // 30ac. Темп боя: по умолчанию «Основной» (враги бьют реже, но сильнее, замах и «?» дольше); в админке можно вернуть прежний быстрый; выбор запоминается
   {const p=await fresh({mf:1});for(let i=0;i<5;i++)await p.click('header .plogo');
