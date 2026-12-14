@@ -68,6 +68,16 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     ok(Math.abs(r.pw[0]-r.pw[1])<.01&&r.val&&r.txt,'надлом: урон вещи ×0,7, цена ×0,7, в описании «надломлено»',JSON.stringify(r));
     ok(r.t8==='Поражение'&&r.w8&&r.t9==='Гибель'&&!r.w9,'рекорд 8: пал на 8-м — поражение, на 9-м — гибель (надетое потеряно)',JSON.stringify(r));await done(p,'поражение')}
 
+  // 4c. Починка у кузнеца: ¼ цены целой вещи + 1 материал её редкости; не хватает — вещь остаётся надломленной
+  {const p=await fresh();const r=await p.evaluate(async()=>{const A=__ash,S=A.S(),h=S.hero,o=S.home,out={};const zz=t=>new Promise(f=>setTimeout(f,t));
+    h.weapon=A.makeItem('w',3,1);h.weapon.crk=1;const w=Object.assign({},h.weapon);delete w.crk;const g=Math.max(5,Math.round(A.itemVal(w)/4/5)*5);
+    o.gold=g-1;o.mat={scale:0,moon:1,soul:0,heart:0};document.getElementById('title').hidden=true;showHome();document.querySelector('[data-tab="smith"]').click();await zz(50);
+    const btn=()=>document.querySelector('button[data-fix="h:weapon"]');out.row=!!btn()&&!btn().classList.contains('can');btn().click();await zz(50);out.poor=[h.weapon.crk===1,o.gold===g-1,o.mat.moon===1,/Не хватает/.test(document.getElementById('smithMsg').textContent)];
+    o.gold=g+10;showHome();document.querySelector('[data-tab="smith"]').click();await zz(50);out.can=btn().classList.contains('can');btn().click();await zz(50);
+    out.fixed=[!h.weapon.crk,o.gold===10,o.mat.moon===0,!btn(),/починена/.test(document.getElementById('smithMsg').textContent)];return out});
+    ok(r.row&&r.poor.every(Boolean),'починка: строка у кузнеца; не хватает золота — вещь надломлена, ничего не списано',JSON.stringify(r));
+    ok(r.can&&r.fixed.every(Boolean),'починка: ¼ цены целой вещи и 1 лунная сталь (редкая) — надлом снят',JSON.stringify(r));await done(p,'починка')}
+
   // 5. Залог: в пределах глубины вещь возвращается, глубже — сгорает
   for(const [fl,back] of [[3,true],[7,false]]){const p=await fresh();const r=await p.evaluate(([fl])=>{const A=__ash,S=A.S(),h=S.hero,o=S.home;h.armor=A.makeItem('a',3,1);o.gold=5000;o.insP=['armor'];o.insD=3;o.mat={scale:9,moon:9,soul:9,heart:9};
     depart();const g=o.gold;S.dun='crypt';enterFloor(fl);const n=S.obj.findIndex(x=>x&&x.k==='mon');A.fight(n);h.hp=0;die();A.F().done();return {armor:!!h.armor,paid:g<5000,ins:S.ins}},[fl]);

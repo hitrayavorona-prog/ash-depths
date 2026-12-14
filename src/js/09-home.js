@@ -133,6 +133,7 @@ function renderHome(){
     html=back(Lx('Кузница'))+Lt`<p class="hint">«Принеси, что не нужно, — разберу на материал. Принеси материал — сделаю твою вещь крепче». Неудача при улучшении сжигает материалы, но не вещь.</p>
     <div class="mats">${MATK.map(k=>`<div title="${MATN[k][2]}"><canvas class="mi" width="60" height="60" data-mat="${k}"></canvas><span>${MATN[k][0]}</span><b style="color:${MATN[k][1]}">${m[k]||0}</b></div>`).join('')}</div>
     <div id="smithMsg" class="smsg"></div>
+    ${(fx=>fx.length?'<h2>'+Lx('Починка')+'</h2><p class="hint" style="margin-bottom:4px">'+Lx('Надломленные в поражении вещи слабее на 30%. Кузнец вернёт им силу за золото и материал их редкости.')+'</p>'+fx.map(([key,it])=>{const c=fixCost(it);return `<div class="row">${ic(it,key)}<div><b>${itemName(it)}</b><small>${key[0]==='h'?Lx('надето · '):''}${costTxt(c,true)}</small></div><button data-fix="${key}"${canPay(c)?' class="can"':''}>${Lx('Починить')}</button></div>`}).join(''):'')([...eq,...st].filter(([,it])=>it.crk))}
     <h2>Улучшение</h2>${[...eq,...st].length?[...eq,...st].map(urow).join(''):Lx('<div class="empty">Пока нечего улучшать.</div>')}
     <h2>Разбор</h2><p class="hint" style="margin-bottom:4px">Серые вещи дают окалину, синие — лунную сталь, фиолетовые — пепел душ, оранжевые — тлеющее сердце. Разбираются только вещи со склада.</p>${st.length?st.map(([key,it],i)=>{const g=Object.entries(salvagePreview(it)).map(([k,v])=>`<span style="color:${MATN[k][1]}">${v} ${MATN[k][0].toLowerCase()}</span>`).join(', ');return Lt`<div class="row">${ic(it,key)}<div><b>${itemName(it)}</b><small>даст: ${g} · или продать за ${itemVal(it)} зол.</small></div><button data-salv="${i}">Разобрать</button></div>`}).join(''):Lx('<div class="empty">Склад пуст.</div>')}`;
   }else if(tab==='arena'){
@@ -203,6 +204,7 @@ $('#home').addEventListener('click',e=>{
   if(d.insd){const dp=insDepths(),i=dp.indexOf(insD())+ +d.insd;if(dp[i]){o.insD=dp[i];save()}return renderHome()}
   if(d.tab){tab=d.tab;renderHome();$('#home').scrollTop=tab==='hub'?0:$('#camp').offsetHeight;return}
   if(d.perk)return perkDialog();
+  if(d.fix){const ok=fixItem(d.fix);renderHome();const t=$('#smithMsg');if(t){t.textContent=ok?Lx('Вещь починена — снова в полную силу.'):Lx('Не хватает золота или материала.');t.classList.remove('flash');void t.offsetWidth;t.classList.add('flash')}return}
   if(d.up)return upDialog(d.up,()=>{});
   if(d.salv!==undefined)return salvageDlg(+d.salv);
   if(d.new)return dialog(Lx('Начать с нуля?'),Lx('<p>Герой, убежище и склад будут стёрты.</p>'),[[Lx('Да, с нуля'),()=>{tab='hub';newRun()}],[Lx('Отмена')]]);

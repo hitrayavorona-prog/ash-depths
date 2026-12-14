@@ -81,6 +81,10 @@ function reforge(it){const old=SUF[it.sf][1],mul=[0,1,1.6,2][it.r],base=it.b0||i
   if(it.r===1){it.name=baseNameRu(it)+' '+SUF[i][0];it.nr=it.name;locItem(it)}return LANG==='th'?TH_SUF[i].trim():SUF[i][0]}
 const SMITH_SAY=[Lx('Молот опускается, металл поёт.'),Lx('Искры гаснут на наковальне.'),Lx('Кузнец довольно хмыкает.')];
 const SMITH_FAIL=[Lx('Металл треснул по шву — работа пошла прахом, но вещь цела.'),Lx('Закалка не взялась. Кузнец сплёвывает в горн.'),Lx('Молот соскользнул. Материалы сгорели, вещь уцелела.')];
+// починка надломленной вещи (правило поражения, 2026-12-14): ¼ цены целой вещи золотом (кратно 5, не меньше 5) + 1 материал её редкости
+const REPM=['scale','moon','soul','heart'];
+const fixCost=it=>{const w=Object.assign({},it);delete w.crk;return{g:Math.max(5,Math.round(itemVal(w)/4/5)*5),m:{[REPM[Math.min(3,it.r||0)]]:1}}};
+function fixItem(key){const it=itemBy(key);if(!it||!it.crk)return false;const c=fixCost(it);if(!canPay(c))return false;S.home.gold-=c.g;const m=mats();MATK.forEach(k=>m[k]-=(c.m[k]||0));delete it.crk;save();return true}
 function upDialog(key,back){const it=itemBy(key);if(!it)return;const o=S.home,m=mats(),u=it.up||0,cap=upCap(it),c=upCost(it);
   const nx=JSON.parse(JSON.stringify(it));nx.up=u+1;applyUp(nx);
   const rows=UPK.filter(k=>it[k]).map(k=>`<dt>${({atk:Lx('Урон'),arm:Lx('Броня'),hp:Lx('Здоровье'),blk:Lx('Блок щитом'),flee:Lx('Побег')})[k]}</dt><dd>${it[k]}${u<cap&&c&&u+1<=UPOPEN?` → <b style="color:#9fe0a0">${nx[k]}</b>`:''}</dd>`).join('');
