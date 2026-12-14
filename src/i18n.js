@@ -121,5 +121,7 @@ Object.assign(TH_DICT,{"рывок к врагу (достаёт через кл
 
 Object.assign(TH_DICT,{"урон мечом, топором и булавой":"ความเสียหายของดาบ ขวาน และกระบอง","урон луком и кинжалами, крит, уклонение":"ความเสียหายของธนูและมีดสั้น คริติคอล การหลบหลีก"});
 
+Object.assign(TH_DICT,{"удар; 6 с броня врага вдвое слабее":"โจมตี; เกราะศัตรูอ่อนลงครึ่งหนึ่ง 6 วินาที","броня треснула":"เกราะแตก"});
+
 const Lx=s=>LANG==='th'&&typeof s==='string'&&TH_DICT[s]!=null?TH_DICT[s]:s;
 function Lt(q,...v){if(LANG==='th'){const k=q.map((s,i)=>i?'{'+(i-1)+'}'+s:s).join('');const r=TH_DICT[k];if(r!=null)return r.replace(/\{(\d+)\}/g,(m,i)=>v[+i])}let o=q[0];for(let i=0;i<v.length;i++)o+=v[i]+q[i+1];return o}
