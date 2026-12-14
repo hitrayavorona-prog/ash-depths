@@ -371,3 +371,6 @@ canvas.ic[data-ic]{cursor:pointer}
 #tkB button.hot{box-shadow:0 0 0 3px #ffd23a,0 0 16px 4px rgba(255,190,40,.8);animation:tkhot .3s ease-in-out infinite alternate}
 @keyframes tkhot{from{transform:scale(1)}to{transform:scale(1.1)}}
 @media (prefers-reduced-motion:reduce){#tkB button.hot,#tkB button.q{animation:none}}
+
+/* надломленная вещь: пунктирная рамка (цвет редкости остаётся) */
+canvas.ic.crk{border-style:dashed}
