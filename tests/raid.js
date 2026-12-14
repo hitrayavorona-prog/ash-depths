@@ -912,6 +912,16 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     ok(r.g1>0&&r.g3===r.g1*3,'владение: отстающее оружие учится втрое быстрее',JSON.stringify(r));
     ok(r.next&&r.catch,'владение: на Арене видно следующий приём и «догоняет»',JSON.stringify(r));await done(p,'догоняющее владение')}
 
+  // 30ao. Лук: «сбит с шага» — одного врага не чаще раза в 3 с (иначе быстрый враг не добегает вовсе)
+  {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const A=__ash,S=A.S(),h=S.hero,o=S.home,[W,H]=A.WH();o.mf=1;const i=o.stash.findIndex(x=>x.type==='w'&&x.v===3);wear(o.stash.splice(i,1)[0],x=>o.stash.push(x));
+      startRaid();S.dun='crypt';A.enterFloor(1);['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);
+      for(let q=0;q<W*H;q++){S.t[q]=(q%W===0||q%W===W-1||q<W||q>=W*(H-1))?1:0;S.obj[q]=null;S.seen[q]=2}S.px=8;S.py=8;S.hx=8.5;S.hy=8.5;S.torch=100;S.ret=[];S.ex=S.ey=S.ox=S.oy=-5;S.arrows=20;
+      const n=8*W+11,m={id:'bat',name:'x',f:1,vs:1,hp:9999,max:9999,min:0,mx:0,def:0,xp:1,gold:1,spotted:1,agg:1};S.obj[n]={k:'mon',m};S.chasers=[{n,t:0,w:0}];
+      const R0=Math.random;Math.random=()=>.6;const zz=t=>new Promise(f=>setTimeout(f,t)),trips=()=>A.fx().filter(f=>f.k==='mtxt'&&f.t==='сбит с шага').length;
+      const back=()=>{for(let q=0;q<W*H;q++)if(S.obj[q]&&S.obj[q].m===m)S.obj[q]=null;S.obj[n]={k:'mon',m};S.chasers=[{n,t:0,w:0}]};
+      mfHit(S.obj[n],false);const t1=m.tripT,w1=S.chasers[0].w;await zz(1200);back();mfHit(S.obj[n],false);const t2=m.tripT,w2=S.chasers[0].w;await zz(2100);back();mfHit(S.obj[n],false);const t3=m.tripT,w3=S.chasers[0].w;Math.random=R0;return {a:t1>0&&w1>=.5,b:t2===t1&&w2<.5,c:t3>t1&&w3>=.5,trips:trips()}});
+    ok(r.a&&r.b&&r.c,'лук: «сбит с шага» не чаще раза в 3 с на врага',JSON.stringify(r));await done(p,'лук-подсечка')}
+
   // 30ac. Темп боя: по умолчанию «Основной» (враги бьют реже, но сильнее, замах и «?» дольше); в админке можно вернуть прежний быстрый; выбор запоминается
   {const p=await fresh({mf:1});for(let i=0;i<5;i++)await p.click('header .plogo');
     const r=await p.evaluate(()=>{const A=__ash,out={},Q=s=>document.querySelector('#adm '+s),bat={id:'bat',spd:0},sk={id:'skel'};Math.random=()=>.5;

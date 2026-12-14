@@ -46,7 +46,7 @@ const BOT=([RAIDS,POL,WPN])=>{const GATES=!/nog/.test(POL);const TL=22,RAD=/dive
  const FL=[];
  const fightW=n=>{const s=S,h=HR(),o=s.obj[n],m=o.m,wk=wKind(),mh=()=>A.maxHp(),cdT=(h._cd=h._cd||{}),pn=performance.now(),t0=T,hp0=h.hp;st.fights++;
    const boss=!!m.boss,heavy=(STAND[m.id]||0)>=.5,v0=HSPD*Math.max(.3,spd(m))*.85;
-   let HC=0,stunE=0,slowE=0,sundE=0,pinE=0,drN=0,drE=0,guardE=0,wallE=0,amb=wk==='dagger'&&!boss&&Math.random()<.5,bl=null,win=false;
+   let tripE=0,HC=0,stunE=0,slowE=0,sundE=0,pinE=0,drN=0,drE=0,guardE=0,wallE=0,amb=wk==='dagger'&&!boss&&Math.random()<.5,bl=null,win=false;
    const rdy=id=>{const t=TECH.find(x=>x.id===id);return !!t&&techOpen(t)&&!((cdT[id]||-1)>T)};
    const use=id=>{const t=TECH.find(x=>x.id===id);cdT[id]=T+t.cd*(1-SP('cd'))};
    const refund=id=>{cdT[id]=Math.min(cdT[id],T+3)};
@@ -72,7 +72,7 @@ const BOT=([RAIDS,POL,WPN])=>{const GATES=!/nog/.test(POL);const TL=22,RAD=/dive
    // ход героя: что нажать сейчас
    const heroTurn=()=>{const tk=(id,k,op)=>{use(id);const r=hit(k,Object.assign({tk:1},op));if(r.miss)refund(id);return r};
      if(dist>1){ // враг подходит: стрельба
-       if(wk==='bow'){if(rdy('pin')&&pinE<=T){const r=tk('pin',1,{shot:1});if(!r.miss&&!boss)pinE=T+3}else if(rdy('pierce'))tk('pierce',1.2,{shot:1});else{const r=hit(1,{shot:1});if(!r.miss&&!boss)trip+=.5}}
+       if(wk==='bow'){if(rdy('pin')&&pinE<=T){const r=tk('pin',1,{shot:1});if(!r.miss&&!boss)pinE=T+3}else if(rdy('pierce'))tk('pierce',1.2,{shot:1});else{const r=hit(1,{shot:1});if(!r.miss&&!boss&&T>=tripE){trip+=.5;tripE=T+(typeof BOW_TRIP_CD!=='undefined'?BOW_TRIP_CD:0)}}}
        else{if(rdy('frost')&&slowE<=T&&h.chg>=1){const r=tk('frost',1,{shot:1});if(!r.miss)slowE=T+4*sk()}
          else if(rdy('surge')&&h.chg>=Math.max(4,maxChg()-1)){const c=Math.floor(h.chg);use('surge');const r=hit(.8*c,{shot:1,tk:1});h.chg-=c-1;if(r.miss)refund('surge')}
          else if(rdy('fireball')&&h.chg>=2){const r=tk('fireball',1,{shot:1});h.chg-=1}else hit(1,{shot:1})}
