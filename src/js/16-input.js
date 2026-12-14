@@ -91,7 +91,7 @@ function chaseMove(dt){
   const L=CH();if(!L.length||busy())return;
   const P=S.py*W+S.px,now=performance.now();if(dkey!==P||!dmap||now-dmapT>500){dmap=bfs(S.t.map((v,i)=>v||(i!==P&&((S.obj[i]&&S.obj[i].k!=='mon')||(i%W===S.ex&&((i/W)|0)===S.ey)||(i%W===S.ox&&((i/W)|0)===S.oy)))?1:0),P);dkey=P;dmapT=now}
   const caught=[];
-  for(const c of L){const o=S.obj[c.n];if(!o||o.k!=='mon')continue;
+  for(const c of L){const o=S.obj[c.n];if(!o||o.k!=='mon'||o.m.ch)continue; // Страж во время замаха рывка стоит
     if(o.m.hn===undefined)o.m.hn=c.n;
     if(c.fx===undefined){const r=retAt(c.n);c.fx=r&&r.fx!==undefined?r.fx:c.n%W+.5;c.fy=r&&r.fy!==undefined?r.fy:((c.n/W)|0)+.5}
     if(c.w===undefined)c.w=.5;if(c.w>0){c.w-=dt;continue}

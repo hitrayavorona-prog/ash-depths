@@ -137,7 +137,8 @@ function mfBump(n){const o=S.obj[n];if(!o||o.k!=='mon')return;
 function mapFightTick(){
   if(!inRaid()||!MF()||busy()||F)return;const now=performance.now();let eng=false;techTick(now);if(F||busy())return;
   for(let n=0;n<W*H;n++){const o=S.obj[n];if(!o||o.k!=='mon')continue;const m=o.m;if(m.at&&Math.abs(m.at-now)>5000)m.at=m.wu=0;
-    if(m.stunT&&m.stunT>now){m.wu=0;if(m.at)m.at=Math.max(m.at,m.stunT+wuMs(m)+100);if((m.agg||isChasing(n))&&mfNear(n))eng=true;continue}
+    if(m.stunT&&m.stunT>now){m.wu=0;if(m.ch)delete m.ch;/* оглушение срывает и рывок */if(m.at)m.at=Math.max(m.at,m.stunT+wuMs(m)+100);if((m.agg||isChasing(n))&&mfNear(n))eng=true;continue}
+    if(m.boss&&arCharge(n,o,now)){eng=true;if(F||busy())return;continue} // рывок Стража: замах или бросок
     if(!(m.agg||isChasing(n))||!mfNear(n)){m.at=0;m.wu=0;continue}
     eng=true;if(m.dummy){m.at=0;m.wu=0;continue} // манекен не бьёт
     if(!m.at){m.at=now+Math.max(PACE().first,wuMs(m)+60);                       // подошёл — короткая пауза перед первым ударом

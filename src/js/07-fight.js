@@ -35,7 +35,7 @@ function enemyHits(){
 function dmgHero(m,guard){
   if(admGodOn||m.dummy)return{dodge:1}; // админ-панель: бессмертие; манекен тренировки не ранит
   if(Math.random()<dodge())return{dodge:1};
-  const cr=Math.random()<.06;let d=R(m.min,m.mx)*PACE().dmg*(1-red(armorPts()));if(cr)d*=1.7;
+  const cr=Math.random()<.06;let d=R(m.min,m.mx)*PACE().dmg*(1-red(armorPts()));if(cr)d*=1.7;if(m._k)d*=m._k; // _k — множитель особого удара (рывок Стража)
   if(S.bl==='ward')d*=.8;d*=1-SP('dr');
   let note='';const bk=blk();if(bk&&Math.random()<bk/100){d*=.5;note=Lx(', щит принял удар')}if(guard){d*=.3;note+=Lx(', оборона поглотила большую часть');}
   return{d:Math.max(1,Math.round(d)),cr,note,bk:!!note};

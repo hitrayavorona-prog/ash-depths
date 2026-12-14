@@ -26,7 +26,7 @@ function arEnter(){if(!MF()||S.arena||!arHero())return;const b=arBoss();if(!b)re
 function arEscape(n){const h=H_(),loss=Math.min(Math.max(0,h.hp-1),Math.round(maxHp()*ARENA_ESC));
   dialog(Lx('Стена пепла'),Lt`<p>Прорваться сквозь пепел? Потеряешь ${loss} здоровья, а Страж за это время залечит раны и вернётся на пост.</p>`,
     [[Lx('Прорваться'),()=>{const b=arBoss();h.hp=Math.max(1,h.hp-loss);S.arena=0;
-      if(b){const m=b.o.m;m.hp=m.max;m.agg=0;m.spotted=0;m.at=0;m.wu=0;m.stunT=0;m.slowT=0;m.pinT=0;const c=CH().find(c=>c.n===b.n);S.chasers=CH().filter(c=>c.n!==b.n);
+      if(b){const m=b.o.m;m.hp=m.max;delete m.ch;m.agg=0;m.spotted=0;m.at=0;m.wu=0;m.stunT=0;m.slowT=0;m.pinT=0;const c=CH().find(c=>c.n===b.n);S.chasers=CH().filter(c=>c.n!==b.n);
         m.hn=m.post;if(b.n!==m.post&&!RT().some(r=>r.n===b.n))RT().push({n:b.n,fx:c&&c.fx,fy:c&&c.fy,w:.8})}
       FX.push({k:'shk',a:.4,t0:performance.now()});say(Lt`Ты прорвался сквозь пепел (−${loss} здоровья). Страж залечивает раны.`);hud();save();
       walking=[n];step()}],[Lx('Остаться')]])}
@@ -53,4 +53,38 @@ function arDraw(ox,oy,ts){const d=arMap();if(!d)return;const on=arOn(),u=Math.ma
       ctx.fillStyle=`rgba(240,90,40,${(.6+.3*Math.sin(ts/170+seed))*rise})`;if(vert)ctx.fillRect(ax-u,ay,u*2,CS);else ctx.fillRect(ax,ay-u,CS,u*2);
       if(!RM)for(let j=0;j<6;j++){const ph=(ts/1500+((seed*7+j*29)%100)/100)%1,[px,py]=at(((seed*3+j*37)%100)/100);const fx=R(px+(vert?(j%2?u:-u)*ph*2:0)),fy=R(py-ph*CS*1.1*rise);
         ctx.fillStyle=j%3===0?`rgba(255,130,60,${.9*(1-ph)})`:`rgba(200,192,184,${.85*(1-ph)})`;ctx.fillRect(fx,fy,u*1.5|0,u*1.5|0)}}}
+  ctx.restore()}
+// ---------- Рывок Стража ----------
+// Ответ на «кружение»: если герой в 2–6 клетках и на виду, Страж раз в CHG_CD мс готовит рывок. Красная полоса показывает линию;
+// время на реакцию — 1,2 с у первого Стража (5-й этаж), к 20-му этажу 0,8 с. Потом бросок по прямой: остался на линии — удар ×CHG_K;
+// ушёл в сторону (шагом или «Отскоком») — промах, Страж на CHG_MISS мс теряет равновесие: окно для выстрелов.
+const CHG_CD=6000,CHG_K=1.5,CHG_MISS=700;
+const chWind=()=>Math.round(1000*Math.max(.8,Math.min(1.2,1.2-((S.floor||5)-5)*.4/15)));
+// true — Страж занят рывком (замах или бросок), обычный удар в этот кадр не нужен
+function arCharge(n,o,now){const m=o.m;if(!arOn()||!isChasing(n))return false;
+  if(m.ch){if(now<m.ch.end)return true;arDash(n,o,now);return true}
+  if(m.stunT>now||m.pinT>now||(m.chCd||0)>now)return false;
+  mfHero();const[bx,by]=monPos(n),d=Math.hypot(S.hx-bx,S.hy-by);if(d<2||d>6.5||!los(n%W,(n/W)|0,S.px,S.py))return false;
+  m.ch={t0:now,end:now+chWind()*(m.slowT>now?1.5:1),x0:bx,y0:by,tx:S.hx,ty:S.hy};m.wu=0;m.at=0;
+  try{navigator.vibrate&&navigator.vibrate([40,60,40])}catch(e){}
+  if(S.home&&!S.home.chTip){S.home.chTip=1;say(Lx('Страж готовит рывок — уйди с красной полосы!'))}return true}
+function arDash(n,o,now){const m=o.m,c=m.ch;delete m.ch;m.chCd=now+CHG_CD;mfHero();
+  const dx=c.tx-c.x0,dy=c.ty-c.y0,L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L,P=S.py*W+S.px;let land=n,hit=false;
+  for(let s=.25;s<=L+1.01;s+=.25){const X=Math.floor(c.x0+ux*s),Y=Math.floor(c.y0+uy*s),q=Y*W+X;if(X<0||Y<0||X>=W||Y>=H||S.t[q]||!arIn(q))break;
+    if(q===P){hit=true;break}if(S.obj[q]&&q!==n)break;land=q}
+  // герой у самой линии (не отошёл в сторону) тоже попадает под удар
+  if(!hit){const hx=S.hx-c.x0,hy=S.hy-c.y0,t=hx*ux+hy*uy,ex=hx-ux*t,ey=hy-uy*t;if(t>0&&t<=L+1&&Math.hypot(ex,ey)<.45)hit=true}
+  if(land!==n){S.obj[land]=o;S.obj[n]=null;const ch=CH().find(z=>z.n===n);if(ch){ch.n=land;ch.fx=land%W+.5;ch.fy=((land/W)|0)+.5;ch.w=.35}}
+  FX.push({k:'bdash',x0:c.x0,y0:c.y0,x1:land%W+.5,y1:((land/W)|0)+.5,t0:now},{k:'shk',a:.45,t0:now});
+  if(hit){m._k=CHG_K;mfEnemyHit(land,o);delete m._k;m.at=now+monCd(m)*1000}
+  else{m.at=0;m.wu=0;m.stunT=Math.max(m.stunT||0,now+CHG_MISS);FX.push({k:'mtxt',o,t:Lx('промахнулся'),col:'#ffd36a',t0:now+60,up:.35})}}
+// рисунок рывка: во время замаха — красная полоса по линии броска (ярче к концу); после — след броска
+function arDrawCharge(ox,oy,ts){const now=performance.now();
+  for(const c of CH()){const q=S.obj[c.n];if(!q||q.k!=='mon'||!q.m.ch)continue;ctx.save();const h=q.m.ch,p=Math.min(1,(now-h.t0)/(h.end-h.t0)),dx=h.tx-h.x0,dy=h.ty-h.y0,L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L,E=L+1;
+    ctx.translate(ox+h.x0*CS,oy+h.y0*CS);ctx.rotate(Math.atan2(uy,ux));
+    const g=ctx.createLinearGradient(0,0,E*CS,0);g.addColorStop(0,`rgba(255,60,40,${.15+.35*p})`);g.addColorStop(1,`rgba(255,60,40,${.05+.25*p})`);ctx.fillStyle=g;ctx.fillRect(0,-CS*.32,E*CS,CS*.64);
+    const blink=p>.7&&Math.sin(ts/45)>0;ctx.fillStyle=`rgba(255,${blink?220:90},70,${.5+.4*p})`;ctx.fillRect(0,-CS*.32,E*CS,Math.max(2,CS*.05));ctx.fillRect(0,CS*.32-Math.max(2,CS*.05),E*CS,Math.max(2,CS*.05));
+    ctx.restore()}
+  ctx.save();for(const f of FX){if(f.k!=='bdash')continue;const t=(now-f.t0)/300;if(t<0||t>1)continue;ctx.strokeStyle=`rgba(200,190,180,${.7*(1-t)})`;ctx.lineWidth=CS*.4*(1-t);ctx.lineCap='round';
+    ctx.beginPath();ctx.moveTo(ox+f.x0*CS,oy+f.y0*CS);ctx.lineTo(ox+f.x1*CS,oy+f.y1*CS);ctx.stroke()}
   ctx.restore()}
