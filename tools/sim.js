@@ -40,18 +40,18 @@ const BOT=([RAIDS,POL,WPN])=>{const GATES=!/nog/.test(POL);const TL=22,RAD=/dive
  const FL=[];
  const fightW=n=>{const s=S,h=HR(),o=s.obj[n],m=o.m,wk=wKind(),mh=()=>A.maxHp(),cdT=(h._cd=h._cd||{}),pn=performance.now(),t0=T,hp0=h.hp;st.fights++;
    const boss=!!m.boss,heavy=(STAND[m.id]||0)>=.5,v0=HSPD*Math.max(.3,spd(m))*.85;
-   let stunE=0,slowE=0,sundE=0,pinE=0,drN=0,drE=0,guardE=0,wallE=0,amb=wk==='dagger'&&!boss&&Math.random()<.5,bl=null,win=false;
+   let HC=0,stunE=0,slowE=0,sundE=0,pinE=0,drN=0,drE=0,guardE=0,wallE=0,amb=wk==='dagger'&&!boss&&Math.random()<.5,bl=null,win=false;
    const rdy=id=>{const t=TECH.find(x=>x.id===id);return !!t&&techOpen(t)&&!((cdT[id]||-1)>T)};
    const use=id=>{const t=TECH.find(x=>x.id===id);cdT[id]=T+t.cd*(1-SP('cd'))};
    const refund=id=>{cdT[id]=Math.min(cdT[id],T+3)};
    const sk=()=>1-(STAND[m.id]||0);
-   let dist=wk==='bow'?bowR():wk==='staff'?STAFF_R:1,tm=dist>1?99:monCd(m)+.42;
-   const firstAt=()=>Math.max(PACE().first,wuMs(m)+60)/1000;
+   let dist=wk==='bow'?bowR():wk==='staff'?STAFF_R:1,tm=99;
+   const firstAt=()=>Math.max(PACE().first,wuMs(m)+60)/1000;if(dist<=1)tm=firstAt(); // как в игре: подошёл — короткая пауза перед первым ударом
    const hit=(k,op={})=>{m.stunT=stunE>T?pn+1e7:0;m.slowT=slowE>T?pn+1e7:0;m.pinT=pinE>T?pn+1e7:0;m.sund=sundE>T?pn+1e7:0;
      let bm=1;if(op.shot)bm=wk==='bow'?(elOf(m)===0?BOW_ARM:1):STAFF_K;else if(wk==='bow'||wk==='staff')bm=BOW_NEAR;else if(wk==='dagger'&&!op.side)bm=DAG_K*(op.amb?surpK():1);else if(wk==='dagger')bm=DAG_K;
      if(op.pierce||(op.shot&&wk==='staff'))m.crush=1;
      if(op.shot&&wk==='bow'){S.arrows--}else if(op.shot&&wk==='staff'&&!op.free){h.chg-=1}
-     const r=strike((op.tk?1:1.08)*k*bm,'',m);delete m.crush;m.stunT=m.slowT=m.pinT=0;m.sund=0;
+     HC++;const r=strike((op.tk?1:1.08)*k*bm,'',m);delete m.crush;m.stunT=m.slowT=m.pinT=0;m.sund=0;
      if(op.shot&&wk==='bow'&&!r.miss&&Math.random()<.5)m.arw=(m.arw||0)+1;
      if(!r.miss&&!op.side&&m.hp>0){if(wk==='axe'&&!bl&&Math.random()<mRank('axe')*.08)bl={left:3,d:Math.max(2,Math.round(power()*.3)),next:T+1};
        if(wk==='mace'&&stunE<=T&&Math.random()<mRank('mace')*.06)stun(1)}
@@ -102,7 +102,7 @@ const BOT=([RAIDS,POL,WPN])=>{const GATES=!/nog/.test(POL);const TL=22,RAD=/dive
        if(wallE>T)continue;if(wk==='sword'&&rdy('parry')){use('parry');const r=hit(2,{tk:1});if(m.hp<=0){win=true;break}continue}
        const z=dmgHero(m,guardE>T);if(!z.dodge)h.hp-=z.d;
        if(h.hp<=0){FL.push([s.floor,T-t0,1,1,m.id]);A.fight(n);h.hp=0;die();A.F().done();return false}}}
-   FL.push([s.floor,T-t0,Math.max(0,(hp0-h.hp)/mh()),0,m.id]);mfWin(n);spend();return true};
+   FL.push([s.floor,T-t0,Math.max(0,(hp0-h.hp)/mh()),0,m.id,HC,m.max]);mfWin(n);spend();return true};
  const horror=()=>{const s=S,d=bfs(s.t,s.py*W+s.px);let c=-1;for(let i=0;i<W*H;i++)if(d[i]>=1&&!s.obj[i]){c=i;break}if(c<0)return true;
    const m=mkMon(A.MON().find(x=>x.id==='horror'),s.floor);s.obj[c]={k:'mon',m};st.hr++;return fightAt(c)};
  const takeGear=it=>{const bg=S.bag;if(bg.items.length<bagCap()){bg.items.push(it);return}
@@ -134,7 +134,7 @@ const BOT=([RAIDS,POL,WPN])=>{const GATES=!/nog/.test(POL);const TL=22,RAD=/dive
  // сверка с настоящей игрой: POL=val — 20 боёв на 3-м этаже против скелета, герой с начальным оружием WPN
  if(POL==='val'){const o=O(),h=HR();o.stash.forEach(it=>{});const WV=['sword','axe','mace','bow','staff','dagger'].indexOf(WPN);const it=o.stash.find(x=>x.type==='w'&&x.v===WV)||makeItem('w',0,0,WV);o.stash.splice(o.stash.indexOf(it),1);wear(it,x=>o.stash.push(x));
    startRaid(1);S.dun='crypt';enterFloor(3);T=0;st={fights:0,pot:0};h.potions=0;
-   for(let i=0;i<20;i++){for(let q=0;q<W*H;q++)if(S.obj[q]&&S.obj[q].k==='mon')S.obj[q]=null;const n=S.py*W+S.px+1;S.obj[n]={k:'mon',m:mkMon(A.MON().find(x=>x.id==='skel'),3)};h.hp=A.maxHp();h.lvl=1;fightW(n)}
+   for(let i=0;i<20;i++){for(let q=0;q<W*H;q++)if(S.obj[q]&&S.obj[q].k==='mon')S.obj[q]=null;const n=S.py*W+S.px+1;S.obj[n]={k:'mon',m:mkMon(A.MON().find(x=>x.id==='skel'),3)};Object.assign(h,{lvl:1,xp:0,pts:0,str:5,agi:5,vit:5,int:5,mx:{}});h.hp=A.maxHp();fightW(n)}
    return {FL,raids:[],blog:[],perks:[],stats:[],gear:[]}}
  for(let r=0;r<RAIDS;r++){
    const o=O(),h=HR();st={boss:0,start:1,xp0:HR().xp,steps:0,i:r+1,dark:0,hz:0,hr:0,pot:0,fights:0,foodF:0,eat:0,trapAv:0,trapDodge:0,trapHit:0,bagDrop:0,pickUsed:0,buy:0,sold:0,ordG:0,salv:0};
