@@ -33,6 +33,16 @@ function crackRays(R,n){const L=[];for(let i=0;i<n;i++){const a=i/n*Math.PI*2+(M
   for(let j=1;j<=3;j++){const aa=a+(Math.random()-.5)*.7,st=len/3;x+=Math.cos(aa)*st;y+=Math.sin(aa)*st;P.push([x,y])}L.push(P)}return L}
 // «бум» по голове (Оглушение): вспышка-звезда и лучи
 function fxBonk(x,y){FX.push({k:'bonk',x,y,t0:performance.now()})}
+// «кровотечение» у разных тел: скелет — трещат кости, голем — крошится, тень — тает, живые — кровь. Урон один и тот же
+const BLEED={skel:{w:Lx('кости трещат'),c:['#e8e0d0','#fffaf0','#a89a88'],p:'#6a6050'},golem:{w:Lx('крошится'),c:['#8a7a66','#c8b898','#5a4c3e'],p:'#3a3028'},shade:{w:Lx('тает'),c:['#4a2a7a','#9a7ad8','#2a1a4a'],p:'#2a1a4a'}};
+const bldOf=m=>BLEED[m&&m.id]||{w:Lx('кровотечение'),c:['#c8231c','#ff6a5a','#8a1a1a'],p:'#8a1010'};
+// брызги из раны (в клетках карты)
+function fxSpray(x,y,m,n,dx,dy){const C=bldOf(m).c,P=[];for(let i=0;i<(n||12);i++)P.push({vx:(dx||0)*(.5+Math.random())+(Math.random()-.5)*1.8,vy:(dy||0)*(.5+Math.random())-.4-Math.random()*1.3,c:C[i%3]});FX.push({k:'deb',x,y,P,t0:performance.now()})}
+// какой враг сейчас станет целью приёма ближнего боя (без смены цели)
+function tkPeek(){let n=mfCellM(mfTgt);if(!(n>=0&&mfNear(n)))n=mfNearest(false);return n>=0&&mfNear(n)?n:-1}
+let execM=null,execT=0;const execOpen=()=>{const t=TECH.find(x=>x.id==='exec');return !!(t&&inRaid()&&techOpen(t))};
+function execMark(now){if(now-execT>120){execT=now;execM=null;if(execOpen()&&techCd('exec')<=0){const n=tkPeek();if(n>=0&&S.obj[n].m.hp<S.obj[n].m.max/3)execM=S.obj[n].m}}return execM}
+const SKULL=['.kkk.','kwwwk','kwkwk','kwwwk','.kwk.'];
 // пол под ногами: трещины (crater) и ударная волна (qwave). Рисуется до тумана, под врагами в погоне
 function fxFloor(ox,oy,now){const u=PXU();
   for(const f of FX){const p=(now-f.t0)/1000;if(p<0)continue;
@@ -89,8 +99,23 @@ function fxDrawKit(ox,oy,now,HX,HY){const u=PXU();
       if(p<.07){ctx.fillStyle='rgba(255,250,220,.6)';ctx.fillRect(fxQ(X-CS*.35,u),fxQ(Y-CS*.35,u),fxQ(CS*.7,u),fxQ(CS*.7,u))}
       for(let i=0;i<8;i++){const an=i/8*Math.PI*2+.2,r0=CS*(.12+p*.6),r1=CS*(.22+p*1.1);pxLineQ(ctx,X+Math.cos(an)*r0,Y+Math.sin(an)*r0*.8,X+Math.cos(an)*r1,Y+Math.sin(an)*r1*.8,i%2?'#ffd23a':'#ffffff',u)}
       if(p<.25)pxStamp(ctx,STAR5,{k:'#2a1a04',y:'#ffd23a',w:'#ffffff'},fxQ(X-u2*3.5,u),fxQ(Y-u2*3.5-p*CS*.4,u),u2);ctx.restore()}
+    // «Рваная рана»: три росчерка когтями наискосок, по очереди
+    if(f.k==='rslash'&&p<.4){const X=ox+f.x*CS,Y=oy+f.y*CS;ctx.save();for(let i=0;i<3;i++){const pi=p-i*.04;if(pi<0)continue;const q=Math.min(1,pi/.06),a=1-Math.max(0,pi-.1)/.3;if(a<=0)continue;
+        const o=(i-1)*CS*.2,x0=X+CS*.3+o,y0=Y-CS*.32,x1=X-CS*.3+o,y1=Y+CS*.32,ex=x0+(x1-x0)*q,ey=y0+(y1-y0)*q;
+        ctx.globalAlpha=a*.8;pxLineQ(ctx,x0,y0,ex,ey,f.col||'#e2483f',u,2);ctx.globalAlpha=a;pxLineQ(ctx,x0,y0,ex,ey,'#fff4ea',u,1)}ctx.restore()}
+    // «Раскол брони»: ломаная трещина пробегает по врагу сверху вниз и вспыхивает
+    if(f.k==='sundfx'&&p<.5){const X=ox+f.x*CS,Y=oy+f.y*CS,q=Math.min(1,p/.1),a=p<.25?1:1-(p-.25)/.25,P=f.P;ctx.save();ctx.globalAlpha=a;
+      for(let j=1;j<P.length;j++){if((j-1)/(P.length-1)>q)break;const[x0,y0]=P[j-1],[x1,y1]=P[j];pxLineQ(ctx,X+x0*CS,Y+y0*CS,X+x1*CS,Y+y1*CS,'#ff9a5a',u,3);pxLineQ(ctx,X+x0*CS,Y+y0*CS,X+x1*CS,Y+y1*CS,'#fff4d0',u,1)}
+      if(p<.06){ctx.fillStyle='rgba(255,220,170,.45)';ctx.fillRect(fxQ(X-CS*.45,u),fxQ(Y-CS*.45,u),fxQ(CS*.9,u),fxQ(CS*.9,u))}ctx.restore()}
+    // «Казнь»: лезвие палача падает сверху, красная вспышка
+    if(f.k==='guil'&&p<.5){const X=ox+f.x*CS,Y=oy+f.y*CS,q=Math.min(1,p/.12),a=p<.2?1:1-(p-.2)/.3,y0=Y-CS*1.6,head=y0+(Y+CS*.3-y0)*q;ctx.save();ctx.globalAlpha=Math.max(0,a);
+      // падающее лезвие: короткий след за кромкой, после удара след гаснет
+      if(q<1||p<.16){const tl=CS*(q<1?.8:.8*(1-(p-.12)/.04)),top=Math.max(y0,head-tl);if(tl>0){pxLineQ(ctx,X,top,X,head,'#ff5a4f',u,3);pxLineQ(ctx,X,top,X,head,'#fff8f0',u,1)}
+        if(q<1){for(let i=-3;i<=3;i++)pxDotQ(ctx,X+i*u,head+Math.abs(i)*u*.5-u,Math.abs(i)<2?'#ffffff':'#c8ccd4',u)}}
+      if(q>=1){for(let i=0;i<8;i++){const an=Math.PI+i/7*Math.PI,r=CS*(.15+(p-.12)*1.4);pxDotQ(ctx,X+Math.cos(an)*r,Y+CS*.3+Math.sin(an)*r*.4,i%2?'#ff5a4f':'#fff0e0',u)}}
+      if(p>=.12&&p<.22&&!RM){ctx.globalAlpha=.25*(1-(p-.12)/.1);ctx.fillStyle='#a01010';ctx.fillRect(0,0,ctx.canvas.width,ctx.canvas.height)}ctx.restore()}
     // название приёма: вылетает крупно, держится, тает
-    if(f.k==='tban'&&p<.95){const sc=RM?1:p<.08?1.5-p/.08*.5:1,a=p>.7?(.95-p)/.25:1,X=HX,Y=HY-CS*(.95+Math.min(p,.5)*.25);ctx.save();ctx.globalAlpha=Math.max(0,a);
+    if(f.k==='tban'&&p<.95){const sc=RM?1:p<.08?1.5-p/.08*.5:1,a=p>.7?(.95-p)/.25:1,X=HX,Y=HY-CS*(1.3+Math.min(p,.5)*.25);ctx.save();ctx.globalAlpha=Math.max(0,a);
       ctx.font=`900 ${Math.round(CS*.42*sc)}px "Alegreya Sans",sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';const w=ctx.measureText(f.t).width;
       ctx.fillStyle='rgba(10,6,8,.72)';ctx.fillRect(fxQ(X-w/2-u*3,u),fxQ(Y-CS*.27,u),fxQ(w+u*6,u)+u,fxQ(CS*.54,u));ctx.fillStyle=f.col;ctx.fillRect(fxQ(X-w/2-u*3,u),fxQ(Y+CS*.27,u),fxQ(w+u*6,u)+u,u);
       ctx.lineWidth=Math.max(3,u);ctx.strokeStyle='#120a0c';ctx.strokeText(f.t,X,Y);ctx.fillStyle=f.col;ctx.fillText(f.t,X,Y);ctx.restore()}}}
@@ -99,8 +124,8 @@ function fxMarks(m,X,Y,now){const u=PXU(),us=u;
   if(m.slowT>now){if(!RM){ctx.save();ctx.globalAlpha=.38;ctx.filter='sepia(1) saturate(5) hue-rotate(170deg) brightness(1.15)';ctx.drawImage(sprite(m.id,monV(m)),X,Y,CS,CS);ctx.restore()}
     for(let i=0;i<3;i++){const ph=(now/600+i*.37)%1,tw=ph<.5;if(!tw)continue;const sx=X+CS*(.18+.3*i)+Math.sin(i*7)*CS*.06,sy=Y+CS*(.25+.22*((i*5)%3));ctx.save();ctx.globalAlpha=1-ph*2;pxStamp(ctx,ICE5,{c:'#7ec8ff',w:'#eef8ff'},fxQ(sx,us),fxQ(sy,us),us);ctx.restore()}
     for(let i=0;i<4;i++){const ix=X+CS*(.2+.2*i);pxDotQ(ctx,ix,Y+CS*.86,'#bfe6ff',u);pxDotQ(ctx,ix,Y+CS*.86-u,i%2?'#eef8ff':'#7ec8ff',u)}}
-  if(m.bl){for(let i=0;i<3;i++){const ph=(now/650+i/3)%1,dx=X+CS*(.34+.16*i),dy=Y+CS*(.42+.46*ph);ctx.save();ctx.globalAlpha=ph>.8?(1-ph)/.2:1;pxDotQ(ctx,dx,dy,'#c8231c',u,2);pxDotQ(ctx,dx,dy-u,'#ff6a5a',u);ctx.restore()}
-    const pl=.18+.12*Math.sin(now/140);ctx.save();ctx.globalAlpha=pl;ctx.fillStyle='#8a1010';ctx.beginPath();ctx.ellipse(X+CS/2,Y+CS*.9,CS*.2,CS*.05,0,0,7);ctx.fill();ctx.restore()}
+  if(m.bl){const B=bldOf(m);for(let i=0;i<3;i++){const ph=(now/650+i/3)%1,dx=X+CS*(.34+.16*i),dy=Y+CS*(.42+.46*ph);ctx.save();ctx.globalAlpha=ph>.8?(1-ph)/.2:1;pxDotQ(ctx,dx,dy,B.c[0],u,2);pxDotQ(ctx,dx,dy-u,B.c[1],u);ctx.restore()}
+    const pl=.18+.12*Math.sin(now/140);ctx.save();ctx.globalAlpha=pl;ctx.fillStyle=B.p;ctx.beginPath();ctx.ellipse(X+CS/2,Y+CS*.9,CS*.2,CS*.05,0,0,7);ctx.fill();ctx.restore()}
   if(m.sund>now){const bob=Math.round(Math.sin(now/220)*u*.5);pxStamp(ctx,SHBRK,{k:'#1a0e08',s:'#ff9a5a'},fxQ(X+CS*.76,us),fxQ(Y+CS*.08,us)+bob,us);if((now/300|0)%2)pxDotQ(ctx,X+CS*.76+us*3,Y+CS*.08+us*8+bob,'#ffd0a0',u)}
   if(m.pinT>now){const pl=.5+.5*Math.sin(now/120);ctx.save();ctx.globalAlpha=.6+.4*pl;for(let i=0;i<16;i++){if(i%4===3)continue;const an=i/16*Math.PI*2;pxDotQ(ctx,X+CS/2+Math.cos(an)*CS*.34,Y+CS*.9+Math.sin(an)*CS*.1,i%2?'#bfe6ff':'#5a9ad8',u)}ctx.restore();
     pxArrow(ctx,X+CS*.7,Y+CS*.95,-.5,.87,u,CS*.48,'#bfe6ff')}

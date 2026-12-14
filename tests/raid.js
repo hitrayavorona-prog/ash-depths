@@ -770,6 +770,24 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     ok(r.dr[0]>2900&&r.dr[1]===Math.round(r.dr[0]/2)&&r.dr[2]===0&&r.dr[3],'оглушение: повтор вдвое короче, третий раз «устоял»; часы удара стоят, пока враг оглушён',JSON.stringify(r));
     ok(r.miss.every(Boolean),'уворот от приёма: урона нет, перезарядка всего 3 с',JSON.stringify(r));await done(p,'оглушение-уворот')}
 
+  // 30af. Топор, доводка: «Рваная рана» — росчерки и «рана» по телу (скелет — кости трещат); «Раскол брони» — трещина и осколки; «Казнь» — кнопка и череп, когда можно добить, ×3
+  {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const A=__ash,out={};newRun();const S=A.S(),h=S.hero,o=S.home,[W,H]=A.WH();o.mf=1;
+      wear(A.makeItem('w',1,0,1),x=>o.stash.push(x));h.mx={axe:A.mxTot(30)};startRaid();S.dun='crypt';A.enterFloor(1);['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);
+      const room=()=>{for(let i=0;i<W*H;i++){S.t[i]=(i%W===0||i%W===W-1||i<W||i>=W*(H-1))?1:0;S.obj[i]=null;S.seen[i]=2}S.px=8;S.py=8;S.hx=8.5;S.hy=8.5;S.torch=100;S.chasers=[];S.ret=[];S.tcd={};S.ex=S.ey=S.ox=S.oy=-5};
+      const mon=(n,x)=>{S.obj[n]={k:'mon',m:Object.assign({id:'skel',name:'x',f:1,vs:1,hp:9999,max:9999,min:0,mx:0,def:0,xp:1,gold:1,dummy:1},x||{})};return S.obj[n]};
+      const zz=t=>new Promise(f=>setTimeout(f,t)),R0=Math.random;Math.random=()=>.6;const txt=()=>A.fx().filter(f=>f.k==='mtxt').map(f=>f.t);
+      room();const a=mon(8*W+9);out.rend=[techUse('rend'),!!a.m.bl,A.fx().some(f=>f.k==='rslash'),txt().includes('кости трещат')];
+      await zz(2200);room();const b=mon(8*W+9,{id:'bat'});techUse('rend');out.bat=txt().includes('кровотечение');
+      await zz(2200);room();const c=mon(8*W+9,{def:6});out.sund=[techUse('sunder'),c.m.sund>performance.now()+5000,A.fx().some(f=>f.k==='sundfx')];
+      await zz(2200);room();const d=mon(8*W+9);techUi();out.cold=!document.querySelector('#tkB button[data-t=exec].hot')&&!execMark(performance.now()+500);
+      d.m.hp=3000;S.tcd={};techUi();out.hot=[!!document.querySelector('#tkB button[data-t=exec].hot'),execMark(performance.now()+1000)===d.m];
+      const h0=d.m.hp;techUse('exec');const dl=h0-d.m.hp;out.guil=A.fx().some(f=>f.k==='guil');
+      await zz(2200);room();const e=mon(8*W+9);const h1=e.m.hp;mfHit(e,false);const dp=h1-e.m.hp;out.exec=[dl,dp];
+      Math.random=R0;return out});
+    ok(r.rend.every(Boolean)&&r.bat,'топор: «Рваная рана» — росчерки и рана; у скелета «кости трещат», у мыши «кровотечение»',JSON.stringify(r));
+    ok(r.sund.every(Boolean),'топор: «Раскол брони» — трещина по врагу, 6 с без брони',JSON.stringify(r));
+    ok(r.cold&&r.hot.every(Boolean)&&r.guil&&r.exec[0]>r.exec[1]*2.5,'топор: «Казнь» — кнопка и череп, только когда у врага меньше трети; удар палача ×3',JSON.stringify(r));await done(p,'топор-доводка')}
+
   // 30ac. Темп боя: по умолчанию «Основной» (враги бьют реже, но сильнее, замах и «?» дольше); в админке можно вернуть прежний быстрый; выбор запоминается
   {const p=await fresh({mf:1});for(let i=0;i<5;i++)await p.click('header .plogo');
     const r=await p.evaluate(()=>{const A=__ash,out={},Q=s=>document.querySelector('#adm '+s),bat={id:'bat',spd:0},sk={id:'skel'};Math.random=()=>.5;
