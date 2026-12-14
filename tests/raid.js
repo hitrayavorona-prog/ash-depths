@@ -936,6 +936,16 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     ok(r.use&&r.tg&&r.near.every(Boolean)&&r.far&&r.ring,'посох: «Стужа» замедляет цель и врагов вплотную к герою, дальнего — нет; кольцо льда у героя',JSON.stringify(r));
     ok(r.solo&&!r.soloRing,'посох: один на один «Стужа» как прежде (без кольца)',JSON.stringify(r));await done(p,'стужа-кольцо')}
 
+  // 30aq. Лук против толпы: «Отскок» сбивает с ног и остальных врагов вплотную к герою (кроме Стража); дальних — нет
+  {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const A=__ash,out={};newRun();const S=A.S(),h=S.hero,o=S.home,[W,H]=A.WH();o.mf=1;
+      wear(o.stash.splice(o.stash.findIndex(x=>x.type==='w'&&x.v===3),1)[0],x=>o.stash.push(x));h.mx={bow:A.mxTot(10)};startRaid();S.dun='crypt';A.enterFloor(1);['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);
+      for(let i=0;i<W*H;i++){S.t[i]=(i%W===0||i%W===W-1||i<W||i>=W*(H-1))?1:0;S.obj[i]=null;S.seen[i]=2}S.px=8;S.py=8;S.hx=8.5;S.hy=8.5;S.torch=100;S.chasers=[];S.ret=[];S.tcd={};S.ex=S.ey=S.ox=S.oy=-5;S.arrows=20;
+      const mon=(n,x)=>{S.obj[n]={k:'mon',m:Object.assign({id:'skel',name:'x',f:1,vs:1,hp:9999,max:9999,min:0,mx:0,def:0,xp:1,gold:1,dummy:1},x||{})};return S.obj[n]};
+      const R0=Math.random;Math.random=()=>.6;const tg=mon(8*W+9),a=mon(8*W+7,{id:'bat'}),b=mon(7*W+8,{id:'bat'}),boss=mon(9*W+8,{boss:1}),far=mon(5*W+8);
+      out.use=techUse('leap');await new Promise(f=>setTimeout(f,300));const now=performance.now();
+      out.near=[a.m.stunT>now,b.m.stunT>now];out.boss=!(boss.m.stunT>now);out.far=!(far.m.stunT>now);out.moved=S.px!==8||S.py!==8;Math.random=R0;return out});
+    ok(r.use&&r.near.every(Boolean)&&r.boss&&r.far&&r.moved,'лук: «Отскок» сбивает с ног и остальных врагов вплотную (Стража — нет, дальнего — нет), герой отпрыгнул',JSON.stringify(r));await done(p,'отскок-толпа')}
+
   // 30ac. Темп боя: по умолчанию «Основной» (враги бьют реже, но сильнее, замах и «?» дольше); в админке можно вернуть прежний быстрый; выбор запоминается
   {const p=await fresh({mf:1});for(let i=0;i<5;i++)await p.click('header .plogo');
     const r=await p.evaluate(()=>{const A=__ash,out={},Q=s=>document.querySelector('#adm '+s),bat={id:'bat',spd:0},sk={id:'skel'};Math.random=()=>.5;
