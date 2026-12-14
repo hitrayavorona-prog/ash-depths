@@ -946,6 +946,24 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       out.near=[a.m.stunT>now,b.m.stunT>now];out.boss=!(boss.m.stunT>now);out.far=!(far.m.stunT>now);out.moved=S.px!==8||S.py!==8;Math.random=R0;return out});
     ok(r.use&&r.near.every(Boolean)&&r.boss&&r.far&&r.moved,'лук: «Отскок» сбивает с ног и остальных врагов вплотную (Стража — нет, дальнего — нет), герой отпрыгнул',JSON.stringify(r));await done(p,'отскок-толпа')}
 
+  // 30ar. Арена Стража: снаружи круга Стража не достать; вошёл — стена пепла, Страж идёт следом; прорыв наружу — ¼ здоровья (не до смерти), Страж залечивается
+  {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const A=__ash,out={};newRun();const S=A.S(),h=S.hero,o=S.home,[W,H]=A.WH();o.mf=1;
+      wear(o.stash.splice(o.stash.findIndex(x=>x.type==='w'&&x.v===3),1)[0],x=>o.stash.push(x));startRaid();S.dun='crypt';A.enterFloor(5);['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);
+      for(let i=0;i<W*H;i++){S.t[i]=(i%W===0||i%W===W-1||i<W||i>=W*(H-1))?1:0;S.obj[i]=null;S.seen[i]=2}S.px=8;S.py=8;S.hx=8.5;S.hy=8.5;S.torch=100;S.chasers=[];S.ret=[];S.tcd={};S.ex=S.ey=S.ox=S.oy=-5;S.arrows=20;delete S.arena;
+      const post=8*W+14,m=mkMon(A.MON().find(x=>x.id==='boss'),5);m.boss=1;m.coward=false;m.post=post;S.obj[post]={k:'mon',m};const zz=t=>new Promise(f=>setTimeout(f,t));
+      out.ring=[A.arIn(8*W+9),!A.arIn(8*W+8)];out.can=A.mfCan(post);const a0=S.arrows,hp0=m.hp;mfTap(post);A.clrPath();await zz(300);out.shot=S.arrows===a0&&m.hp===hp0;
+      go(9,8);out.lock=[A.arOn(),A.CH().some(c=>S.obj[c.n]&&S.obj[c.n].m===m)];
+      await zz(2500);let bn=-1;for(let i=0;i<W*H;i++)if(S.obj[i]&&S.obj[i].m===m)bn=i;out.moved=bn!==post&&A.arIn(bn);out.canIn=A.mfCan(bn);
+      m.hp=m.max-100;const mh=A.maxHp?A.maxHp():0;h.hp=h.hp;const hpA=h.hp;go(8,8);out.dlg=!document.querySelector('#dlg').hidden&&document.querySelector('#dT').textContent==='Стена пепла';
+      document.querySelector('#dK button[data-i="0"]').click();await zz(100);out.esc=[S.px===8,!A.arOn(),m.hp===m.max,h.hp<hpA,h.hp>=1];
+      // прорыв при малом здоровье не убивает
+      go(9,8);await zz(100);h.hp=2;go(8,8);document.querySelector('#dK button[data-i="0"]').click();await zz(100);out.low=[S.px===8,h.hp===1];
+      return out});
+    ok(r.ring.every(Boolean)&&!r.can&&r.shot,'арена: круг пепла 5 шагов от поста; снаружи Стража не достать — стрела не тратится',JSON.stringify(r));
+    ok(r.lock.every(Boolean)&&r.canIn&&r.moved,'арена: вошёл — стена пепла поднята, Страж идёт за героем и не выходит из круга',JSON.stringify(r));
+    ok(r.dlg&&r.esc.every(Boolean),'арена: выход сквозь стену — только через выбор; −¼ здоровья, Страж залечивает раны',JSON.stringify(r));
+    ok(r.low.every(Boolean),'арена: прорыв при малом здоровье оставляет 1 здоровья, не убивает',JSON.stringify(r));await done(p,'арена')}
+
   // 30ac. Темп боя: по умолчанию «Основной» (враги бьют реже, но сильнее, замах и «?» дольше); в админке можно вернуть прежний быстрый; выбор запоминается
   {const p=await fresh({mf:1});for(let i=0;i<5;i++)await p.click('header .plogo');
     const r=await p.evaluate(()=>{const A=__ash,out={},Q=s=>document.querySelector('#adm '+s),bat={id:'bat',spd:0},sk={id:'skel'};Math.random=()=>.5;

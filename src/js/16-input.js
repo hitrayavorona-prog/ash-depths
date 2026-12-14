@@ -99,7 +99,7 @@ function chaseMove(dt){
     if(dmap[c.n]<=1){if(MF()){tx=x+.5;ty=y+.5}else{tx=S.hx;ty=S.hy}}
     else if(Math.hypot(tx-c.fx,ty-c.fy)<.06){let best=-1,bd=dmap[c.n];
       for(const[dx,dy]of D4){const X=x+dx,Y=y+dy;if(X<0||Y<0||X>=W||Y>=H)continue;const q=Y*W+X;
-        if(S.t[q]||dmap[q]<0||dmap[q]>=bd)continue;if(q!==P&&(S.obj[q]||(X===S.ex&&Y===S.ey)||(X===S.ox&&Y===S.oy)))continue;best=q;bd=dmap[q]}
+        if(S.t[q]||dmap[q]<0||dmap[q]>=bd)continue;if(o.m.boss?arMap()&&!arIn(q):arOn()&&arIn(q)&&!arIn(c.n))continue;/* Страж не выходит из круга, чужие не входят */if(q!==P&&(S.obj[q]||(X===S.ex&&Y===S.ey)||(X===S.ox&&Y===S.oy)))continue;best=q;bd=dmap[q]}
       if(best===P){if(!MF()){tx=S.hx;ty=S.hy}}else if(best>=0){S.obj[best]=o;S.obj[c.n]=null;c.n=best;tx=best%W+.5;ty=((best/W)|0)+.5}}
     const dx=tx-c.fx,dy=ty-c.fy,l=Math.hypot(dx,dy);if(l>0){const k=Math.min(1,v/l);c.fx+=dx*k;c.fy+=dy*k}
     if(!MF()&&Math.hypot(S.hx-c.fx,S.hy-c.fy)<.75)caught.push(c.n)}
@@ -116,7 +116,7 @@ function retMove(dt){const R=RT();if(!R.length||busy())return;const P=S.py*W+S.p
     if(Math.hypot(cx-r.fx,cy-r.fy)<.06){r.fx=cx;r.fy=cy;if(r.n===o.m.hn){R.splice(R.indexOf(r),1);continue}
       if(!r.d||r.dt>3){const ex=S.ey*W+S.ex,ou=S.oy*W+S.ox;r.d=bfs(S.t.map((v,i)=>v||(i!==r.n&&i!==o.m.hn&&((S.obj[i]&&S.obj[i].k!=='mon')||(S.ex>=0&&i===ex)||(S.ox>=0&&i===ou)))?1:0),o.m.hn);r.dt=0}
       let best=-1,bd=r.d[r.n]<0?1e9:r.d[r.n];
-      for(const[dx,dy]of D4){const X=x+dx,Y=y+dy;if(X<0||Y<0||X>=W||Y>=H)continue;const q=Y*W+X;if(S.t[q]||r.d[q]<0||r.d[q]>=bd||q===P||S.obj[q]||(X===S.ex&&Y===S.ey)||(X===S.ox&&Y===S.oy))continue;best=q;bd=r.d[q]}
+      for(const[dx,dy]of D4){const X=x+dx,Y=y+dy;if(X<0||Y<0||X>=W||Y>=H)continue;const q=Y*W+X;if(S.t[q]||r.d[q]<0||r.d[q]>=bd||q===P||(arOn()&&arIn(q)!==arIn(r.n))||S.obj[q]||(X===S.ex&&Y===S.ey)||(X===S.ox&&Y===S.oy))continue;best=q;bd=r.d[q]}
       if(best<0){r.dt=(r.dt||0)+dt;r.st=(r.st||0)+dt;if(r.st>6){o.m.hn=r.n;R.splice(R.indexOf(r),1)}continue}r.st=0;
       S.obj[best]=o;S.obj[r.n]=null;if(S.seen[best]<2&&S.seen[r.n]===2)o.m.spotted=0;r.n=best;r.dt=0}
     const tx=r.n%W+.5,ty=((r.n/W)|0)+.5,dx=tx-r.fx,dy=ty-r.fy,l=Math.hypot(dx,dy),v=HSPD*spd(o.m)*.45*dt;if(l>0){const k=Math.min(1,v/l);r.fx+=dx*k;r.fy+=dy*k}}}

@@ -31,7 +31,7 @@ const STAFF_R=3,STAFF_K=.85,CHG_REG=1/2;
 const isStaff=()=>wKind()==='staff',isRng=()=>isBow()||isStaff();
 function staffSee(n){if(S.seen[n]!==2)return false;mfHero();const[x,y]=monPos(n);return Math.hypot(x-S.hx,y-S.hy)<=STAFF_R+.05&&los(S.px,S.py,n%W,(n/W)|0)}
 // может ли выстрелить издалека прямо сейчас: лук — стрелы и дальность, посох — мана и дальность
-const canShoot=n=>isBow()?(S.arrows||0)>0&&bowSee(n):isStaff()?(H_().chg||0)>=1&&staffSee(n):false;
+const canShoot=n=>arShield(n)?false:isBow()?(S.arrows||0)>0&&bowSee(n):isStaff()?(H_().chg||0)>=1&&staffSee(n):false;
 // достаёт ли герой врага: вплотную — всегда; луком или посохом — и издалека
 const mfCan=n=>mfNear(n)||canShoot(n);
 // заряды посоха копятся в вылазке каждый кадр; счётчик наверху обновляется, когда набран целый заряд

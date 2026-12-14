@@ -53,7 +53,7 @@ const senseRow=m=>m.boss?'':'<dt>'+Lx('Чутьё')+'</dt><dd>'+senseTxt(m)+'</d
 function notice(n){const o=S.obj[n];if(!o||o.k!=='mon'||o.m.spotted)return'';if(o.m.dummy)return'';if(heroHidden()&&!o.m.boss)return''; // герой скрыт в тени («Скрыться») // манекен тренировки: стоит на месте и никого не замечает
   o.m.spotted=1;o.m.sus=0;
   if(o.m.coward===undefined)o.m.coward=Math.random()<info(o.m).coward;
-  if(o.m.boss)return Lt`${o.m.name} охраняет лестницу вниз. Он не преследует, но и не пропустит.`;
+  if(o.m.boss)return Lt`${o.m.name} охраняет лестницу вниз. Вокруг — круг пепла: войдёшь в него — бой до конца.`;
   if(o.m.coward)return Lt`«${o.m.name}» заметил тебя, но держится в стороне.`;
   if(!isChasing(n))CH().push({n,t:0});FX.push({k:'alert',n,t0:performance.now()},{k:'edge',t0:performance.now()});return Lt`«${o.m.name}» заметил тебя и бросается в атаку!`}
 // каждый кадр: враг в радиусе чуткости и в прямой видимости — над ним «?»; герой не ушёл за PACE().sus — враг заметил его
@@ -85,6 +85,7 @@ function go(tx,ty){
 function step(){
   if(!walking||!walking.length||busy()){walking=null;return}
   const n=walking.shift(),x=n%W,y=(n/W)|0,o=S.obj[n];
+  if(!arStep(n)){walking=null;return} // стена пепла: выход из арены Стража — только через выбор
   if(o&&o.k==='trap'&&o.found){walking=null;return trapMenu(n)}
   // ловушка не видна заранее: проявляется, когда на неё наступаешь. С шансом (от ловкости) герой успевает остановиться — тогда выбор;
   // после «Обойти» она остаётся видна на полу. Не успел — срабатывает (ниже, при входе на клетку).
@@ -92,10 +93,10 @@ function step(){
   if(o&&o.k==='chest'&&o.mimic){walking=null;const m=mkMon(MON.find(x=>x.id==='mimic'),S.floor);m.spotted=1;m.coward=false;S.obj[n]={k:'mon',m};S.seen[n]=2;
     const t0=performance.now();FX.push({k:'lunge',n,id:'mimic',t0},{k:'flash',t0:t0+150});lock=1;try{navigator.vibrate&&navigator.vibrate(90)}catch(e){}say(Lx('Сундук распахивает пасть — это мимик!'));setTimeout(()=>{lock=0;if(MF())mfAggro(n);else ambush([n],Lx('бросается на тебя!'))},550);save();return}
   if(o&&o.k==='mon'){walking=null;const fresh=S.seen[n]<2;S.seen[n]=2;if(fresh)say(Lt`Из тумана выходит враг «${o.m.name}»!`);heroAttack(n);return}
-  S.px=x;S.py=y;reveal(x,y);torchTick();
+  S.px=x;S.py=y;reveal(x,y);torchTick();arEnter();
   let stop=false;
   if(o){if(o.k==='den'||o.k==='way')setTimeout(()=>{if(!lock&&!busy()&&S.obj[n]===o)(o.k==='den'?denMenu(n):wayMenu())},0);else if(o.k==='altar')setTimeout(()=>{if(!lock&&!busy())altarMenu(o)},0);else if(o.k==='relic')setTimeout(()=>{if(!lock&&!busy()&&S.obj[n]===o)relicMenu(n)},0);else if(o.k==='brazier'){if(!o.used){o.used=1;S.torch=Math.min(100,S.torch+35);say(Lx('Ты зажёг факел от жаровни: +35 к свету.'))}else say(Lx('Жаровня прогорела, здесь только остывшие угли.'))}else if(o.k==='lchest')setTimeout(()=>{if(!lock&&!busy()&&S.obj[n]===o)lockMenu(n)},0);else take(n,o);stop=true}
-  if((x===S.ex&&y===S.ey)||(x===S.ox&&y===S.oy)){if(CH().length){CH().forEach(c=>{const o=S.obj[c.n];if(o&&o.k==='mon'){o.m.spotted=0;if(o.m.hn!==undefined&&o.m.hn!==c.n)RT().push({n:c.n,fx:c.fx,fy:c.fy,w:1.2})}});S.chasers=[];say(Lx('Ты оторвался от погони.'))}}
+  if((x===S.ex&&y===S.ey)||(x===S.ox&&y===S.oy)){if(CH().length&&!arOn()){CH().forEach(c=>{const o=S.obj[c.n];if(o&&o.k==='mon'){o.m.spotted=0;if(o.m.hn!==undefined&&o.m.hn!==c.n)RT().push({n:c.n,fx:c.fx,fy:c.fy,w:1.2})}});S.chasers=[];say(Lx('Ты оторвался от погони.'))}}
   else chaseTick();
   spot();
   if(busy()&&!$('#fight').hidden){walking=null;save();hud();return}
