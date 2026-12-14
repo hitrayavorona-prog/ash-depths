@@ -893,6 +893,15 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       return {f8:cnt(8),f30:cnt(30)}});
     ok(r.f8>.4&&r.f30>.15&&r.f30<.35,'враги: голем — частая новинка на 7–9 этаже, на 30-м — около четверти',JSON.stringify(r));await done(p,'смесь врагов')}
 
+  // 30am. Броня: сильный удар пробивает лучше — бронированный враг на глубине срезает около половины урона, а не 80%+; «Раскол брони» — броня вдвое слабее
+  {const p=await fresh({mf:1});const r=await p.evaluate(()=>{const A=__ash,S=A.S(),h=S.hero,R0=Math.random;Math.random=()=>.6;
+      const i=S.home.stash.findIndex(x=>x.type==='w'&&x.v===0);wear(S.home.stash.splice(i,1)[0],x=>S.home.stash.push(x));
+      const hit=(def,x)=>{const m=Object.assign({id:'golem',hp:1e6,max:1e6,def},x||{});strike(1,'',m);return 1e6-m.hp};
+      const out={};h.weapon.atk=3;h.str=5;out.weak=1-hit(5)/hit(0);
+      h.weapon.atk=60;h.str=45;out.deep=1-hit(14)/hit(0);out.sund=1-hit(14,{sund:performance.now()+5000})/hit(0);Math.random=R0;return out});
+    ok(r.weak>.45&&r.weak<.6,'броня: голем на 1 этаже против слабого удара срезает около половины',JSON.stringify(r));
+    ok(r.deep>.45&&r.deep<.62&&r.sund<r.deep*.75,'броня: на глубине сильный удар пробивает — срезано ~половина; «Раскол» — заметно меньше',JSON.stringify(r));await done(p,'броня')}
+
   // 30ac. Темп боя: по умолчанию «Основной» (враги бьют реже, но сильнее, замах и «?» дольше); в админке можно вернуть прежний быстрый; выбор запоминается
   {const p=await fresh({mf:1});for(let i=0;i<5;i++)await p.click('header .plogo');
     const r=await p.evaluate(()=>{const A=__ash,out={},Q=s=>document.querySelector('#adm '+s),bat={id:'bat',spd:0},sk={id:'skel'};Math.random=()=>.5;
