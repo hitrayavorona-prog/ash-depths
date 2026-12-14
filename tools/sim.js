@@ -7,9 +7,9 @@
 // WPN=sword|axe|mace|bow|staff|dagger — бот играет только этим оружием (меч — со щитом, кинжалы — парой) и пользуется приёмами по мере владения.
 //   Приёмы и постоянные бонусы владения считаются в бою бота по числам игры (время боя — расчётное). Лук и посох стреляют, пока враг подходит,
 //   но не убегают от врага (не «кайтят»). Кинжал: половина врагов застаётся «врасплох» первым ударом. Без WPN — прежний бот (меч без приёмов).
-//   Подстройка без пересборки: KD='формула' / KH='формула' — рост удара / здоровья врагов по этажу f (по умолчанию 1+.22*(f-1) и 1+.3*(f-1)).
+//   Подстройка без пересборки: KD='формула' / KH='формула' — рост удара / здоровья врагов по этажу f (в игре сейчас: удар 1+.22*(f-1)+.15*max(0,f-10), здоровье 1+.3*(f-1)).
 //   Итог по этажам: время боя, потеря здоровья за бой и гибели — пишется в сводку «бои по глубине».
-const {chromium}=require('playwright');const SIMG=require('path').join(require('os').tmpdir(),'ash_simg_'+process.pid+'.html');const fs0=require('fs');{let h=fs0.readFileSync(require('path').join(__dirname,'..','index.html'),'utf8');const k='if(location.hash==="#test")window.__ash=';if(!h.includes(k))throw 'no hook';if(process.env.KD){const a='kd=1+.22*(f-1)';if(!h.includes(a))throw 'no kd';h=h.replace(a,'kd='+process.env.KD)}if(process.env.KH){const a='kh=1+.3*(f-1)';if(!h.includes(a))throw 'no kh';h=h.replace(a,'kh='+process.env.KH)}h=h.replace(k,'window.__ev=s=>eval(s);'+k);fs0.writeFileSync(SIMG,h)}
+const {chromium}=require('playwright');const SIMG=require('path').join(require('os').tmpdir(),'ash_simg_'+process.pid+'.html');const fs0=require('fs');{let h=fs0.readFileSync(require('path').join(__dirname,'..','index.html'),'utf8');const k='if(location.hash==="#test")window.__ash=';if(!h.includes(k))throw 'no hook';if(process.env.KD){const re=/kd=.*?(?=,hp=Math\.round\(b\.hp)/;if(!re.test(h))throw 'no kd';h=h.replace(re,'kd='+process.env.KD)}if(process.env.KH){const a='kh=1+.3*(f-1)';if(!h.includes(a))throw 'no kh';h=h.replace(a,'kh='+process.env.KH)}h=h.replace(k,'window.__ev=s=>eval(s);'+k);fs0.writeFileSync(SIMG,h)}
 const RUNS=+process.argv[2]||6,RAIDS=+process.argv[3]||40,POL=process.argv[4]||'base',WPN=process.env.WPN||'';
 (async()=>{const b=await chromium.launch();const all=[];
 for(let run=0;run<RUNS;run++){
