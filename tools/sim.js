@@ -7,6 +7,9 @@
 // WPN=sword|axe|mace|bow|staff|dagger — бот играет только этим оружием (меч — со щитом, кинжалы — парой) и пользуется приёмами по мере владения.
 //   Приёмы и постоянные бонусы владения считаются в бою бота по числам игры (время боя — расчётное). Лук и посох стреляют, пока враг подходит,
 //   но не убегают от врага (не «кайтят»). Кинжал: половина врагов застаётся «врасплох» первым ударом. Без WPN — прежний бот (меч без приёмов).
+//   KITE=1 — лук и посох отходят от врага, как живой стрелок, но с ограничениями: реакция KRD с (0,5), в доле KBLK (0,35) случаев отойти некуда
+//   (стена, тупик, другой враг), не больше KMAX (3) отходов за бой; отход только от врага медленнее героя (или оглушённого/пригвождённого).
+//   В сводке — доля врагов, убитых без единого удара по герою (медленные / быстрые).
 //   Подстройка без пересборки: KD='формула' / KH='формула' — рост удара / здоровья врагов по этажу f (в игре сейчас: удар 1+.22*(f-1)+.15*max(0,f-10), здоровье 1+.3*(f-1)).
 //   Итог по этажам: время боя, потеря здоровья за бой и гибели — пишется в сводку «бои по глубине».
 const {chromium}=require('playwright');const SIMG=require('path').join(require('os').tmpdir(),'ash_simg_'+process.pid+'.html');const fs0=require('fs');{let h=fs0.readFileSync(require('path').join(__dirname,'..','index.html'),'utf8');const k='if(location.hash==="#test")window.__ash=';if(!h.includes(k))throw 'no hook';if(process.env.KD){const re=/kd=.*?(?=,hp=Math\.round\(b\.hp)/;if(!re.test(h))throw 'no kd';h=h.replace(re,'kd='+process.env.KD)}if(process.env.KH){const a='kh=1+.3*(f-1)';if(!h.includes(a))throw 'no kh';h=h.replace(a,'kh='+process.env.KH)}h=h.replace(k,'window.__ev=s=>eval(s);'+k);fs0.writeFileSync(SIMG,h)}
@@ -87,7 +90,13 @@ const BOT=([RAIDS,POL,WPN])=>{const GATES=!/nog/.test(POL);const TL=22,RAD=/dive
        if(rdy('surge')&&h.chg>=Math.max(4,maxChg()-1)){const c=Math.floor(h.chg);use('surge');const r=hit(.8*c,{shot:1,tk:1});h.chg-=c-1;if(r.miss)refund('surge');return}
        if(rdy('fireball')&&h.chg>=2){tk('fireball',1,{shot:1});h.chg-=1;return}return hit(1)}
      return hit(1)};
-   let trip=0,th=0;
+   let trip=0,th=0,taken=0,kites=0,kiteBan=0;
+   const KITE=/1/.test(process_env_KITE),KBLK=+(process_env_KBLK||.35),KRD=+(process_env_KRD||.5),KMAX=+(process_env_KMAX||3);
+   // удар врага по герою. 'dead' — герой погиб
+   const swing=()=>{tm=slowE>T?slowStretch(monCd(m)*1000,(slowE-T)*1000)/1000:monCd(m);if(m.hp<=0)return;
+     if(wallE>T)return;if(wk==='sword'&&rdy('parry')){use('parry');hit(2,{tk:1});return}
+     const z=dmgHero(m,guardE>T);if(!z.dodge){h.hp-=z.d;taken++}
+     if(h.hp<=0){FL.push([s.floor,T-t0,1,1,m.id,HC,m.max,taken,spd(m)]);A.fight(n);h.hp=0;die();A.F().done();return 'dead'}};
    for(let g=0;g<3000;g++){
      if(h.hp<mh()*.35&&h.potions>0&&(T-lastPot>=20||g>=3)){s.pcdT=0;drink(true);lastPot=T;st.pot++}
      // щит: оборона и стена — без затрат хода
@@ -98,12 +107,15 @@ const BOT=([RAIDS,POL,WPN])=>{const GATES=!/nog/.test(POL);const TL=22,RAD=/dive
        heroTurn();if(m.hp<=0){win=true;break}th=heroCd();
        let mv=th-trip;trip=0;if(pinE>T)mv=Math.max(0,mv-(pinE-T));if(stunE>T)mv=Math.max(0,mv-(stunE-T));
        dist-=Math.max(0,mv)*v0*(slowE>T?.5:1);if(dist<=1){dist=1;tm=th+firstAt()}continue}
-     if(th<=tm){adv(th);tm-=th;const r=heroTurn();if(m.hp<=0){win=true;break}th=r==='free'?0:heroCd();if(dist>1)continue}
-     else{adv(tm);th-=tm;tm=slowE>T?slowStretch(monCd(m)*1000,(slowE-T)*1000)/1000:monCd(m);if(m.hp<=0){win=true;break}
-       if(wallE>T)continue;if(wk==='sword'&&rdy('parry')){use('parry');const r=hit(2,{tk:1});if(m.hp<=0){win=true;break}continue}
-       const z=dmgHero(m,guardE>T);if(!z.dodge)h.hp-=z.d;
-       if(h.hp<=0){FL.push([s.floor,T-t0,1,1,m.id]);A.fight(n);h.hp=0;die();A.F().done();return false}}}
-   FL.push([s.floor,T-t0,Math.max(0,(hp0-h.hp)/mh()),0,m.id,HC,m.max]);mfWin(n);spend();return true};
+     if(th<=tm){adv(th);tm-=th;if(m.hp<=0){win=true;break}
+       // стрелок отходит: враг медленнее героя (или стоит), есть чем стрелять, есть куда и не исчерпан запас отходов
+       if(KITE&&(wk==='bow'||wk==='staff')&&kites<KMAX&&T>=kiteBan&&canShot()&&!(wk==='bow'&&rdy('leap'))){
+         const held=pinE>T||stunE>T,v=held?0:v0*(slowE>T?.5:1),vh=HSPD*(buff('spd')?1.5:1);
+         if(vh>v*1.05){if(Math.random()<KBLK)kiteBan=T+2;else{kites++;let rd=KRD;if(tm<rd){adv(tm);rd-=tm;if(swing()==='dead')return false;if(m.hp<=0){win=true;break}}adv(rd);
+           const G=wk==='bow'?3:2;adv(G/(vh-v));dist=1+G;tm=99;th=0;continue}}}
+       const r=heroTurn();if(m.hp<=0){win=true;break}th=r==='free'?0:heroCd();if(dist>1)continue}
+     else{adv(tm);th-=tm;if(m.hp<=0){win=true;break}if(swing()==='dead')return false;if(m.hp<=0){win=true;break}}}
+   FL.push([s.floor,T-t0,Math.max(0,(hp0-h.hp)/mh()),0,m.id,HC,m.max,taken,spd(m)]);mfWin(n);spend();return true};
  const horror=()=>{const s=S,d=bfs(s.t,s.py*W+s.px);let c=-1;for(let i=0;i<W*H;i++)if(d[i]>=1&&!s.obj[i]){c=i;break}if(c<0)return true;
    const m=mkMon(A.MON().find(x=>x.id==='horror'),s.floor);s.obj[c]={k:'mon',m};st.hr++;return fightAt(c)};
  const takeGear=it=>{const bg=S.bag;if(bg.items.length<bagCap()){bg.items.push(it);return}
@@ -184,7 +196,7 @@ const BOT=([RAIDS,POL,WPN])=>{const GATES=!/nog/.test(POL);const TL=22,RAD=/dive
    else{st.bagG=0;st.items=0;st.potLeft=0}
    st.gold=O().gold;st.bld=Object.values(O().bld||{}).reduce((a,x)=>a+x,0);raids.push(st);A.FX().length=0}
  return {FL,raids,blog:O().blog||[],perks:HR().perks,stats:['str','agi','vit'].map(k=>HR()[k]),gear:SLOTS.map(([k])=>HR()[k]?HR()[k].t+':'+(HR()[k].r||0):'-')}};
-const res=await p.evaluate(([src,a])=>window.__ev('('+src+')')(a),[BOT.toString(),[RAIDS,POL,WPN]]);
+const res=await p.evaluate(([src,a,E])=>{window.process_env_KITE=E.KITE;window.process_env_KBLK=E.KBLK;window.process_env_KRD=E.KRD;window.process_env_KMAX=E.KMAX;return window.__ev('('+src+')')(a)},[BOT.toString(),[RAIDS,POL,WPN],{KITE:process.env.KITE||'',KBLK:process.env.KBLK||'',KRD:process.env.KRD||'',KMAX:process.env.KMAX||''}]);
 if(errs.length)console.log('ERR',errs.slice(0,3));all.push(res);await p.close()}
 require('fs').writeFileSync(process.env.OUT||require('path').join(require('os').tmpdir(),'ash_sim_'+POL+'_'+(process.env.PACE||'now')+(WPN?'_'+WPN:'')+'.json'),JSON.stringify(all)); // OUT — свой файл (для одновременных прогонов)
 // сводка по номеру вылазки (окна по 5)
@@ -195,7 +207,9 @@ console.table(rows);
 if(WPN){const FL=all.flatMap(a=>a.FL),B=[[1,5],[6,10],[11,20],[21,30],[31,45],[46,999]],out=[];
   for(const[a,b]of B){const L=FL.filter(x=>x[0]>=a&&x[0]<=b);if(!L.length)continue;const av=i=>L.reduce((s,x)=>s+x[i],0)/L.length;
     out.push({этажи:a+'-'+(b>900?'…':b),боёв:L.length,'сек на бой':av(1).toFixed(1),'потеря hp %':Math.round(av(2)*100),'гибель в бою %':(av(3)*100).toFixed(1)})}
-  console.log('бои по глубине ('+WPN+'):');console.table(out)}
+  console.log('бои по глубине ('+WPN+'):');console.table(out);
+  const nh=sl=>{const L=FL.filter(x=>!x[3]&&x[8]!==undefined&&(sl?x[8]*.85<1:x[8]*.85>=1));return L.length?Math.round(L.filter(x=>!x[7]).length/L.length*100)+'% из '+L.length:'—'};
+  console.log('убито без единого удара по герою: медленные враги',nh(1),'| быстрые',nh(0))}
 const bl={};all.forEach(a=>a.blog.forEach(([k,l,r])=>{const key=l;(bl[key]=bl[key]||[]).push(r)}));
 for(const l in bl){const a=bl[l].filter((x,i,arr)=>true);console.log('постройка ур.'+l+': первая к вылазке',Math.min(...a),'медиана всех',a.sort((x,y)=>x-y)[a.length>>1],'шт',a.length)}
 const first=lv=>all.map(a=>{const x=a.blog.find(z=>z[1]===lv);return x?x[2]:'—'});
