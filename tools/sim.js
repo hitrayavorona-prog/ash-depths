@@ -98,7 +98,8 @@ const BOT=([RAIDS,POL,WPN])=>{const GATES=!/nog/.test(POL);const TL=22,RAD=/dive
        if(rdy('gut')){const hl=amb||stunE>T||slowE>T||pinE>T,k=hl?1:.7;use('gut');const r=hit(k,{amb,tk:1});amb=false;if(r.miss)refund('gut');for(let i=0;i<3&&m.hp>0;i++)hit(k,{side:1,tk:1});return}
        const r=hit(1,{amb});amb=false;return r}
      if(wk==='bow'){if(rdy('leap')&&S.arrows>0){const r=tk('leap',1,{shot:1});if(!r.miss&&!boss){stunE=Math.max(stunE,T+sk());}dist=3;tm=99;
-       for(const x of ex)if(x.arr<=T)x.next=Math.max(x.next,T+2/(HSPD*Math.max(.3,spd(x.m))*.85)+Math.max(PACE().first,wuMs(x.m)+60)/1000); // отскочил на 2 клетки — подошедшим снова идти
+       const ringL=/вплотную/.test(TECH.find(t=>t.id==='leap').d); // правило игры: подошедшие сбиты с ног (не Страж)
+       for(const x of ex)if(x.arr<=T&&x.m.hp>0)x.next=Math.max(x.next,T+(ringL&&!x.m.boss?1-(STAND[x.m.id]||0):0)+2/(HSPD*Math.max(.3,spd(x.m))*.85)+Math.max(PACE().first,wuMs(x.m)+60)/1000); // отскочил на 2 клетки — подошедшим снова идти
        return}return hit(1)}
      if(wk==='staff'){const crowd=ex.some(x=>x.m.hp>0&&x.arr<=T&&!(x.slowE>T));if(rdy('frost')&&(slowE<=T||crowd)&&h.chg>=1){ // окружили — «Стужа» ради кольца, даже если цель уже замедлена
        const r=tk('frost',1,{shot:1});ring();if(!r.miss){slowE=T+4*sk();tm=slowStretch(tm*1000,4000*sk())/1000}return}
