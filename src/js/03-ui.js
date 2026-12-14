@@ -20,14 +20,22 @@ function raidSum(ok,d){
     if(d.wore&&d.wore.length)html+=`<p class="sumh ok">${Lx('Надето в вылазке')}</p>`+chips(d.wore.map((it,i)=>`<span style="color:${RAR[it.r||0].c}"><canvas width="48" height="48" data-wi="${i}"></canvas>${esc(it.name)}</span>`),'')+'<p class="hint">'+Lx('Эти вещи на герое, а не на складе.')+'</p>';
     if(d.ref)html+=Lt`<p>Пелена вернула половину залога: +${d.ref} зол.</p>`;
     if(d.ord&&d.ord.length)html+=`<p class="sumh ok">${Lx('Заказы выполнены')}</p>`+chips(d.ord.map(t=>`<span>${esc(t)}</span>`),'')+Lx('<p class="hint">Награду забери на доске заказов.</p>');}
+  else if(d.soft){html+=`<p class="sumh bad">${d.fl?Lt`Сумка потеряна на ${d.fl}-м этаже`:Lx('Сумка потеряна в долине')}</p>`+(res.length||its.length?chips(res,'bad')+chips(its,'bad'):Lx('<p>Ничего — рюкзак был пуст.</p>'));
+    html+=Lx('<p>Пелена вытащила тебя к костру: здесь, не глубже твоего рекорда, её рука дотягивается.</p>');
+    if(d.crk.length)html+=`<p class="sumh bad">${Lx('Надломлено')}</p>`+chips(d.crk.map((it,i)=>`<span style="color:${RAR[it.r||0].c}"><canvas width="48" height="48" data-ci="${i}"></canvas>${esc(it.name)}</span>`),'')+'<p class="hint">'+Lx('Надломленные вещи слабее на 30%, пока кузнец не починит.')+'</p>';
+    if(d.kept.length)html+=`<p class="sumh ok">${Lx('Осталось с тобой')}</p>`+chips(d.kept.map(t=>`<span>${esc(t)}</span>`),'');
+    if(d.ordLost)html+=Lx('<p style="color:#ff7a70">Сделанное для заказов в этой вылазке не засчитано.</p>');
+    html+=Lx('<p class="hint" style="margin:4px 0 6px">Уровень и навыки остались с тобой.</p>');
+    if(d.tip)html+=`<div class="sumtip">${d.tip}</div>`}
   else{html+=`<p class="sumh bad">${d.fl?Lt`Потеряно на ${d.fl}-м этаже`:Lx('Потеряно в долине')}</p>`+(res.length||its.length||d.extra.length?chips(res,'bad')+chips(its.concat(d.extra.map(t=>`<span>${esc(t)}</span>`)),'bad'):Lx('<p>Ничего — рюкзак был пуст.</p>'));
     if(d.back.length)html+=`<p class="sumh ok">${Lx('Вернула Пелена по залогу')}</p>`+chips(d.back.map(it=>`<span style="color:${RAR[it.r||0].c}">${esc(it.name)}</span>`),'');
     if(d.deep)html+=Lt`<p style="color:#ff7a70">Ты пал глубже ${d.insN}-го этажа — туда Пелена не дотянулась. Залог сгорел вместе с вещами.</p>`;
+    html+=Lt`<p style="color:#ff7a70">Ты пал глубже своего рекорда (${d.reach}-й этаж) — за пределами Пелены. Надетое потеряно.</p>`;
     if(d.sack)html+=Lx('<p style="color:#ff7a70">Сумка потеряна вместе со снаряжением.</p>');if(d.ordLost)html+=Lx('<p style="color:#ff7a70">Сделанное для заказов в этой вылазке не засчитано.</p>');
     html+=Lx('<p class="hint" style="margin:4px 0 6px">Уровень и навыки остались с тобой.</p>');
     if(d.tip)html+=`<div class="sumtip">${d.tip}</div>`}
-  dialog(ok?Lx('Ты вернулся'):Lx('Ты пал'),html,[[ok?Lx('В убежище'):Lx('К костру')]]);
-  const B=$('#dB');matIcons(B);B.querySelectorAll('canvas[data-si]').forEach(c=>{try{itemIcon(c,d.items[+c.dataset.si])}catch(e){}});B.querySelectorAll('canvas[data-wi]').forEach(c=>{try{itemIcon(c,d.wore[+c.dataset.wi])}catch(e){}});
+  dialog(ok?Lx('Ты вернулся'):d.soft?Lx('Поражение'):Lx('Гибель'),html,[[ok?Lx('В убежище'):Lx('К костру')]]);
+  const B=$('#dB');matIcons(B);B.querySelectorAll('canvas[data-si]').forEach(c=>{try{itemIcon(c,d.items[+c.dataset.si])}catch(e){}});B.querySelectorAll('canvas[data-wi]').forEach(c=>{try{itemIcon(c,d.wore[+c.dataset.wi])}catch(e){}});B.querySelectorAll('canvas[data-ci]').forEach(c=>{try{itemIcon(c,d.crk[+c.dataset.ci])}catch(e){}});
 }
 function deathTip(m,pots,bagN){
   if(pots)return Lx('Совет: в бою можно выпить зелье — у тебя оставались нераспитые.');

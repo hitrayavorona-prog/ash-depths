@@ -149,13 +149,27 @@ function win(){
   $('#hit').textContent=q.length?Lx('Следующий враг'):Lx('Продолжить');
   fui();if(q.length)$('#hit').textContent=Lx('Следующий враг');hud();save();
 }
+// Поражение и гибель (решение 2026-12-14). Поражение — здоровье кончилось не глубже рекорда (рекорд — на выходе из убежища: o.best меняется
+// только по возвращении), а первые 5 этажей всегда под Пеленой: Пелена вытаскивает к костру, сумка потеряна, надетое надломлено,
+// зелья, отмычки и стрелы остаются. Гибель — глубже рекорда, «за пределами Пелены»: как раньше, потеряно и всё надетое.
+const PELENA_SAFE=5,pelenaReach=()=>Math.max(PELENA_SAFE,(S.home&&S.home.best)||0);
+function defeat(dfl){const h=H_(),o=S.home,rs=S.rs||{k:0,xp:0,lv:h.lvl},bg=S.bag||{gold:0,food:0,items:[]};
+  const crk=SLOTS.map(([k])=>h[k]).filter(Boolean),kept=[];if(potCount(h))kept.push(Lx('зелья: ')+potCount(h));if(S.picks)kept.push(Lx('отмычки: ')+S.picks);if(S.arrows)kept.push(Lx('стрелы: ')+S.arrows);
+  const sd={soft:1,fl:dfl,k:rs.k,xp:rs.xp,lv:h.lvl-rs.lv,lvl:h.lvl,gold:bg.gold,food:bg.food,mat:bg.mat,heads:(bg.heads||[]).length,items:(bg.items||[]).slice(),crk:crk.slice(),kept,extra:[],back:[],ordLost:ordLost(),tip:deathTip(F.m,potCount(h),bg.gold+bg.items.length)};
+  entry(Lx('Поражение'),Lt`<span class="end">Ты пал в бою с врагом «${F.m.name}».</span>`);
+  F.over=true;F.done=()=>{closeFight();crk.forEach(it=>it.crk=1);
+    o.potions+=h.potions;o.ps=(o.ps||0)+(h.ps||0);o.pm=(o.pm||0)+(h.pm||0);h.potions=h.ps=h.pm=0;o.picks=(o.picks||0)+(S.picks||0);o.arrows=(o.arrows||0)+(S.arrows||0);
+    o.gold+=Math.floor((S.ins||[]).reduce((a,x)=>a+x.c,0)/2); // залог (до его отмены): как при возвращении — половина назад
+    o.defeats=(o.defeats||0)+1;o.best=Math.max(o.best,S.floor||0,S.maxF||0);MAPK.forEach(k=>delete S[k]);S.mode='home';h.hp=maxHp();save();showHome();raidSum(false,sd)};
+  fui();hud()}
 function die(){
-  const h=H_(),o=S.home,lost=[];
+  const h=H_(),o=S.home,lost=[],dfl0=S.surf?0:(S.floor||0);
+  if(dfl0<=pelenaReach())return defeat(dfl0);
   const b=bagTxt();if(b!==Lx('пусто'))lost.push(b);
   const dfl=S.surf?0:(S.floor||0),deep=(S.ins||[]).length&&dfl>(S.insD||99),insN=S.insD,iid=deep?[]:(S.ins||[]).map(x=>x.id),back=[];SLOTS.forEach(([k])=>{if(h[k]&&iid.includes(h[k].id))back.push([k,h[k]])});((S.bag&&S.bag.items)||[]).forEach(it=>{if(iid.includes(it.id))back.push([slotOf(it.type),it])});
   SLOTS.forEach(([k])=>{if(h[k]&&!iid.includes(h[k].id))lost.push(h[k].name)});if(potCount(h))lost.push(Lx('зелья: ')+potCount(h));if(S.picks)lost.push(Lx('отмычки: ')+S.picks);if(S.arrows)lost.push(Lx('стрелы: ')+S.arrows);
   const rs=S.rs||{k:0,xp:0,lv:h.lvl},bg=S.bag||{gold:0,food:0,items:[]},extra=[];SLOTS.forEach(([k])=>{if(h[k]&&!iid.includes(h[k].id))extra.push(h[k].name)});if(potCount(h))extra.push(Lx('зелья: ')+potCount(h));if(S.picks)extra.push(Lx('отмычки: ')+S.picks);if(S.arrows)extra.push(Lx('стрелы: ')+S.arrows);
-  const sd={fl:dfl,k:rs.k,xp:rs.xp,lv:h.lvl-rs.lv,lvl:h.lvl,gold:bg.gold,food:bg.food,mat:bg.mat,heads:(bg.heads||[]).length,items:(bg.items||[]).filter(it=>!iid.includes(it.id)),extra,back:back.map(x=>x[1]),deep,insN,ordLost:ordLost(),sack:!!h.sack,tip:deathTip(F.m,potCount(h),bg.gold+bg.items.length)};
+  const sd={fl:dfl,k:rs.k,xp:rs.xp,lv:h.lvl-rs.lv,lvl:h.lvl,gold:bg.gold,food:bg.food,mat:bg.mat,heads:(bg.heads||[]).length,items:(bg.items||[]).filter(it=>!iid.includes(it.id)),extra,back:back.map(x=>x[1]),deep,insN,reach:pelenaReach(),ordLost:ordLost(),sack:!!h.sack,tip:deathTip(F.m,potCount(h),bg.gold+bg.items.length)};
   entry(Lx('Поражение'),Lt`<span class="end">Ты пал в бою с врагом «${F.m.name}».</span>`);
   F.over=true;F.done=()=>{closeFight();
     SLOTS.forEach(([k])=>h[k]=null);h.sack=null;back.forEach(([k,it])=>{if(!h[k])h[k]=it;else o.stash.push(it)});h.potions=h.ps=h.pm=0;o.lost++;o.best=Math.max(o.best,S.floor||0,S.maxF||0);

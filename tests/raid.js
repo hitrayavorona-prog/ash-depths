@@ -40,18 +40,38 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     return errs.slice(0,6)});
     ok(!r.length,'генерация 180 этажей: всё достижимо, выходы на месте',r.join('; '));await done(p,'генерация')}
 
-  // 4. Смерть без залога: надетое и рюкзак теряются, склад цел
-  {const p=await fresh();const r=await p.evaluate(()=>{const A=__ash,S=A.S(),h=S.hero,o=S.home;h.weapon=A.makeItem('w',2,1);o.stash=[A.makeItem('a',1,0)];startRaid();
-    S.dun='crypt';enterFloor(2);S.bag.gold=77;S.bag.items.push(A.makeItem('h',1,0));const n=S.obj.findIndex(x=>x&&x.k==='mon');A.fight(n);h.hp=0;die();A.F().done();
+  // 4. Гибель (глубже рекорда, без залога): надетое и рюкзак теряются, склад цел
+  {const p=await fresh();const r=await p.evaluate(()=>{const A=__ash,S=A.S(),h=S.hero,o=S.home;o.best=5;h.weapon=A.makeItem('w',2,1);o.stash=[A.makeItem('a',1,0)];startRaid();
+    S.dun='crypt';enterFloor(7);S.bag.gold=77;S.bag.items.push(A.makeItem('h',1,0));const n=S.obj.findIndex(x=>x&&x.k==='mon');A.fight(n);h.hp=0;die();A.F().done();
     return {mode:S.mode,weapon:h.weapon,stash:o.stash.length,gold:o.gold,lost:o.lost,hp:h.hp===__ash.maxHp(),keys:['bag','obj','t','chasers'].filter(k=>k in S),dlg:document.getElementById('dB').textContent}});
     ok(r.mode==='home'&&!r.weapon,'смерть: надетое оружие потеряно');ok(r.stash===1,'смерть: склад не тронут');ok(r.gold===20,'смерть: золото из рюкзака не дошло домой');
     ok(r.lost===1&&r.hp,'смерть: счётчик гибелей, здоровье восстановлено');ok(!r.keys.length,'смерть: данные вылазки очищены',r.keys.join());
-    ok(/2-м этаже/.test(r.dlg),'смерть: в сообщении верный этаж',r.dlg.slice(0,80));await done(p,'смерть')}
+    ok(/7-м этаже/.test(r.dlg)&&/за пределами Пелены/.test(r.dlg),'смерть: в сообщении верный этаж и «за пределами Пелены»',r.dlg.slice(0,200));await done(p,'смерть')}
+
+  // 4b. Поражение (не глубже рекорда; первые 5 этажей — всегда): сумка потеряна, надетое на месте и надломлено (−30%), зелья, отмычки, стрелы — домой
+  {const p=await fresh();const r=await p.evaluate(()=>{const A=__ash,S=A.S(),h=S.hero,o=S.home,out={};
+    const run=(best,fl)=>{o.best=best;o.potions=3;o.picks=2;o.arrows=12;h.weapon=A.makeItem('w',3,1);h.armor=A.makeItem('a',3,1);delete h.weapon.crk;startRaid();S.dun='crypt';enterFloor(fl);S.bag.gold=77;S.bag.items.push(A.makeItem('h',1,0));
+      const n=S.obj.findIndex(x=>x&&x.k==='mon');A.fight(n);h.hp=0;die();A.F().done();return document.getElementById('dT').textContent};
+    out.t1=run(0,2);const w=h.weapon,a=h.armor;
+    out.d1={mode:S.mode,w:!!w&&w.crk===1,a:!!a&&a.crk===1,gold:o.gold,pot:o.potions,picks:o.picks,arw:o.arrows,def:o.defeats,lost:o.lost,hp:h.hp===A.maxHp(),title:document.getElementById('dT').textContent,dlg:document.getElementById('dB').textContent};
+    const raw=w.atk;
+    // свойства надломленной вещи ×0,7: урон в бою и цена продажи
+    out.pw=(()=>{const p1=A.power();delete w.crk;const p0=A.power();w.crk=1;return [p0-p1,raw*.3]})();
+    out.val=(()=>{const v1=A.itemVal(w);delete w.crk;const v0=A.itemVal(w);w.crk=1;return Math.abs(v1-Math.round(v0*.7))<=2})();
+    out.txt=A.itemTxt(w).includes('надломлено');
+    // рекорд 8: пал на 8-м — поражение, на 9-м — гибель
+    out.t8=run(8,8);out.w8=!!h.weapon;out.t9=run(8,9);out.w9=!!h.weapon;
+    return out});
+    ok(r.t1==='Поражение'&&r.d1.mode==='home'&&r.d1.w&&r.d1.a,'поражение: на 2-м этаже без рекорда (первые 5 — всегда под Пеленой) — надетое на месте, надломлено',JSON.stringify(r));
+    ok(r.d1.gold===20&&r.d1.pot===3&&r.d1.picks===2&&r.d1.arw===12,'поражение: сумка потеряна; зелья, отмычки, стрелы вернулись домой',JSON.stringify(r.d1));
+    ok(r.d1.def===1&&r.d1.lost===0&&r.d1.hp&&r.d1.title==='Поражение'&&/Надломлено/.test(r.d1.dlg)&&/Осталось с тобой/.test(r.d1.dlg),'поражение: счётчик поражений (не гибелей), окно «Поражение» с надломом и тем, что осталось',r.d1.dlg.slice(0,300));
+    ok(Math.abs(r.pw[0]-r.pw[1])<.01&&r.val&&r.txt,'надлом: урон вещи ×0,7, цена ×0,7, в описании «надломлено»',JSON.stringify(r));
+    ok(r.t8==='Поражение'&&r.w8&&r.t9==='Гибель'&&!r.w9,'рекорд 8: пал на 8-м — поражение, на 9-м — гибель (надетое потеряно)',JSON.stringify(r));await done(p,'поражение')}
 
   // 5. Залог: в пределах глубины вещь возвращается, глубже — сгорает
-  for(const [fl,back] of [[3,true],[4,false]]){const p=await fresh();const r=await p.evaluate(([fl])=>{const A=__ash,S=A.S(),h=S.hero,o=S.home;h.armor=A.makeItem('a',3,1);o.gold=5000;o.insP=['armor'];o.insD=3;o.mat={scale:9,moon:9,soul:9,heart:9};
+  for(const [fl,back] of [[3,true],[7,false]]){const p=await fresh();const r=await p.evaluate(([fl])=>{const A=__ash,S=A.S(),h=S.hero,o=S.home;h.armor=A.makeItem('a',3,1);o.gold=5000;o.insP=['armor'];o.insD=3;o.mat={scale:9,moon:9,soul:9,heart:9};
     depart();const g=o.gold;S.dun='crypt';enterFloor(fl);const n=S.obj.findIndex(x=>x&&x.k==='mon');A.fight(n);h.hp=0;die();A.F().done();return {armor:!!h.armor,paid:g<5000,ins:S.ins}},[fl]);
-    ok(r.paid,'залог: оплачен при выходе');ok(r.armor===back,back?'залог: смерть на 3-м этаже — броня вернулась':'залог: смерть на 4-м (глубже 3-го) — броня сгорела');await done(p,'залог '+fl)}
+    ok(r.paid,'залог: оплачен при выходе');ok(r.armor===back,back?'залог: на 3-м этаже — броня при герое':'залог: гибель на 7-м (глубже залога и рекорда) — броня сгорела');await done(p,'залог '+fl)}
 
   // 6. Выход с добычей: всё переносится домой, залог возвращается наполовину
   {const p=await fresh();const r=await p.evaluate(()=>{const A=__ash,S=A.S(),h=S.hero,o=S.home;h.armor=A.makeItem('a',2,0);o.gold=5000;o.insP=['armor'];o.insD=3;o.mat={scale:9,moon:9,soul:9,heart:9};o.picks=4;o.potions=2;
