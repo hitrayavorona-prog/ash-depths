@@ -193,6 +193,8 @@ const BOT=([RAIDS,POL,WPN])=>{const GATES=!/nog/.test(POL);const TL=22,RAD=/dive
          if(!isDag(cur)||it.atk>cur.atk){o.stash.splice(i,1);i=-1;wear(it,put,sl==='shield'?'shield':undefined)}continue}
        if(!h.weapon||!own(h.weapon)||better(it,h.weapon)){o.stash.splice(i,1);i=-1;wear(it,put)}}
      for(let i=o.stash.length-1;i>=0;i--){const it=o.stash[i],k=slotOf(it.type);if(it.type==='w')continue;if(it.type==='s'&&(isTH(h.weapon)||WPN==='dagger'))continue;if(better(it,h[k])){o.stash.splice(i,1);wear(it,put)}}}
+   // надломленное (правило поражения) — починить у кузнеца, если хватает золота и материала (так сделал бы игрок)
+   if(typeof fixItem==='function')for(const[k]of SLOTS){const it=h[k];if(!it||!it.crk)continue;const c=fixCost(it);if(canPay(c)){fixItem('h:'+k);st.fix=(st.fix||0)+c.g;st.fixN=(st.fixN||0)+1}else st.unfix=(st.unfix||0)+1}
    // запасное оружие своего вида не продаётся (лучшие 1–2 шт.)
    const spare=[];if(WPN){const WV=['sword','axe','mace','bow','staff','dagger'].indexOf(WPN);const L=o.stash.filter(it=>it.type==='w'&&it.v===WV&&!(WPN==='sword'&&it.th)).sort((x,y)=>(y.atk||0)-(x.atk||0)).slice(0,WPN==='dagger'?2:1);
      for(const it of L){o.stash.splice(o.stash.indexOf(it),1);spare.push(it)}}
@@ -211,7 +213,7 @@ const BOT=([RAIDS,POL,WPN])=>{const GATES=!/nog/.test(POL);const TL=22,RAD=/dive
    const g0=o.gold;
    // ---- вылазка
    const gl=((o.bg||{}).crypt||[]).filter(g=>GATES);const st0=gl.length?Math.max(...gl):1;if(st0>1&&o.food<gateCost(st0))buy('food',gateCost(st0)-o.food);const sf=st0>1&&o.food>=gateCost(st0)?st0:1;st.start=sf;
-   startRaid(sf);const s=S;s.dun='crypt';T=0;HR()._cd={};lastPot=-99;let f=sf,dead=false;
+   const def0=o.defeats||0;   startRaid(sf);const s=S;s.dun='crypt';T=0;HR()._cd={};lastPot=-99;let f=sf,dead=false;
    while(true){enterFloor(f);s.maxF=Math.max(s.maxF||0,f);st.f=f;if(clear()==='dead'){dead=true;break}
      const mh=A.maxHp();if(h.hp<mh*.6&&s.bag.food>0&&!CH().length){s.bag.food--;st.eat++;h.hp=Math.min(mh,h.hp+Math.round(mh*REST_HP))}
      const deep=/push/.test(POL)||f<(o.best||0)+2,fine=h.hp>=mh*.55&&h.potions>=1&&s.torch>=TD;
@@ -222,7 +224,7 @@ const BOT=([RAIDS,POL,WPN])=>{const GATES=!/nog/.test(POL);const TL=22,RAD=/dive
      if(sealed){ // Страж запер лестницу, выхода нет — придётся драться
        const bi=s.obj.findIndex(x=>x&&x.k==='mon'&&x.m.boss);walk(bi);if(!fightAt(bi)){dead=true;break}}
      walk(s.ey*W+s.ex);f++}
-   st.dead=dead;st.lvl=h.lvl;st.ml=wKind()?mLvl(wKind()):0;st.mlb=Math.max(...['sword','axe','mace'].map(k=>mLvl(k)));st.wk=wKind()||'-';
+   st.dead=dead;st.soft=dead&&(O().defeats||0)>def0;st.lvl=h.lvl;st.ml=wKind()?mLvl(wKind()):0;st.mlb=Math.max(...['sword','axe','mace'].map(k=>mLvl(k)));st.wk=wKind()||'-';
    if(!dead){st.bagG=s.bag.gold;st.items=s.bag.items.reduce((a,it)=>a+itemVal(it),0);st.potLeft=h.potions;extract()}
    else{st.bagG=0;st.items=0;st.potLeft=0}
    st.gold=O().gold;st.bld=Object.values(O().bld||{}).reduce((a,x)=>a+x,0);raids.push(st);A.FX().length=0}
