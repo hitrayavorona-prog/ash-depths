@@ -4,10 +4,10 @@
 // Снаружи Стража не достать: выстрел и заряд сгорают в пепле (иначе лук и посох убивали его безнаказанно с края).
 // Выйти можно только сквозь стену: −¼ здоровья (никогда не до смерти), а Страж за это время залечивает раны и возвращается на пост.
 const ARENA_R=5,ARENA_ESC=.25;
-let arD=null,arK='';
+let arD=null,arK='',arT=null;
 // живой Страж этажа: {n,o} или null. Пост — клетка, где он стоит с начала этажа (для старых сохранений — где стоит сейчас)
 function arBoss(){if(!S||!S.obj||S.surf||!S.t)return null;for(let i=0;i<W*H;i++){const o=S.obj[i];if(o&&o.k==='mon'&&o.m.boss&&o.m.hp>0){if(o.m.post===undefined)o.m.post=i;return{n:i,o}}}return null}
-function arMap(){const b=arBoss();if(!b)return null;const k=(S.dun||'')+':'+S.floor+':'+b.o.m.post;if(k!==arK||!arD){arD=bfs(S.t,b.o.m.post);arK=k}return arD}
+function arMap(){const b=arBoss();if(!b)return null;const k=(S.dun||'')+':'+S.floor+':'+b.o.m.post;if(k!==arK||!arD||arT!==S.t){arD=bfs(S.t,b.o.m.post);arK=k;arT=S.t} /* S.t — новая карта этажа (тот же этаж заново) */return arD}
 const arIn=q=>{const d=arMap();return !!d&&q>=0&&d[q]>=0&&d[q]<=ARENA_R};
 const arOn=()=>!!(S&&S.arena&&MF()&&arBoss());            // стена поднята
 const arHero=()=>arIn(S.py*W+S.px);

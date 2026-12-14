@@ -82,7 +82,7 @@ const ORDER=['crypt','cave','swamp','forge'];
 const biomeFor=f=>S.dun||ORDER[((S.b0||0)+Math.floor((f-1)/3))%4];
 function enterFloor(f,needOut){
   setDims(DW,DH);S.surf=0;S.maxF=Math.max(S.maxF||0,f);oqDeep(f);const nb=biomeFor(f),changed=nb!==S.biome;S.biome=nb;setBiome(nb);
-  const m=gen(f,needOut);Object.assign(S,m,{floor:f,chasers:[],ret:[]});
+  const m=gen(f,needOut);Object.assign(S,m,{floor:f,chasers:[],ret:[],arena:0}); /* стена пепла — только на своём этаже */
   reveal(S.px,S.py);ax=S.px;ay=S.py;snap=true;
   const mt=[S.mood==='lair'?Lx('Здесь логово: врагов больше, среди них чаще элита — зато больше золота.'):S.mood==='calm'?Lx('Здесь непривычно тихо: врагов мало, сундуков больше.'):'',S.deepN?Lx('Чуется что-то чужое — на этаж забрёл пришелец из глубин. Смотри на метки врагов.'):''].filter(Boolean).join(' ');
   if(mt)setTimeout(()=>{if(inRaid())say(mt)},1600);
