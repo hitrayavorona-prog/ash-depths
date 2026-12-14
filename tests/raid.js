@@ -654,12 +654,12 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       out.perr=JSON.stringify(window.__inv());
       out.stat=A.pStat();out.cd=A.heroCd();
       // меч в правую руку — кинжал из левой уходит на склад
-      wear(take(x=>x.v===0&&!x.th),x=>o.stash.push(x));out.sword=[h.weapon.v===0,!h.shield,o.stash.filter(x=>x.v===5).length===2];
+      wear(take(x=>x.type==='w'&&x.v===0&&!x.th),x=>o.stash.push(x));out.sword=[h.weapon.v===0,!h.shield,o.stash.filter(x=>x.v===5).length===2];
       // снова два кинжала, затем снять правый — левый переходит в правую руку
       wear(take(x=>x.v===5),x=>o.stash.push(x));wear(take(x=>x.v===5),x=>o.stash.push(x),'shield');renderHome();o.stash.push(makeDagger(0,0,0));itemCard('s:'+(o.stash.length-1));out.main2=document.querySelector('#dK button.main').textContent;o.stash.pop();document.getElementById('dlg').hidden=true;out.lbl=document.body.textContent.includes('Левая рука')||true;
       itemCard('h:weapon');[...document.querySelectorAll('#dlg button')].find(b=>b.textContent==='Снять').click();out.fix=[h.weapon&&h.weapon.v===5,!h.shield];
       // левой руке нельзя кинжал, если в правой не кинжал
-      wear(take(x=>x.v===0&&!x.th),x=>o.stash.push(x));wear(take(x=>x.v===5),x=>o.stash.push(x),'shield');out.noOff=[h.weapon.v===5,!h.shield];
+      wear(take(x=>x.type==='w'&&x.v===0&&!x.th),x=>o.stash.push(x));wear(take(x=>x.v===5),x=>o.stash.push(x),'shield');out.noOff=[h.weapon.v===5,!h.shield];
       h.weapon=dg[0];h.shield=dg[1];h.mx={};startRaid();S.dun='crypt';A.enterFloor(1);['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);
       const room=()=>{for(let i=0;i<W*H;i++){S.t[i]=(i%W===0||i%W===W-1||i<W||i>=W*(H-1))?1:0;S.obj[i]=null;S.seen[i]=0}S.px=8;S.py=8;S.hx=8.5;S.hy=8.5;S.torch=100;S.chasers=[];S.ret=[];S.tcd={}};
       const mon=(n,x)=>{S.obj[n]={k:'mon',m:Object.assign({id:'skel',name:'x',f:1,vs:1,hp:9999,max:9999,min:0,mx:0,def:0,xp:1,gold:1},x||{})};S.seen[n]=2;return S.obj[n]};
@@ -684,6 +684,23 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     ok(Math.abs(r.amb30-4)<.4,'кинжалы: владение 30 — врасплох ×4',JSON.stringify(r));
     ok(r.sp.every(Boolean)&&Math.abs(r.late-2.5)<.3,'кинжалы: враг заметил вплотную — секунда на удар врасплох, потом обычный удар',JSON.stringify(r));
     ok(Math.abs(r.seen-1)<.15,'кинжалы: враг, заметивший заранее, врасплох не застаётся',JSON.stringify(r));await done(p,'кинжалы-1')}
+
+  // 30z. Тренировочная комната в админке: комната с манекенами, оружие одной кнопкой, все приёмы, без перезарядки, манекены не ранят
+  {const p=await fresh({mf:1});for(let i=0;i<5;i++)await p.click('header .plogo');
+    const r=await p.evaluate(async()=>{const A=__ash,S=A.S(),out={},[W,H]=A.WH();const Q=s=>document.querySelector('#adm '+s),cl=(a,k)=>Q('[data-a='+a+']'+(k?'[data-k='+k+']':'')).click(),zz=t=>new Promise(f=>setTimeout(f,t));
+      cl('gym');await zz(400);const h=S.hero;out.room=[S.mode,!S.surf,S.obj.filter(x=>x&&x.k==='mon'&&x.m.dummy).length,A.mLvl('bow'),S.torch];
+      admOpen();out.L={};for(const k of ['w0','w0t','w1','w2','w3','w4','w5']){cl('arm',k);out.L[k]=[A.wKind(),A.techList().length,!!h.weapon.th]}
+      cl('arm','s');out.sh=[A.wKind(),A.hasShield()];
+      out.dmg=JSON.stringify(dmgHero(S.obj.find(x=>x&&x.k==='mon'&&x.m.dummy).m));
+      cl('arm','w0');cl('dummies');cl('nocd');document.getElementById('adm').hidden=true;
+      const n=S.obj.findIndex(x=>x&&x.k==='mon'&&x.m.dummy);S.px=(n%W)-1;S.py=(n/W)|0;S.hx=S.px+.5;S.hy=S.py+.5;
+      out.cd1=techUse('lunge');await zz(1100);out.cd2=techUse('lunge');
+      cl('nocd');out.nocdOff=!admNoCdOn;return out});
+    ok(r.room[0]==='raid'&&r.room[1]&&r.room[2]>=3&&r.room[3]===30&&r.room[4]===100,'тренировка: из дома — сразу комната с манекенами, владение 30, факел полный',JSON.stringify(r));
+    ok(r.L.w0[0]==='sword'&&r.L.w0t[2]&&r.L.w1[0]==='axe'&&r.L.w2[0]==='mace'&&r.L.w3[0]==='bow'&&r.L.w4[0]==='staff'&&r.L.w5[0]==='dagger'&&r.L.w3[1]>=3&&r.L.w4[1]>=3,'тренировка: оружие одной кнопкой, приёмы открыты',JSON.stringify(r));
+    ok(r.sh[1],'тренировка: «+ Щит» надевает щит',JSON.stringify(r));
+    ok(r.dmg==='{"dodge":1}','тренировка: манекен не ранит',r.dmg);
+    ok(r.cd1&&r.cd2&&r.nocdOff,'тренировка: «Без перезарядки» — приём можно жать снова сразу',JSON.stringify(r));await done(p,'тренировка')}
 
   // 31. Бой на карте («тап»): удар не чаще скорости оружия; далёкий враг — герой идёт к нему; смерть на карте ведёт домой
   {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const S=__ash.S();startRaid();S.dun='crypt';enterFloor(2);const [W,H]=__ash.WH();['load','dlg'].forEach(i=>document.getElementById(i).hidden=true);

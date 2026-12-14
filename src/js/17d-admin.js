@@ -3,6 +3,7 @@
 // При первом открытии сохраняется копия настоящей игры: «Вернуть мою игру» восстанавливает всё как было.
 // Можно сохранять свои тестовые состояния и загружать их. Перед релизом панель убрать (см. docs/decisions.md).
 const ADM_SNAP='ashdepths_admin_snap',ADM_SLOTS='ashdepths_admin_slots',ADM_GOD='ashdepths_admin_god';
+var admNoCdOn=false; // тренировка: приёмы без перезарядки, заряды и стрелы не кончаются
 var admGodOn=(()=>{try{return localStorage.getItem(ADM_GOD)==='1'}catch(e){return false}})();const admGod=()=>admGodOn;
 const admSlots=()=>{try{return JSON.parse(localStorage.getItem(ADM_SLOTS)||'{}')}catch(e){return{}}};
 const admHasSnap=()=>{try{return !!localStorage.getItem(ADM_SNAP)}catch(e){return false}};
@@ -14,9 +15,26 @@ const admEl=document.createElement('div');admEl.id='adm';admEl.hidden=true;docum
 function admOpen(){if(!S)return;if(!admHasSnap()){try{localStorage.setItem(ADM_SNAP,JSON.stringify(S))}catch(e){}}admEl.hidden=false;admDraw()}
 function admMsg(t){const e=admEl.querySelector('.amsg');if(e){e.textContent=t;e.classList.remove('go');void e.offsetWidth;e.classList.add('go')}}
 const ADM_W=[['w0',Lx('Меч')],['w1',Lx('Топор')],['w2',Lx('Булава')],['w3',Lx('Лук')],['w4',Lx('Посох')],['w5',Lx('Кинжал')],['s',Lx('Щит')],['h',Lx('Шлем')],['a',Lx('Доспех')],['b',Lx('Обувь')]];
+// тренировка: оружие одной кнопкой (старое уходит в рюкзак)
+const ADM_GYM=[['w0',Lx('Меч')],['w0t',Lx('Двуручный меч')],['w1',Lx('Топор')],['w2',Lx('Булава')],['w3',Lx('Лук')],['w4',Lx('Посох')],['w5',Lx('Два кинжала')],['s',Lx('+ Щит')]];
+function admArm(k){const h=H_(),t=Math.min(6,Math.max(1,Math.ceil((S.floor||1)/2))),put=x=>S.bag.items.push(x),mk=v=>v===3?makeBow(t,1,t):v===4?makeStaff(t,1,t):v===5?makeDagger(t,1,t):makeItem('w',t,1,v,t);
+  if(k==='s'){if(isTH(h.weapon))wear(makeItem('w',t,1,0,t),put);wear(makeItem('s',t,1,R(0,2),t),put);return}
+  const v=+k[1];wear(k==='w0t'?twoHand(mk(0)):mk(v),put);if(v===5)wear(mk(5),put,'shield');if(v===3)S.arrows=Math.max(S.arrows||0,30);if(v===4)h.chg=maxChg()}
+// манекены: двое рядом, один чуть дальше, один далеко (для лука и посоха)
+function admDummies(){const id=(admEl.querySelector('#aMon')||{}).value||'skel',b0=MON.find(m=>m.id===id)||MON[0],f=Math.max(1,S.floor||1);
+  for(let i=0;i<W*H;i++){const o=S.obj[i];if(o&&o.k==='mon')S.obj[i]=null}S.chasers=[];S.ret=[];
+  for(const[dx,dy]of[[2,0],[2,1],[3,-1],[-4,0]]){const X=S.px+dx,Y=S.py+dy,q=Y*W+X;if(X<1||Y<1||X>=W-1||Y>=H-1||S.t[q])continue;const m=mkMon(b0,f);m.hp=m.max=m.max*40;m.xp=0;m.gold=0;m.dummy=1;m.coward=false;m.name=Lx('Манекен')+' · '+m.name;S.obj[q]={k:'mon',m};S.seen[q]=2}}
+// открытая комната вокруг героя: без стен, предметов и ловушек
+function admGymRoom(){const h=H_();h.mx={};MAST.forEach(([k])=>h.mx[k]=mxTot(30));
+  for(let y=Math.max(1,S.py-4);y<=Math.min(H-2,S.py+4);y++)for(let x=Math.max(1,S.px-6);x<=Math.min(W-2,S.px+6);x++){const q=y*W+x;S.t[q]=0;if(S.obj[q]&&S.obj[q].k!=='mon')S.obj[q]=null;S.seen[q]=2}
+  S.torch=100;h.hp=maxHp();if(!h.weapon)admArm('w0');admDummies();save();hud();mfBtn()}
 function admDraw(){const h=H_(),o=S.home,rd=inRaid(),sl=admSlots(),num=(id,v,mx)=>`<input id="${id}" type="number" min="0" max="${mx}" value="${v}" inputmode="numeric">`;
   const opt=(L,sel)=>L.map(([v,n])=>`<option value="${v}"${v==sel?' selected':''}>${n}</option>`).join('');
   admEl.innerHTML=`<div class="acard"><div class="ahd"><b>${Lx('Админ-панель')}</b><button data-a="close">✕</button></div><div class="amsg"></div>
+  <h3>${Lx('Тренировка приёмов')}</h3><p class="hint">${Lx('Открытая комната с манекенами: они ходят и замахиваются, но не ранят. Всё владение — 30, все приёмы открыты.')}</p>
+  <button class="main" data-a="gym">${Lx('Тренировочная комната')}</button>
+  <div class="arow wrap">${ADM_GYM.map(([k,n])=>`<button data-a="arm" data-k="${k}"${rd&&!S.surf?'':' disabled'}>${n}</button>`).join('')}</div>
+  <div class="arow wrap"><button data-a="dummies"${rd&&!S.surf?'':' disabled'}>${Lx('Новые манекены')}</button><button data-a="nocd" class="${admNoCdOn?'on':''}">${admNoCdOn?Lx('Без перезарядки: вкл'):Lx('Без перезарядки: выкл')}</button></div>
   <h3>${Lx('Сохранения')}</h3><p class="hint">${Lx('Твоя настоящая игра сохранена при первом открытии панели. Крути что угодно — потом верни как было.')}</p>
   <button class="main" data-a="restore"${admHasSnap()?'':' disabled'}>${Lx('Вернуть мою игру')}</button>
   <div class="arow"><input id="aSlot" type="text" maxlength="30" placeholder="${Lx('название, например «лук 30»')}"><button data-a="slotSave">${Lx('Сохранить состояние')}</button></div>
@@ -68,6 +86,12 @@ admEl.addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if
     if(!inRaid()){$('#dlg').hidden=true;startRaid()}
     if(S.surf){let n=S.obj.findIndex(q=>q&&q.k==='den'&&q.b===d);if(n<0)n=S.obj.findIndex(q=>q&&q.k==='den');if(n<0)return;S.obj[n].b=d;S.obj[n].sealed=0;return enterDen(n,f)}
     S.dun=d;S.chasers=[];S.ret=[];enterFloor(f,f>1);save();hud();loading(Lt`${BIOMES[d].name} · этаж ${f}`,{k:'down'});return}
+  if(a==='gym'){admEl.hidden=true;const go=()=>{if(!inRaid()||S.surf)return;['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);admGymRoom();admMsg('');say(Lx('Тренировочная комната: манекены не ранят. Оружие и манекены — в админ-панели.'))};
+    if(!inRaid()){$('#dlg').hidden=true;quickDun();return setTimeout(go,60)}
+    if(S.surf){const n=S.obj.findIndex(q=>q&&q.k==='den');if(n<0)return;S.obj[n].sealed=0;enterDen(n,1);return setTimeout(go,60)}return go()}
+  if(a==='arm'){admArm(b.dataset.k);return done(Lx('Оружие в руках: ')+(H_().weapon?H_().weapon.name:''))}
+  if(a==='dummies'){admDummies();return done(Lx('Манекены поставлены.'))}
+  if(a==='nocd'){admNoCdOn=!admNoCdOn;S.tcd={};return done(admNoCdOn?Lx('Приёмы без перезарядки.'):Lx('Перезарядка приёмов как обычно.'))}
   if(a==='quick'){admEl.hidden=true;return quickDun()}
   if(a==='map'){for(let i=0;i<W*H;i++)S.seen[i]=2;return done(Lx('Карта открыта.'))}
   if(a==='torch'){S.torch=100;return done(Lx('Факел полный.'))}
