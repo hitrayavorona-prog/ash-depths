@@ -497,7 +497,7 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       await new Promise(f=>setTimeout(f,30));[...document.querySelectorAll('#dK button')].find(b=>b.textContent==='Надеть').click();
       out.ground=[h2.weapon===th2,!h2.shield,S2.obj.filter(x=>x&&x.k==='loot').length];
       // добыча: около трети оружия двуручное, у него свои названия; уникальное не бывает двуручным
-      let n=0,t=0,names=new Set();for(let i=0;i<600;i++){const it=rollItem();if(it.type!=='w'||it.v>=3)continue;n++;if(it.th){t++;names.add(it.nr.split(' ').slice(-2).join(' '))}}out.share=t/n;out.names=[...names].slice(0,6);
+      let n=0,t=0,names=new Set();for(let i=0;i<4000;i++){const it=rollItem();if(it.type!=='w'||it.v>=3)continue;n++;if(it.th){t++;names.add(it.nr.split(' ').slice(-2).join(' '))}}out.share=t/n;out.names=[...names].slice(0,6);
       out.unq=!twoHand(A.makeItem('w',1,3,0)).th;
       const tw=A.makeItem('w',2,0,0);tw.nm=0;twoHand(tw);out.thai=A.thBase(tw);return out});
     ok(r.kit==='w:3,s:0,w2:4,w2:3,w2:3,w:2,w:2'&&/боевой молот/.test(r.kitName),'двуручное: в новой игре на складе меч, щит, двуручный молот, лук, посох и два кинжала (урон 3, 4, 3, 3, 2, 2)',JSON.stringify(r));
@@ -733,6 +733,17 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     ok(r.whirl&&r.whirlKb.every(Boolean),'меч: «Вихрь» ранит всех рядом и отбрасывает их от героя',JSON.stringify(r));
     ok(r.hot,'меч: кнопка «Парирования» вспыхивает, когда враг рядом замахнулся',JSON.stringify(r));
     ok(r.parry[0]&&r.parry[1]&&r.parry[2]>1.5,'меч: «Парирование» гасит удар и отвечает примерно ×2',JSON.stringify(r));await done(p,'меч-доводка')}
+
+  // 30ac. Темп боя: по умолчанию как раньше; в админке «Спокойнее» — враги бьют реже, замах и «?» дольше, удар тяжелее; выбор запоминается
+  {const p=await fresh({mf:1});for(let i=0;i<5;i++)await p.click('header .plogo');
+    const r=await p.evaluate(()=>{const A=__ash,out={},Q=s=>document.querySelector('#adm '+s),bat={id:'bat',spd:0},sk={id:'skel'};
+      out.def=[A.pace(),+A.monCd(bat).toFixed(2),Math.round(A.wuMs(bat)),+A.monCd(sk).toFixed(2)];const d0=JSON.stringify([1,2,3].map(()=>{Math.random=()=>.5;return dmgHero({min:10,mx:10})}));
+      Q('[data-a=pace][data-k=calm]').click();out.calm=[A.pace(),+A.monCd(bat).toFixed(2),A.wuMs(bat),+A.monCd(sk).toFixed(2),localStorage.getItem('ashdepths_pace')];
+      const d1=dmgHero({min:10,mx:10});out.dmg=[JSON.parse(d0)[0].d,d1.d];
+      Q('[data-a=pace][data-k=now]').click();out.back=A.pace();return out});
+    ok(r.def[0]==='now'&&r.def[1]===0.59&&r.def[2]===356&&r.def[3]===1.46,'темп: по умолчанию как раньше (мышь бьёт раз в 0,59 с)',JSON.stringify(r));
+    ok(r.calm[0]==='calm'&&r.calm[1]===1.26&&r.calm[2]===650&&r.calm[3]===1.98&&r.calm[4]==='calm','темп «Спокойнее»: мышь раз в 1,26 с, скелет раз в 1,98 с, замах 0,65 с, выбор запомнен',JSON.stringify(r));
+    ok(r.dmg[1]>r.dmg[0]*1.25&&r.back==='now','темп «Спокойнее»: удар врага тяжелее; можно вернуть «как сейчас»',JSON.stringify(r));await done(p,'темп')}
 
   // 31. Бой на карте («тап»): удар не чаще скорости оружия; далёкий враг — герой идёт к нему; смерть на карте ведёт домой
   {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const S=__ash.S();startRaid();S.dun='crypt';enterFloor(2);const [W,H]=__ash.WH();['load','dlg'].forEach(i=>document.getElementById(i).hidden=true);

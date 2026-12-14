@@ -62,7 +62,7 @@ function susTick(now){if(S.surf||!S.t)return;if(S.hx===undefined){S.hx=S.px+.5;S
     const x=n%W,y=(n/W)|0,d=Math.hypot(x+.5-S.hx,y+.5-S.hy);
     if(d>senseR(m)||!los(S.px,S.py,x,y)){m.sus=0;continue}
     if(!m.sus){m.sus=now;FX.push({k:'sus',n,t0:now});if(S.home&&!S.home.susTip){S.home.susTip=1;say(Lx('Над врагом «?» — он что-то почуял. Отойди, пока не заметил, или нападай первым. Слабый факел и ловкость помогают красться.'))}}
-    else if(now-m.sus>=SUS_T){const t=notice(n);if(t)msgs.push(t)}}
+    else if(now-m.sus>=PACE().sus){const t=notice(n);if(t)msgs.push(t)}}
   if(msgs.length)say(msgs.join(' ')+(msgs.length>1?Lx(' Осторожно!'):''))}
 function spot(){
   const msgs=[];

@@ -538,6 +538,9 @@ Object.assign(TH_DICT,{"рывок к врагу (достаёт через кл
 "1 с отбиваешь удар врага и бьёшь в ответ ×2. Кнопка вспыхивает, когда враг замахнулся — жми!":"1 วินาทีปัดการโจมตีของศัตรูและโต้กลับ ×2 ปุ่มจะกะพริบเมื่อศัตรูง้างอาวุธ — กดเลย!",
 "герой крутится с клинком: удар ×1,2 по всем врагам рядом, они отлетают":"ฮีโร่หมุนตัวพร้อมดาบ: โจมตี ×1.2 ใส่ศัตรูรอบตัวทั้งหมด และพวกมันกระเด็นออกไป","Парировал!":"ปัดได้!"});
 
+Object.assign(TH_DICT,{"Темп боя":"จังหวะการต่อสู้","Как часто бьют враги, сколько длится замах «!» и «?». Попробуй каждый и выбери, где играть приятнее.":"ศัตรูโจมตีถี่แค่ไหน การง้าง «!» และ «?» นานเท่าไร ลองทุกแบบแล้วเลือกแบบที่เล่นสนุกที่สุด",
+"Как сейчас":"แบบตอนนี้","Спокойнее":"ช้าลง","Ещё спокойнее":"ช้าลงอีก","Сейчас: замах {0} с, «?» {1} с, удар мыши раз в {2} с, скелета — раз в {3} с, урон врагов ×{4}.":"ตอนนี้: ง้าง {0} วิ, «?» {1} วิ, ค้างคาวตีทุก {2} วิ, โครงกระดูกทุก {3} วิ, ความเสียหายศัตรู ×{4}","Темп боя переключён.":"เปลี่ยนจังหวะการต่อสู้แล้ว"});
+
 const Lx=s=>LANG==='th'&&typeof s==='string'&&TH_DICT[s]!=null?TH_DICT[s]:s;
 function Lt(q,...v){if(LANG==='th'){const k=q.map((s,i)=>i?'{'+(i-1)+'}'+s:s).join('');const r=TH_DICT[k];if(r!=null)return r.replace(/\{(\d+)\}/g,(m,i)=>v[+i])}let o=q[0];for(let i=0;i<v.length;i++)o+=v[i]+q[i+1];return o}
 </script>
@@ -603,6 +606,13 @@ const RB=k=>{if(!S||!S.relics||!inRaid())return 0;let v=0;for(const id of S.reli
 const stA=k=>H_()[k]+RB(k);
 const sufOk=(type,i)=>{const k=SUF[i][1];return k!=='blk'||type==='s'};
 function epicName(it){if(Math.random()<.5){const ni=R(0,EN.length-1),ai=R(0,EA.length-1),n=EN[ni];it.ep=['a',ai,ni];return `«${EA[ai][n[1]]} ${n[0]}»`}const bi=R(0,EB.length-1),gi=R(0,EG.length-1);it.ep=['b',bi,gi];return `«${EB[bi]} ${EG[gi]}»`}
+// ---------- темп боя: все тайминги врагов в одном месте ----------
+// cd — враг бьёт раз в cdB/скорость^cdP секунд; wu — замах (красный «!»), мс; first — пауза перед первым ударом, мс;
+// sus — сколько «?» висит, пока враг не заметит, мс; dmg — множитель урона врагов (реже бьют — тяжелее удар).
+// Переключатель — в админ-панели (только для тестов), выбранный вариант потом станет основным.
+const PACES={now:{cdB:.95,cdP:1,wu:420,first:480,sus:700,dmg:1},calm:{cdB:1.6,cdP:.5,wu:650,first:600,sus:1200,dmg:1.4},calmer:{cdB:2,cdP:.5,wu:800,first:700,sus:1400,dmg:1.6}};
+let paceK=(()=>{try{return localStorage.getItem('ashdepths_pace')||'now'}catch(e){return 'now'}})();if(!PACES[paceK])paceK='now';
+const PACE=()=>PACES[paceK];
 const SLOTS=[['weapon','w',Lx('Оружие'),Lx('кулаки')],['shield','s',Lx('Щит'),Lx('нет')],['helmet','h',Lx('Шлем'),Lx('нет')],['armor','a',Lx('Доспех'),Lx('льняная рубаха')],['boots','b',Lx('Обувь'),Lx('босиком')]];
 const slotOf=t=>SLOTS.find(x=>x[1]===t)[0];
 // двуручные варианты оружия (it.th): меч, топор, булава
@@ -1080,7 +1090,7 @@ function susTick(now){if(S.surf||!S.t)return;if(S.hx===undefined){S.hx=S.px+.5;S
     const x=n%W,y=(n/W)|0,d=Math.hypot(x+.5-S.hx,y+.5-S.hy);
     if(d>senseR(m)||!los(S.px,S.py,x,y)){m.sus=0;continue}
     if(!m.sus){m.sus=now;FX.push({k:'sus',n,t0:now});if(S.home&&!S.home.susTip){S.home.susTip=1;say(Lx('Над врагом «?» — он что-то почуял. Отойди, пока не заметил, или нападай первым. Слабый факел и ловкость помогают красться.'))}}
-    else if(now-m.sus>=SUS_T){const t=notice(n);if(t)msgs.push(t)}}
+    else if(now-m.sus>=PACE().sus){const t=notice(n);if(t)msgs.push(t)}}
   if(msgs.length)say(msgs.join(' ')+(msgs.length>1?Lx(' Осторожно!'):''))}
 function spot(){
   const msgs=[];
@@ -1548,7 +1558,7 @@ function enemyHits(){
 function dmgHero(m,guard){
   if(admGodOn||m.dummy)return{dodge:1}; // админ-панель: бессмертие; манекен тренировки не ранит
   if(Math.random()<dodge())return{dodge:1};
-  const cr=Math.random()<.06;let d=R(m.min,m.mx)*(1-red(armorPts()));if(cr)d*=1.7;
+  const cr=Math.random()<.06;let d=R(m.min,m.mx)*PACE().dmg*(1-red(armorPts()));if(cr)d*=1.7;
   if(S.bl==='ward')d*=.8;d*=1-SP('dr');
   let note='';const bk=blk();if(bk&&Math.random()<bk/100){d*=.5;note=Lx(', щит принял удар')}if(guard){d*=.3;note+=Lx(', оборона поглотила большую часть');}
   return{d:Math.max(1,Math.round(d)),cr,note,bk:!!note};
@@ -3307,7 +3317,7 @@ $('#me').onclick=sheet;
 // бой всегда на карте (решение автора, 2026-12-13). Старый экран боя остался только для старых автотестов (#test) — убрать при ревью кода
 const MF=()=>!(S&&S.home)?0:S.home.mf===0&&location.hash==='#test'?0:1;
 const MFN=()=>[Lx('Бой: экран'),Lx('Бой: на карте')];
-const MF_REACH=1.45,MF_WU=420;          // досягаемость удара (в клетках) и замах врага перед ударом (мс)
+const MF_REACH=1.45;                   // досягаемость удара (в клетках); замах врага — wuMs (темп боя, 00-core.js)
 const MF_EARLY=380,MF_PRE=140,MF_POST=230; // ранний тап запоминается за 380 мс; «точно» — за 140 мс до готовности и 230 мс после
 const WSPD={sword:1,axe:1.2,mace:1.4,bow:1.1,staff:1.2,dagger:.6};
 // кинжал: быстрый слабый удар (×0,6), сила от ловкости. «Врасплох»: враг ещё не заметил героя (или заметил только что, когда герой
@@ -3344,7 +3354,9 @@ function ammoOut(bow){const now=performance.now();FX.push({k:'tban',t:bow?Lx('С
 let mfNext=0,mfBuf=null,mfCombo=0,mfStop=0,mfEng=false; // готовность удара, запомненный тап, серия, стоп-кадр, враг рядом
 let mfTgt=null,mfSayT=0;                // выбранная цель (сам монстр, а не клетка: враг двигается)
 const heroCd=()=>(WSPD[wKind()]||.9)/(buff('spd')?1.25:1);
-const monCd=m=>.95/Math.max(.6,spd(m));
+const monCd=m=>PACE().cdB/Math.pow(Math.max(.6,spd(m)),PACE().cdP);
+// замах врага (мс): по темпу, но не дольше 60% паузы между его ударами
+const wuMs=m=>Math.min(PACE().wu,monCd(m)*600);
 const mfCell=o=>o?S.obj.indexOf(o):-1;
 const mfHero=()=>{if(S.hx===undefined||Math.floor(S.hx)!==S.px||Math.floor(S.hy)!==S.py){S.hx=S.px+.5;S.hy=S.py+.5}};
 function monPos(n){const c=CH().find(c=>c.n===n);if(c&&c.fx!==undefined)return[c.fx,c.fy];const r=retAt(n);if(r&&r.fx!==undefined)return[r.fx,r.fy];return[n%W+.5,((n/W)|0)+.5]}
@@ -3435,9 +3447,9 @@ function mapFightTick(){
     if(m.stunT&&m.stunT>now){m.wu=0;if(m.at)m.at=Math.max(m.at,m.stunT+250);if((m.agg||isChasing(n))&&mfNear(n))eng=true;continue}
     if(!(m.agg||isChasing(n))||!mfNear(n)){m.at=0;m.wu=0;continue}
     eng=true;if(m.dummy){m.at=0;m.wu=0;continue} // манекен не бьёт
-    if(!m.at){m.at=now+480;                       // подошёл — короткая пауза перед первым ударом
+    if(!m.at){m.at=now+Math.max(PACE().first,wuMs(m)+60);                       // подошёл — короткая пауза перед первым ударом
       if(!S.home.mfTip){S.home.mfTip=1;say(Lx('Враг рядом! Жми кнопку «Удар» (или на самого врага). Лови ритм: жми, когда кнопка вспыхнет золотом, — удар сильнее. Красный «!» над врагом: сейчас ударит, можно отойти.'))}}
-    if(!m.wu&&now>=m.at-MF_WU)m.wu=now;            // замах: видно красную метку
+    if(!m.wu&&now>=m.at-wuMs(m))m.wu=now;            // замах: видно красную метку
     if(now>=m.at){m.wu=0;m.at=now+monCd(m)*1000*(m.slowT>now?2:1);mfEnemyHit(n,o);if(F||busy())return}}
   mfEng=eng;if(!eng&&now>mfNext+1500)mfCombo=0;mfHold(now);
   if(mfBuf&&now>=mfNext){const b=mfBuf;mfBuf=null;const n=mfCell(b.o);if(n>=0&&mfCan(n))mfHit(b.o,b.perfect&&eng)}
@@ -3458,7 +3470,7 @@ function mfDraw(ox,oy,ts){
   for(let n=0;n<W*H;n++){const o=S.obj[n];if(!o||o.k!=='mon'||S.seen[n]!==2)continue;const m=o.m,[fx,fy]=monPos(n),X=ox+(fx-.5)*CS,Y=oy+(fy-.5)*CS;
     if(m===mfTgt){const L=CS*.22,a=CS*.04,b=CS*.96,pulse=.75+.25*Math.sin(now/180);ctx.save();ctx.strokeStyle=`rgba(255,214,80,${pulse})`;ctx.lineWidth=Math.max(2,u);ctx.beginPath();
       for(const[x0,y0,sx,sy]of[[a,a,1,1],[b,a,-1,1],[a,b,1,-1],[b,b,-1,-1]]){ctx.moveTo(X+x0,Y+y0+sy*L);ctx.lineTo(X+x0,Y+y0);ctx.lineTo(X+x0+sx*L,Y+y0)}ctx.stroke();ctx.restore()}
-    if(m.wu){const q=Math.min(1,(now-m.wu)/MF_WU);ctx.fillStyle=`rgba(230,40,30,${.3+.3*q})`;ctx.beginPath();ctx.ellipse(X+CS/2,Y+CS*.86,CS*(.3+.18*q),CS*(.11+.06*q),0,0,7);ctx.fill();
+    if(m.wu){const q=Math.min(1,(now-m.wu)/wuMs(m));ctx.fillStyle=`rgba(230,40,30,${.3+.3*q})`;ctx.beginPath();ctx.ellipse(X+CS/2,Y+CS*.86,CS*(.3+.18*q),CS*(.11+.06*q),0,0,7);ctx.fill();
       if(!RM){ctx.save();ctx.globalAlpha=.55*q;ctx.filter='sepia(1) saturate(6) hue-rotate(-40deg) brightness(1.2)';ctx.drawImage(sprite(m.id,monV(m)),X,Y,CS,CS);ctx.restore()}
       const uu=PXU(),sc=q<.3?q/.3:1;if(sc>0){const us=Math.max(1,Math.round(uu*sc));pxStamp(ctx,STA_BUB,{k:'#1a0707',w:'#fff4e0',r:'#e2241a'},Math.round(X+CS/2-us*3.5),Math.round(Y-us*11),us)}}
     fxMarks(m,X,Y,now);
@@ -3855,6 +3867,9 @@ function admDraw(){const h=H_(),o=S.home,rd=inRaid(),sl=admSlots(),num=(id,v,mx)
   <button class="main" data-a="gym">${Lx('Тренировочная комната')}</button>
   <div class="arow wrap">${ADM_GYM.map(([k,n])=>`<button data-a="arm" data-k="${k}"${rd&&!S.surf?'':' disabled'}>${n}</button>`).join('')}</div>
   <div class="arow wrap"><button data-a="dummies"${rd&&!S.surf?'':' disabled'}>${Lx('Новые манекены')}</button><button data-a="nocd" class="${admNoCdOn?'on':''}">${admNoCdOn?Lx('Без перезарядки: вкл'):Lx('Без перезарядки: выкл')}</button></div>
+  <h3>${Lx('Темп боя')}</h3><p class="hint">${Lx('Как часто бьют враги, сколько длится замах «!» и «?». Попробуй каждый и выбери, где играть приятнее.')}</p>
+  <div class="arow wrap">${[['now',Lx('Как сейчас')],['calm',Lx('Спокойнее')],['calmer',Lx('Ещё спокойнее')]].map(([k,n])=>`<button data-a="pace" data-k="${k}" class="${paceK===k?'on':''}">${n}</button>`).join('')}</div>
+  <p class="hint">${(p=>Lt`Сейчас: замах ${(p.wu/1000).toFixed(2)} с, «?» ${(p.sus/1000).toFixed(1)} с, удар мыши раз в ${(p.cdB/Math.pow(1.6,p.cdP)).toFixed(2)} с, скелета — раз в ${(p.cdB/Math.pow(.65,p.cdP)).toFixed(2)} с, урон врагов ×${p.dmg}.`)(PACE())}</p>
   <h3>${Lx('Сохранения')}</h3><p class="hint">${Lx('Твоя настоящая игра сохранена при первом открытии панели. Крути что угодно — потом верни как было.')}</p>
   <button class="main" data-a="restore"${admHasSnap()?'':' disabled'}>${Lx('Вернуть мою игру')}</button>
   <div class="arow"><input id="aSlot" type="text" maxlength="30" placeholder="${Lx('название, например «лук 30»')}"><button data-a="slotSave">${Lx('Сохранить состояние')}</button></div>
@@ -3911,6 +3926,7 @@ admEl.addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if
     if(S.surf){const n=S.obj.findIndex(q=>q&&q.k==='den');if(n<0)return;S.obj[n].sealed=0;enterDen(n,1);return setTimeout(go,60)}return go()}
   if(a==='arm'){admArm(b.dataset.k);return done(Lx('Оружие в руках: ')+(H_().weapon?H_().weapon.name:''))}
   if(a==='dummies'){admDummies();return done(Lx('Манекены поставлены.'))}
+  if(a==='pace'){paceK=b.dataset.k;try{localStorage.setItem('ashdepths_pace',paceK)}catch(x){}return done(Lx('Темп боя переключён.'))}
   if(a==='nocd'){admNoCdOn=!admNoCdOn;S.tcd={};return done(admNoCdOn?Lx('Приёмы без перезарядки.'):Lx('Перезарядка приёмов как обычно.'))}
   if(a==='quick'){admEl.hidden=true;return quickDun()}
   if(a==='map'){for(let i=0;i<W*H;i++)S.seen[i]=2;return done(Lx('Карта открыта.'))}
@@ -3998,7 +4014,7 @@ if(location.hash==="#test")window.__inv=function(){const E=[],h=S.hero,o=S.home,
   for(const sel of ['.hud','#msg','#homeBody','#dB','#flog','#mgX']){const el=$(sel);if(el&&!el.closest('[hidden]')&&/undefined|NaN|\[object/.test(el.textContent))E.push(Lx('текст ')+sel+': '+el.textContent.match(/.{0,40}(undefined|NaN|\[object).{0,20}/)[0])}
   try{JSON.parse(JSON.stringify(S))}catch(e){E.push('save '+e.message)}
   return E};
-if(location.hash==="#test")window.__ash={AFX:()=>AFX,power:()=>power(),fx:()=>FX,tpath:()=>tpath,tgt:()=>mfTgt,clrPath:()=>{tpath=null;stopMove()},blk:()=>blk(),hasShield:()=>hasShield(),pStat:()=>pStat(),heroCd:()=>heroCd(),maxChg:()=>maxChg(),mfCan:n=>mfCan(n),better:(a,b)=>better(a,b),wKind:()=>wKind(),thBase:it=>thBase(it),mxTot:l=>mxTot(l),mLvl:k=>mLvl(k),mRank:k=>mRank(k),mxGainOf:(m,t)=>mxGainOf(m,t),techList:()=>techList().map(t=>t.id),techCd:id=>techCd(id),techGuard:()=>techGuard(),MON:()=>MON,FX:()=>FX,buyVal:it=>buyVal(it),GF:f=>GF(f),bagCap:()=>bagCap(),ordLost:()=>ordLost(),apprRange:it=>apprRange(it),apprLvl:()=>apprLvl(),priceShort:it=>priceShort(it),itemVal:it=>itemVal(it),tipGap:()=>{tipLast=-1e9},WH:()=>[W,H],potMax,stA,CH:()=>CH(),RT:()=>RT(),fleeNow,cam:()=>({CS,camX,camY}),tp:()=>tpath,portrait,S:()=>S,salvage,applyUp,upDialog,salvageDlg,reforge,canReforge,maxHp,armorPts,blk,SP,baseName,SUF,makeItem,fight,win,ambush,showHome,gear,enterFloor,go,perkDialog,P:()=>P,F:()=>F};
+if(location.hash==="#test")window.__ash={AFX:()=>AFX,power:()=>power(),monCd:m=>monCd(m),wuMs:m=>wuMs(m),pace:()=>paceK,fx:()=>FX,tpath:()=>tpath,tgt:()=>mfTgt,clrPath:()=>{tpath=null;stopMove()},blk:()=>blk(),hasShield:()=>hasShield(),pStat:()=>pStat(),heroCd:()=>heroCd(),maxChg:()=>maxChg(),mfCan:n=>mfCan(n),better:(a,b)=>better(a,b),wKind:()=>wKind(),thBase:it=>thBase(it),mxTot:l=>mxTot(l),mLvl:k=>mLvl(k),mRank:k=>mRank(k),mxGainOf:(m,t)=>mxGainOf(m,t),techList:()=>techList().map(t=>t.id),techCd:id=>techCd(id),techGuard:()=>techGuard(),MON:()=>MON,FX:()=>FX,buyVal:it=>buyVal(it),GF:f=>GF(f),bagCap:()=>bagCap(),ordLost:()=>ordLost(),apprRange:it=>apprRange(it),apprLvl:()=>apprLvl(),priceShort:it=>priceShort(it),itemVal:it=>itemVal(it),tipGap:()=>{tipLast=-1e9},WH:()=>[W,H],potMax,stA,CH:()=>CH(),RT:()=>RT(),fleeNow,cam:()=>({CS,camX,camY}),tp:()=>tpath,portrait,S:()=>S,salvage,applyUp,upDialog,salvageDlg,reforge,canReforge,maxHp,armorPts,blk,SP,baseName,SUF,makeItem,fight,win,ambush,showHome,gear,enterFloor,go,perkDialog,P:()=>P,F:()=>F};
 window.claude?.hot?.snapshot?.(()=>S);
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
