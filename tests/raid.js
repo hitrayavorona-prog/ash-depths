@@ -888,6 +888,11 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     ok(r.fire[0]&&r.fire[1]&&r.fire[2]>=9,'бой: «Огненный шар» задел соседа — приём не возвращается через 3 с',JSON.stringify(r));
     ok(r.leap>=3&&r.leap<=6,'бой: отскок сбивает голема с ног вдвое короче',JSON.stringify(r));await done(p,'проход-бой')}
 
+  // 30al. Смесь врагов: новинка (самый поздний тип) чаще только первые 3 этажа после появления, дальше все типы поровну — на глубине големов ~четверть, а не половина
+  {const p=await fresh({mf:1});const r=await p.evaluate(()=>{const A=__ash,S=A.S();startRaid();const cnt=f=>{let g=0,n=0;for(let k=0;k<12;k++){S.dun='crypt';A.enterFloor(f);for(const o of S.obj)if(o&&o.k==='mon'&&!o.m.boss&&!o.m.legend&&!o.m.deep){n++;if(o.m.id==='golem')g++}}return g/n};
+      return {f8:cnt(8),f30:cnt(30)}});
+    ok(r.f8>.4&&r.f30>.15&&r.f30<.35,'враги: голем — частая новинка на 7–9 этаже, на 30-м — около четверти',JSON.stringify(r));await done(p,'смесь врагов')}
+
   // 30ac. Темп боя: по умолчанию «Основной» (враги бьют реже, но сильнее, замах и «?» дольше); в админке можно вернуть прежний быстрый; выбор запоминается
   {const p=await fresh({mf:1});for(let i=0;i<5;i++)await p.click('header .plogo');
     const r=await p.evaluate(()=>{const A=__ash,out={},Q=s=>document.querySelector('#adm '+s),bat={id:'bat',spd:0},sk={id:'skel'};Math.random=()=>.5;
