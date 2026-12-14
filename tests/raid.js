@@ -68,6 +68,22 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     ok(Math.abs(r.pw[0]-r.pw[1])<.01&&r.val&&r.txt,'надлом: урон вещи ×0,7, цена ×0,7, в описании «надломлено»',JSON.stringify(r));
     ok(r.t8==='Поражение'&&r.w8&&r.t9==='Гибель'&&!r.w9,'рекорд 8: пал на 8-м — поражение, на 9-м — гибель (надетое потеряно)',JSON.stringify(r));await done(p,'поражение')}
 
+  // 4b2. Поражение: своё из убежища остаётся надломленным (даже убранное в сумку), найденное в вылазке пропадает (даже надетое)
+  {const p=await fresh();const r=await p.evaluate(()=>{const A=__ash,S=A.S(),h=S.hero,o=S.home,out={};o.best=0;
+    const sw=A.makeItem('w',3,1),hm=A.makeItem('h',3,1),ar0=A.makeItem('a',3,1);h.weapon=sw;h.helmet=hm;h.armor=ar0;startRaid();S.dun='crypt';enterFloor(2);
+    const fa=A.makeItem('a',3,2),fb=A.makeItem('b',3,1);h.armor=fa;S.bag.items.push(ar0);h.helmet=null;S.bag.items.push(hm);h.boots=fb; // в вылазке: надел найденные доспех и сапоги, своё убрал в сумку
+    const n=S.obj.findIndex(x=>x&&x.k==='mon');A.fight(n);h.hp=0;die();A.F().done();
+    const inStash=it=>o.stash.includes(it);
+    out.own=[h.weapon===sw&&sw.crk===1,inStash(hm)&&hm.crk===1,inStash(ar0)&&ar0.crk===1];
+    out.found=[!h.armor,!h.boots,!inStash(fa),!inStash(fb)];
+    const B=document.getElementById('dB').textContent;out.sum=[/Найденное в вылазке пропало/.test(B),B.includes(fa.name),B.includes(fb.name)];
+    // старое сохранение посреди вылазки (без списка своего) — всё надетое считается своим
+    const w2=A.makeItem('w',3,1);h.weapon=w2;startRaid();S.dun='crypt';enterFloor(2);delete S.rs.own;const n2=S.obj.findIndex(x=>x&&x.k==='mon');A.fight(n2);h.hp=0;die();A.F().done();out.old=h.weapon===w2&&w2.crk===1;
+    return out});
+    ok(r.own.every(Boolean),'поражение: своё из убежища надломлено — и надетое, и убранное в сумку (оно на складе)',JSON.stringify(r));
+    ok(r.found.every(Boolean)&&r.sum.every(Boolean),'поражение: найденное в вылазке пропало, даже надетое; видно в итогах',JSON.stringify(r));
+    ok(r.old,'поражение: старое сохранение без списка своего — надетое остаётся',JSON.stringify(r));await done(p,'поражение: своё и найденное')}
+
   // 4c. Починка у кузнеца: ¼ цены целой вещи + 1 материал её редкости; не хватает — вещь остаётся надломленной
   {const p=await fresh();const r=await p.evaluate(async()=>{const A=__ash,S=A.S(),h=S.hero,o=S.home,out={};const zz=t=>new Promise(f=>setTimeout(f,t));
     h.weapon=A.makeItem('w',3,1);h.weapon.crk=1;const w=Object.assign({},h.weapon);delete w.crk;const g=Math.max(5,Math.round(A.itemVal(w)/4/5)*5);

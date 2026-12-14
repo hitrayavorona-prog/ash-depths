@@ -153,11 +153,15 @@ function win(){
 // только по возвращении), а первые 5 этажей всегда под Пеленой: Пелена вытаскивает к костру, сумка потеряна, надетое надломлено,
 // зелья, отмычки и стрелы остаются. Гибель — глубже рекорда, «за пределами Пелены»: как раньше, потеряно и всё надетое.
 const PELENA_SAFE=5,pelenaReach=()=>Math.max(PELENA_SAFE,(S.home&&S.home.best)||0);
+// Своё (взятое из убежища, S.rs.own) остаётся надломленным, даже если лежит в сумке; найденное в этой вылазке пропадает вместе с сумкой,
+// даже если надето (просьба автора 2026-12-14: иначе через поражение можно без риска выносить находки). Старое сохранение без own — всё надетое своё.
 function defeat(dfl){const h=H_(),o=S.home,rs=S.rs||{k:0,xp:0,lv:h.lvl},bg=S.bag||{gold:0,food:0,items:[]};
-  const crk=SLOTS.map(([k])=>h[k]).filter(Boolean),kept=[];if(potCount(h))kept.push(Lx('зелья: ')+potCount(h));if(S.picks)kept.push(Lx('отмычки: ')+S.picks);if(S.arrows)kept.push(Lx('стрелы: ')+S.arrows);
-  const sd={soft:1,fl:dfl,k:rs.k,xp:rs.xp,lv:h.lvl-rs.lv,lvl:h.lvl,gold:bg.gold,food:bg.food,mat:bg.mat,heads:(bg.heads||[]).length,items:(bg.items||[]).slice(),crk:crk.slice(),kept,extra:[],back:[],ordLost:ordLost(),tip:deathTip(F.m,potCount(h),bg.gold+bg.items.length)};
+  const own=rs.own?new Set(rs.own):null,isOwn=it=>!own||own.has(it.id),fnd=SLOTS.filter(([k])=>h[k]&&!isOwn(h[k])).map(([k])=>[k,h[k]]);
+  const bgIt=(bg.items||[]).filter(it=>!(own&&own.has(it.id))),home=own?(bg.items||[]).filter(it=>own.has(it.id)):[];
+  const crk=SLOTS.map(([k])=>h[k]).filter(it=>it&&isOwn(it)).concat(home),kept=[];if(potCount(h))kept.push(Lx('зелья: ')+potCount(h));if(S.picks)kept.push(Lx('отмычки: ')+S.picks);if(S.arrows)kept.push(Lx('стрелы: ')+S.arrows);
+  const sd={soft:1,fl:dfl,k:rs.k,xp:rs.xp,lv:h.lvl-rs.lv,lvl:h.lvl,gold:bg.gold,food:bg.food,mat:bg.mat,heads:(bg.heads||[]).length,items:bgIt.concat(fnd.map(x=>x[1])),fnd:fnd.length,crk:crk.slice(),kept,extra:[],back:[],ordLost:ordLost(),tip:deathTip(F.m,potCount(h),bg.gold+bg.items.length)};
   entry(Lx('Поражение'),Lt`<span class="end">Ты пал в бою с врагом «${F.m.name}».</span>`);
-  F.over=true;F.done=()=>{closeFight();crk.forEach(it=>it.crk=1);
+  F.over=true;F.done=()=>{closeFight();crk.forEach(it=>it.crk=1);fnd.forEach(([k])=>h[k]=null);home.forEach(it=>o.stash.push(it));
     o.potions+=h.potions;o.ps=(o.ps||0)+(h.ps||0);o.pm=(o.pm||0)+(h.pm||0);h.potions=h.ps=h.pm=0;o.picks=(o.picks||0)+(S.picks||0);o.arrows=(o.arrows||0)+(S.arrows||0);
     o.gold+=insRefund(); // залог отменён: уплаченный в старом сохранении — назад
     o.defeats=(o.defeats||0)+1;o.best=Math.max(o.best,S.floor||0,S.maxF||0);MAPK.forEach(k=>delete S[k]);S.mode='home';h.hp=maxHp();save();showHome();raidSum(false,sd)};

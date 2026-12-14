@@ -21,6 +21,7 @@ function raidSum(ok,d){
     if(d.ref)html+=Lt`<p>Залога у Пелены больше нет — уплаченное возвращено: +${d.ref} зол.</p>`;
     if(d.ord&&d.ord.length)html+=`<p class="sumh ok">${Lx('Заказы выполнены')}</p>`+chips(d.ord.map(t=>`<span>${esc(t)}</span>`),'')+Lx('<p class="hint">Награду забери на доске заказов.</p>');}
   else if(d.soft){html+=`<p class="sumh bad">${d.fl?Lt`Сумка потеряна на ${d.fl}-м этаже`:Lx('Сумка потеряна в долине')}</p>`+(res.length||its.length?chips(res,'bad')+chips(its,'bad'):Lx('<p>Ничего — рюкзак был пуст.</p>'));
+    if(d.fnd)html+='<p class="hint">'+Lx('Найденное в вылазке пропало, даже надетое.')+'</p>';
     html+=Lx('<p>Пелена вытащила тебя к костру: здесь, не глубже твоего рекорда, её рука дотягивается.</p>');
     if(d.crk.length)html+=`<p class="sumh bad">${Lx('Надломлено')}</p>`+chips(d.crk.map((it,i)=>`<span style="color:${RAR[it.r||0].c}"><canvas width="48" height="48" data-ci="${i}"></canvas>${esc(it.name)}</span>`),'')+'<p class="hint">'+Lx('Надломленные вещи слабее на 30%, пока кузнец не починит.')+'</p>';
     if(d.kept.length)html+=`<p class="sumh ok">${Lx('Осталось с тобой')}</p>`+chips(d.kept.map(t=>`<span>${esc(t)}</span>`),'');
