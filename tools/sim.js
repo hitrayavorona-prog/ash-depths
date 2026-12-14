@@ -27,7 +27,7 @@ const BOT=([RAIDS,POL,WPN])=>{const GATES=!/nog/.test(POL);const TL=22,RAD=/dive
  const SPL={bow:['vit','agi','agi'],dagger:['vit','agi','agi'],staff:['vit','int','agi']}[WPN]||['vit','str','agi'];
  const spend=()=>{const h=HR();while(h.pts>0){const k=SPL[h.pts%3];h[k]++;h.pts--}
    while((h.perkPts||0)>0){const k=PREF.find(x=>!h.perks.includes(x));if(!k)break;h.perks.push(k);h.perkPts--}};
- let T=0,lastPot=-99,st;                 // время в секундах симуляции
+ let T=0,lastPot=-99,st;const CROWD=/1/.test(process_env_CROWD),AMBR=/rule/.test(process_env_AMB);                 // время в секундах симуляции
  const regen=sec=>{const h=HR(),mh=A.maxHp();h.hp=Math.min(mh,h.hp+mh*.005*sec*(1+.4*bl('hearth')))};
  const torch=n=>{for(let i=0;i<n;i++){const s=S;if(!(has('night')&&Math.random()<.2))s.torch=Math.max(0,s.torch-1);
    if(s.torch<=0)st.dark++;const ch=s.torch<=0?.18:s.torch<15?.06:0;if(ch&&Math.random()<ch)st.hz++}};
@@ -44,9 +44,16 @@ const BOT=([RAIDS,POL,WPN])=>{const GATES=!/nog/.test(POL);const TL=22,RAD=/dive
    return true};
  // ---- бой оружием WPN с приёмами (сим-время T, секунды). Числа — из игры: strike, dmgHero, monCd, stunMs, TECH, стойкость
  const FL=[];
- const fightW=n=>{const s=S,h=HR(),o=s.obj[n],m=o.m,wk=wKind(),mh=()=>A.maxHp(),cdT=(h._cd=h._cd||{}),pn=performance.now(),t0=T,hp0=h.hp;st.fights++;
+ const fightW=(n,ex,pre)=>{const s=S,h=HR(),o=s.obj[n],m=o.m,wk=wKind(),mh=()=>A.maxHp(),cdT=(h._cd=h._cd||{}),pn=performance.now(),t0=T,hp0=h.hp;st.fights++;
    const boss=!!m.boss,heavy=(STAND[m.id]||0)>=.5,v0=HSPD*Math.max(.3,spd(m))*.85;
-   let tripE=0,HC=0,stunE=0,slowE=0,sundE=0,pinE=0,drN=0,drE=0,guardE=0,wallE=0,amb=wk==='dagger'&&!boss&&Math.random()<.5,bl=null,win=false;
+   let tripE=0,HC=0,stunE=0,slowE=0,sundE=0,pinE=0,drN=0,drE=0,guardE=0,wallE=0,amb=wk==='dagger'&&!boss&&!pre&&(AMBR?(senseR(m)-1)/HSPD<PACE().sus/1000:Math.random()<.5),bl=null,win=false,hmin=h.hp,exDead=false,crowd=0;
+   if(wk==='dagger'&&!boss&&!pre){st.ambN=(st.ambN||0)+1;if(amb)st.amb=(st.amb||0)+1}
+   // толпа (CROWD=1): враги в радиусе чутья и на виду замечают героя (пауза «?»), добегают со своей скоростью и бьют сами по себе — как в игре
+   if(!ex){ex=[];if(CROWD){const d=bfs(s.t,s.py*W+s.px);for(let i=0;i<W*H;i++){if(i===n)continue;const q=s.obj[i];if(!q||q.k!=='mon'||q.m.boss||q.m.dummy||q.m.hp<=0)continue;
+     const x=i%W,y=(i/W)|0;if(Math.hypot(x-s.px,y-s.py)>senseR(q.m)||!los(s.px,s.py,x,y))continue;if(q.m.coward===undefined)q.m.coward=Math.random()<info(q.m).coward;if(q.m.coward)continue;
+     const pd=d[i];if(pd<0||pd>14)continue;const arr=T+PACE().sus/1000+Math.max(0,pd-1)/(HSPD*Math.max(.3,spd(q.m))*.85);ex.push({n:i,m:q.m,arr,next:arr+Math.max(PACE().first,wuMs(q.m)+60)/1000})}}}
+   const exRun=()=>{for(const x of ex){if(x.m.hp<=0||x.arr>T)continue;x.hit=1;while(x.next<=T){x.next+=monCd(x.m);if(wallE>T)continue;const z=dmgHero(x.m,guardE>T);if(!z.dodge){h.hp-=z.d;taken++;hmin=Math.min(hmin,h.hp)}if(h.hp<=0){exDead=true;return}}}};
+   const side=k=>{for(const x of ex){if(x.m.hp<=0||x.arr>T)continue;const r=strike(k,'',x.m);if(x.m.hp<=0)mfWin(x.n)}};
    const rdy=id=>{const t=TECH.find(x=>x.id===id);return !!t&&techOpen(t)&&!((cdT[id]||-1)>T)};
    const use=id=>{const t=TECH.find(x=>x.id===id);cdT[id]=T+t.cd*(1-SP('cd'))};
    const refund=id=>{cdT[id]=Math.min(cdT[id],T+3)};
@@ -67,7 +74,7 @@ const BOT=([RAIDS,POL,WPN])=>{const GATES=!/nog/.test(POL);const TL=22,RAD=/dive
    const knock=()=>{if(boss||heavy)return;tm=.4+1/(v0*(slowE>T?.5:1))+firstAt()};
    // время идёт: кровотечение, заряды посоха
    const adv=dt=>{const T1=T+dt;while(bl&&bl.next<=T1&&m.hp>0){m.hp-=bl.d;bl.left--;bl.next+=1;if(bl.left<=0)bl=null}
-     if(wk==='staff')h.chg=Math.min(maxChg(),h.chg+dt*CHG_REG);T=T1};
+     if(wk==='staff')h.chg=Math.min(maxChg(),h.chg+dt*CHG_REG);T=T1;if(ex.length)exRun()};
    const canShot=()=>wk==='bow'?S.arrows>0:wk==='staff'?h.chg>=1:false;
    // ход героя: что нажать сейчас
    const heroTurn=()=>{const tk=(id,k,op)=>{use(id);const r=hit(k,Object.assign({tk:1},op));if(r.miss)refund(id);return r};
@@ -75,14 +82,14 @@ const BOT=([RAIDS,POL,WPN])=>{const GATES=!/nog/.test(POL);const TL=22,RAD=/dive
        if(wk==='bow'){if(rdy('pin')&&pinE<=T){const r=tk('pin',1,{shot:1});if(!r.miss&&!boss)pinE=T+3}else if(rdy('pierce'))tk('pierce',1.2,{shot:1});else{const r=hit(1,{shot:1});if(!r.miss&&!boss&&T>=tripE){trip+=.5;tripE=T+(typeof BOW_TRIP_CD!=='undefined'?BOW_TRIP_CD:0)}}}
        else{if(rdy('frost')&&slowE<=T&&h.chg>=1){const r=tk('frost',1,{shot:1});if(!r.miss)slowE=T+4*sk()}
          else if(rdy('surge')&&h.chg>=Math.max(4,maxChg()-1)){const c=Math.floor(h.chg);use('surge');const r=hit(.8*c,{shot:1,tk:1});h.chg-=c-1;if(r.miss)refund('surge')}
-         else if(rdy('fireball')&&h.chg>=2){const r=tk('fireball',1,{shot:1});h.chg-=1}else hit(1,{shot:1})}
+         else if(rdy('fireball')&&h.chg>=2){const r=tk('fireball',1,{shot:1});h.chg-=1;side(1)}else hit(1,{shot:1})}
        return}
      if(wk==='sword'){if(hasShield()&&rdy('bash')&&tm>.3){use('bash');tm=boss?monCd(m):.4+1/v0+firstAt();return 'free'}
-       if(rdy('lunge')){const r=tk('lunge',1.8);if(!r.miss)knock();return}if(rdy('whirl')){const r=tk('whirl',1.2);if(!r.miss)knock();return}return hit(1)}
+       if(rdy('lunge')){const r=tk('lunge',1.8);if(!r.miss)knock();return}if(rdy('whirl')){const r=tk('whirl',1.2);side(1.2);if(!r.miss)knock();return}return hit(1)}
      if(wk==='axe'){if(rdy('exec')&&m.hp<m.max/3)return tk('exec',3);if(rdy('sunder')&&sundE<=T){const r=tk('sunder',1);if(!r.miss)sundE=T+6;return}
        if(rdy('rend')){const r=tk('rend',1);if(!r.miss&&m.hp>0)bl={left:3,d:Math.max(2,Math.round(power()*.35)),next:T+1};return}return hit(1)}
      if(wk==='mace'){if(rdy('stun')&&stunE<=T){const r=tk('stun',1);if(!r.miss)stun(1.5);return}if(rdy('crush'))return tk('crush',2,{pierce:1});
-       if(rdy('quake')){const r=tk('quake',.6);if(m.hp>0)stun(1);return}return hit(1)}
+       if(rdy('quake')){const r=tk('quake',.6);side(.6);if(m.hp>0)stun(1);return}return hit(1)}
      if(wk==='dagger'){if(rdy('hide')&&!boss&&!amb){use('hide');amb=true;tm=Math.max(tm,3);return 'free'}
        if(rdy('shstep')&&!amb){use('shstep');amb=true;if(!boss)tm=Math.max(tm,wuMs(m)/1000+.5);return 'free'}
        if(rdy('gut')){const hl=amb||stunE>T||slowE>T||pinE>T,k=hl?1:.7;use('gut');const r=hit(k,{amb,tk:1});amb=false;if(r.miss)refund('gut');for(let i=0;i<3&&m.hp>0;i++)hit(k,{side:1,tk:1});return}
@@ -90,16 +97,18 @@ const BOT=([RAIDS,POL,WPN])=>{const GATES=!/nog/.test(POL);const TL=22,RAD=/dive
      if(wk==='bow'){if(rdy('leap')&&S.arrows>0){const r=tk('leap',1,{shot:1});if(!r.miss&&!boss){stunE=Math.max(stunE,T+sk());}dist=3;tm=99;return}return hit(1)}
      if(wk==='staff'){if(rdy('frost')&&slowE<=T&&h.chg>=1){const r=tk('frost',1,{shot:1});if(!r.miss){slowE=T+4*sk();tm=slowStretch(tm*1000,4000*sk())/1000}return}
        if(rdy('surge')&&h.chg>=Math.max(4,maxChg()-1)){const c=Math.floor(h.chg);use('surge');const r=hit(.8*c,{shot:1,tk:1});h.chg-=c-1;if(r.miss)refund('surge');return}
-       if(rdy('fireball')&&h.chg>=2){tk('fireball',1,{shot:1});h.chg-=1;return}return hit(1)}
+       if(rdy('fireball')&&h.chg>=2){tk('fireball',1,{shot:1});h.chg-=1;side(1);return}return hit(1)}
      return hit(1)};
    let trip=0,th=0,taken=0,kites=0,kiteBan=0;
    const KITE=/1/.test(process_env_KITE),KBLK=+(process_env_KBLK||.35),KRD=+(process_env_KRD||.5),KMAX=+(process_env_KMAX||3);
    // удар врага по герою. 'dead' — герой погиб
    const swing=()=>{tm=slowE>T?slowStretch(monCd(m)*1000,(slowE-T)*1000)/1000:monCd(m);if(m.hp<=0)return;
      if(wallE>T)return;if(wk==='sword'&&rdy('parry')){use('parry');hit(2,{tk:1});return}
-     const z=dmgHero(m,guardE>T);if(!z.dodge){h.hp-=z.d;taken++}
-     if(h.hp<=0){FL.push([s.floor,T-t0,1,1,m.id,HC,m.max,taken,spd(m)]);A.fight(n);h.hp=0;die();A.F().done();return 'dead'}};
-   for(let g=0;g<3000;g++){
+     const z=dmgHero(m,guardE>T);if(!z.dodge){h.hp-=z.d;taken++;hmin=Math.min(hmin,h.hp)}
+     if(h.hp<=0){FL.push([s.floor,T-t0,1,1,m.id,HC,m.max,taken,spd(m),0,ex.filter(x=>x.hit).length,st.i]);A.fight(n);h.hp=0;die();A.F().done();return 'dead'}};
+   if(pre){if(wk==='bow'||wk==='staff'){dist=Math.min(dist,1+Math.max(0,pre.wait)*v0);tm=dist<=1?Math.max(.05,pre.tm):99}else{if(pre.wait>0)adv(pre.wait);dist=1;tm=Math.max(.05,pre.next-T)}}
+   const exDie=()=>{FL.push([s.floor,T-t0,1,1,m.id,HC,m.max,taken,spd(m),0,ex.filter(x=>x.hit).length,st.i]);A.fight(n);h.hp=0;die();A.F().done();return false};
+   for(let g=0;g<3000;g++){if(exDead)return exDie();
      if(h.hp<mh()*.35&&h.potions>0&&(T-lastPot>=20||g>=3)){s.pcdT=0;drink(true);lastPot=T;st.pot++}
      // щит: оборона и стена — без затрат хода
      if(dist<=1&&hasShield()){if(rdy('guard')&&h.hp<mh()*.75){use('guard');guardE=T+3}if(rdy('wall')&&tm<.6&&h.hp<mh()*.5){use('wall');wallE=T+2}}
@@ -114,10 +123,13 @@ const BOT=([RAIDS,POL,WPN])=>{const GATES=!/nog/.test(POL);const TL=22,RAD=/dive
        if(KITE&&(wk==='bow'||wk==='staff')&&kites<KMAX&&T>=kiteBan&&canShot()&&!(wk==='bow'&&rdy('leap'))){
          const held=pinE>T||stunE>T,v=held?0:v0*(slowE>T?.5:1),vh=HSPD*(buff('spd')?1.5:1);
          if(vh>v*1.05){if(Math.random()<KBLK)kiteBan=T+2;else{kites++;let rd=KRD;if(tm<rd){adv(tm);rd-=tm;if(swing()==='dead')return false;if(m.hp<=0){win=true;break}}adv(rd);
-           const G=wk==='bow'?3:2;adv(G/(vh-v));dist=1+G;tm=99;th=0;continue}}}
+           const G=wk==='bow'?3:2;adv(G/(vh-v));dist=1+G;tm=99;th=0;for(const x of ex)if(x.arr<=T)x.next=Math.max(x.next,T+Math.max(PACE().first,wuMs(x.m)+60)/1000);continue}}}
        const r=heroTurn();if(m.hp<=0){win=true;break}th=r==='free'?0:heroCd();if(dist>1)continue}
      else{adv(tm);th-=tm;if(m.hp<=0){win=true;break}if(swing()==='dead')return false;if(m.hp<=0){win=true;break}}}
-   FL.push([s.floor,T-t0,Math.max(0,(hp0-h.hp)/mh()),0,m.id,HC,m.max,taken,spd(m)]);mfWin(n);spend();return true};
+   if(exDead)return exDie();
+   FL.push([s.floor,T-t0,Math.max(0,(hp0-h.hp)/mh()),0,m.id,HC,m.max,taken,spd(m),Math.max(0,hmin)/mh(),ex.filter(x=>x.hit).length,st.i]);mfWin(n);spend();
+   const rest=ex.filter(x=>x.m.hp>0&&s.obj[x.n]&&s.obj[x.n].m===x.m).sort((a,b)=>a.next-b.next);if(!rest.length)return true;
+   const nx=rest.shift();return fightW(nx.n,rest,{wait:nx.arr-T,next:nx.next,tm:nx.next-T})};
  const horror=()=>{const s=S,d=bfs(s.t,s.py*W+s.px);let c=-1;for(let i=0;i<W*H;i++)if(d[i]>=1&&!s.obj[i]){c=i;break}if(c<0)return true;
    const m=mkMon(A.MON().find(x=>x.id==='horror'),s.floor);s.obj[c]={k:'mon',m};st.hr++;return fightAt(c)};
  const takeGear=it=>{const bg=S.bag;if(bg.items.length<bagCap()){bg.items.push(it);return}
@@ -199,7 +211,7 @@ const BOT=([RAIDS,POL,WPN])=>{const GATES=!/nog/.test(POL);const TL=22,RAD=/dive
    else{st.bagG=0;st.items=0;st.potLeft=0}
    st.gold=O().gold;st.bld=Object.values(O().bld||{}).reduce((a,x)=>a+x,0);raids.push(st);A.FX().length=0}
  return {FL,raids,blog:O().blog||[],perks:HR().perks,stats:['str','agi','vit'].map(k=>HR()[k]),gear:SLOTS.map(([k])=>HR()[k]?HR()[k].t+':'+(HR()[k].r||0):'-')}};
-const res=await p.evaluate(([src,a,E])=>{window.process_env_KITE=E.KITE;window.process_env_KBLK=E.KBLK;window.process_env_KRD=E.KRD;window.process_env_KMAX=E.KMAX;window.process_env_ARW=E.ARW;return window.__ev('('+src+')')(a)},[BOT.toString(),[RAIDS,POL,WPN],{KITE:process.env.KITE||'',KBLK:process.env.KBLK||'',KRD:process.env.KRD||'',KMAX:process.env.KMAX||'',ARW:process.env.ARW||''}]);
+const res=await p.evaluate(([src,a,E])=>{window.process_env_KITE=E.KITE;window.process_env_KBLK=E.KBLK;window.process_env_KRD=E.KRD;window.process_env_KMAX=E.KMAX;window.process_env_ARW=E.ARW;window.process_env_CROWD=E.CROWD;window.process_env_AMB=E.AMB;return window.__ev('('+src+')')(a)},[BOT.toString(),[RAIDS,POL,WPN],{KITE:process.env.KITE||'',KBLK:process.env.KBLK||'',KRD:process.env.KRD||'',KMAX:process.env.KMAX||'',ARW:process.env.ARW||'',CROWD:process.env.CROWD||'',AMB:process.env.AMB||''}]);
 if(errs.length)console.log('ERR',errs.slice(0,3));all.push(res);await p.close()}
 require('fs').writeFileSync(process.env.OUT||require('path').join(require('os').tmpdir(),'ash_sim_'+POL+'_'+(process.env.PACE||'now')+(WPN?'_'+WPN:'')+'.json'),JSON.stringify(all)); // OUT — свой файл (для одновременных прогонов)
 // сводка по номеру вылазки (окна по 5)
