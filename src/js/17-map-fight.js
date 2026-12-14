@@ -62,12 +62,12 @@ function mfHit(o,perfect,tk){
   const bow=isBow(),stf=isStaff(),rng=bow||stf,shot=rng&&(!mfNear(n)||!!(tk&&tk.shot));if(shot&&!canShoot(n))return false;
   const amb=!shot&&isDagW()&&!o.m.boss&&((!o.m.agg&&((!o.m.spotted&&!isChasing(n))||(o.m.surp&&now-o.m.surp<SURP_MS)))||now<tkAmbT||now<tkHide);o.m.surp=0;if(!shot&&isDagW()){tkAmbT=0}if(now<tkHide){tkHide=0;FX.push({k:'smoke',x:S.hx,y:S.hy,t0:now,P:fxPuff(8)})}
   mfNext=now+heroCd()*1000;mfAggro(n);mfHero();const[x,y]=monPos(n),dx=x-S.hx,dy=y-S.hy,dl=Math.hypot(dx,dy)||1;S.face=dx<0?-1:1;
-  mfCombo=perfect?Math.min(5,mfCombo+1):0;
+  if(!tk)mfCombo=perfect?Math.min(5,mfCombo+1):0; // приём не сбивает и не наращивает серию «точно»
   // попадание видно, когда снаряд долетел: обычная стрела и заряд — 0,14 с, пронзающая — по своей скорости (tk.dl)
   const tf=now+(tk&&tk.dl!==undefined?tk.dl:shot?140:0);
   if(shot){if(bow){S.arrows--;if(!(tk&&tk.noArw))FX.push({k:'arw',x0:S.hx,y0:S.hy,x1:x,y1:y,t0:now});if(S.arrows<=0)ammoOut(true)}else{H_().chg-=1;if(H_().chg<1)ammoOut(false);if(!(tk&&tk.noArw))FX.push({k:'bolt',x0:S.hx,y0:S.hy,x1:x,y1:y,t0:now})}hud()}
   const bm=shot?(bow?(elOf(o.m)===0?BOW_ARM:1):STAFF_K):rng?BOW_NEAR:isDagW()?DAG_K*(amb?surpK():1):1,lb=tk?tk.l:shot?(bow?Lx('Выстрел'):Lx('Заряд')):bow?Lx('Удар луком'):stf?Lx('Удар посохом'):Lx('Ты бьёшь');
-  if((tk&&tk.pierce)||(shot&&stf))o.m.crush=1;/* магия посоха бьёт сквозь броню */const s=strike((1+.08*mfCombo)*(tk?tk.k:1)*bm,lb,o.m);
+  if((tk&&tk.pierce)||(shot&&stf))o.m.crush=1;/* магия посоха бьёт сквозь броню */const s=strike((tk?1:1+.08*mfCombo)*(tk?tk.k:1)*bm,lb,o.m);
   if(shot&&bow&&!s.miss&&Math.random()<.5)o.m.arw=(o.m.arw||0)+1; // половину попавших стрел можно подобрать после победы
   // выстрел в погоне: стрела сбивает бегущего к тебе врага с шага (Стража не сбить)
   if(shot&&bow&&!s.miss&&o.m.hp>0&&!o.m.boss){const c=CH().find(c=>c.n===n);if(c){c.w=Math.max(c.w||0,BOW_TRIP);FX.push({k:'mtxt',o,t:Lx('сбит с шага'),col:'#9fd0ff',t0:now+80,up:.45});
@@ -83,7 +83,7 @@ function mfHit(o,perfect,tk){
   if(!shot&&!(tk&&tk.noArc))FX.push({k:'hsw',dx:dx/dl,dy:dy/dl,t0:now},{k:'arc',dx:dx/dl,dy:dy/dl,t0:now,cr:!!s.cr});FX.push({k:'mhit',o,t0:tf,miss:!!s.miss,cr:!!s.cr},
     {k:'mtxt',o,t:s.miss?Lx('уклон'):s.pop[0]+(s.cr?'!':''),col:s.miss?'#c8d8f0':s.cr?'#ffd36a':'#fff0e0',big:!!s.cr||mfCombo>=3,t0:tf});
   if(!s.miss){FX.push({k:'shk',a:s.cr?.7:.35,t0:tf});const P=[];for(let i=0;i<(s.cr?10:6);i++)P.push({vx:dx/dl*(.6+Math.random())+(Math.random()-.5)*1.4,vy:dy/dl*(.6+Math.random())-Math.random()*1.2,c:['#fff4e0','#d8463a','#8a1a1a','#e8dcc4'][i%4]});FX.push({k:'deb',x,y,P,t0:tf})}
-  if(mfCombo>=2)FX.push({k:'mtxt',o,t:Lx('точно')+' ×'+mfCombo,col:'#ffe066',t0:now+90,up:.35});
+  if(!tk&&mfCombo>=2)FX.push({k:'mtxt',o,t:Lx('точно')+' ×'+mfCombo,col:'#ffe066',t0:now+90,up:.35});
   else if(perfect)FX.push({k:'mtxt',o,t:Lx('точно!'),col:'#ffe066',t0:now+90,up:.35});
   try{navigator.vibrate&&navigator.vibrate(s.cr?45:perfect?25:15)}catch(e){}
   if(o.m.hp<=0){mfWin(n);return true}

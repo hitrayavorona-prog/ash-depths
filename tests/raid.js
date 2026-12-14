@@ -581,7 +581,7 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       const mon=(n,x)=>{S.obj[n]={k:'mon',m:Object.assign({id:'skel',name:'x',f:1,vs:1,hp:9999,max:9999,min:0,mx:0,def:0,xp:1,gold:1},x||{})};S.seen[n]=2;return S.obj[n]};
       const zz=t=>new Promise(f=>setTimeout(f,t)),R0=Math.random;Math.random=()=>.6;
       room();mfBtn();await zz(100);out.list=A.techList().join();out.btns=document.querySelectorAll('#tkB button').length;
-      room();const a=mon(8*W+9);let a0=S.arrows;out.leap=[techUse('leap'),S.px,S.arrows===a0-1,a.m.hp<9999,a.m.stunT>performance.now()+800];
+      room();const a=mon(8*W+9);let a0=S.arrows;out.leap=[techUse('leap'),S.px,S.arrows===a0-1,a.m.hp<9999,a.m.stunT>performance.now()+600]; // скелет крепче мыши: 0,8 с
       await zz(1200);room();mon(8*W+9);for(const q of [8*W+7,7*W+7,9*W+7])S.t[q]=1;out.stuck=[techUse('leap'),S.px];
       await zz(1200);room();mon(8*W+9);for(let y=1;y<H-1;y++)S.t[y*W+6]=1;out.one=[techUse('leap'),S.px];
       await zz(1200);room();const l1=mon(8*W+10),l2=mon(8*W+12),off=mon(10*W+11);a0=S.arrows;out.pierce=[techUse('pierce'),l1.m.hp<9999,l2.m.hp<9999,off.m.hp===9999,S.arrows===a0-1];
@@ -631,7 +631,7 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       const mon=(n,x)=>{S.obj[n]={k:'mon',m:Object.assign({id:'skel',name:'x',f:1,vs:1,hp:9999,max:9999,min:0,mx:0,def:0,xp:1,gold:1},x||{})};S.seen[n]=2;return S.obj[n]};
       const zz=t=>new Promise(f=>setTimeout(f,t)),R0=Math.random;Math.random=()=>.6;
       room();mfBtn();await zz(100);out.list=A.techList().join();out.cost=[...document.querySelectorAll('#tkB .cst')].map(e=>e.textContent).join();out.max=A.maxChg();
-      room();h.chg=9;const f=mon(8*W+11);out.frost=[techUse('frost'),f.m.slowT>performance.now()+3500,h.chg===8];
+      room();h.chg=9;const f=mon(8*W+11);out.frost=[techUse('frost'),f.m.slowT>performance.now()+3000,h.chg===8]; // скелет: 4 с × 0,8
       await zz(1300);room();h.chg=9;const a=mon(8*W+11),b=mon(9*W+11),c=mon(7*W+12),far=mon(8*W+13);out.fire=[techUse('fireball'),a.m.hp<9999,b.m.hp<9999,c.m.hp<9999,far.m.hp===9999,h.chg===7];
       await zz(1300);room();h.chg=1;mon(8*W+11);out.fireLow=[techUse('fireball'),!S.tcd.fireball];
       room();h.chg=1;const d1=mon(8*W+11);mfTap(8*W+11);const one=9999-d1.m.hp;
@@ -803,7 +803,7 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       const room=()=>{for(let i=0;i<W*H;i++){S.t[i]=(i%W===0||i%W===W-1||i<W||i>=W*(H-1))?1:0;S.obj[i]=null;S.seen[i]=2}S.px=8;S.py=8;S.hx=8.5;S.hy=8.5;S.torch=100;S.chasers=[];S.ret=[];S.tcd={};S.ex=S.ey=S.ox=S.oy=-5;h.chg=8};
       const mon=(n,x)=>{S.obj[n]={k:'mon',m:Object.assign({id:'skel',name:'x',f:1,vs:1,hp:9999,max:9999,min:0,mx:0,def:0,xp:1,gold:1,dummy:1},x||{})};return S.obj[n]};
       const zz=t=>new Promise(f=>setTimeout(f,t)),fx=k=>A.fx().some(f=>f.k===k),R0=Math.random;Math.random=()=>.6;
-      room();const a=mon(8*W+11,{dummy:0});a.m.at=performance.now()+1000;const t0=performance.now();out.frost=[techUse('frost'),fx('ishot'),a.m.slowT>t0+3900];out.at=Math.round(a.m.at-t0);await zz(400);out.ib=fx('iburst');
+      room();const a=mon(8*W+11,{dummy:0});a.m.at=performance.now()+1000;const t0=performance.now();out.frost=[techUse('frost'),fx('ishot'),a.m.slowT>t0+3150];out.at=Math.round(a.m.at-t0);await zz(400);out.ib=fx('iburst');
       await zz(2000);room();const b=mon(8*W+11),c=mon(7*W+11),d=mon(8*W+12),far=mon(8*W+14);out.fb0=[techUse('fireball'),fx('fball'),b.m.hp<9999&&c.m.hp<9999&&d.m.hp<9999,far.m.hp===9999];await zz(450);out.fb=[fx('fboom'),fx('scorch')];
       await zz(2000);room();const e=mon(8*W+11);h.chg=5;const he=e.m.hp;out.sg0=[techUse('surge'),fx('beam'),Math.floor(h.chg)];const ds=he-e.m.hp;
       await zz(2000);room();const g=mon(8*W+11);h.chg=5;const hg=g.m.hp;mfHit(g,false);out.surge=[ds,hg-g.m.hp];Math.random=R0;return out});
@@ -844,6 +844,49 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     ok(r.step.every(Boolean)&&r.stepAmb.every(Boolean),'кинжалы: «Теневой шаг» — герой за спиной врага, следующий удар «врасплох»',JSON.stringify(r));
     ok(r.hide.every(Boolean)&&r.hideAmb,'кинжалы: «Скрыться» — погоня теряет след, первый удар из тени «врасплох»',JSON.stringify(r));
     ok(r.gut&&r.gutD[0]>r.gutD[2]*2.4&&r.gutD[1]>r.gutD[0]*1.25,'кинжалы: «Потрошение» — 4 удара (~×2,8), по оглушённому сильнее (~×4)',JSON.stringify(r));await done(p,'кинжалы-приёмы')}
+
+  // 30ak. Проход по нелогичностям, бой: оглушение не укорачивается; Страж не сдвигается толчком; «упёрся в стену»; голем не отлетает от выпада; приём не сбивает серию «точно»;
+  // Стража не обмануть (Потрошение); соседние цели по тем же правилам; замедленный уворачивается вдвое реже; стойкость против отскока и стужи; шар не возвращается, если задел соседей
+  {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const A=__ash,out={};newRun();const S=A.S(),h=S.hero,o=S.home,[W,H]=A.WH();o.mf=1;
+      const eq=(v,sl)=>{const i=o.stash.findIndex(x=>v==='s'?x.type==='s':x.type==='w'&&x.v===v);wear(o.stash.splice(i,1)[0],x=>o.stash.push(x),sl)};
+      eq(0);eq('s');h.mx={sword:A.mxTot(30),shield:A.mxTot(30),staff:A.mxTot(30),bow:A.mxTot(30)};
+      startRaid();S.dun='crypt';A.enterFloor(1);['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);
+      const room=()=>{for(let i=0;i<W*H;i++){S.t[i]=(i%W===0||i%W===W-1||i<W||i>=W*(H-1))?1:0;S.obj[i]=null;S.seen[i]=2}S.px=8;S.py=8;S.hx=8.5;S.hy=8.5;S.torch=100;S.chasers=[];S.ret=[];S.tcd={};S.ex=S.ey=S.ox=S.oy=-5};
+      const mon=(n,x)=>{S.obj[n]={k:'mon',m:Object.assign({id:'skel',name:'x',f:1,vs:1,hp:9999,max:9999,min:0,mx:0,def:0,xp:1,gold:1,spotted:1,agg:1},x||{})};return S.obj[n]};
+      const zz=t=>new Promise(f=>setTimeout(f,t)),R0=Math.random;Math.random=()=>.6;const said=()=>A.fx().filter(f=>f.k==='mtxt').map(f=>f.t),clr=()=>{A.fx().length=0};
+      // 1. оглушение не укорачивается более слабым
+      room();const a=mon(8*W+9,{id:'ghoul'});stunMon(8*W+9,a,3000);const t1=a.m.stunT;stunHit(8*W+9,a,1,1);out.stun=a.m.stunT>=t1;
+      // 2, 3, 8. отброс: Страж — только замах; стена — «упёрся в стену»; голем не отлетает от выпада, скелет отлетает
+      room();clr();const b=mon(8*W+9,{id:'boss',boss:1});knockMon(8*W+9,b);out.boss=[S.obj[8*W+9]===b,said().includes('замах сбит'),b.m.at>performance.now()];
+      room();clr();S.t[8*W+10]=1;const c=mon(8*W+9);knockMon(8*W+9,c);out.wall=[S.obj[8*W+9]===c,said().includes('упёрся в стену'),!said().includes('отброшен')];
+      room();clr();const g=mon(8*W+9,{id:'golem'});knockMon(8*W+9,g,0,1);const k=mon(9*W+8);knockMon(9*W+8,k,0,1);out.golem=[S.obj[8*W+9]===g,said().includes('не сдвинулся'),S.obj[10*W+8]===k];
+      // 4. приём не сбивает серию «точно»: два точных удара, выпад (в стену), точный удар — «точно ×3»
+      room();S.t[8*W+10]=1;const d=mon(8*W+9);await zz(1100);mfHit(d,true);await zz(1100);mfHit(d,true);await zz(1100);techUse('lunge');await zz(1100);clr();mfHit(d,true);out.combo=said().some(t=>/×3/.test(t));
+      // 5. Стража не обмануть: из тени он не «беззащитен», обычный враг — да
+      tkHide=performance.now()+3000;out.helpless=[helpless({boss:1,spotted:1,agg:1}),helpless({id:'skel',spotted:1,agg:1})];tkHide=0;
+      // 6. соседние цели: магия посоха сквозь броню, стрела по бронированной элите слабее
+      room();const e=mon(8*W+9,{def:8});let h0=e.m.hp;techSide(8*W+9,1,'x',0);const dArm=h0-e.m.hp;h0=e.m.hp;techSide(8*W+9,1,'x',0,'mag');const dMag=h0-e.m.hp;
+      const f=mon(9*W+8,{elite:A.AFX()[0][0]});h0=f.m.hp;techSide(9*W+8,1,'x',0);const dEl=h0-f.m.hp;h0=f.m.hp;techSide(9*W+8,1,'x',0,'arw');const dElA=h0-f.m.hp;out.side=[dMag>dArm,dElA<dEl,dArm,dMag,dEl,dElA];
+      // 9. замедленный уворачивается вдвое реже
+      out.dodge=[A.dodgeCh({id:'bat'}),A.dodgeCh({id:'bat',slowT:performance.now()+4000})];
+      // 8. стойкость: стужа на голема короче вдвое, отскок сбивает голема с ног короче
+      eq(4);h.chg=10;room();const s1=mon(8*W+10,{id:'golem'});await zz(1300);techUse('frost');await zz(400);const fg=Math.round((s1.m.slowT-performance.now())/100);S.obj[8*W+10]=null;const s2=mon(10*W+8,{id:'skel'});S.tcd={};await zz(1300);techUse('frost');await zz(400);S.obj[8*W+10]=s1;
+      out.frost=[fg,Math.round((s2.m.slowT-performance.now())/100)];
+      // 10. «Огненный шар»: цель увернулась, но взрыв задел соседа — приём не возвращается через 3 с
+      room();h.chg=10;Math.random=()=>0;const fb=mon(8*W+10,{id:'bat'}),fs=mon(8*W+11,{id:'golem'});await zz(1300);const hs=fs.m.hp;techUse('fireball');await zz(500);out.fire=[fb.m.hp===9999,fs.m.hp<hs,Math.round((S.tcd.fireball-Date.now())/1000)];Math.random=()=>.6;
+      eq(3);S.arrows=10;room();const l=mon(8*W+9,{id:'golem'});await zz(1300);techUse('leap');await zz(150);out.leap=Math.round((l.m.stunT-performance.now())/100);
+      Math.random=R0;return out});
+    ok(r.stun,'бой: более слабое оглушение не укорачивает уже идущее',JSON.stringify(r));
+    ok(r.boss.every(Boolean),'бой: Толчок не сдвигает Стража — только сбивает замах',JSON.stringify(r));
+    ok(r.wall.every(Boolean),'бой: враг у стены не «отброшен», а «упёрся в стену»',JSON.stringify(r));
+    ok(r.golem.every(Boolean),'бой: голем не отлетает от выпада, скелет отлетает',JSON.stringify(r));
+    ok(r.combo,'бой: приём не сбивает серию «точно»',JSON.stringify(r));
+    ok(!r.helpless[0]&&r.helpless[1],'бой: Стража не обмануть — из тени он не беззащитен',JSON.stringify(r));
+    ok(r.side[0]&&r.side[1],'бой: соседние цели — магия сквозь броню, стрела по бронированной элите слабее',JSON.stringify(r));
+    ok(Math.abs(r.dodge[0]-.12)<1e-9&&Math.abs(r.dodge[1]-.06)<1e-9,'бой: замедленный враг уворачивается вдвое реже',JSON.stringify(r));
+    ok(r.frost[0]>=12&&r.frost[0]<=17&&r.frost[1]>=24&&r.frost[1]<=32,'бой: стужа на голема вдвое короче, на скелета — 0,8 от 4 с',JSON.stringify(r));
+    ok(r.fire[0]&&r.fire[1]&&r.fire[2]>=9,'бой: «Огненный шар» задел соседа — приём не возвращается через 3 с',JSON.stringify(r));
+    ok(r.leap>=3&&r.leap<=6,'бой: отскок сбивает голема с ног вдвое короче',JSON.stringify(r));await done(p,'проход-бой')}
 
   // 30ac. Темп боя: по умолчанию «Основной» (враги бьют реже, но сильнее, замах и «?» дольше); в админке можно вернуть прежний быстрый; выбор запоминается
   {const p=await fresh({mf:1});for(let i=0;i<5;i++)await p.click('header .plogo');
