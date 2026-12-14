@@ -788,6 +788,15 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     ok(r.sund.every(Boolean),'топор: «Раскол брони» — трещина по врагу, 6 с без брони',JSON.stringify(r));
     ok(r.cold&&r.hot.every(Boolean)&&r.guil&&r.exec[0]>r.exec[1]*2.5,'топор: «Казнь» — кнопка и череп, только когда у врага меньше трети; удар палача ×3',JSON.stringify(r));await done(p,'топор-доводка')}
 
+  // 30ag. Приём, нажатый сразу после удара, не теряется: запоминается и срабатывает, как только оружие готово (лук, коридор, трое вплотную)
+  {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const A=__ash,out={};newRun();const S=A.S(),h=S.hero,o=S.home,[W,H]=A.WH();o.mf=1;
+      wear(o.stash.splice(o.stash.findIndex(x=>x.type==='w'&&x.v===3),1)[0],x=>o.stash.push(x));h.mx={bow:A.mxTot(30)};startRaid();S.dun='crypt';A.enterFloor(1);['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);
+      for(let i=0;i<W*H;i++){S.t[i]=1;S.obj[i]=null;S.seen[i]=2}for(let x=2;x<W-2;x++)S.t[8*W+x]=0;S.px=5;S.py=8;S.hx=5.5;S.hy=8.5;S.torch=100;S.chasers=[];S.ret=[];S.tcd={};S.ex=S.ey=S.ox=S.oy=-5;S.arrows=20;
+      const M=[6,7,8].map(x=>{const m={id:'skel',name:'x',f:1,vs:1,hp:999,max:999,min:0,mx:0,def:0,xp:1,gold:1,dummy:1};S.obj[8*W+x]={k:'mon',m};return m});
+      const R0=Math.random;Math.random=()=>.6;mfHit(S.obj[8*W+6],false);const h0=M.map(m=>m.hp);out.now=techUse('pierce');techUi();out.q=!!document.querySelector('#tkB button[data-t=pierce].q');
+      await new Promise(f=>setTimeout(f,1600));out.hit=M.map((m,i)=>m.hp<h0[i]);out.cd=A.S().tcd.pierce>Date.now();Math.random=R0;return out});
+    ok(r.now===false&&r.q&&r.hit.every(Boolean)&&r.cd,'приём сразу после удара: кнопка ждёт и сама стреляет, когда лук готов — пронзает всех троих вплотную',JSON.stringify(r));await done(p,'приём-в-очереди')}
+
   // 30ac. Темп боя: по умолчанию «Основной» (враги бьют реже, но сильнее, замах и «?» дольше); в админке можно вернуть прежний быстрый; выбор запоминается
   {const p=await fresh({mf:1});for(let i=0;i<5;i++)await p.click('header .plogo');
     const r=await p.evaluate(()=>{const A=__ash,out={},Q=s=>document.querySelector('#adm '+s),bat={id:'bat',spd:0},sk={id:'skel'};Math.random=()=>.5;
