@@ -902,6 +902,16 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     ok(r.weak>.45&&r.weak<.6,'броня: голем на 1 этаже против слабого удара срезает около половины',JSON.stringify(r));
     ok(r.deep>.45&&r.deep<.62&&r.sund<r.deep*.75,'броня: на глубине сильный удар пробивает — срезано ~половина; «Раскол» — заметно меньше',JSON.stringify(r));await done(p,'броня')}
 
+  // 30an. Догоняющее владение: оружие, отстающее от лучшего больше чем на 5 уровней, учится втрое быстрее; на Арене — «Дальше: приём — через N ур.»
+  {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const A=__ash,S=A.S(),h=S.hero,o=S.home,[W,H]=A.WH();o.mf=1;const ax=A.makeItem('w',0,0,1);wear(ax,x=>o.stash.push(x));
+      startRaid();S.dun='crypt';A.enterFloor(3);['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);const R0=Math.random;Math.random=()=>.6;
+      const kill=()=>{for(let i=0;i<W*H;i++){if(S.obj[i]&&S.obj[i].k==='mon')S.obj[i]=null}S.chasers=[];const n=S.py*W+S.px+1;S.t[n]=0;const m=mkMon(A.MON().find(x=>x.id==='ghoul'),6);m.hp=1;m.def=0;S.obj[n]={k:'mon',m};S.seen[n]=2;
+        const a0=(h.mx.axe||0);mfHit(S.obj[n],false);['#dlg'].forEach(s=>document.querySelector(s).hidden=true);return (h.mx.axe||0)-a0};
+      h.mx={};const g1=kill();await new Promise(f=>setTimeout(f,1500));h.mx={sword:A.mxTot(30)};const g3=kill();Math.random=R0;
+      const html=masteryHtml(h);return {g1,g3,next:/Дальше: «Раскол брони» — через \d+ ур\./.test(html),catch:/догоняет: опыт ×3/.test(html)}});
+    ok(r.g1>0&&r.g3===r.g1*3,'владение: отстающее оружие учится втрое быстрее',JSON.stringify(r));
+    ok(r.next&&r.catch,'владение: на Арене видно следующий приём и «догоняет»',JSON.stringify(r));await done(p,'догоняющее владение')}
+
   // 30ac. Темп боя: по умолчанию «Основной» (враги бьют реже, но сильнее, замах и «?» дольше); в админке можно вернуть прежний быстрый; выбор запоминается
   {const p=await fresh({mf:1});for(let i=0;i<5;i++)await p.click('header .plogo');
     const r=await p.evaluate(()=>{const A=__ash,out={},Q=s=>document.querySelector('#adm '+s),bat={id:'bat',spd:0},sk={id:'skel'};Math.random=()=>.5;

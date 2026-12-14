@@ -371,6 +371,7 @@ canvas.ic[data-ic]{cursor:pointer}
 #tkB button{isolation:isolate}#tkB .i{width:20px;height:20px}#tkB b{font-size:9px;line-height:1;max-width:48px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 #tkB button.cd{opacity:.6}#tkB button:active{transform:scale(.92)}
 .tchs{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}.tch{font-size:12px;padding:1px 6px;border-radius:6px;background:#1a1620;color:var(--dim)}.tch.on{color:var(--gold,#e3b14c);background:#2a2214}.tch i{font-style:normal;opacity:.8}
+.nxt{display:block;margin-top:3px;font-size:12px;color:#c8b88a}
 
 .potr{cursor:pointer;border:1px solid #4a3a2a;border-radius:8px;padding:6px 8px;margin:6px 0;background:rgba(255,226,154,.04);-webkit-tap-highlight-color:transparent}.potr:active{transform:scale(.98);background:rgba(255,226,154,.12)}.potr.off{opacity:.45;cursor:default}
 /* админ-панель (только для тестов автора, открывается 5 нажатиями по логотипу) */
@@ -563,6 +564,8 @@ Object.assign(TH_DICT,{"урон мечом, топором и булавой":"
 
 Object.assign(TH_DICT,{"удар; 6 с броня врага вдвое слабее":"โจมตี; เกราะศัตรูอ่อนลงครึ่งหนึ่ง 6 วินาที","броня треснула":"เกราะแตก"});
 
+Object.assign(TH_DICT,{"Растёт за победы оружием этого вида (щит — если он надет). Опыт зависит от силы врага: за слабых (серая метка) — ничего. Каждый уровень оружия — +1% урона. Оружие, что отстаёт от лучшего больше чем на 5 уровней, учится втрое быстрее.":"เพิ่มขึ้นเมื่อชนะด้วยอาวุธประเภทนี้ (โล่ — ถ้าสวมอยู่) ค่าประสบการณ์ขึ้นกับความแข็งแกร่งของศัตรู: ศัตรูอ่อน (เครื่องหมายสีเทา) — ไม่ได้อะไร ทุกระดับของอาวุธ — ความเสียหาย +1% อาวุธที่ตามหลังอาวุธที่ดีที่สุดเกิน 5 ระดับจะเรียนรู้เร็วขึ้นสามเท่า","Дальше: «{0}» — через {1} ур.":"ถัดไป: «{0}» — อีก {1} ระดับ","догоняет: опыт ×3":"กำลังไล่ตาม: ค่าประสบการณ์ ×3"});
+
 const Lx=s=>LANG==='th'&&typeof s==='string'&&TH_DICT[s]!=null?TH_DICT[s]:s;
 function Lt(q,...v){if(LANG==='th'){const k=q.map((s,i)=>i?'{'+(i-1)+'}'+s:s).join('');const r=TH_DICT[k];if(r!=null)return r.replace(/\{(\d+)\}/g,(m,i)=>v[+i])}let o=q[0];for(let i=0;i<v.length;i++)o+=v[i]+q[i+1];return o}
 </script>
@@ -734,6 +737,8 @@ const mLvl=k=>{let x=((H_().mx||{})[k])||0,l=0;while(l<MXMAX&&x>=MXN(l)){x-=MXN(
 const mXp=k=>{const l=mLvl(k);return l>=MXMAX?[1,1]:[(((H_().mx||{})[k])||0)-mxTot(l),MXN(l)]};
 const mRank=k=>{const l=mLvl(k);return l>=30?3:l>=20?2:l>=10?1:0};
 // опыт владения за победу: слабые (серая метка) — ничего, опасные — больше; элита ×2, Страж и легенда ×5
+// догоняющее владение: оружие, что отстаёт от твоего лучшего больше чем на 5 уровней, учится втрое быстрее — новое оружие не наказание
+const MX_CATCH=3,mxCatch=k=>k!=='shield'&&mLvl(k)<Math.max(...WK.map(mLvl))-5?MX_CATCH:1;
 const mxGainOf=(m,triv)=>{if(triv)return 0;const q=danger(m,true).q;let g=q>=3?2:q>=1.6?3:q>=1?5:8;if(m.elite)g*=2;if(m.boss||m.legend)g*=5;return g};
 const WK=['sword','axe','mace','bow','staff','dagger'];
 // щит в левой руке (там может быть и второй кинжал)
@@ -1669,7 +1674,7 @@ function deathFx(d,t0){const r=(a,b)=>a+Math.random()*(b-a),k=DKIND(d.id),f={k:'
 let upPending=false;
 function win(){
   const h=H_(),m=F.m,triv=!m.boss&&danger(m,true).q>=TRIV;if(triv){m.xp=Math.max(1,Math.round(m.xp*.2));m.gold=Math.max(1,Math.round(m.gold*.3))}m.gold=gm(m.gold);h.xp+=m.xp;S.bag.gold+=m.gold;h.kills++;if(S.rs){S.rs.k++;S.rs.xp+=m.xp}
-  let mup='';{const X=h.mx||(h.mx={}),g=mxGainOf(m,triv),gain=k=>{const l0=mLvl(k);X[k]=(X[k]||0)+g;const l1=mLvl(k);if(l1>l0)mup+=mxUpTxt(k,l0,l1)};const wk=wKind();if(g){if(wk)gain(wk);if(hasShield())gain('shield')}if(mup&&MF())setTimeout(()=>say(mup.trim()),0)}
+  let mup='';{const X=h.mx||(h.mx={}),g=mxGainOf(m,triv),gain=k=>{const l0=mLvl(k);X[k]=(X[k]||0)+g*mxCatch(k);const l1=mLvl(k);if(l1>l0)mup+=mxUpTxt(k,l0,l1)};const wk=wKind();if(g){if(wk)gain(wk);if(hasShield())gain('shield')}if(mup&&MF())setTimeout(()=>say(mup.trim()),0)}
   DEATHQ.push({n:F.n,id:m.id,v:monV(m),deep:m.deep,boss:m.boss});S.obj[F.n]=null;
   const q=F.queue.filter(n=>S.obj[n]&&S.obj[n].k==='mon');
   oqKill(m,triv);let drop='',chestDrop=false;if(m.boss){S.sealed=false;const o=S.home,gf=S.floor+1,bk=S.dun||S.biome;o.bg=o.bg||{};const GL=o.bg[bk]=o.bg[bk]||[];if(!GL.includes(gf)){GL.push(gf);drop+=Lt` Открыты врата: у входа в это подземелье теперь можно сразу спуститься на ${gf}-й этаж!`}drop=Lx(' Печать с лестницы снята!')+drop+Lx(' Трофей: ')+dropG(S.floor>=10&&Math.random()<.15?3:2,F.n)}else if(m.elite)drop=Lx(' Трофей: ')+dropG(S.floor>=3&&Math.random()<.1?2:1,F.n);if(m.deep)drop+=Lx(' Трофей пришельца из глубин: ')+dropG(Math.random()<.12?2:1,F.n);
@@ -3861,10 +3866,10 @@ function techUi(){const show=inRaid()&&MF()&&!atkB.hidden,L=show?techList():[],n
     return `<button data-t="${t.id}" class="${cd>0?'cd':''}${hot(t)?' hot':''}${tkQ&&tkQ.id===t.id?' q':''}" style="${pos};--p:${(p*100).toFixed(0)}%" aria-label="${t.n}">${I(t.ic)}<b>${t.s||t.n}</b>${t.chg?`<i class="cst">${t.chg==='all'?Lx('все'):t.chg}</i>`:''}</button>`}).join('')}
 // раздел «Владение» на Арене: уровни, опыт, приёмы и бонусы каждого оружия
 function masteryHtml(h){
-  return '<h2>'+Lx('Владение')+'</h2><p class="hint" style="margin-bottom:4px">'+Lx('Растёт за победы оружием этого вида (щит — если он надет). Опыт зависит от силы врага: за слабых (серая метка) — ничего. Каждый уровень оружия — +1% урона.')+'</p>'
+  return '<h2>'+Lx('Владение')+'</h2><p class="hint" style="margin-bottom:4px">'+Lx('Растёт за победы оружием этого вида (щит — если он надет). Опыт зависит от силы врага: за слабых (серая метка) — ничего. Каждый уровень оружия — +1% урона. Оружие, что отстаёт от лучшего больше чем на 5 уровней, учится втрое быстрее.')+'</p>'
   +MAST.map(([k,n,e,per])=>{const l=mLvl(k),[x,nx]=mXp(k),r=mRank(k);
-    const tl=TECH.filter(t=>t.w===k).map(t=>`<span class="tch${l>=t.lv?' on':''}">${t.n} <i>${l>=t.lv?'✓':t.lv}</i></span>`).join('');
-    return `<div class="row"><div><b>${n} · ${Lx('уровень')} ${l} / 30</b><small>${Lx('бонус')}: ${e} — ${r?Lt`ступень ${r} из 3`:Lx('с 10-го уровня')} (${per}${Lx(' за ступень')})</small><div class="tchs">${tl}</div><div class="xp" style="margin-top:4px"><i style="width:${l>=30?100:Math.min(100,x/nx*100)}%"></i></div></div></div>`}).join('')
+    const tl=TECH.filter(t=>t.w===k).map(t=>`<span class="tch${l>=t.lv?' on':''}">${t.n} <i>${l>=t.lv?'✓':t.lv}</i></span>`).join(''),nt=TECH.find(t=>t.w===k&&l<t.lv),ct=mxCatch(k)>1;
+    return `<div class="row"><div><b>${n} · ${Lx('уровень')} ${l} / 30</b><small>${Lx('бонус')}: ${e} — ${r?Lt`ступень ${r} из 3`:Lx('с 10-го уровня')} (${per}${Lx(' за ступень')})</small><div class="tchs">${tl}</div>${nt||ct?`<small class="nxt">${nt?Lt`Дальше: «${nt.n}» — через ${nt.lv-l} ур.`:''}${nt&&ct?' · ':''}${ct?Lx('догоняет: опыт ×3'):''}</small>`:''}<div class="xp" style="margin-top:4px"><i style="width:${l>=30?100:Math.min(100,x/nx*100)}%"></i></div></div></div>`}).join('')
   +(MF()?'':'<h2>'+Lx('Приёмы')+'</h2>'+SKILLS.map(k=>Lt`<div class="row"><div><b style="${h.lvl<k.lvl?'opacity:.5':''}">${k.name}</b><small>${k.info} · перезарядка ${k.cd} с${h.lvl<k.lvl?Lt` · откроется на ${k.lvl}-м уровне`:''}</small></div></div>`).join('')+'<p class="hint">'+Lx('Это приёмы боя на экране. В бою на карте приёмы дают уровни владения.')+'</p>')}
 /* ---------- набор эффектов приёмов (пиксельный) ---------- */
 // Всё рисуется по пиксельной сетке u=PXU() — в стиле героя и врагов. Один набор на все приёмы:

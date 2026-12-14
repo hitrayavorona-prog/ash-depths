@@ -30,6 +30,8 @@ const mLvl=k=>{let x=((H_().mx||{})[k])||0,l=0;while(l<MXMAX&&x>=MXN(l)){x-=MXN(
 const mXp=k=>{const l=mLvl(k);return l>=MXMAX?[1,1]:[(((H_().mx||{})[k])||0)-mxTot(l),MXN(l)]};
 const mRank=k=>{const l=mLvl(k);return l>=30?3:l>=20?2:l>=10?1:0};
 // опыт владения за победу: слабые (серая метка) — ничего, опасные — больше; элита ×2, Страж и легенда ×5
+// догоняющее владение: оружие, что отстаёт от твоего лучшего больше чем на 5 уровней, учится втрое быстрее — новое оружие не наказание
+const MX_CATCH=3,mxCatch=k=>k!=='shield'&&mLvl(k)<Math.max(...WK.map(mLvl))-5?MX_CATCH:1;
 const mxGainOf=(m,triv)=>{if(triv)return 0;const q=danger(m,true).q;let g=q>=3?2:q>=1.6?3:q>=1?5:8;if(m.elite)g*=2;if(m.boss||m.legend)g*=5;return g};
 const WK=['sword','axe','mace','bow','staff','dagger'];
 // щит в левой руке (там может быть и второй кинжал)
