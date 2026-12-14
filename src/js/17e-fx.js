@@ -26,6 +26,8 @@ function fxJump(fx,fy,dur,h){FX.push({k:'hjump',fx,fy,tx:S.px,ty:S.py,t0:perform
 function jumpOff(f,q){const e=1-(1-q)*(1-q);return[(f.fx-f.tx)*(1-e),(f.fy-f.ty)*(1-e),Math.sin(q*Math.PI)*f.h]}
 // крупное название приёма над героем и короткий стоп-кадр
 function fxBanner(t,col){const now=performance.now();FX.push({k:'tban',t,col:col||'#ffe29a',t0:now});if(!RM)mfStop=Math.max(mfStop,now+70)}
+// вращение героя («Вихрь»): спрайт быстро разворачивается то влево, то вправо
+function heroFlip(){const f=FX.find(f=>f.k==='hspin');if(f&&!RM){const q=(performance.now()-f.t0)/f.dur;if(q>=0&&q<1)return ((q*6)|0)%2===1}return S.face===-1}
 // рисование: вызывается из mfDraw каждый кадр
 function fxDrawKit(ox,oy,now,HX,HY){const u=PXU();
   for(const f of FX){const p=(now-f.t0)/1000;if(p<0)continue;
@@ -43,6 +45,19 @@ function fxDrawKit(ox,oy,now,HX,HY){const u=PXU();
         if(q<1)for(let i=0;i<3;i++){const d=Math.max(0,q*l-.25-i*.35-((now/40|0)%3)*.08);ctx.globalAlpha=.8-i*.2;pxDotQ(ctx,ox+(f.x0+ux*d)*CS+(i-1)*u*1.5*-uy,oy+(f.y0+uy*d-.15)*CS+(i-1)*u*1.5*ux,'#ffe080',u)}ctx.restore()}
       if(q<1){const hx=f.x0+(f.x1-f.x0)*q,hy=f.y0+(f.y1-f.y0)*q,X=ox+hx*CS,Y=oy+(hy-.15)*CS;pxArrow(ctx,X,Y,ux,uy,u,CS*.55,'#ffd070')}
       else if(q<1.6){const a=1-(q-1)/.6,X=ox+f.x1*CS,Y=oy+(f.y1-.15)*CS;ctx.save();ctx.globalAlpha=a;for(let i=0;i<6;i++){const an=i/6*Math.PI*2,r=(q-1)*CS*1.2;pxDotQ(ctx,X+Math.cos(an)*r,Y+Math.sin(an)*r,i%2?'#ffd070':'#fff4e0',u)}ctx.restore()}}
+    // укол: светящийся росчерк от героя сквозь врага
+    if(f.k==='thr'&&p<.24){const q=Math.min(1,p/.06),a=1-p/.24,l=Math.hypot(f.x1-f.x0,f.y1-f.y0)||1,ux=(f.x1-f.x0)/l,uy=(f.y1-f.y0)/l,ex=f.x0+ux*(l+.45)*q,ey=f.y0+uy*(l+.45)*q,X0=ox+(f.x0+ux*.25)*CS,Y0=oy+(f.y0+uy*.25-.1)*CS,X1=ox+ex*CS,Y1=oy+(ey-.1)*CS;
+      ctx.save();ctx.globalAlpha=a*.6;pxLineQ(ctx,X0,Y0,X1,Y1,f.col||'#ffd36a',u,3);ctx.globalAlpha=a;pxLineQ(ctx,X0,Y0,X1,Y1,'#fffaf0',u,1);pxDotQ(ctx,X1,Y1,'#ffffff',u,2);ctx.restore()}
+    // кольцо клинка вокруг героя («Вихрь»): дуга бежит по кругу, за ней тает хвост
+    if(f.k==='wring'){const q=(now-f.t0)/f.dur;if(q>=0&&q<1.25){const head=Math.min(1,q)*Math.PI*2.2+f.a0,R=CS*.66,fade=q>1?1-(q-1)/.25:1;ctx.save();
+      // широкий серп: три полосы (внешнее золото, сталь, белая кромка), хвост тает
+      for(let i=0;i<40;i++){const an=head-i*.085;if(an<f.a0)break;const al=Math.pow(1-i/40,1.4)*fade,cs=Math.cos(an),sn=Math.sin(an);
+        for(const[rk,col,sz,am]of[[1.12,'#ffb030',2,.45],[1,'#dfe6f0',2,.85],[.9,'#ffffff',1,1]]){const R2=R*rk*(1.05+.15*Math.min(1,q));ctx.globalAlpha=al*am;pxDotQ(ctx,HX+cs*R2-u*(sz-1)/2,HY+CS*.12+sn*R2*.62-u*(sz-1)/2,i<3?'#ffffff':col,u,sz)}}
+      if(q<1)for(let i=0;i<3;i++){const an=head+.2+i*.25;ctx.globalAlpha=.9-i*.25;pxDotQ(ctx,HX+Math.cos(an)*R*1.3,HY+CS*.12+Math.sin(an)*R*.8,'#ffe066',u)}
+      ctx.restore()}}
+    // звон парирования: лучи искр от точки встречи клинков
+    if(f.k==='clang'&&p<.4){const X=ox+f.x*CS,Y=oy+(f.y-.15)*CS,a=1-p/.4;ctx.save();ctx.globalAlpha=a;if(p<.06){ctx.fillStyle='rgba(255,250,230,.55)';ctx.fillRect(fxQ(X-CS*.5,u),fxQ(Y-CS*.5,u),fxQ(CS,u),fxQ(CS,u))}
+      for(let i=0;i<10;i++){const an=i/10*Math.PI*2+.3,r0=CS*(.08+p*.5),r1=CS*(.18+p*1.1);pxLineQ(ctx,X+Math.cos(an)*r0,Y+Math.sin(an)*r0,X+Math.cos(an)*r1,Y+Math.sin(an)*r1,i%2?'#ffe066':'#ffffff',u)}ctx.restore()}
     // обычная стрела — тоже пиксельная
     if(f.k==='arw'&&p<.16){const q=p/.16,x=f.x0+(f.x1-f.x0)*q,y=f.y0+(f.y1-f.y0)*q,l=Math.hypot(f.x1-f.x0,f.y1-f.y0)||1;pxArrow(ctx,ox+x*CS,oy+(y-.15)*CS,(f.x1-f.x0)/l,(f.y1-f.y0)/l,u,CS*.45)}
     // название приёма: вылетает крупно, держится, тает
@@ -65,4 +80,8 @@ function fxMarks(m,X,Y,now){const u=PXU(),us=u;
 function fxAura(HX,HY,now){const u=PXU();
   if(now<tkWall){const pl=.6+.4*Math.sin(now/90);ctx.save();ctx.globalAlpha=.55*pl;for(let i=0;i<28;i++){const an=Math.PI+i/27*Math.PI;pxDotQ(ctx,HX+Math.cos(an)*CS*.62,HY+CS*.25+Math.sin(an)*CS*.82,i%3?'#9cc2f0':'#eef6ff',u)}ctx.restore()}
   if(now<tkGuard){ctx.save();for(let i=0;i<12;i++){const an=now/420+i/12*Math.PI*2,fr=Math.sin(an)<0;ctx.globalAlpha=fr?.4:1;const x=HX+Math.cos(an)*CS*.52,y=HY+CS*.32+Math.sin(an)*CS*.17;pxDotQ(ctx,x,y,i%2?'#ffe29a':'#d8a040',u,2);if(!fr&&i%3===0)pxDotQ(ctx,x,y-u*2,'#fff4c8',u)}ctx.restore()}
-  if(now<tkParry){const g=(now/80|0)%2;ctx.save();ctx.globalAlpha=.9;const x=HX+CS*.38,y=HY-CS*.15;pxDotQ(ctx,x,y,'#fff8e0',u);if(g){pxDotQ(ctx,x-u,y,'#fff8e0',u);pxDotQ(ctx,x+u,y,'#fff8e0',u);pxDotQ(ctx,x,y-u,'#fff8e0',u);pxDotQ(ctx,x,y+u,'#fff8e0',u)}ctx.restore()}}
+  if(now<tkParry){const left=Math.max(0,(tkParry-now)/(tkParryLen||1000)),g=(now/70|0)%2;ctx.save();
+    // клинок поперёк тела
+    const fl=S.face===-1?-1:1;pxLineQ(ctx,HX-fl*CS*.3,HY+CS*.22,HX+fl*CS*.34,HY-CS*.3,'#dfe6f0',u,1);pxLineQ(ctx,HX-fl*CS*.28,HY+CS*.24,HX+fl*CS*.32,HY-CS*.28,g?'#ffffff':'#b8c4d0',u);pxDotQ(ctx,HX+fl*CS*.34,HY-CS*.3,'#ffffff',u,2);
+    // кольцо-таймер: сжимается, пока окно открыто
+    const R=CS*(.42+.3*left);for(let i=0;i<20;i++){const an=i/20*Math.PI*2;ctx.globalAlpha=.4+.6*left;pxDotQ(ctx,HX+Math.cos(an)*R,HY+CS*.1+Math.sin(an)*R*.7,i%2?'#ffe066':'#fff8e0',u)}ctx.restore()}}

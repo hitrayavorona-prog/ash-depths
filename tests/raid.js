@@ -696,7 +696,7 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       out.dmg=JSON.stringify(dmgHero(S.obj.find(x=>x&&x.k==='mon'&&x.m.dummy).m));
       cl('arm','w0');cl('dummies');cl('nocd');document.getElementById('adm').hidden=true;
       const n=S.obj.findIndex(x=>x&&x.k==='mon'&&x.m.dummy);S.px=(n%W)-1;S.py=(n/W)|0;S.hx=S.px+.5;S.hy=S.py+.5;
-      out.cd1=techUse('lunge');await zz(1100);out.cd2=techUse('lunge');
+      out.cd1=techUse('lunge');await zz(1100);out.cd2=techUse('lunge');await zz(400);mfTap(S.obj.findIndex(x=>x&&x.m&&x.m.dummy));
       const pos0=S.obj.map((x,i)=>x&&x.m&&x.m.dummy?i:-1).filter(i=>i>=0).join();const hp0=h.hp;await zz(1600);const pos1=S.obj.map((x,i)=>x&&x.m&&x.m.dummy?i:-1).filter(i=>i>=0).join();
       out.still=[pos0===pos1,!A.CH().length,h.hp===hp0,S.obj.every(x=>!x||!x.m||!x.m.dummy||!x.m.wu)];
       cl('nocd');out.nocdOff=!admNoCdOn;return out});
@@ -717,6 +717,22 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       out.out=[S.arrows===0,A.fx().some(f=>f.k==='tban'&&/Стрелы кончились/.test(f.t)),/Стрелы кончились/.test(document.body.textContent)];return out});
     ok(r.first.every(Boolean)&&r.second,'лук: далёкий враг — первое нажатие выбирает цель, второе ведёт героя',JSON.stringify(r));
     ok(r.out.every(Boolean),'лук: последняя стрела — крупная надпись «Стрелы кончились!» и сообщение',JSON.stringify(r));await done(p,'лук-цель')}
+
+  // 30ab. Меч, доводка: «Выпад» с рывком через клетку и отбрасыванием, «Вихрь» отбрасывает всех, «Парирование» вспыхивает при замахе и бьёт ×2
+  {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const A=__ash,out={};newRun();const S=A.S(),h=S.hero,o=S.home,[W,H]=A.WH();o.mf=1;
+      wear(o.stash.splice(o.stash.findIndex(x=>x.type==='w'&&x.v===0&&!x.th),1)[0],x=>o.stash.push(x));h.mx={sword:A.mxTot(30)};startRaid();S.dun='crypt';A.enterFloor(1);['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);
+      const room=()=>{for(let i=0;i<W*H;i++){S.t[i]=(i%W===0||i%W===W-1||i<W||i>=W*(H-1))?1:0;S.obj[i]=null;S.seen[i]=2}S.px=8;S.py=8;S.hx=8.5;S.hy=8.5;S.torch=100;S.chasers=[];S.ret=[];S.tcd={};S.ex=S.ey=S.ox=S.oy=-5}; // лестницы убраны: на них враг не отлетает
+      const mon=(n,x)=>{S.obj[n]={k:'mon',m:Object.assign({id:'skel',name:'x',f:1,vs:1,hp:9999,max:9999,min:0,mx:0,def:0,xp:1,gold:1,dummy:1},x||{})};return S.obj[n]};
+      const zz=t=>new Promise(f=>setTimeout(f,t)),cell=m=>S.obj.findIndex(x=>x&&x.m===m);
+      room();const a=mon(8*W+10);out.lunge=[techUse('lunge'),S.px===9,a.m.hp<9999];await zz(300);out.lungeKb=cell(a.m)===8*W+11;
+      await zz(1000);room();const b=mon(8*W+9),c=mon(8*W+7),d=mon(7*W+8);const R1=Math.random;Math.random=()=>.6;out.whirl=techUse('whirl');Math.random=R1;await zz(500);out.whirlKb=[cell(b.m)===8*W+10,cell(c.m)===8*W+6,cell(d.m)===6*W+8,b.m.hp<9999&&c.m.hp<9999&&d.m.hp<9999];
+      await zz(800);room();const e=mon(8*W+9,{dummy:0,min:5,mx:5});e.m.agg=1;e.m.wu=performance.now();techUi();out.hot=!!document.querySelector('#tkB button[data-t=parry].hot');
+      const R0=Math.random;Math.random=()=>.6;const hp0=h.hp,h0=e.m.hp;techUse('parry');mfEnemyHit(8*W+9,e);const cnt=h0-e.m.hp,safe=h.hp===hp0;e.m.wu=0;e.m.agg=0;e.m.dummy=1;
+      await zz(1100);const h1=e.m.hp;mfHit(e,false);const plain=h1-e.m.hp;Math.random=R0;out.parry=[safe,cnt>0,cnt/Math.max(1,plain)];return out});
+    ok(r.lunge.every(Boolean)&&r.lungeKb,'меч: «Выпад» достаёт через клетку — рывок, укол, враг отлетает',JSON.stringify(r));
+    ok(r.whirl&&r.whirlKb.every(Boolean),'меч: «Вихрь» ранит всех рядом и отбрасывает их от героя',JSON.stringify(r));
+    ok(r.hot,'меч: кнопка «Парирования» вспыхивает, когда враг рядом замахнулся',JSON.stringify(r));
+    ok(r.parry[0]&&r.parry[1]&&r.parry[2]>1.5,'меч: «Парирование» гасит удар и отвечает примерно ×2',JSON.stringify(r));await done(p,'меч-доводка')}
 
   // 31. Бой на карте («тап»): удар не чаще скорости оружия; далёкий враг — герой идёт к нему; смерть на карте ведёт домой
   {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const S=__ash.S();startRaid();S.dun='crypt';enterFloor(2);const [W,H]=__ash.WH();['load','dlg'].forEach(i=>document.getElementById(i).hidden=true);

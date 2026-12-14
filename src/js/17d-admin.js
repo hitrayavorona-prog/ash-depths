@@ -23,7 +23,7 @@ function admArm(k){const h=H_(),t=Math.min(6,Math.max(1,Math.ceil((S.floor||1)/2
 // манекены: двое рядом, один чуть дальше, один далеко (для лука и посоха)
 function admDummies(){const id=(admEl.querySelector('#aMon')||{}).value||'skel',b0=MON.find(m=>m.id===id)||MON[0],f=Math.max(1,S.floor||1);
   for(let i=0;i<W*H;i++){const o=S.obj[i];if(o&&o.k==='mon')S.obj[i]=null}S.chasers=[];S.ret=[];
-  for(const[dx,dy]of[[2,0],[2,1],[3,-1],[-4,0]]){const X=S.px+dx,Y=S.py+dy,q=Y*W+X;if(X<1||Y<1||X>=W-1||Y>=H-1||S.t[q])continue;const m=mkMon(b0,f);m.hp=m.max=m.max*40;m.xp=0;m.gold=0;m.dummy=1;m.coward=false;m.name=Lx('Манекен')+' · '+m.name;S.obj[q]={k:'mon',m};S.seen[q]=2}}
+  let put=0;for(const[dx,dy]of[[2,0],[2,1],[3,-1],[-4,0],[-2,1],[2,-2],[-3,-1],[0,3],[0,-3],[3,2],[-2,-2]]){if(put>=4)break;const X=S.px+dx,Y=S.py+dy,q=Y*W+X;if(X<1||Y<1||X>=W-1||Y>=H-1||S.t[q]||S.obj[q]||(X===S.ex&&Y===S.ey)||(X===S.ox&&Y===S.oy))continue;put++;const m=mkMon(b0,f);m.hp=m.max=m.max*40;m.xp=0;m.gold=0;m.dummy=1;m.coward=false;m.name=Lx('Манекен')+' · '+m.name;S.obj[q]={k:'mon',m};S.seen[q]=2}}
 // открытая комната вокруг героя: без стен, предметов и ловушек
 function admGymRoom(){const h=H_();h.mx={};MAST.forEach(([k])=>h.mx[k]=mxTot(30));
   for(let y=Math.max(1,S.py-4);y<=Math.min(H-2,S.py+4);y++)for(let x=Math.max(1,S.px-6);x<=Math.min(W-2,S.px+6);x++){const q=y*W+x;S.t[q]=0;if(S.obj[q]&&S.obj[q].k!=='mon')S.obj[q]=null;S.seen[q]=2}

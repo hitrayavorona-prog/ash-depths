@@ -391,6 +391,10 @@ canvas.ic[data-ic]{cursor:pointer}
 #adm .amsg.go{animation:admMsg 2.4s forwards}@keyframes admMsg{0%,70%{opacity:1}100%{opacity:0}}
 #adm .main{width:100%}
 #tkB .cst{position:absolute;top:-3px;right:-3px;min-width:16px;height:16px;padding:0 3px;border-radius:8px;background:#6a4ad0;color:#fff;font-style:normal;font-size:9.5px;line-height:16px;font-weight:700}
+/* приём, который сейчас выгодно нажать (например, «Парирование», когда враг замахнулся) */
+#tkB button.hot{box-shadow:0 0 0 3px #ffd23a,0 0 16px 4px rgba(255,190,40,.8);animation:tkhot .3s ease-in-out infinite alternate}
+@keyframes tkhot{from{transform:scale(1)}to{transform:scale(1.1)}}
+@media (prefers-reduced-motion:reduce){#tkB button.hot{animation:none}}
 </style>
 </head>
 <body>
@@ -529,6 +533,10 @@ Object.assign(TH_DICT,{"цель":"เป้า","Стрелы кончилис�
 "Цель выбрана, но она далеко или за преградой. Нажми на врага ещё раз — герой подойдёт и выстрелит, как только сможет.":"เลือกเป้าแล้ว แต่อยู่ไกลหรือมีสิ่งกีดขวาง แตะศัตรูอีกครั้ง — ฮีโร่จะเดินเข้าไปและยิงทันทีที่ทำได้",
 "Стрелы кончились!":"ลูกธนูหมด!","Нет зарядов":"ไม่มีประจุ",
 "Стрелы кончились! Лук бьёт только вплотную и слабо. Стрелы можно подобрать после боя или купить у торговца.":"ลูกธนูหมด! ธนูตีได้แค่ระยะประชิดและเบา เก็บลูกธนูได้หลังการต่อสู้หรือซื้อจากพ่อค้า"});
+
+Object.assign(TH_DICT,{"рывок к врагу (достаёт через клетку) и укол ×1,8 — враг отлетает назад":"พุ่งเข้าหาศัตรู (ถึงได้แม้ห่างหนึ่งช่อง) แล้วแทง ×1.8 — ศัตรูกระเด็นถอยหลัง",
+"1 с отбиваешь удар врага и бьёшь в ответ ×2. Кнопка вспыхивает, когда враг замахнулся — жми!":"1 วินาทีปัดการโจมตีของศัตรูและโต้กลับ ×2 ปุ่มจะกะพริบเมื่อศัตรูง้างอาวุธ — กดเลย!",
+"герой крутится с клинком: удар ×1,2 по всем врагам рядом, они отлетают":"ฮีโร่หมุนตัวพร้อมดาบ: โจมตี ×1.2 ใส่ศัตรูรอบตัวทั้งหมด และพวกมันกระเด็นออกไป","Парировал!":"ปัดได้!"});
 
 const Lx=s=>LANG==='th'&&typeof s==='string'&&TH_DICT[s]!=null?TH_DICT[s]:s;
 function Lt(q,...v){if(LANG==='th'){const k=q.map((s,i)=>i?'{'+(i-1)+'}'+s:s).join('');const r=TH_DICT[k];if(r!=null)return r.replace(/\{(\d+)\}/g,(m,i)=>v[+i])}let o=q[0];for(let i=0;i<v.length;i++)o+=v[i]+q[i+1];return o}
@@ -3078,7 +3086,7 @@ function frame(ts){
     for(const[om,X,Y,n]of glimpse){if(om.k==='trap'){trapsL.push([X,Y,n]);continue}if(om.k==='mon'){aura(om.m,X,Y);ctx.globalAlpha=.85;ctx.drawImage(sprite(om.m.id,monV(om.m)),X,Y,CS,CS)}else{ctx.globalAlpha=.7;ctx.drawImage(sprite(om.k,ov(om)),X,Y,CS,CS)}ctx.globalAlpha=1}
     let hx=ox+ax*CS,hy=oy+ay*CS;{const[mx,my]=mfHeroOff();hx+=mx;hy+=my}{const L=FX.find(f=>f.k==='hl');if(L){const q=Math.min(1,(performance.now()-L.t0)/600),dx=(L.n%W)-ax,dy=((L.n/W)|0)-ay;let e,j=0;if(q<.25)e=-.15*Math.sin(q/.25*Math.PI/2);else if(q<.5){const u=(q-.25)/.25;e=-.15+.85*u*u;j=Math.sin(u*Math.PI)*.35}else{const u=(q-.5)/.5;e=.7*(1-u*u*(3-2*u))}hx+=dx*e*CS;hy+=dy*e*CS-j*CS}}
     if(tpath&&tpath.goal>=0){const gx=ox+(tpath.goal%W+.5)*CS,gy=oy+(((tpath.goal/W)|0)+.8)*CS,pu=1+Math.sin(ts/150)*.12;ctx.strokeStyle='rgba(255,230,160,.85)';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(gx,gy,CS*.3*pu,CS*.11*pu,0,0,7);ctx.stroke()}
-    {const sp=sprite('hero'),SW=sp.width,SH=sp.height,mvg=S.moving,ph=Math.sin(ts/105),by=hy-(mvg?Math.abs(ph)*CS*.05:0),fl=S.face===-1;ctx.save();if(fl){ctx.translate(hx*2+CS,0);ctx.scale(-1,1)}
+    {const sp=sprite('hero'),SW=sp.width,SH=sp.height,mvg=S.moving,ph=Math.sin(ts/105),by=hy-(mvg?Math.abs(ph)*CS*.05:0),fl=heroFlip();ctx.save();if(fl){ctx.translate(hx*2+CS,0);ctx.scale(-1,1)}
       if(!mvg)ctx.drawImage(sp,hx,by,CS,CS);else{// шаг: двигаются только голени и сапоги (ниже щита и руки с оружием); ноги рисуются ПОД телом и щитом
         const cut=.8,lL=Math.max(0,ph)*CS*.06,lR=Math.max(0,-ph)*CS*.06;ctx.fillStyle='rgba(0,0,0,.28)';ctx.beginPath();ctx.ellipse(hx+CS/2,hy+CS*.9,CS*.26,CS*.06,0,0,7);ctx.fill();
         ctx.drawImage(sp,0,SH*cut,SW/2,SH*(1-cut),hx,by+CS*cut-lL,CS/2,CS*(1-cut));ctx.drawImage(sp,SW/2,SH*cut,SW/2,SH*(1-cut),hx+CS/2,by+CS*cut-lR,CS/2,CS*(1-cut));
@@ -3369,7 +3377,7 @@ function mfHit(o,perfect,tk){
   const c=CH().find(c=>c.n===n);if(c&&!s.miss){if(c.fx===undefined){c.fx=n%W+.5;c.fy=((n/W)|0)+.5}const cx=n%W+.5,cy=((n/W)|0)+.5,k=s.cr?.32:.22;
     c.fx=Math.max(cx-.38,Math.min(cx+.38,c.fx+dx/dl*k));c.fy=Math.max(cy-.38,Math.min(cy+.38,c.fy+dy/dl*k));c.w=Math.max(c.w||0,s.cr?.22:.12)}
   if(!s.miss&&!RM)mfStop=now+(s.cr?90:55);
-  if(!shot)FX.push({k:'hsw',dx:dx/dl,dy:dy/dl,t0:now},{k:'arc',dx:dx/dl,dy:dy/dl,t0:now,cr:!!s.cr});FX.push({k:'mhit',o,t0:tf,miss:!!s.miss,cr:!!s.cr},
+  if(!shot&&!(tk&&tk.noArc))FX.push({k:'hsw',dx:dx/dl,dy:dy/dl,t0:now},{k:'arc',dx:dx/dl,dy:dy/dl,t0:now,cr:!!s.cr});FX.push({k:'mhit',o,t0:tf,miss:!!s.miss,cr:!!s.cr},
     {k:'mtxt',o,t:s.miss?Lx('уклон'):s.pop[0]+(s.cr?'!':''),col:s.miss?'#c8d8f0':s.cr?'#ffd36a':'#fff0e0',big:!!s.cr||mfCombo>=3,t0:tf});
   if(!s.miss){FX.push({k:'shk',a:s.cr?.7:.35,t0:tf});const P=[];for(let i=0;i<(s.cr?10:6);i++)P.push({vx:dx/dl*(.6+Math.random())+(Math.random()-.5)*1.4,vy:dy/dl*(.6+Math.random())-Math.random()*1.2,c:['#fff4e0','#d8463a','#8a1a1a','#e8dcc4'][i%4]});FX.push({k:'deb',x,y,P,t0:tf})}
   if(mfCombo>=2)FX.push({k:'mtxt',o,t:Lx('точно')+' ×'+mfCombo,col:'#ffe066',t0:now+90,up:.35});
@@ -3583,9 +3591,9 @@ function apprMark(){const h=H_();SLOTS.forEach(([k])=>{if(h[k])h[k].kv=1})}
 // Приёмы открываются уровнем владения оружием в руках (5, 15, 25) и щита. Кнопки — рядом с «Ударом».
 // hit: приём — это взмах оружием (нужна готовность оружия, считается за удар). Остальные — действия щитом или стойки.
 const TECH=[
-  {id:'lunge',w:'sword',lv:5,cd:6,hit:1,ic:'sword',n:Lx('Выпад'),d:Lx('сильный удар: урон ×1,8')},
-  {id:'parry',w:'sword',lv:15,cd:10,ic:'shield',n:Lx('Парирование'),s:Lx('Отбив'),d:Lx('0,8 с отбиваешь удар врага и бьёшь в ответ. Жми, когда над врагом красный «!»')},
-  {id:'whirl',w:'sword',lv:25,cd:12,hit:1,ic:'burst',n:Lx('Вихрь'),d:Lx('удар по всем врагам рядом')},
+  {id:'lunge',w:'sword',lv:5,cd:6,hit:1,ic:'sword',n:Lx('Выпад'),d:Lx('рывок к врагу (достаёт через клетку) и укол ×1,8 — враг отлетает назад')},
+  {id:'parry',w:'sword',lv:15,cd:10,ic:'shield',n:Lx('Парирование'),s:Lx('Отбив'),d:Lx('1 с отбиваешь удар врага и бьёшь в ответ ×2. Кнопка вспыхивает, когда враг замахнулся — жми!'),hot:()=>anyWindup()},
+  {id:'whirl',w:'sword',lv:25,cd:12,hit:1,ic:'burst',n:Lx('Вихрь'),d:Lx('герой крутится с клинком: удар ×1,2 по всем врагам рядом, они отлетают')},
   {id:'rend',w:'axe',lv:5,cd:8,hit:1,ic:'drop',n:Lx('Рваная рана'),s:Lx('Рана'),d:Lx('удар и кровотечение на 3 с')},
   {id:'sunder',w:'axe',lv:15,cd:14,hit:1,ic:'burst',n:Lx('Раскол брони'),s:Lx('Раскол'),d:Lx('удар; 6 с враг без брони')},
   {id:'exec',w:'axe',lv:25,cd:10,hit:1,ic:'sword',n:Lx('Казнь'),d:Lx('урон ×3, если у врага меньше трети здоровья')},
@@ -3609,7 +3617,15 @@ function mxUpTxt(k,l0,l1){const d=MAST.find(x=>x[0]===k);let t=Lt` Владен�
 function mxPassive(o,s){if(s.miss||o.m.hp<=0)return;const wk=wKind(),now=performance.now();
   if(wk==='axe'&&!o.m.bl&&Math.random()<mRank('axe')*.08){o.m.bl={left:3,d:Math.max(2,Math.round(power()*.3)),next:now+1000};FX.push({k:'mtxt',o,t:Lx('кровотечение'),col:'#e2483f',t0:now+120,up:.35})}
   if(wk==='mace'&&!(o.m.stunT>now)&&Math.random()<mRank('mace')*.06){const c=mfCell(o);if(c>=0)stunMon(c,o,1500)}}
-var tkGuard=0,tkParry=0,tkWall=0; // var: панель «Действует сейчас» читает их и до загрузки этого файла
+var tkGuard=0,tkParry=0,tkWall=0,tkParryLen=1000;
+// враг рядом замахнулся (красный «!») — для подсветки «Парирования»
+const anyWindup=()=>{for(let n=0;n<W*H;n++){const o=S.obj[n];if(o&&o.k==='mon'&&o.m.wu&&mfNear(n))return true}return false};
+// «Выпад»: враг вплотную — бьём на месте; через клетку — рывок на свободную клетку рядом с ним
+let lungeTo=-1;
+function lungeTgt(){lungeTo=-1;const a=techTarget(false);if(a>=0)return a;mfHero();let best=-1,bd=9;
+  for(let n=0;n<W*H;n++){const o=S.obj[n];if(!o||o.k!=='mon'||S.seen[n]!==2)continue;const[x,y]=monPos(n),d=Math.hypot(x-S.hx,y-S.hy);if(d>2.9||!los(S.px,S.py,n%W,(n/W)|0))continue;
+    for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){if(!i&&!j)continue;const X=S.px+i,Y=S.py+j;if(!leapFree(X,Y)||Math.max(Math.abs(X-n%W),Math.abs(Y-((n/W)|0)))>1)continue;const dd=d+(o.m===mfTgt?-5:0);if(dd<bd){bd=dd;best=n;lungeTo=Y*W+X}}}
+  if(best>=0)mfTgt=S.obj[best].m;return best} // var: панель «Действует сейчас» читает их и до загрузки этого файла
 // действующие сейчас приёмы на время: [id, цвет, сколько мс осталось]
 function techFx(){const now=performance.now(),L=[];if(!inRaid())return L;for(const[id,t,c]of [['guard',tkGuard,'#ffe29a'],['wall',tkWall,'#9cc2f0'],['parry',tkParry,'#ffe066']])if(now<t)L.push([id,c,t-now]);return L}
 const techOpen=t=>t.w==='shield'?hasShield()&&mLvl('shield')>=t.lv:wKind()===t.w&&mLvl(t.w)>=t.lv;
@@ -3636,8 +3652,8 @@ function pierceLine(n){mfHero();const[tx,ty]=monPos(n),dx=tx-S.hx,dy=ty-S.hy,dl=
 function techSay(t,col){mfHero();FX.push({k:'htxt',dx:0,t,col:col||'#ffe29a',t0:performance.now()})}
 function stunMon(n,o,ms,lb){const now=performance.now();o.m.stunT=now+ms;o.m.wu=0;if(o.m.at)o.m.at=Math.max(o.m.at,o.m.stunT+250);const c=CH().find(c=>c.n===n);if(c)c.w=Math.max(c.w||0,ms/1000);
   FX.push({k:'mtxt',o,t:lb||Lx('оглушён'),col:'#ffe066',t0:now+120,up:.35})}
-function knockMon(n,o){const P=S.py*W+S.px,dx=Math.sign(n%W-P%W),dy=Math.sign(((n/W)|0)-((P/W)|0)),d=Math.abs(n%W-P%W)>=Math.abs(((n/W)|0)-((P/W)|0))?[dx,0]:[0,dy],X=n%W+d[0],Y=((n/W)|0)+d[1],q=Y*W+X;
-  o.m.wu=0;o.m.at=performance.now()+monCd(o.m)*1000;FX.push({k:'mtxt',o,t:Lx('отброшен'),col:'#9cc2f0',t0:performance.now()+80,up:.35});
+function knockMon(n,o,quiet){const P=S.py*W+S.px,dx=Math.sign(n%W-P%W),dy=Math.sign(((n/W)|0)-((P/W)|0)),d=Math.abs(n%W-P%W)>=Math.abs(((n/W)|0)-((P/W)|0))?[dx,0]:[0,dy],X=n%W+d[0],Y=((n/W)|0)+d[1],q=Y*W+X;
+  o.m.wu=0;o.m.at=performance.now()+monCd(o.m)*1000;if(!quiet)FX.push({k:'mtxt',o,t:Lx('отброшен'),col:'#9cc2f0',t0:performance.now()+80,up:.35});
   if(X<0||Y<0||X>=W||Y>=H||S.t[q]||S.obj[q]||q===P||(X===S.ex&&Y===S.ey)||(X===S.ox&&Y===S.oy))return false;
   S.obj[q]=o;S.obj[n]=null;const c=CH().find(c=>c.n===n);if(c){c.n=q;c.fx=X+.5;c.fy=Y+.5;c.w=Math.max(c.w||0,.4)}const r=retAt(n);if(r){r.n=q;r.fx=X+.5;r.fy=Y+.5}return true}
 // второстепенная цель приёма по площади: урон без полной анимации
@@ -3646,14 +3662,16 @@ function techUse(id){const t=TECH.find(x=>x.id===id);if(!t||!inRaid()||!MF()||bu
   const now=performance.now();let n=-1;
   if(t.w==='staff'&&Math.floor(H_().chg||0)<(t.chg==='all'?2:t.chg)){if(now>mfSayT){mfSayT=now+2000;say(Lx('Не хватает зарядов для приёма.'))}return false}
   if(t.w==='bow'&&!(S.arrows>0)){if(now>mfSayT){mfSayT=now+2000;say(Lx('Нет стрел для приёма.'))}return false}
-  if(t.hit||id==='bash'){n=techTarget(!!t.far);if(n<0){if(now>mfSayT){mfSayT=now+2000;say(t.far?Lx('Нет врага на линии выстрела.'):Lx('Рядом нет врага для приёма.'))}return false}if(t.hit&&now<mfNext)return false}
+  if(t.hit||id==='bash'){n=id==='lunge'?lungeTgt():techTarget(!!t.far);if(n<0){if(now>mfSayT){mfSayT=now+2000;say(t.far?Lx('Нет врага на линии выстрела.'):Lx('Рядом нет врага для приёма.'))}return false}if(t.hit&&now<mfNext)return false}
   (S.tcd||(S.tcd={}))[id]=admNoCdOn?0:Date.now()+t.cd*1000*(1-SP('cd'));fxBanner(t.n,TCOL[t.w]);
   const o=n>=0?S.obj[n]:null,near=()=>{const L=[];for(let i=0;i<W*H;i++){const q=S.obj[i];if(q&&q.k==='mon'&&i!==n&&mfNear(i))L.push(i)}return L};
   if(id==='guard'){tkGuard=now+3000}
-  else if(id==='parry'){tkParry=now+800}
+  else if(id==='parry'){tkParry=now+tkParryLen}
   else if(id==='wall'){tkWall=now+2000}
   else if(id==='bash'){mfAggro(n);knockMon(n,o)}
-  else if(id==='lunge')mfHit(o,false,{k:1.8,l:t.n});
+  else if(id==='lunge'){if(lungeTo>=0){const fx=S.px,fy=S.py;stopMove();tpath=null;S.px=lungeTo%W;S.py=(lungeTo/W)|0;S.hx=S.px+.5;S.hy=S.py+.5;reveal(S.px,S.py);fxJump(fx,fy,150,.08);fxDust(fx+.5,fy+.85,7)}
+    const[x1,y1]=monPos(n);FX.push({k:'thr',x0:S.hx,y0:S.hy,x1,y1,t0:now+(lungeTo>=0?120:0)});
+    mfHit(o,false,{k:1.8,l:t.n,dl:lungeTo>=0?120:0,after:(q,s)=>{const c=mfCell(q);if(!s.miss&&c>=0&&q.m.hp>0&&!q.m.boss)setTimeout(()=>{const c2=mfCellM(q.m);if(c2>=0&&inRaid())knockMon(c2,q)},lungeTo>=0?150:40)}})}
   else if(id==='frost')mfHit(o,false,{k:1,l:t.n,shot:1,after:(q,s)=>{if(s.miss||q.m.hp<=0)return;q.m.slowT=now+4000;FX.push({k:'mtxt',o:q,t:Lx('замедлен'),col:'#9fe0ff',t0:now+120,up:.35})}});
   else if(id==='fireball'){const c0=n,side=[];for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const X=c0%W+dx,Y=((c0/W)|0)+dy,q=Y*W+X;if((dx||dy)&&X>=0&&Y>=0&&X<W&&Y<H&&S.obj[q]&&S.obj[q].k==='mon')side.push(q)}
     const[bx,by]=monPos(c0);if(mfHit(o,false,{k:1,l:t.n,shot:1})){H_().chg=Math.max(0,H_().chg-1);FX.push({k:'boom',x:bx,y:by,t0:now+120});
@@ -3676,14 +3694,24 @@ function techUse(id){const t=TECH.find(x=>x.id===id);if(!t||!inRaid()||!MF()||bu
   else if(id==='rend')mfHit(o,false,{k:1,l:t.n,after:(q,s)=>{if(!s.miss&&q.m.hp>0)q.m.bl={left:3,d:Math.max(2,Math.round(power()*.35)),next:now+1000}}});
   else if(id==='sunder')mfHit(o,false,{k:1,l:t.n,after:(q,s)=>{if(!s.miss&&q.m.hp>0){q.m.sund=now+6000;FX.push({k:'mtxt',o:q,t:Lx('без брони'),col:'#ff9a5a',t0:now+120,up:.35})}}});
   else if(id==='stun')mfHit(o,false,{k:1,l:t.n,after:(q,s)=>{const c=mfCell(q);if(!s.miss&&c>=0)stunMon(c,q,2000)}});
-  else if(id==='whirl'||id==='quake'){const side=near(),k=id==='whirl'?1.2:.6;
+  else if(id==='whirl'){const side=near(),dur=380;mfHero();const[tx,ty]=monPos(n),a0=Math.atan2(ty-S.hy,tx-S.hx)-.6;FX.push({k:'hspin',t0:now,dur},{k:'wring',t0:now,dur,a0});
+    // каждый враг получает удар, когда до него доходит клинок; отлетает от героя
+    const dl=i=>{const[x,y]=monPos(i);let a=Math.atan2(y-S.hy,x-S.hx)-a0;while(a<0)a+=Math.PI*2;return Math.min(dur,a/(Math.PI*2.2)*dur)};
+    const kb=(q,d)=>setTimeout(()=>{const c=mfCellM(q.m);if(c>=0&&q.m.hp>0&&!q.m.boss&&inRaid())knockMon(c,q,1)},d+30);
+    mfHit(o,false,{k:1.2,l:t.n,noArc:1,dl:dl(n),after:(q,s)=>{if(!s.miss)kb(q,dl(n))}});
+    for(const i of side){const q=S.obj[i],d=dl(i);const s=techSide(i,1.2,t.n,d);if(!s)continue;if(q.m.hp<=0){mfWin(i);continue}mfAggro(i);if(!s.miss)kb(q,d)}
+    try{navigator.vibrate&&navigator.vibrate([20,40,20,40,30])}catch(e){}}
+  else if(id==='quake'){const side=near(),k=.6;
     mfHit(o,false,{k,l:t.n,after:(q,s)=>{const c=mfCell(q);if(id==='quake'&&c>=0)stunMon(c,q,2000)}});
     for(const i of side){const q=S.obj[i];const s=techSide(i,k,t.n);if(!s)continue;if(q.m.hp<=0){mfWin(i);continue}mfAggro(i);if(id==='quake')stunMon(i,q,2000)}}
   return true}
 // враг бьёт героя: «Стена» гасит удар, «Парирование» отбивает и бьёт в ответ. true — удар не прошёл
 function techDef(n,o){const now=performance.now();
   if(now<tkWall){techSay(Lx('стена'),'#9cc2f0');return true}
-  if(now<tkParry){tkParry=0;techSay(Lx('парировал!'),'#ffe066');const s=strike(1.5,Lx('Ответный удар'),o.m);FX.push({k:'mhit',o,t0:now,miss:!!s.miss,cr:!!s.cr},{k:'mtxt',o,t:s.miss?Lx('уклон'):s.pop[0],col:'#ffd36a',big:true,t0:now+60});if(o.m.hp<=0)mfWin(n);return true}
+  if(now<tkParry){tkParry=0;mfHero();const[x,y]=monPos(n),dx=x-S.hx,dy=y-S.hy,dl=Math.hypot(dx,dy)||1;
+    FX.push({k:'clang',x:S.hx+dx/dl*.5,y:S.hy+dy/dl*.5,t0:now},{k:'shk',a:.6,t0:now},{k:'tban',t:Lx('Парировал!'),col:'#ffe066',t0:now});if(!RM)mfStop=Math.max(mfStop,now+140);
+    const s=strike(2,Lx('Ответный удар'),o.m);FX.push({k:'hsw',dx:dx/dl,dy:dy/dl,t0:now+140},{k:'thr',x0:S.hx,y0:S.hy,x1:x,y1:y,col:'#ffe066',t0:now+150},{k:'mhit',o,t0:now+160,miss:!!s.miss,cr:!!s.cr},{k:'mtxt',o,t:s.miss?Lx('уклон'):s.pop[0],col:'#ffd36a',big:true,t0:now+170});
+    try{navigator.vibrate&&navigator.vibrate([30,30,60])}catch(e){}if(o.m.hp<=0)mfWin(n);return true}
   return false}
 // каждый кадр: кровотечение на врагах
 function techTick(now){for(let n=0;n<W*H;n++){const o=S.obj[n];if(!o||o.k!=='mon'||!o.m.bl)continue;const b=o.m.bl;if(now<b.next)continue;
@@ -3693,9 +3721,9 @@ const tkB=document.createElement('div');tkB.id='tkB';$('#view').append(tkB);
 tkB.addEventListener('pointerdown',e=>{const b=e.target.closest('button[data-t]');if(!b)return;e.preventDefault();techUse(b.dataset.t)});
 let tkSig='';
 function techUi(){const show=inRaid()&&MF()&&!atkB.hidden,L=show?techList():[],now=performance.now();
-  const sig=L.map(t=>t.id+':'+Math.ceil(techCd(t.id)*4)+(t.hit&&now<mfNext?'w':'')).join(',');if(sig===tkSig)return;tkSig=sig;
+  const hot=t=>!!(t.hot&&techCd(t.id)<=0&&t.hot());const sig=L.map(t=>t.id+':'+Math.ceil(techCd(t.id)*4)+(t.hit&&now<mfNext?'w':'')+(hot(t)?'h':'')).join(',');if(sig===tkSig)return;tkSig=sig;
   let wi=0,si=0;tkB.innerHTML=L.map(t=>{const cd=techCd(t.id),p=cd>0?1-cd/(t.cd*(1-SP('cd'))):1,sh=t.w==='shield',pos=sh?`right:16px;bottom:${100+58*si++}px`:`right:${100+58*wi++}px;bottom:14px`;
-    return `<button data-t="${t.id}" class="${cd>0?'cd':''}" style="${pos};--p:${(p*100).toFixed(0)}%" aria-label="${t.n}">${I(t.ic)}<b>${t.s||t.n}</b>${t.chg?`<i class="cst">${t.chg==='all'?Lx('все'):t.chg}</i>`:''}</button>`}).join('')}
+    return `<button data-t="${t.id}" class="${cd>0?'cd':''}${hot(t)?' hot':''}" style="${pos};--p:${(p*100).toFixed(0)}%" aria-label="${t.n}">${I(t.ic)}<b>${t.s||t.n}</b>${t.chg?`<i class="cst">${t.chg==='all'?Lx('все'):t.chg}</i>`:''}</button>`}).join('')}
 // раздел «Владение» на Арене: уровни, опыт, приёмы и бонусы каждого оружия
 function masteryHtml(h){
   return '<h2>'+Lx('Владение')+'</h2><p class="hint" style="margin-bottom:4px">'+Lx('Растёт за победы оружием этого вида (щит — если он надет). Опыт зависит от силы врага: за слабых (серая метка) — ничего. Каждый уровень оружия — +1% урона.')+'</p>'
@@ -3731,6 +3759,8 @@ function fxJump(fx,fy,dur,h){FX.push({k:'hjump',fx,fy,tx:S.px,ty:S.py,t0:perform
 function jumpOff(f,q){const e=1-(1-q)*(1-q);return[(f.fx-f.tx)*(1-e),(f.fy-f.ty)*(1-e),Math.sin(q*Math.PI)*f.h]}
 // крупное название приёма над героем и короткий стоп-кадр
 function fxBanner(t,col){const now=performance.now();FX.push({k:'tban',t,col:col||'#ffe29a',t0:now});if(!RM)mfStop=Math.max(mfStop,now+70)}
+// вращение героя («Вихрь»): спрайт быстро разворачивается то влево, то вправо
+function heroFlip(){const f=FX.find(f=>f.k==='hspin');if(f&&!RM){const q=(performance.now()-f.t0)/f.dur;if(q>=0&&q<1)return ((q*6)|0)%2===1}return S.face===-1}
 // рисование: вызывается из mfDraw каждый кадр
 function fxDrawKit(ox,oy,now,HX,HY){const u=PXU();
   for(const f of FX){const p=(now-f.t0)/1000;if(p<0)continue;
@@ -3748,6 +3778,19 @@ function fxDrawKit(ox,oy,now,HX,HY){const u=PXU();
         if(q<1)for(let i=0;i<3;i++){const d=Math.max(0,q*l-.25-i*.35-((now/40|0)%3)*.08);ctx.globalAlpha=.8-i*.2;pxDotQ(ctx,ox+(f.x0+ux*d)*CS+(i-1)*u*1.5*-uy,oy+(f.y0+uy*d-.15)*CS+(i-1)*u*1.5*ux,'#ffe080',u)}ctx.restore()}
       if(q<1){const hx=f.x0+(f.x1-f.x0)*q,hy=f.y0+(f.y1-f.y0)*q,X=ox+hx*CS,Y=oy+(hy-.15)*CS;pxArrow(ctx,X,Y,ux,uy,u,CS*.55,'#ffd070')}
       else if(q<1.6){const a=1-(q-1)/.6,X=ox+f.x1*CS,Y=oy+(f.y1-.15)*CS;ctx.save();ctx.globalAlpha=a;for(let i=0;i<6;i++){const an=i/6*Math.PI*2,r=(q-1)*CS*1.2;pxDotQ(ctx,X+Math.cos(an)*r,Y+Math.sin(an)*r,i%2?'#ffd070':'#fff4e0',u)}ctx.restore()}}
+    // укол: светящийся росчерк от героя сквозь врага
+    if(f.k==='thr'&&p<.24){const q=Math.min(1,p/.06),a=1-p/.24,l=Math.hypot(f.x1-f.x0,f.y1-f.y0)||1,ux=(f.x1-f.x0)/l,uy=(f.y1-f.y0)/l,ex=f.x0+ux*(l+.45)*q,ey=f.y0+uy*(l+.45)*q,X0=ox+(f.x0+ux*.25)*CS,Y0=oy+(f.y0+uy*.25-.1)*CS,X1=ox+ex*CS,Y1=oy+(ey-.1)*CS;
+      ctx.save();ctx.globalAlpha=a*.6;pxLineQ(ctx,X0,Y0,X1,Y1,f.col||'#ffd36a',u,3);ctx.globalAlpha=a;pxLineQ(ctx,X0,Y0,X1,Y1,'#fffaf0',u,1);pxDotQ(ctx,X1,Y1,'#ffffff',u,2);ctx.restore()}
+    // кольцо клинка вокруг героя («Вихрь»): дуга бежит по кругу, за ней тает хвост
+    if(f.k==='wring'){const q=(now-f.t0)/f.dur;if(q>=0&&q<1.25){const head=Math.min(1,q)*Math.PI*2.2+f.a0,R=CS*.66,fade=q>1?1-(q-1)/.25:1;ctx.save();
+      // широкий серп: три полосы (внешнее золото, сталь, белая кромка), хвост тает
+      for(let i=0;i<40;i++){const an=head-i*.085;if(an<f.a0)break;const al=Math.pow(1-i/40,1.4)*fade,cs=Math.cos(an),sn=Math.sin(an);
+        for(const[rk,col,sz,am]of[[1.12,'#ffb030',2,.45],[1,'#dfe6f0',2,.85],[.9,'#ffffff',1,1]]){const R2=R*rk*(1.05+.15*Math.min(1,q));ctx.globalAlpha=al*am;pxDotQ(ctx,HX+cs*R2-u*(sz-1)/2,HY+CS*.12+sn*R2*.62-u*(sz-1)/2,i<3?'#ffffff':col,u,sz)}}
+      if(q<1)for(let i=0;i<3;i++){const an=head+.2+i*.25;ctx.globalAlpha=.9-i*.25;pxDotQ(ctx,HX+Math.cos(an)*R*1.3,HY+CS*.12+Math.sin(an)*R*.8,'#ffe066',u)}
+      ctx.restore()}}
+    // звон парирования: лучи искр от точки встречи клинков
+    if(f.k==='clang'&&p<.4){const X=ox+f.x*CS,Y=oy+(f.y-.15)*CS,a=1-p/.4;ctx.save();ctx.globalAlpha=a;if(p<.06){ctx.fillStyle='rgba(255,250,230,.55)';ctx.fillRect(fxQ(X-CS*.5,u),fxQ(Y-CS*.5,u),fxQ(CS,u),fxQ(CS,u))}
+      for(let i=0;i<10;i++){const an=i/10*Math.PI*2+.3,r0=CS*(.08+p*.5),r1=CS*(.18+p*1.1);pxLineQ(ctx,X+Math.cos(an)*r0,Y+Math.sin(an)*r0,X+Math.cos(an)*r1,Y+Math.sin(an)*r1,i%2?'#ffe066':'#ffffff',u)}ctx.restore()}
     // обычная стрела — тоже пиксельная
     if(f.k==='arw'&&p<.16){const q=p/.16,x=f.x0+(f.x1-f.x0)*q,y=f.y0+(f.y1-f.y0)*q,l=Math.hypot(f.x1-f.x0,f.y1-f.y0)||1;pxArrow(ctx,ox+x*CS,oy+(y-.15)*CS,(f.x1-f.x0)/l,(f.y1-f.y0)/l,u,CS*.45)}
     // название приёма: вылетает крупно, держится, тает
@@ -3770,7 +3813,11 @@ function fxMarks(m,X,Y,now){const u=PXU(),us=u;
 function fxAura(HX,HY,now){const u=PXU();
   if(now<tkWall){const pl=.6+.4*Math.sin(now/90);ctx.save();ctx.globalAlpha=.55*pl;for(let i=0;i<28;i++){const an=Math.PI+i/27*Math.PI;pxDotQ(ctx,HX+Math.cos(an)*CS*.62,HY+CS*.25+Math.sin(an)*CS*.82,i%3?'#9cc2f0':'#eef6ff',u)}ctx.restore()}
   if(now<tkGuard){ctx.save();for(let i=0;i<12;i++){const an=now/420+i/12*Math.PI*2,fr=Math.sin(an)<0;ctx.globalAlpha=fr?.4:1;const x=HX+Math.cos(an)*CS*.52,y=HY+CS*.32+Math.sin(an)*CS*.17;pxDotQ(ctx,x,y,i%2?'#ffe29a':'#d8a040',u,2);if(!fr&&i%3===0)pxDotQ(ctx,x,y-u*2,'#fff4c8',u)}ctx.restore()}
-  if(now<tkParry){const g=(now/80|0)%2;ctx.save();ctx.globalAlpha=.9;const x=HX+CS*.38,y=HY-CS*.15;pxDotQ(ctx,x,y,'#fff8e0',u);if(g){pxDotQ(ctx,x-u,y,'#fff8e0',u);pxDotQ(ctx,x+u,y,'#fff8e0',u);pxDotQ(ctx,x,y-u,'#fff8e0',u);pxDotQ(ctx,x,y+u,'#fff8e0',u)}ctx.restore()}}
+  if(now<tkParry){const left=Math.max(0,(tkParry-now)/(tkParryLen||1000)),g=(now/70|0)%2;ctx.save();
+    // клинок поперёк тела
+    const fl=S.face===-1?-1:1;pxLineQ(ctx,HX-fl*CS*.3,HY+CS*.22,HX+fl*CS*.34,HY-CS*.3,'#dfe6f0',u,1);pxLineQ(ctx,HX-fl*CS*.28,HY+CS*.24,HX+fl*CS*.32,HY-CS*.28,g?'#ffffff':'#b8c4d0',u);pxDotQ(ctx,HX+fl*CS*.34,HY-CS*.3,'#ffffff',u,2);
+    // кольцо-таймер: сжимается, пока окно открыто
+    const R=CS*(.42+.3*left);for(let i=0;i<20;i++){const an=i/20*Math.PI*2;ctx.globalAlpha=.4+.6*left;pxDotQ(ctx,HX+Math.cos(an)*R,HY+CS*.1+Math.sin(an)*R*.7,i%2?'#ffe066':'#fff8e0',u)}ctx.restore()}}
 /* ---------- админ-панель (только для тестов автора) ---------- */
 // Открывается пятью быстрыми нажатиями по логотипу ASHDELVE вверху. Обычный игрок её не видит.
 // При первом открытии сохраняется копия настоящей игры: «Вернуть мою игру» восстанавливает всё как было.
@@ -3796,7 +3843,7 @@ function admArm(k){const h=H_(),t=Math.min(6,Math.max(1,Math.ceil((S.floor||1)/2
 // манекены: двое рядом, один чуть дальше, один далеко (для лука и посоха)
 function admDummies(){const id=(admEl.querySelector('#aMon')||{}).value||'skel',b0=MON.find(m=>m.id===id)||MON[0],f=Math.max(1,S.floor||1);
   for(let i=0;i<W*H;i++){const o=S.obj[i];if(o&&o.k==='mon')S.obj[i]=null}S.chasers=[];S.ret=[];
-  for(const[dx,dy]of[[2,0],[2,1],[3,-1],[-4,0]]){const X=S.px+dx,Y=S.py+dy,q=Y*W+X;if(X<1||Y<1||X>=W-1||Y>=H-1||S.t[q])continue;const m=mkMon(b0,f);m.hp=m.max=m.max*40;m.xp=0;m.gold=0;m.dummy=1;m.coward=false;m.name=Lx('Манекен')+' · '+m.name;S.obj[q]={k:'mon',m};S.seen[q]=2}}
+  let put=0;for(const[dx,dy]of[[2,0],[2,1],[3,-1],[-4,0],[-2,1],[2,-2],[-3,-1],[0,3],[0,-3],[3,2],[-2,-2]]){if(put>=4)break;const X=S.px+dx,Y=S.py+dy,q=Y*W+X;if(X<1||Y<1||X>=W-1||Y>=H-1||S.t[q]||S.obj[q]||(X===S.ex&&Y===S.ey)||(X===S.ox&&Y===S.oy))continue;put++;const m=mkMon(b0,f);m.hp=m.max=m.max*40;m.xp=0;m.gold=0;m.dummy=1;m.coward=false;m.name=Lx('Манекен')+' · '+m.name;S.obj[q]={k:'mon',m};S.seen[q]=2}}
 // открытая комната вокруг героя: без стен, предметов и ловушек
 function admGymRoom(){const h=H_();h.mx={};MAST.forEach(([k])=>h.mx[k]=mxTot(30));
   for(let y=Math.max(1,S.py-4);y<=Math.min(H-2,S.py+4);y++)for(let x=Math.max(1,S.px-6);x<=Math.min(W-2,S.px+6);x++){const q=y*W+x;S.t[q]=0;if(S.obj[q]&&S.obj[q].k!=='mon')S.obj[q]=null;S.seen[q]=2}
