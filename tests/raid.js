@@ -78,6 +78,16 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     ok(r.row&&r.poor.every(Boolean),'починка: строка у кузнеца; не хватает золота — вещь надломлена, ничего не списано',JSON.stringify(r));
     ok(r.can&&r.fixed.every(Boolean),'починка: ¼ цены целой вещи и 1 лунная сталь (редкая) — надлом снят',JSON.stringify(r));await done(p,'починка')}
 
+  // 4d. За пределами Пелены: у лестницы вниз — предупреждение, если следующий этаж глубже рекорда; на таком этаже — одно сообщение и красноватый номер этажа
+  {const p=await fresh();const r=await p.evaluate(async()=>{const A=__ash,S=A.S(),o=S.home,out={};const zz=t=>new Promise(f=>setTimeout(f,t));o.best=6;startRaid();S.dun='crypt';
+    ['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);
+    enterFloor(5);hud();askExit();out.s5=!/за пределами Пелены/.test(document.getElementById('dB').textContent);out.c5=document.getElementById('floor').style.color==='';document.getElementById('dlg').hidden=true;
+    enterFloor(6);hud();askExit();out.s6=/7-й этаж глубже твоего рекорда/.test(document.getElementById('dB').textContent);document.getElementById('dlg').hidden=true;
+    enterFloor(7);hud();out.c7=document.getElementById('floor').style.color!=='';await zz(5600);out.m7=/за пределами Пелены/.test(document.getElementById('msg').textContent);
+    say('');enterFloor(8);await zz(5600);out.m8once=!/за пределами Пелены/.test(document.getElementById('msg').textContent);return out});
+    ok(r.s5&&r.c5&&r.s6,'Пелена: у лестницы с 6-го (рекорд 6) — предупреждение про 7-й, с 5-го — нет',JSON.stringify(r));
+    ok(r.c7&&r.m7&&r.m8once,'Пелена: на 7-м — красноватый номер этажа и одно сообщение за вылазку',JSON.stringify(r));await done(p,'за пределами Пелены')}
+
   // 5. Залога у Пелены больше нет (2026-12-14): на сборах нет кнопки; выход не берёт плату; залог из старого сохранения возвращается целиком
   {const p=await fresh();const r=await p.evaluate(async()=>{const A=__ash,S=A.S(),h=S.hero,o=S.home,out={};const zz=t=>new Promise(f=>setTimeout(f,t));o.gold=500;
     document.getElementById('title').hidden=true;raidMenu();await zz(50);out.btn=!document.querySelector('[data-inso]')&&!/Залог/.test(document.getElementById('home').textContent);
