@@ -17,7 +17,7 @@ const surpK=()=>SURP_K+.5*mRank('dagger'); // сек между ударами �
 // лук: стреляет по видимому врагу в пределах дальности (4 клетки, +1 за ступень владения), если есть стрелы и прямая видимость.
 // Вплотную — слабый удар луком (×0,4). Бронированные (белая примета) почти не чувствуют стрел (×0,5).
 // «Сбит с шага»: стрела останавливает бегущего врага на BOW_TRIP с, но одного врага — не чаще раза в BOW_TRIP_CD с (иначе быстрый враг не добегает вовсе, подобрано ботом)
-const BOW_R=4,BOW_K=1,BOW_NEAR=.4,BOW_ARM=.5,BOW_TRIP=.5,BOW_TRIP_CD=3,BOW_PICK=.75;
+const BOW_R=4,BOW_K=1,BOW_NEAR=.7,/* вплотную лучник бьёт ножом, посох — древком: 70% (было 40%: бой со Стражем в круге шёл вдвое дольше, лук проваливал 44% вылазок; замер 2026-12-14) */BOW_ARM=.5,BOW_TRIP=.5,BOW_TRIP_CD=3,BOW_PICK=.75;
 // «Зоркий глаз»: с луком враги в темноте видны на всю дальность выстрела (прямая видимость, без стен). Открывается только клетка врага.
 function keenReveal(x,y){if(S.surf||wKind()!=='bow')return;const r=bowR(),L=lightR()+.3;let far=false;
   for(let j=-r;j<=r;j++)for(let i=-r;i<=r;i++){const X=x+i,Y=y+j;if(X<1||Y<1||X>=W-1||Y>=H-1)continue;const n=Y*W+X,o=S.obj[n],d=Math.hypot(i,j);
@@ -40,7 +40,7 @@ let chgT=0;function chgTick(){const now=performance.now(),dt=Math.min(1,Math.max
 function chgHud(){const e=$('#mn');if(!e)return;const h=H_(),v=Math.floor(h.chg||0);e.textContent=v+'/'+maxChg();e.style.color=v<1?'#ff5a4f':''}
 // стрелы или заряды кончились: крупная надпись над героем и сообщение (заряды — только надпись: они копятся сами)
 function ammoOut(bow){const now=performance.now();FX.push({k:'tban',t:bow?Lx('Стрелы кончились!'):Lx('Нет зарядов'),col:'#ff7a70',t0:now+250});
-  if(bow){mfSayT=now+3000;say(Lx('Стрелы кончились! Лук бьёт только вплотную и слабо. Стрелы можно подобрать после боя или купить у торговца.'))}}
+  if(bow){mfSayT=now+3000;say(Lx('Стрелы кончились! Вплотную бьёшь ножом. Стрелы можно подобрать после боя или купить у торговца.'))}}
 let mfNext=0,mfBuf=null,mfCombo=0,mfStop=0,mfEng=false; // готовность удара, запомненный тап, серия, стоп-кадр, враг рядом
 let mfTgt=null,mfSayT=0;                // выбранная цель (сам монстр, а не клетка: враг двигается)
 const heroCd=()=>(WSPD[wKind()]||.9)/(buff('spd')?1.25:1);
@@ -67,8 +67,8 @@ function mfHit(o,perfect,tk){
   // попадание видно, когда снаряд долетел: обычная стрела и заряд — 0,14 с, пронзающая — по своей скорости (tk.dl)
   const tf=now+(tk&&tk.dl!==undefined?tk.dl:shot?140:0);
   if(shot){if(bow){S.arrows--;if(!(tk&&tk.noArw))FX.push({k:'arw',x0:S.hx,y0:S.hy,x1:x,y1:y,t0:now});if(S.arrows<=0)ammoOut(true)}else{H_().chg-=1;if(H_().chg<1)ammoOut(false);if(!(tk&&tk.noArw))FX.push({k:'bolt',x0:S.hx,y0:S.hy,x1:x,y1:y,t0:now})}hud()}
-  const bm=shot?(bow?(elOf(o.m)===0?BOW_ARM:1)*BOW_K:STAFF_K):rng?BOW_NEAR:isDagW()?DAG_K*(amb?surpK():1):1,lb=tk?tk.l:shot?(bow?Lx('Выстрел'):Lx('Заряд')):bow?Lx('Удар луком'):stf?Lx('Удар посохом'):Lx('Ты бьёшь');
-  if((tk&&tk.pierce)||(shot&&stf))o.m.crush=1;/* магия посоха бьёт сквозь броню */const s=strike((tk?1:1+.08*mfCombo)*(tk?tk.k:1)*bm,lb,o.m);
+  const bm=shot?(bow?(elOf(o.m)===0?BOW_ARM:1)*BOW_K:STAFF_K):rng?BOW_NEAR:isDagW()?DAG_K*(amb?surpK():1):1,lb=tk?tk.l:shot?(bow?Lx('Выстрел'):Lx('Заряд')):bow?Lx('Нож'):stf?Lx('Удар посохом'):Lx('Ты бьёшь');
+  if((tk&&tk.pierce)||(shot&&stf))o.m.crush=1;/* магия посоха бьёт сквозь броню */if(bow&&!shot&&!tk&&!S.home.knifeTip){S.home.knifeTip=1;setTimeout(()=>{if(inRaid())say(Lx('Враг вплотную — лучник бьёт ножом.'))},3000)} /* позже обучающих подсказок первого боя, чтобы не затёрлась */const s=strike((tk?1:1+.08*mfCombo)*(tk?tk.k:1)*bm,lb,o.m);
   if(shot&&bow&&!s.miss&&Math.random()<BOW_PICK)o.m.arw=(o.m.arw||0)+1; // ¾ попавших стрел можно подобрать после победы
   // выстрел в погоне: стрела сбивает бегущего к тебе врага с шага (Стража не сбить)
   if(shot&&bow&&!s.miss&&o.m.hp>0&&!o.m.boss&&!(o.m.tripT>now)){const c=CH().find(c=>c.n===n);if(c){o.m.tripT=now+BOW_TRIP_CD*1000;c.w=Math.max(c.w||0,BOW_TRIP);FX.push({k:'mtxt',o,t:Lx('сбит с шага'),col:'#9fd0ff',t0:now+80,up:.45});
@@ -118,7 +118,7 @@ let rngSel=null;
 function mfTap(n){const o=S.obj[n];if(!o||o.k!=='mon')return;mfTgt=o.m;
   if(mfCan(n)){rngSel=null;mfTryTap(o);return}
   if(isRng()&&!mfNear(n)&&rngSel!==o.m){rngSel=o.m;const now=performance.now();FX.push({k:'mtxt',o,t:Lx('цель'),col:'#ffe29a',t0:now,up:.2});
-    const no=isBow()?!(S.arrows>0):(H_().chg||0)<1;if(no){if(now>mfSayT){mfSayT=now+3000;say(isBow()?Lx('Стрелы кончились — лук бьёт только вплотную и слабо. Нажми на врага ещё раз, чтобы подойти.'):Lx('Заряды кончились — новый набирается сам за несколько секунд. Нажми на врага ещё раз, чтобы подойти.'))}}
+    const no=isBow()?!(S.arrows>0):(H_().chg||0)<1;if(no){if(now>mfSayT){mfSayT=now+3000;say(isBow()?Lx('Стрелы кончились — бей ножом вплотную. Нажми на врага ещё раз, чтобы подойти.'):Lx('Заряды кончились — новый набирается сам за несколько секунд. Нажми на врага ещё раз, чтобы подойти.'))}}
     else if((S.home.selTip||0)<3&&now>mfSayT){S.home.selTip=(S.home.selTip||0)+1;mfSayT=now+3000;say(Lx('Цель выбрана, но она далеко или за преградой. Нажми на врага ещё раз — герой подойдёт и выстрелит, как только сможет.'))}return}
   rngSel=null;
   {mfAggro(n);const pth=tapPath(n);if(pth){tpath=pth;tpath.t=0;tpath.goal=n}}}

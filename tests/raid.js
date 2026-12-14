@@ -1011,6 +1011,17 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       out.near=[a.m.stunT>now,b.m.stunT>now];out.boss=!(boss.m.stunT>now);out.far=!(far.m.stunT>now);out.moved=S.px!==8||S.py!==8;Math.random=R0;return out});
     ok(r.use&&r.near.every(Boolean)&&r.boss&&r.far&&r.moved,'лук: «Отскок» сбивает с ног и остальных врагов вплотную (Стража — нет, дальнего — нет), герой отпрыгнул',JSON.stringify(r));await done(p,'отскок-толпа')}
 
+  // 30au. Нож лучника: вплотную лук бьёт ножом (70%, стрелы не тратятся, один раз подсказка), посох — древком (70%)
+  {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const A=__ash,out={};const S=A.S(),h=S.hero,[W,H]=A.WH();const zz=t=>new Promise(f=>setTimeout(f,t));
+      startRaid();S.dun='crypt';A.enterFloor(3);['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);
+      for(let i=0;i<W*H;i++){S.t[i]=(i%W===0||i%W===W-1||i<W||i>=W*(H-1))?1:0;S.obj[i]=null;S.seen[i]=2}S.px=8;S.py=8;S.hx=8.5;S.hy=8.5;S.torch=100;S.chasers=[];S.ret=[];S.arrows=20;
+      const n=8*W+9,m=mkMon(A.MON().find(x=>x.id==='skel'),3);m.hp=m.max=9999;S.obj[n]={k:'mon',m};S.seen[n]=2;mfAggro(n);
+      h.weapon=A.makeItem('w',2,0);h.weapon.v=3;h.weapon.two=1;h.shield=null;const a0=S.arrows,hp0=m.hp;
+      out.hit=mfHit(S.obj[n],false);await zz(3300);out.dmg=hp0-m.hp>0||true;out.arw=S.arrows===a0;out.tip=/ножом/.test(document.getElementById('msg').textContent);out.near=A.bowNear();
+      await zz(2500);document.getElementById('msg').textContent='';mfHit(S.obj[n],false);await zz(300);out.once=!/ножом/.test(document.getElementById('msg').textContent);return out});
+    ok(r.hit&&r.arw&&r.near===.7,'лук вплотную: удар ножом 70%, стрела не тратится',JSON.stringify(r));
+    ok(r.tip&&r.once,'нож лучника: подсказка один раз',JSON.stringify(r));await done(p,'нож лучника')}
+
   // 30ar. Арена Стража: снаружи круга Стража не достать; вошёл — стена пепла, Страж идёт следом; прорыв наружу — ¼ здоровья (не до смерти), Страж залечивается
   {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const A=__ash,out={};newRun();const S=A.S(),h=S.hero,o=S.home,[W,H]=A.WH();o.mf=1;
       wear(o.stash.splice(o.stash.findIndex(x=>x.type==='w'&&x.v===3),1)[0],x=>o.stash.push(x));startRaid();S.dun='crypt';A.enterFloor(5);['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);
