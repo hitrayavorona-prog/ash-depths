@@ -1050,10 +1050,11 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       const setup=fl=>{for(let i=0;i<W*H;i++){S.t[i]=(i%W===0||i%W===W-1||i<W||i>=W*(H-1))?1:0;S.obj[i]=null;S.seen[i]=2}S.floor=fl;S.px=8;S.py=8;S.hx=8.5;S.hy=8.5;S.torch=100;S.chasers=[];S.ret=[];S.tcd={};S.ex=S.ey=S.ox=S.oy=-5;delete S.arena;
         const post=8*W+14,m=mkMon(A.MON().find(x=>x.id==='boss'),5);m.boss=1;m.coward=false;m.post=post;S.obj[post]={k:'mon',m};h.hp=A.maxHp();S.arOk=fl;go(9,8);go(10,8);return m};
       const R0=Math.random;Math.random=()=>.6;
-      let m=setup(5);await zz(150);out.wind5=m.ch?Math.round(m.ch.end-m.ch.t0):-1;const d0=dmgHero(m).d,hp0=h.hp;
+      let m=setup(5);await zz(300);out.first=[!m.ch,m.chCd-performance.now()>3300];m.chCd=0;await zz(150);out.wind5=m.ch?Math.round(m.ch.end-m.ch.t0):-1;const d0=dmgHero(m).d,hp0=h.hp;
       await zz(1400);let bn=-1;for(let i=0;i<W*H;i++)if(S.obj[i]&&S.obj[i].m===m)bn=i;out.hit=[hp0-h.hp,d0,bn===8*W+11];
-      m=setup(5);await zz(150);const hp1=h.hp;go(10,7);await zz(1400);out.miss=[h.hp===hp1,m.stunT>performance.now()-400,A.fx().some(f=>f.k==='mtxt'&&f.t==='промахнулся')];
-      m=setup(20);await zz(150);out.wind20=m.ch?Math.round(m.ch.end-m.ch.t0):-1;Math.random=R0;return out});
+      m=setup(5);m.chCd=0;await zz(150);const hp1=h.hp;go(10,7);await zz(1400);out.miss=[h.hp===hp1,m.stunT>performance.now()-400,A.fx().some(f=>f.k==='mtxt'&&f.t==='промахнулся')];
+      m=setup(20);m.chCd=0;await zz(150);out.wind20=m.ch?Math.round(m.ch.end-m.ch.t0):-1;Math.random=R0;return out});
+    ok(r.first.every(Boolean),'рывок Стража: не сразу на входе в круг — первый не раньше 4 с',JSON.stringify(r));
     ok(Math.abs(r.wind5-1200)<20&&Math.abs(r.wind20-800)<20,'рывок Стража: предупреждение 1,2 с на 5-м этаже, 0,8 с на 20-м',JSON.stringify(r));
     ok(r.hit[0]>=Math.round(r.hit[1]*1.4)&&r.hit[2],'рывок Стража: герой остался на линии — удар ×1,5, Страж оказался рядом',JSON.stringify(r));
     ok(r.miss.every(Boolean),'рывок Стража: шаг в сторону — промах, Страж на миг теряет равновесие',JSON.stringify(r));await done(p,'рывок')}

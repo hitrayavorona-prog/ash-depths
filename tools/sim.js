@@ -47,7 +47,7 @@ const BOT=([RAIDS,POL,WPN])=>{const GATES=!/nog/.test(POL);const TL=22,RAD=/dive
  const FL=[];
  const fightW=(n,ex,pre)=>{const s=S,h=HR(),o=s.obj[n],m=o.m,wk=wKind(),mh=()=>A.maxHp(),cdT=(h._cd=h._cd||{}),pn=performance.now(),t0=T,hp0=h.hp;st.fights++;
    const boss=!!m.boss,heavy=(STAND[m.id]||0)>=.5,v0=HSPD*Math.max(.3,spd(m))*.85;
-   let chW=0,chNext=0,arw0=S.arrows,tripE=0,HC=0,stunE=0,slowE=0,sundE=0,pinE=0,drN=0,drE=0,guardE=0,wallE=0,amb=wk==='dagger'&&!boss&&!pre&&(AMBR?(senseR(m)-1)/HSPD<PACE().sus/1000:Math.random()<.5),bl=null,win=false,hmin=h.hp,exDead=false,crowd=0;
+   let chW=0,chNext=boss&&typeof CHG_FIRST==='number'?CHG_FIRST/1000:0,arw0=S.arrows,tripE=0,HC=0,stunE=0,slowE=0,sundE=0,pinE=0,drN=0,drE=0,guardE=0,wallE=0,amb=wk==='dagger'&&!boss&&!pre&&(AMBR?(senseR(m)-1)/HSPD<PACE().sus/1000:Math.random()<.5),bl=null,win=false,hmin=h.hp,exDead=false,crowd=0;
    if(wk==='dagger'&&!boss&&!pre){st.ambN=(st.ambN||0)+1;if(amb)st.amb=(st.amb||0)+1}
    // толпа (CROWD=1): враги в радиусе чутья и на виду замечают героя (пауза «?»), добегают со своей скоростью и бьют сами по себе — как в игре
    if(!ex){ex=[];if(CROWD){const d=bfs(s.t,s.py*W+s.px);for(let i=0;i<W*H;i++){if(i===n)continue;const q=s.obj[i];if(!q||q.k!=='mon'||q.m.boss||q.m.dummy||q.m.hp<=0)continue;

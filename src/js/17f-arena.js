@@ -24,7 +24,7 @@ function arStep(n){if(!MF())return true;const P=S.py*W+S.px;
 function arAsk(n){dialog(Lx('Круг пепла'),'<p>'+Lx('Внутри — бой со Стражем до конца. Выйти можно только сквозь стену, ценой здоровья.')+'</p>'+(isBow()?'<p>'+Lt`Стрел с собой: ${S.arrows||0}.`+'</p>':''),
   [[Lx('Войти'),()=>{S.arOk=S.floor;walking=[n];step()}],[Lx('Назад')]])}
 function arEnter(){if(!MF()||S.arena||!arHero())return;const b=arBoss();if(!b)return;
-  S.arena=1;const m=b.o.m;m.agg=1;m.spotted=1;if(!isChasing(b.n))CH().push({n:b.n,t:0,w:.6});
+  S.arena=1;const m=b.o.m;m.agg=1;m.spotted=1;m.chCd=performance.now()+CHG_FIRST;if(!isChasing(b.n))CH().push({n:b.n,t:0,w:.6});
   const t0=performance.now();FX.push({k:'arise',t0},{k:'shk',a:.5,t0});try{navigator.vibrate&&navigator.vibrate([30,40,60])}catch(e){}
   say(Lx('Пепел поднимается стеной: бой со Стражем до конца. Прорваться наружу можно, но дорого.'))}
 function arEscape(n){const h=H_(),loss=Math.min(Math.max(0,h.hp-1),Math.round(maxHp()*ARENA_ESC));
@@ -62,7 +62,7 @@ function arDraw(ox,oy,ts){const d=arMap();if(!d)return;const on=arOn(),u=Math.ma
 // Ответ на «кружение»: если герой в 2–6 клетках и на виду, Страж раз в CHG_CD мс готовит рывок. Красная полоса показывает линию;
 // время на реакцию — 1,2 с у первого Стража (5-й этаж), к 20-му этажу 0,8 с. Потом бросок по прямой: остался на линии — удар ×CHG_K;
 // ушёл в сторону (шагом или «Отскоком») — промах, Страж на CHG_MISS мс теряет равновесие: окно для выстрелов.
-const CHG_CD=6000,CHG_K=1.5,CHG_MISS=700;
+const CHG_CD=6000,CHG_K=1.5,CHG_MISS=700,CHG_FIRST=4000; // первый рывок — не раньше 4 с после входа в круг (просьба автора: рывок сразу на входе неприятен)
 const chWind=()=>Math.round(1000*Math.max(.8,Math.min(1.2,1.2-((S.floor||5)-5)*.4/15)));
 // true — Страж занят рывком (замах или бросок), обычный удар в этот кадр не нужен
 function arCharge(n,o,now){const m=o.m;if(!arOn()||!isChasing(n))return false;
