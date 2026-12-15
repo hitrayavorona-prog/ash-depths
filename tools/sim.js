@@ -15,6 +15,7 @@
 //   FARM=3 — «фармер»: не глубже 3-го этажа, без врат (FARMAT=15 — так с 15-й вылазки, до того как обычно). CAUT=1 — «осторожный новичок»: играет как push, но за вылазку не глубже рекорда +1. (POL без push — сверхосторожный: обходит весь этаж, рискованных боёв избегает, до Стража 5-го этажа не доходит.)
 //   MBUY=20 — проба: торговец продаёт материалы (цена от редкости и роста цен). UPGK=.5 — проба: золото за улучшение не меньше половины цены вещи.
 //   Перерыв между зельями — строго по времени игры PCD_S (как у живого игрока в бою на карте; раньше бот пил после 3 действий — щедрее).
+//   TLV=N — бот уходит с этажа, когда света меньше N (по умолчанию 22); TLV=0 — не боится тьмы (исследователь: с POL=base зачищает этаж целиком).
 //   DRINK=.5 — бот пьёт зелье, когда здоровья меньше половины (по умолчанию .35; живой игрок пьёт смелее).
 //   FORGE=1 — бот улучшает надетые вещи в кузнице (как живой игрок) и разбирает добычу на нужные для этого материалы.
 //   PATCH='[["было","стало"]]' — проба любой правки игры без пересборки (только для бота).
@@ -40,7 +41,7 @@ for(let run=0;run<RUNS;run++){
 const p=await b.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
 await p.goto('file://'+SIMG+'#test');await p.evaluate(PC=>{localStorage.clear();localStorage.setItem('ashdelve_tut','{"qte":1,"lock":1}');localStorage.setItem('ashdepths_pace',PC)},process.env.PACE||'now');await p.reload();await p.waitForTimeout(300);
 await p.evaluate(([SD,RN])=>{if(SD)__seed(SD*7919+RN*104729+13);newRun();__ash.S().home.mf=1;document.getElementById('title').hidden=true},[+process.env.SEED||0,run]);
-const BOT=([RAIDS,POL,WPN])=>{const GATES=!/nog/.test(POL);const TL=22,RAD=/dive|push/.test(POL)?7:POL==='mid'?11:999,TD=POL==='base'?40:28;
+const BOT=([RAIDS,POL,WPN])=>{const GATES=!/nog/.test(POL);const TL=process_env_TLV!==''&&process_env_TLV!==undefined?+process_env_TLV:22,RAD=/dive|push/.test(POL)?7:POL==='mid'?11:999,TD=POL==='base'?40:28;
  const A=__ash,HR=()=>S.hero,O=()=>S.home;
  const SEED=+(process_env_SEED||0),RUN=+(process_env_RUN||0);let RI=0;const rs=(r,f)=>{if(SEED)__seed(((SEED*7919+RUN*104729)^(r*1000003+f*7907))>>>0)};
  const PREF=['tough','looter','alch','brute','night','scout','berserk','burglar','runner'];
@@ -50,7 +51,7 @@ const BOT=([RAIDS,POL,WPN])=>{const GATES=!/nog/.test(POL);const TL=22,RAD=/dive
  let T=0,lastPot=-99,st;if(SEED){Date.now=()=>1.8e12+(RI*1e5+T)*1000;performance.now=()=>(RI*1e5+T)*1000+1};const CROWD=/1/.test(process_env_CROWD),AMBR=/rule/.test(process_env_AMB);                 // время в секундах симуляции
  const regen=sec=>{const h=HR(),mh=A.maxHp();h.hp=Math.min(mh,h.hp+mh*.005*sec*(1+.4*bl('hearth')))};
  const torch=n=>{for(let i=0;i<n;i++){const s=S;if(!(has('night')&&Math.random()<.2))s.torch=Math.max(0,s.torch-1);
-   if(s.torch<=0)st.dark++;const ch=s.torch<=0?.18:s.torch<15?.06:0;if(ch&&Math.random()<ch)st.hz++}};
+   if(s.torch<=0)st.dark++;const ch=s.torch<=0?.18:s.torch<15?.06:0;if(hzG>0)hzG--;if(ch&&!(hzG>0)&&Math.random()<ch){st.hz++;hzG=typeof HZ_GAP==='number'?HZ_GAP:0}}};let hzG=0;
  const walk=to=>{const s=S,d=bfs(s.t,s.py*W+s.px)[to];const n=d>0?d:3;st.steps+=n;torch(n);regen(n*.6);T+=n*.6;s.px=to%W;s.py=(to/W)|0;return d>=0};
  // бой на карте: удары по времени, враг с замахом. true — победа
  const fightAt=n=>WPN?fightW(n):fightA(n);
@@ -185,7 +186,7 @@ const BOT=([RAIDS,POL,WPN])=>{const GATES=!/nog/.test(POL);const TL=22,RAD=/dive
        if((o.k==='potion'||o.k==='loot'&&o.L&&o.L.t==='potion')&&(h.potions||0)>=potMax())continue; // предел зелий: лишнее не берётся // на ловушку бот наступает случайно (~40% ловушек за этаж)
        best=i;bd=d[i]}
      if(best<0)return'ok';
-     if(s.torch<(TL||22)&&!(s.obj[best].k==='loot'&&bd<=2)&&!['oil','brazier'].includes(s.obj[best].k))return'ok';
+     if(s.torch<TL&&!(s.obj[best].k==='loot'&&bd<=2)&&!['oil','brazier'].includes(s.obj[best].k))return'ok';
      const o=s.obj[best];walk(best);
      if(o.k==='mon'){if(!fightAt(best))return'dead';continue}
      if(o.k==='trap'){o.found=1;if(Math.random()<trapNotice()){st.trapAv++;continue}if(Math.random()<.5){st.trapDodge++;s.obj[best]=null;continue}
@@ -264,7 +265,7 @@ const BOT=([RAIDS,POL,WPN])=>{const GATES=!/nog/.test(POL);const TL=22,RAD=/dive
    else{st.bagG=0;st.items=0;st.potLeft=0}
    st.T=T;st.gold=O().gold;st.bld=Object.values(O().bld||{}).reduce((a,x)=>a+x,0);raids.push(st);A.FX().length=0}
  return {FL,raids,blog:O().blog||[],perks:HR().perks,stats:['str','agi','vit'].map(k=>HR()[k]),gear:SLOTS.map(([k])=>HR()[k]?HR()[k].t+':'+(HR()[k].r||0):'-')}};
-const res=await p.evaluate(([src,a,E])=>{window.process_env_KITE=E.KITE;window.process_env_KBLK=E.KBLK;window.process_env_KRD=E.KRD;window.process_env_KMAX=E.KMAX;window.process_env_KMAXB=E.KMAXB;window.process_env_SAVEA=E.SAVEA;window.process_env_ARW=E.ARW;window.process_env_CROWD=E.CROWD;window.process_env_AMB=E.AMB;window.process_env_CHDG=E.CHDG;window.process_env_STKB=E.STKB;window.process_env_AURA=E.AURA;window.process_env_FORGE=E.FORGE;window.process_env_FARM=E.FARM;window.process_env_DRINK=E.DRINK;window.process_env_CAUT=E.CAUT;window.process_env_FARMAT=E.FARMAT;window.process_env_MBUY=E.MBUY;window.process_env_UPGK=E.UPGK;window.process_env_SEED=E.SEED;window.process_env_RUN=E.RUN;return window.__ev('('+src+')')(a)},[BOT.toString(),[RAIDS,POL,WPN],{KITE:process.env.KITE||'',KBLK:process.env.KBLK||'',KRD:process.env.KRD||'',KMAX:process.env.KMAX||'',KMAXB:process.env.KMAXB||'',SAVEA:process.env.SAVEA||'',ARW:process.env.ARW||'',CROWD:process.env.CROWD||'',AMB:process.env.AMB||'',CHDG:process.env.CHDG||'',STKB:process.env.STKB||'',AURA:process.env.AURA||'',FORGE:process.env.FORGE||'',FARM:process.env.FARM||'',DRINK:process.env.DRINK||'',CAUT:process.env.CAUT||'',FARMAT:process.env.FARMAT||'',MBUY:process.env.MBUY||'',UPGK:process.env.UPGK||'',SEED:process.env.SEED||'',RUN:String(run)}]);
+const res=await p.evaluate(([src,a,E])=>{window.process_env_KITE=E.KITE;window.process_env_KBLK=E.KBLK;window.process_env_KRD=E.KRD;window.process_env_KMAX=E.KMAX;window.process_env_KMAXB=E.KMAXB;window.process_env_SAVEA=E.SAVEA;window.process_env_ARW=E.ARW;window.process_env_CROWD=E.CROWD;window.process_env_AMB=E.AMB;window.process_env_CHDG=E.CHDG;window.process_env_STKB=E.STKB;window.process_env_AURA=E.AURA;window.process_env_FORGE=E.FORGE;window.process_env_FARM=E.FARM;window.process_env_DRINK=E.DRINK;window.process_env_CAUT=E.CAUT;window.process_env_FARMAT=E.FARMAT;window.process_env_MBUY=E.MBUY;window.process_env_UPGK=E.UPGK;window.process_env_SEED=E.SEED;window.process_env_TLV=E.TLV;window.process_env_RUN=E.RUN;return window.__ev('('+src+')')(a)},[BOT.toString(),[RAIDS,POL,WPN],{KITE:process.env.KITE||'',KBLK:process.env.KBLK||'',KRD:process.env.KRD||'',KMAX:process.env.KMAX||'',KMAXB:process.env.KMAXB||'',SAVEA:process.env.SAVEA||'',ARW:process.env.ARW||'',CROWD:process.env.CROWD||'',AMB:process.env.AMB||'',CHDG:process.env.CHDG||'',STKB:process.env.STKB||'',AURA:process.env.AURA||'',FORGE:process.env.FORGE||'',FARM:process.env.FARM||'',DRINK:process.env.DRINK||'',CAUT:process.env.CAUT||'',FARMAT:process.env.FARMAT||'',MBUY:process.env.MBUY||'',UPGK:process.env.UPGK||'',SEED:process.env.SEED||'',TLV:process.env.TLV||'',RUN:String(run)}]);
 if(errs.length)console.log('ERR',errs.slice(0,3));all.push(res);await p.close()}
 require('fs').writeFileSync(process.env.OUT||require('path').join(require('os').tmpdir(),'ash_sim_'+POL+'_'+(process.env.PACE||'now')+(WPN?'_'+WPN:'')+'.json'),JSON.stringify(all)); // OUT — свой файл (для одновременных прогонов)
 // сводка по номеру вылазки (окна по 5)
