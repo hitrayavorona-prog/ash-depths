@@ -117,8 +117,9 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     ['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);
     enterFloor(5);hud();askExit();out.s5=!/за пределами Пелены/.test(document.getElementById('dB').textContent);out.c5=document.getElementById('floor').style.color==='';document.getElementById('dlg').hidden=true;
     enterFloor(6);hud();askExit();out.s6=/7-й этаж глубже, чем ты заходил в этом подземелье/.test(document.getElementById('dB').textContent);document.getElementById('dlg').hidden=true;
-    enterFloor(7);hud();out.c7=document.getElementById('floor').style.color!=='';await zz(5600);out.m7=/за пределами Пелены/.test(document.getElementById('msg').textContent);
-    say('');enterFloor(8);await zz(5600);out.m8once=!/за пределами Пелены/.test(document.getElementById('msg').textContent);return out});
+    const seen=async ms=>{const t0=Date.now();while(Date.now()-t0<ms){if(/за пределами Пелены/.test(document.getElementById('msg').textContent))return true;await zz(100)}return false}; /* сообщение через ~5 с; другая надпись может его сменить — следим всё время, а не в одну точку */
+    enterFloor(7);hud();out.c7=document.getElementById('floor').style.color!=='';out.m7=await seen(8000);
+    say('');enterFloor(8);out.m8once=!(await seen(7000));return out});
     ok(r.s5&&r.c5&&r.s6,'Пелена: у лестницы с 6-го (рекорд 6) — предупреждение про 7-й, с 5-го — нет',JSON.stringify(r));
     ok(r.c7&&r.m7&&r.m8once,'Пелена: на 7-м — красноватый номер этажа и одно сообщение за вылазку',JSON.stringify(r));await done(p,'за пределами Пелены')}
 
@@ -1276,6 +1277,15 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       out.left=o.stash.map(x=>x._t).sort();out.gain=((o.mat||{}).scale||0)+((o.mat||{}).moon||0)-sc0;return out});
     ok(r.setOk&&JSON.stringify(r.list)===JSON.stringify(['blueSword','weakBow','weakSword']),'хлам: в список — только слабее надетого (мечи) и слабый лук; лучший лук, броня (лучшая своего вида), фиолетовая, сет, улучшенная, надломленная — остаются',JSON.stringify(r));
     ok(r.dlg==='Разобрать хлам?'&&JSON.stringify(r.left)===JSON.stringify(['armor','bestBow','cracked','epic','set','upped'])&&r.gain>=3,'хлам: после подтверждения разобрано три вещи, материалы получены',JSON.stringify(r));await done(p,'разобрать хлам')}
+
+  // 30bs. Поднятый скелет: в крипте роль «костяной страж» — поднятый скелет (облик, имя), числа те же; в пещерах прежний; гибель — рассыпается костями
+  {const p=await fresh({mf:1});const r=await p.evaluate(()=>{const A=__ash,S=A.S(),out={};startRaid();const sk=A.MON().find(x=>x.id==='skel');
+      S.dun='crypt';const R0=Math.random;Math.random=()=>.3;const a=mkMon(sk,4);Math.random=()=>.3;S.dun='cave';const b=mkMon(sk,4);Math.random=R0;
+      out.crypt=[a.name,a.sk,a.id];out.cave=[b.name,b.sk||'',b.id];out.same=a.hp===b.hp&&a.min===b.min&&a.mx===b.mx&&a.def===b.def&&a.xp===b.xp&&a.gold===b.gold;
+      S.dun='crypt';a.f=12;a.elite=A.AFX()[2][0];out.sign=monSigns(a);
+      const c=document.createElement('canvas');c.width=c.height=100;portrait(c,'rsk',monV(a));const d=c.getContext('2d').getImageData(0,0,100,100).data;let n=0;for(let i=3;i<d.length;i+=4)if(d[i])n++;out.drawn=n>400;return out});
+    ok(r.crypt[0]==='Поднятый скелет'&&r.crypt[1]==='rsk'&&r.crypt[2]==='skel'&&r.cave[0]==='Костяной страж'&&!r.cave[1]&&r.same&&r.drawn,'кланы: в крипте костяной страж стал поднятым скелетом, числа роли те же; в пещерах — прежний',JSON.stringify(r));
+    ok(r.sign.includes('зелёные глаза и роспись — живучесть')&&r.sign.includes('охристые кости'),'скелет: в приметах — кости зоны и роспись элиты',JSON.stringify(r));await done(p,'поднятый скелет')}
 
   // 30av. Колчан: в вылазку не больше 80 стрел, лишние ждут дома; подобранные — до предела; на экране «N/80»
   {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const A=__ash,out={};const S=A.S(),h=S.hero,o=S.home,[W,H]=A.WH();const zz=t=>new Promise(f=>setTimeout(f,t));
