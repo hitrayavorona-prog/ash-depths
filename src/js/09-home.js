@@ -72,7 +72,7 @@ function matIcon(cv,k){const c=cv.getContext('2d');c.setTransform(1,0,0,1,0,0);c
   else{c.beginPath();c.moveTo(50,84);c.bezierCurveTo(14,60,22,26,42,30);c.quadraticCurveTo(50,32,50,40);c.quadraticCurveTo(50,32,58,30);c.bezierCurveTo(78,26,86,60,50,84);c.fillStyle=grad(c,30,30,70,84,'#ffd27a','#c2410c');c.fill();c.strokeStyle='#5a1a06';c.lineWidth=2.5;c.stroke();
     c.strokeStyle='#fff3c4';c.lineWidth=2;c.beginPath();c.moveTo(40,48);c.lineTo(50,60);c.lineTo(46,68);c.stroke()}}
 function matIcons(root){root.querySelectorAll('canvas[data-mat]').forEach(cv=>matIcon(cv,cv.dataset.mat))}
-function troName(t){const b=(MON.find(x=>x.id===t.id)||{}).name||'';return t.lg?Lt`${LEGT[t.lg-1]} · ${b}`:b}
+function troName(t){const cl=Object.values(CLAN).flatMap(o=>Object.values(o)).find(c=>c.sk===t.id),b=cl?cl.name:(MON.find(x=>x.id===t.id)||{}).name||'';return t.lg?Lt`${LEGT[t.lg-1]} · ${b}`:b}
 function troStory(t){const bn=BIOMES[t.bio]?BIOMES[t.bio].name:'',d=new Date(t.ts).toLocaleDateString(LANG==='th'?'th-TH':'ru-RU'),rw=plural(t.r,Lx('раунд'),Lx('раунда'),Lx('раундов'));
   const fight=t.hp<=20?Lt`Бой длился ${t.r} ${rw} и едва не стал последним: ты ушёл, истекая кровью (${t.hp}% здоровья).`:t.r<=3?Lt`Быстрая расправа: всего ${t.r} ${rw}, и враг пал.`:t.hp>=70?Lt`Уверенная победа за ${t.r} ${rw}: враг так и не сумел тебя всерьёз ранить.`:Lt`Долгая схватка в ${t.r} ${rw}; ты устоял с ${t.hp}% здоровья.`;
   return Lt`${bn}, ${t.f}-й этаж · ${d}. ${fight} ${LORE[t.id]||''}`}

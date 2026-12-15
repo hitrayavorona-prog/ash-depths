@@ -32,7 +32,7 @@ function portraitE(m){const pe=$('#pE'),px=$('#pEx'),sE=$('#sE'),boss=!!m.boss,l
   [[[-.62,-.78],[-.42,-.5],[-.5,-.32],[-.3,-.2]],[[.6,-.8],[.44,-.55],[.56,-.4],[.38,-.24]],[[-.98,-.18],[-.74,-.1],[-.8,.04]],[[.97,-.24],[.76,-.12],[.84,.02]]].forEach(L=>{c.beginPath();L.forEach(([x,y],i)=>{const X=R0+x*R0,Y=R0+y*R0;i?c.lineTo(X,Y):c.moveTo(X,Y)});c.stroke()});
   const o=px.getContext('2d'),S0=px.width,cx=S0/2,cy=S0/2,r=W0*.5;o.setTransform(1,0,0,1,0,0);o.clearRect(0,0,S0,S0);
   o.save();o.beginPath();o.rect(0,0,S0,cy+4);o.arc(cx,cy,r-2,0,Math.PI*2);o.clip();
-  const k=S0*.8/100;o.translate(cx-50*k,cy+r-98*k);o.scale(k,k);ART[m.id](o,monV(m));o.restore();
+  const k=S0*.8/100;o.translate(cx-50*k,cy+r-98*k);o.scale(k,k);ART[skOf(m)](o,monV(m));o.restore();
   // осколки рамки
   o.fillStyle='#3a3238';o.strokeStyle='#120d10';o.lineWidth=1.5;
   [[.16,.2,7],[.82,.16,6],[.1,.34,5],[.9,.32,5],[.28,.08,4],[.7,.06,4]].forEach(([x,y,z],i)=>{const X=x*S0,Y=y*S0;o.beginPath();o.moveTo(X,Y-z);o.lineTo(X+z*.9,Y+z*.3);o.lineTo(X-z*.2,Y+z);o.lineTo(X-z,Y-z*.1);o.closePath();o.fill();o.stroke()});

@@ -1223,6 +1223,13 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     ok(r.tries&&r.wallOn&&r.in===0&&r.out>0,'тварь: пока стоит стена пепла, рождается только снаружи круга',JSON.stringify(r));
     ok(r.in0>0,'тварь: без стены может родиться и в зале (проверка, что опыт настоящий)',JSON.stringify(r));await done(p,'тварь и стена')}
 
+  // 30bn. Гибель гоблина: рисуется гоблином (не мышью), на 21+ этаже без ошибок; голова легенды — «Гоблин-трупоед»
+  {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const A=__ash,S=A.S(),[W,H]=A.WH(),out={};startRaid();S.dun='crypt';A.enterFloor(22);['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);
+      const bat=A.MON().find(x=>x.id==='bat'),m=mkMon(bat,22);m.legend=1;m.f=22;let n=-1;for(let i=0;i<W*H;i++)if(!S.t[i]&&!S.obj[i]&&Math.abs(i%W-S.px)+Math.abs(((i/W)|0)-S.py)===1){n=i;break}
+      S.obj[n]={k:'mon',m};mfWin(n);await new Promise(f=>setTimeout(f,700));const d=A.FX().find(f=>f.k==='death');out.death=d?[d.id,d.kind]:null;
+      const hd=(S.bag.heads||[]).slice(-1)[0];out.head=hd?[hd.id,troName(hd)]:null;return out});
+    ok(r.death&&r.death[0]==='gob'&&r.death[1]==='fall'&&r.head&&r.head[0]==='gob'&&r.head[1].includes('Гоблин-трупоед'),'гибель гоблина: падает гоблин, а не мышь; голова легенды подписана «Гоблин-трупоед»',JSON.stringify(r));await done(p,'гибель гоблина')}
+
   // 30av. Колчан: в вылазку не больше 80 стрел, лишние ждут дома; подобранные — до предела; на экране «N/80»
   {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const A=__ash,out={};const S=A.S(),h=S.hero,o=S.home,[W,H]=A.WH();const zz=t=>new Promise(f=>setTimeout(f,t));
       o.arrows=150;h.weapon=A.makeItem('w',2,0);h.weapon.v=3;h.weapon.two=1;h.shield=null;startRaid();['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);
