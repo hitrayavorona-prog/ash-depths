@@ -128,12 +128,16 @@ function askExit(){
     [[Lx('Спуститься'),()=>{enterFloor(S.floor+1);save();hud();loading(Lt`Спуск на этаж ${S.floor}`,{k:'down'},Lt`${B.name} · этаж ${S.floor}`);
       say(S.floor%5===0?Lx('Здесь обитает Страж глубин. Лестница вниз запечатана, пока он жив.'):Lt`Этаж ${S.floor}. Здесь холоднее.`)}],...restBtn(),[Lx('Остаться'),()=>say(Lx('Лестница никуда не денется.'))]]);
 }
-const PCD_S=20,PCD_R=3;
-const potReady=()=>!S.pcdT||Date.now()>=S.pcdT||((S.fr||0)-(S.pcdR||0))>=PCD_R;
-const potWait=inF=>inF?Lt`${Math.max(1,PCD_R-((S.fr||0)-(S.pcdR||0)))} р.`:Lt`${Math.max(1,Math.ceil((S.pcdT-Date.now())/1000))} с`;
+/* перерыв между зельями — только по времени, одинаковый для всех оружий (было 20 с или 3 раунда; в бою на карте раунды не считались). Замер 2026-12-15: 8/10/12 с почти равны, 20 с — заметно тяжелее */
+const PCD_S=10;
+const potReady=()=>!S.pcdT||Date.now()>=S.pcdT;
+const potWait=()=>Lt`${Math.max(1,Math.ceil((S.pcdT-Date.now())/1000))} с`;
+/* кольцо отсчёта на кнопке зелья: видно, когда можно пить, без лишних нажатий */
+function potRing(){const P=$('#pot');if(!P||!S)return;const w=inRaid()&&!potReady()&&(H_().potions||0)>0;P.classList.toggle('pcd',w);if(w)P.style.setProperty('--p',(100*(1-(S.pcdT-Date.now())/(PCD_S*1000))).toFixed(1)+'%')}
+setInterval(potRing,100);
 function drink(inFight){
   const h=H_();if(!h.potions)return false;
-  if(!potReady()){say(Lt`Зелье ещё не улеглось. Следующее — через ${potWait(inFight)}.`);return false}
+  if(!potReady()){say(Lt`Зелье ещё не улеглось. Следующее — через ${potWait()}.`);floatTxt(Lt`Зелье через ${potWait()}`,'#ffb0a8');return false}
   const mh=maxHp();if(h.hp>=mh&&!inFight){say(Lx('Ты и так полон сил.'));return false}
   const v=Math.round(mh*(has('alch')?.6:.4)*intK());h.potions--;if(S.rs)S.rs.pf=0;oqPot();S.pcdT=Date.now()+PCD_S*1000;S.pcdR=S.fr||0;h.hp=Math.min(mh,h.hp+v);
   if(!inFight)say(Lt`Ты выпил зелье: +${v} здоровья.`);hud();save();return v;

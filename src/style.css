@@ -201,6 +201,7 @@ h2 .h2i{color:#c9a24a;margin-right:8px;width:.9em;height:.9em;vertical-align:-.0
 .st > span .i{color:#c9a24a;margin-right:6px;width:1.15em;height:1.15em}
 button .i{margin-right:6px;vertical-align:-.22em}.skills button .i{display:block;margin:0 auto 2px;width:18px;height:18px}
 #raidBar button .i{color:#e6c06a}
+#pot{position:relative}#pot.pcd{opacity:.75}#pot.pcd::after{content:'';position:absolute;inset:-3px;border-radius:inherit;padding:3px;background:conic-gradient(#ffe29a var(--p,0%),rgba(255,226,154,.12) 0);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
 #bfs{display:inline-flex;gap:8px;margin-left:10px}.bf{color:#9fd0ff;font-weight:700;font-size:14px}.bf .i{color:#9fd0ff}
 .perkc{display:flex;gap:12px;align-items:center;width:100%;text-align:left;padding:10px 12px;margin:0 0 8px;background:#1d181d;border:1px solid var(--line);border-radius:14px;color:var(--ink);font:inherit;cursor:pointer}
 .perkc:hover,.perkc:focus-visible{border-color:var(--gold)}

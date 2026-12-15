@@ -1,7 +1,7 @@
 /* ---------- buffs & potions ---------- */
 const BUFF={spd:[30,Lx('Стремительность'),Lx('быстрее шаг, легче побег'),'wind'],mgt:[45,Lx('Ярость'),Lx('удары на 35% сильнее'),'burst']};
 const buff=k=>S&&S.bf&&S.bf[k]>Date.now();
-const POTS=[['potion',Lx('Зелье лечения'),Lx('лечит 40% здоровья; следующее — через 3 раунда боя или 20 с'),0],['ps',Lx('Зелье стремительности'),Lx('30 с: шаг в 1,5 раза быстрее, побег +15%'),1],['pm',Lx('Зелье ярости'),Lx('45 с: удары на 35% сильнее'),2]];
+const POTS=[['potion',Lx('Зелье лечения'),Lx('лечит 40% здоровья; следующее — через 10 с'),0],['ps',Lx('Зелье стремительности'),Lx('30 с: шаг в 1,5 раза быстрее, побег +15%'),1],['pm',Lx('Зелье ярости'),Lx('45 с: удары на 35% сильнее'),2]];
 const potCount=h=>(h.potions||0)+(h.ps||0)+(h.pm||0);
 function drinkElixir(k,inFight){const h=H_(),b=k==='ps'?'spd':'mgt';if(!h[k])return false;h[k]--;S.bf=S.bf||{};S.bf[b]=Math.max(Date.now(),S.bf[b]||0)+BUFF[b][0]*1000;
   const t=Lt`Ты выпил зелье: «${BUFF[b][1]}» на ${BUFF[b][0]} секунд — ${BUFF[b][2]}.`;if(!inFight)say(t);floatTxt(BUFF[b][1]+'!','#9fd0ff');hud();save();return t}
