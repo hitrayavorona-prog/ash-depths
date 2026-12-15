@@ -65,6 +65,9 @@ function epicName(it){if(Math.random()<.5){const ni=R(0,EN.length-1),ai=R(0,EA.l
 const PACES={now:{cdB:.95,cdP:1,wu:420,first:480,sus:700,dmg:1},calm:{cdB:1.6,cdP:1,wu:650,first:600,sus:1200,dmg:1.6},calmer:{cdB:2,cdP:1,wu:800,first:700,sus:1400,dmg:2}};
 let paceK=(()=>{try{return localStorage.getItem('ashdepths_pace')||'calm'}catch(e){return 'calm'}})();if(!PACES[paceK])paceK='calm';
 const PACE=()=>PACES[paceK];
+// колчан (решение автора 2026-12-15): в вылазку — не больше QUIVER стрел, лишние ждут дома; подобранные — тоже до предела.
+// Без предела лук ломал баланс (бот: 200 стрел — глубже всех, 2/3 врагов не успевают ударить); 80 — в цели. Кожевник позже — не больше 100.
+const QUIVER=80;
 const SLOTS=[['weapon','w',Lx('Оружие'),Lx('кулаки')],['shield','s',Lx('Щит'),Lx('нет')],['helmet','h',Lx('Шлем'),Lx('нет')],['armor','a',Lx('Доспех'),Lx('льняная рубаха')],['boots','b',Lx('Обувь'),Lx('босиком')]];
 const slotOf=t=>SLOTS.find(x=>x[1]===t)[0];
 // двуручные варианты оружия (it.th): меч, топор, булава

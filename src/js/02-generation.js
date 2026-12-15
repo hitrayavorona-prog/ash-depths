@@ -178,7 +178,7 @@ function startRaid(start=1){
   else if(o.food>0){o.food--;h.hp=maxHp()}else{hungry=true;h.hp=Math.ceil(maxHp()*(.5+.1*bl('hearth')))}
   h.potions=Math.min(potMax(),o.potions);o.potions-=h.potions;h.ps=Math.min(2,o.ps||0);o.ps=(o.ps||0)-h.ps;h.pm=Math.min(2,o.pm||0);o.pm=(o.pm||0)-h.pm;o.raids++;
   const fl=Math.min(2,o.oil||0);o.oil=(o.oil||0)-fl;
-  const pk=Math.min(5,o.picks||0);o.picks=(o.picks||0)-pk;S.picks=pk;S.arrows=o.arrows||0;o.arrows=0;h.chg=maxChg();delete h.mana; // стрелы берутся все; заряды посоха — полные
+  const pk=Math.min(5,o.picks||0);o.picks=(o.picks||0)-pk;S.picks=pk;S.arrows=Math.min(QUIVER,o.arrows||0);o.arrows=(o.arrows||0)-S.arrows;h.chg=maxChg();delete h.mana; // стрелы — до полного колчана (QUIVER), лишние остаются дома; заряды посоха — полные
   {const n=SLOTS.filter(([k])=>h[k]&&h[k].crk).length;if(n)setTimeout(()=>{if(inRaid())say(Lt`Снаряжение надломлено: ${n}`)},3600)}
   if(wKind()==='staff'&&!o.staffTip){o.staffTip=1;setTimeout(()=>{if(inRaid())say(Lx('Посох: нажми на врага в 3 клетках — заряд магии бьёт сквозь броню. Заряды видно наверху, новый набирается сам за несколько секунд. Вплотную посох бьёт слабо.'))},2500)}
   if(wKind()==='dagger'&&!o.dagTip){o.dagTip=1;setTimeout(()=>{if(inRaid())say(Lx('Кинжал: удары быстрые, но слабые, сила — от ловкости. Подкрадись к врагу незамеченным и ударь первым — удар «врасплох» в 2,5 раза сильнее. Во второй руке может быть ещё один кинжал.'))},2500)}

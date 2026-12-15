@@ -209,7 +209,7 @@ const BOT=([RAIDS,POL,WPN])=>{const GATES=!/nog/.test(POL);const TL=22,RAD=/dive
    const RES=pr('food')+pr('potion')*potMax()+pr('oil')*2+pr('picks')*2;
    for(let g=0;g<4;g++){const nb=nextB();if(!nb||!canPay(nb.c)||o.gold-nb.c.g<RES)break;const m=mats();MATK.forEach(k=>m[k]-=(nb.c.m[k]||0));o.gold-=nb.c.g;(o.bld=o.bld||{})[nb.k]=bl(nb.k)+1;(o.blog=o.blog||[]).push([nb.k,bl(nb.k),r+1])}
    if(WPN==='bow'&&+process_env_ARW)o.arrows=+process_env_ARW;
-   if(WPN==='bow')for(let j=0;j<8&&(o.arrows||0)<40;j++){if(o.gold<pr('arrows'))break;o.gold-=pr('arrows');st.buy+=pr('arrows');o.arrows=(o.arrows||0)+10}
+   if(WPN==='bow')for(let j=0;j<16&&(o.arrows||0)<(typeof QUIVER==='number'?QUIVER:40);j++){if(o.gold<pr('arrows'))break;o.gold-=pr('arrows');st.buy+=pr('arrows');o.arrows=(o.arrows||0)+10}
    if(o.food<1)buy('food',1);buy('potion',Math.max(0,potMax()-o.potions));buy('oil',Math.max(0,2-(o.oil||0)));buy('picks',Math.max(0,2-(o.picks||0)));
    const g0=o.gold;
    // ---- вылазка

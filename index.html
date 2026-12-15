@@ -570,6 +570,7 @@ Object.assign(TH_DICT,{"Надломленные вещи слабее на 30%.
 Object.assign(TH_DICT,{"Нож":"มีด","Стрелы кончились! Вплотную бьёшь ножом. Стрелы можно подобрать после боя или купить у торговца.":"ลูกธนูหมด! ระยะประชิดใช้มีดแทง เก็บลูกธนูหลังต่อสู้หรือซื้อจากพ่อค้าได้","Стрелы кончились — бей ножом вплотную. Нажми на врага ещё раз, чтобы подойти.":"ลูกธนูหมด — ใช้มีดแทงระยะประชิด แตะศัตรูอีกครั้งเพื่อเข้าไปใกล้"});
 Object.assign(TH_DICT,{"Враг вплотную — лучник бьёт ножом.":"ศัตรูประชิดตัว — นักธนูใช้มีดแทง"});
 Object.assign(TH_DICT,{"Найденное в вылазке пропало, даже надетое.":"ของที่พบในการบุกครั้งนี้หายไป แม้จะสวมอยู่ก็ตาม"});
+Object.assign(TH_DICT,{"Колчан полон":"ซองธนูเต็ม","для лука; в колчане 80 стрел, лишние ждут дома":"สำหรับธนู ซองธนูจุ 80 ดอก ที่เหลือเก็บไว้ที่บ้าน"});
 const Lx=s=>LANG==='th'&&typeof s==='string'&&TH_DICT[s]!=null?TH_DICT[s]:s;
 function Lt(q,...v){if(LANG==='th'){const k=q.map((s,i)=>i?'{'+(i-1)+'}'+s:s).join('');const r=TH_DICT[k];if(r!=null)return r.replace(/\{(\d+)\}/g,(m,i)=>v[+i])}let o=q[0];for(let i=0;i<v.length;i++)o+=v[i]+q[i+1];return o}
 </script>
@@ -642,6 +643,9 @@ function epicName(it){if(Math.random()<.5){const ni=R(0,EN.length-1),ai=R(0,EA.l
 const PACES={now:{cdB:.95,cdP:1,wu:420,first:480,sus:700,dmg:1},calm:{cdB:1.6,cdP:1,wu:650,first:600,sus:1200,dmg:1.6},calmer:{cdB:2,cdP:1,wu:800,first:700,sus:1400,dmg:2}};
 let paceK=(()=>{try{return localStorage.getItem('ashdepths_pace')||'calm'}catch(e){return 'calm'}})();if(!PACES[paceK])paceK='calm';
 const PACE=()=>PACES[paceK];
+// колчан (решение автора 2026-12-15): в вылазку — не больше QUIVER стрел, лишние ждут дома; подобранные — тоже до предела.
+// Без предела лук ломал баланс (бот: 200 стрел — глубже всех, 2/3 врагов не успевают ударить); 80 — в цели. Кожевник позже — не больше 100.
+const QUIVER=80;
 const SLOTS=[['weapon','w',Lx('Оружие'),Lx('кулаки')],['shield','s',Lx('Щит'),Lx('нет')],['helmet','h',Lx('Шлем'),Lx('нет')],['armor','a',Lx('Доспех'),Lx('льняная рубаха')],['boots','b',Lx('Обувь'),Lx('босиком')]];
 const slotOf=t=>SLOTS.find(x=>x[1]===t)[0];
 // двуручные варианты оружия (it.th): меч, топор, булава
@@ -967,7 +971,7 @@ function startRaid(start=1){
   else if(o.food>0){o.food--;h.hp=maxHp()}else{hungry=true;h.hp=Math.ceil(maxHp()*(.5+.1*bl('hearth')))}
   h.potions=Math.min(potMax(),o.potions);o.potions-=h.potions;h.ps=Math.min(2,o.ps||0);o.ps=(o.ps||0)-h.ps;h.pm=Math.min(2,o.pm||0);o.pm=(o.pm||0)-h.pm;o.raids++;
   const fl=Math.min(2,o.oil||0);o.oil=(o.oil||0)-fl;
-  const pk=Math.min(5,o.picks||0);o.picks=(o.picks||0)-pk;S.picks=pk;S.arrows=o.arrows||0;o.arrows=0;h.chg=maxChg();delete h.mana; // стрелы берутся все; заряды посоха — полные
+  const pk=Math.min(5,o.picks||0);o.picks=(o.picks||0)-pk;S.picks=pk;S.arrows=Math.min(QUIVER,o.arrows||0);o.arrows=(o.arrows||0)-S.arrows;h.chg=maxChg();delete h.mana; // стрелы — до полного колчана (QUIVER), лишние остаются дома; заряды посоха — полные
   {const n=SLOTS.filter(([k])=>h[k]&&h[k].crk).length;if(n)setTimeout(()=>{if(inRaid())say(Lt`Снаряжение надломлено: ${n}`)},3600)}
   if(wKind()==='staff'&&!o.staffTip){o.staffTip=1;setTimeout(()=>{if(inRaid())say(Lx('Посох: нажми на врага в 3 клетках — заряд магии бьёт сквозь броню. Заряды видно наверху, новый набирается сам за несколько секунд. Вплотную посох бьёт слабо.'))},2500)}
   if(wKind()==='dagger'&&!o.dagTip){o.dagTip=1;setTimeout(()=>{if(inRaid())say(Lx('Кинжал: удары быстрые, но слабые, сила — от ловкости. Подкрадись к врагу незамеченным и ударь первым — удар «врасплох» в 2,5 раза сильнее. Во второй руке может быть ещё один кинжал.'))},2500)}
@@ -1053,7 +1057,7 @@ function hud(){mfBtn();bagHud();
   $('#goldL').textContent=Lx('В рюкзаке');$('#gold').textContent=rd?S.bag.gold:0;$('.stats .g').hidden=!rd;const R=$('#res');R.hidden=rd;
   if(!rd){const o=S.home;R.innerHTML=[['coin',o.gold,Lx('золото'),'gd'],['food',o.food,Lx('еда')],['potion',o.potions,Lx('зелья')],['oil',o.oil||0,Lx('масло')],['key',o.picks||0,Lx('отмычки')]].map(([k,v,n,c])=>`<span class="${c||''}" title="${n}" aria-label="${n} ${v}">${I(k)}<b>${v}</b></span>`).join('')}
   $('#floor').textContent=rd?(S.surf?B.name:Lt`${B.short} · этаж ${S.floor}`):Lx('Убежище');$('#floor').style.color=rd&&!S.surf&&S.floor>pelenaReach()?'#ff8f80':''; // красноватый — за пределами Пелены
-  document.body.classList.toggle('infight',!$('#fight').hidden&&rd);if((!rd||!$('#fight').hidden)&&!$('#tip').hidden){$('#tip').hidden=true;clearTimeout(tipT)}fxBar();$('#foesW').hidden=!rd||!!S.surf;{const bw=rd&&wKind()==='bow';$('#arwW').hidden=!bw;if(bw){const a=$('#arw');a.textContent=S.arrows||0;a.style.color=S.arrows?'':'#ff5a4f'}}{const sw=rd&&wKind()==='staff';$('#mnW').hidden=!sw;if(sw)chgHud()}if(rd){const t=$('#foes');t.textContent=S.torch;t.style.color=S.torch<=0?'#ff5a4f':S.torch<=30?'#ffa04a':''}
+  document.body.classList.toggle('infight',!$('#fight').hidden&&rd);if((!rd||!$('#fight').hidden)&&!$('#tip').hidden){$('#tip').hidden=true;clearTimeout(tipT)}fxBar();$('#foesW').hidden=!rd||!!S.surf;{const bw=rd&&wKind()==='bow';$('#arwW').hidden=!bw;if(bw){const a=$('#arw');a.textContent=(S.arrows||0)+'/'+QUIVER;a.style.color=S.arrows?'':'#ff5a4f'}}{const sw=rd&&wKind()==='staff';$('#mnW').hidden=!sw;if(sw)chgHud()}if(rd){const t=$('#foes');t.textContent=S.torch;t.style.color=S.torch<=0?'#ff5a4f':S.torch<=30?'#ffa04a':''}
   $('#pot').innerHTML=I('potion')+Lx('Зелья ×')+potCount(h)+(!potReady()&&h.potions?` · ${potWait(false)}`:'');$('#pot').disabled=!potCount(h);if(rd)bfUi();$('#me').innerHTML=I('helm')+(h.pts?Lt`Герой +${h.pts}`:Lx('Герой'));
 }
 function save(){S.ts=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
@@ -1746,7 +1750,7 @@ function die(){
 }
 function showRaid(){$('#home').hidden=true;$('#view').hidden=false;$('#raidBar').hidden=false;resize()}
 function showHome(){tab='hub';$('#home').hidden=false;$('#view').hidden=true;$('#raidBar').hidden=true;renderHome();hud();drawCamp()}
-const SHOP=[['arrows',Lx('Стрелы ×10'),Lx('для лука; часть стрел подбираешь после победы'),6],['potion',Lx('Зелье лечения'),Lx('лечит 40% здоровья'),20],['food',Lx('Паёк еды'),Lx('нужен для сытой вылазки'),12],['oil',Lx('Фляга масла'),Lx('+20 к факелу, берётся до 2 на вылазку'),10],['picks',Lx('Отмычка'),Lx('для запертых сундуков, берётся до 5 на вылазку'),8],['ps',Lx('Зелье стремительности'),Lx('30 с: шаг в 1,5 раза быстрее, побег +15%. До 2 на вылазку'),30],['pm',Lx('Зелье ярости'),Lx('45 с: удары на 35% сильнее. До 2 на вылазку'),35]];
+const SHOP=[['arrows',Lx('Стрелы ×10'),Lx('для лука; в колчане 80 стрел, лишние ждут дома'),6],['potion',Lx('Зелье лечения'),Lx('лечит 40% здоровья'),20],['food',Lx('Паёк еды'),Lx('нужен для сытой вылазки'),12],['oil',Lx('Фляга масла'),Lx('+20 к факелу, берётся до 2 на вылазку'),10],['picks',Lx('Отмычка'),Lx('для запертых сундуков, берётся до 5 на вылазку'),8],['ps',Lx('Зелье стремительности'),Lx('30 с: шаг в 1,5 раза быстрее, побег +15%. До 2 на вылазку'),30],['pm',Lx('Зелье ярости'),Lx('45 с: удары на 35% сильнее. До 2 на вылазку'),35]];
 // цена припасов растёт вместе с золотом: × (множитель золота рекордного этажа ÷ множитель 1-го этажа)
 const shopP=p=>Math.round(p*GF(Math.max(1,(S&&S.home&&S.home.best)||1))/GF(1));
 const bl=k=>((S&&S.home&&S.home.bld)||{})[k]||0,potMax=()=>3+bl('pantry'),stashCap=()=>30+15*bl('store');
@@ -3474,7 +3478,7 @@ function mfTryTap(o){const now=performance.now(),left=mfNext-now;
   if(left<=MF_EARLY){mfBuf={o,perfect:left<=MF_PRE};return true}
   mfCombo=0;FX.push({k:'mcd',t0:now});return false}
 function mfWin(n){const o=S.obj[n];if(mfBuf&&mfBuf.o===o)mfBuf=null;
-  if(o&&o.m.arw){S.arrows=(S.arrows||0)+o.m.arw;floatTxt(Lx('Стрелы подобраны: ')+o.m.arw,'#e3d3a8');delete o.m.arw}
+  if(o&&o.m.arw){const g=Math.max(0,Math.min(o.m.arw,QUIVER-(S.arrows||0)));S.arrows=(S.arrows||0)+g;floatTxt(g?Lx('Стрелы подобраны: ')+g:Lx('Колчан полон'),'#e3d3a8');delete o.m.arw}
   S.chasers=CH().filter(c=>c.n!==n);S.ret=RT().filter(r=>r.n!==n);
   F={n,m:o.m,log:[],r:1,over:false,cd:S.cd||(S.cd={}),guard:false,bleed:null,queue:[]};
   win();const d=F&&F.done;if(d)d();hud();save()}
@@ -4154,10 +4158,10 @@ function arDraw(ox,oy,ts){const d=arMap();if(!d)return;const on=arOn(),u=Math.ma
         ctx.fillStyle=j%3===0?`rgba(255,130,60,${.9*(1-ph)})`:`rgba(200,192,184,${.85*(1-ph)})`;ctx.fillRect(fx,fy,u*1.5|0,u*1.5|0)}}}
   ctx.restore()}
 // ---------- Рывок Стража ----------
-// Ответ на «кружение»: если герой в 2–6 клетках и на виду, Страж раз в CHG_CD мс готовит рывок. Красная полоса показывает линию;
+// Ответ на «кружение»: если герой в 2–6 клетках и на виду, Страж раз в CHG_CD мс (9 с) готовит рывок. Красная полоса показывает линию;
 // время на реакцию — 1,2 с у первого Стража (5-й этаж), к 20-му этажу 0,8 с. Потом бросок по прямой: остался на линии — удар ×CHG_K;
 // ушёл в сторону (шагом или «Отскоком») — промах, Страж на CHG_MISS мс теряет равновесие: окно для выстрелов.
-const CHG_CD=6000,CHG_K=1.5,CHG_MISS=700,CHG_FIRST=4000; // первый рывок — не раньше 4 с после входа в круг (просьба автора: рывок сразу на входе неприятен)
+const CHG_CD=9000/* было 6000: посоху рывок отнимал 13% здоровья за бой (замер 2026-12-15) */,CHG_K=1.5,CHG_MISS=700,CHG_FIRST=4000; // первый рывок — не раньше 4 с после входа в круг (просьба автора: рывок сразу на входе неприятен)
 const chWind=()=>Math.round(1000*Math.max(.8,Math.min(1.2,1.2-((S.floor||5)-5)*.4/15)));
 // true — Страж занят рывком (замах или бросок), обычный удар в этот кадр не нужен
 function arCharge(n,o,now){const m=o.m;if(!arOn()||!isChasing(n))return false;

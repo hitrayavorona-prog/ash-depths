@@ -95,7 +95,7 @@ function mfTryTap(o){const now=performance.now(),left=mfNext-now;
   if(left<=MF_EARLY){mfBuf={o,perfect:left<=MF_PRE};return true}
   mfCombo=0;FX.push({k:'mcd',t0:now});return false}
 function mfWin(n){const o=S.obj[n];if(mfBuf&&mfBuf.o===o)mfBuf=null;
-  if(o&&o.m.arw){S.arrows=(S.arrows||0)+o.m.arw;floatTxt(Lx('Стрелы подобраны: ')+o.m.arw,'#e3d3a8');delete o.m.arw}
+  if(o&&o.m.arw){const g=Math.max(0,Math.min(o.m.arw,QUIVER-(S.arrows||0)));S.arrows=(S.arrows||0)+g;floatTxt(g?Lx('Стрелы подобраны: ')+g:Lx('Колчан полон'),'#e3d3a8');delete o.m.arw}
   S.chasers=CH().filter(c=>c.n!==n);S.ret=RT().filter(r=>r.n!==n);
   F={n,m:o.m,log:[],r:1,over:false,cd:S.cd||(S.cd={}),guard:false,bleed:null,queue:[]};
   win();const d=F&&F.done;if(d)d();hud();save()}

@@ -610,7 +610,7 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       out.kit=[o.stash.some(x=>x.type==='w'&&x.v===3&&x.th),o.arrows];
       wear(o.stash.splice(o.stash.findIndex(x=>x.v===3),1)[0],x=>o.stash.push(x));
       startRaid();S.dun='crypt';A.enterFloor(1);['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);out.take=[S.arrows,o.arrows];
-      out.hud=!document.getElementById('arwW').hidden&&document.getElementById('arw').textContent==='15';
+      out.hud=!document.getElementById('arwW').hidden&&document.getElementById('arw').textContent==='15/80';
       const room=()=>{for(let i=0;i<W*H;i++){S.t[i]=(i%W===0||i%W===W-1||i<W||i>=W*(H-1))?1:0;S.obj[i]=null;S.seen[i]=0}S.px=8;S.py=8;S.hx=8.5;S.hy=8.5;S.torch=100;S.chasers=[];S.ret=[]};
       const mon=(n,x)=>{S.obj[n]={k:'mon',m:Object.assign({id:'skel',name:'x',f:1,vs:1,hp:9999,max:9999,min:0,mx:0,def:0,xp:1,gold:1},x||{})};S.seen[n]=2;return S.obj[n]};
       const zz=t=>new Promise(f=>setTimeout(f,t)),R0=Math.random;Math.random=()=>.6;
@@ -1037,6 +1037,17 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       await zz(2500);document.getElementById('msg').textContent='';mfHit(S.obj[n],false);await zz(300);out.once=!/ножом/.test(document.getElementById('msg').textContent);return out});
     ok(r.hit&&r.arw&&r.near===.7,'лук вплотную: удар ножом 70%, стрела не тратится',JSON.stringify(r));
     ok(r.tip&&r.once,'нож лучника: подсказка один раз',JSON.stringify(r));await done(p,'нож лучника')}
+
+  // 30av. Колчан: в вылазку не больше 80 стрел, лишние ждут дома; подобранные — до предела; на экране «N/80»
+  {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const A=__ash,out={};const S=A.S(),h=S.hero,o=S.home,[W,H]=A.WH();const zz=t=>new Promise(f=>setTimeout(f,t));
+      o.arrows=150;h.weapon=A.makeItem('w',2,0);h.weapon.v=3;h.weapon.two=1;h.shield=null;startRaid();['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);
+      out.start=[S.arrows,o.arrows];hud();out.hud=document.getElementById('arw').textContent;
+      S.dun='crypt';A.enterFloor(3);['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);
+      const n=S.obj.findIndex(x=>x&&x.k==='mon');S.obj[n].m.arw=5;S.arrows=78;mfWin(n);out.cap=S.arrows;
+      const n2=S.obj.findIndex(x=>x&&x.k==='mon');if(n2>=0){S.obj[n2].m.arw=3;mfWin(n2);out.full=S.arrows}
+      return out});
+    ok(r.start[0]===80&&r.start[1]===70&&r.hud==='80/80','колчан: в вылазку 80 стрел из 150, 70 ждут дома, на экране 80/80',JSON.stringify(r));
+    ok(r.cap===80&&(r.full===undefined||r.full===80),'колчан: подобранные стрелы — не выше 80',JSON.stringify(r));await done(p,'колчан')}
 
   // 30ar. Арена Стража: снаружи круга Стража не достать; вошёл — стена пепла, Страж идёт следом; прорыв наружу — ¼ здоровья (не до смерти), Страж залечивается
   {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const A=__ash,out={};newRun();const S=A.S(),h=S.hero,o=S.home,[W,H]=A.WH();o.mf=1;
