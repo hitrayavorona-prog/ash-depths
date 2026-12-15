@@ -127,6 +127,7 @@ button.main{background:linear-gradient(#c8312b,#8f1f1a);border-color:#e2483f;fon
 .card p{margin:0 0 14px;color:var(--dim)}
 .btns{display:flex;gap:10px;flex-wrap:wrap}
 .btns button{flex:1}
+#dK{position:sticky;bottom:-14px;margin:0 -14px -14px;padding:10px 14px 14px;background:var(--panel);box-shadow:0 -12px 12px -4px var(--panel)} /* кнопки окна всегда видны внизу, листать не нужно */
 .duel{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:end;margin-bottom:12px}
 .side{text-align:center}
 .side canvas{width:96px;height:96px;display:block;margin:0 auto 4px;background:radial-gradient(circle at 50% 60%,#2e2833,#141116 70%);border-radius:50%;border:1px solid var(--line)}

@@ -138,6 +138,7 @@ button.main{background:linear-gradient(#c8312b,#8f1f1a);border-color:#e2483f;fon
 .card p{margin:0 0 14px;color:var(--dim)}
 .btns{display:flex;gap:10px;flex-wrap:wrap}
 .btns button{flex:1}
+#dK{position:sticky;bottom:-14px;margin:0 -14px -14px;padding:10px 14px 14px;background:var(--panel);box-shadow:0 -12px 12px -4px var(--panel)} /* кнопки окна всегда видны внизу, листать не нужно */
 .duel{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:end;margin-bottom:12px}
 .side{text-align:center}
 .side canvas{width:96px;height:96px;display:block;margin:0 auto 4px;background:radial-gradient(circle at 50% 60%,#2e2833,#141116 70%);border-radius:50%;border:1px solid var(--line)}
@@ -2372,7 +2373,7 @@ function sheet(){
   <div class="slots">${SLOTS.map(([k,t,n])=>h[k]?`<button data-it="h:${k}"><canvas class="ic" width="104" height="104" data-ic="h:${k}" style="border-color:${RAR[h[k].r||0].c}"></canvas>${n}</button>`:`<button disabled><span class="ic slot0">${I({weapon:'sword',shield:'shield',helmet:'helm',armor:'armor',boots:'boot'}[k])}</span>${n}</button>`).join('')}</div>
   ${bag.length?Lt`<p class="ctl">В рюкзаке — нажми, чтобы рассмотреть или надеть:</p><div class="slots">${bag.map((it,i)=>`<button data-it="b:${i}"><canvas class="ic" width="104" height="104" data-ic="b:${i}" style="border-color:${RAR[it.r||0].c}"></canvas>${better(it,h[slotOf(it.type)])?'<span class="up">▲</span>':''}</button>`).join('')}</div>`:''}${ptsBox(h)}${STATS.map(([k,n,d])=>Lt`<div class="st"><span>${I(k==='vit'?'heart':k)}<b style="font-size:16px;color:var(--ink)">${n}</b> · ${d}</span><b>${h[k]}${RB(k)?`<span style="color:#9fe0a0;font-size:13px"> +${RB(k)}</span>`:''}</b><button data-st="${k}" aria-label="Повысить: ${n}"${h.pts?' class="can"':' disabled'}>+</button></div>`).join('')}
   <dl class="sheet"><dt>Уровень</dt><dd>${h.lvl} (опыт ${h.xp} / ${need(h.lvl)})</dd><dt>Здоровье</dt><dd>${h.hp} / ${maxHp()}</dd><dt>Урон</dt><dd>${atkMin()}–${atkMax()}</dd><dt>Крит / уклонение</dt><dd>${Math.round(crit()*100)}% / ${Math.round(dodge()*100)}%</dd><dt>Броня</dt><dd>${armorPts()} (−${Math.round(red(armorPts())*100)}% урона)</dd>${blk()?Lt`<dt>Блок щитом</dt><dd>${blk()}% (−50% урона)</dd>`:''}${gsum('flee')?Lt`<dt>Побег</dt><dd>+${gsum('flee')}%</dd>`:''}${setsActive()}<dt>Приёмы</dt><dd>${SKILLS.filter(k=>h.lvl>=k.lvl).map(k=>k.name).join(', ')||Lx('пока нет')}</dd><dt>Побеждено</dt><dd>${h.kills}</dd>${inRaid()?Lt`<dt>Рюкзак</dt><dd>${bagTxt()}</dd><dt>Отмычки</dt><dd>${S.picks||0}</dd>`:''}</dl>${activeFx()}`;
-  dialog(Lx('Герой'),body(),[[Lx('Закрыть')],...(h.perkPts?[[Lx('Талант'),perkDialog]]:[]),[Lx('Новая игра'),()=>dialog(Lx('Начать с нуля?'),Lx('<p>Герой, убежище и склад будут стёрты.</p>'),[[Lx('Да, с нуля'),newRun],[Lx('Отмена')]])]]);
+  dialog(Lx('Герой'),body(),[[Lx('Закрыть')],...(h.perkPts?[[Lx('Талант'),perkDialog]]:[])]); // «Новая игра» — на титульном экране и в убежище, здесь лишняя (комментарий автора 2026-12-15)
   $('#dB').onclick=e=>{const it=e.target.closest('[data-it]');if(it)return itemCard(it.dataset.it,sheet);const b=e.target.closest('[data-st]');if(!b||!h.pts)return;const old=maxHp();h[b.dataset.st]++;h.pts--;h.hp+=maxHp()-old;$('#dB').innerHTML=body();drawDlg();hud();save()};
   drawDlg();
 }
