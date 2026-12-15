@@ -47,7 +47,7 @@ const BOT=([RAIDS,POL,WPN])=>{const GATES=!/nog/.test(POL);const TL=22,RAD=/dive
  const FL=[];
  const fightW=(n,ex,pre)=>{const s=S,h=HR(),o=s.obj[n],m=o.m,wk=wKind(),mh=()=>A.maxHp(),cdT=(h._cd=h._cd||{}),pn=performance.now(),t0=T,hp0=h.hp;st.fights++;
    const boss=!!m.boss,heavy=(STAND[m.id]||0)>=.5,v0=HSPD*Math.max(.3,spd(m))*.85;
-   let chW=0,chNext=boss&&typeof CHG_FIRST==='number'?CHG_FIRST/1000:0,arw0=S.arrows,tripE=0,HC=0,stunE=0,slowE=0,sundE=0,pinE=0,drN=0,drE=0,guardE=0,wallE=0,amb=wk==='dagger'&&!boss&&!pre&&(AMBR?(senseR(m)-1)/HSPD<PACE().sus/1000:Math.random()<.5),bl=null,win=false,hmin=h.hp,exDead=false,crowd=0;
+   let dCh=0,dSw=0,mhB=mh(),bossC=(dead,fin)=>{if(boss)(st.bossC=st.bossC||[]).push([dead,dCh/mhB,dSw/mhB,fin,wk==='bow'?S.arrows<=0:wk==='staff'?h.chg<1:false,s.floor])},chW=0,chNext=boss&&typeof CHG_FIRST==='number'?CHG_FIRST/1000:0,arw0=S.arrows,tripE=0,HC=0,stunE=0,slowE=0,sundE=0,pinE=0,drN=0,drE=0,guardE=0,wallE=0,amb=wk==='dagger'&&!boss&&!pre&&(AMBR?(senseR(m)-1)/HSPD<PACE().sus/1000:Math.random()<.5),bl=null,win=false,hmin=h.hp,exDead=false,crowd=0;
    if(wk==='dagger'&&!boss&&!pre){st.ambN=(st.ambN||0)+1;if(amb)st.amb=(st.amb||0)+1}
    // толпа (CROWD=1): враги в радиусе чутья и на виду замечают героя (пауза «?»), добегают со своей скоростью и бьют сами по себе — как в игре
    if(!ex){ex=[];if(CROWD){const d=bfs(s.t,s.py*W+s.px);for(let i=0;i<W*H;i++){if(i===n)continue;const q=s.obj[i];if(!q||q.k!=='mon'||q.m.boss||q.m.dummy||q.m.hp<=0)continue;
@@ -112,17 +112,17 @@ const BOT=([RAIDS,POL,WPN])=>{const GATES=!/nog/.test(POL);const TL=22,RAD=/dive
    // удар врага по герою. 'dead' — герой погиб
    const swing=()=>{tm=slowE>T?slowStretch(monCd(m)*1000,(slowE-T)*1000)/1000:monCd(m);if(m.hp<=0)return;
      if(wallE>T)return;if(wk==='sword'&&rdy('parry')){use('parry');hit(2,{tk:1});return}
-     const z=dmgHero(m,guardE>T);if(!z.dodge){h.hp-=z.d;taken++;hmin=Math.min(hmin,h.hp)}
-     if(h.hp<=0){FL.push([s.floor,T-t0,1,1,m.id,HC,m.max,taken,spd(m),0,ex.filter(x=>x.hit).length,st.i]);if(boss)(st.bossLog=st.bossLog||[]).push([s.floor,arw0,S.arrows,1]);A.fight(n);h.hp=0;die();A.F().done();return 'dead'}};
+     const z=dmgHero(m,guardE>T);if(!z.dodge){h.hp-=z.d;dSw+=z.d;taken++;hmin=Math.min(hmin,h.hp)}
+     if(h.hp<=0){bossC(1,'удар');FL.push([s.floor,T-t0,1,1,m.id,HC,m.max,taken,spd(m),0,ex.filter(x=>x.hit).length,st.i]);if(boss)(st.bossLog=st.bossLog||[]).push([s.floor,arw0,S.arrows,1]);A.fight(n);h.hp=0;die();A.F().done();return 'dead'}};
    if(pre){if(wk==='bow'||wk==='staff'){dist=Math.min(dist,1+Math.max(0,pre.wait)*v0);tm=dist<=1?Math.max(.05,pre.tm):99}else{if(pre.wait>0)adv(pre.wait);dist=1;tm=Math.max(.05,pre.next-T)}}
-   const exDie=()=>{FL.push([s.floor,T-t0,1,1,m.id,HC,m.max,taken,spd(m),0,ex.filter(x=>x.hit).length,st.i]);A.fight(n);h.hp=0;die();A.F().done();return false};
+   const exDie=()=>{bossC(1,'толпа');FL.push([s.floor,T-t0,1,1,m.id,HC,m.max,taken,spd(m),0,ex.filter(x=>x.hit).length,st.i]);A.fight(n);h.hp=0;die();A.F().done();return false};
    // рывок Стража (если он есть в игре): герой в 2+ клетках — замах chWind(), бросок; бот уворачивается с вероятностью CHDG (по умолчанию 0,6)
    const CHG=boss&&typeof CHG_K!=='undefined',CHDG=+(process_env_CHDG||.6);
    const chStart=()=>{if(CHG&&!chW&&T>=chNext&&dist>=2&&stunE<=T)chW=T+chWind()/1000*(slowE>T?1.5:1)};
    const chEnd=()=>{if(!chW||T<chW)return false;chW=0;chNext=T+CHG_CD/1000;st.chN=(st.chN||0)+1;
      if(Math.random()<CHDG){st.chMiss=(st.chMiss||0)+1;stunE=Math.max(stunE,T+CHG_MISS/1000);dist=1;tm=CHG_MISS/1000+firstAt();return false}
-     dist=1;m._k=CHG_K;const z=dmgHero(m,guardE>T);delete m._k;if(!z.dodge){h.hp-=z.d;taken++;hmin=Math.min(hmin,h.hp)}tm=monCd(m);
-     if(h.hp<=0){FL.push([s.floor,T-t0,1,1,m.id,HC,m.max,taken,spd(m),0,ex.filter(x=>x.hit).length,st.i]);if(boss)(st.bossLog=st.bossLog||[]).push([s.floor,arw0,S.arrows,1]);A.fight(n);h.hp=0;die();A.F().done();return 'dead'}return false};
+     dist=1;m._k=CHG_K;const z=dmgHero(m,guardE>T);delete m._k;if(!z.dodge){h.hp-=z.d;dCh+=z.d;taken++;hmin=Math.min(hmin,h.hp)}tm=monCd(m);
+     if(h.hp<=0){bossC(1,'рывок');FL.push([s.floor,T-t0,1,1,m.id,HC,m.max,taken,spd(m),0,ex.filter(x=>x.hit).length,st.i]);if(boss)(st.bossLog=st.bossLog||[]).push([s.floor,arw0,S.arrows,1]);A.fight(n);h.hp=0;die();A.F().done();return 'dead'}return false};
    for(let g=0;g<3000;g++){if(exDead)return exDie();
      if(h.hp<mh()*.35&&h.potions>0&&(T-lastPot>=20||g>=3)){s.pcdT=0;drink(true);lastPot=T;st.pot++}
      // щит: оборона и стена — без затрат хода
@@ -143,7 +143,7 @@ const BOT=([RAIDS,POL,WPN])=>{const GATES=!/nog/.test(POL);const TL=22,RAD=/dive
        const r=heroTurn();if(m.hp<=0){win=true;break}th=r==='free'?0:heroCd();if(dist>1)continue}
      else{adv(tm);th-=tm;if(m.hp<=0){win=true;break}if(swing()==='dead')return false;if(m.hp<=0){win=true;break}}}
    if(exDead)return exDie();
-   FL.push([s.floor,T-t0,Math.max(0,(hp0-h.hp)/mh()),0,m.id,HC,m.max,taken,spd(m),Math.max(0,hmin)/mh(),ex.filter(x=>x.hit).length,st.i]);if(boss)(st.bossLog=st.bossLog||[]).push([s.floor,arw0,S.arrows,0]);mfWin(n);spend();
+   FL.push([s.floor,T-t0,Math.max(0,(hp0-h.hp)/mh()),0,m.id,HC,m.max,taken,spd(m),Math.max(0,hmin)/mh(),ex.filter(x=>x.hit).length,st.i]);if(boss)(st.bossLog=st.bossLog||[]).push([s.floor,arw0,S.arrows,0]);bossC(0,'');mfWin(n);spend();
    const rest=ex.filter(x=>x.m.hp>0&&s.obj[x.n]&&s.obj[x.n].m===x.m).sort((a,b)=>a.next-b.next);if(!rest.length)return true;
    const nx=rest.shift();return fightW(nx.n,rest,{wait:nx.arr-T,next:nx.next,tm:nx.next-T})};
  const horror=()=>{const s=S,d=bfs(s.t,s.py*W+s.px);let c=-1;for(let i=0;i<W*H;i++)if(d[i]>=1&&!s.obj[i]){c=i;break}if(c<0)return true;
