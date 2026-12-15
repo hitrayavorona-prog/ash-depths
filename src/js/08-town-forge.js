@@ -61,6 +61,7 @@ const UPK=['atk','arm','hp','blk','flee'];
 const mats=()=>{const o=S.home;if(!o.mat)o.mat={scale:0,moon:0,soul:0,heart:0};return o.mat};
 const matTxt=m=>MATK.filter(k=>m[k]).map(k=>`<span style="color:${MATN[k][1]}">${MATN[k][0]} ×${m[k]}</span>`).join(', ');
 const upCap=it=>UPCAP[it.r||0];
+const powUp=it=>{const c=JSON.parse(JSON.stringify(it));c.up=(c.up||0)+1;applyUp(c);return pow(c)}; // мощь после улучшения (на копии)
 const upCost=it=>UPC[(it.up||0)+1]||null,upF=c=>Math.max(0,c.f-.05*bl('forge'));
 const canPay=c=>{const m=mats();return S.home.gold>=c.g&&MATK.every(k=>(m[k]||0)>=(c.m[k]||0))};
 function applyUp(it){if(!it.b0){it.b0={};UPK.forEach(k=>{if(it[k])it.b0[k]=it[k]})}const u=it.up||0;

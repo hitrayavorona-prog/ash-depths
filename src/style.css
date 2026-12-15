@@ -377,3 +377,7 @@ canvas.ic[data-ic]{cursor:pointer}
 
 /* надломленная вещь: пунктирная рамка (цвет редкости остаётся) */
 canvas.ic.crk{border-style:dashed}
+/* мощь вещи: число в углу значка и в строках */
+.pwb{position:absolute;left:3px;bottom:2px;font-style:normal;font-size:11px;font-weight:700;line-height:1;color:#f3e6c8;text-shadow:0 0 3px #000,0 0 2px #000;pointer-events:none}
+.slots button{position:relative}.slots button .pwb{bottom:auto;top:44px;left:6px}
+.pwt{color:#f3d27a;font-weight:700}

@@ -1251,6 +1251,18 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     ok(r.rep[0]===200&&r.rep[2]===0&&r.rep[1]>=12&&r.rep[1]<=50,'трофей Стража: повторные победы — редкая, эпическая примерно в 15% случаев',JSON.stringify(r));
     ok(r.el>=.3&&r.el<=.5,'трофей элиты: вещь падает примерно в 40% случаев',JSON.stringify(r));await done(p,'трофеи')}
 
+  // 30bq. Мощь вещи: число на вещах склада и надетых, в карточке — мощь и разница с надетым, в кузнице — «мощь N → M»
+  {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const A=__ash,S=A.S(),o=S.home,h=S.hero,out={};const zz=t=>new Promise(f=>setTimeout(f,t));
+      o.stash.length=0;const w1=A.makeItem('w',1,0,0,1);w1.atk=4;wear(w1,x=>o.stash.push(x));const w2=A.makeItem('w',3,0,0,3);w2.atk=10;delete w2.two;o.stash.push(w2);
+      renderHome();document.querySelector('[data-tab=gear]').click();await zz(100);
+      out.grid=[...document.querySelectorAll('.sgrid .sc .pwb')].map(x=>x.textContent);out.worn=[...document.querySelectorAll('.pslot .pwb')].map(x=>x.textContent);
+      itemCard('s:0');out.card=document.querySelector('#dB').textContent.replace(/\s+/g,' ');document.querySelector('#dlg').hidden=true;
+      o.mat={scale:9,moon:0,soul:0,heart:0};document.querySelector('[data-tab=hub]').click();await zz(50);document.querySelector('[data-tab=smith]').click();await zz(100);
+      out.smith=[...document.querySelectorAll('.pwt')].map(x=>x.textContent);return out});
+    ok(r.grid[0]==='30'&&r.worn.includes('12'),'мощь: на складе и на надетом — число (урон ×3)',JSON.stringify(r));
+    ok(/Мощь\s*30\s*\(\+18\)/.test(r.card),'мощь: в карточке — мощь и разница с надетым (+18)',JSON.stringify(r));
+    ok(r.smith.some(x=>/^мощь 12 → 1[3-9]$/.test(x))&&r.smith.some(x=>/^мощь 30 → 3[1-9]$/.test(x)),'мощь: в кузнице — «мощь N → M» после улучшения',JSON.stringify(r));await done(p,'мощь вещи')}
+
   // 30av. Колчан: в вылазку не больше 80 стрел, лишние ждут дома; подобранные — до предела; на экране «N/80»
   {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const A=__ash,out={};const S=A.S(),h=S.hero,o=S.home,[W,H]=A.WH();const zz=t=>new Promise(f=>setTimeout(f,t));
       o.arrows=150;h.weapon=A.makeItem('w',2,0);h.weapon.v=3;h.weapon.two=1;h.shield=null;startRaid();['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);

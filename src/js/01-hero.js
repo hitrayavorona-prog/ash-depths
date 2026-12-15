@@ -57,7 +57,12 @@ const itemName=(it,bare)=>`<span style="color:${setOf(it)?SETS[it.sf].c:RAR[it.r
 const itemTxt=(it,c=x=>Math.round(x*crkK(it)))=>[it.crk?Lx('надломлено: −30%'):'',it.r>=2?baseName(it).toLowerCase():'',it.r?RAR[it.r].n:'',it.atk?Lt`урон +${c(it.atk)}`:'',it.arm?Lt`броня ${c(it.arm)}`:'',it.hp?Lt`здоровье +${c(it.hp)}`:'',it.blk?Lt`блок ${c(it.blk)}%`:'',it.flee?Lt`побег +${c(it.flee)}%`:''].filter(Boolean).join(' · ');
 // двуручное оружие (it.th) занимает обе руки: со щитом не носится. Сравнение учитывает, что придётся снять вторую руку
 const isTH=it=>!!(it&&it.type==='w'&&it.th);
-const better=(a,b)=>{const h=H_();let s=b?score(b):0;if(isTH(a)&&h.shield)s+=score(h.shield);if(a.type==='s'&&isTH(h.weapon))s+=score(h.weapon);if(a.type==='w'&&!isDag(a)&&isDag(h.shield))s+=score(h.shield);return s===0||score(a)>s};
+// мощь вещи — одно число «насколько вещь сильна» (замечание владельца 2026-12-15: непонятно, что носить и что улучшать)
+const pow=it=>it?Math.round(score(it)):0;
+// с чем сравнивать вещь a: надетое в её слоте (двуручное — вместе со щитом, щит при двуручном — вместе с оружием)
+const cmpBase=(a,b)=>{const h=H_();let s=b?score(b):0;if(isTH(a)&&h.shield)s+=score(h.shield);if(a.type==='s'&&isTH(h.weapon))s+=score(h.weapon);if(a.type==='w'&&!isDag(a)&&isDag(h.shield))s+=score(h.shield);return s};
+const better=(a,b)=>{const s=cmpBase(a,b);return s===0||score(a)>s};
+const powB=it=>`<i class="pwb">${pow(it)}</i>`;
 // какие слоты придётся освободить, чтобы надеть вещь (свой слот и, если мешает, вторую руку)
 // side='shield' — кинжал в левую руку (только если в правой тоже кинжал); оружие не-кинжал выгоняет кинжал из левой руки
 function handOff(it,side){const h=H_(),sl=side||slotOf(it.type),L=[];if(h[sl])L.push(sl);if(isTH(it)&&h.shield)L.push('shield');if(it.type==='s'&&isTH(h.weapon))L.push('weapon');
