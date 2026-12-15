@@ -246,7 +246,7 @@ const BOT=([RAIDS,POL,WPN])=>{const GATES=!/nog/.test(POL);const TL=process_env_
      if(!MATK.every(q=>(m[q]||0)>=(c.m[q]||0))||o.gold-g<RES)break;
      MATK.forEach(q=>m[q]-=(c.m[q]||0));o.gold-=g;st.upG=(st.upG||0)+g;st.upN=(st.upN||0)+1;if(Math.random()>=upF(c)){it.up=u+1;applyUp(it)}else st.upF=(st.upF||0)+1}}
    if(WPN==='bow'&&+process_env_ARW)o.arrows=+process_env_ARW;
-   if(WPN==='bow')for(let j=0;j<16&&(o.arrows||0)<(typeof QUIVER==='number'?QUIVER:40);j++){if(o.gold<pr('arrows'))break;o.gold-=pr('arrows');st.buy+=pr('arrows');o.arrows=(o.arrows||0)+10}
+   if(WPN==='bow')for(let j=0;j<16&&(o.arrows||0)<(typeof QUIVER==='number'?QUIVER:40);j++){if(o.gold<pr('arrows'))break;o.gold-=pr('arrows');st.buy+=pr('arrows');st.arwG=(st.arwG||0)+pr('arrows');o.arrows=(o.arrows||0)+10}
    if(o.food<1)buy('food',1);buy('potion',Math.max(0,potMax()-o.potions));buy('oil',Math.max(0,2-(o.oil||0)));buy('picks',Math.max(0,2-(o.picks||0)));
    const g0=o.gold;
    // сила героя перед вылазкой (разбор кривой трудности): уровень, главный навык, оружие, броня, здоровье, владение, рекорд
