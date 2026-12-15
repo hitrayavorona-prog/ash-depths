@@ -49,6 +49,7 @@ function start(data){
   if(s&&s.hero&&s.home){S=s;migrate(S.hero);
     if(S.home.picks===undefined)S.home.picks=3;
     if(S.home.gates){if(!S.home.bg){S.home.bg={};ORDER.forEach(b=>S.home.bg[b]=S.home.gates.slice())}delete S.home.gates}
+    if(!S.home.pf){S.home.pf={};const p=Math.min(PF_MAX,(S.home.best||0)-1);if(p>=2)ORDER.forEach(b=>S.home.pf[b]=p)} /* пройденные этажи: старым сохранениям засчитываем по рекорду, не глубже 4-го */
     {const h=S.hero,li=o=>{if(o&&o.k==='loot'&&o.L&&o.L.it)locItem(o.L.it)};SLOTS.forEach(([k])=>locItem(h[k]));S.home.stash.forEach(locItem);(S.home.mstock||[]).forEach(locItem);if(S.bag)S.bag.items.forEach(locItem);if(S.obj)S.obj.forEach(li);if(S.sv&&S.sv.obj)S.sv.obj.forEach(li)}
     if(inRaid()&&S.t&&S.surf)setDims(VW,VH);else setDims(DW,DH);
     {const h=S.hero;['weapon','armor'].forEach(k=>migItem(h[k]));SLOTS.forEach(([k])=>renItem(h[k]));S.home.stash.forEach(renItem);if(S.bag)S.bag.items.forEach(renItem);SLOTS.forEach(([k])=>{if(h[k]===undefined)h[k]=null});if(!h.perks){h.perks=[];h.perkPts=Math.floor(h.lvl/3)}if(!h.mast)h.mast={};S.home.stash.forEach(migItem);if(S.bag)S.bag.items.forEach(migItem)}

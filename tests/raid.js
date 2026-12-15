@@ -1137,6 +1137,23 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     ok(r.y.join('|')==='{"scale":1}|{"moon":1}|{"soul":1}|{"heart":1}'&&r.n==='{}','надлом при разборке: один материал по редкости или ничего, заточка не возвращается',JSON.stringify(r));
     ok(r.ask,'надлом при разборке: перед разборкой — вопрос с пометкой',JSON.stringify(r));await done(p,'разборка надлома')}
 
+  // 30bg. Пройденные этажи 1–4: спустился с этажа — с него можно начать в этом подземелье (у входа, без лишней еды); глубже 4-го не сохраняется; после первого Стража — предупреждение; старым сохранениям — по рекорду
+  {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const A=__ash,out={};const S=A.S(),o=S.home;startRaid();['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);
+      S.dun='crypt';A.enterFloor(1);out.p1=JSON.stringify(o.pf||{});A.enterFloor(2);A.enterFloor(3);A.enterFloor(4);out.p4=(o.pf||{}).crypt;A.enterFloor(5);A.enterFloor(6);out.p6=(o.pf||{}).crypt;out.cave=(o.pf||{}).cave;
+      o.pf.crypt=3;const n=S.obj.findIndex(x=>!x);S.obj[n]={k:'den',b:'crypt'};const f0=o.food;denMenu(n);const bs=[...document.querySelectorAll('#dK button')];out.btn=bs.map(b=>b.textContent).join('|');
+      const bt=bs.find(b=>b.textContent.includes('Пройденный'));if(bt)bt.click();out.after=[S.floor,S.dun,o.food===f0];document.getElementById('dlg').hidden=true;
+      o.pf.cave=0;S.obj[n]={k:'den',b:'cave'};denMenu(n);out.noBtn=![...document.querySelectorAll('#dK button')].some(b=>b.textContent.includes('Пройденный'));document.getElementById('dlg').hidden=true;
+      S.dun='swamp';A.enterFloor(5);['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);const bi=S.obj.findIndex(x=>x&&x.k==='mon'&&x.m.boss);out.boss=bi>=0;if(bi>=0){mfWin(bi);await new Promise(f=>setTimeout(f,200))}
+      out.warn=document.body.innerHTML.includes('не сохраняются');out.gates=JSON.stringify(S.home.bg);
+      return out});
+    ok(r.p1==='{}'&&r.p4===3&&r.p6===4&&r.cave===undefined,'пройденные этажи: спуск с 3-го на 4-й — пройден 3-й; не глубже 4-го; у каждого подземелья свой',JSON.stringify(r));
+    ok(/Пройденный · 3-й этаж/.test(r.btn)&&r.after[0]===3&&r.after[1]==='crypt'&&r.after[2]&&r.noBtn,'пройденные этажи: у входа «Пройденный · 3-й этаж», старт с 3-го без лишней еды',JSON.stringify(r));
+    ok(r.boss&&r.warn,'пройденные этажи: после первого Стража — предупреждение, что дальше не сохраняются',JSON.stringify(r));await done(p,'пройденные этажи')}
+  {const p=await fresh({mf:1});const r=await p.evaluate(()=>{const S=__ash.S();S.home.best=7;delete S.home.pf;save();return 1});await p.reload();await p.waitForTimeout(300);
+    const q=await p.evaluate(()=>JSON.stringify(__ash.S().home.pf));ok(q==='{"crypt":4,"cave":4,"swamp":4,"forge":4}','пройденные этажи: старое сохранение с рекордом 7 — пройден 4-й во всех подземельях',q);
+    await p.evaluate(()=>{const S=__ash.S();S.home.best=3;delete S.home.pf;save()});await p.reload();await p.waitForTimeout(300);
+    const q2=await p.evaluate(()=>JSON.stringify(__ash.S().home.pf));ok(q2==='{"crypt":2,"cave":2,"swamp":2,"forge":2}','пройденные этажи: рекорд 3 — пройден 2-й',q2);await done(p,'пройденные этажи: старые сохранения')}
+
   // 30av. Колчан: в вылазку не больше 80 стрел, лишние ждут дома; подобранные — до предела; на экране «N/80»
   {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const A=__ash,out={};const S=A.S(),h=S.hero,o=S.home,[W,H]=A.WH();const zz=t=>new Promise(f=>setTimeout(f,t));
       o.arrows=150;h.weapon=A.makeItem('w',2,0);h.weapon.v=3;h.weapon.two=1;h.shield=null;startRaid();['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);

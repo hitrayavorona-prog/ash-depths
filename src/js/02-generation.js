@@ -85,7 +85,7 @@ const LOCKS=[{n:Lx('Простой замок'),pins:2,zone:.27,sweep:1150},{n:L
 const ORDER=['crypt','cave','swamp','forge'];
 const biomeFor=f=>S.dun||ORDER[((S.b0||0)+Math.floor((f-1)/3))%4];
 function enterFloor(f,needOut){
-  setDims(DW,DH);S.surf=0;S.maxF=Math.max(S.maxF||0,f);oqDeep(f);const nb=biomeFor(f),changed=nb!==S.biome;S.biome=nb;setBiome(nb);
+  setDims(DW,DH);S.surf=0;S.maxF=Math.max(S.maxF||0,f);oqDeep(f);pfMark(f);const nb=biomeFor(f),changed=nb!==S.biome;S.biome=nb;setBiome(nb);
   const m=gen(f,needOut);Object.assign(S,m,{floor:f,chasers:[],ret:[],arena:0,arOk:0}); /* стена пепла и ответ «Войти» — только на своём этаже */
   reveal(S.px,S.py);ax=S.px;ay=S.py;snap=true;
   const mt=[S.mood==='lair'?Lx('Здесь логово: врагов больше, среди них чаще элита — зато больше золота.'):S.mood==='calm'?Lx('Здесь непривычно тихо: врагов мало, сундуков больше.'):'',S.deepN?Lx('Чуется что-то чужое — на этаж забрёл пришелец из глубин. Смотри на метки врагов.'):''].filter(Boolean).join(' ');
@@ -115,15 +115,19 @@ function genSurf1(){
   return{ok,t,dec,fog:2,sealed:false,mood:0,deepN:0,seen:new Array(W*H).fill(0),obj,px:sx,py:sy,hx:sx+.5,hy:sy+.5,ex:-1,ey:-1,ox:-1,oy:-1,floor:0,surf:1,biome:'meadow',dun:null,chasers:[],ret:[]};
 }
 function enterSurf(){Object.assign(S,genSurf());setBiome('meadow');reveal(S.px,S.py);ax=S.px;ay=S.py;snap=true}
+/* пройденные этажи 1–4 (решение владельца 2026-12-15): спустился с этажа — он пройден, с него можно начать следующую вылазку в этом подземелье. Глубже — только врата за Стражем */
+const PF_MAX=4;
+function pfMark(f){if(!S.dun||f<2||!S.home)return;const P=S.home.pf=S.home.pf||{};P[S.dun]=Math.max(P[S.dun]||0,Math.min(PF_MAX,f-1))}
+const pfOf=b=>{const p=((S.home.pf||{})[b])||0;return p>=2?p:0};
 const gatesOf=b=>{const o=S.home;return((o.bg&&o.bg[b])||[]).slice().sort((a,c)=>a-c)};
 function denMenu(n){const o=S.obj[n],b=BIOMES[o.b],hm=S.home,g=gatesOf(o.b);
   if(o.sealed)return dialog(b.name,Lx('<p>Серая Пелена затянула вход, как только ты вышел. До конца вылазки сюда не попасть — ищи в долине другой вход.</p><p>Долина каждый раз другая: в следующую вылазку вход в это подземелье появится уже в новом месте.</p>'),[[Lx('Понятно'),()=>{}]]);
-  const opts=[[Lx('Спуститься · 1-й этаж'),()=>enterDen(n,1)]];
+  const pf=pfOf(o.b),opts=[[Lx('Спуститься · 1-й этаж'),()=>enterDen(n,1)]];if(pf)opts.push([Lt`Пройденный · ${pf}-й этаж`,()=>enterDen(n,pf)]);
   for(const f of g){const c=gateCost(f);opts.push([Lt`Врата · ${f}-й этаж · ${c} еды`,()=>{if(hm.food<c)return;hm.food-=c;enterDen(n,f)},hm.food<c])}
   opts.push([Lx('Отойти'),()=>say(Lx('Вход никуда не денется: его видно по свету.'))]);
-  dialog(b.name,Lt`<p>${b.text}</p><p>Подземелье уходит вниз этаж за этажом: чем глубже, тем опаснее и богаче. На каждом 5-м этаже — Страж глубин.</p>${g.length?Lt`<p>Открыты врата: ${g.map(f=>f+Lx('-й')).join(', ')} этаж. Еда на врата берётся из запасов убежища (там ${hm.food}).</p>`:Lx('<p>Победи Стража глубин — и откроются врата, чтобы в следующий раз начать глубже.</p>')}`,opts)}
+  dialog(b.name,Lt`<p>${b.text}</p><p>Подземелье уходит вниз этаж за этажом: чем глубже, тем опаснее и богаче. На каждом 5-м этаже — Страж глубин.</p><p>${pf?Lt`Первые этажи до Стража сохраняются: ты прошёл ${pf}-й — можно начать с него, без лишней еды.`:Lx('Первые этажи до Стража сохраняются: пройди этаж — и в следующий раз сможешь начать с него.')}</p>${g.length?Lt`<p>Открыты врата: ${g.map(f=>f+Lx('-й')).join(', ')} этаж. Еда на врата берётся из запасов убежища (там ${hm.food}).</p>`:Lx('<p>Победи Стража глубин — и откроются врата, чтобы в следующий раз начать глубже.</p>')}`,opts)}
 function enterDen(n,f){const b=S.obj[n].b,sv={n};['t','dec','seen','obj'].forEach(k=>sv[k]=S[k]);S.sv=sv;S.dun=b;S.chasers=[];S.ret=[];
-  enterFloor(f,f>1);save();hud();loading(Lt`${B.name} · этаж ${f}`,{k:'down'});say(f>1?Lt`Врата глубин: ${B.name}, этаж ${f}.`:`${B.name}. ${B.text}`)}
+  enterFloor(f,f>1);save();hud();loading(Lt`${B.name} · этаж ${f}`,{k:'down'});say(f>1&&f<=PF_MAX?Lt`${B.name}, этаж ${f}: знакомая дорога.`:f>1?Lt`Врата глубин: ${B.name}, этаж ${f}.`:`${B.name}. ${B.text}`)}
 function backToSurf(){const sv=S.sv;if(!sv)return extract();setDims(VW,VH);
   Object.assign(S,{t:sv.t,dec:sv.dec,seen:sv.seen,obj:sv.obj,fog:2,sealed:false,mood:0,deepN:0,ex:-1,ey:-1,ox:-1,oy:-1,floor:0,surf:1,biome:'meadow',dun:null,chasers:[],ret:[]});delete S.sv;
   const dn=S.obj[sv.n];if(dn&&dn.k==='den')dn.sealed=1;

@@ -578,6 +578,7 @@ Object.assign(TH_DICT,{'Удар посохом отбросил врага — 
 Object.assign(TH_DICT,{"Зелий полно: {0}/{1}":"ยาเต็มแล้ว: {0}/{1}","носить до {0} зелий — и в вылазку, и найденных":"พกยาได้สูงสุด {0} ขวด ทั้งตอนออกสำรวจและที่เก็บได้","Больше зелий не унести. Выпей своё — и найденное можно будет подобрать: оно останется лежать здесь. Предел растёт с Кладовой в лагере.":"พกยาเพิ่มไม่ได้แล้ว ดื่มขวดของเจ้าก่อน แล้วค่อยเก็บขวดที่เจอ มันจะวางอยู่ตรงนี้ ขีดจำกัดเพิ่มขึ้นได้ด้วยห้องเก็บเสบียงในค่าย"});
 Object.assign(TH_DICT,{"Зелье через {0}":"ยาขวดต่อไปใน {0}","лечит 40% здоровья; следующее — через 10 с":"ฟื้นพลังชีวิต 40% ขวดต่อไปดื่มได้หลัง 10 วิ"});
 Object.assign(TH_DICT,{"Вещь надломлена: с шансом 50% уцелеет один материал, иначе — ничего. Починить её можно у кузнеца.":"ไอเทมร้าวแล้ว: มีโอกาส 50% ที่วัสดุหนึ่งชิ้นจะรอด ไม่เช่นนั้นจะไม่ได้อะไรเลย ซ่อมได้ที่ช่างตีเหล็ก","Ничего не уцелело":"ไม่มีอะไรเหลือรอด"});
+Object.assign(TH_DICT,{"Пройденный · {0}-й этаж": "ชั้นที่ผ่านแล้ว · ชั้น {0}", "Первые этажи до Стража сохраняются: ты прошёл {0}-й — можно начать с него, без лишней еды.": "ชั้นแรก ๆ ก่อนถึงผู้พิทักษ์จะถูกบันทึกไว้: เจ้าผ่านชั้น {0} แล้ว — เริ่มจากชั้นนั้นได้ โดยไม่ต้องใช้อาหารเพิ่ม", "Первые этажи до Стража сохраняются: пройди этаж — и в следующий раз сможешь начать с него.": "ชั้นแรก ๆ ก่อนถึงผู้พิทักษ์จะถูกบันทึกไว้: ผ่านชั้นใดแล้ว ครั้งหน้าก็เริ่มจากชั้นนั้นได้", "<p>{0}</p><p>Подземелье уходит вниз этаж за этажом: чем глубже, тем опаснее и богаче. На каждом 5-м этаже — Страж глубин.</p><p>{1}</p>{2}": "<p>{0}</p><p>คุกใต้ดินดิ่งลึกลงไปทีละชั้น ยิ่งลึกยิ่งอันตราย และยิ่งร่ำรวย ทุกชั้นที่ 5 มีผู้พิทักษ์ห้วงลึกเฝ้าอยู่</p><p>{1}</p>{2}", "{0}, этаж {1}: знакомая дорога.": "{0} ชั้น {1}: เส้นทางที่คุ้นเคย", " Дальше пройденные этажи не сохраняются: глубже начать можно только с врат — они за каждым Стражем, раз в 5 этажей.": " ลึกกว่านี้ชั้นที่ผ่านแล้วจะไม่ถูกบันทึก: จะเริ่มลึกกว่านี้ได้ก็ต่อเมื่อผ่านประตู — ซึ่งอยู่หลังผู้พิทักษ์ทุกตัว ทุก 5 ชั้น"});
 const Lx=s=>LANG==='th'&&typeof s==='string'&&TH_DICT[s]!=null?TH_DICT[s]:s;
 function Lt(q,...v){if(LANG==='th'){const k=q.map((s,i)=>i?'{'+(i-1)+'}'+s:s).join('');const r=TH_DICT[k];if(r!=null)return r.replace(/\{(\d+)\}/g,(m,i)=>v[+i])}let o=q[0];for(let i=0;i<v.length;i++)o+=v[i]+q[i+1];return o}
 </script>
@@ -885,7 +886,7 @@ const LOCKS=[{n:Lx('Простой замок'),pins:2,zone:.27,sweep:1150},{n:L
 const ORDER=['crypt','cave','swamp','forge'];
 const biomeFor=f=>S.dun||ORDER[((S.b0||0)+Math.floor((f-1)/3))%4];
 function enterFloor(f,needOut){
-  setDims(DW,DH);S.surf=0;S.maxF=Math.max(S.maxF||0,f);oqDeep(f);const nb=biomeFor(f),changed=nb!==S.biome;S.biome=nb;setBiome(nb);
+  setDims(DW,DH);S.surf=0;S.maxF=Math.max(S.maxF||0,f);oqDeep(f);pfMark(f);const nb=biomeFor(f),changed=nb!==S.biome;S.biome=nb;setBiome(nb);
   const m=gen(f,needOut);Object.assign(S,m,{floor:f,chasers:[],ret:[],arena:0,arOk:0}); /* стена пепла и ответ «Войти» — только на своём этаже */
   reveal(S.px,S.py);ax=S.px;ay=S.py;snap=true;
   const mt=[S.mood==='lair'?Lx('Здесь логово: врагов больше, среди них чаще элита — зато больше золота.'):S.mood==='calm'?Lx('Здесь непривычно тихо: врагов мало, сундуков больше.'):'',S.deepN?Lx('Чуется что-то чужое — на этаж забрёл пришелец из глубин. Смотри на метки врагов.'):''].filter(Boolean).join(' ');
@@ -915,15 +916,19 @@ function genSurf1(){
   return{ok,t,dec,fog:2,sealed:false,mood:0,deepN:0,seen:new Array(W*H).fill(0),obj,px:sx,py:sy,hx:sx+.5,hy:sy+.5,ex:-1,ey:-1,ox:-1,oy:-1,floor:0,surf:1,biome:'meadow',dun:null,chasers:[],ret:[]};
 }
 function enterSurf(){Object.assign(S,genSurf());setBiome('meadow');reveal(S.px,S.py);ax=S.px;ay=S.py;snap=true}
+/* пройденные этажи 1–4 (решение владельца 2026-12-15): спустился с этажа — он пройден, с него можно начать следующую вылазку в этом подземелье. Глубже — только врата за Стражем */
+const PF_MAX=4;
+function pfMark(f){if(!S.dun||f<2||!S.home)return;const P=S.home.pf=S.home.pf||{};P[S.dun]=Math.max(P[S.dun]||0,Math.min(PF_MAX,f-1))}
+const pfOf=b=>{const p=((S.home.pf||{})[b])||0;return p>=2?p:0};
 const gatesOf=b=>{const o=S.home;return((o.bg&&o.bg[b])||[]).slice().sort((a,c)=>a-c)};
 function denMenu(n){const o=S.obj[n],b=BIOMES[o.b],hm=S.home,g=gatesOf(o.b);
   if(o.sealed)return dialog(b.name,Lx('<p>Серая Пелена затянула вход, как только ты вышел. До конца вылазки сюда не попасть — ищи в долине другой вход.</p><p>Долина каждый раз другая: в следующую вылазку вход в это подземелье появится уже в новом месте.</p>'),[[Lx('Понятно'),()=>{}]]);
-  const opts=[[Lx('Спуститься · 1-й этаж'),()=>enterDen(n,1)]];
+  const pf=pfOf(o.b),opts=[[Lx('Спуститься · 1-й этаж'),()=>enterDen(n,1)]];if(pf)opts.push([Lt`Пройденный · ${pf}-й этаж`,()=>enterDen(n,pf)]);
   for(const f of g){const c=gateCost(f);opts.push([Lt`Врата · ${f}-й этаж · ${c} еды`,()=>{if(hm.food<c)return;hm.food-=c;enterDen(n,f)},hm.food<c])}
   opts.push([Lx('Отойти'),()=>say(Lx('Вход никуда не денется: его видно по свету.'))]);
-  dialog(b.name,Lt`<p>${b.text}</p><p>Подземелье уходит вниз этаж за этажом: чем глубже, тем опаснее и богаче. На каждом 5-м этаже — Страж глубин.</p>${g.length?Lt`<p>Открыты врата: ${g.map(f=>f+Lx('-й')).join(', ')} этаж. Еда на врата берётся из запасов убежища (там ${hm.food}).</p>`:Lx('<p>Победи Стража глубин — и откроются врата, чтобы в следующий раз начать глубже.</p>')}`,opts)}
+  dialog(b.name,Lt`<p>${b.text}</p><p>Подземелье уходит вниз этаж за этажом: чем глубже, тем опаснее и богаче. На каждом 5-м этаже — Страж глубин.</p><p>${pf?Lt`Первые этажи до Стража сохраняются: ты прошёл ${pf}-й — можно начать с него, без лишней еды.`:Lx('Первые этажи до Стража сохраняются: пройди этаж — и в следующий раз сможешь начать с него.')}</p>${g.length?Lt`<p>Открыты врата: ${g.map(f=>f+Lx('-й')).join(', ')} этаж. Еда на врата берётся из запасов убежища (там ${hm.food}).</p>`:Lx('<p>Победи Стража глубин — и откроются врата, чтобы в следующий раз начать глубже.</p>')}`,opts)}
 function enterDen(n,f){const b=S.obj[n].b,sv={n};['t','dec','seen','obj'].forEach(k=>sv[k]=S[k]);S.sv=sv;S.dun=b;S.chasers=[];S.ret=[];
-  enterFloor(f,f>1);save();hud();loading(Lt`${B.name} · этаж ${f}`,{k:'down'});say(f>1?Lt`Врата глубин: ${B.name}, этаж ${f}.`:`${B.name}. ${B.text}`)}
+  enterFloor(f,f>1);save();hud();loading(Lt`${B.name} · этаж ${f}`,{k:'down'});say(f>1&&f<=PF_MAX?Lt`${B.name}, этаж ${f}: знакомая дорога.`:f>1?Lt`Врата глубин: ${B.name}, этаж ${f}.`:`${B.name}. ${B.text}`)}
 function backToSurf(){const sv=S.sv;if(!sv)return extract();setDims(VW,VH);
   Object.assign(S,{t:sv.t,dec:sv.dec,seen:sv.seen,obj:sv.obj,fog:2,sealed:false,mood:0,deepN:0,ex:-1,ey:-1,ox:-1,oy:-1,floor:0,surf:1,biome:'meadow',dun:null,chasers:[],ret:[]});delete S.sv;
   const dn=S.obj[sv.n];if(dn&&dn.k==='den')dn.sealed=1;
@@ -1707,7 +1712,7 @@ function win(){
   let mup='';{const X=h.mx||(h.mx={}),g=mxGainOf(m,triv),gain=k=>{const l0=mLvl(k);X[k]=(X[k]||0)+g*mxCatch(k);const l1=mLvl(k);if(l1>l0)mup+=mxUpTxt(k,l0,l1)};const wk=wKind();if(g){if(wk)gain(wk);if(hasShield())gain('shield')}if(mup&&MF())setTimeout(()=>say(mup.trim()),0)}
   DEATHQ.push({n:F.n,id:m.id,v:monV(m),deep:m.deep,boss:m.boss});S.obj[F.n]=null;
   const q=F.queue.filter(n=>S.obj[n]&&S.obj[n].k==='mon');
-  oqKill(m,triv);let drop='',chestDrop=false;if(m.boss){S.sealed=false;const o=S.home,gf=S.floor+1,bk=S.dun||S.biome;o.bg=o.bg||{};const GL=o.bg[bk]=o.bg[bk]||[];if(!GL.includes(gf)){GL.push(gf);drop+=Lt` Открыты врата: у входа в это подземелье теперь можно сразу спуститься на ${gf}-й этаж!`}drop=Lx(' Печать с лестницы снята!')+drop+Lx(' Трофей: ')+dropG(S.floor>=10&&Math.random()<.15?3:2,F.n)}else if(m.elite)drop=Lx(' Трофей: ')+dropG(S.floor>=3&&Math.random()<.1?2:1,F.n);if(m.deep)drop+=Lx(' Трофей пришельца из глубин: ')+dropG(Math.random()<.12?2:1,F.n);
+  oqKill(m,triv);let drop='',chestDrop=false;if(m.boss){S.sealed=false;const o=S.home,gf=S.floor+1,bk=S.dun||S.biome;o.bg=o.bg||{};const GL=o.bg[bk]=o.bg[bk]||[];if(!GL.includes(gf)){GL.push(gf);drop+=Lt` Открыты врата: у входа в это подземелье теперь можно сразу спуститься на ${gf}-й этаж!`;if(gf===PF_MAX+2)drop+=Lx(' Дальше пройденные этажи не сохраняются: глубже начать можно только с врат — они за каждым Стражем, раз в 5 этажей.')}drop=Lx(' Печать с лестницы снята!')+drop+Lx(' Трофей: ')+dropG(S.floor>=10&&Math.random()<.15?3:2,F.n)}else if(m.elite)drop=Lx(' Трофей: ')+dropG(S.floor>=3&&Math.random()<.1?2:1,F.n);if(m.deep)drop+=Lx(' Трофей пришельца из глубин: ')+dropG(Math.random()<.12?2:1,F.n);
   if(m.legend)drop+=Lx(' Трофей легенды: ')+dropG(Math.random()<.25?3:2,F.n);
   {const K=S.home.kc||(S.home.kc={});K[m.id]=(K[m.id]||0)+1}
   if(m.boss||m.legend){(S.bag.heads=S.bag.heads||[]).push({id:m.id,lg:m.legend||0,f:S.floor,bio:S.dun||S.biome,r:F.r,hp:Math.min(100,Math.max(1,Math.round(h.hp/maxHp()*100))),ts:Date.now()});drop+=Lx(' Голова врага теперь в рюкзаке. Донеси её до убежища — и она займёт место в Зале трофеев.')}
@@ -4403,6 +4408,7 @@ function start(data){
   if(s&&s.hero&&s.home){S=s;migrate(S.hero);
     if(S.home.picks===undefined)S.home.picks=3;
     if(S.home.gates){if(!S.home.bg){S.home.bg={};ORDER.forEach(b=>S.home.bg[b]=S.home.gates.slice())}delete S.home.gates}
+    if(!S.home.pf){S.home.pf={};const p=Math.min(PF_MAX,(S.home.best||0)-1);if(p>=2)ORDER.forEach(b=>S.home.pf[b]=p)} /* пройденные этажи: старым сохранениям засчитываем по рекорду, не глубже 4-го */
     {const h=S.hero,li=o=>{if(o&&o.k==='loot'&&o.L&&o.L.it)locItem(o.L.it)};SLOTS.forEach(([k])=>locItem(h[k]));S.home.stash.forEach(locItem);(S.home.mstock||[]).forEach(locItem);if(S.bag)S.bag.items.forEach(locItem);if(S.obj)S.obj.forEach(li);if(S.sv&&S.sv.obj)S.sv.obj.forEach(li)}
     if(inRaid()&&S.t&&S.surf)setDims(VW,VH);else setDims(DW,DH);
     {const h=S.hero;['weapon','armor'].forEach(k=>migItem(h[k]));SLOTS.forEach(([k])=>renItem(h[k]));S.home.stash.forEach(renItem);if(S.bag)S.bag.items.forEach(renItem);SLOTS.forEach(([k])=>{if(h[k]===undefined)h[k]=null});if(!h.perks){h.perks=[];h.perkPts=Math.floor(h.lvl/3)}if(!h.mast)h.mast={};S.home.stash.forEach(migItem);if(S.bag)S.bag.items.forEach(migItem)}
