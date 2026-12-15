@@ -291,14 +291,20 @@ function M_gob(G,v){const g=G(50,50),s=v.s||0,bk=v.el===2?1:0,cl=['c','C'][s%2];
   // крючковатый нос и пасть с клыками
   g.l(25,16,25,19,'F',2);g.p(26,20,'F');g.p(24,20,'F');
   g.r(20,21,11,3,'k');for(let x=20;x<31;x+=2)g.p(x,21,'W');g.p(21,23,'W');g.p(29,23,'W'); // широкая пасть: частые зубы и клыки снизу
+  if(pxA(v.t)>0){const a=pxA(v.t);g.p(23,28,'o');g.p(24,29,'o');g.p(27,33,'o');if(a>1){g.p(18,16,'o');g.p(33,18,'o');g.p(21,42,'o')}if(a>2){g.p(29,29,'o');g.p(12,12,'o');g.p(38,12,'o')}} // пепельный круг: тлеющие трещины в коже
   return g}
-var GOB_SKIN=[['#36441e','#56692e','#7a9042'],['#33402c','#4f6046','#708468'],['#55564c','#828274','#aaaa9a'],['#131410','#282a22','#404238']];
-function GOB_PAL(v){const e=eyeOf(v),f=GOB_SKIN[v.t];
-  return{f,F:f[0],e:e[1],E:e[0],W:'#e8dccb',w:'#b8a888',k:'#1d1519',R:'#c8261e',h:PX_TIER[v.t],r:'#8a4a2a',c:['#3a2a20','#54402e','#6e563e'],C:['#4a3a22','#6a5432','#8a7044'],n:['#9a9080','#e8e0cc','#fff8e8'],y:['#9a7224','#d9a83e','#f3d27a'],q:'#9ae8ff'}}
+// кожа по зонам (каждые 5 этажей): болотная, серо-зелёная, охристая, холодная сизая, пепельная, чёрно-зелёная
+var GOB_SKIN=[['#36441e','#56692e','#7a9042'],['#33402c','#4f6046','#708468'],['#54481c','#7a6a2e','#a08e44'],['#2a3e3e','#3e5a5a','#5a7c78'],['#55564c','#828274','#aaaa9a'],['#131410','#282a22','#404238']];
+function GOB_PAL(v){const e=eyeOf(v),z=pxZ(v.t),a=pxA(v.t),f=pxAsh(GOB_SKIN[z],a);
+  return{f,F:f[0],o:['#ff6a1a','#ffb050','#ffe0a0'][Math.min(2,a-1)]||'#ff6a1a',e:e[1],E:e[0],W:'#e8dccb',w:'#b8a888',k:'#1d1519',R:'#c8261e',h:PX_TIER[v.t],r:'#8a4a2a',c:['#3a2a20','#54402e','#6e563e'],C:['#4a3a22','#6a5432','#8a7044'],n:['#9a9080','#e8e0cc','#fff8e8'],y:['#9a7224','#d9a83e','#f3d27a'],q:'#9ae8ff'}}
 const PXMON={gob:[M_gob,GOB_PAL],skel:[M_skel,SKEL_PAL],bat:[M_bat,BAT_PAL],spider:[M_spider,SPIDER_PAL],ghoul:[M_ghoul,GHOUL_PAL],shade:[M_shade,SHADE_PAL],dknight:[M_dknight,DKNIGHT_PAL],golem:[M_golem,GOLEM_PAL],horror:[M_horror,HORROR_PAL],mimic:[M_mimic,MIMIC_PAL],boss:[M_boss,BOSS_PAL]},pxMonC={},PXFUR={gob:1,bat:1,spider:1,ghoul:1,shade:1,golem:1,horror:1};
 // облик конкретного монстра: ступень глубины (металл), косметика по зерну, элита (рога + цвет глаз), легенда (корона), пришелец (фиолетовые глаза)
 const pxTier=f=>f<=3?0:f<=6?1:f<=9?2:3;
-function monV(m){if(!m||!PXMON[skOf(m)])return 0;return[pxTier(m.f||S.floor||1),m.vs||0,m.elite?AFX.findIndex(a=>a[0]===m.elite):-1,m.legend?1:0,m.deep?1:0].join('.')}
+/* существа кланов (решение владельца 2026-12-15): облик по зонам — 6 ступеней по 5 этажей (1–5 … 26–30), после 30-го — пепельные круги:
+   те же зоны заново, но темнее и с тлеющими трещинами (круг 1 — 31–60, 2 — 61–90, 3 — дальше). t = зона + 10 × круг */
+const pxZT=f=>{f=Math.max(1,f||1);return Math.floor(((f-1)%30)/5)+10*Math.min(3,Math.floor((f-1)/30))},pxZ=t=>t%10,pxA=t=>Math.floor(t/10);
+function pxAsh(ramp,a){if(!a)return ramp;const k=[1,.78,.62,.5][a];return ramp.map(c=>pxDim(c,k))}
+function monV(m){if(!m||!PXMON[skOf(m)])return 0;return[m.sk?pxZT(m.f||S.floor||1):pxTier(m.f||S.floor||1),m.vs||0,m.elite?AFX.findIndex(a=>a[0]===m.elite):-1,m.legend?1:0,m.deep?1:0].join('.')}
 function pxMonGrid(id,vs){const key=id+'|'+vs;if(pxMonC[key])return pxMonC[key];const q=String(vs||'0.0.-1.0.0').split('.').map(Number),v={t:q[0]||0,s:q[1]||0,el:q[2]===undefined?-1:q[2],lg:q[3]||0,dp:q[4]||0};
   const[f,palF]=PXMON[id],pal=palF(v),g=f(pxGrid,v),ramps={};for(const k in pal)if(Array.isArray(pal[k]))ramps[k]=pal[k];
   pxShade(g,ramps);for(let j=0;j<g.a.length;j++){const x=g.a[j];if(x&&pal[x]!==undefined)g.a[j]=Array.isArray(pal[x])?pal[x][1]:pal[x]}pxOut(g);return pxMonC[key]=g}

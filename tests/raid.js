@@ -1203,6 +1203,15 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       const c=document.createElement('canvas');c.width=c.height=100;portrait(c,'gob',monV(a));const d=c.getContext('2d').getImageData(0,0,100,100).data;let n=0;for(let i=3;i<d.length;i+=4)if(d[i])n++;out.drawn=n>500;return out});
     ok(r.crypt[0]==='Гоблин-трупоед'&&r.crypt[1]==='gob'&&r.crypt[2]==='bat'&&r.cave[0]==='Кровавая мышь'&&!r.cave[1]&&r.same&&r.drawn,'кланы: в крипте мышь стала гоблином-трупоедом (рисунок есть), числа роли те же; в пещерах — прежняя мышь',JSON.stringify(r));await done(p,'кланы')}
 
+  // 30bl. Зоны облика: каждые 5 этажей своя кожа (6 зон до 30-го), дальше пепельные круги (те же зоны темнее, тлеющие трещины); у прочих врагов — прежние ступени
+  {const p=await fresh({mf:1});const r=await p.evaluate(()=>{const A=__ash,S=A.S(),out={};startRaid();const bat=A.MON().find(x=>x.id==='bat');S.dun='crypt';
+      const g=f=>{const m=mkMon(bat,f);m.f=f;return m};out.zt=[1,5,6,10,26,30,31,36,61,91,200].map(f=>+monV(g(f)).split('.')[0]);
+      out.v=[monV(g(3)).split('.')[0],monV(g(8)).split('.')[0],monV(g(40)).split('.')[0]];
+      out.s1=monSigns(g(3));out.s40=monSigns(g(40));S.dun='cave';out.cave=monV(g(8)).split('.')[0]===monV(g(9)).split('.')[0]&&monV(g(8)).split('.')[0]!==monV(g(1)).split('.')[0];
+      const c=document.createElement('canvas');c.width=c.height=100;portrait(c,'gob',monV(g(95)));const d=c.getContext('2d').getImageData(0,0,100,100).data;let n=0;for(let i=3;i<d.length;i+=4)if(d[i])n++;out.drawn=n>500;return out});
+    ok(JSON.stringify(r.zt)==='[0,0,1,1,5,5,10,11,20,30,33]'&&r.v.join()==='0,1,11'&&r.cave&&r.drawn,'зоны: 6 зон по 5 этажей, после 30-го — пепельные круги (до 3-го); гоблин берёт зону, рисунок есть',JSON.stringify(r));
+    ok(r.s1.includes('болотная кожа')&&!r.s1.includes('тлеющие')&&r.s40.includes('тлеющие трещины'),'зоны: в описании врага — кожа зоны, в пепельном круге — тлеющие трещины',JSON.stringify(r));await done(p,'зоны')}
+
   // 30av. Колчан: в вылазку не больше 80 стрел, лишние ждут дома; подобранные — до предела; на экране «N/80»
   {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const A=__ash,out={};const S=A.S(),h=S.hero,o=S.home,[W,H]=A.WH();const zz=t=>new Promise(f=>setTimeout(f,t));
       o.arrows=150;h.weapon=A.makeItem('w',2,0);h.weapon.v=3;h.weapon.two=1;h.shield=null;startRaid();['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);
