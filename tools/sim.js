@@ -213,11 +213,13 @@ const BOT=([RAIDS,POL,WPN])=>{const GATES=!/nog/.test(POL);const TL=22,RAD=/dive
    (o.orders||[]).forEach((q,i)=>{});for(let i=(o.orders||[]).length-1;i>=0;i--)if(o.orders[i].done){const g0=o.gold;ordClaim(i);st.ordG+=o.gold-g0}
    const pr=k=>shopP(SHOP.find(x=>x[0]===k)[3]),buy=(k,n)=>{for(let j=0;j<n;j++){if(o.gold<pr(k))return;o.gold-=pr(k);st.buy+=pr(k);if(k==='potion')o.potions++;else o[k]=(o[k]||0)+1}};
    const RES=pr('food')+pr('potion')*potMax()+pr('oil')*2+pr('picks')*2;
-   for(let g=0;g<4;g++){const nb=nextB();if(!nb||!canPay(nb.c)||o.gold-nb.c.g<RES)break;const m=mats();MATK.forEach(k=>m[k]-=(nb.c.m[k]||0));o.gold-=nb.c.g;(o.bld=o.bld||{})[nb.k]=bl(nb.k)+1;(o.blog=o.blog||[]).push([nb.k,bl(nb.k),r+1])}
+   for(let g=0;g<4;g++){const nb=nextB();if(!nb||!canPay(nb.c)||o.gold-nb.c.g<RES)break;const m=mats();MATK.forEach(k=>m[k]-=(nb.c.m[k]||0));o.gold-=nb.c.g;st.bldG=(st.bldG||0)+nb.c.g;(o.bld=o.bld||{})[nb.k]=bl(nb.k)+1;(o.blog=o.blog||[]).push([nb.k,bl(nb.k),r+1])}
    if(WPN==='bow'&&+process_env_ARW)o.arrows=+process_env_ARW;
    if(WPN==='bow')for(let j=0;j<16&&(o.arrows||0)<(typeof QUIVER==='number'?QUIVER:40);j++){if(o.gold<pr('arrows'))break;o.gold-=pr('arrows');st.buy+=pr('arrows');o.arrows=(o.arrows||0)+10}
    if(o.food<1)buy('food',1);buy('potion',Math.max(0,potMax()-o.potions));buy('oil',Math.max(0,2-(o.oil||0)));buy('picks',Math.max(0,2-(o.picks||0)));
    const g0=o.gold;
+   // сила героя перед вылазкой (разбор кривой трудности): уровень, главный навык, оружие, броня, здоровье, владение, рекорд
+   st.pw={lvl:h.lvl,st:stA(pStat()),wA:wAtk(),pw:power(),hp:maxHp(),arm:armorPts(),gHp:gsum('hp'),ml:wKind()?mLvl(wKind()):0,rec:o.best||0,g0:o.gold,rar:SLOTS.map(([k])=>h[k]?(h[k].r||0):-1)};
    // ---- вылазка
    const gl=((o.bg||{}).crypt||[]).filter(g=>GATES);const st0=gl.length?Math.max(...gl):1;if(st0>1&&o.food<gateCost(st0))buy('food',gateCost(st0)-o.food);const sf=st0>1&&o.food>=gateCost(st0)?st0:1;st.start=sf;
    const def0=o.defeats||0;   startRaid(sf);const s=S;s.dun='crypt';T=0;HR()._cd={};lastPot=-99;let f=sf,dead=false;
