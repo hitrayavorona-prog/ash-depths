@@ -3334,9 +3334,9 @@ function chaseMove(dt){
     if(c.w===undefined)c.w=.5;if(c.w>0){c.w-=dt;continue}
     const v=HSPD*spd(o.m)*.85*dt*(o.m.slowT>performance.now()?.5:1),x=c.n%W,y=(c.n/W)|0;let tx=x+.5,ty=y+.5;
     if(dmap[c.n]<=1){if(MF()){tx=x+.5;ty=y+.5}else{tx=S.hx;ty=S.hy}}
-    else if(Math.hypot(tx-c.fx,ty-c.fy)<.06){let best=-1,bd=dmap[c.n];
+    else if(Math.hypot(tx-c.fx,ty-c.fy)<.06){let best=-1,bd=dmap[c.n],be=1e9; // при равном пути — клетка ближе к герою по прямой (иначе вдоль стены враг бежал параллельно и не сближался)
       for(const[dx,dy]of D4){const X=x+dx,Y=y+dy;if(X<0||Y<0||X>=W||Y>=H)continue;const q=Y*W+X;
-        if(S.t[q]||dmap[q]<0||dmap[q]>=bd)continue;if(o.m.boss?arMap()&&!arIn(q):arOn()&&arIn(q)&&!arIn(c.n))continue;/* Страж не выходит из круга, чужие не входят */if(q!==P&&(S.obj[q]||(X===S.ex&&Y===S.ey)||(X===S.ox&&Y===S.oy)))continue;best=q;bd=dmap[q]}
+        const e=Math.hypot(X+.5-S.hx,Y+.5-S.hy);if(S.t[q]||dmap[q]<0||dmap[q]>bd||dmap[q]>=dmap[c.n]||(dmap[q]===bd&&e>=be))continue;if(o.m.boss?arMap()&&!arIn(q):arOn()&&arIn(q)&&!arIn(c.n))continue;/* Страж не выходит из круга, чужие не входят */if(q!==P&&(S.obj[q]||(X===S.ex&&Y===S.ey)||(X===S.ox&&Y===S.oy)))continue;best=q;bd=dmap[q];be=e}
       if(best===P){if(!MF()){tx=S.hx;ty=S.hy}}else if(best>=0){S.obj[best]=o;S.obj[c.n]=null;c.n=best;tx=best%W+.5;ty=((best/W)|0)+.5}}
     const dx=tx-c.fx,dy=ty-c.fy,l=Math.hypot(dx,dy);if(l>0){const k=Math.min(1,v/l);c.fx+=dx*k;c.fy+=dy*k}
     if(!MF()&&Math.hypot(S.hx-c.fx,S.hy-c.fy)<.75)caught.push(c.n)}

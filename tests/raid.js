@@ -1064,6 +1064,15 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     ok(r.vis&&r.closed&&r.none,'окна: крестик закрывает как «Закрыть», в подтверждении его нет',JSON.stringify(r));
     ok(r.hx&&!r.hero.includes('Новая игра'),'окно героя: крестик есть, «Новой игры» нет',JSON.stringify(r));await done(p,'крестик окон')}
 
+  // 30ay. Погоня вдоль стены: враг в 2 клетках не бежит параллельно герою, а сближается (при равном пути выбирает клетку ближе к герою)
+  {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const A=__ash,out={};const S=A.S(),[W,H]=A.WH();
+      startRaid();S.dun='crypt';A.enterFloor(3);['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);
+      for(let i=0;i<W*H;i++){S.t[i]=(i%W===0||i%W===W-1||i<W||i>=W*(H-1))?1:0;S.obj[i]=null;S.seen[i]=2}S.torch=100;S.ret=[];S.ex=S.ey=S.ox=S.oy=-5;
+      S.px=6;S.py=1;S.hx=6.5;S.hy=1.5; // герой у верхней стены, только что шагнул вправо
+      const n=3*W+5,m=mkMon(A.MON().find(x=>x.id==='skel'),3);S.obj[n]={k:'mon',m};S.chasers=[{n,t:0,w:0,fx:5.5,fy:3.5}];
+      chaseMove(.01);const c=S.chasers[0];out.to=[c.n%W,(c.n/W)|0];return out});
+    ok(r.to[0]===5&&r.to[1]===2,'погоня вдоль стены: враг шагает к герою, а не параллельно',JSON.stringify(r));await done(p,'погоня вдоль стены')}
+
   // 30av. Колчан: в вылазку не больше 80 стрел, лишние ждут дома; подобранные — до предела; на экране «N/80»
   {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const A=__ash,out={};const S=A.S(),h=S.hero,o=S.home,[W,H]=A.WH();const zz=t=>new Promise(f=>setTimeout(f,t));
       o.arrows=150;h.weapon=A.makeItem('w',2,0);h.weapon.v=3;h.weapon.two=1;h.shield=null;startRaid();['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);

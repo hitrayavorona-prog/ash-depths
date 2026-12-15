@@ -12,6 +12,7 @@
 //   В сводке — доля врагов, убитых без единого удара по герою (медленные / быстрые).
 //   Подстройка без пересборки: KD='формула' / KH='формула' — рост удара / здоровья врагов по этажу f (в игре сейчас: удар 1+.22*(f-1)+.15*max(0,f-10), здоровье 1+.3*(f-1)).
 //   STKB=6 — отбрасывание древком посоха (в игре с 2026-12-15 — STAFF_KB, по умолчанию берётся оттуда): «Удар посохом» отбрасывает врага на клетку (не Стража, не крепких), перезарядка 6 с. AURA=12 — проба: двое и больше вплотную — все подошедшие замедлены на 4 с, перезарядка 12 с. Без зарядов. Игру не меняют.
+//   FORGE=1 — бот улучшает надетые вещи в кузнице (как живой игрок) и разбирает добычу на нужные для этого материалы.
 //   PATCH='[["было","стало"]]' — проба любой правки игры без пересборки (только для бота).
 //   KMAXB=N — сколько раз за бой со Стражем стрелок может отойти (по умолчанию как KMAX).
 //   SAVEA=N — лучник бережёт N стрел для Стража: по обычным врагам не стреляет, если стрел N или меньше (бьёт ножом).
@@ -186,6 +187,7 @@ const BOT=([RAIDS,POL,WPN])=>{const GATES=!/nog/.test(POL);const TL=22,RAD=/dive
    for(let i=0;i<20;i++){for(let q=0;q<W*H;q++)if(S.obj[q]&&S.obj[q].k==='mon')S.obj[q]=null;const n=S.py*W+S.px+1;S.obj[n]={k:'mon',m:mkMon(A.MON().find(x=>x.id==='skel'),3)};Object.assign(h,{lvl:1,xp:0,pts:0,str:5,agi:5,vit:5,int:5,mx:{}});h.hp=A.maxHp();fightW(n)}
    return {FL,raids:[],blog:[],perks:[],stats:[],gear:[]}}
  for(let r=0;r<RAIDS;r++){
+   const FORGE=/1/.test(process_env_FORGE||'');
    const o=O(),h=HR();st={boss:0,start:1,xp0:HR().xp,steps:0,i:r+1,dark:0,hz:0,hr:0,pot:0,fights:0,foodF:0,eat:0,trapAv:0,trapDodge:0,trapHit:0,bagDrop:0,pickUsed:0,buy:0,sold:0,ordG:0,salv:0};
    // ---- дома: надеть лучшее, разобрать/продать, заказы, постройки, припасы
    if(!WPN){for(let i=o.stash.length-1;i>=0;i--){const it=o.stash[i],k=slotOf(it.type);if(!(it.type==='w'&&it.v>=3)&&better(it,h[k])){o.stash.splice(i,1);wear(it,x=>o.stash.push(x))}}}
@@ -204,8 +206,8 @@ const BOT=([RAIDS,POL,WPN])=>{const GATES=!/nog/.test(POL);const TL=22,RAD=/dive
      for(const it of L){o.stash.splice(o.stash.indexOf(it),1);spare.push(it)}}
    const nextB=()=>{let best=null;for(const[k]of BLD){const c=bldCost(k,bl(k));if(c&&(!best||c.g<best.c.g))best={k,c}}return best};
    for(let i=o.stash.length-1;i>=0;i--){const it=o.stash[i],nb=nextB(),m=mats();
-     const fixNeed=typeof fixCost==='function'?SLOTS.map(([k])=>h[k]).filter(x=>x&&x.crk).map(x=>Object.keys(fixCost(x).m)[0]):[],sp=salvagePreview(it); // нужен материал для починки — разобрать, а не продать
-     if(fixNeed.some(k=>sp[k]&&(m[k]||0)<fixNeed.filter(q=>q===k).length)||nb&&nb.c.m.scale&&(m.scale||0)<nb.c.m.scale&&(it.r||0)===0||nb&&nb.c.m.moon&&(m.moon||0)<nb.c.m.moon&&it.r===1){const g=salvage(it);MATK.forEach(k=>m[k]+=(g[k]||0));st.salv++}
+     const upNeed=FORGE?SLOTS.map(([k])=>h[k]).filter(x=>x&&(x.up||0)<Math.min(upCap(x),UPOPEN)).map(x=>upCost(x)).filter(Boolean).flatMap(c=>Object.keys(c.m).map(q=>[q,c.m[q]])):[],fixNeed=typeof fixCost==='function'?SLOTS.map(([k])=>h[k]).filter(x=>x&&x.crk).map(x=>Object.keys(fixCost(x).m)[0]):[],sp=salvagePreview(it); // нужен материал для починки — разобрать, а не продать
+     if(upNeed.some(([q,n])=>sp[q]&&(m[q]||0)<upNeed.filter(x=>x[0]===q).reduce((a,x)=>a+x[1],0))||fixNeed.some(k=>sp[k]&&(m[k]||0)<fixNeed.filter(q=>q===k).length)||nb&&nb.c.m.scale&&(m.scale||0)<nb.c.m.scale&&(it.r||0)===0||nb&&nb.c.m.moon&&(m.moon||0)<nb.c.m.moon&&it.r===1){const g=salvage(it);MATK.forEach(k=>m[k]+=(g[k]||0));st.salv++}
      else{o.gold+=itemVal(it);st.sold+=itemVal(it);apprXp()}o.stash.splice(i,1)}
    o.stash.push(...spare);
    // надломленное (правило поражения) — починить у кузнеца, если хватает золота и материала (так сделал бы игрок)
@@ -214,6 +216,9 @@ const BOT=([RAIDS,POL,WPN])=>{const GATES=!/nog/.test(POL);const TL=22,RAD=/dive
    const pr=k=>shopP(SHOP.find(x=>x[0]===k)[3]),buy=(k,n)=>{for(let j=0;j<n;j++){if(o.gold<pr(k))return;o.gold-=pr(k);st.buy+=pr(k);if(k==='potion')o.potions++;else o[k]=(o[k]||0)+1}};
    const RES=pr('food')+pr('potion')*potMax()+pr('oil')*2+pr('picks')*2;
    for(let g=0;g<4;g++){const nb=nextB();if(!nb||!canPay(nb.c)||o.gold-nb.c.g<RES)break;const m=mats();MATK.forEach(k=>m[k]-=(nb.c.m[k]||0));o.gold-=nb.c.g;st.bldG=(st.bldG||0)+nb.c.g;(o.bld=o.bld||{})[nb.k]=bl(nb.k)+1;(o.blog=o.blog||[]).push([nb.k,bl(nb.k),r+1])}
+   // кузница (FORGE=1): улучшать надетое, пока хватает материалов и золота сверх запаса на припасы; оружие первым
+   if(FORGE)for(const[k]of SLOTS){const it=h[k];if(!it)continue;for(let t=0;t<6;t++){const u=it.up||0,c=upCost(it);if(!c||u>=Math.min(upCap(it),UPOPEN)||!canPay(c)||o.gold-c.g<RES)break;
+     const m=mats();MATK.forEach(q=>m[q]-=(c.m[q]||0));o.gold-=c.g;st.upG=(st.upG||0)+c.g;st.upN=(st.upN||0)+1;if(Math.random()>=upF(c)){it.up=u+1;applyUp(it)}else st.upF=(st.upF||0)+1}}
    if(WPN==='bow'&&+process_env_ARW)o.arrows=+process_env_ARW;
    if(WPN==='bow')for(let j=0;j<16&&(o.arrows||0)<(typeof QUIVER==='number'?QUIVER:40);j++){if(o.gold<pr('arrows'))break;o.gold-=pr('arrows');st.buy+=pr('arrows');o.arrows=(o.arrows||0)+10}
    if(o.food<1)buy('food',1);buy('potion',Math.max(0,potMax()-o.potions));buy('oil',Math.max(0,2-(o.oil||0)));buy('picks',Math.max(0,2-(o.picks||0)));
@@ -238,7 +243,7 @@ const BOT=([RAIDS,POL,WPN])=>{const GATES=!/nog/.test(POL);const TL=22,RAD=/dive
    else{st.bagG=0;st.items=0;st.potLeft=0}
    st.gold=O().gold;st.bld=Object.values(O().bld||{}).reduce((a,x)=>a+x,0);raids.push(st);A.FX().length=0}
  return {FL,raids,blog:O().blog||[],perks:HR().perks,stats:['str','agi','vit'].map(k=>HR()[k]),gear:SLOTS.map(([k])=>HR()[k]?HR()[k].t+':'+(HR()[k].r||0):'-')}};
-const res=await p.evaluate(([src,a,E])=>{window.process_env_KITE=E.KITE;window.process_env_KBLK=E.KBLK;window.process_env_KRD=E.KRD;window.process_env_KMAX=E.KMAX;window.process_env_KMAXB=E.KMAXB;window.process_env_SAVEA=E.SAVEA;window.process_env_ARW=E.ARW;window.process_env_CROWD=E.CROWD;window.process_env_AMB=E.AMB;window.process_env_CHDG=E.CHDG;window.process_env_STKB=E.STKB;window.process_env_AURA=E.AURA;return window.__ev('('+src+')')(a)},[BOT.toString(),[RAIDS,POL,WPN],{KITE:process.env.KITE||'',KBLK:process.env.KBLK||'',KRD:process.env.KRD||'',KMAX:process.env.KMAX||'',KMAXB:process.env.KMAXB||'',SAVEA:process.env.SAVEA||'',ARW:process.env.ARW||'',CROWD:process.env.CROWD||'',AMB:process.env.AMB||'',CHDG:process.env.CHDG||'',STKB:process.env.STKB||'',AURA:process.env.AURA||''}]);
+const res=await p.evaluate(([src,a,E])=>{window.process_env_KITE=E.KITE;window.process_env_KBLK=E.KBLK;window.process_env_KRD=E.KRD;window.process_env_KMAX=E.KMAX;window.process_env_KMAXB=E.KMAXB;window.process_env_SAVEA=E.SAVEA;window.process_env_ARW=E.ARW;window.process_env_CROWD=E.CROWD;window.process_env_AMB=E.AMB;window.process_env_CHDG=E.CHDG;window.process_env_STKB=E.STKB;window.process_env_AURA=E.AURA;window.process_env_FORGE=E.FORGE;return window.__ev('('+src+')')(a)},[BOT.toString(),[RAIDS,POL,WPN],{KITE:process.env.KITE||'',KBLK:process.env.KBLK||'',KRD:process.env.KRD||'',KMAX:process.env.KMAX||'',KMAXB:process.env.KMAXB||'',SAVEA:process.env.SAVEA||'',ARW:process.env.ARW||'',CROWD:process.env.CROWD||'',AMB:process.env.AMB||'',CHDG:process.env.CHDG||'',STKB:process.env.STKB||'',AURA:process.env.AURA||'',FORGE:process.env.FORGE||''}]);
 if(errs.length)console.log('ERR',errs.slice(0,3));all.push(res);await p.close()}
 require('fs').writeFileSync(process.env.OUT||require('path').join(require('os').tmpdir(),'ash_sim_'+POL+'_'+(process.env.PACE||'now')+(WPN?'_'+WPN:'')+'.json'),JSON.stringify(all)); // OUT — свой файл (для одновременных прогонов)
 // сводка по номеру вылазки (окна по 5)
