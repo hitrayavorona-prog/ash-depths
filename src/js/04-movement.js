@@ -33,12 +33,12 @@ function torchTick(){if(S.surf)return;
   const before=S.torch;if(!(has('night')&&Math.random()<.2)&&!(Math.random()<RB('torch')))S.torch=Math.max(0,S.torch-1);
   const w=before>30&&S.torch===30?Lx('Факел начинает тускнеть. Осталось 30 шагов света.'):before>10&&S.torch===10?Lx('Факел вот-вот погаснет! Из темноты доносятся звуки.'):before>0&&S.torch===0?Lx('Факел погас. Во тьме просыпаются твари.'):'';
   if(w)setTimeout(()=>say(w),0);
-  const ch=S.torch<=0?.18:S.torch<15?.06:0;if(S.hzGap>0)S.hzGap--;
+  const ch=S.torch<=0?.18:S.torch<15?.06:0;if(S.hzGap>0)S.hzGap--;if(S.torch>=15)S.hzN=0; /* снова светло — тьма «забыла» героя */
   if(ch&&!(S.hzGap>0)&&Math.random()<ch&&CH().filter(c=>S.obj[c.n]&&S.obj[c.n].m.id==='horror').length<3)spawnHorror();
 }
-/* передышка: после появления твари следующая — не раньше чем через HZ_GAP шагов (иначе во тьме бой без конца) */
-const HZ_GAP=12;
-function spawnHorror(){S.hzGap=HZ_GAP;
+/* передышка: после появления твари следующая — не раньше чем через HZ_GAPS шагов; тьма сгущается: 12, 12, 9, 6… (шаги идут и в бою — задержался во тьме, твари собираются в стаю); свет сбрасывает отсчёт */
+const HZ_GAPS=[12,12,9,6];
+function spawnHorror(){S.hzN=S.hzN||0;S.hzGap=HZ_GAPS[Math.min(S.hzN,HZ_GAPS.length-1)];S.hzN++;
   const d=bfs(S.t,S.py*W+S.px),c=[];
   for(let i=0;i<W*H;i++)if(d[i]>=3&&d[i]<=6&&!S.obj[i]&&!(i%W===S.ex&&((i/W)|0)===S.ey)&&!(i%W===S.ox&&((i/W)|0)===S.oy))c.push(i);
   if(!c.length)return;const n=pick(c),m=mkMon(MON.find(x=>x.id==='horror'),S.floor);m.spotted=1;m.coward=false;

@@ -1121,12 +1121,12 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     ok(r.d1&&r.wait===10&&!r.d2&&r.float===1,'перерыв зелий: 10 с по времени, раунды не помогают, нажатие раньше — «Зелье через N с»',JSON.stringify(r));
     ok(r.ring&&r.p>=0&&r.p<20&&r.d3&&r.ringOff,'перерыв зелий: кольцо отсчёта на кнопке появляется и гаснет',JSON.stringify(r));await done(p,'перерыв зелий')}
 
-  // 30be. Тьма: после появления Твари следующая — не раньше чем через 12 шагов (передышка); потом снова может появиться
+  // 30be. Тьма сгущается: передышка между Тварями 12, 12, 9, 6, 6… шагов (шаги идут и в бою); свет (факел ≥15) сбрасывает отсчёт к 12
   {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const A=__ash,S=A.S(),out={};startRaid();S.dun='crypt';A.enterFloor(3);['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);
-      const R0=Math.random;Math.random=()=>0;S.torch=0;S.hzGap=0;const cnt=()=>S.obj.filter(o=>o&&o.k==='mon'&&o.m.id==='horror').length;const c0=cnt();
-      const seq=[];for(let i=0;i<14;i++){const b=cnt();torchTick();seq.push(cnt()-b);for(let j=0;j<S.obj.length;j++)if(S.obj[j]&&S.obj[j].k==='mon'&&S.obj[j].m.id==='horror')S.obj[j]=null;S.chasers=[]}
-      Math.random=R0;out.seq=seq.join('');return out});
-    ok(r.seq==='10000000000010','тьма: передышка 12 шагов между Тварями',JSON.stringify(r));await done(p,'передышка во тьме')}
+      const R0=Math.random;Math.random=()=>0;S.hzGap=0;S.hzN=0;const cnt=()=>S.obj.filter(o=>o&&o.k==='mon'&&o.m.id==='horror').length;
+      const run=k=>{const at=[];for(let i=1;i<=k;i++){S.torch=0;const b=cnt();torchTick();if(cnt()>b)at.push(i);for(let j=0;j<S.obj.length;j++)if(S.obj[j]&&S.obj[j].k==='mon'&&S.obj[j].m.id==='horror')S.obj[j]=null;S.chasers=[]}return at};
+      out.a=run(46).join(',');S.torch=40;torchTick();S.hzGap=0;out.b=run(14).join(',');Math.random=R0;return out});
+    ok(r.a==='1,13,25,34,40,46'&&r.b==='1,13','тьма сгущается: 12/12/9/6 шагов, свет сбрасывает отсчёт',JSON.stringify(r));await done(p,'передышка во тьме')}
 
   // 30av. Колчан: в вылазку не больше 80 стрел, лишние ждут дома; подобранные — до предела; на экране «N/80»
   {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const A=__ash,out={};const S=A.S(),h=S.hero,o=S.home,[W,H]=A.WH();const zz=t=>new Promise(f=>setTimeout(f,t));
