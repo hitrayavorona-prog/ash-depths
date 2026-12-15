@@ -20,7 +20,7 @@ function fui(){
   $('#fEh').style.width=Math.max(0,m.hp/m.max*100)+'%';$('#fEt').textContent=`${Math.max(0,m.hp)} / ${m.max}`;
   $('#hit').innerHTML=o?Lx('Продолжить'):I('sword')+Lx('Удар');
   skUi(true);
-  const pr=potReady();$('#fpot').innerHTML=I('potion')+Lx('Зелья ×')+potCount(h)+(!pr&&h.potions?` · ${potWait(true)}`:'');$('#fpot').disabled=o||!potCount(h)||(!(h.ps||h.pm)&&(h.hp>=mh||!pr));$('#flee').disabled=o;$('#flee').innerHTML=I('exit')+(o?Lx('Бежать'):Lt`Бежать · ${Math.round(fleeNow()*100)}%`);
+  const pr=potReady();setH($('#fpot'),I('potion')+Lx('Зелья ×')+potCount(h)+(!pr&&h.potions?` · ${potWait(true)}`:''));$('#fpot').disabled=o||!potCount(h)||(!(h.ps||h.pm)&&(h.hp>=mh||!pr));$('#flee').disabled=o;$('#flee').innerHTML=I('exit')+(o?Lx('Бежать'):Lt`Бежать · ${Math.round(fleeNow()*100)}%`);
 }
 function enemyHits(){
   const h=H_(),m=F.m;

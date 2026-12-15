@@ -1091,6 +1091,12 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     ok(r.chest[0]===r.M&&r.chest[1]===2&&r.chest2[0]===r.M&&r.chest2[1]===2,'предел зелий: из кучки берётся сколько влезет, остаток лежит',JSON.stringify(r));
     ok(r.ret===2&&r.g===r.M,'предел зелий: выдача добычи не превышает предел',JSON.stringify(r));await done(p,'предел зелий')}
 
+  // 30ba. Кнопка зелья не перерисовывается без нужды (на iPhone перерисовка под пальцем съедает нажатие): удар врага → hud() → те же узлы
+  {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const A=__ash,S=A.S(),h=S.hero;startRaid();['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);
+      h.potions=3;S.pcdT=0;hud();const P=document.getElementById('pot'),n0=P.firstChild,m0=document.getElementById('me').firstChild;h.hp=Math.max(1,h.hp-3);hud();hud();
+      const same=P.firstChild===n0&&document.getElementById('me').firstChild===m0;h.potions=2;hud();return {same,upd:P.textContent}});
+    ok(r.same&&/×2/.test(r.upd),'кнопка зелья: без изменений не перерисовывается, при изменении — обновляется',JSON.stringify(r));await done(p,'кнопка зелья')}
+
   // 30av. Колчан: в вылазку не больше 80 стрел, лишние ждут дома; подобранные — до предела; на экране «N/80»
   {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const A=__ash,out={};const S=A.S(),h=S.hero,o=S.home,[W,H]=A.WH();const zz=t=>new Promise(f=>setTimeout(f,t));
       o.arrows=150;h.weapon=A.makeItem('w',2,0);h.weapon.v=3;h.weapon.two=1;h.shield=null;startRaid();['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);

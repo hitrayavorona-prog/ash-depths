@@ -1053,6 +1053,8 @@ function deathTip(m,pots,bagN){
   if(m&&!m.boss&&danger(m,true).q<1.6)return Lx('Совет: нажми на врага до боя — карточка покажет, насколько он опасен. Опасных можно обойти.');
   if(bagN)return Lx('Совет: чем полнее рюкзак, тем раньше стоит искать выход — добыча твоя, только когда донесёшь её.');
   return Lx('Совет: улучшай снаряжение в Кузнице. Глубже рекорда ты за пределами Пелены: гибель там отнимает всё надетое.')}
+/* кнопку перерисовываем, только если надпись изменилась: на iPhone перерисовка под пальцем съедает нажатие (зелье «не тапалось», когда враги били часто) */
+const setH=(e,t)=>{if(e&&e._h!==t){e._h=t;e.innerHTML=t}};
 function hud(){mfBtn();bagHud();
   const h=H_(),mh=maxHp(),rd=inRaid();
   $('#hpb').style.width=Math.max(0,h.hp/mh*100)+'%';$('#hpt').textContent=Lt`Здоровье ${Math.max(0,h.hp)} / ${mh}`;
@@ -1062,7 +1064,7 @@ function hud(){mfBtn();bagHud();
   if(!rd){const o=S.home;R.innerHTML=[['coin',o.gold,Lx('золото'),'gd'],['food',o.food,Lx('еда')],['potion',o.potions,Lx('зелья')],['oil',o.oil||0,Lx('масло')],['key',o.picks||0,Lx('отмычки')]].map(([k,v,n,c])=>`<span class="${c||''}" title="${n}" aria-label="${n} ${v}">${I(k)}<b>${v}</b></span>`).join('')}
   $('#floor').textContent=rd?(S.surf?B.name:Lt`${B.short} · этаж ${S.floor}`):Lx('Убежище');$('#floor').style.color=rd&&!S.surf&&S.floor>pelenaReach()?'#ff8f80':''; // красноватый — за пределами Пелены
   document.body.classList.toggle('infight',!$('#fight').hidden&&rd);if((!rd||!$('#fight').hidden)&&!$('#tip').hidden){$('#tip').hidden=true;clearTimeout(tipT)}fxBar();$('#foesW').hidden=!rd||!!S.surf;{const bw=rd&&wKind()==='bow';$('#arwW').hidden=!bw;if(bw){const a=$('#arw');a.textContent=(S.arrows||0)+'/'+QUIVER;a.style.color=S.arrows?'':'#ff5a4f'}}{const sw=rd&&wKind()==='staff';$('#mnW').hidden=!sw;if(sw)chgHud()}if(rd){const t=$('#foes');t.textContent=S.torch;t.style.color=S.torch<=0?'#ff5a4f':S.torch<=30?'#ffa04a':''}
-  $('#pot').innerHTML=I('potion')+Lx('Зелья ×')+potCount(h)+(!potReady()&&h.potions?` · ${potWait(false)}`:'');$('#pot').disabled=!potCount(h);if(rd)bfUi();$('#me').innerHTML=I('helm')+(h.pts?Lt`Герой +${h.pts}`:Lx('Герой'));
+  setH($('#pot'),I('potion')+Lx('Зелья ×')+potCount(h)+(!potReady()&&h.potions?` · ${potWait(false)}`:''));$('#pot').disabled=!potCount(h);if(rd)bfUi();setH($('#me'),I('helm')+(h.pts?Lt`Герой +${h.pts}`:Lx('Герой')));
 }
 function save(){S.ts=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function dialog(title,body,btns){
@@ -1593,7 +1595,7 @@ function fui(){
   $('#fEh').style.width=Math.max(0,m.hp/m.max*100)+'%';$('#fEt').textContent=`${Math.max(0,m.hp)} / ${m.max}`;
   $('#hit').innerHTML=o?Lx('Продолжить'):I('sword')+Lx('Удар');
   skUi(true);
-  const pr=potReady();$('#fpot').innerHTML=I('potion')+Lx('Зелья ×')+potCount(h)+(!pr&&h.potions?` · ${potWait(true)}`:'');$('#fpot').disabled=o||!potCount(h)||(!(h.ps||h.pm)&&(h.hp>=mh||!pr));$('#flee').disabled=o;$('#flee').innerHTML=I('exit')+(o?Lx('Бежать'):Lt`Бежать · ${Math.round(fleeNow()*100)}%`);
+  const pr=potReady();setH($('#fpot'),I('potion')+Lx('Зелья ×')+potCount(h)+(!pr&&h.potions?` · ${potWait(true)}`:''));$('#fpot').disabled=o||!potCount(h)||(!(h.ps||h.pm)&&(h.hp>=mh||!pr));$('#flee').disabled=o;$('#flee').innerHTML=I('exit')+(o?Lx('Бежать'):Lt`Бежать · ${Math.round(fleeNow()*100)}%`);
 }
 function enemyHits(){
   const h=H_(),m=F.m;
