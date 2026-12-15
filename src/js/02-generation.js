@@ -57,19 +57,23 @@ function gen(f,needOut){
   for(let i=0;i<W*H;i++)if(!t[i]&&!obj[i]&&d[i]>2&&i!==ex.cy*W+ex.cx&&i!==oc)free.push(i);
   for(let i=free.length-1;i>0;i--){const j=R(0,i);[free[i],free[j]]=[free[j],free[i]]}
   const put=(n,mk)=>{for(let i=0;i<n&&free.length;i++)obj[free.pop()]=mk()};
-  if(f<=2){const near=free.filter(i=>d[i]<=9);if(near.length){const c=pick(near);free.splice(free.indexOf(c),1);obj[c]={k:'lchest',tier:0}}}
+  /* мебель (сундук, жаровня, алтарь) не ставится туда, где перекроет проход: этаж должен остаться связным, иначе враг упирается в неё и стоит за углом */
+  const FURN={chest:1,lchest:1,brazier:1,altar:1},nPass=t.reduce((a,v)=>a+(v?0:1),0);
+  const okF=c=>{const g=t.map((v,i)=>v||i===c||(obj[i]&&FURN[obj[i].k])?1:0);if(g[s])return false;const dd=bfs(g,s);let n=0;for(let i=0;i<W*H;i++)if(!g[i]&&dd[i]>=0)n++;return n===nPass-g.reduce((a,v,i)=>a+(v&&!t[i]?1:0),0)};
+  const putF=(n,mk)=>{for(let i=0;i<n;i++){let k=free.length-1;while(k>=0&&!okF(free[k]))k--;if(k<0)return;const c=free[k];free.splice(k,1);obj[c]=mk()}};
+  if(f<=2){const near=free.filter(i=>d[i]<=9);if(near.length){const ok=near.filter(okF),c=pick(ok.length?ok:near);free.splice(free.indexOf(c),1);obj[c]={k:'lchest',tier:0}}}
   const mood=f%5===0?0:(()=>{const r=Math.random();return r<.18?'lair':r<.33?'calm':0})();
   put(Math.max(3,Math.min(6+f,16)+(mood==='lair'?4:mood==='calm'?-3:0)),()=>({k:'mon',m:monster(f,mood==='lair')}));
   let deepN=0;{const far=free.filter(i=>d[i]>=8);if(Math.random()<(f<=3?.3:.22)+(mood==='lair'?.3:0)&&far.length){const c=pick(far);free.splice(free.indexOf(c),1);obj[c]={k:'mon',m:wanderer(f)};deepN=1}}
   if(f>=3&&f%5&&Math.random()<.1){const far=free.filter(i=>d[i]>=10);if(far.length){const c=pick(far);free.splice(free.indexOf(c),1);obj[c]={k:'mon',m:legend(f)}}}
-  if(mood==='lair')put(3,()=>({k:'gold',v:Math.round(R(20,40)*GF(f))}));if(mood==='calm')put(2,()=>({k:'chest',mimic:f>=2&&Math.random()<.15}));
+  if(mood==='lair')put(3,()=>({k:'gold',v:Math.round(R(20,40)*GF(f))}));if(mood==='calm')putF(2,()=>({k:'chest',mimic:f>=2&&Math.random()<.15}));
   put(R(2,3)+Math.floor(f/3),()=>({k:'trap',kind:pick(['spikes','darts','rocks'])}));
-  if(Math.random()<.6)put(1,()=>({k:'altar'}));
+  if(Math.random()<.6)putF(1,()=>({k:'altar'}));
   if(Math.random()<.45)put(1,()=>({k:'relic',id:pick(RELICS)[0]}));
-  put(2,()=>({k:'brazier'}));
+  putF(2,()=>({k:'brazier'}));
   put(R(2,3),()=>({k:'potion'}));
-  put(R(2,3),()=>({k:'chest',mimic:f>=2&&Math.random()<.15}));
-  put(f<3?1:R(1,2),()=>({k:'lchest',tier:lockTier(f)}));
+  putF(R(2,3),()=>({k:'chest',mimic:f>=2&&Math.random()<.15}));
+  putF(f<3?1:R(1,2),()=>({k:'lchest',tier:lockTier(f)}));
   put(R(2,3),()=>({k:'gold',v:Math.round(R(16,30)*GF(f))}));
   put(R(0,1),()=>({k:'food'}));
   put(R(1,2),()=>({k:'oil'}));

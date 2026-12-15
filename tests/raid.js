@@ -1107,6 +1107,12 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       const mi=S.obj.findIndex(x=>x&&x.k==='mon');out.my=(mi/W)|0;out.pots=S.obj.filter(x=>x&&x.k==='potion').length;out.py=(S.obj.findIndex(x=>x&&x.k==='potion')/W)|0;return out});
     ok(r.my>=7&&r.pots===1&&r.py<r.my,'зелье в проходе: враг проходит к герою, зелье остаётся за спиной',JSON.stringify(r));await done(p,'зелье в проходе')}
 
+  // 30bc. Мебель (сундук, жаровня, алтарь) не перекрывает проходы: на 120 новых этажах все свободные клетки связаны (враг не упирается и не стоит за углом)
+  {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const A=__ash,S=A.S();startRaid();S.dun='crypt';let bad=0,furn=0;const F={chest:1,lchest:1,brazier:1,altar:1};
+      for(let k=0;k<120;k++){A.enterFloor(1+k%30);const [W,H]=A.WH();const g=S.t.map((v,i)=>v||(S.obj[i]&&F[S.obj[i].k])?1:0),d=bfs(g,S.py*W+S.px);let un=0;for(let i=0;i<W*H;i++)if(!g[i]&&d[i]<0)un++;if(un)bad++;furn+=S.obj.filter(o=>o&&F[o.k]).length}
+      return {bad,furn:furn/120}});
+    ok(r.bad===0&&r.furn>4,'мебель не перекрывает проходы: все этажи связны, мебели столько же',JSON.stringify(r));await done(p,'мебель и проходы')}
+
   // 30av. Колчан: в вылазку не больше 80 стрел, лишние ждут дома; подобранные — до предела; на экране «N/80»
   {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const A=__ash,out={};const S=A.S(),h=S.hero,o=S.home,[W,H]=A.WH();const zz=t=>new Promise(f=>setTimeout(f,t));
       o.arrows=150;h.weapon=A.makeItem('w',2,0);h.weapon.v=3;h.weapon.two=1;h.shield=null;startRaid();['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);

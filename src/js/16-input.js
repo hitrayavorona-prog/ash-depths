@@ -88,7 +88,7 @@ function drawDeath(f,p,ox,oy){const X=ox+(f.n%W)*CS,Y=oy+((f.n/W)|0)*CS,sp=sprit
 function caughtBy(caught){S.chasers=CH().filter(c=>!caught.includes(c.n));const t0=performance.now();caught.forEach(n=>FX.push({k:'lunge',n,id:S.obj[n].m.id,v:monV(S.obj[n].m),t0}));FX.push({k:'flash',t0:t0+200});lock=1;walking=null;stopMove();try{navigator.vibrate&&navigator.vibrate(80)}catch(e){}
   say(caught.length>1?Lx('Тебя догнали!'):Lt`Враг «${S.obj[caught[0]].m.name}» догнал тебя!`);setTimeout(()=>{lock=0;ambush(caught)},550)}
 /* мелочь на полу (зелье, монеты, еда, масло, добыча) — не стена для врага: он проходит, вещь остаётся у него за спиной */
-const chPass=o=>!!o&&(o.k==='potion'||o.k==='gold'||o.k==='food'||o.k==='oil'||o.k==='loot');
+const chPass=o=>!!o&&(o.k==='potion'||o.k==='gold'||o.k==='food'||o.k==='oil'||o.k==='loot'||o.k==='relic');
 function chaseMove(dt){
   const L=CH();if(!L.length||busy())return;
   const P=S.py*W+S.px,now=performance.now();if(dkey!==P||!dmap||now-dmapT>500){dmap=bfs(S.t.map((v,i)=>v||(i!==P&&((S.obj[i]&&S.obj[i].k!=='mon'&&!chPass(S.obj[i]))||(i%W===S.ex&&((i/W)|0)===S.ey)||(i%W===S.ox&&((i/W)|0)===S.oy)))?1:0),P);dkey=P;dmapT=now}
