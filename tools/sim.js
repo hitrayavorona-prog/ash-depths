@@ -21,20 +21,32 @@
 //   SAVEA=N — лучник бережёт N стрел для Стража: по обычным врагам не стреляет, если стрел N или меньше (бьёт ножом).
 //   ARW=N — у лучника всегда N стрел в начале вылазки (проверка, хватает ли стрел).
 //   Итог по этажам: время боя, потеря здоровья за бой и гибели — пишется в сводку «бои по глубине».
-const {chromium}=require('playwright');const SIMG=require('path').join(require('os').tmpdir(),'ash_simg_'+process.pid+'.html');const fs0=require('fs');{let h=fs0.readFileSync(require('path').join(__dirname,'..','index.html'),'utf8');const k='if(location.hash==="#test")window.__ash=';if(!h.includes(k))throw 'no hook';if(process.env.KD){const re=/kd=.*?(?=,hp=Math\.round\(b\.hp)/;if(!re.test(h))throw 'no kd';h=h.replace(re,'kd='+process.env.KD)}if(process.env.PATCH){for(const[x,y]of JSON.parse(process.env.PATCH)){if(!h.includes(x))throw 'no patch '+x;h=h.split(x).join(y)}}if(process.env.KH){const a='kh=1+.3*(f-1)';if(!h.includes(a))throw 'no kh';h=h.replace(a,'kh='+process.env.KH)}h=h.replace(k,'window.__ev=s=>eval(s);'+k);fs0.writeFileSync(SIMG,h)}
+// SEED=N — одинаковая случайность: зерно на игру/вылазку/этаж (одни и те же карты для разных вариантов) и ровные «часы» по времени бота.
+// FAST=1 — быстрый бот ТОЛЬКО для замеров баланса: в его копии игры отключены сохранение, вывод реплик и перерисовка экранов.
+//   Игра не меняется. Если какой-то кусок не найден (игра изменилась) — бот падает с ошибкой, а не мерит молча что-то не то.
+//   Проверка: SEED=1 без FAST и с FAST должны дать одинаковый результат (tools/simcheck.sh).
+const FAST_STUBS=[
+ ["function save(){S.ts=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}","function save(){S.ts=Date.now()}",'save'],
+ ["function say(t){const m=$('#msg');m.textContent=t;m.scrollTop=0;","function say(t){",'say'],
+ ["function hud(){mfBtn();bagHud();","function hud(){return;",'hud'],
+ ["function floatTxt(t,col){FX.push(","function floatTxt(t,col){return;FX.push(",'float'],
+ ["function renderHome(){","function renderHome(){if(tab==='hub')ordTick();else if(tab==='shop')mStock();return;" /* заказы и товар создаются, когда игрок их видит — как в игре */,'home']];
+const {chromium}=require('playwright');const SIMG=require('path').join(require('os').tmpdir(),'ash_simg_'+process.pid+'.html');const fs0=require('fs');{let h=fs0.readFileSync(require('path').join(__dirname,'..','index.html'),'utf8');const k='if(location.hash==="#test")window.__ash=';if(!h.includes(k))throw 'no hook';if(process.env.KD){const re=/kd=.*?(?=,hp=Math\.round\(b\.hp)/;if(!re.test(h))throw 'no kd';h=h.replace(re,'kd='+process.env.KD)}if(process.env.PATCH){for(const[x,y]of JSON.parse(process.env.PATCH)){if(!h.includes(x))throw 'no patch '+x;h=h.split(x).join(y)}}if(process.env.KH){const a='kh=1+.3*(f-1)';if(!h.includes(a))throw 'no kh';h=h.replace(a,'kh='+process.env.KH)}if(process.env.FAST){const FS=process.env.FAST==='1'?null:process.env.FAST.split(',');for(const[x,y,nm]of FAST_STUBS){if(FS&&!FS.includes(nm))continue;if(h.split(x).length!==2)throw 'FAST: заглушка не найдена (игра изменилась?): '+x.slice(0,60);h=h.replace(x,y)}}
+h=h.replace(k,'window.__ev=s=>eval(s);window.__seed=s=>{let a=s>>>0;Math.random=()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}};'+k);fs0.writeFileSync(SIMG,h)}
 const RUNS=+process.argv[2]||6,RAIDS=+process.argv[3]||40,POL=process.argv[4]||'base',WPN=process.env.WPN||'';
 (async()=>{const b=await chromium.launch();const all=[];
 for(let run=0;run<RUNS;run++){
 const p=await b.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
 await p.goto('file://'+SIMG+'#test');await p.evaluate(PC=>{localStorage.clear();localStorage.setItem('ashdelve_tut','{"qte":1,"lock":1}');localStorage.setItem('ashdepths_pace',PC)},process.env.PACE||'now');await p.reload();await p.waitForTimeout(300);
-await p.evaluate(()=>{newRun();__ash.S().home.mf=1;document.getElementById('title').hidden=true});
+await p.evaluate(([SD,RN])=>{if(SD)__seed(SD*7919+RN*104729+13);newRun();__ash.S().home.mf=1;document.getElementById('title').hidden=true},[+process.env.SEED||0,run]);
 const BOT=([RAIDS,POL,WPN])=>{const GATES=!/nog/.test(POL);const TL=22,RAD=/dive|push/.test(POL)?7:POL==='mid'?11:999,TD=POL==='base'?40:28;
  const A=__ash,HR=()=>S.hero,O=()=>S.home;
+ const SEED=+(process_env_SEED||0),RUN=+(process_env_RUN||0);let RI=0;const rs=(r,f)=>{if(SEED)__seed(((SEED*7919+RUN*104729)^(r*1000003+f*7907))>>>0)};
  const PREF=['tough','looter','alch','brute','night','scout','berserk','burglar','runner'];
  const SPL={bow:['vit','agi','agi'],dagger:['vit','agi','agi'],staff:['vit','int','agi']}[WPN]||['vit','str','agi'];
  const spend=()=>{const h=HR();while(h.pts>0){const k=SPL[h.pts%3];h[k]++;h.pts--}
    while((h.perkPts||0)>0){const k=PREF.find(x=>!h.perks.includes(x));if(!k)break;h.perks.push(k);h.perkPts--}};
- let T=0,lastPot=-99,st;const CROWD=/1/.test(process_env_CROWD),AMBR=/rule/.test(process_env_AMB);                 // время в секундах симуляции
+ let T=0,lastPot=-99,st;if(SEED){Date.now=()=>1.8e12+(RI*1e5+T)*1000;performance.now=()=>(RI*1e5+T)*1000+1};const CROWD=/1/.test(process_env_CROWD),AMBR=/rule/.test(process_env_AMB);                 // время в секундах симуляции
  const regen=sec=>{const h=HR(),mh=A.maxHp();h.hp=Math.min(mh,h.hp+mh*.005*sec*(1+.4*bl('hearth')))};
  const torch=n=>{for(let i=0;i<n;i++){const s=S;if(!(has('night')&&Math.random()<.2))s.torch=Math.max(0,s.torch-1);
    if(s.torch<=0)st.dark++;const ch=s.torch<=0?.18:s.torch<15?.06:0;if(ch&&Math.random()<ch)st.hz++}};
@@ -190,7 +202,7 @@ const BOT=([RAIDS,POL,WPN])=>{const GATES=!/nog/.test(POL);const TL=22,RAD=/dive
    startRaid(1);S.dun='crypt';enterFloor(3);T=0;st={fights:0,pot:0};h.potions=0;
    for(let i=0;i<20;i++){for(let q=0;q<W*H;q++)if(S.obj[q]&&S.obj[q].k==='mon')S.obj[q]=null;const n=S.py*W+S.px+1;S.obj[n]={k:'mon',m:mkMon(A.MON().find(x=>x.id==='skel'),3)};Object.assign(h,{lvl:1,xp:0,pts:0,str:5,agi:5,vit:5,int:5,mx:{}});h.hp=A.maxHp();fightW(n)}
    return {FL,raids:[],blog:[],perks:[],stats:[],gear:[]}}
- for(let r=0;r<RAIDS;r++){
+ for(let r=0;r<RAIDS;r++){RI=r+1;rs(r,0);
    const FORGE=/1/.test(process_env_FORGE||''),FARM=+(process_env_FARM||0),farm=FARM>0&&r+1>=+(process_env_FARMAT||0),MBUY=+(process_env_MBUY||0),CAUT=+(process_env_CAUT||0),UPGK=+(process_env_UPGK||0);
    const o=O(),h=HR();st={boss:0,start:1,xp0:HR().xp,steps:0,i:r+1,dark:0,hz:0,hr:0,pot:0,fights:0,foodF:0,eat:0,trapAv:0,trapDodge:0,trapHit:0,bagDrop:0,pickUsed:0,buy:0,sold:0,ordG:0,salv:0};
    // ---- дома: надеть лучшее, разобрать/продать, заказы, постройки, припасы
@@ -236,7 +248,7 @@ const BOT=([RAIDS,POL,WPN])=>{const GATES=!/nog/.test(POL);const TL=22,RAD=/dive
    // ---- вылазка
    const gl=((o.bg||{}).crypt||[]).filter(g=>GATES);const st0=gl.length?Math.max(...gl):1;if(st0>1&&o.food<gateCost(st0))buy('food',gateCost(st0)-o.food);const sf=!farm&&st0>1&&o.food>=gateCost(st0)?st0:1;st.start=sf;
    const def0=o.defeats||0;   st.food0=o.food;startRaid(sf);st.potIn=HR().potions;st.potMax=potMax();const s=S;s.dun='crypt';T=0;HR()._cd={};lastPot=-99;let f=sf,dead=false;
-   while(true){enterFloor(f);s.maxF=Math.max(s.maxF||0,f);st.f=f;if(clear()==='dead'){dead=true;break}
+   while(true){rs(r,f+1);enterFloor(f);s.maxF=Math.max(s.maxF||0,f);st.f=f;if(clear()==='dead'){dead=true;break}
      const mh=A.maxHp();if(h.hp<mh*.6&&s.bag.food>0&&!CH().length){s.bag.food--;st.eat++;h.hp=Math.min(mh,h.hp+Math.round(mh*REST_HP))}
      const deep=farm?f<FARM:CAUT?f<=(o.best||0)+CAUT-1:/push/.test(POL)||f<(o.best||0)+2,fine=h.hp>=mh*.55&&h.potions>=1&&s.torch>=TD;
      if(s.sealed&&deep&&fine){const bi=s.obj.findIndex(x=>x&&x.k==='mon'&&x.m.boss);if(bi>=0&&danger(s.obj[bi].m,true).q>=.9){walk(bi);st.boss++;if(!fightAt(bi)){dead=true;break}}}
@@ -251,7 +263,7 @@ const BOT=([RAIDS,POL,WPN])=>{const GATES=!/nog/.test(POL);const TL=22,RAD=/dive
    else{st.bagG=0;st.items=0;st.potLeft=0}
    st.T=T;st.gold=O().gold;st.bld=Object.values(O().bld||{}).reduce((a,x)=>a+x,0);raids.push(st);A.FX().length=0}
  return {FL,raids,blog:O().blog||[],perks:HR().perks,stats:['str','agi','vit'].map(k=>HR()[k]),gear:SLOTS.map(([k])=>HR()[k]?HR()[k].t+':'+(HR()[k].r||0):'-')}};
-const res=await p.evaluate(([src,a,E])=>{window.process_env_KITE=E.KITE;window.process_env_KBLK=E.KBLK;window.process_env_KRD=E.KRD;window.process_env_KMAX=E.KMAX;window.process_env_KMAXB=E.KMAXB;window.process_env_SAVEA=E.SAVEA;window.process_env_ARW=E.ARW;window.process_env_CROWD=E.CROWD;window.process_env_AMB=E.AMB;window.process_env_CHDG=E.CHDG;window.process_env_STKB=E.STKB;window.process_env_AURA=E.AURA;window.process_env_FORGE=E.FORGE;window.process_env_FARM=E.FARM;window.process_env_DRINK=E.DRINK;window.process_env_CAUT=E.CAUT;window.process_env_FARMAT=E.FARMAT;window.process_env_MBUY=E.MBUY;window.process_env_UPGK=E.UPGK;return window.__ev('('+src+')')(a)},[BOT.toString(),[RAIDS,POL,WPN],{KITE:process.env.KITE||'',KBLK:process.env.KBLK||'',KRD:process.env.KRD||'',KMAX:process.env.KMAX||'',KMAXB:process.env.KMAXB||'',SAVEA:process.env.SAVEA||'',ARW:process.env.ARW||'',CROWD:process.env.CROWD||'',AMB:process.env.AMB||'',CHDG:process.env.CHDG||'',STKB:process.env.STKB||'',AURA:process.env.AURA||'',FORGE:process.env.FORGE||'',FARM:process.env.FARM||'',DRINK:process.env.DRINK||'',CAUT:process.env.CAUT||'',FARMAT:process.env.FARMAT||'',MBUY:process.env.MBUY||'',UPGK:process.env.UPGK||''}]);
+const res=await p.evaluate(([src,a,E])=>{window.process_env_KITE=E.KITE;window.process_env_KBLK=E.KBLK;window.process_env_KRD=E.KRD;window.process_env_KMAX=E.KMAX;window.process_env_KMAXB=E.KMAXB;window.process_env_SAVEA=E.SAVEA;window.process_env_ARW=E.ARW;window.process_env_CROWD=E.CROWD;window.process_env_AMB=E.AMB;window.process_env_CHDG=E.CHDG;window.process_env_STKB=E.STKB;window.process_env_AURA=E.AURA;window.process_env_FORGE=E.FORGE;window.process_env_FARM=E.FARM;window.process_env_DRINK=E.DRINK;window.process_env_CAUT=E.CAUT;window.process_env_FARMAT=E.FARMAT;window.process_env_MBUY=E.MBUY;window.process_env_UPGK=E.UPGK;window.process_env_SEED=E.SEED;window.process_env_RUN=E.RUN;return window.__ev('('+src+')')(a)},[BOT.toString(),[RAIDS,POL,WPN],{KITE:process.env.KITE||'',KBLK:process.env.KBLK||'',KRD:process.env.KRD||'',KMAX:process.env.KMAX||'',KMAXB:process.env.KMAXB||'',SAVEA:process.env.SAVEA||'',ARW:process.env.ARW||'',CROWD:process.env.CROWD||'',AMB:process.env.AMB||'',CHDG:process.env.CHDG||'',STKB:process.env.STKB||'',AURA:process.env.AURA||'',FORGE:process.env.FORGE||'',FARM:process.env.FARM||'',DRINK:process.env.DRINK||'',CAUT:process.env.CAUT||'',FARMAT:process.env.FARMAT||'',MBUY:process.env.MBUY||'',UPGK:process.env.UPGK||'',SEED:process.env.SEED||'',RUN:String(run)}]);
 if(errs.length)console.log('ERR',errs.slice(0,3));all.push(res);await p.close()}
 require('fs').writeFileSync(process.env.OUT||require('path').join(require('os').tmpdir(),'ash_sim_'+POL+'_'+(process.env.PACE||'now')+(WPN?'_'+WPN:'')+'.json'),JSON.stringify(all)); // OUT — свой файл (для одновременных прогонов)
 // сводка по номеру вылазки (окна по 5)
