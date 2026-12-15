@@ -37,11 +37,11 @@ function admGo(d,f){if(!inRaid()){$('#dlg').hidden=true;startRaid()}
 function admArReset(){const b=arBoss();if(!b)return false;const m=b.o.m;S.arena=0;S.arOk=0;m.hp=m.max;delete m.ch;m.agg=0;m.spotted=0;m.at=0;m.wu=0;m.stunT=m.slowT=m.pinT=0;
   S.chasers=CH().filter(c=>c.n!==b.n);S.ret=RT().filter(r=>r.n!==b.n);if(b.n!==m.post&&!S.obj[m.post]){S.obj[m.post]=b.o;S.obj[b.n]=null}m.hn=m.post;return true}
 // герой: 'out' — в шаге от круга, 'in' — в круге в 3 шагах от Стража (стена сразу поднимается). Клетка на виду у Стража, если такая есть
-function admArPlace(k){const b=arBoss(),d=arMap();if(!b||!d)return false;admArReset();const post=b.o.m.post,px=post%W,py=(post/W)|0,want=k==='in'?3:ARENA_R+1,L=[];
-  for(let q=0;q<W*H;q++)if(d[q]===want&&!S.t[q]&&!S.obj[q]&&!(q%W===S.ex&&((q/W)|0)===S.ey)&&!(q%W===S.ox&&((q/W)|0)===S.oy))L.push(q);if(!L.length)return false;
+function admArPlace(k){const b=arBoss(),d=arMap();if(!b||!d)return false;admArReset();const post=b.o.m.post,px=post%W,py=(post/W)|0,L=[],nearIn=q=>[1,-1,W,-W].some(z=>arIn(q+z)),fit=q=>k==='in'?arIn(q)&&d[q]===3:!arIn(q)&&d[q]>=0&&nearIn(q); /* снаружи — у самой границы круга (зала) */
+  for(let q=0;q<W*H;q++)if(fit(q)&&!S.t[q]&&!S.obj[q]&&!(q%W===S.ex&&((q/W)|0)===S.ey)&&!(q%W===S.ox&&((q/W)|0)===S.oy))L.push(q);if(!L.length)return false;
   for(let i=0;i<W*H;i++){const o=S.obj[i];if(o&&o.k==='mon'&&!o.m.boss&&d[i]>=0&&d[i]<=ARENA_R+4)S.obj[i]=null}S.chasers=CH().filter(c=>S.obj[c.n]);S.ret=RT().filter(r=>S.obj[r.n]); // обычных врагов у круга убираем — не мешают проверке
   const q=L.find(q=>los(q%W,(q/W)|0,px,py))??L[0];walking=null;stopMove();S.px=q%W;S.py=(q/W)|0;S.hx=S.px+.5;S.hy=S.py+.5;S.face=px<S.px?-1:1;
-  reveal(S.px,S.py);for(let i=0;i<W*H;i++)if(d[i]>=0&&d[i]<=ARENA_R+1)S.seen[i]=2;snap=true;if(k==='in'){S.arOk=S.floor;arEnter()}save();hud();return true}
+  reveal(S.px,S.py);for(let i=0;i<W*H;i++)if(d[i]>=0&&d[i]<=ARENA_R+4)S.seen[i]=2;snap=true;if(k==='in'){S.arOk=S.floor;arEnter()}save();hud();return true}
 function admBoss(k){const d=admEl.querySelector('#aDun').value,f=Math.max(5,Math.ceil(Math.max(1,Math.floor(+admEl.querySelector('#aFl').value||1))/5)*5);admEl.hidden=true;
   const place=()=>{['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);if(!admArPlace(k)){admEl.hidden=false;admDraw();return admMsg(Lx('Не нашлось места у круга.'))}
     say(k==='in'?Lt`Ты в круге Стража (этаж ${S.floor}). Замах рывка — ${(chWind()/1000).toFixed(1)} с.`:Lt`Ты у круга Стража (этаж ${S.floor}). Шаг вперёд — игра спросит, входить ли в круг.`)};

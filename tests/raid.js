@@ -1159,6 +1159,20 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     await p.evaluate(()=>{const S=__ash.S();S.home.best=9;delete S.home.bd;save()});await p.reload();await p.waitForTimeout(300);
     const q3=await p.evaluate(()=>JSON.stringify(__ash.S().home.bd));ok(q3==='{"crypt":9,"cave":9,"swamp":9,"forge":9}','граница: старое сохранение с рекордом 9 — граница 9 во всех подземельях',q3);await done(p,'пройденные этажи: старые сохранения')}
 
+  // 30bh. Зал Стража: на этаже Стража комната с лестницей — зал 7×7, круг пепла — сам зал (не коридоры); в зале нет других врагов и вещей; этаж связный
+  {const p=await fresh({mf:1});const r=await p.evaluate(()=>{const A=__ash,S=A.S(),out={n:0,hall:0,bad:[]};startRaid();
+      for(let k=0;k<160;k++){S.dun=['crypt','cave','swamp','forge'][k%4];const f=[5,10,15,20][k%4];A.enterFloor(f);const [W,H]=A.WH();out.n++;
+        const bi=S.obj.findIndex(x=>x&&x.k==='mon'&&x.m.boss);if(bi<0){out.bad.push('noboss');continue}const r=S.obj[bi].m.ar;if(!r)continue;out.hall++;
+        if(r.w!==7||r.h!==7)out.bad.push('size');let open=0,inn=0,other=0,corr=0;
+        for(let q=0;q<W*H;q++){const x=q%W,y=(q/W)|0,inside=x>=r.x&&x<r.x+7&&y>=r.y&&y<r.y+7;if(inside&&!S.t[q]){open++;if(S.obj[q]&&q!==bi&&q!==S.ey*W+S.ex)other++}if(A.arIn(q)){inn++;if(!inside)corr++}}
+        if(open!==49||inn!==49||corr||other)out.bad.push(JSON.stringify({open,inn,corr,other}));
+        if(!A.arIn(bi)||!A.arIn(S.ey*W+S.ex))out.bad.push('post');
+        // связность: все проходимые клетки достижимы от героя
+        const seen=new Uint8Array(W*H),st=[S.py*W+S.px];seen[st[0]]=1;while(st.length){const c=st.pop();for(const d of [1,-1,W,-W]){const q=c+d;if(q>=0&&q<W*H&&!seen[q]&&!S.t[q]&&!(S.obj[q]&&({chest:1,lchest:1,brazier:1,altar:1})[S.obj[q].k])){seen[q]=1;st.push(q)}}}
+        let lost=0;for(let q=0;q<W*H;q++)if(!S.t[q]&&!seen[q]&&!(S.obj[q]&&({chest:1,lchest:1,brazier:1,altar:1})[S.obj[q].k]))lost++;if(lost)out.bad.push('lost'+lost)}
+      return out});
+    ok(r.hall>=r.n*.85&&!r.bad.length,'зал Стража: 7×7 почти всегда, круг пепла — ровно зал, без чужих врагов и вещей, этаж связный',JSON.stringify(r));await done(p,'зал Стража')}
+
   // 30av. Колчан: в вылазку не больше 80 стрел, лишние ждут дома; подобранные — до предела; на экране «N/80»
   {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const A=__ash,out={};const S=A.S(),h=S.hero,o=S.home,[W,H]=A.WH();const zz=t=>new Promise(f=>setTimeout(f,t));
       o.arrows=150;h.weapon=A.makeItem('w',2,0);h.weapon.v=3;h.weapon.two=1;h.shield=null;startRaid();['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);
@@ -1211,8 +1225,8 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
   {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const A=__ash,out={};newRun();const S=A.S(),h=S.hero,o=S.home,[W,H]=A.WH();o.mf=1;o.chTip=1;const zz=t=>new Promise(f=>setTimeout(f,t));
       const B=a=>document.querySelector('#adm button[data-a="'+a+'"]').click();const dist=()=>arMap()[S.py*W+S.px];
       admOpen();document.querySelector('#aFl').value=7;document.querySelector('#aDun').value='crypt';B('bossOut');await zz(250);
-      out.out=[S.floor===10,S.dun==='crypt',!!arBoss(),dist()===6,!A.arOn(),document.querySelector('#adm').hidden];
-      let nx=-1;for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const q=(S.py+dy)*W+S.px+dx;if(arMap()[q]===5&&!S.obj[q]){nx=q;break}}go(nx%W,(nx/W)|0);out.asked=!document.querySelector('#dlg').hidden&&!A.arOn();document.querySelector('#dK button[data-i="0"]').click();await zz(50);out.enter=A.arOn();
+      out.out=[S.floor===10,S.dun==='crypt',!!arBoss(),!A.arIn(S.py*W+S.px)&&[1,-1,W,-W].some(z=>A.arIn(S.py*W+S.px+z)),!A.arOn(),document.querySelector('#adm').hidden];
+      let nx=-1;for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const q=(S.py+dy)*W+S.px+dx;if(A.arIn(q)&&!S.obj[q]){nx=q;break}}go(nx%W,(nx/W)|0);out.asked=!document.querySelector('#dlg').hidden&&!A.arOn();document.querySelector('#dK button[data-i="0"]').click();await zz(50);out.enter=A.arOn();
       admOpen();B('hp10');out.hp=h.hp===Math.max(1,Math.round(A.maxHp()*.1));B('boss10');const b=arBoss();out.bhp=b.o.m.hp===Math.max(1,Math.round(b.o.m.max*.1));
       B('bossReset');out.reset=[!A.arOn(),b.o.m.hp===b.o.m.max,S.obj[b.o.m.post]===b.o];
       admOpen();B('bossIn');await zz(100);out.in=[S.floor===10,dist()===3,A.arOn()];

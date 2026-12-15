@@ -128,7 +128,7 @@ function mfTap(n){const o=S.obj[n];if(!o||o.k!=='mon')return;mfTgt=o.m;
 function mfAtk(){if(!inRaid()||!MF()||busy()||F)return false;
   let n=mfCellM(mfTgt);
   if(n<0||!mfCan(n)){const k=mfNearest(true);if(k>=0){n=k;mfTgt=S.obj[k].m}}
-  if(n<0){const now=performance.now();FX.push({k:'mcd',t0:now});if(now>mfSayT){mfSayT=now+2500;say(Lx('Рядом нет врага. Нажми на врага на карте, чтобы выбрать цель, — герой подойдёт сам.'))}return false}
+  if(n<0){const now=performance.now();FX.push({k:'mcd',t0:now});if(now>mfSayT){mfSayT=now+2500;const b=arBoss(),bx=b?b.n%W:0,by=b?(b.n/W)|0:0;say(b&&arShield(b.n)&&Math.abs(bx-S.px)+Math.abs(by-S.py)<=2?Lx('Стража не достать снаружи круга пепла. Шагни в круг, чтобы сражаться.'):Lx('Рядом нет врага. Нажми на врага на карте, чтобы выбрать цель, — герой подойдёт сам.'))}return false}
   if(!mfCan(n)){mfTap(n);return true}
   return mfTryTap(S.obj[n])}
 // упёрся во врага на ходу — первый удар

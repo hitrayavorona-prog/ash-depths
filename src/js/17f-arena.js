@@ -8,7 +8,7 @@ let arD=null,arK='',arT=null;
 // живой Страж этажа: {n,o} или null. Пост — клетка, где он стоит с начала этажа (для старых сохранений — где стоит сейчас)
 function arBoss(){if(!S||!S.obj||S.surf||!S.t)return null;for(let i=0;i<W*H;i++){const o=S.obj[i];if(o&&o.k==='mon'&&o.m.boss&&o.m.hp>0){if(o.m.post===undefined)o.m.post=i;return{n:i,o}}}return null}
 function arMap(){const b=arBoss();if(!b)return null;const k=(S.dun||'')+':'+S.floor+':'+b.o.m.post;if(k!==arK||!arD||arT!==S.t){arD=bfs(S.t,b.o.m.post);arK=k;arT=S.t} /* S.t — новая карта этажа (тот же этаж заново) */return arD}
-const arIn=q=>{const d=arMap();return !!d&&q>=0&&d[q]>=0&&d[q]<=ARENA_R};
+const arIn=q=>{const d=arMap();if(!d||q<0)return false;const r=arBoss().o.m.ar;if(r){const x=q%W,y=(q/W)|0;return x>=r.x&&x<r.x+r.w&&y>=r.y&&y<r.y+r.h&&!S.t[q]} /* зал Стража */return d[q]>=0&&d[q]<=ARENA_R};
 const arOn=()=>!!(S&&S.arena&&MF()&&arBoss());            // стена поднята
 const arHero=()=>arIn(S.py*W+S.px);
 // Страж снаружи круга недосягаем; изнутри — как обычно

@@ -35,6 +35,7 @@ function monster(f,lair){
   if(f>=2&&Math.random()<Math.min(.5,(.06+.02*f)*(lair?2:1))){const a=pick(AFX);a[2](m);m.elite=a[0];m.xp=Math.round(m.xp*2.2);m.gold=Math.round(m.gold*2.2)}
   return m;
 }
+const HALL=7;
 function gen(f,needOut){
   const t=new Array(W*H).fill(1),rooms=[];
   for(let k=0;k<300&&rooms.length<9+Math.min(f,4);k++){
@@ -53,8 +54,13 @@ function gen(f,needOut){
   const hasOut=needOut||f<=3||Math.random()<.55;
   const oc=!hasOut?-1:ou===st?(st.cy*W+st.cx+1):(ou.cy*W+ou.cx);
   const obj=new Array(W*H).fill(null),free=[];let sealed=false;
-  if(f%5===0){const e=ex.cy*W+ex.cx;for(const[dx,dy]of D4){const q=e+dy*W+dx;if(!t[q]&&q!==oc){const m=mkMon(MON.find(x=>x.id==='boss'),f);m.boss=1;m.coward=false;m.post=q;obj[q]={k:'mon',m};sealed=true;break}}}
-  for(let i=0;i<W*H;i++)if(!t[i]&&!obj[i]&&d[i]>2&&i!==ex.cy*W+ex.cx&&i!==oc)free.push(i);
+  /* зал Стража (решение владельца 2026-12-15): комната с лестницей вниз — не меньше HALL×HALL клеток, круг пепла — сам зал (m.ar).
+     Раньше круг — 5 шагов по проходам: в маленькой комнате бой уходил в коридор, где от рывка не увернуться. Если зал задел бы старт или выход — по-старому */
+  let hall=null;
+  if(f%5===0){const x0=Math.max(1,Math.min(W-1-HALL,ex.cx-(HALL>>1))),y0=Math.max(1,Math.min(H-1-HALL,ex.cy-(HALL>>1))),r={x:x0,y:y0,w:HALL,h:HALL},inR=i=>{const x=i%W,y=(i/W)|0;return x>=r.x&&x<r.x+r.w&&y>=r.y&&y<r.y+r.h};
+    if(!inR(s)&&(oc<0||!inR(oc))){hall=r;for(let j=r.y;j<r.y+r.h;j++)for(let i=r.x;i<r.x+r.w;i++)t[j*W+i]=0;hall.inR=inR}}
+  if(f%5===0){const e=ex.cy*W+ex.cx;for(const[dx,dy]of D4){const q=e+dy*W+dx;if(!t[q]&&q!==oc){const m=mkMon(MON.find(x=>x.id==='boss'),f);m.boss=1;m.coward=false;m.post=q;if(hall)m.ar={x:hall.x,y:hall.y,w:hall.w,h:hall.h};obj[q]={k:'mon',m};sealed=true;break}}}
+  for(let i=0;i<W*H;i++)if(!t[i]&&!obj[i]&&d[i]>2&&i!==ex.cy*W+ex.cx&&i!==oc&&!(hall&&hall.inR(i)))free.push(i);
   for(let i=free.length-1;i>0;i--){const j=R(0,i);[free[i],free[j]]=[free[j],free[i]]}
   const put=(n,mk)=>{for(let i=0;i<n&&free.length;i++)obj[free.pop()]=mk()};
   /* мебель (сундук, жаровня, алтарь) не ставится туда, где перекроет проход: этаж должен остаться связным, иначе враг упирается в неё и стоит за углом */
