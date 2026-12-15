@@ -577,6 +577,7 @@ Object.assign(TH_DICT,{"Колчан полон":"ซองธนูเต็ม
 Object.assign(TH_DICT,{'Удар посохом отбросил врага — отойди и колдуй. Отбрасывает раз в 6 с; крепких и Стража не сдвинуть.':'ตีด้วยไม้เท้าผลักศัตรูถอยไป — ถอยออกมาแล้วร่ายเวท ผลักได้ทุก 6 วินาที; ศัตรูที่แข็งแกร่งและผู้พิทักษ์ผลักไม่ได้'});
 Object.assign(TH_DICT,{"Зелий полно: {0}/{1}":"ยาเต็มแล้ว: {0}/{1}","носить до {0} зелий — и в вылазку, и найденных":"พกยาได้สูงสุด {0} ขวด ทั้งตอนออกสำรวจและที่เก็บได้","Больше зелий не унести. Выпей своё — и найденное можно будет подобрать: оно останется лежать здесь. Предел растёт с Кладовой в лагере.":"พกยาเพิ่มไม่ได้แล้ว ดื่มขวดของเจ้าก่อน แล้วค่อยเก็บขวดที่เจอ มันจะวางอยู่ตรงนี้ ขีดจำกัดเพิ่มขึ้นได้ด้วยห้องเก็บเสบียงในค่าย"});
 Object.assign(TH_DICT,{"Зелье через {0}":"ยาขวดต่อไปใน {0}","лечит 40% здоровья; следующее — через 10 с":"ฟื้นพลังชีวิต 40% ขวดต่อไปดื่มได้หลัง 10 วิ"});
+Object.assign(TH_DICT,{"Вещь надломлена: с шансом 50% уцелеет один материал, иначе — ничего. Починить её можно у кузнеца.":"ไอเทมร้าวแล้ว: มีโอกาส 50% ที่วัสดุหนึ่งชิ้นจะรอด ไม่เช่นนั้นจะไม่ได้อะไรเลย ซ่อมได้ที่ช่างตีเหล็ก","Ничего не уцелело":"ไม่มีอะไรเหลือรอด"});
 const Lx=s=>LANG==='th'&&typeof s==='string'&&TH_DICT[s]!=null?TH_DICT[s]:s;
 function Lt(q,...v){if(LANG==='th'){const k=q.map((s,i)=>i?'{'+(i-1)+'}'+s:s).join('');const r=TH_DICT[k];if(r!=null)return r.replace(/\{(\d+)\}/g,(m,i)=>v[+i])}let o=q[0];for(let i=0;i<v.length;i++)o+=v[i]+q[i+1];return o}
 </script>
@@ -1835,7 +1836,9 @@ const upCost=it=>UPC[(it.up||0)+1]||null,upF=c=>Math.max(0,c.f-.05*bl('forge'));
 const canPay=c=>{const m=mats();return S.home.gold>=c.g&&MATK.every(k=>(m[k]||0)>=(c.m[k]||0))};
 function applyUp(it){if(!it.b0){it.b0={};UPK.forEach(k=>{if(it[k])it.b0[k]=it[k]})}const u=it.up||0;
   UPK.forEach(k=>{const b=it.b0[k];if(!b)return;let v=b+Math.max(u,Math.round(b*.08*u));if(k==='blk'||k==='flee')v=Math.min(50,v);it[k]=v})}
-function salvage(it){apprXp();const t=it.t||0,r=it.r||0,o={};const add=(k,n)=>{if(n>0)o[k]=(o[k]||0)+n};
+/* надломленная вещь при разборке: с шансом CRK_SALV — один основной материал, иначе ничего (идея владельца; позже шанс сможет поднимать удача) */
+const CRK_SALV=.5;
+function salvage(it){apprXp();if(it.crk){const k=['scale','moon','soul','heart'][Math.min(3,it.r||0)];return Math.random()<CRK_SALV?{[k]:1}:{}}const t=it.t||0,r=it.r||0,o={};const add=(k,n)=>{if(n>0)o[k]=(o[k]||0)+n};
   if(r===0)add('scale',1+Math.floor(t/2));
   else if(r===1){add('moon',1+Math.floor(t/3));if(Math.random()<.3)add('scale',R(1,2))}
   else if(r===2){add('soul',1+Math.floor(t/3));if(Math.random()<.3)add('moon',1)}
@@ -1874,9 +1877,9 @@ function upDialog(key,back){const it=itemBy(key);if(!it)return;const o=S.home,m=
   dialog(it.name,Lt`<canvas class="ic" id="icb" width="192" height="192" style="width:84px;height:84px;margin:0 auto 8px;border-color:${RAR[it.r||0].c}"></canvas><p style="text-align:center;margin-bottom:8px">${RAR[it.r||0].n} · улучшение +${u} из ${cap}</p><dl class="sheet">${rows}</dl>${st}${canReforge(it)?Lt`<p class="hint">Перековка заменит свойство «${SUF[it.sf][0]}» на случайное другое. Цена: 1 пепел душ и ${REF_G} золота.</p>`:''}`,btn);
   $('#dT').innerHTML=itemName(it);itemIcon($('#icb'),it);matIcons($('#dB'));
 }
-const salvagePreview=it=>{const t=it.t||0,r=it.r||0,o={};if(r===0)o.scale=1+Math.floor(t/2);else if(r===1)o.moon=1+Math.floor(t/3);else if(r===2)o.soul=1+Math.floor(t/3);else{o.heart=1;o.soul='1–2'}if(it.up)o.scale=(o.scale||0)+it.up;return o};
+const salvagePreview=it=>{const t=it.t||0,r=it.r||0,o={};if(it.crk)return{[['scale','moon','soul','heart'][Math.min(3,r)]]:'0–1'};if(r===0)o.scale=1+Math.floor(t/2);else if(r===1)o.moon=1+Math.floor(t/3);else if(r===2)o.soul=1+Math.floor(t/3);else{o.heart=1;o.soul='1–2'}if(it.up)o.scale=(o.scale||0)+it.up;return o};
 function salvageDlg(i,back){const o=S.home,it=o.stash[i];if(!it)return;const go=()=>{if(o.stash[i]!==it)return;o.stash.splice(i,1);const got=salvage(it),m=mats();MATK.forEach(k=>m[k]+=(got[k]||0));save();renderHome();hud();forgeAnim(it,'salv',{got},()=>{floatHome(got);back&&back()})};
-  if((it.r||0)>=2||it.up)dialog(Lx('Разобрать?'),Lt`<p style="text-align:center">${it.name.startsWith('«')?Lx('Вещь ')+itemName(it):Lx('Вещь «')+itemName(it)+'»'} будет разобрана на материалы. Вернуть её будет нельзя.</p>`,[[Lx('Разобрать'),go],[Lx('Отмена'),back||null]]);else go()}
+  if((it.r||0)>=2||it.up||it.crk)dialog(Lx('Разобрать?'),Lt`<p style="text-align:center">${it.name.startsWith('«')?Lx('Вещь ')+itemName(it):Lx('Вещь «')+itemName(it)+'»'} будет разобрана на материалы. Вернуть её будет нельзя.</p>`+(it.crk?'<p class="hint" style="text-align:center;color:#ff9a8a">'+Lx('Вещь надломлена: с шансом 50% уцелеет один материал, иначе — ничего. Починить её можно у кузнеца.')+'</p>':''),[[Lx('Разобрать'),go],[Lx('Отмена'),back||null]]);else go()}
 // подсказка новичку: без оружия, а на складе есть простое оружие на выбор
 const noWpnHint=()=>{const h=H_(),o=S.home;return (!h.weapon&&o.stash.some(it=>it.type==='w')?'<p class="hint" style="color:#ffd36a;margin:0 0 8px">'+Lx('Ты без оружия. На складе лежит простое оружие: меч со щитом, двуручный молот или лук (стрелы — у торговца). Выбери, с чем идти, — сменить можно в любой момент, у каждого оружия своё владение.')+'</p>':'')};
 /* ---------- анимация у наковальни ---------- */
@@ -1901,7 +1904,7 @@ function forgeAnim(it,mode,res,done){
     g.translate(L,0);g.fillStyle=grad(g,-14,-26,14,26,'#d6dbe3','#4e545e');g.beginPath();g.roundRect(-13,-27,26,54,4);g.fill();g.strokeStyle='#22252b';g.lineWidth=2;g.stroke();g.fillStyle='rgba(255,255,255,.35)';g.fillRect(-10,-24,4,48);g.restore()}
   function itemAt(t,img,al,sc){g.save();g.globalAlpha=al;const s2=isz*(sc||1);g.drawImage(img,cx-s2/2,iy-s2/2,s2,s2);g.restore()}
   function finish(){if(fin)return;fin=true;
-    if(mode==='salv'){fr.innerHTML=Lt`<div class="ft">Разобрано</div><div class="fg">${matTxt(res.got)}</div><button class="main">Готово</button>`;fr.classList.add('on');fr.querySelector('button').onclick=e=>{e.stopPropagation();close()}}
+    if(mode==='salv'){fr.innerHTML=Lt`<div class="ft">Разобрано</div><div class="fg">${matTxt(res.got)||Lx('Ничего не уцелело')}</div><button class="main">Готово</button>`;fr.classList.add('on');fr.querySelector('button').onclick=e=>{e.stopPropagation();close()}}
     else setTimeout(close,RM?50:450)}
   function close(){ov.hidden=true;ov.onclick=null;cancelAnimationFrame(raf);done&&done()}
   ov.onclick=()=>{if(fin){if(mode==='salv')close();return}t0-=8000;skipped=true};

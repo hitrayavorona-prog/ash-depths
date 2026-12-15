@@ -1128,6 +1128,15 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       out.a=run(46).join(',');S.torch=40;torchTick();S.hzGap=0;out.b=run(14).join(',');Math.random=R0;return out});
     ok(r.a==='1,13,25,34,40,46'&&r.b==='1,13','тьма сгущается: 12/12/9/6 шагов, свет сбрасывает отсчёт',JSON.stringify(r));await done(p,'передышка во тьме')}
 
+  // 30bf. Надломленная вещь при разборке: 50% — один основной материал по редкости, иначе ничего; перед разборкой — вопрос с пометкой
+  {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const A=__ash,out={};const R0=Math.random;
+      const mk=(r,up)=>{const it=A.makeItem('w',4,r);it.crk=1;it.up=up||0;return it};
+      Math.random=()=>0;out.y=[0,1,2,3].map(r=>JSON.stringify(A.salvage(mk(r,3))));Math.random=()=>.9;out.n=JSON.stringify(A.salvage(mk(1,2)));Math.random=R0;
+      const S=A.S(),o=S.home,it=mk(0);o.stash.push(it);A.salvageDlg(o.stash.length-1);const d=document.querySelector('#dlg');out.ask=!d.hidden&&d.textContent.includes('надломлена');d.hidden=true;
+      return out});
+    ok(r.y.join('|')==='{"scale":1}|{"moon":1}|{"soul":1}|{"heart":1}'&&r.n==='{}','надлом при разборке: один материал по редкости или ничего, заточка не возвращается',JSON.stringify(r));
+    ok(r.ask,'надлом при разборке: перед разборкой — вопрос с пометкой',JSON.stringify(r));await done(p,'разборка надлома')}
+
   // 30av. Колчан: в вылазку не больше 80 стрел, лишние ждут дома; подобранные — до предела; на экране «N/80»
   {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const A=__ash,out={};const S=A.S(),h=S.hero,o=S.home,[W,H]=A.WH();const zz=t=>new Promise(f=>setTimeout(f,t));
       o.arrows=150;h.weapon=A.makeItem('w',2,0);h.weapon.v=3;h.weapon.two=1;h.shield=null;startRaid();['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);

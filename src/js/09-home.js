@@ -22,7 +22,7 @@ function forgeAnim(it,mode,res,done){
     g.translate(L,0);g.fillStyle=grad(g,-14,-26,14,26,'#d6dbe3','#4e545e');g.beginPath();g.roundRect(-13,-27,26,54,4);g.fill();g.strokeStyle='#22252b';g.lineWidth=2;g.stroke();g.fillStyle='rgba(255,255,255,.35)';g.fillRect(-10,-24,4,48);g.restore()}
   function itemAt(t,img,al,sc){g.save();g.globalAlpha=al;const s2=isz*(sc||1);g.drawImage(img,cx-s2/2,iy-s2/2,s2,s2);g.restore()}
   function finish(){if(fin)return;fin=true;
-    if(mode==='salv'){fr.innerHTML=Lt`<div class="ft">Разобрано</div><div class="fg">${matTxt(res.got)}</div><button class="main">Готово</button>`;fr.classList.add('on');fr.querySelector('button').onclick=e=>{e.stopPropagation();close()}}
+    if(mode==='salv'){fr.innerHTML=Lt`<div class="ft">Разобрано</div><div class="fg">${matTxt(res.got)||Lx('Ничего не уцелело')}</div><button class="main">Готово</button>`;fr.classList.add('on');fr.querySelector('button').onclick=e=>{e.stopPropagation();close()}}
     else setTimeout(close,RM?50:450)}
   function close(){ov.hidden=true;ov.onclick=null;cancelAnimationFrame(raf);done&&done()}
   ov.onclick=()=>{if(fin){if(mode==='salv')close();return}t0-=8000;skipped=true};
