@@ -295,8 +295,8 @@ function M_gob(G,v){const g=G(50,50),s=v.s||0,bk=v.el===2?1:0,cl=['c','C'][s%2];
   return g}
 // кожа по зонам (каждые 5 этажей): болотная, серо-зелёная, охристая, холодная сизая, пепельная, чёрно-зелёная
 var GOB_SKIN=[['#36441e','#56692e','#7a9042'],['#33402c','#4f6046','#708468'],['#54481c','#7a6a2e','#a08e44'],['#2a3e3e','#3e5a5a','#5a7c78'],['#55564c','#828274','#aaaa9a'],['#131410','#282a22','#404238']];
-function GOB_PAL(v){const e=eyeOf(v),z=pxZ(v.t),a=pxA(v.t),f=pxAsh(GOB_SKIN[z],a);
-  return{f,F:f[0],o:['#ff6a1a','#ffb050','#ffe0a0'][Math.min(2,a-1)]||'#ff6a1a',e:e[1],E:e[0],W:'#e8dccb',w:'#b8a888',k:'#1d1519',R:'#c8261e',h:PX_TIER[v.t],r:'#8a4a2a',c:['#3a2a20','#54402e','#6e563e'],C:['#4a3a22','#6a5432','#8a7044'],n:['#9a9080','#e8e0cc','#fff8e8'],y:['#9a7224','#d9a83e','#f3d27a'],q:'#9ae8ff'}}
+function GOB_PAL(v){const e=eyeOf(v),z=pxZ(v.t),a=pxA(v.t),f=pxAsh(GOB_SKIN[z],a),mk=v.el>=0||v.lg||v.dp,tr=mk?[pxDim(e[0],.45),pxDim(e[0],.75),e[0]]:null; /* элита/легенда/пришелец: тряпка цвета глаз — глаза мелкие, а тряпку видно издалека (решение владельца) */
+  return{f,F:f[0],o:['#ff6a1a','#ffb050','#ffe0a0'][Math.min(2,a-1)]||'#ff6a1a',e:e[1],E:e[0],W:'#e8dccb',w:'#b8a888',k:'#1d1519',R:'#c8261e',h:PX_TIER[v.t],r:'#8a4a2a',c:tr||['#3a2a20','#54402e','#6e563e'],C:tr||['#4a3a22','#6a5432','#8a7044'],n:['#9a9080','#e8e0cc','#fff8e8'],y:['#9a7224','#d9a83e','#f3d27a'],q:'#9ae8ff'}}
 const PXMON={gob:[M_gob,GOB_PAL],skel:[M_skel,SKEL_PAL],bat:[M_bat,BAT_PAL],spider:[M_spider,SPIDER_PAL],ghoul:[M_ghoul,GHOUL_PAL],shade:[M_shade,SHADE_PAL],dknight:[M_dknight,DKNIGHT_PAL],golem:[M_golem,GOLEM_PAL],horror:[M_horror,HORROR_PAL],mimic:[M_mimic,MIMIC_PAL],boss:[M_boss,BOSS_PAL]},pxMonC={},PXFUR={gob:1,bat:1,spider:1,ghoul:1,shade:1,golem:1,horror:1};
 // облик конкретного монстра: ступень глубины (металл), косметика по зерну, элита (рога + цвет глаз), легенда (корона), пришелец (фиолетовые глаза)
 const pxTier=f=>f<=3?0:f<=6?1:f<=9?2:3;
