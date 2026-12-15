@@ -233,7 +233,7 @@ const BOT=([RAIDS,POL,WPN])=>{const GATES=!/nog/.test(POL);const TL=22,RAD=/dive
    st.pw={lvl:h.lvl,st:stA(pStat()),wA:wAtk(),pw:power(),hp:maxHp(),arm:armorPts(),gHp:gsum('hp'),ml:wKind()?mLvl(wKind()):0,rec:o.best||0,g0:o.gold,rar:SLOTS.map(([k])=>h[k]?(h[k].r||0):-1)};
    // ---- вылазка
    const gl=((o.bg||{}).crypt||[]).filter(g=>GATES);const st0=gl.length?Math.max(...gl):1;if(st0>1&&o.food<gateCost(st0))buy('food',gateCost(st0)-o.food);const sf=!farm&&st0>1&&o.food>=gateCost(st0)?st0:1;st.start=sf;
-   const def0=o.defeats||0;   startRaid(sf);st.potIn=HR().potions;st.potMax=potMax();const s=S;s.dun='crypt';T=0;HR()._cd={};lastPot=-99;let f=sf,dead=false;
+   const def0=o.defeats||0;   st.food0=o.food;startRaid(sf);st.potIn=HR().potions;st.potMax=potMax();const s=S;s.dun='crypt';T=0;HR()._cd={};lastPot=-99;let f=sf,dead=false;
    while(true){enterFloor(f);s.maxF=Math.max(s.maxF||0,f);st.f=f;if(clear()==='dead'){dead=true;break}
      const mh=A.maxHp();if(h.hp<mh*.6&&s.bag.food>0&&!CH().length){s.bag.food--;st.eat++;h.hp=Math.min(mh,h.hp+Math.round(mh*REST_HP))}
      const deep=farm?f<FARM:CAUT?f<=(o.best||0)+CAUT-1:/push/.test(POL)||f<(o.best||0)+2,fine=h.hp>=mh*.55&&h.potions>=1&&s.torch>=TD;
