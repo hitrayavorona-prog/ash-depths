@@ -50,7 +50,7 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
 
   // 4b. Поражение (не глубже рекорда; первые 5 этажей — всегда): сумка потеряна, надетое на месте и надломлено (−30%), зелья, отмычки, стрелы — домой
   {const p=await fresh();const r=await p.evaluate(()=>{const A=__ash,S=A.S(),h=S.hero,o=S.home,out={};
-    const run=(best,fl)=>{o.best=best;o.potions=3;o.picks=2;o.arrows=12;h.weapon=A.makeItem('w',3,1);h.armor=A.makeItem('a',3,1);delete h.weapon.crk;startRaid();S.dun='crypt';enterFloor(fl);S.bag.gold=77;S.bag.items.push(A.makeItem('h',1,0));
+    const run=(best,fl,dn)=>{o.best=best;o.bd={crypt:best};o.potions=3;o.picks=2;o.arrows=12;h.weapon=A.makeItem('w',3,1);h.armor=A.makeItem('a',3,1);delete h.weapon.crk;startRaid();S.dun=dn||'crypt';enterFloor(fl);S.bag.gold=77;S.bag.items.push(A.makeItem('h',1,0));
       const n=S.obj.findIndex(x=>x&&x.k==='mon');A.fight(n);h.hp=0;die();A.F().done();return document.getElementById('dT').textContent};
     out.t1=run(0,2);const w=h.weapon,a=h.armor;
     out.d1={mode:S.mode,w:!!w&&w.crk===1,a:!!a&&a.crk===1,gold:o.gold,pot:o.potions,picks:o.picks,arw:o.arrows,def:o.defeats,lost:o.lost,hp:h.hp===A.maxHp(),title:document.getElementById('dT').textContent,dlg:document.getElementById('dB').textContent};
@@ -61,12 +61,15 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     out.txt=A.itemTxt(w).includes('надломлено');
     // рекорд 8: пал на 8-м — поражение, на 9-м — гибель
     out.t8=run(8,8);out.w8=!!h.weapon;out.t9=run(8,9);out.w9=!!h.weapon;
+    // граница своя у каждого подземелья: в крипте дошёл до 8-го, а в топях 7-й — уже гибель, 5-й — поражение (людские земли)
+    out.s7=run(8,7,'swamp');out.bd=JSON.stringify(o.bd);out.s5=run(8,5,'swamp');
     return out});
     ok(r.t1==='Поражение'&&r.d1.mode==='home'&&r.d1.w&&r.d1.a,'поражение: на 2-м этаже без рекорда (первые 5 — всегда под Пеленой) — надетое на месте, надломлено',JSON.stringify(r));
     ok(r.d1.gold===20&&r.d1.pot===3&&r.d1.picks===2&&r.d1.arw===12,'поражение: сумка потеряна; зелья, отмычки, стрелы вернулись домой',JSON.stringify(r.d1));
     ok(r.d1.def===1&&r.d1.lost===0&&r.d1.hp&&r.d1.title==='Поражение'&&/Надломлено/.test(r.d1.dlg)&&/Осталось с тобой/.test(r.d1.dlg),'поражение: счётчик поражений (не гибелей), окно «Поражение» с надломом и тем, что осталось',r.d1.dlg.slice(0,300));
     ok(Math.abs(r.pw[0]-r.pw[1])<.01&&r.val&&r.txt,'надлом: урон вещи ×0,7, цена ×0,7, в описании «надломлено»',JSON.stringify(r));
-    ok(r.t8==='Поражение'&&r.w8&&r.t9==='Гибель'&&!r.w9,'рекорд 8: пал на 8-м — поражение, на 9-м — гибель (надетое потеряно)',JSON.stringify(r));await done(p,'поражение')}
+    ok(r.t8==='Поражение'&&r.w8&&r.t9==='Гибель'&&!r.w9,'граница 8 в крипте: пал на 8-м — поражение, на 9-м — гибель (надетое потеряно)',JSON.stringify(r));
+    ok(r.s7==='Гибель'&&r.s5==='Поражение'&&r.bd==='{"crypt":8,"swamp":7}','граница своя у подземелья: в топях 7-й — гибель, 5-й — поражение; граница топей выросла до 7',JSON.stringify(r));await done(p,'поражение')}
 
   // 4b2. Поражение: своё из убежища остаётся надломленным (даже убранное в сумку), найденное в вылазке пропадает (даже надетое)
   {const p=await fresh();const r=await p.evaluate(()=>{const A=__ash,S=A.S(),h=S.hero,o=S.home,out={};o.best=0;
@@ -110,10 +113,10 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     ok(r.g==='{"scale":1}','серую вещь дорогим материалом не чинят',JSON.stringify(r));await done(p,'починка простым материалом')}
 
   // 4d. За пределами Пелены: у лестницы вниз — предупреждение, если следующий этаж глубже рекорда; на таком этаже — одно сообщение и красноватый номер этажа
-  {const p=await fresh();const r=await p.evaluate(async()=>{const A=__ash,S=A.S(),o=S.home,out={};const zz=t=>new Promise(f=>setTimeout(f,t));o.best=6;startRaid();S.dun='crypt';
+  {const p=await fresh();const r=await p.evaluate(async()=>{const A=__ash,S=A.S(),o=S.home,out={};const zz=t=>new Promise(f=>setTimeout(f,t));o.best=6;o.bd={crypt:6};startRaid();S.dun='crypt';
     ['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);
     enterFloor(5);hud();askExit();out.s5=!/за пределами Пелены/.test(document.getElementById('dB').textContent);out.c5=document.getElementById('floor').style.color==='';document.getElementById('dlg').hidden=true;
-    enterFloor(6);hud();askExit();out.s6=/7-й этаж глубже твоего рекорда/.test(document.getElementById('dB').textContent);document.getElementById('dlg').hidden=true;
+    enterFloor(6);hud();askExit();out.s6=/7-й этаж глубже, чем ты заходил в этом подземелье/.test(document.getElementById('dB').textContent);document.getElementById('dlg').hidden=true;
     enterFloor(7);hud();out.c7=document.getElementById('floor').style.color!=='';await zz(5600);out.m7=/за пределами Пелены/.test(document.getElementById('msg').textContent);
     say('');enterFloor(8);await zz(5600);out.m8once=!/за пределами Пелены/.test(document.getElementById('msg').textContent);return out});
     ok(r.s5&&r.c5&&r.s6,'Пелена: у лестницы с 6-го (рекорд 6) — предупреждение про 7-й, с 5-го — нет',JSON.stringify(r));
@@ -1152,7 +1155,9 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
   {const p=await fresh({mf:1});const r=await p.evaluate(()=>{const S=__ash.S();S.home.best=7;delete S.home.pf;save();return 1});await p.reload();await p.waitForTimeout(300);
     const q=await p.evaluate(()=>JSON.stringify(__ash.S().home.pf));ok(q==='{"crypt":4,"cave":4,"swamp":4,"forge":4}','пройденные этажи: старое сохранение с рекордом 7 — пройден 4-й во всех подземельях',q);
     await p.evaluate(()=>{const S=__ash.S();S.home.best=3;delete S.home.pf;save()});await p.reload();await p.waitForTimeout(300);
-    const q2=await p.evaluate(()=>JSON.stringify(__ash.S().home.pf));ok(q2==='{"crypt":2,"cave":2,"swamp":2,"forge":2}','пройденные этажи: рекорд 3 — пройден 2-й',q2);await done(p,'пройденные этажи: старые сохранения')}
+    const q2=await p.evaluate(()=>JSON.stringify(__ash.S().home.pf));ok(q2==='{"crypt":2,"cave":2,"swamp":2,"forge":2}','пройденные этажи: рекорд 3 — пройден 2-й',q2);
+    await p.evaluate(()=>{const S=__ash.S();S.home.best=9;delete S.home.bd;save()});await p.reload();await p.waitForTimeout(300);
+    const q3=await p.evaluate(()=>JSON.stringify(__ash.S().home.bd));ok(q3==='{"crypt":9,"cave":9,"swamp":9,"forge":9}','граница: старое сохранение с рекордом 9 — граница 9 во всех подземельях',q3);await done(p,'пройденные этажи: старые сохранения')}
 
   // 30av. Колчан: в вылазку не больше 80 стрел, лишние ждут дома; подобранные — до предела; на экране «N/80»
   {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const A=__ash,out={};const S=A.S(),h=S.hero,o=S.home,[W,H]=A.WH();const zz=t=>new Promise(f=>setTimeout(f,t));

@@ -22,14 +22,14 @@ function raidSum(ok,d){
     if(d.ord&&d.ord.length)html+=`<p class="sumh ok">${Lx('Заказы выполнены')}</p>`+chips(d.ord.map(t=>`<span>${esc(t)}</span>`),'')+Lx('<p class="hint">Награду забери на доске заказов.</p>');}
   else if(d.soft){html+=`<p class="sumh bad">${d.fl?Lt`Сумка потеряна на ${d.fl}-м этаже`:Lx('Сумка потеряна в долине')}</p>`+(res.length||its.length?chips(res,'bad')+chips(its,'bad'):Lx('<p>Ничего — рюкзак был пуст.</p>'));
     if(d.fnd)html+='<p class="hint">'+Lx('Найденное в вылазке пропало, даже надетое.')+'</p>';
-    html+=Lx('<p>Пелена вытащила тебя к костру: здесь, не глубже твоего рекорда, её рука дотягивается.</p>');
+    html+=Lx('<p>Пелена вытащила тебя к костру: здесь, не глубже, чем ты заходил в этом подземелье, её рука дотягивается.</p>');
     if(d.crk.length)html+=`<p class="sumh bad">${Lx('Надломлено')}</p>`+chips(d.crk.map((it,i)=>`<span style="color:${RAR[it.r||0].c}"><canvas width="48" height="48" data-ci="${i}"></canvas>${esc(it.name)}</span>`),'')+'<p class="hint">'+Lx('Надломленные вещи слабее на 30%, пока кузнец не починит.')+'</p>';
     if(d.kept.length)html+=`<p class="sumh ok">${Lx('Осталось с тобой')}</p>`+chips(d.kept.map(t=>`<span>${esc(t)}</span>`),'');
     if(d.ordLost)html+=Lx('<p style="color:#ff7a70">Сделанное для заказов в этой вылазке не засчитано.</p>');
     html+=Lx('<p class="hint" style="margin:4px 0 6px">Уровень и навыки остались с тобой.</p>');
     if(d.tip)html+=`<div class="sumtip">${d.tip}</div>`}
   else{html+=`<p class="sumh bad">${d.fl?Lt`Потеряно на ${d.fl}-м этаже`:Lx('Потеряно в долине')}</p>`+(res.length||its.length||d.extra.length?chips(res,'bad')+chips(its.concat(d.extra.map(t=>`<span>${esc(t)}</span>`)),'bad'):Lx('<p>Ничего — рюкзак был пуст.</p>'));
-    html+=Lt`<p style="color:#ff7a70">Ты пал глубже своего рекорда (${d.reach}-й этаж) — за пределами Пелены. Надетое потеряно.</p>`;
+    html+=Lt`<p style="color:#ff7a70">Ты пал глубже, чем заходил в этом подземелье (${d.reach}-й этаж), — за пределами Пелены. Надетое потеряно.</p>`;
     if(d.sack)html+=Lx('<p style="color:#ff7a70">Сумка потеряна вместе со снаряжением.</p>');if(d.ordLost)html+=Lx('<p style="color:#ff7a70">Сделанное для заказов в этой вылазке не засчитано.</p>');
     html+=Lx('<p class="hint" style="margin:4px 0 6px">Уровень и навыки остались с тобой.</p>');
     if(d.tip)html+=`<div class="sumtip">${d.tip}</div>`}
@@ -40,7 +40,7 @@ function deathTip(m,pots,bagN){
   if(pots)return Lx('Совет: в бою можно выпить зелье — у тебя оставались нераспитые.');
   if(m&&!m.boss&&danger(m,true).q<1.6)return Lx('Совет: нажми на врага до боя — карточка покажет, насколько он опасен. Опасных можно обойти.');
   if(bagN)return Lx('Совет: чем полнее рюкзак, тем раньше стоит искать выход — добыча твоя, только когда донесёшь её.');
-  return Lx('Совет: улучшай снаряжение в Кузнице. Глубже рекорда ты за пределами Пелены: гибель там отнимает всё надетое.')}
+  return Lx('Совет: улучшай снаряжение в Кузнице. Глубже, чем ты заходил в подземелье, ты за пределами Пелены: гибель там отнимает всё надетое.')}
 /* кнопку перерисовываем, только если надпись изменилась: на iPhone перерисовка под пальцем съедает нажатие (зелье «не тапалось», когда враги били часто) */
 const setH=(e,t)=>{if(e&&e._h!==t){e._h=t;e.innerHTML=t}};
 function hud(){mfBtn();bagHud();

@@ -91,7 +91,7 @@ function enterFloor(f,needOut){
   const mt=[S.mood==='lair'?Lx('Здесь логово: врагов больше, среди них чаще элита — зато больше золота.'):S.mood==='calm'?Lx('Здесь непривычно тихо: врагов мало, сундуков больше.'):'',S.deepN?Lx('Чуется что-то чужое — на этаж забрёл пришелец из глубин. Смотри на метки врагов.'):''].filter(Boolean).join(' ');
   if(mt)setTimeout(()=>{if(inRaid())say(mt)},1600);
   // за рекордом — за пределами Пелены (правило поражения): один раз за вылазку сказать, что гибель здесь отнимет надетое
-  if(f>pelenaReach()&&!S.beyW){S.beyW=1;setTimeout(()=>{if(inRaid())say(Lx('Ты глубже своего рекорда — за пределами Пелены. Погибнешь здесь — потеряешь всё надетое. Выше рекорда Пелена вытащит тебя к костру.'))},mt?5200:2600)}
+  if(f>pelenaReach()&&!S.beyW){S.beyW=1;setTimeout(()=>{if(inRaid())say(Lx('Ты глубже, чем заходил в этом подземелье, — за пределами Пелены. Погибнешь здесь — потеряешь всё надетое. Выше Пелена вытащит тебя к костру.'))},mt?5200:2600)}
   return changed;
 }
 function genSurf(){for(let k=0;k<30;k++){const g=genSurf1();if(g.ok||k===29){delete g.ok;return g}}}
@@ -117,15 +117,15 @@ function genSurf1(){
 function enterSurf(){Object.assign(S,genSurf());setBiome('meadow');reveal(S.px,S.py);ax=S.px;ay=S.py;snap=true}
 /* пройденные этажи 1–4 (решение владельца 2026-12-15): спустился с этажа — он пройден, с него можно начать следующую вылазку в этом подземелье. Глубже — только врата за Стражем */
 const PF_MAX=4;
-function pfMark(f){if(!S.dun||f<2||!S.home)return;const P=S.home.pf=S.home.pf||{};P[S.dun]=Math.max(P[S.dun]||0,Math.min(PF_MAX,f-1))}
+function pfMark(f){if(!S.dun||!S.home)return;S.dmx=S.dmx||{};S.dmx[S.dun]=Math.max(S.dmx[S.dun]||0,f);if(f<2)return;const P=S.home.pf=S.home.pf||{};P[S.dun]=Math.max(P[S.dun]||0,Math.min(PF_MAX,f-1))}
 const pfOf=b=>{const p=((S.home.pf||{})[b])||0;return p>=2?p:0};
 const gatesOf=b=>{const o=S.home;return((o.bg&&o.bg[b])||[]).slice().sort((a,c)=>a-c)};
 function denMenu(n){const o=S.obj[n],b=BIOMES[o.b],hm=S.home,g=gatesOf(o.b);
   if(o.sealed)return dialog(b.name,Lx('<p>Серая Пелена затянула вход, как только ты вышел. До конца вылазки сюда не попасть — ищи в долине другой вход.</p><p>Долина каждый раз другая: в следующую вылазку вход в это подземелье появится уже в новом месте.</p>'),[[Lx('Понятно'),()=>{}]]);
-  const pf=pfOf(o.b),opts=[[Lx('Спуститься · 1-й этаж'),()=>enterDen(n,1)]];if(pf)opts.push([Lt`Пройденный · ${pf}-й этаж`,()=>enterDen(n,pf)]);
+  const pf=pfOf(o.b),rc=Math.max(PELENA_SAFE,bdOf(o.b)),opts=[[Lx('Спуститься · 1-й этаж'),()=>enterDen(n,1)]];if(pf)opts.push([Lt`Пройденный · ${pf}-й этаж`,()=>enterDen(n,pf)]);
   for(const f of g){const c=gateCost(f);opts.push([Lt`Врата · ${f}-й этаж · ${c} еды`,()=>{if(hm.food<c)return;hm.food-=c;enterDen(n,f)},hm.food<c])}
   opts.push([Lx('Отойти'),()=>say(Lx('Вход никуда не денется: его видно по свету.'))]);
-  dialog(b.name,Lt`<p>${b.text}</p><p>Подземелье уходит вниз этаж за этажом: чем глубже, тем опаснее и богаче. На каждом 5-м этаже — Страж глубин.</p><p>${pf?Lt`Первые этажи до Стража сохраняются: ты прошёл ${pf}-й — можно начать с него, без лишней еды.`+' '+Lx('Но начнёшь с пройденного — пропустишь лёгкую добычу и опыт первых этажей.'):Lx('Первые этажи до Стража сохраняются: пройди этаж — и в следующий раз сможешь начать с него.')}</p>${g.length?Lt`<p>Открыты врата: ${g.map(f=>f+Lx('-й')).join(', ')} этаж. Еда на врата берётся из запасов убежища (там ${hm.food}).</p>`:Lx('<p>Победи Стража глубин — и откроются врата, чтобы в следующий раз начать глубже.</p>')}`,opts)}
+  dialog(b.name,Lt`<p>${b.text}</p><p>Подземелье уходит вниз этаж за этажом: чем глубже, тем опаснее и богаче. На каждом 5-м этаже — Страж глубин.</p><p>${pf?Lt`Первые этажи до Стража сохраняются: ты прошёл ${pf}-й — можно начать с него, без лишней еды.`+' '+Lx('Но начнёшь с пройденного — пропустишь лёгкую добычу и опыт первых этажей.'):Lx('Первые этажи до Стража сохраняются: пройди этаж — и в следующий раз сможешь начать с него.')}</p><p>${Lt`Здесь Пелена дотягивается до ${rc}-го этажа: глубже, чем ты заходил в это подземелье, гибель отнимет надетое.`}</p>${g.length?Lt`<p>Открыты врата: ${g.map(f=>f+Lx('-й')).join(', ')} этаж. Еда на врата берётся из запасов убежища (там ${hm.food}).</p>`:Lx('<p>Победи Стража глубин — и откроются врата, чтобы в следующий раз начать глубже.</p>')}`,opts)}
 function enterDen(n,f){const b=S.obj[n].b,sv={n};['t','dec','seen','obj'].forEach(k=>sv[k]=S[k]);S.sv=sv;S.dun=b;S.chasers=[];S.ret=[];
   enterFloor(f,f>1);save();hud();loading(Lt`${B.name} · этаж ${f}`,{k:'down'});say(f>1&&f<=PF_MAX?Lt`${B.name}, этаж ${f}: знакомая дорога.`:f>1?Lt`Врата глубин: ${B.name}, этаж ${f}.`:`${B.name}. ${B.text}`)}
 function backToSurf(){const sv=S.sv;if(!sv)return extract();setDims(VW,VH);
@@ -137,7 +137,7 @@ function wayMenu(){dialog(Lx('Путевой камень'),Lt`<p>Огонь в 
 // новая игра: на складе простое оружие разных стилей — игрок сам выбирает, с чем идти (классов нет, сменить можно всегда)
 const startKit=()=>{const w=makeItem('w',0,0,0),m=makeItem('w',0,0,2);w.atk=m.atk=3;w.nm=m.nm=0;w.nr=w.name=baseNameRu(w);locItem(w);const b=makeBow(0,0,0);b.atk=3;b.nm=0;b.nr=b.name=baseNameRu(b);locItem(b);const st=makeStaff(0,0,0);st.atk=3;st.nm=0;st.nr=st.name=baseNameRu(st);locItem(st);const dg=[0,1].map(()=>{const d=makeDagger(0,0,0);d.atk=2;d.nm=0;d.nr=d.name=baseNameRu(d);return locItem(d)});return [w,makeItem('s',0,0),twoHand(m),b,st,...dg]}; // урон 3 и 4 (двуручное)
 function newRun(){S={mode:'home',hero:newHero(),home:newHome()};S.home.stash=startKit();S.home.arrows=QUIVER;/* полный колчан на старте (было 15: лучник в первых вылазках не мог купить запас, 33% провалов) */S.hero.hp=maxHp();save();showHome()}
-const MAPK=['rs','ret','bf','mood','deepN','t','dec','fog','biome','b0','torch','sealed','seen','obj','px','py','ex','ey','ox','oy','floor','bag','chasers','picks','cd','bl','relics','pcdT','pcdR','surf','sv','dun','maxF','ins','insD','insW','oq','arrows','arena','arOk','beyW'];
+const MAPK=['rs','ret','bf','mood','deepN','t','dec','fog','biome','b0','torch','sealed','seen','obj','px','py','ex','ey','ox','oy','floor','bag','chasers','picks','cd','bl','relics','pcdT','pcdR','surf','sv','dun','maxF','ins','insD','insW','oq','arrows','arena','arOk','beyW','dmx'];
 const info=m=>MON.find(x=>x.id===m.id)||MON[0];
 const spd=m=>info(m).speed+(m.spd||0);
 const fleeChance=m=>m.boss?.3:Math.max(.15,Math.min(.9,.65-(spd(m)-1)*.3+(buff('spd')?.15:0)+stA('agi')*.01+(gsum('flee')+SP('flee'))/100+(has('runner')?.15:0)));
@@ -200,7 +200,7 @@ function bagTxt(){const b=S.bag,p=[];if(b.gold)p.push(b.gold+Lx(' золота')
 function gearSig(){const h=H_();return SLOTS.map(([k])=>h[k]?JSON.stringify(Object.assign({},h[k],{kv:0})):'')}
 function extract(){
   const h=H_(),o=S.home,b=S.bag;
-  b.items.forEach(it=>it.kv=1);apprMark();o.gold+=b.gold;o.food+=b.food;o.stash.push(...b.items);if(b.mat){const m=mats();MATK.forEach(k=>m[k]+=(b.mat[k]||0))}o.potions+=h.potions;h.potions=0;o.ps=(o.ps||0)+(h.ps||0);o.pm=(o.pm||0)+(h.pm||0);h.ps=h.pm=0;o.picks=(o.picks||0)+(S.picks||0);o.arrows=(o.arrows||0)+(S.arrows||0);o.saved++;o.best=Math.max(o.best,S.floor||0,S.maxF||0);
+  b.items.forEach(it=>it.kv=1);apprMark();o.gold+=b.gold;o.food+=b.food;o.stash.push(...b.items);if(b.mat){const m=mats();MATK.forEach(k=>m[k]+=(b.mat[k]||0))}o.potions+=h.potions;h.potions=0;o.ps=(o.ps||0)+(h.ps||0);o.pm=(o.pm||0)+(h.pm||0);h.ps=h.pm=0;o.picks=(o.picks||0)+(S.picks||0);o.arrows=(o.arrows||0)+(S.arrows||0);o.saved++;o.best=Math.max(o.best,S.floor||0,S.maxF||0);bdSave();
   const hd=b.heads||[];if(hd.length)(o.tro=o.tro||[]).push(...hd);const ref=insRefund();o.gold+=ref; // залог отменён (2026-12-14): уплаченный в старых сохранениях — назад целиком
   const ord=ordApply(),rs=S.rs||{k:0,xp:0,lv:h.lvl},sd={ord,fl:Math.max(S.floor||0,S.maxF||0),k:rs.k,xp:rs.xp,lv:h.lvl-rs.lv,lvl:h.lvl,gold:b.gold+0,food:b.food,mat:b.mat,heads:hd.length,items:b.items.slice(),ref,wore:rs.g0?SLOTS.map(([k],i)=>h[k]&&gearSig()[i]!==rs.g0[i]?h[k]:null).filter(Boolean):[]};
   const road=!!S.surf,txt=bagTxt(),sc=road?{k:'road',id:hd.length?hd[hd.length-1].id:0}:hd.length?{k:'upboss',id:hd[hd.length-1].id}:{k:'up'};MAPK.forEach(k=>delete S[k]);S.mode='home';h.hp=maxHp();save();showHome();

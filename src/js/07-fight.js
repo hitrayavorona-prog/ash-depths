@@ -152,7 +152,10 @@ function win(){
 // Поражение и гибель (решение 2026-12-14). Поражение — здоровье кончилось не глубже рекорда (рекорд — на выходе из убежища: o.best меняется
 // только по возвращении), а первые 5 этажей всегда под Пеленой: Пелена вытаскивает к костру, сумка потеряна, надетое надломлено,
 // зелья, отмычки и стрелы остаются. Гибель — глубже рекорда, «за пределами Пелены»: как раньше, потеряно и всё надетое.
-const PELENA_SAFE=5,pelenaReach=()=>Math.max(PELENA_SAFE,(S.home&&S.home.best)||0);
+// Граница — своя в каждом подземелье (решение владельца 2026-12-15): самый глубокий этаж, на котором герой был в ЭТОМ подземелье
+// (S.home.bd, обновляется по возвращении). Слава героя (цены, торговец) — по общему рекорду o.best.
+const PELENA_SAFE=5,bdOf=b=>(S.home&&S.home.bd&&S.home.bd[b])||0,pelenaReach=()=>Math.max(PELENA_SAFE,S.dun?bdOf(S.dun):0);
+function bdSave(){const o=S.home;o.bd=o.bd||{};for(const k in S.dmx||{})o.bd[k]=Math.max(o.bd[k]||0,S.dmx[k])}
 // Своё (взятое из убежища, S.rs.own) остаётся надломленным, даже если лежит в сумке; найденное в этой вылазке пропадает вместе с сумкой,
 // даже если надето (просьба автора 2026-12-14: иначе через поражение можно без риска выносить находки). Старое сохранение без own — всё надетое своё.
 function defeat(dfl){const h=H_(),o=S.home,rs=S.rs||{k:0,xp:0,lv:h.lvl},bg=S.bag||{gold:0,food:0,items:[]};
@@ -164,7 +167,7 @@ function defeat(dfl){const h=H_(),o=S.home,rs=S.rs||{k:0,xp:0,lv:h.lvl},bg=S.bag
   F.over=true;F.done=()=>{closeFight();crk.forEach(it=>it.crk=1);fnd.forEach(([k])=>h[k]=null);home.forEach(it=>o.stash.push(it));
     o.potions+=h.potions;o.ps=(o.ps||0)+(h.ps||0);o.pm=(o.pm||0)+(h.pm||0);h.potions=h.ps=h.pm=0;o.picks=(o.picks||0)+(S.picks||0);o.arrows=(o.arrows||0)+(S.arrows||0);
     o.gold+=insRefund(); // залог отменён: уплаченный в старом сохранении — назад
-    o.defeats=(o.defeats||0)+1;o.best=Math.max(o.best,S.floor||0,S.maxF||0);MAPK.forEach(k=>delete S[k]);S.mode='home';h.hp=maxHp();save();showHome();raidSum(false,sd)};
+    o.defeats=(o.defeats||0)+1;o.best=Math.max(o.best,S.floor||0,S.maxF||0);bdSave();MAPK.forEach(k=>delete S[k]);S.mode='home';h.hp=maxHp();save();showHome();raidSum(false,sd)};
   fui();hud()}
 function die(){
   const h=H_(),o=S.home,lost=[],dfl0=S.surf?0:(S.floor||0);
@@ -176,7 +179,7 @@ function die(){
   const sd={fl:dfl,k:rs.k,xp:rs.xp,lv:h.lvl-rs.lv,lvl:h.lvl,gold:bg.gold,food:bg.food,mat:bg.mat,heads:(bg.heads||[]).length,items:(bg.items||[]).filter(it=>!iid.includes(it.id)),extra,back:back.map(x=>x[1]),deep,insN,reach:pelenaReach(),ordLost:ordLost(),sack:!!h.sack,tip:deathTip(F.m,potCount(h),bg.gold+bg.items.length)};
   entry(Lx('Поражение'),Lt`<span class="end">Ты пал в бою с врагом «${F.m.name}».</span>`);
   F.over=true;F.done=()=>{closeFight();
-    SLOTS.forEach(([k])=>h[k]=null);h.sack=null;back.forEach(([k,it])=>{if(!h[k])h[k]=it;else o.stash.push(it)});h.potions=h.ps=h.pm=0;o.gold+=insRefund();o.lost++;o.best=Math.max(o.best,S.floor||0,S.maxF||0);
+    SLOTS.forEach(([k])=>h[k]=null);h.sack=null;back.forEach(([k,it])=>{if(!h[k])h[k]=it;else o.stash.push(it)});h.potions=h.ps=h.pm=0;o.gold+=insRefund();o.lost++;o.best=Math.max(o.best,S.floor||0,S.maxF||0);bdSave();
     const fl=S.floor;MAPK.forEach(k=>delete S[k]);S.mode='home';h.hp=maxHp();save();showHome();
     raidSum(false,sd)};
   fui();hud();
