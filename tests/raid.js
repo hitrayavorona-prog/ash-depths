@@ -610,7 +610,7 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       out.kit=[o.stash.some(x=>x.type==='w'&&x.v===3&&x.th),o.arrows];
       wear(o.stash.splice(o.stash.findIndex(x=>x.v===3),1)[0],x=>o.stash.push(x));
       startRaid();S.dun='crypt';A.enterFloor(1);['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);out.take=[S.arrows,o.arrows];
-      out.hud=!document.getElementById('arwW').hidden&&document.getElementById('arw').textContent==='15/80';
+      out.hud=!document.getElementById('arwW').hidden&&document.getElementById('arw').textContent==='80/80';
       const room=()=>{for(let i=0;i<W*H;i++){S.t[i]=(i%W===0||i%W===W-1||i<W||i>=W*(H-1))?1:0;S.obj[i]=null;S.seen[i]=0}S.px=8;S.py=8;S.hx=8.5;S.hy=8.5;S.torch=100;S.chasers=[];S.ret=[]};
       const mon=(n,x)=>{S.obj[n]={k:'mon',m:Object.assign({id:'skel',name:'x',f:1,vs:1,hp:9999,max:9999,min:0,mx:0,def:0,xp:1,gold:1},x||{})};S.seen[n]=2;return S.obj[n]};
       const zz=t=>new Promise(f=>setTimeout(f,t)),R0=Math.random;Math.random=()=>.6;
@@ -627,8 +627,8 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       let n=0,b=0,u=0;for(let i=0;i<800;i++){const it=rollItem();if(it.type!=='w')continue;n++;if(it.v===3){b++;if(it.r===3)u++}}out.share=b/n;out.unq=u;
       h.weapon=A.makeItem('w',0,0,0);startRaid();['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);out.hudOff=document.getElementById('arwW').hidden;
       return out});
-    ok(r.kit[0]&&r.kit[1]===15,'лук: в новой игре на складе лук и 15 стрел',JSON.stringify(r));
-    ok(r.take[0]===15&&r.take[1]===0&&r.hud,'лук: стрелы берутся в вылазку, счётчик стрел наверху');ok(r.hudOff,'лук: без лука счётчика стрел нет');
+    ok(r.kit[0]&&r.kit[1]===80,'лук: в новой игре на складе лук и полный колчан (80 стрел)',JSON.stringify(r));
+    ok(r.take[0]===80&&r.take[1]===0&&r.hud,'лук: полный колчан (80) на старте берётся в вылазку, счётчик стрел наверху');ok(r.hudOff,'лук: без лука счётчика стрел нет');
     ok(r.can3&&r.shot[0]&&r.shot[1],'лук: выстрел по врагу в 3 клетках тратит стрелу и ранит');
     ok(!r.can7&&!r.wall&&r.noArw,'лук: дальше 4 клеток, за стеной и без стрел — не выстрелить');
     ok(r.melee[0]>.6&&r.melee[0]<.8&&r.melee[1],'лук: вплотную — нож (×0,7), стрела не тратится');
@@ -1261,9 +1261,9 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     const r2=await p.evaluate(()=>{const S=__ash.S();return {lvl:S.hero.lvl,mode:S.mode,snap:!!localStorage.getItem('ashdepths_admin_snap'),stash:S.home.stash.length}});
     ok(r.open&&r.snap,'админка: открылась по 5 нажатиям, копия игры сохранена',JSON.stringify(r));
     ok(r.lvl[0]===30&&r.lvl[1]===10&&r.lvl[2]===87&&r.perks[0]&&r.perks[1]===0&&r.mb==='30','админка: уровень, таланты, владение',JSON.stringify(r));
-    ok(r.res[0]===1000&&r.res[1]===65&&r.item.join()==='1,3,4,2'&&r.th,'админка: золото, стрелы, лук и двуручный топор',JSON.stringify(r));
+    ok(r.res[0]===1000&&r.res[1]===130&&r.item.join()==='1,3,4,2'&&r.th,'админка: золото, стрелы, лук и двуручный топор',JSON.stringify(r));
     ok(r.god.includes('dodge')&&hp,'админка: бессмертие (удары мимо, здоровье полное)',JSON.stringify(r)+' hp '+hp);
-    ok(r.go.join()==='raid,cave,7,true,65'&&r.mon>=1&&r.map,'админка: пещеры 7-й этаж, враг с приметой, карта',JSON.stringify(r));
+    ok(r.go.join()==='raid,cave,7,true,80'&&r.mon>=1&&r.map,'админка: пещеры 7-й этаж, враг с приметой, карта',JSON.stringify(r));
     ok(r2.lvl===1&&r2.mode!=='raid'&&!r2.snap,'админка: «Вернуть мою игру» откатила всё',JSON.stringify(r2));await done(p,'админка')}
 
   await b.close();
