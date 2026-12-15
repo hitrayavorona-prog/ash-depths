@@ -57,6 +57,8 @@ function dialog(title,body,btns){
   $('#dlg').classList.remove('low');$('#dT').textContent=title;$('#dT').style.textAlign='center';$('#dB').innerHTML=body;$('#dB').onclick=null;
   $('#dK').innerHTML=btns.map((b,i)=>`<button data-i="${i}" class="${i===0?'main':''}"${b[2]?' disabled':''}>${b[0]}</button>`).join('');
   $('#dK').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('#dlg').hidden=true;btns[+b.dataset.i][1]&&btns[+b.dataset.i][1]()};
+  // крестик сверху справа — то же, что «Закрыть»/«Назад» внизу (длинные окна не надо листать)
+  const xi=btns.findIndex(b=>b[0]===Lx('Закрыть')||b[0]===Lx('Назад'));$('#dX').hidden=xi<0;$('#dX').setAttribute('aria-label',xi<0?'':btns[xi][0]);$('#dX').onclick=()=>{if(xi<0)return;$('#dlg').hidden=true;btns[xi][1]&&btns[xi][1]()};
   $('#dlg').hidden=false;decor($('#dB'));$('#dK button').focus({preventScroll:true});$('#dlg .card').scrollTop=0;
 }
 const busy=()=>lock||!inRaid()||!$('#fight').hidden||!$('#dlg').hidden||!$('#pick').hidden||!$('#qte').hidden||!$('#mg').hidden||!$('#title').hidden||!$('#load').hidden;

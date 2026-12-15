@@ -1055,6 +1055,15 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     ok(r.hit2&&r.hit3&&r.hit4&&r.cdOk&&r.heavy&&r.again,'посох: отбрасывание раз в 6 с, голема не двигает',JSON.stringify(r));
     ok(r.tip&&r.once,'посох: подсказка об отбрасывании один раз',JSON.stringify(r));await done(p,'посох отбрасывает')}
 
+  // 30ax. Окна: крестик сверху справа закрывает так же, как «Закрыть»/«Назад»; в подтверждении (Да/Отмена) крестика нет; в окне героя нет «Новая игра»
+  {const p=await fresh({});const r=await p.evaluate(async()=>{const out={};let f=0;
+      dialog('Т','<p>x</p>',[['Закрыть',()=>f=1]]);out.vis=!document.getElementById('dX').hidden;document.getElementById('dX').click();out.closed=document.getElementById('dlg').hidden&&f===1;
+      dialog('Т','<p>x</p>',[['Да'],['Отмена']]);out.none=document.getElementById('dX').hidden;
+      startRaid();['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);document.getElementById('me').click();
+      out.hero=[...document.querySelectorAll('#dK button')].map(b=>b.textContent);out.hx=!document.getElementById('dX').hidden;return out});
+    ok(r.vis&&r.closed&&r.none,'окна: крестик закрывает как «Закрыть», в подтверждении его нет',JSON.stringify(r));
+    ok(r.hx&&!r.hero.includes('Новая игра'),'окно героя: крестик есть, «Новой игры» нет',JSON.stringify(r));await done(p,'крестик окон')}
+
   // 30av. Колчан: в вылазку не больше 80 стрел, лишние ждут дома; подобранные — до предела; на экране «N/80»
   {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const A=__ash,out={};const S=A.S(),h=S.hero,o=S.home,[W,H]=A.WH();const zz=t=>new Promise(f=>setTimeout(f,t));
       o.arrows=150;h.weapon=A.makeItem('w',2,0);h.weapon.v=3;h.weapon.two=1;h.shield=null;startRaid();['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);

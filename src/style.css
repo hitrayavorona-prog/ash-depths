@@ -127,6 +127,7 @@ button.main{background:linear-gradient(#c8312b,#8f1f1a);border-color:#e2483f;fon
 .card p{margin:0 0 14px;color:var(--dim)}
 .btns{display:flex;gap:10px;flex-wrap:wrap}
 .btns button{flex:1}
+#dX{position:sticky;top:-14px;float:right;z-index:2;margin:-14px -14px 0 0;width:40px;height:40px;min-height:0;padding:0;background:var(--panel);border:0;border-radius:50%;box-shadow:0 0 10px 6px var(--panel);font-size:30px;line-height:40px;color:var(--dim)}#dX:active{color:var(--ink)} /* крестик закрытия: всегда виден сверху справа */
 #dK{position:sticky;bottom:-14px;margin:0 -14px -14px;padding:10px 14px 14px;background:var(--panel);box-shadow:0 -12px 12px -4px var(--panel)} /* кнопки окна всегда видны внизу, листать не нужно */
 .duel{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:end;margin-bottom:12px}
 .side{text-align:center}
