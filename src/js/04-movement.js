@@ -102,7 +102,7 @@ function step(){
   else chaseTick();
   spot();
   if(busy()&&!$('#fight').hidden){walking=null;save();hud();return}
-  if(x===S.ex&&y===S.ey){stop=true;askExit()}
+  if(x===S.ex&&y===S.ey){if(!(S.sealed&&arOn())){stop=true;askExit()}} /* в бою со Стражем (стена пепла поднята) лестница молчит — герой просто пробегает (комментарий владельца) */
   else if(x===S.ox&&y===S.oy){stop=true;askOut()}
   save();hud();tipCheck();
   if(stop||!walking||!walking.length){walking=null;if(!stop&&holdDir&&!holdT)holdT=setTimeout(()=>{holdT=0;holdWalk()},170);return}

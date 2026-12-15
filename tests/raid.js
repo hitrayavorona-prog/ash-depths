@@ -1184,6 +1184,18 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     await p.evaluate(()=>{__ash.S().pcdT=0});await T('touchStart',[{x:pot.x,y:pot.y,id:3}]);await T('touchEnd',[]);await p.waitForTimeout(600);const r2=await p.evaluate(()=>__ash.S().hero.potions);
     ok(r1===2&&r2===1,'второй палец: зелье пьётся, пока первый палец ведёт героя; одно касание — одно зелье',JSON.stringify({r1,r2}));ok(!p.errs.length,'второй палец: без ошибок JS',p.errs.join(' | '));await ctx.close()}
 
+  // 30bj. Этаж Стража: в бою (стена пепла) шаг на лестницу без окна «запечатана»; после победы у лестницы есть «В убежище»
+  {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const A=__ash,S=A.S(),out={};const zz=t=>new Promise(f=>setTimeout(f,t));startRaid();S.dun='crypt';let [W,H]=[0,0];
+      for(let k=0;k<20;k++){A.enterFloor(5);[W,H]=A.WH();const b=S.obj.findIndex(x=>x&&x.k==='mon'&&x.m.boss);if(b>=0&&S.obj[b].m.ar)break}
+      ['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);const bi=S.obj.findIndex(x=>x&&x.k==='mon'&&x.m.boss);
+      let st=-1;for(const z of [1,-1,W,-W]){const q=S.ey*W+S.ex+z;if(!S.t[q]&&!S.obj[q]&&A.arIn(q)){st=q;break}}
+      S.px=st%W;S.py=(st/W)|0;S.hx=S.px+.5;S.hy=S.py+.5;S.arOk=S.floor;arEnter();out.on=A.arOn();go(S.ex,S.ey);await zz(400);out.quiet=document.getElementById('dlg').hidden;
+      S.obj[bi]=null;S.sealed=false;S.arena=0;['#dlg'].forEach(s=>document.querySelector(s).hidden=true);askExit();out.btn=[...document.querySelectorAll('#dK button')].map(b=>b.textContent).join('|');
+      [...document.querySelectorAll('#dK button')].find(b=>b.textContent==='В убежище').click();await zz(100);out.mode=S.mode;
+      return out});
+    ok(r.on&&r.quiet,'этаж Стража: в бою шаг на лестницу — без окна «Лестница запечатана»',JSON.stringify(r));
+    ok(/В убежище/.test(r.btn)&&r.mode==='home','этаж Стража: после победы у лестницы — «В убежище»',JSON.stringify(r));await done(p,'лестница на этаже Стража')}
+
   // 30av. Колчан: в вылазку не больше 80 стрел, лишние ждут дома; подобранные — до предела; на экране «N/80»
   {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const A=__ash,out={};const S=A.S(),h=S.hero,o=S.home,[W,H]=A.WH();const zz=t=>new Promise(f=>setTimeout(f,t));
       o.arrows=150;h.weapon=A.makeItem('w',2,0);h.weapon.v=3;h.weapon.two=1;h.shield=null;startRaid();['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);
