@@ -1212,6 +1212,17 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     ok(JSON.stringify(r.zt)==='[0,0,1,1,5,5,10,11,20,30,33]'&&r.v.join()==='0,1,11'&&r.cave&&r.drawn,'зоны: 6 зон по 5 этажей, после 30-го — пепельные круги (до 3-го); гоблин берёт зону, рисунок есть',JSON.stringify(r));
     ok(r.s1.includes('болотная кожа')&&!r.s1.includes('тлеющие')&&r.s40.includes('тлеющие трещины'),'зоны: в описании врага — кожа зоны, в пепельном круге — тлеющие трещины',JSON.stringify(r));await done(p,'зоны')}
 
+  // 30bm. Тварь и стена пепла: пока стена поднята, Твари рождаются только снаружи круга; без стены — где угодно рядом
+  {const p=await fresh({mf:1});const r=await p.evaluate(()=>{const A=__ash,S=A.S(),[W,H]=A.WH(),out={in:0,out:0,in0:0,tries:0};startRaid();S.dun='crypt';
+      for(let k=0;k<12&&out.tries<1;k++){A.enterFloor(5);['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);
+        let b=-1;for(let i=0;i<W*H;i++)if(S.obj[i]&&S.obj[i].k==='mon'&&S.obj[i].m.boss)b=i;if(b<0||!S.obj[b].m.ar)continue;const ar=S.obj[b].m.ar;out.tries++;
+        S.px=ar.x+1;S.py=ar.y+1;const clr=()=>{for(let i=0;i<W*H;i++)if(S.obj[i]&&S.obj[i].k==='mon'&&S.obj[i].m.id==='horror')S.obj[i]=null;S.chasers=A.CH().filter(c=>S.obj[c.n])};
+        const run=(on,key)=>{S.arena=on;for(let j=0;j<60;j++){S.hzGap=0;clr();spawnHorror();for(let i=0;i<W*H;i++)if(S.obj[i]&&S.obj[i].m&&S.obj[i].m.id==='horror')out[A.arIn(i)?key:'out']++}};
+        run(1,'in');out.wallOn=A.arOn();run(0,'in0');clr()}
+      return out});
+    ok(r.tries&&r.wallOn&&r.in===0&&r.out>0,'тварь: пока стоит стена пепла, рождается только снаружи круга',JSON.stringify(r));
+    ok(r.in0>0,'тварь: без стены может родиться и в зале (проверка, что опыт настоящий)',JSON.stringify(r));await done(p,'тварь и стена')}
+
   // 30av. Колчан: в вылазку не больше 80 стрел, лишние ждут дома; подобранные — до предела; на экране «N/80»
   {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const A=__ash,out={};const S=A.S(),h=S.hero,o=S.home,[W,H]=A.WH();const zz=t=>new Promise(f=>setTimeout(f,t));
       o.arrows=150;h.weapon=A.makeItem('w',2,0);h.weapon.v=3;h.weapon.two=1;h.shield=null;startRaid();['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);

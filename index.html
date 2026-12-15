@@ -1148,8 +1148,8 @@ function torchTick(){if(S.surf)return;
 /* передышка: после появления твари следующая — не раньше чем через HZ_GAPS шагов; тьма сгущается: 12, 12, 9, 6… (шаги идут и в бою — задержался во тьме, твари собираются в стаю); свет сбрасывает отсчёт */
 const HZ_GAPS=[12,12,9,6];
 function spawnHorror(){S.hzN=S.hzN||0;S.hzGap=HZ_GAPS[Math.min(S.hzN,HZ_GAPS.length-1)];S.hzN++;
-  const d=bfs(S.t,S.py*W+S.px),c=[];
-  for(let i=0;i<W*H;i++)if(d[i]>=3&&d[i]<=6&&!S.obj[i]&&!(i%W===S.ex&&((i/W)|0)===S.ey)&&!(i%W===S.ox&&((i/W)|0)===S.oy))c.push(i);
+  const d=bfs(S.t,S.py*W+S.px),c=[],wall=arOn(); /* пока стоит стена пепла — Тварь рождается только снаружи круга и ждёт у стены (решение владельца 2026-12-15) */
+  for(let i=0;i<W*H;i++)if(d[i]>=3&&d[i]<=6&&!S.obj[i]&&!(wall&&arIn(i))&&!(i%W===S.ex&&((i/W)|0)===S.ey)&&!(i%W===S.ox&&((i/W)|0)===S.oy))c.push(i);
   if(!c.length)return;const n=pick(c),m=mkMon(MON.find(x=>x.id==='horror'),S.floor);m.spotted=1;m.coward=false;
   S.obj[n]={k:'mon',m};CH().push({n,t:0});FX.push({k:'alert',n,t0:performance.now()},{k:'edge',t0:performance.now()});
   setTimeout(()=>say(Lx('Из тьмы выползает Тварь и идёт на свет твоего факела!')),0);
