@@ -27,7 +27,7 @@ const LCV={};
 function lootSpr(L){if(L.t==='gear'){const k=L.it.id;if(!LCV[k]){const cv=document.createElement('canvas');cv.width=cv.height=96;itemIcon(cv,L.it);LCV[k]=cv}return LCV[k]}
   return L.t==='potion'?sprite('potion',0):L.t==='ps'?sprite('potion',1):L.t==='pm'?sprite('potion',2):sprite(L.t==='picks'?'pick':L.t)}
 /* предел зелий как у колчана: сверх кладовой не унести — остаток лежит на полу; возвращает, сколько не взято */
-function potFull(){floatTxt(Lt`Зелий полно: ${potMax()}/${potMax()}`,'#ff8a80');if(!S.home.potCapTip){S.home.potCapTip=1;say(Lx('Больше зелий не унести. Выпей своё — и найденное можно будет подобрать: оно останется лежать здесь. Предел растёт с Кладовой в лагере.'))}}
+function potFull(){if(S.rs){if(S.rs.pf)return;S.rs.pf=1}/* «полно» — один раз, пока не выпил */floatTxt(Lt`Зелий полно: ${potMax()}/${potMax()}`,'#ff8a80');if(!S.home.potCapTip){S.home.potCapTip=1;say(Lx('Больше зелий не унести. Выпей своё — и найденное можно будет подобрать: оно останется лежать здесь. Предел растёт с Кладовой в лагере.'))}}
 function grantLoot(L){const h=H_(),b=S.bag;let left=0;
   if(L.t==='potion'){const c=L.c||1,g=Math.max(0,Math.min(c,potMax()-(h.potions||0)));left=c-g;if(!g){potFull();return left}if(left)L={...L,c:g};h.potions+=g}
   else if(L.t==='gold')b.gold+=L.v;else if(L.t==='ps'||L.t==='pm')h[L.t]=(h[L.t]||0)+(L.c||1);

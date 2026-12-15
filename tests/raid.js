@@ -1078,12 +1078,15 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       startRaid();S.dun='crypt';A.enterFloor(3);['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);
       const M=A.potMax();out.M=M;const n=S.obj.findIndex((x,i)=>!x&&!S.t[i]);
       h.potions=M;S.obj[n]={k:'potion'};take(n,S.obj[n]);out.full=[h.potions,!!(S.obj[n]&&S.obj[n].k==='potion'),!!S.home.potCapTip];
+      const ft=()=>A.FX().filter(x=>x.k==='txt').length;let c0=ft();take(n,S.obj[n]);out.again=ft()-c0; // второй раз «полно» не всплывает
+      S.pcdT=0;h.hp=1;drink(false);h.potions=M;c0=ft();take(n,S.obj[n]);out.afterDrink=ft()-c0; // выпил — снова один раз
       h.potions=M-1;take(n,S.obj[n]);out.one=[h.potions,S.obj[n]];
       h.potions=M-1;S.obj[n]={k:'loot',L:{t:'potion',c:3}};take(n,S.obj[n]);out.chest=[h.potions,S.obj[n]&&S.obj[n].L.c];
       h.potions=M;S.obj[n]={k:'loot',L:{t:'potion',c:2}};take(n,S.obj[n]);out.chest2=[h.potions,S.obj[n]&&S.obj[n].L.c];
       h.potions=0;out.ret=grantLoot({t:'potion',c:M+2});out.g=h.potions;
       return out});
     ok(r.full[0]===r.M&&r.full[1]&&r.full[2],'предел зелий: при полном поясе зелье остаётся на полу, подсказка показана',JSON.stringify(r));
+    ok(r.again===0&&r.afterDrink===1,'предел зелий: «Зелий полно» всплывает один раз, после глотка — снова один раз',JSON.stringify(r));
     ok(r.one[0]===r.M&&r.one[1]===null,'предел зелий: есть место — зелье подобрано',JSON.stringify(r));
     ok(r.chest[0]===r.M&&r.chest[1]===2&&r.chest2[0]===r.M&&r.chest2[1]===2,'предел зелий: из кучки берётся сколько влезет, остаток лежит',JSON.stringify(r));
     ok(r.ret===2&&r.g===r.M,'предел зелий: выдача добычи не превышает предел',JSON.stringify(r));await done(p,'предел зелий')}
