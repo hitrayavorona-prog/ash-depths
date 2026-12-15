@@ -85,7 +85,7 @@ function drawDeath(f,p,ox,oy){const X=ox+(f.n%W)*CS,Y=oy+((f.n/W)|0)*CS,sp=sprit
     f.pt.forEach(q=>{const t=p*1.1;if(t>q.l+.6)return;const a=Math.max(0,1-t/(q.l+.6));ctx.fillStyle=`rgba(${col},${a*.8})`;ctx.beginPath();ctx.arc(X+(q.x+q.vx*t)*CS,Y+(q.y+q.vy*t)*CS,CS*.035*(1+t),0,7);ctx.fill();ctx.fillStyle=`rgba(255,150,70,${a*.6})`;ctx.fillRect(X+(q.x+q.vx*t*1.2)*CS,Y+(q.y+q.vy*t*1.3)*CS,2,2)});
     if(p>.4){ctx.fillStyle='rgba(70,64,70,.75)';ctx.beginPath();ctx.ellipse(X+CS/2,gy,CS*.3*Math.min(1,(p-.4)/.4),CS*.09,0,0,7);ctx.fill();ctx.fillStyle='rgba(255,120,50,.7)';if(Math.sin(p*9)>0){ctx.fillRect(X+CS*.42,gy-2,2,2);ctx.fillRect(X+CS*.58,gy-1,2,2)}}}
   ctx.restore()}
-function caughtBy(caught){S.chasers=CH().filter(c=>!caught.includes(c.n));const t0=performance.now();caught.forEach(n=>FX.push({k:'lunge',n,id:S.obj[n].m.id,v:monV(S.obj[n].m),t0}));FX.push({k:'flash',t0:t0+200});lock=1;walking=null;stopMove();try{navigator.vibrate&&navigator.vibrate(80)}catch(e){}
+function caughtBy(caught){S.chasers=CH().filter(c=>!caught.includes(c.n));const t0=performance.now();caught.forEach(n=>FX.push({k:'lunge',n,id:skOf(S.obj[n].m),v:monV(S.obj[n].m),t0}));FX.push({k:'flash',t0:t0+200});lock=1;walking=null;stopMove();try{navigator.vibrate&&navigator.vibrate(80)}catch(e){}
   say(caught.length>1?Lx('Тебя догнали!'):Lt`Враг «${S.obj[caught[0]].m.name}» догнал тебя!`);setTimeout(()=>{lock=0;ambush(caught)},550)}
 /* мелочь на полу (зелье, монеты, еда, масло, добыча) — не стена для врага: он проходит, вещь остаётся у него за спиной */
 const chPass=o=>!!o&&(o.k==='potion'||o.k==='gold'||o.k==='food'||o.k==='oil'||o.k==='loot'||o.k==='relic');

@@ -167,7 +167,7 @@ function fxDrawKit(ox,oy,now,HX,HY){const u=PXU();
       ctx.lineWidth=Math.max(3,u);ctx.strokeStyle='#120a0c';ctx.strokeText(f.t,X,Y);ctx.fillStyle=f.col;ctx.fillText(f.t,X,Y);ctx.restore()}}}
 // метки на враге, пока действует эффект (X,Y — левый верхний угол клетки врага на экране)
 function fxMarks(m,X,Y,now){const u=PXU(),us=u;
-  if(m.slowT>now){if(!RM){ctx.save();ctx.globalAlpha=.38;ctx.filter='sepia(1) saturate(5) hue-rotate(170deg) brightness(1.15)';ctx.drawImage(sprite(m.id,monV(m)),X,Y,CS,CS);ctx.restore()}
+  if(m.slowT>now){if(!RM){ctx.save();ctx.globalAlpha=.38;ctx.filter='sepia(1) saturate(5) hue-rotate(170deg) brightness(1.15)';ctx.drawImage(sprite(skOf(m),monV(m)),X,Y,CS,CS);ctx.restore()}
     for(let i=0;i<3;i++){const ph=(now/600+i*.37)%1,tw=ph<.5;if(!tw)continue;const sx=X+CS*(.18+.3*i)+Math.sin(i*7)*CS*.06,sy=Y+CS*(.25+.22*((i*5)%3));ctx.save();ctx.globalAlpha=1-ph*2;pxStamp(ctx,ICE5,{c:'#7ec8ff',w:'#eef8ff'},fxQ(sx,us),fxQ(sy,us),us);ctx.restore()}
     for(let i=0;i<4;i++){const ix=X+CS*(.2+.2*i);pxDotQ(ctx,ix,Y+CS*.86,'#bfe6ff',u);pxDotQ(ctx,ix,Y+CS*.86-u,i%2?'#eef8ff':'#7ec8ff',u)}}
   if(m.bl){const B=bldOf(m);for(let i=0;i<3;i++){const ph=(now/650+i/3)%1,dx=X+CS*(.34+.16*i),dy=Y+CS*(.42+.46*ph);ctx.save();ctx.globalAlpha=ph>.8?(1-ph)/.2:1;pxDotQ(ctx,dx,dy,B.c[0],u,2);pxDotQ(ctx,dx,dy-u,B.c[1],u);ctx.restore()}

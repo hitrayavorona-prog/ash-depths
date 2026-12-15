@@ -167,7 +167,7 @@ function mfDraw(ox,oy,ts){
     if(m===mfTgt){const L=CS*.22,a=CS*.04,b=CS*.96,pulse=.75+.25*Math.sin(now/180);ctx.save();ctx.strokeStyle=`rgba(255,214,80,${pulse})`;ctx.lineWidth=Math.max(2,u);ctx.beginPath();
       for(const[x0,y0,sx,sy]of[[a,a,1,1],[b,a,-1,1],[a,b,1,-1],[b,b,-1,-1]]){ctx.moveTo(X+x0,Y+y0+sy*L);ctx.lineTo(X+x0,Y+y0);ctx.lineTo(X+x0+sx*L,Y+y0)}ctx.stroke();ctx.restore()}
     if(m.wu){const q=Math.min(1,(now-m.wu)/wuMs(m));ctx.fillStyle=`rgba(230,40,30,${.3+.3*q})`;ctx.beginPath();ctx.ellipse(X+CS/2,Y+CS*.86,CS*(.3+.18*q),CS*(.11+.06*q),0,0,7);ctx.fill();
-      if(!RM){ctx.save();ctx.globalAlpha=.55*q;ctx.filter='sepia(1) saturate(6) hue-rotate(-40deg) brightness(1.2)';ctx.drawImage(sprite(m.id,monV(m)),X,Y,CS,CS);ctx.restore()}
+      if(!RM){ctx.save();ctx.globalAlpha=.55*q;ctx.filter='sepia(1) saturate(6) hue-rotate(-40deg) brightness(1.2)';ctx.drawImage(sprite(skOf(m),monV(m)),X,Y,CS,CS);ctx.restore()}
       const uu=PXU(),sc=q<.3?q/.3:1;if(sc>0){const us=Math.max(1,Math.round(uu*sc));pxStamp(ctx,STA_BUB,{k:'#1a0707',w:'#fff4e0',r:'#e2241a'},Math.round(X+CS/2-us*3.5),Math.round(Y-us*11),us)}}
     fxMarks(m,X,Y,now);
     if(m.hp<m.max||m.agg){const bw=Math.round(CS*.7),bx=Math.round(X+CS*.15),by=Math.round(Y-u*2),k=Math.max(0,m.hp/m.max);
@@ -178,7 +178,7 @@ function mfDraw(ox,oy,ts){
   const txt=(t,X,Y,p,sz,col)=>{ctx.save();ctx.globalAlpha=p>.65?Math.max(0,(1-p)/.35):1;ctx.font=`800 ${Math.round(CS*sz)}px "Alegreya Sans",sans-serif`;ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle='rgba(0,0,0,.85)';ctx.fillStyle=col;ctx.strokeText(t,X,Y);ctx.fillText(t,X,Y);ctx.restore()};
   for(const f of FX){const p=(now-f.t0)/1000;if(p<0)continue;
     if(f.k==='mhit'&&p<.35){const n=mfCell(f.o);if(n<0)continue;const[fx,fy]=monPos(n),X=ox+(fx-.5)*CS,Y=oy+(fy-.5)*CS;
-      if(!f.miss&&p<.16){ctx.save();ctx.globalAlpha=.9*(1-p/.16);ctx.filter='brightness(3) saturate(0)';ctx.drawImage(sprite(f.o.m.id,monV(f.o.m)),X,Y,CS,CS);ctx.restore()}
+      if(!f.miss&&p<.16){ctx.save();ctx.globalAlpha=.9*(1-p/.16);ctx.filter='brightness(3) saturate(0)';ctx.drawImage(sprite(skOf(f.o.m),monV(f.o.m)),X,Y,CS,CS);ctx.restore()}
       if(!RM){const q=Math.min(1,p/.14),a=1-p/.35;ctx.save();ctx.strokeStyle=f.miss?`rgba(200,216,240,${a*.7})`:`rgba(255,244,220,${a})`;ctx.lineWidth=f.cr?6:4;ctx.lineCap='round';ctx.beginPath();
         const sx=X+CS*.12,sy=Y+CS*.16,ex=X+CS*.88,ey=Y+CS*.84;ctx.moveTo(sx,sy);ctx.lineTo(sx+(ex-sx)*q,sy+(ey-sy)*q);ctx.stroke();
         if(f.cr){ctx.beginPath();ctx.moveTo(ex,sy);ctx.lineTo(ex+(sx-ex)*q,sy+(ey-sy)*q);ctx.stroke()}ctx.restore()}}
@@ -191,7 +191,7 @@ function mfDraw(ox,oy,ts){
     // пиксельные осколки
     if(f.k==='deb'&&p<.5){const g=CS*.1;ctx.save();ctx.globalAlpha=1-p/.5;for(const d of f.P){ctx.fillStyle=d.c;ctx.fillRect(Math.round(ox+(f.x+d.vx*p)*CS),Math.round(oy+(f.y-.1+d.vy*p+2.4*p*p)*CS),Math.max(2,g*.5|0),Math.max(2,g*.5|0))}ctx.restore()}
     // враг рвётся вперёд, когда бьёт
-    if(f.k==='mlg'&&p<.2&&!RM){const n=mfCell(f.o);if(n<0)continue;const[fx,fy]=monPos(n),l=Math.hypot(f.dx,f.dy)||1,e=Math.sin(p/.2*Math.PI)*.28,X=ox+(fx-.5+f.dx/l*e)*CS,Y=oy+(fy-.5+f.dy/l*e)*CS;ctx.save();ctx.globalAlpha=.85;ctx.drawImage(sprite(f.o.m.id,monV(f.o.m)),X,Y,CS,CS);ctx.restore()}
+    if(f.k==='mlg'&&p<.2&&!RM){const n=mfCell(f.o);if(n<0)continue;const[fx,fy]=monPos(n),l=Math.hypot(f.dx,f.dy)||1,e=Math.sin(p/.2*Math.PI)*.28,X=ox+(fx-.5+f.dx/l*e)*CS,Y=oy+(fy-.5+f.dy/l*e)*CS;ctx.save();ctx.globalAlpha=.85;ctx.drawImage(sprite(skOf(f.o.m),monV(f.o.m)),X,Y,CS,CS);ctx.restore()}
     // герой краснеет от удара
     if(f.k==='hhit'&&p<.2){ctx.save();ctx.globalAlpha=.6*(1-p/.2);ctx.filter='sepia(1) saturate(8) hue-rotate(-40deg)';ctx.drawImage(sprite('hero'),HX-CS/2,HY-CS/2,CS,CS);ctx.restore()}
     if(f.k==='mtxt'&&p<1){const n=mfCell(f.o),pos=n>=0?monPos(n):f.pos;if(!pos)continue;f.pos=pos;txt(f.t,ox+pos[0]*CS,oy+(pos[1]-.55-(f.up||0))*CS-p*CS*.75,p,f.big?.46:.36,f.col)}

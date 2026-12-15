@@ -13,11 +13,16 @@ function bfs(t,s){
 }
 // золото по глубине: на 1–2 этажах мало, дальше растёт плавно (раньше — просто × номер этажа, и вместе с числом врагов выходило слишком круто)
 const GF=f=>.6+.45*(Math.max(1,f)-1);
+/* кланы (решение владельца 2026-12-15, docs/enemies.md): подземелье — владения клана. Клан даёт роли (MON) свой облик и имя;
+   числа, поведение и случайность — от роли, баланс не меняется. sk — рисунок, name — имя, lore — для бестиария */
+const CLAN={crypt:{bat:{sk:'gob',name:Lx('Гоблин-трупоед'),lore:Lx('Мелкая падаль клана шаманов: гложет кости в склепах и первой бежит на запах свежей крови.')}},cave:{},swamp:{},forge:{}};
+const skOf=m=>m?m.sk||m.id:'';
 function mkMon(b,f){
   // рост по этажу: здоровье +30%, удар +22% за этаж; с 10-го этажа удар растёт быстрее (+0,15 за этаж) — сильный удар героя пробивает броню,
   // бои на глубине короткие, и сложность глубины идёт от удара врагов, а не от долгих боёв (подобрано ботом по всем оружиям, 2026-12-14)
   const k=1+.2*(f-1),kh=1+.3*(f-1),kd=1+.22*(f-1)+.15*Math.max(0,f-10),hp=Math.round(b.hp*kh);
-  return{id:b.id,name:b.name,f,vs:R(0,999),hp,max:hp,min:Math.round(b.min*kd),mx:Math.round(b.max*kd),def:b.def+Math.floor((f-1)/3),xp:Math.round(b.xp*k),gold:Math.round(R(b.gold[0],b.gold[1])*GF(f))};
+  const cl=S&&S.dun&&CLAN[S.dun]&&CLAN[S.dun][b.id];
+  return{id:b.id,name:cl?cl.name:b.name,...(cl?{sk:cl.sk}:{}),f,vs:R(0,999),hp,max:hp,min:Math.round(b.min*kd),mx:Math.round(b.max*kd),def:b.def+Math.floor((f-1)/3),xp:Math.round(b.xp*k),gold:Math.round(R(b.gold[0],b.gold[1])*GF(f))};
 }
 function wanderer(f){
   const pool=MON.filter(m=>m.from<999&&m.from<=f+4&&m.id!=='bat'),deep=pool.filter(m=>m.from>f),b=pick(deep.length&&Math.random()<.7?deep:pool);
@@ -165,7 +170,7 @@ function chaseTick(){
     c.t++;if(c.left===undefined){c.left=Math.round(chaseLen(o.m)*(.8+Math.random()*.4));c.lm=c.left}if(d[c.n]>2)c.left--;if(c.lm&&!c.pt&&c.left<=c.lm*.35)c.pt=Date.now();
     if(d[c.n]>2&&(c.left<=0||d[c.n]<0||d[c.n]>14)){L.splice(L.indexOf(c),1);o.m.spotted=0;lost.push(o.m.name);if(o.m.hn!==undefined&&o.m.hn!==c.n)RT().push({n:c.n,fx:c.fx,fy:c.fy,w:1.6+Math.random()});continue}
   }
-  if(caught.length){S.chasers=L.filter(c=>!caught.includes(c.n));const t0=performance.now();caught.forEach(n=>FX.push({k:'lunge',n,id:S.obj[n].m.id,v:monV(S.obj[n].m),t0}));FX.push({k:'flash',t0:t0+200});lock=1;walking=null;try{navigator.vibrate&&navigator.vibrate(80)}catch(e){}
+  if(caught.length){S.chasers=L.filter(c=>!caught.includes(c.n));const t0=performance.now();caught.forEach(n=>FX.push({k:'lunge',n,id:skOf(S.obj[n].m),v:monV(S.obj[n].m),t0}));FX.push({k:'flash',t0:t0+200});lock=1;walking=null;try{navigator.vibrate&&navigator.vibrate(80)}catch(e){}
     say(caught.length>1?Lx('Тебя догнали!'):Lt`Враг «${S.obj[caught[0]].m.name}» догнал тебя!`);setTimeout(()=>{lock=0;ambush(caught)},550);return}
   const parts=L.map(c=>`${S.obj[c.n].m.name} — ${d[c.n]} ${plural(d[c.n],Lx('шаг'),Lx('шага'),Lx('шагов'))}`);
   if(parts.length)say((L.length>1?Lx('За тобой гонятся: '):Lx('Погоня: '))+parts.join(', ')+(lost.length?Lt`. ${lost.join(', ')} отстал(и).`:''));

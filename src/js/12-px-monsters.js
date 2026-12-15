@@ -261,10 +261,44 @@ function M_boss(G,v){const g=G(50,50),s=v.s||0;
   return g}
 function BOSS_PAL(v){const h=PX_TIER[v.t];
   return{h,H:h[0],m:['#3a0a10','#6a1420','#8a2030'],M:'#2a0408',c:['#3a0810','#621420','#82202e'],C:'#2a0408',k:'#0a0404',e:'#fff0a0',E:'#ff6a1a',o:'#ff7a1a',O:'#ffe08a',n:['#9a9080','#e8e0cc','#fff8e8'],w:['#3a2414','#5a3a22','#7a5432'],s:['#5a5f67','#aeb3ba','#e1e6ec'],S:'#2a2e34'}}
-const PXMON={skel:[M_skel,SKEL_PAL],bat:[M_bat,BAT_PAL],spider:[M_spider,SPIDER_PAL],ghoul:[M_ghoul,GHOUL_PAL],shade:[M_shade,SHADE_PAL],dknight:[M_dknight,DKNIGHT_PAL],golem:[M_golem,GOLEM_PAL],horror:[M_horror,HORROR_PAL],mimic:[M_mimic,MIMIC_PAL],boss:[M_boss,BOSS_PAL]},pxMonC={},PXFUR={bat:1,spider:1,ghoul:1,shade:1,golem:1,horror:1};
+
+// ---------- кланы (docs/enemies.md): облик поверх роли, числа роли не меняются ----------
+// Гоблин-трупоед — мелочь клана крипты (роль «мышь»): сгорбленный, ушастый, с обглоданной костью
+function M_gob(G,v){const g=G(50,50),s=v.s||0,bk=v.el===2?1:0,cl=['c','C'][s%2];
+  if(v.el===3){g.l(4,30,10,30,'q');g.l(2,34,9,34,'q');g.l(5,38,11,38,'q')} // стремительность: шлейф
+  // короткие согнутые ноги
+  g.l(22,36,20,41,'f',3);g.l(20,41,21,45,'f',2);g.r(18,45,5,2,'f');
+  g.l(29,36,31,41,'f',3);g.l(31,41,30,45,'f',2);g.r(29,45,5,2,'f');
+  // тщедушное тело
+  g.e(25,31,6+bk,7+bk,'f');g.l(23,31,27,31,'F');g.l(24,33,26,33,'F');
+  // набедренная тряпка
+  g.r(19,35,13,3,cl);g.l(20,38,19,41,cl,2);g.l(30,38,31,40,cl,2);g.p(25,38,cl);
+  if(v.el===0){g.r(20,25,11,3,'h');g.p(22,26,'r');g.p(28,26,'r')} // броня: ржавый ошейник-наплечник
+  // левая рука с когтями
+  g.l(20,27,15,33,'f',2);g.l(15,33,14,38,'f',2);g.p(12,39,'W');g.p(14,40,'W');g.p(16,39,'W');
+  // правая рука держит обглоданную кость
+  g.l(30,27,35,33,'f',2);g.l(35,33,36,37,'f',2);
+  g.l(36,37,40,45,'W',2);g.r(34,35,3,3,'W');g.r(39,44,4,3,'W');g.p(37,40,'w');g.p(39,43,'w');
+  if(v.el===1){g.p(38,41,'R');g.p(40,46,'R');g.p(13,41,'R')}
+  // большая голова и длинные уши
+  g.poly([[19,15],[6,9],[9,15],[19,20]],'f');g.poly([[31,15],[44,9],[41,15],[31,20]],'f');
+  g.l(18,17,10,12,'F');g.l(32,17,40,12,'F');if((s>>1)%2){g.p(7,10,null);g.p(8,10,null)} // надорванное ухо
+  g.e(25,17,8,6,'f');g.e(25,21,5,2,'f'); // голова и тяжёлая челюсть
+  g.l(20,13,22,13,'F');g.l(30,13,28,13,'F'); // хмурые брови
+  if(v.el>=0){g.l(21,12,19,7,'n',2);g.l(29,12,31,7,'n',2)} // рожки элиты
+  if(v.lg===1){g.r(19,9,13,2,'y');g.p(19,8,'y');g.p(25,7,'y');g.p(31,8,'y')}
+  g.r(19,15,4,3,'E');g.r(28,15,4,3,'E');g.r(20,15,2,2,'e');g.r(29,15,2,2,'e');g.p(19,15,'k');g.p(31,15,'k');
+  // крючковатый нос и пасть с клыками
+  g.l(25,16,25,19,'F',2);g.p(26,20,'F');g.p(24,20,'F');
+  g.r(20,21,11,3,'k');for(let x=20;x<31;x+=2)g.p(x,21,'W');g.p(21,23,'W');g.p(29,23,'W'); // широкая пасть: частые зубы и клыки снизу
+  return g}
+var GOB_SKIN=[['#36441e','#56692e','#7a9042'],['#33402c','#4f6046','#708468'],['#55564c','#828274','#aaaa9a'],['#131410','#282a22','#404238']];
+function GOB_PAL(v){const e=eyeOf(v),f=GOB_SKIN[v.t];
+  return{f,F:f[0],e:e[1],E:e[0],W:'#e8dccb',w:'#b8a888',k:'#1d1519',R:'#c8261e',h:PX_TIER[v.t],r:'#8a4a2a',c:['#3a2a20','#54402e','#6e563e'],C:['#4a3a22','#6a5432','#8a7044'],n:['#9a9080','#e8e0cc','#fff8e8'],y:['#9a7224','#d9a83e','#f3d27a'],q:'#9ae8ff'}}
+const PXMON={gob:[M_gob,GOB_PAL],skel:[M_skel,SKEL_PAL],bat:[M_bat,BAT_PAL],spider:[M_spider,SPIDER_PAL],ghoul:[M_ghoul,GHOUL_PAL],shade:[M_shade,SHADE_PAL],dknight:[M_dknight,DKNIGHT_PAL],golem:[M_golem,GOLEM_PAL],horror:[M_horror,HORROR_PAL],mimic:[M_mimic,MIMIC_PAL],boss:[M_boss,BOSS_PAL]},pxMonC={},PXFUR={gob:1,bat:1,spider:1,ghoul:1,shade:1,golem:1,horror:1};
 // облик конкретного монстра: ступень глубины (металл), косметика по зерну, элита (рога + цвет глаз), легенда (корона), пришелец (фиолетовые глаза)
 const pxTier=f=>f<=3?0:f<=6?1:f<=9?2:3;
-function monV(m){if(!m||!PXMON[m.id])return 0;return[pxTier(m.f||S.floor||1),m.vs||0,m.elite?AFX.findIndex(a=>a[0]===m.elite):-1,m.legend?1:0,m.deep?1:0].join('.')}
+function monV(m){if(!m||!PXMON[skOf(m)])return 0;return[pxTier(m.f||S.floor||1),m.vs||0,m.elite?AFX.findIndex(a=>a[0]===m.elite):-1,m.legend?1:0,m.deep?1:0].join('.')}
 function pxMonGrid(id,vs){const key=id+'|'+vs;if(pxMonC[key])return pxMonC[key];const q=String(vs||'0.0.-1.0.0').split('.').map(Number),v={t:q[0]||0,s:q[1]||0,el:q[2]===undefined?-1:q[2],lg:q[3]||0,dp:q[4]||0};
   const[f,palF]=PXMON[id],pal=palF(v),g=f(pxGrid,v),ramps={};for(const k in pal)if(Array.isArray(pal[k]))ramps[k]=pal[k];
   pxShade(g,ramps);for(let j=0;j<g.a.length;j++){const x=g.a[j];if(x&&pal[x]!==undefined)g.a[j]=Array.isArray(pal[x])?pal[x][1]:pal[x]}pxOut(g);return pxMonC[key]=g}
