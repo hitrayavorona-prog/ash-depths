@@ -168,7 +168,8 @@ const BOT=([RAIDS,POL,WPN])=>{const GATES=!/nog/.test(POL);const TL=22,RAD=/dive
      for(let i=0;i<W*H;i++){const o=s.obj[i];if(!o||d[i]<0||d[i]>=bd)continue;const lite=o.k==='oil'&&s.torch<=75||o.k==='brazier'&&!o.used&&s.torch<=65;if(d[i]>RAD&&!lite)continue;if(o.k==='brazier'&&!lite)continue;
        if(o.k==='mon'){if(o.m.boss&&POL!=='boss')continue;const q=danger(o.m,true).q;if(q<(/push/.test(POL)?.75:1.1))continue}
        else if(o.k!=='brazier'&&!['gold','food','potion','oil','chest','lchest','loot','trap'].includes(o.k))continue;
-       if(o.k==='trap'&&(o.found||Math.random()>.012))continue; // на ловушку бот наступает случайно (~40% ловушек за этаж)
+       if(o.k==='trap'&&(o.found||Math.random()>.012))continue;
+       if((o.k==='potion'||o.k==='loot'&&o.L&&o.L.t==='potion')&&(h.potions||0)>=potMax())continue; // предел зелий: лишнее не берётся // на ловушку бот наступает случайно (~40% ловушек за этаж)
        best=i;bd=d[i]}
      if(best<0)return'ok';
      if(s.torch<(TL||22)&&!(s.obj[best].k==='loot'&&bd<=2)&&!['oil','brazier'].includes(s.obj[best].k))return'ok';

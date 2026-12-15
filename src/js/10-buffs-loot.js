@@ -26,10 +26,13 @@ const lootCol=L=>L.t==='gear'?RAR[L.it.r||0].c:L.t==='gold'?'#e3b14c':L.t==='ps'
 const LCV={};
 function lootSpr(L){if(L.t==='gear'){const k=L.it.id;if(!LCV[k]){const cv=document.createElement('canvas');cv.width=cv.height=96;itemIcon(cv,L.it);LCV[k]=cv}return LCV[k]}
   return L.t==='potion'?sprite('potion',0):L.t==='ps'?sprite('potion',1):L.t==='pm'?sprite('potion',2):sprite(L.t==='picks'?'pick':L.t)}
-function grantLoot(L){const h=H_(),b=S.bag;
-  if(L.t==='gold')b.gold+=L.v;else if(L.t==='potion')h.potions+=L.c||1;else if(L.t==='ps'||L.t==='pm')h[L.t]=(h[L.t]||0)+(L.c||1);
+/* предел зелий как у колчана: сверх кладовой не унести — остаток лежит на полу; возвращает, сколько не взято */
+function potFull(){floatTxt(Lt`Зелий полно: ${potMax()}/${potMax()}`,'#ff8a80');if(!S.home.potCapTip){S.home.potCapTip=1;say(Lx('Больше зелий не унести. Выпей своё — и найденное можно будет подобрать: оно останется лежать здесь. Предел растёт с Кладовой в лагере.'))}}
+function grantLoot(L){const h=H_(),b=S.bag;let left=0;
+  if(L.t==='potion'){const c=L.c||1,g=Math.max(0,Math.min(c,potMax()-(h.potions||0)));left=c-g;if(!g){potFull();return left}if(left)L={...L,c:g};h.potions+=g}
+  else if(L.t==='gold')b.gold+=L.v;else if(L.t==='ps'||L.t==='pm')h[L.t]=(h[L.t]||0)+(L.c||1);
   else if(L.t==='food')b.food+=L.c||1;else if(L.t==='oil')S.torch=Math.min(100,S.torch+25);else if(L.t==='picks')S.picks=(S.picks||0)+(L.c||1);else if(L.t==='gear')b.items.push(L.it);
-  floatTxt('+ '+lootName(L),lootCol(L));hud();save()}
+  floatTxt('+ '+lootName(L),lootCol(L));if(left)potFull();hud();save();return left}
 function chestFx(n,s,v){FX.push({k:'copen',n,s,v,t0:performance.now()});try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}}
 function dropNear(n,it){const L={k:'loot',L:{t:'gear',it}};if(!S.obj[n]){S.obj[n]=L;return}for(const[dx,dy]of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1]]){const q=n+dy*W+dx;if(q>=0&&q<W*H&&!S.t[q]&&!S.obj[q]&&q!==S.py*W+S.px){S.obj[q]=L;return}}S.bag.items.push(it)}
 function floatTxt(t,col){FX.push({k:'txt',t,col,t0:performance.now()+FX.filter(f=>f.k==='txt'&&performance.now()-f.t0<300).length*260})}
@@ -40,7 +43,7 @@ function spill(n0,list){const P=S.py*W+S.px,seen=new Set([n0]),q=[[n0,0]],c=[];
 function lootCard(n){const o=S.obj[n];if(!o||o.k!=='loot')return;const L=o.L,near=Math.hypot(S.hx-(n%W+.5),S.hy-(((n/W)|0)+.5))<=2.6;
   if(L.t==='gear')return itemCard('g:'+n);
   dialog(lootName(L),`<canvas class="ic" id="icb" width="192" height="192" style="width:96px;height:96px;margin:0 auto 10px;display:block;border-color:${lootCol(L)}"></canvas><p style="text-align:center">${LOOTN[L.t][1]}.</p>${near?'':Lx('<p style="text-align:center;color:var(--dim)">Подойди ближе, чтобы взять.</p>')}`,
-    near?[[Lx('Взять'),()=>{if(S.obj[n]!==o)return;S.obj[n]=null;grantLoot(L)}],[Lx('Оставить')]]:[[Lx('Закрыть')]]);
+    near?[[Lx('Взять'),()=>{if(S.obj[n]!==o)return;S.obj[n]=null;const left=grantLoot(L);if(left){L.c=left;S.obj[n]=o}}],[Lx('Оставить')]]:[[Lx('Закрыть')]]);
   const c=$('#icb').getContext('2d');c.drawImage(lootSpr(L),0,0,192,192)}
 let PEND=[];
 function dropG(force,n){const it=rollItem(force);PEND.push({n,L:{t:'gear',it}});return Lt`«${it.name.replace(/[«»]/g,'')}» [${RAR[it.r||0].n}] — упало на землю.`}

@@ -1073,6 +1073,21 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       chaseMove(.01);const c=S.chasers[0];out.to=[c.n%W,(c.n/W)|0];return out});
     ok(r.to[0]===5&&r.to[1]===2,'погоня вдоль стены: враг шагает к герою, а не параллельно',JSON.stringify(r));await done(p,'погоня вдоль стены')}
 
+  // 30az. Предел зелий как у колчана: найденные — не выше предела Кладовой; лишнее остаётся лежать на полу; подсказка один раз
+  {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const A=__ash,out={};const S=A.S(),h=S.hero,[W,H]=A.WH();
+      startRaid();S.dun='crypt';A.enterFloor(3);['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);
+      const M=A.potMax();out.M=M;const n=S.obj.findIndex((x,i)=>!x&&!S.t[i]);
+      h.potions=M;S.obj[n]={k:'potion'};take(n,S.obj[n]);out.full=[h.potions,!!(S.obj[n]&&S.obj[n].k==='potion'),!!S.home.potCapTip];
+      h.potions=M-1;take(n,S.obj[n]);out.one=[h.potions,S.obj[n]];
+      h.potions=M-1;S.obj[n]={k:'loot',L:{t:'potion',c:3}};take(n,S.obj[n]);out.chest=[h.potions,S.obj[n]&&S.obj[n].L.c];
+      h.potions=M;S.obj[n]={k:'loot',L:{t:'potion',c:2}};take(n,S.obj[n]);out.chest2=[h.potions,S.obj[n]&&S.obj[n].L.c];
+      h.potions=0;out.ret=grantLoot({t:'potion',c:M+2});out.g=h.potions;
+      return out});
+    ok(r.full[0]===r.M&&r.full[1]&&r.full[2],'предел зелий: при полном поясе зелье остаётся на полу, подсказка показана',JSON.stringify(r));
+    ok(r.one[0]===r.M&&r.one[1]===null,'предел зелий: есть место — зелье подобрано',JSON.stringify(r));
+    ok(r.chest[0]===r.M&&r.chest[1]===2&&r.chest2[0]===r.M&&r.chest2[1]===2,'предел зелий: из кучки берётся сколько влезет, остаток лежит',JSON.stringify(r));
+    ok(r.ret===2&&r.g===r.M,'предел зелий: выдача добычи не превышает предел',JSON.stringify(r));await done(p,'предел зелий')}
+
   // 30av. Колчан: в вылазку не больше 80 стрел, лишние ждут дома; подобранные — до предела; на экране «N/80»
   {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const A=__ash,out={};const S=A.S(),h=S.hero,o=S.home,[W,H]=A.WH();const zz=t=>new Promise(f=>setTimeout(f,t));
       o.arrows=150;h.weapon=A.makeItem('w',2,0);h.weapon.v=3;h.weapon.two=1;h.shield=null;startRaid();['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);

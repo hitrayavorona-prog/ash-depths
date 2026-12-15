@@ -107,11 +107,11 @@ function step(){
   setTimeout(step,115);
 }
 function take(n,o){
-  if(o.k==='loot'){if(o.L.t==='gear'){setTimeout(()=>{if(S.obj[n]===o&&!busy())itemCard('g:'+n)},0);return}S.obj[n]=null;grantLoot(o.L);return}
+  if(o.k==='loot'){if(o.L.t==='gear'){setTimeout(()=>{if(S.obj[n]===o&&!busy())itemCard('g:'+n)},0);return}S.obj[n]=null;const left=grantLoot(o.L);if(left){o.L.c=left;S.obj[n]=o}return}
   const b=S.bag,h=H_();S.obj[n]=null;
   // всплывающая надпись над героем, как у добычи из сундука
   const fl=L=>floatTxt('+ '+lootName(L),lootCol(L));
-  if(o.k==='potion'){h.potions++;say(Lx('Найдено зелье лечения.'));fl({t:'potion'})}
+  if(o.k==='potion'){if(h.potions>=potMax()){S.obj[n]=o;potFull();return}h.potions++;say(Lx('Найдено зелье лечения.'));fl({t:'potion'})}
   else if(o.k==='gold'){const v=gm(o.v);b.gold+=v;say(Lt`Горсть монет: +${v} золота в рюкзак.`);fl({t:'gold',v})}
   else if(o.k==='food'){b.food++;say(Lx('Найден паёк. Съешь его на привале у лестницы вниз — или донеси до убежища.'));fl({t:'food'})}
   else if(o.k==='oil'){S.torch=Math.min(100,S.torch+25);say(Lx('Фляга масла: факел +25.'));fl({t:'oil'})}
