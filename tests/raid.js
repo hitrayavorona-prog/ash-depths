@@ -1263,6 +1263,20 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     ok(/Мощь\s*30\s*\(\+18\)/.test(r.card),'мощь: в карточке — мощь и разница с надетым (+18)',JSON.stringify(r));
     ok(r.smith.some(x=>/^мощь 12 → 1[3-9]$/.test(x))&&r.smith.some(x=>/^мощь 30 → 3[1-9]$/.test(x)),'мощь: в кузнице — «мощь N → M» после улучшения',JSON.stringify(r));await done(p,'мощь вещи')}
 
+  // 30br. «Разобрать хлам»: серое и синее слабее надетого — на материалы; остаются фиолетовые, сеты, улучшенные, надломленные, лучшая вещь каждого вида
+  {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const A=__ash,S=A.S(),o=S.home,h=S.hero,out={};const zz=t=>new Promise(f=>setTimeout(f,t));
+      o.stash.length=0;['weapon','shield','helmet','armor','boots'].forEach(k=>h[k]=null);const mk=(t,r,f,o2)=>{const it=A.makeItem(t,1,r,0,1);delete it.two;if(it.r===1)it.sf=0;Object.assign(it,o2||{});return it};
+      const sw=mk('w',0,1,{atk:10,v:0});wear(sw,x=>{});
+      const add=(nm,it)=>{it._t=nm;o.stash.push(it)};
+      add('weakSword',mk('w',0,1,{atk:4,v:0}));add('blueSword',mk('w',1,1,{atk:5,v:0}));add('epic',mk('w',2,1,{atk:3,v:0}));
+      add('bestBow',mk('w',0,1,{atk:6,v:3}));add('weakBow',mk('w',0,1,{atk:2,v:3}));add('upped',mk('w',0,1,{atk:3,v:0,up:1}));add('cracked',mk('w',0,1,{atk:3,v:0,crk:1}));
+      const st=mk('a',1,1);st.sf=13;add('set',st);add('armor',mk('a',0,1,{arm:5,hp:10}));
+      out.setOk=st.r===1&&st.sf===13;out.list=junkList().map(i=>o.stash[i]._t).sort();
+      const sc0=((o.mat||{}).scale||0)+((o.mat||{}).moon||0);junkDlg();out.dlg=document.querySelector('#dT').textContent;document.querySelector('#dK button[data-i="0"]').click();await zz(50);
+      out.left=o.stash.map(x=>x._t).sort();out.gain=((o.mat||{}).scale||0)+((o.mat||{}).moon||0)-sc0;return out});
+    ok(r.setOk&&JSON.stringify(r.list)===JSON.stringify(['blueSword','weakBow','weakSword']),'хлам: в список — только слабее надетого (мечи) и слабый лук; лучший лук, броня (лучшая своего вида), фиолетовая, сет, улучшенная, надломленная — остаются',JSON.stringify(r));
+    ok(r.dlg==='Разобрать хлам?'&&JSON.stringify(r.left)===JSON.stringify(['armor','bestBow','cracked','epic','set','upped'])&&r.gain>=3,'хлам: после подтверждения разобрано три вещи, материалы получены',JSON.stringify(r));await done(p,'разобрать хлам')}
+
   // 30av. Колчан: в вылазку не больше 80 стрел, лишние ждут дома; подобранные — до предела; на экране «N/80»
   {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const A=__ash,out={};const S=A.S(),h=S.hero,o=S.home,[W,H]=A.WH();const zz=t=>new Promise(f=>setTimeout(f,t));
       o.arrows=150;h.weapon=A.makeItem('w',2,0);h.weapon.v=3;h.weapon.two=1;h.shield=null;startRaid();['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);
