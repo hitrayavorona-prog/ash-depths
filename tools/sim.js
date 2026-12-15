@@ -11,7 +11,7 @@
 //   (стена, тупик, другой враг), не больше KMAX (3) отходов за бой; отход только от врага медленнее героя (или оглушённого/пригвождённого).
 //   В сводке — доля врагов, убитых без единого удара по герою (медленные / быстрые).
 //   Подстройка без пересборки: KD='формула' / KH='формула' — рост удара / здоровья врагов по этажу f (в игре сейчас: удар 1+.22*(f-1)+.15*max(0,f-10), здоровье 1+.3*(f-1)).
-//   STKB=6 — проба: «Удар посохом» отбрасывает врага на клетку (не Стража, не крепких), перезарядка 6 с. AURA=12 — проба: двое и больше вплотную — все подошедшие замедлены на 4 с, перезарядка 12 с. Без зарядов. Игру не меняют.
+//   STKB=6 — отбрасывание древком посоха (в игре с 2026-12-15 — STAFF_KB, по умолчанию берётся оттуда): «Удар посохом» отбрасывает врага на клетку (не Стража, не крепких), перезарядка 6 с. AURA=12 — проба: двое и больше вплотную — все подошедшие замедлены на 4 с, перезарядка 12 с. Без зарядов. Игру не меняют.
 //   PATCH='[["было","стало"]]' — проба любой правки игры без пересборки (только для бота).
 //   KMAXB=N — сколько раз за бой со Стражем стрелок может отойти (по умолчанию как KMAX).
 //   SAVEA=N — лучник бережёт N стрел для Стража: по обычным врагам не стреляет, если стрел N или меньше (бьёт ножом).
@@ -120,7 +120,7 @@ const BOT=([RAIDS,POL,WPN])=>{const GATES=!/nog/.test(POL);const TL=22,RAD=/dive
    if(pre){if(wk==='bow'||wk==='staff'){dist=Math.min(dist,1+Math.max(0,pre.wait)*v0);tm=dist<=1?Math.max(.05,pre.tm):99}else{if(pre.wait>0)adv(pre.wait);dist=1;tm=Math.max(.05,pre.next-T)}}
    const exDie=()=>{bossC(1,'толпа');FL.push([s.floor,T-t0,1,1,m.id,HC,m.max,taken,spd(m),0,ex.filter(x=>x.hit).length,st.i]);A.fight(n);h.hp=0;die();A.F().done();return false};
    // рывок Стража (если он есть в игре): герой в 2+ клетках — замах chWind(), бросок; бот уворачивается с вероятностью CHDG (по умолчанию 0,6)
-   const CHG=boss&&typeof CHG_K!=='undefined',CHDG=+(process_env_CHDG||.6),STKB=+(process_env_STKB||0),AURA=+(process_env_AURA||0);
+   const CHG=boss&&typeof CHG_K!=='undefined',CHDG=+(process_env_CHDG||.6),STKB=+(process_env_STKB||(typeof STAFF_KB==='number'?STAFF_KB/1000:0)),AURA=+(process_env_AURA||0);
    const chStart=()=>{if(CHG&&!chW&&T>=chNext&&dist>=2&&stunE<=T)chW=T+chWind()/1000*(slowE>T?1.5:1)};
    const chEnd=()=>{if(!chW||T<chW)return false;chW=0;chNext=T+CHG_CD/1000;st.chN=(st.chN||0)+1;
      if(Math.random()<CHDG){st.chMiss=(st.chMiss||0)+1;stunE=Math.max(stunE,T+CHG_MISS/1000);dist=1;tm=CHG_MISS/1000+firstAt();return false}

@@ -1038,6 +1038,23 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     ok(r.hit&&r.arw&&r.near===.7,'лук вплотную: удар ножом 70%, стрела не тратится',JSON.stringify(r));
     ok(r.tip&&r.once,'нож лучника: подсказка один раз',JSON.stringify(r));await done(p,'нож лучника')}
 
+  // 30aw. Посох: удар древком вплотную отбрасывает врага на клетку, раз в 6 с; крепкого (голем) и Стража не двигает; подсказка один раз
+  {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const A=__ash,out={};const S=A.S(),h=S.hero,[W,H]=A.WH();const zz=t=>new Promise(f=>setTimeout(f,t));
+      startRaid();S.dun='crypt';A.enterFloor(3);['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);
+      for(let i=0;i<W*H;i++){S.t[i]=(i%W===0||i%W===W-1||i<W||i>=W*(H-1))?1:0;S.obj[i]=null;S.seen[i]=2}S.px=8;S.py=8;S.hx=8.5;S.hy=8.5;S.torch=100;S.chasers=[];S.ret=[];S.ex=S.ey=S.ox=S.oy=-5;
+      h.weapon=A.makeItem('w',2,0);h.weapon.v=4;h.weapon.two=1;h.shield=null;h.chg=0;
+      const put=(n,id)=>{S.obj.forEach((x,i)=>{if(x&&x.k==='mon')S.obj[i]=null});S.chasers=[];S.ret=[]; /* прежние враги ушли совсем, как после победы */const m=mkMon(A.MON().find(x=>x.id===id),3);m.hp=m.max=9999;S.obj[n]={k:'mon',m};S.seen[n]=2;mfAggro(n);return m};
+      const tap=async(n,m)=>{for(let i=0;i<6;i++){const hp=m.hp;const r=mfHit(S.obj[S.obj.findIndex(x=>x&&x.m===m)],false);await zz(250);if(m.hp<hp)return r;await zz(1100)}return false}; // уклон врага — бьём ещё раз
+      const n=8*W+9,m=put(n,'skel');out.cd=A.stfKb();out.hit=await tap(n,m);await zz(150);out.moved=S.obj[8*W+10]&&S.obj[8*W+10].m===m&&!S.obj[n];
+      out.tip=/отбросил/.test(document.getElementById('msg').textContent);document.getElementById('msg').textContent='';
+      S.obj[8*W+10]=null;const m2=put(n,'skel');await zz(1300);out.hit2=await tap(n,m2);out.cdOk=S.obj[n]&&S.obj[n].m===m2; // перезарядка 6 с ещё идёт
+      S.obj[n]=null;await zz(4500);const g=put(n,'golem');out.hit3=await tap(n,g);out.heavy=S.obj[n]&&S.obj[n].m===g;
+      S.obj[n]=null;await zz(1300);const sk=put(n,'skel');out.hit4=await tap(n,sk);await zz(150);out.again=S.obj[8*W+10]&&S.obj[8*W+10].m===sk;out.once=!/отбросил/.test(document.getElementById('msg').textContent);
+      return out});
+    ok(r.cd===6000&&r.hit&&r.moved,'посох: удар древком отбросил врага на клетку',JSON.stringify(r));
+    ok(r.hit2&&r.hit3&&r.hit4&&r.cdOk&&r.heavy&&r.again,'посох: отбрасывание раз в 6 с, голема не двигает',JSON.stringify(r));
+    ok(r.tip&&r.once,'посох: подсказка об отбрасывании один раз',JSON.stringify(r));await done(p,'посох отбрасывает')}
+
   // 30av. Колчан: в вылазку не больше 80 стрел, лишние ждут дома; подобранные — до предела; на экране «N/80»
   {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const A=__ash,out={};const S=A.S(),h=S.hero,o=S.home,[W,H]=A.WH();const zz=t=>new Promise(f=>setTimeout(f,t));
       o.arrows=150;h.weapon=A.makeItem('w',2,0);h.weapon.v=3;h.weapon.two=1;h.shield=null;startRaid();['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);
