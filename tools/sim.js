@@ -175,7 +175,8 @@ const BOT=([RAIDS,POL,WPN])=>{const GATES=!/nog/.test(POL);const TL=process_env_
    const nx=rest.shift();return fightW(nx.n,rest,{wait:nx.arr-T,next:nx.next,tm:nx.next-T})};
  const horror=()=>{const s=S,d=bfs(s.t,s.py*W+s.px);let c=-1;for(let i=0;i<W*H;i++)if(d[i]>=1&&!s.obj[i]){c=i;break}if(c<0)return true;
    const m=mkMon(A.MON().find(x=>x.id==='horror'),s.floor);s.obj[c]={k:'mon',m};st.hr++;return fightAt(c)};
- const takeGear=it=>{const bg=S.bag;if(bg.items.length<bagCap()){bg.items.push(it);return}
+ if(!window.__riW){window.__riW=1;const _ri=rollItem;rollItem=function(...a){const it=_ri.apply(this,a);it._src=(new Error().stack||'').split('\n').slice(2,4).map(l=>(l.match(/at (\S+)/)||[])[1]).join('<');return it}} // замер дропа: откуда вещь
+ const takeGear=it=>{const bg=S.bag;st.rr=st.rr||[0,0,0,0];st.rr[it.r||0]++;st.src=st.src||{};(st.src[it._src||'?']=st.src[it._src||'?']||[0,0,0,0])[it.r||0]++; /* счёт найденных вещей по цвету (замер дропа) */if(bg.items.length<bagCap()){bg.items.push(it);return}
    let lo=0;bg.items.forEach((x,i)=>{if(itemVal(x)<itemVal(bg.items[lo]))lo=i});if(itemVal(it)>itemVal(bg.items[lo])){bg.items[lo]=it;st.bagDrop++}else st.bagDrop++};
  // зачистка этажа: ближайший объект за объектом. 'dead' | 'ok'
  const clear=()=>{const s=S,h=HR();

@@ -1239,6 +1239,18 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     ok(r.crypt[0]==='Гоблин-резак'&&r.crypt[1]==='cut'&&r.crypt[2]==='spider'&&r.cave[0]==='Пещерный паук'&&!r.cave[1]&&r.same&&r.drawn,'кланы: в крипте паук стал гоблином-резаком, числа роли те же; в пещерах — прежний паук',JSON.stringify(r));
     ok(r.sign.includes('красные глаза и повязка — бешенство')&&r.sign.includes('болотная кожа'),'резак: в приметах — кожа зоны и цвет повязки элиты',JSON.stringify(r));await done(p,'резак')}
 
+  // 30bp. Трофеи: Страж — эпическая за первую победу, повторно — редкая (эпическая ~15%); элита роняет вещь ~40% случаев
+  {const p=await fresh({mf:1});const r=await p.evaluate(()=>{const A=__ash,S=A.S(),[W,H]=A.WH(),out={};startRaid();S.dun='crypt';A.enterFloor(5);['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);
+      const got=()=>{flushPend();const L=S.bag.items.splice(0).map(it=>it.r||0);for(let i=0;i<W*H;i++){const o=S.obj[i];if(o&&o.k==='loot'&&o.L&&o.L.t==='gear'){L.push(o.L.it.r||0);S.obj[i]=null}}return L};got();
+      const kill=(id,el)=>{let n=-1;for(let i=0;i<W*H;i++)if(!S.t[i]&&Math.abs(i%W-S.px)+Math.abs(((i/W)|0)-S.py)===1){n=i;break}
+        const m=mkMon(A.MON().find(x=>x.id===id),S.floor);if(id==='boss')m.boss=1;else{delete m.elite;if(el){A.AFX()[0][2](m);m.elite=A.AFX()[0][0]}}m.legend=0;m.deep=0;S.obj[n]={k:'mon',m};mfWin(n);const g=got();if(S.obj[n]&&S.obj[n].k!=='loot')S.obj[n]=null;document.querySelector('#dlg').hidden=true;return g};
+      S.home.bg={};out.first=kill('boss');const rep=[];for(let i=0;i<200;i++)rep.push(...kill('boss'));out.rep=[rep.length,rep.filter(x=>x===2).length,rep.filter(x=>x!==1&&x!==2).length];
+      A.enterFloor(8);['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);let el=0;for(let i=0;i<400;i++)el+=kill('skel',1).length;out.el=el/400;
+      return out});
+    ok(r.first.length===1&&r.first[0]===2,'трофей Стража: первая победа — эпическая вещь',JSON.stringify(r));
+    ok(r.rep[0]===200&&r.rep[2]===0&&r.rep[1]>=12&&r.rep[1]<=50,'трофей Стража: повторные победы — редкая, эпическая примерно в 15% случаев',JSON.stringify(r));
+    ok(r.el>=.3&&r.el<=.5,'трофей элиты: вещь падает примерно в 40% случаев',JSON.stringify(r));await done(p,'трофеи')}
+
   // 30av. Колчан: в вылазку не больше 80 стрел, лишние ждут дома; подобранные — до предела; на экране «N/80»
   {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const A=__ash,out={};const S=A.S(),h=S.hero,o=S.home,[W,H]=A.WH();const zz=t=>new Promise(f=>setTimeout(f,t));
       o.arrows=150;h.weapon=A.makeItem('w',2,0);h.weapon.v=3;h.weapon.two=1;h.shield=null;startRaid();['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);

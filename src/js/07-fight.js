@@ -119,7 +119,7 @@ function win(){
   let mup='';{const X=h.mx||(h.mx={}),g=mxGainOf(m,triv),gain=k=>{const l0=mLvl(k);X[k]=(X[k]||0)+g*mxCatch(k);const l1=mLvl(k);if(l1>l0)mup+=mxUpTxt(k,l0,l1)};const wk=wKind();if(g){if(wk)gain(wk);if(hasShield())gain('shield')}if(mup&&MF())setTimeout(()=>say(mup.trim()),0)}
   DEATHQ.push({n:F.n,id:skOf(m),v:monV(m),deep:m.deep,boss:m.boss});S.obj[F.n]=null;
   const q=F.queue.filter(n=>S.obj[n]&&S.obj[n].k==='mon');
-  oqKill(m,triv);let drop='',chestDrop=false;if(m.boss){S.sealed=false;const o=S.home,gf=S.floor+1,bk=S.dun||S.biome;o.bg=o.bg||{};const GL=o.bg[bk]=o.bg[bk]||[];if(!GL.includes(gf)){GL.push(gf);drop+=Lt` Открыты врата: у входа в это подземелье теперь можно сразу спуститься на ${gf}-й этаж!`;if(gf===PF_MAX+2)drop+=Lx(' Дальше пройденные этажи не сохраняются: глубже начать можно только с врат — они за каждым Стражем, раз в 5 этажей.')}drop=Lx(' Печать с лестницы снята!')+drop+Lx(' Трофей: ')+dropG(S.floor>=10&&Math.random()<.15?3:2,F.n)}else if(m.elite)drop=Lx(' Трофей: ')+dropG(S.floor>=3&&Math.random()<.1?2:1,F.n);if(m.deep)drop+=Lx(' Трофей пришельца из глубин: ')+dropG(Math.random()<.12?2:1,F.n);
+  oqKill(m,triv);let drop='',chestDrop=false;if(m.boss){S.sealed=false;const o=S.home,gf=S.floor+1,bk=S.dun||S.biome;o.bg=o.bg||{};const GL=o.bg[bk]=o.bg[bk]||[],first=!GL.includes(gf);if(first){GL.push(gf);drop+=Lt` Открыты врата: у входа в это подземелье теперь можно сразу спуститься на ${gf}-й этаж!`;if(gf===PF_MAX+2)drop+=Lx(' Дальше пройденные этажи не сохраняются: глубже начать можно только с врат — они за каждым Стражем, раз в 5 этажей.')}drop=Lx(' Печать с лестницы снята!')+drop+Lx(' Трофей: ')+dropG(first?(S.floor>=10&&Math.random()<.15?3:2):(Math.random()<BOSS_REP_EPIC?2:1),F.n)}else if(m.elite&&Math.random()<ELITE_DROP)drop=Lx(' Трофей: ')+dropG(rollRar(S.floor,2,.35),F.n);if(m.deep)drop+=Lx(' Трофей пришельца из глубин: ')+dropG(Math.random()<.12?2:1,F.n);
   if(m.legend)drop+=Lx(' Трофей легенды: ')+dropG(Math.random()<.25?3:2,F.n);
   {const K=S.home.kc||(S.home.kc={});K[m.id]=(K[m.id]||0)+1}
   if(m.boss||m.legend){(S.bag.heads=S.bag.heads||[]).push({id:skOf(m),lg:m.legend||0,f:S.floor,bio:S.dun||S.biome,r:F.r,hp:Math.min(100,Math.max(1,Math.round(h.hp/maxHp()*100))),ts:Date.now()});drop+=Lx(' Голова врага теперь в рюкзаке. Донеси её до убежища — и она займёт место в Зале трофеев.')}
@@ -155,6 +155,9 @@ function win(){
 // Граница — своя в каждом подземелье (решение владельца 2026-12-15): самый глубокий этаж, на котором герой был в ЭТОМ подземелье
 // (S.home.bd, обновляется по возвращении). Слава героя (цены, торговец) — по общему рекорду o.best.
 const PELENA_SAFE=5,bdOf=b=>(S.home&&S.home.bd&&S.home.bd[b])||0,pelenaReach=()=>Math.max(PELENA_SAFE,S.dun?bdOf(S.dun):0);
+// трофеи (замечание владельца 2026-12-15: цвет обесценился, замер ботом): Страж — эпическая за первую победу, повторно — редкая и 15% эпическая;
+// элита роняет вещь в 40% случаев, с удвоенной удачей (не ниже 35% редкой) — раньше редкая была всегда, а элиты на глубине до половины врагов
+const BOSS_REP_EPIC=.15,ELITE_DROP=.4;
 function bdSave(){const o=S.home;o.bd=o.bd||{};for(const k in S.dmx||{})o.bd[k]=Math.max(o.bd[k]||0,S.dmx[k])}
 // Своё (взятое из убежища, S.rs.own) остаётся надломленным, даже если лежит в сумке; найденное в этой вылазке пропадает вместе с сумкой,
 // даже если надето (просьба автора 2026-12-14: иначе через поражение можно без риска выносить находки). Старое сохранение без own — всё надетое своё.
