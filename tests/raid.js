@@ -1173,6 +1173,17 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       return out});
     ok(r.hall>=r.n*.85&&!r.bad.length,'зал Стража: 7×7 почти всегда, круг пепла — ровно зал, без чужих врагов и вещей, этаж связный',JSON.stringify(r));await done(p,'зал Стража')}
 
+  // 30bi. Второй палец: пока первый ведёт героя по экрану, касание кнопки зелья срабатывает (раньше телефон не давал «нажатия»); обычное касание — одно зелье
+  {const ctx=await b.newContext({viewport:{width:390,height:780},hasTouch:true,isMobile:true});const p=await ctx.newPage();p.errs=[];p.on('pageerror',e=>p.errs.push(e.message));
+    await p.goto(URL);await p.evaluate(()=>{localStorage.clear();localStorage.setItem('ashdelve_tut','{"qte":1,"lock":1}')});await p.reload();await p.waitForTimeout(300);
+    await p.evaluate(()=>{newRun();const A=__ash,S=A.S();S.home.mf=1;document.getElementById('title').hidden=true;S.home.potions=3;startRaid();S.dun='crypt';A.enterFloor(3);['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);S.hero.hp=10;hud()});await p.waitForTimeout(200);
+    const cdp=await ctx.newCDPSession(p);const bx=async s=>{const r=await p.locator(s).boundingBox();return{x:r.x+r.width/2,y:r.y+r.height/2}};const cv=await bx('#cv'),pot=await bx('#pot');const T=(type,tp)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:tp});
+    await T('touchStart',[{x:cv.x,y:cv.y,id:1}]);for(let i=1;i<=6;i++){await T('touchMove',[{x:cv.x+i*8,y:cv.y,id:1}]);await p.waitForTimeout(30)}
+    await T('touchStart',[{x:cv.x+48,y:cv.y,id:1},{x:pot.x,y:pot.y,id:2}]);await p.waitForTimeout(40);await T('touchEnd',[{x:cv.x+48,y:cv.y,id:1}]);await T('touchEnd',[]);await p.waitForTimeout(300);
+    const r1=await p.evaluate(()=>__ash.S().hero.potions);
+    await p.evaluate(()=>{__ash.S().pcdT=0});await T('touchStart',[{x:pot.x,y:pot.y,id:3}]);await T('touchEnd',[]);await p.waitForTimeout(600);const r2=await p.evaluate(()=>__ash.S().hero.potions);
+    ok(r1===2&&r2===1,'второй палец: зелье пьётся, пока первый палец ведёт героя; одно касание — одно зелье',JSON.stringify({r1,r2}));ok(!p.errs.length,'второй палец: без ошибок JS',p.errs.join(' | '));await ctx.close()}
+
   // 30av. Колчан: в вылазку не больше 80 стрел, лишние ждут дома; подобранные — до предела; на экране «N/80»
   {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const A=__ash,out={};const S=A.S(),h=S.hero,o=S.home,[W,H]=A.WH();const zz=t=>new Promise(f=>setTimeout(f,t));
       o.arrows=150;h.weapon=A.makeItem('w',2,0);h.weapon.v=3;h.weapon.two=1;h.shield=null;startRaid();['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);

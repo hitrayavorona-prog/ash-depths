@@ -216,7 +216,9 @@ function techTick(now){if(tkQ){if(now-tkQ.t0>2500||!inRaid()){tkQ=null;tkSig=''}
     o.m.hp-=b.d;FX.push({k:'mtxt',o,t:'−'+b.d,col:'#e2483f',t0:now});b.left--;b.next=now+1000;if(b.left<=0)delete o.m.bl;if(o.m.hp<=0){mfWin(n);return}}}
 // кнопки приёмов: оружие — в ряд слева от «Удара», щит — столбиком над ним
 const tkB=document.createElement('div');tkB.id='tkB';$('#view').append(tkB);
-tkB.addEventListener('pointerdown',e=>{const b=e.target.closest('button[data-t]');if(!b)return;e.preventDefault();techUse(b.dataset.t)});
+let tkPD=-1e9;tkB.addEventListener('pointerdown',e=>{const b=e.target.closest('button[data-t]');if(!b)return;e.preventDefault();tkPD=performance.now();techUse(b.dataset.t)});
+/* второй палец (герой идёт под первым): если pointerdown не пришёл — срабатываем на касание */
+tkB.addEventListener('touchstart',e=>{const b=e.target.closest('button[data-t]');if(!b)return;if(e.cancelable)e.preventDefault();if(performance.now()-tkPD<500)return;tkPD=performance.now();techUse(b.dataset.t)},{passive:false});
 let tkSig='';
 function techUi(){const show=inRaid()&&MF()&&!atkB.hidden,L=show?techList():[],now=performance.now();
   const hot=t=>!!(t.hot&&techCd(t.id)<=0&&t.hot());const sig=L.map(t=>t.id+':'+Math.ceil(techCd(t.id)*4)+(t.hit&&now<mfNext?'w':'')+(hot(t)?'h':'')+(tkQ&&tkQ.id===t.id?'q':'')).join(',');if(sig===tkSig)return;tkSig=sig;

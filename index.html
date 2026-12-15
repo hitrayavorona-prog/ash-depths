@@ -3423,8 +3423,11 @@ $('#sE').onclick=()=>{if(!F||F.over)return;const o=S.home;if(!o.tapE){o.tapE=1;c
 $('#sk').onclick=e=>{const b=e.target.closest('[data-k]');if(b&&!b.disabled)fTap(()=>round(b.dataset.k))};
 $('#fpot').onclick=()=>potMenu(true);
 $('#flee').onclick=()=>{const m=F.m;if(Math.random()<fleeNow()){const all=[F.n,...F.queue].filter(n=>S.obj[n]);all.forEach(n=>{const c=CH().find(c=>c.n===n);if(c)c.w=1.4;else if(!S.obj[n].m.boss)CH().push({n,t:0,w:1.4})});closeFight();say(all.length>1?Lt`Ты вырвался! За тобой гонятся: ${all.map(n=>S.obj[n].m.name).join(', ')}.`:Lt`Ты вырвался! Враг «${m.name}» (${SPEEDTXT(m)}) бросается в погоню.`);hud();save()}else{F.r++;entry(Lx('Раунд ')+F.r,Lx('<span>Ты пытаешься убежать, но враг не отпускает.</span>')+enemyHits());after()}};
-$('#pot').onclick=()=>potMenu(false);
-$('#me').onclick=sheet;
+/* кнопки под вторым пальцем (комментарий владельца 2026-12-15): пока первый палец ведёт героя по экрану, телефон не превращает касание
+   второго пальца в «нажатие» (click). Срабатываем на само касание (touchstart); мышь и проверки — по click */
+function tapBtn(el,fn){let tT=-1e9;el.addEventListener('touchstart',e=>{if(el.disabled)return;if(e.cancelable)e.preventDefault();tT=performance.now();fn()},{passive:false});
+  el.addEventListener('click',()=>{if(performance.now()-tT<1500)return;fn()})}
+tapBtn($('#pot'),()=>potMenu(false));tapBtn($('#me'),sheet);
 
 /* ---------- бой на карте (прототип) ---------- */
 // Режим боя: 0 — старый бой на отдельном экране; 1 — бой на карте: каждое нажатие по врагу рядом = удар.
@@ -3944,7 +3947,9 @@ function techTick(now){if(tkQ){if(now-tkQ.t0>2500||!inRaid()){tkQ=null;tkSig=''}
     o.m.hp-=b.d;FX.push({k:'mtxt',o,t:'−'+b.d,col:'#e2483f',t0:now});b.left--;b.next=now+1000;if(b.left<=0)delete o.m.bl;if(o.m.hp<=0){mfWin(n);return}}}
 // кнопки приёмов: оружие — в ряд слева от «Удара», щит — столбиком над ним
 const tkB=document.createElement('div');tkB.id='tkB';$('#view').append(tkB);
-tkB.addEventListener('pointerdown',e=>{const b=e.target.closest('button[data-t]');if(!b)return;e.preventDefault();techUse(b.dataset.t)});
+let tkPD=-1e9;tkB.addEventListener('pointerdown',e=>{const b=e.target.closest('button[data-t]');if(!b)return;e.preventDefault();tkPD=performance.now();techUse(b.dataset.t)});
+/* второй палец (герой идёт под первым): если pointerdown не пришёл — срабатываем на касание */
+tkB.addEventListener('touchstart',e=>{const b=e.target.closest('button[data-t]');if(!b)return;if(e.cancelable)e.preventDefault();if(performance.now()-tkPD<500)return;tkPD=performance.now();techUse(b.dataset.t)},{passive:false});
 let tkSig='';
 function techUi(){const show=inRaid()&&MF()&&!atkB.hidden,L=show?techList():[],now=performance.now();
   const hot=t=>!!(t.hot&&techCd(t.id)<=0&&t.hot());const sig=L.map(t=>t.id+':'+Math.ceil(techCd(t.id)*4)+(t.hit&&now<mfNext?'w':'')+(hot(t)?'h':'')+(tkQ&&tkQ.id===t.id?'q':'')).join(',');if(sig===tkSig)return;tkSig=sig;

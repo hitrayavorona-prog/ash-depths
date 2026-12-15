@@ -148,6 +148,9 @@ $('#sE').onclick=()=>{if(!F||F.over)return;const o=S.home;if(!o.tapE){o.tapE=1;c
 $('#sk').onclick=e=>{const b=e.target.closest('[data-k]');if(b&&!b.disabled)fTap(()=>round(b.dataset.k))};
 $('#fpot').onclick=()=>potMenu(true);
 $('#flee').onclick=()=>{const m=F.m;if(Math.random()<fleeNow()){const all=[F.n,...F.queue].filter(n=>S.obj[n]);all.forEach(n=>{const c=CH().find(c=>c.n===n);if(c)c.w=1.4;else if(!S.obj[n].m.boss)CH().push({n,t:0,w:1.4})});closeFight();say(all.length>1?Lt`Ты вырвался! За тобой гонятся: ${all.map(n=>S.obj[n].m.name).join(', ')}.`:Lt`Ты вырвался! Враг «${m.name}» (${SPEEDTXT(m)}) бросается в погоню.`);hud();save()}else{F.r++;entry(Lx('Раунд ')+F.r,Lx('<span>Ты пытаешься убежать, но враг не отпускает.</span>')+enemyHits());after()}};
-$('#pot').onclick=()=>potMenu(false);
-$('#me').onclick=sheet;
+/* кнопки под вторым пальцем (комментарий владельца 2026-12-15): пока первый палец ведёт героя по экрану, телефон не превращает касание
+   второго пальца в «нажатие» (click). Срабатываем на само касание (touchstart); мышь и проверки — по click */
+function tapBtn(el,fn){let tT=-1e9;el.addEventListener('touchstart',e=>{if(el.disabled)return;if(e.cancelable)e.preventDefault();tT=performance.now();fn()},{passive:false});
+  el.addEventListener('click',()=>{if(performance.now()-tT<1500)return;fn()})}
+tapBtn($('#pot'),()=>potMenu(false));tapBtn($('#me'),sheet);
 
