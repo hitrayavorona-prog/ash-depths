@@ -108,7 +108,7 @@ function after(){S.fr=(S.fr||0)+1;if(H_().hp<=0)return die();fui();hud();save()}
 function heroAttack(n){const o=S.obj[n];if(!o||o.k!=='mon')return;if(MF())return mfTap(n);const t0=performance.now();FX.push({k:'hl',n,t0},{k:'imp',n,t0:t0+300},{k:'flash',t0:t0+300});lock=1;stopMove();try{navigator.vibrate&&navigator.vibrate(25)}catch(e){}
   setTimeout(()=>{lock=0;if(S.obj[n]===o)fight(n)},620)}
 let DEATHQ=[];
-const DKIND=id=>({skel:'bones',dknight:'bones',spider:'squash',bat:'fall',gob:'fall',golem:'crumble',mimic:'crumble'})[id]||'ash';
+const DKIND=id=>({skel:'bones',dknight:'bones',spider:'squash',bat:'fall',gob:'fall',cut:'fall',golem:'crumble',mimic:'crumble'})[id]||'ash';
 function closeFight(){$('#fight').hidden=true;document.body.classList.remove('infight');F=null;flushPend();const t0=performance.now();DEATHQ.forEach(d=>FX.push(deathFx(d,t0)));DEATHQ=[]}
 function deathFx(d,t0){const r=(a,b)=>a+Math.random()*(b-a),k=DKIND(d.id),f={k:'death',n:d.n,id:d.id,v:d.v||0,kind:k,t0,deep:d.deep,boss:d.boss};
   f.pc=Array.from({length:k==='crumble'?9:4},(_,i)=>({vx:r(-1.4,1.4),vy:r(-2.2,-.8),vr:r(-6,6),dl:i*.05,gx:r(-.35,.35)}));

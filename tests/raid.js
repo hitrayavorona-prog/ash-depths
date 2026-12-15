@@ -1230,6 +1230,15 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       const hd=(S.bag.heads||[]).slice(-1)[0];out.head=hd?[hd.id,troName(hd)]:null;return out});
     ok(r.death&&r.death[0]==='gob'&&r.death[1]==='fall'&&r.head&&r.head[0]==='gob'&&r.head[1].includes('Гоблин-трупоед'),'гибель гоблина: падает гоблин, а не мышь; голова легенды подписана «Гоблин-трупоед»',JSON.stringify(r));await done(p,'гибель гоблина')}
 
+  // 30bo. Гоблин-резак: в крипте роль «паук» — резак (облик, имя), числа те же; в пещерах паук прежний; элита — повязка в приметах
+  {const p=await fresh({mf:1});const r=await p.evaluate(()=>{const A=__ash,S=A.S(),out={};startRaid();const sp=A.MON().find(x=>x.id==='spider');
+      S.dun='crypt';const R0=Math.random;Math.random=()=>.3;const a=mkMon(sp,4);Math.random=()=>.3;S.dun='cave';const b=mkMon(sp,4);Math.random=R0;
+      out.crypt=[a.name,a.sk,a.id];out.cave=[b.name,b.sk||'',b.id];out.same=a.hp===b.hp&&a.min===b.min&&a.mx===b.mx&&a.def===b.def&&a.xp===b.xp&&a.gold===b.gold;
+      S.dun='crypt';a.f=4;a.elite=A.AFX()[1][0];out.sign=monSigns(a);
+      const c=document.createElement('canvas');c.width=c.height=100;portrait(c,'cut',monV(a));const d=c.getContext('2d').getImageData(0,0,100,100).data;let n=0;for(let i=3;i<d.length;i+=4)if(d[i])n++;out.drawn=n>500;return out});
+    ok(r.crypt[0]==='Гоблин-резак'&&r.crypt[1]==='cut'&&r.crypt[2]==='spider'&&r.cave[0]==='Пещерный паук'&&!r.cave[1]&&r.same&&r.drawn,'кланы: в крипте паук стал гоблином-резаком, числа роли те же; в пещерах — прежний паук',JSON.stringify(r));
+    ok(r.sign.includes('красные глаза и повязка — бешенство')&&r.sign.includes('болотная кожа'),'резак: в приметах — кожа зоны и цвет повязки элиты',JSON.stringify(r));await done(p,'резак')}
+
   // 30av. Колчан: в вылазку не больше 80 стрел, лишние ждут дома; подобранные — до предела; на экране «N/80»
   {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const A=__ash,out={};const S=A.S(),h=S.hero,o=S.home,[W,H]=A.WH();const zz=t=>new Promise(f=>setTimeout(f,t));
       o.arrows=150;h.weapon=A.makeItem('w',2,0);h.weapon.v=3;h.weapon.two=1;h.shield=null;startRaid();['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);
