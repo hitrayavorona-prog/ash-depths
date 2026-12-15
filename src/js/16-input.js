@@ -87,9 +87,11 @@ function drawDeath(f,p,ox,oy){const X=ox+(f.n%W)*CS,Y=oy+((f.n/W)|0)*CS,sp=sprit
   ctx.restore()}
 function caughtBy(caught){S.chasers=CH().filter(c=>!caught.includes(c.n));const t0=performance.now();caught.forEach(n=>FX.push({k:'lunge',n,id:S.obj[n].m.id,v:monV(S.obj[n].m),t0}));FX.push({k:'flash',t0:t0+200});lock=1;walking=null;stopMove();try{navigator.vibrate&&navigator.vibrate(80)}catch(e){}
   say(caught.length>1?Lx('Тебя догнали!'):Lt`Враг «${S.obj[caught[0]].m.name}» догнал тебя!`);setTimeout(()=>{lock=0;ambush(caught)},550)}
+/* мелочь на полу (зелье, монеты, еда, масло, добыча) — не стена для врага: он проходит, вещь остаётся у него за спиной */
+const chPass=o=>!!o&&(o.k==='potion'||o.k==='gold'||o.k==='food'||o.k==='oil'||o.k==='loot');
 function chaseMove(dt){
   const L=CH();if(!L.length||busy())return;
-  const P=S.py*W+S.px,now=performance.now();if(dkey!==P||!dmap||now-dmapT>500){dmap=bfs(S.t.map((v,i)=>v||(i!==P&&((S.obj[i]&&S.obj[i].k!=='mon')||(i%W===S.ex&&((i/W)|0)===S.ey)||(i%W===S.ox&&((i/W)|0)===S.oy)))?1:0),P);dkey=P;dmapT=now}
+  const P=S.py*W+S.px,now=performance.now();if(dkey!==P||!dmap||now-dmapT>500){dmap=bfs(S.t.map((v,i)=>v||(i!==P&&((S.obj[i]&&S.obj[i].k!=='mon'&&!chPass(S.obj[i]))||(i%W===S.ex&&((i/W)|0)===S.ey)||(i%W===S.ox&&((i/W)|0)===S.oy)))?1:0),P);dkey=P;dmapT=now}
   const caught=[];
   for(const c of L){const o=S.obj[c.n];if(!o||o.k!=='mon'||o.m.ch)continue; // Страж во время замаха рывка стоит
     if(o.m.hn===undefined)o.m.hn=c.n;
@@ -99,8 +101,8 @@ function chaseMove(dt){
     if(dmap[c.n]<=1){if(MF()){tx=x+.5;ty=y+.5}else{tx=S.hx;ty=S.hy}}
     else if(Math.hypot(tx-c.fx,ty-c.fy)<.06){let best=-1,bd=dmap[c.n],be=1e9; // при равном пути — клетка ближе к герою по прямой (иначе вдоль стены враг бежал параллельно и не сближался)
       for(const[dx,dy]of D4){const X=x+dx,Y=y+dy;if(X<0||Y<0||X>=W||Y>=H)continue;const q=Y*W+X;
-        const e=Math.hypot(X+.5-S.hx,Y+.5-S.hy);if(S.t[q]||dmap[q]<0||dmap[q]>bd||dmap[q]>=dmap[c.n]||(dmap[q]===bd&&e>=be))continue;if(o.m.boss?arMap()&&!arIn(q):arOn()&&arIn(q)&&!arIn(c.n))continue;/* Страж не выходит из круга, чужие не входят */if(q!==P&&(S.obj[q]||(X===S.ex&&Y===S.ey)||(X===S.ox&&Y===S.oy)))continue;best=q;bd=dmap[q];be=e}
-      if(best===P){if(!MF()){tx=S.hx;ty=S.hy}}else if(best>=0){S.obj[best]=o;S.obj[c.n]=null;c.n=best;tx=best%W+.5;ty=((best/W)|0)+.5}}
+        const e=Math.hypot(X+.5-S.hx,Y+.5-S.hy);if(S.t[q]||dmap[q]<0||dmap[q]>bd||dmap[q]>=dmap[c.n]||(dmap[q]===bd&&e>=be))continue;if(o.m.boss?arMap()&&!arIn(q):arOn()&&arIn(q)&&!arIn(c.n))continue;/* Страж не выходит из круга, чужие не входят */if(q!==P&&((S.obj[q]&&!chPass(S.obj[q]))||(X===S.ex&&Y===S.ey)||(X===S.ox&&Y===S.oy)))continue;best=q;bd=dmap[q];be=e}
+      if(best===P){if(!MF()){tx=S.hx;ty=S.hy}}else if(best>=0){const u=S.obj[best];S.obj[best]=o;S.obj[c.n]=chPass(u)?u:null;c.n=best;tx=best%W+.5;ty=((best/W)|0)+.5}}
     const dx=tx-c.fx,dy=ty-c.fy,l=Math.hypot(dx,dy);if(l>0){const k=Math.min(1,v/l);c.fx+=dx*k;c.fy+=dy*k}
     if(!MF()&&Math.hypot(S.hx-c.fx,S.hy-c.fy)<.75)caught.push(c.n)}
   if(caught.length)caughtBy(caught)}
@@ -114,11 +116,11 @@ function retMove(dt){const R=RT();if(!R.length||busy())return;const P=S.py*W+S.p
     if(r.w>0){r.w-=dt;continue}
     const x=r.n%W,y=(r.n/W)|0,cx=x+.5,cy=y+.5;
     if(Math.hypot(cx-r.fx,cy-r.fy)<.06){r.fx=cx;r.fy=cy;if(r.n===o.m.hn){R.splice(R.indexOf(r),1);continue}
-      if(!r.d||r.dt>3){const ex=S.ey*W+S.ex,ou=S.oy*W+S.ox;r.d=bfs(S.t.map((v,i)=>v||(i!==r.n&&i!==o.m.hn&&((S.obj[i]&&S.obj[i].k!=='mon')||(S.ex>=0&&i===ex)||(S.ox>=0&&i===ou)))?1:0),o.m.hn);r.dt=0}
+      if(!r.d||r.dt>3){const ex=S.ey*W+S.ex,ou=S.oy*W+S.ox;r.d=bfs(S.t.map((v,i)=>v||(i!==r.n&&i!==o.m.hn&&((S.obj[i]&&S.obj[i].k!=='mon'&&!chPass(S.obj[i]))||(S.ex>=0&&i===ex)||(S.ox>=0&&i===ou)))?1:0),o.m.hn);r.dt=0}
       let best=-1,bd=r.d[r.n]<0?1e9:r.d[r.n];
-      for(const[dx,dy]of D4){const X=x+dx,Y=y+dy;if(X<0||Y<0||X>=W||Y>=H)continue;const q=Y*W+X;if(S.t[q]||r.d[q]<0||r.d[q]>=bd||q===P||(arOn()&&arIn(q)!==arIn(r.n))||S.obj[q]||(X===S.ex&&Y===S.ey)||(X===S.ox&&Y===S.oy))continue;best=q;bd=r.d[q]}
+      for(const[dx,dy]of D4){const X=x+dx,Y=y+dy;if(X<0||Y<0||X>=W||Y>=H)continue;const q=Y*W+X;if(S.t[q]||r.d[q]<0||r.d[q]>=bd||q===P||(arOn()&&arIn(q)!==arIn(r.n))||(S.obj[q]&&!chPass(S.obj[q]))||(X===S.ex&&Y===S.ey)||(X===S.ox&&Y===S.oy))continue;best=q;bd=r.d[q]}
       if(best<0){r.dt=(r.dt||0)+dt;r.st=(r.st||0)+dt;if(r.st>6){o.m.hn=r.n;R.splice(R.indexOf(r),1)}continue}r.st=0;
-      S.obj[best]=o;S.obj[r.n]=null;if(S.seen[best]<2&&S.seen[r.n]===2)o.m.spotted=0;r.n=best;r.dt=0}
+      {const u=S.obj[best];S.obj[best]=o;S.obj[r.n]=chPass(u)?u:null}if(S.seen[best]<2&&S.seen[r.n]===2)o.m.spotted=0;r.n=best;r.dt=0}
     const tx=r.n%W+.5,ty=((r.n/W)|0)+.5,dx=tx-r.fx,dy=ty-r.fy,l=Math.hypot(dx,dy),v=HSPD*spd(o.m)*.45*dt;if(l>0){const k=Math.min(1,v/l);r.fx+=dx*k;r.fy+=dy*k}}}
 function joyShow(){if(!drag||!drag.moved){joy.hidden=true;return}const r=$('#view').getBoundingClientRect();joy.hidden=false;
   joy.style.left=(drag.x-r.left)+'px';joy.style.top=(drag.y-r.top)+'px';const dx=drag.cx-drag.x,dy=drag.cy-drag.y,l=Math.hypot(dx,dy),k=Math.min(1,34/(l||1));

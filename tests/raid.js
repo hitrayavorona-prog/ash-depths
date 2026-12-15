@@ -1097,6 +1097,16 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       const same=P.firstChild===n0&&document.getElementById('me').firstChild===m0;h.potions=2;hud();return {same,upd:P.textContent}});
     ok(r.same&&/×2/.test(r.upd),'кнопка зелья: без изменений не перерисовывается, при изменении — обновляется',JSON.stringify(r));await done(p,'кнопка зелья')}
 
+  // 30bb. Зелье в узком проходе — не стена: враг проходит сквозь коридор к герою, зелье остаётся лежать у него за спиной (видео владельца)
+  {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const A=__ash,out={};const S=A.S(),[W,H]=A.WH();
+      startRaid();S.dun='crypt';A.enterFloor(3);['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);
+      for(let i=0;i<W*H;i++){S.t[i]=(i%W===5&&((i/W)|0)>=1&&((i/W)|0)<=9)?0:1;S.obj[i]=null;S.seen[i]=2}S.torch=100;S.ret=[];S.ex=S.ey=S.ox=S.oy=-5;
+      S.px=5;S.py=9;S.hx=5.5;S.hy=9.5;const pn=4*W+5;S.obj[pn]={k:'potion'};
+      const n=2*W+5,m=mkMon(A.MON().find(x=>x.id==='skel'),3);S.obj[n]={k:'mon',m};S.chasers=[{n,t:0,w:0,fx:5.5,fy:2.5}];
+      for(let i=0;i<400&&S.chasers.length;i++)chaseMove(.05);
+      const mi=S.obj.findIndex(x=>x&&x.k==='mon');out.my=(mi/W)|0;out.pots=S.obj.filter(x=>x&&x.k==='potion').length;out.py=(S.obj.findIndex(x=>x&&x.k==='potion')/W)|0;return out});
+    ok(r.my>=7&&r.pots===1&&r.py<r.my,'зелье в проходе: враг проходит к герою, зелье остаётся за спиной',JSON.stringify(r));await done(p,'зелье в проходе')}
+
   // 30av. Колчан: в вылазку не больше 80 стрел, лишние ждут дома; подобранные — до предела; на экране «N/80»
   {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const A=__ash,out={};const S=A.S(),h=S.hero,o=S.home,[W,H]=A.WH();const zz=t=>new Promise(f=>setTimeout(f,t));
       o.arrows=150;h.weapon=A.makeItem('w',2,0);h.weapon.v=3;h.weapon.two=1;h.shield=null;startRaid();['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);
