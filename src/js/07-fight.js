@@ -116,7 +116,7 @@ function deathFx(d,t0){const r=(a,b)=>a+Math.random()*(b-a),k=DKIND(d.id),f={k:'
 // добыча охоты в долине (решение автора: без новых вещей): кабаний жир — фляга масла, рога и клыки кузнец берёт как окалину, редко — мясо на паёк
 const BEAST_DROP={deer:{oil:0,scale:.25,food:.08},boar:{oil:.7,scale:.3,food:.12}}; // окалина урезана после замера «фермера» (tools/vale-farm.js): при 60/50% долина давала 4,3 окалины за заход — вдвое больше ранней вылазки
 function beastDrop(m){const b=S.bag,p=BEAST_DROP[m.id]||{},t=[];
-  if(Math.random()<p.oil){b.oil=(b.oil||0)+1;t.push(Lx('жир — фляга масла'));floatTxt(Lx('+1 масло'),'#e8c06a')}
+  if(Math.random()<p.oil){b.oil=(b.oil||0)+1;t.push(Lx('жир — масло для факела'));floatTxt(Lx('+1 масло'),'#e8c06a')}
   if(Math.random()<p.scale){if(!b.mat)b.mat={};b.mat.scale=(b.mat.scale||0)+1;t.push(m.id==='deer'?Lx('рога — кузнецу как окалина'):Lx('клыки — кузнецу как окалина'));floatTxt('+1 '+MATN.scale[0].toLowerCase(),MATN.scale[1])}
   if(Math.random()<p.food){b.food++;t.push(Lx('мясо — паёк'));floatTxt(Lx('+1 паёк'),'#e3b98a')}
   return t.length?' '+Lx('Охота: ')+t.join(', ')+'.':' '+Lx('Добычи с него нет.')}

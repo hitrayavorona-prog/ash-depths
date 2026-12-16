@@ -52,7 +52,7 @@ const BOT=([RAIDS,POL,WPN])=>{const GATES=!/nog/.test(POL);const TL=process_env_
    while((h.perkPts||0)>0){const k=PREF.find(x=>!h.perks.includes(x));if(!k)break;h.perks.push(k);h.perkPts--}};
  let T=0,lastPot=-99,st;if(SEED){Date.now=()=>1.8e12+(RI*1e5+T)*1000;performance.now=()=>(RI*1e5+T)*1000+1};const CROWD=/1/.test(process_env_CROWD),AMBR=/rule/.test(process_env_AMB);                 // время в секундах симуляции
  const regen=sec=>{const h=HR(),mh=A.maxHp();h.hp=Math.min(mh,h.hp+mh*.005*sec*(1+.4*bl('hearth')))};
- const torch=n=>{for(let i=0;i<n;i++){const s=S;if(!(has('night')&&Math.random()<.2))s.torch=Math.max(0,s.torch-1);
+ const torch=n=>{for(let i=0;i<n;i++){const s=S;if(!(has('night')&&Math.random()<.2)){if(typeof torchBurn==='function')torchBurn();else s.torch=Math.max(0,s.torch-1)}
    if(s.torch<=0)st.dark++;const ch=s.torch<=0?.18:s.torch<15?.06:0;if(hzG>0)hzG--;if(s.torch>=15)hzN=0;if(ch&&!(hzG>0)&&Math.random()<ch){st.hz++;if(inHor)st.grp=(st.grp||0)+1;hzG=typeof HZ_GAPS==='object'?HZ_GAPS[Math.min(hzN,HZ_GAPS.length-1)]:0;hzN++}}};let hzG=0,hzN=0,inHor=0;const FSTEP=+(process_env_FSTEP||0);
  const walk=to=>{const s=S,d=bfs(s.t,s.py*W+s.px)[to];const n=d>0?d:3;st.steps+=n;torch(n);regen(n*.6);T+=n*.6;s.px=to%W;s.py=(to/W)|0;return d>=0};
  // бой на карте: удары по времени, враг с замахом. true — победа

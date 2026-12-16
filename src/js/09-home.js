@@ -102,6 +102,7 @@ function readyRows(){const o=S.home,h=H_(),R=[],bow=wKind()==='bow';
   if(ck.length){const c=rdFixCost(ck),mk=MATK.find(k=>c.m[k]);R.push(['p','smith',ck.length>1?Lt`Треснуло вещей: ${ck.length}`:CRKN[ck[0]],Lx('характеристики −30%'),Lx('Починить'),'do:fix','smith',`${c.g} ${Lx('зол.')}`+(mk?` + ${MATN[mk][0].toLowerCase()}`:'')])}
   if(o.food<1){const p=foodP(),lo=o.gold<p;R.push(['p','food',Lx('Нет пайков'),Lt`без еды −${Math.round(hngK()*100)}% здоровья`,lo?Lx('В долг'):Lx('Купить'),lo?'do:loan':'do:food','quarter',`${lo?loanQ():p} ${Lx('зол.')}`])}
   if(o.potions<1){const p=shP('potion'),n=potMax()-o.potions;R.push(['p','potion',Lx('Нет зелий'),Lx('лечиться в бою нечем'),Lx('Пополнить'),'do:pot','shop',Lt`${n} шт. · ${n*p} зол.`])}
+  if((o.oil||0)<2&&(o.best||0)>=5){const n=2-(o.oil||0),p=shP('oil');R.push(['o','oil',Lx('Масло для факела'),Lt`${o.oil||0} из 2 · факел ${60+20*(o.oil||0)} из 100`,Lx('Пополнить'),'do:oil','shop',Lt`${n} шт. · ${n*p} зол.`])}
   if(o.debt)R.push(['p','food',Lt`Долг Ордену: ${o.debt}`,Lx('вернёшь с добычи'),Lx('Интендант'),'quarter']);
   if(bow&&(o.arrows||0)<QUIVER*.3){const n=Math.ceil((QUIVER-(o.arrows||0))/10);R.push(['p','shop',Lx('Мало стрел'),Lt`${o.arrows||0} из ${QUIVER}`,Lx('Пополнить'),'do:arrows','shop',Lt`${n*10} шт. · ${n*shP('arrows')} зол.`])}
   (o.orders||[]).forEach((q,i)=>{if(q.done)R.push(['o','log',Lx('Заказ выполнен'),ordRw(q),Lx('Забрать'),'claim:'+i])});
@@ -130,13 +131,14 @@ function rdDo(a){const o=S.home,h=H_();let t,ok=true;
     t=!n?Lx('Не хватает золота или материала'):n<ck.length?Lt`Починено ${n} из ${ck.length} — на остальное не хватает`:Lx('Починено — снова в полную силу')}
   else if(a==='pot'){const n=potMax()-o.potions,k=buy('potion',n,k=>o.potions+=k);ok=k>0;t=!k?Lx('Не хватает золота'):k<n?Lt`Куплено зелий: ${k} — на остальные не хватило`:Lt`Куплено зелий: ${k}`}
   else if(a==='arrows'){const n=Math.ceil((QUIVER-(o.arrows||0))/10),k=buy('arrows',n,k=>o.arrows=(o.arrows||0)+k*10);ok=k>0;t=!k?Lx('Не хватает золота'):k<n?Lt`Стрел: ${o.arrows} — на полный колчан не хватило`:Lt`Колчан полон: ${o.arrows}`}
+  else if(a==='oil'){const n=2-(o.oil||0),k=buy('oil',n,k=>o.oil=(o.oil||0)+k);ok=k>0;t=!k?Lx('Не хватает золота'):Lt`Масло: ${o.oil} из 2 — факел ${60+20*o.oil}`}
   else if(a==='food'){const k=buy('food',1,()=>o.food++);ok=k>0;t=k?Lx('Паёк куплен'):Lx('Не хватает золота')}
   else if(a==='loan'){const q=orderLoan();t=Lt`Паёк в долг: +${q} к долгу`}
   rdNote=[t,ok,Date.now()];h.hp=maxHp();save();renderHome();hud();drawCamp()}
 const rdMax=()=>innerHeight<760?2:3; // строк готовности: на низком экране (iPhone SE) — 2, чтобы лагерь помещался без прокрутки
 function readyBlock(){const o=S.home,h=H_(),R=readyRows(),mx=rdMax(),n=rdMore?R.length:mx,ico=k=>`<canvas class="rdi" width="64" height="64" data-loc="${k}"></canvas>`;
   if(!R.length){const bow=wKind()==='bow',L=(o.orders||[]).filter(q=>!q.done).map(q=>[q,Math.min(q.need,ordSum(q))/q.need]).sort((a,b)=>b[1]-a[1]),q=L.length&&L[0][0];
-    return`<div class="ready r${mx}"><div class="rok"><b>✓ ${Lx('Готов к вылазке')}</b><span>${I('food')}${o.food}</span><span>${I('potion')}${o.potions}</span><span>${I('key')}${o.picks||0}</span>${bow?`<span>${I('target')}${o.arrows||0}</span>`:''}</div>`
+    return`<div class="ready r${mx}"><div class="rok"><b>✓ ${Lx('Готов к вылазке')}</b><span>${I('food')}${o.food}</span><span>${I('potion')}${o.potions}</span><span>${I('key')}${o.picks||0}</span><span>${I('oil')}${o.oil||0}</span>${bow?`<span>${I('target')}${o.arrows||0}</span>`:''}</div>`
       +rdNoteH()+(q?`<div class="rord"><small>${Lx('Заказ · Распорядитель войны')}</small><b>${ordTxt(q)}</b><i><u style="width:${(L[0][1]*100).toFixed(0)}%"></u></i><em>${Math.min(q.need,ordSum(q))} / ${q.need}</em></div>`:'')+`</div>`}
   return`<div class="ready r${mx}${rdMore?' all':''}">`+(R.length>mx&&!rdMore?`<button class="rmore" data-rdmore="1">+${R.length-mx}</button>`:'')+rowsH(R.slice(0,n))
     +rdNoteH()+`</div>`}

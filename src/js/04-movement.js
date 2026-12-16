@@ -33,9 +33,12 @@ function enemyCard(n){
     [[Lx('В бой'),()=>heroAttack(n)],[Lx('Обойти'),()=>say(Lt`Ты решил не связываться с врагом «${m.name}».`)]]);
   const ec=$('#ecv');if(ec)portrait(ec,skOf(m),monV(m));
 }
+// глубже 5-го рубежа факел прогорает быстрее (решение 2026-12-16): к шагу добавляется доля, набежало 1 — ещё −1. На 1–5 как было
+const TBURN=f=>f>=11?.5:f>=6?.25:0;
+function torchBurn(){S.torch=Math.max(0,S.torch-1);S.tb=(S.tb||0)+TBURN(S.floor||1);if(S.tb>=1){S.tb--;S.torch=Math.max(0,S.torch-1)}}
 function torchTick(){if(S.surf)return;
-  const before=S.torch;if(!(has('night')&&Math.random()<.2)&&!(Math.random()<RB('torch')))S.torch=Math.max(0,S.torch-1);
-  const w=before>30&&S.torch===30?Lx('Факел начинает тускнеть. Осталось 30 шагов света.'):before>10&&S.torch===10?Lx('Факел вот-вот погаснет! Из темноты доносятся звуки.'):before>0&&S.torch===0?Lx('Факел погас. Во тьме просыпаются твари.'):'';
+  const before=S.torch;if(!(has('night')&&Math.random()<.2)&&!(Math.random()<RB('torch')))torchBurn();
+  const w=before>30&&S.torch<=30?(S.floor>=6?Lx('Факел тускнеет — на глубине он прогорает быстрее.'):Lx('Факел начинает тускнеть. Осталось 30 шагов света.')):before>10&&S.torch<=10?Lx('Факел вот-вот погаснет! Из темноты доносятся звуки.'):before>0&&S.torch<=0?Lx('Факел погас. Во тьме просыпаются твари.'):'';
   if(w)setTimeout(()=>say(w),0);
   const ch=S.torch<=0?.18:S.torch<15?.06:0;if(S.hzGap>0)S.hzGap--;if(S.torch>=15)S.hzN=0; /* снова светло — тьма «забыла» героя */
   if(ch&&!(S.hzGap>0)&&Math.random()<ch&&CH().filter(c=>S.obj[c.n]&&S.obj[c.n].m.id==='horror').length<3)spawnHorror();
