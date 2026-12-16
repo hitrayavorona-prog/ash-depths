@@ -99,6 +99,12 @@ function gen(f,needOut){
   const dec=t.map(v=>!v&&Math.random()<.17?R(1,3):0);
   return{t,dec,fog:2,sealed,mood,deepN,seen:new Array(W*H).fill(0),obj,px:st.cx,py:st.cy,ex:ex.cx,ey:ex.cy,ox:oc<0?-1:oc%W,oy:oc<0?-1:(oc/W)|0};
 }
+/* «Знакомая дорога» (решение владельца 2026-12-16): на рубеже, с которого в этом подземелье уже спускался (глубже него бывал), разведчики Ордена
+   отметили путь — тропа от входа до лестницы вниз видна сразу (как запомненные клетки), у края экрана — стрелка к лестнице. Новые рубежи — искать самому. */
+const knownFl=f=>!!S.dun&&!S.surf&&f<bdOf(S.dun);
+function knownTrail(){const d=bfs(S.t,S.ey*W+S.ex);let c=S.py*W+S.px;if(d[c]<0)return;
+  const mark=n=>{const x=n%W,y=(n/W)|0;for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){const X=x+i,Y=y+j;if(X<0||Y<0||X>=W||Y>=H)continue;const q=Y*W+X;if(!S.seen[q])S.seen[q]=1}};
+  for(let k=0;k<W*H&&d[c]>0;k++){mark(c);const x=c%W,y=(c/W)|0;let nx=-1;for(const[dx,dy]of D4){const X=x+dx,Y=y+dy;if(X<0||Y<0||X>=W||Y>=H)continue;const q=Y*W+X;if(d[q]>=0&&d[q]<d[c]){nx=q;break}}if(nx<0)break;c=nx}mark(c)}
 const lockTier=f=>{const r=Math.random();return r<Math.min(.35,.04*f)?2:r<Math.min(.75,.25+.06*f)?1:0};
 const LOCKS=[{n:Lx('Простой замок'),pins:2,zone:.27,sweep:1150},{n:Lx('Прочный замок'),pins:3,zone:.21,sweep:1000},{n:Lx('Мастерский замок'),pins:4,zone:.16,sweep:900}];
 const ORDER=['crypt','cave','swamp','forge'];
@@ -106,9 +112,11 @@ const biomeFor=f=>S.dun||ORDER[((S.b0||0)+Math.floor((f-1)/3))%4];
 function enterFloor(f,needOut){
   setDims(DW,DH);S.surf=0;S.maxF=Math.max(S.maxF||0,f);oqDeep(f);pfMark(f);const nb=biomeFor(f),changed=nb!==S.biome;S.biome=nb;setBiome(nb);
   const m=gen(f,needOut);Object.assign(S,m,{floor:f,chasers:[],ret:[],arena:0,arOk:0}); /* стена пепла и ответ «Войти» — только на своём рубеже */
+  S.known=knownFl(f);if(S.known)knownTrail();
   reveal(S.px,S.py);ax=S.px;ay=S.py;snap=true;
   const mt=[S.mood==='lair'?Lx('Здесь логово: врагов больше, среди них чаще элита — зато больше золота.'):S.mood==='calm'?Lx('Здесь непривычно тихо: врагов мало, сундуков больше.'):'',S.deepN?Lx('Чуется что-то чужое — на рубеж забрёл пришелец из глубин. Смотри на метки врагов.'):''].filter(Boolean).join(' ');
   if(mt)setTimeout(()=>{if(inRaid())say(mt)},1600);
+  if(S.known&&S.rs&&!S.rs.kw){S.rs.kw=1;setTimeout(()=>{if(inRaid())say(Lx('Знакомая дорога: разведчики Ордена отметили путь к лестнице.'))},mt?3400:900)}
   // за рекордом — за пределами Пелены (правило поражения): один раз за вылазку сказать, что гибель здесь отнимет надетое
   if(f>pelenaReach()&&!S.beyW){S.beyW=1;setTimeout(()=>{if(inRaid())say(Lx('Ты глубже, чем заходил в этом подземелье, — за пределами Пелены. Погибнешь здесь — потеряешь всё надетое. Выше Пелена вытащит тебя к костру.'))},mt?5200:2600)}
   return changed;
@@ -121,7 +129,7 @@ const gatesOf=b=>{const o=S.home;return((o.bg&&o.bg[b])||[]).slice().sort((a,c)=
 // новая игра: на складе простое оружие разных стилей — игрок сам выбирает, с чем идти (классов нет, сменить можно всегда)
 const startKit=()=>{const w=makeItem('w',0,0,0),m=makeItem('w',0,0,2);w.atk=m.atk=3;w.nm=m.nm=0;w.nr=w.name=baseNameRu(w);locItem(w);const b=makeBow(0,0,0);b.atk=3;b.nm=0;b.nr=b.name=baseNameRu(b);locItem(b);const st=makeStaff(0,0,0);st.atk=3;st.nm=0;st.nr=st.name=baseNameRu(st);locItem(st);const dg=[0,1].map(()=>{const d=makeDagger(0,0,0);d.atk=2;d.nm=0;d.nr=d.name=baseNameRu(d);return locItem(d)});return [w,makeItem('s',0,0),twoHand(m),b,st,...dg]}; // урон 3 и 4 (двуручное)
 function newRun(){S={mode:'home',hero:newHero(),home:newHome()};S.home.stash=startKit();S.home.arrows=QUIVER;/* полный колчан на старте (было 15: лучник в первых вылазках не мог купить запас, 33% провалов) */S.hero.hp=maxHp();save();showHome()}
-const MAPK=['rs','ret','bf','mood','deepN','t','dec','fog','biome','b0','torch','sealed','seen','obj','px','py','ex','ey','ox','oy','floor','bag','chasers','picks','cd','bl','relics','pcdT','pcdR','surf','vale','sv','dun','maxF','ins','insD','insW','oq','arrows','arena','arOk','beyW','dmx'];
+const MAPK=['rs','known','ret','bf','mood','deepN','t','dec','fog','biome','b0','torch','sealed','seen','obj','px','py','ex','ey','ox','oy','floor','bag','chasers','picks','cd','bl','relics','pcdT','pcdR','surf','vale','sv','dun','maxF','ins','insD','insW','oq','arrows','arena','arOk','beyW','dmx'];
 const info=m=>MON.find(x=>x.id===m.id)||MON[0];
 const spd=m=>info(m).speed+(m.spd||0);
 const fleeChance=m=>m.boss?.3:Math.max(.15,Math.min(.9,.65-(spd(m)-1)*.3+(buff('spd')?.15:0)+stA('agi')*.01+(gsum('flee')+SP('flee'))/100+(has('runner')?.15:0)));

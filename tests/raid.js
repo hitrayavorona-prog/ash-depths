@@ -1283,6 +1283,16 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     await p.evaluate(()=>{const S=__ash.S();S.home.best=9;delete S.home.bd;save()});await p.reload();await p.waitForTimeout(300);
     const q3=await p.evaluate(()=>JSON.stringify(__ash.S().home.bd));ok(q3==='{"crypt":9,"cave":9,"swamp":9,"forge":9}','граница: старое сохранение с рекордом 9 — граница 9 во всех подземельях',q3);await done(p,'пройденные рубежи: старые сохранения')}
 
+  // 30bg2. «Знакомая дорога»: на рубеже, с которого уже спускался в этом подземелье, тропа к лестнице видна сразу (запомненные клетки), стрелка к лестнице; на новом — нет
+  {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const A=__ash,out={};const S=A.S(),o=S.home;startRaid();['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);
+      o.bd={crypt:6};S.dun='crypt';const chk=()=>{const t2=S.t.map((v,i)=>v||!S.seen[i]?1:0),d=bfs(t2,S.py*A.WH()[0]+S.px);return [!!S.known,S.seen[S.ey*A.WH()[0]+S.ex]>0,d[S.ey*A.WH()[0]+S.ex]>=0,S.seen.filter(v=>v).length]};
+      const res=[];for(const f of [3,5,3,6,7]){A.enterFloor(f);['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);res.push(chk())}out.res=res;
+      out.msg=JSON.stringify(S.rs).includes('"kw":1');S.dun='cave';A.enterFloor(2);out.cave=chk();return out});
+    const R=r.res;ok(R[0][0]&&R[0][1]&&R[0][2]&&R[1][0]&&R[1][2]&&R[2][2],'знакомая дорога: на пройденном рубеже (3-й, 5-й при бывал до 6-го) путь от входа до лестницы виден',JSON.stringify(r));
+    ok(!R[3][0]&&!R[3][1]&&!R[4][0]&&!r.cave[0]&&!r.cave[1]&&r.msg,'знакомая дорога: на 6-м (дальше не спускался), 7-м и в другом подземелье — искать самому; подсказка один раз',JSON.stringify(r));
+    await p.evaluate(()=>{const S=__ash.S();S.dun='crypt';__ash.enterFloor(3);['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true)});await p.waitForTimeout(400);
+    await p.screenshot({path:require('path').join(require('os').tmpdir(),'known.png')});await done(p,'знакомая дорога')}
+
   // 30bh. Зал Стража: на рубеже Стража комната с лестницей — зал 7×7, круг пепла — сам зал (не коридоры); в зале нет других врагов и вещей; рубеж связный
   {const p=await fresh({mf:1});const r=await p.evaluate(()=>{const A=__ash,S=A.S(),out={n:0,hall:0,bad:[]};startRaid();
       for(let k=0;k<160;k++){S.dun=['crypt','cave','swamp','forge'][k%4];const f=[5,10,15,20][k%4];A.enterFloor(f);const [W,H]=A.WH();out.n++;

@@ -739,6 +739,7 @@ Object.assign(TH_DICT,{"Нет оружия":"ไม่มีอาวุธ","�
 Object.assign(TH_DICT,{"<p style=\"text-align:center\">Уйдёт вещей: {0} — всё слабее надетого. Получишь: {1}.</p>":"<p style=\"text-align:center\">จะแยกของ {0} ชิ้น — ทั้งหมดอ่อนกว่าที่สวมอยู่ ได้รับ: {1}</p>","Лучше надетого на складе нет.":"ในคลังไม่มีของที่ดีกว่าที่สวมอยู่","Пусто.":"ว่างเปล่า","хлам":"ขยะ","Редкость:":"ความหายาก:","Всё":"ทั้งหมด","Материалы":"วัสดุ","▲ Лучше":"▲ ดีกว่า","Материалы тратятся в Кузнице.":"วัสดุใช้ที่โรงตีเหล็ก","Нажми на вещь — сравнить с надетым, надеть, продать или разобрать.":"แตะไอเท็ม — เทียบกับที่สวมอยู่ สวม ขาย หรือแยกชิ้นส่วน"});
 Object.assign(TH_DICT,{"быстро":"เร็ว","средне":"ปานกลาง","медленно":"ช้า","Скорость удара":"ความเร็วโจมตี","Дальность":"ระยะ","дальний":"ไกล","ближний":"ประชิด","надломлено −30%":"ร้าว −30%","надето":"สวมอยู่","другое оружие · владение {0}":"อาวุธต่างแบบ · ความชำนาญ {0}","▲ место пустое":"▲ ช่องว่างอยู่","▲ сильнее надетого":"▲ แรงกว่าที่สวมอยู่","▼ слабее надетого":"▼ อ่อนกว่าที่สวมอยู่","Починить · {0} зол.":"ซ่อม · {0} ทอง","Разобрать → {0}":"แยกชิ้นส่วน → {0}","Сравнение с надетым":"เทียบกับที่สวมอยู่","сейчас":"ตอนนี้","станет":"จะเป็น","свайп вниз — закрыть":"ปัดลง — ปิด"});
 Object.assign(TH_DICT,{"Масло ×{0}: факел {1}":"น้ำมัน ×{0}: คบเพลิง {1}","жир — масло для факела":"ไขมัน — น้ำมันสำหรับคบเพลิง"});
+Object.assign(TH_DICT,{"Знакомая дорога: разведчики Ордена отметили путь к лестнице.":"เส้นทางที่คุ้นเคย: หน่วยสอดแนมของภาคีทำเครื่องหมายทางไปบันไดไว้แล้ว"});
 const Lx=s=>LANG==='th'&&typeof s==='string'&&TH_DICT[s]!=null?TH_DICT[s]:s;
 function Lt(q,...v){if(LANG==='th'){const k=q.map((s,i)=>i?'{'+(i-1)+'}'+s:s).join('');const r=TH_DICT[k];if(r!=null)return r.replace(/\{(\d+)\}/g,(m,i)=>v[+i])}let o=q[0];for(let i=0;i<v.length;i++)o+=v[i]+q[i+1];return o}
 </script>
@@ -1072,6 +1073,12 @@ function gen(f,needOut){
   const dec=t.map(v=>!v&&Math.random()<.17?R(1,3):0);
   return{t,dec,fog:2,sealed,mood,deepN,seen:new Array(W*H).fill(0),obj,px:st.cx,py:st.cy,ex:ex.cx,ey:ex.cy,ox:oc<0?-1:oc%W,oy:oc<0?-1:(oc/W)|0};
 }
+/* «Знакомая дорога» (решение владельца 2026-12-16): на рубеже, с которого в этом подземелье уже спускался (глубже него бывал), разведчики Ордена
+   отметили путь — тропа от входа до лестницы вниз видна сразу (как запомненные клетки), у края экрана — стрелка к лестнице. Новые рубежи — искать самому. */
+const knownFl=f=>!!S.dun&&!S.surf&&f<bdOf(S.dun);
+function knownTrail(){const d=bfs(S.t,S.ey*W+S.ex);let c=S.py*W+S.px;if(d[c]<0)return;
+  const mark=n=>{const x=n%W,y=(n/W)|0;for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){const X=x+i,Y=y+j;if(X<0||Y<0||X>=W||Y>=H)continue;const q=Y*W+X;if(!S.seen[q])S.seen[q]=1}};
+  for(let k=0;k<W*H&&d[c]>0;k++){mark(c);const x=c%W,y=(c/W)|0;let nx=-1;for(const[dx,dy]of D4){const X=x+dx,Y=y+dy;if(X<0||Y<0||X>=W||Y>=H)continue;const q=Y*W+X;if(d[q]>=0&&d[q]<d[c]){nx=q;break}}if(nx<0)break;c=nx}mark(c)}
 const lockTier=f=>{const r=Math.random();return r<Math.min(.35,.04*f)?2:r<Math.min(.75,.25+.06*f)?1:0};
 const LOCKS=[{n:Lx('Простой замок'),pins:2,zone:.27,sweep:1150},{n:Lx('Прочный замок'),pins:3,zone:.21,sweep:1000},{n:Lx('Мастерский замок'),pins:4,zone:.16,sweep:900}];
 const ORDER=['crypt','cave','swamp','forge'];
@@ -1079,9 +1086,11 @@ const biomeFor=f=>S.dun||ORDER[((S.b0||0)+Math.floor((f-1)/3))%4];
 function enterFloor(f,needOut){
   setDims(DW,DH);S.surf=0;S.maxF=Math.max(S.maxF||0,f);oqDeep(f);pfMark(f);const nb=biomeFor(f),changed=nb!==S.biome;S.biome=nb;setBiome(nb);
   const m=gen(f,needOut);Object.assign(S,m,{floor:f,chasers:[],ret:[],arena:0,arOk:0}); /* стена пепла и ответ «Войти» — только на своём рубеже */
+  S.known=knownFl(f);if(S.known)knownTrail();
   reveal(S.px,S.py);ax=S.px;ay=S.py;snap=true;
   const mt=[S.mood==='lair'?Lx('Здесь логово: врагов больше, среди них чаще элита — зато больше золота.'):S.mood==='calm'?Lx('Здесь непривычно тихо: врагов мало, сундуков больше.'):'',S.deepN?Lx('Чуется что-то чужое — на рубеж забрёл пришелец из глубин. Смотри на метки врагов.'):''].filter(Boolean).join(' ');
   if(mt)setTimeout(()=>{if(inRaid())say(mt)},1600);
+  if(S.known&&S.rs&&!S.rs.kw){S.rs.kw=1;setTimeout(()=>{if(inRaid())say(Lx('Знакомая дорога: разведчики Ордена отметили путь к лестнице.'))},mt?3400:900)}
   // за рекордом — за пределами Пелены (правило поражения): один раз за вылазку сказать, что гибель здесь отнимет надетое
   if(f>pelenaReach()&&!S.beyW){S.beyW=1;setTimeout(()=>{if(inRaid())say(Lx('Ты глубже, чем заходил в этом подземелье, — за пределами Пелены. Погибнешь здесь — потеряешь всё надетое. Выше Пелена вытащит тебя к костру.'))},mt?5200:2600)}
   return changed;
@@ -1094,7 +1103,7 @@ const gatesOf=b=>{const o=S.home;return((o.bg&&o.bg[b])||[]).slice().sort((a,c)=
 // новая игра: на складе простое оружие разных стилей — игрок сам выбирает, с чем идти (классов нет, сменить можно всегда)
 const startKit=()=>{const w=makeItem('w',0,0,0),m=makeItem('w',0,0,2);w.atk=m.atk=3;w.nm=m.nm=0;w.nr=w.name=baseNameRu(w);locItem(w);const b=makeBow(0,0,0);b.atk=3;b.nm=0;b.nr=b.name=baseNameRu(b);locItem(b);const st=makeStaff(0,0,0);st.atk=3;st.nm=0;st.nr=st.name=baseNameRu(st);locItem(st);const dg=[0,1].map(()=>{const d=makeDagger(0,0,0);d.atk=2;d.nm=0;d.nr=d.name=baseNameRu(d);return locItem(d)});return [w,makeItem('s',0,0),twoHand(m),b,st,...dg]}; // урон 3 и 4 (двуручное)
 function newRun(){S={mode:'home',hero:newHero(),home:newHome()};S.home.stash=startKit();S.home.arrows=QUIVER;/* полный колчан на старте (было 15: лучник в первых вылазках не мог купить запас, 33% провалов) */S.hero.hp=maxHp();save();showHome()}
-const MAPK=['rs','ret','bf','mood','deepN','t','dec','fog','biome','b0','torch','sealed','seen','obj','px','py','ex','ey','ox','oy','floor','bag','chasers','picks','cd','bl','relics','pcdT','pcdR','surf','vale','sv','dun','maxF','ins','insD','insW','oq','arrows','arena','arOk','beyW','dmx'];
+const MAPK=['rs','known','ret','bf','mood','deepN','t','dec','fog','biome','b0','torch','sealed','seen','obj','px','py','ex','ey','ox','oy','floor','bag','chasers','picks','cd','bl','relics','pcdT','pcdR','surf','vale','sv','dun','maxF','ins','insD','insW','oq','arrows','arena','arOk','beyW','dmx'];
 const info=m=>MON.find(x=>x.id===m.id)||MON[0];
 const spd=m=>info(m).speed+(m.spd||0);
 const fleeChance=m=>m.boss?.3:Math.max(.15,Math.min(.9,.65-(spd(m)-1)*.3+(buff('spd')?.15:0)+stA('agi')*.01+(gsum('flee')+SP('flee'))/100+(has('runner')?.15:0)));
@@ -3747,7 +3756,7 @@ function frame(ts){
       ctx.strokeStyle=`rgba(226,72,63,${pl})`;ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(X+CS/2,Y+CS*.86,CS*.4,CS*.14,0,0,7);ctx.stroke();aura(o.m,X,Y);
       ctx.drawImage(sprite(skOf(o.m),monV(o.m)),X,Y-(RM?0:Math.abs(Math.sin(ts/70+c.n))*CS*.05),CS,CS);badge(o.m,X,Y);chaseBar(c,X,Y,ts)}
     arDraw(ox,oy,ts);arDrawCharge(ox,oy,ts);trDraw(ox,oy,ts);mfDraw(ox,oy,ts);
-    if(!busy()){const tg=[];if(S.ox>=0&&S.seen[S.oy*W+S.ox])tg.push([S.ox,S.oy,'#ffe29a']);
+    if(!busy()){const tg=[];if(S.ox>=0&&S.seen[S.oy*W+S.ox])tg.push([S.ox,S.oy,'#ffe29a']);if(S.known&&S.ex>=0)tg.push([S.ex,S.ey,'#9fd4ff']); /* знакомая дорога: стрелка к лестнице вниз */
       if(MF()&&mfTgt){const n=mfCellM(mfTgt);if(n>=0&&mfCan(n)&&!onScr(n)){const[fx,fy]=monPos(n);tg.push([fx-.5,fy-.5,'#ff5a4f'])}} // выбранная цель за краем экрана — красная стрелка: туда летят выстрелы
       for(const[TX,TY,col]of tg){const X=ox+TX*CS+CS/2,Y=oy+TY*CS+CS/2,m=CS*.5;if(X<-CS*.2||X>w+CS*.2||Y<-CS*.2||Y>h+CS*.2){const cx3=w/2,cy3=h/2,dx=X-cx3,dy=Y-cy3,k=Math.min((w/2-m)/Math.abs(dx||1e-6),(h/2-m)/Math.abs(dy||1e-6)),px=cx3+dx*k,py=cy3+dy*k,a=Math.atan2(dy,dx),pl=.7+Math.sin(ts/300)*.3;
       ctx.save();ctx.translate(px,py);ctx.rotate(a);ctx.globalAlpha=pl;ctx.fillStyle=col;ctx.strokeStyle='rgba(0,0,0,.7)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(CS*.32,0);ctx.lineTo(-CS*.2,-CS*.22);ctx.lineTo(-CS*.08,0);ctx.lineTo(-CS*.2,CS*.22);ctx.closePath();ctx.stroke();ctx.fill();ctx.restore()}}}
