@@ -61,7 +61,9 @@ const isTH=it=>!!(it&&it.type==='w'&&it.th);
 const pow=it=>it?Math.round(score(it)):0;
 // с чем сравнивать вещь a: надетое в её слоте (двуручное — вместе со щитом, щит при двуручном — вместе с оружием)
 const cmpBase=(a,b)=>{const h=H_();let s=b?score(b):0;if(isTH(a)&&h.shield)s+=score(h.shield);if(a.type==='s'&&isTH(h.weapon))s+=score(h.weapon);if(a.type==='w'&&!isDag(a)&&isDag(h.shield))s+=score(h.shield);return s};
-const better=(a,b)=>{const s=cmpBase(a,b);return s===0||score(a)>s};
+// «лучше» — только внутри своего вида оружия: посох, меч, лук играются по-разному и у каждого своё владение, сменить вид — решение игрока
+const otherKind=(a,b)=>!!(a&&b&&a.type==='w'&&b.type==='w'&&(a.v||0)!==(b.v||0));
+const better=(a,b)=>{if(otherKind(a,b))return false;const s=cmpBase(a,b);return s===0||score(a)>s};
 const powB=it=>`<i class="pwb">${pow(it)}</i>`;
 // какие слоты придётся освободить, чтобы надеть вещь (свой слот и, если мешает, вторую руку)
 // side='shield' — кинжал в левую руку (только если в правой тоже кинжал); оружие не-кинжал выгоняет кинжал из левой руки
