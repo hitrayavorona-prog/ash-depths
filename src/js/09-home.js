@@ -137,7 +137,7 @@ function renderHome(){
   const junkBtn=()=>{const n=junkList().length;return n?`<button class="junk" data-junk="1">${Lx('Разобрать хлам')} · ${n}</button>`:''};
   const sgrid=()=>`<div class="sgrid" id="prepSt">${Array.from({length:Math.max(stashCap(),o.stash.length)},(_,i)=>{const it=o.stash[i];return it?`<div class="sc">${ic(it,'s:'+i)}${powB(it)}${better(it,h[slotOf(it.type)])?'<i class="upb">▲</i>':''}</div>`:'<div class="sc"></div>'}).join('')}</div>`;
   let html='';
-  if(tab==='hub'){
+  if(tab==='hub'){ordTick(); // заказы обновляются, когда лагерь на экране (как считает и быстрый бот)
     const sub={shop:Lt`${o.potions} зелий · ${o.picks||0} отмычек`,gear:Lt`склад ${o.stash.length} / ${stashCap()}`,arena:Lt`уровень ${h.lvl}`,smith:MATK.some(k=>mats()[k])?MATK.filter(k=>mats()[k]).map(k=>({scale:Lx('окалина'),moon:Lx('сталь'),soul:Lx('пепел'),heart:Lx('сердце')})[k]+' '+mats()[k]).slice(0,3).join(' · '):Lx('материалов нет'),build:Lt`уровней: ${BLD.reduce((a,b)=>a+bl(b[0]),0)} из ${BLD.length*3}`,trophy:(o.tro||[]).length?Lt`голов: ${(o.tro||[]).length}`:Lx('стены пока пусты'),log:Lt`вылазок ${o.saved}/${o.raids}`};
     const LN=Object.fromEntries(LOCS.map(x=>[x[0],x[1]]));
     const bd=k=>k==='arena'&&(h.pts||h.perkPts)?`<span class="bdg">${h.perkPts?'★':'+'+h.pts}</span>`:k==='gear'&&o.stash.some(it=>better(it,h[slotOf(it.type)]))?'<span class="bdg" style="background:#3c8a4a">▲</span>':'';
@@ -286,6 +286,8 @@ function drawNiche(cv,ts){const w=cv.clientWidth,hh=cv.clientHeight;if(!w||!hh)r
 // сцена лагеря на главном экране (2026-12-16): пиксель-арт в духе заставки — ночь, костёр, герой в его свете, палатки, знамя Ордена,
 // вдали светятся ворота фронта, искры. Рисуется в малом холсте (~150 пикселей в ширину) и растягивается без сглаживания
 let ccv=null,cLast=0,campBurst=0;const CSP=[];
+// своя случайность для искр костра: анимация не должна тратить игровой Math.random (иначе бот и игра расходятся)
+let crS=12345;const crr=()=>(crS=(Math.imul(crS,1103515245)+12345)>>>0)/4294967296;
 function drawCampPx(c,ts){const cw=c.clientWidth,ch=c.clientHeight;if(!cw||!ch)return;
   const dp=Math.max(1,devicePixelRatio||1),Wd=Math.round(cw*dp),Hd=Math.round(ch*dp);if(c.width!==Wd||c.height!==Hd){c.width=Wd;c.height=Hd}
   const k=Math.max(1,Math.round(Wd/150)),LW=Math.ceil(Wd/k),LH=Math.ceil(Hd/k);
@@ -313,8 +315,8 @@ function drawCampPx(c,ts){const cw=c.clientWidth,ch=c.clientHeight;if(!cw||!ch)r
   g.globalCompositeOperation='lighter';[[34,.05],[22,.07],[13,.09]].forEach(([r,a])=>{const rr=r*fl,ry=Math.round(rr*.5);g.fillStyle=`rgba(255,130,40,${a})`;for(let y=-ry;y<=ry;y++){const w=rr*Math.sqrt(Math.max(0,1-(y/(rr*.5))**2));g.fillRect(Math.round(fx-w),fy+y,Math.round(w*2),1)}});g.globalCompositeOperation='source-over';
   F(fx-6,fy,12,2,'#4a2a16');F(fx-5,fy-1,10,1,'#5e361c');
   const fr=Math.floor(t*9)%3;[9,8,8,7,6,5,4,3,2,1].forEach((w,i)=>{const sx=(fr===1&&i>1?1:fr===2&&i>1?-1:0);F(Math.round(fx-w/2)+sx,fy-2-i,w,1,i<2?'#e2483f':i<5?'#ff9a3a':i<8?'#ffd36a':'#fff6d0')});
-  if(!RM&&Math.random()<dt*12)CSP.push({x:fx+(Math.random()-.5)*4,y:fy-6,vx:(Math.random()-.5)*4,vy:-9-Math.random()*7,l:1+Math.random()*1.4,a:0});
-  if(campBurst){campBurst=0;const bx=fx+5+LH*.18,by=fy+3-LH*.33;for(let i=0;i<36;i++){const a=Math.random()*Math.PI*2,v=8+Math.random()*16;CSP.push({x:bx,y:by,vx:Math.cos(a)*v,vy:Math.sin(a)*v-8,l:.8+Math.random()*1.2,a:0})}}
+  if(!RM&&crr()<dt*12)CSP.push({x:fx+(crr()-.5)*4,y:fy-6,vx:(crr()-.5)*4,vy:-9-crr()*7,l:1+crr()*1.4,a:0});
+  if(campBurst){campBurst=0;const bx=fx+5+LH*.18,by=fy+3-LH*.33;for(let i=0;i<36;i++){const a=crr()*Math.PI*2,v=8+crr()*16;CSP.push({x:bx,y:by,vx:Math.cos(a)*v,vy:Math.sin(a)*v-8,l:.8+crr()*1.2,a:0})}}
   for(let i=CSP.length-1;i>=0;i--){const q=CSP[i];q.a+=dt;q.x+=q.vx*dt+Math.sin(t*3+i)*dt*3;q.y+=q.vy*dt;if(q.a>q.l||q.y<0){CSP.splice(i,1);continue}P(q.x,q.y,q.a/q.l<.5?'#ffd36a':'#e2683a')}
   const o=c.getContext('2d');o.imageSmoothingEnabled=false;o.drawImage(ccv,0,0,LW*k,LH*k);
   // герой — своим спрайтом (в надетом), справа от костра, в его свете
