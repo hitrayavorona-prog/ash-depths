@@ -47,10 +47,12 @@ function relicDraw(c,id){const r=RELICS[RID(id)]||RELICS[0],col=r[5];
   else if(id==='eye'){c.beginPath();c.arc(50,58,18,0,7);c.fillStyle=grad(c,32,40,68,76,'#f4f8ff','#9ab0c8');c.fill();c.beginPath();c.arc(54,56,8,0,7);c.fillStyle='#2a9a94';c.fill();c.beginPath();c.arc(55,55,3.5,0,7);c.fillStyle='#071214';c.fill();c.fillStyle='#fff';c.beginPath();c.arc(51,52,2,0,7);c.fill()}
   else{c.beginPath();c.moveTo(50,80);c.bezierCurveTo(22,62,26,36,42,38);c.quadraticCurveTo(50,40,50,46);c.quadraticCurveTo(50,40,58,38);c.bezierCurveTo(74,36,78,62,50,80);c.fillStyle=grad(c,30,38,70,80,'#b8c0ca','#4e545e');c.fill();c.strokeStyle='#22252b';c.lineWidth=2;c.stroke();c.strokeStyle='#6fe0d8';c.lineWidth=1.5;c.beginPath();c.moveTo(42,50);c.lineTo(50,60);c.lineTo(58,52);c.stroke()}
   c.restore()}
-function relicMenu(n){const o=S.obj[n];if(!o)return;const r=RELICS[RID(o.id)],had=(S.relics||[]).filter(x=>x===o.id).length;
-  dialog(r[1],Lt`<canvas id="rlc" width="192" height="192" style="width:84px;height:84px;display:block;margin:0 auto 8px"></canvas><p class="lore" style="text-align:center">${r[2]}</p><dl class="sheet"><dt>Даёт</dt><dd style="color:${r[5]}">${r[4]}</dd><dt>Сколько</dt><dd>до конца вылазки</dd>${had?Lt`<dt>Уже есть</dt><dd>×${had} — эффекты складываются</dd>`:''}</dl><p class="hint" style="text-align:center">Находка исчезнет, когда ты вернёшься в убежище или погибнешь.</p>`,
-    [[Lx('Взять'),()=>{if(S.obj[n]!==o)return;S.obj[n]=null;(S.relics||(S.relics=[])).push(o.id);floatTxt(`${r[1]}: ${r[4]}`,r[5]);say(Lt`Ты подобрал: ${r[1]}. ${r[4][0].toUpperCase()+r[4].slice(1)} до конца вылазки.`);const h=H_();h.hp=Math.min(h.hp,maxHp());hud();save()}],[Lx('Оставить'),()=>say(Lx('Ты оставил находку на месте.'))]]);
-  const c=$('#rlc').getContext('2d');c.scale(1.92,1.92);relicDraw(c,o.id)}
+function rlKnown(id){return!!(S.rlk&&S.rlk.includes(id))}
+// реликвию берём сразу, без окна: эффект только до конца вылазки; изученную потом видно по подписи на карте и можно обойти
+function relicTake(n){const o=S.obj[n];if(!o||o.k!=='relic')return;const r=RELICS[RID(o.id)],fresh=!rlKnown(o.id),eff=r[4][0].toUpperCase()+r[4].slice(1);
+  S.obj[n]=null;(S.relics||(S.relics=[])).push(o.id);if(fresh)(S.rlk||(S.rlk=[])).push(o.id);const cnt=S.relics.filter(x=>x===o.id).length;
+  floatTxt(`${r[1]}: ${r[4]}`,r[5]);say((fresh?Lt`Неизвестная находка — это ${r[1]}. ${eff} до конца вылазки. Теперь ты узнаешь её издалека.`:Lt`Ты подобрал: ${r[1]}. ${eff} до конца вылазки.`)+(cnt>1?Lt` Таких уже ×${cnt} — эффекты складываются.`:''));
+  const h=H_();h.hp=Math.min(h.hp,maxHp());hud();save()}
 function activeFx(){const h=H_(),rows=[];const row=(ic,col,n,d)=>rows.push(`<div class="fxr"><span style="color:${col}">${ic}</span><div><b style="color:${col}">${n}</b><small>${d}</small></div></div>`);
   if(inRaid()&&S.bl)row(I(S.bl==='weak'?'skull':'flame'),S.bl==='weak'?'#ff7a70':'#ffd36a',(S.bl==='weak'?Lx('Проклятие'):Lx('Благословение'))+' «'+BLESS[S.bl][0]+'»',BLESS[S.bl][1]);
   for(const k in BUFF)if(buff(k))row(I(BUFF[k][3]),k==='spd'?'#6fb4ff':'#ff9a5a',BUFF[k][1],Lt`${BUFF[k][2]} · ещё ${Math.ceil((S.bf[k]-Date.now())/1000)} с`);

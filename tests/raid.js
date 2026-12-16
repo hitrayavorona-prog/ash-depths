@@ -1420,6 +1420,24 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
   ok(r.path&&r.path.hidden&&r.path.found,'ловушки: путь тапом идёт сквозь скрытую (не выдаёт её) и обходит замеченную',JSON.stringify(r.path));
   ok(r.gen.bad===0&&r.gen.cnt>40,'ловушки: капкан не лежит рядом с камнепадом',JSON.stringify(r.gen));
   await done(p,'ловушки в реальном времени')}
+  // 30bx. Реликвии: берутся шагом без окна; первая — «неизвестная находка» и запоминается навсегда (и после выхода); повтор — складывается;
+  //       изученная подписана на карте (без ошибок отрисовки); путь тапом обходит реликвию, если она не цель
+  {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const A=__ash,S=A.S(),h=S.hero,out={};const zz=t=>new Promise(f=>setTimeout(f,t));
+    const go=f=>{startRaid();S.dun='crypt';enterFloor(f);['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);S.obj.forEach((o,i)=>{if(o&&(o.k==='mon'||o.k==='trap'||o.k==='relic'))S.obj[i]=null});S.chasers=[];h.hp=A.maxHp()};
+    const[W]=A.WH(),nb=()=>{const P=S.py*W+S.px;return[P+1,P-1,P+W,P-W].find(q=>!S.t[q]&&!S.obj[q])},dlgOpen=()=>!document.getElementById('dlg').hidden,log=()=>document.getElementById('msg').textContent;
+    delete S.rlk;go(2);await zz(60);let q=nb();S.obj[q]={k:'relic',id:'idol'};const hp0=A.maxHp();A.walk(q);await zz(30);
+    out.first={moved:S.py*W+S.px===q,gone:!S.obj[q],has:S.relics.includes('idol'),known:rlKnown('idol'),dlg:dlgOpen(),msg:/Неизвестная находка/.test(log()),hp:h.hp<=A.maxHp()&&A.maxHp()<hp0};
+    q=nb();S.obj[q]={k:'relic',id:'idol'};A.walk(q);await zz(30);out.second={n:S.relics.filter(x=>x==='idol').length,msg:/Ты подобрал/.test(log())&&/×2/.test(log()),dlg:dlgOpen()};
+    q=nb();S.obj[q]={k:'relic',id:'idol'};S.seen[q]=2;await zz(150);// подпись рисуется
+    extract();out.kept={known:rlKnown('idol'),relics:'relics' in S};
+    go(2);{let line=null;for(let P=0;P<A.WH()[0]*A.WH()[1]&&!line;P++){if(S.t[P]||S.obj[P])continue;for(const d of [1,-1,W,-W]){const c=[P+d,P+2*d,P+3*d];if(c.every(x=>x>=0&&!S.t[x]&&!S.obj[x])&&Math.abs((P%W)-(c[2]%W))<=3){line=c;S.px=P%W;S.py=(P/W)|0;S.hx=S.px+.5;S.hy=S.py+.5;S.seen[P]=2;break}}}
+      if(line){line.forEach(x=>S.seen[x]=2);S.obj[line[1]]={k:'relic',id:'eye'};const a=tapPath(line[2]),b=tapPath(line[1]);out.path={avoid:!a||!a.includes(line[1]),target:!!b&&b.includes(line[1])}}else out.path='нет прямой'}
+    return out});
+  ok(r.first.moved&&r.first.gone&&r.first.has&&r.first.known&&!r.first.dlg&&r.first.msg,'реликвии: шаг — взял сразу, без окна; неизвестная запоминается',JSON.stringify(r.first));
+  ok(r.second.n===2&&r.second.msg&&!r.second.dlg,'реликвии: знакомая — «Ты подобрал», эффекты складываются',JSON.stringify(r.second));
+  ok(r.kept.known&&!r.kept.relics,'реликвии: знание остаётся после выхода, сами реликвии — нет',JSON.stringify(r.kept));
+  ok(r.path&&r.path.avoid&&r.path.target,'реликвии: путь тапом обходит реликвию, но ведёт к ней, если её выбрали',JSON.stringify(r.path));
+  await done(p,'реликвии без окна')}
 
   // 30av. Колчан: в вылазку не больше 80 стрел, лишние ждут дома; подобранные — до предела; на экране «N/80»
   {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const A=__ash,out={};const S=A.S(),h=S.hero,o=S.home,[W,H]=A.WH();const zz=t=>new Promise(f=>setTimeout(f,t));
