@@ -85,7 +85,7 @@ const BOT=([RAIDS,POL,WPN])=>{const GATES=!/nog/.test(POL);const TL=process_env_
    const use=id=>{const t=TECH.find(x=>x.id===id);cdT[id]=T+t.cd*(1-SP('cd'))};
    const refund=id=>{cdT[id]=Math.min(cdT[id],T+3)};
    const sk=()=>1-(STAND[m.id]||0);
-   let dist=wk==='bow'?bowR():wk==='staff'?STAFF_R:1,tm=99;
+   let dist=wk==='bow'?bowR():wk==='staff'?Math.min(STAFF_R,lightR()):1,tm=99; // посох — только в свете факела, как в игре
    const firstAt=()=>Math.max(PACE().first,wuMs(m)+60)/1000;if(dist<=1)tm=firstAt(); // как в игре: подошёл — короткая пауза перед первым ударом
    const hit=(k,op={})=>{m.stunT=stunE>T?pn+1e7:0;m.slowT=slowE>T?pn+1e7:0;m.pinT=pinE>T?pn+1e7:0;m.sund=sundE>T?pn+1e7:0;
      let bm=1;if(op.shot)bm=wk==='bow'?(elOf(m)===0?BOW_ARM:1)*(typeof BOW_K==='number'?BOW_K:1):STAFF_K;else if(wk==='bow'||wk==='staff')bm=BOW_NEAR;else if(wk==='dagger'&&!op.side)bm=DAG_K*(op.amb?surpK():1);else if(wk==='dagger')bm=DAG_K;

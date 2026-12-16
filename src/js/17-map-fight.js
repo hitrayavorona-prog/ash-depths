@@ -31,7 +31,7 @@ const STAFF_R=3,STAFF_K=.85,CHG_REG=1/2;
 const isStaff=()=>wKind()==='staff',isRng=()=>isBow()||isStaff();
 function staffSee(n){if(S.seen[n]!==2)return false;mfHero();const[x,y]=monPos(n);return Math.hypot(x-S.hx,y-S.hy)<=Math.min(STAFF_R,lightR())+.05&&los(S.px,S.py,n%W,(n/W)|0)} // посох видит только в свете факела (S.seen 2 — «разведано», а не «видно сейчас»)
 // враг на экране (с запасом 0,3 клетки): автоатака и ближайшая цель — только среди видимых, иначе герой стреляет за край экрана в невидимого
-function onScr(n){if(!view||!view.clientWidth)return true;const[x,y]=monPos(n),m=CS*.3,X=x*CS-camX,Y=y*CS-camY;return X>=m&&X<=view.clientWidth-m&&Y>=m&&Y<=view.clientHeight-m}
+function onScr(n){if(!view||!view.clientWidth)return true;mfHero();const[x,y]=monPos(n),m=CS*.3,X=(x-S.hx)*CS+view.clientWidth/2,Y=(y-S.hy)*CS+view.clientHeight/2; /* по месту, где камера встанет (она всегда едет к герою), а не где она сейчас: после рывка или переноса камера догоняет не сразу */return X>=m&&X<=view.clientWidth-m&&Y>=m&&Y<=view.clientHeight-m}
 // может ли выстрелить издалека прямо сейчас: лук — стрелы и дальность, посох — мана и дальность
 const canShoot=n=>arShield(n)?false:isBow()?(S.arrows||0)>0&&bowSee(n):isStaff()?(H_().chg||0)>=1&&staffSee(n):false;
 // достаёт ли герой врага: вплотную — всегда; луком или посохом — и издалека
