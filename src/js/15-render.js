@@ -81,7 +81,7 @@ function frame(ts){
       if(x===S.ex&&y===S.ey)ctx.drawImage(sprite('exit'),X,Y,CS,CS);
       if(x===S.ox&&y===S.oy){ctx.drawImage(sprite('out'),X,Y,CS,CS);glows.push([X+CS/2,Y+CS/2])}
       const o=S.obj[n];if(o&&o.k==='loot'){if(!FX.some(f=>f.k==='fly'&&f.to===n&&performance.now()-f.t0<450)){const bob=RM?0:Math.sin(ts/380+n)*CS*.04,col=lootCol(o.L);ctx.save();ctx.globalAlpha=.5+Math.sin(ts/500+n)*.15;const g=ctx.createRadialGradient(X+CS/2,Y+CS*.6,0,X+CS/2,Y+CS*.6,CS*.55);g.addColorStop(0,col);g.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=g;ctx.fillRect(X,Y,CS,CS);ctx.restore();const k=o.L.t==='gear'?.72:.9;ctx.drawImage(lootSpr(o.L),X+CS*(1-k)/2,Y+CS*(1-k)/2-bob,CS*k,CS*k)}}
-      else if(o&&!(o.k==='trap'&&!o.found)&&!(o.k==='mon'&&(isChasing(n)||retAt(n)))&&!FX.some(f=>f.k==='lunge'&&f.n===n)){const kb=o.k==='mon'?kbOff(o.m):null;if(kb){ctx.save();ctx.translate(kb[0]*CS,kb[1]*CS)}if(o.k==='mon')aura(o.m,X,Y);ctx.drawImage(o.k==='mon'?sprite(skOf(o.m),monV(o.m)):o.k==='brazier'&&!o.used?sprite('brazier',[0,2,3][((ts/150|0)+n)%3]):o.k==='camp'?sprite('camp',((ts/150|0)+n)%3):sprite(o.k,ov(o)),X,Y,CS,CS);if(roadSolid(o)){rlab.push([X,Y,rName(o),o.k==='fgate'?'#ff8a7a':'#ffd36a']);if(o.k==='camp')glows.push([X+CS/2,Y+CS*.6])}if(o.k==='mon')badge(o.m,X,Y);if(kb)ctx.restore();if(o.k==='trap')trapsL.push([X,Y,n]);if(o.k==='relic'&&rlKnown(o.id)){const r=RELICS[RID(o.id)];rlab.push([X,Y,r[1],r[5]])}}
+      else if(o&&!(o.k==='trap'&&!o.found)&&!(o.k==='mon'&&(isChasing(n)||retAt(n)))&&!FX.some(f=>f.k==='lunge'&&f.n===n)){const kb=o.k==='mon'?kbOff(o.m):null;if(kb){ctx.save();ctx.translate(kb[0]*CS,kb[1]*CS)}if(o.k==='mon')aura(o.m,X,Y);ctx.drawImage(o.k==='mon'?sprite(skOf(o.m),monV(o.m)):o.k==='brazier'&&!o.used?sprite('brazier',[0,2,3][((ts/150|0)+n)%3]):o.k==='camp'?sprite('camp',((ts/150|0)+n)%3):sprite(o.k,ov(o)),X,Y,CS,CS);if(roadSolid(o)){rlab.push([X,Y,rName(o),o.k==='fgate'?'#ff8a7a':o.k==='vgo'||o.k==='vexit'?'#cfe8b0':'#ffd36a']);if(o.k==='camp')glows.push([X+CS/2,Y+CS*.6])}if(o.k==='mon')badge(o.m,X,Y);if(kb)ctx.restore();if(o.k==='trap')trapsL.push([X,Y,n]);if(o.k==='relic'&&rlKnown(o.id)){const r=RELICS[RID(o.id)];rlab.push([X,Y,r[1],r[5]])}}
       if(o&&(o.k==='loot'||o.k==='potion'||o.k==='gold'||o.k==='food'||o.k==='oil')&&Math.hypot(x+.5-S.hx,y+.5-S.hy)<=lightR()+.3){const L=o.k==='loot'?o.L:o.k==='gold'?{t:'gold',v:gm(o.v)}:{t:o.k},tx=lootShort(L);if(tx)rlab.push([X,Y,tx,lootCol(L)])}
     }
     fxFloor(ox,oy,ts); // трещины и волна по полу — под врагами в погоне и под туманом
@@ -99,6 +99,7 @@ function frame(ts){
       ctx.restore()}
     const cx=hx+CS/2,cy=hy+CS/2,fl=1+Math.sin(ts/170)*.03+Math.sin(ts/53)*.015;
     if(S.surf){const g=ctx.createRadialGradient(cx,cy,CS*3,cx,cy,Math.max(w,h)*.8);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(20,28,22,.45)');ctx.fillStyle=g;ctx.fillRect(0,0,w,h)}
+    if(S.vale)valeFog(ox,oy,ts); // Пелена по краям долины
     if(onRoad())roadFog(ox,oy,w,ts); // Пелена над развилкой: долина откроется позже
     else{const TL=S.torch>30?1:S.torch>0?.55+.45*S.torch/30:.38;
     const g=ctx.createRadialGradient(cx,cy,CS*2*fl*TL,cx,cy,CS*6.5*fl*TL);

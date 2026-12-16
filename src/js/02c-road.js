@@ -6,8 +6,8 @@
 const RW=13,RH=19,PATH_DEC=97,ROAD_X=6;
 const RSTOP={stash:[8,14,0],shop:[4,12,1],smith:[8,10,2],quarter:[4,8,3],war:[8,6,4]},RGATE=[10,6],RCAMP=[6,16]; // остановки через 2 клетки: путь от лагеря до развилки ~4 с (было через 3, ~5–6 с)
 const onRoad=()=>!!S&&S.mode==='road',onMap=()=>!!S&&(S.mode==='raid'||S.mode==='road');
-const roadSolid=o=>o.k==='npc'||o.k==='fgate'||o.k==='camp';
-const rName=o=>o.k==='fgate'?Lx('Ворота фронта'):o.k==='camp'?Lx('Лагерь'):{stash:Lx('Склад'),shop:Lx('Торговец'),smith:Lx('Кузница'),quarter:Lx('Интендант'),war:Lx('Распорядитель')}[o.id];
+const roadSolid=o=>o.k==='npc'||o.k==='fgate'||o.k==='camp'||o.k==='vgo'||o.k==='vexit';
+const rName=o=>o.k==='fgate'?Lx('Ворота фронта'):o.k==='camp'?Lx('Лагерь'):o.k==='vgo'?Lx('Долина'):o.k==='vexit'?Lx('Дорога'):{stash:Lx('Склад'),shop:Lx('Торговец'),smith:Lx('Кузница'),quarter:Lx('Интендант'),war:Lx('Распорядитель')}[o.id];
 function genRoad(){setDims(RW,RH);const t=new Array(W*H).fill(1),dec=new Array(W*H).fill(0),obj=new Array(W*H).fill(null),I=(x,y)=>y*W+x;
   for(let y=3;y<=RCAMP[1];y++)for(let x=2;x<=10;x++){t[I(x,y)]=0;if(Math.random()<.16)dec[I(x,y)]=R(1,3)}
   const path=(x,y)=>{dec[I(x,y)]=PATH_DEC};
@@ -15,15 +15,16 @@ function genRoad(){setDims(RW,RH);const t=new Array(W*H).fill(1),dec=new Array(W
   for(const id in RSTOP){const[x,y,v]=RSTOP[id];obj[I(x,y)]={k:'npc',id,v};for(let X=Math.min(x,ROAD_X)+1;X<Math.max(x,ROAD_X);X++)path(X,y)}
   obj[I(RGATE[0],RGATE[1])]={k:'fgate'};for(let X=ROAD_X+1;X<RGATE[0];X++)path(X,RGATE[1]);
   obj[I(RCAMP[0],RCAMP[1])]={k:'camp'};
+  t[I(ROAD_X,2)]=0;path(ROAD_X,2);obj[I(ROAD_X,2)]={k:'vgo'}; // указатель в долину — в тумане над развилкой
   return{t,dec,fog:2,sealed:false,mood:0,deepN:0,seen:new Array(W*H).fill(2),obj,surf:1,biome:'meadow',dun:null,chasers:[],ret:[],ex:-1,ey:-1,ox:-1,oy:-1}}
 // at: 'camp' — от лагеря, 'war' — у Распорядителя, 'gate' — у Ворот (подъём с фронта)
 function roadEnter(at){MAPK.forEach(k=>delete S[k]);S.mode='road';Object.assign(S,genRoad());
-  const[x,y]=at==='gate'?[RGATE[0]-1,RGATE[1]]:at==='war'?[RSTOP.war[0]-1,RSTOP.war[1]]:[ROAD_X,RCAMP[1]-1];
+  const[x,y]=at==='vale'?[ROAD_X,4]:at==='gate'?[RGATE[0]-1,RGATE[1]]:at==='war'?[RSTOP.war[0]-1,RSTOP.war[1]]:[ROAD_X,RCAMP[1]-1];
   S.px=x;S.py=y;S.hx=x+.5;S.hy=y+.5;setBiome('meadow');ax=x;ay=y;snap=true;stopMove();tab='hub';$('#home').hidden=true;showRaid();hud();save();
   say(Lx('Подойди к любому — откроется его окно.'))}
 function roadHome(){stopMove();MAPK.forEach(k=>delete S[k]);S.mode='home';save();showHome()}
 // подошёл к НПС (тап или упёрся) — сразу его окно
-function roadStop(o){stopMove();if(o.k==='camp')return setTimeout(roadHome,0); /* не посреди кадра: карта исчезает */if(o.k==='fgate')return say(Lx('Ворота открывает Распорядитель.')); /* Ворота — для вида: спуск только через Распорядителя (слово владельца) */if(o.id==='war')return warMenu();if(o.id==='quarter')return quarterMenu();
+function roadStop(o){stopMove();if(o.k==='camp')return setTimeout(roadHome,0); /* не посреди кадра: карта исчезает */if(o.k==='vgo')return setTimeout(valeEnter,0);if(o.k==='vexit')return setTimeout(valeLeave,0);if(o.k==='fgate')return say(Lx('Ворота открывает Распорядитель.')); /* Ворота — для вида: спуск только через Распорядителя (слово владельца) */if(o.id==='war')return warMenu();if(o.id==='quarter')return quarterMenu();
   roadTab({stash:'gear',shop:'shop',smith:'smith'}[o.id])}
 // экраны лагеря открываются те же самые (один путь кода); «← Дорога» возвращает на тропу
 function roadTab(t){tab=t;$('#home').hidden=false;$('#view').hidden=true;$('#raidBar').hidden=true;renderHome();hud();$('#home').scrollTop=$('#camp').offsetHeight}
@@ -55,3 +56,36 @@ function roadFog(ox,oy,w,ts){const y1=oy+4.3*CS,g=ctx.createLinearGradient(0,oy,
   if(!RM)for(let i=0;i<7;i++){const x=((ts/45+i*131)%(w+CS*4))-CS*2,y=oy+CS*(1.2+(i%3)*.9),q=ctx.createRadialGradient(x,y,0,x,y,CS*1.7);q.addColorStop(0,'rgba(226,230,238,.32)');q.addColorStop(1,'rgba(226,230,238,0)');ctx.fillStyle=q;ctx.fillRect(x-CS*1.7,y-CS*1.7,CS*3.4,CS*3.4)}}
 // админка и проверки: сразу спуск на 1-й этаж случайного фронта, без вопросов
 function quickDun(){descend(pick(ORDER),1,1)}
+
+// ---------- Тихая долина (шаг 4 ТЗ, первая версия) ----------
+// С дороги прямо вверх, сквозь Пелену. Это вылазка без пайка: S.mode='raid', S.surf=1 (дневной свет — факел не горит, Твари не приходят), S.vale=1.
+// Сборы — как при спуске (зелья, стрелы); всё неистраченное и найденное при выходе ложится в лагерь. Края — туман Пелены. Выход — внизу, к дороге.
+const VALE_DEC=97;
+function genVale(){setDims(VW,VH);const t=new Array(W*H).fill(0),dec=new Array(W*H).fill(0),obj=new Array(W*H).fill(null),I=(x,y)=>y*W+x,inb=(x,y)=>x>=0&&y>=0&&x<W&&y<H;
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(x<2||y<2||x>=W-2||y>=H-2||((x<3||y<3||x>=W-3||y>=H-3)&&Math.random()<.5))t[I(x,y)]=1;
+  for(let k=0;k<22;k++){const cx=R(3,W-4),cy=R(3,H-8),r=R(1,2);for(let j=-r;j<=r;j++)for(let i=-r;i<=r;i++)if(inb(cx+i,cy+j)&&i*i+j*j<=r*r+1&&Math.random()<.75)t[I(cx+i,cy+j)]=1}
+  for(let k=0;k<30;k++)t[R(3,H-8)*W+R(3,W-4)]=1;
+  const ex=W>>1,ey=H-3;for(let j=-4;j<=0;j++)for(let i=-3;i<=3;i++)if(inb(ex+i,ey+j))t[I(ex+i,ey+j)]=0; // поляна у выхода
+  t[I(ex,ey+1)]=0;obj[I(ex,ey+1)]={k:'vexit'};const sx=ex,sy=ey-1;
+  const d=bfs(t,I(sx,sy));for(let i=0;i<W*H;i++)if(!t[i]&&d[i]<0&&!obj[i])t[i]=1;
+  for(let i=0;i<W*H;i++)if(!t[i]&&!obj[i]&&Math.random()<.18)dec[i]=R(1,3);
+  for(let y=ey-3;y<=ey;y++)dec[I(ex,y)]=VALE_DEC; // тропа от выхода
+  return{t,dec,fog:2,sealed:false,mood:0,deepN:0,seen:new Array(W*H).fill(2),obj,px:sx,py:sy,hx:sx+.5,hy:sy+.5,ex:-1,ey:-1,ox:-1,oy:-1,floor:0,surf:1,vale:1,biome:'meadow',dun:null,chasers:[],ret:[]}}
+function valeEnter(){const h=H_(),o=S.home;stopMove();MAPK.forEach(k=>delete S[k]);
+  h.potions=Math.min(potMax(),o.potions);o.potions-=h.potions;h.ps=Math.min(2,o.ps||0);o.ps=(o.ps||0)-h.ps;h.pm=Math.min(2,o.pm||0);o.pm=(o.pm||0)-h.pm;
+  S.picks=0;S.arrows=Math.min(QUIVER,o.arrows||0);o.arrows=(o.arrows||0)-S.arrows;h.chg=maxChg();delete h.mana;
+  SLOTS.forEach(([k])=>{if(h[k]&&!h[k].id)h[k].id=newId()});
+  S.mode='raid';S.bag={gold:0,food:0,items:[]};S.oq={kill:{},elite:0,lchest:0,deep:{},kills:0,pot:0};S.rs={k:0,xp:0,lv:h.lvl,g0:gearSig(),own:SLOTS.map(([k])=>h[k]&&h[k].id).filter(Boolean)};S.torch=100;S.maxF=0;S.b0=0;
+  Object.assign(S,genVale());setBiome('meadow');reveal(S.px,S.py);ax=S.px;ay=S.py;snap=true;tab='hub';
+  $('#home').hidden=true;save();showRaid();hud();say(Lx('Тихая долина. Пайки здесь не тратятся, выход — внизу.'))}
+// выход к дороге: найденное и неистраченное — в лагерь, герой — у края тумана над развилкой
+function valeLeave(){const h=H_(),o=S.home,b=S.bag||{gold:0,food:0,items:[]};
+  (b.items||[]).forEach(it=>it.kv=1);o.gold+=b.gold||0;o.food+=b.food||0;o.stash.push(...(b.items||[]));if(b.mat){const m=mats();MATK.forEach(k=>m[k]+=(b.mat[k]||0))}if(b.oil)o.oil=(o.oil||0)+b.oil;
+  o.potions+=h.potions;h.potions=0;o.ps=(o.ps||0)+(h.ps||0);o.pm=(o.pm||0)+(h.pm||0);h.ps=h.pm=0;o.arrows=(o.arrows||0)+(S.arrows||0);
+  const txt=bagTxt();roadEnter('vale');h.hp=maxHp();save();if(txt!==Lx('пусто'))say(Lt`Из долины в лагерь: ${txt}.`)}
+// туман Пелены по краям долины — ступенчатыми полосами, с медленными клочьями
+function valeFog(ox,oy,ts){const E=3.2*CS,x0=ox,y0=oy,x1=ox+W*CS,y1=oy+H*CS,c='168,174,186';
+  for(let i=0;i<6;i++){const a=(.9*(1-i/6)).toFixed(2),d=E*i/6,s=E/6+1;ctx.fillStyle=`rgba(${c},${a})`;
+    ctx.fillRect(x0-CS*6,y0-CS*6+0,(x1-x0)+CS*12,CS*6+d+s);ctx.fillRect(x0-CS*6,y1-d-s,(x1-x0)+CS*12,CS*6+d+s);
+    ctx.fillRect(x0-CS*6,y0,CS*6+d+s,y1-y0);ctx.fillRect(x1-d-s,y0,CS*6+d+s,y1-y0)}
+  if(!RM)for(let i=0;i<10;i++){const x=x0+((ts/60+i*197)%((x1-x0)+CS*4))-CS*2,y=i%2?y0+CS*(1+(i%3)):y1-CS*(1+(i%3)),q=ctx.createRadialGradient(x,y,0,x,y,CS*1.8);q.addColorStop(0,'rgba(226,230,238,.28)');q.addColorStop(1,'rgba(226,230,238,0)');ctx.fillStyle=q;ctx.fillRect(x-CS*1.8,y-CS*1.8,CS*3.6,CS*3.6)}}

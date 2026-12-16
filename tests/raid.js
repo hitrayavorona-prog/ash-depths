@@ -356,6 +356,28 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     ok(r8.mode==='road'&&r8.gold===35&&!r8.bag,'старое сохранение в долине: добыча в лагере, герой на дороге',JSON.stringify(r8));
     await done(p,'дорога сборов')}
 
+  // 24v. Тихая долина (шаг 4 ТЗ): с дороги вверх сквозь туман; пайки не тратятся, вылазка не считается; сборы — как при спуске; выход внизу — к дороге, добыча в лагерь
+  {const p=await fresh();
+    await p.evaluate(()=>{const S=__ash.S(),o=S.home;o.food=3;o.potions=4;o.gold=100;o.arrows=50;roadEnter('war');document.getElementById('dlg').hidden=true;S.px=6;S.py=4;S.hx=6.5;S.hy=4.5});
+    await p.keyboard.down('ArrowUp');for(let i=0;i<30;i++){await p.waitForTimeout(120);if(await p.evaluate(()=>!!__ash.S().vale))break}await p.keyboard.up('ArrowUp');
+    const r0=await p.evaluate(()=>{const S=__ash.S(),o=S.home,h=S.hero,[W,H]=__ash.WH();const ex=S.obj.findIndex(x=>x&&x.k==='vexit');
+      let reach=false;{const q=[S.py*W+S.px],seen=new Set(q);while(q.length){const n=q.shift();for(const d of[1,-1,W,-W]){const m=n+d;if(m===ex)reach=true;if(m<0||m>=W*H||seen.has(m)||S.t[m]||S.obj[m])continue;seen.add(m);q.push(m)}}}
+      return{mode:S.mode,vale:S.vale,W,H,food:o.food,raids:o.raids,pot:[h.potions,o.potions],arw:[S.arrows,o.arrows],floor:document.getElementById('floor').textContent,mon:S.obj.some(x=>x&&x.k==='mon'),seen:S.seen.every(v=>v===2),reach}});
+    ok(r0.mode==='raid'&&r0.vale===1&&r0.W===40&&r0.H===50&&r0.floor==='Тихая долина','долина: вверх с развилки сквозь туман — Тихая долина 40×50',JSON.stringify(r0));
+    ok(r0.food===3&&r0.raids===0,'долина: пайки не тратятся, вылазка не считается',JSON.stringify(r0));
+    ok(r0.pot[0]===3&&r0.pot[1]===1&&r0.arw[0]===50&&r0.arw[1]===0,'долина: зелья и стрелы взяты с собой, как при спуске',JSON.stringify(r0));
+    ok(r0.seen&&r0.reach&&!r0.mon,'долина: днём видна вся, выход достижим',JSON.stringify(r0));
+    await p.evaluate(()=>save());await p.reload();await p.waitForTimeout(500);
+    const r1=await p.evaluate(()=>{const S=__ash.S(),[W,H]=__ash.WH();return{vale:S.vale,mode:S.mode,W,H}});
+    ok(r1.vale===1&&r1.mode==='raid'&&r1.W===40&&r1.H===50,'долина: после перезагрузки герой там же',JSON.stringify(r1));
+    await p.evaluate(()=>{['title','dlg','load'].forEach(i=>document.getElementById(i).hidden=true);const S=__ash.S(),[W,H]=__ash.WH();S.bag.gold=30;S.bag.mat={scale:2};S.px=W>>1;S.py=H-4;S.hx=S.px+.5;S.hy=S.py+.5;S.home.mat=S.home.mat||{}});
+    const m0=await p.evaluate(()=>((__ash.S().home.mat||{}).scale||0));
+    await p.keyboard.down('ArrowDown');for(let i=0;i<30;i++){await p.waitForTimeout(120);if(await p.evaluate(()=>__ash.S().mode==='road'))break}await p.keyboard.up('ArrowDown');
+    const r2=await p.evaluate(()=>{const S=__ash.S(),o=S.home,h=S.hero;return{mode:S.mode,vale:'vale' in S,bag:'bag' in S,at:[S.px,S.py],gold:o.gold,scale:(o.mat||{}).scale||0,pot:[h.potions,o.potions],arw:o.arrows,food:o.food,raids:o.raids}});
+    ok(r2.mode==='road'&&!r2.vale&&!r2.bag&&r2.at.join()==='6,4','долина: выход внизу — к развилке дороги',JSON.stringify(r2));
+    ok(r2.gold===130&&r2.scale===m0+2&&r2.pot[1]===4&&r2.arw===50&&r2.food===3&&r2.raids===0,'долина: найденное и неистраченное — в лагерь',JSON.stringify(r2));
+    await done(p,'долина')}
+
   // 25. Подсказки погони: у преследователя запоминается полный запас сил, на последней трети он «выдыхается»
   {const p=await fresh();const r=await p.evaluate(()=>{const S=__ash.S();startRaid();S.dun='crypt';let c;for(let a=0;a<6&&!c;a++){enterFloor(3);['load','dlg'].forEach(i=>document.getElementById(i).hidden=true);
       S.seen=S.seen.map(()=>2);noise(30);c=S.chasers[0]}if(!c)return {none:1};

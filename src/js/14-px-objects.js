@@ -3,6 +3,10 @@
 function pxObj(c,id,v){const g=pxGrid(25,25),o=PXO[id](g,v||0)||{};if(o.out!==false)pxOut(g);if(o.post)o.post(g);
   if(o.sh){const s=pxGrid(25,25);s.e(o.sh[0],o.sh[1],o.sh[2],o.sh[3],'rgba(0,0,0,.35)');g.a.forEach((x,i)=>{if(x)s.a[i]=x});return pxBlit(c,s)}pxBlit(c,g)}
 // язычок пламени: ширины строк снизу вверх, f — кадр мерцания
+function pxSign(g,d){const W='#6a4a2a',L='#8a6a42',D='#3e2a16';g.r(11,9,3,14,W);g.r(11,9,1,14,L);g.r(13,9,1,14,D);
+  g.r(5,4,15,6,W);g.r(5,4,15,1,L);g.r(5,9,15,1,D);g.r(4,5,1,4,D);g.r(20,5,1,4,D);
+  const ay=d<0?5:8;for(let i=0;i<3;i++)g.r(11-i,ay+(d<0?i:-i),3+i*2,1,'#e9d9b0');g.r(12,d<0?7:5,1,2,'#e9d9b0');
+  return{sh:[12.5,22.5,5,1.2]}}
 function pxFlame(g,cx,y,W,f,C=['#e2483f','#ff9a3a','#ffd36a','#fff6d0']){W.forEach((w,i)=>{const sx=(f===1&&i>1?1:f===2&&i>1?-1:0)*(i>2?1:0),x0=Math.round(cx-w/2)+sx,yy=y-i;
   g.r(x0,yy,w,1,C[0]);if(w>2)g.r(x0+1,yy,w-2,1,C[1]);if(w>4)g.r(x0+2,yy,w-4,1,C[2]);if(w>=5&&i<2)g.p(Math.round(cx)+sx,yy,C[3])})}
 const BONE=['#efe4cc','#c4b89e','#7a705e','#3a3028'];
@@ -90,6 +94,8 @@ const PXO={
     return{sh:[12.5,23,11,1.5]}},
   camp(g,v){g.l(6,21,19,18,'#5a3a1e',2);g.l(6,18,19,21,'#6e4a2a',2);[[3,21],[21,21],[6,22],[17,22],[12,22]].forEach(([x,y])=>g.r(x,y,2,1,'#6a6460'));
     return{sh:[12.5,22,9.5,1.6],post:g=>pxFlame(g,12.5,18,[7,6,5,4,3,2,1],v%3)}},
+  // указатели: на дороге — «в долину» (стрелка вверх), в долине — «к дороге» (стрелка вниз)
+  vgo(g){return pxSign(g,-1)},vexit(g){return pxSign(g,1)},
   rpath(g,v){const r=tRnd(v+17);g.r(0,0,25,25,'#6a5236');for(let i=0;i<46;i++)g.p(r()*25,r()*25,r()<.5?'#5a4430':'#7e6444');for(let i=0;i<5;i++)g.p(r()*25,r()*25,'#8a8478');return{out:false}},
   potion(g,v){const PC=[['#ff5a4f','#a01e18'],['#6ad0ff','#1a4f8f'],['#ffb347','#a3400c']][(v||0)%3];
     g.r(11,5,3,2,'#8a5a32');g.r(11,7,3,3,'#a8bcc8');g.e(12.5,15,5.5,5.5,'#a8bcc8');g.e(12.5,15.5,4.5,4.5,PC[1]);g.e(12,15,3.5,3.5,PC[0]);g.r(8,13,9,1,PC[0]);g.p(10,12,'#ffffff');g.p(10,13,'#ffffff');g.p(15,18,PC[1]);return{sh:[12.5,21.5,6,1.5]}},

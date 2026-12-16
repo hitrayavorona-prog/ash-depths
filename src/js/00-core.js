@@ -5,7 +5,7 @@ addEventListener('unhandledrejection',e=>showErr(String(e.reason&&e.reason.messa
 const $=s=>document.querySelector(s);
 const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 const pick=a=>a[Math.floor(Math.random()*a.length)];
-let W=21,H=31;const D4=[[1,0],[-1,0],[0,1],[0,-1]],DW=21,DH=31,VW=60,VH=60;
+let W=21,H=31;const D4=[[1,0],[-1,0],[0,1],[0,-1]],DW=21,DH=31,VW=40,VH=50; // VW×VH — Тихая долина
 function setDims(w,h){W=w;H=h;try{dmap=null;dkey=-1}catch(e){}}
 const MON=[
   {id:'bat',name:Lx('Кровавая мышь'),hp:18,min:3,max:6,def:0,xp:6,gold:[2,7],from:1,to:6,speed:1.6,persist:0.7,coward:0.3},
