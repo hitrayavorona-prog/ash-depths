@@ -112,7 +112,7 @@ function readyRows(){const o=S.home,h=H_(),R=[],bow=wKind()==='bow';
   return R}
 // кнопки готовности, которые делают дело сразу: пополнить зелья и колчан до полного, паёк (или паёк в долг), починить всё треснувшее
 const shP=id=>shopP(SHOP.find(x=>x[0]===id)[3],id);
-let rdNote=null;
+let rdNote=null,stF='all'; // stF — фильтр склада в Арсенале
 // «Надеть лучшее»: по каждому месту — лучшая вещь склада; оружие своего вида (без оружия вид выбирает игрок)
 function autoEquip(){const o=S.home,h=H_(),got=[];SLOTS.forEach(([k,t])=>{if(k==='weapon'&&!h.weapon)return;let bi=-1;o.stash.forEach((it,i)=>{if(it.type===t&&better(it,bi<0?h[k]:o.stash[bi]))bi=i});if(bi>=0){const it=o.stash.splice(bi,1)[0];wear(it,x=>o.stash.push(x));got.push(it.name)}});return got}
 const betterSlots=()=>{const o=S.home,h=H_();return SLOTS.filter(([k])=>(k!=='weapon'||h.weapon)&&o.stash.some(it=>slotOf(it.type)===k&&better(it,h[k]))).map(([k])=>k)};
@@ -159,7 +159,15 @@ function renderHome(){
     +`<div class="dstats"><span>${I('sword')}<b>${atkMin()}–${atkMax()}</b><small>${Lx('урон')}</small></span><span>${I('shield')}<b>${armorPts()}</b><small>${Lx('броня')}</small></span><span>${I('heart')}<b>${maxHp()}</b><small>${Lx('здоровье')}</small></span></div>`
     +(gsum('blk')||gsum('flee')?`<p class="hint" style="text-align:center;margin:-4px 0 8px">${[gsum('blk')?Lt`блок ${gsum('blk')}%`:'',gsum('flee')?Lt`побег +${gsum('flee')}%`:''].filter(Boolean).join(' · ')}</p>`:'');
   const junkBtn=()=>{const n=junkList().length;return n?`<button class="junk" data-junk="1">${Lx('Разобрать хлам')} · ${n}</button>`:''};
-  const sgrid=()=>`<div class="sgrid" id="prepSt">${Array.from({length:Math.max(stashCap(),o.stash.length)},(_,i)=>{const it=o.stash[i];return it?`<div class="sc">${ic(it,'s:'+i)}${powB(it)}${better(it,h[slotOf(it.type)])?'<i class="upb">▲</i>':''}</div>`:'<div class="sc"></div>'}).join('')}</div>`;
+  // склад: фильтр, улучшения первыми, потом по редкости и мощи; на клетке «▲+N» (насколько лучше надетого своего вида) или «хлам»; заполненные ряды + один пустой
+  const sgrid=()=>{const js=new Set(junkList()),dl=it=>{const k=slotOf(it.type);return better(it,h[k])?Math.max(0,Math.round(score(it)-cmpBase(it,h[k]))):-1},
+      F={all:()=>1,w:it=>it.type==='w',a:it=>it.type!=='w',up:it=>dl(it)>=0},L=o.stash.map((it,i)=>[it,i,dl(it)]).filter(([it])=>F[stF](it)).sort((a,b)=>(b[2]>=0)-(a[2]>=0)||(b[0].r||0)-(a[0].r||0)||score(b[0])-score(a[0])),
+      n=L.length,cells=stF==='all'?(n>=stashCap()?n:Math.min(stashCap(),Math.ceil(n/5)*5+5)):Math.ceil(n/5)*5,rs=[...new Set(L.map(([it])=>it.r||0))].sort();
+    if(!n&&stF!=='all')return`<div class="empty">${stF==='up'?Lx('Лучше надетого на складе нет.'):Lx('Пусто.')}</div>`;
+    return`<div class="sgrid" id="prepSt">${Array.from({length:cells},(_,q)=>{const e=L[q];if(!e)return'<div class="sc"></div>';const[it,i,d]=e;return`<div class="sc">${ic(it,'s:'+i)}${d>=0?`<i class="tg up">▲+${d}</i>`:js.has(i)?`<i class="tg jk">${Lx('хлам')}</i>`:''}</div>`}).join('')}</div>`
+      +(rs.length?`<p class="rleg">${Lx('Редкость:')} ${rs.map(r=>`<span><i style="background:${RAR[r].c}"></i>${RAR[r].n}</span>`).join('')}</p>`:'')};
+  const sflt=()=>`<div class="sflt">${[['all',Lx('Всё')],['w',Lx('Оружие')],['a',Lx('Броня')],['m',Lx('Материалы')],['up',Lx('▲ Лучше')]].map(([k,t])=>`<button data-sf="${k}" class="${stF===k?'on':''}${k==='up'?' upf':''}">${t}</button>`).join('')}</div>`;
+  const matsH=()=>{const m=mats();return`<div class="mats">${MATK.map(k=>`<div title="${MATN[k][2]}"><canvas class="mi" width="60" height="60" data-mat="${k}"></canvas><span>${MATN[k][0]}</span><b style="color:${MATN[k][1]}">${m[k]||0}</b></div>`).join('')}</div><p class="hint" style="text-align:center">${Lx('Материалы тратятся в Кузнице.')}</p>`};
   let html='';
   if(tab==='hub'){ordTick(); // заказы обновляются, когда лагерь на экране (как считает и быстрый бот)
     const sub={shop:Lt`${o.potions} зелий · ${o.picks||0} отмычек`,gear:Lt`склад ${o.stash.length} / ${stashCap()}`,arena:Lt`уровень ${h.lvl}`,smith:MATK.some(k=>mats()[k])?MATK.filter(k=>mats()[k]).map(k=>({scale:Lx('окалина'),moon:Lx('сталь'),soul:Lx('пепел'),heart:Lx('сердце')})[k]+' '+mats()[k]).slice(0,3).join(' · '):Lx('материалов нет'),build:Lt`уровней: ${BLD.reduce((a,b)=>a+bl(b[0]),0)} из ${BLD.length*3}`,trophy:(o.tro||[]).length?Lt`голов: ${(o.tro||[]).length}`:Lx('стены пока пусты'),log:Lt`вылазок ${o.saved}/${o.raids}`};
@@ -183,8 +191,8 @@ function renderHome(){
     <h2>Скупка</h2>${o.stash.length?o.stash.map((it,i)=>Lt`<div class="row">${ic(it,'s:'+i)}<div><b>${itemName(it)}</b><small>${itemTxt(it)}</small></div><button data-sell="${i}">Продать · ${itemVal(it)}</button></div>`).join(''):Lx('<div class="empty">Продавать нечего: склад пуст.</div>')}`;
   }else if(tab==='gear'){
     html=back(Lx('Арсенал'))+doll()+((R=>R.length||rdNote?`<div class="arows">${rowsH(R)}${rdNoteH()}</div>`:'')(arsRows()))
-    +Lt`<h2 class="ctr">Склад: ${o.stash.length} / ${stashCap()}</h2>`+junkBtn()+sgrid()
-    +Lx('<p class="hint" style="text-align:center;margin-top:8px">Нажми на вещь, чтобы рассмотреть её, надеть, продать или разобрать. Вещь можно перетащить на героя, а надетую — обратно на склад.</p>');
+    +`<div class="sth"><h2>${Lx('Склад')} <span>${o.stash.length} / ${stashCap()}</span></h2>${junkBtn()}</div>`+sflt()+(stF==='m'?matsH():sgrid())
+    +(o.arsTip?'':`<p class="hint" style="text-align:center;margin-top:6px">${Lx('Нажми на вещь — сравнить с надетым, надеть, продать или разобрать.')}</p>`);
   }else if(tab==='smith'){const m=mats(),eq=SLOTS.filter(([k])=>h[k]).map(([k])=>['h:'+k,h[k]]),st=o.stash.map((it,i)=>['s:'+i,it]);
     const urow=([key,it])=>{const u=it.up||0,cap=upCap(it),c=upCost(it),tx=u>=cap?Lx('предел'):u+1>UPOPEN?Lx('нужна руда'):Lt`+${u+1}: ${MATK.filter(k=>c.m[k]).map(k=>c.m[k]+' '+MATN[k][0].toLowerCase()).join(', ')}, ${c.g} зол.`,pw=u>=cap||u+1>UPOPEN?Lt`мощь ${pow(it)}`:Lt`мощь ${pow(it)} → ${powUp(it)}`;
       return Lt`<div class="row">${ic(it,key)}<div><b>${itemName(it)}</b><small>${key[0]==='h'?Lx('надето · '):''}<b class="pwt">${pw}</b> · ${tx}</small></div><button data-up="${key}"${u>=cap||u+1>UPOPEN?' disabled':canPay(c)?' class="can"':''}>${I('burst')}Улучшить</button></div>`};
@@ -230,7 +238,7 @@ $('#home').addEventListener('click',e=>{
   if(e.target.id==='campc'&&S){const c=e.target,r=c.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,f=c._fire,hh=c._hero; // тап по сцене: костёр — отдых, герой — карточка
     if(f&&Math.hypot(x-f[0],y-f[1])<48){S.home.fireTip=1;tab='rest';renderHome();$('#home').scrollTop=0;return}
     if(hh&&Math.abs(x-hh[0])<34&&y>hh[1]-10&&y<f[1]+16)return sheet();return}
-  const icn=e.target.closest('canvas[data-ic]');if(icn&&S)return itemCard(icn.dataset.ic);
+  const icn=e.target.closest('canvas[data-ic]');if(icn&&S){if(tab==='gear')S.home.arsTip=1;return itemCard(icn.dataset.ic)}
   const t=e.target.closest('button');if(!t||!S)return;const o=S.home,h=H_(),d=t.dataset;
   if(d.rdmore){rdMore=true;renderHome();return}
   if(d.rd){const a=d.rd;if(a.startsWith('do:'))return rdDo(a.slice(3));if(a.startsWith('claim:')){ordClaim(+a.slice(6));renderHome();hud();return}if(a==='quarter')return quarterMenu();tab=a;renderHome();$('#home').scrollTop=0;return} // строка готовности — сразу туда, где решается
@@ -252,6 +260,7 @@ $('#home').addEventListener('click',e=>{
   if(d.up)return upDialog(d.up,()=>{});
   if(d.salv!==undefined)return salvageDlg(+d.salv);
   if(d.junk)return junkDlg();
+  if(d.sf){stF=d.sf;renderHome();return}
   if(d.new)return dialog(Lx('Начать с нуля?'),Lx('<p>Герой, убежище и склад будут стёрты.</p>'),[[Lx('Да, с нуля'),()=>{tab='hub';newRun()}],[Lx('Отмена')]]);
   if(d.st){if(!h.pts)return;h[d.st]++;h.pts--}
   else if(d.auto){autoEquip()}
