@@ -18,6 +18,11 @@ let fails=0;const ok=(c,name)=>{console.log((c?'  ok  ':'  FAIL ')+name);if(!c)f
   await p.evaluate(()=>[...document.querySelectorAll('#dK button')].find(x=>x.textContent==='Отмена').click());await p.waitForTimeout(100);
   await p.click('[data-t=play]');
   ok(await p.isVisible('#campc')&&await p.isVisible('#coinP')&&!(await p.isVisible('#hpt')),'лагерь: сцена у костра, плашка монет, без полосы здоровья');
+  {const r=await p.evaluate(()=>{const S=__ash.S(),o=S.home,h=S.hero;o.food=0;renderHome();const a=[...document.querySelectorAll('.rrow b')].map(x=>x.textContent);
+     document.querySelector('[data-rd=quarter]').click();const q=document.getElementById('dT').textContent;document.getElementById('dlg').hidden=true;
+     h.weapon={type:'weapon',name:'Меч',atk:5,crk:1,r:0};o.food=2;o.potions=1;renderHome();const b=[...document.querySelectorAll('.rrow b')].map(x=>x.textContent);
+     delete h.weapon;o.stash=[];h.pts=0;renderHome();const c=!!document.querySelector('.rok');return{a,q,b,c}});
+   ok(r.a.includes('Нет пайков')&&r.q==='Интендант'&&r.b[0]==='Оружие треснуло'&&r.c,'лагерь: блок готовности — проблемы с кнопками, иначе «Готов к вылазке»',JSON.stringify(r))}
   ok(await p.evaluate(()=>{const g=document.querySelector('.goal');return !!g&&/Крипта · первый спуск/.test(g.textContent)&&/Страж ждёт на 5-м/.test(g.textContent)}),'лагерь: строка цели — фронт и ближайший Страж');
   {const r=await p.evaluate(()=>{const c=document.getElementById('campc'),b=c.getBoundingClientRect();return{f:c._fire,top:b.top,left:b.left}});
    await p.click('.lvp');await p.waitForTimeout(200);ok(await p.evaluate(()=>!document.getElementById('dlg').hidden&&document.getElementById('dT').textContent==='Герой'),'лагерь: табличка уровня — карточка героя');

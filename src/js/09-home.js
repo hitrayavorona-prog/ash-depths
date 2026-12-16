@@ -93,6 +93,29 @@ function troIcon(cv,id,lg,small){const c=cv.getContext('2d');c.setTransform(1,0,
   if(id==='?'){c.save();c.filter='brightness(0) opacity(.5)';c.translate(10,8);c.scale(.8,.8);ART.skel(c);c.restore();c.fillStyle='#9a948c';c.font='800 30px Cinzel,serif';c.textAlign='center';c.fillText('?',50,62);return}
   if(!ART[id])return;c.save();if(!small){c.beginPath();c.rect(0,0,100,72);c.clip();c.translate(50,46);c.scale(1.25,1.25);c.translate(-50,-40)}else{c.translate(6,4);c.scale(.88,.88)}ART[id](c);c.restore();
   if(!small&&lg){c.fillStyle='#ffd36a';c.beginPath();c.moveTo(38,18);c.lineTo(38,8);c.lineTo(44,13);c.lineTo(50,4);c.lineTo(56,13);c.lineTo(62,8);c.lineTo(62,18);c.closePath();c.fill();c.strokeStyle='#7a5410';c.lineWidth=1.2;c.stroke()}}
+// блок готовности (главный экран): сначала проблемы (красные), потом возможности (золотые) — до 3 строк, у каждой кнопка прямо туда, где это решается.
+// Проблем и возможностей нет — «Готов к вылазке» с припасами и заказом, который ближе всего к выполнению
+const CRKN={weapon:Lx('Оружие треснуло'),shield:Lx('Щит треснул'),helmet:Lx('Шлем треснул'),armor:Lx('Доспех треснул'),boots:Lx('Обувь треснула')};
+let rdMore=false;
+function readyRows(){const o=S.home,h=H_(),R=[],bow=wKind()==='bow';
+  if(o.stash.length>stashCap())R.push(['p','gear',Lx('Склад переполнен'),Lt`${o.stash.length} из ${stashCap()} — спуск закрыт`,Lx('Арсенал'),'gear']);
+  const ck=SLOTS.filter(([k])=>h[k]&&h[k].crk).map(([k])=>k);
+  if(ck.length)R.push(['p','smith',ck.length>1?Lt`Треснуло вещей: ${ck.length}`:CRKN[ck[0]],Lx('характеристики −30%'),Lx('Ремонт'),'smith']);
+  if(o.food<1)R.push(['p','food',Lx('Нет пайков'),Lt`без еды −${Math.round(hngK()*100)}% здоровья`,Lx('Купить'),'quarter']);
+  if(o.potions<1)R.push(['p','potion',Lx('Нет зелий'),Lx('лечиться в бою нечем'),Lx('Купить'),'shop']);
+  if(bow&&(o.arrows||0)<QUIVER*.3)R.push(['p','shop',Lx('Мало стрел'),Lt`${o.arrows||0} из ${QUIVER}`,Lx('Купить'),'shop']);
+  (o.orders||[]).forEach((q,i)=>{if(q.done)R.push(['o','log',Lx('Заказ выполнен'),ordRw(q),Lx('Забрать'),'claim:'+i])});
+  const up=SLOTS.map(([k])=>h[k]).find(it=>it&&!it.crk&&(it.up||0)<upCap(it)&&(it.up||0)+1<=UPOPEN&&upCost(it)&&canPay(upCost(it)));
+  if(up)R.push(['o','smith',Lt`Можно улучшить: ${up.name}`,Lx('хватает монет и материалов'),Lx('Кузница'),'smith']);
+  if(h.pts||h.perkPts)R.push(['o','arena',h.perkPts?Lx('Доступен талант'):Lt`Очки характеристик: ${h.pts}`,Lx('герой станет сильнее'),Lx('Арена'),'arena']);
+  if(o.stash.some(it=>better(it,h[slotOf(it.type)])))R.push(['o','gear',Lx('На складе вещь лучше надетой'),Lx('надень перед вылазкой'),Lx('Арсенал'),'gear']);
+  return R}
+function readyBlock(){const o=S.home,h=H_(),R=readyRows(),n=rdMore?R.length:3,ico=k=>`<canvas class="rdi" width="64" height="64" data-loc="${k}"></canvas>`;
+  if(!R.length){const bow=wKind()==='bow',L=(o.orders||[]).filter(q=>!q.done).map(q=>[q,Math.min(q.need,ordSum(q))/q.need]).sort((a,b)=>b[1]-a[1]),q=L.length&&L[0][0];
+    return`<div class="ready"><div class="rok"><b>✓ ${Lx('Готов к вылазке')}</b><span>${I('food')}${o.food}</span><span>${I('potion')}${o.potions}</span><span>${I('key')}${o.picks||0}</span>${bow?`<span>${I('target')}${o.arrows||0}</span>`:''}</div>`
+      +(q?`<div class="rord"><small>${Lx('Заказ · Распорядитель войны')}</small><b>${ordTxt(q)}</b><i><u style="width:${(L[0][1]*100).toFixed(0)}%"></u></i><em>${Math.min(q.need,ordSum(q))} / ${q.need}</em></div>`:'')+`</div>`}
+  return`<div class="ready">`+R.slice(0,n).map(([t,ic,ti,sub,bt,act])=>`<div class="rrow ${t==='p'?'rp':'ro'}">${ico(ic)}<div><b>${ti}</b><small>${sub}</small></div><button data-rd="${act}">${bt}</button></div>`).join('')
+    +(R.length>3&&!rdMore?`<button class="rmore" data-rdmore="1">${Lt`ещё ${R.length-3}`} ›</button>`:'')+`</div>`}
 // строка цели: фронт, где был последним (у старых сохранений — самый глубокий), его рекорд и ближайший неотбитый аванпост со Стражем
 function goalLine(){const o=S.home,bd=o.bd||{},f=o.lastF&&BIOMES[o.lastF]?o.lastF:ORDER.reduce((a,b)=>(bd[b]||0)>(bd[a]||0)?b:a,ORDER[0]),B0=BIOMES[f],r=bd[f]||0,g=gatesOf(f),next=(g.length?g[g.length-1]-1:0)+5;
   return`<div class="goal"><span>${r?Lt`${B0.short} · ${r}-й рубеж`:Lt`${B0.short} · первый спуск`}</span><span class="gb">${Lt`Страж ждёт на ${next}-м`} ☠</span></div>`}
@@ -119,6 +142,7 @@ function renderHome(){
       +`<button class="lvp${lvUp?' lvup':''}" data-hero="1" aria-label="${Lx('Герой')}"><span class="lvs">${h.lvl}</span><span class="lvt"><b>${Lt`Уровень ${h.lvl}`}</b><i><u style="width:${Math.min(100,h.xp/nx*100).toFixed(1)}%"></u><em>${h.xp} / ${nx}</em></i></span></button>`
       +(o.fireTip?'':`<span class="ftip">${Lx('отдых')}</span>`)+`</div>`
       +goalLine()
+      +readyBlock()
       +(o.debt?`<p class="debt">${Lt`Должник Ордена: ${o.debt} золота.`} <i>${[Lx('«Опять ты? Записываю в книгу…»'),Lx('«Паёк не растёт на деревьях, должник.»'),Lx('«Вернёшь с добычи. Орден всё помнит.»')][o.raids%3]}</i></p>`:'')
       +`<div class="gorow"><button id="go" class="gobig"><canvas width="64" height="64" data-loc="go"></canvas><span>${Lx('В путь')}</span></button><button id="front" class="gofr">${I('sword')}<span>${Lx('На фронт')}</span>${(n=>n?`<i class="bdg">${n}</i>`:'')(ordTick().filter(q=>q.done).length)}</button></div>`
       +`<div class="tiles">`+[['gear',LN.gear],['shop',LN.shop],['smith',LN.smith],['build',LN.build],['arena',LN.arena],['trophy',Lx('Трофеи')],['log',LN.log],['rest',Lx('Отдых')]].map(([k,n])=>tile(k,n)).join('')+`</div>`
@@ -179,6 +203,8 @@ $('#home').addEventListener('click',e=>{
     if(hh&&Math.abs(x-hh[0])<34&&y>hh[1]-10&&y<f[1]+16)return sheet();return}
   const icn=e.target.closest('canvas[data-ic]');if(icn&&S)return itemCard(icn.dataset.ic);
   const t=e.target.closest('button');if(!t||!S)return;const o=S.home,h=H_(),d=t.dataset;
+  if(d.rdmore){rdMore=true;renderHome();return}
+  if(d.rd){const a=d.rd;if(a.startsWith('claim:')){ordClaim(+a.slice(6));renderHome();hud();return}if(a==='quarter')return quarterMenu();tab=a;renderHome();$('#home').scrollTop=0;return} // строка готовности — сразу туда, где решается
   if(t.id==='go')return roadEnter('camp');
   if(t.id==='front'){roadEnter('war');return warMenu()} // «На фронт»: сразу к Распорядителю войны
   if(d.road)return roadBack();

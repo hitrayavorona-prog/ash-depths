@@ -418,6 +418,27 @@ body.camp #coinP{display:flex;align-items:center;gap:8px;padding:5px 14px 5px 9p
 .goal{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 -16px 12px;padding:9px 16px;background:#141012;border-bottom:1px solid #2a2024;font:700 15px 'Alegreya Sans','Noto Sans Thai',sans-serif;color:#efe4cf;white-space:nowrap}
 .goal .gb{color:#ff7a5c}
 @media(max-width:350px){.goal{font-size:13.5px;gap:6px}}
+/* блок готовности */
+.ready{display:flex;flex-direction:column;gap:7px;margin-bottom:14px}
+.rrow{display:flex;align-items:center;gap:10px;padding:6px 8px 6px 6px;background:#141012;border:2px solid #7a2a22;box-shadow:inset 0 0 0 1px #2a1414}
+.rrow.ro{border-color:#a8843a;box-shadow:inset 0 0 0 1px #2a2010}
+.rdi{width:36px;height:36px;flex:none;image-rendering:pixelated}
+.rrow>div{flex:1;min-width:0;display:flex;flex-direction:column}
+.rrow b{font:800 16px Cinzel,'Noto Serif Thai',Georgia,serif;color:#ff8a70;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rrow.ro b{color:#f3d27a}
+.rrow small{font:500 13px 'Alegreya Sans','Noto Sans Thai',sans-serif;color:#a89c94;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rrow button{flex:none;min-height:44px;min-width:92px;padding:0 12px;border-radius:0;background:#8a1c18;border:2px solid #1a0707;box-shadow:inset 0 0 0 1px #c44a3a;color:#fff;font:800 15px Cinzel,'Noto Serif Thai',Georgia,serif}
+.rrow.ro button{background:#6e5418;box-shadow:inset 0 0 0 1px #c9a25a}
+.rmore{align-self:flex-end;min-height:32px;padding:0 8px;background:none;border:0;color:#c9a25a;font:700 14px 'Alegreya Sans',sans-serif}
+.rok{display:flex;align-items:center;gap:14px;padding:10px 12px;background:#101611;border:2px solid #3c8a4a;box-shadow:inset 0 0 0 1px #16301a;color:#efe4cf;font:700 16px 'Alegreya Sans',sans-serif;flex-wrap:wrap}
+.rok b{flex:1 0 100%;font:800 18px Cinzel,'Noto Serif Thai',Georgia,serif;color:#7fd08a}
+.rok span{display:flex;align-items:center;gap:5px}.rok .i{width:20px;height:20px}
+.rord{display:grid;grid-template-columns:1fr auto;gap:3px 10px;padding:9px 12px;background:#141012;border:2px solid #3a2e22}
+.rord small{grid-column:1/-1;font:700 12px 'Alegreya Sans',sans-serif;color:#c9a25a;letter-spacing:.02em}
+.rord b{grid-column:1/-1;font:700 15px 'Alegreya Sans','Noto Sans Thai',sans-serif;color:#efe4cf}
+.rord i{position:relative;height:10px;background:#1b1622;border:1px solid #3a2e40;align-self:center}
+.rord u{position:absolute;left:0;top:0;bottom:0;background:#c9a25a}
+.rord em{font:700 13px 'Alegreya Sans',sans-serif;font-style:normal;color:#efe4cf}
 </style>
 </head>
 <body>
@@ -628,6 +649,7 @@ Object.assign(TH_DICT,{"Аванпост Ордена: {0}, рубеж {1}.":"�
 Object.assign(TH_DICT,{"Лагерь у костра":"ค่ายข้างกองไฟ"});
 Object.assign(TH_DICT,{"Уровень {0}":"เลเวล {0}","отдых":"พักผ่อน"});
 Object.assign(TH_DICT,{"{0} · {1}-й рубеж":"{0} · แนว {1}","{0} · первый спуск":"{0} · ลงครั้งแรก","Страж ждёт на {0}-м":"ผู้พิทักษ์รอที่แนว {0}"});
+Object.assign(TH_DICT,{"Оружие треснуло":"อาวุธร้าว","Щит треснул":"โล่ร้าว","Шлем треснул":"หมวกร้าว","Доспех треснул":"เกราะร้าว","Обувь треснула":"รองเท้าร้าว","{0} из {1} — спуск закрыт":"{0} จาก {1} — ลงไม่ได้","Треснуло вещей: {0}":"ของร้าว: {0}","характеристики −30%":"ค่าสถานะ −30%","Ремонт":"ซ่อม","Нет пайков":"ไม่มีเสบียง","без еды −{0}% здоровья":"ไม่มีอาหาร พลังชีวิต −{0}%","Купить":"ซื้อ","Нет зелий":"ไม่มียา","лечиться в бою нечем":"ไม่มีอะไรรักษาระหว่างสู้","Мало стрел":"ลูกธนูเหลือน้อย","{0} из {1}":"{0} จาก {1}","Можно улучшить: {0}":"เสริมพลังได้: {0}","хватает монет и материалов":"เหรียญและวัตถุดิบพอแล้ว","Доступен талант":"มีพรสวรรค์ให้เลือก","Очки характеристик: {0}":"แต้มค่าสถานะ: {0}","герой станет сильнее":"ฮีโร่จะแกร่งขึ้น","На складе вещь лучше надетой":"ในคลังมีของดีกว่าที่สวมอยู่","надень перед вылазкой":"สวมก่อนออกสำรวจ","Готов к вылазке":"พร้อมออกสำรวจ","Заказ · Распорядитель войны":"คำสั่ง · ผู้บัญชาการศึก","ещё {0}":"อีก {0}"});
 const Lx=s=>LANG==='th'&&typeof s==='string'&&TH_DICT[s]!=null?TH_DICT[s]:s;
 function Lt(q,...v){if(LANG==='th'){const k=q.map((s,i)=>i?'{'+(i-1)+'}'+s:s).join('');const r=TH_DICT[k];if(r!=null)return r.replace(/\{(\d+)\}/g,(m,i)=>v[+i])}let o=q[0];for(let i=0;i<v.length;i++)o+=v[i]+q[i+1];return o}
 </script>
@@ -1863,7 +1885,7 @@ function die(){
   fui();hud();
 }
 function showRaid(){$('#home').hidden=true;$('#view').hidden=false;$('#raidBar').hidden=false;resize()}
-function showHome(){tab='hub';$('#home').hidden=false;$('#view').hidden=true;$('#raidBar').hidden=true;renderHome();hud();drawCamp()}
+function showHome(){tab='hub';rdMore=false;$('#home').hidden=false;$('#view').hidden=true;$('#raidBar').hidden=true;renderHome();hud();drawCamp()}
 const SHOP=[['arrows',Lx('Стрелы ×10'),Lx('для лука; в колчане 80 стрел, лишние ждут дома'),6],['potion',Lx('Зелье лечения'),Lx('лечит 40% здоровья'),20],['food',Lx('Паёк еды'),Lx('нужен для сытой вылазки'),12],['oil',Lx('Фляга масла'),Lx('+20 к факелу, берётся до 2 на вылазку'),10],['picks',Lx('Отмычка'),Lx('для запертых сундуков, берётся до 5 на вылазку'),8],['ps',Lx('Зелье стремительности'),Lx('30 с: шаг в 1,5 раза быстрее, побег +15%. До 2 на вылазку'),30],['pm',Lx('Зелье ярости'),Lx('45 с: удары на 35% сильнее. До 2 на вылазку'),35]];
 // цена припасов растёт с рекордом: × (множитель рекордного рубежа ÷ множитель 1-го); стрелы — «корнем» (GFR), чтобы лук не застревал
 // еда — главная трата поздней игры (Врата): её не удешевлять (decisions.md)
@@ -1882,6 +1904,8 @@ let tab='hub';
 const LOCS=[['shop',Lx('Торговец'),Lx('припасы и скупка')],['gear',Lx('Арсенал'),Lx('вещи и склад')],['smith',Lx('Кузница'),Lx('разбор и улучшение')],['arena',Lx('Арена'),Lx('характеристики и приёмы')],['build',Lx('Постройки'),Lx('улучшай убежище')],['trophy',Lx('Зал трофеев'),Lx('головы и бестиарий')],['log',Lx('Летопись'),Lx('твои вылазки')]];
 const PXIP={f:'#ffd04a',o:'#ff8a2a',O:'#c84a18',k:'#120d10',g:'#9a96a2',G:'#5e5a66',d:'#34303a',p:'#4a2596',P:'#8a5ce8',W:'#efe4ff',y:'#f2c444',Y:'#a87420',b:'#b47c42',B:'#74491f',n:'#3e2410',s:'#d4d8e0',S:'#858b97',t:'#4a4e58',r:'#c4402c',R:'#7a2216',c:'#eee2c8',C:'#a99b7f',e:'#e03030',w:'#ece2c8',x:'#a8987a',l:'#4a3a32',u:'#5aa8e8'};
 const PXI={
+food:['................','................','................','.....kkkkkk.....','...kkyybbbbkk...','..kyybbbbbbbBk..','.kybbbybbybbbBk.','.kybbbbbbbbbbBk.','.kbbybbbbybbbBk.','.kbbbbbbbbbbBBk.','.kBbbbbbbbbBBBk.','..kBBBBBBBBBBk..','...kkkkkkkkkk...','................','................','................'],
+potion:['................','......kkkk......','......kcck......','......kssk......','......kssk......','.....kssssk.....','....ksseeesk....','...kseeeeeesk...','...keeWeeeeRk...','...keWeeeeeRk...','...keeeeeeeRk...','...kReeeeeRRk...','....kRRRRRRk....','.....kkkkkk.....','................','................'],
 go:['................','....kkkkkkkk....','...kggggggggk...','..kggkkkkkkggk..','..kgkppPPppkgk..','..kgkpPWWPpkgk..','..kgkpPWWPpkgk..','..kGkppPWPpkGk..','..kgkpppPppkgk..','..kGkppppppkGk..','..kgkppppppkgk..','..kGkppppppkGk..','.kkgkkkkkkkkgkk.','.kddddddddddddk.','.kkkkkkkkkkkkkk.','................'],
 gear:['................', '..kkkk....kkkk..', '.kssSSk..kSggGk.', '.kssssykkyggggk.', '..kksssyyggggkk.', '...ksssSSgggk...', '...ksssSSgggk...', '...kssSSSSggk...', '...ksssSSgggk...', '...kSssSSggGk...', '...kSSsSSgGGk...', '....kSSSSGGk....', '...kyyyyyyyyk...', '...kYYYyyYYYk...', '....kkkkkkkk....', '................'],
 shop:['................','......kkkk......','.....kbBBbk.....','......kyyk......','.....kbbbbk.....','....kbbbbbBk....','...kbbbyybbBk...','..kbbbyyyybbBk..','..kbbbbyybbbBk..','..kbbbbbbbbBBk..','..kBbbbbbbBBBk..','...kBBBBBBBBk...','.kyk.kkkkkk.kyk.','kyYyk......kyYyk','.kyk........kyk.','................'],
@@ -2081,6 +2105,29 @@ function troIcon(cv,id,lg,small){const c=cv.getContext('2d');c.setTransform(1,0,
   if(id==='?'){c.save();c.filter='brightness(0) opacity(.5)';c.translate(10,8);c.scale(.8,.8);ART.skel(c);c.restore();c.fillStyle='#9a948c';c.font='800 30px Cinzel,serif';c.textAlign='center';c.fillText('?',50,62);return}
   if(!ART[id])return;c.save();if(!small){c.beginPath();c.rect(0,0,100,72);c.clip();c.translate(50,46);c.scale(1.25,1.25);c.translate(-50,-40)}else{c.translate(6,4);c.scale(.88,.88)}ART[id](c);c.restore();
   if(!small&&lg){c.fillStyle='#ffd36a';c.beginPath();c.moveTo(38,18);c.lineTo(38,8);c.lineTo(44,13);c.lineTo(50,4);c.lineTo(56,13);c.lineTo(62,8);c.lineTo(62,18);c.closePath();c.fill();c.strokeStyle='#7a5410';c.lineWidth=1.2;c.stroke()}}
+// блок готовности (главный экран): сначала проблемы (красные), потом возможности (золотые) — до 3 строк, у каждой кнопка прямо туда, где это решается.
+// Проблем и возможностей нет — «Готов к вылазке» с припасами и заказом, который ближе всего к выполнению
+const CRKN={weapon:Lx('Оружие треснуло'),shield:Lx('Щит треснул'),helmet:Lx('Шлем треснул'),armor:Lx('Доспех треснул'),boots:Lx('Обувь треснула')};
+let rdMore=false;
+function readyRows(){const o=S.home,h=H_(),R=[],bow=wKind()==='bow';
+  if(o.stash.length>stashCap())R.push(['p','gear',Lx('Склад переполнен'),Lt`${o.stash.length} из ${stashCap()} — спуск закрыт`,Lx('Арсенал'),'gear']);
+  const ck=SLOTS.filter(([k])=>h[k]&&h[k].crk).map(([k])=>k);
+  if(ck.length)R.push(['p','smith',ck.length>1?Lt`Треснуло вещей: ${ck.length}`:CRKN[ck[0]],Lx('характеристики −30%'),Lx('Ремонт'),'smith']);
+  if(o.food<1)R.push(['p','food',Lx('Нет пайков'),Lt`без еды −${Math.round(hngK()*100)}% здоровья`,Lx('Купить'),'quarter']);
+  if(o.potions<1)R.push(['p','potion',Lx('Нет зелий'),Lx('лечиться в бою нечем'),Lx('Купить'),'shop']);
+  if(bow&&(o.arrows||0)<QUIVER*.3)R.push(['p','shop',Lx('Мало стрел'),Lt`${o.arrows||0} из ${QUIVER}`,Lx('Купить'),'shop']);
+  (o.orders||[]).forEach((q,i)=>{if(q.done)R.push(['o','log',Lx('Заказ выполнен'),ordRw(q),Lx('Забрать'),'claim:'+i])});
+  const up=SLOTS.map(([k])=>h[k]).find(it=>it&&!it.crk&&(it.up||0)<upCap(it)&&(it.up||0)+1<=UPOPEN&&upCost(it)&&canPay(upCost(it)));
+  if(up)R.push(['o','smith',Lt`Можно улучшить: ${up.name}`,Lx('хватает монет и материалов'),Lx('Кузница'),'smith']);
+  if(h.pts||h.perkPts)R.push(['o','arena',h.perkPts?Lx('Доступен талант'):Lt`Очки характеристик: ${h.pts}`,Lx('герой станет сильнее'),Lx('Арена'),'arena']);
+  if(o.stash.some(it=>better(it,h[slotOf(it.type)])))R.push(['o','gear',Lx('На складе вещь лучше надетой'),Lx('надень перед вылазкой'),Lx('Арсенал'),'gear']);
+  return R}
+function readyBlock(){const o=S.home,h=H_(),R=readyRows(),n=rdMore?R.length:3,ico=k=>`<canvas class="rdi" width="64" height="64" data-loc="${k}"></canvas>`;
+  if(!R.length){const bow=wKind()==='bow',L=(o.orders||[]).filter(q=>!q.done).map(q=>[q,Math.min(q.need,ordSum(q))/q.need]).sort((a,b)=>b[1]-a[1]),q=L.length&&L[0][0];
+    return`<div class="ready"><div class="rok"><b>✓ ${Lx('Готов к вылазке')}</b><span>${I('food')}${o.food}</span><span>${I('potion')}${o.potions}</span><span>${I('key')}${o.picks||0}</span>${bow?`<span>${I('target')}${o.arrows||0}</span>`:''}</div>`
+      +(q?`<div class="rord"><small>${Lx('Заказ · Распорядитель войны')}</small><b>${ordTxt(q)}</b><i><u style="width:${(L[0][1]*100).toFixed(0)}%"></u></i><em>${Math.min(q.need,ordSum(q))} / ${q.need}</em></div>`:'')+`</div>`}
+  return`<div class="ready">`+R.slice(0,n).map(([t,ic,ti,sub,bt,act])=>`<div class="rrow ${t==='p'?'rp':'ro'}">${ico(ic)}<div><b>${ti}</b><small>${sub}</small></div><button data-rd="${act}">${bt}</button></div>`).join('')
+    +(R.length>3&&!rdMore?`<button class="rmore" data-rdmore="1">${Lt`ещё ${R.length-3}`} ›</button>`:'')+`</div>`}
 // строка цели: фронт, где был последним (у старых сохранений — самый глубокий), его рекорд и ближайший неотбитый аванпост со Стражем
 function goalLine(){const o=S.home,bd=o.bd||{},f=o.lastF&&BIOMES[o.lastF]?o.lastF:ORDER.reduce((a,b)=>(bd[b]||0)>(bd[a]||0)?b:a,ORDER[0]),B0=BIOMES[f],r=bd[f]||0,g=gatesOf(f),next=(g.length?g[g.length-1]-1:0)+5;
   return`<div class="goal"><span>${r?Lt`${B0.short} · ${r}-й рубеж`:Lt`${B0.short} · первый спуск`}</span><span class="gb">${Lt`Страж ждёт на ${next}-м`} ☠</span></div>`}
@@ -2107,6 +2154,7 @@ function renderHome(){
       +`<button class="lvp${lvUp?' lvup':''}" data-hero="1" aria-label="${Lx('Герой')}"><span class="lvs">${h.lvl}</span><span class="lvt"><b>${Lt`Уровень ${h.lvl}`}</b><i><u style="width:${Math.min(100,h.xp/nx*100).toFixed(1)}%"></u><em>${h.xp} / ${nx}</em></i></span></button>`
       +(o.fireTip?'':`<span class="ftip">${Lx('отдых')}</span>`)+`</div>`
       +goalLine()
+      +readyBlock()
       +(o.debt?`<p class="debt">${Lt`Должник Ордена: ${o.debt} золота.`} <i>${[Lx('«Опять ты? Записываю в книгу…»'),Lx('«Паёк не растёт на деревьях, должник.»'),Lx('«Вернёшь с добычи. Орден всё помнит.»')][o.raids%3]}</i></p>`:'')
       +`<div class="gorow"><button id="go" class="gobig"><canvas width="64" height="64" data-loc="go"></canvas><span>${Lx('В путь')}</span></button><button id="front" class="gofr">${I('sword')}<span>${Lx('На фронт')}</span>${(n=>n?`<i class="bdg">${n}</i>`:'')(ordTick().filter(q=>q.done).length)}</button></div>`
       +`<div class="tiles">`+[['gear',LN.gear],['shop',LN.shop],['smith',LN.smith],['build',LN.build],['arena',LN.arena],['trophy',Lx('Трофеи')],['log',LN.log],['rest',Lx('Отдых')]].map(([k,n])=>tile(k,n)).join('')+`</div>`
@@ -2167,6 +2215,8 @@ $('#home').addEventListener('click',e=>{
     if(hh&&Math.abs(x-hh[0])<34&&y>hh[1]-10&&y<f[1]+16)return sheet();return}
   const icn=e.target.closest('canvas[data-ic]');if(icn&&S)return itemCard(icn.dataset.ic);
   const t=e.target.closest('button');if(!t||!S)return;const o=S.home,h=H_(),d=t.dataset;
+  if(d.rdmore){rdMore=true;renderHome();return}
+  if(d.rd){const a=d.rd;if(a.startsWith('claim:')){ordClaim(+a.slice(6));renderHome();hud();return}if(a==='quarter')return quarterMenu();tab=a;renderHome();$('#home').scrollTop=0;return} // строка готовности — сразу туда, где решается
   if(t.id==='go')return roadEnter('camp');
   if(t.id==='front'){roadEnter('war');return warMenu()} // «На фронт»: сразу к Распорядителю войны
   if(d.road)return roadBack();
