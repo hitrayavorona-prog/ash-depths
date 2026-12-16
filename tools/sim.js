@@ -252,7 +252,7 @@ const BOT=([RAIDS,POL,WPN])=>{const GATES=!/nog/.test(POL);const TL=process_env_
    // сила героя перед вылазкой (разбор кривой трудности): уровень, главный навык, оружие, броня, здоровье, владение, рекорд
    st.pw={lvl:h.lvl,st:stA(pStat()),wA:wAtk(),pw:power(),hp:maxHp(),arm:armorPts(),gHp:gsum('hp'),ml:wKind()?mLvl(wKind()):0,rec:o.best||0,g0:o.gold,rar:SLOTS.map(([k])=>h[k]?(h[k].r||0):-1)};
    // ---- вылазка
-   const gl=((o.bg||{}).crypt||[]).filter(g=>GATES);const st0=gl.length?Math.max(...gl):1;if(st0>1&&o.food<gateCost(st0))buy('food',gateCost(st0)-o.food);const pfS=SAVEF&&!farm?((o.pf||{}).crypt||0):0,sf=!farm&&st0>1&&o.food>=gateCost(st0)?st0:pfS>=2?pfS:1; /* SAVEF=1 — начинать с пройденного этажа 1–4 */st.start=sf;
+   const gl=((o.bg||{}).crypt||[]).filter(g=>GATES);let st0=1;for(const g of [...gl].sort((x,y)=>y-x)){const need=Math.max(0,gateCost(g)-o.food);if(o.gold>=need*pr('food')){st0=g;break}} /* как живой игрок: самые глубокие Врата, на которые хватает еды */if(st0>1&&o.food<gateCost(st0))buy('food',gateCost(st0)-o.food);const pfS=SAVEF&&!farm?((o.pf||{}).crypt||0):0,sf=!farm&&st0>1&&o.food>=gateCost(st0)?st0:pfS>=2?pfS:1; /* SAVEF=1 — начинать с пройденного этажа 1–4 */st.start=sf;
    const def0=o.defeats||0;   st.food0=o.food;startRaid(sf);st.potIn=HR().potions;st.potMax=potMax();const s=S;s.dun='crypt';T=0;HR()._cd={};lastPot=-99;let f=sf,dead=false;
    while(true){rs(r,f+1);enterFloor(f);s.maxF=Math.max(s.maxF||0,f);st.f=f;if(clear()==='dead'){dead=true;break}
      const mh=A.maxHp();if(h.hp<mh*.6&&s.bag.food>0&&!CH().length){s.bag.food--;st.eat++;h.hp=Math.min(mh,h.hp+Math.round(mh*REST_HP))}
