@@ -78,7 +78,7 @@ function setBlock(it){const sf=setOf(it);if(sf===null)return '';const st=SETS[sf
   return Lt`<div class="setb"><div class="seth">Сет «${st.n}» · надето ${c} из 5</div>${st.b.map(([n,,t])=>Lt`<div class="${c>=n?'on':''}">${n} вещи: ${t}</div>`).join('')}</div>`}
 function setsActive(){return Object.keys(SETS).map(Number).map(sf=>[sf,setCnt(sf)]).filter(([,c])=>c>=2).map(([sf,c])=>Lt`<dt>Сет</dt><dd>«${SETS[sf].n}» ${c}/5: ${SETS[sf].b.filter(([n])=>c>=n).map(x=>x[2]).join('; ')}</dd>`).join('')}
 function itemCard(key,back){
-  if(!back&&(key[0]==='s'||key[0]==='h')&&!inRaid()&&S.mode==='home')return homeCard(key); // в лагере — панель снизу со сравнением
+  if(!back&&(key[0]==='s'||key[0]==='h')&&!inRaid())return homeCard(key); // в лагере — панель снизу со сравнением
   const it=itemBy(key);if(!it)return;const h=H_(),worn=key[0]==='h',sl=worn?key.slice(2):slotOf(it.type),cur=worn?null:h[sl],two=!worn&&canOff(it); // two — кинжал: можно в правую или левую руку
   const ST=[[Lx('Урон'),'atk',''],[Lx('Броня'),'arm',''],[Lx('Здоровье'),'hp',''],[Lx('Блок щитом'),'blk','%'],[Lx('Побег'),'flee','%']].filter(r=>it[r[1]]||(cur&&cur[r[1]]));
   const ev=(x,k)=>Math.round((x[k]||0)*crkK(x)); // надломленная вещь: свойства ×0,7 — показываем то, что действует
@@ -136,7 +136,7 @@ function homeCard(key){const it=itemBy(key);if(!it)return;const o=S.home,h=H_(),
   T+=num(Lx('Броня'),'arm')+num(Lx('Здоровье'),'hp')+num(Lx('Блок'),'blk','%')+num(Lx('Побег'),'flee','%');
   if(it.type==='w'&&B&&A.spd!==null){if(SPDW(A.spd)!==SPDW(B.spd))T+=row(Lx('Скорость удара'),SPDW(A.spd),SPDW(B.spd),dir(A.spd,B.spd,false));if(A.rng!==B.rng)T+=row(Lx('Дальность'),A.rng?Lx('дальний'):Lx('ближний'),B.rng?Lx('дальний'):Lx('ближний'),'<i class="cn">≠</i>')}
   T+=num(Lx('Мощь'),'pw');
-  if(worn){const ev=k=>Math.round((it[k]||0)*crkK(it));T=row(Lx('Мощь'),pow(it))+[[Lx('Урон'),'atk','+',''],[Lx('Броня'),'arm','',''],[Lx('Здоровье'),'hp','+',''],[Lx('Блок'),'blk','','%'],[Lx('Побег'),'flee','+','%']].filter(([,k])=>it[k]).map(([n,k,pf,u])=>row(n,pf+ev(k)+u)).join('')}
+  if(worn){const ev=k=>Math.round((it[k]||0)*crkK(it));T=row(Lx('Мощь'),pow(it))+[[Lx('Урон'),'atk','+',''],[Lx('Броня'),'arm','',''],[Lx('Здоровье'),'hp','+',''],[Lx('Блок'),'blk','','%'],[Lx('Побег'),'flee','+','%']].filter(([,k])=>it[k]).map(([n,k,pf,u])=>row(n,it.crk?`<span style="color:#ff7a70">${pf+ev(k)+u}</span> <s style="opacity:.55">${it[k]}${u}</s>`:pf+ev(k)+u)).join('')}
   const dP=B?B.pw-A.pw:0,badge=it.crk?`<span class="bdg2 r">${Lx('надломлено −30%')}</span>`:worn?`<span class="bdg2 n">${Lx('надето')}</span>`:ok2?`<span class="bdg2 n">${Lt`другое оружие · владение ${mLvl(WK[it.v||0])}`}</span>`:!cur?`<span class="bdg2 g">${Lx('▲ место пустое')}</span>`:dP>0?`<span class="bdg2 g">${Lx('▲ сильнее надетого')}</span>`:dP<0?`<span class="bdg2 r">${Lx('▼ слабее надетого')}</span>`:'';
   const sv=salvagePreview(it),svT=MATK.filter(k=>sv[k]).map(k=>`${MATN[k][0].toLowerCase()} ×${sv[k]}`).join(', ');
   const B1=[],B2=[];const close=()=>{const e=$('#isheet');if(e){e.classList.add('out');setTimeout(()=>e.remove(),180)}},act=f=>()=>{f();close()};

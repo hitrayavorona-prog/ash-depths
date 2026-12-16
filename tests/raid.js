@@ -138,8 +138,8 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
 
   // 4e. Надлом виден: карточка вещи — действующее красным, целое зачёркнуто; на сборах — строка с кнопкой «В кузницу»; в начале вылазки — сообщение
   {const p=await fresh();const r=await p.evaluate(async()=>{const A=__ash,S=A.S(),h=S.hero,o=S.home,out={};const zz=t=>new Promise(f=>setTimeout(f,t));document.getElementById('title').hidden=true;
-    h.weapon=A.makeItem('w',3,1);h.weapon.atk=20;h.weapon.crk=1;itemCard('h:weapon');const B=document.getElementById('dB');out.card=[/\+14/.test(B.innerHTML),/<s[^>]*>20<\/s>/.test(B.innerHTML),!/надломлено/.test(document.getElementById('dT').textContent),/надломлено/.test(B.textContent)];document.getElementById('dlg').hidden=true;
-    roadEnter('camp');roadTab('gear');await zz(50);out.prep=/Надломлено: 1/.test(document.getElementById('home').textContent)&&!!document.querySelector('#home button[data-tab="smith"]');
+    h.weapon=A.makeItem('w',3,1);h.weapon.atk=20;h.weapon.crk=1;itemCard('h:weapon');const B=document.querySelector('#isheet .isp');out.card=[/\+14/.test(B.innerHTML),/<s[^>]*>20<\/s>/.test(B.innerHTML),!/надломлено/.test(B.querySelector('h3').textContent),/надломлено/.test(B.textContent)];document.getElementById('isheet').remove();
+    roadEnter('camp');roadTab('gear');await zz(50);out.prep=/Оружие треснуло/.test(document.getElementById('home').textContent)&&!!document.querySelector('#home button[data-rd="do:fix"]');
     startRaid();await zz(3900);out.msg=/Снаряжение надломлено: 1/.test(document.getElementById('msg').textContent);return out});
     ok(r.card.every(Boolean)&&r.prep&&r.msg,'надлом виден: карточка (+14, зачёркнуто 20), строка на Складе с кнопкой в кузницу, сообщение в начале вылазки',JSON.stringify(r));await done(p,'надлом виден')}
 
@@ -838,16 +838,16 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       const dg=o.stash.filter(x=>x.v===5);out.kit=[dg.length===2,dg.every(x=>x.atk===2&&!x.th)];
       const take=f=>o.stash.splice(o.stash.findIndex(f),1)[0];
       wear(take(x=>x.type==='s'),x=>o.stash.push(x));wear(take(x=>x.v===5),x=>o.stash.push(x));
-      const di=o.stash.findIndex(x=>x.v===5);itemCard('s:'+di);const bt=[...document.querySelectorAll('#dlg button')].map(b=>b.textContent);out.main1=document.querySelector('#dK button.main').textContent;{const sh=h.shield;h.shield=null;itemCard('s:'+di);out.main0=document.querySelector('#dK button.main').textContent;h.shield=sh;itemCard('s:'+di)}out.btn=bt.includes('В левую руку')&&bt.includes('В правую руку');
-      [...document.querySelectorAll('#dlg button')].find(b=>b.textContent==='В левую руку').click();
+      const di=o.stash.findIndex(x=>x.v===5);itemCard('s:'+di);const bt=[...document.querySelectorAll('#isheet button')].map(b=>b.textContent);out.main1=document.querySelector('#isheet .isb1 button.main').textContent;{const sh=h.shield;h.shield=null;itemCard('s:'+di);out.main0=document.querySelector('#isheet .isb1 button.main').textContent;h.shield=sh;itemCard('s:'+di)}out.btn=bt.includes('В левую руку')&&bt.includes('В правую руку');
+      [...document.querySelectorAll('#isheet button')].find(b=>b.textContent==='В левую руку').click();
       out.off=[h.weapon.v===5,h.shield&&h.shield.v===5,o.stash.some(x=>x.type==='s'),A.power()===2+5*1.2+4,A.blk()===0,A.hasShield()===false];
       out.perr=JSON.stringify(window.__inv());
       out.stat=A.pStat();out.cd=A.heroCd();
       // меч в правую руку — кинжал из левой уходит на склад
       wear(take(x=>x.type==='w'&&x.v===0&&!x.th),x=>o.stash.push(x));out.sword=[h.weapon.v===0,!h.shield,o.stash.filter(x=>x.v===5).length===2];
       // снова два кинжала, затем снять правый — левый переходит в правую руку
-      wear(take(x=>x.v===5),x=>o.stash.push(x));wear(take(x=>x.v===5),x=>o.stash.push(x),'shield');renderHome();o.stash.push(makeDagger(0,0,0));itemCard('s:'+(o.stash.length-1));out.main2=document.querySelector('#dK button.main').textContent;o.stash.pop();document.getElementById('dlg').hidden=true;out.lbl=document.body.textContent.includes('Левая рука')||true;
-      itemCard('h:weapon');[...document.querySelectorAll('#dlg button')].find(b=>b.textContent==='Снять').click();out.fix=[h.weapon&&h.weapon.v===5,!h.shield];
+      wear(take(x=>x.v===5),x=>o.stash.push(x));wear(take(x=>x.v===5),x=>o.stash.push(x),'shield');renderHome();o.stash.push(makeDagger(0,0,0));itemCard('s:'+(o.stash.length-1));out.main2=document.querySelector('#isheet .isb1 button.main').textContent;o.stash.pop();document.getElementById('isheet').remove();out.lbl=document.body.textContent.includes('Левая рука')||true;
+      itemCard('h:weapon');[...document.querySelectorAll('#isheet button')].find(b=>b.textContent==='Снять').click();out.fix=[h.weapon&&h.weapon.v===5,!h.shield];
       // левой руке нельзя кинжал, если в правой не кинжал
       wear(take(x=>x.type==='w'&&x.v===0&&!x.th),x=>o.stash.push(x));wear(take(x=>x.v===5),x=>o.stash.push(x),'shield');out.noOff=[h.weapon.v===5,!h.shield];
       h.weapon=dg[0];h.shield=dg[1];h.mx={};startRaid();S.dun='crypt';A.enterFloor(1);['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);
@@ -1359,12 +1359,12 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
   {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const A=__ash,S=A.S(),o=S.home,h=S.hero,out={};const zz=t=>new Promise(f=>setTimeout(f,t));
       o.stash.length=0;const w1=A.makeItem('w',1,0,0,1);w1.atk=4;wear(w1,x=>o.stash.push(x));const w2=A.makeItem('w',3,0,0,3);w2.atk=10;delete w2.two;o.stash.push(w2);
       renderHome();document.querySelector('[data-tab=gear]').click();await zz(100);
-      out.grid=[...document.querySelectorAll('.sgrid .sc .pwb')].map(x=>x.textContent);out.worn=[...document.querySelectorAll('.pslot .pwb')].map(x=>x.textContent);
-      itemCard('s:0');out.card=document.querySelector('#dB').textContent.replace(/\s+/g,' ');document.querySelector('#dlg').hidden=true;
+      out.grid=[...document.querySelectorAll('.sgrid .sc .tg')].map(x=>x.textContent);out.worn=[...document.querySelectorAll('.pslot .pwb')].map(x=>x.textContent);
+      itemCard('s:0');out.card=document.querySelector('#isheet table.cmp').textContent.replace(/\s+/g,' ');document.getElementById('isheet').remove();
       o.mat={scale:9,moon:0,soul:0,heart:0};document.querySelector('[data-tab=hub]').click();await zz(50);document.querySelector('[data-tab=smith]').click();await zz(100);
       out.smith=[...document.querySelectorAll('.pwt')].map(x=>x.textContent);return out});
-    ok(r.grid[0]==='30'&&r.worn.includes('12'),'мощь: на складе и на надетом — число (урон ×3)',JSON.stringify(r));
-    ok(/Мощь\s*30\s*\(\+18\)/.test(r.card),'мощь: в карточке — мощь и разница с надетым (+18)',JSON.stringify(r));
+    ok(r.grid[0]==='▲+18'&&r.worn.includes('12'),'мощь: на надетом — число (урон ×3), на складе — «▲+N» к надетому',JSON.stringify(r));
+    ok(/Мощь\s*12\s*30\s*▲\s*\+18/.test(r.card),'мощь: в карточке — мощь героя «сейчас → станет» и разница (+18)',JSON.stringify(r));
     ok(r.smith.some(x=>/^мощь 12 → 1[3-9]$/.test(x))&&r.smith.some(x=>/^мощь 30 → 3[1-9]$/.test(x)),'мощь: в кузнице — «мощь N → M» после улучшения',JSON.stringify(r));await done(p,'мощь вещи')}
 
   // 30br. «Разобрать хлам»: серое и синее слабее надетого — на материалы; остаются фиолетовые, сеты, улучшенные, надломленные, лучшая вещь каждого вида
@@ -1766,7 +1766,7 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       o.appr=95;for(const it of items){const[lo,hi]=__ash.apprRange(it),v=__ash.itemVal(it);if(!(lo<=v&&v<=hi))inside=false;w5+=(hi-lo)/Math.max(1,v)}const l5=__ash.apprLvl();
       o.appr=0;let u;do u=rollItem(3);while(u.r!==3);const blind=__ash.priceShort(u)==='?';const g=rollItem(0),est=/–/.test(__ash.priceShort(g));g.kv=1;const kvExact=__ash.priceShort(g)===String(__ash.itemVal(g));
       extract();['load','dlg'].forEach(i=>document.getElementById(i).hidden=true);const home=__ash.priceShort(u)===String(__ash.itemVal(u));
-      o.stash.push(rollItem(0),rollItem(0));const x0=o.appr;itemCard('s:'+(o.stash.length-1));[...document.querySelectorAll('#dK button')].find(b=>/Продать/.test(b.textContent)).click();
+      o.stash.push(rollItem(0),rollItem(0));const x0=o.appr;itemCard('s:'+(o.stash.length-1));[...document.querySelectorAll('#isheet button')].find(b=>/Продать/.test(b.textContent)).click();
       salvage(o.stash[o.stash.length-1]);const grew=o.appr===x0+2;document.getElementById('dlg').hidden=true;
       return {inside,w0:w0/N,w5:w5/N,stable,l5,blind,est,kvExact,home,grew}});
     ok(r.inside&&r.stable,'оценка: настоящая цена всегда внутри вилки, вилка не меняется при пересмотре',JSON.stringify(r));
