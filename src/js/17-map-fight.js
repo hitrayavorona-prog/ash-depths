@@ -223,6 +223,6 @@ function mfAuto(now){if(window.__noAuto)return; /* выключатель тол
   if(n<0)return;if(mfHit(S.obj[n],false)&&!S.home.autoTip){S.home.autoTip=1;say(Lx('Стоишь — герой бьёт сам. Жми «Удар» в такт золотой вспышке — бьёшь сильнее.'))}}
 function mfHold(now){if(!atkHold||now<mfNext||mfBuf||tkQ)return;if(atkB.hidden||!inRaid()){atkHold=false;return}
   let n=mfCellM(mfTgt);if(n<0||!mfCan(n)){n=mfNearest(true);if(n>=0)mfTgt=S.obj[n].m}if(n>=0)mfHit(S.obj[n],false)}
-function mfBtn(){const b=$('#mfB');if(b){b.hidden=true;b.textContent=MFN()[MF()]}atkB.hidden=!inRaid()||!MF();if(typeof techUi==='function')techUi()}
+function mfBtn(){const b=$('#mfB');if(b){b.hidden=true;b.textContent=MFN()[MF()]}atkB.hidden=!inRaid()||!MF();if(typeof techUi==='function'&&S.obj)techUi()} /* до спуска (карты ещё нет) — приёмов не считать */
 $('#mfB').onclick=()=>{S.home.mf=MF()?0:1;mfBuf=null;mfCombo=0;save();mfBtn();
   say([Lx('Старый бой: при встрече открывается отдельный экран боя.'),Lx('Бой на карте: нажми на врага — он станет целью, герой подойдёт. Бей кнопкой «Удар», лови ритм: жми, когда кнопка вспыхнет золотом. Долгое нажатие на врага — оценить его.')][MF()])};

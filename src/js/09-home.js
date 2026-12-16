@@ -96,7 +96,7 @@ function troIcon(cv,id,lg,small){const c=cv.getContext('2d');c.setTransform(1,0,
 function renderHome(){
   const o=S.home,h=H_(),B_=$('#homeBody');
   const ic=(it,key)=>`<canvas class="ic${it.crk?' crk':''}" width="88" height="88" data-ic="${key}" style="border-color:${RAR[it.r||0].c}"></canvas>`;
-  const back=t=>Lt`<div class="back"><button data-tab="hub">← Лагерь</button><h2>${t}</h2><span style="color:var(--gold);font-weight:700;white-space:nowrap">${o.gold} зол.</span></div>`;
+  const back=t=>`<div class="back">${onRoad()?`<button data-road="1">${Lx('← Дорога')}</button>`:`<button data-tab="hub">${Lx('← Лагерь')}</button>`}`+Lt`<h2>${t}</h2><span style="color:var(--gold);font-weight:700;white-space:nowrap">${o.gold} зол.</span></div>`;
   const SL=Object.fromEntries(SLOTS.map(x=>[x[0],x]));
   const slotEl=k=>`<div class="pslot" data-slot="${k}">${h[k]?ic(h[k],'h:'+k)+powB(h[k]):`<span class="slot0">${I({weapon:'sword',shield:'shield',helmet:'helm',armor:'armor',boots:'boot'}[k])}</span><small>${k==='shield'&&isDag(h.weapon)?Lx('Левая рука'):SL[k][2]}</small>`}</div>`;
   const doll=()=>`<div class="doll"><div class="dc">${['helmet','armor','boots'].map(k=>slotEl(k)).join('')}</div><div class="dmid"><canvas class="nichecv"></canvas></div><div class="dc">${['weapon','shield'].map(k=>slotEl(k)).join('')}</div></div>`
@@ -116,8 +116,7 @@ function renderHome(){
       +(gsum('blk')?`<p class="hs">${Lt`блок ${gsum('blk')}%`}</p>`:'')+(gsum('flee')?`<p class="hs">${Lt`побег +${gsum('flee')}%`}</p>`:'')
       +`<p class="hs">${Lt`вылазок ${o.saved}/${o.raids}`}</p>`+(o.best?`<p class="hs">${Lt`рекорд: ${o.best}-й этаж`}</p>`:'')+`</div></div>`
       +(o.debt?`<p class="debt">${Lt`Должник Ордена: ${o.debt} золота.`} <i>${[Lx('«Опять ты? Записываю в книгу…»'),Lx('«Паёк не растёт на деревьях, должник.»'),Lx('«Вернёшь с добычи. Орден всё помнит.»')][o.raids%3]}</i></p>`:'')
-      +`<button id="go" class="gobig"><canvas width="64" height="64" data-loc="go"></canvas><span>${Lx('В путь')}<small>${o.food?Lx('−1 еда'):Lx('без еды')}</small></span></button>`
-      +boardHtml()
+      +`<div class="gorow"><button id="go" class="gobig"><canvas width="64" height="64" data-loc="go"></canvas><span>${Lx('В путь')}</span></button><button id="front" class="gofr">${I('sword')}<span>${Lx('На фронт')}</span>${(n=>n?`<i class="bdg">${n}</i>`:'')(ordTick().filter(q=>q.done).length)}</button></div>`
       +`<div class="tiles">`+[['gear',LN.gear],['shop',LN.shop],['smith',LN.smith],['build',LN.build],['arena',LN.arena],['trophy',Lx('Трофеи')],['log',LN.log],['rest',Lx('Отдых')]].map(([k,n])=>tile(k,n)).join('')+`</div>`
       ;
   }else if(tab==='shop'){
@@ -146,15 +145,6 @@ function renderHome(){
     <dl class="sheet" style="margin-top:12px"><dt>Уровень</dt><dd>${h.lvl} (опыт ${h.xp} / ${need(h.lvl)})</dd><dt>Урон</dt><dd>${atkMin()}–${atkMax()}</dd><dt>Крит / уклонение</dt><dd>${Math.round(crit()*100)}% / ${Math.round(dodge()*100)}%</dd><dt>Здоровье</dt><dd>${maxHp()}</dd></dl>
     <h2>Таланты</h2>${h.perkPts?Lt`<button data-perk="1" class="main" style="width:100%;margin-bottom:8px">Выбрать талант (${h.perkPts})</button>`:''}${(h.perks||[]).length?(h.perks||[]).map(id=>{const p=PERKS.find(x=>x[0]===id);return `<div class="row prow"><canvas width="104" height="104" data-pi="${id}"></canvas><div><b>${p[1]}</b><small>${p[2]}</small></div></div>`}).join(''):Lt`<div class="empty">Первый талант — на 3-м уровне, дальше каждые 3 уровня.</div>`}
     ${masteryHtml(h)}`;
-  }else if(tab==='prep'){
-    const ps=([k,t,n,empty])=>`<div class="pslot" data-slot="${k}">${h[k]?ic(h[k],'h:'+k)+powB(h[k]):`<span class="ic slot0">${I({weapon:'sword',shield:'shield',helmet:'helm',armor:'armor',boots:'boot'}[k])}</span>`}<span>${k==='shield'&&isDag(h.weapon)?Lx('Левая рука'):n}</span>${h[k]?`<button class="x" data-unequip="${k}">${Lx('снять')}</button>`:''}</div>`;
-    html=back(Lx('Сборы'))+doll()
-    +noWpnHint()+crkHint()
-    +Lt`<div class="take"><span>С собой:</span><span>еда <b>${o.food?1:0}</b></span><span>зелья <b>${Math.min(potMax(),o.potions)}</b></span><span>отмычки <b>${Math.min(5,o.picks||0)}</b></span><span>масло <b>${Math.min(2,o.oil||0)}</b></span></div>`
-    +`<p class="hint" style="margin:-4px 0 8px">${o.food?Lx('Сытым пойдёшь с полным здоровьем.'):Lx('Еды нет — пойдёшь с половиной здоровья.')} ${Lx('Перетащи вещь со склада на героя. Нажми на вещь, чтобы рассмотреть её.')}</p>`
-    +(o.stash.some(it=>better(it,h[slotOf(it.type)]))?Lx('<button data-auto="1" style="width:100%;margin:0 0 6px">Надеть лучшее со склада</button>'):'')
-    +Lt`<h2 class="ctr">Склад: ${o.stash.length} / ${stashCap()}</h2>`+junkBtn()+sgrid()
-    +`<div id="prepBar"><button class="main" data-depart="1">${Lx('В путь')}${o.food?Lx(' · −1 еда'):''}</button></div>`;
   }else if(tab==='build'){const m=mats();
     html=back(Lx('Постройки'))+Lx('<p class="hint">Каждая постройка улучшает убежище навсегда. Нужны золото и материалы из кузницы.</p>')
     +BLD.map(([k,n,ico,_,eff])=>{const lv=bl(k),c=bldCost(k,lv),can=c&&canPay(c),need=c?[Lt`${c.g} зол.`,...MATK.filter(q=>c.m[q]).map(q=>`<span style="color:${(m[q]||0)>=c.m[q]?MATN[q][1]:'#ff7a70'}">${c.m[q]} ${MATN[q][0].toLowerCase()}</span>`)].join(', '):'';
@@ -182,10 +172,11 @@ $('#home').addEventListener('click',e=>{
   if(dragJust)return;
   const icn=e.target.closest('canvas[data-ic]');if(icn&&S)return itemCard(icn.dataset.ic);
   const t=e.target.closest('button');if(!t||!S)return;const o=S.home,h=H_(),d=t.dataset;
-  if(t.id==='go')return raidMenu();
+  if(t.id==='go')return roadEnter('camp');
+  if(t.id==='front'){roadEnter('war');return warMenu()} // «На фронт»: сразу к Распорядителю войны
+  if(d.road)return roadBack();
   if(d.oclaim!==undefined)return ordClaim(+d.oclaim);
   if(d.sack){if(h.sack||o.gold<SACK_G)return;o.gold-=SACK_G;h.sack={cap:2};save();renderHome();hud();return}
-  if(d.depart)return depart();
   if(d.hero){tab='gear';renderHome();$('#home').scrollTop=0;return}
   if(d.bst)return bestiaryCard(d.bst);
   if(d.lng){if(d.lng!==LANG){try{save();localStorage.setItem('ashdepths_lang',d.lng)}catch(x){}location.reload()}return}
@@ -213,7 +204,7 @@ $('#home').addEventListener('click',e=>{
 let dragJust=0;
 (()=>{let dg=null;const home=$('#home');
   const clr=()=>home.querySelectorAll('.pslot.tgt,.sgrid.drop').forEach(x=>x.classList.remove('tgt','drop'));
-  home.addEventListener('pointerdown',e=>{if((tab!=='prep'&&tab!=='gear')||!S)return;const cv=e.target.closest('canvas[data-ic]');if(!cv)return;const[a,b]=cv.dataset.ic.split(':');if(a!=='s'&&a!=='h')return;
+  home.addEventListener('pointerdown',e=>{if(tab!=='gear'||!S)return;const cv=e.target.closest('canvas[data-ic]');if(!cv)return;const[a,b]=cv.dataset.ic.split(':');if(a!=='s'&&a!=='h')return;
     dg={a,b,x:e.clientX,y:e.clientY,cv,on:0,id:e.pointerId}});
   addEventListener('pointermove',e=>{if(!dg||e.pointerId!==dg.id)return;const dx=e.clientX-dg.x,dy=e.clientY-dg.y;
     if(!dg.on){if(dx*dx+dy*dy<81)return;dg.on=1;const g=dg.g=document.createElement('canvas');g.className='ic dghost';g.width=g.height=88;g.getContext('2d').drawImage(dg.cv,0,0);document.body.appendChild(g);dg.cv.style.opacity=.35;
@@ -304,30 +295,8 @@ function drawLoad(ts,c=$('#lc'),B=window.__B()){
   if(B.id==='swamp'){for(let k=0;k<6;k++){const x=w*(.1+k*.16),y=h*.8-(k%2)*12;g.fillStyle='#e8dcc4';g.fillRect(x-1.5,y,3,10);g.fillStyle=`rgba(${B.glow},.95)`;g.beginPath();g.ellipse(x,y,9,5,0,Math.PI,0);g.fill()}}
   if(B.id==='cave'){for(let k=0;k<5;k++){const x=w*(.12+k*.19),y=h*.78-(k%2)*10;g.fillStyle=`rgba(${B.glow},.9)`;g.beginPath();g.moveTo(x,y-22);g.lineTo(x+7,y);g.lineTo(x-7,y);g.fill()}}
   if(B.id==='title')return;
-  if(LSC&&c.id==='lc')return LSC.k==='road'||LSC.k==='depart'?drawRoad(g,w,h,ts,LSC):drawScene(g,w,h,ts,LSC);
+  if(LSC&&c.id==='lc')return drawScene(g,w,h,ts,LSC);
   const s=Math.min(w,h)*.22;g.drawImage(sprite('hero',0,128),w/2-s/2,h*.84-s,s,s);
-}
-function drawRoad(g,w,h,ts,L){
-  const hz=h*.5,vx=w*.56,cx=x=>x,P=(z)=>{const k=1-z;return{x:vx+(w*.42-vx)*k*k+Math.sin(z*3.2)*w*.05*(1-z),y:hz+(h*.9-hz)*Math.pow(k,1.6),hw:w*.03+w*.24*Math.pow(k,1.6)}};
-  let gr=g.createLinearGradient(0,hz,0,h);gr.addColorStop(0,'#3d5a2a');gr.addColorStop(1,'#1e3014');g.fillStyle=gr;g.fillRect(0,hz,w,h-hz);
-  const pine=(x,y,s,col)=>{g.fillStyle=col;g.fillRect(x-s*.06,y-s*.25,s*.12,s*.25);for(let i=0;i<3;i++){const yy=y-s*(.2+i*.28),ww=s*(.42-i*.1);g.beginPath();g.moveTo(x,yy-s*.38);g.lineTo(x+ww,yy);g.lineTo(x-ww,yy);g.closePath();g.fill()}};
-  let sd=11;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
-  for(let i=0;i<34;i++){const x=rnd()*w;if(Math.abs(x-vx)<w*.06)continue;pine(x,hz+4,h*(.08+rnd()*.06),'#15240f')}
-  const hx=vx+w*.015,hy=hz+2,hs=h*.05;g.fillStyle='#4a3420';g.fillRect(hx-hs*.6,hy-hs*.55,hs*1.2,hs*.55);g.fillStyle='#2a1a10';g.beginPath();g.moveTo(hx-hs*.75,hy-hs*.5);g.lineTo(hx,hy-hs*1.05);g.lineTo(hx+hs*.75,hy-hs*.5);g.fill();g.fillRect(hx+hs*.3,hy-hs*1.05,hs*.15,hs*.35);
-  const wl=.8+Math.sin(ts/300)*.1;g.fillStyle=`rgba(255,200,110,${wl})`;g.fillRect(hx-hs*.35,hy-hs*.38,hs*.22,hs*.18);g.fillRect(hx+hs*.1,hy-hs*.38,hs*.22,hs*.18);
-  const wg=g.createRadialGradient(hx,hy-hs*.3,1,hx,hy-hs*.3,hs*2.2);wg.addColorStop(0,'rgba(255,190,100,.35)');wg.addColorStop(1,'rgba(255,190,100,0)');g.fillStyle=wg;g.fillRect(hx-hs*3,hy-hs*3,hs*6,hs*4);
-  for(let i=0;i<5;i++){const t=((ts/1400+i/5)%1),sx=hx+hs*.37+Math.sin(t*6+i)*hs*.2,sy=hy-hs*1.1-t*hs*1.6;g.fillStyle=`rgba(200,200,200,${.35*(1-t)})`;g.beginPath();g.arc(sx,sy,hs*(.1+t*.2),0,7);g.fill()}
-  g.beginPath();for(let z=0;z<=1.001;z+=.05){const q=P(z);g.lineTo(q.x-q.hw,q.y)}for(let z=1;z>=-.001;z-=.05){const q=P(z);g.lineTo(q.x+q.hw,q.y)}g.lineTo(P(0).x+P(0).hw,h);g.lineTo(P(0).x-P(0).hw,h);g.closePath();
-  gr=g.createLinearGradient(0,hz,0,h);gr.addColorStop(0,'#8a7350');gr.addColorStop(1,'#5a4630');g.fillStyle=gr;g.fill();
-  const side=[];sd=5;for(let i=0;i<12;i++){const z=rnd()*.85,q=P(z),sgn=i%2?1:-1;side.push([z,q.x+sgn*(q.hw+w*(.05+rnd()*.08)*(1-z*.8)),q.y,h*(.07+.28*Math.pow(1-z,1.6))])}
-  side.sort((a,b)=>b[0]-a[0]);
-  const dep=L.k==='depart',per=4200,p=((ts-L.t0)%per)/per,z=dep?Math.max(.1,.97-p*.95):Math.min(.97,p*1.05),q=P(z),s=Math.min(w,h)*(.05+.22*Math.pow(1-z,1.7)),bob=Math.abs(Math.sin(ts/140))*s*.05,al=Math.max(0,Math.min(1,p/.06,(1-p)/.08));
-  const drawHero=()=>{g.save();g.globalAlpha=al;g.translate(q.x-s/2,q.y-s*.9-bob);if(dep){g.drawImage(sprite('hero',0,128),0,0,s,s);g.restore();return}
-    if(L.id&&ART[L.id]){const hs2=s*.36,k=hs2/55;g.save();g.beginPath();g.ellipse(s*.12,s*.66,hs2*.5,hs2*.48,0,0,7);g.clip();g.translate(s*.12,s*.66-hs2*.48);g.scale(k,k);g.translate(-50,-6);ART[L.id](g);g.restore()}
-    g.drawImage(sprite('heroB',0,128),0,0,s,s);
-    g.fillStyle=grad(g,0,s*.38,0,s*.72,'#9a7448','#5a3e22');g.beginPath();g.ellipse(s*.5,s*.5,s*.135,s*.15,0,0,7);g.fill();g.strokeStyle='#3a2612';g.lineWidth=Math.max(1,s*.02);g.stroke();g.strokeStyle='#6b4a2e';g.beginPath();g.moveTo(s*.4,s*.4);g.lineTo(s*.6,s*.4);g.stroke();g.restore()};
-  let drawn=false;for(const t of side){if(!drawn&&t[0]<z){drawHero();drawn=true}pine(t[1],t[2],t[3],t[0]>.5?'#1b2e12':'#10200a')}if(!drawn)drawHero();
-  const fog=g.createLinearGradient(0,hz-h*.05,0,hz+h*.08);fog.addColorStop(0,'rgba(200,190,170,0)');fog.addColorStop(.5,'rgba(200,190,170,.12)');fog.addColorStop(1,'rgba(200,190,170,0)');g.fillStyle=fog;g.fillRect(0,hz-h*.05,w,h*.13);
 }
 function heroProps(g,s,v,ts){
     if(v===0||v===2){g.save();g.translate(s*.8,s*.62);g.rotate(v===0?-.35:2.5);g.fillStyle=grad(g,-s*.02,0,s*.02,0,'#f4f6fa','#8a909a');g.fillRect(-s*.022,-s*.5,s*.044,s*.46);g.beginPath();g.moveTo(-s*.022,-s*.5);g.lineTo(0,-s*.56);g.lineTo(s*.022,-s*.5);g.fill();g.fillStyle='#d1a54c';g.fillRect(-s*.07,-s*.05,s*.14,s*.035);g.fillStyle='#4a3222';g.fillRect(-s*.018,-s*.015,s*.036,s*.09);g.restore()}

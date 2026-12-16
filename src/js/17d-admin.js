@@ -34,7 +34,6 @@ function admChests(){let c=0;for(const[dx,dy]of[[-4,-3],[-4,3],[4,-3],[4,3],[-3,
 // Страж и круг пепла (тест арены и рывка): перенос к кругу или в круг, сброс круга.
 // Этаж — из поля «этаж», округлённый вверх до кратного 5 (там стоит Страж). Если Страж уже жив на этом этаже — без перехода.
 function admGo(d,f){if(!inRaid()){$('#dlg').hidden=true;startRaid()}
-  if(S.surf){let n=S.obj.findIndex(q=>q&&q.k==='den'&&q.b===d);if(n<0)n=S.obj.findIndex(q=>q&&q.k==='den');if(n<0)return;S.obj[n].b=d;S.obj[n].sealed=0;return enterDen(n,f)}
   S.dun=d;S.chasers=[];S.ret=[];enterFloor(f,f>1);save();hud();loading(Lt`${BIOMES[d].name} · этаж ${f}`,{k:'down'})}
 // круг открыт, Страж на посту с полным здоровьем, ничего не помнит
 function admArReset(){const b=arBoss();if(!b)return false;const m=b.o.m;S.arena=0;S.arOk=0;m.hp=m.max;delete m.ch;m.agg=0;m.spotted=0;m.at=0;m.wu=0;m.stunT=m.slowT=m.pinT=0;
@@ -117,7 +116,7 @@ admEl.addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if
   if(a==='boss10'){const b=arBoss();if(b)b.o.m.hp=Math.max(1,Math.round(b.o.m.max*.1));return done(Lx('У Стража 10% здоровья.'))}
   if(a==='gym'){admEl.hidden=true;const go=()=>{if(!inRaid()||S.surf)return;['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);admGymRoom();admMsg('');say(Lx('Тренировочная комната: манекены стоят и не бьют, в углах — два запертых сундука (простой и мастерский замок), отмычек 5. Оружие и манекены — в админ-панели; сундуки заново — снова «Тренировочная комната».'))};
     if(!inRaid()){$('#dlg').hidden=true;quickDun();return setTimeout(go,60)}
-    if(S.surf){const n=S.obj.findIndex(q=>q&&q.k==='den');if(n<0)return;S.obj[n].sealed=0;enterDen(n,1);return setTimeout(go,60)}return go()}
+    return go()}
   if(a==='arm'){admArm(b.dataset.k);return done(Lx('Оружие в руках: ')+(H_().weapon?H_().weapon.name:''))}
   if(a==='dummies'){admDummies();return done(Lx('Манекены поставлены.'))}
   if(a==='pace'){paceK=b.dataset.k;try{localStorage.setItem('ashdepths_pace',paceK)}catch(x){}return done(Lx('Темп боя переключён.'))}

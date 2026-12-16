@@ -56,31 +56,32 @@ setInterval(()=>{if(!S||!inRaid()||!S.t)return;bfUi();if(S.pcdT&&Date.now()<S.pc
 function trapFrame(X,Y,n,ts){const pl=RM?.7:.6+.3*Math.sin(ts/260+n),lw=Math.max(2,Math.round(CS/20));ctx.strokeStyle=`rgba(255,70,50,${pl})`;ctx.lineWidth=lw;ctx.strokeRect(X+lw,Y+lw,CS-lw*2,CS-lw*2)}
 function frame(ts){
   const dt=Math.min(.05,(ts-last)/1000||0);last=ts;
-  if(!inRaid()&&S)drawCamp(ts);
-  if(inRaid()&&view.clientWidth){
+  if(!onMap()&&S)drawCamp(ts);
+  if(onMap()&&S.t&&view.clientWidth){
     const w=view.clientWidth,h=view.clientHeight;
     if(!(performance.now()<mfStop)){moveHero(dt);chaseMove(dt);retMove(dt);mapFightTick();if(!busy())susTick(performance.now())}trTick(dt);fxBar();chgTick();if(admNoCdOn&&inRaid()){H_().chg=maxChg();if((S.arrows||0)<20)S.arrows=20}if(admGodOn&&inRaid()&&H_().hp<maxHp())H_().hp=maxHp();ax=S.hx-.5;ay=S.hy-.5;
     let tx=(ax+.5)*CS-w/2,ty=(ay+.5)*CS-h/2;
+    if(onRoad()){const RWp=W*CS,RHp=H*CS;tx=RWp>w?Math.max(0,Math.min(RWp-w,tx)):(RWp-w)/2;ty=RHp>h?Math.max(0,Math.min(RHp-h,ty)):(RHp-h)/2} // дорога короткая: камера не уходит за её край
     const mw=W*CS,mh=H*CS;
     // камера всегда держит героя в центре (как в долине); за краем карты — темнота
 
     const kc=snap?1:Math.min(1,dt*8);camX+=(tx-camX)*kc;camY+=(ty-camY)*kc;snap=false;
     ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle=`rgb(${B.vr})`;ctx.fillRect(0,0,w,h);
     const x0=Math.max(0,Math.floor(camX/CS)),y0=Math.max(0,Math.floor(camY/CS)),x1=Math.min(W-1,Math.ceil((camX+w)/CS)),y1=Math.min(H-1,Math.ceil((camY+h)/CS));
-    const sj=FXs*CS*.14,ox=Math.round(-camX+(Math.random()-.5)*sj),oy=Math.round(-camY+(Math.random()-.5)*sj),glows=[],far=[],stairs=[],outs=[],beac=[],glimpse=[],trapsL=[],rlab=[];
+    const sj=FXs*CS*.14,ox=Math.round(-camX+(Math.random()-.5)*sj),oy=Math.round(-camY+(Math.random()-.5)*sj),glows=[],far=[],stairs=[],outs=[],glimpse=[],trapsL=[],rlab=[];
     for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){
-      const n=y*W+x,sv=S.seen[n],ob=S.obj[n];if(ob&&ob.k==='brazier'&&!ob.used)far.push([ox+x*CS,oy+y*CS]);if(x===S.ex&&y===S.ey)stairs.push([ox+x*CS,oy+y*CS,sv]);if(x===S.ox&&y===S.oy)outs.push([ox+x*CS,oy+y*CS,sv]);if(ob&&(ob.k==='den'&&!ob.sealed||ob.k==='way'))beac.push([ox+x*CS,oy+y*CS,sv,ob]);if(!sv)continue;
+      const n=y*W+x,sv=S.seen[n],ob=S.obj[n];if(ob&&ob.k==='brazier'&&!ob.used)far.push([ox+x*CS,oy+y*CS]);if(x===S.ex&&y===S.ey)stairs.push([ox+x*CS,oy+y*CS,sv]);if(x===S.ox&&y===S.oy)outs.push([ox+x*CS,oy+y*CS,sv]);if(!sv)continue;
       const X=ox+x*CS,Y=oy+y*CS,hh=(((x*7349)^(y*1931))*2654435761)>>>0;
       if(S.t[n]){const fl=q=>q>=0&&q<W*H&&!S.t[q],mk=(y<H-1&&fl(n+W)?1:0)|(y>0&&fl(n-W)?2:0)|(x<W-1&&fl(n+1)?4:0)|(x>0&&fl(n-1)?8:0);
         ctx.drawImage(sprite('wall',(hh>>>8)%6*16+mk),X,Y,CS,CS);continue}
       ctx.drawImage(sprite('floor',(hh>>>12)%3*64+(hh>>>4)%(hh%7===0?40:8)),X,Y,CS,CS);
       if(!S.surf&&y>0&&S.t[n-W]){const u=Math.max(1,Math.round(CS/25));ctx.fillStyle='rgba(0,0,0,.42)';ctx.fillRect(X,Y,CS,u*2);ctx.fillStyle='rgba(0,0,0,.2)';ctx.fillRect(X,Y+u*2,CS,u*2)}
       if(sv<2){const om=S.obj[n];if(om&&((om.k==='mon'&&om.m.spotted&&!isChasing(n)&&!FX.some(f=>f.k==='lunge'&&f.n===n))||om.k==='chest'||om.k==='lchest'||(om.k==='trap'&&om.found)))glimpse.push([om,X,Y,n]);continue}
-      const dk=S.dec&&S.dec[n]?(S.dec[n]===ASH_DEC?'brzash':B.dec[S.dec[n]-1]):null;if(dk){ctx.drawImage(sprite(dk,dk==='candle'||dk==='lava'?((ts/(dk==='lava'?420:190)|0)+n)%3:(hh>>>16)%3),X,Y,CS,CS);if(GLOWDEC[dk])glows.push([X+CS/2,Y+CS*.6])}
+      const dk=S.dec&&S.dec[n]?(S.dec[n]===ASH_DEC?'brzash':S.dec[n]===PATH_DEC?'rpath':B.dec[S.dec[n]-1]):null;if(dk){ctx.drawImage(sprite(dk,dk==='candle'||dk==='lava'?((ts/(dk==='lava'?420:190)|0)+n)%3:(hh>>>16)%3),X,Y,CS,CS);if(GLOWDEC[dk])glows.push([X+CS/2,Y+CS*.6])}
       if(x===S.ex&&y===S.ey)ctx.drawImage(sprite('exit'),X,Y,CS,CS);
       if(x===S.ox&&y===S.oy){ctx.drawImage(sprite('out'),X,Y,CS,CS);glows.push([X+CS/2,Y+CS/2])}
       const o=S.obj[n];if(o&&o.k==='loot'){if(!FX.some(f=>f.k==='fly'&&f.to===n&&performance.now()-f.t0<450)){const bob=RM?0:Math.sin(ts/380+n)*CS*.04,col=lootCol(o.L);ctx.save();ctx.globalAlpha=.5+Math.sin(ts/500+n)*.15;const g=ctx.createRadialGradient(X+CS/2,Y+CS*.6,0,X+CS/2,Y+CS*.6,CS*.55);g.addColorStop(0,col);g.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=g;ctx.fillRect(X,Y,CS,CS);ctx.restore();const k=o.L.t==='gear'?.72:.9;ctx.drawImage(lootSpr(o.L),X+CS*(1-k)/2,Y+CS*(1-k)/2-bob,CS*k,CS*k)}}
-      else if(o&&!(o.k==='trap'&&!o.found)&&!(o.k==='mon'&&(isChasing(n)||retAt(n)))&&!FX.some(f=>f.k==='lunge'&&f.n===n)){const kb=o.k==='mon'?kbOff(o.m):null;if(kb){ctx.save();ctx.translate(kb[0]*CS,kb[1]*CS)}if(o.k==='mon')aura(o.m,X,Y);ctx.drawImage(o.k==='mon'?sprite(skOf(o.m),monV(o.m)):o.k==='brazier'&&!o.used?sprite('brazier',[0,2,3][((ts/150|0)+n)%3]):sprite(o.k,ov(o)),X,Y,CS,CS);if(o.k==='mon')badge(o.m,X,Y);if(kb)ctx.restore();if(o.k==='trap')trapsL.push([X,Y,n]);if(o.k==='relic'&&rlKnown(o.id)){const r=RELICS[RID(o.id)];rlab.push([X,Y,r[1],r[5]])}}
+      else if(o&&!(o.k==='trap'&&!o.found)&&!(o.k==='mon'&&(isChasing(n)||retAt(n)))&&!FX.some(f=>f.k==='lunge'&&f.n===n)){const kb=o.k==='mon'?kbOff(o.m):null;if(kb){ctx.save();ctx.translate(kb[0]*CS,kb[1]*CS)}if(o.k==='mon')aura(o.m,X,Y);ctx.drawImage(o.k==='mon'?sprite(skOf(o.m),monV(o.m)):o.k==='brazier'&&!o.used?sprite('brazier',[0,2,3][((ts/150|0)+n)%3]):o.k==='camp'?sprite('camp',((ts/150|0)+n)%3):sprite(o.k,ov(o)),X,Y,CS,CS);if(roadSolid(o)){rlab.push([X,Y,rName(o),o.k==='fgate'?'#ff8a7a':'#ffd36a']);if(o.k==='camp')glows.push([X+CS/2,Y+CS*.6])}if(o.k==='mon')badge(o.m,X,Y);if(kb)ctx.restore();if(o.k==='trap')trapsL.push([X,Y,n]);if(o.k==='relic'&&rlKnown(o.id)){const r=RELICS[RID(o.id)];rlab.push([X,Y,r[1],r[5]])}}
       if(o&&(o.k==='loot'||o.k==='potion'||o.k==='gold'||o.k==='food'||o.k==='oil')&&Math.hypot(x+.5-S.hx,y+.5-S.hy)<=lightR()+.3){const L=o.k==='loot'?o.L:o.k==='gold'?{t:'gold',v:gm(o.v)}:{t:o.k},tx=lootShort(L);if(tx)rlab.push([X,Y,tx,lootCol(L)])}
     }
     fxFloor(ox,oy,ts); // трещины и волна по полу — под врагами в погоне и под туманом
@@ -98,14 +99,12 @@ function frame(ts){
       ctx.restore()}
     const cx=hx+CS/2,cy=hy+CS/2,fl=1+Math.sin(ts/170)*.03+Math.sin(ts/53)*.015;
     if(S.surf){const g=ctx.createRadialGradient(cx,cy,CS*3,cx,cy,Math.max(w,h)*.8);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(20,28,22,.45)');ctx.fillStyle=g;ctx.fillRect(0,0,w,h)}
+    if(onRoad())roadFog(ox,oy,w,ts); // Пелена над развилкой: долина откроется позже
     else{const TL=S.torch>30?1:S.torch>0?.55+.45*S.torch/30:.38;
     const g=ctx.createRadialGradient(cx,cy,CS*2*fl*TL,cx,cy,CS*6.5*fl*TL);
     g.addColorStop(0,`rgba(${B.vr},0)`);g.addColorStop(1,`rgba(${B.vr},${S.torch>0?.7:.93})`);
     ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
     const t=ctx.createRadialGradient(cx,cy,0,cx,cy,CS*2.6);t.addColorStop(0,`rgba(${B.light},.16)`);t.addColorStop(1,`rgba(${B.light},0)`);ctx.fillStyle=t;ctx.fillRect(0,0,w,h)}
-    for(const[fx,fy,sv,ob]of beac){const col=ob.k==='den'?BIOMES[ob.b].light:'255,190,90',pl=.75+Math.sin(ts/450+(fx-ox)/CS*1.7)*.25,cx2=fx+CS/2,cy2=fy+CS/2,q=ctx.createRadialGradient(cx2,cy2,0,cx2,cy2,CS*2.2);q.addColorStop(0,`rgba(${col},${.5*pl})`);q.addColorStop(1,`rgba(${col},0)`);ctx.fillStyle=q;ctx.fillRect(fx-CS*2,fy-CS*2,CS*5,CS*5);
-      const bm=ctx.createLinearGradient(0,fy-CS*4,0,fy+CS);bm.addColorStop(0,`rgba(${col},0)`);bm.addColorStop(1,`rgba(${col},${.35*pl})`);ctx.fillStyle=bm;ctx.beginPath();ctx.moveTo(cx2-CS*.16,fy-CS*4);ctx.lineTo(cx2+CS*.16,fy-CS*4);ctx.lineTo(cx2+CS*.4,fy+CS*.8);ctx.lineTo(cx2-CS*.4,fy+CS*.8);ctx.fill();
-      ctx.globalAlpha=sv<2?.9:1;ctx.drawImage(sprite(ob.k,ov(ob)),fx,fy,CS,CS);ctx.globalAlpha=1}
     // найденные ловушки — поверх темноты факела: герой знает, где они, и видит их издалека, как лестницу
     // подписи: изученные реликвии (наступить или обойти) и добыча в свете факела
     if(rlab.length){ctx.save();ctx.font=`700 ${Math.round(CS*.22)}px "Alegreya Sans",sans-serif`;ctx.textAlign='center';ctx.textBaseline='bottom';ctx.lineWidth=3;ctx.strokeStyle='rgba(0,0,0,.85)';
@@ -128,7 +127,6 @@ function frame(ts){
     arDraw(ox,oy,ts);arDrawCharge(ox,oy,ts);trDraw(ox,oy,ts);mfDraw(ox,oy,ts);
     if(!busy()){const tg=[];if(S.ox>=0&&S.seen[S.oy*W+S.ox])tg.push([S.ox,S.oy,'#ffe29a']);
       if(MF()&&mfTgt){const n=mfCellM(mfTgt);if(n>=0&&mfCan(n)&&!onScr(n)){const[fx,fy]=monPos(n);tg.push([fx-.5,fy-.5,'#ff5a4f'])}} // выбранная цель за краем экрана — красная стрелка: туда летят выстрелы
-      if(S.surf){let wb=null,wd=1e9;for(let i=0;i<W*H;i++){const o=S.obj[i];if(!o||!S.seen[i])continue;const X=i%W,Y=(i/W)|0;if(o.k==='den'&&!o.sealed)tg.push([X,Y,BIOMES[o.b].acc]);else if(o.k==='way'){const d=Math.hypot(X-S.px,Y-S.py);if(d<wd){wd=d;wb=[X,Y,'#ffb64a']}}}if(wb)tg.push(wb)}
       for(const[TX,TY,col]of tg){const X=ox+TX*CS+CS/2,Y=oy+TY*CS+CS/2,m=CS*.5;if(X<-CS*.2||X>w+CS*.2||Y<-CS*.2||Y>h+CS*.2){const cx3=w/2,cy3=h/2,dx=X-cx3,dy=Y-cy3,k=Math.min((w/2-m)/Math.abs(dx||1e-6),(h/2-m)/Math.abs(dy||1e-6)),px=cx3+dx*k,py=cy3+dy*k,a=Math.atan2(dy,dx),pl=.7+Math.sin(ts/300)*.3;
       ctx.save();ctx.translate(px,py);ctx.rotate(a);ctx.globalAlpha=pl;ctx.fillStyle=col;ctx.strokeStyle='rgba(0,0,0,.7)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(CS*.32,0);ctx.lineTo(-CS*.2,-CS*.22);ctx.lineTo(-CS*.08,0);ctx.lineTo(-CS*.2,CS*.22);ctx.closePath();ctx.stroke();ctx.fill();ctx.restore()}}}
     const now=performance.now();FX=FX.filter(f=>now-f.t0<(f.k==='txt'?1300:f.k==='death'?4200:1100));let shake=0;

@@ -73,8 +73,24 @@ const PXO={
       g.r(17,4,4,8,'#3a2a24');g.r(17,3,4,1,'#ff8a3d');g.r(11,20,3,1,'#ff8a3d')}
     if(seal){g.a=g.a.map(c=>c&&pxMix(c,'#6e7278',.6));const r=tRnd(v+41);for(let i=0;i<40;i++){const x=7+r()*11,y=13+r()*9;g.p(x,y,r()<.5?'#a8acb2':'#c8ccd2')}}
     return{sh:[12.5,22.5,11,1.5],post:v===3&&!seal?g=>{g.e(19,1,2,1,'#8a7e74');g.p(21,0,'#6a5e54')}:null}},
-  way(g){g.poly([[8,22],[9,6],[12.5,3],[16,6],[17,22]],'#6a665e');g.poly([[8,22],[9,6],[12.5,3],[12.5,22]],'#8a867c');g.r(8,21,9,1,'#4a4640');
-    return{sh:[12.5,22.5,7,1.5],post:g=>{const k='#ffb64a';g.l(12,8,12,17,k);g.l(10,10,12,8,k);g.l(14,10,12,8,k);g.r(10,14,5,1,k);g.p(12,8,'#fff0c0')}}},
+  // дорога сборов — схематичные НПС (графика будет отдельным шагом): ряса своего цвета и предмет ремесла. v: 0 склад, 1 торговец, 2 кузница, 3 интендант, 4 распорядитель
+  npc(g,v){const C=[['#5a3e26','#7a5a3a'],['#2e5a34','#4a7a46'],['#3e3e46','#5e5e6a'],['#7a5a30','#a07a48'],['#7a1a16','#a82a24']][v%5],SK='#e2b48a';
+    g.poly([[7,22],[9,11],[16,11],[18,22]],C[0]);g.poly([[9,22],[10,11],[12.5,11],[12.5,22]],C[1]);g.r(9,15,7,1,v===4?'#d9b050':'#2a1c12');
+    g.e(12.5,8,3.6,3.8,C[0]);g.e(12.5,8.6,2.3,2.5,SK);g.p(11.5,8.5,'#2a1a10');g.p(13.5,8.5,'#2a1a10');g.r(9,5,7,1,C[1]);
+    if(v===0){g.r(15,15,7,6,'#8a5a32');g.r(15,15,7,1,'#b07a42');g.l(15,18,21,18,'#5a3a1e');g.l(18,15,18,20,'#5a3a1e')}
+    else if(v===1){g.e(18.5,18,3.2,3,'#b8946a');g.r(17,14,3,2,'#8a6a42');g.p(18,18,'#ffd36a');g.p(19,18,'#ffd36a')}
+    else if(v===2){g.r(9,12,7,8,'#4a3020');g.l(18,21,20,12,'#7a5a3a');g.r(18,9,6,3,'#a8acb4');g.r(18,9,6,1,'#d0d4da')}
+    else if(v===3){g.e(18.5,18,3.2,2.2,'#b8743a');g.e(18.5,17.4,2.4,1.2,'#e0a060');g.p(17,17,'#fff0c0')}
+    else{g.l(20,22,20,3,'#5a3a1e');g.poly([[20,3],[24,4],[24,10],[20,11]],'#c0302a');g.r(21,6,2,2,'#ffd36a')}
+    return{sh:[12.5,22.5,6.5,1.5]}},
+  fgate(g){const A='#5a5450',L='#7a746c',D='#34302e';g.r(2,6,5,17,A);g.r(18,6,5,17,A);g.r(2,6,1,17,L);g.r(18,6,1,17,L);
+    g.r(1,3,23,4,L);g.r(1,3,23,1,'#9a948a');g.r(1,6,23,1,D);g.r(7,7,11,16,'#0a0606');
+    g.r(8,7,2,7,'#a3262a');g.r(15,7,2,7,'#a3262a');g.p(8,14,'#a3262a');g.p(16,14,'#a3262a');g.p(9,9,'#ffd36a');g.p(15,9,'#ffd36a');
+    g.r(10,20,5,1,'#6a1e12');g.r(11,19,3,1,'#c8401e');g.p(12,18,'#ff8a3a');
+    return{sh:[12.5,23,11,1.5]}},
+  camp(g,v){g.l(6,21,19,18,'#5a3a1e',2);g.l(6,18,19,21,'#6e4a2a',2);[[3,21],[21,21],[6,22],[17,22],[12,22]].forEach(([x,y])=>g.r(x,y,2,1,'#6a6460'));
+    return{sh:[12.5,22,9.5,1.6],post:g=>pxFlame(g,12.5,18,[7,6,5,4,3,2,1],v%3)}},
+  rpath(g,v){const r=tRnd(v+17);g.r(0,0,25,25,'#6a5236');for(let i=0;i<46;i++)g.p(r()*25,r()*25,r()<.5?'#5a4430':'#7e6444');for(let i=0;i<5;i++)g.p(r()*25,r()*25,'#8a8478');return{out:false}},
   potion(g,v){const PC=[['#ff5a4f','#a01e18'],['#6ad0ff','#1a4f8f'],['#ffb347','#a3400c']][(v||0)%3];
     g.r(11,5,3,2,'#8a5a32');g.r(11,7,3,3,'#a8bcc8');g.e(12.5,15,5.5,5.5,'#a8bcc8');g.e(12.5,15.5,4.5,4.5,PC[1]);g.e(12,15,3.5,3.5,PC[0]);g.r(8,13,9,1,PC[0]);g.p(10,12,'#ffffff');g.p(10,13,'#ffffff');g.p(15,18,PC[1]);return{sh:[12.5,21.5,6,1.5]}},
   pick(g){g.l(5,17,9,14,'#8a5a32',2);g.l(10,13,19,7,'#c9ced6');g.l(10,14,19,8,'#8a8e96');g.p(20,6,'#c9ced6');g.p(20,5,'#c9ced6');g.l(7,19,11,15,'#c9ced6');g.p(12,15,'#c9ced6');g.p(12,14,'#c9ced6');return{sh:[12.5,21,7,1.5]}},
@@ -89,7 +105,7 @@ const PXO={
   oil(g){g.r(10,5,5,2,'#3a2a1a');g.r(11,7,3,3,'#6a4a2a');g.e(12.5,15,5,6,'#b0601a');g.e(12,14.5,4,5,'#e89a3a');g.e(11,13,2,2.5,'#ffcf6a');g.p(10,12,'#fff0c0');g.r(8,16,9,1,'#8a4a14');return{sh:[12.5,21.5,6,1.5]}}
 };
 for(const id in PXO)ART[id]=(c,v)=>pxObj(c,id,v);
-const ov=o=>o.k==='den'?Math.max(0,ORDER.indexOf(o.b))+(o.sealed?4:0):o.k==='relic'?Math.max(0,RID(o.id)):o.k==='lchest'?o.tier:o.k==='brazier'||o.k==='altar'?(o.used?1:0):o.k==='chest'?(o.mimic?1:0):o.k==='gold'?(o.v<GF(S.floor||1)*20?0:o.v<GF(S.floor||1)*26?1:2):o.k==='trap'?['spikes','darts','rocks'].indexOf(o.kind):0;
+const ov=o=>o.k==='npc'?o.v:o.k==='den'?Math.max(0,ORDER.indexOf(o.b))+(o.sealed?4:0):o.k==='relic'?Math.max(0,RID(o.id)):o.k==='lchest'?o.tier:o.k==='brazier'||o.k==='altar'?(o.used?1:0):o.k==='chest'?(o.mimic?1:0):o.k==='gold'?(o.v<GF(S.floor||1)*20?0:o.v<GF(S.floor||1)*26?1:2):o.k==='trap'?['spikes','darts','rocks'].indexOf(o.kind):0;
 // пиксельный штамп по строкам: символ → цвет из pal, '.' — пусто; u — размер пикселя на экране
 function pxStamp(c,rows,pal,x,y,u){for(let j=0;j<rows.length;j++){const r=rows[j];for(let i=0;i<r.length;i++){const k=pal[r[i]];if(k){c.fillStyle=k;c.fillRect(Math.round(x+i*u),Math.round(y+j*u),u,u)}}}}
 const PXU=()=>Math.max(2,Math.round(CS/18));

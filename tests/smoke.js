@@ -16,7 +16,9 @@ let fails=0;const ok=(c,name)=>{console.log((c?'  ok  ':'  FAIL ')+name);if(!c)f
   for(const t of ['shop','gear','smith','arena','log']){await p.click(`[data-tab=${t}]`);ok(await p.isVisible('.back'),'локация '+t);await p.click('[data-tab=hub]')}
   await p.click('[data-tab=shop]');const g0=await p.evaluate(()=>__ash.S().home.gold);await p.click('[data-buy=food]');
   ok(await p.evaluate(g=>__ash.S().home.gold===g-12,g0),'покупка у торговца');await p.click('[data-tab=hub]');
-  await p.click('#go');await p.click('[data-depart]');await p.click('#lgo',{timeout:5000});
+  await p.click('#go');await p.waitForTimeout(200);
+  ok(await p.evaluate(()=>{const S=__ash.S();return S.mode==='road'&&S.t.length===13*25&&S.obj.filter(o=>o&&o.k==='npc').length===5&&S.obj.some(o=>o&&o.k==='fgate')}),'«В путь» — дорога сборов: пять НПС и Ворота фронта');
+  await p.evaluate(()=>warMenu());await p.click('#dB [data-fr="crypt:1"]');await p.click('#lgo',{timeout:5000});
   ok(await p.evaluate(()=>__ash.S().mode==='raid'),'вылазка началась');
   // шаги
   for(let i=0;i<20;i++){const k=['ArrowUp','ArrowRight','ArrowDown','ArrowLeft'][i%4];await p.keyboard.press(k);await p.waitForTimeout(60);
@@ -28,7 +30,6 @@ let fails=0;const ok=(c,name)=>{console.log((c?'  ok  ':'  FAIL ')+name);if(!c)f
   const won=await p.evaluate(()=>{const A=__ash,S=A.S();if(S.mode!=='raid')return 'skip';const W=21;let n=-1;for(let i=0;i<W*31;i++)if(!S.t[i]&&!S.obj[i]&&i!==S.py*W+S.px){n=i;break}
     S.obj[n]={k:'mon',m:{id:'bat',name:'Тест',hp:1,max:1,min:1,mx:1,def:0,xp:500,gold:3}};A.fight(n);A.win();return S.hero.lvl>1&&!S.obj[n]||!!(S.obj[n]&&S.obj[n].k==='lchest')});
   ok(won===true||won==='skip','победа и рост уровня');
-  ok(await p.evaluate(()=>{const S=__ash.S();return S.mode==='raid'&&S.surf===1&&S.t.length===3600&&S.obj.filter(o=>o&&o.k==='den').length===4&&S.obj.filter(o=>o&&o.k==='way').length===3}),'вылазка начинается в Тихой долине: 4 входа и 3 путевых камня');
   ok(await p.evaluate(()=>{const A=__ash,S=A.S();if(S.mode!=='raid')return true;S.dun='crypt';A.enterFloor(5);const n=S.obj.findIndex(o=>o&&o.k==='mon'&&o.m.boss);if(n<0)return false;A.fight(n);S.obj[n].m.hp=0;A.win();document.querySelector('#fight').hidden=true;return ((S.home.bg||{}).crypt||[]).includes(6)&&!((S.home.bg||{}).cave||[]).includes(6)&&!S.sealed}),'босс 5-го этажа открывает врата своего подземелья');
   ok(await p.evaluate(()=>{const it=__ash.makeItem('w',3,3,1);return it.name&&it.atk>0&&it.id}),'создание уникальной вещи');
   ok(await p.evaluate(()=>{for(let i=0;i<40;i++){const t=['w','a','h','s','b'][i%5],r=__ash.makeItem(t,i%7,1),e=__ash.makeItem(t,i%7,2);if(!/ [а-яё]+/.test(r.name)||!e.name.startsWith('«')||/undefined/.test(r.name+e.name))return false}return true}),'названия редких и эпических вещей');

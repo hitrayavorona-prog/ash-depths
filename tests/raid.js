@@ -21,7 +21,7 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     ok(r.food===2,'старт: съеден 1 паёк');ok(r.hpFull,'старт: здоровье полное');
     ok(r.pot===Math.min(9,r.potMax)&&r.pot+r.potHome===9,'старт: зелья взяты не больше лимита, остальные дома');
     ok(r.torch===100&&r.oil===3,'старт: 2 масла ушли в факел (60+2×20)');ok(r.picks===5&&r.picksHome===3,'старт: не больше 5 отмычек');
-    ok(r.mode==='raid'&&r.surf===1&&r.raids===1,'старт: вылазка в долине, счётчик вылазок');await done(p,'старт')}
+    ok(r.mode==='raid'&&r.raids===1,'старт: вылазка начата, счётчик вылазок');await done(p,'старт')}
 
   // 2. Голодный старт
   {const p=await fresh();const r=await p.evaluate(()=>{const A=__ash,S=A.S(),o=S.home,h=S.hero,out={};out.home=A.maxHp();o.food=0;startRaid();out.hng=S.rs.hng;out.hp=h.hp;out.mx=A.maxHp();
@@ -32,10 +32,10 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     ok(Math.abs(r.h2-.1)<1e-9&&r.fed===0&&r.fedMx===r.home,'голод: Очаг 2 — только −10%; сытый — без штрафа',JSON.stringify(r));await done(p,'голодный старт')}
   // 2a. Нет пайка: перед выходом напоминание; «Купить паёк и идти» — сытый, «Идти голодным» — голод; с едой — без окна
   {const p=await fresh();const r=await p.evaluate(async()=>{const A=__ash,S=A.S(),o=S.home,out={};const zz=t=>new Promise(f=>setTimeout(f,t));const btn=t=>[...document.querySelectorAll('#dK button')].find(b=>b.textContent.includes(t));
-      o.food=0;o.gold=500;depart();out.t1=document.getElementById('dT').textContent;out.b1=[...document.querySelectorAll('#dK button')].map(b=>b.textContent);out.m1=S.mode;btn('Купить паёк').click();await zz(50);out.m2=S.mode;out.g=o.gold;out.hng1=S.rs.hng||0;
-      S.mode='home';o.food=0;depart();btn('Идти голодным').click();await zz(50);out.hng2=S.rs.hng;
-      S.mode='home';o.food=0;o.gold=0;depart();out.b3=[...document.querySelectorAll('#dK button')].map(b=>b.textContent);document.getElementById('dlg').hidden=true;
-      S.mode='home';o.food=2;depart();out.m4=S.mode;return out});
+      o.food=0;o.gold=500;descend('crypt',1);out.t1=document.getElementById('dT').textContent;out.b1=[...document.querySelectorAll('#dK button')].map(b=>b.textContent);out.m1=S.mode;btn('Купить паёк').click();await zz(50);out.m2=S.mode;out.g=o.gold;out.hng1=S.rs.hng||0;
+      S.mode='home';o.food=0;descend('crypt',1);btn('Идти голодным').click();await zz(50);out.hng2=S.rs.hng;
+      S.mode='home';o.food=0;o.gold=0;descend('crypt',1);out.b3=[...document.querySelectorAll('#dK button')].map(b=>b.textContent);document.getElementById('dlg').hidden=true;
+      S.mode='home';o.food=2;descend('crypt',1);out.m4=S.mode;return out});
     ok(r.t1==='Нет пайка'&&r.m1==='home'&&r.m2==='raid'&&r.hng1===0&&r.g<500,'нет пайка: окно; «Купить паёк и идти» — сытый выход',JSON.stringify(r));
     ok(Math.abs(r.hng2-.2)<1e-9,'нет пайка: «Идти голодным» — голод',JSON.stringify(r));
     ok(!r.b3.some(b=>/Купить/.test(b))&&r.m4==='raid','нет пайка: без золота кнопки покупки нет; с едой — выход без окна',JSON.stringify(r));await done(p,'нет пайка')}
@@ -139,18 +139,18 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
   // 4e. Надлом виден: карточка вещи — действующее красным, целое зачёркнуто; на сборах — строка с кнопкой «В кузницу»; в начале вылазки — сообщение
   {const p=await fresh();const r=await p.evaluate(async()=>{const A=__ash,S=A.S(),h=S.hero,o=S.home,out={};const zz=t=>new Promise(f=>setTimeout(f,t));document.getElementById('title').hidden=true;
     h.weapon=A.makeItem('w',3,1);h.weapon.atk=20;h.weapon.crk=1;itemCard('h:weapon');const B=document.getElementById('dB');out.card=[/\+14/.test(B.innerHTML),/<s[^>]*>20<\/s>/.test(B.innerHTML),!/надломлено/.test(document.getElementById('dT').textContent),/надломлено/.test(B.textContent)];document.getElementById('dlg').hidden=true;
-    raidMenu();await zz(50);out.prep=/Надломлено: 1/.test(document.getElementById('home').textContent)&&!!document.querySelector('#home button[data-tab="smith"]');
+    roadEnter('camp');roadTab('gear');await zz(50);out.prep=/Надломлено: 1/.test(document.getElementById('home').textContent)&&!!document.querySelector('#home button[data-tab="smith"]');
     startRaid();await zz(3900);out.msg=/Снаряжение надломлено: 1/.test(document.getElementById('msg').textContent);return out});
-    ok(r.card.every(Boolean)&&r.prep&&r.msg,'надлом виден: карточка (+14, зачёркнуто 20), строка на сборах с кнопкой в кузницу, сообщение в начале вылазки',JSON.stringify(r));await done(p,'надлом виден')}
+    ok(r.card.every(Boolean)&&r.prep&&r.msg,'надлом виден: карточка (+14, зачёркнуто 20), строка на Складе с кнопкой в кузницу, сообщение в начале вылазки',JSON.stringify(r));await done(p,'надлом виден')}
 
   // 2b. Паёк в долг у Ордена: нет еды и денег — кнопка «в долг»; долг = цена × 1,25; удерживается при выносе добычи; на итогах и в убежище — строки
   {const p=await fresh();const r=await p.evaluate(async()=>{const A=__ash,S=A.S(),o=S.home,out={};const zz=t=>new Promise(f=>setTimeout(f,t));const btns=()=>[...document.querySelectorAll('#dK button')].map(b=>b.textContent);
       const sum=async re=>{for(let i=0;i<40&&!re.test(document.getElementById('dB').textContent);i++){const L=document.getElementById('load');if(L&&!L.hidden)document.getElementById('lgo').click();await zz(150)}return document.getElementById('dB').textContent};
-      o.food=0;o.gold=5;depart();out.b=btns();out.txt=document.getElementById('dB').textContent;[...document.querySelectorAll('#dK button')].find(b=>/в долг/.test(b.textContent)).click();await zz(50);
+      o.food=0;o.gold=5;descend('crypt',1);out.b=btns();out.txt=document.getElementById('dB').textContent;[...document.querySelectorAll('#dK button')].find(b=>/в долг/.test(b.textContent)).click();await zz(50);
       out.mode=S.mode;out.hng=S.rs.hng||0;out.debt=o.debt;out.food=o.food;
       S.bag.gold=4;extract();out.s1=await sum(/Орден удержал/);out.d1=o.debt;out.g1=o.gold;document.getElementById('dlg').hidden=true;
       tab='hub';renderHome();out.hub=document.getElementById('home').textContent;
-      o.food=1;depart();S.bag.gold=100;extract();out.s2=await sum(/Свободен/);out.d2=o.debt;out.g2=o.gold;document.getElementById('dlg').hidden=true;
+      o.food=1;descend('crypt',1);S.bag.gold=100;extract();out.s2=await sum(/Свободен/);out.d2=o.debt;out.g2=o.gold;document.getElementById('dlg').hidden=true;
       tab='hub';renderHome();out.hub2=/Должник/.test(document.getElementById('home').textContent);return out});
     ok(r.b.some(b=>/в долг/.test(b))&&!r.b.some(b=>/Купить/.test(b))&&/Вернёшь 15 золота/.test(r.txt),'долг: без денег — кнопка «в долг», вернёшь 15',JSON.stringify(r.b));
     ok(r.mode==='raid'&&r.hng===0&&r.debt===15&&r.food===0,'долг: паёк взят, вылазка сытая, долг 15',JSON.stringify(r));
@@ -161,18 +161,18 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     ok(r.d2===0&&!r.hub2,'долг: после уплаты — не должник',JSON.stringify(r));await done(p,'паёк в долг')}
   // 5. Залога у Пелены больше нет (2026-12-14): на сборах нет кнопки; выход не берёт плату; залог из старого сохранения возвращается целиком
   {const p=await fresh();const r=await p.evaluate(async()=>{const A=__ash,S=A.S(),h=S.hero,o=S.home,out={};const zz=t=>new Promise(f=>setTimeout(f,t));o.gold=500;
-    document.getElementById('title').hidden=true;raidMenu();await zz(50);out.btn=!document.querySelector('[data-inso]')&&!/Залог/.test(document.getElementById('home').textContent);
-    depart();out.free=o.gold===500&&!S.ins;S.ins=[{id:'x',c:40},{id:'y',c:25}];extract();out.g=o.gold;for(let i=0;i<40&&!/Залога у Пелены больше нет/.test(document.getElementById('dB').textContent);i++){const L=document.getElementById('load');if(L&&!L.hidden)document.getElementById('lgo').click();await zz(150)}out.ref=o.gold===565&&/Залога у Пелены больше нет/.test(document.getElementById('dB').textContent);
+    document.getElementById('title').hidden=true;tab='gear';renderHome();await zz(50);out.btn=!document.querySelector('[data-inso]')&&!/Залог/.test(document.getElementById('home').textContent);
+    descend('crypt',1);out.free=o.gold===500&&!S.ins;S.ins=[{id:'x',c:40},{id:'y',c:25}];extract();out.g=o.gold;for(let i=0;i<40&&!/Залога у Пелены больше нет/.test(document.getElementById('dB').textContent);i++){const L=document.getElementById('load');if(L&&!L.hidden)document.getElementById('lgo').click();await zz(150)}out.ref=o.gold===565&&/Залога у Пелены больше нет/.test(document.getElementById('dB').textContent);
     return out});
     ok(r.btn&&r.free,'залог убран: на сборах нет кнопки «Залог», выход ничего не списывает',JSON.stringify(r));
     ok(r.ref,'залог из старого сохранения: при возвращении — назад целиком, с пояснением',JSON.stringify(r));await done(p,'залог убран')}
 
   // 6. Выход с добычей: всё переносится домой
   {const p=await fresh();const r=await p.evaluate(()=>{const A=__ash,S=A.S(),h=S.hero,o=S.home;h.armor=A.makeItem('a',2,0);o.gold=5000;o.mat={scale:9,moon:9,soul:9,heart:9};o.picks=4;o.potions=2;
-    depart();const g0=o.gold,c=0;S.bag.gold=50;S.bag.food=2;S.bag.items.push(A.makeItem('b',1,0));S.bag.mat={scale:3};S.picks=2;const f0=o.food,s0=o.stash.length,m0=o.mat.scale;
-    extract();return {gold:o.gold-g0,exp:50+Math.floor(c/2),food:o.food-f0,stash:o.stash.length-s0,scale:o.mat.scale-m0,picks:o.picks,pot:o.potions,mode:S.mode,saved:o.saved,keys:['bag','ins','obj'].filter(k=>k in S)}});
+    descend('crypt',1);const g0=o.gold,c=0;S.bag.gold=50;S.bag.food=2;S.bag.items.push(A.makeItem('b',1,0));S.bag.mat={scale:3};S.picks=2;const f0=o.food,s0=o.stash.length,m0=o.mat.scale;
+    extract();return {gold:o.gold-g0,exp:50+Math.floor(c/2),food:o.food-f0,stash:o.stash.length-s0,scale:o.mat.scale-m0,picks:o.picks,pot:o.potions,mode:S.mode,saved:o.saved,keys:['bag','ins','rs','relics'].filter(k=>k in S)}});
     ok(r.gold===r.exp,'выход: золото из рюкзака',r.gold+' vs '+r.exp);ok(r.food===2&&r.stash===1&&r.scale===3,'выход: еда, вещи и материалы дома');
-    ok(r.picks===2&&r.pot===2,'выход: оставшиеся отмычки и зелья вернулись');ok(r.mode==='home'&&r.saved===1&&!r.keys.length,'выход: вылазка закрыта, данные очищены',r.keys.join());await done(p,'выход')}
+    ok(r.picks===2&&r.pot===2,'выход: оставшиеся отмычки и зелья вернулись');ok(r.mode==='road'&&r.saved===1&&!r.keys.length,'выход: вылазка закрыта, данные очищены, герой на дороге сборов',r.keys.join());await done(p,'выход')}
 
   // 7. Погоня: потеряв след, монстр возвращается на пост; спуск по лестнице сбрасывает погоню
   {const p=await fresh();const r=await p.evaluate(()=>{const A=__ash,S=A.S();startRaid();S.dun='crypt';enterFloor(1);const [W]=A.WH();['load','dlg'].forEach(i=>document.getElementById(i).hidden=true);
@@ -223,8 +223,8 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     ok(before===after,'сохранение: вылазка восстановилась после перезагрузки',before+' vs '+after);await done(p,'сохранение')}
 
   // 14. Врата: этаж прибытия всегда с выходом наверх
-  {const p=await fresh();const r=await p.evaluate(()=>{const S=__ash.S();startRaid();const n=S.obj.findIndex(o=>o&&o.k==='den');let miss=0;
-    for(let k=0;k<40;k++){const sv=S.sv;enterDen(n,6);if(S.ox<0)miss++;backToSurf()}return miss});
+  {const p=await fresh();const r=await p.evaluate(()=>{const S=__ash.S(),o=S.home;o.bg={crypt:[6]};let miss=0;
+    for(let k=0;k<40;k++){S.mode='home';o.food=9;descend('crypt',6);if(S.floor!==6||S.ox<0)miss++}['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);return miss});
     ok(r===0,'врата: на этаже прибытия есть выход наверх',r+' из 40 без выхода');await done(p,'врата')}
 
   // 15. Обучение при первой встрече: замок ждёт кнопку «Начать», второй раз — без объяснения (у ловушек обучения больше нет — они срабатывают прямо на карте)
@@ -309,19 +309,52 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     const bad=Object.entries(r).filter(([k,v])=>v.err||!v.face);ok(!bad.length,'плитки: пять биомов, пол и стены рисуются, у стены есть лицевая сторона',JSON.stringify(bad));await done(p,'плитки')}
 
   // 23. Предметы: каждый рисуется во всех биомах, без ошибок и не пустой
-  {const p=await fresh();const r=await p.evaluate(()=>{const ids='bones candle urn puddle crystal stal shroom reeds moss lava ember rock brazier chest trap altar lchest potion pick gold food out oil tuft flowers bush den way exit'.split(' '),bad=[];
+  {const p=await fresh();const r=await p.evaluate(()=>{const ids='bones candle urn puddle crystal stal shroom reeds moss lava ember rock brazier chest trap altar lchest potion pick gold food out oil tuft flowers bush den npc fgate camp rpath exit'.split(' '),bad=[];
       for(const b of ['crypt','cave','swamp','forge','meadow']){setBiome(b);for(const id of ids)for(const v of [0,1,2,3]){try{const c=sprite(id,v,40),d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let n=0;for(let i=3;i<d.length;i+=4)if(d[i])n++;if(n<20)bad.push(b+':'+id+v+' пусто')}catch(e){bad.push(b+':'+id+v+' '+e.message)}}}
       setBiome('crypt');return bad});
     ok(!r.length,'предметы: все рисуются во всех биомах',r.slice(0,5).join('; '));await done(p,'предметы')}
 
-  // 24. Вышел из подземелья в долину — этот вход затянут до конца вылазки, остальные открыты
-  {const p=await fresh();const r=await p.evaluate(()=>{const S=__ash.S();startRaid();['load','dlg'].forEach(i=>document.getElementById(i).hidden=true);
-      const dens=S.obj.map((o,i)=>o&&o.k==='den'?i:-1).filter(i=>i>=0),n=dens[0];enterDen(n,1);['load','dlg'].forEach(i=>document.getElementById(i).hidden=true);
-      backToSurf();['load','dlg'].forEach(i=>document.getElementById(i).hidden=true);const T=__ash.S(),sealed=!!T.obj[n].sealed,others=dens.slice(1).every(i=>!T.obj[i].sealed);
-      denMenu(n);const txt=document.getElementById('dB').textContent,btn=[...document.querySelectorAll('#dK button')].map(b=>b.textContent).join('|');document.getElementById('dlg').hidden=true;
-      denMenu(dens[1]);const btn2=[...document.querySelectorAll('#dK button')].map(b=>b.textContent).join('|');document.getElementById('dlg').hidden=true;
-      return {sealed,others,txt:/Пелена/.test(txt),noEnter:!/Спуститься/.test(btn),open2:/Спуститься/.test(btn2),surf:!!T.surf}});
-    ok(r.sealed&&r.others&&r.txt&&r.noEnter&&r.open2&&r.surf,'долина: покинутый вход затянут, другие открыты',JSON.stringify(r));await done(p,'покинутый вход')}
+  // 24. Дорога сборов (2026-12-16): тропа от лагеря; тап по НПС — его окно; Распорядитель — все фронты; спуск = сборы и паёк; подъём — к Воротам, добыча дома; лагерь внизу
+  {const p=await fresh();const at=async(x,y)=>p.evaluate(([x,y])=>{const A=__ash,c=A.cam(),r=document.getElementById('cv').getBoundingClientRect();return{x:r.left+(x+.5)*c.CS-c.camX,y:r.top+(y+.5)*c.CS-c.camY}},[x,y]);
+    const r0=await p.evaluate(async()=>{const A=__ash,S=A.S(),o=S.home;o.food=3;o.gold=300;o.potions=4;tab='hub';renderHome();document.getElementById('home').hidden=false;document.getElementById('go').click();await new Promise(f=>setTimeout(f,300));
+      const[W,H]=A.WH(),k=t=>S.obj.filter(x=>x&&x.k===t);return{mode:S.mode,W,H,npc:k('npc').map(x=>x.id).sort().join(),gate:k('fgate').length,camp:k('camp').length,hero:[S.px,S.py],bag:'bag' in S,food:o.food,pot:o.potions,
+        floor:document.getElementById('floor').textContent,potHidden:document.getElementById('pot').hidden,view:!document.getElementById('view').hidden}});
+    ok(r0.mode==='road'&&r0.W===13&&r0.H===25&&r0.npc==='quarter,shop,smith,stash,war'&&r0.gate===1&&r0.camp===1&&!r0.bag,'дорога: «В путь» — тропа с пятью НПС, Воротами и лагерем; не вылазка',JSON.stringify(r0));
+    ok(r0.food===3&&r0.pot===4&&r0.floor==='Дорога сборов'&&r0.potHidden&&r0.view,'дорога: выход из лагеря ничего не тратит, наверху «Дорога сборов», кнопки зелий нет',JSON.stringify(r0));
+    let q=await at(8,18);await p.mouse.click(q.x,q.y);let r1;for(let i=0;i<40;i++){await p.waitForTimeout(150);r1=await p.evaluate(()=>({home:!document.getElementById('home').hidden,doll:!!document.querySelector('#homeBody .doll'),back:(document.querySelector('#homeBody .back button')||{}).textContent}));if(r1.home)break}
+    ok(r1.home&&r1.doll&&r1.back==='← Дорога','дорога: тап по Складу — герой подходит и открывается Арсенал с кнопкой «← Дорога»',JSON.stringify(r1));
+    await p.click('[data-road]');await p.waitForTimeout(200);
+    const r2=await p.evaluate(()=>({mode:__ash.S().mode,view:!document.getElementById('view').hidden,home:!document.getElementById('home').hidden,dlg:!document.getElementById('dlg').hidden}));
+    ok(r2.mode==='road'&&r2.view&&!r2.home&&!r2.dlg,'дорога: «← Дорога» — обратно на тропу, окно не открывается снова само',JSON.stringify(r2));
+    const r3=await p.evaluate(async()=>{const A=__ash,S=A.S(),o=S.home,out={};const zz=t=>new Promise(f=>setTimeout(f,t));const K=()=>[...document.querySelectorAll('#dK button')];
+      o.food=0;o.gold=3;quarterMenu();out.q0=K().map(b=>[b.textContent,b.disabled]);K().find(b=>/в долг/.test(b.textContent)).click();out.qd=[o.food,o.debt];document.getElementById('dlg').hidden=true;
+      o.gold=100;quarterMenu();const g=o.gold;K()[0].click();out.qb=[o.food,g-o.gold>0,K().some(b=>/в долг/.test(b.textContent))];document.getElementById('dlg').hidden=true;
+      o.food=3;o.bg={crypt:[6,11]};o.bd={crypt:12};o.pf={crypt:3};warMenu();out.t=document.getElementById('dT').textContent;out.cards=document.querySelectorAll('#dB .front').length;
+      out.fr=[...document.querySelectorAll('#dB [data-fr]')].map(b=>b.dataset.fr+(b.disabled?'x':'')).join('|');out.pel=/Пелена: до 12-го/.test(document.getElementById('dB').textContent);
+      document.querySelector('#dB [data-ord]').click();out.ord=document.getElementById('dT').textContent==='Заказы'&&!!document.querySelector('#dB .board');K().find(b=>b.textContent==='Назад').click();out.back=document.getElementById('dT').textContent;
+      o.potions=4;o.arrows=30;const f0=o.food;document.querySelector('#dB [data-fr="cave:1"]').click();['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);
+      out.go=[S.mode,S.dun,S.floor,f0-o.food,S.hero.potions>0,o.potions<4,!!S.bag];return out});
+    ok(r3.q0.some(([t,d])=>/Паёк ·/.test(t)&&d)&&r3.qd[0]===1&&r3.qd[1]>0,'Интендант: денег нет — паёк в долг',JSON.stringify(r3.q0)+JSON.stringify(r3.qd));
+    ok(r3.qb[0]===2&&r3.qb[1]&&!r3.qb[2],'Интендант: покупка пайка, с едой в долг не дают',JSON.stringify(r3.qb));
+    ok(r3.t==='Распорядитель войны'&&r3.cards===4&&r3.fr==='crypt:1|crypt:3|crypt:6|crypt:11x|cave:1|swamp:1|forge:1'&&r3.pel,'Распорядитель: 4 фронта, этажи 1 / пройденный / Врата (дорогие — тусклые), граница Пелены',JSON.stringify(r3));
+    ok(r3.ord&&r3.back==='Распорядитель войны','Распорядитель: «Заказы» — доска, «Назад» — обратно',JSON.stringify(r3));
+    ok(r3.go.join()==='raid,cave,1,1,true,true,true','спуск: фронт выбран, 1 паёк, зелья взяты с собой в момент спуска',JSON.stringify(r3.go));
+    const r4=await p.evaluate(async()=>{const A=__ash,S=A.S(),o=S.home;o.debt=0;const g0=o.gold;S.bag.gold=40;extract();const[W]=A.WH();
+      return{mode:S.mode,at:[S.px,S.py],gold:o.gold-g0,load:!document.getElementById('load').hidden,ln:document.getElementById('ln').textContent,W}});
+    ok(r4.mode==='road'&&r4.at.join()==='8,6'&&r4.gold===40&&r4.load&&r4.ln==='Ворота фронта','подъём: к Воротам фронта на дороге, добыча уже дома',JSON.stringify(r4));
+    await p.evaluate(()=>{document.getElementById('lgo').click()});await p.waitForTimeout(200);await p.evaluate(()=>{document.getElementById('dlg').hidden=true;const S=__ash.S();S.px=6;S.py=20;S.hx=6.5;S.hy=20.5});
+    await p.keyboard.down('ArrowDown');let r5;for(let i=0;i<30;i++){await p.waitForTimeout(120);r5=await p.evaluate(()=>({mode:__ash.S().mode,home:!document.getElementById('home').hidden,keys:['t','obj','surf'].filter(k=>k in __ash.S())}));if(r5.mode==='home')break}await p.keyboard.up('ArrowDown');
+    ok(r5.mode==='home'&&r5.home&&!r5.keys.length,'дорога: дошёл до костра — в лагере',JSON.stringify(r5));
+    await p.evaluate(()=>{document.getElementById('front').click()});await p.waitForTimeout(250);
+    const r6=await p.evaluate(()=>({mode:__ash.S().mode,t:document.getElementById('dT').textContent,dlg:!document.getElementById('dlg').hidden,at:[__ash.S().px,__ash.S().py]}));
+    ok(r6.mode==='road'&&r6.dlg&&r6.t==='Распорядитель войны'&&r6.at.join()==='6,5','«На фронт»: сразу у Распорядителя, его окно открыто',JSON.stringify(r6));
+    await p.reload();await p.waitForTimeout(400);const r7=await p.evaluate(()=>({mode:__ash.S().mode,keys:['t','obj'].filter(k=>k in __ash.S())}));
+    ok(r7.mode==='home'&&!r7.keys.length,'дорога: после перезагрузки — в лагере',JSON.stringify(r7));
+    // старое сохранение в Тихой долине: добыча ложится в лагерь, герой — у Ворот
+    await p.evaluate(()=>{const S=__ash.S(),o=S.home;o.gold=10;Object.assign(S,{mode:'raid',surf:1,t:new Array(3600).fill(0),dec:new Array(3600).fill(0),seen:new Array(3600).fill(2),obj:new Array(3600).fill(null),fog:2,px:30,py:30,floor:0,biome:'meadow',bag:{gold:25,food:0,items:[]},rs:{k:0,xp:0,lv:1},torch:80,picks:0,arrows:0,chasers:[],ret:[]});save()});
+    await p.reload();await p.waitForTimeout(500);const r8=await p.evaluate(()=>({mode:__ash.S().mode,gold:__ash.S().home.gold,bag:'bag' in __ash.S()}));
+    ok(r8.mode==='road'&&r8.gold===35&&!r8.bag,'старое сохранение в долине: добыча в лагере, герой на дороге',JSON.stringify(r8));
+    await done(p,'дорога сборов')}
 
   // 25. Подсказки погони: у преследователя запоминается полный запас сил, на последней трети он «выдыхается»
   {const p=await fresh();const r=await p.evaluate(()=>{const S=__ash.S();startRaid();S.dun='crypt';let c;for(let a=0;a<6&&!c;a++){enterFloor(3);['load','dlg'].forEach(i=>document.getElementById(i).hidden=true);
@@ -417,10 +450,10 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     ok(r.tgt,'кнопка «Удар»: бьёт выбранную цель, а не другого врага рядом');
     ok(r.walked,'кнопка «Удар»: к выбранной далёкой цели герой идёт сам');await done(p,'кнопка удара')}
 
-  // 30d. Кнопка админ-панели для проверок: сразу в случайное подземелье, вылазка настоящая (долина сохранена, выход наверх работает)
+  // 30d. Кнопка админ-панели для проверок: сразу в случайное подземелье, вылазка настоящая
   {const p=await fresh();const r=await p.evaluate(()=>{const S=__ash.S();S.mode='home';renderHome();admOpen();const b=document.querySelector('#adm [data-a=quick]');if(!b)return {nob:1};b.click();const T=__ash.S();
-      return {mode:T.mode,floor:T.floor,surf:T.surf,dun:!!T.dun,sv:!!T.sv}});
-    ok(r.mode==='raid'&&r.floor===1&&!r.surf&&r.dun&&r.sv,'тест-кнопка: сразу в подземелье, 1-й этаж',JSON.stringify(r));await done(p,'тест-кнопка')}
+      return {mode:T.mode,floor:T.floor,surf:T.surf,dun:!!T.dun}});
+    ok(r.mode==='raid'&&r.floor===1&&!r.surf&&r.dun,'тест-кнопка: сразу в подземелье, 1-й этаж',JSON.stringify(r));await done(p,'тест-кнопка')}
 
   // 30e. Бой на карте: враг догнал и стоит вплотную — свайп прочь уводит героя (раньше герой «прилипал»)
   for(let tr=0;tr<3;tr++){const p=await fresh({mf:1,auto:1});const r=await p.evaluate(()=>{const A=__ash,S=A.S(),[W]=A.WH();startRaid();S.dun='crypt';A.enterFloor(3);
@@ -1166,14 +1199,13 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
   // 30bg. Пройденные этажи 1–4: спустился с этажа — с него можно начать в этом подземелье (у входа, без лишней еды); глубже 4-го не сохраняется; после первого Стража — предупреждение; старым сохранениям — по рекорду
   {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const A=__ash,out={};const S=A.S(),o=S.home;startRaid();['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);
       S.dun='crypt';A.enterFloor(1);out.p1=JSON.stringify(o.pf||{});A.enterFloor(2);A.enterFloor(3);A.enterFloor(4);out.p4=(o.pf||{}).crypt;A.enterFloor(5);A.enterFloor(6);out.p6=(o.pf||{}).crypt;out.cave=(o.pf||{}).cave;
-      o.pf.crypt=3;const n=S.obj.findIndex(x=>!x);S.obj[n]={k:'den',b:'crypt'};const f0=o.food;denMenu(n);const bs=[...document.querySelectorAll('#dK button')];out.btn=bs.map(b=>b.textContent).join('|');
-      const bt=bs.find(b=>b.textContent.includes('Пройденный'));if(bt)bt.click();out.after=[S.floor,S.dun,o.food===f0];document.getElementById('dlg').hidden=true;
-      o.pf.cave=0;S.obj[n]={k:'den',b:'cave'};denMenu(n);out.noBtn=![...document.querySelectorAll('#dK button')].some(b=>b.textContent.includes('Пройденный'));document.getElementById('dlg').hidden=true;
+      o.pf.crypt=3;o.pf.cave=0;S.mode='home';o.food=5;const f0=o.food;warMenu();out.btn=[...document.querySelectorAll('#dB [data-fr]')].map(b=>b.dataset.fr).join('|');out.noBtn=!/cave:[2-4]/.test(out.btn);
+      const bt=document.querySelector('#dB [data-fr="crypt:3"]');if(bt)bt.click();out.after=[S.floor,S.dun,o.food===f0-1];['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);
       S.dun='swamp';A.enterFloor(5);['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);const bi=S.obj.findIndex(x=>x&&x.k==='mon'&&x.m.boss);out.boss=bi>=0;if(bi>=0){mfWin(bi);await new Promise(f=>setTimeout(f,200))}
       out.warn=document.body.innerHTML.includes('не сохраняются');out.gates=JSON.stringify(S.home.bg);
       return out});
     ok(r.p1==='{}'&&r.p4===3&&r.p6===4&&r.cave===undefined,'пройденные этажи: спуск с 3-го на 4-й — пройден 3-й; не глубже 4-го; у каждого подземелья свой',JSON.stringify(r));
-    ok(/Пройденный · 3-й этаж/.test(r.btn)&&r.after[0]===3&&r.after[1]==='crypt'&&r.after[2]&&r.noBtn,'пройденные этажи: у входа «Пройденный · 3-й этаж», старт с 3-го без лишней еды',JSON.stringify(r));
+    ok(/crypt:3/.test(r.btn)&&r.after[0]===3&&r.after[1]==='crypt'&&r.after[2]&&r.noBtn,'пройденные этажи: у Распорядителя кнопка «3», старт с 3-го за 1 паёк',JSON.stringify(r));
     ok(r.boss&&r.warn,'пройденные этажи: после первого Стража — предупреждение, что дальше не сохраняются',JSON.stringify(r));await done(p,'пройденные этажи')}
   {const p=await fresh({mf:1});const r=await p.evaluate(()=>{const S=__ash.S();S.home.best=7;delete S.home.pf;save();return 1});await p.reload();await p.waitForTimeout(300);
     const q=await p.evaluate(()=>JSON.stringify(__ash.S().home.pf));ok(q==='{"crypt":4,"cave":4,"swamp":4,"forge":4}','пройденные этажи: старое сохранение с рекордом 7 — пройден 4-й во всех подземельях',q);
@@ -1207,17 +1239,17 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     await p.evaluate(()=>{__ash.S().pcdT=0});await T('touchStart',[{x:pot.x,y:pot.y,id:3}]);await T('touchEnd',[]);await p.waitForTimeout(600);const r2=await p.evaluate(()=>__ash.S().hero.potions);
     ok(r1===2&&r2===1,'второй палец: зелье пьётся, пока первый палец ведёт героя; одно касание — одно зелье',JSON.stringify({r1,r2}));ok(!p.errs.length,'второй палец: без ошибок JS',p.errs.join(' | '));await ctx.close()}
 
-  // 30bj. Этаж Стража: в бою (стена пепла) шаг на лестницу без окна «запечатана»; после победы у лестницы есть «В убежище»
+  // 30bj. Этаж Стража: в бою (стена пепла) шаг на лестницу без окна «запечатана»; после победы у лестницы есть «Наверх»
   {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const A=__ash,S=A.S(),out={};const zz=t=>new Promise(f=>setTimeout(f,t));startRaid();S.dun='crypt';let [W,H]=[0,0];
       for(let k=0;k<20;k++){A.enterFloor(5);[W,H]=A.WH();const b=S.obj.findIndex(x=>x&&x.k==='mon'&&x.m.boss);if(b>=0&&S.obj[b].m.ar)break}
       ['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);const bi=S.obj.findIndex(x=>x&&x.k==='mon'&&x.m.boss);
       let st=-1;for(const z of [1,-1,W,-W]){const q=S.ey*W+S.ex+z;if(!S.t[q]&&!S.obj[q]&&A.arIn(q)){st=q;break}}
       S.px=st%W;S.py=(st/W)|0;S.hx=S.px+.5;S.hy=S.py+.5;S.arOk=S.floor;arEnter();out.on=A.arOn();go(S.ex,S.ey);await zz(400);out.quiet=document.getElementById('dlg').hidden;
       S.obj[bi]=null;S.sealed=false;S.arena=0;['#dlg'].forEach(s=>document.querySelector(s).hidden=true);askExit();out.btn=[...document.querySelectorAll('#dK button')].map(b=>b.textContent).join('|');
-      [...document.querySelectorAll('#dK button')].find(b=>b.textContent==='В убежище').click();await zz(100);out.mode=S.mode;
+      [...document.querySelectorAll('#dK button')].find(b=>b.textContent==='Наверх').click();await zz(100);out.mode=S.mode;
       return out});
     ok(r.on&&r.quiet,'этаж Стража: в бою шаг на лестницу — без окна «Лестница запечатана»',JSON.stringify(r));
-    ok(/В убежище/.test(r.btn)&&r.mode==='home','этаж Стража: после победы у лестницы — «В убежище»',JSON.stringify(r));await done(p,'лестница на этаже Стража')}
+    ok(/Наверх/.test(r.btn)&&r.mode==='road','этаж Стража: после победы у лестницы — «Наверх» (к Воротам фронта)',JSON.stringify(r));await done(p,'лестница на этаже Стража')}
 
   // 30bk. Кланы: в крипте роль «мышь» — гоблин-трупоед (облик и имя), числа те же; в других подземельях пока прежние враги
   {const p=await fresh({mf:1});const r=await p.evaluate(()=>{const A=__ash,S=A.S(),out={};startRaid();const bat=A.MON().find(x=>x.id==='bat');
@@ -1665,16 +1697,16 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     ok(r.lost&&r.expired,'заказы: при гибели сделанное пропадает (видно в итогах), старые заказы сгорают');
     ok(r.left4&&r.alive3&&r.gone4,'заказы: заказ действует ровно 4 вылазки');ok(r.triv,'заказы: слабые враги (серая метка) не засчитываются');await done(p,'доска заказов')}
 
-  // 36. Еда: в долине 0–2 пайка, на этаже 0–1; привал у лестницы — паёк из рюкзака лечит половину здоровья, не во время погони и не при полном здоровье
-  {const p=await fresh();const r=await p.evaluate(()=>{const S=__ash.S(),h=S.hero;let vf=0,vmax=0,ff=0,fmax=0;
-      for(let k=0;k<30;k++){startRaid();const n=S.obj.filter(o=>o&&o.k==='food').length;vf+=n;vmax=Math.max(vmax,n);S.dun='crypt';enterFloor(2);const m=S.obj.filter(o=>o&&o.k==='food').length;ff+=m;fmax=Math.max(fmax,m);extract()}
+  // 36. Еда: на этаже 0–1 пайка; привал у лестницы — паёк из рюкзака лечит половину здоровья, не во время погони и не при полном здоровье
+  {const p=await fresh();const r=await p.evaluate(()=>{const S=__ash.S(),h=S.hero;let ff=0,fmax=0;
+      for(let k=0;k<30;k++){startRaid();S.dun='crypt';enterFloor(2);const m=S.obj.filter(o=>o&&o.k==='food').length;ff+=m;fmax=Math.max(fmax,m);extract()}
       startRaid();S.dun='crypt';enterFloor(1);['load','dlg'].forEach(i=>document.getElementById(i).hidden=true);S.chasers=[];
       const mh=__ash.maxHp();h.hp=10;S.bag.food=0;askExit();const noFood=!/Привал ·/.test(document.getElementById('dK').textContent);
       S.bag.food=2;askExit();const b=[...document.querySelectorAll('#dK button')].find(x=>/Привал ·/.test(x.textContent));b.click();const healed=h.hp===10+Math.round(mh*.5)&&S.bag.food===1;
       h.hp=mh;askExit();const fullNo=!/Привал ·/.test(document.getElementById('dK').textContent);
       h.hp=10;S.chasers=[{n:0,t:0}];askExit();const chaseNo=!/Привал ·/.test(document.getElementById('dK').textContent)&&/погоня/.test(document.getElementById('dB').textContent);S.chasers=[];document.getElementById('dlg').hidden=true;
-      return {vAvg:vf/30,vmax,fAvg:ff/30,fmax,noFood,healed,fullNo,chaseNo}});
-    ok(r.vmax<=2&&r.fmax<=1&&r.vAvg>.5&&r.vAvg<1.6,'еда: в долине 0–2 пайка, на этаже 0–1',JSON.stringify(r));
+      return {fAvg:ff/30,fmax,noFood,healed,fullNo,chaseNo}});
+    ok(r.fmax<=1&&r.fAvg>0,'еда: на этаже 0–1 пайка',JSON.stringify(r));
     ok(r.noFood&&r.healed&&r.fullNo&&r.chaseNo,'привал: паёк лечит половину здоровья; без пайка, при полном здоровье и в погоне — нельзя');await done(p,'еда и привал')}
 
   // 37. Оценка цены: в подземелье — вилка, правда всегда внутри; вилка постоянна; навык сужает её; уникальная без 3-го уровня — «?»; дома и для вещей из дома — точно; навык растёт от продажи и разбора
@@ -1704,7 +1736,7 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       const n=o.stash.length;Q('#aIt').value='w3';Q('#aTier').value='4';Q('#aRar').value='2';cl('item');const it=o.stash[o.stash.length-1];out.item=[o.stash.length-n,it.v,it.t,it.r];
       Q('#aIt').value='w1';Q('#aTh').checked=true;cl('item');out.th=!!o.stash[o.stash.length-1].th;
       cl('god');out.god=JSON.stringify(dmgHero({min:50,mx:50}));
-      Q('#aDun').value='cave';Q('#aFl').value=7;cl('go');['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);out.go=[S.mode,S.dun,S.floor,!!S.sv,S.arrows];
+      Q('#aDun').value='cave';Q('#aFl').value=7;cl('go');['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);out.go=[S.mode,S.dun,S.floor,S.arrows];
       admOpen();Q('#aEl').value='0';Q('#aMon').value='skel';cl('mon');const ms=S.obj.filter(x=>x&&x.k==='mon'&&x.m.elite===A.AFX()[0][0]);out.mon=ms.length;
       cl('map');out.map=S.seen.every(x=>x===2);h.hp=1;return out});
     await p.waitForTimeout(300);const hp=await p.evaluate(()=>{const h=__ash.S().hero;return h.hp>1});
@@ -1714,7 +1746,7 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     ok(r.lvl[0]===30&&r.lvl[1]===10&&r.lvl[2]===87&&r.perks[0]&&r.perks[1]===0&&r.mb==='30','админка: уровень, таланты, владение',JSON.stringify(r));
     ok(r.res[0]===1000&&r.res[1]===130&&r.item.join()==='1,3,4,2'&&r.th,'админка: золото, стрелы, лук и двуручный топор',JSON.stringify(r));
     ok(r.god.includes('dodge')&&hp,'админка: бессмертие (удары мимо, здоровье полное)',JSON.stringify(r)+' hp '+hp);
-    ok(r.go.join()==='raid,cave,7,true,80'&&r.mon>=1&&r.map,'админка: пещеры 7-й этаж, враг с приметой, карта',JSON.stringify(r));
+    ok(r.go.join()==='raid,cave,7,80'&&r.mon>=1&&r.map,'админка: пещеры 7-й этаж, враг с приметой, карта',JSON.stringify(r));
     ok(r2.lvl===1&&r2.mode!=='raid'&&!r2.snap,'админка: «Вернуть мою игру» откатила всё',JSON.stringify(r2));await done(p,'админка')}
 
   await b.close();
