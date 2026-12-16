@@ -43,6 +43,7 @@ let fails=0;const ok=(c,name)=>{console.log((c?'  ok  ':'  FAIL ')+name);if(!c)f
   ok(await p.evaluate(()=>[...document.querySelectorAll('.tile2 b')].map(b=>b.textContent).join()==='Арсенал,Торговец,Кузница,Интендант'&&[...document.querySelectorAll('.bnav span')].map(b=>b.textContent).join()==='Лагерь,Постройки,Трофеи,Летопись,Арена'),'лагерь: плитки подготовки 2×2 и нижняя панель');
   ok(await p.evaluate(()=>{const e=document.getElementById('home');return e.scrollHeight<=e.clientHeight+1}),'лагерь: всё на экране без прокрутки');
   ok(await p.evaluate(()=>{const g=document.querySelector('.goal');return !!g&&/Крипта · первый спуск/.test(g.textContent)&&/Страж ждёт на 5-м/.test(g.textContent)}),'лагерь: строка цели — фронт и ближайший Страж');
+  await p.waitForFunction(()=>{const c=document.getElementById('campc');return c&&c._fire},null,{timeout:5000}).catch(()=>{});
   {const r=await p.evaluate(()=>{const c=document.getElementById('campc'),b=c.getBoundingClientRect();return{f:c._fire,top:b.top,left:b.left}});
    await p.click('.lvp');await p.waitForTimeout(200);ok(await p.evaluate(()=>!document.getElementById('dlg').hidden&&document.getElementById('dT').textContent==='Герой'),'лагерь: табличка уровня — карточка героя');
    await p.evaluate(()=>{document.getElementById('dlg').hidden=true});await p.mouse.click(r.left+r.f[0],r.top+r.f[1]);await p.waitForTimeout(200);

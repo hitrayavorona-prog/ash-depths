@@ -1050,7 +1050,7 @@ function gen(f,needOut){
   if(Math.random()<.6)putF(1,()=>({k:'altar'}));
   if(Math.random()<.45)put(1,()=>({k:'relic',id:pick(RELICS)[0]}));
   putF(2,()=>({k:'brazier'}));
-  put(R(2,3),()=>({k:'potion'}));
+  put(R(0,1),()=>({k:'potion'})); // было 2–3 на рубеж — зелья покупать было незачем (замер 2026-12-16: кто не покупает, шёл так же глубоко); теперь покупка решает, а тот, кто покупает, не пострадал
   putF(R(2,3),()=>({k:'chest',mimic:f>=2&&Math.random()<.15}));
   putF(f<3?1:R(1,2),()=>({k:'lchest',tier:lockTier(f)}));
   put(R(2,3),()=>({k:'gold',v:Math.round(R(16,30)*GF(f))}));
