@@ -154,5 +154,5 @@ $('#flee').onclick=()=>{const m=F.m;if(Math.random()<fleeNow()){const all=[F.n,.
    второго пальца в «нажатие» (click). Срабатываем на само касание (touchstart); мышь и проверки — по click */
 function tapBtn(el,fn){let tT=-1e9;el.addEventListener('touchstart',e=>{if(el.disabled)return;if(e.cancelable)e.preventDefault();tT=performance.now();fn()},{passive:false});
   el.addEventListener('click',()=>{if(performance.now()-tT<1500)return;fn()})}
-tapBtn($('#pot'),()=>potMenu(false));tapBtn($('#me'),sheet);
+tapBtn($('#pot'),()=>potMenu(false));tapBtn($('#qpot'),()=>{drink(false);hud()});tapBtn($('#me'),sheet);
 

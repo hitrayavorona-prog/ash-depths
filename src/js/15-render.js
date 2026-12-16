@@ -47,6 +47,16 @@ function portraitE(m){const pe=$('#pE'),px=$('#pEx'),sE=$('#sE'),boss=!!m.boss,l
   [[.16,.2,7],[.82,.16,6],[.1,.34,5],[.9,.32,5],[.28,.08,4],[.7,.06,4]].forEach(([x,y,z],i)=>{const X=x*S0,Y=y*S0;o.beginPath();o.moveTo(X,Y-z);o.lineTo(X+z*.9,Y+z*.3);o.lineTo(X-z*.2,Y+z);o.lineTo(X-z,Y-z*.1);o.closePath();o.fill();o.stroke()});
   void sE.offsetWidth;sE.classList.add('boss')}
 function portrait(el,id,v){const c=el.getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,el.width,el.height);c.scale(el.width/100,el.height/100);c.translate(0,2);ART[id](c,v)}
+/* мало здоровья (решение владельца 2026-12-16: «кучу вещей потерял, не видя, что здоровье на исходе»): ниже LOWHP — красная кайма,
+   рядом с «Ударом» прилетает кнопка зелья, телефон один раз вздрагивает при переходе за порог */
+const LOWHP=.3;
+const lowHp=()=>inRaid()&&!!S.t&&H_().hp>0&&H_().hp<=maxHp()*LOWHP;
+let lowWas=false;
+function dangerUi(){const lo=lowHp(),b=$('#qpot');if(!b)return;
+  if(lo&&!lowWas){try{const T=window.Telegram&&Telegram.WebApp&&Telegram.WebApp.HapticFeedback;if(T)T.notificationOccurred('warning');else if(navigator.vibrate)navigator.vibrate([60,80,60])}catch(e){}}
+  lowWas=lo;const h=H_(),show=lo&&(h.potions||0)>0&&!busy()&&!$('#atkB').hidden;
+  if(b.hidden===show){b.hidden=!show;if(show){b.classList.remove('fly');void b.offsetWidth;b.classList.add('fly')}}
+  if(show){const cd=!potReady(),t=cd?potWait(true):'',sig=h.potions+'|'+t;if(b._s!==sig){b._s=sig;b.innerHTML=I('potion')+`<b>×${h.potions}</b>`+(cd?`<i>${t}</i>`:'');b.classList.toggle('cd',cd)}}}
 function resize(){
   dpr=Math.min(3,window.devicePixelRatio||1);
   const w=view.clientWidth,h=view.clientHeight;
@@ -68,7 +78,7 @@ function frame(ts){
   if(!onMap()&&S)drawCamp(ts);
   if(onMap()&&S.t&&view.clientWidth){
     const w=view.clientWidth,h=view.clientHeight;
-    if(!(performance.now()<mfStop)){moveHero(dt);chaseMove(dt);retMove(dt);mapFightTick();if(!busy())susTick(performance.now())}trTick(dt);fxBar();chgTick();if(admNoCdOn&&inRaid()){H_().chg=maxChg();if((S.arrows||0)<20)S.arrows=20}if(admGodOn&&inRaid()&&H_().hp<maxHp())H_().hp=maxHp();ax=S.hx-.5;ay=S.hy-.5;
+    if(!(performance.now()<mfStop)){moveHero(dt);chaseMove(dt);retMove(dt);mapFightTick();if(!busy())susTick(performance.now())}trTick(dt);fxBar();chgTick();dangerUi();if(admNoCdOn&&inRaid()){H_().chg=maxChg();if((S.arrows||0)<20)S.arrows=20}if(admGodOn&&inRaid()&&H_().hp<maxHp())H_().hp=maxHp();ax=S.hx-.5;ay=S.hy-.5;
     let tx=(ax+.5)*CS-w/2,ty=(ay+.5)*CS-h/2;
     if(onRoad()){const RWp=W*CS,RHp=H*CS;tx=RWp>w?Math.max(0,Math.min(RWp-w,tx)):(RWp-w)/2;ty=RHp>h?Math.max(0,Math.min(RHp-h,ty)):(RHp-h)/2} // дорога короткая: камера не уходит за её край
     const mw=W*CS,mh=H*CS;
@@ -139,6 +149,8 @@ function frame(ts){
       if(MF()&&mfTgt){const n=mfCellM(mfTgt);if(n>=0&&mfCan(n)&&!onScr(n)){const[fx,fy]=monPos(n);tg.push([fx-.5,fy-.5,'#ff5a4f'])}} // выбранная цель за краем экрана — красная стрелка: туда летят выстрелы
       for(const[TX,TY,col]of tg){const X=ox+TX*CS+CS/2,Y=oy+TY*CS+CS/2,m=CS*.5;if(X<-CS*.2||X>w+CS*.2||Y<-CS*.2||Y>h+CS*.2){const cx3=w/2,cy3=h/2,dx=X-cx3,dy=Y-cy3,k=Math.min((w/2-m)/Math.abs(dx||1e-6),(h/2-m)/Math.abs(dy||1e-6)),px=cx3+dx*k,py=cy3+dy*k,a=Math.atan2(dy,dx),pl=.7+Math.sin(ts/300)*.3;
       ctx.save();ctx.translate(px,py);ctx.rotate(a);ctx.globalAlpha=pl;ctx.fillStyle=col;ctx.strokeStyle='rgba(0,0,0,.7)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(CS*.32,0);ctx.lineTo(-CS*.2,-CS*.22);ctx.lineTo(-CS*.08,0);ctx.lineTo(-CS*.2,CS*.22);ctx.closePath();ctx.stroke();ctx.fill();ctx.restore()}}}
+    if(lowHp()){const r=H_().hp/maxHp(),k=1+Math.max(0,(LOWHP-r)/LOWHP)*.7,t=(ts%860)/860,beat=RM?.5:Math.max(Math.exp(-(((t-.02)/.07)**2)),.6*Math.exp(-(((t-.24)/.07)**2))),a=Math.min(.6,(.2+.2*beat)*k),g=ctx.createRadialGradient(w/2,h/2,Math.min(w,h)*.3,w/2,h/2,Math.max(w,h)*.7);
+      g.addColorStop(0,'rgba(170,10,10,0)');g.addColorStop(1,`rgba(170,10,10,${a.toFixed(3)})`);ctx.fillStyle=g;ctx.fillRect(0,0,w,h)} // мало здоровья: красноватая кайма бьётся, как сердце (решение владельца 2026-12-16)
     const now=performance.now();FX=FX.filter(f=>now-f.t0<(f.k==='txt'?1300:f.k==='death'?4200:1100));let shake=0;
     for(const f of FX){const p=(now-f.t0)/1000;if(p<0)continue;
       if(f.k==='sus'&&S.obj[f.n]&&S.obj[f.n].m&&S.obj[f.n].m.sus&&S.seen[f.n]>=1){const X=ox+(f.n%W)*CS+CS/2,Y=oy+((f.n/W)|0)*CS,u=Math.max(1,Math.round(PXU()));ctx.globalAlpha=.6+.4*Math.sin(now/90);

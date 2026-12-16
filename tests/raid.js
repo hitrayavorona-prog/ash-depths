@@ -493,6 +493,14 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       await zz(3000);const hit2=hit.size;poll=false;window.__noAuto=0;return{tok1,hit1,hit2,wait:wait.map(v=>+v.toFixed(2))}});
     ok(r.tok1===2&&r.hit1===2&&r.hit2===2&&r.wait.every(d=>d>1.6),'очередь на атаку: бьют двое, остальные ждут не вплотную; пал один — вступает ждущий',JSON.stringify(r));await done(p,'очередь на атаку')}
 
+  // 30r. Мало здоровья: ниже 30% — кнопка зелья у «Удара», один раз вибрация; выпил — кнопка ушла; без зелий кнопки нет
+  {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const A=__ash,S=A.S();S.home.mfTip=1;S.home.potions=3;startRaid();S.dun='crypt';enterFloor(1);['load','dlg'].forEach(i=>document.getElementById(i).hidden=true);
+      let hap=0;window.Telegram={WebApp:{HapticFeedback:{notificationOccurred:()=>hap++}}};const zz=t=>new Promise(f=>setTimeout(f,t)),q=()=>!document.getElementById('qpot').hidden,h=S.hero,mx=A.maxHp(),out={};
+      await zz(200);out.full=q();h.hp=Math.round(mx*.2);await zz(300);out.low=q();out.hap=hap;await zz(300);out.hap2=hap;
+      const p0=h.potions;document.getElementById('qpot').click();await zz(300);out.drank=p0-h.potions;out.after=q();
+      h.hp=Math.round(mx*.2);h.potions=0;await zz(300);out.none=q();delete window.Telegram;return out});
+    ok(!r.full&&r.low&&r.hap===1&&r.hap2===1&&r.drank===1&&!r.after&&!r.none,'мало здоровья: кнопка зелья у «Удара», вибрация один раз, выпил — ушла, без зелий — нет',JSON.stringify(r));await done(p,'мало здоровья')}
+
   // 30c. Кнопка «Удар»: бьёт ближайшего врага без выбора; выбранная цель важнее ближайшей; к далёкой цели герой идёт; рядом никого — кнопка тусклая
   {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const S=__ash.S();S.home.mfTip=1;startRaid();S.dun='crypt';enterFloor(2);['load','dlg'].forEach(i=>document.getElementById(i).hidden=true);const [W,H]=__ash.WH();
       for(let i=0;i<W*H;i++){S.t[i]=(i%W===0||i%W===W-1||i<W||i>=W*(H-1))?1:0;S.seen[i]=2;S.obj[i]=null}S.chasers=[];S.ex=S.ey=-9;S.px=5;S.py=5;S.hx=5.5;S.hy=5.5;hud();
@@ -535,7 +543,7 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       const mk=(hp,dmg)=>({id:'skel',name:'x',f:2,vs:1,hp,max:hp,min:dmg,mx:dmg,def:0,xp:1,gold:1});
       S.obj[mn]={k:'mon',m:mk(500,40)};mfAggro(mn);const dStart=grabK(false);await new Promise(r=>setTimeout(r,800));const dRun=grabK(true);
       h.boots=A.makeItem('b',3,0);h.boots.flee=40;const dBoots=grabK(false);h.boots=null;
-      S.obj[mn]={k:'mon',m:mk(3,1)};mfAggro(mn);const weak=grabK(false);return {dStart,dRun,dBoots,weak}});
+      S.obj[mn]={k:'mon',m:mk(3,1)};mfAggro(mn);h.hp=A.maxHp();/* сильный мог успеть ударить — опасность считается от здоровья */const weak=grabK(false);return {dStart,dRun,dBoots,weak}});
     ok(r.dStart<=.5&&r.dRun>=.8&&r.dRun<1,'захват: смертельный враг — тяжёлый рывок, потом слабее',JSON.stringify(r));
     ok(r.dBoots>r.dStart,'захват: ботинки с «побегом» ослабляют',JSON.stringify(r));ok(r.weak===1,'захват: слабый враг не держит');await done(p,'захват')}
 

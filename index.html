@@ -234,6 +234,15 @@ button .i{margin-right:6px;vertical-align:-.22em}.skills button .i{display:block
 #dlg{position:fixed;z-index:50}
 #atkB{position:absolute;right:12px;bottom:12px;z-index:3;width:80px;height:80px;min-height:0;padding:0;border:none;border-radius:50%;background:conic-gradient(#ffe29a var(--p,100%),rgba(255,226,154,.16) 0);display:flex;align-items:center;justify-content:center;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;box-shadow:0 2px 10px rgba(0,0,0,.6)}
 #atkB[hidden]{display:none}
+/* кнопка зелья при малом здоровье: прилетает снизу (от «Зелий») к «Удару» и бьётся */
+#qpot{position:absolute;right:98px;bottom:98px;z-index:3;width:60px;height:60px;min-height:0;padding:0;border-radius:50%;border:3px solid #ffb0a0;background:radial-gradient(circle at 50% 35%,#c8382c,#4a0e0c);box-shadow:0 0 0 2px #1a0606,0 0 18px rgba(255,60,50,.75);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;color:#fff0e0;touch-action:manipulation;-webkit-tap-highlight-color:transparent;animation:qbeat .86s ease-in-out infinite}
+#qpot[hidden]{display:none}#qpot .i{width:26px;height:26px}#qpot b{font:800 13px 'Alegreya Sans',sans-serif;line-height:1}
+#qpot i{position:absolute;inset:0;border-radius:50%;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;font:800 13px 'Alegreya Sans',sans-serif;font-style:normal}
+#qpot.cd{animation:none;filter:saturate(.5)}
+#qpot.fly{animation:qfly .45s cubic-bezier(.2,1.4,.4,1),qbeat .86s .45s ease-in-out infinite}
+@keyframes qfly{0%{transform:translate(-40px,150px) scale(.3);opacity:.2}100%{transform:none;opacity:1}}
+@keyframes qbeat{0%,100%{transform:scale(1)}8%{transform:scale(1.12)}20%{transform:scale(1)}30%{transform:scale(1.07)}45%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){#qpot,#qpot.fly{animation:none}}
 #atkB>span{width:68px;height:68px;border-radius:50%;background:radial-gradient(circle at 50% 35%,#9a2a22,#3a0e0c);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;color:#fff0e0;transition:transform .06s}
 #atkB .i{width:28px;height:28px}#atkB b{font-size:12px;line-height:1}
 #atkB:active>span{transform:scale(.9)}
@@ -522,7 +531,7 @@ table.cmp td.ca{color:var(--dim)}table.cmp td.cb{font-weight:800;color:#f3e6c8}t
     <div class="xp"><i id="xpb"></i></div>
     <div class="stats"><span id="foesW"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2.5 1.4-4 2.4-5 .3 1.6 1 2.6 2 3 0-3 .6-5.5.6-8z"/></svg>Факел <b id="foes">0</b></span><span id="arwW" hidden><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3c6 3 6 15 0 18"/><path d="M7 3v18"/><path d="M4 12h14"/><path d="M15 9l3 3-3 3"/></svg>Стрелы <b id="arw">0</b></span><span id="mnW" hidden><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l2.3 5.2 5.7.6-4.3 3.8 1.3 5.6L12 15.3 7 18.2l1.3-5.6L4 8.8l5.7-.6z"/></svg>Заряды <b id="mn">0</b></span><span id="bfs"></span></div>
   </div>
-  <div id="view"><button id="mfB" hidden>Бой</button><button id="atkB" hidden aria-label="Удар"></button>
+  <div id="view"><button id="mfB" hidden>Бой</button><button id="atkB" hidden aria-label="Удар"></button><button id="qpot" hidden aria-label="Выпить зелье"></button>
     <div id="joy" hidden><i></i></div><button id="fxbar" hidden aria-label="Действует сейчас"></button><div id="tip" role="status" aria-live="polite" hidden></div><canvas id="cv" aria-label="Карта подземелья"></canvas>
     <div id="fight" class="ov" hidden>
       <div class="card">
@@ -3640,6 +3649,16 @@ function portraitE(m){const pe=$('#pE'),px=$('#pEx'),sE=$('#sE'),boss=!!m.boss,l
   [[.16,.2,7],[.82,.16,6],[.1,.34,5],[.9,.32,5],[.28,.08,4],[.7,.06,4]].forEach(([x,y,z],i)=>{const X=x*S0,Y=y*S0;o.beginPath();o.moveTo(X,Y-z);o.lineTo(X+z*.9,Y+z*.3);o.lineTo(X-z*.2,Y+z);o.lineTo(X-z,Y-z*.1);o.closePath();o.fill();o.stroke()});
   void sE.offsetWidth;sE.classList.add('boss')}
 function portrait(el,id,v){const c=el.getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,el.width,el.height);c.scale(el.width/100,el.height/100);c.translate(0,2);ART[id](c,v)}
+/* мало здоровья (решение владельца 2026-12-16: «кучу вещей потерял, не видя, что здоровье на исходе»): ниже LOWHP — красная кайма,
+   рядом с «Ударом» прилетает кнопка зелья, телефон один раз вздрагивает при переходе за порог */
+const LOWHP=.3;
+const lowHp=()=>inRaid()&&!!S.t&&H_().hp>0&&H_().hp<=maxHp()*LOWHP;
+let lowWas=false;
+function dangerUi(){const lo=lowHp(),b=$('#qpot');if(!b)return;
+  if(lo&&!lowWas){try{const T=window.Telegram&&Telegram.WebApp&&Telegram.WebApp.HapticFeedback;if(T)T.notificationOccurred('warning');else if(navigator.vibrate)navigator.vibrate([60,80,60])}catch(e){}}
+  lowWas=lo;const h=H_(),show=lo&&(h.potions||0)>0&&!busy()&&!$('#atkB').hidden;
+  if(b.hidden===show){b.hidden=!show;if(show){b.classList.remove('fly');void b.offsetWidth;b.classList.add('fly')}}
+  if(show){const cd=!potReady(),t=cd?potWait(true):'',sig=h.potions+'|'+t;if(b._s!==sig){b._s=sig;b.innerHTML=I('potion')+`<b>×${h.potions}</b>`+(cd?`<i>${t}</i>`:'');b.classList.toggle('cd',cd)}}}
 function resize(){
   dpr=Math.min(3,window.devicePixelRatio||1);
   const w=view.clientWidth,h=view.clientHeight;
@@ -3661,7 +3680,7 @@ function frame(ts){
   if(!onMap()&&S)drawCamp(ts);
   if(onMap()&&S.t&&view.clientWidth){
     const w=view.clientWidth,h=view.clientHeight;
-    if(!(performance.now()<mfStop)){moveHero(dt);chaseMove(dt);retMove(dt);mapFightTick();if(!busy())susTick(performance.now())}trTick(dt);fxBar();chgTick();if(admNoCdOn&&inRaid()){H_().chg=maxChg();if((S.arrows||0)<20)S.arrows=20}if(admGodOn&&inRaid()&&H_().hp<maxHp())H_().hp=maxHp();ax=S.hx-.5;ay=S.hy-.5;
+    if(!(performance.now()<mfStop)){moveHero(dt);chaseMove(dt);retMove(dt);mapFightTick();if(!busy())susTick(performance.now())}trTick(dt);fxBar();chgTick();dangerUi();if(admNoCdOn&&inRaid()){H_().chg=maxChg();if((S.arrows||0)<20)S.arrows=20}if(admGodOn&&inRaid()&&H_().hp<maxHp())H_().hp=maxHp();ax=S.hx-.5;ay=S.hy-.5;
     let tx=(ax+.5)*CS-w/2,ty=(ay+.5)*CS-h/2;
     if(onRoad()){const RWp=W*CS,RHp=H*CS;tx=RWp>w?Math.max(0,Math.min(RWp-w,tx)):(RWp-w)/2;ty=RHp>h?Math.max(0,Math.min(RHp-h,ty)):(RHp-h)/2} // дорога короткая: камера не уходит за её край
     const mw=W*CS,mh=H*CS;
@@ -3732,6 +3751,8 @@ function frame(ts){
       if(MF()&&mfTgt){const n=mfCellM(mfTgt);if(n>=0&&mfCan(n)&&!onScr(n)){const[fx,fy]=monPos(n);tg.push([fx-.5,fy-.5,'#ff5a4f'])}} // выбранная цель за краем экрана — красная стрелка: туда летят выстрелы
       for(const[TX,TY,col]of tg){const X=ox+TX*CS+CS/2,Y=oy+TY*CS+CS/2,m=CS*.5;if(X<-CS*.2||X>w+CS*.2||Y<-CS*.2||Y>h+CS*.2){const cx3=w/2,cy3=h/2,dx=X-cx3,dy=Y-cy3,k=Math.min((w/2-m)/Math.abs(dx||1e-6),(h/2-m)/Math.abs(dy||1e-6)),px=cx3+dx*k,py=cy3+dy*k,a=Math.atan2(dy,dx),pl=.7+Math.sin(ts/300)*.3;
       ctx.save();ctx.translate(px,py);ctx.rotate(a);ctx.globalAlpha=pl;ctx.fillStyle=col;ctx.strokeStyle='rgba(0,0,0,.7)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(CS*.32,0);ctx.lineTo(-CS*.2,-CS*.22);ctx.lineTo(-CS*.08,0);ctx.lineTo(-CS*.2,CS*.22);ctx.closePath();ctx.stroke();ctx.fill();ctx.restore()}}}
+    if(lowHp()){const r=H_().hp/maxHp(),k=1+Math.max(0,(LOWHP-r)/LOWHP)*.7,t=(ts%860)/860,beat=RM?.5:Math.max(Math.exp(-(((t-.02)/.07)**2)),.6*Math.exp(-(((t-.24)/.07)**2))),a=Math.min(.6,(.2+.2*beat)*k),g=ctx.createRadialGradient(w/2,h/2,Math.min(w,h)*.3,w/2,h/2,Math.max(w,h)*.7);
+      g.addColorStop(0,'rgba(170,10,10,0)');g.addColorStop(1,`rgba(170,10,10,${a.toFixed(3)})`);ctx.fillStyle=g;ctx.fillRect(0,0,w,h)} // мало здоровья: красноватая кайма бьётся, как сердце (решение владельца 2026-12-16)
     const now=performance.now();FX=FX.filter(f=>now-f.t0<(f.k==='txt'?1300:f.k==='death'?4200:1100));let shake=0;
     for(const f of FX){const p=(now-f.t0)/1000;if(p<0)continue;
       if(f.k==='sus'&&S.obj[f.n]&&S.obj[f.n].m&&S.obj[f.n].m.sus&&S.seen[f.n]>=1){const X=ox+(f.n%W)*CS+CS/2,Y=oy+((f.n/W)|0)*CS,u=Math.max(1,Math.round(PXU()));ctx.globalAlpha=.6+.4*Math.sin(now/90);
@@ -3918,7 +3939,7 @@ $('#flee').onclick=()=>{const m=F.m;if(Math.random()<fleeNow()){const all=[F.n,.
    второго пальца в «нажатие» (click). Срабатываем на само касание (touchstart); мышь и проверки — по click */
 function tapBtn(el,fn){let tT=-1e9;el.addEventListener('touchstart',e=>{if(el.disabled)return;if(e.cancelable)e.preventDefault();tT=performance.now();fn()},{passive:false});
   el.addEventListener('click',()=>{if(performance.now()-tT<1500)return;fn()})}
-tapBtn($('#pot'),()=>potMenu(false));tapBtn($('#me'),sheet);
+tapBtn($('#pot'),()=>potMenu(false));tapBtn($('#qpot'),()=>{drink(false);hud()});tapBtn($('#me'),sheet);
 
 /* ---------- бой на карте (прототип) ---------- */
 // Режим боя: 0 — старый бой на отдельном экране; 1 — бой на карте: каждое нажатие по врагу рядом = удар.
