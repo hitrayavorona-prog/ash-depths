@@ -3483,9 +3483,20 @@ const PXU=()=>Math.max(2,Math.round(CS/18));
 const STA_BUB=['.kkkkk.','kwwwwwk','kwwrwwk','kwwrwwk','kwwrwwk','kwwwwwk','kwwrwwk','kwwwwwk','.kkkkk.','..kk...','..k....'],
   STA_Q=['.kkkkk.','kwwwwwk','kwyyywk','kwwwywk','kwwyywk','kwwywwk','kwwwwwk','kwwywwk','.kkkkk.','..kk...','..k....'],
   STA_DISC=['..kkkkk..','.kccccck.','kchccccck','kccccccck','kccccccck','kccccccck','kccccccck','.kccccck.','..kkkkk..'],
+  STA_DISC7=['.kkkkk.','kchccck','kccccck','kccccck','kccccck','kccccck','.kkkkk.'],
+  STA_SKULL7=['.kkkkk.','kcwwwck','kwdwdwk','kwwwwwk','kcwwwck','kcwcwck','.kkkkk.'],
   STA_SKULL=['..kkkkk..','.kccccck.','kccwwwcck','kcwdwdwck','kcwwwwwck','kccwdwcck','kccwcwcck','.kccccck.','..kkkkk..'];
-function badge(m,X,Y){const z=danger(m,true),u=Math.max(2,Math.round(CS/26));
-  pxStamp(ctx,z.q<1?STA_SKULL:STA_DISC,{k:'#120a0c',c:z.lv[1],h:'rgba(255,255,255,.55)',w:'#f4ecdc',d:'#1a0707'},X+1,Y+1,u)}
+// метка опасности никогда не закрывает врага: по пикселям спрайта (с запасом на покачивание) ищем свободное место
+// ближе к верхнему углу клетки; если в клетке места нет — метка встаёт чуть выше, над силуэтом.
+const BPOS={};
+function bPos(m){const id=skOf(m),v=monV(m),k=id+v+'_'+CS;if(BPOS[k])return BPOS[k];
+  const sp=sprite(id,v),w=sp.width,d=sp.getContext('2d').getImageData(0,0,w,w).data,N=50,M=new Uint8Array(N*N),u=Math.max(2,Math.round(CS/26)),sc=Math.ceil(7*u/CS*N);
+  for(let y=0;y<w;y++)for(let x=0;x<w;x++)if(d[(y*w+x)*4+3]>40){const cx=x*N/w|0,cy=y*N/w|0;for(let dy=-4;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const X=cx+dx,Y=cy+dy;if(X>=0&&Y>=0&&X<N&&Y<N)M[Y*N+X]=1}}
+  const free=(x0,y0)=>{for(let y=Math.max(0,y0);y<y0+sc;y++)for(let x=x0;x<x0+sc;x++)if(M[y*N+x])return false;return true};
+  let best=null,bc=1e9;for(let y0=-sc;y0<=N-sc;y0++)for(let x0=0;x0<=N-sc;x0++){const c=(y0<0?-y0*3:y0)+Math.min(x0,N-sc-x0)*.6+(x0>N/2?.5:0);if(c<bc&&free(x0,y0)){bc=c;best=[x0/N,y0/N]}}
+  return BPOS[k]=best||[0,-sc/N]}
+function badge(m,X,Y){const z=danger(m,true),u=Math.max(2,Math.round(CS/26)),[bx,by]=bPos(m);
+  pxStamp(ctx,z.q<1?STA_SKULL7:STA_DISC7,{k:'#120a0c',c:z.lv[1],h:'rgba(255,255,255,.55)',w:'#f4ecdc',d:'#1a0707'},Math.round(X+bx*CS),Math.round(Y+by*CS),u)}
 // полоска сил преследователя: видна, когда он начал уставать; на последней трети мигает, идёт пар и всплывает «выдыхается»
 function sparks(fx,fy,ts,col){const u=Math.max(2,Math.round(CS/24));ctx.fillStyle=col;for(let i=0;i<5;i++){const t=(ts/1600+i*.2+fx*.013)%1,x=fx+CS*(.2+((i*37+fx)%60)/100),y=fy+CS*(.85-t*1.2);ctx.globalAlpha=Math.sin(t*Math.PI)*.85;ctx.fillRect(Math.round(x),Math.round(y),u,u)}ctx.globalAlpha=1}
 function chaseBar(c,X,Y,ts){if(!c.lm||c.left>=c.lm)return;const q=Math.max(0,c.left/c.lm),u=Math.max(2,Math.round(CS/26)),n=8,on=Math.ceil(q*n),low=q<=.35,
@@ -3607,7 +3618,7 @@ function frame(ts){
     for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const o=S.obj[y*W+x];if(o&&o.k==='mon'&&o.m.coward&&o.m.spotted&&S.seen[y*W+x]&&!isChasing(y*W+x)){ctx.beginPath();ctx.ellipse(ox+x*CS+CS/2,oy+y*CS+CS*.86,CS*.36,CS*.12,0,0,7);ctx.stroke()}}
     ctx.setLineDash([]);
     for(const r of RT()){const o=S.obj[r.n];if(!o||o.k!=='mon'||isChasing(r.n)||S.seen[r.n]!==2)continue;const fx=r.fx===undefined?r.n%W+.5:r.fx,fy=r.fy===undefined?((r.n/W)|0)+.5:r.fy,X=ox+(fx-.5)*CS,Y=oy+(fy-.5)*CS;
-      aura(o.m,X,Y);ctx.drawImage(sprite(skOf(o.m),monV(o.m)),X,Y-(RM||r.w>0?0:Math.abs(Math.sin(ts/140+r.n))*CS*.03),CS,CS);badge(o.m,X,Y);if(r.w>0){const u=PXU();pxStamp(ctx,STA_Q,{k:'#120a0c',w:'#f4ead8',y:'#b8862a'},Math.round(X+CS/2-u*3.5),Math.round(Y-u*9),u)}}
+      aura(o.m,X,Y);ctx.drawImage(sprite(skOf(o.m),monV(o.m)),X,Y-(RM||r.w>0?0:Math.abs(Math.sin(ts/140+r.n))*CS*.03),CS,CS);badge(o.m,X,Y);if(r.w>0){const u=PXU();pxStamp(ctx,STA_Q,{k:'#120a0c',w:'#f4ead8',y:'#b8862a'},Math.round(X+(bPos(o.m)[0]<.5?CS-u*8:u)),Math.round(Y+bPos(o.m)[1]*CS),u)}}
     for(const c of CH()){const o=S.obj[c.n];if(!o||FX.some(f=>f.k==='lunge'&&f.n===c.n))continue;const kb=kbOff(o.m),fx=(c.fx===undefined?c.n%W+.5:c.fx)+kb[0],fy=(c.fy===undefined?((c.n/W)|0)+.5:c.fy)+kb[1],X=ox+(fx-.5)*CS,Y=oy+(fy-.5)*CS,pl=.55+Math.sin(ts/160)*.35;
       ctx.strokeStyle=`rgba(226,72,63,${pl})`;ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(X+CS/2,Y+CS*.86,CS*.4,CS*.14,0,0,7);ctx.stroke();aura(o.m,X,Y);
       ctx.drawImage(sprite(skOf(o.m),monV(o.m)),X,Y-(RM?0:Math.abs(Math.sin(ts/70+c.n))*CS*.05),CS,CS);badge(o.m,X,Y);chaseBar(c,X,Y,ts)}

@@ -118,4 +118,6 @@ const PXU=()=>Math.max(2,Math.round(CS/18));
 const STA_BUB=['.kkkkk.','kwwwwwk','kwwrwwk','kwwrwwk','kwwrwwk','kwwwwwk','kwwrwwk','kwwwwwk','.kkkkk.','..kk...','..k....'],
   STA_Q=['.kkkkk.','kwwwwwk','kwyyywk','kwwwywk','kwwyywk','kwwywwk','kwwwwwk','kwwywwk','.kkkkk.','..kk...','..k....'],
   STA_DISC=['..kkkkk..','.kccccck.','kchccccck','kccccccck','kccccccck','kccccccck','kccccccck','.kccccck.','..kkkkk..'],
+  STA_DISC7=['.kkkkk.','kchccck','kccccck','kccccck','kccccck','kccccck','.kkkkk.'],
+  STA_SKULL7=['.kkkkk.','kcwwwck','kwdwdwk','kwwwwwk','kcwwwck','kcwcwck','.kkkkk.'],
   STA_SKULL=['..kkkkk..','.kccccck.','kccwwwcck','kcwdwdwck','kcwwwwwck','kccwdwcck','kccwcwcck','.kccccck.','..kkkkk..'];
