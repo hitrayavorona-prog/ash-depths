@@ -235,7 +235,7 @@ const BOT=([RAIDS,POL,WPN])=>{const GATES=!/nog/.test(POL);const TL=process_env_
    // надломленное (правило поражения) — починить у кузнеца, если хватает золота и материала (так сделал бы игрок)
    if(typeof fixItem==='function')for(const[k]of SLOTS){const it=h[k];if(!it||!it.crk)continue;const c=fixCost(it);if(canPay(c)){fixItem('h:'+k);st.fix=(st.fix||0)+c.g;st.fixN=(st.fixN||0)+1}else st.unfix=(st.unfix||0)+1}
    (o.orders||[]).forEach((q,i)=>{});for(let i=(o.orders||[]).length-1;i>=0;i--)if(o.orders[i].done){const g0=o.gold;ordClaim(i);st.ordG+=o.gold-g0}
-   const pr=k=>shopP(SHOP.find(x=>x[0]===k)[3]),buy=(k,n)=>{for(let j=0;j<n;j++){if(o.gold<pr(k))return;o.gold-=pr(k);st.buy+=pr(k);if(k==='potion')o.potions++;else o[k]=(o[k]||0)+1}};
+   const pr=k=>shopP(SHOP.find(x=>x[0]===k)[3],k),buy=(k,n)=>{for(let j=0;j<n;j++){if(o.gold<pr(k))return;o.gold-=pr(k);st.buy+=pr(k);if(k==='potion')o.potions++;else o[k]=(o[k]||0)+1}};
    const RES=pr('food')+pr('potion')*potMax()+pr('oil')*2+pr('picks')*2;
    for(let g=0;g<4;g++){const nb=nextB();if(!nb||!canPay(nb.c)||o.gold-nb.c.g<RES)break;const m=mats();MATK.forEach(k=>m[k]-=(nb.c.m[k]||0));o.gold-=nb.c.g;st.bldG=(st.bldG||0)+nb.c.g;(o.bld=o.bld||{})[nb.k]=bl(nb.k)+1;(o.blog=o.blog||[]).push([nb.k,bl(nb.k),r+1])}
    // кузница (FORGE=1): улучшать надетое, пока хватает материалов и золота сверх запаса на припасы; оружие первым

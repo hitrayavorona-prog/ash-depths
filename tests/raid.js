@@ -1287,6 +1287,19 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     ok(r.crypt[0]==='Поднятый скелет'&&r.crypt[1]==='rsk'&&r.crypt[2]==='skel'&&r.cave[0]==='Костяной страж'&&!r.cave[1]&&r.same&&r.drawn,'кланы: в крипте костяной страж стал поднятым скелетом, числа роли те же; в пещерах — прежний',JSON.stringify(r));
     ok(r.sign.includes('зелёные глаза и роспись — живучесть')&&r.sign.includes('охристые кости'),'скелет: в приметах — кости зоны и роспись элиты',JSON.stringify(r));await done(p,'поднятый скелет')}
 
+  // 30bt. Монеты «корнем» после 5-го этажа (до 5-го — как было); стрелы в лавке дорожают «корнем», зелья и еда — как раньше
+  {const p=await fresh();const r=await p.evaluate(async()=>{const A=__ash,S=A.S(),o=S.home,out={};const zz=t=>new Promise(f=>setTimeout(f,t));
+      const gain=f=>{startRaid();S.dun='crypt';enterFloor(f);const a=[];for(let i=0;i<30;i++){const g0=S.bag.gold;trapReward('darts');a.push(S.bag.gold-g0)}return[Math.min(...a),Math.max(...a)]};
+      out.f3=gain(3);out.f100=gain(100);
+      S.mode='home';o.best=120;o.bd={crypt:120};renderHome();document.querySelector('[data-tab=shop]').click();await zz(100);
+      out.rows=[...document.querySelectorAll('.row')].map(x=>x.textContent.replace(/\s+/g,' '));return out});
+    ok(r.f3[0]>=14&&r.f3[1]<=29,'корень: до 5-го этажа монеты как раньше',JSON.stringify(r.f3));
+    ok(r.f100[0]>=95&&r.f100[1]<=205,'корень: на 100-м этаже ~четверть прежнего (было 433–867)',JSON.stringify(r.f100));
+    const row=k=>r.rows.find(x=>x.includes(k))||'';
+    ok(/114/.test(row('Стрелы'))&&!/542/.test(row('Стрелы')),'корень: стрелы при рекорде 120 — 114, не 542',row('Стрелы'));
+    ok(/1805/.test(row('Зелье лечения')),'корень: зелье при рекорде 120 — как раньше (1805)',row('Зелье лечения'));
+    ok(/1083/.test(row('Паёк')),'корень: еда при рекорде 120 — как раньше (1083)',row('Паёк'));await done(p,'монеты корнем')}
+
   // 30av. Колчан: в вылазку не больше 80 стрел, лишние ждут дома; подобранные — до предела; на экране «N/80»
   {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const A=__ash,out={};const S=A.S(),h=S.hero,o=S.home,[W,H]=A.WH();const zz=t=>new Promise(f=>setTimeout(f,t));
       o.arrows=150;h.weapon=A.makeItem('w',2,0);h.weapon.v=3;h.weapon.two=1;h.shield=null;startRaid();['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);
