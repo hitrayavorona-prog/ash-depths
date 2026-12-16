@@ -29,7 +29,9 @@ function bowSee(n){if(S.seen[n]!==2)return false;mfHero();const[x,y]=monPos(n);r
 // посох: заряд магии на 3 клетки (без зоркого глаза), тратит 1 заряд, бьёт сквозь броню, урон ×0,85; новый заряд копится сам за 2 с (при 4,5 с бой посохом шёл 17–19 с и маг гиб чаще всех — замер ботом, аудит ч.2)
 const STAFF_R=3,STAFF_K=.85,CHG_REG=1/2;
 const isStaff=()=>wKind()==='staff',isRng=()=>isBow()||isStaff();
-function staffSee(n){if(S.seen[n]!==2)return false;mfHero();const[x,y]=monPos(n);return Math.hypot(x-S.hx,y-S.hy)<=STAFF_R+.05&&los(S.px,S.py,n%W,(n/W)|0)}
+function staffSee(n){if(S.seen[n]!==2)return false;mfHero();const[x,y]=monPos(n);return Math.hypot(x-S.hx,y-S.hy)<=Math.min(STAFF_R,lightR())+.05&&los(S.px,S.py,n%W,(n/W)|0)} // посох видит только в свете факела (S.seen 2 — «разведано», а не «видно сейчас»)
+// враг на экране (с запасом 0,3 клетки): автоатака и ближайшая цель — только среди видимых, иначе герой стреляет за край экрана в невидимого
+function onScr(n){if(!view||!view.clientWidth)return true;const[x,y]=monPos(n),m=CS*.3,X=x*CS-camX,Y=y*CS-camY;return X>=m&&X<=view.clientWidth-m&&Y>=m&&Y<=view.clientHeight-m}
 // может ли выстрелить издалека прямо сейчас: лук — стрелы и дальность, посох — мана и дальность
 const canShoot=n=>arShield(n)?false:isBow()?(S.arrows||0)>0&&bowSee(n):isStaff()?(H_().chg||0)>=1&&staffSee(n):false;
 // достаёт ли герой врага: вплотную — всегда; луком или посохом — и издалека
@@ -55,7 +57,7 @@ const mfNear=n=>{mfHero();const[x,y]=monPos(n);return Math.hypot(x-S.hx,y-S.hy)<
 // враг из точки нажатия: с запасом, чтобы попасть пальцем по мелкой цели было легко
 function mfPick(wx,wy){let best=-1,bd=.85;for(let n=0;n<W*H;n++){const o=S.obj[n];if(!o||o.k!=='mon'||S.seen[n]!==2)continue;const[x,y]=monPos(n),d=Math.hypot(x-wx,y-wy);if(d<bd){bd=d;best=n}}return best}
 // ближайший видимый враг на расстоянии удара
-function mfNearest(far){mfHero();let best=-1,bd=1e9;for(let n=0;n<W*H;n++){const o=S.obj[n];if(!o||o.k!=='mon'||S.seen[n]!==2)continue;const[x,y]=monPos(n),d=Math.hypot(x-S.hx,y-S.hy);if((d<=MF_REACH||far&&mfCan(n))&&d<bd){bd=d;best=n}}return best}
+function mfNearest(far){mfHero();let best=-1,bd=1e9;for(let n=0;n<W*H;n++){const o=S.obj[n];if(!o||o.k!=='mon'||S.seen[n]!==2)continue;const[x,y]=monPos(n),d=Math.hypot(x-S.hx,y-S.hy);if((d<=MF_REACH||far&&mfCan(n)&&onScr(n))&&d<bd){bd=d;best=n}}return best}
 function mfAggro(n){const o=S.obj[n];if(!o||o.k!=='mon')return;o.m.agg=1;if(S.seen[n]<2)S.seen[n]=2;if(!o.m.boss&&!o.m.dummy&&!isChasing(n))CH().push({n,t:0,w:.15})}
 // сам удар: perfect — тап попал в ритм
 let stfKbT=0; // когда древко посоха снова отбросит врага
@@ -155,6 +157,7 @@ function mapFightTick(){
   if(isRng()&&tpath&&tpath.goal>=0){const g=tpath.goal,o=S.obj[g];if(o&&o.k==='mon'&&!mfNear(g)&&mfCan(g)){tpath=null;stopMove();mfTryTap(o)}}}
 // смещение героя при замахе (используется при рисовании героя)
 function mfHeroOff(){{const j=FX.find(f=>f.k==='hjump');if(j){const q=(performance.now()-j.t0)/j.dur;if(q>=0&&q<1){const[dx,dy,lf]=RM?[0,0,0]:jumpOff(j,q);return[dx*CS,(dy-lf)*CS]}}}const f=FX.find(f=>f.k==='hsw');if(!f||RM)return[0,0];const q=(performance.now()-f.t0)/150;if(q<0||q>1)return[0,0];const e=Math.sin(q*Math.PI)*.26;return[f.dx*e*CS,f.dy*e*CS]}
+const keenWM=new WeakMap();function keenSil(sp){let c=keenWM.get(sp);if(!c){c=document.createElement('canvas');c.width=sp.width;c.height=sp.height;const g=c.getContext('2d');g.drawImage(sp,0,0);g.globalCompositeOperation='source-in';g.fillStyle='#ffcf7a';g.fillRect(0,0,c.width,c.height);keenWM.set(sp,c)}return c}
 // рисование поверх карты: полоски здоровья, замах врага, вспышки, дуга, осколки, цифры, кольцо ритма
 function mfDraw(ox,oy,ts){
   if(!MF())return;const now=performance.now(),u=Math.max(2,Math.round(CS/22)),HX=ox+(ax+.5)*CS,HY=oy+(ay+.5)*CS;
@@ -166,6 +169,8 @@ function mfDraw(ox,oy,ts){
     ctx.restore()}
   mfAtkUi(now);techUi();fxAura(HX,HY,now);
   for(let n=0;n<W*H;n++){const o=S.obj[n];if(!o||o.k!=='mon'||S.seen[n]!==2)continue;const m=o.m,kb=kbOff(m),[fx0,fy0]=monPos(n),fx=fx0+kb[0],fy=fy0+kb[1],X=ox+(fx-.5)*CS,Y=oy+(fy-.5)*CS;
+    if(isBow()&&!S.surf&&Math.hypot(fx0-S.hx,fy0-S.hy)>lightR()+.3&&bowSee(n)){const sp=sprite(skOf(m),monV(m)),sl=keenSil(sp),o2=Math.max(1,Math.round(CS/40));ctx.save();ctx.globalAlpha=.55+.2*Math.sin(now/260);
+      for(const[dx,dy]of D4)ctx.drawImage(sl,X+dx*o2,Y+dy*o2,CS,CS);ctx.globalAlpha=.85;ctx.drawImage(sp,X,Y,CS,CS);ctx.restore()} // «Зоркий глаз»: враг в темноте обведён — лучник его различает
     if(m===mfTgt){const L=CS*.22,a=CS*.04,b=CS*.96,pulse=.75+.25*Math.sin(now/180);ctx.save();ctx.strokeStyle=`rgba(255,214,80,${pulse})`;ctx.lineWidth=Math.max(2,u);ctx.beginPath();
       for(const[x0,y0,sx,sy]of[[a,a,1,1],[b,a,-1,1],[a,b,1,-1],[b,b,-1,-1]]){ctx.moveTo(X+x0,Y+y0+sy*L);ctx.lineTo(X+x0,Y+y0);ctx.lineTo(X+x0+sx*L,Y+y0)}ctx.stroke();ctx.restore()}
     if(m.wu){const q=Math.min(1,(now-m.wu)/wuMs(m));ctx.fillStyle=`rgba(230,40,30,${.3+.3*q})`;ctx.beginPath();ctx.ellipse(X+CS/2,Y+CS*.86,CS*(.3+.18*q),CS*(.11+.06*q),0,0,7);ctx.fill();
@@ -214,7 +219,7 @@ atkB.addEventListener('pointerdown',e=>{e.preventDefault();atkHold=true;try{atkB
 const AUTO_SETTLE=200;let mvT=0;
 const heroMoving=()=>!!(tpath||drag||mv.x||mv.y||Object.keys(keys).length);
 function mfAuto(now){if(window.__noAuto)return; /* выключатель только для точных проверок боя в тестах */if(heroMoving()){mvT=now;return}if(now-mvT<AUTO_SETTLE||atkHold||mfBuf||tkQ||now<mfNext)return;
-  let n=mfCellM(mfTgt);if(n<0||!mfCan(n)){n=-1;mfHero();let bd=1e9;for(let i=0;i<W*H;i++){const o=S.obj[i];if(!o||o.k!=='mon'||S.seen[i]!==2||!(o.m.agg||isChasing(i))||!mfCan(i))continue;const[x,y]=monPos(i),d=Math.hypot(x-S.hx,y-S.hy);if(d<bd){bd=d;n=i}}}
+  let n=mfCellM(mfTgt);if(n<0||!mfCan(n)||!onScr(n)){n=-1;mfHero();let bd=1e9;for(let i=0;i<W*H;i++){const o=S.obj[i];if(!o||o.k!=='mon'||S.seen[i]!==2||!(o.m.agg||isChasing(i))||!mfCan(i)||!onScr(i))continue;const[x,y]=monPos(i),d=Math.hypot(x-S.hx,y-S.hy);if(d<bd){bd=d;n=i}}}
   if(n<0)return;if(mfHit(S.obj[n],false)&&!S.home.autoTip){S.home.autoTip=1;say(Lx('Стоишь — герой бьёт сам. Жми «Удар» в такт золотой вспышке — бьёшь сильнее.'))}}
 function mfHold(now){if(!atkHold||now<mfNext||mfBuf||tkQ)return;if(atkB.hidden||!inRaid()){atkHold=false;return}
   let n=mfCellM(mfTgt);if(n<0||!mfCan(n)){n=mfNearest(true);if(n>=0)mfTgt=S.obj[n].m}if(n>=0)mfHit(S.obj[n],false)}

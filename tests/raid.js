@@ -1341,6 +1341,29 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       S.obj[8*W+9]={k:'mon',m:{id:'skel',name:'x',f:1,vs:1,hp:9999,max:9999,min:0,mx:0,def:0,xp:1,gold:1,dummy:1,agg:1}};await zz(1500);out.dmg=9999-S.obj[8*W+9].m.hp;return out});
     ok(r.wk!=='bow'&&r.dmg>0,'автоатака: ближний бой — стоишь рядом с напавшим, бьёшь сам',JSON.stringify(r));await done(p,'автоатака ближний бой')}
 
+  // 30by. Видимость цели: автоатака бьёт только врагов на экране (ушла цель за край — берёт видимую); враг за экраном — не «ближайшая цель»;
+  //       посох стреляет только в свете факела; «Зоркий глаз» и стрелка к цели за экраном рисуются без ошибок
+  {const p=await fresh({mf:1,auto:1});const r=await p.evaluate(async()=>{const A=__ash,out={};newRun();const S=A.S(),o=S.home;o.mf=1;let W,H;const zz=t=>new Promise(f=>setTimeout(f,t));
+      const arena=()=>{for(let i=0;i<W*H;i++){S.t[i]=(i%W===0||i%W===W-1||i<W||i>=W*(H-1))?1:0;S.obj[i]=null;S.seen[i]=2}S.px=8;S.py=8;S.hx=8.5;S.hy=8.5;S.torch=100;S.chasers=[];S.ret=[];S.tcd={};S.ex=S.ey=S.ox=S.oy=-5};
+      const mon=(n,x)=>{S.obj[n]={k:'mon',m:Object.assign({id:'skel',name:'x',f:1,vs:1,hp:9999,max:9999,min:0,mx:0,def:0,xp:1,gold:1,dummy:1},x||{})};return S.obj[n]};
+      wear(o.stash.splice(o.stash.findIndex(x=>x.type==='w'&&x.v===3),1)[0],x=>o.stash.push(x));startRaid();S.dun='crypt';A.enterFloor(1);['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);[W,H]=A.WH();
+      S.hero.mx.bow=1e7;arena();await zz(300);out.W=W;out.r=A.mLvl('bow');out.geo={near:onScr(8*W+10),far:!onScr(8*W+15)};
+      // цель за краем: автоатака её отпускает и стреляет в видимого
+      const fn=8*W+15,vn=10*W+8,a=mon(fn,{agg:1}),b=mon(vn,{agg:1});out.can=bowSee(fn);out.ha0=a.m.hp;mfTap(fn);out.tap=out.ha0-a.m.hp;await zz(80);
+      const ha=a.m.hp,hb=b.m.hp;S.arrows=30;await zz(1500);out.off={far:ha-a.m.hp,vis:hb-b.m.hp,near:mfNearest(true)===vn};
+      // только цель за краем — герой не стреляет сам, стрелка к цели рисуется
+      S.obj[vn]=null;S.arrows=30;await zz(1200);out.alone=30-S.arrows;
+      // посох — только в свете: факел 20 (свет 2) — на 3 клетках не видит, факел 100 — видит
+      arena();mon(8*W+11);S.torch=20;out.staff=[staffSee(8*W+11)];S.torch=100;out.staff.push(staffSee(8*W+11));
+      // «Зоркий глаз»: лук видит врага в темноте за светом
+      arena();S.torch=20;mon(8*W+12);out.keen=bowSee(8*W+12);await zz(200);
+      return out});
+    ok(r.geo.near&&r.geo.far,'видимость: рядом — на экране, далеко — нет',JSON.stringify(r.geo));
+    ok(r.can&&r.off.far===0&&r.off.vis>0&&r.off.near,'автоатака: цель ушла за край экрана — герой стреляет в видимого врага, а не вслепую',JSON.stringify(r.off));
+    ok(r.alone===0,'автоатака: если видна только цель за краем — сам не стреляет',JSON.stringify(r));
+    ok(r.staff[0]===false&&r.staff[1]===true,'посох: стреляет только в свете факела',JSON.stringify(r.staff));
+    ok(r.keen===true,'лук: «Зоркий глаз» по-прежнему видит врага в темноте на дальность выстрела',JSON.stringify(r));
+    await done(p,'видимость цели')}
   // 30bv. Кубик d20 «силой»: шанс как прежде (0,3+0,02·Сила−0,1·ступень, Громила +0,2), 1 — провал, 20 — крит; окно броска → сундук
   {const p=await fresh();const r=await p.evaluate(async()=>{const A=__ash,S=A.S(),h=S.hero,out={bad:[]};const zz=t=>new Promise(f=>setTimeout(f,t));startRaid();S.dun='crypt';['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);
     enterFloor(2);S.obj.forEach((o,i)=>{if(o&&o.k==='mon')S.obj[i]=null});S.chasers=[];['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);const r0=Math.random;

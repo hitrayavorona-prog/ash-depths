@@ -126,6 +126,7 @@ function frame(ts){
       ctx.drawImage(sprite(skOf(o.m),monV(o.m)),X,Y-(RM?0:Math.abs(Math.sin(ts/70+c.n))*CS*.05),CS,CS);badge(o.m,X,Y);chaseBar(c,X,Y,ts)}
     arDraw(ox,oy,ts);arDrawCharge(ox,oy,ts);trDraw(ox,oy,ts);mfDraw(ox,oy,ts);
     if(!busy()){const tg=[];if(S.ox>=0&&S.seen[S.oy*W+S.ox])tg.push([S.ox,S.oy,'#ffe29a']);
+      if(MF()&&mfTgt){const n=mfCellM(mfTgt);if(n>=0&&mfCan(n)&&!onScr(n)){const[fx,fy]=monPos(n);tg.push([fx-.5,fy-.5,'#ff5a4f'])}} // выбранная цель за краем экрана — красная стрелка: туда летят выстрелы
       if(S.surf){let wb=null,wd=1e9;for(let i=0;i<W*H;i++){const o=S.obj[i];if(!o||!S.seen[i])continue;const X=i%W,Y=(i/W)|0;if(o.k==='den'&&!o.sealed)tg.push([X,Y,BIOMES[o.b].acc]);else if(o.k==='way'){const d=Math.hypot(X-S.px,Y-S.py);if(d<wd){wd=d;wb=[X,Y,'#ffb64a']}}}if(wb)tg.push(wb)}
       for(const[TX,TY,col]of tg){const X=ox+TX*CS+CS/2,Y=oy+TY*CS+CS/2,m=CS*.5;if(X<-CS*.2||X>w+CS*.2||Y<-CS*.2||Y>h+CS*.2){const cx3=w/2,cy3=h/2,dx=X-cx3,dy=Y-cy3,k=Math.min((w/2-m)/Math.abs(dx||1e-6),(h/2-m)/Math.abs(dy||1e-6)),px=cx3+dx*k,py=cy3+dy*k,a=Math.atan2(dy,dx),pl=.7+Math.sin(ts/300)*.3;
       ctx.save();ctx.translate(px,py);ctx.rotate(a);ctx.globalAlpha=pl;ctx.fillStyle=col;ctx.strokeStyle='rgba(0,0,0,.7)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(CS*.32,0);ctx.lineTo(-CS*.2,-CS*.22);ctx.lineTo(-CS*.08,0);ctx.lineTo(-CS*.2,CS*.22);ctx.closePath();ctx.stroke();ctx.fill();ctx.restore()}}}
