@@ -1007,6 +1007,7 @@ function monster(f,lair){
   return m;
 }
 const HALL=7;
+const EXF=.6; // лестница не ближе этой доли пути до самой дальней комнаты
 function gen(f,needOut){
   const t=new Array(W*H).fill(1),rooms=[];
   for(let k=0;k<300&&rooms.length<9+Math.min(f,4);k++){
@@ -1020,6 +1021,9 @@ function gen(f,needOut){
   for(let k=0;k<2;k++){const a=pick(rooms),b=pick(rooms);if(a!==b)carve(t,a,b)}
   const st=rooms[0],s=st.cy*W+st.cx,d=bfs(t,s);
   let ex=rooms[1];for(const r of rooms)if(d[r.cy*W+r.cx]>d[ex.cy*W+ex.cx])ex=r;
+  /* лестница — в случайной из дальних комнат, не всегда в самой дальней (решение владельца 2026-12-16: искать спуск через весь рубеж каждый раз надоедает).
+     Рубеж со Стражем — по-старому: зал в самом конце */
+  if(f%5!==0){const mx=d[ex.cy*W+ex.cx],far=rooms.filter(r=>r!==st&&d[r.cy*W+r.cx]>=mx*EXF);if(far.length)ex=pick(far)}
   const mids=rooms.filter(r=>r!==st&&r!==ex).sort((a,b)=>d[a.cy*W+a.cx]-d[b.cy*W+b.cx]);
   const ou=mids.length?mids[Math.floor(mids.length*(.35+Math.random()*.4))]:st;
   const hasOut=needOut||f<=3||Math.random()<.55;
