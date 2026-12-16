@@ -325,7 +325,7 @@ function drawScene(g,w,h,ts,L){
 const STATS=[['str',Lx('Сила'),Lx('урон мечом, топором и булавой')],['agi',Lx('Ловкость'),Lx('урон луком и кинжалами, крит, уклонение')],['vit',Lx('Выносливость'),Lx('здоровье')],['int',Lx('Разум'),Lx('урон посоха, сила зелий')]];
 const itemBy=key=>{const[a,b]=key.split(':');return a==='m'?(S.home.mstock||[])[+b]:a==='h'?H_()[b]:a==='b'?(S.bag&&S.bag.items[+b]):a==='g'?(S.obj&&S.obj[+b]&&S.obj[+b].k==='loot'?S.obj[+b].L.it:null):S.home.stash[+b]};
 function drawDlg(){const p=$('#shp');if(p)portrait(p,'hero');drawRelicIcons($('#dB'));$('#dB').querySelectorAll('canvas[data-ic]').forEach(cv=>itemIcon(cv,itemBy(cv.dataset.ic)))}
-const IC={
+const IC={cog:'<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/><circle cx="12" cy="12" r="6.5"/>',
 bow:'<path d="M7 3c6 3 6 15 0 18"/><path d="M7 3v18"/><path d="M4 12h14"/><path d="M15 9l3 3-3 3"/>',
  coin:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4.5"/>',
  food:'<path d="M4 13a8 5.5 0 0 1 16 0v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M8.5 10.5v3M12 9.5v4M15.5 10.5v3"/>',

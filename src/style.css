@@ -21,9 +21,9 @@ h1{font:800 24px/1.05 Cinzel,'Noto Serif Thai',Georgia,serif;margin:0;color:var(
 .stats .g b{color:var(--gold)}
 #res{display:flex;gap:11px}#res[hidden],.stats .g[hidden]{display:none}#res span{display:inline-flex;align-items:center;gap:3px}#res .i{width:19px;height:19px;margin:0}#res b{font-size:15px}#res .gd b{color:var(--gold)}
 .stats{justify-content:space-between}.hud .stats{grid-column:1/-1}
-.plogo{display:block;image-rendering:pixelated;image-rendering:crisp-edges;filter:drop-shadow(0 0 5px rgba(120,220,60,.3))}
+.plogo{display:block;image-rendering:pixelated;image-rendering:crisp-edges}
 h1 .plogo{height:28px;width:auto}
-.tt .logo .plogo{width:min(84vw,360px);height:auto;margin:0 auto 8px}
+.thead .logo .plogo{width:min(86vw,380px);height:auto;margin:0 auto 6px;filter:none}
 #view{position:relative;flex:1;overflow:hidden;background:#060507;border-block:1px solid var(--line)}
 #mfB{position:absolute;left:8px;bottom:8px;z-index:3;padding:6px 10px;font-size:12px;min-height:0;background:rgba(18,14,16,.78);border:1px solid var(--line);border-radius:8px;color:var(--gold,#e3b14c)}
 #tip{position:absolute;z-index:3;left:8px;right:8px;top:8px;display:flex;gap:8px;align-items:flex-start;padding:8px 10px;background:rgba(14,10,8,.92);border:2px solid #a8834a;outline:1px solid #0c0809;color:#e8dccb;font-size:13.5px;line-height:1.35;cursor:pointer;animation:tipIn .25s ease-out}
@@ -270,14 +270,17 @@ button .i{margin-right:6px;vertical-align:-.22em}.skills button .i{display:block
 #pk{font-size:14px;color:var(--dim);text-align:center;min-height:2.6em;margin:0 0 10px}
 #ptry{width:100%;margin-bottom:10px;font-size:18px;min-height:52px}
 #title{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;background:#000}
-.tlang{display:flex;gap:8px;justify-content:center;margin-top:12px}.tlang button{min-height:34px;font-size:14px;padding:0 12px;background:transparent;color:var(--dim)}.tlang button.on{color:var(--gold);border-color:var(--gold)}
+.ttop{position:relative;display:flex;justify-content:space-between;align-items:center;padding:max(10px,env(safe-area-inset-top)) 12px 0}
+.tico{min-height:40px;width:44px;padding:0;background:transparent;border:0;color:#9a8f86}.tico .i{width:26px;height:26px}
+.tlang{display:flex;align-items:center;gap:2px}.tlang i{color:#5a524c;font-style:normal}.tlang button{min-height:36px;min-width:0;font:700 15px/1 inherit;letter-spacing:.06em;padding:0 6px;background:transparent;border:0;color:#6e655e}.tlang button.on{color:#e9d9c2}
+.thead{position:relative;text-align:center;padding:4px 16px 0}
+#tslog{margin:2px 0 0;color:#d9cdbd;font-size:16px;letter-spacing:.03em;text-shadow:0 2px 0 #000}
 #tc{position:absolute;inset:0;width:100%;height:100%;display:block}
 .tt{position:relative;margin-top:auto;padding:0 24px max(30px,env(safe-area-inset-bottom));text-align:center;display:flex;flex-direction:column;align-items:center}
-.tt .logo{font:800 clamp(38px,11vw,62px)/.95 Cinzel,'Noto Serif Thai',Georgia,serif;margin:0 0 10px;color:#f4e3c4;text-shadow:0 0 24px rgba(255,120,40,.55),0 3px 0 #2a0f08}
-.tt .logo small{display:block;font-size:.4em;letter-spacing:.18em;color:#e3b14c;margin-bottom:6px}
-.tt p{margin:0 0 20px;max-width:24em;color:#d9cfbf;font-size:16px}
+.thead .logo{margin:0}
 .tt .tb{display:grid;gap:10px;width:100%;max-width:300px}
-.tt .tb button{min-height:50px}
+.tt .tb button{min-height:50px;border-radius:0;border:3px solid #5a5258;background:#17141a;color:#e9ddd0;font-weight:800;box-shadow:inset 0 -3px 0 rgba(0,0,0,.35)}
+.tt .tb button.main{min-height:64px;font-size:24px;letter-spacing:.02em;background:#a8261c;border-color:#f08a3a;color:#fff3e0;box-shadow:inset 0 3px 0 #c8402c,inset 0 -4px 0 #6e140e,0 0 0 3px #1a0806}
 .tt .tm{margin-top:14px;font-size:13px;color:var(--dim)}
 .rules{margin:0 0 14px;padding-left:18px;color:var(--dim);font-size:15px}.rules li{margin-bottom:6px}.rules b{color:var(--ink)}
 #load{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;background:#000}

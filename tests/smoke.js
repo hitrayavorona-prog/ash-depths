@@ -11,6 +11,11 @@ let fails=0;const ok=(c,name)=>{console.log((c?'  ok  ':'  FAIL ')+name);if(!c)f
   const errs=[];p.on('pageerror',e=>errs.push(e.message));
   await p.goto(URL);await p.waitForTimeout(500);
   ok(await p.isVisible('#title'),'титульный экран');
+  ok(await p.evaluate(()=>[...document.querySelectorAll('#tbtn button')].map(x=>x.textContent).join('|'))==='Играть|Как играть','заставка: «Играть» и «Как играть», «Новой игры» нет');
+  await p.click('#tset');ok(await p.evaluate(()=>/Новая игра/.test(document.getElementById('dK').textContent)),'шестерёнка: «Новая игра» в настройках');
+  await p.evaluate(()=>[...document.querySelectorAll('#dK button')].find(x=>x.textContent==='Новая игра').click());await p.waitForTimeout(100);
+  ok(await p.evaluate(()=>/Начать с нуля/.test(document.getElementById('dlg').textContent)),'«Новая игра» — сначала подтверждение');
+  await p.evaluate(()=>[...document.querySelectorAll('#dK button')].find(x=>x.textContent==='Отмена').click());await p.waitForTimeout(100);
   await p.click('[data-t=play]');
   ok(await p.isVisible('.hero2'),'лагерь с локациями');
   for(const t of ['shop','gear','smith','arena','log']){await p.click(`[data-tab=${t}]`);ok(await p.isVisible('.back'),'локация '+t);await p.click('[data-tab=hub]')}
