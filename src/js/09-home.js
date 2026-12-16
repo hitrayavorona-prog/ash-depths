@@ -103,6 +103,7 @@ function readyRows(){const o=S.home,h=H_(),R=[],bow=wKind()==='bow';
   if(ck.length)R.push(['p','smith',ck.length>1?Lt`Треснуло вещей: ${ck.length}`:CRKN[ck[0]],Lx('характеристики −30%'),Lx('Ремонт'),'smith']);
   if(o.food<1)R.push(['p','food',Lx('Нет пайков'),Lt`без еды −${Math.round(hngK()*100)}% здоровья`,Lx('Купить'),'quarter']);
   if(o.potions<1)R.push(['p','potion',Lx('Нет зелий'),Lx('лечиться в бою нечем'),Lx('Купить'),'shop']);
+  if(o.debt)R.push(['p','food',Lt`Долг Ордену: ${o.debt}`,Lx('вернёшь с добычи'),Lx('Интендант'),'quarter']);
   if(bow&&(o.arrows||0)<QUIVER*.3)R.push(['p','shop',Lx('Мало стрел'),Lt`${o.arrows||0} из ${QUIVER}`,Lx('Купить'),'shop']);
   (o.orders||[]).forEach((q,i)=>{if(q.done)R.push(['o','log',Lx('Заказ выполнен'),ordRw(q),Lx('Забрать'),'claim:'+i])});
   const up=SLOTS.map(([k])=>h[k]).find(it=>it&&!it.crk&&(it.up||0)<upCap(it)&&(it.up||0)+1<=UPOPEN&&upCost(it)&&canPay(upCost(it)));
@@ -143,8 +144,7 @@ function renderHome(){
       +(o.fireTip?'':`<span class="ftip">${Lx('отдых')}</span>`)+`</div>`
       +goalLine()
       +readyBlock()
-      +(o.debt?`<p class="debt">${Lt`Должник Ордена: ${o.debt} золота.`} <i>${[Lx('«Опять ты? Записываю в книгу…»'),Lx('«Паёк не растёт на деревьях, должник.»'),Lx('«Вернёшь с добычи. Орден всё помнит.»')][o.raids%3]}</i></p>`:'')
-      +`<div class="gorow"><button id="go" class="gobig"><canvas width="64" height="64" data-loc="go"></canvas><span>${Lx('В путь')}</span></button><button id="front" class="gofr">${I('sword')}<span>${Lx('На фронт')}</span>${(n=>n?`<i class="bdg">${n}</i>`:'')(ordTick().filter(q=>q.done).length)}</button></div>`
+      +`<button id="front" class="gofront">${Lx('На фронт')}</button>`+`<button id="go" class="goout"><canvas width="64" height="64" data-loc="go"></canvas><span><b>${Lx('Выйти из лагеря')}</b><small>${Lx('дорога · Тихая долина')}</small></span></button>`
       +`<div class="tiles">`+[['gear',LN.gear],['shop',LN.shop],['smith',LN.smith],['build',LN.build],['arena',LN.arena],['trophy',Lx('Трофеи')],['log',LN.log],['rest',Lx('Отдых')]].map(([k,n])=>tile(k,n)).join('')+`</div>`
       ;
   }else if(tab==='shop'){
