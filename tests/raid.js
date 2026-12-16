@@ -319,9 +319,9 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     const r0=await p.evaluate(async()=>{const A=__ash,S=A.S(),o=S.home;o.food=3;o.gold=300;o.potions=4;tab='hub';renderHome();document.getElementById('home').hidden=false;document.getElementById('go').click();await new Promise(f=>setTimeout(f,300));
       const[W,H]=A.WH(),k=t=>S.obj.filter(x=>x&&x.k===t);return{mode:S.mode,W,H,npc:k('npc').map(x=>x.id).sort().join(),gate:k('fgate').length,camp:k('camp').length,hero:[S.px,S.py],bag:'bag' in S,food:o.food,pot:o.potions,
         floor:document.getElementById('floor').textContent,potHidden:document.getElementById('pot').hidden,view:!document.getElementById('view').hidden}});
-    ok(r0.mode==='road'&&r0.W===13&&r0.H===25&&r0.npc==='quarter,shop,smith,stash,war'&&r0.gate===1&&r0.camp===1&&!r0.bag,'дорога: «В путь» — тропа с пятью НПС, Воротами и лагерем; не вылазка',JSON.stringify(r0));
+    ok(r0.mode==='road'&&r0.W===13&&r0.H===19&&r0.npc==='quarter,shop,smith,stash,war'&&r0.gate===1&&r0.camp===1&&!r0.bag,'дорога: «В путь» — тропа с пятью НПС, Воротами и лагерем; не вылазка',JSON.stringify(r0));
     ok(r0.food===3&&r0.pot===4&&r0.floor==='Дорога сборов'&&r0.potHidden&&r0.view,'дорога: выход из лагеря ничего не тратит, наверху «Дорога сборов», кнопки зелий нет',JSON.stringify(r0));
-    let q=await at(8,18);await p.mouse.click(q.x,q.y);let r1;for(let i=0;i<40;i++){await p.waitForTimeout(150);r1=await p.evaluate(()=>({home:!document.getElementById('home').hidden,doll:!!document.querySelector('#homeBody .doll'),back:(document.querySelector('#homeBody .back button')||{}).textContent}));if(r1.home)break}
+    let q=await at(8,14);await p.mouse.click(q.x,q.y);let r1;for(let i=0;i<40;i++){await p.waitForTimeout(150);r1=await p.evaluate(()=>({home:!document.getElementById('home').hidden,doll:!!document.querySelector('#homeBody .doll'),back:(document.querySelector('#homeBody .back button')||{}).textContent}));if(r1.home)break}
     ok(r1.home&&r1.doll&&r1.back==='← Дорога','дорога: тап по Складу — герой подходит и открывается Арсенал с кнопкой «← Дорога»',JSON.stringify(r1));
     await p.click('[data-road]');await p.waitForTimeout(200);
     const r2=await p.evaluate(()=>({mode:__ash.S().mode,view:!document.getElementById('view').hidden,home:!document.getElementById('home').hidden,dlg:!document.getElementById('dlg').hidden}));
@@ -342,7 +342,7 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     const r4=await p.evaluate(async()=>{const A=__ash,S=A.S(),o=S.home;o.debt=0;const g0=o.gold;S.bag.gold=40;extract();const[W]=A.WH();
       return{mode:S.mode,at:[S.px,S.py],gold:o.gold-g0,load:!document.getElementById('load').hidden,ln:document.getElementById('ln').textContent,W}});
     ok(r4.mode==='road'&&r4.at.join()==='9,6'&&r4.gold===40&&r4.load&&r4.ln==='Ворота фронта','подъём: к Воротам фронта на дороге, добыча уже дома',JSON.stringify(r4));
-    await p.evaluate(()=>{document.getElementById('lgo').click()});await p.waitForTimeout(200);await p.evaluate(()=>{document.getElementById('dlg').hidden=true;const S=__ash.S();S.px=6;S.py=20;S.hx=6.5;S.hy=20.5});
+    await p.evaluate(()=>{document.getElementById('lgo').click()});await p.waitForTimeout(200);await p.evaluate(()=>{document.getElementById('dlg').hidden=true;const S=__ash.S();S.px=6;S.py=14;S.hx=6.5;S.hy=14.5});
     await p.keyboard.down('ArrowDown');let r5;for(let i=0;i<30;i++){await p.waitForTimeout(120);r5=await p.evaluate(()=>({mode:__ash.S().mode,home:!document.getElementById('home').hidden,keys:['t','obj','surf'].filter(k=>k in __ash.S())}));if(r5.mode==='home')break}await p.keyboard.up('ArrowDown');
     ok(r5.mode==='home'&&r5.home&&!r5.keys.length,'дорога: дошёл до костра — в лагере',JSON.stringify(r5));
     await p.evaluate(()=>{document.getElementById('front').click()});await p.waitForTimeout(250);

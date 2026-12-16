@@ -17,7 +17,7 @@ let fails=0;const ok=(c,name)=>{console.log((c?'  ok  ':'  FAIL ')+name);if(!c)f
   await p.click('[data-tab=shop]');const g0=await p.evaluate(()=>__ash.S().home.gold);await p.click('[data-buy=food]');
   ok(await p.evaluate(g=>__ash.S().home.gold===g-12,g0),'покупка у торговца');await p.click('[data-tab=hub]');
   await p.click('#go');await p.waitForTimeout(200);
-  ok(await p.evaluate(()=>{const S=__ash.S();return S.mode==='road'&&S.t.length===13*25&&S.obj.filter(o=>o&&o.k==='npc').length===5&&S.obj.some(o=>o&&o.k==='fgate')}),'«В путь» — дорога сборов: пять НПС и Ворота фронта');
+  ok(await p.evaluate(()=>{const S=__ash.S();return S.mode==='road'&&S.t.length===13*19&&S.obj.filter(o=>o&&o.k==='npc').length===5&&S.obj.some(o=>o&&o.k==='fgate')}),'«В путь» — дорога сборов: пять НПС и Ворота фронта');
   await p.evaluate(()=>warMenu());await p.click('#dB [data-fr="crypt:1"]');await p.click('#lgo',{timeout:5000});
   ok(await p.evaluate(()=>__ash.S().mode==='raid'),'вылазка началась');
   // шаги
