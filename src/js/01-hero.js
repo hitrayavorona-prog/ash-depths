@@ -4,7 +4,7 @@ const wAtk=()=>gsum('atk');
 // надлом (правило поражения, 2026-12-14): все свойства надломленной вещи слабее на 30%, пока кузнец не починит
 const CRACK_K=.7,crkK=it=>it&&it.crk?CRACK_K:1;
 const gsum=k=>{const h=H_();return SLOTS.reduce((a,[sl])=>a+(h[sl]&&h[sl][k]||0)*crkK(h[sl]),0)};
-const maxHp=()=>{const h=H_();return Math.round((40+stA('vit')*6+h.lvl*4+gsum('hp'))*(has('tough')?1.15:1)*(1+SP('hp')))};
+const maxHp=()=>{const h=H_();return Math.round((40+stA('vit')*6+h.lvl*4+gsum('hp'))*(has('tough')?1.15:1)*(1+SP('hp'))*(1-(inRaid()&&S.rs&&S.rs.hng||0)))};
 // урон по стилю: ближний бой — от Силы, лук — от Ловкости, посох — от Разума
 const pStat=()=>{const k=wKind();return k==='bow'||k==='dagger'?'agi':k==='staff'?'int':'str'};
 const power=()=>2+stA(pStat())*1.2+wAtk();

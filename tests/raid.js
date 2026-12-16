@@ -24,8 +24,21 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     ok(r.mode==='raid'&&r.surf===1&&r.raids===1,'старт: вылазка в долине, счётчик вылазок');await done(p,'старт')}
 
   // 2. Голодный старт
-  {const p=await fresh();const r=await p.evaluate(()=>{const S=__ash.S();S.home.food=0;startRaid();return [S.hero.hp,__ash.maxHp()]});
-    ok(r[0]===Math.ceil(r[1]*.5),'без еды: половина здоровья',JSON.stringify(r));await done(p,'голодный старт')}
+  {const p=await fresh();const r=await p.evaluate(()=>{const A=__ash,S=A.S(),o=S.home,h=S.hero,out={};out.home=A.maxHp();o.food=0;startRaid();out.hng=S.rs.hng;out.hp=h.hp;out.mx=A.maxHp();
+      h.hp=1;h.hp=Math.min(A.maxHp(),h.hp+999);out.cap=h.hp;S.mode='home';out.back=A.maxHp();
+      o.food=0;o.bld={hearth:2};startRaid();out.h2=S.rs.hng;o.food=1;startRaid();out.fed=S.rs.hng||0;out.fedMx=A.maxHp();return out});
+    ok(Math.abs(r.hng-.2)<1e-9&&r.mx===Math.round(r.home*.8)&&r.hp===r.mx,'без еды: −20% к наибольшему здоровью, старт с полным уменьшенным',JSON.stringify(r));
+    ok(r.cap===r.mx&&r.back===r.home,'голод: лечение не выше уменьшенного; дома — полное здоровье',JSON.stringify(r));
+    ok(Math.abs(r.h2-.1)<1e-9&&r.fed===0&&r.fedMx===r.home,'голод: Очаг 2 — только −10%; сытый — без штрафа',JSON.stringify(r));await done(p,'голодный старт')}
+  // 2a. Нет пайка: перед выходом напоминание; «Купить паёк и идти» — сытый, «Идти голодным» — голод; с едой — без окна
+  {const p=await fresh();const r=await p.evaluate(async()=>{const A=__ash,S=A.S(),o=S.home,out={};const zz=t=>new Promise(f=>setTimeout(f,t));const btn=t=>[...document.querySelectorAll('#dK button')].find(b=>b.textContent.includes(t));
+      o.food=0;o.gold=500;depart();out.t1=document.getElementById('dT').textContent;out.b1=[...document.querySelectorAll('#dK button')].map(b=>b.textContent);out.m1=S.mode;btn('Купить паёк').click();await zz(50);out.m2=S.mode;out.g=o.gold;out.hng1=S.rs.hng||0;
+      S.mode='home';o.food=0;depart();btn('Идти голодным').click();await zz(50);out.hng2=S.rs.hng;
+      S.mode='home';o.food=0;o.gold=0;depart();out.b3=[...document.querySelectorAll('#dK button')].map(b=>b.textContent);document.getElementById('dlg').hidden=true;
+      S.mode='home';o.food=2;depart();out.m4=S.mode;return out});
+    ok(r.t1==='Нет пайка'&&r.m1==='home'&&r.m2==='raid'&&r.hng1===0&&r.g<500,'нет пайка: окно; «Купить паёк и идти» — сытый выход',JSON.stringify(r));
+    ok(Math.abs(r.hng2-.2)<1e-9,'нет пайка: «Идти голодным» — голод',JSON.stringify(r));
+    ok(!r.b3.some(b=>/Купить/.test(b))&&r.m4==='raid','нет пайка: без золота кнопки покупки нет; с едой — выход без окна',JSON.stringify(r));await done(p,'нет пайка')}
 
   // 3. Генерация этажей: инварианты на 1–15 этажах
   {const p=await fresh();const r=await p.evaluate(()=>{const S=__ash.S();startRaid();const errs=[];
@@ -275,7 +288,7 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     A.fight(n);const leg=sE.classList.contains('legend')&&!sE.classList.contains('boss')&&!document.getElementById('pEx').hidden;
     const px=document.getElementById('pEx').getContext('2d').getImageData(144,40,1,1).data[3]>0;closeFight();
     m.legend=false;A.fight(n);const off=!sE.classList.contains('legend')&&document.getElementById('pEx').hidden;closeFight();
-    const sig=id=>{m.id=id;m.elite='бешенство';return monSigns(m)};
+    const sig=id=>{m.id=id;delete m.sk;m.elite='бешенство';return monSigns(m)};
     return {leg,px,off,sh:sig('shade').includes('капюшоне'),sp:sig('spider').includes('брюшке'),dk:sig('dknight').includes('герб'),sk:sig('skel').includes('глаза')}});
     ok(r.leg&&r.px&&r.off,'легенда: золотая рамка и корона, у обычного врага их нет',JSON.stringify(r));
     ok(r.sh&&r.sp&&r.dk&&r.sk,'приметы: свет в капюшоне, узор на брюшке, прорезь и герб, у скелета — глаза',JSON.stringify(r));await done(p,'рамка легенды')}
@@ -1027,8 +1040,8 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       for(let i=0;i<W*H;i++){S.t[i]=(i%W===0||i%W===W-1||i<W||i>=W*(H-1))?1:0;S.obj[i]=null;S.seen[i]=2}S.px=8;S.py=8;S.hx=8.5;S.hy=8.5;S.torch=100;S.chasers=[];S.ret=[];S.tcd={};S.ex=S.ey=S.ox=S.oy=-5;S.arrows=20;
       const mon=(n,x)=>{S.obj[n]={k:'mon',m:Object.assign({id:'skel',name:'x',f:1,vs:1,hp:9999,max:9999,min:0,mx:0,def:0,xp:1,gold:1,dummy:1},x||{})};return S.obj[n]};
       const R0=Math.random;Math.random=()=>.6;const tg=mon(8*W+9),a=mon(8*W+7,{id:'bat'}),b=mon(7*W+8,{id:'bat'}),boss=mon(9*W+8,{boss:1}),far=mon(5*W+8);
-      out.use=techUse('leap');await new Promise(f=>setTimeout(f,300));const now=performance.now();
-      out.near=[a.m.stunT>now,b.m.stunT>now];out.boss=!(boss.m.stunT>now);out.far=!(far.m.stunT>now);out.moved=S.px!==8||S.py!==8;Math.random=R0;return out});
+      out.use=techUse('leap');const sn=[0,0,0,0];for(let k=0;k<40;k++){await new Promise(f=>setTimeout(f,40));const now=performance.now();[a,b,boss,far].forEach((x,i)=>{if(x.m.stunT>now)sn[i]=1})}
+      out.near=[!!sn[0],!!sn[1]];out.boss=!sn[2];out.far=!sn[3];out.moved=S.px!==8||S.py!==8;Math.random=R0;return out});
     ok(r.use&&r.near.every(Boolean)&&r.boss&&r.far&&r.moved,'лук: «Отскок» сбивает с ног и остальных врагов вплотную (Стража — нет, дальнего — нет), герой отпрыгнул',JSON.stringify(r));await done(p,'отскок-толпа')}
 
   // 30au. Нож лучника: вплотную лук бьёт ножом (70%, стрелы не тратятся, один раз подсказка), посох — древком (70%)
@@ -1217,7 +1230,7 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
   {const p=await fresh({mf:1});const r=await p.evaluate(()=>{const A=__ash,S=A.S(),[W,H]=A.WH(),out={in:0,out:0,in0:0,tries:0};startRaid();S.dun='crypt';
       for(let k=0;k<12&&out.tries<1;k++){A.enterFloor(5);['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);
         let b=-1;for(let i=0;i<W*H;i++)if(S.obj[i]&&S.obj[i].k==='mon'&&S.obj[i].m.boss)b=i;if(b<0||!S.obj[b].m.ar)continue;const ar=S.obj[b].m.ar;out.tries++;
-        S.px=ar.x+1;S.py=ar.y+1;const clr=()=>{for(let i=0;i<W*H;i++)if(S.obj[i]&&S.obj[i].k==='mon'&&S.obj[i].m.id==='horror')S.obj[i]=null;S.chasers=A.CH().filter(c=>S.obj[c.n])};
+        let st=-1;for(let q=0;q<W*H&&st<0;q++){if(!A.arIn(q)||S.obj[q]||S.t[q])continue;const d=bfs(S.t,q);for(let i=0;i<W*H;i++)if(d[i]>=3&&d[i]<=6&&!S.obj[i]&&!A.arIn(i)){st=q;break}}if(st<0){out.tries--;continue}S.px=st%W;S.py=(st/W)|0;const clr=()=>{for(let i=0;i<W*H;i++)if(S.obj[i]&&S.obj[i].k==='mon'&&S.obj[i].m.id==='horror')S.obj[i]=null;S.chasers=A.CH().filter(c=>S.obj[c.n])};
         const run=(on,key)=>{S.arena=on;for(let j=0;j<60;j++){S.hzGap=0;clr();spawnHorror();for(let i=0;i<W*H;i++)if(S.obj[i]&&S.obj[i].m&&S.obj[i].m.id==='horror')out[A.arIn(i)?key:'out']++}};
         run(1,'in');out.wallOn=A.arOn();run(0,'in0');clr()}
       return out});

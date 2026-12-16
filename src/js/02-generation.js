@@ -190,13 +190,15 @@ function raidMenu(){tab='prep';renderHome();$('#home').scrollTop=$('#camp').offs
 // залог Пелены отменён (правило поражения, 2026-12-14). Если в сохранении вылазка с уплаченным залогом — золото вернётся целиком
 const insRefund=()=>(S.ins||[]).reduce((a,x)=>a+(x.c||0),0);
 const costTxt=(c,col)=>{const m=mats();return[`<span style="color:${!col||S.home.gold>=c.g?'var(--gold)':'#ff7a70'}">${c.g} ${Lx('зол.')}</span>`,...MATK.filter(q=>c.m[q]).map(q=>`<span style="color:${!col||(m[q]||0)>=c.m[q]?MATN[q][1]:'#ff7a70'}">${MATN[q][0].toLowerCase()} ×${c.m[q]}</span>`)].join(' · ')};
-function depart(){const o=S.home,h=H_();
+function depart(go){const o=S.home,h=H_();
   if(o.stash.length>stashCap())return dialog(Lx('Склад переполнен'),Lt`<p>На складе ${o.stash.length} ${plural(o.stash.length,Lx('вещь'),Lx('вещи'),Lx('вещей'))}, а места только на ${stashCap()}. Продай, разбери или надень лишнее — или расширь склад в Постройках. Новая добыча иначе не поместится.</p>`,[[Lx('К торговцу'),()=>{tab='shop';renderHome()}],[Lx('Постройки'),()=>{tab='build';renderHome()}],[Lx('Отмена')]]);
+  if(o.food<1&&!go){const p=shopP(SHOP.find(x=>x[0]==='food')[3],'food'),pc=Math.round(hngK()*100);if(pc>0)return dialog(Lx('Нет пайка'),Lt`<p>Еды дома нет. Голодным ты выйдешь с −${pc}% к наибольшему здоровью до конца вылазки — зелья этого не вылечат.</p>`,
+    [...(o.gold>=p?[[Lt`Купить паёк и идти · ${p}`,()=>{o.gold-=p;o.food++;depart(1)}]]:[]),[Lx('Идти голодным'),()=>depart(1)],[Lx('Отмена')]])}
   startRaid()}
 function startRaid(start=1){
   const h=H_(),o=S.home;let hungry=false;
   if(start>1){o.food-=gateCost(start);h.hp=maxHp()}
-  else if(o.food>0){o.food--;h.hp=maxHp()}else{hungry=true;h.hp=Math.ceil(maxHp()*(.5+.1*bl('hearth')))}
+  else if(o.food>0){o.food--;h.hp=maxHp()}else hungry=true;
   h.potions=Math.min(potMax(),o.potions);o.potions-=h.potions;h.ps=Math.min(2,o.ps||0);o.ps=(o.ps||0)-h.ps;h.pm=Math.min(2,o.pm||0);o.pm=(o.pm||0)-h.pm;o.raids++;
   const fl=Math.min(2,o.oil||0);o.oil=(o.oil||0)-fl;
   const pk=Math.min(5,o.picks||0);o.picks=(o.picks||0)-pk;S.picks=pk;S.arrows=Math.min(QUIVER,o.arrows||0);o.arrows=(o.arrows||0)-S.arrows;h.chg=maxChg();delete h.mana; // стрелы — до полного колчана (QUIVER), лишние остаются дома; заряды посоха — полные
@@ -204,9 +206,9 @@ function startRaid(start=1){
   if(wKind()==='staff'&&!o.staffTip){o.staffTip=1;setTimeout(()=>{if(inRaid())say(Lx('Посох: нажми на врага в 3 клетках — заряд магии бьёт сквозь броню. Заряды видно наверху, новый набирается сам за несколько секунд. Вплотную посох бьёт слабо.'))},2500)}
   if(wKind()==='dagger'&&!o.dagTip){o.dagTip=1;setTimeout(()=>{if(inRaid())say(Lx('Кинжал: удары быстрые, но слабые, сила — от ловкости. Подкрадись к врагу незамеченным и ударь первым — удар «врасплох» в 2,5 раза сильнее. Во второй руке может быть ещё один кинжал.'))},2500)}
   if(wKind()==='bow'&&!o.bowTip){o.bowTip=1;setTimeout(()=>{if(inRaid())say(Lx('Лук: нажми на врага вдали — герой выстрелит, если враг на виду и стрелы есть. Вплотную лук бьёт слабо — отходи и стреляй снова.'))},2500)}
-  apprMark();S.mode='raid';S.bag={gold:0,food:0,items:[]};ordStart();S.oq={kill:{},elite:0,lchest:0,deep:{},kills:0,pot:0};SLOTS.forEach(([k])=>{if(h[k]&&!h[k].id)h[k].id=newId()});S.rs={k:0,xp:0,lv:h.lvl,g0:gearSig(),own:SLOTS.map(([k])=>h[k]&&h[k].id).filter(Boolean)}; /* own — что взято из убежища: при поражении остаётся (надломленным), найденное — пропадает */LOG=[];S.b0=R(0,3);S.torch=60+fl*20;S.maxF=0;enterSurf();
+  apprMark();S.mode='raid';S.bag={gold:0,food:0,items:[]};ordStart();S.oq={kill:{},elite:0,lchest:0,deep:{},kills:0,pot:0};SLOTS.forEach(([k])=>{if(h[k]&&!h[k].id)h[k].id=newId()});S.rs={k:0,xp:0,lv:h.lvl,g0:gearSig(),own:SLOTS.map(([k])=>h[k]&&h[k].id).filter(Boolean)};if(hungry){S.rs.hng=hngK();h.hp=maxHp()} /* голод: меньше наибольшего здоровья до конца вылазки — зельем не снять */ /* own — что взято из убежища: при поражении остаётся (надломленным), найденное — пропадает */LOG=[];S.b0=R(0,3);S.torch=60+fl*20;S.maxF=0;enterSurf();
   save();showRaid();hud();loading(undefined,{k:'depart'},undefined,Lx('Ты выходишь из убежища и идёшь по лесной тропе к Пелене. За ней — Тихая долина и входы в подземелья.'));
-  say(Lx('Пелена выпустила тебя в Тихой долине. ')+(hungry?Lx('Ты вышел голодным: только половина здоровья. '):'')+Lx('Ищи входы в подземелья — их видно по столбам света. Путевой камень вернёт тебя к костру.'));
+  say(Lx('Пелена выпустила тебя в Тихой долине. ')+(hungry?Lt`Ты вышел голодным: −${Math.round(S.rs.hng*100)}% к наибольшему здоровью до конца вылазки. `:'')+Lx('Ищи входы в подземелья — их видно по столбам света. Путевой камень вернёт тебя к костру.'));
 }
 function bagTxt(){const b=S.bag,p=[];if(b.gold)p.push(b.gold+Lx(' золота'));if(b.food)p.push(b.food+Lx(' еды'));if(b.items.length)p.push(b.items.length+' '+(b.items.length===1?Lx('вещь'):b.items.length<5?Lx('вещи'):Lx('вещей')));if(b.mat)MATK.forEach(k=>{if(b.mat[k])p.push(MATN[k][0].toLowerCase()+' ×'+b.mat[k])});if(b.heads&&b.heads.length)p.push(Lx('трофейные головы ×')+b.heads.length);return p.join(', ')||Lx('пусто')}
 // снимок надетого на старте вылазки: в итогах покажем, что надето по дороге (эти вещи на герое, а не на складе)
