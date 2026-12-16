@@ -1364,6 +1364,18 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     ok(r.staff[0]===false&&r.staff[1]===true,'посох: стреляет только в свете факела',JSON.stringify(r.staff));
     ok(r.keen===true,'лук: «Зоркий глаз» по-прежнему видит врага в темноте на дальность выстрела',JSON.stringify(r));
     await done(p,'видимость цели')}
+  // 30bz. Жаровня: зажёг факел — жаровня становится золой на полу (не предмет): путь тапом идёт насквозь, враги проходят
+  {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const A=__ash,S=A.S(),out={};const zz=t=>new Promise(f=>setTimeout(f,t));startRaid();S.dun='crypt';A.enterFloor(2);['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);
+      const[W]=A.WH();S.obj.forEach((o,i)=>{if(o&&o.k==='mon')S.obj[i]=null});S.chasers=[];await zz(60);
+      let line=null;for(let P=0;P<S.t.length&&!line;P++){if(S.t[P]||S.obj[P])continue;for(const d of [1,-1,W,-W]){const c=[P+d,P+2*d];if(c.every(x=>x>=0&&!S.t[x]&&!S.obj[x])){line=c;S.px=P%W;S.py=(P/W)|0;S.hx=S.px+.5;S.hy=S.py+.5;S.seen[P]=2;break}}}
+      if(!line)return {err:'нет прямой'};line.forEach(x=>S.seen[x]=2);const q=line[0];S.obj[q]={k:'brazier'};S.torch=20;
+      out.blockBefore=!tapPath(line[1])||!tapPath(line[1]).includes(q);
+      A.walk(q);await zz(30);out.after={torch:S.torch,obj:S.obj[q],ash:S.dec[q]===99,msg:/зола/.test(document.getElementById('msg').textContent)};
+      {const P=2*q-line[1];S.px=P%W;S.py=(P/W)|0;S.hx=S.px+.5;S.hy=S.py+.5;const pp=tapPath(line[1]);out.through=!!pp&&pp.includes(q)}
+      return out});
+    ok(!r.err&&r.blockBefore&&r.after.torch>=53&&r.after.obj===null&&r.after.ash&&r.after.msg,'жаровня: зажёг факел (+35) — жаровня стала золой, это не предмет',JSON.stringify(r));
+    ok(r.through===true,'жаровня: путь тапом идёт сквозь золу',JSON.stringify(r));
+    await done(p,'жаровня — зола')}
   // 30bv. Кубик d20 «силой»: шанс как прежде (0,3+0,02·Сила−0,1·ступень, Громила +0,2), 1 — провал, 20 — крит; окно броска → сундук
   {const p=await fresh();const r=await p.evaluate(async()=>{const A=__ash,S=A.S(),h=S.hero,out={bad:[]};const zz=t=>new Promise(f=>setTimeout(f,t));startRaid();S.dun='crypt';['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);
     enterFloor(2);S.obj.forEach((o,i)=>{if(o&&o.k==='mon')S.obj[i]=null});S.chasers=[];['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);const r0=Math.random;

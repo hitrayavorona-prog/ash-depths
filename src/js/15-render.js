@@ -76,7 +76,7 @@ function frame(ts){
       ctx.drawImage(sprite('floor',(hh>>>12)%3*64+(hh>>>4)%(hh%7===0?40:8)),X,Y,CS,CS);
       if(!S.surf&&y>0&&S.t[n-W]){const u=Math.max(1,Math.round(CS/25));ctx.fillStyle='rgba(0,0,0,.42)';ctx.fillRect(X,Y,CS,u*2);ctx.fillStyle='rgba(0,0,0,.2)';ctx.fillRect(X,Y+u*2,CS,u*2)}
       if(sv<2){const om=S.obj[n];if(om&&((om.k==='mon'&&om.m.spotted&&!isChasing(n)&&!FX.some(f=>f.k==='lunge'&&f.n===n))||om.k==='chest'||om.k==='lchest'||(om.k==='trap'&&om.found)))glimpse.push([om,X,Y,n]);continue}
-      const dk=S.dec&&S.dec[n]?B.dec[S.dec[n]-1]:null;if(dk){ctx.drawImage(sprite(dk,dk==='candle'||dk==='lava'?((ts/(dk==='lava'?420:190)|0)+n)%3:(hh>>>16)%3),X,Y,CS,CS);if(GLOWDEC[dk])glows.push([X+CS/2,Y+CS*.6])}
+      const dk=S.dec&&S.dec[n]?(S.dec[n]===ASH_DEC?'brzash':B.dec[S.dec[n]-1]):null;if(dk){ctx.drawImage(sprite(dk,dk==='candle'||dk==='lava'?((ts/(dk==='lava'?420:190)|0)+n)%3:(hh>>>16)%3),X,Y,CS,CS);if(GLOWDEC[dk])glows.push([X+CS/2,Y+CS*.6])}
       if(x===S.ex&&y===S.ey)ctx.drawImage(sprite('exit'),X,Y,CS,CS);
       if(x===S.ox&&y===S.oy){ctx.drawImage(sprite('out'),X,Y,CS,CS);glows.push([X+CS/2,Y+CS/2])}
       const o=S.obj[n];if(o&&o.k==='loot'){if(!FX.some(f=>f.k==='fly'&&f.to===n&&performance.now()-f.t0<450)){const bob=RM?0:Math.sin(ts/380+n)*CS*.04,col=lootCol(o.L);ctx.save();ctx.globalAlpha=.5+Math.sin(ts/500+n)*.15;const g=ctx.createRadialGradient(X+CS/2,Y+CS*.6,0,X+CS/2,Y+CS*.6,CS*.55);g.addColorStop(0,col);g.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=g;ctx.fillRect(X,Y,CS,CS);ctx.restore();const k=o.L.t==='gear'?.72:.9;ctx.drawImage(lootSpr(o.L),X+CS*(1-k)/2,Y+CS*(1-k)/2-bob,CS*k,CS*k)}}
