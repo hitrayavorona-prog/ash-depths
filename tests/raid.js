@@ -655,6 +655,7 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
   {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const A=__ash,S=A.S(),h=S.hero,[W]=A.WH(),out={};
       for(const mode of ['Надеть','В рюкзак']){h.shield=null;startRaid();S.dun='crypt';A.enterFloor(1);['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);
         const P=S.py*W+S.px;let q=-1;for(const d of [1,-1,W,-W])if(!S.t[P+d]&&!S.obj[P+d]){q=P+d;break}
+        if(q<0)for(const d of [1,-1,W,-W])if(!S.t[P+d]){q=P+d;S.obj[q]=null;break} // нет свободной соседней клетки — освобождаем (карта случайная)
         const it=A.makeItem('s',1,0);S.obj[q]={k:'loot',L:{t:'gear',it}};take(q,S.obj[q]);await new Promise(f=>setTimeout(f,30));
         [...document.querySelectorAll('#dK button')].find(x=>x.textContent===mode).click();const st0=S.home.stash.length;
         extract();document.getElementById('load').hidden=true;raidSum(true,{fl:1,k:0,xp:0,lv:0,lvl:1,gold:0,food:0,mat:{},heads:0,items:mode==='Надеть'?[]:[it],ref:0,ord:[],wore:mode==='Надеть'?[h.shield]:[]});

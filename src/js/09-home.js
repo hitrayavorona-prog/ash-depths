@@ -135,8 +135,11 @@ function rdDo(a){const o=S.home,h=H_();let t,ok=true;
   rdNote=[t,ok,Date.now()];h.hp=maxHp();save();renderHome();hud();drawCamp()}
 const rdMax=()=>innerHeight<760?2:3; // строк готовности: на низком экране (iPhone SE) — 2, чтобы лагерь помещался без прокрутки
 function readyBlock(){const o=S.home,h=H_(),R=readyRows(),mx=rdMax(),n=rdMore?R.length:mx,ico=k=>`<canvas class="rdi" width="64" height="64" data-loc="${k}"></canvas>`;
-  if(!R.length){const bow=wKind()==='bow',L=(o.orders||[]).filter(q=>!q.done).map(q=>[q,Math.min(q.need,ordSum(q))/q.need]).sort((a,b)=>b[1]-a[1]),q=L.length&&L[0][0];
-    return`<div class="ready r${mx}"><div class="rok"><b>✓ ${Lx('Готов к вылазке')}</b><span>${I('food')}${o.food}</span><span>${I('potion')}${o.potions}</span><span>${I('key')}${o.picks||0}</span>${bow?`<span>${I('target')}${o.arrows||0}</span>`:''}</div>`
+  const bow=wKind()==='bow',rok=`<div class="rok"><b>✓ ${Lx('Готов к вылазке')}</b><span>${I('food')}${o.food}</span><span>${I('potion')}${o.potions}</span><span>${I('key')}${o.picks||0}</span>${bow?`<span>${I('target')}${o.arrows||0}</span>`:''}</div>`;
+  /* нет помех к вылазке (только подсказки «можно улучшить», «заказ выполнен»…) — «Готов» с запасами сверху, подсказки под ним (владелец 2026-12-16: подсказка вытесняла «Готов») */
+  if(R.length&&!R.some(r=>r[0]==='p')){const k=Math.max(1,mx-1),m=rdMore?R.length:k;return`<div class="ready r${mx}${rdMore?' all':''}">`+rok+(R.length>k&&!rdMore?`<button class="rmore" data-rdmore="1">+${R.length-k}</button>`:'')+rowsH(R.slice(0,m))+rdNoteH()+`</div>`}
+  if(!R.length){const L=(o.orders||[]).filter(q=>!q.done).map(q=>[q,Math.min(q.need,ordSum(q))/q.need]).sort((a,b)=>b[1]-a[1]),q=L.length&&L[0][0];
+    return`<div class="ready r${mx}">`+rok
       +rdNoteH()+(q?`<div class="rord"><small>${Lx('Заказ · Распорядитель войны')}</small><b>${ordTxt(q)}</b><i><u style="width:${(L[0][1]*100).toFixed(0)}%"></u></i><em>${Math.min(q.need,ordSum(q))} / ${q.need}</em></div>`:'')+`</div>`}
   return`<div class="ready r${mx}${rdMore?' all':''}">`+(R.length>mx&&!rdMore?`<button class="rmore" data-rdmore="1">+${R.length-mx}</button>`:'')+rowsH(R.slice(0,n))
     +rdNoteH()+`</div>`}
