@@ -35,15 +35,15 @@ function ordNew(skip){const o=S.home,b=Math.max(1,o.best||1),gf=GF(b),ks=ORDK.fi
 function ordTick(){const o=S.home;if(!o)return[];const cur=inRaid()?o.raids:o.raids+1,L=o.orders=(o.orders||[]).filter(q=>q.done||cur<=q.exp);
   while(L.length<3)L.push(ordNew(L.map(q=>q.k)));return L}
 const monName=id=>(MON.find(m=>m.id===id)||{}).name||id;
-function ordTxt(q){return q.k==='kill'?Lt`Победи «${monName(q.id)}» ×${q.need}`:q.k==='deep'?Lt`Спустись на ${q.need}-й этаж: ${BIOMES[q.dun].name}`:q.k==='elite'?Lt`Победи элиту (золотой круг) ×${q.need}`:q.k==='lchest'?Lt`Открой запертые сундуки ×${q.need}`:Lt`За одну вылазку победи ${q.need} врагов, не выпив ни одного зелья`}
+function ordTxt(q){return q.k==='kill'?Lt`Победи «${monName(q.id)}» ×${q.need}`:q.k==='deep'?Lt`Спустись на ${q.need}-й рубеж: ${BIOMES[q.dun].name}`:q.k==='elite'?Lt`Победи элиту (золотой круг) ×${q.need}`:q.k==='lchest'?Lt`Открой запертые сундуки ×${q.need}`:Lt`За одну вылазку победи ${q.need} врагов, не выпив ни одного зелья`}
 // сделанное в текущей вылазке для заказа q
 function ordRaid(q){const v=S.oq;if(!v)return 0;return q.k==='kill'?(v.kill[q.id]||0):q.k==='elite'?v.elite:q.k==='lchest'?v.lchest:q.k==='deep'?(v.deep[q.dun]||0):(v.pot?0:v.kills)}
 const ordSum=q=>q.k==='deep'||q.k==='nopot'?Math.max(q.prog,ordRaid(q)):q.prog+ordRaid(q);
 function ordRw(q){const p=[Lt`${q.rw.g} зол.`];for(const k in q.rw.m)p.push(`${MATN[k][0].toLowerCase()} ×${q.rw.m[k]}`);if(q.rw.it)p.push(Lx('редкая вещь'));return p.join(' · ')}
 // что-то в вылазке продвинуло заказ — короткая строка над картой
 function ordPing(kinds){if(!S.oq||!S.home.orders)return;for(const q of S.home.orders){if(q.done||!kinds.includes(q.k))continue;const s=Math.min(q.need,ordSum(q)),was=q._ping||0;if(s<=was)continue;q._ping=s;
-  const t=(s>=q.need?Lx('Заказ готов: '):Lx('Заказ: '))+ordTxt(q)+' '+(q.k==='deep'?Lt`этаж ${s}/${q.need}`:`${s}/${q.need}`),c=s>=q.need?'#9fe0a0':'#e3d3a8';floatTxt(t,c);logNote(t,c)}}
-// слабые для героя враги (серая метка) для заказов не считаются — иначе заказ закрывался бы на мелких этажах
+  const t=(s>=q.need?Lx('Заказ готов: '):Lx('Заказ: '))+ordTxt(q)+' '+(q.k==='deep'?Lt`рубеж ${s}/${q.need}`:`${s}/${q.need}`),c=s>=q.need?'#9fe0a0':'#e3d3a8';floatTxt(t,c);logNote(t,c)}}
+// слабые для героя враги (серая метка) для заказов не считаются — иначе заказ закрывался бы на мелких рубежах
 function oqKill(m,triv){const v=S.oq;if(!v)return;if(triv){if((S.home.orders||[]).some(q=>!q.done&&(q.k==='nopot'||(q.k==='kill'&&q.id===m.id))))floatTxt(Lx('Слабый враг — для заказа не в счёт'),'#c8c0b0');return}v.kill[m.id]=(v.kill[m.id]||0)+1;v.kills++;if(m.elite||m.deep||m.legend)v.elite++;ordPing(['kill','elite','nopot'])}
 function oqChest(){if(S.oq){S.oq.lchest++;ordPing(['lchest'])}}
 function oqDeep(f){const v=S.oq;if(!v||!S.dun)return;v.deep[S.dun]=Math.max(v.deep[S.dun]||0,f);ordPing(['deep'])}
@@ -57,10 +57,10 @@ function ordClaim(i){const o=S.home,q=(o.orders||[])[i];if(!q||!q.done)return;o.
   dialog(Lx('Заказ выполнен'),Lt`<p>Награда: ${ordRw(q)}.</p>`+(it?Lt`<p>Вещь ${itemName(it)} — на складе.</p>`:'')+Lx('<p>На доске уже висит новый заказ.</p>'),[[Lx('Отлично')]])}
 function boardHtml(){const o=S.home,L=ordTick();
   return `<div class="board"><h3>${Lx('Доска заказов')}</h3><p class="hint">${Lx('Засчитывается, только если вернёшься живым.')}</p>`+L.map((q,i)=>{const left=q.exp-o.raids;/* дома: сколько ещё вылазок заказ действует */
-    return `<div class="ord${q.done?' done':''}"><div><b>${ordTxt(q)}</b><small>${q.done?Lx('выполнено'):(q.k==='deep'?Lt`лучший этаж ${q.prog}/${q.need}`:`${q.prog}/${q.need}`)} · ${ordRw(q)}${q.done?'':' · '+Lt`ещё ${left} ${plural(left,Lx('вылазка'),Lx('вылазки'),Lx('вылазок'))}`}</small></div>${q.done?`<button class="main" data-oclaim="${i}">${Lx('Забрать')}</button>`:''}</div>`}).join('')+`</div>`}
+    return `<div class="ord${q.done?' done':''}"><div><b>${ordTxt(q)}</b><small>${q.done?Lx('выполнено'):(q.k==='deep'?Lt`лучший рубеж ${q.prog}/${q.need}`:`${q.prog}/${q.need}`)} · ${ordRw(q)}${q.done?'':' · '+Lt`ещё ${left} ${plural(left,Lx('вылазка'),Lx('вылазки'),Lx('вылазок'))}`}</small></div>${q.done?`<button class="main" data-oclaim="${i}">${Lx('Забрать')}</button>`:''}</div>`}).join('')+`</div>`}
 // заказы в окне «Герой» во время вылазки
 function ordSheet(){if(!inRaid()||!S.home.orders)return '';const L=S.home.orders.filter(q=>!q.done);if(!L.length)return '';
-  return `<p class="ctl">${Lx('Заказы (засчитаются, если вернёшься живым):')}</p><ul class="ordl">`+L.map(q=>`<li>${ordTxt(q)} — <b>${q.k==='deep'?Lt`этаж ${Math.min(q.need,ordSum(q))}/${q.need}`:`${Math.min(q.need,ordSum(q))}/${q.need}`}</b></li>`).join('')+`</ul>`}
+  return `<p class="ctl">${Lx('Заказы (засчитаются, если вернёшься живым):')}</p><ul class="ordl">`+L.map(q=>`<li>${ordTxt(q)} — <b>${q.k==='deep'?Lt`рубеж ${Math.min(q.need,ordSum(q))}/${q.need}`:`${Math.min(q.need,ordSum(q))}/${q.need}`}</b></li>`).join('')+`</ul>`}
 // сумка у торговца (пока кожевников нет): +2 места, надевается сразу, при гибели теряется
 function sackHtml(){const h=H_(),o=S.home;return `<div class="row"><span class="rowi">${I('chest')}</span><div style="flex:1"><b>${Lx('Простая сумка')}</b><small>${Lx('+2 места в рюкзаке. Надевается сразу. При гибели теряется, как снаряжение.')}</small></div>`
   +(h.sack?`<span style="color:var(--dim)">${Lx('надета')}</span>`:`<button data-sack="1"${o.gold<SACK_G?' disabled':''}>${Lt`Купить · ${SACK_G}`}</button>`)+`</div>`}

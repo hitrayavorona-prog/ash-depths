@@ -126,7 +126,7 @@ function win(){
   let mup='';{const X=h.mx||(h.mx={}),g=mxGainOf(m,triv),gain=k=>{const l0=mLvl(k);X[k]=(X[k]||0)+g*mxCatch(k);const l1=mLvl(k);if(l1>l0)mup+=mxUpTxt(k,l0,l1)};const wk=wKind();if(g){if(wk)gain(wk);if(hasShield())gain('shield')}if(mup&&MF())setTimeout(()=>say(mup.trim()),0)}
   DEATHQ.push({n:F.n,id:skOf(m),v:monV(m),deep:m.deep,boss:m.boss});S.obj[F.n]=null;
   const q=F.queue.filter(n=>S.obj[n]&&S.obj[n].k==='mon');
-  if(!m.beast)oqKill(m,triv);let drop='',chestDrop=false;if(m.beast)drop+=beastDrop(m);if(m.boss){S.sealed=false;const o=S.home,gf=S.floor+1,bk=S.dun||S.biome;o.bg=o.bg||{};const GL=o.bg[bk]=o.bg[bk]||[],first=!GL.includes(gf);if(first){GL.push(gf);drop+=Lt` Открыты врата: у входа в это подземелье теперь можно сразу спуститься на ${gf}-й этаж!`;if(gf===PF_MAX+2)drop+=Lx(' Дальше пройденные этажи не сохраняются: глубже начать можно только с врат — они за каждым Стражем, раз в 5 этажей.')}drop=Lx(' Печать с лестницы снята!')+drop+Lx(' Трофей: ')+dropG(first?(S.floor>=10&&Math.random()<.15?3:2):(Math.random()<BOSS_REP_EPIC?2:1),F.n)}else if(m.elite&&Math.random()<ELITE_DROP)drop=Lx(' Трофей: ')+dropG(rollRar(S.floor,2,.35),F.n);if(m.deep)drop+=Lx(' Трофей пришельца из глубин: ')+dropG(Math.random()<.12?2:1,F.n);
+  if(!m.beast)oqKill(m,triv);let drop='',chestDrop=false;if(m.beast)drop+=beastDrop(m);if(m.boss){S.sealed=false;const o=S.home,gf=S.floor+1,bk=S.dun||S.biome;o.bg=o.bg||{};const GL=o.bg[bk]=o.bg[bk]||[],first=!GL.includes(gf);if(first){GL.push(gf);drop+=Lt` Аванпост отбит: теперь вылазку на этот фронт можно начать с ${gf}-го рубежа!`;if(gf===PF_MAX+2)drop+=Lx(' Дальше пройденные рубежи не сохраняются: глубже начать можно только с аванпоста — его держит Страж каждого 5-го рубежа.')}drop=Lx(' Печать с лестницы снята!')+drop+Lx(' Трофей: ')+dropG(first?(S.floor>=10&&Math.random()<.15?3:2):(Math.random()<BOSS_REP_EPIC?2:1),F.n)}else if(m.elite&&Math.random()<ELITE_DROP)drop=Lx(' Трофей: ')+dropG(rollRar(S.floor,2,.35),F.n);if(m.deep)drop+=Lx(' Трофей пришельца из глубин: ')+dropG(Math.random()<.12?2:1,F.n);
   if(m.legend)drop+=Lx(' Трофей легенды: ')+dropG(Math.random()<.25?3:2,F.n);
   {const K=S.home.kc||(S.home.kc={});K[m.id]=(K[m.id]||0)+1}
   if(m.boss||m.legend){(S.bag.heads=S.bag.heads||[]).push({id:skOf(m),lg:m.legend||0,f:S.floor,bio:S.dun||S.biome,r:F.r,hp:Math.min(100,Math.max(1,Math.round(h.hp/maxHp()*100))),ts:Date.now()});drop+=Lx(' Голова врага теперь в рюкзаке. Донеси её до убежища — и она займёт место в Зале трофеев.')}
@@ -147,7 +147,7 @@ function win(){
   F.over=true;
   const fn=F.n;F.done=q.length?()=>{const log=F.log;closeFight();fight(q[0],q.slice(1),log)}:()=>{closeFight();
     const lvlUp=()=>{upPending=false;const k=!MF()&&SKILLS.find(k=>k.lvl===h.lvl);dialog(Lx('Новый уровень!'),Lt`<p>Ты достиг уровня ${h.lvl}. Здоровье восстановлено, получено 3 очка характеристик.${k?Lt` Открыт приём «${k.name}»: ${k.info}.`:''}${perkUp?Lx(' <b style="color:var(--gold)">Доступен новый талант!</b>'):''}</p>`,[[Lx('Распределить'),sheet],...(perkUp?[[Lx('Выбрать талант'),perkDialog]]:[]),[Lx('Позже')]])};
-    if(m.boss){spot();const gf=S.floor+1;dialog(Lx('Страж повержен'),Lt`<p>Печать с лестницы снята. Врата открыты навсегда: у входа в это подземелье теперь можно сразу спуститься на ${gf}-й этаж.</p><p>Можно вернуться в убежище прямо сейчас — трофей Стража заберёшь с собой. Или спуститься глубже.</p>${up?Lt`<p style="color:var(--gold)">Новый уровень ${h.lvl}! Очки характеристик сохранятся — распределишь, когда захочешь.</p>`:''}`,
+    if(m.boss){spot();const gf=S.floor+1;dialog(Lx('Страж повержен'),Lt`<p>Печать с лестницы снята. Аванпост теперь за Орденом: вылазку на этот фронт можно начинать сразу с ${gf}-го рубежа.</p><p>Можно вернуться в убежище прямо сейчас — трофей Стража заберёшь с собой. Или спуститься глубже.</p>${up?Lt`<p style="color:var(--gold)">Новый уровень ${h.lvl}! Очки характеристик сохранятся — распределишь, когда захочешь.</p>`:''}`,
       [[Lx('В убежище'),()=>{upPending=false;flushPend();const bx=fn%W,by=(fn/W)|0;for(let i=0;i<W*H;i++){const o=S.obj[i];if(o&&o.k==='loot'&&Math.max(Math.abs(i%W-bx),Math.abs(((i/W)|0)-by))<=4){grantLoot(o.L);S.obj[i]=null}}extract()}],[Lx('Идти дальше'),()=>{if(upPending)lvlUp();else say(Lx('Лестница вниз открыта.'))}]]);return}
     if(upPending)lvlUp();
     else say(drop?drop.trim():Lt`Враг «${m.name}» повержен. +${m.xp} опыта, +${m.gold} золота.`);
@@ -157,9 +157,9 @@ function win(){
   fui();if(q.length)$('#hit').textContent=Lx('Следующий враг');hud();save();
 }
 // Поражение и гибель (решение 2026-12-14). Поражение — здоровье кончилось не глубже рекорда (рекорд — на выходе из убежища: o.best меняется
-// только по возвращении), а первые 5 этажей всегда под Пеленой: Пелена вытаскивает к костру, сумка потеряна, надетое надломлено,
+// только по возвращении), а первые 5 рубежей всегда под Пеленой: Пелена вытаскивает к костру, сумка потеряна, надетое надломлено,
 // зелья, отмычки и стрелы остаются. Гибель — глубже рекорда, «за пределами Пелены»: как раньше, потеряно и всё надетое.
-// Граница — своя в каждом подземелье (решение владельца 2026-12-15): самый глубокий этаж, на котором герой был в ЭТОМ подземелье
+// Граница — своя в каждом подземелье (решение владельца 2026-12-15): самый глубокий рубеж, на котором герой был в ЭТОМ подземелье
 // (S.home.bd, обновляется по возвращении). Слава героя (цены, торговец) — по общему рекорду o.best.
 const PELENA_SAFE=5,bdOf=b=>(S.home&&S.home.bd&&S.home.bd[b])||0,pelenaReach=()=>Math.max(PELENA_SAFE,S.dun?bdOf(S.dun):0);
 // трофеи (замечание владельца 2026-12-15: цвет обесценился, замер ботом): Страж — эпическая за первую победу, повторно — редкая и 15% эпическая;

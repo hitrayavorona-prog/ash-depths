@@ -1,6 +1,6 @@
 // Бот-симуляция экономики на настоящем коде игры (index.html, режим #test).
 // Темп боя: PACE=calm (now/calm/calmer). Запуск: NODE_PATH=$(npm root -g) node tools/sim.js [прогонов] [вылазок] [тип игрока]
-// Типы игрока: base — зачищает этаж целиком, вглубь не дальше рекорда+1;
+// Типы игрока: base — зачищает рубеж целиком, вглубь не дальше рекорда+1;
 //   mid — берёт всё в 11 шагах; dive — в 7 шагах; push — как dive, но не боится «Опасных» и идёт вглубь, пока есть силы.
 //   Добавка nog (например dive-nog) — не пользоваться Вратами. Бот всегда зажигает жаровни и подбирает масло.
 // Упрощения: бот бьёт без промахов по ритму (серия ×1), враги не сбегаются толпой, ловушки — случайно, замки — 80% отмычкой.
@@ -10,13 +10,13 @@
 //   KITE=1 — лук и посох отходят от врага, как живой стрелок, но с ограничениями: реакция KRD с (0,5), в доле KBLK (0,35) случаев отойти некуда
 //   (стена, тупик, другой враг), не больше KMAX (3) отходов за бой; отход только от врага медленнее героя (или оглушённого/пригвождённого).
 //   В сводке — доля врагов, убитых без единого удара по герою (медленные / быстрые).
-//   Подстройка без пересборки: KD='формула' / KH='формула' — рост удара / здоровья врагов по этажу f (в игре сейчас: удар 1+.22*(f-1)+.15*max(0,f-10), здоровье 1+.3*(f-1)).
+//   Подстройка без пересборки: KD='формула' / KH='формула' — рост удара / здоровья врагов по рубежу f (в игре сейчас: удар 1+.22*(f-1)+.15*max(0,f-10), здоровье 1+.3*(f-1)).
 //   STKB=6 — отбрасывание древком посоха (в игре с 2026-12-15 — STAFF_KB, по умолчанию берётся оттуда): «Удар посохом» отбрасывает врага на клетку (не Стража, не крепких), перезарядка 6 с. AURA=12 — проба: двое и больше вплотную — все подошедшие замедлены на 4 с, перезарядка 12 с. Без зарядов. Игру не меняют.
-//   FARM=3 — «фармер»: не глубже 3-го этажа, без врат (FARMAT=15 — так с 15-й вылазки, до того как обычно). CAUT=1 — «осторожный новичок»: играет как push, но за вылазку не глубже рекорда +1. (POL без push — сверхосторожный: обходит весь этаж, рискованных боёв избегает, до Стража 5-го этажа не доходит.)
-//   SAVEF=1 — начинать вылазку с пройденного этажа 1–4 (если нет врат).
+//   FARM=3 — «фармер»: не глубже 3-го рубежа, без врат (FARMAT=15 — так с 15-й вылазки, до того как обычно). CAUT=1 — «осторожный новичок»: играет как push, но за вылазку не глубже рекорда +1. (POL без push — сверхосторожный: обходит весь рубеж, рискованных боёв избегает, до Стража 5-го рубежа не доходит.)
+//   SAVEF=1 — начинать вылазку с пройденного рубежа 1–4 (если нет врат).
 //   MBUY=20 — проба: торговец продаёт материалы (цена от редкости и роста цен). UPGK=.5 — проба: золото за улучшение не меньше половины цены вещи.
 //   Перерыв между зельями — строго по времени игры PCD_S (как у живого игрока в бою на карте; раньше бот пил после 3 действий — щедрее).
-//   TLV=N — бот уходит с этажа, когда света меньше N (по умолчанию 22); TLV=0 — не боится тьмы (исследователь: с POL=base зачищает этаж целиком).
+//   TLV=N — бот уходит с рубежа, когда света меньше N (по умолчанию 22); TLV=0 — не боится тьмы (исследователь: с POL=base зачищает рубеж целиком).
 //   FSTEP=N — шагов в секунду боя (факел и Твари считаются и в бою, как у живого игрока); по умолчанию 0 (как раньше).
 //   DRINK=.5 — бот пьёт зелье, когда здоровья меньше половины (по умолчанию .35; живой игрок пьёт смелее).
 //   FORGE=1 — бот улучшает надетые вещи в кузнице (как живой игрок) и разбирает добычу на нужные для этого материалы.
@@ -24,8 +24,8 @@
 //   KMAXB=N — сколько раз за бой со Стражем стрелок может отойти (по умолчанию как KMAX).
 //   SAVEA=N — лучник бережёт N стрел для Стража: по обычным врагам не стреляет, если стрел N или меньше (бьёт ножом).
 //   ARW=N — у лучника всегда N стрел в начале вылазки (проверка, хватает ли стрел).
-//   Итог по этажам: время боя, потеря здоровья за бой и гибели — пишется в сводку «бои по глубине».
-// SEED=N — одинаковая случайность: зерно на игру/вылазку/этаж (одни и те же карты для разных вариантов) и ровные «часы» по времени бота.
+//   Итог по рубежам: время боя, потеря здоровья за бой и гибели — пишется в сводку «бои по глубине».
+// SEED=N — одинаковая случайность: зерно на игру/вылазку/рубеж (одни и те же карты для разных вариантов) и ровные «часы» по времени бота.
 // FAST=1 — быстрый бот ТОЛЬКО для замеров баланса: в его копии игры отключены сохранение, вывод реплик и перерисовка экранов.
 //   Игра не меняется. Если какой-то кусок не найден (игра изменилась) — бот падает с ошибкой, а не мерит молча что-то не то.
 //   Проверка: SEED=1 без FAST и с FAST должны дать одинаковый результат (tools/simcheck.sh).
@@ -178,7 +178,7 @@ const BOT=([RAIDS,POL,WPN])=>{const GATES=!/nog/.test(POL);const TL=process_env_
  if(!window.__riW){window.__riW=1;const _ri=rollItem;rollItem=function(...a){const it=_ri.apply(this,a);it._src=(new Error().stack||'').split('\n').slice(2,4).map(l=>(l.match(/at (\S+)/)||[])[1]).join('<');return it}} // замер дропа: откуда вещь
  const takeGear=it=>{const bg=S.bag;st.rr=st.rr||[0,0,0,0];st.rr[it.r||0]++;st.src=st.src||{};(st.src[it._src||'?']=st.src[it._src||'?']||[0,0,0,0])[it.r||0]++; /* счёт найденных вещей по цвету (замер дропа) */if(bg.items.length<bagCap()){bg.items.push(it);return}
    let lo=0;bg.items.forEach((x,i)=>{if(itemVal(x)<itemVal(bg.items[lo]))lo=i});if(itemVal(it)>itemVal(bg.items[lo])){bg.items[lo]=it;st.bagDrop++}else st.bagDrop++};
- // зачистка этажа: ближайший объект за объектом. 'dead' | 'ok'
+ // зачистка рубежа: ближайший объект за объектом. 'dead' | 'ok'
  const clear=()=>{const s=S,h=HR();
    for(let guard=0;guard<200;guard++){
      while(st.hz>0){st.hz--;if(!horror())return'dead'}
@@ -187,7 +187,7 @@ const BOT=([RAIDS,POL,WPN])=>{const GATES=!/nog/.test(POL);const TL=process_env_
        if(o.k==='mon'){if(o.m.boss&&POL!=='boss')continue;const q=danger(o.m,true).q;if(q<(/push/.test(POL)?.75:1.1))continue}
        else if(o.k!=='brazier'&&!['gold','food','potion','oil','chest','lchest','loot','trap'].includes(o.k))continue;
        if(o.k==='trap'&&(o.found||Math.random()>.012))continue;
-       if((o.k==='potion'||o.k==='loot'&&o.L&&o.L.t==='potion')&&(h.potions||0)>=potMax())continue; // предел зелий: лишнее не берётся // на ловушку бот наступает случайно (~40% ловушек за этаж)
+       if((o.k==='potion'||o.k==='loot'&&o.L&&o.L.t==='potion')&&(h.potions||0)>=potMax())continue; // предел зелий: лишнее не берётся // на ловушку бот наступает случайно (~40% ловушек за рубеж)
        best=i;bd=d[i]}
      if(best<0)return'ok';
      if(s.torch<TL&&!(s.obj[best].k==='loot'&&bd<=2)&&!['oil','brazier'].includes(s.obj[best].k))return'ok';
@@ -207,7 +207,7 @@ const BOT=([RAIDS,POL,WPN])=>{const GATES=!/nog/.test(POL);const TL=process_env_
      take(best,o)}
    return'ok'};
  const raids=[];
- // сверка с настоящей игрой: POL=val — 20 боёв на 3-м этаже против скелета, герой с начальным оружием WPN
+ // сверка с настоящей игрой: POL=val — 20 боёв на 3-м рубеже против скелета, герой с начальным оружием WPN
  if(POL==='val'){const o=O(),h=HR();o.stash.forEach(it=>{});const WV=['sword','axe','mace','bow','staff','dagger'].indexOf(WPN);const it=o.stash.find(x=>x.type==='w'&&x.v===WV)||makeItem('w',0,0,WV);o.stash.splice(o.stash.indexOf(it),1);wear(it,x=>o.stash.push(x));
    startRaid(1);S.dun='crypt';enterFloor(3);T=0;st={fights:0,pot:0};h.potions=0;
    for(let i=0;i<20;i++){for(let q=0;q<W*H;q++)if(S.obj[q]&&S.obj[q].k==='mon')S.obj[q]=null;const n=S.py*W+S.px+1;S.obj[n]={k:'mon',m:mkMon(A.MON().find(x=>x.id==='skel'),3)};Object.assign(h,{lvl:1,xp:0,pts:0,str:5,agi:5,vit:5,int:5,mx:{}});h.hp=A.maxHp();fightW(n)}
@@ -256,7 +256,7 @@ const BOT=([RAIDS,POL,WPN])=>{const GATES=!/nog/.test(POL);const TL=process_env_
    // сила героя перед вылазкой (разбор кривой трудности): уровень, главный навык, оружие, броня, здоровье, владение, рекорд
    st.pw={lvl:h.lvl,st:stA(pStat()),wA:wAtk(),pw:power(),hp:maxHp(),arm:armorPts(),gHp:gsum('hp'),ml:wKind()?mLvl(wKind()):0,rec:o.best||0,g0:o.gold,rar:SLOTS.map(([k])=>h[k]?(h[k].r||0):-1)};
    // ---- вылазка
-   const gl=((o.bg||{}).crypt||[]).filter(g=>GATES);let st0=1;for(const g of [...gl].sort((x,y)=>y-x)){const need=Math.max(0,gateCost(g)-o.food);if(o.gold>=need*pr('food')){st0=g;break}} /* как живой игрок: самые глубокие Врата, на которые хватает еды */if(st0>1&&o.food<gateCost(st0))buy('food',gateCost(st0)-o.food);const pfS=SAVEF&&!farm?((o.pf||{}).crypt||0):0,sf=!farm&&st0>1&&o.food>=gateCost(st0)?st0:pfS>=2?pfS:1; /* SAVEF=1 — начинать с пройденного этажа 1–4 */st.start=sf;
+   const gl=((o.bg||{}).crypt||[]).filter(g=>GATES);let st0=1;for(const g of [...gl].sort((x,y)=>y-x)){const need=Math.max(0,gateCost(g)-o.food);if(o.gold>=need*pr('food')){st0=g;break}} /* как живой игрок: самые глубокие Врата, на которые хватает еды */if(st0>1&&o.food<gateCost(st0))buy('food',gateCost(st0)-o.food);const pfS=SAVEF&&!farm?((o.pf||{}).crypt||0):0,sf=!farm&&st0>1&&o.food>=gateCost(st0)?st0:pfS>=2?pfS:1; /* SAVEF=1 — начинать с пройденного рубежа 1–4 */st.start=sf;
    const def0=o.defeats||0;   st.food0=o.food;startRaid(sf);st.fSpent=st.food0-o.food;const bagR=S.bag;st.potIn=HR().potions;st.potMax=potMax();const s=S;s.dun='crypt';T=0;HR()._cd={};lastPot=-99;let f=sf,dead=false;
    while(true){rs(r,f+1);enterFloor(f);s.maxF=Math.max(s.maxF||0,f);st.f=f;if(clear()==='dead'){dead=true;break}
      const mh=A.maxHp();if(h.hp<mh*.6&&s.bag.food>0&&!CH().length){s.bag.food--;st.eat++;h.hp=Math.min(mh,h.hp+Math.round(mh*REST_HP))}
@@ -284,7 +284,7 @@ const rows=[];for(let w=0;w<RAIDS;w+=5){const R=all.flatMap(a=>a.raids.slice(w,w
 console.table(rows);
 if(WPN){const FL=all.flatMap(a=>a.FL),B=[[1,5],[6,10],[11,20],[21,30],[31,45],[46,999]],out=[];
   for(const[a,b]of B){const L=FL.filter(x=>x[0]>=a&&x[0]<=b);if(!L.length)continue;const av=i=>L.reduce((s,x)=>s+x[i],0)/L.length;
-    out.push({этажи:a+'-'+(b>900?'…':b),боёв:L.length,'сек на бой':av(1).toFixed(1),'потеря hp %':Math.round(av(2)*100),'гибель в бою %':(av(3)*100).toFixed(1)})}
+    out.push({рубежи:a+'-'+(b>900?'…':b),боёв:L.length,'сек на бой':av(1).toFixed(1),'потеря hp %':Math.round(av(2)*100),'гибель в бою %':(av(3)*100).toFixed(1)})}
   console.log('бои по глубине ('+WPN+'):');console.table(out);
   const nh=sl=>{const L=FL.filter(x=>!x[3]&&x[8]!==undefined&&(sl?x[8]*.85<1:x[8]*.85>=1));return L.length?Math.round(L.filter(x=>!x[7]).length/L.length*100)+'% из '+L.length:'—'};
   console.log('убито без единого удара по герою: медленные враги',nh(1),'| быстрые',nh(0))}

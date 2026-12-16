@@ -75,17 +75,17 @@ function matIcons(root){root.querySelectorAll('canvas[data-mat]').forEach(cv=>ma
 function troName(t){const cl=Object.values(CLAN).flatMap(o=>Object.values(o)).find(c=>c.sk===t.id),b=cl?cl.name:(MON.find(x=>x.id===t.id)||{}).name||'';return t.lg?Lt`${LEGT[t.lg-1]} · ${b}`:b}
 function troStory(t){const bn=BIOMES[t.bio]?BIOMES[t.bio].name:'',d=new Date(t.ts).toLocaleDateString(LANG==='th'?'th-TH':'ru-RU'),rw=plural(t.r,Lx('раунд'),Lx('раунда'),Lx('раундов'));
   const fight=t.hp<=20?Lt`Бой длился ${t.r} ${rw} и едва не стал последним: ты ушёл, истекая кровью (${t.hp}% здоровья).`:t.r<=3?Lt`Быстрая расправа: всего ${t.r} ${rw}, и враг пал.`:t.hp>=70?Lt`Уверенная победа за ${t.r} ${rw}: враг так и не сумел тебя всерьёз ранить.`:Lt`Долгая схватка в ${t.r} ${rw}; ты устоял с ${t.hp}% здоровья.`;
-  return Lt`${bn}, ${t.f}-й этаж · ${d}. ${fight} ${LORE[t.id]||''}`}
+  return Lt`${bn}, ${t.f}-й рубеж · ${d}. ${fight} ${LORE[t.id]||''}`}
 function bestiaryCard(id){const b=MON.find(m=>m.id===id);if(!b)return;const o=S.home,K=o.kc||{},f=b.from>=999?Math.max(1,o.best||1):Math.max(b.from,Math.min(b.to||99,o.best||1)),m=mkMon(b,f);
   const spdW=b.speed>=1.5?Lx('очень быстрый'):b.speed>=1.2?Lx('быстрый'):b.speed>=.9?Lx('как ты'):b.speed>0?Lx('медленный — можно убежать'):Lx('не двигается');
   const perW=b.persist>=.95?Lx('не отстаёт'):b.persist>=.85?Lx('упорный'):Lx('быстро теряет след');
   const nrW=id==='deer'?Lx('убегает от тебя'):b.coward>=.4?Lx('осторожный: часто держится в стороне'):b.coward>=.2?Lx('иногда не нападает первым'):Lx('нападает сразу');
   dialog(b.name,`<canvas id="bstc" width="200" height="200" style="width:120px;height:120px;display:block;margin:0 auto 8px;image-rendering:pixelated"></canvas><p class="lore" style="text-align:center">${LORE[id]||''}</p>`
-   +`<dl class="sheet"><dt>${Lx('Повержено')}</dt><dd>${K[id]||0}</dd><dt>${Lx('Встречается')}</dt><dd>${b.from>=999?({deer:Lx('Тихая долина'),boar:Lx('Тихая долина'),boss:Lx('каждый 5-й этаж'),mimic:Lx('в сундуках'),horror:Lx('из темноты, когда гаснет факел')})[id]||'—':b.to?Lt`этажи ${b.from}–${b.to}`:Lt`с ${b.from}-го этажа`}</dd>`
+   +`<dl class="sheet"><dt>${Lx('Повержено')}</dt><dd>${K[id]||0}</dd><dt>${Lx('Встречается')}</dt><dd>${b.from>=999?({deer:Lx('Тихая долина'),boar:Lx('Тихая долина'),boss:Lx('каждый 5-й рубеж'),mimic:Lx('в сундуках'),horror:Lx('из темноты, когда гаснет факел')})[id]||'—':b.to?Lt`рубежи ${b.from}–${b.to}`:Lt`с ${b.from}-го рубежа`}</dd>`
    +`<dt>${Lx('Здоровье')}</dt><dd>${m.max}</dd><dt>${Lx('Урон')}</dt><dd>${m.min}–${m.mx}</dd><dt>${Lx('Броня')}</dt><dd>${m.def}</dd>`
    +`<dt>${Lx('Скорость')}</dt><dd>${spdW}</dd><dt>${Lx('В погоне')}</dt><dd>${perW}</dd><dt>${Lx('Нрав')}</dt><dd>${nrW}</dd>`
    +`<dt>${Lx('Добыча')}</dt><dd>${Lt`${b.gold[0]*f}–${b.gold[1]*f} зол. · опыт ${m.xp}`}</dd></dl>`
-   +`<p class="hint" style="text-align:center;margin:0">${Lt`Цифры для ${f}-го этажа: чем глубже, тем сильнее.`}</p>`,[[Lx('Закрыть')]]);
+   +`<p class="hint" style="text-align:center;margin:0">${Lt`Цифры для ${f}-го рубежа: чем глубже, тем сильнее.`}</p>`,[[Lx('Закрыть')]]);
   troIcon($('#bstc'),id,0,1)}
 function troIcon(cv,id,lg,small){const c=cv.getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,cv.width,cv.height);c.scale(cv.width/100,cv.height/100);
   if(!small){c.beginPath();c.moveTo(50,6);c.quadraticCurveTo(90,8,92,40);c.quadraticCurveTo(90,80,50,96);c.quadraticCurveTo(10,80,8,40);c.quadraticCurveTo(10,8,50,6);c.fillStyle=grad(c,0,6,0,96,'#6b4a2e','#3a2614');c.fill();const hl=bl('hall');if(hl){c.strokeStyle=['','#b0763a','#c9ced6','#ffd36a'][hl];c.lineWidth=7;c.stroke()}c.strokeStyle=lg?'#ffd36a':'#a3262a';c.lineWidth=3;c.stroke();
@@ -114,7 +114,7 @@ function renderHome(){
     html=`<div class="hero2"><button class="niche" data-hero="1" aria-label="${LN.gear}"><canvas class="nichecv"></canvas></button><div class="hstat">`
       +`<p>${I('sword')}<b>${atkMin()}–${atkMax()}</b> <small>${Lx('урон')}</small></p><p>${I('shield')}<b>${armorPts()}</b> <small>${Lx('броня')}</small></p><p>${I('heart')}<b>${maxHp()}</b> <small>${Lx('здоровье')}</small></p>`
       +(gsum('blk')?`<p class="hs">${Lt`блок ${gsum('blk')}%`}</p>`:'')+(gsum('flee')?`<p class="hs">${Lt`побег +${gsum('flee')}%`}</p>`:'')
-      +`<p class="hs">${Lt`вылазок ${o.saved}/${o.raids}`}</p>`+(o.best?`<p class="hs">${Lt`рекорд: ${o.best}-й этаж`}</p>`:'')+`</div></div>`
+      +`<p class="hs">${Lt`вылазок ${o.saved}/${o.raids}`}</p>`+(o.best?`<p class="hs">${Lt`рекорд: ${o.best}-й рубеж`}</p>`:'')+`</div></div>`
       +(o.debt?`<p class="debt">${Lt`Должник Ордена: ${o.debt} золота.`} <i>${[Lx('«Опять ты? Записываю в книгу…»'),Lx('«Паёк не растёт на деревьях, должник.»'),Lx('«Вернёшь с добычи. Орден всё помнит.»')][o.raids%3]}</i></p>`:'')
       +`<div class="gorow"><button id="go" class="gobig"><canvas width="64" height="64" data-loc="go"></canvas><span>${Lx('В путь')}</span></button><button id="front" class="gofr">${I('sword')}<span>${Lx('На фронт')}</span>${(n=>n?`<i class="bdg">${n}</i>`:'')(ordTick().filter(q=>q.done).length)}</button></div>`
       +`<div class="tiles">`+[['gear',LN.gear],['shop',LN.shop],['smith',LN.smith],['build',LN.build],['arena',LN.arena],['trophy',Lx('Трофеи')],['log',LN.log],['rest',Lx('Отдых')]].map(([k,n])=>tile(k,n)).join('')+`</div>`
@@ -158,7 +158,7 @@ function renderHome(){
     +Lx('<h2>Язык</h2>')+`<div class="lrow">${[['ru','Русский'],['th','ภาษาไทย']].map(([k,n])=>`<button data-lng="${k}" class="${LANG===k?'main':''}">${n}</button>`).join('')}</div>`
     +`<button data-rules="1" style="width:100%;margin-top:14px">${Lx('Как играть')}</button><button data-tips="1" style="width:100%;margin-top:8px">${tipsOff()?Lx('Советы в вылазке: выключены'):Lx('Советы в вылазке: включены')}</button><button data-tut="1" style="width:100%;margin-top:8px">${Lx('Показать обучение заново')}</button><button data-title="1" style="width:100%;margin-top:8px">${Lx('Главное меню')}</button>`;
   }else{
-    html=back(Lx('Летопись'))+Lt`<dl class="sheet"><dt>Вылазок начато</dt><dd>${o.raids}</dd><dt>Вернулся живым</dt><dd>${o.saved}</dd><dt>Поражений</dt><dd>${o.defeats||0}</dd><dt>Гибелей</dt><dd>${o.lost}</dd><dt>Самый глубокий этаж</dt><dd>${o.best||'—'}</dd><dt>Врата глубин</dt><dd>${ORDER.filter(b=>gatesOf(b).length).map(b=>BIOMES[b].short+': '+gatesOf(b).join(', ')).join('; ')||Lx('ещё не открыты')}</dd><dt>Врагов повержено</dt><dd>${h.kills}</dd><dt>Уровень героя</dt><dd>${h.lvl}</dd></dl>
+    html=back(Lx('Летопись'))+Lt`<dl class="sheet"><dt>Вылазок начато</dt><dd>${o.raids}</dd><dt>Вернулся живым</dt><dd>${o.saved}</dd><dt>Поражений</dt><dd>${o.defeats||0}</dd><dt>Гибелей</dt><dd>${o.lost}</dd><dt>Самый глубокий рубеж</dt><dd>${o.best||'—'}</dd><dt>Аванпосты</dt><dd>${ORDER.filter(b=>gatesOf(b).length).map(b=>BIOMES[b].short+': '+gatesOf(b).join(', ')).join('; ')||Lx('ещё не открыты')}</dd><dt>Врагов повержено</dt><dd>${h.kills}</dd><dt>Уровень героя</dt><dd>${h.lvl}</dd></dl>
     <p class="hint">Здесь будут записаны твои подвиги. Когда появятся другие игроки, летопись станет таблицей лучших.</p>
     <button data-new="1" style="width:100%">Начать игру заново</button>`;
   }

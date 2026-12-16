@@ -5,9 +5,9 @@
 // Выйти можно только сквозь стену: −¼ здоровья (никогда не до смерти), а Страж за это время залечивает раны и возвращается на пост.
 const ARENA_R=5,ARENA_ESC=.25;
 let arD=null,arK='',arT=null;
-// живой Страж этажа: {n,o} или null. Пост — клетка, где он стоит с начала этажа (для старых сохранений — где стоит сейчас)
+// живой Страж рубежа: {n,o} или null. Пост — клетка, где он стоит с начала рубежа (для старых сохранений — где стоит сейчас)
 function arBoss(){if(!S||!S.obj||S.surf||!S.t)return null;for(let i=0;i<W*H;i++){const o=S.obj[i];if(o&&o.k==='mon'&&o.m.boss&&o.m.hp>0){if(o.m.post===undefined)o.m.post=i;return{n:i,o}}}return null}
-function arMap(){const b=arBoss();if(!b)return null;const k=(S.dun||'')+':'+S.floor+':'+b.o.m.post;if(k!==arK||!arD||arT!==S.t){arD=bfs(S.t,b.o.m.post);arK=k;arT=S.t} /* S.t — новая карта этажа (тот же этаж заново) */return arD}
+function arMap(){const b=arBoss();if(!b)return null;const k=(S.dun||'')+':'+S.floor+':'+b.o.m.post;if(k!==arK||!arD||arT!==S.t){arD=bfs(S.t,b.o.m.post);arK=k;arT=S.t} /* S.t — новая карта рубежа (тот же рубеж заново) */return arD}
 const arIn=q=>{const d=arMap();if(!d||q<0)return false;const r=arBoss().o.m.ar;if(r){const x=q%W,y=(q/W)|0;return x>=r.x&&x<r.x+r.w&&y>=r.y&&y<r.y+r.h&&!S.t[q]} /* зал Стража */return d[q]>=0&&d[q]<=ARENA_R};
 const arOn=()=>!!(S&&S.arena&&MF()&&arBoss());            // стена поднята
 const arHero=()=>arIn(S.py*W+S.px);
@@ -16,7 +16,7 @@ const arShield=n=>{const o=S.obj[n];return !!(o&&o.k==='mon'&&o.m.boss&&MF()&&ar
 // приём-перемещение (выпад, отскок, теневой шаг) не пересекает границу круга, пока Страж жив
 const arCross=q=>!!(MF()&&arMap()&&arIn(q)!==arHero());
 // шаг героя на клетку n: вход в круг — бой; выход из поднятой стены — только через выбор
-// вход в круг — сперва вопрос (раз за этаж): путь по тапу может пройти через край круга, а запереться случайно нельзя
+// вход в круг — сперва вопрос (раз за рубеж): путь по тапу может пройти через край круга, а запереться случайно нельзя
 function arStep(n){if(!MF())return true;const P=S.py*W+S.px;
   if(arOn()&&arIn(P)&&!arIn(n)){arEscape(n);return false}
   if(!S.arena&&S.arOk!==S.floor&&!arIn(P)&&arIn(n)&&arBoss()){arAsk(n);return false}
@@ -60,7 +60,7 @@ function arDraw(ox,oy,ts){const d=arMap();if(!d)return;const on=arOn(),u=Math.ma
   ctx.restore()}
 // ---------- Рывок Стража ----------
 // Ответ на «кружение»: если герой в 2–6 клетках и на виду, Страж раз в CHG_CD мс (9 с) готовит рывок. Красная полоса показывает линию;
-// время на реакцию — 1,2 с у первого Стража (5-й этаж), к 20-му этажу 0,8 с. Потом бросок по прямой: остался на линии — удар ×CHG_K;
+// время на реакцию — 1,2 с у первого Стража (5-й рубеж), к 20-му рубежу 0,8 с. Потом бросок по прямой: остался на линии — удар ×CHG_K;
 // ушёл в сторону (шагом или «Отскоком») — промах, Страж на CHG_MISS мс теряет равновесие: окно для выстрелов.
 const CHG_CD=9000/* было 6000: посоху рывок отнимал 13% здоровья за бой (замер 2026-12-15) */,CHG_K=1.5,CHG_MISS=700,CHG_FIRST=4000; // первый рывок — не раньше 4 с после входа в круг (просьба автора: рывок сразу на входе неприятен)
 const chWind=()=>Math.round(1000*Math.max(.8,Math.min(1.2,1.2-((S.floor||5)-5)*.4/15)));

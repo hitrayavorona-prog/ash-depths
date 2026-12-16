@@ -40,18 +40,18 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     ok(Math.abs(r.hng2-.2)<1e-9,'нет пайка: «Идти голодным» — голод',JSON.stringify(r));
     ok(!r.b3.some(b=>/Купить/.test(b))&&r.m4==='raid','нет пайка: без золота кнопки покупки нет; с едой — выход без окна',JSON.stringify(r));await done(p,'нет пайка')}
 
-  // 3. Генерация этажей: инварианты на 1–15 этажах
+  // 3. Генерация рубежей: инварианты на 1–15 рубежах
   {const p=await fresh();const r=await p.evaluate(()=>{const S=__ash.S();startRaid();const errs=[];
     const reach=(t,s)=>bfs(t,s);
     for(let f=1;f<=15;f++)for(let k=0;k<12;k++){S.dun='crypt';enterFloor(f,k%3===0);const [W]=__ash.WH();const s=S.py*W+S.px,e=S.ey*W+S.ex,d=reach(S.t,s);
       if(S.t[s])errs.push(f+': старт в стене');if(d[e]<0)errs.push(f+': лестница вниз недостижима');
       if(S.ox>=0){const q=S.oy*W+S.ox;if(S.t[q]||d[q]<0)errs.push(f+': выход наверх недостижим')}
-      if(f<=3&&S.ox<0)errs.push(f+': нет выхода наверх на 1–3 этаже');if(k%3===0&&S.ox<0)errs.push(f+': нет выхода на этаже прибытия через Врата');
+      if(f<=3&&S.ox<0)errs.push(f+': нет выхода наверх на 1–3 рубеже');if(k%3===0&&S.ox<0)errs.push(f+': нет выхода на рубеже прибытия через Врата');
       if(f%5===0){const bi=S.obj.findIndex(o=>o&&o.k==='mon'&&o.m.boss);if(bi<0||!S.sealed)errs.push(f+': нет Стража/печати');else if(Math.abs(bi%W-S.ex)+Math.abs(((bi/W)|0)-S.ey)!==1)errs.push(f+': Страж не у лестницы')}
       S.obj.forEach((o,i)=>{if(!o)return;if(S.t[i])errs.push(f+': объект в стене '+o.k);if(i===s||i===e)errs.push(f+': объект на старте/лестнице '+o.k);if(o.k!=='mon'&&d[i]<0)errs.push(f+': недостижимый объект '+o.k)});
-      if(S.chasers.length||S.ret.length)errs.push(f+': погоня перенеслась на новый этаж')}
+      if(S.chasers.length||S.ret.length)errs.push(f+': погоня перенеслась на новый рубеж')}
     return errs.slice(0,6)});
-    ok(!r.length,'генерация 180 этажей: всё достижимо, выходы на месте',r.join('; '));await done(p,'генерация')}
+    ok(!r.length,'генерация 180 рубежей: всё достижимо, выходы на месте',r.join('; '));await done(p,'генерация')}
 
   // 4. Гибель (глубже рекорда, без залога): надетое и рюкзак теряются, склад цел
   {const p=await fresh();const r=await p.evaluate(()=>{const A=__ash,S=A.S(),h=S.hero,o=S.home;o.best=5;h.weapon=A.makeItem('w',2,1);o.stash=[A.makeItem('a',1,0)];startRaid();
@@ -59,9 +59,9 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     return {mode:S.mode,weapon:h.weapon,stash:o.stash.length,gold:o.gold,lost:o.lost,hp:h.hp===__ash.maxHp(),keys:['bag','obj','t','chasers'].filter(k=>k in S),dlg:document.getElementById('dB').textContent}});
     ok(r.mode==='home'&&!r.weapon,'смерть: надетое оружие потеряно');ok(r.stash===1,'смерть: склад не тронут');ok(r.gold===20,'смерть: золото из рюкзака не дошло домой');
     ok(r.lost===1&&r.hp,'смерть: счётчик гибелей, здоровье восстановлено');ok(!r.keys.length,'смерть: данные вылазки очищены',r.keys.join());
-    ok(/7-м этаже/.test(r.dlg)&&/за пределами Пелены/.test(r.dlg),'смерть: в сообщении верный этаж и «за пределами Пелены»',r.dlg.slice(0,200));await done(p,'смерть')}
+    ok(/7-м рубеже/.test(r.dlg)&&/за пределами Пелены/.test(r.dlg),'смерть: в сообщении верный рубеж и «за пределами Пелены»',r.dlg.slice(0,200));await done(p,'смерть')}
 
-  // 4b. Поражение (не глубже рекорда; первые 5 этажей — всегда): сумка потеряна, надетое на месте и надломлено (−30%), зелья, отмычки, стрелы — домой
+  // 4b. Поражение (не глубже рекорда; первые 5 рубежей — всегда): сумка потеряна, надетое на месте и надломлено (−30%), зелья, отмычки, стрелы — домой
   {const p=await fresh();const r=await p.evaluate(()=>{const A=__ash,S=A.S(),h=S.hero,o=S.home,out={};
     const run=(best,fl,dn)=>{o.best=best;o.bd={crypt:best};o.potions=3;o.picks=2;o.arrows=12;h.weapon=A.makeItem('w',3,1);h.armor=A.makeItem('a',3,1);delete h.weapon.crk;startRaid();S.dun=dn||'crypt';enterFloor(fl);S.bag.gold=77;S.bag.items.push(A.makeItem('h',1,0));
       const n=S.obj.findIndex(x=>x&&x.k==='mon');A.fight(n);h.hp=0;die();A.F().done();return document.getElementById('dT').textContent};
@@ -77,7 +77,7 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     // граница своя у каждого подземелья: в крипте дошёл до 8-го, а в топях 7-й — уже гибель, 5-й — поражение (людские земли)
     out.s7=run(8,7,'swamp');out.bd=JSON.stringify(o.bd);out.s5=run(8,5,'swamp');
     return out});
-    ok(r.t1==='Поражение'&&r.d1.mode==='home'&&r.d1.w&&r.d1.a,'поражение: на 2-м этаже без рекорда (первые 5 — всегда под Пеленой) — надетое на месте, надломлено',JSON.stringify(r));
+    ok(r.t1==='Поражение'&&r.d1.mode==='home'&&r.d1.w&&r.d1.a,'поражение: на 2-м рубеже без рекорда (первые 5 — всегда под Пеленой) — надетое на месте, надломлено',JSON.stringify(r));
     ok(r.d1.gold===20&&r.d1.pot===3&&r.d1.picks===2&&r.d1.arw===12,'поражение: сумка потеряна; зелья, отмычки, стрелы вернулись домой',JSON.stringify(r.d1));
     ok(r.d1.def===1&&r.d1.lost===0&&r.d1.hp&&r.d1.title==='Поражение'&&/Надломлено/.test(r.d1.dlg)&&/Осталось с тобой/.test(r.d1.dlg),'поражение: счётчик поражений (не гибелей), окно «Поражение» с надломом и тем, что осталось',r.d1.dlg.slice(0,300));
     ok(Math.abs(r.pw[0]-r.pw[1])<.01&&r.val&&r.txt,'надлом: урон вещи ×0,7, цена ×0,7, в описании «надломлено»',JSON.stringify(r));
@@ -125,16 +125,16 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     ok(r.e==='{"heart":1}'&&r.eNo&&r.f,'починка: не хватает ничего — просит своё и не чинит; лунная ×5 списана',JSON.stringify(r));
     ok(r.g==='{"scale":1}','серую вещь дорогим материалом не чинят',JSON.stringify(r));await done(p,'починка простым материалом')}
 
-  // 4d. За пределами Пелены: у лестницы вниз — предупреждение, если следующий этаж глубже рекорда; на таком этаже — одно сообщение и красноватый номер этажа
+  // 4d. За пределами Пелены: у лестницы вниз — предупреждение, если следующий рубеж глубже рекорда; на таком рубеже — одно сообщение и красноватый номер рубежа
   {const p=await fresh();const r=await p.evaluate(async()=>{const A=__ash,S=A.S(),o=S.home,out={};const zz=t=>new Promise(f=>setTimeout(f,t));o.best=6;o.bd={crypt:6};startRaid();S.dun='crypt';
     ['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);
     enterFloor(5);hud();askExit();out.s5=!/за пределами Пелены/.test(document.getElementById('dB').textContent);out.c5=document.getElementById('floor').style.color==='';document.getElementById('dlg').hidden=true;
-    enterFloor(6);hud();askExit();out.s6=/7-й этаж глубже, чем ты заходил в этом подземелье/.test(document.getElementById('dB').textContent);document.getElementById('dlg').hidden=true;
+    enterFloor(6);hud();askExit();out.s6=/7-й рубеж глубже, чем ты заходил в этом подземелье/.test(document.getElementById('dB').textContent);document.getElementById('dlg').hidden=true;
     const seen=async ms=>{const t0=Date.now();while(Date.now()-t0<ms){if(/за пределами Пелены/.test(document.getElementById('msg').textContent))return true;await zz(100)}return false}; /* сообщение через ~5 с; другая надпись может его сменить — следим всё время, а не в одну точку */
     enterFloor(7);hud();out.c7=document.getElementById('floor').style.color!=='';out.m7=await seen(8000);
     say('');enterFloor(8);out.m8once=!(await seen(7000));return out});
     ok(r.s5&&r.c5&&r.s6,'Пелена: у лестницы с 6-го (рекорд 6) — предупреждение про 7-й, с 5-го — нет',JSON.stringify(r));
-    ok(r.c7&&r.m7&&r.m8once,'Пелена: на 7-м — красноватый номер этажа и одно сообщение за вылазку',JSON.stringify(r));await done(p,'за пределами Пелены')}
+    ok(r.c7&&r.m7&&r.m8once,'Пелена: на 7-м — красноватый номер рубежа и одно сообщение за вылазку',JSON.stringify(r));await done(p,'за пределами Пелены')}
 
   // 4e. Надлом виден: карточка вещи — действующее красным, целое зачёркнуто; на сборах — строка с кнопкой «В кузницу»; в начале вылазки — сообщение
   {const p=await fresh();const r=await p.evaluate(async()=>{const A=__ash,S=A.S(),h=S.hero,o=S.home,out={};const zz=t=>new Promise(f=>setTimeout(f,t));document.getElementById('title').hidden=true;
@@ -185,7 +185,7 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     for(let k=0;k<400;k++)retMove(.05);
     const home=S.obj[n]&&S.obj[n].m===m&&!S.ret.length;const dbg={ret:S.ret.length,at:S.obj.findIndex(x=>x&&x.m===m),n};
     S.chasers=[{n,t:0}];enterFloor(2);return {lost,home,dbg,far:dp[far],reset:!S.chasers.length&&!S.ret.length}});
-    ok(r.lost,'погоня: монстр теряет след и уходит на пост',JSON.stringify(r));ok(r.home,'погоня: монстр дошёл до своей клетки',JSON.stringify(r));ok(r.reset,'погоня: на новом этаже никто не гонится');await done(p,'погоня')}
+    ok(r.lost,'погоня: монстр теряет след и уходит на пост',JSON.stringify(r));ok(r.home,'погоня: монстр дошёл до своей клетки',JSON.stringify(r));ok(r.reset,'погоня: на новом рубеже никто не гонится');await done(p,'погоня')}
 
   // 8. Побег: на кнопке тот же шанс, что и на деле (с учётом врагов рядом)
   {const p=await fresh();const r=await p.evaluate(()=>{const A=__ash,S=A.S();startRaid();S.dun='crypt';enterFloor(3);
@@ -222,10 +222,10 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     await p.reload();await p.waitForTimeout(400);const after=await p.evaluate(()=>{const S=__ash.S();return JSON.stringify([S.floor,S.px,S.py,S.bag.gold,S.torch,S.obj.filter(Boolean).length])});
     ok(before===after,'сохранение: вылазка восстановилась после перезагрузки',before+' vs '+after);await done(p,'сохранение')}
 
-  // 14. Врата: этаж прибытия всегда с выходом наверх
+  // 14. Врата: рубеж прибытия всегда с выходом наверх
   {const p=await fresh();const r=await p.evaluate(()=>{const S=__ash.S(),o=S.home;o.bg={crypt:[6]};let miss=0;
     for(let k=0;k<40;k++){S.mode='home';o.food=9;descend('crypt',6);if(S.floor!==6||S.ox<0)miss++}['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);return miss});
-    ok(r===0,'врата: на этаже прибытия есть выход наверх',r+' из 40 без выхода');await done(p,'врата')}
+    ok(r===0,'врата: на рубеже прибытия есть выход наверх',r+' из 40 без выхода');await done(p,'врата')}
 
   // 15. Обучение при первой встрече: замок ждёт кнопку «Начать», второй раз — без объяснения (у ловушек обучения больше нет — они срабатывают прямо на карте)
   {const p=await fresh({newbie:1});const r=await p.evaluate(async()=>{const S=__ash.S();startRaid();S.dun='crypt';enterFloor(1);['load','dlg'].forEach(i=>document.getElementById(i).hidden=true);
@@ -336,7 +336,7 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       out.go=[S.mode,S.dun,S.floor,f0-o.food,S.hero.potions>0,o.potions<4,!!S.bag];return out});
     ok(r3.q0.some(([t,d])=>/Паёк ·/.test(t)&&d)&&r3.qd[0]===1&&r3.qd[1]>0,'Интендант: денег нет — паёк в долг',JSON.stringify(r3.q0)+JSON.stringify(r3.qd));
     ok(r3.qb[0]===2&&r3.qb[1]&&!r3.qb[2],'Интендант: покупка пайка, с едой в долг не дают',JSON.stringify(r3.qb));
-    ok(r3.t==='Распорядитель войны'&&r3.cards===4&&r3.fr==='crypt:1|crypt:3|crypt:6|crypt:11x|cave:1|swamp:1|forge:1'&&r3.pel,'Распорядитель: 4 фронта, этажи 1 / пройденный / Врата (дорогие — тусклые), граница Пелены',JSON.stringify(r3));
+    ok(r3.t==='Распорядитель войны'&&r3.cards===4&&r3.fr==='crypt:1|crypt:3|crypt:6|crypt:11x|cave:1|swamp:1|forge:1'&&r3.pel,'Распорядитель: 4 фронта, рубежи 1 / пройденный / Врата (дорогие — тусклые), граница Пелены',JSON.stringify(r3));
     ok(r3.ord&&r3.back==='Распорядитель войны','Распорядитель: «Заказы» — доска, «Назад» — обратно',JSON.stringify(r3));
     ok(r3.go.join()==='raid,cave,1,1,true,true,true','спуск: фронт выбран, 1 паёк, зелья взяты с собой в момент спуска',JSON.stringify(r3.go));
     const r4=await p.evaluate(async()=>{const A=__ash,S=A.S(),o=S.home;o.debt=0;const g0=o.gold;S.bag.gold=40;extract();const[W]=A.WH();
@@ -442,15 +442,15 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       __ash.closeFight&&__ash.closeFight();return {hint,r1,r2,gone:!document.getElementById('tapE'),flag:S.home.tapE}});
     ok(r.hint&&r.r1===1&&r.r2===2&&r.gone&&r.flag===1,'бой: удар нажатием на врага, подсказка исчезает, двойное нажатие не считается',JSON.stringify(r));await done(p,'нажатие на врага')}
 
-  // 29. Глубина без потолка: редкость растёт с этажом плавно, сила вещей растёт и глубже 12-го, материал не выходит за 6
+  // 29. Глубина без потолка: редкость растёт с рубежом плавно, сила вещей растёт и глубже 12-го, материал не выходит за 6
   {const p=await fresh();const r=await p.evaluate(()=>{const S=__ash.S();startRaid();const st=f=>{S.floor=f;const c=[0,0,0,0],l=[0,0,0,0];let atk=0,na=0,tmax=0;
       for(let i=0;i<3000;i++){const it=rollItem();c[it.r]++;tmax=Math.max(tmax,it.t);if(it.type==='w'&&it.r===0){atk+=it.atk;na++}l[rollItem(undefined,2,.25).r]++}
       return {blue:c[1]/3000,epic:c[2]/3000,uniq:c[3]/3000,lockBlue:(l[1]+l[2]+l[3])/3000,atk:atk/na,tmax}};
     const a=st(1),b=st(12),c=st(30);const it=makeItem('w',6,1,0,20);
     return {a,b,c,named:typeof it.name==='string'&&it.name.length>3&&!/undefined/.test(it.name),p:it.p,t:it.t}});
-    ok(r.a.blue<.05&&r.a.epic===0&&r.a.lockBlue>.18&&r.a.lockBlue<.33,'добыча: на 1-м этаже синие редки, в запертом сундуке ~25%',JSON.stringify(r.a));
+    ok(r.a.blue<.05&&r.a.epic===0&&r.a.lockBlue>.18&&r.a.lockBlue<.33,'добыча: на 1-м рубеже синие редки, в запертом сундуке ~25%',JSON.stringify(r.a));
     ok(r.b.blue>r.a.blue&&r.c.blue>r.b.blue&&r.c.uniq>r.b.uniq,'добыча: редкость растёт с глубиной');
-    ok(r.c.atk>r.b.atk*1.8&&r.b.atk>r.a.atk*2,'добыча: сила вещей растёт и глубже 12-го этажа',`${r.a.atk.toFixed(1)} ${r.b.atk.toFixed(1)} ${r.c.atk.toFixed(1)}`);
+    ok(r.c.atk>r.b.atk*1.8&&r.b.atk>r.a.atk*2,'добыча: сила вещей растёт и глубже 12-го рубежа',`${r.a.atk.toFixed(1)} ${r.b.atk.toFixed(1)} ${r.c.atk.toFixed(1)}`);
     ok(r.c.tmax<=6&&r.named&&r.p===20&&r.t===6,'добыча: материал и название не выходят за 6-ю ступень');await done(p,'глубина без потолка')}
 
   // 30. Бой на карте: тапы бьют, враг замахивается и бьёт в ответ, ранний тап не теряется, ритм даёт «точно», победа без экрана боя
@@ -502,7 +502,7 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
   // 30d. Кнопка админ-панели для проверок: сразу в случайное подземелье, вылазка настоящая
   {const p=await fresh();const r=await p.evaluate(()=>{const S=__ash.S();S.mode='home';renderHome();admOpen();const b=document.querySelector('#adm [data-a=quick]');if(!b)return {nob:1};b.click();const T=__ash.S();
       return {mode:T.mode,floor:T.floor,surf:T.surf,dun:!!T.dun}});
-    ok(r.mode==='raid'&&r.floor===1&&!r.surf&&r.dun,'тест-кнопка: сразу в подземелье, 1-й этаж',JSON.stringify(r));await done(p,'тест-кнопка')}
+    ok(r.mode==='raid'&&r.floor===1&&!r.surf&&r.dun,'тест-кнопка: сразу в подземелье, 1-й рубеж',JSON.stringify(r));await done(p,'тест-кнопка')}
 
   // 30e. Бой на карте: враг догнал и стоит вплотную — свайп прочь уводит героя (раньше герой «прилипал»)
   for(let tr=0;tr<3;tr++){const p=await fresh({mf:1,auto:1});const r=await p.evaluate(()=>{const A=__ash,S=A.S(),[W]=A.WH();startRaid();S.dun='crypt';A.enterFloor(3);
@@ -1077,10 +1077,10 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     ok(r.fire[0]&&r.fire[1]&&r.fire[2]>=9,'бой: «Огненный шар» задел соседа — приём не возвращается через 3 с',JSON.stringify(r));
     ok(r.leap>=3&&r.leap<=6,'бой: отскок сбивает голема с ног вдвое короче',JSON.stringify(r));await done(p,'проход-бой')}
 
-  // 30al. (60 этажей на замер: при 12 тест изредка падал случайно) Смесь врагов: новинка (самый поздний тип) чаще только первые 3 этажа после появления, дальше все типы поровну — на глубине големов ~четверть, а не половина
+  // 30al. (60 рубежей на замер: при 12 тест изредка падал случайно) Смесь врагов: новинка (самый поздний тип) чаще только первые 3 рубежа после появления, дальше все типы поровну — на глубине големов ~четверть, а не половина
   {const p=await fresh({mf:1});const r=await p.evaluate(()=>{const A=__ash,S=A.S();startRaid();const cnt=f=>{let g=0,n=0;for(let k=0;k<60;k++){S.dun='crypt';A.enterFloor(f);for(const o of S.obj)if(o&&o.k==='mon'&&!o.m.boss&&!o.m.legend&&!o.m.deep){n++;if(o.m.id==='golem')g++}}return g/n};
       return {f8:cnt(8),f30:cnt(30)}});
-    ok(r.f8>.4&&r.f30>.15&&r.f30<.35,'враги: голем — частая новинка на 7–9 этаже, на 30-м — около четверти',JSON.stringify(r));await done(p,'смесь врагов')}
+    ok(r.f8>.4&&r.f30>.15&&r.f30<.35,'враги: голем — частая новинка на 7–9 рубеже, на 30-м — около четверти',JSON.stringify(r));await done(p,'смесь врагов')}
 
   // 30am. Броня: сильный удар пробивает лучше — бронированный враг на глубине срезает около половины урона, а не 80%+; «Раскол брони» — броня вдвое слабее
   {const p=await fresh({mf:1});const r=await p.evaluate(()=>{const A=__ash,S=A.S(),h=S.hero,R0=Math.random;Math.random=()=>.6;
@@ -1088,7 +1088,7 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       const hit=(def,x)=>{const m=Object.assign({id:'golem',hp:1e6,max:1e6,def},x||{});strike(1,'',m);return 1e6-m.hp};
       const out={};h.weapon.atk=3;h.str=5;out.weak=1-hit(5)/hit(0);
       h.weapon.atk=60;h.str=45;out.deep=1-hit(14)/hit(0);out.sund=1-hit(14,{sund:performance.now()+5000})/hit(0);Math.random=R0;return out});
-    ok(r.weak>.45&&r.weak<.6,'броня: голем на 1 этаже против слабого удара срезает около половины',JSON.stringify(r));
+    ok(r.weak>.45&&r.weak<.6,'броня: голем на 1 рубеже против слабого удара срезает около половины',JSON.stringify(r));
     ok(r.deep>.45&&r.deep<.62&&r.sund<r.deep*.75,'броня: на глубине сильный удар пробивает — срезано ~половина; «Раскол» — заметно меньше',JSON.stringify(r));await done(p,'броня')}
 
   // 30an. Догоняющее владение: оружие, отстающее от лучшего больше чем на 5 уровней, учится втрое быстрее; на Арене — «Дальше: приём — через N ур.»
@@ -1215,11 +1215,11 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       const mi=S.obj.findIndex(x=>x&&x.k==='mon');out.my=(mi/W)|0;out.pots=S.obj.filter(x=>x&&x.k==='potion').length;out.py=(S.obj.findIndex(x=>x&&x.k==='potion')/W)|0;return out});
     ok(r.my>=7&&r.pots===1&&r.py<r.my,'зелье в проходе: враг проходит к герою, зелье остаётся за спиной',JSON.stringify(r));await done(p,'зелье в проходе')}
 
-  // 30bc. Мебель (сундук, жаровня, алтарь) не перекрывает проходы: на 120 новых этажах все свободные клетки связаны (враг не упирается и не стоит за углом)
+  // 30bc. Мебель (сундук, жаровня, алтарь) не перекрывает проходы: на 120 новых рубежах все свободные клетки связаны (враг не упирается и не стоит за углом)
   {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const A=__ash,S=A.S();startRaid();S.dun='crypt';let bad=0,furn=0;const F={chest:1,lchest:1,brazier:1,altar:1};
       for(let k=0;k<120;k++){A.enterFloor(1+k%30);const [W,H]=A.WH();const g=S.t.map((v,i)=>v||(S.obj[i]&&F[S.obj[i].k])?1:0),d=bfs(g,S.py*W+S.px);let un=0;for(let i=0;i<W*H;i++)if(!g[i]&&d[i]<0)un++;if(un)bad++;furn+=S.obj.filter(o=>o&&F[o.k]).length}
       return {bad,furn:furn/120}});
-    ok(r.bad===0&&r.furn>4,'мебель не перекрывает проходы: все этажи связны, мебели столько же',JSON.stringify(r));await done(p,'мебель и проходы')}
+    ok(r.bad===0&&r.furn>4,'мебель не перекрывает проходы: все рубежи связны, мебели столько же',JSON.stringify(r));await done(p,'мебель и проходы')}
 
   // 30bd. Перерыв между зельями — только по времени, 10 с (раунды не считаются); на кнопке кольцо отсчёта; нажатие раньше — всплывает «Зелье через N с»
   {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const A=__ash,S=A.S(),h=S.hero,out={};startRaid();['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);const zz=t=>new Promise(f=>setTimeout(f,t));
@@ -1245,7 +1245,7 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     ok(r.y.join('|')==='{"scale":1}|{"moon":1}|{"soul":1}|{"heart":1}'&&r.n==='{}','надлом при разборке: один материал по редкости или ничего, заточка не возвращается',JSON.stringify(r));
     ok(r.ask,'надлом при разборке: перед разборкой — вопрос с пометкой',JSON.stringify(r));await done(p,'разборка надлома')}
 
-  // 30bg. Пройденные этажи 1–4: спустился с этажа — с него можно начать в этом подземелье (у входа, без лишней еды); глубже 4-го не сохраняется; после первого Стража — предупреждение; старым сохранениям — по рекорду
+  // 30bg. Пройденные рубежи 1–4: спустился с рубежа — с него можно начать в этом подземелье (у входа, без лишней еды); глубже 4-го не сохраняется; после первого Стража — предупреждение; старым сохранениям — по рекорду
   {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const A=__ash,out={};const S=A.S(),o=S.home;startRaid();['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);
       S.dun='crypt';A.enterFloor(1);out.p1=JSON.stringify(o.pf||{});A.enterFloor(2);A.enterFloor(3);A.enterFloor(4);out.p4=(o.pf||{}).crypt;A.enterFloor(5);A.enterFloor(6);out.p6=(o.pf||{}).crypt;out.cave=(o.pf||{}).cave;
       o.pf.crypt=3;o.pf.cave=0;S.mode='home';o.food=5;const f0=o.food;warMenu();out.btn=[...document.querySelectorAll('#dB [data-fr]')].map(b=>b.dataset.fr).join('|');out.noBtn=!/cave:[2-4]/.test(out.btn);
@@ -1253,17 +1253,17 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       S.dun='swamp';A.enterFloor(5);['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);const bi=S.obj.findIndex(x=>x&&x.k==='mon'&&x.m.boss);out.boss=bi>=0;if(bi>=0){mfWin(bi);await new Promise(f=>setTimeout(f,200))}
       out.warn=document.body.innerHTML.includes('не сохраняются');out.gates=JSON.stringify(S.home.bg);
       return out});
-    ok(r.p1==='{}'&&r.p4===3&&r.p6===4&&r.cave===undefined,'пройденные этажи: спуск с 3-го на 4-й — пройден 3-й; не глубже 4-го; у каждого подземелья свой',JSON.stringify(r));
-    ok(/crypt:3/.test(r.btn)&&r.after[0]===3&&r.after[1]==='crypt'&&r.after[2]&&r.noBtn,'пройденные этажи: у Распорядителя кнопка «3», старт с 3-го за 1 паёк',JSON.stringify(r));
-    ok(r.boss&&r.warn,'пройденные этажи: после первого Стража — предупреждение, что дальше не сохраняются',JSON.stringify(r));await done(p,'пройденные этажи')}
+    ok(r.p1==='{}'&&r.p4===3&&r.p6===4&&r.cave===undefined,'пройденные рубежи: спуск с 3-го на 4-й — пройден 3-й; не глубже 4-го; у каждого подземелья свой',JSON.stringify(r));
+    ok(/crypt:3/.test(r.btn)&&r.after[0]===3&&r.after[1]==='crypt'&&r.after[2]&&r.noBtn,'пройденные рубежи: у Распорядителя кнопка «3», старт с 3-го за 1 паёк',JSON.stringify(r));
+    ok(r.boss&&r.warn,'пройденные рубежи: после первого Стража — предупреждение, что дальше не сохраняются',JSON.stringify(r));await done(p,'пройденные рубежи')}
   {const p=await fresh({mf:1});const r=await p.evaluate(()=>{const S=__ash.S();S.home.best=7;delete S.home.pf;save();return 1});await p.reload();await p.waitForTimeout(300);
-    const q=await p.evaluate(()=>JSON.stringify(__ash.S().home.pf));ok(q==='{"crypt":4,"cave":4,"swamp":4,"forge":4}','пройденные этажи: старое сохранение с рекордом 7 — пройден 4-й во всех подземельях',q);
+    const q=await p.evaluate(()=>JSON.stringify(__ash.S().home.pf));ok(q==='{"crypt":4,"cave":4,"swamp":4,"forge":4}','пройденные рубежи: старое сохранение с рекордом 7 — пройден 4-й во всех подземельях',q);
     await p.evaluate(()=>{const S=__ash.S();S.home.best=3;delete S.home.pf;save()});await p.reload();await p.waitForTimeout(300);
-    const q2=await p.evaluate(()=>JSON.stringify(__ash.S().home.pf));ok(q2==='{"crypt":2,"cave":2,"swamp":2,"forge":2}','пройденные этажи: рекорд 3 — пройден 2-й',q2);
+    const q2=await p.evaluate(()=>JSON.stringify(__ash.S().home.pf));ok(q2==='{"crypt":2,"cave":2,"swamp":2,"forge":2}','пройденные рубежи: рекорд 3 — пройден 2-й',q2);
     await p.evaluate(()=>{const S=__ash.S();S.home.best=9;delete S.home.bd;save()});await p.reload();await p.waitForTimeout(300);
-    const q3=await p.evaluate(()=>JSON.stringify(__ash.S().home.bd));ok(q3==='{"crypt":9,"cave":9,"swamp":9,"forge":9}','граница: старое сохранение с рекордом 9 — граница 9 во всех подземельях',q3);await done(p,'пройденные этажи: старые сохранения')}
+    const q3=await p.evaluate(()=>JSON.stringify(__ash.S().home.bd));ok(q3==='{"crypt":9,"cave":9,"swamp":9,"forge":9}','граница: старое сохранение с рекордом 9 — граница 9 во всех подземельях',q3);await done(p,'пройденные рубежи: старые сохранения')}
 
-  // 30bh. Зал Стража: на этаже Стража комната с лестницей — зал 7×7, круг пепла — сам зал (не коридоры); в зале нет других врагов и вещей; этаж связный
+  // 30bh. Зал Стража: на рубеже Стража комната с лестницей — зал 7×7, круг пепла — сам зал (не коридоры); в зале нет других врагов и вещей; рубеж связный
   {const p=await fresh({mf:1});const r=await p.evaluate(()=>{const A=__ash,S=A.S(),out={n:0,hall:0,bad:[]};startRaid();
       for(let k=0;k<160;k++){S.dun=['crypt','cave','swamp','forge'][k%4];const f=[5,10,15,20][k%4];A.enterFloor(f);const [W,H]=A.WH();out.n++;
         const bi=S.obj.findIndex(x=>x&&x.k==='mon'&&x.m.boss);if(bi<0){out.bad.push('noboss');continue}const r=S.obj[bi].m.ar;if(!r)continue;out.hall++;
@@ -1275,7 +1275,7 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
         const seen=new Uint8Array(W*H),st=[S.py*W+S.px];seen[st[0]]=1;while(st.length){const c=st.pop();for(const d of [1,-1,W,-W]){const q=c+d;if(q>=0&&q<W*H&&!seen[q]&&!S.t[q]&&!(S.obj[q]&&({chest:1,lchest:1,brazier:1,altar:1})[S.obj[q].k])){seen[q]=1;st.push(q)}}}
         let lost=0;for(let q=0;q<W*H;q++)if(!S.t[q]&&!seen[q]&&!(S.obj[q]&&({chest:1,lchest:1,brazier:1,altar:1})[S.obj[q].k]))lost++;if(lost)out.bad.push('lost'+lost)}
       return out});
-    ok(r.hall>=r.n*.85&&!r.bad.length,'зал Стража: 7×7 почти всегда, круг пепла — ровно зал, без чужих врагов и вещей, этаж связный',JSON.stringify(r));await done(p,'зал Стража')}
+    ok(r.hall>=r.n*.85&&!r.bad.length,'зал Стража: 7×7 почти всегда, круг пепла — ровно зал, без чужих врагов и вещей, рубеж связный',JSON.stringify(r));await done(p,'зал Стража')}
 
   // 30bi. Второй палец: пока первый ведёт героя по экрану, касание кнопки зелья срабатывает (раньше телефон не давал «нажатия»); обычное касание — одно зелье
   {const ctx=await b.newContext({viewport:{width:390,height:780},hasTouch:true,isMobile:true});const p=await ctx.newPage();p.errs=[];p.on('pageerror',e=>p.errs.push(e.message));
@@ -1288,7 +1288,7 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     await p.evaluate(()=>{__ash.S().pcdT=0});await T('touchStart',[{x:pot.x,y:pot.y,id:3}]);await T('touchEnd',[]);await p.waitForTimeout(600);const r2=await p.evaluate(()=>__ash.S().hero.potions);
     ok(r1===2&&r2===1,'второй палец: зелье пьётся, пока первый палец ведёт героя; одно касание — одно зелье',JSON.stringify({r1,r2}));ok(!p.errs.length,'второй палец: без ошибок JS',p.errs.join(' | '));await ctx.close()}
 
-  // 30bj. Этаж Стража: в бою (стена пепла) шаг на лестницу без окна «запечатана»; после победы у лестницы есть «Наверх»
+  // 30bj. Рубеж Стража: в бою (стена пепла) шаг на лестницу без окна «запечатана»; после победы у лестницы есть «Наверх»
   {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const A=__ash,S=A.S(),out={};const zz=t=>new Promise(f=>setTimeout(f,t));startRaid();S.dun='crypt';let [W,H]=[0,0];
       for(let k=0;k<20;k++){A.enterFloor(5);[W,H]=A.WH();const b=S.obj.findIndex(x=>x&&x.k==='mon'&&x.m.boss);if(b>=0&&S.obj[b].m.ar)break}
       ['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);const bi=S.obj.findIndex(x=>x&&x.k==='mon'&&x.m.boss);
@@ -1297,8 +1297,8 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       S.obj[bi]=null;S.sealed=false;S.arena=0;['#dlg'].forEach(s=>document.querySelector(s).hidden=true);askExit();out.btn=[...document.querySelectorAll('#dK button')].map(b=>b.textContent).join('|');
       [...document.querySelectorAll('#dK button')].find(b=>b.textContent==='Наверх').click();await zz(100);out.mode=S.mode;
       return out});
-    ok(r.on&&r.quiet,'этаж Стража: в бою шаг на лестницу — без окна «Лестница запечатана»',JSON.stringify(r));
-    ok(/Наверх/.test(r.btn)&&r.mode==='road','этаж Стража: после победы у лестницы — «Наверх» (к Воротам фронта)',JSON.stringify(r));await done(p,'лестница на этаже Стража')}
+    ok(r.on&&r.quiet,'рубеж Стража: в бою шаг на лестницу — без окна «Лестница запечатана»',JSON.stringify(r));
+    ok(/Наверх/.test(r.btn)&&r.mode==='road','рубеж Стража: после победы у лестницы — «Наверх» (к Воротам фронта)',JSON.stringify(r));await done(p,'лестница на рубеже Стража')}
 
   // 30bk. Кланы: в крипте роль «мышь» — гоблин-трупоед (облик и имя), числа те же; в других подземельях пока прежние враги
   {const p=await fresh({mf:1});const r=await p.evaluate(()=>{const A=__ash,S=A.S(),out={};startRaid();const bat=A.MON().find(x=>x.id==='bat');
@@ -1307,13 +1307,13 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       const c=document.createElement('canvas');c.width=c.height=100;portrait(c,'gob',monV(a));const d=c.getContext('2d').getImageData(0,0,100,100).data;let n=0;for(let i=3;i<d.length;i+=4)if(d[i])n++;out.drawn=n>500;return out});
     ok(r.crypt[0]==='Гоблин-трупоед'&&r.crypt[1]==='gob'&&r.crypt[2]==='bat'&&r.cave[0]==='Кровавая мышь'&&!r.cave[1]&&r.same&&r.drawn,'кланы: в крипте мышь стала гоблином-трупоедом (рисунок есть), числа роли те же; в пещерах — прежняя мышь',JSON.stringify(r));await done(p,'кланы')}
 
-  // 30bl. Зоны облика: каждые 5 этажей своя кожа (6 зон до 30-го), дальше пепельные круги (те же зоны темнее, тлеющие трещины); у прочих врагов — прежние ступени
+  // 30bl. Зоны облика: каждые 5 рубежей своя кожа (6 зон до 30-го), дальше пепельные круги (те же зоны темнее, тлеющие трещины); у прочих врагов — прежние ступени
   {const p=await fresh({mf:1});const r=await p.evaluate(()=>{const A=__ash,S=A.S(),out={};startRaid();const bat=A.MON().find(x=>x.id==='bat');S.dun='crypt';
       const g=f=>{const m=mkMon(bat,f);m.f=f;return m};out.zt=[1,5,6,10,26,30,31,36,61,91,200].map(f=>+monV(g(f)).split('.')[0]);
       out.v=[monV(g(3)).split('.')[0],monV(g(8)).split('.')[0],monV(g(40)).split('.')[0]];
       out.s1=monSigns(g(3));out.s40=monSigns(g(40));S.dun='cave';out.cave=monV(g(8)).split('.')[0]===monV(g(9)).split('.')[0]&&monV(g(8)).split('.')[0]!==monV(g(1)).split('.')[0];
       const c=document.createElement('canvas');c.width=c.height=100;portrait(c,'gob',monV(g(95)));const d=c.getContext('2d').getImageData(0,0,100,100).data;let n=0;for(let i=3;i<d.length;i+=4)if(d[i])n++;out.drawn=n>500;return out});
-    ok(JSON.stringify(r.zt)==='[0,0,1,1,5,5,10,11,20,30,33]'&&r.v.join()==='0,1,11'&&r.cave&&r.drawn,'зоны: 6 зон по 5 этажей, после 30-го — пепельные круги (до 3-го); гоблин берёт зону, рисунок есть',JSON.stringify(r));
+    ok(JSON.stringify(r.zt)==='[0,0,1,1,5,5,10,11,20,30,33]'&&r.v.join()==='0,1,11'&&r.cave&&r.drawn,'зоны: 6 зон по 5 рубежей, после 30-го — пепельные круги (до 3-го); гоблин берёт зону, рисунок есть',JSON.stringify(r));
     ok(r.s1.includes('болотная кожа')&&!r.s1.includes('тлеющие')&&r.s40.includes('тлеющие трещины'),'зоны: в описании врага — кожа зоны, в пепельном круге — тлеющие трещины',JSON.stringify(r));await done(p,'зоны')}
 
   // 30bm. Тварь и стена пепла: пока стена поднята, Твари рождаются только снаружи круга; без стены — где угодно рядом
@@ -1327,7 +1327,7 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     ok(r.tries&&r.wallOn&&r.in===0&&r.out>0,'тварь: пока стоит стена пепла, рождается только снаружи круга',JSON.stringify(r));
     ok(r.in0>0,'тварь: без стены может родиться и в зале (проверка, что опыт настоящий)',JSON.stringify(r));await done(p,'тварь и стена')}
 
-  // 30bn. Гибель гоблина: рисуется гоблином (не мышью), на 21+ этаже без ошибок; голова легенды — «Гоблин-трупоед»
+  // 30bn. Гибель гоблина: рисуется гоблином (не мышью), на 21+ рубеже без ошибок; голова легенды — «Гоблин-трупоед»
   {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const A=__ash,S=A.S(),[W,H]=A.WH(),out={};startRaid();S.dun='crypt';A.enterFloor(22);['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);
       const bat=A.MON().find(x=>x.id==='bat'),m=mkMon(bat,22);m.legend=1;m.f=22;let n=-1;for(let i=0;i<W*H;i++)if(!S.t[i]&&!S.obj[i]&&Math.abs(i%W-S.px)+Math.abs(((i/W)|0)-S.py)===1){n=i;break}
       S.obj[n]={k:'mon',m};mfWin(n);await new Promise(f=>setTimeout(f,700));const d=A.FX().find(f=>f.k==='death');out.death=d?[d.id,d.kind]:null;
@@ -1390,14 +1390,14 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     ok(r.crypt[0]==='Поднятый скелет'&&r.crypt[1]==='rsk'&&r.crypt[2]==='skel'&&r.cave[0]==='Костяной страж'&&!r.cave[1]&&r.same&&r.drawn,'кланы: в крипте костяной страж стал поднятым скелетом, числа роли те же; в пещерах — прежний',JSON.stringify(r));
     ok(r.sign.includes('зелёные глаза и роспись — живучесть')&&r.sign.includes('охристые кости'),'скелет: в приметах — кости зоны и роспись элиты',JSON.stringify(r));await done(p,'поднятый скелет')}
 
-  // 30bt. Монеты «корнем» после 5-го этажа (до 5-го — как было); стрелы в лавке дорожают «корнем», зелья и еда — как раньше
+  // 30bt. Монеты «корнем» после 5-го рубежа (до 5-го — как было); стрелы в лавке дорожают «корнем», зелья и еда — как раньше
   {const p=await fresh();const r=await p.evaluate(async()=>{const A=__ash,S=A.S(),o=S.home,out={};const zz=t=>new Promise(f=>setTimeout(f,t));
       const gain=f=>{startRaid();S.dun='crypt';enterFloor(f);const a=[];for(let i=0;i<30;i++){const g0=S.bag.gold;trapReward('darts');a.push(S.bag.gold-g0)}return[Math.min(...a),Math.max(...a)]};
       out.f3=gain(3);out.f100=gain(100);
       S.mode='home';o.best=120;o.bd={crypt:120};renderHome();document.querySelector('[data-tab=shop]').click();await zz(100);
       out.rows=[...document.querySelectorAll('.row')].map(x=>x.textContent.replace(/\s+/g,' '));return out});
-    ok(r.f3[0]>=14&&r.f3[1]<=29,'корень: до 5-го этажа монеты как раньше',JSON.stringify(r.f3));
-    ok(r.f100[0]>=95&&r.f100[1]<=205,'корень: на 100-м этаже ~четверть прежнего (было 433–867)',JSON.stringify(r.f100));
+    ok(r.f3[0]>=14&&r.f3[1]<=29,'корень: до 5-го рубежа монеты как раньше',JSON.stringify(r.f3));
+    ok(r.f100[0]>=95&&r.f100[1]<=205,'корень: на 100-м рубеже ~четверть прежнего (было 433–867)',JSON.stringify(r.f100));
     const row=k=>r.rows.find(x=>x.includes(k))||'';
     ok(/114/.test(row('Стрелы'))&&!/542/.test(row('Стрелы')),'корень: стрелы при рекорде 120 — 114, не 542',row('Стрелы'));
     ok(/1805/.test(row('Зелье лечения')),'корень: зелье при рекорде 120 — как раньше (1805)',row('Зелье лечения'));
@@ -1521,7 +1521,7 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       // герой уходит с линии: ставим его на свободную клетку рядом, не на линии
       const P=S.py*W+S.px,off=[P+1,P-1,P+W,P-W].find(c=>!S.t[c]&&!S.obj[c]&&!z.cells.includes(c));const hpA=h.hp;if(off!==undefined){S.px=off%W;S.py=(off/W)|0;S.hx=S.px+.5;S.hy=S.py+.5}
       await zz(1900);out.darts.mon1=m.hp;out.darts.heroSafe=off!==undefined&&h.hp===hpA;out.darts.off=off!==undefined}}
-    // камнепад: 4 волны на 6-м этаже; первая — по ловушке; следующая — туда, где герой сейчас; враг в зоне получает урон
+    // камнепад: 4 волны на 6-м рубеже; первая — по ловушке; следующая — туда, где герой сейчас; враг в зоне получает урон
     go(6);await zz(60);q=nb();S.obj[q]={k:'trap',kind:'rocks'};noNotice();A.walk(q);Math.random=r0;let zr=A.trz().TZ.find(z=>z.k==='rocks');
     out.rocks={N:zr&&zr.N,c0:zr&&zr.waves[0].c===q,dlg:dlgOpen()};
     {const P=S.py*W+S.px,mc=[P+1,P-1,P+W,P-W,P+W+1,P-W-1].find(c=>!S.t[c]&&!S.obj[c]);if(mc!==undefined){const m=mkMon(A.MON().find(x=>x.id==='skel'),6);m.hp=99999;S.obj[mc]={k:'mon',m};out.rocks.m=m;out.rocks.m0=m.hp}}
@@ -1599,12 +1599,12 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       go(9,8);await zz(100);out.again=!D();h.hp=2;go(8,8);document.querySelector('#dK button[data-i="0"]').click();await zz(100);out.low=[S.px===8,h.hp===1];
       return out});
     ok(r.ring.every(Boolean)&&!r.can&&r.shot,'арена: круг пепла 5 шагов от поста; снаружи Стража не достать — стрела не тратится',JSON.stringify(r));
-    ok(r.ask.every(Boolean)&&r.back.every(Boolean)&&r.again,'арена: вход — сперва вопрос «Круг пепла» со счётом стрел; «Назад» — круг не заперт; после «Войти» на этаже больше не спрашивает',JSON.stringify(r));
+    ok(r.ask.every(Boolean)&&r.back.every(Boolean)&&r.again,'арена: вход — сперва вопрос «Круг пепла» со счётом стрел; «Назад» — круг не заперт; после «Войти» на рубеже больше не спрашивает',JSON.stringify(r));
     ok(r.lock.every(Boolean)&&r.canIn&&r.moved,'арена: вошёл — стена пепла поднята, Страж идёт за героем и не выходит из круга',JSON.stringify(r));
     ok(r.dlg&&r.esc.every(Boolean),'арена: выход сквозь стену — только через выбор; −¼ здоровья, Страж залечивает раны',JSON.stringify(r));
     ok(r.low.every(Boolean),'арена: прорыв при малом здоровье оставляет 1 здоровья, не убивает',JSON.stringify(r));await done(p,'арена')}
 
-  // 30as. Рывок Стража: герой далеко — замах (1,2 с на 5-м этаже, 0,8 с на 20-м), остался на линии — удар ×1,5; шагнул в сторону — промах и заминка
+  // 30as. Рывок Стража: герой далеко — замах (1,2 с на 5-м рубеже, 0,8 с на 20-м), остался на линии — удар ×1,5; шагнул в сторону — промах и заминка
   {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const A=__ash,out={};newRun();const S=A.S(),h=S.hero,o=S.home,[W,H]=A.WH();o.mf=1;o.chTip=1;
       startRaid();S.dun='crypt';A.enterFloor(5);['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);const zz=t=>new Promise(f=>setTimeout(f,t));
       const setup=fl=>{for(let i=0;i<W*H;i++){S.t[i]=(i%W===0||i%W===W-1||i<W||i>=W*(H-1))?1:0;S.obj[i]=null;S.seen[i]=2}S.floor=fl;S.px=8;S.py=8;S.hx=8.5;S.hy=8.5;S.torch=100;S.chasers=[];S.ret=[];S.tcd={};S.ex=S.ey=S.ox=S.oy=-5;delete S.arena;
@@ -1615,11 +1615,11 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       m=setup(5);m.chCd=0;await zz(150);const hp1=h.hp;go(10,7);await zz(1400);out.miss=[h.hp===hp1,m.stunT>performance.now()-400,A.fx().some(f=>f.k==='mtxt'&&f.t==='промахнулся')];
       m=setup(20);m.chCd=0;await zz(150);out.wind20=m.ch?Math.round(m.ch.end-m.ch.t0):-1;Math.random=R0;return out});
     ok(r.first.every(Boolean),'рывок Стража: не сразу на входе в круг — первый не раньше 4 с',JSON.stringify(r));
-    ok(Math.abs(r.wind5-1200)<20&&Math.abs(r.wind20-800)<20,'рывок Стража: предупреждение 1,2 с на 5-м этаже, 0,8 с на 20-м',JSON.stringify(r));
+    ok(Math.abs(r.wind5-1200)<20&&Math.abs(r.wind20-800)<20,'рывок Стража: предупреждение 1,2 с на 5-м рубеже, 0,8 с на 20-м',JSON.stringify(r));
     ok(r.hit[0]>=Math.round(r.hit[1]*1.4)&&r.hit[2],'рывок Стража: герой остался на линии — удар ×1,5, Страж оказался рядом',JSON.stringify(r));
     ok(r.miss.every(Boolean),'рывок Стража: шаг в сторону — промах, Страж на миг теряет равновесие',JSON.stringify(r));await done(p,'рывок')}
 
-  // 30at. Админка: перенос к кругу Стража и в круг (этаж из поля, кратный 5), сброс круга, 10% здоровья герою и Стражу; новая карта того же этажа — новый круг
+  // 30at. Админка: перенос к кругу Стража и в круг (рубеж из поля, кратный 5), сброс круга, 10% здоровья герою и Стражу; новая карта того же рубежа — новый круг
   {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const A=__ash,out={};newRun();const S=A.S(),h=S.hero,o=S.home,[W,H]=A.WH();o.mf=1;o.chTip=1;const zz=t=>new Promise(f=>setTimeout(f,t));
       const B=a=>document.querySelector('#adm button[data-a="'+a+'"]').click();const dist=()=>arMap()[S.py*W+S.px];
       admOpen();document.querySelector('#aFl').value=7;document.querySelector('#aDun').value='crypt';B('bossOut');await zz(250);
@@ -1628,12 +1628,12 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       admOpen();B('hp10');out.hp=h.hp===Math.max(1,Math.round(A.maxHp()*.1));B('boss10');const b=arBoss();out.bhp=b.o.m.hp===Math.max(1,Math.round(b.o.m.max*.1));
       B('bossReset');out.reset=[!A.arOn(),b.o.m.hp===b.o.m.max,S.obj[b.o.m.post]===b.o];
       admOpen();B('bossIn');await zz(100);out.in=[S.floor===10,dist()===3,A.arOn()];
-      // тот же этаж заново (новая карта) — круг считается по новой карте
+      // тот же рубеж заново (новая карта) — круг считается по новой карте
       admOpen();document.querySelector('#aFl').value=10;B('go');await zz(100);['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);const b2=arBoss();out.fresh=!!b2&&arMap()[b2.o.m.post]===0&&!A.arOn();
       return out});
-    ok(r.out.every(Boolean)&&r.asked&&r.enter,'админка: «К кругу Стража» — 10 этаж (7 округлено), герой в шаге от круга; шаг внутрь — вопрос, «Войти» поднимает стену',JSON.stringify(r));
+    ok(r.out.every(Boolean)&&r.asked&&r.enter,'админка: «К кругу Стража» — 10 рубеж (7 округлено), герой в шаге от круга; шаг внутрь — вопрос, «Войти» поднимает стену',JSON.stringify(r));
     ok(r.hp&&r.bhp&&r.reset.every(Boolean),'админка: 10% здоровья герою и Стражу; «Сбросить круг» — стена опала, Страж здоров и на посту',JSON.stringify(r));
-    ok(r.in.every(Boolean)&&r.fresh,'админка: «В круг к Стражу» — 3 шага от Стража, стена поднята; новая карта того же этажа — круг по новой карте',JSON.stringify(r));await done(p,'админка Страж')}
+    ok(r.in.every(Boolean)&&r.fresh,'админка: «В круг к Стражу» — 3 шага от Стража, стена поднята; новая карта того же рубежа — круг по новой карте',JSON.stringify(r));await done(p,'админка Страж')}
 
   // 30ac. Темп боя: по умолчанию «Основной» (враги бьют реже, но сильнее, замах и «?» дольше); в админке можно вернуть прежний быстрый; выбор запоминается
   {const p=await fresh({mf:1});for(let i=0;i<5;i++)await p.click('header .plogo');
@@ -1688,7 +1688,7 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       const d=c.getImageData(Math.round(X*k),Math.round(Y*k),Math.round(CS*k),Math.round(CS*k)).data;let n=0;for(let i=0;i<d.length;i+=4)if(d[i]>150&&d[i+1]<90&&d[i+2]<80)n++;return n},q))}
     ok(red>20,'ловушка: найденная видна на карте и в полутени',`красных точек ${red}`);await done(p,'ловушка в полутени')}
 
-  // 33. Экономика: золота мало на 1–2 этажах, кучек меньше, но они весомее; рост с глубиной плавный; торговец по рекорду, синих мало, дорого
+  // 33. Экономика: золота мало на 1–2 рубежах, кучек меньше, но они весомее; рост с глубиной плавный; торговец по рекорду, синих мало, дорого
   {const p=await fresh();const r=await p.evaluate(()=>{const S=__ash.S(),o=S.home;startRaid();S.dun='crypt';const fl={};
       for(const f of [1,3,8]){let piles=0,np=0,mon=0,N=40;for(let k=0;k<N;k++){enterFloor(f);for(const x of S.obj){if(!x)continue;if(x.k==='gold'){piles+=x.v;np++}if(x.k==='mon')mon+=x.m.gold}}
         fl[f]={np:np/N,pile:piles/np,tot:(piles+mon)/N}}
@@ -1697,8 +1697,8 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
         sh[best]={maxNon,blue:blue/200,c:cP/cN,b:bN?bP/bN:0}}
       return {fl,sh,gf1:__ash.GF(1),gf3:__ash.GF(3)}});
     const {fl,sh}=r;
-    ok(fl[1].np>=2&&fl[1].np<=3.8&&fl[1].pile>=12,'экономика: на этаже 2–3 кучки золота (в логове больше), на 1-м — по 12+ монет',JSON.stringify(fl[1]));
-    ok(fl[1].tot<130&&fl[3].tot<fl[8].tot&&fl[8].tot/fl[1].tot<26,'экономика: на 1-м этаже золота мало, рост с глубиной плавный',JSON.stringify(fl));
+    ok(fl[1].np>=2&&fl[1].np<=3.8&&fl[1].pile>=12,'экономика: на рубеже 2–3 кучки золота (в логове больше), на 1-м — по 12+ монет',JSON.stringify(fl[1]));
+    ok(fl[1].tot<130&&fl[3].tot<fl[8].tot&&fl[8].tot/fl[1].tot<26,'экономика: на 1-м рубеже золота мало, рост с глубиной плавный',JSON.stringify(fl));
     ok(sh[1].maxNon===0&&sh[3].maxNon<=1&&sh[3].blue>.3&&sh[3].blue<.6,'торговец: на 1-м рекорде без синих, дальше не больше одной особой вещи',JSON.stringify(sh));
     ok(sh[3].b>=sh[3].c*2.5&&sh[8].c>sh[1].c,'торговец: синие заметно дороже, товар растёт с рекордом');await done(p,'экономика')}
 
@@ -1746,7 +1746,7 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     ok(r.lost&&r.expired,'заказы: при гибели сделанное пропадает (видно в итогах), старые заказы сгорают');
     ok(r.left4&&r.alive3&&r.gone4,'заказы: заказ действует ровно 4 вылазки');ok(r.triv,'заказы: слабые враги (серая метка) не засчитываются');await done(p,'доска заказов')}
 
-  // 36. Еда: на этаже 0–1 пайка; привал у лестницы — паёк из рюкзака лечит половину здоровья, не во время погони и не при полном здоровье
+  // 36. Еда: на рубеже 0–1 пайка; привал у лестницы — паёк из рюкзака лечит половину здоровья, не во время погони и не при полном здоровье
   {const p=await fresh();const r=await p.evaluate(()=>{const S=__ash.S(),h=S.hero;let ff=0,fmax=0;
       for(let k=0;k<30;k++){startRaid();S.dun='crypt';enterFloor(2);const m=S.obj.filter(o=>o&&o.k==='food').length;ff+=m;fmax=Math.max(fmax,m);extract()}
       startRaid();S.dun='crypt';enterFloor(1);['load','dlg'].forEach(i=>document.getElementById(i).hidden=true);S.chasers=[];
@@ -1755,7 +1755,7 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       h.hp=mh;askExit();const fullNo=!/Привал ·/.test(document.getElementById('dK').textContent);
       h.hp=10;S.chasers=[{n:0,t:0}];askExit();const chaseNo=!/Привал ·/.test(document.getElementById('dK').textContent)&&/погоня/.test(document.getElementById('dB').textContent);S.chasers=[];document.getElementById('dlg').hidden=true;
       return {fAvg:ff/30,fmax,noFood,healed,fullNo,chaseNo}});
-    ok(r.fmax<=1&&r.fAvg>0,'еда: на этаже 0–1 пайка',JSON.stringify(r));
+    ok(r.fmax<=1&&r.fAvg>0,'еда: на рубеже 0–1 пайка',JSON.stringify(r));
     ok(r.noFood&&r.healed&&r.fullNo&&r.chaseNo,'привал: паёк лечит половину здоровья; без пайка, при полном здоровье и в погоне — нельзя');await done(p,'еда и привал')}
 
   // 37. Оценка цены: в подземелье — вилка, правда всегда внутри; вилка постоянна; навык сужает её; уникальная без 3-го уровня — «?»; дома и для вещей из дома — точно; навык растёт от продажи и разбора
@@ -1774,7 +1774,7 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     ok(r.blind&&r.est&&r.kvExact&&r.home,'оценка: уникальная без навыка — «?», находка — вилка, вещь из дома и цена дома — точные');
     ok(r.grew,'оценка: навык растёт от продажи и разбора');await done(p,'оценка цены')}
 
-  // 30t. Админ-панель: открывается 5 нажатиями по логотипу, правит героя/ресурсы/вещи/этаж/врагов, «Вернуть мою игру» откатывает всё
+  // 30t. Админ-панель: открывается 5 нажатиями по логотипу, правит героя/ресурсы/вещи/рубеж/врагов, «Вернуть мою игру» откатывает всё
   {const p=await fresh();for(let i=0;i<5;i++)await p.click('header .plogo');
     const r=await p.evaluate(()=>{const A=__ash,S=A.S(),h=S.hero,o=S.home,out={};const Q=s=>document.querySelector('#adm '+s),cl=a=>Q('[data-a='+a+']').click();
       out.open=!document.getElementById('adm').hidden;out.snap=!!localStorage.getItem('ashdepths_admin_snap');out.g0=o.gold;
@@ -1795,7 +1795,7 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     ok(r.lvl[0]===30&&r.lvl[1]===10&&r.lvl[2]===87&&r.perks[0]&&r.perks[1]===0&&r.mb==='30','админка: уровень, таланты, владение',JSON.stringify(r));
     ok(r.res[0]===1000&&r.res[1]===130&&r.item.join()==='1,3,4,2'&&r.th,'админка: золото, стрелы, лук и двуручный топор',JSON.stringify(r));
     ok(r.god.includes('dodge')&&hp,'админка: бессмертие (удары мимо, здоровье полное)',JSON.stringify(r)+' hp '+hp);
-    ok(r.go.join()==='raid,cave,7,80'&&r.mon>=1&&r.map,'админка: пещеры 7-й этаж, враг с приметой, карта',JSON.stringify(r));
+    ok(r.go.join()==='raid,cave,7,80'&&r.mon>=1&&r.map,'админка: пещеры 7-й рубеж, враг с приметой, карта',JSON.stringify(r));
     ok(r2.lvl===1&&r2.mode!=='raid'&&!r2.snap,'админка: «Вернуть мою игру» откатила всё',JSON.stringify(r2));await done(p,'админка')}
 
   await b.close();

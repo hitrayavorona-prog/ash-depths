@@ -32,12 +32,12 @@ function roadBack(){tab='hub';$('#home').hidden=true;showRaid();hud();snap=true}
 function quarterMenu(){const o=S.home,p=foodP(),loan=!o.food&&o.gold<p;
   dialog(Lx('Интендант'),`<p class="qtr">${I('food')}<b>${o.food}</b><span>${I('coin')}<b>${o.gold}</b></span></p>`+(o.debt?`<p class="debt">${Lt`Должник Ордена: ${o.debt} золота.`}</p>`:''),
     [[Lt`Паёк · ${p} зол.`,()=>{if(o.gold<p)return;o.gold-=p;o.food++;save();hud();quarterMenu()},o.gold<p],...(loan?[[Lt`Паёк в долг · ${loanQ()} зол.`,()=>{orderLoan();save();hud();quarterMenu()}]]:[]),[Lx('Закрыть')]])}
-// Распорядитель войны: все входы в подземелья (фронты). Карточка фронта: картинка, граница Пелены, кнопки этажей
+// Распорядитель войны: все входы в подземелья (фронты). Карточка фронта: картинка, граница Пелены, кнопки рубежей
 function warMenu(){const o=S.home;stopMove();ordTick();const nd=(o.orders||[]).filter(q=>q.done).length;
   const btn=(b,f,c,lab)=>`<button data-fr="${b}:${f}"${c>1&&o.food<c?' disabled':''}>${lab} <span class="fc">${I('food')}${c}</span></button>`;
   const card=b=>{const Bb=BIOMES[b],pf=pfOf(b);
     return `<div class="front"><canvas width="96" height="96" data-den="${ORDER.indexOf(b)}"></canvas><div class="frm"><b style="color:${Bb.acc}">${Bb.name}</b><small>${Lt`Пелена: до ${Math.max(PELENA_SAFE,bdOf(b))}-го`}</small><div class="frb">`
-      +`<span class="frl">${Lx('этаж')}</span>`+btn(b,1,1,'1')+(pf?btn(b,pf,1,String(pf)):'')+gatesOf(b).map(f=>btn(b,f,1+gateCost(f),String(f))).join('')+`</div></div></div>`};
+      +`<span class="frl">${Lx('рубеж')}</span>`+btn(b,1,1,'1')+(pf?btn(b,pf,1,String(pf)):'')+gatesOf(b).map(f=>btn(b,f,1+gateCost(f),String(f))).join('')+`</div></div></div>`};
   dialog(Lx('Распорядитель войны'),`<div class="frh"><span>${I('food')}<b>${o.food}</b></span><button data-ord="1">${Lx('Заказы')}${nd?`<i class="bdg">${nd}</i>`:''}</button></div>`+ORDER.map(card).join(''),[[Lx('Закрыть')]]);
   $('#dB').querySelectorAll('canvas[data-den]').forEach(cv=>{const c=cv.getContext('2d');c.imageSmoothingEnabled=false;c.scale(cv.width/100,cv.height/100);ART.den(c,+cv.dataset.den)});
   $('#dB').onclick=e=>{const t=e.target.closest('button');if(!t||t.disabled)return;if(t.dataset.ord)return ordersDlg();const[b,f]=t.dataset.fr.split(':');$('#dlg').hidden=true;descend(b,+f)}}
@@ -49,12 +49,12 @@ function descend(b,f,force){const o=S.home,gate=f>PF_MAX;
   else{if(o.food<1&&!force){const p=foodP(),pc=Math.round(hngK()*100),can=o.gold>=p;if(pc>0)return dialog(Lx('Нет пайка'),Lt`<p>Еды нет. Голодным ты спустишься с −${pc}% к наибольшему здоровью до конца вылазки — зелья этого не вылечат.</p>`+(can?'':Lt`<p>Денег на паёк нет — но Орден даст его в долг. Вернёшь ${loanQ()} золота: Орден сам удержит их, когда принесёшь добычу домой.</p>`),
       [can?[Lt`Купить паёк · ${p}`,()=>{o.gold-=p;o.food++;descend(b,f)}]:[Lx('Паёк в долг у Ордена'),()=>{orderLoan();descend(b,f)}],[Lx('Идти голодным'),()=>descend(b,f,1)],[Lx('Отмена')]])}
     startRaid(1)}
-  S.dun=b;enterFloor(f,f>1);save();hud();loading(Lt`${B.name} · этаж ${f}`,{k:'down'});
-  say((f>1&&f<=PF_MAX?Lt`${B.name}, этаж ${f}: знакомая дорога.`:f>1?Lt`Врата глубин: ${B.name}, этаж ${f}.`:`${B.name}. ${B.text}`)+(S.rs.hng?' '+Lt`Ты спустился голодным: −${Math.round(S.rs.hng*100)}% к наибольшему здоровью до конца вылазки.`:''))}
+  S.dun=b;enterFloor(f,f>1);save();hud();loading(Lt`${B.name} · рубеж ${f}`,{k:'down'});
+  say((f>1&&f<=PF_MAX?Lt`${B.name}, рубеж ${f}: знакомая дорога.`:f>1?Lt`Аванпост Ордена: ${B.name}, рубеж ${f}.`:`${B.name}. ${B.text}`)+(S.rs.hng?' '+Lt`Ты спустился голодным: −${Math.round(S.rs.hng*100)}% к наибольшему здоровью до конца вылазки.`:''))}
 // Пелена над развилкой: плотный туман сверху и медленные клубы (долина откроется позже)
 function roadFog(ox,oy,w,ts){const y1=oy+4.3*CS,g=ctx.createLinearGradient(0,oy,0,y1);g.addColorStop(0,'rgba(168,174,186,.97)');g.addColorStop(.7,'rgba(168,174,186,.85)');g.addColorStop(1,'rgba(168,174,186,0)');ctx.fillStyle=g;ctx.fillRect(0,oy-CS*10,w,y1-oy+CS*10);
   if(!RM)for(let i=0;i<7;i++){const x=((ts/45+i*131)%(w+CS*4))-CS*2,y=oy+CS*(1.2+(i%3)*.9),q=ctx.createRadialGradient(x,y,0,x,y,CS*1.7);q.addColorStop(0,'rgba(226,230,238,.32)');q.addColorStop(1,'rgba(226,230,238,0)');ctx.fillStyle=q;ctx.fillRect(x-CS*1.7,y-CS*1.7,CS*3.4,CS*3.4)}}
-// админка и проверки: сразу спуск на 1-й этаж случайного фронта, без вопросов
+// админка и проверки: сразу спуск на 1-й рубеж случайного фронта, без вопросов
 function quickDun(){descend(pick(ORDER),1,1)}
 
 // ---------- Тихая долина (шаг 4 ТЗ, первая версия) ----------

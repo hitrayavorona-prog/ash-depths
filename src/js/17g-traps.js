@@ -1,10 +1,10 @@
 /* ---------- ловушки в реальном времени (решение владельца 2026-12-16) ---------- */
 // Без окон и мини-игр: наступил — сработала прямо на карте, бой и ход не останавливаются.
-//  Капкан (в сохранениях — старое имя 'spikes'): урон и держит на месте (1,2 с на 1–5-м этаже, 2,2 с глубже); бить при этом можно.
+//  Капкан (в сохранениях — старое имя 'spikes'): урон и держит на месте (1,2 с на 1–5-м рубеже, 2,2 с глубже); бить при этом можно.
 //  Дротики: урон и оглушение (0,5 / 1,1 с); через 1,6 с — второй залп вдоль той же линии (красная линия — предупреждение): сойди с неё.
 //  Камнепад: 3 обвала (глубже 5-го — 4), каждый 3×3 с тенью-предупреждением (первый 1,0 / 0,8 с, дальше 0,7 / 0,6 с);
 //  каждый следующий падает туда, где герой сейчас: идёшь — уходишь, встал — накроет.
-// Сработавшая ловушка бьёт и врагов в зоне (сами враги ловушки не включают — обходят), потом её нет до конца этажа.
+// Сработавшая ловушка бьёт и врагов в зоне (сами враги ловушки не включают — обходят), потом её нет до конца рубежа.
 // Ловкость сокращает капкан и оглушение (до половины). Героя ловушка не убивает — оставляет 1 здоровья, как и раньше.
 let TZ=[],tzObj=null,trRoot=0,trStun=0;
 const trAgiK=()=>Math.max(.5,1-(stA('agi')-5)*.01),trDeep=()=>(S.floor||1)>5,trHeld=now=>now<trRoot||now<trStun;
@@ -17,7 +17,7 @@ function trHurtMon(i,frac){const o=S.obj[i];if(!o||o.k!=='mon'||o.m.dummy)return
   if(m.hp<=0){if(MF())mfWin(i);else S.obj[i]=null;return}if(MF())mfAggro(i)}
 const trMons=f=>{const r=[];for(let i=0;i<W*H;i++){const o=S.obj[i];if(o&&o.k==='mon'&&f(i))r.push(i)}return r};
 // сработала (герой уже на клетке n; сама ловушка с карты снята в take)
-function trapSpring(n,kind){const now=performance.now(),T=TRAPS[kind]||TRAPS.spikes,deep=trDeep(),P=S.py*W+S.px;if(tzObj!==S.obj){TZ=[];trRoot=trStun=0;tzObj=S.obj} // новый этаж — старые зоны не тащим
+function trapSpring(n,kind){const now=performance.now(),T=TRAPS[kind]||TRAPS.spikes,deep=trDeep(),P=S.py*W+S.px;if(tzObj!==S.obj){TZ=[];trRoot=trStun=0;tzObj=S.obj} // новый рубеж — старые зоны не тащим
   if(kind==='rocks'){const N=deep?4:3;TZ.push({k:'rocks',N,i:0,waves:[{c:n,t0:now,t1:now+(deep?800:1000)}]});say(T.txt+Lx(' Беги из тени!'));try{navigator.vibrate&&navigator.vibrate(40)}catch(e){}return}
   const d=trHurtHero(T.dmg);
   if(kind==='darts'){const ms=(deep?1100:500)*trAgiK();trStun=Math.max(trStun,now+ms);stopMove();

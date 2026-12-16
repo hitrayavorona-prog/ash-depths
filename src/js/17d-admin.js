@@ -32,9 +32,9 @@ function admGymRoom(){const h=H_();h.mx={};MAST.forEach(([k])=>h.mx[k]=mxTot(30)
 function admChests(){let c=0;for(const[dx,dy]of[[-4,-3],[-4,3],[4,-3],[4,3],[-3,-3],[-3,3],[-5,-3],[5,3]]){if(c>=2)break;const X=S.px+dx,Y=S.py+dy,q=Y*W+X;if(X<1||Y<1||X>=W-1||Y>=H-1||S.t[q]||S.obj[q])continue;S.obj[q]={k:'lchest',tier:c?2:0};S.seen[q]=2;c++}
   S.picks=Math.max(S.picks||0,5)}
 // Страж и круг пепла (тест арены и рывка): перенос к кругу или в круг, сброс круга.
-// Этаж — из поля «этаж», округлённый вверх до кратного 5 (там стоит Страж). Если Страж уже жив на этом этаже — без перехода.
+// Рубеж — из поля «рубеж», округлённый вверх до кратного 5 (там стоит Страж). Если Страж уже жив на этом рубеже — без перехода.
 function admGo(d,f){if(!inRaid()){$('#dlg').hidden=true;startRaid()}
-  S.dun=d;S.chasers=[];S.ret=[];enterFloor(f,f>1);save();hud();loading(Lt`${BIOMES[d].name} · этаж ${f}`,{k:'down'})}
+  S.dun=d;S.chasers=[];S.ret=[];enterFloor(f,f>1);save();hud();loading(Lt`${BIOMES[d].name} · рубеж ${f}`,{k:'down'})}
 // круг открыт, Страж на посту с полным здоровьем, ничего не помнит
 function admArReset(){const b=arBoss();if(!b)return false;const m=b.o.m;S.arena=0;S.arOk=0;m.hp=m.max;delete m.ch;m.agg=0;m.spotted=0;m.at=0;m.wu=0;m.stunT=m.slowT=m.pinT=0;
   S.chasers=CH().filter(c=>c.n!==b.n);S.ret=RT().filter(r=>r.n!==b.n);if(b.n!==m.post&&!S.obj[m.post]){S.obj[m.post]=b.o;S.obj[b.n]=null}m.hn=m.post;return true}
@@ -46,7 +46,7 @@ function admArPlace(k){const b=arBoss(),d=arMap();if(!b||!d)return false;admArRe
   reveal(S.px,S.py);for(let i=0;i<W*H;i++)if(d[i]>=0&&d[i]<=ARENA_R+4)S.seen[i]=2;snap=true;if(k==='in'){S.arOk=S.floor;arEnter()}save();hud();return true}
 function admBoss(k){const d=admEl.querySelector('#aDun').value,f=Math.max(5,Math.ceil(Math.max(1,Math.floor(+admEl.querySelector('#aFl').value||1))/5)*5);admEl.hidden=true;
   const place=()=>{['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);if(!admArPlace(k)){admEl.hidden=false;admDraw();return admMsg(Lx('Не нашлось места у круга.'))}
-    say(k==='in'?Lt`Ты в круге Стража (этаж ${S.floor}). Замах рывка — ${(chWind()/1000).toFixed(1)} с.`:Lt`Ты у круга Стража (этаж ${S.floor}). Шаг вперёд — игра спросит, входить ли в круг.`)};
+    say(k==='in'?Lt`Ты в круге Стража (рубеж ${S.floor}). Замах рывка — ${(chWind()/1000).toFixed(1)} с.`:Lt`Ты у круга Стража (рубеж ${S.floor}). Шаг вперёд — игра спросит, входить ли в круг.`)};
   if(inRaid()&&!S.surf&&S.dun===d&&S.floor===f&&arBoss())return place();
   admGo(d,f);setTimeout(place,60)}
 function admDraw(){const h=H_(),o=S.home,rd=inRaid(),sl=admSlots(),num=(id,v,mx)=>`<input id="${id}" type="number" min="0" max="${mx}" value="${v}" inputmode="numeric">`;
@@ -77,15 +77,15 @@ function admDraw(){const h=H_(),o=S.home,rd=inRaid(),sl=admSlots(),num=(id,v,mx)
   <label class="achk"><input id="aTh" type="checkbox">${Lx('двуручное')}</label><button data-a="item">${Lx('Выдать')}</button></div>
   <p class="hint">${rd?Lx('Вещь ляжет в рюкзак.'):Lx('Вещь ляжет на склад.')}</p>
   <h3>${Lx('Вылазка')}</h3>
-  <div class="arow wrap"><select id="aDun">${opt(ORDER.map(k=>[k,BIOMES[k].name]),S.dun||'crypt')}</select><span class="aname">${Lx('этаж')}</span>${num('aFl',S.floor||1,99)}<button data-a="go">${Lx('Перейти')}</button></div>
+  <div class="arow wrap"><select id="aDun">${opt(ORDER.map(k=>[k,BIOMES[k].name]),S.dun||'crypt')}</select><span class="aname">${Lx('рубеж')}</span>${num('aFl',S.floor||1,99)}<button data-a="go">${Lx('Перейти')}</button></div>
   <div class="arow"><button data-a="quick"${rd?' disabled':''}>${Lx('Сразу в подземелье (с обычными сборами)')}</button></div>
   <div class="arow wrap"><button data-a="map"${rd?'':' disabled'}>${Lx('Открыть карту')}</button><button data-a="torch"${rd?'':' disabled'}>${Lx('Факел 100')}</button>
   <button data-a="god" class="${admGod()?'on':''}">${admGod()?Lx('Бессмертие: вкл'):Lx('Бессмертие: выкл')}</button></div>
   <div class="arow wrap"><select id="aMon">${opt(MON.filter(m=>m.from<999).map(m=>[m.id,monName(m.id)]),'skel')}</select>
   <select id="aEl">${opt([[-1,Lx('без приметы')]].concat(AFX.map((a,i)=>[i,a[0]])),-1)}</select><label class="achk"><input id="aBoss" type="checkbox">${Lx('легенда')}</label>
   <button data-a="mon"${rd?'':' disabled'}>${Lx('Поставить врага')}</button></div>
-  <p class="hint">${Lx('Враг встанет в двух клетках от героя, сила — по текущему этажу.')}</p>
-  <h3>${Lx('Страж и круг пепла')}</h3><p class="hint">${Lx('Этаж берётся из поля «этаж» выше и округляется вверх до кратного 5 — там стоит Страж. Обычных врагов у круга убираем, чтобы не мешали. Замах рывка: 1,2 с на 5 этаже, 0,8 с с 20-го.')}</p>
+  <p class="hint">${Lx('Враг встанет в двух клетках от героя, сила — по текущему рубежу.')}</p>
+  <h3>${Lx('Страж и круг пепла')}</h3><p class="hint">${Lx('Рубеж берётся из поля «рубеж» выше и округляется вверх до кратного 5 — там стоит Страж. Обычных врагов у круга убираем, чтобы не мешали. Замах рывка: 1,2 с на 5 рубеже, 0,8 с с 20-го.')}</p>
   <div class="arow wrap"><button data-a="bossOut">${Lx('К кругу Стража')}</button><button data-a="bossIn">${Lx('В круг к Стражу')}</button><button data-a="bossReset"${rd&&arBoss()?'':' disabled'}>${Lx('Сбросить круг')}</button></div>
   <div class="arow wrap"><button data-a="hp10"${rd?'':' disabled'}>${Lx('Герою 10% здоровья')}</button><button data-a="boss10"${rd&&arBoss()?'':' disabled'}>${Lx('Стражу 10% здоровья')}</button></div></div>`}
 admEl.addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b)return;const a=b.dataset.a,h=H_(),o=S.home,v=id=>Math.max(0,Math.floor(+admEl.querySelector('#'+id).value||0)),done=t=>{save();hud();if(!inRaid())renderHome();admDraw();admMsg(t)};
