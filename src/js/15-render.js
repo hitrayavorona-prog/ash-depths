@@ -108,7 +108,7 @@ function frame(ts){
     // найденные ловушки — поверх темноты факела: герой знает, где они, и видит их издалека, как лестницу
     // подписи: изученные реликвии (наступить или обойти) и добыча в свете факела
     if(rlab.length){ctx.save();ctx.font=`700 ${Math.round(CS*.22)}px "Alegreya Sans",sans-serif`;ctx.textAlign='center';ctx.textBaseline='bottom';ctx.lineWidth=3;ctx.strokeStyle='rgba(0,0,0,.85)';
-      for(const[X,Y,tx,col]of rlab){ctx.fillStyle=col;ctx.strokeText(tx,X+CS/2,Y+CS*.08);ctx.fillText(tx,X+CS/2,Y+CS*.08)}ctx.restore()}
+      for(const[X,Y,tx,col]of rlab){const hw=ctx.measureText(tx).width/2+3,cx=Math.min(Math.max(X+CS/2,hw),w-hw);ctx.fillStyle=col;ctx.strokeText(tx,cx,Y+CS*.08);ctx.fillText(tx,cx,Y+CS*.08)} /* подпись не уходит за край экрана */ctx.restore()}
     for(const[X,Y,n]of trapsL){const o=S.obj[n];if(!o)continue;ctx.globalAlpha=.9;ctx.drawImage(sprite('trap',ov(o)),X,Y,CS,CS);ctx.globalAlpha=1;trapFrame(X,Y,n,ts)}
     for(const[fx,fy,sv]of stairs){const pl=.75+Math.sin(ts/400)*.25,cx2=fx+CS/2,cy2=fy+CS/2,q=ctx.createRadialGradient(cx2,cy2,0,cx2,cy2,CS*2);q.addColorStop(0,`rgba(120,190,255,${.38*pl})`);q.addColorStop(1,'rgba(120,190,255,0)');ctx.fillStyle=q;ctx.fillRect(fx-CS*1.5,fy-CS*1.5,CS*4,CS*4);if(sv<2){ctx.globalAlpha=.85;ctx.drawImage(sprite('exit'),fx,fy,CS,CS);ctx.globalAlpha=1}if(!RM)sparks(fx,fy,ts,'#b8e8ff')}
     for(const[fx,fy,sv]of outs){const pl=.75+Math.sin(ts/450)*.25,cx2=fx+CS/2,cy2=fy+CS/2,q=ctx.createRadialGradient(cx2,cy2,0,cx2,cy2,CS*2.4);q.addColorStop(0,`rgba(255,226,150,${.45*pl})`);q.addColorStop(1,'rgba(255,226,150,0)');ctx.fillStyle=q;ctx.fillRect(fx-CS*2,fy-CS*2,CS*5,CS*5);

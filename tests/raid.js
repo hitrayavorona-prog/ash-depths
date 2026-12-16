@@ -341,13 +341,13 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     ok(r3.go.join()==='raid,cave,1,1,true,true,true','спуск: фронт выбран, 1 паёк, зелья взяты с собой в момент спуска',JSON.stringify(r3.go));
     const r4=await p.evaluate(async()=>{const A=__ash,S=A.S(),o=S.home;o.debt=0;const g0=o.gold;S.bag.gold=40;extract();const[W]=A.WH();
       return{mode:S.mode,at:[S.px,S.py],gold:o.gold-g0,load:!document.getElementById('load').hidden,ln:document.getElementById('ln').textContent,W}});
-    ok(r4.mode==='road'&&r4.at.join()==='8,6'&&r4.gold===40&&r4.load&&r4.ln==='Ворота фронта','подъём: к Воротам фронта на дороге, добыча уже дома',JSON.stringify(r4));
+    ok(r4.mode==='road'&&r4.at.join()==='9,6'&&r4.gold===40&&r4.load&&r4.ln==='Ворота фронта','подъём: к Воротам фронта на дороге, добыча уже дома',JSON.stringify(r4));
     await p.evaluate(()=>{document.getElementById('lgo').click()});await p.waitForTimeout(200);await p.evaluate(()=>{document.getElementById('dlg').hidden=true;const S=__ash.S();S.px=6;S.py=20;S.hx=6.5;S.hy=20.5});
     await p.keyboard.down('ArrowDown');let r5;for(let i=0;i<30;i++){await p.waitForTimeout(120);r5=await p.evaluate(()=>({mode:__ash.S().mode,home:!document.getElementById('home').hidden,keys:['t','obj','surf'].filter(k=>k in __ash.S())}));if(r5.mode==='home')break}await p.keyboard.up('ArrowDown');
     ok(r5.mode==='home'&&r5.home&&!r5.keys.length,'дорога: дошёл до костра — в лагере',JSON.stringify(r5));
     await p.evaluate(()=>{document.getElementById('front').click()});await p.waitForTimeout(250);
     const r6=await p.evaluate(()=>({mode:__ash.S().mode,t:document.getElementById('dT').textContent,dlg:!document.getElementById('dlg').hidden,at:[__ash.S().px,__ash.S().py]}));
-    ok(r6.mode==='road'&&r6.dlg&&r6.t==='Распорядитель войны'&&r6.at.join()==='6,5','«На фронт»: сразу у Распорядителя, его окно открыто',JSON.stringify(r6));
+    ok(r6.mode==='road'&&r6.dlg&&r6.t==='Распорядитель войны'&&r6.at.join()==='7,6','«На фронт»: сразу у Распорядителя, его окно открыто',JSON.stringify(r6));
     await p.reload();await p.waitForTimeout(400);const r7=await p.evaluate(()=>({mode:__ash.S().mode,keys:['t','obj'].filter(k=>k in __ash.S())}));
     ok(r7.mode==='home'&&!r7.keys.length,'дорога: после перезагрузки — в лагере',JSON.stringify(r7));
     // старое сохранение в Тихой долине: добыча ложится в лагерь, герой — у Ворот

@@ -1,29 +1,29 @@
 // ---------- Дорога сборов (ТЗ владельца 2026-12-16) ----------
-// Тропа от лагеря наверх: Склад, Торговец, Кузница, Интендант, на развилке — Распорядитель войны и Ворота фронта.
+// Тропа от лагеря наверх: Склад, Торговец, Кузница, Интендант; у развилки справа — Распорядитель войны перед Воротами фронта (ворота — для вида).
 // Это ещё лагерь, а не вылазка (S.mode='road'): врагов нет, покупки и склад — как дома. Ходьба и камера — те же, что в подземелье.
 // Сборы (зелья, стрелы, масло, отмычки) и паёк — в момент спуска у Распорядителя. Подъём с фронта — к Воротам, добыча уже дома.
 // Выше развилки — Пелена: долина откроется позже (шаг 4 ТЗ). НПС пока схематичные — графика будет отдельным шагом.
 const RW=13,RH=25,PATH_DEC=97,ROAD_X=6;
-const RSTOP={stash:[8,18,0],shop:[4,15,1],smith:[8,12,2],quarter:[4,9,3],war:[6,4,4]},RGATE=[9,6],RCAMP=[6,22];
+const RSTOP={stash:[8,18,0],shop:[4,15,1],smith:[8,12,2],quarter:[4,9,3],war:[8,6,4]},RGATE=[10,6],RCAMP=[6,22];
 const onRoad=()=>!!S&&S.mode==='road',onMap=()=>!!S&&(S.mode==='raid'||S.mode==='road');
 const roadSolid=o=>o.k==='npc'||o.k==='fgate'||o.k==='camp';
 const rName=o=>o.k==='fgate'?Lx('Ворота фронта'):o.k==='camp'?Lx('Лагерь'):{stash:Lx('Склад'),shop:Lx('Торговец'),smith:Lx('Кузница'),quarter:Lx('Интендант'),war:Lx('Распорядитель')}[o.id];
 function genRoad(){setDims(RW,RH);const t=new Array(W*H).fill(1),dec=new Array(W*H).fill(0),obj=new Array(W*H).fill(null),I=(x,y)=>y*W+x;
   for(let y=3;y<=22;y++)for(let x=2;x<=10;x++){t[I(x,y)]=0;if(Math.random()<.16)dec[I(x,y)]=R(1,3)}
   const path=(x,y)=>{dec[I(x,y)]=PATH_DEC};
-  for(let y=5;y<=21;y++)path(ROAD_X,y);
+  for(let y=3;y<=21;y++)path(ROAD_X,y); // прямо — в Пелену (долина, шаг 4)
   for(const id in RSTOP){const[x,y,v]=RSTOP[id];obj[I(x,y)]={k:'npc',id,v};for(let X=Math.min(x,ROAD_X)+1;X<Math.max(x,ROAD_X);X++)path(X,y)}
   obj[I(RGATE[0],RGATE[1])]={k:'fgate'};for(let X=ROAD_X+1;X<RGATE[0];X++)path(X,RGATE[1]);
   obj[I(RCAMP[0],RCAMP[1])]={k:'camp'};
   return{t,dec,fog:2,sealed:false,mood:0,deepN:0,seen:new Array(W*H).fill(2),obj,surf:1,biome:'meadow',dun:null,chasers:[],ret:[],ex:-1,ey:-1,ox:-1,oy:-1}}
 // at: 'camp' — от лагеря, 'war' — у Распорядителя, 'gate' — у Ворот (подъём с фронта)
 function roadEnter(at){MAPK.forEach(k=>delete S[k]);S.mode='road';Object.assign(S,genRoad());
-  const[x,y]=at==='gate'?[RGATE[0]-1,RGATE[1]]:at==='war'?[ROAD_X,RSTOP.war[1]+1]:[ROAD_X,RCAMP[1]-1];
+  const[x,y]=at==='gate'?[RGATE[0]-1,RGATE[1]]:at==='war'?[RSTOP.war[0]-1,RSTOP.war[1]]:[ROAD_X,RCAMP[1]-1];
   S.px=x;S.py=y;S.hx=x+.5;S.hy=y+.5;setBiome('meadow');ax=x;ay=y;snap=true;stopMove();tab='hub';$('#home').hidden=true;showRaid();hud();save();
   say(Lx('Подойди к любому — откроется его окно.'))}
 function roadHome(){stopMove();MAPK.forEach(k=>delete S[k]);S.mode='home';save();showHome()}
 // подошёл к НПС (тап или упёрся) — сразу его окно
-function roadStop(o){stopMove();if(o.k==='camp')return setTimeout(roadHome,0); /* не посреди кадра: карта исчезает */if(o.k==='fgate'||o.id==='war')return warMenu();if(o.id==='quarter')return quarterMenu();
+function roadStop(o){stopMove();if(o.k==='camp')return setTimeout(roadHome,0); /* не посреди кадра: карта исчезает */if(o.k==='fgate')return say(Lx('Ворота открывает Распорядитель.')); /* Ворота — для вида: спуск только через Распорядителя (слово владельца) */if(o.id==='war')return warMenu();if(o.id==='quarter')return quarterMenu();
   roadTab({stash:'gear',shop:'shop',smith:'smith'}[o.id])}
 // экраны лагеря открываются те же самые (один путь кода); «← Дорога» возвращает на тропу
 function roadTab(t){tab=t;$('#home').hidden=false;$('#view').hidden=true;$('#raidBar').hidden=true;renderHome();hud();$('#home').scrollTop=$('#camp').offsetHeight}
