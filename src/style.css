@@ -379,3 +379,14 @@ canvas.ic.crk{border-style:dashed}
 .slots button{position:relative}.slots button .pwb{bottom:auto;top:44px;left:6px}
 .pwt{color:#f3d27a;font-weight:700}
 .junk{display:block;margin:6px auto 10px;padding:8px 16px;font-size:14px}
+
+/* главный экран лагеря (2026-12-16): шапка — логотип, «Лагерь Ордена», плашка монет; полоса здоровья и статы — только в вылазке и на дороге */
+#hsub,#coinP{display:none}
+body.camp header{align-items:center;padding:10px 16px 8px}
+body.camp #hsub{display:block;font:700 15px Cinzel,'Noto Serif Thai',Georgia,serif;color:#c9a25a;margin-top:3px}
+body.camp #floor,body.camp .hud{display:none}
+body.camp #coinP{display:flex;align-items:center;gap:8px;padding:5px 14px 5px 9px;background:#120d0b;border:2px solid #c9a25a;box-shadow:inset 0 0 0 2px #2a1d10}
+#coinI{width:27px;height:27px;image-rendering:pixelated}
+#coinN{font:800 22px Cinzel,'Noto Serif Thai',Georgia,serif;color:#f3d27a;min-width:3ch;text-align:right}
+.campsc{position:relative;margin:-14px -16px 0}
+#campc{display:block;width:100%;height:clamp(150px,27vh,240px);image-rendering:pixelated;border-bottom:2px solid #3a2a1a}

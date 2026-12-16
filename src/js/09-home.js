@@ -111,10 +111,7 @@ function renderHome(){
     const LN=Object.fromEntries(LOCS.map(x=>[x[0],x[1]]));
     const bd=k=>k==='arena'&&(h.pts||h.perkPts)?`<span class="bdg">${h.perkPts?'★':'+'+h.pts}</span>`:k==='gear'&&o.stash.some(it=>better(it,h[slotOf(it.type)]))?'<span class="bdg" style="background:#3c8a4a">▲</span>':'';
     const tile=(k,n)=>`<button class="tile" data-tab="${k}"><canvas width="96" height="96" data-loc="${k}"></canvas><b>${n}</b>${bd(k)}</button>`;
-    html=`<div class="hero2"><button class="niche" data-hero="1" aria-label="${LN.gear}"><canvas class="nichecv"></canvas></button><div class="hstat">`
-      +`<p>${I('sword')}<b>${atkMin()}–${atkMax()}</b> <small>${Lx('урон')}</small></p><p>${I('shield')}<b>${armorPts()}</b> <small>${Lx('броня')}</small></p><p>${I('heart')}<b>${maxHp()}</b> <small>${Lx('здоровье')}</small></p>`
-      +(gsum('blk')?`<p class="hs">${Lt`блок ${gsum('blk')}%`}</p>`:'')+(gsum('flee')?`<p class="hs">${Lt`побег +${gsum('flee')}%`}</p>`:'')
-      +`<p class="hs">${Lt`вылазок ${o.saved}/${o.raids}`}</p>`+(o.best?`<p class="hs">${Lt`рекорд: ${o.best}-й рубеж`}</p>`:'')+`</div></div>`
+    html=`<div class="campsc"><canvas id="campc" aria-label="${Lx('Лагерь у костра')}"></canvas></div>`
       +(o.debt?`<p class="debt">${Lt`Должник Ордена: ${o.debt} золота.`} <i>${[Lx('«Опять ты? Записываю в книгу…»'),Lx('«Паёк не растёт на деревьях, должник.»'),Lx('«Вернёшь с добычи. Орден всё помнит.»')][o.raids%3]}</i></p>`:'')
       +`<div class="gorow"><button id="go" class="gobig"><canvas width="64" height="64" data-loc="go"></canvas><span>${Lx('В путь')}</span></button><button id="front" class="gofr">${I('sword')}<span>${Lx('На фронт')}</span>${(n=>n?`<i class="bdg">${n}</i>`:'')(ordTick().filter(q=>q.done).length)}</button></div>`
       +`<div class="tiles">`+[['gear',LN.gear],['shop',LN.shop],['smith',LN.smith],['build',LN.build],['arena',LN.arena],['trophy',Lx('Трофеи')],['log',LN.log],['rest',Lx('Отдых')]].map(([k,n])=>tile(k,n)).join('')+`</div>`
@@ -242,8 +239,46 @@ function drawNiche(cv,ts){const w=cv.clientWidth,hh=cv.clientHeight;if(!w||!hh)r
   g.restore();
   arch(0);g.lineWidth=Math.max(3,m*.5);g.strokeStyle='#0c090d';g.stroke();arch(-m*.28);g.lineWidth=1.4;g.strokeStyle='rgba(214,170,90,.6)';g.stroke();arch(m*.75);g.lineWidth=1.2;g.strokeStyle='rgba(214,170,90,.35)';g.stroke();
 }
+
+// сцена лагеря на главном экране (2026-12-16): пиксель-арт в духе заставки — ночь, костёр, герой в его свете, палатки, знамя Ордена,
+// вдали светятся ворота фронта, искры. Рисуется в малом холсте (~150 пикселей в ширину) и растягивается без сглаживания
+let ccv=null,cLast=0;const CSP=[];
+function drawCampPx(c,ts){const cw=c.clientWidth,ch=c.clientHeight;if(!cw||!ch)return;
+  const dp=Math.max(1,devicePixelRatio||1),Wd=Math.round(cw*dp),Hd=Math.round(ch*dp);if(c.width!==Wd||c.height!==Hd){c.width=Wd;c.height=Hd}
+  const k=Math.max(1,Math.round(Wd/150)),LW=Math.ceil(Wd/k),LH=Math.ceil(Hd/k);
+  if(!ccv||ccv.width!==LW||ccv.height!==LH){ccv=document.createElement('canvas');ccv.width=LW;ccv.height=LH}
+  const g=ccv.getContext('2d'),t=(ts||0)/1000,dt=Math.min(.05,Math.max(0,((ts||0)-cLast)/1000));cLast=ts||0;
+  const F=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))},P=(x,y,col)=>F(x,y,1,1,col);
+  const gy=Math.round(LH*.66),fl=1+.05*Math.sin(t*7.3)+.04*Math.sin(t*12.1);
+  ['#07060c','#09080f','#0c0a13','#0f0d17','#13101b','#17131f'].forEach((col,i,A)=>F(0,Math.floor(gy*i/A.length),LW,Math.ceil(gy/A.length)+1,col));
+  for(let i=0;i<34;i++){const x=Math.floor(tHash(i+77)*LW),y=Math.floor(tHash(i+577)*gy*.55);if(Math.sin(t*(.6+tHash(i+19))+i*5)>-.25)P(x,y,i%5?'#2c2840':'#6a6488')}
+  for(let x=0;x<LW;x++){const hh=LH*.1+LH*.05*(Math.sin(x*.07+2)*.6+Math.sin(x*.19+1)*.3+.5),y0=Math.round(gy-hh);F(x,y0,1,gy-y0,'#1a151d')} // дальняя гряда
+  F(0,gy,LW,LH-gy,'#14100d');for(let i=0;i<LW*(LH-gy)*.06;i++){const x=Math.floor(tHash(i*3+11)*LW),y=gy+Math.floor(tHash(i*3+12)*(LH-gy));P(x,y,tHash(i*3+13)<.5?'#1d1612':'#0d0a08')}
+  // ворота фронта вдали справа: каменная рамка, проём с огнём полосами
+  {const gx=Math.round(LW*.84),gw=8,gh=Math.round(LH*.2),top=gy-gh,BAND=['#5a1608','#8a240d','#c4400f','#e8661c','#f8922e'];
+    F(gx-gw-3,top-3,(gw+3)*2,gh+3,'#3a3438');F(gx-gw-3,top-3,(gw+3)*2,1,'#5a5256');
+    for(let y=top;y<gy;y++){const b=Math.min(BAND.length-1,Math.floor((y-top)/gh*BAND.length*fl));F(gx-gw,y,gw*2,1,BAND[b])}
+    g.globalCompositeOperation='lighter';for(let y=gy;y<gy+6;y++){g.fillStyle=`rgba(255,110,30,${(.12*(1-(y-gy)/6)).toFixed(2)})`;const w=gw+(y-gy)*1.5;g.fillRect(Math.round(gx-w),y,Math.round(w*2),1)}g.globalCompositeOperation='source-over'}
+  // палатки: слева светлая, справа красная
+  const tent=(x,w,hgt,c0,c1,c2)=>{for(let i=0;i<hgt;i++){const hw=Math.round(w/2*i/hgt);F(x-hw,gy-hgt+i,hw,1,c1);F(x,gy-hgt+i,hw,1,c0)}F(x-1,gy-Math.round(hgt*.55),2,Math.round(hgt*.55),c2);P(x,gy-hgt-1,c2)};
+  tent(Math.round(LW*.17),30,Math.round(LH*.2),'#8a7354','#6e5a42','#2a2018');tent(Math.round(LW*.66),24,Math.round(LH*.16),'#7a2a22','#5e1e19','#241010');
+  // знамя Ордена: древко и полотнище с золотой каймой, колышется
+  {const px=Math.round(LW*.56),top=gy-Math.round(LH*.36);F(px,top,1,gy-top,'#5a4632');P(px,top-1,'#c9a25a');
+    for(let i=0;i<9;i++){const wv=Math.round(Math.sin(t*2.4-i*.6)*.8);F(px+1+i,top+1+wv,1,6,i===8?'#5e1414':'#8a1c18');P(px+1+i,top+1+wv,'#c9a25a')}}
+  // костёр: свет кольцами, поленья, языки пламени
+  const fx=Math.round(LW*.4),fy=Math.round(gy+(LH-gy)*.42);
+  g.globalCompositeOperation='lighter';[[34,.05],[22,.07],[13,.09]].forEach(([r,a])=>{const rr=r*fl,ry=Math.round(rr*.5);g.fillStyle=`rgba(255,130,40,${a})`;for(let y=-ry;y<=ry;y++){const w=rr*Math.sqrt(Math.max(0,1-(y/(rr*.5))**2));g.fillRect(Math.round(fx-w),fy+y,Math.round(w*2),1)}});g.globalCompositeOperation='source-over';
+  F(fx-6,fy,12,2,'#4a2a16');F(fx-5,fy-1,10,1,'#5e361c');
+  const fr=Math.floor(t*9)%3;[9,8,8,7,6,5,4,3,2,1].forEach((w,i)=>{const sx=(fr===1&&i>1?1:fr===2&&i>1?-1:0);F(Math.round(fx-w/2)+sx,fy-2-i,w,1,i<2?'#e2483f':i<5?'#ff9a3a':i<8?'#ffd36a':'#fff6d0')});
+  if(!RM&&Math.random()<dt*12)CSP.push({x:fx+(Math.random()-.5)*4,y:fy-6,vx:(Math.random()-.5)*4,vy:-9-Math.random()*7,l:1+Math.random()*1.4,a:0});
+  for(let i=CSP.length-1;i>=0;i--){const q=CSP[i];q.a+=dt;q.x+=q.vx*dt+Math.sin(t*3+i)*dt*3;q.y+=q.vy*dt;if(q.a>q.l||q.y<0){CSP.splice(i,1);continue}P(q.x,q.y,q.a/q.l<.5?'#ffd36a':'#e2683a')}
+  const o=c.getContext('2d');o.imageSmoothingEnabled=false;o.drawImage(ccv,0,0,LW*k,LH*k);
+  // герой — своим спрайтом (в надетом), справа от костра, в его свете
+  const hs=Math.round(LH*.36),hx=fx+5,hy=fy+3-hs*.92;o.drawImage(sprite('hero',0,hs*k/dp),Math.round(hx*k),Math.round(hy*k),hs*k,hs*k);
+  c._fire=[fx*k/dp,fy*k/dp];c._hero=[(hx+hs/2)*k/dp,hy*k/dp]} // где костёр и макушка героя (в CSS-пикселях): для табличек и тапов
 function drawCamp(ts){
   const c=$('#camp');if($('#home').hidden)return;
+  {const cc=$('#campc');if(cc)drawCampPx(cc,ts)}
   document.querySelectorAll('#homeBody canvas.nichecv').forEach(cv=>drawNiche(cv,ts));if(!c.offsetWidth)return;
   const w=c.clientWidth,hh=c.clientHeight,r=Math.min(3,devicePixelRatio||1);
   if(c.width!==Math.round(w*r)){c.width=Math.round(w*r);c.height=Math.round(hh*r)}
