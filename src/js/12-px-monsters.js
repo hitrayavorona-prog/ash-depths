@@ -368,7 +368,37 @@ function M_rsk(G,v){const g=G(50,50),s=v.s||0,lt=v.el===2?3:2;
 var RSK_BONE=[['#8a8070','#cfc6b0','#efe8d6'],['#6e6c66','#a8a49a','#cac6bc'],['#7a6034','#b8975a','#d8bc84'],['#4e5c66','#86969e','#aebcc2'],['#5a5852','#8c8a80','#b0aea4'],['#1e1c1a','#3a3632','#5a544c']];
 function RSK_PAL(v){const e=eyeOf(v),z=pxZ(v.t),a=pxA(v.t),b=pxAsh(RSK_BONE[z],a),mk=v.el>=0||v.lg||v.dp;
   return{b,k:'#1d1519',e:e[1],E:e[0],d:mk?(v.el===0&&!v.lg&&!v.dp?'#5a7090':e[0]):'#8a2a1e',o:['#ff6a1a','#ffb050','#ffe0a0'][Math.min(2,a-1)]||'#ff6a1a',s:['#4a4640','#7a746a','#a29a8c'],S:'#c8c0b0',f:'#6a5a46',w:['#3a2414','#5a3a22','#7a5432'],r:'#6a4a2a',W:'#e8dccb',c:['#3a2a20','#54402e','#6e563e'],R:'#c8261e',h:['#3a2a1a','#5a4228','#7a5a38'],n:['#9a9080','#e8e0cc','#fff8e8'],y:['#9a7224','#d9a83e','#f3d27a'],q:'#9ae8ff'}}
-const PXMON={gob:[M_gob,GOB_PAL],cut:[M_cut,CUT_PAL],rsk:[M_rsk,RSK_PAL],skel:[M_skel,SKEL_PAL],bat:[M_bat,BAT_PAL],spider:[M_spider,SPIDER_PAL],ghoul:[M_ghoul,GHOUL_PAL],shade:[M_shade,SHADE_PAL],dknight:[M_dknight,DKNIGHT_PAL],golem:[M_golem,GOLEM_PAL],horror:[M_horror,HORROR_PAL],mimic:[M_mimic,MIMIC_PAL],boss:[M_boss,BOSS_PAL]},pxMonC={},PXFUR={gob:1,cut:1,bat:1,spider:1,ghoul:1,shade:1,golem:1,horror:1};
+// звери Тихой долины: вид сбоку, морда влево. Обычные звери — без примет элиты и глубины
+function M_deer(G,v){const g=G(50,50),s=v.s||0,ant=s%3;
+  g.e(29,27,12,6,'f');g.e(22,29,5,5,'f');g.e(36,28,6,5,'f');            // туловище, грудь, круп
+  g.e(28,32,9,2,'b');                                                    // светлое брюхо
+  g.l(19,25,14,18,'f',5);g.e(10,15,4,3,'f');g.e(6,17,3,2,'f');           // шея, голова, морда
+  g.r(39,22,3,3,'b');g.p(42,22,'f');                                     // белый хвостик
+  g.poly([[14,12],[18,8],[17,13]],'f');g.p(16,11,'b');                     // ухо
+  g.p(9,14,'k');g.p(8,14,'n');g.p(3,17,'k');g.p(4,19,'k');               // глаз с бликом, нос, рот
+  // рога: у одних развесистые, у других короче
+  const A=(x0,y0,x1,y1)=>g.l(x0,y0+3,x1,y1+3,'a');
+  A(11,9,9,3);A(9,3,7,0);A(10,5,13,2);A(9,3,5,4);if(ant!==2){A(13,9,15,3);A(15,3,18,1);A(15,5,18,5)}if(ant===1){A(8,1,6,-1);A(14,2,15,0)}
+  // ноги: тонкие, колено и копытце
+  const leg=(x,dx)=>{g.l(x,32,x+dx,40,'f',2);g.l(x+dx,40,x+dx,46,'F',2);g.r(x+dx-1,46,3,1,'k')};
+  leg(19,-1);leg(23,0);leg(34,1);leg(38,2);
+  for(let i=0;i<3;i++)g.p(24+i*5+(s%2),25+(i%2),'b');                   // светлые крапины на спине
+  return g}
+function DEER_PAL(v){return{f:['#5c3a22','#94603a','#c08a56'],F:'#4a2e1a',b:['#b49a78','#e2cfae','#f6ead2'],a:'#e8dcc0',k:'#1d1519',n:'#f4ecdc'}}
+function M_boar(G,v){const g=G(50,50),s=v.s||0;
+  g.e(29,32,14,9,'f');g.e(21,30,7,8,'f');                                // тяжёлое туловище и холка
+  g.poly([[17,24],[7,32],[4,37],[6,40],[13,41],[20,39]],'f');            // голова клином
+  g.e(5,38,2,3,'p');g.p(4,37,'k');g.p(4,39,'k');                         // пятак с ноздрями
+  g.l(9,40,6,35,'w');g.p(6,34,'w');g.p(10,41,'w');                       // клык
+  g.poly([[16,25],[16,19],[20,24]],'f');g.p(17,22,'F');                  // ухо
+  g.p(12,30,'E');g.p(12,29,'k');g.p(13,30,'k');                          // глаз
+  for(let x=17;x<=38;x+=2){const h=x<28?4:3;g.l(x,24-(x<28?1:0),x+1,24-h-(x<28?1:0),'m')}  // щетина по хребту
+  g.l(43,29,46,27,'m');g.p(47,26,'m');                                   // хвостик
+  const leg=(x)=>{g.l(x,38,x,45,'f',3);g.r(x-1,46,3,1,'k')};
+  leg(16);leg(22);leg(34);leg(39);
+  return g}
+function BOAR_PAL(v){return{f:['#2e2420','#4e3e34','#6e5a4a'],F:'#2a1f1a',m:['#1a1412','#2c221e','#463a32'],p:['#7a4a42','#a8665c','#c88a7e'],w:'#f2ead8',E:'#d03a2a',k:'#140e0c'}}
+const PXMON={deer:[M_deer,DEER_PAL],boar:[M_boar,BOAR_PAL],gob:[M_gob,GOB_PAL],cut:[M_cut,CUT_PAL],rsk:[M_rsk,RSK_PAL],skel:[M_skel,SKEL_PAL],bat:[M_bat,BAT_PAL],spider:[M_spider,SPIDER_PAL],ghoul:[M_ghoul,GHOUL_PAL],shade:[M_shade,SHADE_PAL],dknight:[M_dknight,DKNIGHT_PAL],golem:[M_golem,GOLEM_PAL],horror:[M_horror,HORROR_PAL],mimic:[M_mimic,MIMIC_PAL],boss:[M_boss,BOSS_PAL]},pxMonC={},PXFUR={gob:1,cut:1,bat:1,spider:1,ghoul:1,shade:1,golem:1,horror:1};
 // облик конкретного монстра: ступень глубины (металл), косметика по зерну, элита (рога + цвет глаз), легенда (корона), пришелец (фиолетовые глаза)
 const pxTier=f=>f<=3?0:f<=6?1:f<=9?2:3;
 /* существа кланов (решение владельца 2026-12-15): облик по зонам — 6 ступеней по 5 этажей (1–5 … 26–30), после 30-го — пепельные круги:

@@ -14,7 +14,7 @@ function danger(m,full){
   return{k,d,lv,q};
 }
 // приметы во внешности: одинаковый язык для всех монстров
-function monSigns(m){const sk=skOf(m);if(!PXMON[sk])return'';const zt=pxZT(m.f||S.floor||1),t=m.sk?pxZ(zt):pxTier(m.f||S.floor||1),el=m.elite?AFX.findIndex(a=>a[0]===m.elite):-1,L=[];
+function monSigns(m){const sk=skOf(m);if(!PXMON[sk]||m.beast)return'';const zt=pxZT(m.f||S.floor||1),t=m.sk?pxZ(zt):pxTier(m.f||S.floor||1),el=m.elite?AFX.findIndex(a=>a[0]===m.elite):-1,L=[];
   L.push((m.id==='golem'?[Lx('бурый камень — мелкие этажи'),Lx('базальт — средняя глубина'),Lx('пепельный камень — большая глубина'),Lx('обсидиан с углями — самые глубины')]:sk==='rsk'?[Lx('светлые кости — этажи 1–5'),Lx('серые кости — этажи 6–10'),Lx('охристые кости — этажи 11–15'),Lx('сизые кости — этажи 16–20'),Lx('пепельные кости — этажи 21–25'),Lx('чёрные кости — этажи 26–30')]:(sk==='gob'||sk==='cut')?[Lx('болотная кожа — этажи 1–5'),Lx('серо-зелёная кожа — этажи 6–10'),Lx('охристая кожа — этажи 11–15'),Lx('сизая кожа — этажи 16–20'),Lx('пепельная кожа — этажи 21–25'),Lx('чёрная кожа — этажи 26–30')]:PXFUR[sk]?[Lx('бурый окрас — мелкие этажи'),Lx('тёмный окрас — средняя глубина'),Lx('пепельный окрас — большая глубина'),Lx('чёрный окрас с угольками — самые глубины')]:[Lx('ржавое снаряжение — мелкие этажи'),Lx('железное снаряжение — средняя глубина'),Lx('стальное снаряжение — большая глубина'),Lx('воронёное снаряжение — самые глубины')])[t]);
   if(m.sk&&pxA(zt))L.push(Lt`тлеющие трещины — пепельный круг ${pxA(zt)}`);
   const hrt=m.id==='golem',sg={golem:[Lx('белое сердце — броня'),Lx('красное сердце — бешенство'),Lx('зелёное сердце — живучесть'),Lx('голубое сердце — стремительность'),Lx('фиолетовое сердце — пришелец из глубин')],
@@ -59,11 +59,12 @@ const senseRow=m=>m.boss?'':'<dt>'+Lx('Чутьё')+'</dt><dd>'+senseTxt(m)+'</d
 function notice(n){const o=S.obj[n];if(!o||o.k!=='mon'||o.m.spotted)return'';if(o.m.dummy)return'';if(heroHidden()&&!o.m.boss)return''; // герой скрыт в тени («Скрыться») // манекен тренировки: стоит на месте и никого не замечает
   o.m.spotted=1;o.m.sus=0;
   if(o.m.coward===undefined)o.m.coward=Math.random()<info(o.m).coward;
+  if(o.m.id==='deer'){deerFlee(n);return Lx('Олень заметил тебя и бросился прочь.')}
   if(o.m.boss)return Lt`${o.m.name} охраняет лестницу вниз. Вокруг — круг пепла: войдёшь в него — бой до конца.`;
   if(o.m.coward)return Lt`«${o.m.name}» заметил тебя, но держится в стороне.`;
   if(!isChasing(n))CH().push({n,t:0});FX.push({k:'alert',n,t0:performance.now()},{k:'edge',t0:performance.now()});return Lt`«${o.m.name}» заметил тебя и бросается в атаку!`}
 // каждый кадр: враг в радиусе чуткости и в прямой видимости — над ним «?»; герой не ушёл за PACE().sus — враг заметил его
-function susTick(now){if(S.surf||!S.t||heroHidden())return;if(S.hx===undefined){S.hx=S.px+.5;S.hy=S.py+.5}const msgs=[];
+function susTick(now){if(S.vale)valeTick();if(S.surf||!S.t||heroHidden())return;if(S.hx===undefined){S.hx=S.px+.5;S.hy=S.py+.5}const msgs=[];
   for(let n=0;n<W*H;n++){const o=S.obj[n];if(!o||o.k!=='mon')continue;const m=o.m;if(m.spotted||m.boss||m.dummy||isChasing(n)){m.sus=0;continue}
     const x=n%W,y=(n/W)|0,d=Math.hypot(x+.5-S.hx,y+.5-S.hy);
     if(d>senseR(m)||!los(S.px,S.py,x,y)){m.sus=0;continue}

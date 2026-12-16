@@ -108,23 +108,30 @@ function after(){S.fr=(S.fr||0)+1;if(H_().hp<=0)return die();fui();hud();save()}
 function heroAttack(n){const o=S.obj[n];if(!o||o.k!=='mon')return;if(MF())return mfTap(n);const t0=performance.now();FX.push({k:'hl',n,t0},{k:'imp',n,t0:t0+300},{k:'flash',t0:t0+300});lock=1;stopMove();try{navigator.vibrate&&navigator.vibrate(25)}catch(e){}
   setTimeout(()=>{lock=0;if(S.obj[n]===o)fight(n)},620)}
 let DEATHQ=[];
-const DKIND=id=>({skel:'bones',dknight:'bones',spider:'squash',bat:'fall',gob:'fall',cut:'fall',rsk:'bones',golem:'crumble',mimic:'crumble'})[id]||'ash';
+const DKIND=id=>({deer:'fall',boar:'fall',skel:'bones',dknight:'bones',spider:'squash',bat:'fall',gob:'fall',cut:'fall',rsk:'bones',golem:'crumble',mimic:'crumble'})[id]||'ash';
 function closeFight(){$('#fight').hidden=true;document.body.classList.remove('infight');F=null;flushPend();const t0=performance.now();DEATHQ.forEach(d=>FX.push(deathFx(d,t0)));DEATHQ=[]}
 function deathFx(d,t0){const r=(a,b)=>a+Math.random()*(b-a),k=DKIND(d.id),f={k:'death',n:d.n,id:d.id,v:d.v||0,kind:k,t0,deep:d.deep,boss:d.boss};
   f.pc=Array.from({length:k==='crumble'?9:4},(_,i)=>({vx:r(-1.4,1.4),vy:r(-2.2,-.8),vr:r(-6,6),dl:i*.05,gx:r(-.35,.35)}));
   f.pt=Array.from({length:k==='ash'?26:12},()=>({x:r(.25,.75),y:r(.3,.85),vx:r(-.25,.25),vy:r(-.9,-.3),l:r(.6,1.3)}));return f}
+// добыча охоты в долине (решение автора: без новых вещей): кабаний жир — фляга масла, рога и клыки кузнец берёт как окалину, редко — мясо на паёк
+const BEAST_DROP={deer:{oil:0,scale:.6,food:.08},boar:{oil:.7,scale:.5,food:.12}};
+function beastDrop(m){const b=S.bag,p=BEAST_DROP[m.id]||{},t=[];
+  if(Math.random()<p.oil){b.oil=(b.oil||0)+1;t.push(Lx('жир — фляга масла'));floatTxt(Lx('+1 масло'),'#e8c06a')}
+  if(Math.random()<p.scale){if(!b.mat)b.mat={};b.mat.scale=(b.mat.scale||0)+1;t.push(m.id==='deer'?Lx('рога — кузнецу как окалина'):Lx('клыки — кузнецу как окалина'));floatTxt('+1 '+MATN.scale[0].toLowerCase(),MATN.scale[1])}
+  if(Math.random()<p.food){b.food++;t.push(Lx('мясо — паёк'));floatTxt(Lx('+1 паёк'),'#e3b98a')}
+  return t.length?' '+Lx('Охота: ')+t.join(', ')+'.':' '+Lx('Добычи с него нет.')}
 let upPending=false;
 function win(){
   const h=H_(),m=F.m,triv=!m.boss&&danger(m,true).q>=TRIV;if(triv){m.xp=Math.max(1,Math.round(m.xp*.2));m.gold=Math.max(1,Math.round(m.gold*.3))}m.gold=gm(m.gold);h.xp+=m.xp;S.bag.gold+=m.gold;h.kills++;if(S.rs){S.rs.k++;S.rs.xp+=m.xp}
   let mup='';{const X=h.mx||(h.mx={}),g=mxGainOf(m,triv),gain=k=>{const l0=mLvl(k);X[k]=(X[k]||0)+g*mxCatch(k);const l1=mLvl(k);if(l1>l0)mup+=mxUpTxt(k,l0,l1)};const wk=wKind();if(g){if(wk)gain(wk);if(hasShield())gain('shield')}if(mup&&MF())setTimeout(()=>say(mup.trim()),0)}
   DEATHQ.push({n:F.n,id:skOf(m),v:monV(m),deep:m.deep,boss:m.boss});S.obj[F.n]=null;
   const q=F.queue.filter(n=>S.obj[n]&&S.obj[n].k==='mon');
-  oqKill(m,triv);let drop='',chestDrop=false;if(m.boss){S.sealed=false;const o=S.home,gf=S.floor+1,bk=S.dun||S.biome;o.bg=o.bg||{};const GL=o.bg[bk]=o.bg[bk]||[],first=!GL.includes(gf);if(first){GL.push(gf);drop+=Lt` Открыты врата: у входа в это подземелье теперь можно сразу спуститься на ${gf}-й этаж!`;if(gf===PF_MAX+2)drop+=Lx(' Дальше пройденные этажи не сохраняются: глубже начать можно только с врат — они за каждым Стражем, раз в 5 этажей.')}drop=Lx(' Печать с лестницы снята!')+drop+Lx(' Трофей: ')+dropG(first?(S.floor>=10&&Math.random()<.15?3:2):(Math.random()<BOSS_REP_EPIC?2:1),F.n)}else if(m.elite&&Math.random()<ELITE_DROP)drop=Lx(' Трофей: ')+dropG(rollRar(S.floor,2,.35),F.n);if(m.deep)drop+=Lx(' Трофей пришельца из глубин: ')+dropG(Math.random()<.12?2:1,F.n);
+  if(!m.beast)oqKill(m,triv);let drop='',chestDrop=false;if(m.beast)drop+=beastDrop(m);if(m.boss){S.sealed=false;const o=S.home,gf=S.floor+1,bk=S.dun||S.biome;o.bg=o.bg||{};const GL=o.bg[bk]=o.bg[bk]||[],first=!GL.includes(gf);if(first){GL.push(gf);drop+=Lt` Открыты врата: у входа в это подземелье теперь можно сразу спуститься на ${gf}-й этаж!`;if(gf===PF_MAX+2)drop+=Lx(' Дальше пройденные этажи не сохраняются: глубже начать можно только с врат — они за каждым Стражем, раз в 5 этажей.')}drop=Lx(' Печать с лестницы снята!')+drop+Lx(' Трофей: ')+dropG(first?(S.floor>=10&&Math.random()<.15?3:2):(Math.random()<BOSS_REP_EPIC?2:1),F.n)}else if(m.elite&&Math.random()<ELITE_DROP)drop=Lx(' Трофей: ')+dropG(rollRar(S.floor,2,.35),F.n);if(m.deep)drop+=Lx(' Трофей пришельца из глубин: ')+dropG(Math.random()<.12?2:1,F.n);
   if(m.legend)drop+=Lx(' Трофей легенды: ')+dropG(Math.random()<.25?3:2,F.n);
   {const K=S.home.kc||(S.home.kc={});K[m.id]=(K[m.id]||0)+1}
   if(m.boss||m.legend){(S.bag.heads=S.bag.heads||[]).push({id:skOf(m),lg:m.legend||0,f:S.floor,bio:S.dun||S.biome,r:F.r,hp:Math.min(100,Math.max(1,Math.round(h.hp/maxHp()*100))),ts:Date.now()});drop+=Lx(' Голова врага теперь в рюкзаке. Донеси её до убежища — и она займёт место в Зале трофеев.')}
-  if(triv)drop+=Lx(' Враг слишком слаб для тебя: награда мала. Спускайся глубже.');
-  if(!m.boss&&!triv){const r=Math.random(),hor=m.id==='horror';
+  if(triv&&!m.beast)drop+=Lx(' Враг слишком слаб для тебя: награда мала. Спускайся глубже.');
+  if(!m.boss&&!triv&&!m.beast){const r=Math.random(),hor=m.id==='horror';
     if(Math.random()<(m.elite?.35:.06)){chestDrop=true;drop+=Lx(' Враг охранял запертый сундук!')}
     if(hor?Math.random()<.5:r<.1){S.torch=Math.min(100,S.torch+25);drop+=hor?Lx(' Тварь оставила сгусток масла: факел +25.'):Lx(' У врага была фляга масла: факел +25.')}
     else if(r<.14){PEND.push({n:F.n,L:{t:Math.random()<.8?'potion':Math.random()<.5?'ps':'pm'}});drop+=Lx(' На землю упало зелье.')}

@@ -361,12 +361,14 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     await p.evaluate(()=>{const S=__ash.S(),o=S.home;o.food=3;o.potions=4;o.gold=100;o.arrows=50;roadEnter('war');document.getElementById('dlg').hidden=true;S.px=6;S.py=4;S.hx=6.5;S.hy=4.5});
     await p.keyboard.down('ArrowUp');for(let i=0;i<30;i++){await p.waitForTimeout(120);if(await p.evaluate(()=>!!__ash.S().vale))break}await p.keyboard.up('ArrowUp');
     const r0=await p.evaluate(()=>{const S=__ash.S(),o=S.home,h=S.hero,[W,H]=__ash.WH();const ex=S.obj.findIndex(x=>x&&x.k==='vexit');
-      let reach=false;{const q=[S.py*W+S.px],seen=new Set(q);while(q.length){const n=q.shift();for(const d of[1,-1,W,-W]){const m=n+d;if(m===ex)reach=true;if(m<0||m>=W*H||seen.has(m)||S.t[m]||S.obj[m])continue;seen.add(m);q.push(m)}}}
-      return{mode:S.mode,vale:S.vale,W,H,food:o.food,raids:o.raids,pot:[h.potions,o.potions],arw:[S.arrows,o.arrows],floor:document.getElementById('floor').textContent,mon:S.obj.some(x=>x&&x.k==='mon'),seen:S.seen.every(v=>v===2),reach}});
+      let reach=false;{const q=[S.py*W+S.px],seen=new Set(q);while(q.length){const n=q.shift();for(const d of[1,-1,W,-W]){const m=n+d;if(m===ex)reach=true;if(m<0||m>=W*H||seen.has(m)||S.t[m]||(S.obj[m]&&S.obj[m].k!=='mon'))continue;seen.add(m);q.push(m)}}}
+      const B=S.obj.filter(x=>x&&x.k==='mon'),nb=id=>B.filter(x=>x.m.id===id&&x.m.beast).length;
+      return{beasts:[nb('deer'),nb('boar'),B.length],mode:S.mode,vale:S.vale,W,H,food:o.food,raids:o.raids,pot:[h.potions,o.potions],arw:[S.arrows,o.arrows],floor:document.getElementById('floor').textContent,seen:S.seen.every(v=>v===2),reach}});
     ok(r0.mode==='raid'&&r0.vale===1&&r0.W===40&&r0.H===50&&r0.floor==='Тихая долина','долина: вверх с развилки сквозь туман — Тихая долина 40×50',JSON.stringify(r0));
     ok(r0.food===3&&r0.raids===0,'долина: пайки не тратятся, вылазка не считается',JSON.stringify(r0));
     ok(r0.pot[0]===3&&r0.pot[1]===1&&r0.arw[0]===50&&r0.arw[1]===0,'долина: зелья и стрелы взяты с собой, как при спуске',JSON.stringify(r0));
-    ok(r0.seen&&r0.reach&&!r0.mon,'долина: днём видна вся, выход достижим',JSON.stringify(r0));
+    ok(r0.seen&&r0.reach,'долина: днём видна вся, выход достижим',JSON.stringify(r0));
+    ok(r0.beasts[0]>=4&&r0.beasts[0]<=6&&r0.beasts[1]>=2&&r0.beasts[1]<=3&&r0.beasts[2]===r0.beasts[0]+r0.beasts[1],'долина: 4–6 оленей и 2–3 кабана, других тварей нет',JSON.stringify(r0));
     await p.evaluate(()=>save());await p.reload();await p.waitForTimeout(500);
     const r1=await p.evaluate(()=>{const S=__ash.S(),[W,H]=__ash.WH();return{vale:S.vale,mode:S.mode,W,H}});
     ok(r1.vale===1&&r1.mode==='raid'&&r1.W===40&&r1.H===50,'долина: после перезагрузки герой там же',JSON.stringify(r1));
@@ -377,6 +379,31 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     ok(r2.mode==='road'&&!r2.vale&&!r2.bag&&r2.at.join()==='6,4','долина: выход внизу — к развилке дороги',JSON.stringify(r2));
     ok(r2.gold===130&&r2.scale===m0+2&&r2.pot[1]===4&&r2.arw===50&&r2.food===3&&r2.raids===0,'долина: найденное и неистраченное — в лагерь',JSON.stringify(r2));
     await done(p,'долина')}
+
+  // 24w. Охота в долине: олень убегает, кабан бросается сам; добыча — масло, окалина, редко паёк; без золота и заказов; масло — в лагерь
+  {const p=await fresh();
+    const r=await p.evaluate(()=>{window.__noAuto=1;const S=__ash.S(),o=S.home;o.best=8;valeEnter();document.getElementById('dlg').hidden=true;const[W,H]=__ash.WH();
+      const near=id=>{for(let i=0;i<W*H;i++){const q=S.obj[i];if(!q||q.k!=='mon'||q.m.id!==id)continue;const x=i%W,y=(i/W)|0;for(const[dx,dy]of[[3,0],[-3,0],[0,3],[0,-3],[2,2],[-2,2],[2,-2],[-2,-2]]){const X=x+dx,Y=y+dy,c=Y*W+X;if(X<1||Y<1||X>=W-1||Y>=H-1||S.t[c]||S.obj[c]||!los(X,Y,x,y))continue;S.px=X;S.py=Y;S.hx=X+.5;S.hy=Y+.5;return{i,m:q.m,d:Math.hypot(dx,dy)}}}return null};
+      const a=near('deer');valeTick();const flee=a&&(S.ret||[]).some(c=>c.n===a.i)&&a.m.hn!==a.i;const far=a?Math.hypot(a.m.hn%W+.5-S.hx,((a.m.hn/W)|0)+.5-S.hy):0;
+      const chase0=(S.chasers||[]).some(c=>c.n===a.i);
+      const b=near('boar');valeTick();const chase=b&&(S.chasers||[]).some(c=>c.n===b.i);
+      return{a:!!a,flee,far,d0:a&&a.d,chase0,b:!!b,chase,f:b&&b.m.f}});
+    ok(r.a&&r.flee&&r.far>r.d0&&!r.chase0,'охота: олень заметил героя — бежит прочь, не нападает',JSON.stringify(r));
+    ok(r.b&&r.chase,'охота: кабан замечает героя и бросается сам',JSON.stringify(r));
+    ok(r.f===4,'охота: сила зверей — по половине рекорда',JSON.stringify(r));
+    await p.waitForTimeout(400);
+    const k=await p.evaluate(()=>{const S=__ash.S(),[W,H]=__ash.WH(),o=S.home;o.orders=[{k:'kill',id:'boar',need:1,rw:{g:10}}];const i=S.obj.findIndex(x=>x&&x.k==='mon'&&x.m.id==='boar');const g0=S.bag.gold;
+      const rnd=Math.random;Math.random=()=>0;try{mfWin(i)}finally{Math.random=rnd}document.getElementById('dlg').hidden=true;
+      return{gone:!S.obj[i],gold:S.bag.gold-g0,oil:S.bag.oil||0,scale:(S.bag.mat||{}).scale||0,food:S.bag.food,kill:(S.oq.kill||{}).boar||0,msg:document.getElementById('msg').textContent}});
+    ok(k.gone&&k.gold===0&&k.oil===1&&k.scale===1&&k.food===1&&k.kill===0,'охота: кабан — масло, окалина, паёк; без золота и не в счёт заказов',JSON.stringify(k));
+    ok(/Охота: жир — фляга масла, клыки — кузнецу как окалина, мясо — паёк/.test(k.msg),'охота: что добыто — одной строкой',JSON.stringify(k));
+    const st=await p.evaluate(()=>{const S=__ash.S(),r={};for(const id of['deer','boar']){S.bag={gold:0,food:0,items:[]};for(let i=0;i<4000;i++)beastDrop({id});r[id]=[(S.bag.oil||0)/4000,((S.bag.mat||{}).scale||0)/4000,S.bag.food/4000]}return r});
+    ok(st.deer[0]===0&&Math.abs(st.deer[1]-.6)<.04&&Math.abs(st.deer[2]-.08)<.02&&Math.abs(st.boar[0]-.7)<.04&&Math.abs(st.boar[1]-.5)<.04&&Math.abs(st.boar[2]-.12)<.02,'охота: доли добычи как задумано',JSON.stringify(st));
+    const l=await p.evaluate(()=>{const S=__ash.S(),o=S.home;S.bag={gold:0,food:0,items:[],oil:2};const o0=o.oil||0;valeLeave();return{oil:(o.oil||0)-o0,mode:S.mode}});
+    ok(l.oil===2&&l.mode==='road','охота: масло из долины — в лагерь',JSON.stringify(l));
+    const dn=await p.evaluate(()=>{const S=__ash.S();startRaid();S.dun='crypt';let n=0;for(let f=1;f<=12;f++){enterFloor(f);n+=S.obj.filter(x=>x&&x.k==='mon'&&(x.m.id==='deer'||x.m.id==='boar')).length}['load','dlg'].forEach(i=>document.getElementById(i).hidden=true);return n});
+    ok(dn===0,'охота: в подземельях зверей нет',String(dn));
+    await done(p,'охота')}
 
   // 25. Подсказки погони: у преследователя запоминается полный запас сил, на последней трети он «выдыхается»
   {const p=await fresh();const r=await p.evaluate(()=>{const S=__ash.S();startRaid();S.dun='crypt';let c;for(let a=0;a<6&&!c;a++){enterFloor(3);['load','dlg'].forEach(i=>document.getElementById(i).hidden=true);

@@ -17,7 +17,10 @@ const MON=[
   {id:'golem',name:Lx('Пепельный голем'),hp:105,min:10,max:16,def:5,xp:45,gold:[20,35],from:7,speed:0.5,persist:0.97,coward:0},
   {id:'horror',name:Lx('Тварь из тьмы'),hp:38,min:8,max:13,def:1,xp:22,gold:[4,10],from:999,speed:1.25,persist:0.98,coward:0},
   {id:'mimic',name:Lx('Мимик'),hp:44,min:6,max:11,def:2,xp:24,gold:[15,30],from:999,speed:0,persist:1,coward:0},
-  {id:'boss',name:Lx('Страж глубин'),hp:150,min:11,max:17,def:4,xp:90,gold:[50,80],from:999,speed:0.8,persist:1,coward:0}
+  {id:'boss',name:Lx('Страж глубин'),hp:150,min:11,max:17,def:4,xp:90,gold:[50,80],from:999,speed:0.8,persist:1,coward:0},
+  // звери Тихой долины (только там): золота нет, добыча — своя (beastDrop)
+  {id:'deer',name:Lx('Олень'),hp:24,min:2,max:4,def:0,xp:6,gold:[0,0],from:999,speed:2.4,persist:0.5,coward:1},
+  {id:'boar',name:Lx('Кабан'),hp:40,min:4,max:7,def:2,xp:10,gold:[0,0],from:999,speed:1.1,persist:0.85,coward:0}
 ];
 const AFX=[[Lx('броня'),Lx('броня +12'),m=>{m.def+=3}],[Lx('бешенство'),Lx('удар сильнее на 40%'),m=>{m.min=Math.round(m.min*1.4);m.mx=Math.round(m.mx*1.4)}],[Lx('живучесть'),Lx('здоровья на 80% больше'),m=>{m.hp=m.max=Math.round(m.max*1.8)}],[Lx('стремительность'),Lx('быстрее обычного'),m=>{m.spd=.5}]];
 // примета элиты врага: 0 броня, 1 бешенство, 2 живучесть, 3 стремительность, -1 нет

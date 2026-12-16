@@ -70,7 +70,22 @@ function genVale(){setDims(VW,VH);const t=new Array(W*H).fill(0),dec=new Array(W
   const d=bfs(t,I(sx,sy));for(let i=0;i<W*H;i++)if(!t[i]&&d[i]<0&&!obj[i])t[i]=1;
   for(let i=0;i<W*H;i++)if(!t[i]&&!obj[i]&&Math.random()<.18)dec[i]=R(1,3);
   for(let y=ey-3;y<=ey;y++)dec[I(ex,y)]=VALE_DEC; // тропа от выхода
+  {const d2=bfs(t,I(sx,sy)),free=[];for(let i=0;i<W*H;i++)if(!t[i]&&!obj[i]&&d2[i]>=10)free.push(i);valeBeasts(obj,free)}
   return{t,dec,fog:2,sealed:false,mood:0,deepN:0,seen:new Array(W*H).fill(2),obj,px:sx,py:sy,hx:sx+.5,hy:sy+.5,ex:-1,ey:-1,ox:-1,oy:-1,floor:0,surf:1,vale:1,biome:'meadow',dun:null,chasers:[],ret:[]}}
+// звери долины (v1): олень убегает, кабан сам бросается. Сила — по половине рекорда глубины; каждый заход — новые звери
+const BEAST_N={deer:[4,6],boar:[2,3]};
+function valeBeasts(obj,free){const f=Math.max(1,Math.round((S.home.best||1)*.5));
+  for(const id in BEAST_N){const b=MON.find(x=>x.id===id),n=R(...BEAST_N[id]);for(let i=0;i<n&&free.length;i++){const q=free.splice(R(0,free.length-1),1)[0],m=mkMon(b,f);m.name=b.name;delete m.sk;m.beast=1;m.coward=id==='deer';m.hn=q;obj[q]={k:'mon',m}}}}
+// олень бежит к клетке подальше от героя (до 7 шагов); загнан в угол — стоит и отбивается
+function deerFlee(n){const o=S.obj[n];if(!o||o.k!=='mon')return false;mfHero();const P=S.py*W+S.px,d=bfs(S.t.map((v,i)=>v||i===P||(i!==n&&S.obj[i]&&!chPass(S.obj[i]))?1:0),n),[x0,y0]=monPos(n),d0=Math.hypot(x0-S.hx,y0-S.hy);
+  let best=-1,bv=d0+1.5;for(let i=0;i<W*H;i++){if(d[i]<1||d[i]>7)continue;const v=Math.hypot(i%W+.5-S.hx,((i/W)|0)+.5-S.hy);if(v>bv){bv=v;best=i}}
+  if(best<0)return false;o.m.hn=best;const r=retAt(n);if(r){r.d=null;r.w=0}else RT().push({n,w:0});return true}
+// в долине нет «чуткости» подземелий: звери замечают героя сами, когда он в 4 клетках и на виду
+function valeTick(){if(busy()||F)return;mfHero();
+  for(let n=0;n<W*H;n++){const o=S.obj[n];if(!o||o.k!=='mon'||!o.m.beast||isChasing(n))continue;const[x,y]=monPos(n),d=Math.hypot(x-S.hx,y-S.hy);
+    if(d>4.2||!los(S.px,S.py,n%W,(n/W)|0))continue;
+    if(!o.m.spotted){const t=notice(n);if(t)say(t);continue}
+    if(o.m.id==='deer'&&d<3.2){const r=retAt(n);if(!r||o.m.hn===n||Math.hypot(o.m.hn%W+.5-S.hx,((o.m.hn/W)|0)+.5-S.hy)<3.5)deerFlee(n)}}}
 function valeEnter(){const h=H_(),o=S.home;stopMove();MAPK.forEach(k=>delete S[k]);
   h.potions=Math.min(potMax(),o.potions);o.potions-=h.potions;h.ps=Math.min(2,o.ps||0);o.ps=(o.ps||0)-h.ps;h.pm=Math.min(2,o.pm||0);o.pm=(o.pm||0)-h.pm;
   S.picks=0;S.arrows=Math.min(QUIVER,o.arrows||0);o.arrows=(o.arrows||0)-S.arrows;h.chg=maxChg();delete h.mana;
