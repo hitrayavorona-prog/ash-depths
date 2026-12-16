@@ -796,7 +796,7 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
   // 30z. Тренировочная комната в админке: комната с манекенами, оружие одной кнопкой, все приёмы, без перезарядки, манекены не ранят
   {const p=await fresh({mf:1});for(let i=0;i<5;i++)await p.click('header .plogo');
     const r=await p.evaluate(async()=>{const A=__ash,S=A.S(),out={},[W,H]=A.WH();const Q=s=>document.querySelector('#adm '+s),cl=(a,k)=>Q('[data-a='+a+']'+(k?'[data-k='+k+']':'')).click(),zz=t=>new Promise(f=>setTimeout(f,t));
-      cl('gym');await zz(400);const h=S.hero;out.room=[S.mode,!S.surf,S.obj.filter(x=>x&&x.k==='mon'&&x.m.dummy).length,A.mLvl('bow'),S.torch];
+      cl('gym');await zz(400);const h=S.hero;out.room=[S.mode,!S.surf,S.obj.filter(x=>x&&x.k==='mon'&&x.m.dummy).length,A.mLvl('bow'),S.torch];out.chests=S.obj.map((x,i)=>x&&x.k==='lchest'&&Math.abs(i%A.W()-S.px)<=6&&Math.abs(((i/A.W())|0)-S.py)<=4?x.tier:-1).filter(t=>t>=0).sort().join(',')+'|'+S.picks;
       admOpen();out.L={};for(const k of ['w0','w0t','w1','w2','w3','w4','w5']){cl('arm',k);out.L[k]=[A.wKind(),A.techList().length,!!h.weapon.th]}
       cl('arm','s');out.sh=[A.wKind(),A.hasShield()];
       out.dmg=JSON.stringify(dmgHero(S.obj.find(x=>x&&x.k==='mon'&&x.m.dummy).m));
@@ -807,6 +807,7 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       out.still=[pos0===pos1,!A.CH().length,h.hp===hp0,S.obj.every(x=>!x||!x.m||!x.m.dummy||!x.m.wu)];
       cl('nocd');out.nocdOff=!admNoCdOn;return out});
     ok(r.room[0]==='raid'&&r.room[1]&&r.room[2]>=3&&r.room[3]===30&&r.room[4]===100,'тренировка: из дома — сразу комната с манекенами, владение 30, факел полный',JSON.stringify(r));
+    ok(/^0,2\|([5-9]|\d\d)$/.test(r.chests),'тренировка: в углах комнаты два запертых сундука (простой и мастерский), отмычек не меньше 5',r.chests);
     ok(r.L.w0[0]==='sword'&&r.L.w0t[2]&&r.L.w1[0]==='axe'&&r.L.w2[0]==='mace'&&r.L.w3[0]==='bow'&&r.L.w4[0]==='staff'&&r.L.w5[0]==='dagger'&&r.L.w3[1]>=3&&r.L.w4[1]>=3,'тренировка: оружие одной кнопкой, приёмы открыты',JSON.stringify(r));
     ok(r.sh[1],'тренировка: «+ Щит» надевает щит',JSON.stringify(r));
     ok(r.dmg==='{"dodge":1}','тренировка: манекен не ранит',r.dmg);

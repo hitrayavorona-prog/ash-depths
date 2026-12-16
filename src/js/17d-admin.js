@@ -27,7 +27,10 @@ function admDummies(){const id=(admEl.querySelector('#aMon')||{}).value||'skel',
 // открытая комната вокруг героя: без стен, предметов и ловушек
 function admGymRoom(){const h=H_();h.mx={};MAST.forEach(([k])=>h.mx[k]=mxTot(30));
   for(let y=Math.max(1,S.py-4);y<=Math.min(H-2,S.py+4);y++)for(let x=Math.max(1,S.px-6);x<=Math.min(W-2,S.px+6);x++){const q=y*W+x;S.t[q]=0;if(S.obj[q]&&S.obj[q].k!=='mon')S.obj[q]=null;S.seen[q]=2}
-  S.torch=100;h.hp=maxHp();if(!h.weapon)admArm('w0');admDummies();save();hud();mfBtn()}
+  S.torch=100;h.hp=maxHp();if(!h.weapon)admArm('w0');admDummies();admChests();save();hud();mfBtn()}
+// тренировка: два запертых сундука в углах комнаты (простой и мастерский замок) и отмычки — проверить отмычку, кубик «силой», щепки. Заново — снова «Тренировочная комната»
+function admChests(){let c=0;for(const[dx,dy]of[[-4,-3],[-4,3],[4,-3],[4,3],[-3,-3],[-3,3],[-5,-3],[5,3]]){if(c>=2)break;const X=S.px+dx,Y=S.py+dy,q=Y*W+X;if(X<1||Y<1||X>=W-1||Y>=H-1||S.t[q]||S.obj[q])continue;S.obj[q]={k:'lchest',tier:c?2:0};S.seen[q]=2;c++}
+  S.picks=Math.max(S.picks||0,5)}
 // Страж и круг пепла (тест арены и рывка): перенос к кругу или в круг, сброс круга.
 // Этаж — из поля «этаж», округлённый вверх до кратного 5 (там стоит Страж). Если Страж уже жив на этом этаже — без перехода.
 function admGo(d,f){if(!inRaid()){$('#dlg').hidden=true;startRaid()}
@@ -112,7 +115,7 @@ admEl.addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if
   if(a==='bossReset'){admArReset();save();admEl.hidden=true;return say(Lx('Круг открыт, Страж на посту и здоров.'))}
   if(a==='hp10'){h.hp=Math.max(1,Math.round(maxHp()*.1));return done(Lx('У героя 10% здоровья.'))}
   if(a==='boss10'){const b=arBoss();if(b)b.o.m.hp=Math.max(1,Math.round(b.o.m.max*.1));return done(Lx('У Стража 10% здоровья.'))}
-  if(a==='gym'){admEl.hidden=true;const go=()=>{if(!inRaid()||S.surf)return;['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);admGymRoom();admMsg('');say(Lx('Тренировочная комната: манекены стоят и не бьют. Оружие и манекены — в админ-панели.'))};
+  if(a==='gym'){admEl.hidden=true;const go=()=>{if(!inRaid()||S.surf)return;['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);admGymRoom();admMsg('');say(Lx('Тренировочная комната: манекены стоят и не бьют, в углах — два запертых сундука (простой и мастерский замок), отмычек 5. Оружие и манекены — в админ-панели; сундуки заново — снова «Тренировочная комната».'))};
     if(!inRaid()){$('#dlg').hidden=true;quickDun();return setTimeout(go,60)}
     if(S.surf){const n=S.obj.findIndex(q=>q&&q.k==='den');if(n<0)return;S.obj[n].sealed=0;enterDen(n,1);return setTimeout(go,60)}return go()}
   if(a==='arm'){admArm(b.dataset.k);return done(Lx('Оружие в руках: ')+(H_().weapon?H_().weapon.name:''))}
