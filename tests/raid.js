@@ -143,6 +143,22 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     startRaid();await zz(3900);out.msg=/Снаряжение надломлено: 1/.test(document.getElementById('msg').textContent);return out});
     ok(r.card.every(Boolean)&&r.prep&&r.msg,'надлом виден: карточка (+14, зачёркнуто 20), строка на сборах с кнопкой в кузницу, сообщение в начале вылазки',JSON.stringify(r));await done(p,'надлом виден')}
 
+  // 2b. Паёк в долг у Ордена: нет еды и денег — кнопка «в долг»; долг = цена × 1,25; удерживается при выносе добычи; на итогах и в убежище — строки
+  {const p=await fresh();const r=await p.evaluate(async()=>{const A=__ash,S=A.S(),o=S.home,out={};const zz=t=>new Promise(f=>setTimeout(f,t));const btns=()=>[...document.querySelectorAll('#dK button')].map(b=>b.textContent);
+      const sum=async re=>{for(let i=0;i<40&&!re.test(document.getElementById('dB').textContent);i++){const L=document.getElementById('load');if(L&&!L.hidden)document.getElementById('lgo').click();await zz(150)}return document.getElementById('dB').textContent};
+      o.food=0;o.gold=5;depart();out.b=btns();out.txt=document.getElementById('dB').textContent;[...document.querySelectorAll('#dK button')].find(b=>/в долг/.test(b.textContent)).click();await zz(50);
+      out.mode=S.mode;out.hng=S.rs.hng||0;out.debt=o.debt;out.food=o.food;
+      S.bag.gold=4;extract();out.s1=await sum(/Орден удержал/);out.d1=o.debt;out.g1=o.gold;document.getElementById('dlg').hidden=true;
+      tab='hub';renderHome();out.hub=document.getElementById('home').textContent;
+      o.food=1;depart();S.bag.gold=100;extract();out.s2=await sum(/Свободен/);out.d2=o.debt;out.g2=o.gold;document.getElementById('dlg').hidden=true;
+      tab='hub';renderHome();out.hub2=/Должник/.test(document.getElementById('home').textContent);return out});
+    ok(r.b.some(b=>/в долг/.test(b))&&!r.b.some(b=>/Купить/.test(b))&&/Вернёшь 15 золота/.test(r.txt),'долг: без денег — кнопка «в долг», вернёшь 15',JSON.stringify(r.b));
+    ok(r.mode==='raid'&&r.hng===0&&r.debt===15&&r.food===0,'долг: паёк взят, вылазка сытая, долг 15',JSON.stringify(r));
+    ok(r.d1===6&&r.g1===0,'долг: удержано всё, что было (9 из 15), остаток 6',JSON.stringify([r.d1,r.g1]));
+    ok(/Орден удержал 9 золота за паёк\. Осталось долга: 6/.test(r.s1),'долг: строка на итогах с остатком',r.s1.slice(0,300));
+    ok(/Должник Ордена: 6 золота/.test(r.hub),'долг: в убежище — «Должник Ордена» и ворчание',r.hub.slice(0,200));
+    ok(/Орден удержал 6 золота за паёк\. Свободен!/.test(r.s2)&&r.g2>=94,'долг: остаток удержан — «Свободен!»',r.s2.slice(0,300));
+    ok(r.d2===0&&!r.hub2,'долг: после уплаты — не должник',JSON.stringify(r));await done(p,'паёк в долг')}
   // 5. Залога у Пелены больше нет (2026-12-14): на сборах нет кнопки; выход не берёт плату; залог из старого сохранения возвращается целиком
   {const p=await fresh();const r=await p.evaluate(async()=>{const A=__ash,S=A.S(),h=S.hero,o=S.home,out={};const zz=t=>new Promise(f=>setTimeout(f,t));o.gold=500;
     document.getElementById('title').hidden=true;raidMenu();await zz(50);out.btn=!document.querySelector('[data-inso]')&&!/Залог/.test(document.getElementById('home').textContent);

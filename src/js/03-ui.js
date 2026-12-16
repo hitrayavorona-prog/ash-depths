@@ -19,6 +19,7 @@ function raidSum(ok,d){
   if(ok){html+=`<p class="sumh ok">${Lx('Принесено домой')}</p>`+(res.length||its.length||(d.wore&&d.wore.length)?chips(res,'')+chips(its,''):Lx('<p>В этот раз — ничего, кроме опыта.</p>'));
     if(d.wore&&d.wore.length)html+=`<p class="sumh ok">${Lx('Надето в вылазке')}</p>`+chips(d.wore.map((it,i)=>`<span style="color:${RAR[it.r||0].c}"><canvas width="48" height="48" data-wi="${i}"></canvas>${esc(it.name)}</span>`),'')+'<p class="hint">'+Lx('Эти вещи на герое, а не на складе.')+'</p>';
     if(d.ref)html+=Lt`<p>Залога у Пелены больше нет — уплаченное возвращено: +${d.ref} зол.</p>`;
+    if(d.debt)html+=Lt`<p>Орден удержал ${d.debt} золота за паёк.`+(d.debtLeft?Lt` Осталось долга: ${d.debtLeft}.`:Lx(' Свободен!'))+'</p>';
     if(d.ord&&d.ord.length)html+=`<p class="sumh ok">${Lx('Заказы выполнены')}</p>`+chips(d.ord.map(t=>`<span>${esc(t)}</span>`),'')+Lx('<p class="hint">Награду забери на доске заказов.</p>');}
   else if(d.soft){html+=`<p class="sumh bad">${d.fl?Lt`Сумка потеряна на ${d.fl}-м этаже`:Lx('Сумка потеряна в долине')}</p>`+(res.length||its.length?chips(res,'bad')+chips(its,'bad'):Lx('<p>Ничего — рюкзак был пуст.</p>'));
     if(d.fnd)html+='<p class="hint">'+Lx('Найденное в вылазке пропало, даже надетое.')+'</p>';

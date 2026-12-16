@@ -74,6 +74,7 @@ h2.ctr{text-align:center;font-size:16px;color:var(--dim);margin:14px 0 8px}
 .hstat .hl{font:700 20px Cinzel,'Noto Serif Thai',Georgia,serif;color:var(--gold)}
 .hstat p{margin:0;display:flex;align-items:center;gap:6px}.hstat p b{font:700 17px Cinzel,'Noto Serif Thai',Georgia,serif}.hstat .i{width:18px;height:18px;color:#c9a24a}
 .hstat small,.hstat .hs{color:var(--dim);font-size:13px}
+.debt{margin:6px 2px 0;font-size:13px;color:#d9b36a}.debt i{color:var(--dim)}
 .hbar{height:8px;background:#2a1416;outline:2px solid #0c0809;border:1px solid #4a3920}.hbar i{display:block;height:100%;background:linear-gradient(#e0553f,#9a2a20)}
 #go.gobig{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;margin:0 0 10px;padding:8px;background:linear-gradient(#9a2a22,#6e1a16);border:3px solid #d9b050;outline:2px solid #0c0809;border-radius:0;color:#fff;font:700 21px Cinzel,'Noto Serif Thai',Georgia,serif;box-shadow:0 0 16px rgba(227,177,76,.18)}
 #go.gobig canvas{width:46px;height:46px}#go.gobig span{display:flex;flex-direction:column;align-items:flex-start;line-height:1.1}#go.gobig small{font:600 13px 'Alegreya Sans',sans-serif;color:#f3d9b0}

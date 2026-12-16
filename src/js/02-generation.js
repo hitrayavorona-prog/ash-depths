@@ -190,10 +190,15 @@ function raidMenu(){tab='prep';renderHome();$('#home').scrollTop=$('#camp').offs
 // залог Пелены отменён (правило поражения, 2026-12-14). Если в сохранении вылазка с уплаченным залогом — золото вернётся целиком
 const insRefund=()=>(S.ins||[]).reduce((a,x)=>a+(x.c||0),0);
 const costTxt=(c,col)=>{const m=mats();return[`<span style="color:${!col||S.home.gold>=c.g?'var(--gold)':'#ff7a70'}">${c.g} ${Lx('зол.')}</span>`,...MATK.filter(q=>c.m[q]).map(q=>`<span style="color:${!col||(m[q]||0)>=c.m[q]?MATN[q][1]:'#ff7a70'}">${MATN[q][0].toLowerCase()} ×${c.m[q]}</span>`)].join(' · ')};
+// паёк в долг у Ордена (решение владельца 2026-12-16): нет еды и денег — Орден даёт паёк, долг = цена × 1,25; удерживается сам, когда золото приходит домой.
+// Никаких наказаний за долг (иначе голодная спираль у новичка) — только подпись «Должник Ордена» и ворчание интенданта.
+const foodP=()=>shopP(SHOP.find(x=>x[0]==='food')[3],'food'),loanQ=()=>Math.round(foodP()*1.25);
+function orderLoan(){const o=S.home,q=loanQ();o.food++;o.debt=(o.debt||0)+q;return q}
+function debtPay(){const o=S.home;if(!o.debt)return 0;const t=Math.min(o.debt,o.gold);o.gold-=t;o.debt-=t;return t}
 function depart(go){const o=S.home,h=H_();
   if(o.stash.length>stashCap())return dialog(Lx('Склад переполнен'),Lt`<p>На складе ${o.stash.length} ${plural(o.stash.length,Lx('вещь'),Lx('вещи'),Lx('вещей'))}, а места только на ${stashCap()}. Продай, разбери или надень лишнее — или расширь склад в Постройках. Новая добыча иначе не поместится.</p>`,[[Lx('К торговцу'),()=>{tab='shop';renderHome()}],[Lx('Постройки'),()=>{tab='build';renderHome()}],[Lx('Отмена')]]);
-  if(o.food<1&&!go){const p=shopP(SHOP.find(x=>x[0]==='food')[3],'food'),pc=Math.round(hngK()*100);if(pc>0)return dialog(Lx('Нет пайка'),Lt`<p>Еды дома нет. Голодным ты выйдешь с −${pc}% к наибольшему здоровью до конца вылазки — зелья этого не вылечат.</p>`,
-    [...(o.gold>=p?[[Lt`Купить паёк и идти · ${p}`,()=>{o.gold-=p;o.food++;depart(1)}]]:[]),[Lx('Идти голодным'),()=>depart(1)],[Lx('Отмена')]])}
+  if(o.food<1&&!go){const p=foodP(),pc=Math.round(hngK()*100),can=o.gold>=p;if(pc>0)return dialog(Lx('Нет пайка'),Lt`<p>Еды дома нет. Голодным ты выйдешь с −${pc}% к наибольшему здоровью до конца вылазки — зелья этого не вылечат.</p>`+(can?'':Lt`<p>Денег на паёк нет — но Орден даст его в долг. Вернёшь ${loanQ()} золота: Орден сам удержит их, когда принесёшь добычу домой.</p>`),
+    [can?[Lt`Купить паёк и идти · ${p}`,()=>{o.gold-=p;o.food++;depart(1)}]:[Lx('Взять паёк в долг у Ордена'),()=>{orderLoan();depart(1)}],[Lx('Идти голодным'),()=>depart(1)],[Lx('Отмена')]])}
   startRaid()}
 function startRaid(start=1){
   const h=H_(),o=S.home;let hungry=false;
@@ -216,8 +221,8 @@ function gearSig(){const h=H_();return SLOTS.map(([k])=>h[k]?JSON.stringify(Obje
 function extract(){
   const h=H_(),o=S.home,b=S.bag;
   b.items.forEach(it=>it.kv=1);apprMark();o.gold+=b.gold;o.food+=b.food;o.stash.push(...b.items);if(b.mat){const m=mats();MATK.forEach(k=>m[k]+=(b.mat[k]||0))}o.potions+=h.potions;h.potions=0;o.ps=(o.ps||0)+(h.ps||0);o.pm=(o.pm||0)+(h.pm||0);h.ps=h.pm=0;o.picks=(o.picks||0)+(S.picks||0);o.arrows=(o.arrows||0)+(S.arrows||0);o.saved++;o.best=Math.max(o.best,S.floor||0,S.maxF||0);bdSave();
-  const hd=b.heads||[];if(hd.length)(o.tro=o.tro||[]).push(...hd);const ref=insRefund();o.gold+=ref; // залог отменён (2026-12-14): уплаченный в старых сохранениях — назад целиком
-  const ord=ordApply(),rs=S.rs||{k:0,xp:0,lv:h.lvl},sd={ord,fl:Math.max(S.floor||0,S.maxF||0),k:rs.k,xp:rs.xp,lv:h.lvl-rs.lv,lvl:h.lvl,gold:b.gold+0,food:b.food,mat:b.mat,heads:hd.length,items:b.items.slice(),ref,wore:rs.g0?SLOTS.map(([k],i)=>h[k]&&gearSig()[i]!==rs.g0[i]?h[k]:null).filter(Boolean):[]};
+  const hd=b.heads||[];if(hd.length)(o.tro=o.tro||[]).push(...hd);const ref=insRefund();o.gold+=ref;const debt=debtPay(); // залог отменён (2026-12-14): уплаченный в старых сохранениях — назад целиком
+  const ord=ordApply(),rs=S.rs||{k:0,xp:0,lv:h.lvl},sd={ord,fl:Math.max(S.floor||0,S.maxF||0),k:rs.k,xp:rs.xp,lv:h.lvl-rs.lv,lvl:h.lvl,gold:b.gold+0,food:b.food,mat:b.mat,heads:hd.length,items:b.items.slice(),ref,debt,debtLeft:o.debt||0,wore:rs.g0?SLOTS.map(([k],i)=>h[k]&&gearSig()[i]!==rs.g0[i]?h[k]:null).filter(Boolean):[]};
   const road=!!S.surf,txt=bagTxt(),sc=road?{k:'road',id:hd.length?hd[hd.length-1].id:0}:hd.length?{k:'upboss',id:hd[hd.length-1].id}:{k:'up'};MAPK.forEach(k=>delete S[k]);S.mode='home';h.hp=maxHp();save();showHome();
   sc.done=()=>raidSum(true,sd);
   loading(road?Lx('Дорога домой'):Lx('Подъём к свету'),sc,Lx('Убежище'),road?(hd.length?Lx('Ты сворачиваешь с поляны на лесную тропу с мешком добычи и головой поверженного врага. Вдали уже светится окно убежища.'):Lx('Ты сворачиваешь с поляны на лесную тропу. Мешок оттягивает плечо, а вдали уже светится окно убежища.')):hd.length?Lx('Ты выбираешься наверх с мешком добычи и головой поверженного врага. У костра тебя уже ждут.'):Lx('Ты выбираешься наверх с мешком добычи. Впереди тёплый свет костра.'),Lx('К костру'));
