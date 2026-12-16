@@ -63,6 +63,7 @@ function mfHit(o,perfect,tk){
   const n=mfCell(o),now=performance.now();if(n<0||busy()||now<mfNext)return false;
   const bow=isBow(),stf=isStaff(),rng=bow||stf,shot=rng&&(!mfNear(n)||!!(tk&&tk.shot));if(shot&&!canShoot(n))return false;
   const amb=!shot&&isDagW()&&!o.m.boss&&((!o.m.agg&&((!o.m.spotted&&!isChasing(n))||(o.m.surp&&now-o.m.surp<SURP_MS)))||now<tkAmbT||now<tkHide);o.m.surp=0;if(!shot&&isDagW()){tkAmbT=0}if(now<tkHide){tkHide=0;FX.push({k:'smoke',x:S.hx,y:S.hy,t0:now,P:fxPuff(8)})}
+  if(shot&&heroMoving())stopMove(); // выстрел на ходу останавливает героя: стрельбы на бегу нет (решение владельца 2026-12-16); ближний удар не останавливает — иначе не уйти от врага вплотную
   mfNext=now+heroCd()*1000;mfAggro(n);mfHero();const[x,y]=monPos(n),dx=x-S.hx,dy=y-S.hy,dl=Math.hypot(dx,dy)||1;S.face=dx<0?-1:1;
   if(!tk)mfCombo=perfect?Math.min(5,mfCombo+1):0; // приём не сбивает и не наращивает серию «точно»
   // попадание видно, когда снаряд долетел: обычная стрела и заряд — 0,14 с, пронзающая — по своей скорости (tk.dl)
@@ -147,7 +148,7 @@ function mapFightTick(){
       if(!S.home.mfTip){S.home.mfTip=1;say(Lx('Враг рядом! Жми кнопку «Удар» (или на самого врага). Лови ритм: жми, когда кнопка вспыхнет золотом, — удар сильнее. Красный «!» над врагом: сейчас ударит, можно отойти.'))}}
     if(!m.wu&&now>=m.at-wuMs(m))m.wu=now;            // замах: видно красную метку
     if(now>=m.at){m.wu=0;m.at=now+(m.slowT>now?slowStretch(monCd(m)*1000,m.slowT-now):monCd(m)*1000);mfEnemyHit(n,o);if(F||busy())return}}
-  mfEng=eng;if(!eng&&now>mfNext+1500)mfCombo=0;mfHold(now);
+  mfEng=eng;if(!eng&&now>mfNext+1500)mfCombo=0;mfHold(now);mfAuto(now);
   if(mfBuf&&now>=mfNext){const b=mfBuf;mfBuf=null;const n=mfCell(b.o);if(n>=0&&mfCan(n))mfHit(b.o,b.perfect&&eng)}
   // с луком герой идёт к цели только до выстрела: враг в дальности и на виду — стоп и выстрел
   if(isRng()&&tpath&&tpath.goal>=0){const g=tpath.goal,o=S.obj[g];if(o&&o.k==='mon'&&!mfNear(g)&&mfCan(g)){tpath=null;stopMove();mfTryTap(o)}}}
@@ -207,6 +208,13 @@ function mfAtkUi(now){if(atkB.hidden)return;{const bw=isBow()?'b':isStaff()?'s':
 let atkHold=false;const atkUp=()=>{atkHold=false};
 atkB.addEventListener('pointerdown',e=>{e.preventDefault();atkHold=true;try{atkB.setPointerCapture(e.pointerId)}catch(_){}mfAtk()});
 ['pointerup','pointercancel','lostpointercapture'].forEach(t=>atkB.addEventListener(t,atkUp));
+// автоатака с остановки (решение владельца 2026-12-16): герой стоит ≥0,2 с — бьёт сам, как только оружие готово, без бонуса ритма.
+// Только выбранную цель или врагов, которые о тебе знают (гонятся, напали): спящих не будит, засада кинжалом — за игроком.
+const AUTO_SETTLE=200;let mvT=0;
+const heroMoving=()=>!!(tpath||drag||mv.x||mv.y||Object.keys(keys).length);
+function mfAuto(now){if(window.__noAuto)return; /* выключатель только для точных проверок боя в тестах */if(heroMoving()){mvT=now;return}if(now-mvT<AUTO_SETTLE||atkHold||mfBuf||tkQ||now<mfNext)return;
+  let n=mfCellM(mfTgt);if(n<0||!mfCan(n)){n=-1;mfHero();let bd=1e9;for(let i=0;i<W*H;i++){const o=S.obj[i];if(!o||o.k!=='mon'||S.seen[i]!==2||!(o.m.agg||isChasing(i))||!mfCan(i))continue;const[x,y]=monPos(i),d=Math.hypot(x-S.hx,y-S.hy);if(d<bd){bd=d;n=i}}}
+  if(n<0)return;if(mfHit(S.obj[n],false)&&!S.home.autoTip){S.home.autoTip=1;say(Lx('Стоишь — герой бьёт сам. Жми «Удар» в такт золотой вспышке — бьёшь сильнее.'))}}
 function mfHold(now){if(!atkHold||now<mfNext||mfBuf||tkQ)return;if(atkB.hidden||!inRaid()){atkHold=false;return}
   let n=mfCellM(mfTgt);if(n<0||!mfCan(n)){n=mfNearest(true);if(n>=0)mfTgt=S.obj[n].m}if(n>=0)mfHit(S.obj[n],false)}
 function mfBtn(){const b=$('#mfB');if(b){b.hidden=true;b.textContent=MFN()[MF()]}atkB.hidden=!inRaid()||!MF();if(typeof techUi==='function')techUi()}

@@ -12,7 +12,7 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
   // свежая страница и новая игра для каждого сценария
   const fresh=async(o={})=>{const p=await b.newPage({viewport:{width:390,height:780}});p.errs=[];p.on('pageerror',e=>p.errs.push(e.message));
     await p.goto(URL);await p.evaluate(t=>{localStorage.clear();if(t)localStorage.setItem('ashdelve_tut','{"qte":1,"lock":1}')},!o.newbie);await p.reload();await p.waitForTimeout(300);
-    await p.evaluate(mf=>{newRun();__ash.S().home.mf=mf;document.getElementById('title').hidden=true},o.mf||0);return p};
+    await p.evaluate(([mf,au])=>{newRun();__ash.S().home.mf=mf;document.getElementById('title').hidden=true;window.__noAuto=!au},[o.mf||0,!!o.auto]);return p}; // автоатака выключена в точных проверках боя; {auto:1} — включить
   const done=async(p,name)=>{ok(!p.errs.length,name+': без ошибок JS',p.errs.join(' | '));await p.close()};
 
   // 1. Старт вылазки: еда, здоровье, зелья, масло, отмычки
@@ -431,7 +431,7 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     ok(r.mode==='raid'&&r.floor===1&&!r.surf&&r.dun&&r.sv,'тест-кнопка: сразу в подземелье, 1-й этаж',JSON.stringify(r));await done(p,'тест-кнопка')}
 
   // 30e. Бой на карте: враг догнал и стоит вплотную — свайп прочь уводит героя (раньше герой «прилипал»)
-  for(let tr=0;tr<3;tr++){const p=await fresh({mf:1});const r=await p.evaluate(()=>{const A=__ash,S=A.S(),[W]=A.WH();startRaid();S.dun='crypt';A.enterFloor(3);
+  for(let tr=0;tr<3;tr++){const p=await fresh({mf:1,auto:1});const r=await p.evaluate(()=>{const A=__ash,S=A.S(),[W]=A.WH();startRaid();S.dun='crypt';A.enterFloor(3);
       S.obj.forEach((o,i)=>{if(o&&o.k==='mon')S.obj[i]=null});const P=S.py*W+S.px,N=[[1,0],[-1,0],[0,1],[0,-1]];
       let mn=-1,fr=null;for(const[dx,dy]of N){const q=P+dy*W+dx;if(S.t[q]||S.obj[q])continue;if(mn<0)mn=q;else if(!fr&&!S.t[P-dy*W-dx]===false){}}
       for(const[dx,dy]of N){const q=P+dy*W+dx;if(q===mn||S.t[q]||S.obj[q])continue;const a=mn%W-P%W,b=((mn/W)|0)-((P/W)|0);if(dx===-a&&dy===-b){fr=[dx,dy];break}if(!fr)fr=[dx,dy]}
@@ -1328,6 +1328,25 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     ok(/114/.test(row('Стрелы'))&&!/542/.test(row('Стрелы')),'корень: стрелы при рекорде 120 — 114, не 542',row('Стрелы'));
     ok(/1805/.test(row('Зелье лечения')),'корень: зелье при рекорде 120 — как раньше (1805)',row('Зелье лечения'));
     ok(/1083/.test(row('Паёк')),'корень: еда при рекорде 120 — как раньше (1083)',row('Паёк'));await done(p,'монеты корнем')}
+
+  // 30bu. Автоатака с остановки: стоишь — бьёшь сам заметивших врагов; спящих не трогает; на ходу не стреляет; «Удар» на ходу останавливает героя
+  {const p=await fresh({mf:1,auto:1});const r=await p.evaluate(async()=>{const A=__ash,out={};newRun();const S=A.S(),h=S.hero,o=S.home,[W,H]=A.WH();o.mf=1;const zz=t=>new Promise(f=>setTimeout(f,t));
+      const arena=()=>{for(let i=0;i<W*H;i++){S.t[i]=(i%W===0||i%W===W-1||i<W||i>=W*(H-1))?1:0;S.obj[i]=null;S.seen[i]=2}S.px=8;S.py=8;S.hx=8.5;S.hy=8.5;S.torch=100;S.chasers=[];S.ret=[];S.tcd={};S.ex=S.ey=S.ox=S.oy=-5};
+      const mon=(n,x)=>{S.obj[n]={k:'mon',m:Object.assign({id:'skel',name:'x',f:1,vs:1,hp:9999,max:9999,min:0,mx:0,def:0,xp:1,gold:1,dummy:1},x||{})};return S.obj[n]};
+      wear(o.stash.splice(o.stash.findIndex(x=>x.type==='w'&&x.v===3),1)[0],x=>o.stash.push(x));startRaid();S.dun='crypt';A.enterFloor(1);['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);out.wk=A.wKind();
+      arena();S.arrows=30;const a=mon(8*W+11,{agg:1});await zz(1500);out.agg=30-S.arrows;
+      arena();S.arrows=30;mon(8*W+11);await zz(1500);out.sleep=30-S.arrows;
+      arena();S.arrows=30;mon(8*W+10,{agg:1});window.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowLeft'}));await zz(450);out.walk=30-S.arrows;out.walked=S.px!==8;
+      const sh0=S.arrows;out.btn=mfAtk();await zz(60);out.btnShot=sh0-S.arrows;const px=S.hx;await zz(300);out.still=Math.abs(S.hx-px)<.01;window.dispatchEvent(new KeyboardEvent('keyup',{key:'ArrowLeft'}));
+      return out});
+    ok(r.wk==='bow'&&r.agg>=2,'автоатака: лучник стоит — сам стреляет в заметившего врага',JSON.stringify(r));
+    ok(r.sleep===0,'автоатака: в не заметившего врага не стреляет (скрытность цела)',JSON.stringify(r));
+    ok(r.walk===0&&r.walked,'автоатака: на ходу не стреляет',JSON.stringify(r));
+    ok(r.btn&&r.btnShot===1&&r.still,'«Удар» на ходу: герой остановился и выстрелил',JSON.stringify(r));await done(p,'автоатака')}
+  {const p=await fresh({mf:1,auto:1});const r=await p.evaluate(async()=>{const A=__ash,out={};const S=A.S(),[W,H]=A.WH();const zz=t=>new Promise(f=>setTimeout(f,t));startRaid();S.dun='crypt';A.enterFloor(1);['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);out.wk=A.wKind();
+      for(let i=0;i<W*H;i++){S.t[i]=(i%W===0||i%W===W-1||i<W||i>=W*(H-1))?1:0;S.obj[i]=null;S.seen[i]=2}S.px=8;S.py=8;S.hx=8.5;S.hy=8.5;S.torch=100;S.chasers=[];S.ret=[];S.tcd={};S.ex=S.ey=S.ox=S.oy=-5;
+      S.obj[8*W+9]={k:'mon',m:{id:'skel',name:'x',f:1,vs:1,hp:9999,max:9999,min:0,mx:0,def:0,xp:1,gold:1,dummy:1,agg:1}};await zz(1500);out.dmg=9999-S.obj[8*W+9].m.hp;return out});
+    ok(r.wk!=='bow'&&r.dmg>0,'автоатака: ближний бой — стоишь рядом с напавшим, бьёшь сам',JSON.stringify(r));await done(p,'автоатака ближний бой')}
 
   // 30av. Колчан: в вылазку не больше 80 стрел, лишние ждут дома; подобранные — до предела; на экране «N/80»
   {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const A=__ash,out={};const S=A.S(),h=S.hero,o=S.home,[W,H]=A.WH();const zz=t=>new Promise(f=>setTimeout(f,t));

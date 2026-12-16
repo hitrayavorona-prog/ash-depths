@@ -179,6 +179,7 @@ function chaseTick(){
   else if(lost.length)say(Lt`${lost.join(', ')} потерял(и) твой след.`);
 }
 function ambush(list,how=Lx('догнал тебя!')){
+  list=list.filter(n=>S.obj[n]&&S.obj[n].k==='mon');if(!list.length||!inRaid())return; // за 550 мс до боя этаж мог смениться, враг — исчезнуть
   fight(list[0],list.slice(1));
   let txt='';F.amb=1;for(const n of list){const m=S.obj[n].m;F.m=m;txt+=Lt`<span class="hurt">Враг «${m.name}» ${how}</span>`+enemyHits()}
   F.amb=0;F.m=S.obj[list[0]].m;F.r++;entry(list.length>1?Lx('Тебя окружили'):how===Lx('догнал тебя!')?Lx('Погоня'):Lx('Засада'),txt);after();
