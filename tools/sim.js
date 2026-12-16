@@ -196,7 +196,7 @@ const BOT=([RAIDS,POL,WPN])=>{const GATES=!/nog/.test(POL);const TL=process_env_
      if(o.k==='trap'){o.found=1;if(Math.random()<trapNotice()){st.trapAv++;continue}if(Math.random()<.5){st.trapDodge++;s.obj[best]=null;continue}
        const T0=TRAPS[o.kind];const dd=Math.max(1,Math.round(A.maxHp()*T0.dmg*(1-red(A.armorPts())*.5)));h.hp=Math.max(1,h.hp-dd);st.trapHit++;s.obj[best]=null;continue}
      if(o.k==='lchest'){if(s.picks>0&&Math.random()<.8){if(Math.random()<.4){s.picks--;st.pickUsed++}lockLoot(best,o.tier,false)}
-       else{const ok=Math.random()<forceChance(o.tier);if(ok)lockLoot(best,o.tier,Math.random()<(has('brute')?.2:.5));else s.obj[best]=null}continue}
+       else{const r=forceRoll(o.tier);st.frc=(st.frc||0)+1;if(r.out!=='fail'){if(r.out==='open')st.frcOk=(st.frcOk||0)+1;lockLoot(best,o.tier,r.out==='broke')}else s.obj[best]=null}continue}
      if(o.k==='loot'){s.obj[best]=null;if(o.L.t==='gear')takeGear(o.L.it);else grantLoot(o.L);continue}
      if(o.k==='brazier'){o.used=1;s.torch=Math.min(100,s.torch+35);continue}
      if(o.k==='food')st.foodF++;

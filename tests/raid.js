@@ -1348,6 +1348,32 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       S.obj[8*W+9]={k:'mon',m:{id:'skel',name:'x',f:1,vs:1,hp:9999,max:9999,min:0,mx:0,def:0,xp:1,gold:1,dummy:1,agg:1}};await zz(1500);out.dmg=9999-S.obj[8*W+9].m.hp;return out});
     ok(r.wk!=='bow'&&r.dmg>0,'автоатака: ближний бой — стоишь рядом с напавшим, бьёшь сам',JSON.stringify(r));await done(p,'автоатака ближний бой')}
 
+  // 30bv. Кубик d20 «силой»: шанс как прежде (0,3+0,02·Сила−0,1·ступень, Громила +0,2), 1 — провал, 20 — крит; окно броска → сундук
+  {const p=await fresh();const r=await p.evaluate(async()=>{const A=__ash,S=A.S(),h=S.hero,out={bad:[]};const zz=t=>new Promise(f=>setTimeout(f,t));startRaid();S.dun='crypt';['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);
+    enterFloor(2);S.obj.forEach((o,i)=>{if(o&&o.k==='mon')S.obj[i]=null});S.chasers=[];['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);const r0=Math.random;
+    for(const br of [0,1])for(const str of [5,10,20,30])for(const t of [0,1,2]){h.str=str;h.perks=br?['brute']:[];
+      const old=Math.max(.1,Math.min(.9,.3+str*.02-t*.1+(br?.2:0))),nw=forceChance(t);
+      if(Math.abs(nw-old)>.001)out.bad.push(`p br${br} s${str} t${t}: ${old}→${nw}`);
+      {const cl=forceClean(t),pc=(21-cl)/20,oc=old*(br?.8:.5);if(Math.abs(pc-oc)>.051)out.bad.push(`clean br${br} s${str} t${t}: ${oc}→${pc}`)}
+      for(const d of [1,20]){Math.random=()=>(d-1)/20+.01;const x=forceRoll(t);Math.random=r0;if(x.d!==d||(d===1?x.out!=='fail':x.out!=='open'))out.bad.push('d'+d+' '+x.out)}}
+    h.perks=[];h.str=5;
+    const ui=async d=>{const n=S.obj.findIndex((x,i)=>!x&&!S.t[i]);S.obj[n]={k:'lchest',tier:0};S.picks=0;lockMenu(n);
+      const bt=[...document.querySelectorAll('#dlg button')].find(x=>/кубик 13\+/.test(x.textContent));if(!bt)return 'нет кнопки «кубик 13+»: '+document.getElementById('dlg').textContent.slice(0,200);
+      Math.random=()=>(d-1)/20+.01;bt.click();Math.random=r0;
+      const ov=document.getElementById('forge');if(ov.hidden||!/Нужно выбросить 13\+/.test(ov.textContent))return 'нет окна броска';
+      [...ov.querySelectorAll('button')].find(x=>/Бросить/.test(x.textContent)).click();await zz(1700);
+      const txt=ov.textContent;const b2=[...ov.querySelectorAll('button')].find(x=>/Дальше/.test(x.textContent));if(!b2)return 'нет итога: '+txt;b2.click();await zz(2600);
+      const b3=[...ov.querySelectorAll('button')].find(x=>/Дальше/.test(x.textContent));if(!b3)return 'нет сундука';b3.click();await zz(50);
+      const loot=S.obj.filter(o=>o&&o.k==='loot').map(o=>o.L.t);S.obj.forEach((o,i)=>{if(o&&o.k==='loot')S.obj[i]=null});
+      return {txt,gone:S.obj[n]===null,lock:A.lock(),hidden:ov.hidden,loot:loot.join(',')}};
+    out.crit=await ui(20);out.fail=await ui(1);out.mid=await ui(14);/* Сила 5, простой замок: откроется с 13, цела с 17 → 14 — впритык — впритык: только золото */
+    return out});
+  ok(!r.bad.length,'кубик: шансы «силой» прежние (открыть и «цела»), 1 — всегда провал, 20 — всегда чисто',JSON.stringify(r.bad));
+  ok(/Крит/.test(r.crit.txt)&&r.crit.gone&&!r.crit.lock&&r.crit.hidden&&/gear/.test(r.crit.loot),'кубик: 20 — крит, сундук открыт, вещь цела',JSON.stringify(r.crit));
+  ok(/Провал/.test(r.fail.txt)&&/Выпало 1 · нужно 13\+, добыча цела — с 17\+/.test(r.fail.txt)&&r.fail.gone&&r.fail.loot===''&&!r.fail.lock,'кубик: 1 — провал, сундук в щепки, ничего',JSON.stringify(r.fail));
+  ok(/Впритык/.test(r.mid.txt)&&r.mid.loot==='gold'&&!r.mid.lock,'кубик: впритык — только золото',JSON.stringify(r.mid));
+  await done(p,'кубик d20')}
+
   // 30av. Колчан: в вылазку не больше 80 стрел, лишние ждут дома; подобранные — до предела; на экране «N/80»
   {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const A=__ash,out={};const S=A.S(),h=S.hero,o=S.home,[W,H]=A.WH();const zz=t=>new Promise(f=>setTimeout(f,t));
       o.arrows=150;h.weapon=A.makeItem('w',2,0);h.weapon.v=3;h.weapon.two=1;h.shield=null;startRaid();['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);

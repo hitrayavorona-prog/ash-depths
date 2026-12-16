@@ -135,14 +135,13 @@ function take(n,o){
     chestFx(n,'chest',0);spill(n,L);say(Lt`Сундук открыт! Добыча высыпалась рядом: ${L.map(lootName).join(', ')}. Нажми на предмет, чтобы рассмотреть.`);
   }
 }
-const forceChance=t=>Math.max(.1,Math.min(.9,.3+stA('str')*.02-t*.1+(has('brute')?.2:0)));
 function lockMenu(n){
-  const o=S.obj[n],L=LOCKS[o.tier],pk=S.picks||0,fc=forceChance(o.tier),chased=CH().length>0;
+  const o=S.obj[n],L=LOCKS[o.tier],pk=S.picks||0,chased=CH().length>0;
   const btn=[];
   if(!chased&&pk)btn.push([Lt`Отмычкой (есть ${pk})`,()=>pickStart(n)]);
-  if(!chased)btn.push([Lt`Силой · ${Math.round(fc*100)}%`,()=>forceOpen(n)]);
+  if(!chased)btn.push([Lt`Силой · кубик ${forceNeed(o.tier)}+`,()=>forceOpen(n)]);
   btn.push([Lx('Оставить'),()=>say(Lt`${L.n} подождёт. Сундук останется здесь.`)]);
-  dialog(Lx('Запертый сундук'),Lt`<p><b style="color:var(--ink)">${L.n}</b>: ${L.pins} ${plural(L.pins,Lx('штифт'),Lx('штифта'),Lx('штифтов'))}. Внутри наверняка вещь, и редкая попадается чаще, чем просто на полу.</p>${chased?Lx('<p style="color:#ff7a70">За тобой гонятся — сейчас не до замков. Оторвись и вернись.</p>'):Lt`<p>${pk?Lx('Отмычкой: лови момент, когда метка в зелёной зоне. Промах сбивает штифт, а отмычка может сломаться.'):Lx('Отмычек нет — их продаёт торговец в убежище.')} Силой: при удаче что-то внутри может разбиться, при неудаче сундук разлетится в щепки.</p>`}`,btn);
+  dialog(Lx('Запертый сундук'),Lt`<p><b style="color:var(--ink)">${L.n}</b>: ${L.pins} ${plural(L.pins,Lx('штифт'),Lx('штифта'),Lx('штифтов'))}. Внутри наверняка вещь, и редкая попадается чаще, чем просто на полу.</p>${chased?Lx('<p style="color:#ff7a70">За тобой гонятся — сейчас не до замков. Оторвись и вернись.</p>'):Lt`<p>${pk?Lx('Отмычкой: лови момент, когда метка в зелёной зоне. Промах сбивает штифт, а отмычка может сломаться.'):Lx('Отмычек нет — их продаёт торговец в убежище.')} Силой: бросок d20. Высокий бросок — добыча цела, пониже — хрупкое разобьётся, ниже порога — сундук в щепки. Сила снижает пороги.</p>`}`,btn);
 }
 function lockLoot(n,tier,broken){
   const o=S.obj[n],b=S.bag,h=H_();S.obj[n]=null;oqChest();
@@ -154,8 +153,10 @@ function lockLoot(n,tier,broken){
   return Lt`Сундук открыт! Добыча высыпалась рядом: ${L.map(lootName).join(', ')}.`+(broken?Lx(' От удара разбилось всё хрупкое: вещь и склянки внутри. Уцелело только золото.'):'')+Lx(' Нажми на предмет, чтобы рассмотреть.');
 }
 function forceOpen(n){
-  const o=S.obj[n];torchTick();const ok=Math.random()<forceChance(o.tier),br=ok&&Math.random()<(has('brute')?.2:.5);lock=1;stopMove();
-  chestAnim(o.tier,ok?(br?'broke':'open'):'fail',()=>{lock=0;if(S.obj[n]!==o)return;if(ok)say(lockLoot(n,o.tier,br));else{S.obj[n]=null;say(Lx('Крышка трещит, и сундук разлетается в щепки вместе со всем содержимым.'));hud();save()}});
+  const o=S.obj[n];torchTick();const r=forceRoll(o.tier),ok=r.out!=='fail',br=r.out==='broke';lock=1;stopMove();
+  diceRoll({title:LOCKS[o.tier].n,need:r.need,clean:r.clean,note:Lx('Сила и «Громила» снижают пороги.'),roll:r,
+    verdict:{crit:Lx('Крит! Замок слетел'),open:Lx('С запасом — добыча цела'),broke:Lx('Впритык — хрупкое разобьётся'),fail:Lx('Провал — сундук не выдержит')}},()=>
+  chestAnim(o.tier,ok?(br?'broke':'open'):'fail',()=>{lock=0;if(S.obj[n]!==o)return;if(ok)say(lockLoot(n,o.tier,br));else{S.obj[n]=null;say(Lx('Крышка трещит, и сундук разлетается в щепки вместе со всем содержимым.'));hud();save()}}));
 }
 function chestAnim(tier,out,done){
   let ov=$('#forge');if(!ov){ov=document.createElement('div');ov.id='forge';ov.innerHTML='<canvas></canvas><div class="fres"></div>';document.body.append(ov)}
