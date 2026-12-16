@@ -76,11 +76,12 @@ const BOT=([RAIDS,POL,WPN])=>{const GATES=!/nog/.test(POL);const TL=process_env_
    if(!ex){ex=[];if(CROWD){const d=bfs(s.t,s.py*W+s.px);for(let i=0;i<W*H;i++){if(i===n)continue;const q=s.obj[i];if(!q||q.k!=='mon'||q.m.boss||q.m.dummy||q.m.hp<=0)continue;
      const x=i%W,y=(i/W)|0;if(Math.hypot(x-s.px,y-s.py)>senseR(q.m)||!los(s.px,s.py,x,y))continue;if(q.m.coward===undefined)q.m.coward=Math.random()<info(q.m).coward;if(q.m.coward)continue;
      const pd=d[i];if(pd<0||pd>14)continue;const arr=T+PACE().sus/1000+Math.max(0,pd-1)/(HSPD*Math.max(.3,spd(q.m))*.85);ex.push({n:i,m:q.m,arr,next:arr+Math.max(PACE().first,wuMs(q.m)+60)/1000})}}}
-   const exRun=()=>{for(const x of ex){if(x.m.hp<=0||x.arr>T)continue;x.hit=1;while(x.next<=T){x.next+=x.slowE>x.next?slowStretch(monCd(x.m)*1000,(x.slowE-x.next)*1000)/1000:monCd(x.m);if(wallE>T)continue;const z=dmgHero(x.m,guardE>T);if(!z.dodge){h.hp-=z.d;taken++;hmin=Math.min(hmin,h.hp)}if(h.hp<=0){exDead=true;return}}}};
+   // очередь на атаку, как в игре (ATK_MAX): бьют не больше ATK_MAX врагов разом (главный враг боя — один из них), остальные ждут в шаге и не бьют; место освободилось — подходит следующий
+   const exRun=()=>{const cap=typeof ATK_MAX==='function'?ATK_MAX(s.floor)-1:1e9;let act=ex.filter(x=>x.m.hp>0&&x.arr<=T&&x.tok).length;const crw=()=>{const c=act+1;if(c>=3&&!(crowd&1)){crowd|=1;st.cr3=(st.cr3||0)+1}if(c>=4&&!(crowd&2)){crowd|=2;st.cr4=(st.cr4||0)+1}};crw();for(const x of ex){if(x.m.hp<=0||x.arr>T)continue;if(!x.tok){if(act>=cap)continue;x.tok=1;act++;crw();x.next=Math.max(x.next,T+Math.max(PACE().first,wuMs(x.m)+60)/1000)}x.hit=1;while(x.next<=T){x.next+=x.slowE>x.next?slowStretch(monCd(x.m)*1000,(x.slowE-x.next)*1000)/1000:monCd(x.m);if(wallE>T)continue;const z=dmgHero(x.m,guardE>T);if(!z.dodge){h.hp-=z.d;taken++;hmin=Math.min(hmin,h.hp)}if(h.hp<=0){exDead=true;return}}}};
    // морозное кольцо «Стужи»: подошедшие враги замедлены, как в игре (slowMon растягивает и уже начатый замах)
    const ring=()=>{if(!/вплотную/.test(TECH.find(t=>t.id==='frost').d))return; // правило есть в игре — по описанию приёма
-    for(const x of ex){if(x.m.hp<=0||x.arr>T)continue;const d=4*(1-(STAND[x.m.id]||0));if(!(x.slowE>T)&&x.next>T)x.next=T+slowStretch((x.next-T)*1000,d*1000)/1000;x.slowE=T+d}};
-   const side=k=>{for(const x of ex){if(x.m.hp<=0||x.arr>T)continue;const hpB=Math.max(0,x.m.hp);const r=strike(k,'',x.m);if(wk==='staff')st.dC=(st.dC||0)+hpB-Math.max(0,x.m.hp);if(x.m.hp<=0)mfWin(x.n)}};
+    for(const x of ex){if(x.m.hp<=0||x.arr>T||(typeof ATK_MAX==='function'&&!x.tok))continue;const d=4*(1-(STAND[x.m.id]||0));if(!(x.slowE>T)&&x.next>T)x.next=T+slowStretch((x.next-T)*1000,d*1000)/1000;x.slowE=T+d}};
+   const side=k=>{for(const x of ex){if(x.m.hp<=0||x.arr>T||(typeof ATK_MAX==='function'&&!x.tok))continue;const hpB=Math.max(0,x.m.hp);const r=strike(k,'',x.m);if(wk==='staff')st.dC=(st.dC||0)+hpB-Math.max(0,x.m.hp);if(x.m.hp<=0)mfWin(x.n)}};
    const rdy=id=>{const t=TECH.find(x=>x.id===id);return !!t&&techOpen(t)&&!((cdT[id]||-1)>T)};
    const use=id=>{const t=TECH.find(x=>x.id===id);cdT[id]=T+t.cd*(1-SP('cd'))};
    const refund=id=>{cdT[id]=Math.min(cdT[id],T+3)};
@@ -150,7 +151,7 @@ const BOT=([RAIDS,POL,WPN])=>{const GATES=!/nog/.test(POL);const TL=process_env_
    for(let g=0;g<3000;g++){if(exDead)return exDie();
      if(h.hp<mh()*(+(process_env_DRINK||.35))&&h.potions>0&&(T-lastPot>=PCD_S)){s.pcdT=0;drink(true);lastPot=T;st.pot++}
      if(AURA&&wk==='staff'&&dist<=1&&T>=(h._auT||0)&&ex.some(x=>x.m.hp>0&&x.arr<=T)){h._auT=T+AURA;st.au=(st.au||0)+1;
-       for(const x of ex){if(x.m.hp<=0||x.arr>T)continue;const d=4*(1-(STAND[x.m.id]||0));if(!(x.slowE>T)&&x.next>T)x.next=T+slowStretch((x.next-T)*1000,d*1000)/1000;x.slowE=T+d}
+       for(const x of ex){if(x.m.hp<=0||x.arr>T||(typeof ATK_MAX==='function'&&!x.tok))continue;const d=4*(1-(STAND[x.m.id]||0));if(!(x.slowE>T)&&x.next>T)x.next=T+slowStretch((x.next-T)*1000,d*1000)/1000;x.slowE=T+d}
        if(!boss&&slowE<=T){tm=slowStretch(tm*1000,4000*sk())/1000;slowE=T+4*sk()}}
      // щит: оборона и стена — без затрат хода
      if(dist<=1&&hasShield()){if(rdy('guard')&&h.hp<mh()*.75){use('guard');guardE=T+3}if(rdy('wall')&&tm<.6&&h.hp<mh()*.5){use('wall');wallE=T+2}}

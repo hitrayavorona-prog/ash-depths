@@ -3862,7 +3862,9 @@ function chaseMove(dt){
     if(c.fx===undefined){const r=retAt(c.n);c.fx=r&&r.fx!==undefined?r.fx:c.n%W+.5;c.fy=r&&r.fy!==undefined?r.fy:((c.n/W)|0)+.5}
     if(c.w===undefined)c.w=.5;if(c.w>0){c.w-=dt;continue}
     const v=HSPD*spd(o.m)*.85*dt*(o.m.slowT>performance.now()?.5:1),x=c.n%W,y=(c.n/W)|0;let tx=x+.5,ty=y+.5;
-    if(dmap[c.n]<=1){if(MF()){tx=x+.5;ty=y+.5}else{tx=S.hx;ty=S.hy}}
+    const wt=MF()&&atkFull&&!o.m.tok&&!o.m.boss; /* без места в очереди на атаку — ждёт в двух шагах от героя (по диагонали «в шаге» выглядело бы вплотную); подошёл ближе — отступает */
+    if(wt&&dmap[c.n]<=2&&Math.hypot(tx-c.fx,ty-c.fy)<.06){for(const[dx,dy]of D4){const X=x+dx,Y=y+dy,q=Y*W+X;if(X<0||Y<0||X>=W||Y>=H||S.t[q]||dmap[q]!==dmap[c.n]+1||S.obj[q]||(X===S.ex&&Y===S.ey)||(X===S.ox&&Y===S.oy)||(arOn()&&arIn(q)!==arIn(c.n)))continue;S.obj[q]=o;S.obj[c.n]=null;c.n=q;tx=X+.5;ty=Y+.5;break}}
+    else if(dmap[c.n]<=1||(wt&&dmap[c.n]<=3)){if(MF()){tx=x+.5;ty=y+.5}else{tx=S.hx;ty=S.hy}}
     else if(Math.hypot(tx-c.fx,ty-c.fy)<.06){let best=-1,bd=dmap[c.n],be=1e9; // при равном пути — клетка ближе к герою по прямой (иначе вдоль стены враг бежал параллельно и не сближался)
       for(const[dx,dy]of D4){const X=x+dx,Y=y+dy;if(X<0||Y<0||X>=W||Y>=H)continue;const q=Y*W+X;
         const e=Math.hypot(X+.5-S.hx,Y+.5-S.hy);if(S.t[q]||dmap[q]<0||dmap[q]>bd||dmap[q]>=dmap[c.n]||(dmap[q]===bd&&e>=be))continue;if(o.m.boss?arMap()&&!arIn(q):arOn()&&arIn(q)&&!arIn(c.n))continue;/* Страж не выходит из круга, чужие не входят */if(q!==P&&((S.obj[q]&&!chPass(S.obj[q]))||(X===S.ex&&Y===S.ey)||(X===S.ox&&Y===S.oy)))continue;best=q;bd=dmap[q];be=e}
@@ -4060,13 +4062,21 @@ function mfBump(n){const o=S.obj[n];if(!o||o.k!=='mon')return;
   if(S.seen[n]!==2)say(Lt`Из тумана выходит враг «${o.m.name}»!`);
   mfAggro(n);if(performance.now()>=mfNext)mfHit(o,false)}
 // каждый кадр: враги рядом замахиваются и бьют; запомненный тап срабатывает, когда оружие готово
+/* очередь на атаку (решение владельца 2026-12-16: «когда врагов больше трёх — не успеваешь»): бьют героя одновременно не больше ATK_MAX,
+   остальные ждут в шаге от него без замаха. Место держит тот, кто уже вплотную; остальные — по близости к герою. Страж бьёт всегда и места не занимает */
+const ATK_MAX=f=>f<=5?2:3;
+let atkFull=false;
+function atkTok(){const L=[];mfHero();
+  for(let n=0;n<W*H;n++){const o=S.obj[n];if(!o||o.k!=='mon')continue;const m=o.m;if(m.boss||m.dummy||!(m.agg||isChasing(n))){m.tok=0;continue}
+    const[x,y]=monPos(n),d=Math.hypot(x-S.hx,y-S.hy);L.push([m,d<=MF_REACH&&m.tok?0:1,d])}
+  L.sort((a,b)=>a[1]-b[1]||a[2]-b[2]);const k=ATK_MAX(S.floor||1);L.forEach(([m],i)=>m.tok=i<k?1:0);atkFull=L.length>k}
 function mapFightTick(){
-  if(!inRaid()||!MF()||busy()||F)return;const now=performance.now();let eng=false;techTick(now);if(F||busy())return;
+  if(!inRaid()||!MF()||busy()||F)return;const now=performance.now();let eng=false;techTick(now);if(F||busy())return;atkTok();
   for(let n=0;n<W*H;n++){const o=S.obj[n];if(!o||o.k!=='mon')continue;const m=o.m;if(m.at&&Math.abs(m.at-now)>5000)m.at=m.wu=0;
     if(m.stunT&&m.stunT>now){m.wu=0;if(m.ch)delete m.ch;/* оглушение срывает и рывок */if(m.at)m.at=Math.max(m.at,m.stunT+wuMs(m)+100);if((m.agg||isChasing(n))&&mfNear(n))eng=true;continue}
     if(m.boss&&arCharge(n,o,now)){eng=true;if(F||busy())return;continue} // рывок Стража: замах или бросок
     if(!(m.agg||isChasing(n))||!mfNear(n)){m.at=0;m.wu=0;continue}
-    eng=true;if(m.dummy){m.at=0;m.wu=0;continue} // манекен не бьёт
+    eng=true;if(m.dummy||(!m.boss&&!m.tok)){m.at=0;m.wu=0;continue} // манекен не бьёт; без места в очереди — ждёт
     if(!m.at){m.at=now+Math.max(PACE().first,wuMs(m)+60);                       // подошёл — короткая пауза перед первым ударом
       if(!S.home.mfTip){S.home.mfTip=1;say(Lx('Враг рядом! Жми кнопку «Удар» (или на самого врага). Лови ритм: жми, когда кнопка вспыхнет золотом, — удар сильнее. Красный «!» над врагом: сейчас ударит, можно отойти.'))}}
     if(!m.wu&&now>=m.at-wuMs(m))m.wu=now;            // замах: видно красную метку

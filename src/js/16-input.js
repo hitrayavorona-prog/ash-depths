@@ -98,7 +98,9 @@ function chaseMove(dt){
     if(c.fx===undefined){const r=retAt(c.n);c.fx=r&&r.fx!==undefined?r.fx:c.n%W+.5;c.fy=r&&r.fy!==undefined?r.fy:((c.n/W)|0)+.5}
     if(c.w===undefined)c.w=.5;if(c.w>0){c.w-=dt;continue}
     const v=HSPD*spd(o.m)*.85*dt*(o.m.slowT>performance.now()?.5:1),x=c.n%W,y=(c.n/W)|0;let tx=x+.5,ty=y+.5;
-    if(dmap[c.n]<=1){if(MF()){tx=x+.5;ty=y+.5}else{tx=S.hx;ty=S.hy}}
+    const wt=MF()&&atkFull&&!o.m.tok&&!o.m.boss; /* без места в очереди на атаку — ждёт в двух шагах от героя (по диагонали «в шаге» выглядело бы вплотную); подошёл ближе — отступает */
+    if(wt&&dmap[c.n]<=2&&Math.hypot(tx-c.fx,ty-c.fy)<.06){for(const[dx,dy]of D4){const X=x+dx,Y=y+dy,q=Y*W+X;if(X<0||Y<0||X>=W||Y>=H||S.t[q]||dmap[q]!==dmap[c.n]+1||S.obj[q]||(X===S.ex&&Y===S.ey)||(X===S.ox&&Y===S.oy)||(arOn()&&arIn(q)!==arIn(c.n)))continue;S.obj[q]=o;S.obj[c.n]=null;c.n=q;tx=X+.5;ty=Y+.5;break}}
+    else if(dmap[c.n]<=1||(wt&&dmap[c.n]<=3)){if(MF()){tx=x+.5;ty=y+.5}else{tx=S.hx;ty=S.hy}}
     else if(Math.hypot(tx-c.fx,ty-c.fy)<.06){let best=-1,bd=dmap[c.n],be=1e9; // при равном пути — клетка ближе к герою по прямой (иначе вдоль стены враг бежал параллельно и не сближался)
       for(const[dx,dy]of D4){const X=x+dx,Y=y+dy;if(X<0||Y<0||X>=W||Y>=H)continue;const q=Y*W+X;
         const e=Math.hypot(X+.5-S.hx,Y+.5-S.hy);if(S.t[q]||dmap[q]<0||dmap[q]>bd||dmap[q]>=dmap[c.n]||(dmap[q]===bd&&e>=be))continue;if(o.m.boss?arMap()&&!arIn(q):arOn()&&arIn(q)&&!arIn(c.n))continue;/* Страж не выходит из круга, чужие не входят */if(q!==P&&((S.obj[q]&&!chPass(S.obj[q]))||(X===S.ex&&Y===S.ey)||(X===S.ox&&Y===S.oy)))continue;best=q;bd=dmap[q];be=e}
