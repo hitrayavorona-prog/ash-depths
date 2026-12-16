@@ -489,6 +489,28 @@ body.camp:not(.hubtab) header{display:none}
 .sgrid .tg.up{background:#2f8a3a;color:#fff}.sgrid .tg.jk{background:#6a2420;color:#ffd0c4}
 .rleg{display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:center;margin:8px 0 0;font-size:12.5px;color:var(--dim)}.rleg span{display:inline-flex;align-items:center;gap:5px}.rleg i{width:10px;height:10px;display:inline-block}
 .jkl{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:0 0 8px}.jkl .ic{width:44px;height:44px;border:2px solid}
+/* карточка вещи в лагере — панель снизу */
+#isheet{position:fixed;inset:0;z-index:60}
+#isheet .isbg{position:absolute;inset:0;background:rgba(0,0,0,.55);animation:isf .18s}
+#isheet .isp{position:absolute;left:0;right:0;bottom:0;max-height:88vh;overflow-y:auto;padding:8px 16px calc(14px + env(safe-area-inset-bottom));background:#141012;border-top:2px solid #6a8ad0;box-shadow:0 -8px 30px #000;animation:isu .2s ease-out;transition:transform .18s}
+#isheet.out .isp{transform:translateY(100%)}#isheet.out .isbg{opacity:0;transition:opacity .18s}
+@keyframes isu{from{transform:translateY(100%)}}@keyframes isf{from{opacity:0}}
+.ishd{display:block;width:44px;height:5px;margin:0 auto 10px;background:#4a4048}
+.ist{display:flex;gap:14px;align-items:center;margin-bottom:12px}
+.ist .ic{width:88px;height:88px;flex:none;border:2px solid}
+.ist h3{margin:0 0 2px;font:800 21px Cinzel,'Noto Serif Thai',Georgia,serif}
+.ist small{display:block;font:700 14px 'Alegreya Sans','Noto Sans Thai',sans-serif;margin-bottom:6px}
+.bdg2{display:inline-block;padding:3px 8px;font:700 13px 'Alegreya Sans','Noto Sans Thai',sans-serif}
+.bdg2.g{background:#2f6a34;color:#e4ffd8}.bdg2.r{background:#6a2420;color:#ffd0c4}.bdg2.n{background:#3a3040;color:#ddd0e8}
+table.cmp{width:100%;border-collapse:collapse;margin:0 0 12px;font:500 14.5px 'Alegreya Sans','Noto Sans Thai',sans-serif}
+table.cmp th{font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--dim);text-align:left;padding:0 6px 6px;font-weight:700}
+table.cmp td{padding:8px 6px;background:#1b171d;border-bottom:3px solid #141012}table.cmp tr:nth-child(odd) td{background:#211c23}
+table.cmp td.ca{color:var(--dim)}table.cmp td.cb{font-weight:800;color:#f3e6c8}table.cmp td.cd0{text-align:right;white-space:nowrap}
+.cmp .cu,.cmp .gu{color:#7fdc84;font-style:normal}.cmp .cd,.cmp .gd{color:#ff7a68;font-style:normal}.cmp .cn{color:#f3d27a;font-style:normal}.cmp b{margin-left:4px}
+.isb1{display:flex;gap:8px;margin:4px 0 8px}.isb1 button{flex:1;min-height:52px;font:800 18px Cinzel,'Noto Serif Thai',Georgia,serif;border-radius:0}
+.isb1 button.main{background:#9a2218;border:2px solid #ff8a50;color:#fff3e0;font-size:22px}
+.isb2{display:flex;flex-wrap:wrap;gap:8px}.isb2 button{flex:1 1 40%;min-height:46px;border-radius:0;background:#141012;border:2px solid #8a6a2a;font:700 14.5px 'Alegreya Sans','Noto Sans Thai',sans-serif;color:#f3e6c8}
+.ishint{text-align:center;font-size:12px;color:var(--dim);margin:10px 0 0}
 </style>
 </head>
 <body>
@@ -706,6 +728,7 @@ Object.assign(TH_DICT,{"В долг":"ติดหนี้ไว้","Попо�
 Object.assign(TH_DICT,{"Мощь {0}":"พลัง {0}"});
 Object.assign(TH_DICT,{"Нет оружия":"ไม่มีอาวุธ","выбери на складе — у каждого своё владение":"เลือกจากคลัง — แต่ละแบบมีความชำนาญของตัวเอง","Нашлось лучше: {0}":"มีของดีกว่า: {0}","Надеть лучшее":"สวมของดีที่สุด","Надето: {0}":"สวมแล้ว: {0}","Нечего менять":"ไม่มีอะไรต้องเปลี่ยน"});
 Object.assign(TH_DICT,{"<p style=\"text-align:center\">Уйдёт вещей: {0} — всё слабее надетого. Получишь: {1}.</p>":"<p style=\"text-align:center\">จะแยกของ {0} ชิ้น — ทั้งหมดอ่อนกว่าที่สวมอยู่ ได้รับ: {1}</p>","Лучше надетого на складе нет.":"ในคลังไม่มีของที่ดีกว่าที่สวมอยู่","Пусто.":"ว่างเปล่า","хлам":"ขยะ","Редкость:":"ความหายาก:","Всё":"ทั้งหมด","Материалы":"วัสดุ","▲ Лучше":"▲ ดีกว่า","Материалы тратятся в Кузнице.":"วัสดุใช้ที่โรงตีเหล็ก","Нажми на вещь — сравнить с надетым, надеть, продать или разобрать.":"แตะไอเท็ม — เทียบกับที่สวมอยู่ สวม ขาย หรือแยกชิ้นส่วน"});
+Object.assign(TH_DICT,{"быстро":"เร็ว","средне":"ปานกลาง","медленно":"ช้า","Скорость удара":"ความเร็วโจมตี","Дальность":"ระยะ","дальний":"ไกล","ближний":"ประชิด","надломлено −30%":"ร้าว −30%","надето":"สวมอยู่","другое оружие · владение {0}":"อาวุธต่างแบบ · ความชำนาญ {0}","▲ место пустое":"▲ ช่องว่างอยู่","▲ сильнее надетого":"▲ แรงกว่าที่สวมอยู่","▼ слабее надетого":"▼ อ่อนกว่าที่สวมอยู่","Починить · {0} зол.":"ซ่อม · {0} ทอง","Разобрать → {0}":"แยกชิ้นส่วน → {0}","Сравнение с надетым":"เทียบกับที่สวมอยู่","сейчас":"ตอนนี้","станет":"จะเป็น","свайп вниз — закрыть":"ปัดลง — ปิด"});
 const Lx=s=>LANG==='th'&&typeof s==='string'&&TH_DICT[s]!=null?TH_DICT[s]:s;
 function Lt(q,...v){if(LANG==='th'){const k=q.map((s,i)=>i?'{'+(i-1)+'}'+s:s).join('');const r=TH_DICT[k];if(r!=null)return r.replace(/\{(\d+)\}/g,(m,i)=>v[+i])}let o=q[0];for(let i=0;i<v.length;i++)o+=v[i]+q[i+1];return o}
 </script>
@@ -2609,6 +2632,7 @@ function setBlock(it){const sf=setOf(it);if(sf===null)return '';const st=SETS[sf
   return Lt`<div class="setb"><div class="seth">Сет «${st.n}» · надето ${c} из 5</div>${st.b.map(([n,,t])=>Lt`<div class="${c>=n?'on':''}">${n} вещи: ${t}</div>`).join('')}</div>`}
 function setsActive(){return Object.keys(SETS).map(Number).map(sf=>[sf,setCnt(sf)]).filter(([,c])=>c>=2).map(([sf,c])=>Lt`<dt>Сет</dt><dd>«${SETS[sf].n}» ${c}/5: ${SETS[sf].b.filter(([n])=>c>=n).map(x=>x[2]).join('; ')}</dd>`).join('')}
 function itemCard(key,back){
+  if(!back&&(key[0]==='s'||key[0]==='h')&&!inRaid()&&S.mode==='home')return homeCard(key); // в лагере — панель снизу со сравнением
   const it=itemBy(key);if(!it)return;const h=H_(),worn=key[0]==='h',sl=worn?key.slice(2):slotOf(it.type),cur=worn?null:h[sl],two=!worn&&canOff(it); // two — кинжал: можно в правую или левую руку
   const ST=[[Lx('Урон'),'atk',''],[Lx('Броня'),'arm',''],[Lx('Здоровье'),'hp',''],[Lx('Блок щитом'),'blk','%'],[Lx('Побег'),'flee','%']].filter(r=>it[r[1]]||(cur&&cur[r[1]]));
   const ev=(x,k)=>Math.round((x[k]||0)*crkK(x)); // надломленная вещь: свойства ×0,7 — показываем то, что действует
@@ -2651,6 +2675,42 @@ function sheet(){
   $('#dB').onclick=e=>{const it=e.target.closest('[data-it]');if(it)return itemCard(it.dataset.it,sheet);const b=e.target.closest('[data-st]');if(!b||!h.pts)return;const old=maxHp();h[b.dataset.st]++;h.pts--;h.hp+=maxHp()-old;$('#dB').innerHTML=body();drawDlg();hud();save()};
   drawDlg();
 }
+
+// карточка вещи в лагере (2026-12-16): панель снизу; таблица «было → стало» по герою целиком (с учётом второй руки),
+// оружие другого вида — без «лучше/хуже», с пометкой; закрытие — свайп вниз или тап мимо
+const SPDW=v=>v<.8?Lx('быстро'):v<=1.1?Lx('средне'):Lx('медленно');
+function heroSnap(){const h=H_(),k=wKind();return{dmg:[atkMin(),atkMax()],arm:armorPts(),hp:maxHp(),blk:Math.round(gsum('blk')*10)/10,flee:Math.round(gsum('flee')*10)/10,pw:heroPow(),spd:k?WSPD[k]:null,rng:k?(k==='bow'||k==='staff'):null}}
+function heroWith(it,side){const h=H_(),keep=SLOTS.map(([k])=>h[k]),sl=side||slotOf(it.type);handOff(it,side).forEach(k=>h[k]=null);h[sl]=it;const r=heroSnap();SLOTS.forEach(([k],i)=>h[k]=keep[i]);return r}
+function homeCard(key){const it=itemBy(key);if(!it)return;const o=S.home,h=H_(),worn=key[0]==='h',sl=worn?key.slice(2):slotOf(it.type),cur=worn?it:h[sl],r=RAR[it.r||0],ok=()=>itemBy(key)===it,
+    ok2=it.type==='w'&&cur&&!worn&&otherKind(it,cur),kn=it.type==='w'?MAST[it.v||0][1]:SLOTS.find(x=>x[0]===sl)[2],two=!worn&&canOff(it);
+  const A=heroSnap(),B=worn?null:heroWith(it,two&&!h.shield?'shield':undefined),dir=(a,b,up)=>a===b?'':((b>a)===up?'<i class="cu">▲</i>':'<i class="cd">▼</i>');
+  const row=(n,a,b,d)=>`<tr><td>${n}</td><td class="${B?'ca':'cb'}">${a}</td>${B?`<td class="cb">${b}</td><td class="cd0">${d||''}</td>`:''}</tr>`;
+  const num=(n,k,u='')=>{const a=A[k],b=B?B[k]:a;if(!a&&!b)return'';if(B&&a===b&&!it[k==='pw'?'_':k])return'';const d=B&&a!==b?`${dir(a,b,true)}<b class="${b>a?'gu':'gd'}">${b>a?'+':''}${Math.round((b-a)*10)/10}${u}</b>`:'';return row(n,a+u,b+u,d)};
+  let T='';if(it.type==='w'||(B&&(A.dmg[0]!==B.dmg[0]||A.dmg[1]!==B.dmg[1]))){const a=(A.dmg[0]+A.dmg[1])/2,b=B?(B.dmg[0]+B.dmg[1])/2:a,d=Math.round(b-a);T+=row(Lx('Урон'),A.dmg.join('–'),B?B.dmg.join('–'):'',d?`${dir(a,b,true)}<b class="${d>0?'gu':'gd'}">${d>0?'+':''}${d}</b>`:'')}
+  T+=num(Lx('Броня'),'arm')+num(Lx('Здоровье'),'hp')+num(Lx('Блок'),'blk','%')+num(Lx('Побег'),'flee','%');
+  if(it.type==='w'&&B&&A.spd!==null){if(SPDW(A.spd)!==SPDW(B.spd))T+=row(Lx('Скорость удара'),SPDW(A.spd),SPDW(B.spd),dir(A.spd,B.spd,false));if(A.rng!==B.rng)T+=row(Lx('Дальность'),A.rng?Lx('дальний'):Lx('ближний'),B.rng?Lx('дальний'):Lx('ближний'),'<i class="cn">≠</i>')}
+  T+=num(Lx('Мощь'),'pw');
+  if(worn){const ev=k=>Math.round((it[k]||0)*crkK(it));T=row(Lx('Мощь'),pow(it))+[[Lx('Урон'),'atk','+',''],[Lx('Броня'),'arm','',''],[Lx('Здоровье'),'hp','+',''],[Lx('Блок'),'blk','','%'],[Lx('Побег'),'flee','+','%']].filter(([,k])=>it[k]).map(([n,k,pf,u])=>row(n,pf+ev(k)+u)).join('')}
+  const dP=B?B.pw-A.pw:0,badge=it.crk?`<span class="bdg2 r">${Lx('надломлено −30%')}</span>`:worn?`<span class="bdg2 n">${Lx('надето')}</span>`:ok2?`<span class="bdg2 n">${Lt`другое оружие · владение ${mLvl(WK[it.v||0])}`}</span>`:!cur?`<span class="bdg2 g">${Lx('▲ место пустое')}</span>`:dP>0?`<span class="bdg2 g">${Lx('▲ сильнее надетого')}</span>`:dP<0?`<span class="bdg2 r">${Lx('▼ слабее надетого')}</span>`:'';
+  const sv=salvagePreview(it),svT=MATK.filter(k=>sv[k]).map(k=>`${MATN[k][0].toLowerCase()} ×${sv[k]}`).join(', ');
+  const B1=[],B2=[];const close=()=>{const e=$('#isheet');if(e){e.classList.add('out');setTimeout(()=>e.remove(),180)}},act=f=>()=>{f();close()};
+  const fixB=()=>{const c=fixCost(it),mk=MATK.find(k=>c.m[k]);return[Lt`Починить · ${c.g} зол.`+(mk?` + ${MATN[mk][0].toLowerCase()}`:''),act(()=>{if(!ok())return;const ok3=fixItem(key);rdNote=[ok3?Lx('Починено — снова в полную силу'):Lx('Не хватает золота или материала'),ok3,Date.now()];save();renderHome();hud()}),'main']};
+  if(worn){if(it.crk)B1.push(fixB());B2.push([Lx('Снять'),act(()=>{if(h[sl]!==it)return;o.stash.push(it);h[sl]=null;fixHands();h.hp=maxHp();save();renderHome();hud()})],[Lx('Кузница'),act(()=>upDialog(key))])}
+  else{const i=+key.split(':')[1],sw=side=>act(()=>{if(!ok())return;o.stash.splice(i,1);wear(it,x=>o.stash.push(x),side);h.hp=maxHp();save();renderHome();hud()});
+    if(two)(h.shield?[[Lx('В правую руку'),sw()],[Lx('В левую руку'),sw('shield')]]:[[Lx('В левую руку'),sw('shield')],[Lx('В правую руку'),sw()]]).forEach((b,q)=>B1.push([b[0],b[1],q?'':'main']));else B1.push([Lx('Надеть'),sw(),'main']);
+    B2.push([Lt`Продать · ${itemVal(it)}`,act(()=>{if(!ok())return;o.stash.splice(i,1);o.gold+=itemVal(it);apprXp();save();renderHome();hud()})],[svT?Lt`Разобрать → ${svT}`:Lx('Разобрать'),act(()=>salvageDlg(i))]);
+    if(it.crk)B2.push(fixB().slice(0,2));
+    B2.push([Lx('Кузница'),act(()=>upDialog(key))])}
+  const old=$('#isheet');if(old)old.remove();const el=document.createElement('div');el.id='isheet';
+  el.innerHTML=`<div class="isbg"></div><div class="isp"><i class="ishd"></i><div class="ist"><canvas class="ic" width="176" height="176" style="border-color:${r.c};box-shadow:0 0 14px ${r.c}55"></canvas><div><h3>${itemName(it,1)}</h3><small style="color:${r.c}">${r.n} · ${kn.toLowerCase()}${isTH(it)?' · '+Lx('двуручное'):''}</small>${badge}</div></div>`
+    +(T?`<table class="cmp">${B?`<tr class="chd"><th>${Lx('Сравнение с надетым')}</th><th>${cur?Lx('сейчас'):'—'}</th><th>${Lx('станет')}</th><th></th></tr>`:''}${T}</table>`:'')
+    +setBlock(it)+(it.r===3?`<p class="lore">${UL[it.type][it.v||0]}</p>`:it.r===2&&it.lore!==undefined?`<p class="lore">${EL[it.lore]}</p>`:'')
+    +(B1.length?`<div class="isb1">${B1.map(([t,f,c],q)=>`<button data-b1="${q}" class="${c||''}">${t}</button>`).join('')}</div>`:'')+`<div class="isb2">${B2.map(([t],q)=>`<button data-b2="${q}">${t}</button>`).join('')}</div><p class="ishint">${Lx('свайп вниз — закрыть')}</p></div>`;
+  document.body.appendChild(el);itemIcon(el.querySelector('canvas'),it);
+  el.querySelector('.isbg').onclick=close;el.querySelectorAll('[data-b1]').forEach(b=>b.onclick=B1[+b.dataset.b1][1]);el.querySelectorAll('[data-b2]').forEach(b=>b.onclick=B2[+b.dataset.b2][1]);
+  const P=el.querySelector('.isp');let y0=null,dy=0;P.addEventListener('touchstart',e=>{if(P.scrollTop>0)return;y0=e.touches[0].clientY;dy=0;P.style.transition='none'},{passive:true});
+  P.addEventListener('touchmove',e=>{if(y0===null)return;dy=Math.max(0,e.touches[0].clientY-y0);P.style.transform=`translateY(${dy}px)`},{passive:true});
+  P.addEventListener('touchend',()=>{if(y0===null)return;y0=null;P.style.transition='';if(dy>80)close();else P.style.transform=''})}
 /* ---------- drawing ---------- */
 const cv=$('#cv'),ctx=cv.getContext('2d'),view=$('#view');
 let FX=[],lock=0,FXs=0;const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
