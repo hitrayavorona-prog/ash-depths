@@ -239,7 +239,7 @@ const BOT=([RAIDS,POL,WPN])=>{const GATES=!/nog/.test(POL);const TL=process_env_
    // надломленное (правило поражения) — починить у кузнеца, если хватает золота и материала (так сделал бы игрок)
    if(typeof fixItem==='function')for(const[k]of SLOTS){const it=h[k];if(!it||!it.crk)continue;const c=fixCost(it);if(canPay(c)){fixItem('h:'+k);st.fix=(st.fix||0)+c.g;st.fixN=(st.fixN||0)+1}else st.unfix=(st.unfix||0)+1}
    (o.orders||[]).forEach((q,i)=>{});for(let i=(o.orders||[]).length-1;i>=0;i--)if(o.orders[i].done){const g0=o.gold;ordClaim(i);st.ordG+=o.gold-g0}
-   const pr=k=>shopP(SHOP.find(x=>x[0]===k)[3],k),buy=(k,n)=>{for(let j=0;j<n;j++){if(o.gold<pr(k))return;o.gold-=pr(k);st.buy+=pr(k);if(k==='potion')o.potions++;else o[k]=(o[k]||0)+1}};
+   const pr=k=>shopP(SHOP.find(x=>x[0]===k)[3],k),buy=(k,n)=>{for(let j=0;j<n;j++){if(o.gold<pr(k))return;o.gold-=pr(k);st.buy+=pr(k);if(k==='food'){st.foodB=(st.foodB||0)+1;st.foodG=(st.foodG||0)+pr(k)}if(k==='potion')o.potions++;else o[k]=(o[k]||0)+1}};
    const RES=pr('food')+pr('potion')*potMax()+pr('oil')*2+pr('picks')*2;
    for(let g=0;g<4;g++){const nb=nextB();if(!nb||!canPay(nb.c)||o.gold-nb.c.g<RES)break;const m=mats();MATK.forEach(k=>m[k]-=(nb.c.m[k]||0));o.gold-=nb.c.g;st.bldG=(st.bldG||0)+nb.c.g;(o.bld=o.bld||{})[nb.k]=bl(nb.k)+1;(o.blog=o.blog||[]).push([nb.k,bl(nb.k),r+1])}
    // кузница (FORGE=1): улучшать надетое, пока хватает материалов и золота сверх запаса на припасы; оружие первым
@@ -251,13 +251,13 @@ const BOT=([RAIDS,POL,WPN])=>{const GATES=!/nog/.test(POL);const TL=process_env_
      MATK.forEach(q=>m[q]-=(c.m[q]||0));o.gold-=g;st.upG=(st.upG||0)+g;st.upN=(st.upN||0)+1;if(Math.random()>=upF(c)){it.up=u+1;applyUp(it)}else st.upF=(st.upF||0)+1}}
    if(WPN==='bow'&&+process_env_ARW)o.arrows=+process_env_ARW;
    if(WPN==='bow')for(let j=0;j<16&&(o.arrows||0)<(typeof QUIVER==='number'?QUIVER:40);j++){if(o.gold<pr('arrows'))break;o.gold-=pr('arrows');st.buy+=pr('arrows');st.arwG=(st.arwG||0)+pr('arrows');o.arrows=(o.arrows||0)+10}
-   if(o.food<1)buy('food',1);if(o.food<1&&typeof orderLoan==='function'){orderLoan();st.loan=1} /* нет денег — паёк в долг у Ордена, как живой игрок */buy('potion',Math.max(0,potMax()-o.potions));buy('oil',Math.max(0,2-(o.oil||0)));buy('picks',Math.max(0,2-(o.picks||0)));
+   if(o.food<1)buy('food',1);if(o.food<1&&typeof orderLoan==='function'){st.loanG=orderLoan();st.loan=1} /* нет денег — паёк в долг у Ордена, как живой игрок */buy('potion',Math.max(0,potMax()-o.potions));buy('oil',Math.max(0,2-(o.oil||0)));buy('picks',Math.max(0,2-(o.picks||0)));
    const g0=o.gold;
    // сила героя перед вылазкой (разбор кривой трудности): уровень, главный навык, оружие, броня, здоровье, владение, рекорд
    st.pw={lvl:h.lvl,st:stA(pStat()),wA:wAtk(),pw:power(),hp:maxHp(),arm:armorPts(),gHp:gsum('hp'),ml:wKind()?mLvl(wKind()):0,rec:o.best||0,g0:o.gold,rar:SLOTS.map(([k])=>h[k]?(h[k].r||0):-1)};
    // ---- вылазка
    const gl=((o.bg||{}).crypt||[]).filter(g=>GATES);let st0=1;for(const g of [...gl].sort((x,y)=>y-x)){const need=Math.max(0,gateCost(g)-o.food);if(o.gold>=need*pr('food')){st0=g;break}} /* как живой игрок: самые глубокие Врата, на которые хватает еды */if(st0>1&&o.food<gateCost(st0))buy('food',gateCost(st0)-o.food);const pfS=SAVEF&&!farm?((o.pf||{}).crypt||0):0,sf=!farm&&st0>1&&o.food>=gateCost(st0)?st0:pfS>=2?pfS:1; /* SAVEF=1 — начинать с пройденного этажа 1–4 */st.start=sf;
-   const def0=o.defeats||0;   st.food0=o.food;startRaid(sf);st.potIn=HR().potions;st.potMax=potMax();const s=S;s.dun='crypt';T=0;HR()._cd={};lastPot=-99;let f=sf,dead=false;
+   const def0=o.defeats||0;   st.food0=o.food;startRaid(sf);st.fSpent=st.food0-o.food;const bagR=S.bag;st.potIn=HR().potions;st.potMax=potMax();const s=S;s.dun='crypt';T=0;HR()._cd={};lastPot=-99;let f=sf,dead=false;
    while(true){rs(r,f+1);enterFloor(f);s.maxF=Math.max(s.maxF||0,f);st.f=f;if(clear()==='dead'){dead=true;break}
      const mh=A.maxHp();if(h.hp<mh*.6&&s.bag.food>0&&!CH().length){s.bag.food--;st.eat++;h.hp=Math.min(mh,h.hp+Math.round(mh*REST_HP))}
      const deep=farm?f<FARM:CAUT?f<=(o.best||0)+CAUT-1:/push/.test(POL)||f<(o.best||0)+2,fine=h.hp>=mh*.55&&h.potions>=1&&s.torch>=TD;
@@ -268,6 +268,7 @@ const BOT=([RAIDS,POL,WPN])=>{const GATES=!/nog/.test(POL);const TL=process_env_
      if(sealed){ // Страж запер лестницу, выхода нет — придётся драться
        const bi=s.obj.findIndex(x=>x&&x.k==='mon'&&x.m.boss);walk(bi);if(!fightAt(bi)){dead=true;break}}
      walk(s.ey*W+s.ex);f++}
+   st.fFound=st.eat+(bagR.food||0);st.fHome=dead?0:(bagR.food||0); // еда: найдено за вылазку (съедено на привалах + донесено), донесено домой
    st.dead=dead;st.soft=dead&&(O().defeats||0)>def0;st.lvl=h.lvl;st.ml=wKind()?mLvl(wKind()):0;st.mlb=Math.max(...['sword','axe','mace'].map(k=>mLvl(k)));st.wk=wKind()||'-';
    if(!dead){st.bagG=s.bag.gold;st.matB=MATK.reduce((a,k)=>a+((s.bag.mat||{})[k]||0)*{scale:1,moon:4,soul:15,heart:60}[k],0);st.items=s.bag.items.reduce((a,it)=>a+itemVal(it),0);st.potLeft=h.potions;extract();ordTick()} /* подъём — к Воротам у Распорядителя: заказы видны в его окне (раньше — в лагере) */
    else{st.bagG=0;st.items=0;st.potLeft=0}
