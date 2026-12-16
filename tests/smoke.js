@@ -18,6 +18,7 @@ let fails=0;const ok=(c,name)=>{console.log((c?'  ok  ':'  FAIL ')+name);if(!c)f
   await p.evaluate(()=>[...document.querySelectorAll('#dK button')].find(x=>x.textContent==='Отмена').click());await p.waitForTimeout(100);
   await p.click('[data-t=play]');
   ok(await p.isVisible('#campc')&&await p.isVisible('#coinP')&&!(await p.isVisible('#hpt')),'лагерь: сцена у костра, плашка монет, без полосы здоровья');
+  ok(await p.evaluate(()=>{const g=document.querySelector('.goal');return !!g&&/Крипта · первый спуск/.test(g.textContent)&&/Страж ждёт на 5-м/.test(g.textContent)}),'лагерь: строка цели — фронт и ближайший Страж');
   {const r=await p.evaluate(()=>{const c=document.getElementById('campc'),b=c.getBoundingClientRect();return{f:c._fire,top:b.top,left:b.left}});
    await p.click('.lvp');await p.waitForTimeout(200);ok(await p.evaluate(()=>!document.getElementById('dlg').hidden&&document.getElementById('dT').textContent==='Герой'),'лагерь: табличка уровня — карточка героя');
    await p.evaluate(()=>{document.getElementById('dlg').hidden=true});await p.mouse.click(r.left+r.f[0],r.top+r.f[1]);await p.waitForTimeout(200);

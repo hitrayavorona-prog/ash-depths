@@ -403,3 +403,7 @@ body.camp #coinP{display:flex;align-items:center;gap:8px;padding:5px 14px 5px 9p
 @keyframes lvup{0%{box-shadow:inset 0 0 0 2px #2a1d10,0 0 0 0 rgba(255,210,90,.9);border-color:#fff0a0}60%{box-shadow:inset 0 0 0 2px #2a1d10,0 0 0 14px rgba(255,210,90,0)}100%{border-color:#c9a25a}}
 .ftip{position:absolute;left:-999px;pointer-events:none;font:700 12px 'Alegreya Sans',sans-serif;color:#ffd9a0;background:rgba(20,12,8,.8);border:1px solid #8a5a2a;padding:1px 7px;animation:ftip 1.8s ease-in-out infinite}
 @keyframes ftip{50%{opacity:.45}}
+/* строка цели под сценой */
+.goal{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 -16px 12px;padding:9px 16px;background:#141012;border-bottom:1px solid #2a2024;font:700 15px 'Alegreya Sans','Noto Sans Thai',sans-serif;color:#efe4cf;white-space:nowrap}
+.goal .gb{color:#ff7a5c}
+@media(max-width:350px){.goal{font-size:13.5px;gap:6px}}
