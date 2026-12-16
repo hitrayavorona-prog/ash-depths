@@ -111,12 +111,16 @@ function readyRows(){const o=S.home,h=H_(),R=[],bow=wKind()==='bow';
   if(h.pts||h.perkPts)R.push(['o','arena',h.perkPts?Lx('Доступен талант'):Lt`Очки характеристик: ${h.pts}`,Lx('герой станет сильнее'),Lx('Арена'),'arena']);
   if(o.stash.some(it=>better(it,h[slotOf(it.type)])))R.push(['o','gear',Lx('На складе вещь лучше надетой'),Lx('надень перед вылазкой'),Lx('Арсенал'),'gear']);
   return R}
-function readyBlock(){const o=S.home,h=H_(),R=readyRows(),n=rdMore?R.length:3,ico=k=>`<canvas class="rdi" width="64" height="64" data-loc="${k}"></canvas>`;
+const rdMax=()=>innerHeight<760?2:3; // строк готовности: на низком экране (iPhone SE) — 2, чтобы лагерь помещался без прокрутки
+function readyBlock(){const o=S.home,h=H_(),R=readyRows(),mx=rdMax(),n=rdMore?R.length:mx,ico=k=>`<canvas class="rdi" width="64" height="64" data-loc="${k}"></canvas>`;
   if(!R.length){const bow=wKind()==='bow',L=(o.orders||[]).filter(q=>!q.done).map(q=>[q,Math.min(q.need,ordSum(q))/q.need]).sort((a,b)=>b[1]-a[1]),q=L.length&&L[0][0];
-    return`<div class="ready"><div class="rok"><b>✓ ${Lx('Готов к вылазке')}</b><span>${I('food')}${o.food}</span><span>${I('potion')}${o.potions}</span><span>${I('key')}${o.picks||0}</span>${bow?`<span>${I('target')}${o.arrows||0}</span>`:''}</div>`
+    return`<div class="ready r${mx}"><div class="rok"><b>✓ ${Lx('Готов к вылазке')}</b><span>${I('food')}${o.food}</span><span>${I('potion')}${o.potions}</span><span>${I('key')}${o.picks||0}</span>${bow?`<span>${I('target')}${o.arrows||0}</span>`:''}</div>`
       +(q?`<div class="rord"><small>${Lx('Заказ · Распорядитель войны')}</small><b>${ordTxt(q)}</b><i><u style="width:${(L[0][1]*100).toFixed(0)}%"></u></i><em>${Math.min(q.need,ordSum(q))} / ${q.need}</em></div>`:'')+`</div>`}
-  return`<div class="ready">`+R.slice(0,n).map(([t,ic,ti,sub,bt,act])=>`<div class="rrow ${t==='p'?'rp':'ro'}">${ico(ic)}<div><b>${ti}</b><small>${sub}</small></div><button data-rd="${act}">${bt}</button></div>`).join('')
-    +(R.length>3&&!rdMore?`<button class="rmore" data-rdmore="1">${Lt`ещё ${R.length-3}`} ›</button>`:'')+`</div>`}
+  return`<div class="ready r${mx}${rdMore?' all':''}">`+(R.length>mx&&!rdMore?`<button class="rmore" data-rdmore="1">+${R.length-mx}</button>`:'')+R.slice(0,n).map(([t,ic,ti,sub,bt,act])=>`<div class="rrow ${t==='p'?'rp':'ro'}">${ico(ic)}<div><b>${ti}</b><small>${sub}</small></div><button data-rd="${act}">${bt}</button></div>`).join('')
+    +`</div>`}
+// нижняя панель лагеря: Лагерь, Постройки, Трофеи, Летопись, Арена; золотой «!» — есть что сделать (очки на Арене, постройка по карману)
+function bnav(){const o=S.home,h=H_(),bnew=BLD.some(([k])=>{const c=bldCost(k,bl(k));return c&&canPay(c)}),N=[['hub','camp',Lx('Лагерь')],['build','build',Lx('Постройки'),bnew],['trophy','trophy',Lx('Трофеи')],['log','log',Lx('Летопись')],['arena','arena',Lx('Арена'),h.pts||h.perkPts]];
+  return`<nav class="bnav">`+N.map(([k,ic,n,b])=>`<button data-tab="${k}" class="${tab===k?'on':''}"><canvas width="64" height="64" data-loc="${ic}"></canvas><span>${n}</span>${b?'<i class="bx g">!</i>':''}</button>`).join('')+`</nav>`}
 // строка цели: фронт, где был последним (у старых сохранений — самый глубокий), его рекорд и ближайший неотбитый аванпост со Стражем
 function goalLine(){const o=S.home,bd=o.bd||{},f=o.lastF&&BIOMES[o.lastF]?o.lastF:ORDER.reduce((a,b)=>(bd[b]||0)>(bd[a]||0)?b:a,ORDER[0]),B0=BIOMES[f],r=bd[f]||0,g=gatesOf(f),next=(g.length?g[g.length-1]-1:0)+5;
   return`<div class="goal"><span>${r?Lt`${B0.short} · ${r}-й рубеж`:Lt`${B0.short} · первый спуск`}</span><span class="gb">${Lt`Страж ждёт на ${next}-м`} ☠</span></div>`}
@@ -138,6 +142,7 @@ function renderHome(){
     const LN=Object.fromEntries(LOCS.map(x=>[x[0],x[1]]));
     const bd=k=>k==='arena'&&(h.pts||h.perkPts)?`<span class="bdg">${h.perkPts?'★':'+'+h.pts}</span>`:k==='gear'&&o.stash.some(it=>better(it,h[slotOf(it.type)]))?'<span class="bdg" style="background:#3c8a4a">▲</span>':'';
     const tile=(k,n)=>`<button class="tile" data-tab="${k}"><canvas width="96" height="96" data-loc="${k}"></canvas><b>${n}</b>${bd(k)}</button>`;
+    const RA=new Set(readyRows().map(r=>r[5])); // плитка с «!», если в её разделе есть проблема или возможность из блока готовности
     const nx=need(h.lvl),lvUp=o.lvSeen!==undefined&&o.lvSeen<h.lvl;o.lvSeen=h.lvl;if(lvUp)campBurst=1; // новый уровень с прошлого раза — табличка вспыхивает, над героем сноп искр
     html=`<div class="campsc"><canvas id="campc" aria-label="${Lx('Лагерь у костра')}"></canvas>`
       +`<button class="lvp${lvUp?' lvup':''}" data-hero="1" aria-label="${Lx('Герой')}"><span class="lvs">${h.lvl}</span><span class="lvt"><b>${Lt`Уровень ${h.lvl}`}</b><i><u style="width:${Math.min(100,h.xp/nx*100).toFixed(1)}%"></u><em>${h.xp} / ${nx}</em></i></span></button>`
@@ -145,7 +150,7 @@ function renderHome(){
       +goalLine()
       +readyBlock()
       +`<button id="front" class="gofront">${Lx('На фронт')}</button>`+`<button id="go" class="goout"><canvas width="64" height="64" data-loc="go"></canvas><span><b>${Lx('Выйти из лагеря')}</b><small>${Lx('дорога · Тихая долина')}</small></span></button>`
-      +`<div class="tiles">`+[['gear',LN.gear],['shop',LN.shop],['smith',LN.smith],['build',LN.build],['arena',LN.arena],['trophy',Lx('Трофеи')],['log',LN.log],['rest',Lx('Отдых')]].map(([k,n])=>tile(k,n)).join('')+`</div>`
+      +`<div class="tiles2">`+[['gear',LN.gear],['shop',LN.shop],['smith',LN.smith],['quarter',Lx('Интендант')]].map(([k,n])=>`<button class="tile2" ${k==='quarter'?'data-rd="quarter"':`data-tab="${k}"`}><canvas width="64" height="64" data-loc="${k==='quarter'?'food':k}"></canvas><b>${n}</b>${RA.has(k)?'<i class="bx">!</i>':''}</button>`).join('')+`</div>`
       ;
   }else if(tab==='shop'){
     html=back(Lx('Торговец'))+sackHtml()+apprHome()+Lt`<p class="hint">«Припасы для тех, кто спускается во тьму. Добычу тоже возьму — по честной цене».</p>
@@ -190,6 +195,8 @@ function renderHome(){
     <p class="hint">Здесь будут записаны твои подвиги. Когда появятся другие игроки, летопись станет таблицей лучших.</p>
     <button data-new="1" style="width:100%">Начать игру заново</button>`;
   }
+  if(!onRoad())html+=bnav(); // нижняя панель — только в лагере (на дороге окна НПС открываются без неё)
+  document.body.classList.toggle('hubtab',tab==='hub');
   B_.innerHTML=html;
   perkIcons(B_);decor(B_);matIcons(B_);B_.querySelectorAll('canvas[data-ic]').forEach(cv=>{const[a,b]=cv.dataset.ic.split(':');itemIcon(cv,a==='h'?h[b]:a==='m'?(o.mstock||[])[+b]:o.stash[+b])});
   B_.querySelectorAll('canvas[data-loc]').forEach(cv=>locIcon(cv,cv.dataset.loc));fitTiles();

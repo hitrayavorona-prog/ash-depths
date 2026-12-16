@@ -389,7 +389,7 @@ body.camp #coinP{display:flex;align-items:center;gap:8px;padding:5px 14px 5px 9p
 #coinI{width:27px;height:27px;image-rendering:pixelated}
 #coinN{font:800 22px Cinzel,'Noto Serif Thai',Georgia,serif;color:#f3d27a;min-width:3ch;text-align:right}
 .campsc{position:relative;margin:-14px -16px 0}
-#campc{display:block;width:100%;height:clamp(150px,27vh,240px);image-rendering:pixelated;border-bottom:2px solid #3a2a1a}
+#campc{display:block;width:100%;height:clamp(118px,21vh,200px);image-rendering:pixelated;border-bottom:2px solid #3a2a1a}
 /* табличка уровня над героем: щит с цифрой, «Уровень N», полоска опыта; тап — карточка героя */
 .lvp{position:absolute;left:-999px;top:0;display:flex;align-items:center;gap:8px;min-height:0;padding:4px 10px 4px 5px;background:#120d0b;border:2px solid #c9a25a;box-shadow:inset 0 0 0 2px #2a1d10;border-radius:0;color:var(--ink);cursor:pointer}
 .lvp::after{content:'';position:absolute;left:50%;bottom:-8px;margin-left:-6px;border:6px solid transparent;border-top-color:#c9a25a;border-bottom:0}
@@ -404,23 +404,23 @@ body.camp #coinP{display:flex;align-items:center;gap:8px;padding:5px 14px 5px 9p
 .ftip{position:absolute;left:-999px;pointer-events:none;font:700 12px 'Alegreya Sans',sans-serif;color:#ffd9a0;background:rgba(20,12,8,.8);border:1px solid #8a5a2a;padding:1px 7px;animation:ftip 1.8s ease-in-out infinite}
 @keyframes ftip{50%{opacity:.45}}
 /* строка цели под сценой */
-.goal{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 -16px 12px;padding:9px 16px;background:#141012;border-bottom:1px solid #2a2024;font:700 15px 'Alegreya Sans','Noto Sans Thai',sans-serif;color:#efe4cf;white-space:nowrap}
+.goal{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 -16px 10px;padding:8px 16px;background:#141012;border-bottom:1px solid #2a2024;font:700 15px 'Alegreya Sans','Noto Sans Thai',sans-serif;color:#efe4cf;white-space:nowrap}
 .goal .gb{color:#ff7a5c}
 @media(max-width:350px){.goal{font-size:13.5px;gap:6px}}
 /* блок готовности */
-.ready{display:flex;flex-direction:column;gap:7px;margin-bottom:14px}
-.rrow{display:flex;align-items:center;gap:10px;padding:6px 8px 6px 6px;background:#141012;border:2px solid #7a2a22;box-shadow:inset 0 0 0 1px #2a1414}
+.ready{position:relative;display:flex;flex-direction:column;gap:7px;margin-bottom:12px;height:163px}.ready.r2{height:111px}.ready.all{height:auto;overflow:visible}
+.rrow{flex:none;display:flex;align-items:center;gap:10px;height:52px;padding:2px 4px 2px 6px;background:#141012;border:2px solid #7a2a22;box-shadow:inset 0 0 0 1px #2a1414}
 .rrow.ro{border-color:#a8843a;box-shadow:inset 0 0 0 1px #2a2010}
 .rdi{width:36px;height:36px;flex:none;image-rendering:pixelated}
 .rrow>div{flex:1;min-width:0;display:flex;flex-direction:column}
-.rrow b{font:800 16px Cinzel,'Noto Serif Thai',Georgia,serif;color:#ff8a70;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rrow b{font:800 15px Cinzel,'Noto Serif Thai',Georgia,serif;color:#ff8a70;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rrow.ro b{color:#f3d27a}
-.rrow small{font:500 13px 'Alegreya Sans','Noto Sans Thai',sans-serif;color:#a89c94;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rrow small{font:500 12.5px 'Alegreya Sans','Noto Sans Thai',sans-serif;color:#a89c94;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rrow button{flex:none;min-height:44px;min-width:92px;padding:0 12px;border-radius:0;background:#8a1c18;border:2px solid #1a0707;box-shadow:inset 0 0 0 1px #c44a3a;color:#fff;font:800 15px Cinzel,'Noto Serif Thai',Georgia,serif}
 .rrow.ro button{background:#6e5418;box-shadow:inset 0 0 0 1px #c9a25a}
-.rmore{align-self:flex-end;min-height:32px;padding:0 8px;background:none;border:0;color:#c9a25a;font:700 14px 'Alegreya Sans',sans-serif}
-.rok{display:flex;align-items:center;gap:14px;padding:10px 12px;background:#101611;border:2px solid #3c8a4a;box-shadow:inset 0 0 0 1px #16301a;color:#efe4cf;font:700 16px 'Alegreya Sans',sans-serif;flex-wrap:wrap}
-.rok b{flex:1 0 100%;font:800 18px Cinzel,'Noto Serif Thai',Georgia,serif;color:#7fd08a}
+.rmore{position:absolute;z-index:2;top:-9px;left:-9px;min-height:0;width:30px;height:24px;padding:0;border-radius:12px;background:#e0a830;border:0;box-shadow:0 0 0 2px #0c0809;color:#1a1006;font:900 13px 'Alegreya Sans',sans-serif}
+.rok{flex:none;display:flex;align-items:center;gap:12px;padding:8px 12px;background:#101611;border:2px solid #3c8a4a;box-shadow:inset 0 0 0 1px #16301a;color:#efe4cf;font:700 16px 'Alegreya Sans',sans-serif;flex-wrap:wrap}
+.rok b{flex:1;white-space:nowrap;font:800 17px Cinzel,'Noto Serif Thai',Georgia,serif;color:#7fd08a}
 .rok span{display:flex;align-items:center;gap:5px}.rok .i{width:20px;height:20px}
 .rord{display:grid;grid-template-columns:1fr auto;gap:3px 10px;padding:9px 12px;background:#141012;border:2px solid #3a2e22}
 .rord small{grid-column:1/-1;font:700 12px 'Alegreya Sans',sans-serif;color:#c9a25a;letter-spacing:.02em}
@@ -431,7 +431,22 @@ body.camp #coinP{display:flex;align-items:center;gap:8px;padding:5px 14px 5px 9p
 /* главные кнопки лагеря: «На фронт» — самая крупная, красная; «Выйти из лагеря» — тёмная с золотой рамкой */
 .gofront{display:block;width:100%;min-height:64px;margin:0 0 10px;background:#9a221c;border:3px solid #ff8a4a;outline:3px solid #1a0707;box-shadow:inset 0 3px 0 #c4402c,inset 0 -4px 0 #5e140f;border-radius:0;color:#fbe9d0;font:800 30px Cinzel,'Noto Serif Thai',Georgia,serif;text-shadow:0 2px 0 #3a0806;letter-spacing:.02em}
 .gofront:active,.goout:active{transform:scale(.98)}
-.goout{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:52px;margin:0 0 14px;padding:4px 12px;background:#17110d;border:2px solid #c9a25a;box-shadow:inset 0 0 0 2px #2a1d10;border-radius:0;color:#f3e6c8}
+.goout{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:50px;margin:0 0 12px;padding:4px 12px;background:#17110d;border:2px solid #c9a25a;box-shadow:inset 0 0 0 2px #2a1d10;border-radius:0;color:#f3e6c8}
 .goout canvas{width:34px;height:34px;image-rendering:pixelated}
 .goout span{display:flex;flex-direction:column;align-items:flex-start;line-height:1.15}
 .goout b{font:800 18px Cinzel,'Noto Serif Thai',Georgia,serif}.goout small{font:500 12.5px 'Alegreya Sans','Noto Sans Thai',sans-serif;color:#a89c94}
+/* плитки подготовки 2×2 и нижняя панель лагеря */
+.tiles2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.tile2{position:relative;display:flex;align-items:center;gap:10px;min-height:48px;padding:6px 10px;background:#141012;border:2px solid #5a4630;box-shadow:inset 0 0 0 1px #241a12;border-radius:0;color:#f3e6c8;text-align:left}
+.tile2 canvas{width:38px;height:38px;flex:none;image-rendering:pixelated}
+.tile2 b{font:800 16px Cinzel,'Noto Serif Thai',Georgia,serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bx{position:absolute;top:-8px;right:-8px;width:22px;height:22px;display:grid;place-items:center;border-radius:50%;background:#d8261e;color:#fff;font:900 14px/1 'Alegreya Sans',sans-serif;font-style:normal;box-shadow:0 0 0 2px #0c0809}
+.bx.g{background:#e0a830;color:#1a1006;top:-2px;right:calc(50% - 26px)}
+.bnav{position:sticky;bottom:0;z-index:5;display:grid;grid-template-columns:repeat(5,1fr);margin:6px -16px -24px;padding:6px 4px calc(6px + env(safe-area-inset-bottom));background:#0e0b0c;border-top:2px solid #3a2a1a}
+.bnav button{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:52px;padding:2px 0;background:none;border:0;border-radius:0;color:#8a8078;font:700 11.5px 'Alegreya Sans','Noto Sans Thai',sans-serif}
+.bnav canvas{width:30px;height:30px;image-rendering:pixelated;opacity:.7}
+.bnav button.on{color:#f3d27a;box-shadow:inset 0 -3px 0 #e0a830}.bnav button.on canvas{opacity:1}
+body.hubtab #homeBody{padding-top:14px;padding-bottom:0}
+.rord{flex:none}
+@media(max-height:760px){#campc{height:clamp(104px,16.5vh,150px)}.gofront{min-height:56px;font-size:26px;margin-bottom:8px}.goout{min-height:46px;margin-bottom:10px}.tile2{min-height:44px}.goal{padding:6px 16px;margin-bottom:8px}}
+.rord b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ready.r2 .rord{padding:6px 12px}.ready.r2 .rord small{display:none}

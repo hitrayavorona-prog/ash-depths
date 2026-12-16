@@ -23,6 +23,8 @@ let fails=0;const ok=(c,name)=>{console.log((c?'  ok  ':'  FAIL ')+name);if(!c)f
      h.weapon={type:'weapon',name:'Меч',atk:5,crk:1,r:0};o.food=2;o.potions=1;renderHome();const b=[...document.querySelectorAll('.rrow b')].map(x=>x.textContent);
      delete h.weapon;o.stash=[];h.pts=0;renderHome();const c=!!document.querySelector('.rok');return{a,q,b,c}});
    ok(r.a.includes('Нет пайков')&&r.q==='Интендант'&&r.b[0]==='Оружие треснуло'&&r.c,'лагерь: блок готовности — проблемы с кнопками, иначе «Готов к вылазке»',JSON.stringify(r))}
+  ok(await p.evaluate(()=>[...document.querySelectorAll('.tile2 b')].map(b=>b.textContent).join()==='Арсенал,Торговец,Кузница,Интендант'&&[...document.querySelectorAll('.bnav span')].map(b=>b.textContent).join()==='Лагерь,Постройки,Трофеи,Летопись,Арена'),'лагерь: плитки подготовки 2×2 и нижняя панель');
+  ok(await p.evaluate(()=>{const e=document.getElementById('home');return e.scrollHeight<=e.clientHeight+1}),'лагерь: всё на экране без прокрутки');
   ok(await p.evaluate(()=>{const g=document.querySelector('.goal');return !!g&&/Крипта · первый спуск/.test(g.textContent)&&/Страж ждёт на 5-м/.test(g.textContent)}),'лагерь: строка цели — фронт и ближайший Страж');
   {const r=await p.evaluate(()=>{const c=document.getElementById('campc'),b=c.getBoundingClientRect();return{f:c._fire,top:b.top,left:b.left}});
    await p.click('.lvp');await p.waitForTimeout(200);ok(await p.evaluate(()=>!document.getElementById('dlg').hidden&&document.getElementById('dT').textContent==='Герой'),'лагерь: табличка уровня — карточка героя');
