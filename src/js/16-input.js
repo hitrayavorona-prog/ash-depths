@@ -132,7 +132,7 @@ const dragEnd=()=>{mv.x=mv.y=0;drag=null;joy.hidden=true};
 cv.addEventListener('pointercancel',dragEnd);
 cv.addEventListener('pointerup',e=>{const moved=drag&&drag.moved,held=drag?performance.now()-drag.t0:0;dragEnd();if(!inRaid()||moved||busy())return;const r=cv.getBoundingClientRect(),wx=(e.clientX-r.left+camX)/CS,wy=(e.clientY-r.top+camY)/CS,X=Math.max(0,Math.min(W-1,Math.floor(wx))),Y=Math.max(0,Math.min(H-1,Math.floor(wy)));farGoal=null;const n=Y*W+X,o=S.obj[n];
   if(MF()){const m=mfPick(wx,wy);if(m>=0){if(held>450)enemyCard(m);else mfTap(m);return}}
-  if(o&&o.k==='mon'&&S.seen[n]===2)enemyCard(n);else if(o&&o.k==='loot'&&S.seen[n])lootCard(n);else if(n!==S.py*W+S.px){let pth=tapPath(n);
+  if(o&&o.k==='mon'&&S.seen[n]===2)enemyCard(n);else if(o&&o.k==='loot'&&S.seen[n]&&(o.L.t==='gear'||held>450))lootCard(n);/* вещь — карточка (сравнить с надетым); мелочь — герой идёт и берёт сам, долгое нажатие — что это */else if(n!==S.py*W+S.px){let pth=tapPath(n);
     if(!pth&&S.t[n]&&(S.seen[n]||D4.some(([dx,dy])=>{const XX=X+dx,YY=Y+dy;return XX>=0&&YY>=0&&XX<W&&YY<H&&S.seen[YY*W+XX]&&!S.t[YY*W+XX]}))){let b=-1,bd=2.3;for(let j=-2;j<=2;j++)for(let i=-2;i<=2;i++){const XX=X+i,YY=Y+j;if(XX<0||YY<0||XX>=W||YY>=H)continue;const m=YY*W+XX;if(S.t[m]||!S.seen[m]||m===S.py*W+S.px)continue;const dd=Math.hypot(XX+.5-wx,YY+.5-wy);if(dd<bd&&tapPath(m)){bd=dd;b=m}}if(b>=0)pth=tapPath(b)}
     if(pth){tpath=pth;tpath.t=0;tpath.goal=pth[pth.length-1]}else{const tried=new Set();if(goToward(n,tried))farGoal={n,mons:seenMons(),tried,legs:0};else say(Lx('Туда не пройти: путь туда ещё не разведан.'))}}});
 addEventListener('keydown',e=>{

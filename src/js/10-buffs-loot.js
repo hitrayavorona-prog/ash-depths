@@ -40,6 +40,9 @@ function spill(n0,list){const P=S.py*W+S.px,seen=new Set([n0]),q=[[n0,0]],c=[];
   while(q.length){const[n,d]=q.shift();if(n!==n0&&n!==P&&!S.obj[n]&&!(n%W===S.ex&&((n/W)|0)===S.ey)&&!(n%W===S.ox&&((n/W)|0)===S.oy))c.push(n);if(d>=3)continue;
     for(const[dx,dy]of D4){const x=n%W+dx,y=((n/W)|0)+dy;if(x<0||y<0||x>=W||y>=H)continue;const m=y*W+x;if(S.t[m]||seen.has(m))continue;seen.add(m);q.push([m,d+1])}}
   const now=performance.now();list.forEach((L,i)=>{const t=c.shift();if(t===undefined){grantLoot(L);return}S.obj[t]={k:'loot',L};S.seen[t]=2;FX.push({k:'fly',from:n0,to:t,L,t0:now+120+i*110})});save()}
+// короткие подписи над добычей на карте (в свете факела): длинные «Фляга масла» налезали бы друг на друга после сундука; у вещей подписи нет — у них карточка
+const LSHORT={potion:Lx('Зелье'),ps:Lx('Стремит.'),pm:Lx('Ярость'),food:Lx('Паёк'),oil:Lx('Масло'),picks:Lx('Отмычка')};
+function lootShort(L){return L.t==='gold'?'+'+L.v:L.t==='gear'?'':LSHORT[L.t]||''}
 function lootCard(n){const o=S.obj[n];if(!o||o.k!=='loot')return;const L=o.L,near=Math.hypot(S.hx-(n%W+.5),S.hy-(((n/W)|0)+.5))<=2.6;
   if(L.t==='gear')return itemCard('g:'+n);
   dialog(lootName(L),`<canvas class="ic" id="icb" width="192" height="192" style="width:96px;height:96px;margin:0 auto 10px;display:block;border-color:${lootCol(L)}"></canvas><p style="text-align:center">${LOOTN[L.t][1]}.</p>${near?'':Lx('<p style="text-align:center;color:var(--dim)">Подойди ближе, чтобы взять.</p>')}`,

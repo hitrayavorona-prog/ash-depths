@@ -1376,6 +1376,21 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     ok(!r.err&&r.blockBefore&&r.after.torch>=53&&r.after.obj===null&&r.after.ash&&r.after.msg,'жаровня: зажёг факел (+35) — жаровня стала золой, это не предмет',JSON.stringify(r));
     ok(r.through===true,'жаровня: путь тапом идёт сквозь золу',JSON.stringify(r));
     await done(p,'жаровня — зола')}
+  // 30ca. Добыча: нажатие на мелочь — герой идёт и берёт сам, без окна; на вещь — карточка; долгое нажатие на мелочь — карточка «что это»; подписи без ошибок
+  {const p=await fresh({mf:1});const at=async n=>p.evaluate(n=>{const A=__ash,c=A.cam(),[W]=A.WH(),r=document.getElementById('cv').getBoundingClientRect();return{x:r.left+(n%W+.5)*c.CS-c.camX,y:r.top+(((n/W)|0)+.5)*c.CS-c.camY}},n);
+    const setup=await p.evaluate(async()=>{const A=__ash,S=A.S();startRaid();S.dun='crypt';A.enterFloor(3);['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);admGymRoom();
+      const[W]=A.WH();S.obj.forEach((o,i)=>{if(o&&o.k==='mon')S.obj[i]=null});const P=S.py*W+S.px;S.obj[P+2]={k:'loot',L:{t:'oil'}};S.obj[P-2]={k:'loot',L:{t:'gear',it:rollItem()}};S.obj[P+2*W]={k:'loot',L:{t:'food'}};S.torch=50;
+      await new Promise(r=>setTimeout(r,400));return{P,W}});
+    const dlg=()=>p.evaluate(()=>!document.getElementById('dlg').hidden);
+    let q=await at(setup.P+2);await p.mouse.click(q.x,q.y);await p.waitForTimeout(80);const d1=await dlg();await p.waitForTimeout(900);
+    const took=await p.evaluate(P=>({gone:!__ash.S().obj[P+2],torch:__ash.S().torch}),setup.P);
+    q=await at(setup.P-2);await p.mouse.click(q.x,q.y);await p.waitForTimeout(120);const d2=await dlg();await p.evaluate(()=>document.getElementById('dlg').hidden=true);
+    const P2=await p.evaluate(()=>{const S=__ash.S(),[W]=__ash.WH();return S.py*W+S.px});q=await at(setup.P+2*setup.W);
+    await p.mouse.move(q.x,q.y);await p.mouse.down();await p.waitForTimeout(550);await p.mouse.up();await p.waitForTimeout(100);const d3=await dlg();
+    ok(!d1&&took.gone&&took.torch>50,'добыча: нажал на масло — без окна, герой дошёл и взял (факел +25)',JSON.stringify({d1,took}));
+    ok(d2,'добыча: нажал на вещь — карточка, чтобы сравнить с надетым',JSON.stringify({d2}));
+    ok(d3,'добыча: долгое нажатие на мелочь — карточка «что это»',JSON.stringify({d3,P2}));
+    await done(p,'добыча без окна')}
   // 30bv. Кубик d20 «силой»: шанс как прежде (0,3+0,02·Сила−0,1·ступень, Громила +0,2), 1 — провал, 20 — крит; окно броска → сундук
   {const p=await fresh();const r=await p.evaluate(async()=>{const A=__ash,S=A.S(),h=S.hero,out={bad:[]};const zz=t=>new Promise(f=>setTimeout(f,t));startRaid();S.dun='crypt';['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);
     enterFloor(2);S.obj.forEach((o,i)=>{if(o&&o.k==='mon')S.obj[i]=null});S.chasers=[];['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);const r0=Math.random;
