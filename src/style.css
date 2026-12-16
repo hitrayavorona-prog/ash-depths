@@ -42,7 +42,7 @@ h1 .plogo{height:28px;width:auto}
 html,body{touch-action:manipulation}
 label.ins{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid #29242d;cursor:pointer}label.ins input{width:22px;height:22px;accent-color:#d1a54c;flex:none}label.ins span{flex:1;display:flex;flex-direction:column}label.ins small{color:var(--dim)}.insc{color:var(--gold);white-space:nowrap}.instot{margin-top:10px;text-align:right}
 .pslot{position:relative;width:70px;height:70px;border-radius:0;background:radial-gradient(circle at 50% 45%,#1c171c,#0e0c0f 75%);border:2px solid #3e3124;box-shadow:inset 0 0 12px #000,0 2px 6px #0008;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:border-color .15s,box-shadow .15s}
-.pslot .ic{width:100%;height:100%;border:0;border-radius:0;touch-action:none;cursor:grab;background:none}
+.pslot .ic{width:100%;height:100%;border:0;border-radius:0;background:none}
 .pslot .slot0{width:34px;height:34px;opacity:.45}
 .pslot small{font-size:10px;color:#7d7280;line-height:1;margin-top:2px}
 .pslot.tgt{border-color:var(--gold);box-shadow:0 0 0 2px rgba(227,177,76,.45),0 0 18px rgba(227,177,76,.35)}
@@ -59,7 +59,7 @@ label.ins{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px 
 .dstats small,.pill small{color:var(--dim);font-size:11px}
 .sgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;padding:8px;background:#0f0c0f;border:1px solid #4a3a26;border-radius:0;box-shadow:inset 0 0 20px #000}
 .sgrid .sc{position:relative;aspect-ratio:1;border-radius:0;background:radial-gradient(circle at 50% 45%,#1a151a,#0b090c 80%);border:1px solid #2a2229}
-.sgrid .sc .ic{width:100%;height:100%;border-radius:0;touch-action:none;cursor:grab}
+.sgrid .sc .ic{width:100%;height:100%;border-radius:0}
 .sgrid .upb{position:absolute;top:2px;right:4px;color:#9fe0a0;font-style:normal;font-size:12px;text-shadow:0 0 3px #000;pointer-events:none}
 .sgrid.drop{outline:2px dashed var(--gold);outline-offset:3px}
 h2.ctr{text-align:center;font-size:16px;color:var(--dim);margin:14px 0 8px}
@@ -454,3 +454,16 @@ body.hubtab #homeBody{padding-top:14px;padding-bottom:0}
 .rord{flex:none}
 @media(max-height:760px){#campc{height:clamp(104px,16.5vh,150px)}.gofront{min-height:56px;font-size:26px;margin-bottom:8px}.goout{min-height:46px;margin-bottom:10px}.tile2{min-height:44px}.goal{padding:6px 16px;margin-bottom:8px}}
 .rord b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ready.r2 .rord{padding:6px 12px}.ready.r2 .rord small{display:none}
+
+/* Арсенал (2026-12-16): шапка раздела в одну строку, мощь, метки слотов */
+body.camp:not(.hubtab) header{display:none}
+.back.b1{display:flex;align-items:center;gap:10px;margin:0 0 8px!important}
+.back.b1 .bk{flex:none;width:46px;min-height:44px;padding:0;font:700 22px/1 'Alegreya Sans',sans-serif;background:#141012;border:2px solid #4a3920;border-radius:0;color:#e8dcc4}
+.back.b1 h2{background:none;border:0;text-align:left;font-size:24px!important;padding:0}
+.bcoin{flex:none;display:flex;align-items:center;gap:7px;padding:4px 12px 4px 8px;background:#120d0b;border:2px solid #c9a25a;box-shadow:inset 0 0 0 2px #2a1d10}
+.bcoin canvas{width:22px;height:22px;image-rendering:pixelated}
+.bcoin b{font:800 19px Cinzel,'Noto Serif Thai',Georgia,serif;color:#f3d27a}
+.lvpw{width:max-content;max-width:100%;margin:0 auto 4px;padding:4px 14px;border:2px solid #8a6a2a;background:#141012;font:700 15px Cinzel,'Noto Serif Thai',Georgia,serif;color:#f3d27a;white-space:nowrap}
+.sbx{position:absolute;top:-9px;right:-9px;z-index:2;width:22px;height:22px;display:flex;align-items:center;justify-content:center;border-radius:50%;font:800 13px/1 'Alegreya Sans',sans-serif;font-style:normal;color:#fff;pointer-events:none;border:2px solid #120a0c}
+.sbx.r{background:#c8281e}.sbx.g{background:#2f8a3a;font-size:11px}
+.pslot.on{border-width:2px}

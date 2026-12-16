@@ -64,6 +64,8 @@ const cmpBase=(a,b)=>{const h=H_();let s=b?score(b):0;if(isTH(a)&&h.shield)s+=sc
 // «лучше» — только внутри своего вида оружия: посох, меч, лук играются по-разному и у каждого своё владение, сменить вид — решение игрока
 const otherKind=(a,b)=>!!(a&&b&&a.type==='w'&&b.type==='w'&&(a.v||0)!==(b.v||0));
 const better=(a,b)=>{if(otherKind(a,b))return false;const s=cmpBase(a,b);return s===0||score(a)>s};
+// мощь героя — сумма мощи надетого: «▲+5» на вещи поднимет это число ровно на 5
+const heroPow=()=>{const h=H_();return SLOTS.reduce((t,[k])=>t+pow(h[k]),0)};
 const powB=it=>`<i class="pwb">${pow(it)}</i>`;
 // какие слоты придётся освободить, чтобы надеть вещь (свой слот и, если мешает, вторую руку)
 // side='shield' — кинжал в левую руку (только если в правой тоже кинжал); оружие не-кинжал выгоняет кинжал из левой руки

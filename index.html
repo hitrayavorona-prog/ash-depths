@@ -53,7 +53,7 @@ h1 .plogo{height:28px;width:auto}
 html,body{touch-action:manipulation}
 label.ins{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid #29242d;cursor:pointer}label.ins input{width:22px;height:22px;accent-color:#d1a54c;flex:none}label.ins span{flex:1;display:flex;flex-direction:column}label.ins small{color:var(--dim)}.insc{color:var(--gold);white-space:nowrap}.instot{margin-top:10px;text-align:right}
 .pslot{position:relative;width:70px;height:70px;border-radius:0;background:radial-gradient(circle at 50% 45%,#1c171c,#0e0c0f 75%);border:2px solid #3e3124;box-shadow:inset 0 0 12px #000,0 2px 6px #0008;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:border-color .15s,box-shadow .15s}
-.pslot .ic{width:100%;height:100%;border:0;border-radius:0;touch-action:none;cursor:grab;background:none}
+.pslot .ic{width:100%;height:100%;border:0;border-radius:0;background:none}
 .pslot .slot0{width:34px;height:34px;opacity:.45}
 .pslot small{font-size:10px;color:#7d7280;line-height:1;margin-top:2px}
 .pslot.tgt{border-color:var(--gold);box-shadow:0 0 0 2px rgba(227,177,76,.45),0 0 18px rgba(227,177,76,.35)}
@@ -70,7 +70,7 @@ label.ins{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px 
 .dstats small,.pill small{color:var(--dim);font-size:11px}
 .sgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;padding:8px;background:#0f0c0f;border:1px solid #4a3a26;border-radius:0;box-shadow:inset 0 0 20px #000}
 .sgrid .sc{position:relative;aspect-ratio:1;border-radius:0;background:radial-gradient(circle at 50% 45%,#1a151a,#0b090c 80%);border:1px solid #2a2229}
-.sgrid .sc .ic{width:100%;height:100%;border-radius:0;touch-action:none;cursor:grab}
+.sgrid .sc .ic{width:100%;height:100%;border-radius:0}
 .sgrid .upb{position:absolute;top:2px;right:4px;color:#9fe0a0;font-style:normal;font-size:12px;text-shadow:0 0 3px #000;pointer-events:none}
 .sgrid.drop{outline:2px dashed var(--gold);outline-offset:3px}
 h2.ctr{text-align:center;font-size:16px;color:var(--dim);margin:14px 0 8px}
@@ -465,6 +465,19 @@ body.hubtab #homeBody{padding-top:14px;padding-bottom:0}
 .rord{flex:none}
 @media(max-height:760px){#campc{height:clamp(104px,16.5vh,150px)}.gofront{min-height:56px;font-size:26px;margin-bottom:8px}.goout{min-height:46px;margin-bottom:10px}.tile2{min-height:44px}.goal{padding:6px 16px;margin-bottom:8px}}
 .rord b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ready.r2 .rord{padding:6px 12px}.ready.r2 .rord small{display:none}
+
+/* Арсенал (2026-12-16): шапка раздела в одну строку, мощь, метки слотов */
+body.camp:not(.hubtab) header{display:none}
+.back.b1{display:flex;align-items:center;gap:10px;margin:0 0 8px!important}
+.back.b1 .bk{flex:none;width:46px;min-height:44px;padding:0;font:700 22px/1 'Alegreya Sans',sans-serif;background:#141012;border:2px solid #4a3920;border-radius:0;color:#e8dcc4}
+.back.b1 h2{background:none;border:0;text-align:left;font-size:24px!important;padding:0}
+.bcoin{flex:none;display:flex;align-items:center;gap:7px;padding:4px 12px 4px 8px;background:#120d0b;border:2px solid #c9a25a;box-shadow:inset 0 0 0 2px #2a1d10}
+.bcoin canvas{width:22px;height:22px;image-rendering:pixelated}
+.bcoin b{font:800 19px Cinzel,'Noto Serif Thai',Georgia,serif;color:#f3d27a}
+.lvpw{width:max-content;max-width:100%;margin:0 auto 4px;padding:4px 14px;border:2px solid #8a6a2a;background:#141012;font:700 15px Cinzel,'Noto Serif Thai',Georgia,serif;color:#f3d27a;white-space:nowrap}
+.sbx{position:absolute;top:-9px;right:-9px;z-index:2;width:22px;height:22px;display:flex;align-items:center;justify-content:center;border-radius:50%;font:800 13px/1 'Alegreya Sans',sans-serif;font-style:normal;color:#fff;pointer-events:none;border:2px solid #120a0c}
+.sbx.r{background:#c8281e}.sbx.g{background:#2f8a3a;font-size:11px}
+.pslot.on{border-width:2px}
 </style>
 </head>
 <body>
@@ -679,6 +692,7 @@ Object.assign(TH_DICT,{"Оружие треснуло":"อาวุธร้า
 Object.assign(TH_DICT,{"Выйти из лагеря":"ออกจากค่าย","дорога · Тихая долина":"ถนน · หุบเขาเงียบ","Долг Ордену: {0}":"หนี้ภาคี: {0}","вернёшь с добычи":"คืนจากของที่ได้","Интендант":"ฝ่ายเสบียง"});
 Object.assign(TH_DICT,{"<ul class=\"rules\"><li><b>Дорога.</b> «Выйти из лагеря» — на тропу: Склад, Торговец, Кузница, Интендант (пайки) и Распорядитель войны. Подойди к любому — откроется его окно. «На фронт» — сразу к Распорядителю.</li><li><b>Фронты.</b> Все входы в подземелья — у Распорядителя: склеп, пещеры, топи, недра. Спуск стоит 1 паёк (с аванпоста — дороже); без еды спустишься голодным — с −20% к наибольшему здоровью до конца вылазки. Зелья, стрелы, масло и отмычки герой берёт с собой в момент спуска.</li><li><b>Тихая долина.</b> С дороги прямо вверх, сквозь туман. Пайки там не тратятся; всё найденное ложится в лагерь, когда выходишь через указатель внизу.</li><li><b>Движение.</b> Коснись места на карте — герой сам дойдёт туда по разведанным тропам. Или положи палец и веди в любую сторону — герой идёт, пока палец на экране (на компьютере — стрелки или WASD). Туман рассеивается по мере пути.</li><li><b>Факел.</b> Каждый шаг сжигает масло. Когда свет гаснет, из тьмы выходят твари.</li><li><b>Монстры.</b> Заметив тебя, трусливые держатся в стороне, а агрессивные бросаются в погоню. Тапни по врагу, чтобы оценить его. Иногда на рубеж забредает <b>пришелец из глубин</b> (фиолетовый круг): он намного сильнее остальных — беги или рискни ради хорошей вещи.</li><li><b>Сундуки.</b> Запертые открываются отмычкой или силой — внутри редкие вещи. Сундуки видно даже в полутени тумана.</li><li><b>Лестница вниз</b> ведёт на следующий, более опасный рубеж. Она в самой дальней части рубежа, а её голубой свет пробивается сквозь туман.</li><li><b>Ловушки</b> спрятаны в полу. Ловкий герой замечает ловушку и останавливается — она остаётся видна, а с механизма он снимает золото и материалы. Не заметил — она срабатывает прямо на карте: от дротиков и обвала можно увернуться, капкан держит на месте. Ловушка не убивает, но ранит.</li><li><b>Мимики</b> притворяются сундуками. Присмотрись: у них видны зубы.</li><li><b>Алтари</b> дают благословение за кровь или наудачу за молитву.</li><li><b>Находки</b> — грибы, перья, клыки, монеты и другие диковины. Каждая даёт бонус до конца вылазки, бонусы складываются. Всё, что действует на героя сейчас, видно в окне «Герой».</li><li><b>Жаровни.</b> Их свет виден издалека. Шагни к жаровне, чтобы подлить огня в факел (+35), — каждая горит один раз.</li><li><b>Арсенал.</b> Оружие, щит, шлем, доспех и обувь видны прямо на герое. Редкость: обычное, редкое, эпическое и уникальное.</li><li><b>Кузница.</b> Ненужные вещи со склада можно разобрать на материалы: серые дают окалину, синие — лунную сталь, фиолетовые — пепел душ, оранжевые — тлеющее сердце. Из материалов кузнец улучшает вещи до +4 (позже, с рудой, до +6). Чем выше ступень, тем больше шанс неудачи — тогда сгорают материалы, но не вещь.</li><li><b>Сеты.</b> Редкие вещи «забытого легиона», «из глубин» и «павшего рыцаря» (их имена зелёные) собираются в комплекты. Чем больше вещей одного сета надето — от 2 до 5, — тем сильнее бонус. Сами по себе они слабее обычных редких вещей.</li><li><b>Выход.</b> Добыча твоя, только если донесёшь её до выхода наверх: подъём выводит к Воротам фронта, и всё несённое сразу ложится в лагерь.</li><li><b>Поражение и гибель.</b> Здоровье кончилось не глубже, чем ты заходил в этом подземелье (а на первых 5 рубежах — всегда) — это поражение: Пелена вытащит тебя к костру. Рюкзак потерян, вещи, взятые из убежища, надломлены — слабее на 30%, пока кузнец не починит; найденное в этой вылазке пропадает, даже надетое; зелья, отмычки и стрелы остаются. Глубже — за пределами Пелены: там гибель отнимает и всё надетое. У каждого подземелья граница своя. Уровень остаётся всегда.</li><li><b>Рост героя.</b> За уровень — 3 очка характеристик. Каждые 3 уровня — талант на выбор. Победы оружием одного вида растят мастерство и открывают его особое свойство. Всё это смотри на Арене.</li><li><b>Глубина.</b> Чем ниже рубеж, тем сильнее враги и богаче добыча. Каждый 5-й рубеж охраняет Страж глубин. Вокруг него круг пепла: войдёшь — стена пепла запрёт вас обоих до конца боя, а прорваться наружу можно только ценой здоровья (Страж тогда залечит раны). Снаружи круга Стража не достать. Если держишься на расстоянии, он бросается рывком: уйди с красной полосы — и он промахнётся. Победа над ним отбивает аванпост: у Распорядителя войны можно сразу начать вылазку с него.</li><li><b>Метка на враге</b> показывает его силу относительно тебя: серая — ничтожный (награды почти нет), зелёная — лёгкий, жёлтая — по силам, оранжевая — опасный, красная с черепом — смертельно опасный.</li></ul>":"<ul class=\"rules\"><li><b>ถนน</b> «ออกจากค่าย» พาเจ้าสู่ทางเดิน: คลัง พ่อค้า โรงตีเหล็ก ฝ่ายเสบียง (เสบียงอาหาร) และผู้บัญชาการศึก เดินเข้าไปหาใครก็ได้ หน้าต่างของเขาจะเปิดขึ้น «สู่แนวหน้า» คือไปหาผู้บัญชาการศึกทันที</li><li><b>แนวหน้า</b> ทางลงคุกใต้ดินทั้งหมดอยู่ที่ผู้บัญชาการศึก: สุสาน ถ้ำ บึง ใต้พิภพ การลงแต่ละครั้งใช้อาหาร 1 ชุด (เริ่มจากด่านหน้าแพงกว่า) ถ้าไม่มีอาหาร จะลงไปทั้งท้องหิว พลังชีวิตสูงสุด −20% ไปจนจบการสำรวจ ยา ลูกธนู น้ำมัน และที่สะเดาะ ฮีโร่จะนำติดตัวไปตอนลง</li><li><b>หุบเขาเงียบ</b> จากเส้นทางเดินตรงขึ้นไป ผ่านหมอก ที่นั่นไม่ใช้เสบียง ทุกสิ่งที่พบจะเก็บเข้าค่ายเมื่อออกทางป้ายด้านล่าง</li><li><b>การเดิน</b> แตะจุดบนแผนที่ แล้วฮีโร่จะเดินไปเองตามทางที่สำรวจแล้ว หรือวางนิ้วแล้วลากไปทางไหนก็ได้ ฮีโร่จะเดินตราบที่นิ้วยังแตะอยู่ (บนคอมพิวเตอร์ใช้ปุ่มลูกศรหรือ WASD) หมอกจะจางลงตามทางที่เดิน</li><li><b>คบเพลิง</b> ทุกก้าวใต้ดินเผาผลาญน้ำมัน เมื่อแสงดับ อสูรจะออกมาจากความมืด</li><li><b>มอนสเตอร์</b> เมื่อเห็นเจ้า ตัวขี้ขลาดจะรักษาระยะ ส่วนตัวดุร้ายจะไล่ตาม แตะที่ศัตรูเพื่อประเมินมัน บางครั้งจะมี<b>ผู้มาเยือนจากห้วงลึก</b> (วงกลมสีม่วง) หลงขึ้นมา มันแข็งแกร่งกว่าตัวอื่นมาก จะหนีหรือเสี่ยงสู้เพื่อของดีก็ได้</li><li><b>หีบ</b> หีบที่ล็อกเปิดได้ด้วยที่สะเดาะหรือกำลัง ข้างในมีของหายาก หีบมองเห็นได้แม้อยู่ในหมอกสลัว</li><li><b>บันไดลง</b> พาไปยังแนวถัดไปที่อันตรายกว่า อยู่ส่วนที่ไกลที่สุดของแนว และแสงสีฟ้าของมันส่องทะลุหมอก</li><li><b>กับดัก</b> ซ่อนอยู่ในพื้น ฮีโร่ที่ว่องไวจะสังเกตเห็นและหยุดทัน กับดักจะยังมองเห็นอยู่ และเขาจะแกะทองกับวัตถุดิบออกจากกลไก ถ้าไม่ทันเห็น มันจะทำงานบนแผนที่ทันที: ลูกดอกและหินถล่มหลบได้ ส่วนกับดักหนีบจะตรึงเจ้าไว้กับที่ กับดักไม่ฆ่า แต่ทำให้บาดเจ็บ</li><li><b>มิมิก</b> แกล้งทำเป็นหีบ สังเกตดี ๆ จะเห็นฟัน</li><li><b>แท่นบูชา</b> ให้พรแลกกับเลือด หรือเสี่ยงโชคด้วยการอธิษฐาน</li><li><b>ของที่พบ</b> เห็ด ขนนก เขี้ยว เหรียญ และของแปลกอื่น ๆ แต่ละอย่างให้โบนัสจนจบการออกสำรวจ และซ้อนกันได้ ทุกอย่างที่มีผลกับฮีโร่ตอนนี้ ดูได้ในหน้าต่าง «ฮีโร่»</li><li><b>กระถางไฟ</b> มองเห็นแสงได้จากไกล เดินเข้าไปเพื่อเติมไฟให้คบเพลิง (+35) แต่ละอันใช้ได้ครั้งเดียว</li><li><b>อุปกรณ์</b> อาวุธ โล่ หมวก เกราะ และรองเท้าแสดงอยู่บนตัวฮีโร่ ระดับความหายาก: ธรรมดา หายาก มหากาพย์ และเป็นเอกลักษณ์</li><li><b>โรงตีเหล็ก</b> ของที่ไม่ใช้ในคลังแยกเป็นวัตถุดิบได้: สีเทาให้สะเก็ดเหล็ก สีฟ้าให้เหล็กจันทรา สีม่วงให้เถ้าวิญญาณ สีส้มให้หัวใจคุกรุ่น ช่างตีเหล็กใช้วัตถุดิบเสริมพลังของได้ถึง +4 (ภายหลังเมื่อมีแร่ ถึง +6) ยิ่งขั้นสูง ยิ่งเสี่ยงล้มเหลว ถ้าล้มเหลว วัตถุดิบจะไหม้ แต่ของไม่เป็นไร</li><li><b>เซ็ต</b> ของหายาก «กองทัพที่ถูกลืม» «จากห้วงลึก» และ «อัศวินผู้ล่วงลับ» (ชื่อสีเขียว) สะสมเป็นชุดได้ ยิ่งสวมชิ้นจากเซ็ตเดียวกันมาก ตั้งแต่ 2 ถึง 5 ชิ้น โบนัสยิ่งแรง แต่ละชิ้นเดี่ยว ๆ จะอ่อนกว่าของหายากทั่วไป</li><li><b>ทางออก</b> ของที่ได้จะเป็นของเจ้าก็ต่อเมื่อนำไปถึงทางขึ้น: ขึ้นไปแล้วจะออกมาที่ประตูแนวหน้า และทุกอย่างที่แบกมาจะเข้าค่ายทันที</li><li><b>ความพ่ายแพ้และความตาย</b> ถ้าพลังชีวิตหมดในแนวที่ไม่ลึกกว่าที่เจ้าเคยลงในคุกใต้ดินนี้ (และใน 5 แนวแรกเสมอ) นั่นคือความพ่ายแพ้: ม่านจะลากเจ้ากลับมาที่กองไฟ กระเป๋าหาย ของที่นำมาจากที่หลบภัยร้าว — อ่อนลง 30% จนกว่าช่างตีเหล็กจะซ่อม ของที่พบในการบุกครั้งนี้หายไป แม้จะสวมอยู่ ส่วนยา ที่สะเดาะ และลูกธนูยังอยู่ ลึกกว่านั้นคือนอกเขตม่าน: ตายที่นั่นจะเสียทุกอย่างที่สวมอยู่ด้วย แต่ละคุกใต้ดินมีเขตของตัวเอง เลเวลยังอยู่เสมอ</li><li><b>การเติบโตของฮีโร่</b> ทุกเลเวลได้ 3 แต้มค่าสถานะ ทุก 3 เลเวลได้เลือกพรสวรรค์ การชนะด้วยอาวุธประเภทเดียวกันจะเพิ่มความชำนาญและปลดล็อกคุณสมบัติพิเศษ ดูทั้งหมดได้ที่ลานประลอง</li><li><b>ความลึก</b> ยิ่งแนวลึก ศัตรูยิ่งแกร่งและของยิ่งดี ทุกแนวที่ 5 มีผู้พิทักษ์ห้วงลึกเฝ้าอยู่ รอบตัวมันมีวงเถ้า: ก้าวเข้าไปแล้วกำแพงเถ้าจะขังเจ้ากับมันไว้จนจบการต่อสู้ จะฝ่าออกไปได้ก็ต้องเสียพลังชีวิต (ผู้พิทักษ์จะรักษาแผล) จากนอกวงโจมตีมันไม่ได้ ถ้าเจ้ายืนห่าง มันจะพุ่งชาร์จเข้าใส่: หลบออกจากแถบสีแดง แล้วมันจะพลาด เอาชนะมันแล้วจะยึดด่านหน้าได้: ที่ผู้บัญชาการศึกจะเริ่มออกสำรวจจากด่านหน้านั้นได้ทันที</li><li><b>เครื่องหมายบนศัตรู</b> บอกความแข็งแกร่งเทียบกับเจ้า: สีเทา ไร้ค่า (แทบไม่มีรางวัล) สีเขียว อ่อนแอ สีเหลือง สู้ไหว สีส้ม อันตราย สีแดงมีหัวกะโหลก อันตรายถึงชีวิต</li></ul>"});
 Object.assign(TH_DICT,{"В долг":"ติดหนี้ไว้","Пополнить":"เติมให้เต็ม","{0} шт. · {1} зол.":"{0} ชิ้น · {1} ทอง","Не хватает золота или материала":"ทองหรือวัสดุไม่พอ","Починено {0} из {1} — на остальное не хватает":"ซ่อมแล้ว {0} จาก {1} — ที่เหลือไม่พอ","Починено — снова в полную силу":"ซ่อมแล้ว — กลับมาเต็มกำลัง","Не хватает золота":"ทองไม่พอ","Куплено зелий: {0} — на остальные не хватило":"ซื้อยาแล้ว {0} — ที่เหลือทองไม่พอ","Куплено зелий: {0}":"ซื้อยาแล้ว {0}","Стрел: {0} — на полный колчан не хватило":"ลูกธนู {0} — ไม่พอเติมจนเต็มซอง","Колчан полон: {0}":"ซองธนูเต็ม: {0}","Паёк куплен":"ซื้อเสบียงแล้ว","Паёк в долг: +{0} к долгу":"เสบียงติดหนี้: หนี้ +{0}"});
+Object.assign(TH_DICT,{"Мощь {0}":"พลัง {0}"});
 const Lx=s=>LANG==='th'&&typeof s==='string'&&TH_DICT[s]!=null?TH_DICT[s]:s;
 function Lt(q,...v){if(LANG==='th'){const k=q.map((s,i)=>i?'{'+(i-1)+'}'+s:s).join('');const r=TH_DICT[k];if(r!=null)return r.replace(/\{(\d+)\}/g,(m,i)=>v[+i])}let o=q[0];for(let i=0;i<v.length;i++)o+=v[i]+q[i+1];return o}
 </script>
@@ -890,6 +904,8 @@ const cmpBase=(a,b)=>{const h=H_();let s=b?score(b):0;if(isTH(a)&&h.shield)s+=sc
 // «лучше» — только внутри своего вида оружия: посох, меч, лук играются по-разному и у каждого своё владение, сменить вид — решение игрока
 const otherKind=(a,b)=>!!(a&&b&&a.type==='w'&&b.type==='w'&&(a.v||0)!==(b.v||0));
 const better=(a,b)=>{if(otherKind(a,b))return false;const s=cmpBase(a,b);return s===0||score(a)>s};
+// мощь героя — сумма мощи надетого: «▲+5» на вещи поднимет это число ровно на 5
+const heroPow=()=>{const h=H_();return SLOTS.reduce((t,[k])=>t+pow(h[k]),0)};
 const powB=it=>`<i class="pwb">${pow(it)}</i>`;
 // какие слоты придётся освободить, чтобы надеть вещь (свой слот и, если мешает, вторую руку)
 // side='shield' — кинжал в левую руку (только если в правой тоже кинжал); оружие не-кинжал выгоняет кинжал из левой руки
@@ -2185,10 +2201,12 @@ function goalLine(){const o=S.home,bd=o.bd||{},f=o.lastF&&BIOMES[o.lastF]?o.last
 function renderHome(){
   const o=S.home,h=H_(),B_=$('#homeBody');
   const ic=(it,key)=>`<canvas class="ic${it.crk?' crk':''}" width="88" height="88" data-ic="${key}" style="border-color:${RAR[it.r||0].c}"></canvas>`;
-  const back=t=>`<div class="back">${onRoad()?`<button data-road="1">${Lx('← Дорога')}</button>`:`<button data-tab="hub">${Lx('← Лагерь')}</button>`}`+Lt`<h2>${t}</h2><span style="color:var(--gold);font-weight:700;white-space:nowrap">${o.gold} зол.</span></div>`;
+  // шапка раздела — одна строка: назад, название, монеты (общая шапка лагеря в разделах скрыта); на дороге — как раньше
+  const back=t=>onRoad()?`<div class="back"><button data-road="1">${Lx('← Дорога')}</button>`+Lt`<h2>${t}</h2><span style="color:var(--gold);font-weight:700;white-space:nowrap">${o.gold} зол.</span></div>`
+    :`<div class="back b1"><button data-tab="hub" class="bk" aria-label="${Lx('Лагерь')}">←</button><h2>${t}</h2><div class="bcoin"><canvas width="9" height="9"></canvas><b>${o.gold}</b></div></div>`;
   const SL=Object.fromEntries(SLOTS.map(x=>[x[0],x]));
-  const slotEl=k=>`<div class="pslot" data-slot="${k}">${h[k]?ic(h[k],'h:'+k)+powB(h[k]):`<span class="slot0">${I({weapon:'sword',shield:'shield',helmet:'helm',armor:'armor',boots:'boot'}[k])}</span><small>${k==='shield'&&isDag(h.weapon)?Lx('Левая рука'):SL[k][2]}</small>`}</div>`;
-  const doll=()=>`<div class="doll"><div class="dc">${['helmet','armor','boots'].map(k=>slotEl(k)).join('')}</div><div class="dmid"><canvas class="nichecv"></canvas></div><div class="dc">${['weapon','shield'].map(k=>slotEl(k)).join('')}</div></div>`
+  const slotEl=k=>`<div class="pslot${h[k]?' on':''}" data-slot="${k}"${h[k]?` style="border-color:${RAR[h[k].r||0].c}"`:''}>${h[k]&&h[k].crk?'<i class="sbx r">!</i>':o.stash.some(it=>slotOf(it.type)===k&&better(it,h[k]))?'<i class="sbx g">▲</i>':''}${h[k]?ic(h[k],'h:'+k)+powB(h[k]):`<span class="slot0">${I({weapon:'sword',shield:'shield',helmet:'helm',armor:'armor',boots:'boot'}[k])}</span><small>${k==='shield'&&isDag(h.weapon)?Lx('Левая рука'):SL[k][2]}</small>`}</div>`;
+  const doll=()=>`<div class="lvpw">${Lt`Уровень ${h.lvl}`} · ${Lt`Мощь ${heroPow()}`}</div><div class="doll"><div class="dc">${['helmet','armor','boots'].map(k=>slotEl(k)).join('')}</div><div class="dmid"><canvas class="nichecv"></canvas></div><div class="dc">${['weapon','shield'].map(k=>slotEl(k)).join('')}</div></div>`
     +`<div class="dstats"><span>${I('sword')}<b>${atkMin()}–${atkMax()}</b><small>${Lx('урон')}</small></span><span>${I('shield')}<b>${armorPts()}</b><small>${Lx('броня')}</small></span><span>${I('heart')}<b>${maxHp()}</b><small>${Lx('здоровье')}</small></span></div>`
     +(gsum('blk')||gsum('flee')?`<p class="hint" style="text-align:center;margin:-4px 0 8px">${[gsum('blk')?Lt`блок ${gsum('blk')}%`:'',gsum('flee')?Lt`побег +${gsum('flee')}%`:''].filter(Boolean).join(' · ')}</p>`:'');
   const crkHint=()=>{const n=SLOTS.filter(([k])=>h[k]&&h[k].crk).length;return n?'<p class="hint" style="color:#ff8f80;margin:0 0 8px">'+Lt`Надломлено: ${n}`+` <button data-tab="smith" style="min-height:32px;padding:2px 10px">${Lx('В кузницу')}</button></p>`:''};
@@ -2255,14 +2273,13 @@ function renderHome(){
   }
   if(!onRoad())html+=bnav(); // нижняя панель — только в лагере (на дороге окна НПС открываются без неё)
   document.body.classList.toggle('hubtab',tab==='hub');
-  B_.innerHTML=html;
+  B_.innerHTML=html;B_.querySelectorAll('.bcoin canvas').forEach(c=>coinPx(c));
   perkIcons(B_);decor(B_);matIcons(B_);B_.querySelectorAll('canvas[data-ic]').forEach(cv=>{const[a,b]=cv.dataset.ic.split(':');itemIcon(cv,a==='h'?h[b]:a==='m'?(o.mstock||[])[+b]:o.stash[+b])});
   B_.querySelectorAll('canvas[data-loc]').forEach(cv=>locIcon(cv,cv.dataset.loc));fitTiles();
   B_.querySelectorAll('canvas[data-tro]').forEach(cv=>{const t=o.tro[+cv.dataset.tro];troIcon(cv,t.id,t.lg)});B_.querySelectorAll('canvas[data-mon]').forEach(cv=>troIcon(cv,cv.dataset.mon,0,1));
   const sp=$('#shp');if(sp)portrait(sp,'hero');
 }
 $('#home').addEventListener('click',e=>{
-  if(dragJust)return;
   if(e.target.id==='campc'&&S){const c=e.target,r=c.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,f=c._fire,hh=c._hero; // тап по сцене: костёр — отдых, герой — карточка
     if(f&&Math.hypot(x-f[0],y-f[1])<48){S.home.fireTip=1;tab='rest';renderHome();$('#home').scrollTop=0;return}
     if(hh&&Math.abs(x-hh[0])<34&&y>hh[1]-10&&y<f[1]+16)return sheet();return}
@@ -2299,46 +2316,15 @@ $('#home').addEventListener('click',e=>{
   else if(d.buy){const p=shopP(SHOP.find(x=>x[0]===d.buy)[3],d.buy);if(o.gold<p)return;o.gold-=p;if(d.buy==='arrows')o.arrows=(o.arrows||0)+10;else if(d.buy==='potion')o.potions++;else if(d.buy==='oil')o.oil=(o.oil||0)+1;else if(d.buy==='picks')o.picks=(o.picks||0)+1;else if(d.buy==='ps'||d.buy==='pm')o[d.buy]=(o[d.buy]||0)+1;else o.food++}
   h.hp=maxHp();save();renderHome();hud();drawCamp();
 });
-let dragJust=0;
-(()=>{let dg=null;const home=$('#home');
-  const clr=()=>home.querySelectorAll('.pslot.tgt,.sgrid.drop').forEach(x=>x.classList.remove('tgt','drop'));
-  home.addEventListener('pointerdown',e=>{if(tab!=='gear'||!S)return;const cv=e.target.closest('canvas[data-ic]');if(!cv)return;const[a,b]=cv.dataset.ic.split(':');if(a!=='s'&&a!=='h')return;
-    dg={a,b,x:e.clientX,y:e.clientY,cv,on:0,id:e.pointerId}});
-  addEventListener('pointermove',e=>{if(!dg||e.pointerId!==dg.id)return;const dx=e.clientX-dg.x,dy=e.clientY-dg.y;
-    if(!dg.on){if(dx*dx+dy*dy<81)return;dg.on=1;const g=dg.g=document.createElement('canvas');g.className='ic dghost';g.width=g.height=88;g.getContext('2d').drawImage(dg.cv,0,0);document.body.appendChild(g);dg.cv.style.opacity=.35;
-      const o=S.home,h=H_(),it=dg.a==='s'?o.stash[+dg.b]:h[dg.b];if(dg.a==='s'&&it){const el=home.querySelector(`.pslot[data-slot="${slotOf(it.type)}"]`);el&&el.classList.add('tgt')}else{const st=$('#prepSt');st&&st.classList.add('drop')}}
-    e.preventDefault();dg.g.style.left=e.clientX+'px';dg.g.style.top=e.clientY+'px';dg.cy=e.clientY;
-    if(!dg.raf){const loop=()=>{if(!dg||!dg.on)return;const R=home.getBoundingClientRect(),z=70;let v=0;if(dg.cy<R.top+z)v=-Math.ceil((R.top+z-dg.cy)/5);else if(dg.cy>R.bottom-z)v=Math.ceil((dg.cy-R.bottom+z)/5);if(v)home.scrollTop+=v;dg.raf=requestAnimationFrame(loop)};dg.raf=requestAnimationFrame(loop)}},{passive:false});
-  const end=e=>{if(!dg||e.pointerId!==dg.id)return;const g=dg;dg=null;if(!g.on)return;g.g.remove();g.cv.style.opacity='';clr();dragJust=1;setTimeout(()=>dragJust=0,60);
-    if(e.type==='pointercancel')return;const el=document.elementFromPoint(e.clientX,e.clientY),o=S.home,h=H_();
-    if(g.a==='s'){const it=o.stash[+g.b],sl=el&&el.closest('.pslot');if(!it||!sl)return;const k=slotOf(it.type);
-      if(sl.dataset.slot==='shield'&&canOff(it)){o.stash.splice(+g.b,1);wear(it,x=>o.stash.push(x),'shield');h.hp=maxHp();save();renderHome();hud();return}
-      if(sl.dataset.slot!==k){sl.classList.add('bad');setTimeout(()=>sl.classList.remove('bad'),320);say(Lt`Эта вещь надевается в другое место: ${SLOTS.find(x=>x[0]===k)[2].toLowerCase()}.`);return}
-      o.stash.splice(+g.b,1);wear(it,x=>o.stash.push(x))}
-    else{if(!el||!el.closest('#prepSt')||!h[g.b])return;o.stash.push(h[g.b]);h[g.b]=null;fixHands()}
-    h.hp=maxHp();save();renderHome();hud()};
-  addEventListener('pointerup',end);addEventListener('pointercancel',end);
-})();
+// герой в Арсенале: тёмный фон, тёплый свет снизу, искры, тень под ногами (витраж убран 2026-12-16)
 function drawNiche(cv,ts){const w=cv.clientWidth,hh=cv.clientHeight;if(!w||!hh)return;const r=Math.min(2,devicePixelRatio||1);
   if(cv.width!==Math.round(w*r)||cv.height!==Math.round(hh*r)){cv.width=Math.round(w*r);cv.height=Math.round(hh*r)}
-  const g=cv.getContext('2d'),t=(ts||0)/1000;g.setTransform(r,0,0,r,0,0);g.clearRect(0,0,w,hh);
-  const m=Math.max(7,w*.07),x0=m,x1=w-m,y0=m*.7,yb=hh-m*.5,aw=x1-x0,rise=aw*.62,cx=w/2;
-  const arch=d=>{g.beginPath();g.moveTo(x0-d,yb+d);g.lineTo(x0-d,y0+rise);g.quadraticCurveTo(x0-d,y0-d+rise*.12,cx,y0-d);g.quadraticCurveTo(x1+d,y0-d+rise*.12,x1+d,y0+rise);g.lineTo(x1+d,yb+d);g.closePath()};
-  arch(m*.8);let st=g.createLinearGradient(0,0,w,hh);st.addColorStop(0,'#2e262d');st.addColorStop(1,'#151116');g.fillStyle=st;g.fill();
-  g.strokeStyle='rgba(0,0,0,.45)';g.lineWidth=1;for(let i=1;i<8;i++){const yy=y0+rise+i*(yb-y0-rise)/8;g.beginPath();g.moveTo(x0-m*.8,yy);g.lineTo(x0,yy);g.moveTo(x1,yy);g.lineTo(x1+m*.8,yy);g.stroke()}
-  g.save();arch(0);g.clip();
-  let sk=g.createLinearGradient(0,y0,0,yb);sk.addColorStop(0,'#140e1f');sk.addColorStop(.55,'#2a1832');sk.addColorStop(1,'#4b2519');g.fillStyle=sk;g.fillRect(0,0,w,hh);
-  const PC=['214,120,48','150,64,150','190,58,50','226,172,72','110,70,170'],pw=aw/3.2,ph=pw*1.35;
-  for(let j=0;j*ph/2<yb+ph;j++)for(let i=-1;i*pw<aw+pw;i++){const px=x0+i*pw+(j%2?pw/2:0),py=y0+j*ph/2;const a=.09+.07*Math.sin(t*1.1+i*1.9+j*.8);
-    g.beginPath();g.moveTo(px,py-ph/2);g.lineTo(px+pw/2,py);g.lineTo(px,py+ph/2);g.lineTo(px-pw/2,py);g.closePath();g.fillStyle=`rgba(${PC[(i*3+j*2+20)%5]},${a})`;g.fill();g.strokeStyle='rgba(8,5,9,.8)';g.lineWidth=2.2;g.stroke()}
-  const fl=1+Math.sin(t*7)*.04+Math.sin(t*11.3)*.03;
-  let gl=g.createRadialGradient(cx,hh*.45,4,cx,hh*.45,aw*.75);gl.addColorStop(0,'rgba(255,190,120,.22)');gl.addColorStop(1,'rgba(255,190,120,0)');g.fillStyle=gl;g.fillRect(0,0,w,hh);
-  gl=g.createRadialGradient(cx,yb,4,cx,yb,hh*.55*fl);gl.addColorStop(0,'rgba(255,130,50,.5)');gl.addColorStop(1,'rgba(255,130,50,0)');g.fillStyle=gl;g.fillRect(0,0,w,hh);
-  g.fillStyle='#1c1519';g.beginPath();g.ellipse(cx,yb,aw*.62,hh*.07,0,0,7);g.fill();
-  for(let i=0;i<16;i++){const sp=14+(i%5)*6,y=yb-((t*sp+i*53)%(yb-y0)),x=x0+((i*61.7+Math.sin(t*.9+i)*9)%aw+aw)%aw,a=Math.min(1,(y-y0)/(yb-y0)*1.4)*(.55+.45*Math.sin(t*3+i));g.fillStyle=`rgba(255,${150+(i%3)*30},70,${a*.8})`;g.fillRect(x,y,i%4?1.6:2.4,i%4?1.6:2.4)}
-  const s=Math.min(aw*1.6,hh*.82),bob=Math.sin(t*2.1)*s*.006;g.drawImage(sprite('hero',0,Math.round(s)),cx-s/2,yb-hh*.03-s*.9+bob,s,s);
-  g.restore();
-  arch(0);g.lineWidth=Math.max(3,m*.5);g.strokeStyle='#0c090d';g.stroke();arch(-m*.28);g.lineWidth=1.4;g.strokeStyle='rgba(214,170,90,.6)';g.stroke();arch(m*.75);g.lineWidth=1.2;g.strokeStyle='rgba(214,170,90,.35)';g.stroke();
+  const g=cv.getContext('2d'),t=(ts||0)/1000,cx=w/2,yb=hh*.9,fl=1+Math.sin(t*7)*.04+Math.sin(t*11.3)*.03;g.setTransform(r,0,0,r,0,0);g.clearRect(0,0,w,hh);
+  let gl=g.createRadialGradient(cx,yb,4,cx,yb,Math.min(w*.5,hh*.8)*fl);gl.addColorStop(0,'rgba(255,130,50,.34)');gl.addColorStop(.5,'rgba(255,110,40,.1)');gl.addColorStop(1,'rgba(255,110,40,0)');g.fillStyle=gl;g.fillRect(0,0,w,hh);
+  gl=g.createRadialGradient(cx,hh*.45,4,cx,hh*.45,w*.42);gl.addColorStop(0,'rgba(255,190,120,.08)');gl.addColorStop(1,'rgba(255,190,120,0)');g.fillStyle=gl;g.fillRect(0,0,w,hh);
+  g.fillStyle='rgba(8,5,6,.85)';g.beginPath();g.ellipse(cx,yb,Math.min(w*.3,hh*.32),hh*.05,0,0,7);g.fill();
+  for(let i=0;i<12;i++){const sp=12+(i%5)*6,y=yb-((t*sp+i*53)%(yb*.9)),x=w*.18+((i*61.7+Math.sin(t*.9+i)*9)%(w*.64)+w*.64)%(w*.64),a=Math.min(1,y/yb*1.3)*(.5+.5*Math.sin(t*3+i));g.fillStyle=`rgba(255,${150+(i%3)*30},70,${a*.7})`;g.fillRect(x,y,i%4?1.6:2.4,i%4?1.6:2.4)}
+  const s=Math.min(w*1.1,hh*.9),bob=Math.sin(t*2.1)*s*.006;g.imageSmoothingEnabled=false;g.drawImage(sprite('hero',0,Math.round(s)),cx-s/2,yb-s*.94+bob,s,s);
 }
 
 // сцена лагеря на главном экране (2026-12-16): пиксель-арт в духе заставки — ночь, костёр, герой в его свете, палатки, знамя Ордена,
