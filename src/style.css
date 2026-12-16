@@ -390,3 +390,16 @@ body.camp #coinP{display:flex;align-items:center;gap:8px;padding:5px 14px 5px 9p
 #coinN{font:800 22px Cinzel,'Noto Serif Thai',Georgia,serif;color:#f3d27a;min-width:3ch;text-align:right}
 .campsc{position:relative;margin:-14px -16px 0}
 #campc{display:block;width:100%;height:clamp(150px,27vh,240px);image-rendering:pixelated;border-bottom:2px solid #3a2a1a}
+/* табличка уровня над героем: щит с цифрой, «Уровень N», полоска опыта; тап — карточка героя */
+.lvp{position:absolute;left:-999px;top:0;display:flex;align-items:center;gap:8px;min-height:0;padding:4px 10px 4px 5px;background:#120d0b;border:2px solid #c9a25a;box-shadow:inset 0 0 0 2px #2a1d10;border-radius:0;color:var(--ink);cursor:pointer}
+.lvp::after{content:'';position:absolute;left:50%;bottom:-8px;margin-left:-6px;border:6px solid transparent;border-top-color:#c9a25a;border-bottom:0}
+.lvs{width:30px;height:34px;display:grid;place-items:center;font:800 17px Cinzel,'Noto Serif Thai',Georgia,serif;color:#f3e6c8;background:#2a1d14;clip-path:polygon(0 0,100% 0,100% 62%,50% 100%,0 62%);box-shadow:inset 0 0 0 2px #c9a25a;padding-bottom:6px}
+.lvt{display:flex;flex-direction:column;gap:3px;align-items:flex-start}
+.lvt b{font:800 15px Cinzel,'Noto Serif Thai',Georgia,serif;color:#f3e6c8;white-space:nowrap}
+.lvt i{position:relative;display:block;width:112px;height:14px;background:#1b1622;border:1px solid #3a2e40}
+.lvt u{position:absolute;left:0;top:0;bottom:0;background:#4a7ad8;text-decoration:none}
+.lvt em{position:absolute;inset:0;text-align:center;font:700 11px/14px 'Alegreya Sans',sans-serif;font-style:normal;color:#fff;text-shadow:0 1px 0 #000}
+.lvup{animation:lvup 1.6s ease-out 2}
+@keyframes lvup{0%{box-shadow:inset 0 0 0 2px #2a1d10,0 0 0 0 rgba(255,210,90,.9);border-color:#fff0a0}60%{box-shadow:inset 0 0 0 2px #2a1d10,0 0 0 14px rgba(255,210,90,0)}100%{border-color:#c9a25a}}
+.ftip{position:absolute;left:-999px;pointer-events:none;font:700 12px 'Alegreya Sans',sans-serif;color:#ffd9a0;background:rgba(20,12,8,.8);border:1px solid #8a5a2a;padding:1px 7px;animation:ftip 1.8s ease-in-out infinite}
+@keyframes ftip{50%{opacity:.45}}

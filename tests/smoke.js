@@ -18,6 +18,11 @@ let fails=0;const ok=(c,name)=>{console.log((c?'  ok  ':'  FAIL ')+name);if(!c)f
   await p.evaluate(()=>[...document.querySelectorAll('#dK button')].find(x=>x.textContent==='Отмена').click());await p.waitForTimeout(100);
   await p.click('[data-t=play]');
   ok(await p.isVisible('#campc')&&await p.isVisible('#coinP')&&!(await p.isVisible('#hpt')),'лагерь: сцена у костра, плашка монет, без полосы здоровья');
+  {const r=await p.evaluate(()=>{const c=document.getElementById('campc'),b=c.getBoundingClientRect();return{f:c._fire,top:b.top,left:b.left}});
+   await p.click('.lvp');await p.waitForTimeout(200);ok(await p.evaluate(()=>!document.getElementById('dlg').hidden&&document.getElementById('dT').textContent==='Герой'),'лагерь: табличка уровня — карточка героя');
+   await p.evaluate(()=>{document.getElementById('dlg').hidden=true});await p.mouse.click(r.left+r.f[0],r.top+r.f[1]);await p.waitForTimeout(200);
+   ok(await p.evaluate(()=>/Отдых/.test(document.querySelector('#homeBody h2').textContent)),'лагерь: тап по костру — отдых');
+   await p.evaluate(()=>document.querySelector('[data-tab=hub]').click());await p.waitForTimeout(150)}
   for(const t of ['shop','gear','smith','arena','log']){await p.click(`[data-tab=${t}]`);ok(await p.isVisible('.back'),'локация '+t);await p.click('[data-tab=hub]')}
   await p.click('[data-tab=shop]');const g0=await p.evaluate(()=>__ash.S().home.gold);await p.click('[data-buy=food]');
   ok(await p.evaluate(g=>__ash.S().home.gold===g-12,g0),'покупка у торговца');await p.click('[data-tab=hub]');

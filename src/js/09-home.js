@@ -111,7 +111,10 @@ function renderHome(){
     const LN=Object.fromEntries(LOCS.map(x=>[x[0],x[1]]));
     const bd=k=>k==='arena'&&(h.pts||h.perkPts)?`<span class="bdg">${h.perkPts?'★':'+'+h.pts}</span>`:k==='gear'&&o.stash.some(it=>better(it,h[slotOf(it.type)]))?'<span class="bdg" style="background:#3c8a4a">▲</span>':'';
     const tile=(k,n)=>`<button class="tile" data-tab="${k}"><canvas width="96" height="96" data-loc="${k}"></canvas><b>${n}</b>${bd(k)}</button>`;
-    html=`<div class="campsc"><canvas id="campc" aria-label="${Lx('Лагерь у костра')}"></canvas></div>`
+    const nx=need(h.lvl),lvUp=o.lvSeen!==undefined&&o.lvSeen<h.lvl;o.lvSeen=h.lvl;if(lvUp)campBurst=1; // новый уровень с прошлого раза — табличка вспыхивает, над героем сноп искр
+    html=`<div class="campsc"><canvas id="campc" aria-label="${Lx('Лагерь у костра')}"></canvas>`
+      +`<button class="lvp${lvUp?' lvup':''}" data-hero="1" aria-label="${Lx('Герой')}"><span class="lvs">${h.lvl}</span><span class="lvt"><b>${Lt`Уровень ${h.lvl}`}</b><i><u style="width:${Math.min(100,h.xp/nx*100).toFixed(1)}%"></u><em>${h.xp} / ${nx}</em></i></span></button>`
+      +(o.fireTip?'':`<span class="ftip">${Lx('отдых')}</span>`)+`</div>`
       +(o.debt?`<p class="debt">${Lt`Должник Ордена: ${o.debt} золота.`} <i>${[Lx('«Опять ты? Записываю в книгу…»'),Lx('«Паёк не растёт на деревьях, должник.»'),Lx('«Вернёшь с добычи. Орден всё помнит.»')][o.raids%3]}</i></p>`:'')
       +`<div class="gorow"><button id="go" class="gobig"><canvas width="64" height="64" data-loc="go"></canvas><span>${Lx('В путь')}</span></button><button id="front" class="gofr">${I('sword')}<span>${Lx('На фронт')}</span>${(n=>n?`<i class="bdg">${n}</i>`:'')(ordTick().filter(q=>q.done).length)}</button></div>`
       +`<div class="tiles">`+[['gear',LN.gear],['shop',LN.shop],['smith',LN.smith],['build',LN.build],['arena',LN.arena],['trophy',Lx('Трофеи')],['log',LN.log],['rest',Lx('Отдых')]].map(([k,n])=>tile(k,n)).join('')+`</div>`
@@ -167,6 +170,9 @@ function renderHome(){
 }
 $('#home').addEventListener('click',e=>{
   if(dragJust)return;
+  if(e.target.id==='campc'&&S){const c=e.target,r=c.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,f=c._fire,hh=c._hero; // тап по сцене: костёр — отдых, герой — карточка
+    if(f&&Math.hypot(x-f[0],y-f[1])<48){S.home.fireTip=1;tab='rest';renderHome();$('#home').scrollTop=0;return}
+    if(hh&&Math.abs(x-hh[0])<34&&y>hh[1]-10&&y<f[1]+16)return sheet();return}
   const icn=e.target.closest('canvas[data-ic]');if(icn&&S)return itemCard(icn.dataset.ic);
   const t=e.target.closest('button');if(!t||!S)return;const o=S.home,h=H_(),d=t.dataset;
   if(t.id==='go')return roadEnter('camp');
@@ -174,7 +180,7 @@ $('#home').addEventListener('click',e=>{
   if(d.road)return roadBack();
   if(d.oclaim!==undefined)return ordClaim(+d.oclaim);
   if(d.sack){if(h.sack||o.gold<SACK_G)return;o.gold-=SACK_G;h.sack={cap:2};save();renderHome();hud();return}
-  if(d.hero){tab='gear';renderHome();$('#home').scrollTop=0;return}
+  if(d.hero)return sheet(); // табличка уровня над героем — карточка героя
   if(d.bst)return bestiaryCard(d.bst);
   if(d.lng){if(d.lng!==LANG){try{save();localStorage.setItem('ashdepths_lang',d.lng)}catch(x){}location.reload()}return}
   if(d.rules)return rulesDlg();
@@ -242,7 +248,7 @@ function drawNiche(cv,ts){const w=cv.clientWidth,hh=cv.clientHeight;if(!w||!hh)r
 
 // сцена лагеря на главном экране (2026-12-16): пиксель-арт в духе заставки — ночь, костёр, герой в его свете, палатки, знамя Ордена,
 // вдали светятся ворота фронта, искры. Рисуется в малом холсте (~150 пикселей в ширину) и растягивается без сглаживания
-let ccv=null,cLast=0;const CSP=[];
+let ccv=null,cLast=0,campBurst=0;const CSP=[];
 function drawCampPx(c,ts){const cw=c.clientWidth,ch=c.clientHeight;if(!cw||!ch)return;
   const dp=Math.max(1,devicePixelRatio||1),Wd=Math.round(cw*dp),Hd=Math.round(ch*dp);if(c.width!==Wd||c.height!==Hd){c.width=Wd;c.height=Hd}
   const k=Math.max(1,Math.round(Wd/150)),LW=Math.ceil(Wd/k),LH=Math.ceil(Hd/k);
@@ -271,11 +277,14 @@ function drawCampPx(c,ts){const cw=c.clientWidth,ch=c.clientHeight;if(!cw||!ch)r
   F(fx-6,fy,12,2,'#4a2a16');F(fx-5,fy-1,10,1,'#5e361c');
   const fr=Math.floor(t*9)%3;[9,8,8,7,6,5,4,3,2,1].forEach((w,i)=>{const sx=(fr===1&&i>1?1:fr===2&&i>1?-1:0);F(Math.round(fx-w/2)+sx,fy-2-i,w,1,i<2?'#e2483f':i<5?'#ff9a3a':i<8?'#ffd36a':'#fff6d0')});
   if(!RM&&Math.random()<dt*12)CSP.push({x:fx+(Math.random()-.5)*4,y:fy-6,vx:(Math.random()-.5)*4,vy:-9-Math.random()*7,l:1+Math.random()*1.4,a:0});
+  if(campBurst){campBurst=0;const bx=fx+5+LH*.18,by=fy+3-LH*.33;for(let i=0;i<36;i++){const a=Math.random()*Math.PI*2,v=8+Math.random()*16;CSP.push({x:bx,y:by,vx:Math.cos(a)*v,vy:Math.sin(a)*v-8,l:.8+Math.random()*1.2,a:0})}}
   for(let i=CSP.length-1;i>=0;i--){const q=CSP[i];q.a+=dt;q.x+=q.vx*dt+Math.sin(t*3+i)*dt*3;q.y+=q.vy*dt;if(q.a>q.l||q.y<0){CSP.splice(i,1);continue}P(q.x,q.y,q.a/q.l<.5?'#ffd36a':'#e2683a')}
   const o=c.getContext('2d');o.imageSmoothingEnabled=false;o.drawImage(ccv,0,0,LW*k,LH*k);
   // герой — своим спрайтом (в надетом), справа от костра, в его свете
   const hs=Math.round(LH*.36),hx=fx+5,hy=fy+3-hs*.92;o.drawImage(sprite('hero',0,hs*k/dp),Math.round(hx*k),Math.round(hy*k),hs*k,hs*k);
-  c._fire=[fx*k/dp,fy*k/dp];c._hero=[(hx+hs/2)*k/dp,hy*k/dp]} // где костёр и макушка героя (в CSS-пикселях): для табличек и тапов
+  c._fire=[fx*k/dp,fy*k/dp];c._hero=[(hx+hs/2)*k/dp,hy*k/dp];
+  const pl=c.parentNode&&c.parentNode.querySelector('.lvp');if(pl){const L=Math.round(Math.max(4,Math.min(cw-pl.offsetWidth-4,c._hero[0]-pl.offsetWidth/2)))+'px',T=Math.round(Math.max(4,c._hero[1]-pl.offsetHeight-6))+'px';if(pl.style.left!==L)pl.style.left=L;if(pl.style.top!==T)pl.style.top=T}
+  const ft=c.parentNode&&c.parentNode.querySelector('.ftip');if(ft){const L=Math.round(c._fire[0]-ft.offsetWidth/2)+'px',T=Math.round(c._fire[1]+10)+'px';if(ft.style.left!==L)ft.style.left=L;if(ft.style.top!==T)ft.style.top=T}} // где костёр и макушка героя (в CSS-пикселях): для табличек и тапов
 function drawCamp(ts){
   const c=$('#camp');if($('#home').hidden)return;
   {const cc=$('#campc');if(cc)drawCampPx(cc,ts)}
