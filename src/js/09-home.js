@@ -1,5 +1,4 @@
 // подсказка новичку: без оружия, а на складе есть простое оружие на выбор
-const noWpnHint=()=>{const h=H_(),o=S.home;return (!h.weapon&&o.stash.some(it=>it.type==='w')?'<p class="hint" style="color:#ffd36a;margin:0 0 8px">'+Lx('Ты без оружия. На складе лежит простое оружие: меч со щитом, двуручный молот или лук (стрелы — у торговца). Выбери, с чем идти, — сменить можно в любой момент, у каждого оружия своё владение.')+'</p>':'')};
 /* ---------- анимация у наковальни ---------- */
 function forgeAnim(it,mode,res,done){
   let ov=$('#forge');if(!ov){ov=document.createElement('div');ov.id='forge';ov.innerHTML='<canvas></canvas><div class="fres"></div>';document.body.append(ov)}
@@ -113,11 +112,21 @@ function readyRows(){const o=S.home,h=H_(),R=[],bow=wKind()==='bow';
   return R}
 // кнопки готовности, которые делают дело сразу: пополнить зелья и колчан до полного, паёк (или паёк в долг), починить всё треснувшее
 const shP=id=>shopP(SHOP.find(x=>x[0]===id)[3],id);
-let rdNote=null; // [текст, удалось, время] — вспышка над блоком готовности
+let rdNote=null;
+// «Надеть лучшее»: по каждому месту — лучшая вещь склада; оружие своего вида (без оружия вид выбирает игрок)
+function autoEquip(){const o=S.home,h=H_(),got=[];SLOTS.forEach(([k,t])=>{if(k==='weapon'&&!h.weapon)return;let bi=-1;o.stash.forEach((it,i)=>{if(it.type===t&&better(it,bi<0?h[k]:o.stash[bi]))bi=i});if(bi>=0){const it=o.stash.splice(bi,1)[0];wear(it,x=>o.stash.push(x));got.push(it.name)}});return got}
+const betterSlots=()=>{const o=S.home,h=H_();return SLOTS.filter(([k])=>(k!=='weapon'||h.weapon)&&o.stash.some(it=>slotOf(it.type)===k&&better(it,h[k]))).map(([k])=>k)};
+// подсказки Арсенала — строками, как в лагере: без оружия, нашлось лучше, треснуло
+function arsRows(){const o=S.home,h=H_(),R=[],bs=betterSlots();
+  if(!h.weapon&&o.stash.some(it=>it.type==='w'))R.push(['p','gear',Lx('Нет оружия'),Lx('выбери на складе — у каждого своё владение'),'','']);
+  if(bs.length)R.push(['o','gear',Lt`Нашлось лучше: ${bs.length}`,bs.map(k=>SLOTS.find(x=>x[0]===k)[2].toLowerCase()).join(', '),Lx('Надеть лучшее'),'do:auto']);
+  readyRows().filter(r=>r[5]==='do:fix').forEach(r=>R.push(r));return R}
+const rowsH=R=>R.map(([t,ic,ti,sub,bt,act,,pr])=>`<div class="rrow ${t==='p'?'rp':'ro'}"><canvas class="rdi" width="64" height="64" data-loc="${ic}"></canvas><div><b>${ti}</b><small>${sub}</small></div>${bt?`<button data-rd="${act}">${bt}${pr?`<em>${pr}</em>`:''}</button>`:''}</div>`).join(''); // [текст, удалось, время] — вспышка над блоком готовности
 function rdFixCost(ck){const h=H_(),c={g:0,m:{}};ck.forEach(k=>{const f=fixCost(h[k]);c.g+=f.g;MATK.forEach(q=>{if(f.m[q])c.m[q]=(c.m[q]||0)+f.m[q]})});return c}
 function rdDo(a){const o=S.home,h=H_();let t,ok=true;
   const buy=(id,n,add)=>{const p=shP(id),k=Math.max(0,Math.min(n,Math.floor(o.gold/p)));o.gold-=k*p;if(k)add(k);return k};
-  if(a==='fix'){const ck=SLOTS.filter(([k])=>h[k]&&h[k].crk).map(([k])=>k);let n=0;ck.forEach(k=>{if(fixItem('h:'+k))n++});ok=n>0;
+  if(a==='auto'){const got=autoEquip();ok=got.length>0;t=ok?Lt`Надето: ${got.join(', ')}`:Lx('Нечего менять')}
+  else if(a==='fix'){const ck=SLOTS.filter(([k])=>h[k]&&h[k].crk).map(([k])=>k);let n=0;ck.forEach(k=>{if(fixItem('h:'+k))n++});ok=n>0;
     t=!n?Lx('Не хватает золота или материала'):n<ck.length?Lt`Починено ${n} из ${ck.length} — на остальное не хватает`:Lx('Починено — снова в полную силу')}
   else if(a==='pot'){const n=potMax()-o.potions,k=buy('potion',n,k=>o.potions+=k);ok=k>0;t=!k?Lx('Не хватает золота'):k<n?Lt`Куплено зелий: ${k} — на остальные не хватило`:Lt`Куплено зелий: ${k}`}
   else if(a==='arrows'){const n=Math.ceil((QUIVER-(o.arrows||0))/10),k=buy('arrows',n,k=>o.arrows=(o.arrows||0)+k*10);ok=k>0;t=!k?Lx('Не хватает золота'):k<n?Lt`Стрел: ${o.arrows} — на полный колчан не хватило`:Lt`Колчан полон: ${o.arrows}`}
@@ -129,7 +138,7 @@ function readyBlock(){const o=S.home,h=H_(),R=readyRows(),mx=rdMax(),n=rdMore?R.
   if(!R.length){const bow=wKind()==='bow',L=(o.orders||[]).filter(q=>!q.done).map(q=>[q,Math.min(q.need,ordSum(q))/q.need]).sort((a,b)=>b[1]-a[1]),q=L.length&&L[0][0];
     return`<div class="ready r${mx}"><div class="rok"><b>✓ ${Lx('Готов к вылазке')}</b><span>${I('food')}${o.food}</span><span>${I('potion')}${o.potions}</span><span>${I('key')}${o.picks||0}</span>${bow?`<span>${I('target')}${o.arrows||0}</span>`:''}</div>`
       +rdNoteH()+(q?`<div class="rord"><small>${Lx('Заказ · Распорядитель войны')}</small><b>${ordTxt(q)}</b><i><u style="width:${(L[0][1]*100).toFixed(0)}%"></u></i><em>${Math.min(q.need,ordSum(q))} / ${q.need}</em></div>`:'')+`</div>`}
-  return`<div class="ready r${mx}${rdMore?' all':''}">`+(R.length>mx&&!rdMore?`<button class="rmore" data-rdmore="1">+${R.length-mx}</button>`:'')+R.slice(0,n).map(([t,ic,ti,sub,bt,act,,pr])=>`<div class="rrow ${t==='p'?'rp':'ro'}">${ico(ic)}<div><b>${ti}</b><small>${sub}</small></div><button data-rd="${act}">${bt}${pr?`<em>${pr}</em>`:''}</button></div>`).join('')
+  return`<div class="ready r${mx}${rdMore?' all':''}">`+(R.length>mx&&!rdMore?`<button class="rmore" data-rdmore="1">+${R.length-mx}</button>`:'')+rowsH(R.slice(0,n))
     +rdNoteH()+`</div>`}
 function rdNoteH(){const n=rdNote,e=n?Date.now()-n[2]:1e9;return e<2600?`<div class="rnote${n[1]?'':' bad'}" style="animation-delay:-${e}ms">${n[0]}</div>`:''}
 // нижняя панель лагеря: Лагерь, Постройки, Трофеи, Летопись, Арена; золотой «!» — есть что сделать (очки на Арене, постройка по карману)
@@ -149,7 +158,6 @@ function renderHome(){
   const doll=()=>`<div class="lvpw">${Lt`Уровень ${h.lvl}`} · ${Lt`Мощь ${heroPow()}`}</div><div class="doll"><div class="dc">${['helmet','armor','boots'].map(k=>slotEl(k)).join('')}</div><div class="dmid"><canvas class="nichecv"></canvas></div><div class="dc">${['weapon','shield'].map(k=>slotEl(k)).join('')}</div></div>`
     +`<div class="dstats"><span>${I('sword')}<b>${atkMin()}–${atkMax()}</b><small>${Lx('урон')}</small></span><span>${I('shield')}<b>${armorPts()}</b><small>${Lx('броня')}</small></span><span>${I('heart')}<b>${maxHp()}</b><small>${Lx('здоровье')}</small></span></div>`
     +(gsum('blk')||gsum('flee')?`<p class="hint" style="text-align:center;margin:-4px 0 8px">${[gsum('blk')?Lt`блок ${gsum('blk')}%`:'',gsum('flee')?Lt`побег +${gsum('flee')}%`:''].filter(Boolean).join(' · ')}</p>`:'');
-  const crkHint=()=>{const n=SLOTS.filter(([k])=>h[k]&&h[k].crk).length;return n?'<p class="hint" style="color:#ff8f80;margin:0 0 8px">'+Lt`Надломлено: ${n}`+` <button data-tab="smith" style="min-height:32px;padding:2px 10px">${Lx('В кузницу')}</button></p>`:''};
   const junkBtn=()=>{const n=junkList().length;return n?`<button class="junk" data-junk="1">${Lx('Разобрать хлам')} · ${n}</button>`:''};
   const sgrid=()=>`<div class="sgrid" id="prepSt">${Array.from({length:Math.max(stashCap(),o.stash.length)},(_,i)=>{const it=o.stash[i];return it?`<div class="sc">${ic(it,'s:'+i)}${powB(it)}${better(it,h[slotOf(it.type)])?'<i class="upb">▲</i>':''}</div>`:'<div class="sc"></div>'}).join('')}</div>`;
   let html='';
@@ -174,8 +182,7 @@ function renderHome(){
     <h2>Снаряжение</h2><p class="hint" style="margin-bottom:4px">${Lx('Товар обновляется после каждой вылазки и зависит от твоего рекорда глубины. Лучшие вещи — только в подземелье.')}</p>${mStock().length?mStock().map((it,i)=>Lt`<div class="row">${ic(it,'m:'+i)}<div><b style="color:${RAR[it.r||0].c}">${itemName(it)}</b>${better(it,h[slotOf(it.type)])?Lx(' <span class="up" title="лучше надетого">▲</span>'):''}<small>${itemTxt(it)}</small></div><button data-mbuy="${i}"${o.gold<buyVal(it)?' disabled':' class="can"'}>Купить · ${buyVal(it)}</button></div>`).join(''):Lx('<div class="empty">Всё раскуплено. Загляни после следующей вылазки.</div>')}
     <h2>Скупка</h2>${o.stash.length?o.stash.map((it,i)=>Lt`<div class="row">${ic(it,'s:'+i)}<div><b>${itemName(it)}</b><small>${itemTxt(it)}</small></div><button data-sell="${i}">Продать · ${itemVal(it)}</button></div>`).join(''):Lx('<div class="empty">Продавать нечего: склад пуст.</div>')}`;
   }else if(tab==='gear'){
-    html=back(Lx('Арсенал'))+doll()+noWpnHint()+crkHint()
-    +(o.stash.some(it=>better(it,h[slotOf(it.type)]))?Lx('<button class="main" data-auto="1" style="width:100%;margin:4px 0 4px">Экипировать лучшее со склада</button>'):'')
+    html=back(Lx('Арсенал'))+doll()+((R=>R.length||rdNote?`<div class="arows">${rowsH(R)}${rdNoteH()}</div>`:'')(arsRows()))
     +Lt`<h2 class="ctr">Склад: ${o.stash.length} / ${stashCap()}</h2>`+junkBtn()+sgrid()
     +Lx('<p class="hint" style="text-align:center;margin-top:8px">Нажми на вещь, чтобы рассмотреть её, надеть, продать или разобрать. Вещь можно перетащить на героя, а надетую — обратно на склад.</p>');
   }else if(tab==='smith'){const m=mats(),eq=SLOTS.filter(([k])=>h[k]).map(([k])=>['h:'+k,h[k]]),st=o.stash.map((it,i)=>['s:'+i,it]);
@@ -247,7 +254,7 @@ $('#home').addEventListener('click',e=>{
   if(d.junk)return junkDlg();
   if(d.new)return dialog(Lx('Начать с нуля?'),Lx('<p>Герой, убежище и склад будут стёрты.</p>'),[[Lx('Да, с нуля'),()=>{tab='hub';newRun()}],[Lx('Отмена')]]);
   if(d.st){if(!h.pts)return;h[d.st]++;h.pts--}
-  else if(d.auto){const got=[];SLOTS.forEach(([k,t])=>{let bi=-1;o.stash.forEach((it,i)=>{if(it.type===t&&better(it,bi<0?h[k]:o.stash[bi]))bi=i});if(bi>=0){const it=o.stash.splice(bi,1)[0];wear(it,x=>o.stash.push(x));got.push(it.name)}});if(got.length)setTimeout(()=>dialog(Lx('Герой экипирован'),Lt`<p>Надето: ${got.join(', ')}. Прежние вещи убраны на склад.</p>`,[[Lx('Отлично')]]),0)}
+  else if(d.auto){autoEquip()}
   else if(d.unequip){o.stash.push(h[d.unequip]);h[d.unequip]=null;fixHands()}
   else if(d.eq!==undefined){const it=o.stash.splice(+d.eq,1)[0];wear(it,x=>o.stash.push(x))}
   else if(d.sell!==undefined){const it=o.stash.splice(+d.sell,1)[0];o.gold+=itemVal(it);apprXp()}

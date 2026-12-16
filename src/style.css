@@ -467,3 +467,4 @@ body.camp:not(.hubtab) header{display:none}
 .sbx{position:absolute;top:-9px;right:-9px;z-index:2;width:22px;height:22px;display:flex;align-items:center;justify-content:center;border-radius:50%;font:800 13px/1 'Alegreya Sans',sans-serif;font-style:normal;color:#fff;pointer-events:none;border:2px solid #120a0c}
 .sbx.r{background:#c8281e}.sbx.g{background:#2f8a3a;font-size:11px}
 .pslot.on{border-width:2px}
+.arows{position:relative;display:flex;flex-direction:column;gap:7px;margin:2px 0 12px}
