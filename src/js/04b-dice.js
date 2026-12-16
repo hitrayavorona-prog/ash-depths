@@ -24,15 +24,15 @@ function dieSprite(tint){const N=36,c=document.createElement('canvas');c.width=c
   // жёсткие пиксели: убираем полупрозрачные края
   const D=g.getImageData(0,0,N,N),x=D.data;for(let k=3;k<x.length;k+=4)x[k]=x[k]>110?255:0;g.putImageData(D,0,0);return c}
 
-// окно броска. o: {title, need, clean, roll:{d,out}, verdict:{open,broke,fail,crit}}. Сначала игрок видит, сколько нужно, и сам жмёт «Бросить»; тап во время броска — сразу итог; done() — после «Дальше»
+// окно броска. o: {title, need, clean, roll:{d,out}, verdict:{open,broke,fail,crit}}. Сначала игрок видит, сколько нужно, и сам жмёт «Бросить»; тап во время броска — сразу итог, тап на итоге — сразу дальше; done() — после «Дальше»
 function diceRoll(o,done){
   let ov=$('#forge');if(!ov){ov=document.createElement('div');ov.id='forge';ov.innerHTML='<canvas></canvas><div class="fres"></div>';document.body.append(ov)}
   const cv=ov.querySelector('canvas'),fr=ov.querySelector('.fres');ov.hidden=false;
   const W=340,H=300,dpr=Math.min(3,devicePixelRatio||1);cv.width=W*dpr;cv.height=H*dpr;const g=cv.getContext('2d');
-  const r=o.roll,crit=r.d===20,fum=r.d===1,res=crit?'crit':r.out,DUR=RM?.25:1.35;
+  const r=o.roll,crit=r.d===20,fum=r.d===1,res=crit?'crit':r.out,DUR=RM?.25:.8;
   const spr=dieSprite(),sprC=crit?dieSprite({base:'#f0c458',hi:'#fff4c0',mid:'#d8a640',lo:'#a87420',ink:'#3a2408'}):fum||r.out==='fail'?dieSprite({base:'#b86a5e',hi:'#e0968a',mid:'#8a4a40',lo:'#5e2e28',ink:'#1e0c0a'}):spr;
   const col={crit:'#ffd36a',open:'#9be08a',broke:'#e8c27a',fail:'#ff7a70'}[res];
-  let st='wait',landT=0,t0=0,last=0,face=R(1,20),nextF=0,raf,parts=[],shake=0;const rnd=(a,b)=>a+Math.random()*(b-a);
+  let st='wait',closed=false,landT=0,t0=0,last=0,face=R(1,20),nextF=0,raf,parts=[],shake=0;const rnd=(a,b)=>a+Math.random()*(b-a);
   const head=()=>`<div class="fg" style="margin-bottom:6px">${o.title}</div><div class="ft" style="font-size:19px">${Lt`Нужно выбросить ${o.need}+`}</div><div class="fg" style="margin:-2px 0 4px;color:#9be08a">${Lt`${o.clean}+ — добыча цела`}</div><div class="fg" style="color:var(--dim);font-size:13px;max-width:290px;margin:0 auto 12px">${Lt`${o.note} 20\u00a0— всегда чисто, 1\u00a0— всегда провал.`}</div>`;
   fr.innerHTML=head()+`<button class="main">${Lx('Бросить')}</button>`;fr.className='fres on';
   const go=()=>{if(st!=='wait')return;st='roll';t0=performance.now();fr.classList.remove('on')};
@@ -40,10 +40,10 @@ function diceRoll(o,done){
   function land(){st='end';landT=performance.now();shake=crit?10:fum||r.out==='fail'?8:4;const n=crit?40:r.out==='fail'?14:22;
     for(let k=0;k<n;k++){const a=rnd(0,Math.PI*2),v=rnd(80,crit?320:200);parts.push({x:W/2,y:140,vx:Math.cos(a)*v,vy:Math.sin(a)*v-60,l:rnd(.5,1.1),t:0,c:crit?(Math.random()<.5?'#fff4c0':'#ffd36a'):col})}
     try{navigator.vibrate&&navigator.vibrate(crit?[40,40,90]:60)}catch(e){}
-    fr.innerHTML=`<div class="ft" style="color:${col}">${o.verdict[res]}</div><div class="fg">${Lt`Выпало ${r.d} · нужно ${o.need}+, добыча цела — с ${o.clean}+`}</div><button class="main">${Lx('Дальше')}</button>`;
-    fr.classList.add('on');fr.querySelector('button').onclick=e=>{e.stopPropagation();close()}}
-  function close(){cancelAnimationFrame(raf);ov.onclick=null;ov.hidden=true;fr.className='fres';fr.innerHTML='';done&&done()}
-  ov.onclick=()=>{if(st==='wait')go();else if(st==='roll')t0-=DUR*1000;else if(st==='end'&&performance.now()-landT>450)close()};
+    fr.innerHTML=`<div class="ft" style="color:${col}">${o.verdict[res]}</div><div class="fg">${Lt`Выпало ${r.d} · нужно ${o.need}+, добыча цела — с ${o.clean}+`}</div>`;
+    fr.classList.add('on');setTimeout(close,crit?1400:1100)} // дальше — само, без лишней кнопки; тап — сразу
+  function close(){if(closed)return;closed=true;cancelAnimationFrame(raf);ov.onclick=null;ov.hidden=true;fr.className='fres';fr.innerHTML='';done&&done()}
+  ov.onclick=()=>{if(st==='wait')go();else if(st==='roll')t0-=DUR*1000;else if(st==='end'&&performance.now()-landT>200)close()};
   function frame(now){const dt=Math.min(.05,last?(now-last)/1000:0);last=now;
     g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);
     const bg=g.createRadialGradient(W/2,150,10,W/2,150,200);bg.addColorStop(0,st==='end'?col+'55':'rgba(255,190,110,.18)');bg.addColorStop(1,'rgba(20,12,10,0)');g.fillStyle=bg;g.fillRect(0,0,W,H);

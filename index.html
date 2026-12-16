@@ -600,7 +600,7 @@ Object.assign(TH_DICT,{"Ты вышел голодным: −{0}% к наибо�
 Object.assign(TH_DICT,{"<p>Денег на паёк нет — но Орден даст его в долг. Вернёшь {0} золота: Орден сам удержит их, когда принесёшь добычу домой.</p>":"<p>ไม่มีเงินซื้อเสบียง — แต่ภาคีจะให้ยืม เจ้าต้องคืน {0} ทอง: ภาคีจะหักเองเมื่อเจ้านำของที่ได้กลับบ้าน</p>","Взять паёк в долг у Ордена":"ยืมเสบียงจากภาคี","<p>Орден удержал {0} золота за паёк.":"<p>ภาคีหัก {0} ทองเป็นค่าเสบียง"," Осталось долга: {0}.":" ยังติดหนี้อีก: {0}"," Свободен!":" หมดหนี้แล้ว!","Должник Ордена: {0} золота.":"ลูกหนี้ของภาคี: {0} ทอง","«Опять ты? Записываю в книгу…»":"«เจ้าอีกแล้วรึ? ข้าจดลงบัญชีไว้แล้ว…»","«Паёк не растёт на деревьях, должник.»":"«เสบียงไม่ได้งอกบนต้นไม้นะ เจ้าลูกหนี้»","«Вернёшь с добычи. Орден всё помнит.»":"«เอาของที่ได้มาคืนก็แล้วกัน ภาคีจำทุกอย่าง»"});
 Object.assign(TH_DICT,{"Стоишь — герой бьёт сам. Жми «Удар» в такт золотой вспышке — бьёшь сильнее.":"ยืนนิ่ง — ฮีโร่จะโจมตีเอง กด «โจมตี» ให้ตรงจังหวะแสงทอง — จะตีแรงขึ้น"});
 Object.assign(TH_DICT,{"Силой · кубик {0}+":"งัดด้วยกำลัง · ลูกเต๋า {0}+","Крит! Замок слетел":"คริติคอล! กุญแจหลุด","С запасом — добыча цела":"เกินพอ — ของข้างในปลอดภัย","Впритык — хрупкое разобьётся":"เฉียดฉิว — ของเปราะจะแตก","Провал — сундук не выдержит":"ล้มเหลว — หีบจะพัง","Нужно выбросить {0}+":"ต้องทอยได้ {0}+","Бросить":"ทอย"});
-Object.assign(TH_DICT,{"<p>{0} Силой: бросок d20. Высокий бросок — добыча цела, пониже — хрупкое разобьётся, ниже порога — сундук в щепки. Сила снижает пороги.</p>":"<p>{0} งัดด้วยกำลัง: ทอย d20 ทอยได้สูง ของข้างในปลอดภัย ต่ำลงมาหน่อย ของเปราะจะแตก ต่ำกว่าเกณฑ์ หีบจะแตกเป็นเสี่ยง ๆ พลังช่วยลดเกณฑ์</p>","{0}+ — добыча цела":"{0}+ — ของข้างในปลอดภัย","{0} 20\u00a0— всегда чисто, 1\u00a0— всегда провал.":"{0} ได้ 20 สำเร็จสมบูรณ์เสมอ ได้ 1 ล้มเหลวเสมอ","Сила и «Громила» снижают пороги.":"พลังและ «จอมพลัง» ช่วยลดเกณฑ์","Выпало {0} · нужно {1}+, добыча цела — с {2}+":"ทอยได้ {0} · ต้องการ {1}+ ของปลอดภัยเมื่อได้ {2}+"});
+Object.assign(TH_DICT,{"<p>{0} Силой: бросок d20. Высокий бросок — добыча цела, пониже — хрупкое разобьётся, ниже порога — сундук в щепки. Сила снижает пороги. Взлом громкий — враги рядом услышат.</p>":"<p>{0} งัดด้วยกำลัง: ทอย d20 ทอยได้สูง ของข้างในปลอดภัย ต่ำลงมาหน่อย ของเปราะจะแตก ต่ำกว่าเกณฑ์ หีบจะแตกเป็นเสี่ยง ๆ พลังช่วยลดเกณฑ์ การงัดเสียงดัง — ศัตรูใกล้ ๆ จะได้ยิน</p>","{0}+ — добыча цела":"{0}+ — ของข้างในปลอดภัย","{0} 20\u00a0— всегда чисто, 1\u00a0— всегда провал.":"{0} ได้ 20 สำเร็จสมบูรณ์เสมอ ได้ 1 ล้มเหลวเสมอ","Сила и «Громила» снижают пороги.":"พลังและ «จอมพลัง» ช่วยลดเกณฑ์","Выпало {0} · нужно {1}+, добыча цела — с {2}+":"ทอยได้ {0} · ต้องการ {1}+ ของปลอดภัยเมื่อได้ {2}+"});
 const Lx=s=>LANG==='th'&&typeof s==='string'&&TH_DICT[s]!=null?TH_DICT[s]:s;
 function Lt(q,...v){if(LANG==='th'){const k=q.map((s,i)=>i?'{'+(i-1)+'}'+s:s).join('');const r=TH_DICT[k];if(r!=null)return r.replace(/\{(\d+)\}/g,(m,i)=>v[+i])}let o=q[0];for(let i=0;i<v.length;i++)o+=v[i]+q[i+1];return o}
 </script>
@@ -1281,7 +1281,7 @@ function lockMenu(n){
   if(!chased&&pk)btn.push([Lt`Отмычкой (есть ${pk})`,()=>pickStart(n)]);
   if(!chased)btn.push([Lt`Силой · кубик ${forceNeed(o.tier)}+`,()=>forceOpen(n)]);
   btn.push([Lx('Оставить'),()=>say(Lt`${L.n} подождёт. Сундук останется здесь.`)]);
-  dialog(Lx('Запертый сундук'),Lt`<p><b style="color:var(--ink)">${L.n}</b>: ${L.pins} ${plural(L.pins,Lx('штифт'),Lx('штифта'),Lx('штифтов'))}. Внутри наверняка вещь, и редкая попадается чаще, чем просто на полу.</p>${chased?Lx('<p style="color:#ff7a70">За тобой гонятся — сейчас не до замков. Оторвись и вернись.</p>'):Lt`<p>${pk?Lx('Отмычкой: лови момент, когда метка в зелёной зоне. Промах сбивает штифт, а отмычка может сломаться.'):Lx('Отмычек нет — их продаёт торговец в убежище.')} Силой: бросок d20. Высокий бросок — добыча цела, пониже — хрупкое разобьётся, ниже порога — сундук в щепки. Сила снижает пороги.</p>`}`,btn);
+  dialog(Lx('Запертый сундук'),Lt`<p><b style="color:var(--ink)">${L.n}</b>: ${L.pins} ${plural(L.pins,Lx('штифт'),Lx('штифта'),Lx('штифтов'))}. Внутри наверняка вещь, и редкая попадается чаще, чем просто на полу.</p>${chased?Lx('<p style="color:#ff7a70">За тобой гонятся — сейчас не до замков. Оторвись и вернись.</p>'):Lt`<p>${pk?Lx('Отмычкой: лови момент, когда метка в зелёной зоне. Промах сбивает штифт, а отмычка может сломаться.'):Lx('Отмычек нет — их продаёт торговец в убежище.')} Силой: бросок d20. Высокий бросок — добыча цела, пониже — хрупкое разобьётся, ниже порога — сундук в щепки. Сила снижает пороги. Взлом громкий — враги рядом услышат.</p>`}`,btn);
 }
 function lockLoot(n,tier,broken){
   const o=S.obj[n],b=S.bag,h=H_();S.obj[n]=null;oqChest();
@@ -1296,7 +1296,8 @@ function forceOpen(n){
   const o=S.obj[n];torchTick();const r=forceRoll(o.tier),ok=r.out!=='fail',br=r.out==='broke';lock=1;stopMove();
   diceRoll({title:LOCKS[o.tier].n,need:r.need,clean:r.clean,note:Lx('Сила и «Громила» снижают пороги.'),roll:r,
     verdict:{crit:Lx('Крит! Замок слетел'),open:Lx('С запасом — добыча цела'),broke:Lx('Впритык — хрупкое разобьётся'),fail:Lx('Провал — сундук не выдержит')}},()=>
-  chestAnim(o.tier,ok?(br?'broke':'open'):'fail',()=>{lock=0;if(S.obj[n]!==o)return;if(ok)say(lockLoot(n,o.tier,br));else{S.obj[n]=null;say(Lx('Крышка трещит, и сундук разлетается в щепки вместе со всем содержимым.'));hud();save()}}));
+  chestAnim(o.tier,ok?(br?'broke':'open'):'fail',()=>{lock=0;if(S.obj[n]!==o)return;const c=noise(6),nz=c?Lt` Грохот разбудил врагов поблизости: ${c}.`:''; // взлом — громко
+    if(ok)say(lockLoot(n,o.tier,br)+nz);else{S.obj[n]=null;say(Lx('Крышка трещит, и сундук разлетается в щепки вместе со всем содержимым.')+nz);hud();save()}}));
 }
 function chestAnim(tier,out,done){
   let ov=$('#forge');if(!ov){ov=document.createElement('div');ov.id='forge';ov.innerHTML='<canvas></canvas><div class="fres"></div>';document.body.append(ov)}
@@ -1448,15 +1449,15 @@ function dieSprite(tint){const N=36,c=document.createElement('canvas');c.width=c
   // жёсткие пиксели: убираем полупрозрачные края
   const D=g.getImageData(0,0,N,N),x=D.data;for(let k=3;k<x.length;k+=4)x[k]=x[k]>110?255:0;g.putImageData(D,0,0);return c}
 
-// окно броска. o: {title, need, clean, roll:{d,out}, verdict:{open,broke,fail,crit}}. Сначала игрок видит, сколько нужно, и сам жмёт «Бросить»; тап во время броска — сразу итог; done() — после «Дальше»
+// окно броска. o: {title, need, clean, roll:{d,out}, verdict:{open,broke,fail,crit}}. Сначала игрок видит, сколько нужно, и сам жмёт «Бросить»; тап во время броска — сразу итог, тап на итоге — сразу дальше; done() — после «Дальше»
 function diceRoll(o,done){
   let ov=$('#forge');if(!ov){ov=document.createElement('div');ov.id='forge';ov.innerHTML='<canvas></canvas><div class="fres"></div>';document.body.append(ov)}
   const cv=ov.querySelector('canvas'),fr=ov.querySelector('.fres');ov.hidden=false;
   const W=340,H=300,dpr=Math.min(3,devicePixelRatio||1);cv.width=W*dpr;cv.height=H*dpr;const g=cv.getContext('2d');
-  const r=o.roll,crit=r.d===20,fum=r.d===1,res=crit?'crit':r.out,DUR=RM?.25:1.35;
+  const r=o.roll,crit=r.d===20,fum=r.d===1,res=crit?'crit':r.out,DUR=RM?.25:.8;
   const spr=dieSprite(),sprC=crit?dieSprite({base:'#f0c458',hi:'#fff4c0',mid:'#d8a640',lo:'#a87420',ink:'#3a2408'}):fum||r.out==='fail'?dieSprite({base:'#b86a5e',hi:'#e0968a',mid:'#8a4a40',lo:'#5e2e28',ink:'#1e0c0a'}):spr;
   const col={crit:'#ffd36a',open:'#9be08a',broke:'#e8c27a',fail:'#ff7a70'}[res];
-  let st='wait',landT=0,t0=0,last=0,face=R(1,20),nextF=0,raf,parts=[],shake=0;const rnd=(a,b)=>a+Math.random()*(b-a);
+  let st='wait',closed=false,landT=0,t0=0,last=0,face=R(1,20),nextF=0,raf,parts=[],shake=0;const rnd=(a,b)=>a+Math.random()*(b-a);
   const head=()=>`<div class="fg" style="margin-bottom:6px">${o.title}</div><div class="ft" style="font-size:19px">${Lt`Нужно выбросить ${o.need}+`}</div><div class="fg" style="margin:-2px 0 4px;color:#9be08a">${Lt`${o.clean}+ — добыча цела`}</div><div class="fg" style="color:var(--dim);font-size:13px;max-width:290px;margin:0 auto 12px">${Lt`${o.note} 20\u00a0— всегда чисто, 1\u00a0— всегда провал.`}</div>`;
   fr.innerHTML=head()+`<button class="main">${Lx('Бросить')}</button>`;fr.className='fres on';
   const go=()=>{if(st!=='wait')return;st='roll';t0=performance.now();fr.classList.remove('on')};
@@ -1464,10 +1465,10 @@ function diceRoll(o,done){
   function land(){st='end';landT=performance.now();shake=crit?10:fum||r.out==='fail'?8:4;const n=crit?40:r.out==='fail'?14:22;
     for(let k=0;k<n;k++){const a=rnd(0,Math.PI*2),v=rnd(80,crit?320:200);parts.push({x:W/2,y:140,vx:Math.cos(a)*v,vy:Math.sin(a)*v-60,l:rnd(.5,1.1),t:0,c:crit?(Math.random()<.5?'#fff4c0':'#ffd36a'):col})}
     try{navigator.vibrate&&navigator.vibrate(crit?[40,40,90]:60)}catch(e){}
-    fr.innerHTML=`<div class="ft" style="color:${col}">${o.verdict[res]}</div><div class="fg">${Lt`Выпало ${r.d} · нужно ${o.need}+, добыча цела — с ${o.clean}+`}</div><button class="main">${Lx('Дальше')}</button>`;
-    fr.classList.add('on');fr.querySelector('button').onclick=e=>{e.stopPropagation();close()}}
-  function close(){cancelAnimationFrame(raf);ov.onclick=null;ov.hidden=true;fr.className='fres';fr.innerHTML='';done&&done()}
-  ov.onclick=()=>{if(st==='wait')go();else if(st==='roll')t0-=DUR*1000;else if(st==='end'&&performance.now()-landT>450)close()};
+    fr.innerHTML=`<div class="ft" style="color:${col}">${o.verdict[res]}</div><div class="fg">${Lt`Выпало ${r.d} · нужно ${o.need}+, добыча цела — с ${o.clean}+`}</div>`;
+    fr.classList.add('on');setTimeout(close,crit?1400:1100)} // дальше — само, без лишней кнопки; тап — сразу
+  function close(){if(closed)return;closed=true;cancelAnimationFrame(raf);ov.onclick=null;ov.hidden=true;fr.className='fres';fr.innerHTML='';done&&done()}
+  ov.onclick=()=>{if(st==='wait')go();else if(st==='roll')t0-=DUR*1000;else if(st==='end'&&performance.now()-landT>200)close()};
   function frame(now){const dt=Math.min(.05,last?(now-last)/1000:0);last=now;
     g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);
     const bg=g.createRadialGradient(W/2,150,10,W/2,150,200);bg.addColorStop(0,st==='end'?col+'55':'rgba(255,190,110,.18)');bg.addColorStop(1,'rgba(20,12,10,0)');g.fillStyle=bg;g.fillRect(0,0,W,H);
@@ -4704,7 +4705,7 @@ if(location.hash==="#test")window.__inv=function(){const E=[],h=S.hero,o=S.home,
   for(const sel of ['.hud','#msg','#homeBody','#dB','#flog','#mgX']){const el=$(sel);if(el&&!el.closest('[hidden]')&&/undefined|NaN|\[object/.test(el.textContent))E.push(Lx('текст ')+sel+': '+el.textContent.match(/.{0,40}(undefined|NaN|\[object).{0,20}/)[0])}
   try{JSON.parse(JSON.stringify(S))}catch(e){E.push('save '+e.message)}
   return E};
-if(location.hash==="#test")window.__ash={AFX:()=>AFX,itemVal:it=>itemVal(it),itemTxt:it=>itemTxt(it),fixCost:it=>fixCost(it),bowNear:()=>BOW_NEAR,stfKb:()=>STAFF_KB,power:()=>power(),stunMs:(m,a)=>stunMs(m,a),dodgeCh:m=>dodgeCh(m),monCd:m=>monCd(m),wuMs:m=>wuMs(m),pace:()=>paceK,fx:()=>FX,tpath:()=>tpath,tgt:()=>mfTgt,clrPath:()=>{tpath=null;stopMove()},blk:()=>blk(),hasShield:()=>hasShield(),pStat:()=>pStat(),heroCd:()=>heroCd(),maxChg:()=>maxChg(),mfCan:n=>mfCan(n),arIn:q=>arIn(q),arOn:()=>arOn(),better:(a,b)=>better(a,b),wKind:()=>wKind(),thBase:it=>thBase(it),mxTot:l=>mxTot(l),mLvl:k=>mLvl(k),mRank:k=>mRank(k),mxGainOf:(m,t)=>mxGainOf(m,t),techList:()=>techList().map(t=>t.id),techCd:id=>techCd(id),techGuard:()=>techGuard(),MON:()=>MON,FX:()=>FX,buyVal:it=>buyVal(it),GF:f=>GF(f),lock:()=>lock,bagCap:()=>bagCap(),ordLost:()=>ordLost(),apprRange:it=>apprRange(it),apprLvl:()=>apprLvl(),priceShort:it=>priceShort(it),itemVal:it=>itemVal(it),tipGap:()=>{tipLast=-1e9},WH:()=>[W,H],potMax,stA,CH:()=>CH(),RT:()=>RT(),fleeNow,cam:()=>({CS,camX,camY}),tp:()=>tpath,portrait,S:()=>S,salvage,applyUp,upDialog,salvageDlg,reforge,canReforge,maxHp,armorPts,blk,SP,baseName,SUF,makeItem,fight,win,ambush,showHome,gear,enterFloor,go,perkDialog,P:()=>P,F:()=>F};
+if(location.hash==="#test")window.__ash={AFX:()=>AFX,itemVal:it=>itemVal(it),itemTxt:it=>itemTxt(it),fixCost:it=>fixCost(it),bowNear:()=>BOW_NEAR,stfKb:()=>STAFF_KB,power:()=>power(),stunMs:(m,a)=>stunMs(m,a),dodgeCh:m=>dodgeCh(m),monCd:m=>monCd(m),wuMs:m=>wuMs(m),pace:()=>paceK,fx:()=>FX,tpath:()=>tpath,tgt:()=>mfTgt,clrPath:()=>{tpath=null;stopMove()},blk:()=>blk(),hasShield:()=>hasShield(),pStat:()=>pStat(),heroCd:()=>heroCd(),maxChg:()=>maxChg(),mfCan:n=>mfCan(n),arIn:q=>arIn(q),arOn:()=>arOn(),better:(a,b)=>better(a,b),wKind:()=>wKind(),thBase:it=>thBase(it),mxTot:l=>mxTot(l),mLvl:k=>mLvl(k),mRank:k=>mRank(k),mxGainOf:(m,t)=>mxGainOf(m,t),techList:()=>techList().map(t=>t.id),techCd:id=>techCd(id),techGuard:()=>techGuard(),MON:()=>MON,FX:()=>FX,buyVal:it=>buyVal(it),GF:f=>GF(f),lock:()=>lock,W:()=>W,bagCap:()=>bagCap(),ordLost:()=>ordLost(),apprRange:it=>apprRange(it),apprLvl:()=>apprLvl(),priceShort:it=>priceShort(it),itemVal:it=>itemVal(it),tipGap:()=>{tipLast=-1e9},WH:()=>[W,H],potMax,stA,CH:()=>CH(),RT:()=>RT(),fleeNow,cam:()=>({CS,camX,camY}),tp:()=>tpath,portrait,S:()=>S,salvage,applyUp,upDialog,salvageDlg,reforge,canReforge,maxHp,armorPts,blk,SP,baseName,SUF,makeItem,fight,win,ambush,showHome,gear,enterFloor,go,perkDialog,P:()=>P,F:()=>F};
 window.claude?.hot?.snapshot?.(()=>S);
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
