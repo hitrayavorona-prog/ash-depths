@@ -100,24 +100,38 @@ let rdMore=false;
 function readyRows(){const o=S.home,h=H_(),R=[],bow=wKind()==='bow';
   if(o.stash.length>stashCap())R.push(['p','gear',Lx('Склад переполнен'),Lt`${o.stash.length} из ${stashCap()} — спуск закрыт`,Lx('Арсенал'),'gear']);
   const ck=SLOTS.filter(([k])=>h[k]&&h[k].crk).map(([k])=>k);
-  if(ck.length)R.push(['p','smith',ck.length>1?Lt`Треснуло вещей: ${ck.length}`:CRKN[ck[0]],Lx('характеристики −30%'),Lx('Ремонт'),'smith']);
-  if(o.food<1)R.push(['p','food',Lx('Нет пайков'),Lt`без еды −${Math.round(hngK()*100)}% здоровья`,Lx('Купить'),'quarter']);
-  if(o.potions<1)R.push(['p','potion',Lx('Нет зелий'),Lx('лечиться в бою нечем'),Lx('Купить'),'shop']);
+  if(ck.length){const c=rdFixCost(ck),mk=MATK.find(k=>c.m[k]);R.push(['p','smith',ck.length>1?Lt`Треснуло вещей: ${ck.length}`:CRKN[ck[0]],Lx('характеристики −30%'),Lx('Починить'),'do:fix','smith',`${c.g} ${Lx('зол.')}`+(mk?` + ${MATN[mk][0].toLowerCase()}`:'')])}
+  if(o.food<1){const p=foodP(),lo=o.gold<p;R.push(['p','food',Lx('Нет пайков'),Lt`без еды −${Math.round(hngK()*100)}% здоровья`,lo?Lx('В долг'):Lx('Купить'),lo?'do:loan':'do:food','quarter',`${lo?loanQ():p} ${Lx('зол.')}`])}
+  if(o.potions<1){const p=shP('potion'),n=potMax()-o.potions;R.push(['p','potion',Lx('Нет зелий'),Lx('лечиться в бою нечем'),Lx('Пополнить'),'do:pot','shop',Lt`${n} шт. · ${n*p} зол.`])}
   if(o.debt)R.push(['p','food',Lt`Долг Ордену: ${o.debt}`,Lx('вернёшь с добычи'),Lx('Интендант'),'quarter']);
-  if(bow&&(o.arrows||0)<QUIVER*.3)R.push(['p','shop',Lx('Мало стрел'),Lt`${o.arrows||0} из ${QUIVER}`,Lx('Купить'),'shop']);
+  if(bow&&(o.arrows||0)<QUIVER*.3){const n=Math.ceil((QUIVER-(o.arrows||0))/10);R.push(['p','shop',Lx('Мало стрел'),Lt`${o.arrows||0} из ${QUIVER}`,Lx('Пополнить'),'do:arrows','shop',Lt`${n*10} шт. · ${n*shP('arrows')} зол.`])}
   (o.orders||[]).forEach((q,i)=>{if(q.done)R.push(['o','log',Lx('Заказ выполнен'),ordRw(q),Lx('Забрать'),'claim:'+i])});
   const up=SLOTS.map(([k])=>h[k]).find(it=>it&&!it.crk&&(it.up||0)<upCap(it)&&(it.up||0)+1<=UPOPEN&&upCost(it)&&canPay(upCost(it)));
   if(up)R.push(['o','smith',Lt`Можно улучшить: ${up.name}`,Lx('хватает монет и материалов'),Lx('Кузница'),'smith']);
   if(h.pts||h.perkPts)R.push(['o','arena',h.perkPts?Lx('Доступен талант'):Lt`Очки характеристик: ${h.pts}`,Lx('герой станет сильнее'),Lx('Арена'),'arena']);
   if(o.stash.some(it=>better(it,h[slotOf(it.type)])))R.push(['o','gear',Lx('На складе вещь лучше надетой'),Lx('надень перед вылазкой'),Lx('Арсенал'),'gear']);
   return R}
+// кнопки готовности, которые делают дело сразу: пополнить зелья и колчан до полного, паёк (или паёк в долг), починить всё треснувшее
+const shP=id=>shopP(SHOP.find(x=>x[0]===id)[3],id);
+let rdNote=null; // [текст, удалось, время] — вспышка над блоком готовности
+function rdFixCost(ck){const h=H_(),c={g:0,m:{}};ck.forEach(k=>{const f=fixCost(h[k]);c.g+=f.g;MATK.forEach(q=>{if(f.m[q])c.m[q]=(c.m[q]||0)+f.m[q]})});return c}
+function rdDo(a){const o=S.home,h=H_();let t,ok=true;
+  const buy=(id,n,add)=>{const p=shP(id),k=Math.max(0,Math.min(n,Math.floor(o.gold/p)));o.gold-=k*p;if(k)add(k);return k};
+  if(a==='fix'){const ck=SLOTS.filter(([k])=>h[k]&&h[k].crk).map(([k])=>k);let n=0;ck.forEach(k=>{if(fixItem('h:'+k))n++});ok=n>0;
+    t=!n?Lx('Не хватает золота или материала'):n<ck.length?Lt`Починено ${n} из ${ck.length} — на остальное не хватает`:Lx('Починено — снова в полную силу')}
+  else if(a==='pot'){const n=potMax()-o.potions,k=buy('potion',n,k=>o.potions+=k);ok=k>0;t=!k?Lx('Не хватает золота'):k<n?Lt`Куплено зелий: ${k} — на остальные не хватило`:Lt`Куплено зелий: ${k}`}
+  else if(a==='arrows'){const n=Math.ceil((QUIVER-(o.arrows||0))/10),k=buy('arrows',n,k=>o.arrows=(o.arrows||0)+k*10);ok=k>0;t=!k?Lx('Не хватает золота'):k<n?Lt`Стрел: ${o.arrows} — на полный колчан не хватило`:Lt`Колчан полон: ${o.arrows}`}
+  else if(a==='food'){const k=buy('food',1,()=>o.food++);ok=k>0;t=k?Lx('Паёк куплен'):Lx('Не хватает золота')}
+  else if(a==='loan'){const q=orderLoan();t=Lt`Паёк в долг: +${q} к долгу`}
+  rdNote=[t,ok,Date.now()];h.hp=maxHp();save();renderHome();hud();drawCamp()}
 const rdMax=()=>innerHeight<760?2:3; // строк готовности: на низком экране (iPhone SE) — 2, чтобы лагерь помещался без прокрутки
 function readyBlock(){const o=S.home,h=H_(),R=readyRows(),mx=rdMax(),n=rdMore?R.length:mx,ico=k=>`<canvas class="rdi" width="64" height="64" data-loc="${k}"></canvas>`;
   if(!R.length){const bow=wKind()==='bow',L=(o.orders||[]).filter(q=>!q.done).map(q=>[q,Math.min(q.need,ordSum(q))/q.need]).sort((a,b)=>b[1]-a[1]),q=L.length&&L[0][0];
     return`<div class="ready r${mx}"><div class="rok"><b>✓ ${Lx('Готов к вылазке')}</b><span>${I('food')}${o.food}</span><span>${I('potion')}${o.potions}</span><span>${I('key')}${o.picks||0}</span>${bow?`<span>${I('target')}${o.arrows||0}</span>`:''}</div>`
-      +(q?`<div class="rord"><small>${Lx('Заказ · Распорядитель войны')}</small><b>${ordTxt(q)}</b><i><u style="width:${(L[0][1]*100).toFixed(0)}%"></u></i><em>${Math.min(q.need,ordSum(q))} / ${q.need}</em></div>`:'')+`</div>`}
-  return`<div class="ready r${mx}${rdMore?' all':''}">`+(R.length>mx&&!rdMore?`<button class="rmore" data-rdmore="1">+${R.length-mx}</button>`:'')+R.slice(0,n).map(([t,ic,ti,sub,bt,act])=>`<div class="rrow ${t==='p'?'rp':'ro'}">${ico(ic)}<div><b>${ti}</b><small>${sub}</small></div><button data-rd="${act}">${bt}</button></div>`).join('')
-    +`</div>`}
+      +rdNoteH()+(q?`<div class="rord"><small>${Lx('Заказ · Распорядитель войны')}</small><b>${ordTxt(q)}</b><i><u style="width:${(L[0][1]*100).toFixed(0)}%"></u></i><em>${Math.min(q.need,ordSum(q))} / ${q.need}</em></div>`:'')+`</div>`}
+  return`<div class="ready r${mx}${rdMore?' all':''}">`+(R.length>mx&&!rdMore?`<button class="rmore" data-rdmore="1">+${R.length-mx}</button>`:'')+R.slice(0,n).map(([t,ic,ti,sub,bt,act,,pr])=>`<div class="rrow ${t==='p'?'rp':'ro'}">${ico(ic)}<div><b>${ti}</b><small>${sub}</small></div><button data-rd="${act}">${bt}${pr?`<em>${pr}</em>`:''}</button></div>`).join('')
+    +rdNoteH()+`</div>`}
+function rdNoteH(){const n=rdNote,e=n?Date.now()-n[2]:1e9;return e<2600?`<div class="rnote${n[1]?'':' bad'}" style="animation-delay:-${e}ms">${n[0]}</div>`:''}
 // нижняя панель лагеря: Лагерь, Постройки, Трофеи, Летопись, Арена; золотой «!» — есть что сделать (очки на Арене, постройка по карману)
 function bnav(){const o=S.home,h=H_(),bnew=BLD.some(([k])=>{const c=bldCost(k,bl(k));return c&&canPay(c)}),N=[['hub','camp',Lx('Лагерь')],['build','build',Lx('Постройки'),bnew],['trophy','trophy',Lx('Трофеи')],['log','log',Lx('Летопись')],['arena','arena',Lx('Арена'),h.pts||h.perkPts]];
   return`<nav class="bnav">`+N.map(([k,ic,n,b])=>`<button data-tab="${k}" class="${tab===k?'on':''}"><canvas width="64" height="64" data-loc="${ic}"></canvas><span>${n}</span>${b?'<i class="bx g">!</i>':''}</button>`).join('')+`</nav>`}
@@ -142,7 +156,7 @@ function renderHome(){
     const LN=Object.fromEntries(LOCS.map(x=>[x[0],x[1]]));
     const bd=k=>k==='arena'&&(h.pts||h.perkPts)?`<span class="bdg">${h.perkPts?'★':'+'+h.pts}</span>`:k==='gear'&&o.stash.some(it=>better(it,h[slotOf(it.type)]))?'<span class="bdg" style="background:#3c8a4a">▲</span>':'';
     const tile=(k,n)=>`<button class="tile" data-tab="${k}"><canvas width="96" height="96" data-loc="${k}"></canvas><b>${n}</b>${bd(k)}</button>`;
-    const RA=new Set(readyRows().map(r=>r[5])); // плитка с «!», если в её разделе есть проблема или возможность из блока готовности
+    const RA=new Set(readyRows().map(r=>r[6]||r[5])); // плитка с «!», если в её разделе есть проблема или возможность из блока готовности
     const nx=need(h.lvl),lvUp=o.lvSeen!==undefined&&o.lvSeen<h.lvl;o.lvSeen=h.lvl;if(lvUp)campBurst=1; // новый уровень с прошлого раза — табличка вспыхивает, над героем сноп искр
     html=`<div class="campsc"><canvas id="campc" aria-label="${Lx('Лагерь у костра')}"></canvas>`
       +`<button class="lvp${lvUp?' lvup':''}" data-hero="1" aria-label="${Lx('Герой')}"><span class="lvs">${h.lvl}</span><span class="lvt"><b>${Lt`Уровень ${h.lvl}`}</b><i><u style="width:${Math.min(100,h.xp/nx*100).toFixed(1)}%"></u><em>${h.xp} / ${nx}</em></i></span></button>`
@@ -211,7 +225,7 @@ $('#home').addEventListener('click',e=>{
   const icn=e.target.closest('canvas[data-ic]');if(icn&&S)return itemCard(icn.dataset.ic);
   const t=e.target.closest('button');if(!t||!S)return;const o=S.home,h=H_(),d=t.dataset;
   if(d.rdmore){rdMore=true;renderHome();return}
-  if(d.rd){const a=d.rd;if(a.startsWith('claim:')){ordClaim(+a.slice(6));renderHome();hud();return}if(a==='quarter')return quarterMenu();tab=a;renderHome();$('#home').scrollTop=0;return} // строка готовности — сразу туда, где решается
+  if(d.rd){const a=d.rd;if(a.startsWith('do:'))return rdDo(a.slice(3));if(a.startsWith('claim:')){ordClaim(+a.slice(6));renderHome();hud();return}if(a==='quarter')return quarterMenu();tab=a;renderHome();$('#home').scrollTop=0;return} // строка готовности — сразу туда, где решается
   if(t.id==='go')return roadEnter('camp');
   if(t.id==='front'){roadEnter('war');return warMenu()} // «На фронт»: сразу к Распорядителю войны
   if(d.road)return roadBack();
