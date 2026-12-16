@@ -1354,18 +1354,18 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       Math.random=()=>(d-1)/20+.01;bt.click();Math.random=r0;
       const ov=document.getElementById('forge');if(ov.hidden||!/Нужно выбросить 13\+/.test(ov.textContent))return 'нет окна броска';
       [...ov.querySelectorAll('button')].find(x=>/Бросить/.test(x.textContent)).click();const tr=performance.now();await zz(950);
-      const txt=ov.textContent;if(!/Выпало/.test(txt))return 'нет итога за 0,95 с: '+txt;await zz(1300);if(!ov.querySelector('canvas')||ov.hidden)return 'сундук не начался сам';for(let w=0;w<40&&![...ov.querySelectorAll('button')].some(x=>/Дальше/.test(x.textContent));w++)await zz(100);
-      const b3=[...ov.querySelectorAll('button')].find(x=>/Дальше/.test(x.textContent));if(!b3)return 'нет сундука';b3.click();await zz(50);
+      const txt=ov.textContent;if(!/Выпало/.test(txt))return 'нет итога за 0,95 с: '+txt;for(let w=0;w<30&&!ov.hidden;w++)await zz(100);if(!ov.hidden)return 'окно броска не закрылось само';const dt=performance.now()-tr;// итог сразу на карте — без сцены рубки и кнопки «Дальше»
+      const fx=A.FX().filter(f=>f.k==='cbreak').map(f=>f.big?'big':'small').join(',');
       const loot=S.obj.filter(o=>o&&o.k==='loot').map(o=>o.L.t);S.obj.forEach((o,i)=>{if(o&&o.k==='loot')S.obj[i]=null});
-      return {txt,gone:S.obj[n]===null,lock:A.lock(),hidden:ov.hidden,loot:loot.join(',')}};
+      return {txt,gone:S.obj[n]===null,lock:A.lock(),hidden:ov.hidden,loot:loot.join(','),fx,fast:dt<2600}};
     {/* шум взлома: враг в 2 клетках просыпается и гонится */const Wd=A.W(),q=[S.py*Wd+S.px+2,S.py*Wd+S.px-2,(S.py+2)*Wd+S.px,(S.py-2)*Wd+S.px].find(i=>!S.t[i]&&!S.obj[i]);
       if(q===undefined)out.nz='нет клетки';else{const m=mkMon(A.MON().find(x=>x.id==='skel'),2);m.coward=false;S.obj[q]={k:'mon',m};const c0=A.CH().length;out.nzR=await ui(15);out.nz=A.CH().some(c=>c.n===q)&&A.CH().length>c0&&/Грохот разбудил врагов поблизости: 1/.test(document.getElementById('msg').textContent);S.obj[q]=null;S.chasers=[]}}
     out.crit=await ui(20);out.fail=await ui(1);out.mid=await ui(14);/* Сила 5, простой замок: откроется с 13, цела с 17 → 14 — впритык — впритык: только золото */
     return out});
   ok(!r.bad.length,'кубик: шансы «силой» прежние (открыть и «цела»), 1 — всегда провал, 20 — всегда чисто',JSON.stringify(r.bad));
-  ok(/Крит/.test(r.crit.txt)&&r.crit.gone&&!r.crit.lock&&r.crit.hidden&&/gear/.test(r.crit.loot),'кубик: 20 — крит, сундук открыт, вещь цела',JSON.stringify(r.crit));
-  ok(/Провал/.test(r.fail.txt)&&/Выпало 1 · нужно 13\+, добыча цела — с 17\+/.test(r.fail.txt)&&r.fail.gone&&r.fail.loot===''&&!r.fail.lock,'кубик: 1 — провал, сундук в щепки, ничего',JSON.stringify(r.fail));
-  ok(/Впритык/.test(r.mid.txt)&&r.mid.loot==='gold'&&!r.mid.lock,'кубик: впритык — только золото',JSON.stringify(r.mid));
+  ok(/Крит/.test(r.crit.txt)&&r.crit.gone&&!r.crit.lock&&r.crit.hidden&&/gear/.test(r.crit.loot)&&r.crit.fx===''&&r.crit.fast,'кубик: 20 — крит, сундук открыт, вещь цела; сразу на карте, без сцены',JSON.stringify(r.crit));
+  ok(/Провал/.test(r.fail.txt)&&/Выпало 1 · нужно 13\+, добыча цела — с 17\+/.test(r.fail.txt)&&r.fail.gone&&r.fail.loot===''&&!r.fail.lock&&/big/.test(r.fail.fx)&&r.fail.fast,'кубик: 1 — провал, сундук разлетается щепками прямо на карте, ничего',JSON.stringify(r.fail));
+  ok(/Впритык/.test(r.mid.txt)&&r.mid.loot==='gold'&&!r.mid.lock&&/small/.test(r.mid.fx)&&r.mid.fast,'кубик: впритык — только золото, щепки на карте',JSON.stringify(r.mid));
   ok(r.nz===true,'кубик: взлом шумит — враг рядом просыпается',JSON.stringify([r.nz,r.nzR]));
   await done(p,'кубик d20')}
 

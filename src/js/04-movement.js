@@ -155,65 +155,14 @@ function forceOpen(n){
   const o=S.obj[n];torchTick();const r=forceRoll(o.tier),ok=r.out!=='fail',br=r.out==='broke';lock=1;stopMove();
   diceRoll({title:LOCKS[o.tier].n,need:r.need,clean:r.clean,note:Lx('Сила и «Громила» снижают пороги.'),roll:r,
     verdict:{crit:Lx('Крит! Замок слетел'),open:Lx('С запасом — добыча цела'),broke:Lx('Впритык — хрупкое разобьётся'),fail:Lx('Провал — сундук не выдержит')}},()=>
-  chestAnim(o.tier,ok?(br?'broke':'open'):'fail',()=>{lock=0;if(S.obj[n]!==o)return;const c=noise(6),nz=c?Lt` Грохот разбудил врагов поблизости: ${c}.`:''; // взлом — громко
-    if(ok)say(lockLoot(n,o.tier,br)+nz);else{S.obj[n]=null;say(Lx('Крышка трещит, и сундук разлетается в щепки вместе со всем содержимым.')+nz);hud();save()}}));
+  {lock=0;if(S.obj[n]!==o)return;const c=noise(6),nz=c?Lt` Грохот разбудил врагов поблизости: ${c}.`:''; // взлом — громко; итог сразу на карте, без отдельной сцены
+    if(br)chestBreak(n,o.tier,false);
+    if(ok)say(lockLoot(n,o.tier,br)+nz);else{chestBreak(n,o.tier,true);S.obj[n]=null;say(Lx('Крышка трещит, и сундук разлетается в щепки вместе со всем содержимым.')+nz);hud();save()}});
 }
-function chestAnim(tier,out,done){
-  let ov=$('#forge');if(!ov){ov=document.createElement('div');ov.id='forge';ov.innerHTML='<canvas></canvas><div class="fres"></div>';document.body.append(ov)}
-  const cv=ov.querySelector('canvas'),fr=ov.querySelector('.fres');fr.innerHTML='';fr.className='fres';ov.hidden=false;
-  const W=340,H=300,dpr=Math.min(3,devicePixelRatio||1);cv.width=W*dpr;cv.height=H*dpr;const g=cv.getContext('2d');
-  const cx=W/2,iy=185,cs=240,y0=iy-cs*.58,ch=sprite('lchest',tier,cs),CW=ch.width,CH=ch.height,P={x:cx+148,y:228},L=150,hy0=y0+cs*.36,aHit=Math.atan2(hy0-P.y,cx+14-P.x),aUp=aHit+1.0;
-  const HITS=RM?[0.12,0.24,0.36]:[0.5,0.95,1.45],END=HITS[2],wk=wKind();
-  const parts=[],shards=[],rnd=(a,b)=>a+Math.random()*(b-a);let shake=0,flash=0,hitN=0,last=0,t0=performance.now(),fin=false,lid=null;
-  const cracks=[0,1,2].map(k=>{const pts=[[cx+rnd(-25,25),y0+cs*rnd(.58,.68)]];for(let j=0;j<4;j++){const p=pts[pts.length-1],a=k*2.1+rnd(-.5,.5);pts.push([p[0]+Math.cos(a)*rnd(10,18),p[1]+Math.sin(a)*rnd(10,18)])}return pts});
-  const splint=(n)=>{for(let i=0;i<n;i++){const a=rnd(-Math.PI*.95,-Math.PI*.05),v=rnd(120,300);parts.push({x:cx+rnd(-40,40),y:hy0,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:rnd(.5,.9),t:0,r:rnd(0,6),vr:rnd(-12,12),w:rnd(3,8),k:'w'})}};
-  const spark=(n,col)=>{for(let i=0;i<n;i++){const a=rnd(-Math.PI*.9,-Math.PI*.1),v=rnd(150,330);parts.push({x:cx+rnd(-20,20),y:hy0,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:rnd(.5,.9),t:0,c:col,k:'s'})}};
-  const coins=n=>{for(let i=0;i<n;i++){const a=rnd(-Math.PI*.8,-Math.PI*.2),v=rnd(160,300);parts.push({x:cx+rnd(-25,25),y:y0+cs*.5,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:rnd(.9,1.3),t:0,k:'c'})}};
-  const smoke=()=>{for(let i=0;i<16;i++)parts.push({x:cx+rnd(-40,40),y:iy+rnd(-20,30),vx:rnd(-25,25),vy:rnd(-60,-25),l:rnd(.9,1.5),t:0,r:rnd(10,18),k:'m'})};
-  const shatter=()=>{const n=3,q=CW/n;for(let a=0;a<n;a++)for(let b=0;b<n;b++)shards.push({sx:a*q,sy:b*q,q,x:cx+(a-1)*cs/3,y:y0+(b+.5)*cs/3,vx:(a-1)*rnd(90,170),vy:(b-1.6)*rnd(80,150)-rnd(60,140),r:0,vr:rnd(-7,7),t:0})};
-  const ease=x=>1-Math.pow(1-x,3);
-  function wAng(t){if(t>END)return aHit+Math.min(1,(t-END)/.35)*1.0;let st=0;for(const h of HITS){if(t<=h){const d=h-st,p=(t-st)/d;return p<.62?aHit+(aUp-aHit)*ease(p/.62):aUp-(aUp-aHit)*Math.pow((p-.62)/.38,2)}st=h}return aHit}
-  function weapon(a,al){g.save();g.globalAlpha=al;g.translate(P.x,P.y);g.rotate(a);
-    if(wk==='sword'){g.fillStyle='#4a3222';g.fillRect(0,-4,28,8);g.fillStyle='#d1a54c';g.fillRect(26,-14,6,28);g.fillStyle=grad(g,0,-6,0,6,'#f4f6fa','#8a909a');g.beginPath();g.moveTo(32,-6);g.lineTo(L+8,-3);g.lineTo(L+18,0);g.lineTo(L+8,3);g.lineTo(32,6);g.fill()}
-    else{g.fillStyle=grad(g,0,-4,0,4,'#8a5a34','#4a2f1a');g.fillRect(0,-4.5,L,9);g.translate(L,0);
-      if(wk==='axe'){g.fillStyle=grad(g,-10,-30,20,30,'#d6dbe3','#4e545e');g.beginPath();g.moveTo(-8,-6);g.quadraticCurveTo(0,-30,16,-32);g.quadraticCurveTo(24,0,16,32);g.quadraticCurveTo(0,30,-8,6);g.closePath();g.fill();g.strokeStyle='#22252b';g.lineWidth=2;g.stroke()}
-      else if(wk==='mace'){g.fillStyle='#5e646e';for(let i=0;i<8;i++){const an=i/8*Math.PI*2;g.beginPath();g.moveTo(Math.cos(an)*12,Math.sin(an)*12);g.lineTo(Math.cos(an+.2)*24,Math.sin(an+.2)*24);g.lineTo(Math.cos(an+.4)*12,Math.sin(an+.4)*12);g.fill()}g.beginPath();g.arc(4,0,15,0,7);g.fillStyle=grad(g,-10,-15,15,15,'#c9ced6','#4e545e');g.fill()}
-      else{g.beginPath();g.ellipse(4,0,18,13,0,0,7);g.fillStyle=grad(g,-10,-13,15,13,'#9a7a58','#4a3020');g.fill()}}
-    g.restore()}
-  const res={open:[Lx('Замок поддался!'),Lx('Крышка слетела — добыча цела.')],broke:[Lx('Сундук треснул'),Lx('Золото уцелело, а вещь и склянки внутри разбиты.')],fail:[Lx('В щепки!'),Lx('Сундук разлетелся вместе со всем содержимым.')]}[out];
-  function finish(){if(fin)return;fin=true;fr.innerHTML=`<div class="ft">${res[0]}</div><div class="fg">${res[1]}</div><button class="main">${Lx('Дальше')}</button>`;fr.classList.add('on');fr.querySelector('button').onclick=e=>{e.stopPropagation();close()}}
-  function close(){ov.hidden=true;ov.onclick=null;cancelAnimationFrame(raf);done&&done()}
-  ov.onclick=()=>{if(fin){close();return}t0-=8000};
-  let raf;
-  function frame(now){const t=(now-t0)/1000,dt=Math.min(.05,last?(now-last)/1000:0);last=now;
-    while(hitN<3&&t>=HITS[hitN]){hitN++;shake=hitN===3?11:6;flash=1;splint(hitN===3?14:7);spark(6,'#ffd36a');
-      if(hitN===3){if(out==='fail'){shatter();smoke();splint(20)}else{lid={y:0,vy:-420,r:0,vr:out==='open'?-5:-9,t:0};coins(out==='open'?18:8);if(out==='broke'){smoke();splint(10)}}}}
-    shake=Math.max(0,shake-dt*40);flash=Math.max(0,flash-dt*6);
-    g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);
-    const bg=g.createRadialGradient(cx,iy,10,cx,iy,230);bg.addColorStop(0,`rgba(255,150,70,${.2+flash*.25})`);bg.addColorStop(1,'rgba(20,12,10,0)');g.fillStyle=bg;g.fillRect(0,0,W,H);
-    
-    g.save();g.translate(rnd(-shake,shake),rnd(-shake,shake));
-    const x0=cx-cs/2,jump=hitN&&hitN<3&&t-HITS[hitN-1]<.12?-5:0;
-    if(lid&&out==='open'){const k=Math.min(1,(t-END)/.5),r=50+k*110;g.save();g.globalAlpha=(1-k)*.9;g.strokeStyle='#ffd36a';g.lineWidth=5*(1-k)+1;g.beginPath();g.arc(cx,y0+cs*.5,r,0,7);g.stroke();g.restore();
-      const by=y0+cs*.52,bm=g.createLinearGradient(0,by-160,0,by);bm.addColorStop(0,'rgba(255,220,120,0)');bm.addColorStop(1,`rgba(255,220,120,${.55*(1-k*.4)})`);g.fillStyle=bm;g.beginPath();g.moveTo(cx-20,by-160);g.lineTo(cx+20,by-160);g.lineTo(cx+60,by);g.lineTo(cx-60,by);g.fill()}
-    if(!(hitN>=3&&out==='fail')){
-      if(lid){g.drawImage(ch,0,CH*.53,CW,CH*.47,x0,y0+cs*.53,cs,cs*.47);
-        lid.t+=dt;lid.vy+=900*dt;lid.y+=lid.vy*dt;lid.r+=lid.vr*dt;const la=Math.max(0,1-lid.t/1.1);if(la){g.save();g.globalAlpha=la;g.translate(cx+lid.t*70,y0+cs*.43+lid.y);g.rotate(lid.r*.3);g.drawImage(ch,0,CH*.3,CW,CH*.23,-cs/2,-cs*.13,cs,cs*.23);g.restore()}}
-      else g.drawImage(ch,x0,y0+jump,cs,cs)}
-    if(!lid&&hitN<3||out==='broke'&&lid){g.save();g.lineCap='round';for(let k=0;k<Math.min(hitN,3);k++){const c=cracks[k];g.strokeStyle='#120a06';g.lineWidth=3;g.beginPath();c.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.stroke()}g.restore()}
-    for(const q of shards){q.t+=dt;q.vy+=520*dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.r+=q.vr*dt;const al=Math.max(0,1-q.t/1);if(!al)continue;g.save();g.globalAlpha=al;g.translate(q.x,q.y);g.rotate(q.r);const s3=cs/3;g.drawImage(ch,q.sx,q.sy,q.q,q.q,-s3/2,-s3/2,s3,s3);g.restore()}
-    g.restore();
-    weapon(wAng(t),t>END?Math.max(0,1-(t-END)/.4):1);
-    for(let i=parts.length-1;i>=0;i--){const q=parts[i];q.t+=dt;if(q.t>q.l){parts.splice(i,1);continue}const a=1-q.t/q.l;
-      if(q.k==='m'){q.x+=q.vx*dt;q.y+=q.vy*dt;g.fillStyle=`rgba(120,110,100,${a*.45})`;g.beginPath();g.arc(q.x,q.y,q.r*(1.6-a*.6),0,7);g.fill();continue}
-      q.vy+=(q.k==='c'?700:600)*dt;q.x+=q.vx*dt;q.y+=q.vy*dt;
-      if(q.k==='w'){q.r+=q.vr*dt;g.save();g.globalAlpha=a;g.translate(q.x,q.y);g.rotate(q.r);g.fillStyle='#8a5a34';g.fillRect(-q.w,-1.5,q.w*2,3);g.restore()}
-      else if(q.k==='c'){g.globalAlpha=Math.min(1,a*1.5);g.fillStyle='#ffd36a';g.beginPath();g.ellipse(q.x,q.y,5*Math.abs(Math.cos(q.t*9)),5,0,0,7);g.fill();g.globalAlpha=1}
-      else{g.fillStyle=q.c;g.globalAlpha=a;g.fillRect(q.x-1.5,q.y-1.5,3,3);g.globalAlpha=1}}
-    if(t>END+.7)finish();
-    raf=requestAnimationFrame(frame)}
-  raf=requestAnimationFrame(frame);
-}
+// щепки на карте: big — сундук разлетается на куски (провал), иначе — только щепки (треснул, хрупкое разбилось)
+function chestBreak(n,v,big){const rnd=(a,b)=>a+Math.random()*(b-a),P=[],C=['#6b4426','#8a5a34','#3c2414','#b08040'];
+  for(let i=0;i<(big?16:8);i++)P.push({vx:rnd(-1.3,1.3),vy:rnd(-1.5,-.4),c:C[i%4],s:Math.random()<.4?2:1});
+  const t0=performance.now();FX.push({k:'cbreak',n,v,big,P,t0},{k:'shk',a:big?.6:.3,t0});try{navigator.vibrate&&navigator.vibrate(big?[40,30,70]:40)}catch(e){}}
 let P=null;
 function pickStart(n){
   if(!tutSeen('lock'))return teach('lock',Lx('Как взломать замок'),Lx('<p>В замке несколько штифтов — их видно сверху. Отмычка подбрасывает текущий штифт вверх и вниз.</p><p>Когда штифт <b>замер наверху у золотой линии</b>, а на полоске горит зелёная зона, — жми. Штифт встанет на место, и ты перейдёшь к следующему.</p><p>Промахнёшься — штифт может сорваться вниз, а отмычка — сломаться. Спешить некуда: дождись удобного момента. «Отступить» — уйти от замка без потерь.</p>'),()=>pickStart(n));

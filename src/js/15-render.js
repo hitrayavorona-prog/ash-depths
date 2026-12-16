@@ -146,6 +146,11 @@ function frame(ts){
       if(f.k==='txt'&&p<1.05){const X=ox+(ax+.5)*CS,Y=oy+(ay)*CS-p*CS*.9;ctx.save();ctx.globalAlpha=p>.7?Math.max(0,(1.05-p)/.35):1;ctx.font=`700 ${Math.round(CS*.3)}px "Alegreya Sans",sans-serif`;ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle='rgba(0,0,0,.85)';ctx.fillStyle=f.col;ctx.strokeText(f.t,X,Y);ctx.fillText(f.t,X,Y);ctx.restore()}
       if(f.k==='imp'&&p<.35){const X=ox+(f.n%W+.5)*CS,Y=oy+(((f.n/W)|0)+.5)*CS,a=1-p/.35;ctx.save();ctx.strokeStyle=`rgba(255,240,200,${a})`;ctx.lineWidth=3;for(let i=0;i<8;i++){const an=i/8*Math.PI*2+.3,r0=CS*(.15+p*.6),r1=CS*(.3+p*1.2);ctx.beginPath();ctx.moveTo(X+Math.cos(an)*r0,Y+Math.sin(an)*r0);ctx.lineTo(X+Math.cos(an)*r1,Y+Math.sin(an)*r1);ctx.stroke()}ctx.restore();shake=Math.max(shake,.5*(1-p/.35))}
       if(f.k==='death')drawDeath(f,p,ox,oy);
+      if(f.k==='cbreak'&&p<.9){const X=ox+(f.n%W)*CS,Y=oy+((f.n/W)|0)*CS,u=Math.max(2,Math.round(CS/11)),g=p*p*CS*2.2,a=1-p/.9;ctx.save();
+        if(f.big){const sp=sprite('lchest',f.v),q=sp.width/2,qh=sp.height/2;ctx.globalAlpha=a;
+          for(let i=0;i<4;i++){const sx=i%2,sy=i>>1,dx=sx?1:-1,dy=sy?.4:-1;ctx.save();ctx.translate(X+CS*(.25+sx*.5)+dx*p*CS*.7,Y+CS*(.25+sy*.5)+dy*p*CS*.5+g*.6);ctx.rotate(dx*p*(1.5+i*.3));ctx.drawImage(sp,sx*q,sy*qh,q,qh,-CS/4,-CS/4,CS/2,CS/2);ctx.restore()}
+          ctx.fillStyle='#8a7a66';for(let i=0;i<6;i++){const an=i/6*Math.PI*2+f.n,r=CS*(.2+p*.7);ctx.globalAlpha=.35*a;ctx.beginPath();ctx.arc(X+CS/2+Math.cos(an)*r,Y+CS*.7+Math.sin(an)*r*.4-p*CS*.3,CS*(.12+p*.18),0,7);ctx.fill()}}
+        ctx.globalAlpha=a;for(const c of f.P){ctx.fillStyle=c.c;ctx.fillRect(Math.round(X+CS/2+c.vx*p*CS),Math.round(Y+CS*.55+c.vy*p*CS+g),u*c.s,u)}ctx.restore()}
       if(f.k==='shk'&&p<.16)shake=Math.max(shake,f.a*(1-p/.16));
       if(f.k==='lunge'){const x=f.n%W,y=(f.n/W)|0,q=Math.min(1,p/.4),e=Math.sin(q*Math.PI)*.55;ctx.drawImage(sprite(f.id,f.v||0),ox+(x+(S.px-x)*e)*CS,oy+(y+(S.py-y)*e)*CS,CS,CS)}
     }
