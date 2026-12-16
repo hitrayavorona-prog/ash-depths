@@ -21,7 +21,7 @@ h1{font:800 24px/1.05 Cinzel,'Noto Serif Thai',Georgia,serif;margin:0;color:var(
 .stats .g b{color:var(--gold)}
 #res{display:flex;gap:11px}#res[hidden],.stats .g[hidden]{display:none}#res span{display:inline-flex;align-items:center;gap:3px}#res .i{width:19px;height:19px;margin:0}#res b{font-size:15px}#res .gd b{color:var(--gold)}
 .stats{justify-content:space-between}.hud .stats{grid-column:1/-1}
-.plogo{display:block;image-rendering:pixelated;image-rendering:crisp-edges}
+.plogo{display:block;image-rendering:pixelated;image-rendering:crisp-edges;filter:drop-shadow(0 0 5px rgba(120,220,60,.3))}
 h1 .plogo{height:28px;width:auto}
 .tt .logo .plogo{width:min(84vw,360px);height:auto;margin:0 auto 8px}
 #view{position:relative;flex:1;overflow:hidden;background:#060507;border-block:1px solid var(--line)}
