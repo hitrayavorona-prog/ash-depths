@@ -88,7 +88,7 @@ function altarMenu(o){
 // шансы редкости растут с каждым рубежом плавно и без ступенек, медленно подходя к пределу
 function rarP(f){const e=(d,s)=>d>0?1-Math.exp(-d/s):0;return[.02+.35*e(f-1,12),.13*e(f-3,18),.035*e(f-6,25)]}
 // boost — множитель удачи (запертый сундук, элита); minB — нижняя граница шанса синей
-function rollRar(f,boost=1,minB=0){const[b,p,o]=rarP(f),x=Math.random();
+function rollRar(f,boost=1,minB=0){const[b,p,o]=rarP(f),x=Math.random();boost*=brLuck(); /* прорыв: удача на редкость */
   if(x<o*boost)return 3;if(x<(o+p)*boost)return 2;if(x<(o+p)*boost+Math.min(.6,Math.max(minB,b*boost)))return 1;return 0}
 // сила вещи растёт с глубиной без предела, а ступень материала (название, рисунок) — до 6
 const itemPow=f=>Math.floor((f-1)/2)+R(0,1);

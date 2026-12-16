@@ -105,6 +105,14 @@ const knownFl=f=>!!S.dun&&!S.surf&&f<bdOf(S.dun);
 function knownTrail(){const d=bfs(S.t,S.ey*W+S.ex);let c=S.py*W+S.px;if(d[c]<0)return;
   const mark=n=>{const x=n%W,y=(n/W)|0;for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){const X=x+i,Y=y+j;if(X<0||Y<0||X>=W||Y>=H)continue;const q=Y*W+X;if(!S.seen[q])S.seen[q]=1}};
   for(let k=0;k<W*H&&d[c]>0;k++){mark(c);const x=c%W,y=(c/W)|0;let nx=-1;for(const[dx,dy]of D4){const X=x+dx,Y=y+dy;if(X<0||Y<0||X>=W||Y>=H)continue;const q=Y*W+X;if(d[q]>=0&&d[q]<d[c]){nx=q;break}}if(nx<0)break;c=nx}mark(c)}
+/* «Прорыв» (решение владельца 2026-12-16): каждый новый рубеж за Пеленой (глубже, чем бывал в этом подземелье, и глубже 5-го) в этой вылазке — +1.
+   Пока идёшь: удача на редкость +10% за каждый, не больше +40%. Вышел живым — «Награда Ордена»: одна вещь, цвет по прорыву:
+   1–2 — синяя, 3–4 — фиолетовая, 5+ — фиолетовая, с шансом 1 из 5 оранжевая. Поражение или гибель — прорыв сгорает. Золота не даёт (его и так с избытком). */
+const BR_LUCK=.1,BR_LUCK_MAX=4,BR_ORANGE=.2;
+function brStep(f){const r=S.rs;if(!r||S.surf||!S.dun||f<=pelenaReach()||(r.brF||0)>=f)return false;r.brF=f;r.br=(r.br||0)+1;return true}
+const brLuck=()=>inRaid()&&S.rs&&S.rs.br?1+BR_LUCK*Math.min(BR_LUCK_MAX,S.rs.br):1;
+const brName=n=>n<=2?Lx('синяя вещь'):n<=4?Lx('фиолетовая вещь'):Lx('фиолетовая вещь, а может, и оранжевая');
+function brReward(){const n=S.rs&&S.rs.br;if(!n)return null;const it=rollItem(n<=2?1:n<=4?2:(Math.random()<BR_ORANGE?3:2));it.kv=1;return it}
 const lockTier=f=>{const r=Math.random();return r<Math.min(.35,.04*f)?2:r<Math.min(.75,.25+.06*f)?1:0};
 const LOCKS=[{n:Lx('Простой замок'),pins:2,zone:.27,sweep:1150},{n:Lx('Прочный замок'),pins:3,zone:.21,sweep:1000},{n:Lx('Мастерский замок'),pins:4,zone:.16,sweep:900}];
 const ORDER=['crypt','cave','swamp','forge'];
@@ -113,9 +121,11 @@ function enterFloor(f,needOut){
   setDims(DW,DH);S.surf=0;S.maxF=Math.max(S.maxF||0,f);oqDeep(f);pfMark(f);const nb=biomeFor(f),changed=nb!==S.biome;S.biome=nb;setBiome(nb);
   const m=gen(f,needOut);Object.assign(S,m,{floor:f,chasers:[],ret:[],arena:0,arOk:0}); /* стена пепла и ответ «Войти» — только на своём рубеже */
   S.known=knownFl(f);if(S.known)knownTrail();
+  const brUp=brStep(f);
   reveal(S.px,S.py);ax=S.px;ay=S.py;snap=true;
   const mt=[S.mood==='lair'?Lx('Здесь логово: врагов больше, среди них чаще элита — зато больше золота.'):S.mood==='calm'?Lx('Здесь непривычно тихо: врагов мало, сундуков больше.'):'',S.deepN?Lx('Чуется что-то чужое — на рубеж забрёл пришелец из глубин. Смотри на метки врагов.'):''].filter(Boolean).join(' ');
   if(mt)setTimeout(()=>{if(inRaid())say(mt)},1600);
+  if(brUp){const o=S.home,n=S.rs.br,first=!o.brTip;o.brTip=1;setTimeout(()=>{if(!inRaid())return;floatTxt(Lt`Прорыв ${n}`,'#ffcf6a');say(Lt`Прорыв ${n}! Вернёшься живым — Награда Ордена: ${brName(n)}.`+(first?' '+Lx('Каждый новый рубеж подряд — награда лучше и редкие вещи чаще. Погибнешь — прорыв сгорит.'):''))},n===1?(mt?8000:5400):(mt?4000:1800))}
   if(S.known&&S.rs&&!S.rs.kw){S.rs.kw=1;setTimeout(()=>{if(inRaid())say(Lx('Знакомая дорога: разведчики Ордена отметили путь к лестнице.'))},mt?3400:900)}
   // за рекордом — за пределами Пелены (правило поражения): один раз за вылазку сказать, что гибель здесь отнимет надетое
   if(f>pelenaReach()&&!S.beyW){S.beyW=1;setTimeout(()=>{if(inRaid())say(Lx('Ты глубже, чем заходил в этом подземелье, — за пределами Пелены. Погибнешь здесь — потеряешь всё надетое. Выше Пелена вытащит тебя к костру.'))},mt?5200:2600)}
@@ -191,10 +201,10 @@ function bagTxt(){const b=S.bag,p=[];if(b.gold)p.push(b.gold+Lx(' золота')
 // снимок надетого на старте вылазки: в итогах покажем, что надето по дороге (эти вещи на герое, а не на складе)
 function gearSig(){const h=H_();return SLOTS.map(([k])=>h[k]?JSON.stringify(Object.assign({},h[k],{kv:0})):'')}
 function extract(){
-  const h=H_(),o=S.home,b=S.bag;
+  const h=H_(),o=S.home,b=S.bag,brIt=brReward(),brN=brIt?S.rs.br:0;if(brIt)o.stash.push(brIt); /* Награда Ордена за прорыв — сразу в лагерь */
   b.items.forEach(it=>it.kv=1);apprMark();o.gold+=b.gold;o.food+=b.food;o.stash.push(...b.items);if(b.mat){const m=mats();MATK.forEach(k=>m[k]+=(b.mat[k]||0))}o.potions+=h.potions;h.potions=0;o.ps=(o.ps||0)+(h.ps||0);o.pm=(o.pm||0)+(h.pm||0);h.ps=h.pm=0;o.picks=(o.picks||0)+(S.picks||0);o.arrows=(o.arrows||0)+(S.arrows||0);o.saved++;o.best=Math.max(o.best,S.floor||0,S.maxF||0);bdSave();
   const hd=b.heads||[];if(hd.length)(o.tro=o.tro||[]).push(...hd);const ref=insRefund();o.gold+=ref;const debt=debtPay(); // залог отменён (2026-12-14): уплаченный в старых сохранениях — назад целиком
-  const ord=ordApply(),rs=S.rs||{k:0,xp:0,lv:h.lvl},sd={ord,fl:Math.max(S.floor||0,S.maxF||0),k:rs.k,xp:rs.xp,lv:h.lvl-rs.lv,lvl:h.lvl,gold:b.gold+0,food:b.food,mat:b.mat,heads:hd.length,items:b.items.slice(),ref,debt,debtLeft:o.debt||0,wore:rs.g0?SLOTS.map(([k],i)=>h[k]&&gearSig()[i]!==rs.g0[i]?h[k]:null).filter(Boolean):[]};
+  const ord=ordApply(),rs=S.rs||{k:0,xp:0,lv:h.lvl},sd={ord,fl:Math.max(S.floor||0,S.maxF||0),k:rs.k,xp:rs.xp,lv:h.lvl-rs.lv,lvl:h.lvl,gold:b.gold+0,food:b.food,mat:b.mat,heads:hd.length,items:b.items.slice(),br:brIt?{n:brN,it:brIt}:null,ref,debt,debtLeft:o.debt||0,wore:rs.g0?SLOTS.map(([k],i)=>h[k]&&gearSig()[i]!==rs.g0[i]?h[k]:null).filter(Boolean):[]};
   const sc=hd.length?{k:'upboss',id:hd[hd.length-1].id}:{k:'up'};roadEnter('gate');h.hp=maxHp();save(); // подъём с фронта — к Воротам на дороге сборов: вылазка окончена, добыча в лагере
   sc.done=()=>raidSum(true,sd);
   loading(Lx('Подъём к свету'),sc,Lx('Ворота фронта'),hd.length?Lx('Ты выбираешься наверх с мешком добычи и головой поверженного врага. Добыча уже в лагере.'):Lx('Ты выбираешься наверх с мешком добычи. Добыча уже в лагере.'),Lx('Дальше'));

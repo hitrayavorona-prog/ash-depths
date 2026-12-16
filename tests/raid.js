@@ -1293,6 +1293,21 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     await p.evaluate(()=>{const S=__ash.S();S.dun='crypt';__ash.enterFloor(3);['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true)});await p.waitForTimeout(400);
     await p.screenshot({path:require('path').join(require('os').tmpdir(),'known.png')});await done(p,'знакомая дорога')}
 
+  // 30bg3. «Прорыв»: +1 за каждый новый рубеж за Пеленой (глубже bd и 5-го) в этой вылазке; удача +10%/шт., не больше +40%; при выходе — Награда Ордена (одна вещь: 1–2 синяя, 3–4 фиолетовая, 5+ фиолетовая/оранжевая 1 из 5)
+  {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const A=__ash,out={};const S=A.S(),o=S.home;startRaid();const hide=()=>['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);hide();
+      o.bd={crypt:6};S.dun='crypt';const br=()=>S.rs.br||0;out.seq=[];for(const f of [5,6,7,7,8]){A.enterFloor(f);hide();out.seq.push(br())}
+      hud();out.hud=document.getElementById('floor').textContent;out.luck=[A.brLuck()];S.rs.br=9;out.luck.push(A.brLuck());
+      o.bd={};S.rs.br=0;S.rs.brF=0;A.enterFloor(3);out.low=br();A.enterFloor(6);out.six=br();
+      const R0=Math.random,rew=(n,x)=>{S.rs.br=n;let k=0;Math.random=()=>{k++;return k===1?x:k===2?.9:R0()};const it=brReward();Math.random=R0;return it?it.r:-1}; /* первый бросок — цвет награды, второй .9 — сапоги (у луков, посохов и кинжалов оранжевых нет — не выше фиолетового) */
+      out.rew=[rew(0,.5),rew(1,.5),rew(2,.5),rew(3,.5),rew(4,.5),rew(5,.5),rew(5,.1),rew(30,.5)];
+      S.rs.br=3;const n0=o.stash.length;extract();out.stash=[o.stash.length-n0,(o.stash[o.stash.length-1]||{}).r,(o.stash[o.stash.length-1]||{}).kv];hide();
+      const it=o.stash[o.stash.length-1];raidSum(true,{fl:8,k:0,xp:0,lv:0,lvl:1,gold:0,food:0,items:[],br:{n:3,it},wore:[],ord:[]});out.sum=document.getElementById('dB').textContent.includes('Награда Ордена · Прорыв 3')&&!!document.querySelector('#dB canvas[data-bi]');
+      return out});
+    ok(r.seq.join()==='0,0,1,1,2'&&/Прорыв 2$/.test(r.hud),'прорыв: 5-й и 6-й (бывал до 6-го) — нет; 7-й — 1, повтор не считается, 8-й — 2; в шапке',JSON.stringify(r));
+    ok(r.low===0&&r.six===1&&Math.abs(r.luck[0]-1.2)<1e-9&&Math.abs(r.luck[1]-1.4)<1e-9,'прорыв: рубежи 1–5 не считаются (Пелена); удача +10% за шт., не больше +40%',JSON.stringify(r));
+    ok(r.rew.join()==='-1,1,1,2,2,2,3,2','прорыв: награда — одна вещь: 1–2 синяя, 3–4 фиолетовая, 5+ фиолетовая или (1 из 5) оранжевая, при 30 — так же',JSON.stringify(r.rew));
+    ok(r.stash[0]>=1&&r.stash[1]===2&&r.stash[2]===1&&r.sum,'прорыв: при выходе награда в лагере, в итогах — «Награда Ордена · Прорыв 3»',JSON.stringify(r));await done(p,'прорыв')}
+
   // 30bh. Зал Стража: на рубеже Стража комната с лестницей — зал 7×7, круг пепла — сам зал (не коридоры); в зале нет других врагов и вещей; рубеж связный
   {const p=await fresh({mf:1});const r=await p.evaluate(()=>{const A=__ash,S=A.S(),out={n:0,hall:0,bad:[]};startRaid();
       for(let k=0;k<160;k++){S.dun=['crypt','cave','swamp','forge'][k%4];const f=[5,10,15,20][k%4];A.enterFloor(f);const [W,H]=A.WH();out.n++;
