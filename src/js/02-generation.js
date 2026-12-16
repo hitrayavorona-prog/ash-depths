@@ -121,7 +121,7 @@ function enterFloor(f,needOut){
   setDims(DW,DH);S.surf=0;S.maxF=Math.max(S.maxF||0,f);oqDeep(f);pfMark(f);const nb=biomeFor(f),changed=nb!==S.biome;S.biome=nb;setBiome(nb);
   const m=gen(f,needOut);Object.assign(S,m,{floor:f,chasers:[],ret:[],arena:0,arOk:0}); /* стена пепла и ответ «Войти» — только на своём рубеже */
   S.known=knownFl(f);if(S.known)knownTrail();
-  const brUp=brStep(f);
+  const brUp=brStep(f);if(S.dun&&!S.surf&&f>1&&f>bdOf(S.dun))dLog('record',{N:f,X:f>PELENA_SAFE?1:undefined},{once:1});
   reveal(S.px,S.py);ax=S.px;ay=S.py;snap=true;
   const mt=[S.mood==='lair'?Lx('Здесь логово: врагов больше, среди них чаще элита — зато больше золота.'):S.mood==='calm'?Lx('Здесь непривычно тихо: врагов мало, сундуков больше.'):'',S.deepN?Lx('Чуется что-то чужое — на рубеж забрёл пришелец из глубин. Смотри на метки врагов.'):''].filter(Boolean).join(' ');
   if(mt)setTimeout(()=>{if(inRaid())say(mt)},1600);
@@ -139,7 +139,7 @@ const gatesOf=b=>{const o=S.home;return((o.bg&&o.bg[b])||[]).slice().sort((a,c)=
 // новая игра: на складе простое оружие разных стилей — игрок сам выбирает, с чем идти (классов нет, сменить можно всегда)
 const startKit=()=>{const w=makeItem('w',0,0,0),m=makeItem('w',0,0,2);w.atk=m.atk=3;w.nm=m.nm=0;w.nr=w.name=baseNameRu(w);locItem(w);const b=makeBow(0,0,0);b.atk=3;b.nm=0;b.nr=b.name=baseNameRu(b);locItem(b);const st=makeStaff(0,0,0);st.atk=3;st.nm=0;st.nr=st.name=baseNameRu(st);locItem(st);const dg=[0,1].map(()=>{const d=makeDagger(0,0,0);d.atk=2;d.nm=0;d.nr=d.name=baseNameRu(d);return locItem(d)});return [w,makeItem('s',0,0),twoHand(m),b,st,...dg]}; // урон 3 и 4 (двуручное)
 function newRun(){S={mode:'home',hero:newHero(),home:newHome()};S.home.stash=startKit();S.home.arrows=QUIVER;/* полный колчан на старте (было 15: лучник в первых вылазках не мог купить запас, 33% провалов) */S.hero.hp=maxHp();save();showHome()}
-const MAPK=['rs','known','ret','bf','mood','deepN','t','dec','fog','biome','b0','torch','sealed','seen','obj','px','py','ex','ey','ox','oy','floor','bag','chasers','picks','cd','bl','relics','pcdT','pcdR','surf','vale','sv','dun','maxF','ins','insD','insW','oq','arrows','arena','arOk','beyW','dmx'];
+const MAPK=['rs','known','lastBy','ret','bf','mood','deepN','t','dec','fog','biome','b0','torch','sealed','seen','obj','px','py','ex','ey','ox','oy','floor','bag','chasers','picks','cd','bl','relics','pcdT','pcdR','surf','vale','sv','dun','maxF','ins','insD','insW','oq','arrows','arena','arOk','beyW','dmx'];
 const info=m=>MON.find(x=>x.id===m.id)||MON[0];
 const spd=m=>info(m).speed+(m.spd||0);
 const fleeChance=m=>m.boss?.3:Math.max(.15,Math.min(.9,.65-(spd(m)-1)*.3+(buff('spd')?.15:0)+stA('agi')*.01+(gsum('flee')+SP('flee'))/100+(has('runner')?.15:0)));
@@ -180,7 +180,7 @@ const costTxt=(c,col)=>{const m=mats();return[`<span style="color:${!col||S.home
 // паёк в долг у Ордена (решение владельца 2026-12-16): нет еды и денег — Орден даёт паёк, долг = цена × 1,25; удерживается сам, когда золото приходит домой.
 // Никаких наказаний за долг (иначе голодная спираль у новичка) — только подпись «Должник Ордена» и ворчание интенданта.
 const foodP=()=>shopP(SHOP.find(x=>x[0]==='food')[3],'food'),loanQ=()=>Math.round(foodP()*1.25);
-function orderLoan(){const o=S.home,q=loanQ();o.food++;o.debt=(o.debt||0)+q;return q}
+function orderLoan(){const o=S.home,q=loanQ();o.food++;o.debt=(o.debt||0)+q;dLog('loan');return q}
 function debtPay(){const o=S.home;if(!o.debt)return 0;const t=Math.min(o.debt,o.gold);o.gold-=t;o.debt-=t;return t}
 // сборы и паёк — в момент спуска (дорога сборов, 2026-12-16): start>1 — Врата (цена gateCost), иначе 1 паёк или голодным
 function startRaid(start=1){
@@ -205,6 +205,7 @@ function extract(){
   b.items.forEach(it=>it.kv=1);apprMark();o.gold+=b.gold;o.food+=b.food;o.stash.push(...b.items);if(b.mat){const m=mats();MATK.forEach(k=>m[k]+=(b.mat[k]||0))}o.potions+=h.potions;h.potions=0;o.ps=(o.ps||0)+(h.ps||0);o.pm=(o.pm||0)+(h.pm||0);h.ps=h.pm=0;o.picks=(o.picks||0)+(S.picks||0);o.arrows=(o.arrows||0)+(S.arrows||0);o.saved++;o.best=Math.max(o.best,S.floor||0,S.maxF||0);bdSave();
   const hd=b.heads||[];if(hd.length)(o.tro=o.tro||[]).push(...hd);const ref=insRefund();o.gold+=ref;const debt=debtPay(); // залог отменён (2026-12-14): уплаченный в старых сохранениях — назад целиком
   const ord=ordApply(),rs=S.rs||{k:0,xp:0,lv:h.lvl},sd={ord,fl:Math.max(S.floor||0,S.maxF||0),k:rs.k,xp:rs.xp,lv:h.lvl-rs.lv,lvl:h.lvl,gold:b.gold+0,food:b.food,mat:b.mat,heads:hd.length,items:b.items.slice(),br:brIt?{n:brN,it:brIt}:null,ref,debt,debtLeft:o.debt||0,wore:rs.g0?SLOTS.map(([k],i)=>h[k]&&gearSig()[i]!==rs.g0[i]?h[k]:null).filter(Boolean):[]};
+  diaBack(sd,brIt,brN);
   const sc=hd.length?{k:'upboss',id:hd[hd.length-1].id}:{k:'up'};roadEnter('gate');h.hp=maxHp();save(); // подъём с фронта — к Воротам на дороге сборов: вылазка окончена, добыча в лагере
   sc.done=()=>raidSum(true,sd);
   loading(Lx('Подъём к свету'),sc,Lx('Ворота фронта'),hd.length?Lx('Ты выбираешься наверх с мешком добычи и головой поверженного врага. Добыча уже в лагере.'):Lx('Ты выбираешься наверх с мешком добычи. Добыча уже в лагере.'),Lx('Дальше'));

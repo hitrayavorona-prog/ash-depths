@@ -1308,6 +1308,35 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     ok(r.rew.join()==='-1,1,1,2,2,2,3,2','прорыв: награда — одна вещь: 1–2 синяя, 3–4 фиолетовая, 5+ фиолетовая или (1 из 5) оранжевая, при 30 — так же',JSON.stringify(r.rew));
     ok(r.stash[0]>=1&&r.stash[1]===2&&r.stash[2]===1&&r.sum,'прорыв: при выходе награда в лагере, в итогах — «Награда Ордена · Прорыв 3»',JSON.stringify(r));await done(p,'прорыв')}
 
+  // 30bg4. Дневник героя: записи из событий (спуск, рекорд — одна на вылазку, выход с добычей и находкой, голодный спуск, гибель с убийцей, продажа — суммой),
+  // по вылазкам, главная запись выделена, без пустых подстановок; один вариант подряд не повторяется; все шаблоны собираются
+  {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const A=__ash,out={};const S=A.S(),o=S.home;const hide=()=>['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);
+      o.food=5;o.bd={};descend('crypt',1);hide();A.enterFloor(2);hide();A.enterFloor(3);hide();
+      S.bag.gold=57;const pur=makeItem('a',2,2);S.bag.items.push(pur);extract();hide();out.g1=JSON.stringify(o.dia.g[o.dia.g.length-1]);
+      o.food=0;o.gold=0;descend('crypt',1,1);hide();o.bd={crypt:4};A.enterFloor(6);hide();const n6=S.obj.findIndex(x=>x&&x.k==='mon');A.fight(n6);S.lastBy='Пепельный рыцарь';S.hero.hp=0;die();hide();out.g2=JSON.stringify(o.dia.g[o.dia.g.length-1]);
+      o.stash.push(makeItem('w',1,0),makeItem('h',1,0));const n0=o.stash.length;document.getElementById('dlg').hidden=true;
+      const ev=i=>({target:{closest:()=>({dataset:{sell:String(i)}})}});
+      out.sellsBefore=JSON.stringify(o.dia.g[o.dia.g.length-1].e.filter(e=>e.t==='sell'));
+      return out});
+    // продажа и Летопись — через интерфейс лагеря
+    const r2=await p.evaluate(async()=>{const S=__ash.S(),o=S.home,out={};document.querySelector('#home [data-tab="shop"]').click();await new Promise(f=>setTimeout(f,50));for(let k=0;k<2;k++){const b=document.querySelector('#home [data-sell]');if(b)b.click();await new Promise(f=>setTimeout(f,50))}
+      const g=o.dia.g[o.dia.g.length-1];out.sell=g.e.filter(e=>e.t==='sell').map(e=>e.a.G);
+      document.querySelector('#home [data-tab="log"]').click();await new Promise(f=>setTimeout(f,50));const H=document.getElementById('home');out.tabs=[...H.querySelectorAll('[data-lg]')].map(b=>b.textContent+(b.classList.contains('on')?'*':'')).join('|');
+      out.txt=[...H.querySelectorAll('.dia p')].map(x=>x.textContent);out.best=[...H.querySelectorAll('.dia p.best')].map(x=>x.textContent);out.h3=[...H.querySelectorAll('.dia h3')].map(x=>x.textContent);
+      const nb=H.querySelector('[data-lg="n"]');out.html=H.innerHTML.slice(0,300);if(nb)nb.click();out.nums=!!document.querySelector('#home dl.sheet')&&!document.querySelector('#home .dia');
+      const D=__ash.diary(),full={F:'Крипта',N:7,O:8,X:1,P:2,G:40,n:3,K:'Скелет',I:'Меч',k:2,L:9};out.bad=[];for(const t in D)D[t].forEach((x,v)=>{const s=diaText({t,v,a:full});if(/[{}]|undefined/.test(s)||!s)out.bad.push(t+v)});
+      const vs=[];for(let i=0;i<40;i++){o.raids++;dLog('loan');const g2=o.dia.g[o.dia.g.length-1];vs.push(g2.e[0].v)}out.rep=vs.some((v,i)=>i&&v===vs[i-1]);out.cap=o.dia.g.length;
+      const rv=[];for(let i=0;i<30;i++){o.raids++;dLog('record',{N:4});rv.push(o.dia.g[o.dia.g.length-1].e[0].v)}out.recUnder=rv.some(v=>v===2||v===7);
+      o.raids++;dLog('record',{N:5},{once:1});dLog('record',{N:8,X:1},{once:1});const rr=o.dia.g[o.dia.g.length-1].e;out.recMerge=[rr.length,rr[0].a.N,rr[0].a.X];
+      return out});
+    const g1=JSON.parse(r.g1),g2=JSON.parse(r.g2),T=g1.e.map(e=>e.t).join(),T2=g2.e.map(e=>e.t).join();
+    ok(T==='down,record,back,find'&&g1.e[1].a.N===3&&g1.e[2].a.G===57&&/«?/.test(g1.e[3].a.I),'дневник: спуск, рекорд (один, самый глубокий), выход с добычей, фиолетовая находка',r.g1);
+    ok(T2==='hungry,record,death'&&g2.e[2].a.K==='Пепельный рыцарь'&&g2.e[2].a.N===6,'дневник: голодный спуск, гибель за Пеленой — с убийцей и рубежом',r.g2);
+    ok(r2.sell.length===1&&r2.sell[0]>0,'дневник: две продажи подряд — одна запись, монеты сложены',JSON.stringify(r2.sell));
+    ok(r2.tabs==='Дневник*|Цифры'&&r2.h3[0]==='Вылазка №2'&&r2.h3[1]==='Вылазка №1'&&r2.best.length===2&&r2.txt.every(x=>x&&!/[{}]|undefined/.test(x))&&r2.nums,'дневник: Летопись — вкладки, свежая вылазка сверху, главная запись выделена, без пустых подстановок; «Цифры» — таблица',JSON.stringify(r2));
+    ok(!r2.bad.length&&!r2.rep&&r2.cap===30&&!r2.recUnder&&r2.recMerge.join()==='1,8,1','дневник: все шаблоны собираются; один вариант подряд не повторяется; хранится 30 вылазок; «Пелена не дотягивается» — только глубже 5-го',JSON.stringify({bad:r2.bad,rep:r2.rep,cap:r2.cap,ru:r2.recUnder,rm:r2.recMerge}));
+    await p.screenshot({path:require('path').join(require('os').tmpdir(),'diary.png')});await done(p,'дневник')}
+
   // 30bh. Зал Стража: на рубеже Стража комната с лестницей — зал 7×7, круг пепла — сам зал (не коридоры); в зале нет других врагов и вещей; рубеж связный
   {const p=await fresh({mf:1});const r=await p.evaluate(()=>{const A=__ash,S=A.S(),out={n:0,hall:0,bad:[]};startRaid();
       for(let k=0;k<160;k++){S.dun=['crypt','cave','swamp','forge'][k%4];const f=[5,10,15,20][k%4];A.enterFloor(f);const [W,H]=A.WH();out.n++;

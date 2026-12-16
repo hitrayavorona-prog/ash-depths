@@ -100,7 +100,7 @@ function itemCard(key,back){
   if(key[0]==='s'&&!inRaid()){const i=+key.split(':')[1],o=S.home,ok=()=>o.stash[i]===it;
     const sw=side=>()=>{if(!ok())return;o.stash.splice(i,1);wear(it,x=>o.stash.push(x),side);save();renderHome();hud()};
     btn.push(...(two?hands(sw):[[Lx('Надеть'),sw()]]),
-      [Lt`Продать · ${itemVal(it)}`,()=>{if(!ok())return;o.stash.splice(i,1);o.gold+=itemVal(it);apprXp();save();renderHome();hud()}],
+      [Lt`Продать · ${itemVal(it)}`,()=>{if(!ok())return;o.stash.splice(i,1);o.gold+=itemVal(it);dLog('sell',{G:itemVal(it)},{sum:'G'});apprXp();save();renderHome();hud()}],
       [Lx('Кузница'),()=>upDialog(key)],[Lx('Разобрать'),()=>salvageDlg(i)])}
   if(worn&&!inRaid()&&S.mode==='home')btn.push([Lx('Снять'),()=>{if(h[sl]!==it)return;S.home.stash.push(it);h[sl]=null;fixHands();h.hp=maxHp();save();renderHome();hud()}],[Lx('Кузница'),()=>upDialog(key)]);
   if(key[0]==='m'){const i=+key.split(':')[1],pr=buyVal(it);btn.push([Lt`Купить · ${pr}`,()=>{const b=document.querySelector(`#homeBody [data-mbuy="${i}"]`);if(b&&!b.disabled)b.click()},S.home.gold<pr])}
@@ -144,7 +144,7 @@ function homeCard(key){const it=itemBy(key);if(!it)return;const o=S.home,h=H_(),
   if(worn){if(it.crk)B1.push(fixB());B2.push([Lx('Снять'),act(()=>{if(h[sl]!==it)return;o.stash.push(it);h[sl]=null;fixHands();h.hp=maxHp();save();renderHome();hud()})],[Lx('Кузница'),act(()=>upDialog(key))])}
   else{const i=+key.split(':')[1],sw=side=>act(()=>{if(!ok())return;o.stash.splice(i,1);wear(it,x=>o.stash.push(x),side);h.hp=maxHp();save();renderHome();hud()});
     if(two)(h.shield?[[Lx('В правую руку'),sw()],[Lx('В левую руку'),sw('shield')]]:[[Lx('В левую руку'),sw('shield')],[Lx('В правую руку'),sw()]]).forEach((b,q)=>B1.push([b[0],b[1],q?'':'main']));else B1.push([Lx('Надеть'),sw(),'main']);
-    B2.push([Lt`Продать · ${itemVal(it)}`,act(()=>{if(!ok())return;o.stash.splice(i,1);o.gold+=itemVal(it);apprXp();save();renderHome();hud()})],[svT?Lt`Разобрать → ${svT}`:Lx('Разобрать'),act(()=>salvageDlg(i))]);
+    B2.push([Lt`Продать · ${itemVal(it)}`,act(()=>{if(!ok())return;o.stash.splice(i,1);o.gold+=itemVal(it);dLog('sell',{G:itemVal(it)},{sum:'G'});apprXp();save();renderHome();hud()})],[svT?Lt`Разобрать → ${svT}`:Lx('Разобрать'),act(()=>salvageDlg(i))]);
     if(it.crk)B2.push(fixB().slice(0,2));
     B2.push([Lx('Кузница'),act(()=>upDialog(key))])}
   const old=$('#isheet');if(old)old.remove();const el=document.createElement('div');el.id='isheet';

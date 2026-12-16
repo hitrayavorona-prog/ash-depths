@@ -225,9 +225,9 @@ function renderHome(){
     +Lx('<h2>Язык</h2>')+`<div class="lrow">${[['ru','Русский'],['th','ภาษาไทย']].map(([k,n])=>`<button data-lng="${k}" class="${LANG===k?'main':''}">${n}</button>`).join('')}</div>`
     +`<button data-rules="1" style="width:100%;margin-top:14px">${Lx('Как играть')}</button><button data-tips="1" style="width:100%;margin-top:8px">${tipsOff()?Lx('Советы в вылазке: выключены'):Lx('Советы в вылазке: включены')}</button><button data-tut="1" style="width:100%;margin-top:8px">${Lx('Показать обучение заново')}</button><button data-title="1" style="width:100%;margin-top:8px">${Lx('Главное меню')}</button>`;
   }else{
-    html=back(Lx('Летопись'))+Lt`<dl class="sheet"><dt>Вылазок начато</dt><dd>${o.raids}</dd><dt>Вернулся живым</dt><dd>${o.saved}</dd><dt>Поражений</dt><dd>${o.defeats||0}</dd><dt>Гибелей</dt><dd>${o.lost}</dd><dt>Самый глубокий рубеж</dt><dd>${o.best||'—'}</dd><dt>Аванпосты</dt><dd>${ORDER.filter(b=>gatesOf(b).length).map(b=>BIOMES[b].short+': '+gatesOf(b).join(', ')).join('; ')||Lx('ещё не открыты')}</dd><dt>Врагов повержено</dt><dd>${h.kills}</dd><dt>Уровень героя</dt><dd>${h.lvl}</dd></dl>
+    const dv=diaOn();html=back(Lx('Летопись'))+(dv?`<div class="sflt">${[['d',Lx('Дневник')],['n',Lx('Цифры')]].map(([k,t])=>`<button data-lg="${k}" class="${logT===k?'on':''}">${t}</button>`).join('')}</div>`:'')+(dv&&logT==='d'?diaryHtml():Lt`<dl class="sheet"><dt>Вылазок начато</dt><dd>${o.raids}</dd><dt>Вернулся живым</dt><dd>${o.saved}</dd><dt>Поражений</dt><dd>${o.defeats||0}</dd><dt>Гибелей</dt><dd>${o.lost}</dd><dt>Самый глубокий рубеж</dt><dd>${o.best||'—'}</dd><dt>Аванпосты</dt><dd>${ORDER.filter(b=>gatesOf(b).length).map(b=>BIOMES[b].short+': '+gatesOf(b).join(', ')).join('; ')||Lx('ещё не открыты')}</dd><dt>Врагов повержено</dt><dd>${h.kills}</dd><dt>Уровень героя</dt><dd>${h.lvl}</dd></dl>
     <p class="hint">Здесь будут записаны твои подвиги. Когда появятся другие игроки, летопись станет таблицей лучших.</p>
-    <button data-new="1" style="width:100%">Начать игру заново</button>`;
+    <button data-new="1" style="width:100%">Начать игру заново</button>`);
   }
   if(!onRoad())html+=bnav(); // нижняя панель — только в лагере (на дороге окна НПС открываются без неё)
   document.body.classList.toggle('hubtab',tab==='hub');
@@ -264,12 +264,13 @@ $('#home').addEventListener('click',e=>{
   if(d.salv!==undefined)return salvageDlg(+d.salv);
   if(d.junk)return junkDlg();
   if(d.sf){stF=d.sf;renderHome();return}
+  if(d.lg){logT=d.lg;renderHome();return}
   if(d.new)return dialog(Lx('Начать с нуля?'),Lx('<p>Герой, убежище и склад будут стёрты.</p>'),[[Lx('Да, с нуля'),()=>{tab='hub';newRun()}],[Lx('Отмена')]]);
   if(d.st){if(!h.pts)return;h[d.st]++;h.pts--}
   else if(d.auto){autoEquip()}
   else if(d.unequip){o.stash.push(h[d.unequip]);h[d.unequip]=null;fixHands()}
   else if(d.eq!==undefined){const it=o.stash.splice(+d.eq,1)[0];wear(it,x=>o.stash.push(x))}
-  else if(d.sell!==undefined){const it=o.stash.splice(+d.sell,1)[0];o.gold+=itemVal(it);apprXp()}
+  else if(d.sell!==undefined){const it=o.stash.splice(+d.sell,1)[0];o.gold+=itemVal(it);dLog('sell',{G:itemVal(it)},{sum:'G'});apprXp()}
   else if(d.mbuy!==undefined){const st=mStock(),it=st[+d.mbuy];if(!it||o.gold<buyVal(it))return;if(o.stash.length>=stashCap())return dialog(Lx('Склад полон'),Lx('<p>Купленную вещь некуда положить. Освободи место на складе или расширь его в Постройках.</p>'),[[Lx('Понятно')]]);o.gold-=buyVal(it);st.splice(+d.mbuy,1);o.stash.push(it)}
   else if(d.bld){const lv=bl(d.bld),c=bldCost(d.bld,lv);if(!c||!canPay(c))return;const m=mats();MATK.forEach(k=>m[k]-=(c.m[k]||0));o.gold-=c.g;(o.bld=o.bld||{})[d.bld]=lv+1;const b=BLD.find(x=>x[0]===d.bld);setTimeout(()=>dialog(b[1],Lt`<p>Готово! ${b[1]} — уровень ${lv+1}. ${b[4](lv+1)}.</p>`,[[Lx('Отлично')]]),0)}
   else if(d.buy){const p=shopP(SHOP.find(x=>x[0]===d.buy)[3],d.buy);if(o.gold<p)return;o.gold-=p;if(d.buy==='arrows')o.arrows=(o.arrows||0)+10;else if(d.buy==='potion')o.potions++;else if(d.buy==='oil')o.oil=(o.oil||0)+1;else if(d.buy==='picks')o.picks=(o.picks||0)+1;else if(d.buy==='ps'||d.buy==='pm')o[d.buy]=(o[d.buy]||0)+1;else o.food++}

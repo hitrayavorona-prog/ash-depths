@@ -28,7 +28,7 @@ function enemyHits(){
   const vd=F.vd||0;fxCls('#pE','lunge',Math.max(0,vd-80));
   const z=dmgHero(m,F.guard);
   if(z.dodge){pop('#sH',Lx('уклон'),'k');xfx('H','whoosh',vd);return Lt`<span class="blk">${m.name} атакует — ты уклонился.</span>`}
-  const{d,cr,note}=z;h.hp-=d;pop('#sH','−'+d,cr?'c':'');fxCls('#pH','hitF',vd);xfx('H','claw',vd);if(note)xfx('H','block',vd+60);if(cr)fxCls('#fight .card','crit',vd);
+  const{d,cr,note}=z;h.hp-=d;if(F&&F.m&&!F.m.beast)S.lastBy=F.m.name;pop('#sH','−'+d,cr?'c':'');fxCls('#pH','hitF',vd);xfx('H','claw',vd);if(note)xfx('H','block',vd+60);if(cr)fxCls('#fight .card','crit',vd);
   return Lt`<span class="hurt">${m.name} бьёт: −${d} тебе${cr?Lx(', сокрушительный удар'):''}${note}.</span>`+(F.amb?'':sideHits());
 }
 // урон врага по герою: уклон, крит, броня, щит, оборона (общий для боя на экране и на карте)
@@ -126,7 +126,7 @@ function win(){
   let mup='';{const X=h.mx||(h.mx={}),g=mxGainOf(m,triv),gain=k=>{const l0=mLvl(k);X[k]=(X[k]||0)+g*mxCatch(k);const l1=mLvl(k);if(l1>l0)mup+=mxUpTxt(k,l0,l1)};const wk=wKind();if(g){if(wk)gain(wk);if(hasShield())gain('shield')}if(mup&&MF())setTimeout(()=>say(mup.trim()),0)}
   DEATHQ.push({n:F.n,id:skOf(m),v:monV(m),deep:m.deep,boss:m.boss});S.obj[F.n]=null;
   const q=F.queue.filter(n=>S.obj[n]&&S.obj[n].k==='mon');
-  if(!m.beast)oqKill(m,triv);let drop='',chestDrop=false;if(m.beast)drop+=beastDrop(m);if(m.boss){S.sealed=false;const o=S.home,gf=S.floor+1,bk=S.dun||S.biome;o.bg=o.bg||{};const GL=o.bg[bk]=o.bg[bk]||[],first=!GL.includes(gf);if(first){GL.push(gf);drop+=Lt` Аванпост отбит: теперь вылазку на этот фронт можно начать с ${gf}-го рубежа!`;if(gf===PF_MAX+2)drop+=Lx(' Дальше пройденные рубежи не сохраняются: глубже начать можно только с аванпоста — его держит Страж каждого 5-го рубежа.')}drop=Lx(' Печать с лестницы снята!')+drop+Lx(' Трофей: ')+dropG(first?(S.floor>=10&&Math.random()<.15?3:2):(Math.random()<BOSS_REP_EPIC?2:1),F.n)}else if(m.elite&&Math.random()<ELITE_DROP)drop=Lx(' Трофей: ')+dropG(rollRar(S.floor,2,.35),F.n);if(m.deep)drop+=Lx(' Трофей пришельца из глубин: ')+dropG(Math.random()<.12?2:1,F.n);
+  if(!m.beast)oqKill(m,triv);let drop='',chestDrop=false;if(m.beast){drop+=beastDrop(m);if(m.id==='boar'&&S.rs)S.rs.vb=1}if(m.boss){S.sealed=false;{const gl=((S.home.bg||{})[S.dun||S.biome])||[];dLog('boss',{N:S.floor,O:gl.includes(S.floor+1)?undefined:S.floor+1})}const o=S.home,gf=S.floor+1,bk=S.dun||S.biome;o.bg=o.bg||{};const GL=o.bg[bk]=o.bg[bk]||[],first=!GL.includes(gf);if(first){GL.push(gf);drop+=Lt` Аванпост отбит: теперь вылазку на этот фронт можно начать с ${gf}-го рубежа!`;if(gf===PF_MAX+2)drop+=Lx(' Дальше пройденные рубежи не сохраняются: глубже начать можно только с аванпоста — его держит Страж каждого 5-го рубежа.')}drop=Lx(' Печать с лестницы снята!')+drop+Lx(' Трофей: ')+dropG(first?(S.floor>=10&&Math.random()<.15?3:2):(Math.random()<BOSS_REP_EPIC?2:1),F.n)}else if(m.elite&&Math.random()<ELITE_DROP)drop=Lx(' Трофей: ')+dropG(rollRar(S.floor,2,.35),F.n);if(m.deep)drop+=Lx(' Трофей пришельца из глубин: ')+dropG(Math.random()<.12?2:1,F.n);
   if(m.legend)drop+=Lx(' Трофей легенды: ')+dropG(Math.random()<.25?3:2,F.n);
   {const K=S.home.kc||(S.home.kc={});K[m.id]=(K[m.id]||0)+1}
   if(m.boss||m.legend){(S.bag.heads=S.bag.heads||[]).push({id:skOf(m),lg:m.legend||0,f:S.floor,bio:S.dun||S.biome,r:F.r,hp:Math.min(100,Math.max(1,Math.round(h.hp/maxHp()*100))),ts:Date.now()});drop+=Lx(' Голова врага теперь в рюкзаке. Донеси её до убежища — и она займёт место в Зале трофеев.')}
@@ -140,7 +140,7 @@ function win(){
   if(m.id==='mimic')drop+=Lx(' Из пасти мимика выпало: ')+dropG(S.floor>=3&&Math.random()<.15?2:1,F.n);
   if(chestDrop)S.obj[F.n]={k:'lchest',tier:lockTier(S.floor)};
   else if(!q.length){reveal(F.n%W,(F.n/W)|0)}
-  let up=false,perkUp=false;while(h.xp>=need(h.lvl)){h.xp-=need(h.lvl);h.lvl++;h.pts+=3;up=true;if(h.lvl%3===0){h.perkPts=(h.perkPts||0)+1;perkUp=true}}
+  let up=false,perkUp=false;while(h.xp>=need(h.lvl)){h.xp-=need(h.lvl);h.lvl++;h.pts+=3;up=true;dLog('lvl',{L:h.lvl},{once:1});if(h.lvl%3===0){h.perkPts=(h.perkPts||0)+1;perkUp=true}}
   drop+=mup;
   if(up){h.hp=maxHp();upPending=true}
   entry(Lx('Победа'),Lt`<span class="end">Враг «${m.name}» повержен: +${m.xp} опыта, +${m.gold} золота в рюкзак.${drop}${up?Lt` Новый уровень ${h.lvl}!`:''}</span>`);
@@ -168,7 +168,7 @@ const BOSS_REP_EPIC=.15,ELITE_DROP=.4;
 function bdSave(){const o=S.home;o.bd=o.bd||{};for(const k in S.dmx||{})o.bd[k]=Math.max(o.bd[k]||0,S.dmx[k])}
 // Своё (взятое из убежища, S.rs.own) остаётся надломленным, даже если лежит в сумке; найденное в этой вылазке пропадает вместе с сумкой,
 // даже если надето (просьба автора 2026-12-14: иначе через поражение можно без риска выносить находки). Старое сохранение без own — всё надетое своё.
-function defeat(dfl){const h=H_(),o=S.home,rs=S.rs||{k:0,xp:0,lv:h.lvl},bg=S.bag||{gold:0,food:0,items:[]};
+function defeat(dfl){dLog('defeat',{N:dfl||undefined});const h=H_(),o=S.home,rs=S.rs||{k:0,xp:0,lv:h.lvl},bg=S.bag||{gold:0,food:0,items:[]};
   const own=rs.own?new Set(rs.own):null,isOwn=it=>!own||own.has(it.id),fnd=SLOTS.filter(([k])=>h[k]&&!isOwn(h[k])).map(([k])=>[k,h[k]]);
   const bgIt=(bg.items||[]).filter(it=>!(own&&own.has(it.id))),home=own?(bg.items||[]).filter(it=>own.has(it.id)):[];
   const crk=SLOTS.map(([k])=>h[k]).filter(it=>it&&isOwn(it)).concat(home),kept=[];if(potCount(h))kept.push(Lx('зелья: ')+potCount(h));if(S.picks)kept.push(Lx('отмычки: ')+S.picks);if(S.arrows)kept.push(Lx('стрелы: ')+S.arrows);
@@ -182,6 +182,7 @@ function defeat(dfl){const h=H_(),o=S.home,rs=S.rs||{k:0,xp:0,lv:h.lvl},bg=S.bag
 function die(){
   const h=H_(),o=S.home,lost=[],dfl0=S.surf?0:(S.floor||0);
   if(dfl0<=pelenaReach())return defeat(dfl0);
+  dLog('death',{N:dfl0||undefined,K:S.lastBy||undefined});
   const b=bagTxt();if(b!==Lx('пусто'))lost.push(b);
   const dfl=S.surf?0:(S.floor||0),deep=false,insN=0,iid=[],back=[];SLOTS.forEach(([k])=>{if(h[k]&&iid.includes(h[k].id))back.push([k,h[k]])});((S.bag&&S.bag.items)||[]).forEach(it=>{if(iid.includes(it.id))back.push([slotOf(it.type),it])});
   SLOTS.forEach(([k])=>{if(h[k]&&!iid.includes(h[k].id))lost.push(h[k].name)});if(potCount(h))lost.push(Lx('зелья: ')+potCount(h));if(S.picks)lost.push(Lx('отмычки: ')+S.picks);if(S.arrows)lost.push(Lx('стрелы: ')+S.arrows);
