@@ -398,7 +398,7 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     ok(k.gone&&k.gold===0&&k.oil===1&&k.scale===1&&k.food===1&&k.kill===0,'охота: кабан — масло, окалина, паёк; без золота и не в счёт заказов',JSON.stringify(k));
     ok(/Охота: жир — фляга масла, клыки — кузнецу как окалина, мясо — паёк/.test(k.msg),'охота: что добыто — одной строкой',JSON.stringify(k));
     const st=await p.evaluate(()=>{const S=__ash.S(),r={};for(const id of['deer','boar']){S.bag={gold:0,food:0,items:[]};for(let i=0;i<4000;i++)beastDrop({id});r[id]=[(S.bag.oil||0)/4000,((S.bag.mat||{}).scale||0)/4000,S.bag.food/4000]}return r});
-    ok(st.deer[0]===0&&Math.abs(st.deer[1]-.6)<.04&&Math.abs(st.deer[2]-.08)<.02&&Math.abs(st.boar[0]-.7)<.04&&Math.abs(st.boar[1]-.5)<.04&&Math.abs(st.boar[2]-.12)<.02,'охота: доли добычи как задумано',JSON.stringify(st));
+    ok(st.deer[0]===0&&Math.abs(st.deer[1]-.25)<.04&&Math.abs(st.deer[2]-.08)<.02&&Math.abs(st.boar[0]-.7)<.04&&Math.abs(st.boar[1]-.3)<.04&&Math.abs(st.boar[2]-.12)<.02,'охота: доли добычи как задумано',JSON.stringify(st));
     const l=await p.evaluate(()=>{const S=__ash.S(),o=S.home;S.bag={gold:0,food:0,items:[],oil:2};const o0=o.oil||0;valeLeave();return{oil:(o.oil||0)-o0,mode:S.mode}});
     ok(l.oil===2&&l.mode==='road','охота: масло из долины — в лагерь',JSON.stringify(l));
     const dn=await p.evaluate(()=>{const S=__ash.S();startRaid();S.dun='crypt';let n=0;for(let f=1;f<=12;f++){enterFloor(f);n+=S.obj.filter(x=>x&&x.k==='mon'&&(x.m.id==='deer'||x.m.id==='boar')).length}['load','dlg'].forEach(i=>document.getElementById(i).hidden=true);return n});
