@@ -1,3 +1,9 @@
+/* ---------- обучение при первой встрече (было в файле мини-игр ловушек) ---------- */
+const TUTK='ashdelve_tut';
+function tutSeen(k){try{return!!JSON.parse(localStorage.getItem(TUTK)||'{}')[k]}catch(e){return false}}
+function tutMark(k){try{const o=JSON.parse(localStorage.getItem(TUTK)||'{}');o[k]=1;localStorage.setItem(TUTK,JSON.stringify(o))}catch(e){}}
+// обучение при первой встрече: объяснение и кнопка «Начать»; игра стоит, пока игрок не готов
+function teach(k,title,body,go){dialog(title,body,[[Lx('Понятно, начать'),()=>{tutMark(k);go()}]])}
 /* ---------- советы: короткие, ненавязчивые, каждый — один раз и только в нужный момент ---------- */
 // не больше одного совета за раз, пауза между советами, никогда во время боя и окон; можно выключить в «Отдыхе»
 const TIPS=[
@@ -16,24 +22,6 @@ function tipCheck(){if(!inRaid()||busy()||tipsOff()||!$('#tip').hidden||performa
   const e=$('#tip');e.innerHTML=`<div><b>${Lx('Совет')}</b>${t[2]}</div><span class="x" aria-hidden="true">×</span>`;e.classList.toggle('fx',!$('#fxbar').hidden);e.classList.remove('out');e.hidden=false;
   clearTimeout(tipT);tipT=setTimeout(tipHide,Math.max(6500,t[2].length*65));tipLast=performance.now()}
 $('#tip').onclick=tipHide;setInterval(tipCheck,1500);
-let Q=null;
-function springTrap(kind,ready){
-  if(!tutSeen('qte'))return teach('qte',Lx('Сработала ловушка!'),Lx('<p>Ловушку можно избежать, если среагировать вовремя.</p><div class="tutq"><div class="qt"></div><div class="qr"></div></div><div class="tutl"><span><i style="border-color:#ff5a4f"></i>рано или поздно</span><span><i style="border-color:#9fe0a0"></i>жми!</span></div><p>Красное кольцо сжимается к белому кругу. Когда кольцо совпадёт с кругом, оно станет <b style="color:#9fe0a0">зелёным</b> — тапни в этот момент. Успел — ловушка не заденет. Не успел — получишь урон, но ловушка никогда не убивает.</p><p class="hint" style="margin:0">Чем выше ловкость, тем шире зелёное окно.</p>'),()=>springTrap(kind,600));
-  const T=TRAPS[kind],wait=ready||900;Q={kind,T,t0:performance.now()+wait,win:Math.min(.5,.3+stA('agi')*.01),done:0};
-  $('#qT').textContent=Lt`Ловушка! ${T.n}`;$('#qX').textContent=T.txt+Lx(' Приготовься…');$('#qR').style.transform='scale(2.6)';$('#qR').classList.remove('hot');$('#qte').hidden=false;$('#qte').classList.remove('ok','bad');setTimeout(()=>{if(Q&&!Q.done&&Q.T===T)$('#qX').textContent=Lx('Тапни, когда кольцо станет зелёным!')},wait);
-  try{navigator.vibrate&&navigator.vibrate(40)}catch(e){}
-  const tick=ts=>{if(!Q||Q.done)return;const k=Math.max(0,(ts-Q.t0)/Q.T.t),sc=2.6-2.2*k;$('#qR').style.transform=`scale(${Math.max(.4,sc)})`;$('#qR').classList.toggle('hot',Math.abs(sc-1)<=Q.win/2);if(sc<=.4)return qteEnd(false);requestAnimationFrame(tick)};
-  requestAnimationFrame(tick);
-}
-function qteTry(){if(!Q||Q.done||performance.now()<Q.t0)return;const k=Math.max(0,(performance.now()-Q.t0)/Q.T.t),sc=2.6-2.2*k;qteEnd(Math.abs(sc-1)<=Q.win/2)}
-function qteEnd(ok){
-  const T=Q.T,h=H_();Q.done=1;$('#qte').classList.add(ok?'ok':'bad');let msg;
-  if(ok){msg=Lt`Ты увернулся: ${T.n.toLowerCase()} не задели тебя.`;$('#qX').textContent=Lx('Увернулся!')}
-  else{const d=Math.max(1,Math.round(maxHp()*T.dmg*(1-red(armorPts())*.5)));h.hp=Math.max(1,h.hp-d);msg=Lt`${T.n}: −${d} здоровья.${h.hp===1?Lx(' Ты едва жив!'):''}`;$('#qX').textContent=Lt`−${d} здоровья`;
-    FX.push({k:'flash',t0:performance.now()});try{navigator.vibrate&&navigator.vibrate([80,40,80])}catch(e){}}
-  if(T.noise){const c=noise(6);if(c)msg+=Lt` Грохот разбудил врагов поблизости: ${c}.`}
-  setTimeout(()=>{$('#qte').hidden=true;Q=null;say(msg);hud();save()},ok?600:800);
-}
 const ALT_A={
   crypt:[Lx('Над грудой костей возвышается плита из чёрного камня.'),Lx('Между урнами стоит алтарь, залитый старым воском.'),Lx('В нише крипты прячется алтарь, обвитый ржавыми цепями.'),Lx('У стены стоит саркофаг, крышку которого превратили в алтарь.')],
   cave:[Lx('Из воды поднимается камень, обросший светящимися кристаллами.'),Lx('Сталагмиты срослись в подобие алтаря.'),Lx('На затопленном уступе стоит алтарь, покрытый солью.'),Lx('В гроте стоит каменная чаша, полная неподвижной воды.')],

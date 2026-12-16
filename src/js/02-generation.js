@@ -81,6 +81,8 @@ function gen(f,needOut){
   if(f>=3&&f%5&&Math.random()<.1){const far=free.filter(i=>d[i]>=10);if(far.length){const c=pick(far);free.splice(free.indexOf(c),1);obj[c]={k:'mon',m:legend(f)}}}
   if(mood==='lair')put(3,()=>({k:'gold',v:Math.round(R(20,40)*GF(f))}));if(mood==='calm')putF(2,()=>({k:'chest',mimic:f>=2&&Math.random()<.15}));
   put(R(2,3)+Math.floor(f/3),()=>({k:'trap',kind:pick(['spikes','darts','rocks'])}));
+  {const tr=[];obj.forEach((o,i)=>{if(o&&o.k==='trap')tr.push(i)}); // капкан и камнепад рядом — смертельная пара: такой капкан становится дротиками
+    for(const i of tr)if(obj[i].kind==='spikes'&&tr.some(j=>obj[j].kind==='rocks'&&Math.abs(j%W-i%W)<=3&&Math.abs(((j/W)|0)-((i/W)|0))<=3))obj[i].kind='darts'}
   if(Math.random()<.6)putF(1,()=>({k:'altar'}));
   if(Math.random()<.45)put(1,()=>({k:'relic',id:pick(RELICS)[0]}));
   putF(2,()=>({k:'brazier'}));

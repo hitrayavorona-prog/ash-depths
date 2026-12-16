@@ -7,12 +7,12 @@ function hitAt(x,y){const x0=Math.floor(x-HR),x1=Math.floor(x+HR),y0=Math.floor(
   return r}
 let tpath=null,tst=0,tlast=0,farGoal=null,grab0=0,grabSay=0;
 function tapPath(n){const P=S.py*W+S.px;if(n===P||S.t[n]||!S.seen[n])return null;const PASS={food:1,potion:1,gold:1,loot:1};
-  const ok=i=>!S.t[i]&&S.seen[i]&&(i===n||!S.obj[i]||PASS[S.obj[i].k]),prev=new Int32Array(W*H).fill(-1);prev[P]=P;const q=[P];
+  const ok=i=>!S.t[i]&&S.seen[i]&&(i===n||!S.obj[i]||PASS[S.obj[i].k]||S.obj[i].k==='trap'&&!S.obj[i].found),/* скрытая ловушка — не преграда (иначе путь её выдаёт); замеченную обходим */prev=new Int32Array(W*H).fill(-1);prev[P]=P;const q=[P];
   for(let k=0;k<q.length;k++){const c=q[k];if(c===n)break;const x=c%W,y=(c/W)|0;for(const[dx,dy]of D4){const X=x+dx,Y=y+dy;if(X<0||Y<0||X>=W||Y>=H)continue;const m=Y*W+X;if(prev[m]>=0||!ok(m))continue;prev[m]=c;q.push(m)}}
   if(prev[n]<0)return null;const path=[];for(let c=n;c!==P;c=prev[c])path.push(c);return path.reverse()}
 // прямой проход от точки до точки: герой (радиус HR) нигде не задевает стену и закрытые клетки — тогда путь можно спрямить
 function clearLine(x0,y0,x1,y1,goal){const PASS={food:1,potion:1,gold:1,loot:1},d=Math.hypot(x1-x0,y1-y0),st=Math.max(1,Math.ceil(d/.12)),r=HR+.04;
-  const bad=(x,y)=>{const X=Math.floor(x),Y=Math.floor(y);if(X<0||Y<0||X>=W||Y>=H)return true;const i=Y*W+X;if(X===S.px&&Y===S.py)return false;if(S.t[i]||!S.seen[i])return true;const o=S.obj[i];return !!(o&&!PASS[o.k]&&i!==goal)};
+  const bad=(x,y)=>{const X=Math.floor(x),Y=Math.floor(y);if(X<0||Y<0||X>=W||Y>=H)return true;const i=Y*W+X;if(X===S.px&&Y===S.py)return false;if(S.t[i]||!S.seen[i])return true;const o=S.obj[i];return !!(o&&!PASS[o.k]&&!(o.k==='trap'&&!o.found)&&i!==goal)};
   for(let s=1;s<=st;s++){const t=s/st,x=x0+(x1-x0)*t,y=y0+(y1-y0)*t;if(bad(x-r,y-r)||bad(x+r,y-r)||bad(x-r,y+r)||bad(x+r,y+r))return false}return true}
 function stopMove(){tpath=null;farGoal=null;mv.x=mv.y=0;drag=null;joy.hidden=true;for(const k in keys)delete keys[k]}
 // «захват»: враг рядом бьёт тебя — сорваться с места тяжелее. Чем опаснее враг, тем сильнее держит.
@@ -50,7 +50,7 @@ function moveHero(dt){const was=S.moving;
   if(tpath&&!lock){const q=tpath[0],X=q%W,Y=(q/W)|0;if(S.px===X&&S.py===Y){const dx=X+.5-S.hx,dy=Y+.5-S.hy;if(tpath.length===1||Math.hypot(dx,dy)<.18)tpath.shift()}
     if(!tpath.length)tpath=null;else{const q2=tpath[0],dx=q2%W+.5-S.hx,dy=((q2/W)|0)+.5-S.hy,d=Math.hypot(dx,dy);if(d>.001){vx=dx/d;vy=dy/d}
       const now=performance.now();if(Math.hypot(S.hx-tlast,S.hy-tst)>.02){tlast=S.hx;tst=S.hy;tpath.t=now}else if(now-(tpath.t||now)>700)tpath=null;if(tpath&&!tpath.t)tpath.t=now}}
-  const l=Math.hypot(vx,vy);S.moving=0;if(l<.12||busy()||lock)return;if(Math.abs(vx)>.2)S.face=vx<0?-1:1;if(l>1){vx/=l;vy/=l}
+  const l=Math.hypot(vx,vy);S.moving=0;if(l<.12||busy()||lock||trHeld(performance.now()))return; // капкан держит, дротики оглушилиif(Math.abs(vx)>.2)S.face=vx<0?-1:1;if(l>1){vx/=l;vy/=l}
   const sp=HSPD*(buff('spd')?1.5:1)*grabK(was)*dt,ox=S.px,oy=S.py;S.moving=1;let bump=-1,h;
   // враг мог догнать и встать вплотную, так что герой уже касается его клетки: шаг ПРОЧЬ от неё разрешён, иначе герой «прилипает» и не может убежать
   const away=(h,nx,ny)=>{const cx=h%W+.5,cy=((h/W)|0)+.5;return (nx-cx)**2+(ny-cy)**2>(S.hx-cx)**2+(S.hy-cy)**2};

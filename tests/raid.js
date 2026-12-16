@@ -203,7 +203,7 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
 
   // 10. Ловушки не убивают; дротики — только золото
   {const p=await fresh();const r=await p.evaluate(()=>{const S=__ash.S(),h=S.hero;startRaid();S.dun='crypt';enterFloor(6);h.hp=2;
-    springTrap('spikes');qteEnd(false);const hp=h.hp;S.bag.mat={};trapReward('darts');return {hp,mat:Object.keys(S.bag.mat).length,msg:document.getElementById('msg').textContent}});
+    ['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);const[W]=__ash.WH(),P=S.py*W+S.px,q=[P+1,P-1,P+W,P-W].find(q=>!S.t[q]&&!S.obj[q]);S.obj[q]={k:'trap',kind:'spikes',chk:1};__ash.walk(q);const hp=h.hp;S.bag.mat={};trapReward('darts');return {hp,mat:Object.keys(S.bag.mat).length,msg:document.getElementById('msg').textContent}});
     ok(r.hp>=1,'ловушка: не убивает (здоровье ≥ 1)');ok(r.mat===0&&!/материал/.test(r.msg),'дротики: только золото и без слов про материалы',r.msg);await done(p,'ловушки')}
 
   // 11. Факел: гаснет по шагам, в темноте приходят Твари
@@ -227,21 +227,13 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     for(let k=0;k<40;k++){const sv=S.sv;enterDen(n,6);if(S.ox<0)miss++;backToSurf()}return miss});
     ok(r===0,'врата: на этаже прибытия есть выход наверх',r+' из 40 без выхода');await done(p,'врата')}
 
-  // 15. Обучение при первой встрече: ловушка и замок ждут кнопку «Начать», второй раз — без объяснения, но с паузой
+  // 15. Обучение при первой встрече: замок ждёт кнопку «Начать», второй раз — без объяснения (у ловушек обучения больше нет — они срабатывают прямо на карте)
   {const p=await fresh({newbie:1});const r=await p.evaluate(async()=>{const S=__ash.S();startRaid();S.dun='crypt';enterFloor(1);['load','dlg'].forEach(i=>document.getElementById(i).hidden=true);
-    const dlg=()=>!document.getElementById('dlg').hidden,qte=()=>!document.getElementById('qte').hidden;const h=S.hero;
-    springTrap('spikes');const a={dlg:dlg(),qte:qte()};
-    document.querySelector('#dK button').click();const b={dlg:dlg(),qte:qte()};const hp0=h.hp;
-    qteTry();const early=qte()&&h.hp===hp0;// тап до начала не считается
-    await new Promise(r=>setTimeout(r,2600));await new Promise(r=>setTimeout(r,900));
-    springTrap('darts');const c={dlg:dlg(),qte:qte()};await new Promise(r=>setTimeout(r,2800));
+    const dlg=()=>!document.getElementById('dlg').hidden;
     const n=S.obj.findIndex((x,i)=>!x&&!S.t[i]);S.obj[n]={k:'lchest',tier:0};S.picks=3;pickStart(n);const d={dlg:dlg(),pick:!document.getElementById('pick').hidden};
     document.querySelector('#dK button').click();const e={pick:!document.getElementById('pick').hidden};document.getElementById('pquit').click();
     pickStart(n);const f={dlg:dlg(),pick:!document.getElementById('pick').hidden};
-    return {a,b,early,c,d,e,f}});
-    ok(r.a.dlg&&!r.a.qte,'обучение: первая ловушка сначала объясняет и ждёт',JSON.stringify(r));
-    ok(!r.b.dlg&&r.b.qte&&r.early,'обучение: после «Начать» кольцо ждёт, ранний тап не считается');
-    ok(!r.c.dlg&&r.c.qte,'обучение: вторая ловушка — без объяснения');
+    return {d,e,f}});
     ok(r.d.dlg&&!r.d.pick&&r.e.pick,'обучение: первый замок объясняет, затем открывается');
     ok(!r.f.dlg&&r.f.pick,'обучение: второй замок — сразу');await done(p,'обучение')}
 
@@ -1377,6 +1369,58 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
   ok(r.nz===true,'кубик: взлом шумит — враг рядом просыпается',JSON.stringify([r.nz,r.nzR]));
   await done(p,'кубик d20')}
 
+  // 30bw. Ловушки в реальном времени: без окон; капкан держит, дротики оглушают и второй залп бьёт по линии, камнепад — волны 3×3 следом за героем;
+  //       бьют и врагов; не убивают; заметил — остановился и получил награду; путь тапом идёт сквозь скрытую и обходит замеченную; капкан не рядом с камнепадом
+  {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const A=__ash,S=A.S(),h=S.hero,out={};const zz=t=>new Promise(f=>setTimeout(f,t));
+    const go=f=>{startRaid();S.dun='crypt';enterFloor(f);['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);S.obj.forEach((o,i)=>{if(o&&(o.k==='mon'||o.k==='trap'))S.obj[i]=null});S.chasers=[];h.hp=A.maxHp()};
+    const[W,H]=A.WH(),nb=()=>{const P=S.py*W+S.px;return[P+1,P-1,P+W,P-W].find(q=>!S.t[q]&&!S.obj[q])},r0=Math.random,noNotice=()=>{Math.random=()=>.999};
+    const dlgOpen=()=>!document.getElementById('dlg').hidden;
+    // капкан
+    go(6);let q=nb();S.obj[q]={k:'trap',kind:'spikes'};noNotice();const hp0=h.hp;A.walk(q);Math.random=r0;
+    out.snare={moved:S.py*W+S.px===q,hurt:h.hp<hp0,held:A.trz().held,dlg:dlgOpen(),gone:!S.obj[q]};
+    await zz(120);const hx=S.hx;const e=new KeyboardEvent('keydown',{key:'ArrowRight'});window.dispatchEvent(e);await zz(400);window.dispatchEvent(new KeyboardEvent('keyup',{key:'ArrowRight'}));
+    out.snare.stuck=Math.abs(S.hx-hx)<.05;await zz(2400);out.snare.free=!A.trz().held;
+    // не убивает
+    go(6);await zz(60);q=nb();S.obj[q]={k:'trap',kind:'darts'};h.hp=2;noNotice();A.walk(q);Math.random=r0;out.alive=h.hp>=1;
+    // дротики: оглушение, враг на линии получает урон; ушёл с линии — второй залп мимо
+    go(6);await zz(60);q=nb();S.obj[q]={k:'trap',kind:'darts'};noNotice();A.walk(q);Math.random=r0;const z=A.trz().TZ.find(z=>z.k==='darts');
+    out.darts={stun:A.trz().trStun>performance.now(),line:z?z.cells.length:0};
+    if(z){const far=z.cells.find(c=>c!==S.py*W+S.px&&!S.obj[c]);if(far!==undefined){const m=mkMon(A.MON().find(x=>x.id==='skel'),6);m.hp=99999;S.obj[far]={k:'mon',m};out.darts.mon0=m.hp;
+      // герой уходит с линии: ставим его на свободную клетку рядом, не на линии
+      const P=S.py*W+S.px,off=[P+1,P-1,P+W,P-W].find(c=>!S.t[c]&&!S.obj[c]&&!z.cells.includes(c));const hpA=h.hp;if(off!==undefined){S.px=off%W;S.py=(off/W)|0;S.hx=S.px+.5;S.hy=S.py+.5}
+      await zz(1900);out.darts.mon1=m.hp;out.darts.heroSafe=off!==undefined&&h.hp===hpA;out.darts.off=off!==undefined}}
+    // камнепад: 4 волны на 6-м этаже; первая — по ловушке; следующая — туда, где герой сейчас; враг в зоне получает урон
+    go(6);await zz(60);q=nb();S.obj[q]={k:'trap',kind:'rocks'};noNotice();A.walk(q);Math.random=r0;let zr=A.trz().TZ.find(z=>z.k==='rocks');
+    out.rocks={N:zr&&zr.N,c0:zr&&zr.waves[0].c===q,dlg:dlgOpen()};
+    {const P=S.py*W+S.px,mc=[P+1,P-1,P+W,P-W,P+W+1,P-W-1].find(c=>!S.t[c]&&!S.obj[c]);if(mc!==undefined){const m=mkMon(A.MON().find(x=>x.id==='skel'),6);m.hp=99999;S.obj[mc]={k:'mon',m};out.rocks.m=m;out.rocks.m0=m.hp}}
+    const hpR=h.hp;await zz(1000);out.rocks.hit1=h.hp<hpR;if(out.rocks.m){out.rocks.mHit=out.rocks.m.hp<out.rocks.m0;delete out.rocks.m}
+    // уходим на 3 клетки — следующая волна ложится на новую клетку героя
+    {const P0=S.py*W+S.px;let best=-1;for(let i=0;i<W*H;i++){if(S.t[i]||S.obj[i])continue;const dx=Math.abs(i%W-P0%W),dy=Math.abs(((i/W)|0)-((P0/W)|0));if(dx+dy>=3&&dx+dy<=5){best=i;break}}
+      if(best>=0){S.px=best%W;S.py=(best/W)|0;S.hx=S.px+.5;S.hy=S.py+.5}await zz(900);zr=A.trz().TZ.find(z=>z.k==='rocks');out.rocks.follow=!!zr&&zr.waves.length>=2&&zr.waves[zr.waves.length-1].c===best}
+    await zz(3200);out.rocks.done=!A.trz().TZ.some(z=>z.k==='rocks');
+    // заметил: остановился, ловушка видна, награда, без урона и без окон
+    go(3);await zz(60);q=nb();S.obj[q]={k:'trap',kind:'spikes'};const g0=S.bag.gold,P0=S.py*W+S.px,hpN=h.hp;Math.random=()=>0;A.walk(q);Math.random=r0;
+    out.notice={stay:S.py*W+S.px===P0,found:!!(S.obj[q]&&S.obj[q].found),gold:S.bag.gold>g0,mat:(S.bag.mat&&S.bag.mat.scale)>0,hp:h.hp===hpN,dlg:dlgOpen(),held:A.trz().held};
+    // наступил на замеченную — срабатывает
+    A.walk(q);out.notice.spring=!S.obj[q]&&A.trz().held;await zz(1300);
+    // путь тапом: сквозь скрытую ловушку, мимо замеченной
+    go(3);{let line=null;for(let P=0;P<W*H&&!line;P++){if(S.t[P]||S.obj[P])continue;for(const d of [1,-1,W,-W]){const c=[P+d,P+2*d,P+3*d];if(c.every(x=>x>=0&&x<W*H&&!S.t[x]&&!S.obj[x])&&Math.abs((P%W)-(c[2]%W))<=3){line=c;S.px=P%W;S.py=(P/W)|0;S.hx=S.px+.5;S.hy=S.py+.5;S.seen[P]=2;break}}}
+      if(line){line.forEach(x=>S.seen[x]=2);S.obj[line[1]]={k:'trap',kind:'darts'};const a=tapPath(line[2]);S.obj[line[1]].found=1;const b=tapPath(line[2]);
+        out.path={hidden:!!a&&a.includes(line[1]),found:!b||!b.includes(line[1])}}else out.path='нет прямой'}
+    // генерация: капкан не ближе 3 клеток к камнепаду
+    let bad=0,cnt=0;for(let f=1;f<=40;f++){startRaid();S.dun=['crypt','cave','swamp'][f%3];enterFloor(f);const tr=[];S.obj.forEach((o,i)=>{if(o&&o.k==='trap')tr.push(i)});cnt+=tr.length;
+      for(const i of tr)if(S.obj[i].kind==='spikes'&&tr.some(j=>S.obj[j].kind==='rocks'&&Math.abs(j%W-i%W)<=3&&Math.abs(((j/W)|0)-((i/W)|0))<=3))bad++}
+    out.gen={bad,cnt};
+    return out});
+  ok(r.snare.moved&&r.snare.hurt&&r.snare.held&&!r.snare.dlg&&r.snare.gone&&r.snare.stuck&&r.snare.free,'ловушки: капкан ранит, держит на месте ~2 с без окон, потом отпускает',JSON.stringify(r.snare));
+  ok(r.alive,'ловушки: не убивают (остаётся ≥1 здоровья)');
+  ok(r.darts.stun&&r.darts.line>=2&&r.darts.off&&r.darts.mon1<r.darts.mon0&&r.darts.heroSafe,'ловушки: дротики оглушают; второй залп бьёт врага на линии, а сошедшего с линии героя — нет',JSON.stringify(r.darts));
+  ok(r.rocks.N===4&&r.rocks.c0&&!r.rocks.dlg&&r.rocks.hit1&&r.rocks.mHit!==false&&r.rocks.follow&&r.rocks.done,'ловушки: камнепад — 4 волны 3×3 на 6-м, первая по ловушке, бьёт и врага, следующая — по новой клетке героя',JSON.stringify(r.rocks));
+  ok(r.notice.stay&&r.notice.found&&r.notice.gold&&r.notice.mat&&r.notice.hp&&!r.notice.dlg&&!r.notice.held&&r.notice.spring,'ловушки: заметил — остановился, золото и окалина, без окна; наступил на замеченную — сработала',JSON.stringify(r.notice));
+  ok(r.path&&r.path.hidden&&r.path.found,'ловушки: путь тапом идёт сквозь скрытую (не выдаёт её) и обходит замеченную',JSON.stringify(r.path));
+  ok(r.gen.bad===0&&r.gen.cnt>40,'ловушки: капкан не лежит рядом с камнепадом',JSON.stringify(r.gen));
+  await done(p,'ловушки в реальном времени')}
+
   // 30av. Колчан: в вылазку не больше 80 стрел, лишние ждут дома; подобранные — до предела; на экране «N/80»
   {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const A=__ash,out={};const S=A.S(),h=S.hero,o=S.home,[W,H]=A.WH();const zz=t=>new Promise(f=>setTimeout(f,t));
       o.arrows=150;h.weapon=A.makeItem('w',2,0);h.weapon.v=3;h.weapon.two=1;h.shield=null;startRaid();['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);
@@ -1464,36 +1508,35 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     ok(r.chasing,'бой на карте: враг после удара вступает в бой');
     ok(r.home,'бой на карте: гибель на карте заканчивает вылазку');await done(p,'бой на карте тап')}
 
-  // 32. Ловушка не видна заранее: проходя рядом, её не замечаешь; наступил — с шансом успел остановиться (окно), иначе она срабатывает
+  // 32. Ловушка не видна заранее: проходя рядом, её не замечаешь; наступил — с шансом заметил и остановился (без окна), иначе она срабатывает
   {const p=await fresh();const r=await p.evaluate(()=>{const S=__ash.S();startRaid();S.dun='crypt';enterFloor(1);['load','dlg'].forEach(i=>document.getElementById(i).hidden=true);const [W]=__ash.WH();
       for(let i=0;i<S.obj.length;i++){const o=S.obj[i];if(o&&o.k==='mon')S.obj[i]=null}S.chasers=[];
       const P=S.py*W+S.px,q=[P+1,P-1,P+W,P-W].find(q=>!S.t[q]&&!S.obj[q]);S.obj[q]={k:'trap',kind:'spikes'};const rnd=Math.random;Math.random=()=>0;spot();const nearHidden=!S.obj[q].found;
       go(q%W,(q/W)|0);Math.random=rnd;const px=S.py*W+S.px;
-      return {nearHidden,found:S.obj[q]&&S.obj[q].found===1,stayed:px===P,text:/успел остановиться/.test(document.getElementById('dlg').textContent)}});
-    ok(r.nearHidden&&r.found&&r.stayed&&r.text,'ловушка: рядом не видна; наступил и успел — остановился, окно',JSON.stringify(r));
+      return {nearHidden,found:S.obj[q]&&S.obj[q].found===1,stayed:px===P,text:/заметил ловушку/.test(document.getElementById('msg').textContent),noDlg:document.getElementById('dlg').hidden}});
+    ok(r.nearHidden&&r.found&&r.stayed&&r.text&&r.noDlg,'ловушка: рядом не видна; наступил и заметил — остановился, без окна',JSON.stringify(r));
     const r2=await p.evaluate(()=>{const S=__ash.S(),[W]=__ash.WH();document.getElementById('dlg').hidden=true;const P=S.py*W+S.px,q=[P+1,P-1,P+W,P-W].find(q=>!S.t[q]&&!S.obj[q]);S.obj[q]={k:'trap',kind:'darts'};
       const rnd=Math.random;Math.random=()=>.99;go(q%W,(q/W)|0);Math.random=rnd;return {sprung:!S.obj[q]}});
     ok(r2.sprung,'ловушка: не успел заметить — она срабатывает');await done(p,'найденная ловушка')}
 
-  // 32a. Наступил на спрятанную ловушку, успел, «Обойти» — она видна на полу (сквозной путь, как у игрока)
+  // 32a. Наступил на спрятанную ловушку и заметил — она видна на полу (сквозной путь, как у игрока)
   {const p=await fresh({mf:1});const q=await p.evaluate(()=>{const S=__ash.S();startRaid();S.dun='crypt';enterFloor(1);['load','dlg'].forEach(i=>document.getElementById(i).hidden=true);const [W,H]=__ash.WH();
       for(let i=0;i<W*H;i++){S.t[i]=(i%W===0||i%W===W-1||i<W||i>=W*(H-1))?1:0;S.seen[i]=0;S.obj[i]=null}S.chasers=[];S.ex=S.ey=-9;S.px=4;S.py=5;S.hx=4.5;S.hy=5.5;reveal(4,5);
       const q=5*W+5;S.obj[q]={k:'trap',kind:'rocks'};Math.random=()=>0;return q});
     await p.keyboard.down('ArrowRight');await p.waitForTimeout(700);await p.keyboard.up('ArrowRight');await p.waitForTimeout(200);
-    const st=await p.evaluate(q=>{const t=document.getElementById('dlg').textContent,b=[...document.querySelectorAll('#dK button')].find(b=>/Обойти/.test(b.textContent));if(b)b.click();return {dlg:/Ловушка/.test(t),seen:__ash.S().seen[q]}},q);
+    const st=await p.evaluate(q=>({dlg:!document.getElementById('dlg').hidden,msg:/заметил ловушку/.test(document.getElementById('msg').textContent),seen:__ash.S().seen[q]}),q);
     let red=0;for(let t=0;t<3;t++){await p.waitForTimeout(t?280:400);red=Math.max(red,await p.evaluate(q=>{const [W]=__ash.WH(),{CS,camX,camY}=__ash.cam(),cv=document.getElementById('cv'),c=cv.getContext('2d'),k=cv.width/cv.clientWidth,X=(q%W)*CS-camX,Y=((q/W)|0)*CS-camY;
       const d=c.getImageData(Math.round(X*k),Math.round(Y*k),Math.round(CS*k),Math.round(CS*k)).data;let n=0;for(let i=0;i<d.length;i+=4)if(d[i]>150&&d[i+1]<90&&d[i+2]<80)n++;return n},q))}
-    ok(st.dlg&&red>20,'ловушка: наступил, успел, «Обойти» — ловушка видна на полу',`окно ${st.dlg}, клетка seen=${st.seen}, красных точек ${red}`);await done(p,'ловушка после «Обойти»')}
+    ok(!st.dlg&&st.msg&&red>20,'ловушка: наступил и заметил — без окна, ловушка видна на полу',`окно ${st.dlg}, сообщение ${st.msg}, клетка seen=${st.seen}, красных точек ${red}`);await done(p,'ловушка после «Обойти»')}
 
-  // 32b. Найденная ловушка видна на карте, даже если её клетка в полутени (герой на неё не наступал) — и после «Обойти»
+  // 32b. Найденная ловушка видна на карте, даже если её клетка в полутени (герой на неё не наступал)
   {const p=await fresh();const q=await p.evaluate(()=>{const S=__ash.S();startRaid();S.dun='swamp';enterFloor(1);['load','dlg'].forEach(i=>document.getElementById(i).hidden=true);const [W]=__ash.WH();
       for(let i=0;i<S.obj.length;i++){const o=S.obj[i];if(o&&o.k==='mon')S.obj[i]=null}S.chasers=[];
-      const P=S.py*W+S.px,q=[P+1,P-1,P+W,P-W].find(q=>!S.t[q]&&!S.obj[q]);S.obj[q]={k:'trap',kind:'spikes',found:1};S.seen[q]=1;trapMenu(q);
-      const b=[...document.querySelectorAll('#dK button')].find(b=>/Обойти/.test(b.textContent));b.click();return q});
+      const P=S.py*W+S.px,q=[P+1,P-1,P+W,P-W].find(q=>!S.t[q]&&!S.obj[q]);S.obj[q]={k:'trap',kind:'spikes',found:1};S.seen[q]=1;return q});
     let red=0;for(let t=0;t<3;t++){await p.waitForTimeout(t?280:400);
     red=Math.max(red,await p.evaluate(q=>{const S=__ash.S(),[W]=__ash.WH(),{CS,camX,camY}=__ash.cam(),cv=document.getElementById('cv'),c=cv.getContext('2d'),k=cv.width/cv.clientWidth,X=(q%W)*CS-camX,Y=((q/W)|0)*CS-camY;
       const d=c.getImageData(Math.round(X*k),Math.round(Y*k),Math.round(CS*k),Math.round(CS*k)).data;let n=0;for(let i=0;i<d.length;i+=4)if(d[i]>150&&d[i+1]<90&&d[i+2]<80)n++;return n},q))}
-    ok(red>20,'ловушка: найденная видна на карте и в полутени, и после «Обойти»',`красных точек ${red}`);await done(p,'ловушка в полутени')}
+    ok(red>20,'ловушка: найденная видна на карте и в полутени',`красных точек ${red}`);await done(p,'ловушка в полутени')}
 
   // 33. Экономика: золота мало на 1–2 этажах, кучек меньше, но они весомее; рост с глубиной плавный; торговец по рекорду, синих мало, дорого
   {const p=await fresh();const r=await p.evaluate(()=>{const S=__ash.S(),o=S.home;startRaid();S.dun='crypt';const fl={};

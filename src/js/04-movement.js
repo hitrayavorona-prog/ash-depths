@@ -89,13 +89,12 @@ function go(tx,ty){
   walking=[y*W+x];step();
 }
 function step(){
-  if(!walking||!walking.length||busy()){walking=null;return}
+  if(!walking||!walking.length||busy()||trHeld(performance.now())){walking=null;return} // капкан/оглушение — ни шагу
   const n=walking.shift(),x=n%W,y=(n/W)|0,o=S.obj[n];
   if(!arStep(n)){walking=null;return} // стена пепла: выход из арены Стража — только через выбор
-  if(o&&o.k==='trap'&&o.found){walking=null;return trapMenu(n)}
-  // ловушка не видна заранее: проявляется, когда на неё наступаешь. С шансом (от ловкости) герой успевает остановиться — тогда выбор;
-  // после «Обойти» она остаётся видна на полу. Не успел — срабатывает (ниже, при входе на клетку).
-  if(o&&o.k==='trap'&&!o.chk){o.chk=1;if(Math.random()<trapNotice()){o.found=1;S.seen[n]=Math.max(S.seen[n]||0,1);FX.push({k:'alert',n,t0:performance.now()});walking=null;return trapMenu(n,true)}}
+  // ловушка не видна заранее: проявляется, когда на неё наступаешь. С шансом (от Ловкости) герой успевает остановиться — она остаётся видна,
+  // а с механизма он снимает золото и материалы. Не успел — срабатывает прямо на карте (take → trapSpring). Замеченную можно обойти; наступишь — сработает.
+  if(o&&o.k==='trap'&&!o.found&&!o.chk){o.chk=1;if(Math.random()<trapNotice()){o.found=1;S.seen[n]=Math.max(S.seen[n]||0,1);FX.push({k:'alert',n,t0:performance.now()});walking=null;stopMove();trapReward(o.kind);return}}
   if(o&&o.k==='chest'&&o.mimic){walking=null;const m=mkMon(MON.find(x=>x.id==='mimic'),S.floor);m.spotted=1;m.coward=false;S.obj[n]={k:'mon',m};S.seen[n]=2;
     const t0=performance.now();FX.push({k:'lunge',n,id:'mimic',t0},{k:'flash',t0:t0+150});lock=1;try{navigator.vibrate&&navigator.vibrate(90)}catch(e){}say(Lx('Сундук распахивает пасть — это мимик!'));setTimeout(()=>{lock=0;if(MF())mfAggro(n);else ambush([n],Lx('бросается на тебя!'))},550);save();return}
   if(o&&o.k==='mon'){walking=null;const fresh=S.seen[n]<2;S.seen[n]=2;if(fresh)say(Lt`Из тумана выходит враг «${o.m.name}»!`);heroAttack(n);return}
@@ -121,7 +120,7 @@ function take(n,o){
   else if(o.k==='gold'){const v=gm(o.v);b.gold+=v;say(Lt`Горсть монет: +${v} золота в рюкзак.`);fl({t:'gold',v})}
   else if(o.k==='food'){b.food++;say(Lx('Найден паёк. Съешь его на привале у лестницы вниз — или донеси до убежища.'));fl({t:'food'})}
   else if(o.k==='oil'){S.torch=Math.min(100,S.torch+25);say(Lx('Фляга масла: факел +25.'));fl({t:'oil'})}
-  else if(o.k==='trap'){setTimeout(()=>springTrap(o.kind),0)}
+  else if(o.k==='trap')trapSpring(n,o.kind);
   else if(o.k==='chest'){
     const r=Math.random(),L=[];
     if(r<.08){say(Lx('Сундук пуст. Кто-то побывал здесь раньше.'));chestFx(n,'chest',0);return}
@@ -260,26 +259,15 @@ function pickTry(){
   pickZone();pickUi(drop?Lx('Мимо — штифт сорвался вниз.'):Lx('Мимо. Отмычка уцелела.'),{fall:drop?P.set:-1});pickFx(Lx('Мимо'),'n');save();
 }
 $('#ptry').onclick=pickTry;
-$('#qgo').onclick=qteTry;$('#qbox').addEventListener('pointerdown',e=>{e.preventDefault();qteTry()});
 $('#pins').addEventListener('pointerdown',e=>{e.preventDefault();pickTry()});
 $('#pquit').onclick=()=>{pickClose();save();hud();say(Lx('Ты отступил от замка. Сундук остался на месте.'))};
-const TRAPS={spikes:{n:Lx('Шипы'),dmg:.18,t:1050,txt:Lx('Из пола выстреливают шипы!')},darts:{n:Lx('Дротики'),dmg:.12,t:850,txt:Lx('Из стены летят дротики!')},rocks:{n:Lx('Обвал'),dmg:.15,t:1150,txt:Lx('С потолка сыплются камни!'),noise:1}};
+const TRAPS={spikes:{n:Lx('Капкан'),dmg:.12,txt:Lx('Лязг — капкан захлопнулся на ноге!')},darts:{n:Lx('Дротики'),dmg:.10,txt:Lx('Из стены летят дротики!')},rocks:{n:Lx('Камнепад'),dmg:.12,txt:Lx('Потолок трещит — сейчас посыплются камни!')}}; // 'spikes' — капкан (старое имя в сохранениях); как срабатывают — 17g-traps.js
 const BLESS={might:[Lx('Ярость'),Lx('+20% к урону до конца вылазки')],ward:[Lx('Защита'),Lx('−20% урона по тебе до конца вылазки')],weak:[Lx('Слабость'),Lx('−20% к урону до конца вылазки')]};
 function noise(r){const d=bfs(S.t,S.py*W+S.px);let c=0;for(let i=0;i<W*H;i++){const o=S.obj[i];if(!o||o.k!=='mon'||o.m.boss||o.m.dummy||d[i]<1||d[i]>r||isChasing(i))continue;
   if(o.m.coward===undefined)o.m.coward=Math.random()<info(o.m).coward;if(o.m.coward)continue;o.m.spotted=1;CH().push({n:i,t:0});FX.push({k:'alert',n:i,t0:performance.now()});c++}return c}
-const TRAPMG={spikes:{g:Lx('Заклинить плиту'),d:Lx('Под плитой — пружины шипов. Запомни, в каком порядке они щёлкнут, и прижми их в том же порядке.'),r:Lx('детали механизма и окалина')},
-  darts:{g:Lx('Перерезать нити'),d:Lx('Дротики спускаются натянутыми нитями. Режь серые нити, когда лезвие над ними, пока не вышло время. Красную — сигнальную — не трогай. Чем глубже, тем живее нити.'),r:Lx('детали механизма и золото с наконечников')},
-  rocks:{g:Lx('Подпереть свод'),d:Lx('Свод держится на честном слове. Удерживай подпорку ровно: жми на левую или правую половину, чтобы выправить крен.'),r:Lx('детали механизма, окалина, иногда лунная сталь')}};
-const trapDiff=()=>Math.max(0,Math.min(1.2,(S.floor-1)/8-(stA('agi')-5)*.03));
-const diffTxt=d=>d<.35?Lx('лёгкая'):d<.75?Lx('средняя'):Lx('трудная');
 const trapNotice=()=>Math.min(.9,.45+stA('agi')*.03);
-function trapMenu(n,fresh){
-  const o=S.obj[n],T=TRAPS[o.kind],M=TRAPMG[o.kind],d=trapDiff();S.hx=S.px+.5;S.hy=S.py+.5;stopMove();
-  dialog(Lt`Ловушка: ${T.n.toLowerCase()}`,'<canvas id="trc" width="192" height="192" style="width:72px;height:72px;display:block;margin:0 auto 6px;border:2px solid #ff4a3d;border-radius:8px;background:#1a1416"></canvas>'+(fresh?Lx('<p>Под ногой щёлкнула плита — ты успел остановиться! Ловушка прямо перед тобой.</p>'):'')+Lt`<p>Перед тобой ловушка — на клетке, куда ты шагнул. Обойди её или обезвредь.</p><dl class="sheet"><dt>Как</dt><dd>${M.g.toLowerCase()}</dd><dt>Сложность</dt><dd>${diffTxt(d)}</dd><dt>Награда</dt><dd>${M.r}</dd><dt>Неудача</dt><dd>ловушка сработает</dd></dl>`,
-    [[Lx('Обезвредить'),()=>miniGame(o.kind,d,ok=>{if(S.obj[n]!==o)return;S.obj[n]=null;if(ok)trapReward(o.kind);else{say(Lx('Механизм щёлкает в руках…'));springTrap(o.kind)}})],[Lx('Обойти'),()=>say(Lx('Ты решил не рисковать. Ловушка отмечена на полу — обходи её стороной.'))]]);
-  $('#dlg').classList.add('low');const tc=$('#trc');if(tc)tc.getContext('2d').drawImage(sprite('trap',ov(o),96),0,0,192,192);
-}
+// заметил ловушку (Ловкость) — остановился и снял с механизма золото и материалы (раньше — за обезвреживание; мини-игр больше нет)
 function trapReward(kind){const b=S.bag,f=S.floor;if(!b.mat)b.mat={};const add=(k,n)=>{b.mat[k]=(b.mat[k]||0)+n;floatTxt(`+${n} ${MATN[k][0].toLowerCase()}`,MATN[k][1])};
   const v=gm(R(6,12)*GF(f)*(kind==='darts'?1.6:1));b.gold+=v;floatTxt(Lt`+${v} золота`,'#ffd36a');
   if(kind==='spikes')add('scale',R(1,2));if(kind==='rocks'){add('scale',1);if(Math.random()<.25)add('moon',1)}
-  say(kind==='darts'?Lt`Ловушка обезврежена! В рюкзак: ${v} золота.`:Lt`Ловушка обезврежена! В рюкзак: ${v} золота и материалы. Материалы останутся твоими, если донесёшь их до выхода.`);hud();save()}
+  const nm=TRAPS[kind].n;say(kind==='darts'?Lt`Ты заметил ловушку «${nm}» и вовремя остановился. С механизма: ${v} золота. Обойди её — наступишь, сработает.`:Lt`Ты заметил ловушку «${nm}» и вовремя остановился. С механизма: ${v} золота и материалы (твои, если донесёшь до выхода). Обойди её — наступишь, сработает.`);hud();save()}

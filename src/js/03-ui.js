@@ -64,5 +64,5 @@ function dialog(title,body,btns){
   const xi=btns.findIndex(b=>b[0]===Lx('Закрыть')||b[0]===Lx('Назад'));$('#dX').hidden=xi<0;$('#dX').setAttribute('aria-label',xi<0?'':btns[xi][0]);$('#dX').onclick=()=>{if(xi<0)return;$('#dlg').hidden=true;btns[xi][1]&&btns[xi][1]()};
   $('#dlg').hidden=false;decor($('#dB'));$('#dK button').focus({preventScroll:true});$('#dlg .card').scrollTop=0;
 }
-const busy=()=>lock||!inRaid()||!$('#fight').hidden||!$('#dlg').hidden||!$('#pick').hidden||!$('#qte').hidden||!$('#mg').hidden||!$('#title').hidden||!$('#load').hidden;
+const busy=()=>lock||!inRaid()||!$('#fight').hidden||!$('#dlg').hidden||!$('#pick').hidden||!$('#title').hidden||!$('#load').hidden;
 

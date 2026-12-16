@@ -193,8 +193,12 @@ const BOT=([RAIDS,POL,WPN])=>{const GATES=!/nog/.test(POL);const TL=process_env_
      if(s.torch<TL&&!(s.obj[best].k==='loot'&&bd<=2)&&!['oil','brazier'].includes(s.obj[best].k))return'ok';
      const o=s.obj[best];walk(best);
      if(o.k==='mon'){if(!fightAt(best))return'dead';continue}
-     if(o.k==='trap'){o.found=1;if(Math.random()<trapNotice()){st.trapAv++;continue}if(Math.random()<.5){st.trapDodge++;s.obj[best]=null;continue}
-       const T0=TRAPS[o.kind];const dd=Math.max(1,Math.round(A.maxHp()*T0.dmg*(1-red(A.armorPts())*.5)));h.hp=Math.max(1,h.hp-dd);st.trapHit++;s.obj[best]=null;continue}
+     // ловушки в реальном времени (17g-traps): заметил — остановился и снял с механизма золото/материалы; не заметил — капкан и дротики бьют всегда
+     // (дротики: второй залп — 30%), камнепад: первая волна попадает в половине случаев, следующие (3–4 всего) — в четверти
+     if(o.k==='trap'){o.found=1;if(Math.random()<trapNotice()){st.trapAv++;trapReward(o.kind);continue}
+       s.obj[best]=null;const T0=TRAPS[o.kind],dk=k=>Math.max(1,Math.round(A.maxHp()*k*(1-red(A.armorPts())*.5)));let dd=0;
+       if(o.kind==='rocks'){const N=s.floor>5?4:3;for(let w=0;w<N;w++)if(Math.random()<(w?.25:.5))dd+=dk(T0.dmg)}else{dd=dk(T0.dmg);if(o.kind==='darts'&&Math.random()<.3)dd+=dk(.06)}
+       st.trapD=(st.trapD||0)+dd/A.maxHp();h.hp=Math.max(1,h.hp-dd);if(dd)st.trapHit++;else st.trapDodge++;continue}
      if(o.k==='lchest'){if(s.picks>0&&Math.random()<.8){if(Math.random()<.4){s.picks--;st.pickUsed++}lockLoot(best,o.tier,false)}
        else{const r=forceRoll(o.tier);st.frc=(st.frc||0)+1;if(r.out!=='fail'){if(r.out==='open')st.frcOk=(st.frcOk||0)+1;lockLoot(best,o.tier,r.out==='broke')}else s.obj[best]=null}continue}
      if(o.k==='loot'){s.obj[best]=null;if(o.L.t==='gear')takeGear(o.L.it);else grantLoot(o.L);continue}
