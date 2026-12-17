@@ -108,23 +108,19 @@ function warCard(b){const o=S.home,Bb=BIOMES[b],bd=bdOf(b),gd=warGd(b),L=warStar
   const chip=s=>s.lk?`<span class="wch lk"><b>${I('lock')}${s.f}</b><small>${s.lk}</small></span>`
     :`<button class="wch${s===sel?' on':''}${s.c>1&&o.food<s.c?' no':''}" data-fs="${b}:${s.f}"><b>${s.f}</b><small>${s.rec?Lx('рекорд − 1'):`${I('food')}${s.c}`}</small></button>`;
   return `<div class="wfc" style="--fc:${Bb.acc}"><div class="wft"><canvas class="wfa" data-fa="${b}"></canvas><div class="wfm"><h3>${Bb.name}</h3>`
-    +`<p>${I('crown')}${bd?Lt`Рекорд: ${bd}-й рубеж`:Lx('Рекорд: ещё не был')}</p>`
+    +`<p>${I('crown')}${bd?Lt`Рекорд: ${bd}-й`:Lx('Рекорд: ещё не был')}<span class="wpe">${Lt`Пелена до ${Math.max(PELENA_SAFE,bd)}-го`}</span></p>`
     +`<p><img class="wsil" src="${warSil(gd.met)}" alt="">${Lt`Страж ${gd.G}-го:`} <b>${gd.met?Lx('Страж глубин'):'???'}</b></p>`
     +(dz?`<p>${I('skull')}${Lx('Опасность:')} <b style="color:${dz.lv[1]}">${dz.q0>=TRIV?Lx('ничтожно'):dz.q>=3?Lx('легко'):dz.q>=DQ_HARD?Lx('по силам'):dz.q>=DQ_DEAD?Lx('опасно'):Lx('смертельно')}</b></p>`:'')+`</div></div>`
     +`<div class="wfs"><span class="wsl">${Lx('Старт')}</span><div class="wchs">${L.map(chip).join('')}</div>`
-    +`<button class="main wgo" data-fr="${b}:${sel.f}"${sel.c>1&&o.food<sel.c?' disabled':''}>${I('swords')}${Lx('В бой')}<small>${I('food')}${sel.c}</small></button></div></div>`}
-// Пелена на плашке: силуэт в капюшоне, фиолетовое свечение
-function warVeil(cv){const g=cv.getContext('2d'),F=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};
-  for(let r=9;r>0;r--){g.fillStyle=`rgba(150,90,230,${(.05+.02*(9-r)).toFixed(3)})`;g.fillRect(9-r,11-r,r*2,r*2)}
-  F(6,3,6,3,'#cfd4e0');F(5,5,8,4,'#b8bed0');F(7,6,4,3,'#1a1626');F(4,9,10,8,'#a8aec4');F(5,9,1,8,'#d8dcea');F(8,10,2,7,'#8a90a8');F(3,16,12,2,'#8a90a8')}
+    +`<button class="main wgo" data-fr="${b}:${sel.f}"${sel.c>1&&o.food<sel.c?' disabled':''}>${I('swords')}${Lx('В бой')}<small>${sel.c===1&&o.food<1&&hngK()>0?Lx('голодным'):I('food')+sel.c}</small></button></div></div>`}
 function warBody(){return warT==='o'?boardHtml():ORDER.map(warCard).join('')}
 function warFoot(){const o=S.home,zero=o.food<1;
-  return (warT==='f'?`<div class="wpl"><canvas width="18" height="18" class="wvl"></canvas><p>${Lx('Пелена бережёт до твоего рекорда на фронте (не меньше 5-го): поражение там не отнимает надетое.')}</p></div>`:'')
+  return ''
     +`<button class="wfd${zero?' zero':''}" data-wq="1">${I('food')}<b>${Lt`Пайков: ${o.food}`}</b><span>${Lx('купить у интенданта')} →</span></button>`}
 // перерисовать список и низ (вкладки, выбор старта) — без перезапуска сцены в шапке
 function warFill(keep){const L=$('#dB .wrl');if(!L)return;const st=keep?L.scrollTop:0;L.innerHTML=warBody();$('#dB .wrf').innerHTML=warFoot();L.scrollTop=st;
   const nd=(S.home.orders||[]).filter(q=>q.done).length;$('#dB .wrtab').innerHTML=`<button data-wt="f"${warT==='f'?' class="on"':''}>${I('swords')}${Lx('Фронты')}</button><button data-wt="o"${warT==='o'?' class="on"':''}>${I('scroll')}${Lx('Заказы')}${nd?`<i class="bdg">${nd}</i>`:''}</button>`;
-  L.querySelectorAll('canvas[data-fa]').forEach(cv=>frontArt(cv,cv.dataset.fa));const v=$('#dB .wvl');if(v)warVeil(v)}
+  L.querySelectorAll('canvas[data-fa]').forEach(cv=>frontArt(cv,cv.dataset.fa))}
 function warMenu(tabO){const o=S.home;stopMove();ordTick();if(tabO)warT=tabO;
   dialog(Lx('Распорядитель войны'),`<div class="wr"><div class="wrh"><div class="wrn"><canvas class="lul" width="16" height="28"></canvas><h2>${Lx('Распорядитель войны')}</h2><canvas class="lul r" width="16" height="28"></canvas></div>`
     +`<div class="wrs"><canvas id="wrSc"></canvas><p class="wrb">${warLine()}</p></div></div><div class="wrtab"></div><div class="wrl"></div><div class="wrf"></div></div>`,[[Lx('Закрыть')]]);

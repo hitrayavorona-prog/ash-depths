@@ -633,18 +633,18 @@ body.rd2 header,body.rd2 .hud,body.rd2 #raidBar{display:none}
 .wrtab .bdg{position:absolute;top:-7px;right:-5px;min-width:20px;height:20px;line-height:20px;border-radius:10px;background:var(--red);color:#fff;font:700 12px 'Alegreya Sans',sans-serif;font-style:normal;text-align:center}
 .wrl{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:7px}
 .wrl .board{margin:0}
-.wfc{border:2px solid var(--fc);background:linear-gradient(90deg,color-mix(in srgb,var(--fc) 14%,#120e10),#120e10 60%);box-shadow:inset 0 0 12px color-mix(in srgb,var(--fc) 22%,transparent);padding:6px;flex:none}
+.wfc{padding:5px 6px!important;border:2px solid var(--fc);background:linear-gradient(90deg,color-mix(in srgb,var(--fc) 14%,#120e10),#120e10 60%);box-shadow:inset 0 0 12px color-mix(in srgb,var(--fc) 22%,transparent);padding:6px;flex:none}
 .wft{display:flex;gap:8px;align-items:flex-start}
-.wfa{width:84px;height:63px;flex:none;image-rendering:pixelated;border:1px solid color-mix(in srgb,var(--fc) 55%,#000)}
-.wfm{flex:1;min-width:0}.wfm h3{margin:0 0 2px;font:700 16px Cinzel,'Noto Serif Thai',Georgia,serif;color:var(--fc);text-shadow:0 1px 0 #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.wfm p{margin:0;display:flex;align-items:center;gap:4px;font:500 13.5px/1.35 'Alegreya Sans','Noto Sans Thai',sans-serif;color:#d8ccb4}.wfm p b{color:#f3e6c8}
+.wfa{width:64px;height:48px;flex:none;image-rendering:pixelated;border:1px solid color-mix(in srgb,var(--fc) 55%,#000)}
+.wfm{flex:1;min-width:0}.wfm h3{margin:0 0 1px;font:700 15px Cinzel,'Noto Serif Thai',Georgia,serif;color:var(--fc);text-shadow:0 1px 0 #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wfm p{margin:0;display:flex;align-items:center;gap:4px;font:500 13px/1.28 'Alegreya Sans','Noto Sans Thai',sans-serif;color:#d8ccb4}.wfm p b{color:#f3e6c8}
 .wfm .i{width:14px;height:14px;flex:none;color:#e3b14c}.wsil{width:15px;height:12px;flex:none;image-rendering:pixelated}
-.wfs{display:flex;align-items:center;gap:6px;margin-top:6px}.wsl{font:600 11px 'Alegreya Sans',sans-serif;color:#a8987c;text-transform:uppercase;letter-spacing:.04em}
+.wfs{display:flex;align-items:center;gap:5px;margin-top:4px}.wpe{margin-left:auto;padding-left:6px;color:#c8b4ec;font-size:12.5px;white-space:nowrap}.wsl{font:600 11px 'Alegreya Sans',sans-serif;color:#a8987c;text-transform:uppercase;letter-spacing:.04em}
 .wchs{flex:1;min-width:0;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}.wchs::-webkit-scrollbar{display:none}
 .wch{flex:none;min-width:44px;min-height:44px;padding:2px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#1c1612;border:2px solid #4a3a26;border-radius:2px;color:#f1e6cf}
 .wch b{display:flex;align-items:center;gap:2px;font:700 16px/1 Cinzel,Georgia,serif}.wch small{display:flex;align-items:center;gap:1px;font:600 10.5px/1.1 'Alegreya Sans',sans-serif;color:#c8b894;white-space:nowrap}.wch .i{width:11px;height:11px}
 .wch.on{border-color:#ffd25a;background:#3a2a10;box-shadow:0 0 0 1px #000,0 0 8px #ffd25a66}
-.wch.no small{color:#ff7a6a}.wch.lk{opacity:.6;border-style:dashed}.wch.lk b .i{width:12px;height:12px}
+.wch.no small{color:#ff7a6a}.wch.lk{border-style:dashed;border-color:#6a5a40;background:#141010}.wch.lk b{color:#bfae8c}.wch.lk small{color:#f0dcae;font-size:11.5px;font-weight:700}.wch.lk b .i{width:12px;height:12px}
 .wgo{flex:none;min-height:44px;padding:2px 10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;font:700 15px/1.1 Cinzel,'Noto Serif Thai',Georgia,serif}
 .wgo>.i{display:none}.wgo small{display:flex;align-items:center;gap:2px;font:600 12px 'Alegreya Sans',sans-serif;opacity:.9}.wgo small .i{width:12px;height:12px}
 .wrf{display:flex;flex-direction:column;gap:5px}
