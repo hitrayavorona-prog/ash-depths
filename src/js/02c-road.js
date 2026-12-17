@@ -29,9 +29,9 @@ function roadStop(o){stopMove();if(o.k==='camp')return setTimeout(roadHome,0); /
 // экраны лагеря открываются те же самые (один путь кода); «← Дорога» возвращает на тропу
 function roadTab(t){tab=t;$('#home').hidden=false;$('#view').hidden=true;$('#raidBar').hidden=true;renderHome();hud();$('#home').scrollTop=$('#camp').offsetHeight}
 function roadBack(){tab='hub';$('#home').hidden=true;showRaid();hud();snap=true}
-function quarterMenu(){const o=S.home,p=foodP(),loan=!o.food&&o.gold<p;
+function quarterMenu(back){const o=S.home,p=foodP(),loan=!o.food&&o.gold<p;
   dialog(Lx('Интендант'),`<p class="qtr">${I('food')}<b>${o.food}</b><span>${I('coin')}<b>${o.gold}</b></span></p>`+(o.debt?`<p class="debt">${Lt`Должник Ордена: ${o.debt} золота.`}</p>`:''),
-    [[Lt`Паёк · ${p} зол.`,()=>{if(o.gold<p)return;o.gold-=p;o.food++;save();hud();quarterMenu()},o.gold<p],...(loan?[[Lt`Паёк в долг · ${loanQ()} зол.`,()=>{orderLoan();save();hud();quarterMenu()}]]:[]),[Lx('Закрыть')]])}
+    [[Lt`Паёк · ${p} зол.`,()=>{if(o.gold<p)return;o.gold-=p;o.food++;save();hud();quarterMenu(back)},o.gold<p],...(loan?[[Lt`Паёк в долг · ${loanQ()} зол.`,()=>{orderLoan();save();hud();quarterMenu(back)}]]:[]),back?[Lx('Назад'),back]:[Lx('Закрыть')]])}
 // Ветеран Ордена (пункт 4 блока экономики, решение владельца 2026-12-17): сток золота для рубежей 21–50, где копится излишек.
 // Продаёт только окалину и лунную сталь (заточка до +4); пепел душ, руду и тлеющее сердце — никогда (+5/+6 — награда глубины).
 // Живая цена: каждая покупка материала — ×1,15 к его цене; каждая вылазка — ступень вниз; подвиг (новый рубеж в любом подземелье
@@ -48,25 +48,15 @@ function vetMenu(){const o=S.home,v=vetCool(),m=mats(),deed=v.deed;v.deed=0;
   dialog(Lx('Ветеран Ордена'),`<p class="qtr"><span>${I('coin')}<b>${o.gold}</b></span></p><p class="vq">${deed?Lx('«Слыхал о тебе. Для своих — по прежней цене.»'):Lx('«Сталь — тем, кто воюет. Скупать станешь — подорожает.»')}</p>`+row('scale')+row('moon')
     +`<p class="hint">${Lx('Для заточки у кузнеца, до +4. Каждая покупка дороже; цена остывает после вылазки, а за новый рекорд или аванпост — сразу прежняя.')}</p>`,[[Lx('Закрыть')]]);
   matIcons($('#dB'));$('#dB').onclick=e=>{const b=e.target.closest('[data-vb]');if(!b||b.disabled)return;const q=b.dataset.vb,p=vetP(q,v[q]);if(o.gold<p)return;o.gold-=p;m[q]=(m[q]||0)+1;v[q]++;save();hud();vetMenu()}}
-// Распорядитель войны: все входы в подземелья (фронты). Карточка фронта: картинка, граница Пелены, кнопки рубежей
-function warMenu(){const o=S.home;stopMove();ordTick();const nd=(o.orders||[]).filter(q=>q.done).length;
-  const btn=(b,f,c,lab)=>`<button data-fr="${b}:${f}"${c>1&&o.food<c?' disabled':''}>${lab} <span class="fc">${I('food')}${c}</span></button>`;
-  const card=b=>{const Bb=BIOMES[b],pf=pfOf(b),lf=lastOf(b),dz=lf?floorDanger(lf):null;
-    return `<div class="front"><canvas width="96" height="96" data-den="${ORDER.indexOf(b)}"></canvas><div class="frm"><b style="color:${Bb.acc}">${Bb.name}</b><small>${Lt`Пелена: до ${Math.max(PELENA_SAFE,bdOf(b))}-го`}</small><div class="frb">`
-      +`<span class="frl">${Lx('рубеж')}</span>`+btn(b,1,1,'1')+(pf?btn(b,pf,1,String(pf)):'')+gatesOf(b).map(f=>btn(b,f,1+gateCost(f),String(f))).join('')+(lf?btn(b,lf,1+gateCost(lf),String(lf)+(dz&&dz.q<DQ_HARD?`<i class="fdg" style="color:${dz.lv[1]}">${dz.q<DQ_DEAD?I('skull'):'!'}</i>`:'')):'')+`</div>`
-      +(lf?`<small class="frn">${Lt`${lf} — рубеж перед рекордом`}${dz&&dz.q<DQ_HARD?` · <b style="color:${dz.lv[1]}">${dz.q<DQ_DEAD?Lx('смертельно для тебя'):Lx('опасно для тебя')}</b>`:''}</small>`:'')+`</div></div>`};
-  dialog(Lx('Распорядитель войны'),`<div class="frh"><span>${I('food')}<b>${o.food}</b></span><button data-ord="1">${Lx('Заказы')}${nd?`<i class="bdg">${nd}</i>`:''}</button></div>`+ORDER.map(card).join(''),[[Lx('Закрыть')]]);
-  $('#dB').querySelectorAll('canvas[data-den]').forEach(cv=>{const c=cv.getContext('2d');c.imageSmoothingEnabled=false;c.scale(cv.width/100,cv.height/100);ART.den(c,+cv.dataset.den)});
-  $('#dB').onclick=e=>{const t=e.target.closest('button');if(!t||t.disabled)return;if(t.dataset.ord)return ordersDlg();const[b,f]=t.dataset.fr.split(':');$('#dlg').hidden=true;descend(b,+f)}}
-function ordersDlg(){dialog(Lx('Заказы'),boardHtml(),[[Lx('Назад'),warMenu]]);$('#dB').onclick=e=>{const t=e.target.closest('[data-oclaim]');if(t)ordClaim(+t.dataset.oclaim)}}
+// Распорядитель войны — свой экран: 02d-war.js
 // спуск на фронт: сборы и паёк — здесь. Цена та же, что была: паёк за выход, у Врат — ещё их цена (gateCost). force — без вопросов (админка)
 function descend(b,f,force){const o=S.home,gate=f>PF_MAX;
   if(o.stash.length>stashCap()&&!force)return dialog(Lx('Склад переполнен'),Lt`<p>На складе ${o.stash.length} ${plural(o.stash.length,Lx('вещь'),Lx('вещи'),Lx('вещей'))}, а места только на ${stashCap()}. Продай, разбери или надень лишнее — или расширь склад в Постройках. Новая добыча иначе не поместится.</p>`,[[Lx('Склад'),()=>roadTab('gear')],[Lx('К торговцу'),()=>roadTab('shop')],[Lx('Отмена')]]);
   if(gate){if(o.food<1+gateCost(f))return;o.food--;startRaid(f)}
   else{if(o.food<1&&!force){const p=foodP(),pc=Math.round(hngK()*100),can=o.gold>=p;if(pc>0)return dialog(Lx('Нет пайка'),Lt`<p>Еды нет. Голодным ты спустишься с −${pc}% к наибольшему здоровью до конца вылазки — зелья этого не вылечат.</p>`+(can?'':Lt`<p>Денег на паёк нет — но Орден даст его в долг. Вернёшь ${loanQ()} золота: Орден сам удержит их, когда принесёшь добычу домой.</p>`),
-      [can?[Lt`Купить паёк · ${p}`,()=>{o.gold-=p;o.food++;descend(b,f)}]:[Lx('Паёк в долг у Ордена'),()=>{orderLoan();descend(b,f)}],[Lx('Идти голодным'),()=>descend(b,f,1)],[Lx('Отмена')]])}
+      [can?[Lt`Купить паёк · ${p}`,()=>{o.gold-=p;o.food++;descend(b,f)}]:[Lx('Паёк в долг у Ордена'),()=>{orderLoan();descend(b,f)}],[Lx('Идти голодным'),()=>descend(b,f,1)],[Lx('Отмена'),()=>warMenu()]])}
     startRaid(1)}
-  S.dun=b;o.lastF=b;if(S.rs.hng)dLog('hungry',{N:f});else dLog('down',{F:BIOMES[b].name,N:f,P:H_().potions});enterFloor(f,f>1);save();hud();loading(Lt`${B.name} · рубеж ${f}`,{k:'down'});
+  S.dun=b;o.lastF=b;o.fv=o.fv||{};o.fv[b]=o.raids||0;if(S.rs.hng)dLog('hungry',{N:f});else dLog('down',{F:BIOMES[b].name,N:f,P:H_().potions});enterFloor(f,f>1);save();hud();loading(Lt`${B.name} · рубеж ${f}`,{k:'down'});
   say((f>1&&f<=PF_MAX?Lt`${B.name}, рубеж ${f}: знакомая дорога.`:f>1?Lt`Аванпост Ордена: ${B.name}, рубеж ${f}.`:`${B.name}. ${B.text}`)+(S.rs.hng?' '+Lt`Ты спустился голодным: −${Math.round(S.rs.hng*100)}% к наибольшему здоровью до конца вылазки.`:''))}
 // Пелена над развилкой: плотный туман сверху и медленные клубы (долина откроется позже)
 function roadFog(ox,oy,w,ts){const y1=oy+4.3*CS,g=ctx.createLinearGradient(0,oy,0,y1);g.addColorStop(0,'rgba(168,174,186,.97)');g.addColorStop(.7,'rgba(168,174,186,.85)');g.addColorStop(1,'rgba(168,174,186,0)');ctx.fillStyle=g;ctx.fillRect(0,oy-CS*10,w,y1-oy+CS*10);

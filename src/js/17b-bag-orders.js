@@ -51,10 +51,10 @@ function oqPot(){if(S.oq&&!S.oq.pot){S.oq.pot=1;if((S.home.orders||[]).some(q=>q
 // вернулся живым: сделанное засчитывается; возвращает выполненные заказы
 function ordApply(){const done=[];for(const q of ordTick()){delete q._ping;if(q.done)continue;q.prog=Math.min(q.need,ordSum(q));if(q.prog>=q.need){q.done=1;done.push(ordTxt(q))}}return done}
 const ordLost=()=>(S.home.orders||[]).some(q=>!q.done&&ordRaid(q)>0);
-function ordClaim(i){const o=S.home,q=(o.orders||[])[i];if(!q||!q.done)return;o.gold+=q.rw.g;const m=mats();for(const k in q.rw.m)m[k]=(m[k]||0)+q.rw.m[k];let it=null;
+function ordClaim(i,back){const o=S.home,q=(o.orders||[])[i];if(!q||!q.done)return;o.gold+=q.rw.g;const m=mats();for(const k in q.rw.m)m[k]=(m[k]||0)+q.rw.m[k];let it=null;
   if(q.rw.it){const p=itemPow(Math.max(1,o.best||1));it=makeItem(pick(['w','w','a','a','h','s','b']),Math.min(6,p),1,R(0,2),p);o.stash.push(it)}
   o.orders.splice(i,1);ordTick();save();renderHome();hud();
-  dialog(Lx('Заказ выполнен'),Lt`<p>Награда: ${ordRw(q)}.</p>`+(it?Lt`<p>Вещь ${itemName(it)} — на складе.</p>`:'')+Lx('<p>На доске уже висит новый заказ.</p>'),[[Lx('Отлично')]])}
+  dialog(Lx('Заказ выполнен'),Lt`<p>Награда: ${ordRw(q)}.</p>`+(it?Lt`<p>Вещь ${itemName(it)} — на складе.</p>`:'')+Lx('<p>На доске уже висит новый заказ.</p>'),[[Lx('Отлично'),back]])}
 function boardHtml(){const o=S.home,L=ordTick();
   return `<div class="board"><h3>${Lx('Доска заказов')}</h3><p class="hint">${Lx('Засчитывается, только если вернёшься живым.')}</p>`+L.map((q,i)=>{const left=q.exp-o.raids;/* дома: сколько ещё вылазок заказ действует */
     return `<div class="ord${q.done?' done':''}"><div><b>${ordTxt(q)}</b><small>${q.done?Lx('выполнено'):(q.k==='deep'?Lt`лучший рубеж ${q.prog}/${q.need}`:`${q.prog}/${q.need}`)} · ${ordRw(q)}${q.done?'':' · '+Lt`ещё ${left} ${plural(left,Lx('вылазка'),Lx('вылазки'),Lx('вылазок'))}`}</small></div>${q.done?`<button class="main" data-oclaim="${i}">${Lx('Забрать')}</button>`:''}</div>`}).join('')+`</div>`}
