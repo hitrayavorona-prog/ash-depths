@@ -57,12 +57,16 @@ function locIcon(cv,k){const c=cv.getContext('2d');c.setTransform(1,0,0,1,0,0);c
     c.strokeStyle='#6b5a3a';c.lineWidth=2;for(let y=32;y<76;y+=9){c.beginPath();c.moveTo(33,y);c.lineTo(67-(y%18?8:0),y);c.stroke()}ell(c,62,74,6,6,'#a3262a')}
 }
 /* ---------- кузница ---------- */
-const MATN={scale:[Lx('Окалина'),'#b8b2a8',Lx('чешуйки металла, осыпавшиеся при ковке')],moon:[Lx('Лунная сталь'),'#7fb4ff',Lx('сталь, закалённая в холодной воде глубин')],soul:[Lx('Пепел душ'),'#c77dff',Lx('память прежних хозяев эпических вещей')],heart:[Lx('Тлеющее сердце'),'#ffa23d',Lx('уголь, что не гаснет никогда')]};
-const MATK=['scale','moon','soul','heart'];
-const UPCAP=[3,4,5,6],UPOPEN=4;
-const UPC=[null,{m:{scale:3},g:20,f:0},{m:{scale:5},g:40,f:0},{m:{scale:6,moon:1},g:80,f:.1},{m:{moon:4},g:150,f:.25},{m:{soul:3},g:300,f:.4,ore:3},{m:{heart:1,soul:2},g:600,f:.55,ore:4}];
+const MATN={scale:[Lx('Окалина'),'#b8b2a8',Lx('чешуйки металла, осыпавшиеся при ковке')],moon:[Lx('Лунная сталь'),'#7fb4ff',Lx('сталь, закалённая в холодной воде глубин')],soul:[Lx('Пепел душ'),'#c77dff',Lx('память прежних хозяев эпических вещей')],heart:[Lx('Тлеющее сердце'),'#ffa23d',Lx('уголь, что не гаснет никогда')],ore:[Lx('Руда'),'#5fd0b0',Lx('глубинная руда — для ступеней +5 и +6')]};
+const MATK=['scale','moon','soul','heart','ore'];
+// руда (темп, шаг 2в, 2026-12-17): Страж с 25-го рубежа — 1; сундук глубже 30-го — иногда 1; разбор фиолетовой/оранжевой вещи с глубины (сила ≥12, ~25-й рубеж) — 1.
+// Малые числа нарочно: основным источником позже станет добыча в жилах (горное дело), а это — дополнение.
+const ORE_BOSS_F=25,ORE_CHEST_F=30,ORE_CHEST_P=.1,ORE_LCHEST_P=.2,ORE_SALV_P=12;
+function bagOre(n){const b=S.bag;if(!b||!n)return;if(!b.mat)b.mat={};b.mat.ore=(b.mat.ore||0)+n;floatTxt('+'+n+' '+MATN.ore[0].toLowerCase(),MATN.ore[1])}
+const UPCAP=[3,4,5,6],UPOPEN=6;
+const UPC=[null,{m:{scale:3},g:20,f:0},{m:{scale:5},g:40,f:0},{m:{scale:6,moon:1},g:80,f:.1},{m:{moon:4},g:150,f:.25},{m:{soul:3,ore:3},g:300,f:.4},{m:{heart:1,soul:2,ore:4},g:600,f:.55}];
 const UPK=['atk','arm','hp','blk','flee'];
-const mats=()=>{const o=S.home;if(!o.mat)o.mat={scale:0,moon:0,soul:0,heart:0};return o.mat};
+const mats=()=>{const o=S.home;if(!o.mat)o.mat={};MATK.forEach(k=>{if(o.mat[k]===undefined)o.mat[k]=0});return o.mat};
 const matTxt=m=>MATK.filter(k=>m[k]).map(k=>`<span style="color:${MATN[k][1]}">${MATN[k][0]} ×${m[k]}</span>`).join(', ');
 const upCap=it=>UPCAP[it.r||0];
 const powUp=it=>{const c=JSON.parse(JSON.stringify(it));c.up=(c.up||0)+1;applyUp(c);return pow(c)}; // мощь после улучшения (на копии)
@@ -77,6 +81,7 @@ function salvage(it){apprXp();if(it.crk){const k=['scale','moon','soul','heart']
   else if(r===1){add('moon',1+Math.floor(t/3));if(Math.random()<.3)add('scale',R(1,2))}
   else if(r===2){add('soul',1+Math.floor(t/3));if(Math.random()<.3)add('moon',1)}
   else{add('heart',1);add('soul',R(1,2))}
+  if(r>=2&&(it.p||t)>=ORE_SALV_P)add('ore',1);
   add('scale',it.up||0);return o}
 const REF_G=50;
 const canReforge=it=>it&&(it.r===1||it.r===2)&&!setOf(it)&&SUF[it.sf]&&SUF[it.sf][1];
@@ -111,7 +116,7 @@ function upDialog(key,back){const it=itemBy(key);if(!it)return;const o=S.home,m=
   dialog(it.name,Lt`<canvas class="ic" id="icb" width="192" height="192" style="width:84px;height:84px;margin:0 auto 8px;border-color:${RAR[it.r||0].c}"></canvas><p style="text-align:center;margin-bottom:8px">${RAR[it.r||0].n} · улучшение +${u} из ${cap}</p><dl class="sheet">${rows}</dl>${st}${canReforge(it)?Lt`<p class="hint">Перековка заменит свойство «${SUF[it.sf][0]}» на случайное другое. Цена: 1 пепел душ и ${REF_G} золота.</p>`:''}`,btn);
   $('#dT').innerHTML=itemName(it);itemIcon($('#icb'),it);matIcons($('#dB'));
 }
-const salvagePreview=it=>{const t=it.t||0,r=it.r||0,o={};if(it.crk)return{[['scale','moon','soul','heart'][Math.min(3,r)]]:'0–1'};if(r===0)o.scale=1+Math.floor(t/2);else if(r===1)o.moon=1+Math.floor(t/3);else if(r===2)o.soul=1+Math.floor(t/3);else{o.heart=1;o.soul='1–2'}if(it.up)o.scale=(o.scale||0)+it.up;return o};
+const salvagePreview=it=>{const t=it.t||0,r=it.r||0,o={};if(it.crk)return{[['scale','moon','soul','heart'][Math.min(3,r)]]:'0–1'};if(r===0)o.scale=1+Math.floor(t/2);else if(r===1)o.moon=1+Math.floor(t/3);else if(r===2)o.soul=1+Math.floor(t/3);else{o.heart=1;o.soul='1–2'}if(r>=2&&(it.p||t)>=ORE_SALV_P)o.ore=1;if(it.up)o.scale=(o.scale||0)+it.up;return o};
 // «Разобрать хлам» (владелец 2026-12-15): серые и синие вещи склада слабее надетого. Не трогаем: сеты, улучшенные, надломленные (их чинят)
 // и лучшую вещь каждого вида (оружие — по виду: меч, лук, посох…, двуручное отдельно) — чтобы можно было сменить оружие
 const junkKind=it=>it.type==='w'?'w'+(it.v||0)+(isTH(it)?'2':''):it.type;

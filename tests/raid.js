@@ -1370,6 +1370,19 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     ok(r.lvl===41&&r.pp===9,'опыт: с 1-го до 41-го — ровно 9 талантов',JSON.stringify(r));
     ok(r.cap[1]===1,'таланты: у старого героя с 8 талантами — не больше одного нового (всего 9)',JSON.stringify(r.cap));await done(p,'опыт')}
 
+  // 30bg9. Руда (шаг 2в темпа): материал «Руда»; Страж с 25-го рубежа — +1 в рюкзак; сундуки глубже 30-го — иногда; разбор фиолетовой/оранжевой с глубины — +1; ступени +5/+6 открыты за руду; старым сохранениям руда = 0
+  {const p=await fresh({mf:1});const r=await p.evaluate(()=>{const A=__ash,S=A.S(),o=S.home,out={};const hide=()=>['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);
+      o.mat={scale:1,moon:2,soul:3,heart:4};out.old=JSON.stringify(A.mats());
+      const pur=A.makeItem('a',6,2,0,14),pur0=A.makeItem('a',6,2,0,6),org=A.makeItem('h',6,3,0,13),blu=A.makeItem('b',6,1,0,14);
+      out.salv=[pur,pur0,org,blu].map(it=>salvage(it).ore||0);
+      pur.up=4;out.c5=JSON.stringify(A.upCost(pur));o.gold=9999;Object.assign(A.mats(),{soul:9,ore:2});out.pay2=A.canPay(A.upCost(pur));A.mats().ore=3;out.pay3=A.canPay(A.upCost(pur));
+      startRaid();S.dun='crypt';A.enterFloor(25);hide();const bi=S.obj.findIndex(x=>x&&x.k==='mon'&&x.m.boss);out.bi=bi;if(bi>=0){A.fight(bi);for(let k=0;k<60&&S.obj[bi]&&S.obj[bi].k==='mon';k++){S.obj[bi].m.hp=1;round('a');hide()}}
+      out.bag=(S.bag.mat||{}).ore||0;A.enterFloor(20);hide();const b2=S.obj.findIndex(x=>x&&x.k==='mon'&&x.m.boss);if(b2>=0){A.fight(b2);for(let k=0;k<60&&S.obj[b2]&&S.obj[b2].k==='mon';k++){S.obj[b2].m.hp=1;round('a');hide()}}
+      out.bag20=(S.bag.mat||{}).ore||0;const o0=A.mats().ore;extract();hide();out.home=A.mats().ore-o0;return out});
+    ok(r.old.includes('"ore":0')&&r.salv.join()==='1,0,1,0','руда: старое сохранение — руда 0; разбор фиолетовой/оранжевой с глубины даёт 1, мелкой/синей — нет',JSON.stringify(r));
+    ok(r.c5.includes('"ore":3')&&!r.pay2&&r.pay3,'руда: ступень +5 стоит 3 руды, без неё — нельзя',JSON.stringify(r));
+    ok(r.bi>=0&&r.bag===1&&r.bag20===1&&r.home===1,'руда: Страж 25-го — +1 в рюкзак, Страж 20-го — нет; при выходе руда в лагере',JSON.stringify(r));await done(p,'руда')}
+
   // 30bh. Зал Стража: на рубеже Стража комната с лестницей — зал 7×7, круг пепла — сам зал (не коридоры); в зале нет других врагов и вещей; рубеж связный
   {const p=await fresh({mf:1});const r=await p.evaluate(()=>{const A=__ash,S=A.S(),out={n:0,hall:0,bad:[]};startRaid();
       for(let k=0;k<160;k++){S.dun=['crypt','cave','swamp','forge'][k%4];const f=[5,10,15,20][k%4];A.enterFloor(f);const [W,H]=A.WH();out.n++;
