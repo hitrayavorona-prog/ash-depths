@@ -557,6 +557,58 @@ h3.luh[style]{opacity:0;animation:luIn .4s steps(4) forwards;margin-top:12px}
 /* отложенный выбор таланта — значок «!» на кнопке героя */
 .pend{display:inline-block;margin-left:5px;padding:0 5px;background:var(--gold);color:#1a1208;font:700 12px/16px monospace;font-style:normal;animation:pendB 1.2s steps(2) infinite}
 @keyframes pendB{50%{opacity:.45}}
+/* ===== экран вылазки (пункт 8, шаг 5а): одна панель сверху, зелье слева внизу, дуга приёмов, плашка стрел/зарядов ===== */
+body.rd2 header,body.rd2 .hud,body.rd2 #raidBar{display:none}
+#rtop{display:flex;align-items:center;gap:8px;padding:calc(6px + env(safe-area-inset-top,0px)) 10px 6px;background:linear-gradient(#1a1410,#100c0a);border-bottom:2px solid #5a4424;box-shadow:0 2px 0 #0c0809}
+#rtop[hidden]{display:none}
+#rLv{position:relative;flex:none;width:40px;height:46px;min-height:0;padding:0;border:none;background:none;display:flex;flex-direction:column;align-items:center;cursor:pointer}
+#rLv b{display:flex;align-items:center;justify-content:center;width:36px;height:38px;font:800 17px Cinzel,Georgia,serif;color:#ffe29a;background:#2a1d10;border:2px solid #c9a24a;clip-path:polygon(0 0,100% 0,100% 72%,50% 100%,0 72%);text-shadow:0 1px 0 #000}
+#rLv i{display:block;width:34px;height:4px;margin-top:3px;background:#1a1a2a;border:1px solid #3a3a5a}#rLv u{display:block;height:100%;background:#6f8cff}
+.rmid{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.rhp{position:relative;height:20px;background:#2a0c0a;border:2px solid #6a2018;outline:1px solid #0c0809}
+.rhp u{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(#e2483f,#a8261c);transition:width .25s}
+.rhp span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:4px;font:700 13px 'Alegreya Sans',sans-serif;color:#fff3e0;text-shadow:0 1px 2px #000}.rhp .i{width:13px;height:13px;color:#ffb0a0}
+#rtop.low .rhp{animation:rlow 1s steps(2) infinite}@keyframes rlow{50%{border-color:#ff5a4f}}
+.rrw{display:flex;align-items:center;gap:9px;font:500 13px 'Alegreya Sans','Noto Sans Thai',sans-serif;color:#d8c8a8;white-space:nowrap;min-width:0}
+.rrw>span{display:inline-flex;align-items:center;gap:3px}.rrw .i{width:14px;height:14px;color:#e6c06a}.rrw b{font-weight:700;color:#f0e2c4}
+.rto i{display:inline-block;width:30px;height:5px;margin-left:3px;background:#2a1a0c;border:1px solid #5a3a18}.rto u{display:block;height:100%;background:#ffa04a}
+.rloc{flex:1;min-width:0;justify-content:flex-end;overflow:hidden;text-overflow:ellipsis;color:#e3b14c;font-family:Cinzel,'Noto Serif Thai',Georgia,serif;font-weight:700;font-size:12.5px}
+.rloc.far{color:#ff8f80}.rloc small{margin-left:5px;color:#ffd65a;font:700 11px 'Alegreya Sans',sans-serif}
+.rbag.full b{color:#ff7a70}
+#rMenu{position:relative;flex:none;width:42px;height:42px;min-height:0;padding:0;display:flex;align-items:center;justify-content:center;background:#241a12;border:2px solid #8a6a2a}
+#rMenu .hb{display:flex;flex-direction:column;gap:4px}#rMenu .hb i{display:block;width:18px;height:3px;background:#e6c06a}
+#rMenu .pend,#rLv .pend{position:absolute;top:-6px;right:-6px;margin:0}
+#dK.col{flex-direction:column}#dK.col button{width:100%}
+/* зелье — круглая кнопка слева внизу карты */
+#qpot{left:12px;right:auto;bottom:14px;width:64px;height:64px}
+#qpot b{position:absolute;right:-4px;bottom:-4px;min-width:22px;height:22px;padding:0 4px;border-radius:11px;background:#1a0806;border:2px solid #ffb0a0;color:#fff;font:800 12px/18px 'Alegreya Sans',sans-serif}
+#qpot:disabled{filter:grayscale(.8) brightness(.6)}
+#qpot:not(.fly){animation:none}
+/* стрелы и заряды — плашка над «Ударом» */
+#ammo{position:absolute;z-index:4;right:52px;bottom:86px;transform:translateX(50%);white-space:nowrap;display:flex;align-items:center;gap:3px;padding:2px 7px;background:#140e0a;border:2px solid #8a6a2a;color:#f0e2c4;font:700 12px 'Alegreya Sans',sans-serif;pointer-events:none}
+#ammo[hidden]{display:none}#ammo .i{width:13px;height:13px;color:#c8f0a0}#ammo.out{border-color:#ff5a4f;color:#ff7a70}
+/* сообщение в вылазке — плашка над картой */
+#rmsg{position:absolute;z-index:3;left:50%;top:50px;transform:translateX(-50%);max-width:calc(100% - 24px);width:max-content;padding:6px 12px;background:rgba(14,10,8,.9);border:2px solid #5a4424;outline:1px solid #0c0809;color:#e8dccb;font:500 13.5px/1.3 'Alegreya Sans','Noto Sans Thai',sans-serif;text-align:center;cursor:pointer}
+#rmsg[hidden]{display:none}#rmsg.in{animation:rmIn .25s steps(3)}#rmsg.out{opacity:0;transition:opacity .4s}
+@keyframes rmIn{from{opacity:0;transform:translate(-50%,-6px)}to{opacity:1;transform:translateX(-50%)}}
+@media (max-width:360px){.rrw{gap:6px;font-size:12px}.rto i{width:20px}.rloc{font-size:11.5px}#rMenu{width:38px;height:38px}}
+/* Арсенал → «Приёмы» */
+.aseg{display:flex;gap:0;margin:0 0 10px;border:2px solid #5a4424;outline:1px solid #0c0809}
+.aseg button{position:relative;flex:1;min-height:38px;border:none;background:#16110d;color:var(--dim);font:700 15px Cinzel,'Noto Serif Thai',Georgia,serif}
+.aseg button.on{background:linear-gradient(#3a2a16,#241a10);color:#ffd65a;box-shadow:inset 0 -3px 0 #c9a24a}
+.aseg .pend{position:absolute;top:4px;right:8px}
+.tkw{border:2px solid #8a6a2a;outline:1px solid #3a2810;background:linear-gradient(#1c1510,#120d0a);padding:10px}
+.tkh{display:flex;align-items:center;gap:10px;margin-bottom:8px}.tkh canvas{width:52px;height:52px}.tkh b{display:block;font:700 18px Cinzel,'Noto Serif Thai',Georgia,serif;color:#ffe29a}.tkh small{color:var(--dim);font-size:13px}
+.tkg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.tks{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 2px;min-height:0;background:#16110d;border:1px solid #3a3024;color:var(--ink)}
+.tks b{font-size:12px;line-height:1.1;text-align:center}.tks small{font-size:10.5px;color:var(--dim);text-align:center;line-height:1.1}
+.tks.off{opacity:.55;border-style:dashed}.tks.lock b{color:var(--dim)}
+.tkc{position:relative;display:inline-flex;align-items:center;justify-content:center;width:46px;height:46px;border-radius:50%;background:radial-gradient(circle at 50% 35%,#4a3a5a,#1c1424);box-shadow:0 0 0 3px var(--tc,#ffe29a),0 0 0 4px #0c0809;color:var(--tc,#ffe29a);flex:none}
+.tkc .i{width:22px;height:22px}.tkc.lk{filter:grayscale(1) brightness(.6)}.tkc.sh{box-shadow:0 0 0 2px #3a3024;color:#6a5a48}.tkc.big{width:64px;height:64px}.tkc.big .i{width:30px;height:30px}
+.tkl{display:grid;gap:6px}
+.tkr{display:flex;align-items:center;gap:10px;padding:8px 10px;min-height:0;text-align:left;background:#16110d;border:1px solid #3a3024;color:var(--ink);width:100%}
+.tkr .tkt{flex:1;min-width:0}.tkr b{display:block;font-size:15px}.tkr small{display:block;color:var(--dim);font-size:12.5px;line-height:1.25}
+.tkr.lock{opacity:.7}.tkr.cur{border-color:#c9a24a;background:linear-gradient(90deg,rgba(227,177,76,.14),#16110d)}
 </style>
 </head>
 <body>
@@ -568,7 +620,8 @@ h3.luh[style]{opacity:0;animation:luIn .4s steps(4) forwards;margin-top:12px}
     <div class="xp"><i id="xpb"></i></div>
     <div class="stats"><span id="foesW"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2.5 1.4-4 2.4-5 .3 1.6 1 2.6 2 3 0-3 .6-5.5.6-8z"/></svg>Факел <b id="foes">0</b></span><span id="arwW" hidden><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3c6 3 6 15 0 18"/><path d="M7 3v18"/><path d="M4 12h14"/><path d="M15 9l3 3-3 3"/></svg>Стрелы <b id="arw">0</b></span><span id="mnW" hidden><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l2.3 5.2 5.7.6-4.3 3.8 1.3 5.6L12 15.3 7 18.2l1.3-5.6L4 8.8l5.7-.6z"/></svg>Заряды <b id="mn">0</b></span><span id="bfs"></span></div>
   </div>
-  <div id="view"><button id="mfB" hidden>Бой</button><button id="atkB" hidden aria-label="Удар"></button><button id="qpot" hidden aria-label="Выпить зелье"></button>
+  <div id="rtop" hidden><button id="rLv" aria-label="Герой"><b id="rLvN">1</b><i><u id="rXp"></u></i></button><div class="rmid"><div class="rhp"><u id="rHpB"></u><span id="rHpT"></span></div><div class="rrw"><span class="rto" id="rTo"></span><span class="rloc" id="rLoc"></span><span class="rg" id="rG"></span><span class="rbag" id="rBag"></span></div></div><button id="rMenu" aria-label="Меню"></button></div>
+  <div id="view"><button id="mfB" hidden>Бой</button><button id="atkB" hidden aria-label="Удар"></button><button id="qpot" hidden aria-label="Выпить зелье"></button><div id="ammo" hidden></div><div id="rmsg" role="status" hidden></div>
     <div id="joy" hidden><i></i></div><button id="fxbar" hidden aria-label="Действует сейчас"></button><div id="tip" role="status" aria-live="polite" hidden></div><canvas id="cv" aria-label="Карта подземелья"></canvas>
     <div id="fight" class="ov" hidden>
       <div class="card">
@@ -803,6 +856,8 @@ Object.assign(TH_DICT,{
 /* пункт 8, шаг 4: характеристики растут сами, экран нового уровня */
 Object.assign(TH_DICT,{"<p class=\"hint\">Характеристики растут сами с уровнем. Лук и кинжал берут от Ловкости вдвое больше урона.</p>\n    {0}\n    {1}\n    <dl class=\"sheet\" style=\"margin-top:12px\"><dt>Уровень</dt><dd>{2} (опыт {3} / {4})</dd><dt>Урон</dt><dd>{5}–{6}</dd><dt>Крит / уклонение</dt><dd>{7}% / {8}%</dd><dt>Здоровье</dt><dd>{9}</dd></dl>\n    <h2>Таланты</h2>{10}{11}\n    {12}": "<p class=\"hint\">ค่าสถานะเพิ่มขึ้นเองตามเลเวล ธนูและมีดสั้นได้ความเสียหายจากความว่องไวเป็นสองเท่า</p>\n    {0}\n    {1}\n    <dl class=\"sheet\" style=\"margin-top:12px\"><dt>เลเวล</dt><dd>{2} (ค่าประสบการณ์ {3} / {4})</dd><dt>ความเสียหาย</dt><dd>{5}–{6}</dd><dt>คริติคอล / หลบ</dt><dd>{7}% / {8}%</dd><dt>พลังชีวิต</dt><dd>{9}</dd></dl>\n    <h2>พรสวรรค์</h2>{10}{11}\n    {12}", "<p style=\"color:var(--gold)\">Новый уровень {0}! Подробности — в лагере.</p>": "<p style=\"color:var(--gold)\">เลเวลใหม่ {0}! ดูรายละเอียดที่ค่าย</p>", "<div class=\"st\"><span>{0}<b style=\"font-size:16px;color:var(--ink)\">{1}</b> · {2}</span><b>{3}</b><small class=\"stu\">+1/ур.</small></div>": "<div class=\"st\"><span>{0}<b style=\"font-size:16px;color:var(--ink)\">{1}</b> · {2}</span><b>{3}</b><small class=\"stu\">+1/เลเวล</small></div>", "<div class=\"st\"><span>{0}<b style=\"font-size:16px;color:var(--ink)\">{1}</b> · {2}</span><b>{3}{4}</b><small class=\"stu\">+1/ур.</small></div>": "<div class=\"st\"><span>{0}<b style=\"font-size:16px;color:var(--ink)\">{1}</b> · {2}</span><b>{3}{4}</b><small class=\"stu\">+1/เลเวล</small></div>", "урон посоха": "ความเสียหายไม้เท้า", "<div class=\"ptsbox off\"><b>+1</b><span>Характеристики растут сами: каждый уровень +1 к каждой.</span></div>": "<div class=\"ptsbox off\"><b>+1</b><span>ค่าสถานะเพิ่มขึ้นเอง: ทุกเลเวล +1 ทุกค่า</span></div>", "Уровень {0}!": "เลเวล {0}!", "Талант ждёт в лагере": "พรสวรรค์รออยู่ที่ค่าย", "Уклонение": "หลบหลีก", "Доступен новый талант!": "มีพรสวรรค์ใหม่ให้เลือก!", "Уровень поставлен, характеристики — по уровню. Таланты сброшены — выбери заново.": "ตั้งเลเวลแล้ว ค่าสถานะตามเลเวล พรสวรรค์ถูกรีเซ็ต เลือกใหม่ได้เลย"});
 Object.assign(TH_DICT,{"Новый талант": "พรสวรรค์ใหม่", "Выбери 1 из 3": "เลือก 1 จาก 3", "Выбери 1 из 3 · выборов: {0}": "เลือก 1 จาก 3 · เหลือ {0} ครั้ง", "Выбрать": "เลือก", "Герой стал сильнее": "ฮีโร่แข็งแกร่งขึ้น", "Открыто": "ปลดล็อกแล้ว", "Уровень {0} → {1}!": "เลเวล {0} → {1}!"});
+/* пункт 8, шаг 5а: приёмы в Арсенале, экран вылазки */
+Object.assign(TH_DICT,{"{0} · р.{1}": "{0} · แนว {1}", "Меню": "เมนู", "ближний бой": "ระยะประชิด", "дальний бой": "ระยะไกล", "магия · дальний бой": "เวทมนตร์ · ระยะไกล", "ближний бой · скрытность": "ระยะประชิด · ลอบเร้น", "Вещи": "ไอเท็ม", "Надень оружие — у каждого свои приёмы.": "สวมอาวุธก่อน — อาวุธแต่ละชนิดมีท่าของตัวเอง", "владение {0}": "ความชำนาญ {0}", "Двуручное": "สองมือ", "Нужен щит": "ต้องมีโล่", "без щита": "ไม่มีโล่", "4-й слот": "ช่องที่ 4", "в бою": "ใช้ในการต่อสู้", "не в наборе": "ไม่อยู่ในชุด", "откроется: владение {0} (сейчас {1})": "ปลดล็อก: ความชำนาญ {0} (ตอนนี้ {1})", "перезарядка {0} с": "คูลดาวน์ {0} วิ", "щит": "โล่", "двуручное — без щита": "สองมือ — ไม่มีโล่", "со щитом — 4 приёма": "มีโล่ — 4 ท่า", "одноручное — со щитом 4 приёма": "มือเดียว — ถ้ามีโล่ได้ 4 ท่า", "Приёмы в бою ({0}/{1})": "ท่าในการต่อสู้ ({0}/{1})", "Нажми на слот, чтобы поставить другой приём.": "แตะช่องเพื่อเปลี่ยนท่า", "Все открытые приёмы помещаются в набор.": "ท่าที่ปลดล็อกทั้งหมดอยู่ในชุดได้", "Приёмы открываются владением оружием: 5, 15 и 25.": "ท่าปลดล็อกด้วยความชำนาญอาวุธ: 5, 15 และ 25", "Все приёмы": "ท่าทั้งหมด", "Слот {0} — выбери приём": "ช่อง {0} — เลือกท่า", "в наборе": "อยู่ในชุด", "откроется: владение {0}": "ปลดล็อก: ความชำนาญ {0}", "Перезарядка {0} с": "คูลดาวน์ {0} วิ"});
 </script>
 <script>
 {
@@ -1410,7 +1465,7 @@ function valeFog(ox,oy,ts){const E=3.2*CS,x0=ox,y0=oy,x1=ox+W*CS,y1=oy+H*CS,c='1
   if(!RM)for(let i=0;i<10;i++){const x=x0+((ts/60+i*197)%((x1-x0)+CS*4))-CS*2,y=i%2?y0+CS*(1+(i%3)):y1-CS*(1+(i%3)),q=ctx.createRadialGradient(x,y,0,x,y,CS*1.8);q.addColorStop(0,'rgba(226,230,238,.28)');q.addColorStop(1,'rgba(226,230,238,0)');ctx.fillStyle=q;ctx.fillRect(x-CS*1.8,y-CS*1.8,CS*3.6,CS*3.6)}}
 /* ---------- ui ---------- */
 let LOG=[];
-function say(t){const m=$('#msg');m.textContent=t;m.scrollTop=0;if(t&&LOG[0]!==t){LOG.unshift(t);if(LOG.length>30)LOG.length=30}}
+function say(t){const m=$('#msg');m.textContent=t;m.scrollTop=0;if(t&&inRaid())rToast(t);if(t&&LOG[0]!==t){LOG.unshift(t);if(LOG.length>30)LOG.length=30}}
 $('#msgW').onclick=journal;$('#msgW').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();journal()}};
 // запись в журнал с цветом (без строки внизу экрана): заказы и другие всплывающие события
 function logNote(t,c){LOG.unshift({t,c});if(LOG.length>30)LOG.length=30}
@@ -1470,11 +1525,27 @@ function hud(){mfBtn();bagHud();
   {const cp=!rd&&!onRoad();document.body.classList.toggle('camp',cp);if(cp){$('#coinN').textContent=S.home.gold;coinPx($('#coinI'))}}
   {const fl=$('#floor');fl.textContent=rd&&S.vale?Lx('Тихая долина'):rd?Lt`${B.short} · рубеж ${S.floor}`:onRoad()?Lx('Дорога сборов'):Lx('Убежище');if(rd&&!S.vale&&S.rs&&S.rs.br){const e=document.createElement('small');e.className='brk';e.textContent=Lt`Прорыв ${S.rs.br}`;fl.appendChild(e)}} /* прорыв — второй строкой под рубежом: в одну строку не влезает на узком экране */$('#floor').style.color=rd&&!S.surf&&S.floor>pelenaReach()?'#ff8f80':''; // красноватый — за пределами Пелены
   document.body.classList.toggle('infight',!$('#fight').hidden&&rd);if((!rd||!$('#fight').hidden)&&!$('#tip').hidden){$('#tip').hidden=true;clearTimeout(tipT)}fxBar();$('#foesW').hidden=!rd||!!S.surf;{const bw=rd&&wKind()==='bow';$('#arwW').hidden=!bw;if(bw){const a=$('#arw');a.textContent=(S.arrows||0)+'/'+QUIVER;a.style.color=S.arrows?'':'#ff5a4f'}}{const sw=rd&&wKind()==='staff';$('#mnW').hidden=!sw;if(sw)chgHud()}if(rd){const t=$('#foes');t.textContent=S.torch;t.style.color=S.torch<=0?'#ff5a4f':S.torch<=30?'#ffa04a':''}
-  setH($('#pot'),I('potion')+Lx('Зелья ×')+potCount(h)+(!potReady()&&h.potions?` · ${potWait(false)}`:''));$('#pot').disabled=!potCount(h);$('#pot').hidden=onRoad();if(rd)bfUi();setH($('#me'),I('helm')+Lx('Герой')+(h.perkPts?'<i class="pend">!</i>':''));
+  setH($('#pot'),I('potion')+Lx('Зелья ×')+potCount(h)+(!potReady()&&h.potions?` · ${potWait(false)}`:''));$('#pot').disabled=!potCount(h);$('#pot').hidden=onRoad();if(rd)bfUi();setH($('#me'),I('helm')+Lx('Герой')+(h.perkPts?'<i class="pend">!</i>':''));rtopUi();
 }
+/* Экран вылазки (пункт 8, шаг 5а; ориентир владельца): одна компактная панель сверху — щиток уровня с полосой опыта, здоровье,
+   факел, рубеж, золото в рюкзаке, место в рюкзаке, меню ≡ (Герой, Журнал, Как играть). Старые шапка, полосы и нижняя строка в вылазке скрыты. */
+function rtopUi(){const rd=inRaid(),T=$('#rtop');if(!T)return;const on=rd&&!document.body.classList.contains('infight');document.body.classList.toggle('rd2',rd);T.hidden=!on;if(!on){$('#ammo').hidden=true;return}
+  const h=H_(),mh=maxHp();
+  setH($('#rLvN'),String(h.lvl));$('#rXp').style.width=Math.min(100,h.xp/need(h.lvl)*100).toFixed(1)+'%';
+  $('#rHpB').style.width=Math.max(0,h.hp/mh*100).toFixed(1)+'%';setH($('#rHpT'),I('heart')+`${Math.max(0,h.hp)} / ${mh}`);$('#rtop').classList.toggle('low',h.hp<=mh*.3);
+  const tv=S.torch||0;setH($('#rTo'),S.surf?'':I('flame')+`<b style="color:${tv<=0?'#ff5a4f':tv<=30?'#ffa04a':''}">${tv}</b><i><u style="width:${Math.max(0,Math.min(100,tv))}%"></u></i>`);$('#rTo').hidden=!!S.surf;
+  setH($('#rLoc'),S.vale?Lx('Тихая долина'):Lt`${B.short} · р.${S.floor}`+(S.rs&&S.rs.br&&!S.vale?`<small>${Lt`Прорыв ${S.rs.br}`}</small>`:''));$('#rLoc').classList.toggle('far',!S.surf&&!S.vale&&S.floor>pelenaReach());
+  setH($('#rG'),I('coin')+`<b>${S.bag.gold}</b>`);const bf=bagFree()<=0;setH($('#rBag'),I('chest')+`<b>${bagN()}/${bagCap()}</b>`);$('#rBag').classList.toggle('full',bf);
+  setH($('#rMenu'),'<span class="hb"><i></i><i></i><i></i></span>'+(h.perkPts||(typeof techNew==='function'&&techNew().length)?'<i class="pend">!</i>':''));
+  const A=$('#ammo'),wk=wKind(),am=!atkB.hidden&&(wk==='bow'||wk==='staff');A.hidden=!am;
+  if(am){const v=wk==='bow'?(S.arrows||0):Math.floor(h.chg||0),mx=wk==='bow'?QUIVER:maxChg();setH(A,I(wk==='bow'?'bow':'star')+`<b>${v}/${mx}</b>`);A.classList.toggle('out',v<1)}}
+// меню ≡ в вылазке
+function rMenu(){if(!inRaid()||busy())return;const h=H_();dialog(Lx('Меню'),'',[[Lx('Герой')+(h.perkPts?' !':''),sheet],[Lx('Журнал событий'),journal],[Lx('Как играть'),rulesDlg],[Lx('Закрыть')]]);$('#dK').classList.add('col')}
+// сообщение в вылазке — короткой плашкой над картой, гаснет само; полный текст — в журнале (меню ≡)
+let rmsgT=0;function rToast(t,c){const e=$('#rmsg');if(!e||!inRaid()||!t)return;e.textContent=t;e.style.color=c||'';e.hidden=false;e.classList.remove('out');void e.offsetWidth;e.classList.add('in');clearTimeout(rmsgT);rmsgT=setTimeout(()=>{e.classList.add('out');rmsgT=setTimeout(()=>{e.hidden=true},400)},Math.min(6000,2200+t.length*40))}
 function save(){S.ts=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function dialog(title,body,btns){
-  $('#dlg').classList.remove('low');$('#dT').hidden=false;$('#dlg .card').classList.remove('lvc');$('#dT').textContent=title;$('#dT').style.textAlign='center';$('#dB').innerHTML=body;$('#dB').onclick=null;
+  $('#dlg').classList.remove('low');$('#dK').classList.remove('col');$('#dT').hidden=false;$('#dlg .card').classList.remove('lvc');$('#dT').textContent=title;$('#dT').style.textAlign='center';$('#dB').innerHTML=body;$('#dB').onclick=null;
   $('#dK').innerHTML=btns.map((b,i)=>`<button data-i="${i}" class="${i===0?'main':''}"${b[2]?' disabled':''}>${b[0]}</button>`).join('');
   $('#dK').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('#dlg').hidden=true;btns[+b.dataset.i][1]&&btns[+b.dataset.i][1]()};
   // крестик сверху справа — то же, что «Закрыть»/«Назад» внизу (длинные окна не надо листать)
@@ -2368,7 +2439,8 @@ function readyRows(){const o=S.home,h=H_(),R=[],bow=wKind()==='bow';
   return R}
 // кнопки готовности, которые делают дело сразу: пополнить зелья и колчан до полного, паёк (или паёк в долг), починить всё треснувшее
 const shP=id=>shopP(SHOP.find(x=>x[0]===id)[3],id);
-let rdNote=null,stF='all'; // stF — фильтр склада в Арсенале
+let rdNote=null,stF='all',arsT='items'; // arsT — вкладка Арсенала: вещи или приёмы
+// stF — фильтр склада в Арсенале
 // «Надеть лучшее»: по каждому месту — лучшая вещь склада; оружие своего вида (без оружия вид выбирает игрок)
 function autoEquip(){const o=S.home,h=H_(),got=[];SLOTS.forEach(([k,t])=>{if(k==='weapon'&&!h.weapon)return;let bi=-1;o.stash.forEach((it,i)=>{if(it.type===t&&better(it,bi<0?h[k]:o.stash[bi]))bi=i});if(bi>=0){const it=o.stash.splice(bi,1)[0];wear(it,x=>o.stash.push(x));got.push(it.name)}});return got}
 const betterSlots=()=>{const o=S.home,h=H_();return SLOTS.filter(([k])=>(k!=='weapon'||h.weapon)&&o.stash.some(it=>slotOf(it.type)===k&&better(it,h[k]))).map(([k])=>k)};
@@ -2441,15 +2513,17 @@ function renderHome(){
       +goalLine()
       +readyBlock()
       +`<button id="front" class="gofront">${Lx('На фронт')}</button>`+`<button id="go" class="goout"><canvas width="64" height="64" data-loc="go"></canvas><span><b>${Lx('Выйти из лагеря')}</b><small>${Lx('дорога · Тихая долина')}</small></span></button>`
-      +`<div class="tiles2">`+[['gear',LN.gear],['shop',LN.shop],['smith',LN.smith],['quarter',Lx('Интендант')]].map(([k,n])=>`<button class="tile2" ${k==='quarter'?'data-rd="quarter"':`data-tab="${k}"`}><canvas width="64" height="64" data-loc="${k==='quarter'?'food':k}"></canvas><b>${n}</b>${RA.has(k)?'<i class="bx">!</i>':''}</button>`).join('')+`</div>`
+      +`<div class="tiles2">`+[['gear',LN.gear],['shop',LN.shop],['smith',LN.smith],['quarter',Lx('Интендант')]].map(([k,n])=>`<button class="tile2" ${k==='quarter'?'data-rd="quarter"':`data-tab="${k}"`}><canvas width="64" height="64" data-loc="${k==='quarter'?'food':k}"></canvas><b>${n}</b>${RA.has(k)||(k==='gear'&&techNew().length)?'<i class="bx">!</i>':''}</button>`).join('')+`</div>`
       ;
   }else if(tab==='shop'){
     html=back(Lx('Торговец'))+sackHtml()+apprHome()+Lt`<p class="hint">«Припасы для тех, кто спускается во тьму. Добычу тоже возьму — по честной цене».</p>
     ${SHOP.map(([k,n,d,p0],_,__,p=shopP(p0,k))=>Lt`<div class="row"><span class="rowi">${I({potion:'potion',food:'food',oil:'oil',picks:'key',ps:'wind',pm:'burst',arrows:'bow'}[k]||'dot')}</span><div style="flex:1"><b>${n}</b> <span style="color:var(--dim)">(есть ${k==='arrows'?(o.arrows||0):k==='potion'?o.potions:k==='food'?o.food:k==='oil'?(o.oil||0):k==='ps'?(o.ps||0):k==='pm'?(o.pm||0):(o.picks||0)})</span><small>${d}</small></div><button data-buy="${k}"${o.gold<p?' disabled':''}>Купить · ${p}</button></div>`).join('')+((S.home.best||0)>1?'<p class="hint">'+Lx('Цены на припасы растут вместе с твоим рекордом глубины: глубже — богаче добыча, дороже и снаряжение в дорогу.')+'</p>':'')}
     <h2>Снаряжение</h2><p class="hint" style="margin-bottom:4px">${Lx('Товар обновляется после каждой вылазки и зависит от твоего рекорда глубины. Лучшие вещи — только в подземелье.')}</p>${mStock().length?mStock().map((it,i)=>Lt`<div class="row">${ic(it,'m:'+i)}<div><b style="color:${RAR[it.r||0].c}">${itemName(it)}</b>${better(it,h[slotOf(it.type)])?Lx(' <span class="up" title="лучше надетого">▲</span>'):''}<small>${itemTxt(it)}</small></div><button data-mbuy="${i}"${o.gold<buyVal(it)?' disabled':' class="can"'}>Купить · ${buyVal(it)}</button></div>`).join(''):Lx('<div class="empty">Всё раскуплено. Загляни после следующей вылазки.</div>')}
     <h2>Скупка</h2>${o.stash.length?o.stash.map((it,i)=>Lt`<div class="row">${ic(it,'s:'+i)}<div><b>${itemName(it)}</b><small>${itemTxt(it)}</small></div><button data-sell="${i}">Продать · ${itemVal(it)}</button></div>`).join(''):Lx('<div class="empty">Продавать нечего: склад пуст.</div>')}`;
+  }else if(tab==='gear'&&arsT==='tech'){
+    {const tt=techTab();html=back(Lx('Арсенал'))+arsSeg()+tt} // сначала вкладка: она отмечает приёмы просмотренными, и «!» гаснет
   }else if(tab==='gear'){
-    html=back(Lx('Арсенал'))+doll()+((R=>R.length||rdNote?`<div class="arows">${rowsH(R)}${rdNoteH()}</div>`:'')(arsRows()))
+    html=back(Lx('Арсенал'))+arsSeg()+doll()+((R=>R.length||rdNote?`<div class="arows">${rowsH(R)}${rdNoteH()}</div>`:'')(arsRows()))
     +`<div class="sth"><h2>${Lx('Склад')} <span>${o.stash.length} / ${stashCap()}</span></h2>${junkBtn()}</div>`+sflt()+(stF==='m'?matsH():sgrid())
     +(o.arsTip?'':`<p class="hint" style="text-align:center;margin-top:6px">${Lx('Нажми на вещь — сравнить с надетым, надеть, продать или разобрать.')}</p>`);
   }else if(tab==='smith'){const m=mats(),eq=SLOTS.filter(([k])=>h[k]).map(([k])=>['h:'+k,h[k]]),st=o.stash.map((it,i)=>['s:'+i,it]);
@@ -2513,6 +2587,9 @@ $('#home').addEventListener('click',e=>{
   if(d.tips){try{const o=JSON.parse(localStorage.getItem(TUTK)||'{}');if(o.off)delete o.off;else o.off=1;localStorage.setItem(TUTK,JSON.stringify(o))}catch(e){}return renderHome()}
   if(d.tut){try{const off=tutSeen('off');localStorage.removeItem(TUTK);if(off)tutMark('off')}catch(e){}return dialog(Lx('Обучение'),Lx('<p>Объяснения и советы снова появятся, когда ты впервые встретишь ловушку, замок, погоню и другое.</p>'),[[Lx('Хорошо')]])}
   if(d.title){tab='hub';renderHome();return title()}
+  if(d.ast){arsT=d.ast;renderHome();return}
+  if(d.tks!==undefined)return techSlotDlg(+d.tks);
+  if(d.tki)return techInfo(d.tki);
   if(d.tab){tab=d.tab;renderHome();$('#home').scrollTop=tab==='hub'?0:$('#camp').offsetHeight;return}
   if(d.perk)return perkDialog();
   if(d.fix){const ok=fixItem(d.fix);renderHome();const t=$('#smithMsg');if(t){t.textContent=ok?Lx('Вещь починена — снова в полную силу.'):Lx('Не хватает золота или материала.');t.classList.remove('flash');void t.offsetWidth;t.classList.add('flash')}return}
@@ -2714,6 +2791,28 @@ const cdLeft=id=>Math.max(0,Math.ceil((((S.cdT||{})[id]||0)-Date.now())/1000));
 let skSig='';
 function skUi(force){if(!F)return;const h=H_(),o=F.over;const parts=SKILLS.map(k=>{const lock=h.lvl<k.lvl,cd=cdLeft(k.id);return[k,lock,cd]});const sig=o+parts.map(x=>x[1]+':'+x[2]).join(',');if(!force&&sig===skSig)return;skSig=sig;
   $('#sk').innerHTML=parts.map(([k,lock,cd])=>`<button data-k="${k.id}"${o||lock||cd?' disabled':''} title="${k.info}">${I({power:'burst',guard:'shield',bleed:'drop'}[k.id])}${k.name}<small>${lock?Lx('с ')+k.lvl+Lx(' ур.'):cd?Lx('через ')+cd+Lx(' с'):k.info.split(',')[0]}</small></button>`).join('')}
+
+/* ===== Арсенал → «Приёмы» (пункт 8, шаг 5а; ориентир владельца): карточка надетого оружия, слоты N/4, все приёмы с описанием ===== */
+const WKI={sword:[Lx('Меч'),Lx('ближний бой')],axe:[Lx('Топор'),Lx('ближний бой')],mace:[Lx('Булава'),Lx('ближний бой')],bow:[Lx('Лук'),Lx('дальний бой')],staff:[Lx('Посох'),Lx('магия · дальний бой')],dagger:[Lx('Кинжал'),Lx('ближний бой · скрытность')]};
+const arsSeg=()=>`<div class="aseg"><button data-ast="items" class="${arsT==='items'?'on':''}">${Lx('Вещи')}</button><button data-ast="tech" class="${arsT==='tech'?'on':''}">${Lx('Приёмы')}${techNew().length?'<i class="pend">!</i>':''}</button></div>`;
+const tkBtn=(t,cls,sub)=>`<span class="tkc ${cls||''}" style="--tc:${TCOL[t.w]}">${I(t.ic)}</span><b>${t.s||t.n}</b>${sub?`<small>${sub}</small>`:''}`;
+function techTab(){const h=H_(),w=h.weapon,wk=wKind();if(!w||!wk)return`<div class="empty">${Lx('Надень оружие — у каждого свои приёмы.')}</div>`;
+  const sh=hasShield(),th=isTH(w),pool=techPool(),slots=techSlots(),open=TECH.filter(techOpen),cap=sh?TK_MAX:3,choice=open.length>TK_MAX;
+  const fill=[...slots];for(const t of pool)if(fill.length<cap&&!fill.includes(t)&&!techOpen(t))fill.push(t); // пустые места — ближайшие закрытые приёмы
+  const cell=(t,i)=>{if(!t)return`<div class="tks off"><span class="tkc"></span><b>—</b></div>`;const op=techOpen(t),src=t.w==='shield'?Lx('Щит'):WKI[wk][0];
+    return`<button class="tks${op?'':' lock'}" data-${op&&choice?'tks="'+i+'"':'tki="'+t.id+'"'}>${tkBtn(t,op?'':'lk',op?'':Lt`владение ${t.lv}`)}</button>`};
+  const cells=Array.from({length:TK_MAX},(_,i)=>i<cap?cell(fill[i],i):`<div class="tks off"><span class="tkc sh">${I('shield')}</span><b>${th?Lx('Двуручное'):Lx('Нужен щит')}</b><small>${th?Lx('без щита'):Lx('4-й слот')}</small></div>`).join('');
+  const row=t=>{const op=techOpen(t),on=slots.includes(t),mk=t.w==='shield'?'shield':wk,ml=mLvl(mk);
+    return`<button class="tkr${op?'':' lock'}" data-tki="${t.id}">${`<span class="tkc${op?'':' lk'}" style="--tc:${TCOL[t.w]}">${I(t.ic)}</span>`}<span class="tkt"><b style="color:${op?TCOL[t.w]:''}">${t.n}</b><small>${op?(on?Lx('в бою'):Lx('не в наборе')):Lt`откроется: владение ${t.lv} (сейчас ${ml})`} · ${Lt`перезарядка ${t.cd} с`}</small></span></button>`};
+  h.tkSeen=[...new Set([...(h.tkSeen||[]),...open.map(t=>t.id)])];save();
+  return`<div class="tkw"><div class="tkh"><canvas class="ic" width="88" height="88" data-ic="h:weapon" style="border-color:${RAR[w.r||0].c}"></canvas><span><b>${WKI[wk][0]}${sh?' · '+Lx('щит'):''}</b><small>${WKI[wk][1]} · ${th?Lx('двуручное — без щита'):sh?Lx('со щитом — 4 приёма'):Lx('одноручное — со щитом 4 приёма')}</small></span></div>
+    <h3 class="luh"><i></i>${Lt`Приёмы в бою (${slots.length}/${cap})`}<i></i></h3><div class="tkg">${cells}</div>
+    <p class="hint" style="text-align:center;margin:6px 0 0">${choice?Lx('Нажми на слот, чтобы поставить другой приём.'):sh?Lx('Все открытые приёмы помещаются в набор.'):Lx('Приёмы открываются владением оружием: 5, 15 и 25.')}</p></div>
+    <h2>${Lx('Все приёмы')}</h2><div class="tkl">${pool.map(row).join('')}</div>`}
+function techSlotDlg(i){const slots=techSlots(),cur=slots[i],L=techPool();if(!cur)return;
+  dialog(Lt`Слот ${i+1} — выбери приём`,`<div class="tkl">${L.map(t=>{const op=techOpen(t);return`<button class="tkr${op?'':' lock'}${t===cur?' cur':''}" ${op?`data-pick="${t.id}"`:'disabled'}><span class="tkc${op?'':' lk'}" style="--tc:${TCOL[t.w]}">${I(t.ic)}</span><span class="tkt"><b style="color:${op?TCOL[t.w]:''}">${t.n}${t===cur?' ✓':slots.includes(t)?' · '+Lx('в наборе'):''}</b><small>${op?t.d:Lt`откроется: владение ${t.lv}`}</small></span></button>`}).join('')}</div>`,[[Lx('Закрыть')]]);
+  $('#dB').onclick=e=>{const b=e.target.closest('[data-pick]');if(!b)return;techSet(i,b.dataset.pick);$('#dlg').hidden=true;renderHome()}}
+function techInfo(id){const t=TECH.find(x=>x.id===id);if(!t)return;const op=techOpen(t);dialog(t.n,`<p style="text-align:center"><span class="tkc big" style="--tc:${TCOL[t.w]}">${I(t.ic)}</span></p><p>${t.d}.</p><p class="hint">${Lt`Перезарядка ${t.cd} с`}${op?'':' · '+Lt`откроется: владение ${t.lv}`}</p>`,[[Lx('Закрыть')]])}
 /* ---------- buffs & potions ---------- */
 const BUFF={spd:[30,Lx('Стремительность'),Lx('быстрее шаг, легче побег'),'wind'],mgt:[45,Lx('Ярость'),Lx('удары на 35% сильнее'),'burst']};
 const buff=k=>S&&S.bf&&S.bf[k]>Date.now();
@@ -3874,9 +3973,9 @@ const lowHp=()=>inRaid()&&!!S.t&&H_().hp>0&&H_().hp<=maxHp()*LOWHP;
 let lowWas=false;
 function dangerUi(){const lo=lowHp(),b=$('#qpot');if(!b)return;
   if(lo&&!lowWas){try{const T=window.Telegram&&Telegram.WebApp&&Telegram.WebApp.HapticFeedback;if(T)T.notificationOccurred('warning');else if(navigator.vibrate)navigator.vibrate([60,80,60])}catch(e){}}
-  lowWas=lo;const h=H_(),show=lo&&(h.potions||0)>0&&!busy()&&!$('#atkB').hidden;
-  if(b.hidden===show){b.hidden=!show;if(show){b.classList.remove('fly');void b.offsetWidth;b.classList.add('fly')}}
-  if(show){const cd=!potReady(),t=cd?potWait(true):'',sig=h.potions+'|'+t;if(b._s!==sig){b._s=sig;b.innerHTML=I('potion')+`<b>×${h.potions}</b>`+(cd?`<i>${t}</i>`:'');b.classList.toggle('cd',cd)}}}
+  lowWas=lo;const h=H_(),show=inRaid()&&!busy()&&!$('#atkB').hidden,warn=show&&lo&&(h.potions||0)>0; /* зелье — всегда круглой кнопкой слева внизу; мало здоровья — пульсирует */
+  if(b.hidden===show)b.hidden=!show;if(b.classList.contains('fly')!==warn){if(warn){b.classList.remove('fly');void b.offsetWidth}b.classList.toggle('fly',warn)}
+  if(show){const n=potCount(h),cd=!potReady()&&h.potions>0,t=cd?potWait(true):'',sig=n+'|'+t;b.disabled=!n;if(b._s!==sig){b._s=sig;b.innerHTML=I('potion')+`<b>${n}</b>`+(cd?`<i>${t}</i>`:'');b.classList.toggle('cd',cd)}}}
 function resize(){
   dpr=Math.min(3,window.devicePixelRatio||1);
   const w=view.clientWidth,h=view.clientHeight;
@@ -4142,7 +4241,7 @@ cv.addEventListener('pointerup',e=>{const moved=drag&&drag.moved,held=drag?perfo
     if(pth){tpath=pth;tpath.t=0;tpath.goal=pth[pth.length-1]}else{const tried=new Set();if(goToward(n,tried))farGoal={n,mons:seenMons(),tried,legs:0};else say(Lx('Туда не пройти: путь туда ещё не разведан.'))}}});
 addEventListener('keydown',e=>{
   const d=KEYD[e.key];if(d){e.preventDefault();keys[e.key]=1}
-  if(/^[1-6]$/.test(e.key)&&typeof techList==='function'&&$('#dlg').hidden){const t=techList()[+e.key-1];if(t){e.preventDefault();techUse(t.id)}}
+  if(/^[1-4]$/.test(e.key)&&typeof techList==='function'&&$('#dlg').hidden){const t=techList()[+e.key-1];if(t){e.preventDefault();techUse(t.id)}}
   if(e.key===' '&&!e.repeat&&typeof mfAtk==='function'&&!$('#atkB').hidden&&$('#dlg').hidden&&document.activeElement.tagName!=='BUTTON'){e.preventDefault();mfAtk()}
 });
 addEventListener('keyup',e=>{delete keys[e.key]});
@@ -4157,7 +4256,7 @@ $('#flee').onclick=()=>{const m=F.m;if(Math.random()<fleeNow()){const all=[F.n,.
    второго пальца в «нажатие» (click). Срабатываем на само касание (touchstart); мышь и проверки — по click */
 function tapBtn(el,fn){let tT=-1e9;el.addEventListener('touchstart',e=>{if(el.disabled)return;if(e.cancelable)e.preventDefault();tT=performance.now();fn()},{passive:false});
   el.addEventListener('click',()=>{if(performance.now()-tT<1500)return;fn()})}
-tapBtn($('#pot'),()=>potMenu(false));tapBtn($('#qpot'),()=>{drink(false);hud()});tapBtn($('#me'),sheet);
+tapBtn($('#pot'),()=>potMenu(false));tapBtn($('#qpot'),()=>{potMenu(false);hud()});tapBtn($('#rMenu'),rMenu);tapBtn($('#rLv'),sheet);$('#rmsg').onclick=journal;tapBtn($('#me'),sheet);
 
 /* ---------- бой на карте (прототип) ---------- */
 // Режим боя: 0 — старый бой на отдельном экране; 1 — бой на карте: каждое нажатие по врагу рядом = удар.
@@ -4444,7 +4543,7 @@ const ordSum=q=>q.k==='deep'||q.k==='nopot'?Math.max(q.prog,ordRaid(q)):q.prog+o
 function ordRw(q){const p=[Lt`${q.rw.g} зол.`];for(const k in q.rw.m)p.push(`${MATN[k][0].toLowerCase()} ×${q.rw.m[k]}`);if(q.rw.it)p.push(Lx('редкая вещь'));return p.join(' · ')}
 // что-то в вылазке продвинуло заказ — короткая строка над картой
 function ordPing(kinds){if(!S.oq||!S.home.orders)return;for(const q of S.home.orders){if(q.done||!kinds.includes(q.k))continue;const s=Math.min(q.need,ordSum(q)),was=q._ping||0;if(s<=was)continue;q._ping=s;
-  const t=(s>=q.need?Lx('Заказ готов: '):Lx('Заказ: '))+ordTxt(q)+' '+(q.k==='deep'?Lt`рубеж ${s}/${q.need}`:`${s}/${q.need}`),c=s>=q.need?'#9fe0a0':'#e3d3a8';floatTxt(t,c);logNote(t,c)}}
+  const t=(s>=q.need?Lx('Заказ готов: '):Lx('Заказ: '))+ordTxt(q)+' '+(q.k==='deep'?Lt`рубеж ${s}/${q.need}`:`${s}/${q.need}`),c=s>=q.need?'#9fe0a0':'#e3d3a8';if(inRaid()&&typeof rToast==='function')rToast(t,c);else floatTxt(t,c);logNote(t,c)}}
 // слабые для героя враги (серая метка) для заказов не считаются — иначе заказ закрывался бы на мелких рубежах
 function oqKill(m,triv){const v=S.oq;if(!v)return;if(triv){if((S.home.orders||[]).some(q=>!q.done&&(q.k==='nopot'||(q.k==='kill'&&q.id===m.id))))floatTxt(Lx('Слабый враг — для заказа не в счёт'),'#c8c0b0');return}v.kill[m.id]=(v.kill[m.id]||0)+1;v.kills++;if(m.elite||m.deep||m.legend)v.elite++;ordPing(['kill','elite','nopot'])}
 function oqChest(){if(S.oq){S.oq.lchest++;ordPing(['lchest'])}}
@@ -4540,7 +4639,18 @@ function lungeTgt(){lungeTo=-1;const a=techTarget(false);if(a>=0)return a;mfHero
 // действующие сейчас приёмы на время: [id, цвет, сколько мс осталось]
 function techFx(){const now=performance.now(),L=[];if(!inRaid())return L;for(const[id,t,c]of [['guard',tkGuard,'#ffe29a'],['wall',tkWall,'#9cc2f0'],['parry',tkParry,'#ffe066']])if(now<t)L.push([id,c,t-now]);return L}
 const techOpen=t=>t.w==='shield'?hasShield()&&mLvl('shield')>=t.lv:wKind()===t.w&&mLvl(t.w)>=t.lv;
-const techList=()=>TECH.filter(techOpen);
+/* Набор приёмов (пункт 8, шаг 5а, 2026-12-17): в бою не больше 4 кнопок. Без щита у оружия 3 приёма — все в слотах.
+   Со щитом открытых бывает до 6 — игрок выбирает 4 в Арсенале → «Приёмы»; набор хранится для каждого вида оружия (h.tks[вид]).
+   Не выбрано — первые открытые по порядку (оружие, потом щит). Новый приём встаёт в свободный слот сам; слотов нет — «!» на вкладке. */
+const TK_MAX=4;
+const techPool=()=>TECH.filter(t=>t.w===wKind()||(t.w==='shield'&&hasShield()));
+function techSlots(){const open=TECH.filter(techOpen);if(open.length<=TK_MAX)return open;const h=H_(),sel=(((h.tks||{})[wKind()])||[]).filter(id=>open.some(t=>t.id===id)).slice(0,TK_MAX);
+  for(const t of open)if(sel.length<TK_MAX&&!sel.includes(t.id))sel.push(t.id);return sel.map(id=>TECH.find(t=>t.id===id))}
+// поставить приём в слот i: если он уже в другом слоте — меняются местами
+function techSet(i,id){const h=H_(),k=wKind();if(!k)return;const cur=techSlots().map(t=>t.id),j=cur.indexOf(id);if(j>=0)cur[j]=cur[i];cur[i]=id;(h.tks||(h.tks={}))[k]=cur.filter(Boolean);save()}
+// открытый приём, которого нет в слотах и который игрок ещё не видел во вкладке — «!»
+function techNew(){const h=H_(),on=techSlots().map(t=>t.id),seen=h.tkSeen||[];return TECH.filter(techOpen).filter(t=>!on.includes(t.id)&&!seen.includes(t.id))}
+const techList=techSlots;
 // цвет названия приёма по оружию
 const TCOL={sword:'#ffe29a',axe:'#ff9a5a',mace:'#ffd23a',bow:'#c8f0a0',staff:'#c79dff',shield:'#9cc2f0',dagger:'#d8b8ff'};
 const techCd=id=>Math.max(0,(((S.tcd||{})[id]||0)-Date.now())/1000);
@@ -4590,7 +4700,7 @@ function knockMon(n,o,quiet,soft){const P=S.py*W+S.px,dx=Math.sign(n%W-P%W),dy=M
 // второстепенная цель приёма по площади: урон без полной анимации
 // mag — магия посоха (сквозь броню, как по главной цели); arw — стрела (бронированная элита почти не чувствует, как главная цель)
 function techSide(n,k,label,dl,how){const o=S.obj[n];if(!o||o.k!=='mon'||arShield(n))return null;if(how==='arw'&&elOf(o.m)===0)k*=BOW_ARM;if(how==='mag')o.m.crush=1;const s=strike(k,label,o.m);delete o.m.crush;const t0=performance.now()+(dl||0);FX.push({k:'mhit',o,t0,miss:!!s.miss,cr:!!s.cr},{k:'mtxt',o,t:s.miss?Lx('уклон'):s.pop[0],col:'#fff0e0',t0});return s}
-function techUse(id){const t=TECH.find(x=>x.id===id);if(!t||!inRaid()||!MF()||busy()||F||!techOpen(t)||techCd(id)>0||performance.now()<trStun)return false;
+function techUse(id){const t=TECH.find(x=>x.id===id);if(!t||!inRaid()||!MF()||busy()||F||!techSlots().includes(t)||techCd(id)>0||performance.now()<trStun)return false;
   const now=performance.now();let n=-1;
   if(t.w==='staff'&&Math.floor(H_().chg||0)<(t.chg==='all'?2:t.chg)){if(now>mfSayT){mfSayT=now+2000;say(Lx('Не хватает зарядов для приёма.'))}return false}
   if(t.w==='bow'&&!(S.arrows>0)){if(now>mfSayT){mfSayT=now+2000;say(Lx('Нет стрел для приёма.'))}return false}
@@ -4702,7 +4812,7 @@ let tkQ=null;
 function techTick(now){if(tkQ){if(now-tkQ.t0>2500||!inRaid()){tkQ=null;tkSig=''}else if(now>=mfNext){const id=tkQ.id;tkQ=null;tkSig='';techUse(id)}}
   for(let n=0;n<W*H;n++){const o=S.obj[n];if(!o||o.k!=='mon'||!o.m.bl)continue;const b=o.m.bl;if(now<b.next)continue;
     o.m.hp-=b.d;FX.push({k:'mtxt',o,t:'−'+b.d,col:'#e2483f',t0:now});b.left--;b.next=now+1000;if(b.left<=0)delete o.m.bl;if(o.m.hp<=0){mfWin(n);return}}}
-// кнопки приёмов: оружие — в ряд слева от «Удара», щит — столбиком над ним
+// кнопки приёмов (не больше 4): дугой вокруг «Удара»
 const tkB=document.createElement('div');tkB.id='tkB';$('#view').append(tkB);
 let tkPD=-1e9;tkB.addEventListener('pointerdown',e=>{const b=e.target.closest('button[data-t]');if(!b)return;e.preventDefault();tkPD=performance.now();techUse(b.dataset.t)});
 /* второй палец (герой идёт под первым): если pointerdown не пришёл — срабатываем на касание */
@@ -4710,7 +4820,7 @@ tkB.addEventListener('touchstart',e=>{const b=e.target.closest('button[data-t]')
 let tkSig='';
 function techUi(){const show=inRaid()&&MF()&&!atkB.hidden,L=show?techList():[],now=performance.now();
   const hot=t=>!!(t.hot&&techCd(t.id)<=0&&t.hot());const sig=L.map(t=>t.id+':'+Math.ceil(techCd(t.id)*4)+(t.hit&&now<mfNext?'w':'')+(hot(t)?'h':'')+(tkQ&&tkQ.id===t.id?'q':'')).join(',');if(sig===tkSig)return;tkSig=sig;
-  let wi=0,si=0;tkB.innerHTML=L.map(t=>{const cd=techCd(t.id),p=cd>0?1-cd/(t.cd*(1-SP('cd'))):1,sh=t.w==='shield',pos=sh?`right:16px;bottom:${100+58*si++}px`:`right:${100+58*wi++}px;bottom:14px`;
+  const n=L.length;tkB.innerHTML=L.map((t,i)=>{const cd=techCd(t.id),p=cd>0?1-cd/(t.cd*(1-SP('cd'))):1,a0=n>3?-.1:0,a1=n>3?1.75:Math.PI/2,th=a0+(n>1?i/(n-1):0)*(a1-a0),R0=92,pos=`right:${Math.round(52+R0*Math.cos(th)-27)}px;bottom:${Math.round(52+R0*Math.sin(th)-27)}px`; /* дуга вокруг «Удара»: слева направо вверх */
     return `<button data-t="${t.id}" class="${cd>0?'cd':''}${hot(t)?' hot':''}${tkQ&&tkQ.id===t.id?' q':''}" style="${pos};--p:${(p*100).toFixed(0)}%" aria-label="${t.n}">${I(t.ic)}<b>${t.s||t.n}</b>${t.chg?`<i class="cst">${t.chg==='all'?Lx('все'):t.chg}</i>`:''}</button>`}).join('')}
 // раздел «Владение» на Арене: уровни, опыт, приёмы и бонусы каждого оружия
 function masteryHtml(h){
@@ -4761,7 +4871,7 @@ const bldOf=m=>BLEED[m&&m.id]||{w:Lx('кровотечение'),c:['#c8231c','#
 function fxSpray(x,y,m,n,dx,dy){const C=bldOf(m).c,P=[];for(let i=0;i<(n||12);i++)P.push({vx:(dx||0)*(.5+Math.random())+(Math.random()-.5)*1.8,vy:(dy||0)*(.5+Math.random())-.4-Math.random()*1.3,c:C[i%3]});FX.push({k:'deb',x,y,P,t0:performance.now()})}
 // какой враг сейчас станет целью приёма ближнего боя (без смены цели)
 function tkPeek(){let n=mfCellM(mfTgt);if(!(n>=0&&mfNear(n)))n=mfNearest(false);return n>=0&&mfNear(n)?n:-1}
-let execM=null,execT=0;const execOpen=()=>{const t=TECH.find(x=>x.id==='exec');return !!(t&&inRaid()&&techOpen(t))};
+let execM=null,execT=0;const execOpen=()=>{const t=TECH.find(x=>x.id==='exec');return !!(t&&inRaid()&&techSlots().includes(t))};
 function execMark(now){if(now-execT>120){execT=now;execM=null;if(execOpen()&&techCd('exec')<=0){const n=tkPeek();if(n>=0&&S.obj[n].m.hp<S.obj[n].m.max/3)execM=S.obj[n].m}}return execM}
 const SKULL=['.kkk.','kwwwk','kwkwk','kwwwk','.kwk.'];
 // искры взрыва: летят во все стороны и падают
@@ -5503,7 +5613,7 @@ if(location.hash==="#test")window.__inv=function(){const E=[],h=S.hero,o=S.home,
   for(const sel of ['.hud','#msg','#homeBody','#dB','#flog']){const el=$(sel);if(el&&!el.closest('[hidden]')&&/undefined|NaN|\[object/.test(el.textContent))E.push(Lx('текст ')+sel+': '+el.textContent.match(/.{0,40}(undefined|NaN|\[object).{0,20}/)[0])}
   try{JSON.parse(JSON.stringify(S))}catch(e){E.push('save '+e.message)}
   return E};
-if(location.hash==="#test")window.__ash={AFX:()=>AFX,mats:()=>mats(),upCost:it=>upCost(it),canPay:c=>canPay(c),deepK:f=>deepK(f),need:l=>need(l),perkLv:()=>PERK_LV,diary:()=>DIARY,brLuck:()=>brLuck(),itemVal:it=>itemVal(it),itemTxt:it=>itemTxt(it),fixCost:it=>fixCost(it),bowNear:()=>BOW_NEAR,stfKb:()=>STAFF_KB,power:()=>power(),stunMs:(m,a)=>stunMs(m,a),dodgeCh:m=>dodgeCh(m),monCd:m=>monCd(m),wuMs:m=>wuMs(m),pace:()=>paceK,fx:()=>FX,tpath:()=>tpath,tgt:()=>mfTgt,clrPath:()=>{tpath=null;stopMove()},blk:()=>blk(),hasShield:()=>hasShield(),pStat:()=>pStat(),heroCd:()=>heroCd(),maxChg:()=>maxChg(),mfCan:n=>mfCan(n),arIn:q=>arIn(q),arOn:()=>arOn(),better:(a,b)=>better(a,b),wKind:()=>wKind(),thBase:it=>thBase(it),mxTot:l=>mxTot(l),mLvl:k=>mLvl(k),mRank:k=>mRank(k),mxGainOf:(m,t)=>mxGainOf(m,t),techList:()=>techList().map(t=>t.id),techCd:id=>techCd(id),techGuard:()=>techGuard(),MON:()=>MON,FX:()=>FX,buyVal:it=>buyVal(it),GF:f=>GF(f),lock:()=>lock,W:()=>W,walk:q=>{walking=[q];step()},busy:()=>busy(),trz:()=>({TZ,trRoot,trStun,held:trHeld(performance.now()),same:tzObj===S.obj}),TRAPS:()=>TRAPS,bagCap:()=>bagCap(),ordLost:()=>ordLost(),apprRange:it=>apprRange(it),apprLvl:()=>apprLvl(),priceShort:it=>priceShort(it),itemVal:it=>itemVal(it),tipGap:()=>{tipLast=-1e9},WH:()=>[W,H],potMax,stA,CH:()=>CH(),RT:()=>RT(),fleeNow,cam:()=>({CS,camX,camY}),tp:()=>tpath,portrait,S:()=>S,salvage,applyUp,upDialog,salvageDlg,reforge,canReforge,maxHp,armorPts,blk,SP,baseName,SUF,makeItem,fight,win,ambush,showHome,gear,enterFloor,go,perkDialog,P:()=>P,F:()=>F};
+if(location.hash==="#test")window.__ash={AFX:()=>AFX,mats:()=>mats(),upCost:it=>upCost(it),canPay:c=>canPay(c),deepK:f=>deepK(f),need:l=>need(l),perkLv:()=>PERK_LV,diary:()=>DIARY,brLuck:()=>brLuck(),itemVal:it=>itemVal(it),itemTxt:it=>itemTxt(it),fixCost:it=>fixCost(it),bowNear:()=>BOW_NEAR,stfKb:()=>STAFF_KB,power:()=>power(),stunMs:(m,a)=>stunMs(m,a),dodgeCh:m=>dodgeCh(m),monCd:m=>monCd(m),wuMs:m=>wuMs(m),pace:()=>paceK,fx:()=>FX,tpath:()=>tpath,tgt:()=>mfTgt,clrPath:()=>{tpath=null;stopMove()},blk:()=>blk(),hasShield:()=>hasShield(),pStat:()=>pStat(),heroCd:()=>heroCd(),maxChg:()=>maxChg(),mfCan:n=>mfCan(n),arIn:q=>arIn(q),arOn:()=>arOn(),better:(a,b)=>better(a,b),wKind:()=>wKind(),thBase:it=>thBase(it),mxTot:l=>mxTot(l),mLvl:k=>mLvl(k),mRank:k=>mRank(k),mxGainOf:(m,t)=>mxGainOf(m,t),techList:()=>techList().map(t=>t.id),techAll:()=>TECH.filter(techOpen).map(t=>t.id),techCd:id=>techCd(id),techGuard:()=>techGuard(),MON:()=>MON,FX:()=>FX,buyVal:it=>buyVal(it),GF:f=>GF(f),lock:()=>lock,W:()=>W,walk:q=>{walking=[q];step()},busy:()=>busy(),trz:()=>({TZ,trRoot,trStun,held:trHeld(performance.now()),same:tzObj===S.obj}),TRAPS:()=>TRAPS,bagCap:()=>bagCap(),ordLost:()=>ordLost(),apprRange:it=>apprRange(it),apprLvl:()=>apprLvl(),priceShort:it=>priceShort(it),itemVal:it=>itemVal(it),tipGap:()=>{tipLast=-1e9},WH:()=>[W,H],potMax,stA,CH:()=>CH(),RT:()=>RT(),fleeNow,cam:()=>({CS,camX,camY}),tp:()=>tpath,portrait,S:()=>S,salvage,applyUp,upDialog,salvageDlg,reforge,canReforge,maxHp,armorPts,blk,SP,baseName,SUF,makeItem,fight,win,ambush,showHome,gear,enterFloor,go,perkDialog,P:()=>P,F:()=>F};
 window.claude?.hot?.snapshot?.(()=>S);
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }

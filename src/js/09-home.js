@@ -114,7 +114,8 @@ function readyRows(){const o=S.home,h=H_(),R=[],bow=wKind()==='bow';
   return R}
 // кнопки готовности, которые делают дело сразу: пополнить зелья и колчан до полного, паёк (или паёк в долг), починить всё треснувшее
 const shP=id=>shopP(SHOP.find(x=>x[0]===id)[3],id);
-let rdNote=null,stF='all'; // stF — фильтр склада в Арсенале
+let rdNote=null,stF='all',arsT='items'; // arsT — вкладка Арсенала: вещи или приёмы
+// stF — фильтр склада в Арсенале
 // «Надеть лучшее»: по каждому месту — лучшая вещь склада; оружие своего вида (без оружия вид выбирает игрок)
 function autoEquip(){const o=S.home,h=H_(),got=[];SLOTS.forEach(([k,t])=>{if(k==='weapon'&&!h.weapon)return;let bi=-1;o.stash.forEach((it,i)=>{if(it.type===t&&better(it,bi<0?h[k]:o.stash[bi]))bi=i});if(bi>=0){const it=o.stash.splice(bi,1)[0];wear(it,x=>o.stash.push(x));got.push(it.name)}});return got}
 const betterSlots=()=>{const o=S.home,h=H_();return SLOTS.filter(([k])=>(k!=='weapon'||h.weapon)&&o.stash.some(it=>slotOf(it.type)===k&&better(it,h[k]))).map(([k])=>k)};
@@ -187,15 +188,17 @@ function renderHome(){
       +goalLine()
       +readyBlock()
       +`<button id="front" class="gofront">${Lx('На фронт')}</button>`+`<button id="go" class="goout"><canvas width="64" height="64" data-loc="go"></canvas><span><b>${Lx('Выйти из лагеря')}</b><small>${Lx('дорога · Тихая долина')}</small></span></button>`
-      +`<div class="tiles2">`+[['gear',LN.gear],['shop',LN.shop],['smith',LN.smith],['quarter',Lx('Интендант')]].map(([k,n])=>`<button class="tile2" ${k==='quarter'?'data-rd="quarter"':`data-tab="${k}"`}><canvas width="64" height="64" data-loc="${k==='quarter'?'food':k}"></canvas><b>${n}</b>${RA.has(k)?'<i class="bx">!</i>':''}</button>`).join('')+`</div>`
+      +`<div class="tiles2">`+[['gear',LN.gear],['shop',LN.shop],['smith',LN.smith],['quarter',Lx('Интендант')]].map(([k,n])=>`<button class="tile2" ${k==='quarter'?'data-rd="quarter"':`data-tab="${k}"`}><canvas width="64" height="64" data-loc="${k==='quarter'?'food':k}"></canvas><b>${n}</b>${RA.has(k)||(k==='gear'&&techNew().length)?'<i class="bx">!</i>':''}</button>`).join('')+`</div>`
       ;
   }else if(tab==='shop'){
     html=back(Lx('Торговец'))+sackHtml()+apprHome()+Lt`<p class="hint">«Припасы для тех, кто спускается во тьму. Добычу тоже возьму — по честной цене».</p>
     ${SHOP.map(([k,n,d,p0],_,__,p=shopP(p0,k))=>Lt`<div class="row"><span class="rowi">${I({potion:'potion',food:'food',oil:'oil',picks:'key',ps:'wind',pm:'burst',arrows:'bow'}[k]||'dot')}</span><div style="flex:1"><b>${n}</b> <span style="color:var(--dim)">(есть ${k==='arrows'?(o.arrows||0):k==='potion'?o.potions:k==='food'?o.food:k==='oil'?(o.oil||0):k==='ps'?(o.ps||0):k==='pm'?(o.pm||0):(o.picks||0)})</span><small>${d}</small></div><button data-buy="${k}"${o.gold<p?' disabled':''}>Купить · ${p}</button></div>`).join('')+((S.home.best||0)>1?'<p class="hint">'+Lx('Цены на припасы растут вместе с твоим рекордом глубины: глубже — богаче добыча, дороже и снаряжение в дорогу.')+'</p>':'')}
     <h2>Снаряжение</h2><p class="hint" style="margin-bottom:4px">${Lx('Товар обновляется после каждой вылазки и зависит от твоего рекорда глубины. Лучшие вещи — только в подземелье.')}</p>${mStock().length?mStock().map((it,i)=>Lt`<div class="row">${ic(it,'m:'+i)}<div><b style="color:${RAR[it.r||0].c}">${itemName(it)}</b>${better(it,h[slotOf(it.type)])?Lx(' <span class="up" title="лучше надетого">▲</span>'):''}<small>${itemTxt(it)}</small></div><button data-mbuy="${i}"${o.gold<buyVal(it)?' disabled':' class="can"'}>Купить · ${buyVal(it)}</button></div>`).join(''):Lx('<div class="empty">Всё раскуплено. Загляни после следующей вылазки.</div>')}
     <h2>Скупка</h2>${o.stash.length?o.stash.map((it,i)=>Lt`<div class="row">${ic(it,'s:'+i)}<div><b>${itemName(it)}</b><small>${itemTxt(it)}</small></div><button data-sell="${i}">Продать · ${itemVal(it)}</button></div>`).join(''):Lx('<div class="empty">Продавать нечего: склад пуст.</div>')}`;
+  }else if(tab==='gear'&&arsT==='tech'){
+    {const tt=techTab();html=back(Lx('Арсенал'))+arsSeg()+tt} // сначала вкладка: она отмечает приёмы просмотренными, и «!» гаснет
   }else if(tab==='gear'){
-    html=back(Lx('Арсенал'))+doll()+((R=>R.length||rdNote?`<div class="arows">${rowsH(R)}${rdNoteH()}</div>`:'')(arsRows()))
+    html=back(Lx('Арсенал'))+arsSeg()+doll()+((R=>R.length||rdNote?`<div class="arows">${rowsH(R)}${rdNoteH()}</div>`:'')(arsRows()))
     +`<div class="sth"><h2>${Lx('Склад')} <span>${o.stash.length} / ${stashCap()}</span></h2>${junkBtn()}</div>`+sflt()+(stF==='m'?matsH():sgrid())
     +(o.arsTip?'':`<p class="hint" style="text-align:center;margin-top:6px">${Lx('Нажми на вещь — сравнить с надетым, надеть, продать или разобрать.')}</p>`);
   }else if(tab==='smith'){const m=mats(),eq=SLOTS.filter(([k])=>h[k]).map(([k])=>['h:'+k,h[k]]),st=o.stash.map((it,i)=>['s:'+i,it]);
@@ -259,6 +262,9 @@ $('#home').addEventListener('click',e=>{
   if(d.tips){try{const o=JSON.parse(localStorage.getItem(TUTK)||'{}');if(o.off)delete o.off;else o.off=1;localStorage.setItem(TUTK,JSON.stringify(o))}catch(e){}return renderHome()}
   if(d.tut){try{const off=tutSeen('off');localStorage.removeItem(TUTK);if(off)tutMark('off')}catch(e){}return dialog(Lx('Обучение'),Lx('<p>Объяснения и советы снова появятся, когда ты впервые встретишь ловушку, замок, погоню и другое.</p>'),[[Lx('Хорошо')]])}
   if(d.title){tab='hub';renderHome();return title()}
+  if(d.ast){arsT=d.ast;renderHome();return}
+  if(d.tks!==undefined)return techSlotDlg(+d.tks);
+  if(d.tki)return techInfo(d.tki);
   if(d.tab){tab=d.tab;renderHome();$('#home').scrollTop=tab==='hub'?0:$('#camp').offsetHeight;return}
   if(d.perk)return perkDialog();
   if(d.fix){const ok=fixItem(d.fix);renderHome();const t=$('#smithMsg');if(t){t.textContent=ok?Lx('Вещь починена — снова в полную силу.'):Lx('Не хватает золота или материала.');t.classList.remove('flash');void t.offsetWidth;t.classList.add('flash')}return}
@@ -460,3 +466,25 @@ const cdLeft=id=>Math.max(0,Math.ceil((((S.cdT||{})[id]||0)-Date.now())/1000));
 let skSig='';
 function skUi(force){if(!F)return;const h=H_(),o=F.over;const parts=SKILLS.map(k=>{const lock=h.lvl<k.lvl,cd=cdLeft(k.id);return[k,lock,cd]});const sig=o+parts.map(x=>x[1]+':'+x[2]).join(',');if(!force&&sig===skSig)return;skSig=sig;
   $('#sk').innerHTML=parts.map(([k,lock,cd])=>`<button data-k="${k.id}"${o||lock||cd?' disabled':''} title="${k.info}">${I({power:'burst',guard:'shield',bleed:'drop'}[k.id])}${k.name}<small>${lock?Lx('с ')+k.lvl+Lx(' ур.'):cd?Lx('через ')+cd+Lx(' с'):k.info.split(',')[0]}</small></button>`).join('')}
+
+/* ===== Арсенал → «Приёмы» (пункт 8, шаг 5а; ориентир владельца): карточка надетого оружия, слоты N/4, все приёмы с описанием ===== */
+const WKI={sword:[Lx('Меч'),Lx('ближний бой')],axe:[Lx('Топор'),Lx('ближний бой')],mace:[Lx('Булава'),Lx('ближний бой')],bow:[Lx('Лук'),Lx('дальний бой')],staff:[Lx('Посох'),Lx('магия · дальний бой')],dagger:[Lx('Кинжал'),Lx('ближний бой · скрытность')]};
+const arsSeg=()=>`<div class="aseg"><button data-ast="items" class="${arsT==='items'?'on':''}">${Lx('Вещи')}</button><button data-ast="tech" class="${arsT==='tech'?'on':''}">${Lx('Приёмы')}${techNew().length?'<i class="pend">!</i>':''}</button></div>`;
+const tkBtn=(t,cls,sub)=>`<span class="tkc ${cls||''}" style="--tc:${TCOL[t.w]}">${I(t.ic)}</span><b>${t.s||t.n}</b>${sub?`<small>${sub}</small>`:''}`;
+function techTab(){const h=H_(),w=h.weapon,wk=wKind();if(!w||!wk)return`<div class="empty">${Lx('Надень оружие — у каждого свои приёмы.')}</div>`;
+  const sh=hasShield(),th=isTH(w),pool=techPool(),slots=techSlots(),open=TECH.filter(techOpen),cap=sh?TK_MAX:3,choice=open.length>TK_MAX;
+  const fill=[...slots];for(const t of pool)if(fill.length<cap&&!fill.includes(t)&&!techOpen(t))fill.push(t); // пустые места — ближайшие закрытые приёмы
+  const cell=(t,i)=>{if(!t)return`<div class="tks off"><span class="tkc"></span><b>—</b></div>`;const op=techOpen(t),src=t.w==='shield'?Lx('Щит'):WKI[wk][0];
+    return`<button class="tks${op?'':' lock'}" data-${op&&choice?'tks="'+i+'"':'tki="'+t.id+'"'}>${tkBtn(t,op?'':'lk',op?'':Lt`владение ${t.lv}`)}</button>`};
+  const cells=Array.from({length:TK_MAX},(_,i)=>i<cap?cell(fill[i],i):`<div class="tks off"><span class="tkc sh">${I('shield')}</span><b>${th?Lx('Двуручное'):Lx('Нужен щит')}</b><small>${th?Lx('без щита'):Lx('4-й слот')}</small></div>`).join('');
+  const row=t=>{const op=techOpen(t),on=slots.includes(t),mk=t.w==='shield'?'shield':wk,ml=mLvl(mk);
+    return`<button class="tkr${op?'':' lock'}" data-tki="${t.id}">${`<span class="tkc${op?'':' lk'}" style="--tc:${TCOL[t.w]}">${I(t.ic)}</span>`}<span class="tkt"><b style="color:${op?TCOL[t.w]:''}">${t.n}</b><small>${op?(on?Lx('в бою'):Lx('не в наборе')):Lt`откроется: владение ${t.lv} (сейчас ${ml})`} · ${Lt`перезарядка ${t.cd} с`}</small></span></button>`};
+  h.tkSeen=[...new Set([...(h.tkSeen||[]),...open.map(t=>t.id)])];save();
+  return`<div class="tkw"><div class="tkh"><canvas class="ic" width="88" height="88" data-ic="h:weapon" style="border-color:${RAR[w.r||0].c}"></canvas><span><b>${WKI[wk][0]}${sh?' · '+Lx('щит'):''}</b><small>${WKI[wk][1]} · ${th?Lx('двуручное — без щита'):sh?Lx('со щитом — 4 приёма'):Lx('одноручное — со щитом 4 приёма')}</small></span></div>
+    <h3 class="luh"><i></i>${Lt`Приёмы в бою (${slots.length}/${cap})`}<i></i></h3><div class="tkg">${cells}</div>
+    <p class="hint" style="text-align:center;margin:6px 0 0">${choice?Lx('Нажми на слот, чтобы поставить другой приём.'):sh?Lx('Все открытые приёмы помещаются в набор.'):Lx('Приёмы открываются владением оружием: 5, 15 и 25.')}</p></div>
+    <h2>${Lx('Все приёмы')}</h2><div class="tkl">${pool.map(row).join('')}</div>`}
+function techSlotDlg(i){const slots=techSlots(),cur=slots[i],L=techPool();if(!cur)return;
+  dialog(Lt`Слот ${i+1} — выбери приём`,`<div class="tkl">${L.map(t=>{const op=techOpen(t);return`<button class="tkr${op?'':' lock'}${t===cur?' cur':''}" ${op?`data-pick="${t.id}"`:'disabled'}><span class="tkc${op?'':' lk'}" style="--tc:${TCOL[t.w]}">${I(t.ic)}</span><span class="tkt"><b style="color:${op?TCOL[t.w]:''}">${t.n}${t===cur?' ✓':slots.includes(t)?' · '+Lx('в наборе'):''}</b><small>${op?t.d:Lt`откроется: владение ${t.lv}`}</small></span></button>`}).join('')}</div>`,[[Lx('Закрыть')]]);
+  $('#dB').onclick=e=>{const b=e.target.closest('[data-pick]');if(!b)return;techSet(i,b.dataset.pick);$('#dlg').hidden=true;renderHome()}}
+function techInfo(id){const t=TECH.find(x=>x.id===id);if(!t)return;const op=techOpen(t);dialog(t.n,`<p style="text-align:center"><span class="tkc big" style="--tc:${TCOL[t.w]}">${I(t.ic)}</span></p><p>${t.d}.</p><p class="hint">${Lt`Перезарядка ${t.cd} с`}${op?'':' · '+Lt`откроется: владение ${t.lv}`}</p>`,[[Lx('Закрыть')]])}

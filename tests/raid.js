@@ -493,13 +493,14 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       await zz(3000);const hit2=hit.size;poll=false;window.__noAuto=0;return{tok1,hit1,hit2,wait:wait.map(v=>+v.toFixed(2))}});
     ok(r.tok1===2&&r.hit1===2&&r.hit2===2&&r.wait.every(d=>d>1.6),'очередь на атаку: бьют двое, остальные ждут не вплотную; пал один — вступает ждущий',JSON.stringify(r));await done(p,'очередь на атаку')}
 
-  // 30r. Мало здоровья: ниже 30% — кнопка зелья у «Удара», один раз вибрация; выпил — кнопка ушла; без зелий кнопки нет
+  // 30r. Зелье в бою: кнопка всегда слева внизу; ниже 30% — мигает, один раз вибрация; выпил — мигать перестала; без зелий — кнопка погашена
   {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const A=__ash,S=A.S();S.home.mfTip=1;S.home.potions=3;startRaid();S.dun='crypt';enterFloor(1);['load','dlg'].forEach(i=>document.getElementById(i).hidden=true);
-      let hap=0;window.Telegram={WebApp:{HapticFeedback:{notificationOccurred:()=>hap++}}};const zz=t=>new Promise(f=>setTimeout(f,t)),q=()=>!document.getElementById('qpot').hidden,h=S.hero,mx=A.maxHp(),out={};
+      let hap=0;window.Telegram={WebApp:{HapticFeedback:{notificationOccurred:()=>hap++}}};const zz=t=>new Promise(f=>setTimeout(f,t)),qe=document.getElementById('qpot'),q=()=>[!qe.hidden,qe.classList.contains('fly'),!!qe.disabled],h=S.hero,mx=A.maxHp(),out={};
       await zz(200);out.full=q();h.hp=Math.round(mx*.2);await zz(300);out.low=q();out.hap=hap;await zz(300);out.hap2=hap;
-      const p0=h.potions;document.getElementById('qpot').click();await zz(300);out.drank=p0-h.potions;out.after=q();
+      const p0=h.potions;qe.click();await zz(300);out.drank=p0-h.potions;out.after=q();
       h.hp=Math.round(mx*.2);h.potions=0;await zz(300);out.none=q();delete window.Telegram;return out});
-    ok(!r.full&&r.low&&r.hap===1&&r.hap2===1&&r.drank===1&&!r.after&&!r.none,'мало здоровья: кнопка зелья у «Удара», вибрация один раз, выпил — ушла, без зелий — нет',JSON.stringify(r));await done(p,'мало здоровья')}
+    const e=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+    ok(e(r.full,[true,false,false])&&e(r.low,[true,true,false])&&r.hap===1&&r.hap2===1&&r.drank===1&&e(r.after,[true,false,false])&&r.none[0]&&!r.none[1]&&r.none[2],'зелье: кнопка всегда в бою, мигает ниже 30% (вибрация один раз), выпил — не мигает, без зелий — погашена',JSON.stringify(r));await done(p,'мало здоровья')}
 
   // 30c. Кнопка «Удар»: бьёт ближайшего врага без выбора; выбранная цель важнее ближайшей; к далёкой цели герой идёт; рядом никого — кнопка тусклая
   {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const S=__ash.S();S.home.mfTip=1;startRaid();S.dun='crypt';enterFloor(2);['load','dlg'].forEach(i=>document.getElementById(i).hidden=true);const [W,H]=__ash.WH();
@@ -611,7 +612,7 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       startRaid();S.dun='crypt';A.enterFloor(1);['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);S.obj.forEach((o,i)=>{if(o&&o.k==='mon')S.obj[i]=null});
       h.weapon=A.makeItem('w',1,0,0);h.shield=null;h.mx={};
       const lv=(k,l)=>{h.mx[k]=A.mxTot(l)};out.open=[A.techList().join()];lv('sword',5);out.open.push(A.techList().join());lv('sword',25);out.open.push(A.techList().join());
-      lv('shield',25);out.open.push(A.techList().join());h.shield=A.makeItem('s',1,0);out.open.push(A.techList().join());
+      lv('shield',25);out.open.push(A.techList().join());h.shield=A.makeItem('s',1,0);out.open.push(A.techList().join());out.all=A.techAll().join();
       // клетки рядом с героем
       const P=S.py*W+S.px,free=[];for(const[dx,dy]of [[1,0],[-1,0],[0,1],[0,-1]]){const q=P+dy*W+dx;if(!S.t[q]&&!S.obj[q])free.push(q)}
       const back=q=>{const X=2*(q%W)-P%W,Y=2*((q/W)|0)-((P/W)|0);return S.t[Y*W+X]||S.obj[Y*W+X]?1:0};free.sort((x,y)=>back(x)-back(y));
@@ -622,12 +623,12 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       // «Парирование»: удар врага не проходит, враг получает ответный удар
       const hp0=h.hp;h0=a.m.hp;techUse('parry');a.m.mn=5;a.m.mx=5;mfEnemyHit(free[0],a);out.parry=[h.hp===hp0,a.m.hp<h0];
       // «Стена»: полный блок; «Оборона»: урон −70%
-      techUse('wall');mfEnemyHit(free[0],a);out.wall=h.hp===hp0;
+      techSet(0,'wall');techUse('wall');mfEnemyHit(free[0],a);out.wall=h.hp===hp0;
       techUse('guard');out.guard=A.techGuard();await zz(100);out.fxOn=!!document.querySelector('#fxbar .fi.tk')&&/Оборона/.test(activeFx());
       // «Вихрь»: бьёт и второго врага рядом
       const b=put(free[1],mk('skel'));await zz(1300);const ha=a.m.hp,hb=b.m.hp;techUse('whirl');out.whirl=[a.m.hp<ha,b.m.hp<hb];
       // «Толчок»: враг отлетает на клетку от героя
-      S.obj[free[1]]=null;mfTgt=a.m;techUse('bash');await zz(120);out.bash=S.obj[free[0]]===null&&S.obj.indexOf(a)>=0;S.obj[S.obj.indexOf(a)]=null;
+      S.obj[free[1]]=null;mfTgt=a.m;techSet(0,'bash');techUse('bash');await zz(120);out.bash=S.obj[free[0]]===null&&S.obj.indexOf(a)>=0;S.obj[S.obj.indexOf(a)]=null;
       // топор: «Рваная рана» — кровотечение; «Раскол брони» — броня 0; «Казнь» — ×3 на слабом враге
       h.weapon=A.makeItem('w',1,0,1);lv('axe',25);const c=put(free[0],mk('skel',{def:30}));mfTgt=c.m;await zz(1300);
       h0=c.m.hp;mfHit(c,false);const armd=h0-c.m.hp;await zz(1300);techUse('rend');out.rend=!!c.m.bl;const hb2=c.m.hp;await zz(1250);out.bleed=c.m.hp<hb2;
@@ -644,7 +645,7 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       return out});
     ok(r.mig[0]&&r.mig[1],'владение: старое мастерство переводится в уровни без потерь',JSON.stringify(r));
     ok(r.gain[0]===0&&r.gain[1]&&r.gain[2],'владение: за слабых — 0 опыта, за босса — ×5');
-    ok(r.open[0]===''&&r.open[1]==='lunge'&&r.open[2]==='lunge,parry,whirl'&&r.open[3]==='lunge,parry,whirl'&&r.open[4]==='lunge,parry,whirl,guard,bash,wall','приёмы открываются на 5/15/25 уровне; приёмы щита — только со щитом');
+    ok(r.open[0]===''&&r.open[1]==='lunge'&&r.open[2]==='lunge,parry,whirl'&&r.open[3]==='lunge,parry,whirl'&&r.open[4]==='lunge,parry,whirl,guard'&&r.all==='lunge,parry,whirl,guard,bash,wall','приёмы открываются на 5/15/25 уровне; приёмы щита — только со щитом; в бою — 4 из 6',JSON.stringify(r));
     ok(r.btns&&r.noBtns,'приёмы: кнопки есть в бою на карте и нет в бою на экране');
     ok(r.lunge&&r.lk>1.7&&r.lk<1.9&&r.cd,'«Выпад»: урон ×1,8 и перезарядка');
     ok(r.parry[0]&&r.parry[1]&&r.wall&&r.guard,'«Парирование» и «Стена» гасят удар врага, «Оборона» включается');
@@ -1029,8 +1030,8 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       const mon=(n,x)=>{S.obj[n]={k:'mon',m:Object.assign({id:'skel',name:'x',f:1,vs:1,hp:9999,max:9999,min:20,mx:20,def:0,xp:1,gold:1},x||{})};return S.obj[n]};
       const zz=t=>new Promise(f=>setTimeout(f,t)),cl=c=>A.fx().filter(f=>f.k==='clang'&&f.col===c).length,R0=Math.random;Math.random=()=>.9;
       room();const a=mon(8*W+9);out.guard=techUse('guard');const g0=cl('#ffd23a');mfEnemyHit(8*W+9,a);out.gSpark=cl('#ffd23a')>g0;
-      await zz(200);room();const b=mon(8*W+9);out.wall=techUse('wall');const hp=h.hp,w0=cl('#9cc2f0');mfEnemyHit(8*W+9,b);out.wSpark=[cl('#9cc2f0')>w0,h.hp===hp];
-      await zz(200);room();const c=mon(8*W+9);out.bash=[techUse('bash'),A.fx().some(f=>f.k==='sbash')];await zz(120);out.moved=S.obj[8*W+10]===c&&A.fx().some(f=>f.k==='kslide'&&f.m===c.m);
+      await zz(200);room();const b=mon(8*W+9);techSet(3,'wall');out.wall=techUse('wall');const hp=h.hp,w0=cl('#9cc2f0');mfEnemyHit(8*W+9,b);out.wSpark=[cl('#9cc2f0')>w0,h.hp===hp];
+      await zz(200);room();const c=mon(8*W+9);techSet(3,'bash');out.bash=[techUse('bash'),A.fx().some(f=>f.k==='sbash')];await zz(120);out.moved=S.obj[8*W+10]===c&&A.fx().some(f=>f.k==='kslide'&&f.m===c.m);
       Math.random=R0;return out});
     ok(r.guard&&r.gSpark,'щит: «Оборона» — при каждом отбитом ударе золотые искры',JSON.stringify(r));
     ok(r.wall&&r.wSpark.every(Boolean),'щит: «Стена» — удар не проходит, голубые искры',JSON.stringify(r));
@@ -1462,7 +1463,7 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
   {const ctx=await b.newContext({viewport:{width:390,height:780},hasTouch:true,isMobile:true});const p=await ctx.newPage();p.errs=[];p.on('pageerror',e=>p.errs.push(e.message));
     await p.goto(URL);await p.evaluate(()=>{localStorage.clear();localStorage.setItem('ashdelve_tut','{"qte":1,"lock":1}')});await p.reload();await p.waitForTimeout(300);
     await p.evaluate(()=>{newRun();const A=__ash,S=A.S();S.home.mf=1;document.getElementById('title').hidden=true;S.home.potions=3;startRaid();S.dun='crypt';A.enterFloor(3);['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);S.hero.hp=10;hud()});await p.waitForTimeout(200);
-    const cdp=await ctx.newCDPSession(p);const bx=async s=>{const r=await p.locator(s).boundingBox();return{x:r.x+r.width/2,y:r.y+r.height/2}};const cv=await bx('#cv'),pot=await bx('#pot');const T=(type,tp)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:tp});
+    const cdp=await ctx.newCDPSession(p);const bx=async s=>{const r=await p.locator(s).boundingBox();return{x:r.x+r.width/2,y:r.y+r.height/2}};const cv=await bx('#cv'),pot=await bx('#qpot');const T=(type,tp)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:tp});
     await T('touchStart',[{x:cv.x,y:cv.y,id:1}]);for(let i=1;i<=6;i++){await T('touchMove',[{x:cv.x+i*8,y:cv.y,id:1}]);await p.waitForTimeout(30)}
     await T('touchStart',[{x:cv.x+48,y:cv.y,id:1},{x:pot.x,y:pot.y,id:2}]);await p.waitForTimeout(40);await T('touchEnd',[{x:cv.x+48,y:cv.y,id:1}]);await T('touchEnd',[]);await p.waitForTimeout(300);
     const r1=await p.evaluate(()=>__ash.S().hero.potions);
@@ -1976,6 +1977,33 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     ok(r.small==='Удар,Здоровье'&&r.cap==='Удар,Здоровье,Крит,Рюкзак','уровень: прибавки меньше 1% не показываются, не больше 4 строк, рюкзак всегда в списке (последним)',JSON.stringify(r));
     ok(r.btn2==='Дальше*'&&!r.open2&&r.dT2&&!r.dT3,'уровень: нечего выбирать — без «Открыто», внизу красная «Дальше»; обычные окна снова с заголовком',JSON.stringify(r));
     ok(!r.again&&r.second,'уровень: экран показывается один раз',JSON.stringify(r));await done(p,'рост героя')}
+
+  // 30tk. Набор приёмов (шаг 5а): со щитом открыто 6 — в бою 4 (по умолчанию оружие + «Оборона»), выбор слота в Арсенале меняет набор; приём не из набора не срабатывает;
+  //       без щита — 3 и закрытый слот «Нужен щит» только в Арсенале; экран вылазки — верхняя панель, зелье слева, дуга без пустых кнопок
+  {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const A=__ash,S=A.S(),h=S.hero,o=S.home,out={},zz=t=>new Promise(f=>setTimeout(f,t));
+      h.weapon=A.makeItem('w',1,1,0);h.shield=A.makeItem('s',1,1);h.mx={sword:A.mxTot(30),shield:A.mxTot(30)};
+      out.def=techSlots().map(t=>t.id).join();out.newb=techNew().map(t=>t.id).join();
+      renderHome();document.querySelector('[data-tab=gear]').click();document.querySelector('[data-ast=tech]').click();
+      out.cells=document.querySelectorAll('.tks').length;out.seenNew=techNew().length;document.querySelector('[data-tks="3"]').click();
+      out.dlg=document.getElementById('dT').textContent;document.querySelector('#dB [data-pick=wall]').click();out.set=techSlots().map(t=>t.id).join();
+      techSet(0,'whirl');out.swap=techSlots().map(t=>t.id).join();
+      h.shield=null;out.noSh=techSlots().map(t=>t.id).join();renderHome();out.lock=[...document.querySelectorAll('.tks.off b')].map(x=>x.textContent).join();
+      h.shield=A.makeItem('s',1,1);
+      startRaid();S.dun='crypt';A.enterFloor(1);['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);hud();await zz(200);
+      const vis=s=>{const e=document.querySelector(s);return !!e&&!e.hidden&&getComputedStyle(e).display!=='none'&&e.offsetParent!==null};
+      out.ui=[vis('#rtop'),vis('header'),vis('#raidBar'),vis('#qpot'),document.querySelectorAll('#tkB button').length,document.getElementById('rLoc').textContent];
+      out.bash=techUse('bash');out.wallOk=techSlots().some(t=>t.id==='wall');
+      say('проверка плашки');out.toast=vis('#rmsg')&&document.getElementById('rmsg').textContent;
+      rMenu();out.menu=[...document.querySelectorAll('#dK button')].map(b=>b.textContent).join('|');document.getElementById('dlg').hidden=true;
+      h.weapon=makeBow(1,1,0);h.shield=null;h.mx={bow:A.mxTot(30)};S.arrows=7;hud();await zz(100);out.bow=[document.querySelectorAll('#tkB button').length,vis('#ammo'),document.getElementById('ammo').textContent];
+      return out});
+    ok(r.def==='lunge,parry,whirl,guard'&&r.newb==='bash,wall','приёмы: со щитом 6 открытых — в бою 4 (оружие + «Оборона»), Толчок и Стена ждут со значком «!»',JSON.stringify(r));
+    ok(r.cells===4&&r.seenNew===0&&/Слот 4/.test(r.dlg)&&r.set==='lunge,parry,whirl,wall'&&r.swap==='whirl,parry,lunge,wall','приёмы: Арсенал — 4 слота, выбор в слот, перестановка меняет местами; просмотр гасит «!»',JSON.stringify(r));
+    ok(r.noSh==='lunge,parry,whirl'&&/Нужен щит/.test(r.lock),'приёмы: без щита — 3, в Арсенале закрытый слот «Нужен щит»',JSON.stringify(r));
+    ok(r.ui[0]&&!r.ui[1]&&!r.ui[2]&&r.ui[3]&&r.ui[4]===4&&/Крипта · р\.1/.test(r.ui[5]),'экран вылазки: верхняя панель вместо шапки и нижней строки, зелье кнопкой, 4 приёма дугой',JSON.stringify(r));
+    ok(r.bash===false&&r.wallOk,'приёмы: приём не из набора («Толчок») в бою не срабатывает',JSON.stringify(r));
+    ok(r.toast==='проверка плашки'&&/Герой/.test(r.menu)&&/Журнал/.test(r.menu),'экран вылазки: сообщение плашкой над картой; меню ≡ — Герой, Журнал',JSON.stringify(r));
+    ok(r.bow[0]===3&&r.bow[1]&&/7\//.test(r.bow[2]),'экран вылазки: лук — 3 приёма без пустого слота, стрелы плашкой над «Ударом»',JSON.stringify(r));await done(p,'набор приёмов')}
 
   // 30t. Админ-панель: открывается 5 нажатиями по логотипу, правит героя/ресурсы/вещи/рубеж/врагов, «Вернуть мою игру» откатывает всё
   {const p=await fresh();for(let i=0;i<5;i++)await p.click('header .plogo');

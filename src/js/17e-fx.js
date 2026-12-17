@@ -40,7 +40,7 @@ const bldOf=m=>BLEED[m&&m.id]||{w:Lx('кровотечение'),c:['#c8231c','#
 function fxSpray(x,y,m,n,dx,dy){const C=bldOf(m).c,P=[];for(let i=0;i<(n||12);i++)P.push({vx:(dx||0)*(.5+Math.random())+(Math.random()-.5)*1.8,vy:(dy||0)*(.5+Math.random())-.4-Math.random()*1.3,c:C[i%3]});FX.push({k:'deb',x,y,P,t0:performance.now()})}
 // какой враг сейчас станет целью приёма ближнего боя (без смены цели)
 function tkPeek(){let n=mfCellM(mfTgt);if(!(n>=0&&mfNear(n)))n=mfNearest(false);return n>=0&&mfNear(n)?n:-1}
-let execM=null,execT=0;const execOpen=()=>{const t=TECH.find(x=>x.id==='exec');return !!(t&&inRaid()&&techOpen(t))};
+let execM=null,execT=0;const execOpen=()=>{const t=TECH.find(x=>x.id==='exec');return !!(t&&inRaid()&&techSlots().includes(t))};
 function execMark(now){if(now-execT>120){execT=now;execM=null;if(execOpen()&&techCd('exec')<=0){const n=tkPeek();if(n>=0&&S.obj[n].m.hp<S.obj[n].m.max/3)execM=S.obj[n].m}}return execM}
 const SKULL=['.kkk.','kwwwk','kwkwk','kwwwk','.kwk.'];
 // искры взрыва: летят во все стороны и падают

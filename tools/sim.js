@@ -86,7 +86,7 @@ const BOT=([RAIDS,POL,WPN])=>{const GATES=!/nog/.test(POL);const TL=process_env_
    const ring=()=>{if(!/вплотную/.test(TECH.find(t=>t.id==='frost').d))return; // правило есть в игре — по описанию приёма
     for(const x of ex){if(x.m.hp<=0||x.arr>T||(typeof ATK_MAX==='function'&&!x.tok))continue;const d=4*(1-(STAND[x.m.id]||0));if(!(x.slowE>T)&&x.next>T)x.next=T+slowStretch((x.next-T)*1000,d*1000)/1000;x.slowE=T+d}};
    const side=k=>{for(const x of ex){if(x.m.hp<=0||x.arr>T||(typeof ATK_MAX==='function'&&!x.tok))continue;const hpB=Math.max(0,x.m.hp);const r=strike(k,'',x.m);if(wk==='staff')st.dC=(st.dC||0)+hpB-Math.max(0,x.m.hp);if(x.m.hp<=0)mfWin(x.n)}};
-   const rdy=id=>{const t=TECH.find(x=>x.id===id);return !!t&&techOpen(t)&&!((cdT[id]||-1)>T)};
+   const rdy=id=>{const t=TECH.find(x=>x.id===id);return !!t&&(typeof techSlots==='function'?techSlots().includes(t):techOpen(t))&&!((cdT[id]||-1)>T)};
    const use=id=>{const t=TECH.find(x=>x.id===id);cdT[id]=T+t.cd*(1-SP('cd'))};
    const refund=id=>{cdT[id]=Math.min(cdT[id],T+3)};
    const sk=()=>1-(STAND[m.id]||0);

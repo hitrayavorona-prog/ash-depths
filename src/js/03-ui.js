@@ -1,6 +1,6 @@
 /* ---------- ui ---------- */
 let LOG=[];
-function say(t){const m=$('#msg');m.textContent=t;m.scrollTop=0;if(t&&LOG[0]!==t){LOG.unshift(t);if(LOG.length>30)LOG.length=30}}
+function say(t){const m=$('#msg');m.textContent=t;m.scrollTop=0;if(t&&inRaid())rToast(t);if(t&&LOG[0]!==t){LOG.unshift(t);if(LOG.length>30)LOG.length=30}}
 $('#msgW').onclick=journal;$('#msgW').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();journal()}};
 // запись в журнал с цветом (без строки внизу экрана): заказы и другие всплывающие события
 function logNote(t,c){LOG.unshift({t,c});if(LOG.length>30)LOG.length=30}
@@ -60,11 +60,27 @@ function hud(){mfBtn();bagHud();
   {const cp=!rd&&!onRoad();document.body.classList.toggle('camp',cp);if(cp){$('#coinN').textContent=S.home.gold;coinPx($('#coinI'))}}
   {const fl=$('#floor');fl.textContent=rd&&S.vale?Lx('Тихая долина'):rd?Lt`${B.short} · рубеж ${S.floor}`:onRoad()?Lx('Дорога сборов'):Lx('Убежище');if(rd&&!S.vale&&S.rs&&S.rs.br){const e=document.createElement('small');e.className='brk';e.textContent=Lt`Прорыв ${S.rs.br}`;fl.appendChild(e)}} /* прорыв — второй строкой под рубежом: в одну строку не влезает на узком экране */$('#floor').style.color=rd&&!S.surf&&S.floor>pelenaReach()?'#ff8f80':''; // красноватый — за пределами Пелены
   document.body.classList.toggle('infight',!$('#fight').hidden&&rd);if((!rd||!$('#fight').hidden)&&!$('#tip').hidden){$('#tip').hidden=true;clearTimeout(tipT)}fxBar();$('#foesW').hidden=!rd||!!S.surf;{const bw=rd&&wKind()==='bow';$('#arwW').hidden=!bw;if(bw){const a=$('#arw');a.textContent=(S.arrows||0)+'/'+QUIVER;a.style.color=S.arrows?'':'#ff5a4f'}}{const sw=rd&&wKind()==='staff';$('#mnW').hidden=!sw;if(sw)chgHud()}if(rd){const t=$('#foes');t.textContent=S.torch;t.style.color=S.torch<=0?'#ff5a4f':S.torch<=30?'#ffa04a':''}
-  setH($('#pot'),I('potion')+Lx('Зелья ×')+potCount(h)+(!potReady()&&h.potions?` · ${potWait(false)}`:''));$('#pot').disabled=!potCount(h);$('#pot').hidden=onRoad();if(rd)bfUi();setH($('#me'),I('helm')+Lx('Герой')+(h.perkPts?'<i class="pend">!</i>':''));
+  setH($('#pot'),I('potion')+Lx('Зелья ×')+potCount(h)+(!potReady()&&h.potions?` · ${potWait(false)}`:''));$('#pot').disabled=!potCount(h);$('#pot').hidden=onRoad();if(rd)bfUi();setH($('#me'),I('helm')+Lx('Герой')+(h.perkPts?'<i class="pend">!</i>':''));rtopUi();
 }
+/* Экран вылазки (пункт 8, шаг 5а; ориентир владельца): одна компактная панель сверху — щиток уровня с полосой опыта, здоровье,
+   факел, рубеж, золото в рюкзаке, место в рюкзаке, меню ≡ (Герой, Журнал, Как играть). Старые шапка, полосы и нижняя строка в вылазке скрыты. */
+function rtopUi(){const rd=inRaid(),T=$('#rtop');if(!T)return;const on=rd&&!document.body.classList.contains('infight');document.body.classList.toggle('rd2',rd);T.hidden=!on;if(!on){$('#ammo').hidden=true;return}
+  const h=H_(),mh=maxHp();
+  setH($('#rLvN'),String(h.lvl));$('#rXp').style.width=Math.min(100,h.xp/need(h.lvl)*100).toFixed(1)+'%';
+  $('#rHpB').style.width=Math.max(0,h.hp/mh*100).toFixed(1)+'%';setH($('#rHpT'),I('heart')+`${Math.max(0,h.hp)} / ${mh}`);$('#rtop').classList.toggle('low',h.hp<=mh*.3);
+  const tv=S.torch||0;setH($('#rTo'),S.surf?'':I('flame')+`<b style="color:${tv<=0?'#ff5a4f':tv<=30?'#ffa04a':''}">${tv}</b><i><u style="width:${Math.max(0,Math.min(100,tv))}%"></u></i>`);$('#rTo').hidden=!!S.surf;
+  setH($('#rLoc'),S.vale?Lx('Тихая долина'):Lt`${B.short} · р.${S.floor}`+(S.rs&&S.rs.br&&!S.vale?`<small>${Lt`Прорыв ${S.rs.br}`}</small>`:''));$('#rLoc').classList.toggle('far',!S.surf&&!S.vale&&S.floor>pelenaReach());
+  setH($('#rG'),I('coin')+`<b>${S.bag.gold}</b>`);const bf=bagFree()<=0;setH($('#rBag'),I('chest')+`<b>${bagN()}/${bagCap()}</b>`);$('#rBag').classList.toggle('full',bf);
+  setH($('#rMenu'),'<span class="hb"><i></i><i></i><i></i></span>'+(h.perkPts||(typeof techNew==='function'&&techNew().length)?'<i class="pend">!</i>':''));
+  const A=$('#ammo'),wk=wKind(),am=!atkB.hidden&&(wk==='bow'||wk==='staff');A.hidden=!am;
+  if(am){const v=wk==='bow'?(S.arrows||0):Math.floor(h.chg||0),mx=wk==='bow'?QUIVER:maxChg();setH(A,I(wk==='bow'?'bow':'star')+`<b>${v}/${mx}</b>`);A.classList.toggle('out',v<1)}}
+// меню ≡ в вылазке
+function rMenu(){if(!inRaid()||busy())return;const h=H_();dialog(Lx('Меню'),'',[[Lx('Герой')+(h.perkPts?' !':''),sheet],[Lx('Журнал событий'),journal],[Lx('Как играть'),rulesDlg],[Lx('Закрыть')]]);$('#dK').classList.add('col')}
+// сообщение в вылазке — короткой плашкой над картой, гаснет само; полный текст — в журнале (меню ≡)
+let rmsgT=0;function rToast(t,c){const e=$('#rmsg');if(!e||!inRaid()||!t)return;e.textContent=t;e.style.color=c||'';e.hidden=false;e.classList.remove('out');void e.offsetWidth;e.classList.add('in');clearTimeout(rmsgT);rmsgT=setTimeout(()=>{e.classList.add('out');rmsgT=setTimeout(()=>{e.hidden=true},400)},Math.min(6000,2200+t.length*40))}
 function save(){S.ts=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function dialog(title,body,btns){
-  $('#dlg').classList.remove('low');$('#dT').hidden=false;$('#dlg .card').classList.remove('lvc');$('#dT').textContent=title;$('#dT').style.textAlign='center';$('#dB').innerHTML=body;$('#dB').onclick=null;
+  $('#dlg').classList.remove('low');$('#dK').classList.remove('col');$('#dT').hidden=false;$('#dlg .card').classList.remove('lvc');$('#dT').textContent=title;$('#dT').style.textAlign='center';$('#dB').innerHTML=body;$('#dB').onclick=null;
   $('#dK').innerHTML=btns.map((b,i)=>`<button data-i="${i}" class="${i===0?'main':''}"${b[2]?' disabled':''}>${b[0]}</button>`).join('');
   $('#dK').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('#dlg').hidden=true;btns[+b.dataset.i][1]&&btns[+b.dataset.i][1]()};
   // крестик сверху справа — то же, что «Закрыть»/«Назад» внизу (длинные окна не надо листать)
