@@ -109,7 +109,7 @@ function readyRows(){const o=S.home,h=H_(),R=[],bow=wKind()==='bow';
   (o.orders||[]).forEach((q,i)=>{if(q.done)R.push(['o','log',Lx('Заказ выполнен'),ordRw(q),Lx('Забрать'),'claim:'+i])});
   const up=SLOTS.map(([k])=>h[k]).find(it=>it&&!it.crk&&(it.up||0)<upCap(it)&&(it.up||0)+1<=UPOPEN&&upCost(it)&&canPay(upCost(it)));
   if(up)R.push(['o','smith',Lt`Можно улучшить: ${up.name}`,Lx('хватает монет и материалов'),Lx('Кузница'),'smith']);
-  if(h.perkPts)R.push(['o','arena',Lx('Доступен талант'),Lx('герой станет сильнее'),Lx('Арена'),'arena']);
+  if(h.pts||h.perkPts)R.push(['o','arena',h.perkPts?Lx('Доступен талант'):Lt`Очки характеристик: ${h.pts}`,Lx('герой станет сильнее'),Lx('Арена'),'arena']);
   if(o.stash.some(it=>better(it,h[slotOf(it.type)])))R.push(['o','gear',Lx('На складе вещь лучше надетой'),Lx('надень перед вылазкой'),Lx('Арсенал'),'gear']);
   return R}
 // кнопки готовности, которые делают дело сразу: пополнить зелья и колчан до полного, паёк (или паёк в долг), починить всё треснувшее
@@ -147,7 +147,7 @@ function readyBlock(){const o=S.home,h=H_(),R=readyRows(),mx=rdMax(),n=rdMore?R.
     +rdNoteH()+`</div>`}
 function rdNoteH(){const n=rdNote,e=n?Date.now()-n[2]:1e9;return e<2600?`<div class="rnote${n[1]?'':' bad'}" style="animation-delay:-${e}ms">${n[0]}</div>`:''}
 // нижняя панель лагеря: Лагерь, Постройки, Трофеи, Летопись, Арена; золотой «!» — есть что сделать (очки на Арене, постройка по карману)
-function bnav(){const o=S.home,h=H_(),bnew=BLD.some(([k])=>{const c=bldCost(k,bl(k));return c&&canPay(c)}),N=[['hub','camp',Lx('Лагерь')],['build','build',Lx('Постройки'),bnew],['trophy','trophy',Lx('Трофеи')],['log','log',Lx('Летопись')],['arena','arena',Lx('Арена'),h.perkPts]];
+function bnav(){const o=S.home,h=H_(),bnew=BLD.some(([k])=>{const c=bldCost(k,bl(k));return c&&canPay(c)}),N=[['hub','camp',Lx('Лагерь')],['build','build',Lx('Постройки'),bnew],['trophy','trophy',Lx('Трофеи')],['log','log',Lx('Летопись')],['arena','arena',Lx('Арена'),h.pts||h.perkPts]];
   return`<nav class="bnav">`+N.map(([k,ic,n,b])=>`<button data-tab="${k}" class="${tab===k?'on':''}"><canvas width="64" height="64" data-loc="${ic}"></canvas><span>${n}</span>${b?'<i class="bx g">!</i>':''}</button>`).join('')+`</nav>`}
 // строка цели: фронт, где был последним (у старых сохранений — самый глубокий), его рекорд и ближайший неотбитый аванпост со Стражем
 function goalLine(){const o=S.home,bd=o.bd||{},f=o.lastF&&BIOMES[o.lastF]?o.lastF:ORDER.reduce((a,b)=>(bd[b]||0)>(bd[a]||0)?b:a,ORDER[0]),B0=BIOMES[f],r=bd[f]||0,g=gatesOf(f),next=(g.length?g[g.length-1]-1:0)+5;
@@ -177,7 +177,7 @@ function renderHome(){
   if(tab==='hub'){ordTick(); // заказы обновляются, когда лагерь на экране (как считает и быстрый бот)
     const sub={shop:Lt`${o.potions} зелий · ${o.picks||0} отмычек`,gear:Lt`склад ${o.stash.length} / ${stashCap()}`,arena:Lt`уровень ${h.lvl}`,smith:MATK.some(k=>mats()[k])?MATK.filter(k=>mats()[k]).map(k=>({scale:Lx('окалина'),moon:Lx('сталь'),soul:Lx('пепел'),heart:Lx('сердце'),ore:Lx('руда')})[k]+' '+mats()[k]).slice(0,3).join(' · '):Lx('материалов нет'),build:Lt`уровней: ${BLD.reduce((a,b)=>a+bl(b[0]),0)} из ${BLD.length*3}`,trophy:(o.tro||[]).length?Lt`голов: ${(o.tro||[]).length}`:Lx('стены пока пусты'),log:Lt`вылазок ${o.saved}/${o.raids}`};
     const LN=Object.fromEntries(LOCS.map(x=>[x[0],x[1]]));
-    const bd=k=>k==='arena'&&h.perkPts?`<span class="bdg">★</span>`:k==='gear'&&o.stash.some(it=>better(it,h[slotOf(it.type)]))?'<span class="bdg" style="background:#3c8a4a">▲</span>':'';
+    const bd=k=>k==='arena'&&(h.pts||h.perkPts)?`<span class="bdg">${h.perkPts?'★':'+'+h.pts}</span>`:k==='gear'&&o.stash.some(it=>better(it,h[slotOf(it.type)]))?'<span class="bdg" style="background:#3c8a4a">▲</span>':'';
     const tile=(k,n)=>`<button class="tile" data-tab="${k}"><canvas width="96" height="96" data-loc="${k}"></canvas><b>${n}</b>${bd(k)}</button>`;
     const RA=new Set(readyRows().map(r=>r[6]||r[5])); // плитка с «!», если в её разделе есть проблема или возможность из блока готовности
     const nx=need(h.lvl),lvUp=o.lvSeen!==undefined&&o.lvSeen<h.lvl;o.lvSeen=h.lvl;if(lvUp)campBurst=1; // новый уровень с прошлого раза — табличка вспыхивает, над героем сноп искр
@@ -208,9 +208,9 @@ function renderHome(){
     <h2>Улучшение</h2>${[...eq,...st].length?[...eq,...st].map(urow).join(''):Lx('<div class="empty">Пока нечего улучшать.</div>')}
     <h2>Разбор</h2><p class="hint" style="margin-bottom:4px">Серые вещи дают окалину, синие — лунную сталь, фиолетовые — пепел душ, оранжевые — тлеющее сердце. Разбираются только вещи со склада.</p>${junkBtn()}${st.length?st.map(([key,it],i)=>{const g=Object.entries(salvagePreview(it)).map(([k,v])=>`<span style="color:${MATN[k][1]}">${v} ${MATN[k][0].toLowerCase()}</span>`).join(', ');return Lt`<div class="row">${ic(it,key)}<div><b>${itemName(it)}</b><small><b class="pwt">${Lt`мощь ${pow(it)}`}</b> · даст: ${g} · или продать за ${itemVal(it)} зол.</small></div><button data-salv="${i}">Разобрать</button></div>`}).join(''):Lx('<div class="empty">Склад пуст.</div>')}`;
   }else if(tab==='arena'){
-    html=back(Lx('Арена'))+Lt`<p class="hint">Характеристики растут сами с уровнем. Лук и кинжал берут от Ловкости вдвое больше урона.</p>
+    html=back(Lx('Арена'))+Lt`<p class="hint">Здесь ты вкладываешь очки, полученные за уровни. Каждый уровень даёт 3 очка.</p>
     ${ptsBox(h)}
-    ${STATS.map(([k,n,d])=>Lt`<div class="st"><span>${I(k==='vit'?'heart':k)}<b style="font-size:16px;color:var(--ink)">${n}</b> · ${d}</span><b>${h[k]}</b><small class="stu">+1/ур.</small></div>`).join('')}
+    ${STATS.map(([k,n,d])=>Lt`<div class="st"><span>${I(k==='vit'?'heart':k)}<b style="font-size:16px;color:var(--ink)">${n}</b> · ${d}</span><b>${h[k]}</b><button data-st="${k}" aria-label="Повысить: ${n}"${h.pts?' class="can"':' disabled'}>+</button></div>`).join('')}
     <dl class="sheet" style="margin-top:12px"><dt>Уровень</dt><dd>${h.lvl} (опыт ${h.xp} / ${need(h.lvl)})</dd><dt>Урон</dt><dd>${atkMin()}–${atkMax()}</dd><dt>Крит / уклонение</dt><dd>${Math.round(crit()*100)}% / ${Math.round(dodge()*100)}%</dd><dt>Здоровье</dt><dd>${maxHp()}</dd></dl>
     <h2>Таланты</h2>${h.perkPts?Lt`<button data-perk="1" class="main" style="width:100%;margin-bottom:8px">Выбрать талант (${h.perkPts})</button>`:''}${(h.perks||[]).length?(h.perks||[]).map(id=>{const p=PERKS.find(x=>x[0]===id);return `<div class="row prow"><canvas width="104" height="104" data-pi="${id}"></canvas><div><b>${p[1]}</b><small>${p[2]}</small></div></div>`}).join(''):Lt`<div class="empty">Первый талант — на 3-м уровне, дальше каждые 3 уровня.</div>`}
     ${masteryHtml(h)}`;
@@ -268,6 +268,7 @@ $('#home').addEventListener('click',e=>{
   if(d.sf){stF=d.sf;renderHome();return}
   if(d.lg){logT=d.lg;renderHome();return}
   if(d.new)return dialog(Lx('Начать с нуля?'),Lx('<p>Герой, убежище и склад будут стёрты.</p>'),[[Lx('Да, с нуля'),()=>{tab='hub';newRun()}],[Lx('Отмена')]]);
+  if(d.st){if(!h.pts)return;h[d.st]++;h.pts--}
   else if(d.auto){autoEquip()}
   else if(d.unequip){o.stash.push(h[d.unequip]);h[d.unequip]=null;fixHands()}
   else if(d.eq!==undefined){const it=o.stash.splice(+d.eq,1)[0];wear(it,x=>o.stash.push(x))}
@@ -312,9 +313,9 @@ function drawCampPx(c,ts){const cw=c.clientWidth,ch=c.clientHeight;if(!cw||!ch)r
   // палатки: слева светлая, справа красная
   const tent=(x,w,hgt,c0,c1,c2)=>{for(let i=0;i<hgt;i++){const hw=Math.round(w/2*i/hgt);F(x-hw,gy-hgt+i,hw,1,c1);F(x,gy-hgt+i,hw,1,c0)}F(x-1,gy-Math.round(hgt*.55),2,Math.round(hgt*.55),c2);P(x,gy-hgt-1,c2)};
   tent(Math.round(LW*.17),30,Math.round(LH*.2),'#8a7354','#6e5a42','#2a2018');tent(Math.round(LW*.66),24,Math.round(LH*.16),'#7a2a22','#5e1e19','#241010');
-  // знамя Ордена (цвета Ордена: синий и золото): древко и полотнище с золотой каймой, колышется
+  // знамя Ордена: древко и полотнище с золотой каймой, колышется
   {const px=Math.round(LW*.56),top=gy-Math.round(LH*.36);F(px,top,1,gy-top,'#5a4632');P(px,top-1,'#c9a25a');
-    for(let i=0;i<9;i++){const wv=Math.round(Math.sin(t*2.4-i*.6)*.8);F(px+1+i,top+1+wv,1,6,i===8?'#16224f':'#1e2f6e');P(px+1+i,top+1+wv,'#c9a25a')}}
+    for(let i=0;i<9;i++){const wv=Math.round(Math.sin(t*2.4-i*.6)*.8);F(px+1+i,top+1+wv,1,6,i===8?'#5e1414':'#8a1c18');P(px+1+i,top+1+wv,'#c9a25a')}}
   // костёр: свет кольцами, поленья, языки пламени
   const fx=Math.round(LW*.4),fy=Math.round(gy+(LH-gy)*.42);
   g.globalCompositeOperation='lighter';[[34,.05],[22,.07],[13,.09]].forEach(([r,a])=>{const rr=r*fl,ry=Math.round(rr*.5);g.fillStyle=`rgba(255,130,40,${a})`;for(let y=-ry;y<=ry;y++){const w=rr*Math.sqrt(Math.max(0,1-(y/(rr*.5))**2));g.fillRect(Math.round(fx-w),fy+y,Math.round(w*2),1)}});g.globalCompositeOperation='source-over';
@@ -410,7 +411,7 @@ function drawScene(g,w,h,ts,L){
     g.save();g.beginPath();g.ellipse(hx+hs/2,hy+hs*.48,hs*.5,hs*.48,0,0,7);g.clip();g.translate(hx+hs/2,hy);g.scale(k,k);g.translate(-50,-6);ART[L.id](g);g.restore()}
   g.restore();
 }
-const STATS=[['str',Lx('Сила'),Lx('урон мечом, топором и булавой')],['agi',Lx('Ловкость'),Lx('урон луком и кинжалами, крит, уклонение')],['vit',Lx('Выносливость'),Lx('здоровье')],['int',Lx('Разум'),Lx('урон посоха')]];
+const STATS=[['str',Lx('Сила'),Lx('урон мечом, топором и булавой')],['agi',Lx('Ловкость'),Lx('урон луком и кинжалами, крит, уклонение')],['vit',Lx('Выносливость'),Lx('здоровье')],['int',Lx('Разум'),Lx('урон посоха, сила зелий')]];
 const itemBy=key=>{const[a,b]=key.split(':');return a==='m'?(S.home.mstock||[])[+b]:a==='h'?H_()[b]:a==='b'?(S.bag&&S.bag.items[+b]):a==='g'?(S.obj&&S.obj[+b]&&S.obj[+b].k==='loot'?S.obj[+b].L.it:null):S.home.stash[+b]};
 function drawDlg(){const p=$('#shp');if(p)portrait(p,'hero');drawRelicIcons($('#dB'));$('#dB').querySelectorAll('canvas[data-ic]').forEach(cv=>itemIcon(cv,itemBy(cv.dataset.ic)))}
 const IC={cog:'<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/><circle cx="12" cy="12" r="6.5"/>',

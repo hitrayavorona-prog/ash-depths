@@ -37,7 +37,7 @@ function raidSum(ok,d){
     if(d.sack)html+=Lx('<p style="color:#ff7a70">Сумка потеряна вместе со снаряжением.</p>');if(d.ordLost)html+=Lx('<p style="color:#ff7a70">Сделанное для заказов в этой вылазке не засчитано.</p>');
     html+=Lx('<p class="hint" style="margin:4px 0 6px">Уровень и навыки остались с тобой.</p>');
     if(d.tip)html+=`<div class="sumtip">${d.tip}</div>`}
-  dialog(ok?Lx('Ты вернулся'):d.soft?Lx('Поражение'):Lx('Гибель'),html,[[ok?Lx('В убежище'):Lx('К костру'),()=>lvScreen()]]);
+  dialog(ok?Lx('Ты вернулся'):d.soft?Lx('Поражение'):Lx('Гибель'),html,[[ok?Lx('В убежище'):Lx('К костру')]]);
   const B=$('#dB');matIcons(B);B.querySelectorAll('canvas[data-si]').forEach(c=>{try{itemIcon(c,d.items[+c.dataset.si])}catch(e){}});B.querySelectorAll('canvas[data-bi]').forEach(c=>{try{itemIcon(c,d.br.it)}catch(e){}});B.querySelectorAll('canvas[data-mw]').forEach(c=>{try{itemIcon(c,d.medW)}catch(e){}});B.querySelectorAll('canvas[data-wi]').forEach(c=>{try{itemIcon(c,d.wore[+c.dataset.wi])}catch(e){}});B.querySelectorAll('canvas[data-ci]').forEach(c=>{try{itemIcon(c,d.crk[+c.dataset.ci])}catch(e){}});
 }
 function deathTip(m,pots,bagN){
@@ -60,11 +60,11 @@ function hud(){mfBtn();bagHud();
   {const cp=!rd&&!onRoad();document.body.classList.toggle('camp',cp);if(cp){$('#coinN').textContent=S.home.gold;coinPx($('#coinI'))}}
   {const fl=$('#floor');fl.textContent=rd&&S.vale?Lx('Тихая долина'):rd?Lt`${B.short} · рубеж ${S.floor}`:onRoad()?Lx('Дорога сборов'):Lx('Убежище');if(rd&&!S.vale&&S.rs&&S.rs.br){const e=document.createElement('small');e.className='brk';e.textContent=Lt`Прорыв ${S.rs.br}`;fl.appendChild(e)}} /* прорыв — второй строкой под рубежом: в одну строку не влезает на узком экране */$('#floor').style.color=rd&&!S.surf&&S.floor>pelenaReach()?'#ff8f80':''; // красноватый — за пределами Пелены
   document.body.classList.toggle('infight',!$('#fight').hidden&&rd);if((!rd||!$('#fight').hidden)&&!$('#tip').hidden){$('#tip').hidden=true;clearTimeout(tipT)}fxBar();$('#foesW').hidden=!rd||!!S.surf;{const bw=rd&&wKind()==='bow';$('#arwW').hidden=!bw;if(bw){const a=$('#arw');a.textContent=(S.arrows||0)+'/'+QUIVER;a.style.color=S.arrows?'':'#ff5a4f'}}{const sw=rd&&wKind()==='staff';$('#mnW').hidden=!sw;if(sw)chgHud()}if(rd){const t=$('#foes');t.textContent=S.torch;t.style.color=S.torch<=0?'#ff5a4f':S.torch<=30?'#ffa04a':''}
-  setH($('#pot'),I('potion')+Lx('Зелья ×')+potCount(h)+(!potReady()&&h.potions?` · ${potWait(false)}`:''));$('#pot').disabled=!potCount(h);$('#pot').hidden=onRoad();if(rd)bfUi();setH($('#me'),I('helm')+Lx('Герой')+(h.perkPts?'<i class="pend">!</i>':''));
+  setH($('#pot'),I('potion')+Lx('Зелья ×')+potCount(h)+(!potReady()&&h.potions?` · ${potWait(false)}`:''));$('#pot').disabled=!potCount(h);$('#pot').hidden=onRoad();if(rd)bfUi();setH($('#me'),I('helm')+(h.pts?Lt`Герой +${h.pts}`:Lx('Герой')));
 }
 function save(){S.ts=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function dialog(title,body,btns){
-  $('#dlg').classList.remove('low');$('#dT').hidden=false;$('#dlg .card').classList.remove('lvc');$('#dT').textContent=title;$('#dT').style.textAlign='center';$('#dB').innerHTML=body;$('#dB').onclick=null;
+  $('#dlg').classList.remove('low');$('#dT').textContent=title;$('#dT').style.textAlign='center';$('#dB').innerHTML=body;$('#dB').onclick=null;
   $('#dK').innerHTML=btns.map((b,i)=>`<button data-i="${i}" class="${i===0?'main':''}"${b[2]?' disabled':''}>${b[0]}</button>`).join('');
   $('#dK').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('#dlg').hidden=true;btns[+b.dataset.i][1]&&btns[+b.dataset.i][1]()};
   // крестик сверху справа — то же, что «Закрыть»/«Назад» внизу (длинные окна не надо листать)

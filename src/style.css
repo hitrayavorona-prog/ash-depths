@@ -514,35 +514,3 @@ table.cmp td.ca{color:var(--dim)}table.cmp td.cb{font-weight:800;color:#f3e6c8}t
 /* дневник героя в Летописи: записи по вылазкам, главная запись вылазки — с золотой чертой */
 .dia{margin:0 0 14px}.dia h3{font:700 13px Cinzel,'Noto Serif Thai',Georgia,serif;color:#c9a25a;letter-spacing:.06em;text-transform:uppercase;margin:0 0 6px;padding-bottom:4px;border-bottom:1px solid #3e3124}
 .dia p{margin:0 0 7px;font-size:15px;line-height:1.45;color:#e6dccb}.dia p.best{border-left:3px solid #c9a25a;padding:2px 0 2px 9px;color:#f3e2bc}
-
-/* характеристики растут сами (пункт 8): вместо «+» — подпись */
-.st small.stu{font-size:11px;color:var(--dim);text-align:center;white-space:nowrap}
-/* экран нового уровня (ориентир владельца): сцена лагеря со столбом света и знаменем Ордена, заголовок в золотой рамке с лаврами,
-   панель «Герой стал сильнее» (было → стало, прибавка зелёной плашкой), «Открыто» с кнопками «Выбрать» */
-#dlg .card.lvc{padding-top:0;border-color:#c9a24a;box-shadow:0 0 0 1px #4a3416,0 0 40px rgba(240,180,70,.25)}
-.luu{position:relative;margin:-14px -14px 8px}
-.luu #lvSc{display:block;width:100%;height:clamp(150px,44vw,200px);image-rendering:pixelated}
-.lut1{position:absolute;left:50%;top:8px;transform:translateX(-50%);display:flex;align-items:center;gap:4px;white-space:nowrap;animation:luPop .45s steps(5) both}
-.lut1 span{padding:4px 14px;border:2px solid #e3b14c;outline:2px solid #4a3416;background:linear-gradient(#2a1d10,#140d07);color:#ffd65a;font:700 clamp(20px,6.2vw,27px) Cinzel,'Noto Serif Thai',Georgia,serif;text-shadow:0 2px 0 #4a2a08,0 0 12px rgba(255,214,90,.45)}
-.lul{width:24px;height:42px;image-rendering:pixelated}.lul.r{transform:scaleX(-1)}
-.lub{border:2px solid #8a6a2a;outline:1px solid #3a2810;background:linear-gradient(#1c1510,#120d0a);padding:8px 10px 10px;margin:0 -4px}
-.luh{display:flex;align-items:center;gap:8px;margin:2px 0 8px;font:700 17px Cinzel,'Noto Serif Thai',Georgia,serif;color:#ffd65a;justify-content:center;white-space:nowrap}
-.luh i{flex:1;height:2px;background:linear-gradient(90deg,transparent,#c9a24a)}.luh i:last-child{transform:scaleX(-1)}
-h3.luh[style]{opacity:0;animation:luIn .4s steps(4) forwards;margin-top:12px}
-.lut{display:grid;gap:5px}
-.lur{display:grid;grid-template-columns:20px 1fr auto auto auto 48px;gap:7px;align-items:center;padding:6px 8px;border:1px solid #3a3024;background:#16110d;opacity:0;animation:luIn .35s steps(4) forwards;font-size:15px}
-.lur .i{width:18px;height:18px;color:#d8c8a8}.lur span{color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.lur s{color:var(--dim);text-decoration:none}.lur i{font-style:normal;color:var(--dim)}.lur b{color:#9fe070;font-size:16px}
-.lur em{font-style:normal;font-weight:700;text-align:center;color:#d8ffc0;background:#2f5a1c;border:1px solid #6fae3a;padding:1px 0;font-size:14px}
-.lur.bag{border-color:#c9a24a;background:linear-gradient(90deg,rgba(227,177,76,.16),#16110d)}.lur.bag .i,.lur.bag span{color:#ffd65a}
-.luo{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:8px;border:1px solid #6a5226;background:#18120d;opacity:0;animation:luIn .4s steps(4) forwards}
-.lu3{width:52px;height:36px;image-rendering:pixelated}.luo b{display:block;color:var(--ink);font-size:16px}.luo small{color:var(--dim);font-size:13px}
-.luo button{min-height:40px;padding:6px 14px;font-size:16px}
-@keyframes luIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-@keyframes luPop{from{opacity:0;transform:translateX(-50%) scale(.6)}to{opacity:1;transform:translateX(-50%) scale(1)}}
-@media (max-width:360px){.lur{grid-template-columns:18px 1fr auto auto auto 42px;gap:5px;font-size:14px}.luo{gap:7px;padding:6px}.lu3{width:40px;height:28px}.luo b{font-size:15px;white-space:nowrap}.luo button{padding:6px 10px;font-size:15px}.lut1 span{padding:3px 10px}}
-@media (max-height:640px){.luu #lvSc{height:122px}.lur{padding:4px 8px}.luh{margin:0 0 6px;font-size:16px}h3.luh[style]{margin-top:8px}.lub{padding:6px 8px 8px}}
-@media (prefers-reduced-motion:reduce){.lur,.luo,h3.luh[style],.lut1{animation:none;opacity:1}}
-/* отложенный выбор таланта — значок «!» на кнопке героя */
-.pend{display:inline-block;margin-left:5px;padding:0 5px;background:var(--gold);color:#1a1208;font:700 12px/16px monospace;font-style:normal;animation:pendB 1.2s steps(2) infinite}
-@keyframes pendB{50%{opacity:.45}}

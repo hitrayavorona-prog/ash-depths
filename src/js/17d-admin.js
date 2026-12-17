@@ -66,7 +66,7 @@ function admDraw(){const h=H_(),o=S.home,rd=inRaid(),sl=admSlots(),num=(id,v,mx)
   <h3>${Lx('Герой')}</h3>
   <div class="arow"><span class="aname">${Lx('Уровень')}</span>${num('aLvl',h.lvl,200)}<button data-a="lvl">${Lx('Поставить')}</button></div>
   <p class="hint">${Lx('Уровень ставится «с нуля»: характеристики и таланты сбрасываются, все очки свободны.')}</p>
-  <div class="arow"><button data-a="perks">${Lx('Все таланты')}</button><button data-a="heal">${Lx('Полное здоровье')}</button></div>
+  <div class="arow"><button data-a="perks">${Lx('Все таланты')}</button><button data-a="pts">${Lx('+10 очков характеристик')}</button><button data-a="heal">${Lx('Полное здоровье')}</button></div>
   <h3>${Lx('Владение')}</h3>
   ${MAST.map(([k,n])=>`<div class="arow"><span class="aname">${n}</span>${num('aM_'+k,mLvl(k),30)}<button data-a="mast" data-k="${k}">${Lx('Поставить')}</button></div>`).join('')}
   <div class="arow"><button data-a="mastAll">${Lx('Всё владение 30')}</button><button data-a="mastNone">${Lx('Всё владение 0')}</button></div>
@@ -94,8 +94,9 @@ admEl.addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if
   if(a==='slotSave'){const n=(admEl.querySelector('#aSlot').value||'').trim()||new Date().toLocaleTimeString();const L=admSlots();L[n]=JSON.parse(JSON.stringify(S));try{localStorage.setItem(ADM_SLOTS,JSON.stringify(L))}catch(x){return admMsg(Lx('Не хватило места для сохранения.'))}admDraw();return admMsg(Lx('Сохранено: ')+n)}
   if(a==='slotLoad'){const st=admSlots()[b.dataset.k];if(st)admLoad(JSON.parse(JSON.stringify(st)));return}
   if(a==='slotDel'){const L=admSlots();delete L[b.dataset.k];localStorage.setItem(ADM_SLOTS,JSON.stringify(L));return admDraw()}
-  if(a==='lvl'){const L=Math.max(1,Math.min(200,v('aLvl')));Object.assign(h,{lvl:L,xp:0,str:5+(L-1)*ST_UP,agi:5+(L-1)*ST_UP,int:5+(L-1)*ST_UP,vit:5+(L-1)*ST_UP,pts:0,perks:[],perkPts:PERK_LV.filter(x=>x<=L).length});S.home.lvShown=L;h.hp=maxHp();return done(Lx('Уровень поставлен, характеристики — по уровню. Таланты сброшены — выбери заново.'))}
+  if(a==='lvl'){const L=Math.max(1,Math.min(200,v('aLvl')));Object.assign(h,{lvl:L,xp:0,str:5,agi:5,vit:5,pts:(L-1)*3,perks:[],perkPts:Math.floor(L/3)});h.hp=maxHp();return done(Lx('Уровень поставлен. Очки и таланты сброшены — распредели их заново.'))}
   if(a==='perks'){h.perks=PERKS.map(p=>p[0]);h.perkPts=0;h.hp=Math.min(maxHp(),h.hp);return done(Lx('Все таланты открыты.'))}
+  if(a==='pts'){h.pts=(h.pts||0)+10;return done(Lx('Очки добавлены — распредели их на Арене.'))}
   if(a==='heal'){h.hp=maxHp();return done(Lx('Здоровье полное.'))}
   if(a==='mast'){(h.mx||(h.mx={}))[b.dataset.k]=mxTot(Math.min(30,v('aM_'+b.dataset.k)));return done(Lx('Владение поставлено.'))}
   if(a==='mastAll'||a==='mastNone'){h.mx={};if(a==='mastAll')MAST.forEach(([k])=>h.mx[k]=mxTot(30));return done(Lx('Владение поставлено.'))}

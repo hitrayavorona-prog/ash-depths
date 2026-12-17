@@ -200,7 +200,6 @@ function debtPay(){const o=S.home;if(!o.debt)return 0;const t=Math.min(o.debt,o.
 // сборы и паёк — в момент спуска (дорога сборов, 2026-12-16): start>1 — Врата (цена gateCost), иначе 1 паёк или голодным
 function startRaid(start=1){
   const h=H_(),o=S.home;let hungry=false;
-  lvPending(); /* запомнить уровень до вылазки, чтобы экран нового уровня показался в лагере */
   if(start>1){o.food-=gateCost(start);h.hp=maxHp()}
   else if(o.food>0){o.food--;h.hp=maxHp()}else hungry=true;
   h.potions=Math.min(potMax(),o.potions);o.potions-=h.potions;h.ps=Math.min(2,o.ps||0);o.ps=(o.ps||0)-h.ps;h.pm=Math.min(2,o.pm||0);o.pm=(o.pm||0)-h.pm;o.raids++;

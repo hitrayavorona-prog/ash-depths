@@ -8,10 +8,10 @@ const maxHp=()=>{const h=H_();return Math.round((40+stA('vit')*6+h.lvl*4+gsum('h
 // урон по стилю: ближний бой — от Силы, лук — от Ловкости, посох — от Разума
 const pStat=()=>{const k=wKind();return k==='bow'||k==='dagger'?'agi':k==='staff'?'int':'str'};
 // булава — «медленно, но тяжело» (пункт 3 блока экономики, 2026-12-17): удар ×1,2, иначе она — просто меч на 80% скорости
-const MACE_K=1.2,power=()=>(2+(pStat()==='agi'?2*stA('agi')-5:stA(pStat()))*1.2+wAtk())*(wKind()==='mace'?MACE_K:1);
+const MACE_K=1.2,power=()=>(2+stA(pStat())*1.2+wAtk())*(wKind()==='mace'?MACE_K:1);
 // заряды посоха: 6, +1 за ступень владения посохом (как стрелы у лука, но копятся сами). Разум сверх 5 усиливает зелья лечения (+2% за очко)
 const maxChg=()=>6+mRank('staff');
-const intK=()=>1; /* зелья больше не зависят от Разума (пункт 8, 2026-12-17): Разум растёт у всех — иначе сильные зелья у каждого; сильнее зелья — талант «Алхимик» */
+const intK=()=>1+Math.max(0,stA('int')-5)*.02;
 const atkMin=()=>Math.round(power()*.85),atkMax=()=>Math.round(power()*1.15);
 const armorPts=()=>Math.round(gsum('arm')*(1+SP('arm')));
 // броня героя гасит урон врага (не больше 75%). Броня врага (защита ×4) гасит урон героя, но сильный удар пробивает её лучше:
@@ -53,7 +53,7 @@ const SKILLS=[
   {id:'guard',name:Lx('Оборона'),lvl:4,cd:20,info:Lx('−70% урона по тебе, слабый удар')},
   {id:'bleed',name:Lx('Рваная рана'),lvl:6,cd:30,info:Lx('удар и кровотечение на 3 хода')}
 ];
-function newHero(){return{lvl:1,xp:0,str:5,agi:5,vit:5,int:5,pts:0,sa:1,hp:0,potions:0,weapon:null,armor:null,shield:null,helmet:null,boots:null,kills:0,perks:[],perkPts:0,mast:{},mx:{},mxv:MXV}}
+function newHero(){return{lvl:1,xp:0,str:5,agi:5,vit:5,int:5,pts:0,hp:0,potions:0,weapon:null,armor:null,shield:null,helmet:null,boots:null,kills:0,perks:[],perkPts:0,mast:{},mx:{},mxv:MXV}}
 const newHome=()=>({gold:20,food:3,potions:2,oil:2,picks:3,stash:[],raids:0,saved:0,lost:0,best:0});
 const inRaid=()=>S&&S.mode==='raid';
 const score=it=>((it.atk||0)*3+(it.arm||0)*2+(it.hp||0)/2+(it.blk||0)/2+(it.flee||0)/3)*crkK(it);
@@ -82,14 +82,9 @@ function fixHands(){const h=H_();if(isDag(h.shield)&&!h.weapon){h.weapon=h.shiel
 // надеть вещь; всё снятое отдаётся в put (рюкзак, склад или земля). Возвращает список снятого
 function wear(it,put,side){if(side==='shield'&&!canOff(it))side=null;const h=H_(),sl=side||slotOf(it.type),old=maxHp(),off=handOff(it,side).map(k=>{const x=h[k];h[k]=null;return x});h[sl]=it;off.forEach(put);
   h.hp=inRaid()?Math.min(maxHp(),h.hp+Math.max(0,maxHp()-old)):maxHp();return off}
-/* Рост героя (пункт 8 блока экономики, решение владельца 2026-12-17): характеристики растут сами — +1 к каждой за уровень, ручных очков нет.
-   Замер ботом (a1y): темп и провалы как у прежнего бота; поэтому зелья не от Разума, рюкзак — от уровня, лук и кинжал берут от Ловкости урон вдвое. */
-const ST_UP=1,STK=['str','agi','int','vit'];
-function stUp(h){STK.forEach(k=>h[k]=(h[k]||5)+ST_UP)}
 function migrate(h){
   if(h.str===undefined){Object.assign(h,{str:5,agi:5,vit:5,pts:(h.lvl-1)*3});delete h.baseHp;delete h.bMin;delete h.bMax}
   if(h.int===undefined)h.int=5; // «Разум» (посох) появился позже: у всех начинается с 5, как остальные
-  if(!h.sa){h.sa=1;h.str=h.agi=h.int=h.vit=5+((h.lvl||1)-1)*ST_UP;h.pts=0} /* характеристики растут сами (пункт 8): старым сохранениям — по уровню, свободные очки сгорают */
   // старое мастерство (число побед, 4 ступени) → уровни владения: ступень = 5 уровней, накопленное не пропадает
   if(!h.mx){h.mxv=MXV;h.mx={};const M=h.mast||{};for(const[k]of MAST){const x=M[k]||0;let r=0;while(r<4&&x>=MSTEP[r])r++;const a=r?MSTEP[r-1]:0,b=MSTEP[r]||a,fr=r<4&&b>a?(x-a)/(b-a):0;h.mx[k]=mxTot(Math.min(20,r*5+Math.floor(fr*5)))}}
   return h;
