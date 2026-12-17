@@ -1986,7 +1986,7 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       renderHome();document.querySelector('[data-tab=gear]').click();document.querySelector('[data-ast=tech]').click();
       out.cells=document.querySelectorAll('.tk2s').length;out.seenNew=techNew().length;out.icons=new Set([...document.querySelectorAll('.tk2c img.tkm')].map(i=>i.src)).size;document.querySelector('[data-tks="3"]').click();
       out.sel=!!document.querySelector('.tk2s.sel[data-tks="3"]');document.querySelector('[data-tki=wall]').click();out.set0=techSlots().map(t=>t.id).join();out.dlg=document.getElementById('dlg').hidden;
-      out.btn=document.querySelector('[data-tkput]').textContent;document.querySelector('[data-tkput]').click();out.set=techSlots().map(t=>t.id).join();out.btn2=document.querySelector('.tk2d .tk2b').textContent;
+      out.btn=document.querySelector('[data-tkput]').textContent;document.querySelector('[data-tkput]').click();out.set=techSlots().map(t=>t.id).join();out.btn2=document.querySelector('.tk2d .tk2st').textContent;
       techSet(0,'whirl');out.swap=techSlots().map(t=>t.id).join();
       h.shield=null;out.noSh=techSlots().map(t=>t.id).join();renderHome();out.lock=[...document.querySelectorAll('.tk2s.off b')].map(x=>x.textContent).join();
       h.shield=A.makeItem('s',1,1);
@@ -2006,6 +2006,52 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     ok(r.bash===false&&r.wallOk,'приёмы: приём не из набора («Толчок») в бою не срабатывает',JSON.stringify(r));
     ok(r.toast==='проверка плашки'&&/Герой/.test(r.menu)&&/Журнал/.test(r.menu),'экран вылазки: сообщение плашкой над картой; меню ≡ — Герой, Журнал',JSON.stringify(r));
     ok(r.bow[0]===3&&r.bow[1]&&/7\//.test(r.bow[2]),'экран вылазки: лук — 3 приёма без пустого слота, стрелы плашкой над «Ударом»',JSON.stringify(r));await done(p,'набор приёмов')}
+
+  // 30tv. Превращения приёмов (шаг 5б, меч и лук): выбор на вехах владения, первый раз бесплатно, смена за золото; каждый из 18 вариантов делает своё
+  {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const A=__ash,out={};newRun();const S=A.S(),h=S.hero,o=S.home,[W,H]=A.WH();o.mf=1;
+      wear(o.stash.splice(o.stash.findIndex(x=>x.type==='w'&&x.v===0&&!x.th),1)[0],x=>o.stash.push(x));h.shield=A.makeItem('s',1,1);h.mx={sword:A.mxTot(30),shield:A.mxTot(30)};
+      out.nw=tvNew().map(t=>t.id).join();renderHome();out.row=/Можно превратить приём/.test(document.getElementById('home').textContent);
+      o.gold=100;out.free=[tvSet('lunge',1),o.gold];out.poor=tvSet('lunge',2);o.gold=1000;out.paid=[tvSet('lunge',2),o.gold,tv('lunge')];h.tv={};
+      // окно выбора из карточки
+      renderHome();document.querySelector('[data-tab=gear]').click();document.querySelector('[data-ast=tech]').click();document.querySelector('[data-tki=parry]').click();document.querySelector('[data-tvc=parry]').click();out.dlg=document.getElementById('dT').textContent;
+      document.querySelector('[data-tvo="1"]').click();document.querySelector('#dK [data-i="0"]').click();out.pick=tv('parry');out.card=/Тяжёлый ответ/.test(document.querySelector('.tk2d').textContent);h.tv={};
+      startRaid();S.dun='crypt';A.enterFloor(1);['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);
+      const room=()=>{for(let i=0;i<W*H;i++){S.t[i]=(i%W===0||i%W===W-1||i<W||i>=W*(H-1))?1:0;S.obj[i]=null;S.seen[i]=2}S.px=8;S.py=8;S.hx=8.5;S.hy=8.5;S.torch=100;S.chasers=[];S.ret=[];S.tcd={};S.ex=S.ey=S.ox=S.oy=-5;tkDodgeT=tkDrT=tkNxT=0};
+      const mon=(n,x)=>{S.obj[n]={k:'mon',m:Object.assign({id:'skel',name:'x',f:1,vs:1,hp:9999,max:9999,min:0,mx:0,def:0,xp:1,gold:1,dummy:1},x||{})};return S.obj[n]};
+      const zz=t=>new Promise(f=>setTimeout(f,t)),cell=m=>S.obj.findIndex(x=>x&&x.m===m),R0=Math.random;Math.random=()=>.5;
+      const run=async(id,v,setup)=>{room();h.tv=v<0?{}:{[id]:v};const ctx=setup();await zz(1300);techUse(id);await zz(450);return ctx};
+      // Выпад: укол ×2,6/1,8 без отброса; сквозной задевает врага за целью; с отходом — шаг назад и уворот
+      let a=await run('lunge',-1,()=>mon(8*W+9));const d0=9999-a.m.hp;a=await run('lunge',1,()=>mon(8*W+9));out.lk=[(9999-a.m.hp)/d0,cell(a.m)===8*W+9];
+      let c=await run('lunge',0,()=>[mon(8*W+10),mon(8*W+11)]);out.l0=c[1].m.hp<9999;
+      c=await run('lunge',2,()=>mon(8*W+9));out.l2=[S.px<8,tkDodgeT>performance.now()];
+      // Вихрь: разящий — ×2 к обычному и без задетых; широкий — враг в 2 клетках; заслон — урон по герою ×0,6
+      c=await run('whirl',-1,()=>[mon(8*W+9),mon(9*W+8)]);const w0=9999-c[0].m.hp;c=await run('whirl',1,()=>[mon(8*W+9),mon(9*W+8)]);out.w1=[(9999-c[0].m.hp)/w0,c[1].m.hp===9999];
+      c=await run('whirl',0,()=>[mon(8*W+9),mon(10*W+8)]);out.w0=c[1].m.hp<9999;
+      c=await run('whirl',2,()=>mon(8*W+9));Math.random=()=>.99;const em={min:100,mx:100};const dg=dmgHero(em,false).d;tkDrT=0;const dn=dmgHero(em,false).d;out.w2=dg/dn;Math.random=()=>.5;
+      // Отбив: тяжёлый ×3 вместо ×2; круговой — по всем вплотную; глухая защита — окно 1,6 с и лечит 8%
+      const par=async v=>{const L=await run('parry',v,()=>[mon(8*W+9,{dummy:0,min:5,mx:5,agg:1}),mon(9*W+8,{dummy:0,min:5,mx:5})]);mfEnemyHit(8*W+9,L[0]);await zz(300);return L};
+      c=await par(-1);const p0=9999-c[0].m.hp;c=await par(1);out.p1=(9999-c[0].m.hp)/p0;c=await par(0);out.p0=c[1].m.hp<9999;
+      room();h.tv={parry:2};const mh=A.maxHp();h.hp=Math.round(mh/2);const pq=mon(8*W+9,{dummy:0,min:5,mx:5});await zz(100);techUse('parry');await zz(1300);const hp1=h.hp;mfEnemyHit(8*W+9,pq);out.p2=[h.hp-hp1,Math.round(mh*.08)];h.hp=mh;
+      // лук
+      h.weapon=makeBow(1,1,0);h.shield=null;h.mx={bow:A.mxTot(30)};S.arrows=60;
+      c=await run('leap',2,()=>mon(8*W+9));out.b2=S.px;c=await run('leap',0,()=>[mon(8*W+9),mon(10*W+8)]);out.b0=c[1].m.stunT>performance.now()-400;
+      room();h.tv={leap:1};mon(8*W+9);await zz(1300);techUse('leap');await zz(200);out.b1=tkNxT>performance.now();const em2=mon(3*W+3);const s1=strike(1,'x',em2.m),s2=strike(1,'x',em2.m);out.b1x=s1.d/s2.d;
+      c=await run('pierce',2,()=>mon(8*W+11));out.r2=c.m.slowT>performance.now();
+      c=await run('pierce',-1,()=>mon(8*W+11));const r0=9999-c.m.hp;c=await run('pierce',1,()=>mon(8*W+11));out.r1=(9999-c.m.hp)/r0;
+      c=await run('pierce',0,()=>[mon(8*W+11),mon(10*W+12)]);out.r0=c[1].m.hp<9999;
+      c=await run('pin',2,()=>mon(8*W+11));out.n2=Math.round((c.m.pinT-performance.now())/100);
+      c=await run('pin',0,()=>[mon(8*W+11),mon(8*W+12)]);out.n0=c[1].m.pinT>performance.now();
+      c=await run('pin',1,()=>mon(8*W+11));const q1=strike(1,'x',c.m).d;c.m.pinX=0;const q0=strike(1,'x',c.m).d;out.n1=q1/q0;
+      Math.random=R0;return out});
+    const nr=(x,y)=>Math.abs(x-y)<.12;
+    ok(r.nw==='lunge,parry,whirl'&&r.row&&r.free[0]&&r.free[1]===100&&!r.poor&&r.paid[0]&&r.paid[1]===800&&r.paid[2]===2,'превращения: открыты на вехах владения, строка в лагере, первый выбор бесплатно, смена 200 золота (без денег — нельзя)',JSON.stringify(r));
+    ok(/Превращение/.test(r.dlg)&&r.pick===1&&r.card,'превращения: окно выбора из карточки приёма — вариант выбран, в карточке его имя',JSON.stringify(r));
+    ok(nr(r.lk[0],2.6/1.8)&&r.lk[1]&&r.l0&&r.l2[0]&&r.l2[1],'меч: «Укол» ×2,6 без отброса, «Сквозной выпад» задевает врага за целью, «Выпад с отходом» — шаг назад и уворот',JSON.stringify(r));
+    ok(nr(r.w1[0],2)&&r.w1[1]&&r.w0&&nr(r.w2,.6),'меч: «Разящий оборот» ×2,4 без задетых, «Широкий вихрь» — 2 клетки, «Вихрь-заслон» — урон по герою ×0,6',JSON.stringify(r));
+    ok(nr(r.p1,1.5)&&r.p0&&r.p2[0]===r.p2[1],'меч: «Тяжёлый ответ» ×3, «Круговой отбив» — по всем вплотную, «Глухая защита» лечит 8%',JSON.stringify(r));
+    ok(r.b2===5&&r.b0&&r.b1&&nr(r.b1x,2),'лук: «Дальний отскок» — 3 клетки, «Сбивающий» — враг в 2 клетках сбит, «Прицельный» — следующий удар ×2 (один раз)',JSON.stringify(r));
+    ok(r.r2&&nr(r.r1,2/1.2)&&r.r0,'лук: «Сковывающая» замедляет, «Бронебойная» ×2 по цели, «Веер» — вторая линия',JSON.stringify(r));
+    ok(r.n2>=39&&r.n2<=41&&r.n0&&nr(r.n1,1.3),'лук: «Крепкий гвоздь» 4,5 с, «Двойной гвоздь» — двое, «Мишень» +30% урона',JSON.stringify(r));await done(p,'превращения')}
 
   // 30t. Админ-панель: открывается 5 нажатиями по логотипу, правит героя/ресурсы/вещи/рубеж/врагов, «Вернуть мою игру» откатывает всё
   {const p=await fresh();for(let i=0;i<5;i++)await p.click('header .plogo');

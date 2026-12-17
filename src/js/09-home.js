@@ -109,6 +109,7 @@ function readyRows(){const o=S.home,h=H_(),R=[],bow=wKind()==='bow';
   (o.orders||[]).forEach((q,i)=>{if(q.done)R.push(['o','log',Lx('Заказ выполнен'),ordRw(q),Lx('Забрать'),'claim:'+i])});
   const up=SLOTS.map(([k])=>h[k]).find(it=>it&&!it.crk&&(it.up||0)<upCap(it)&&(it.up||0)+1<=UPOPEN&&upCost(it)&&canPay(upCost(it)));
   if(up)R.push(['o','smith',Lt`Можно улучшить: ${up.name}`,Lx('хватает монет и материалов'),Lx('Кузница'),'smith']);
+  {const L=tvNew();if(L.length)R.push(['o','gear',Lx('Можно превратить приём'),L.map(t=>'«'+t.n+'»').join(', '),Lx('Выбрать'),'tvgo'])}
   if(h.perkPts)R.push(['o','arena',Lx('Доступен талант'),Lx('герой станет сильнее'),Lx('Арена'),'arena']);
   if(o.stash.some(it=>better(it,h[slotOf(it.type)])))R.push(['o','gear',Lx('На складе вещь лучше надетой'),Lx('надень перед вылазкой'),Lx('Арсенал'),'gear']);
   return R}
@@ -188,7 +189,7 @@ function renderHome(){
       +goalLine()
       +readyBlock()
       +`<button id="front" class="gofront">${Lx('На фронт')}</button>`+`<button id="go" class="goout"><canvas width="64" height="64" data-loc="go"></canvas><span><b>${Lx('Выйти из лагеря')}</b><small>${Lx('дорога · Тихая долина')}</small></span></button>`
-      +`<div class="tiles2">`+[['gear',LN.gear],['shop',LN.shop],['smith',LN.smith],['quarter',Lx('Интендант')]].map(([k,n])=>`<button class="tile2" ${k==='quarter'?'data-rd="quarter"':`data-tab="${k}"`}><canvas width="64" height="64" data-loc="${k==='quarter'?'food':k}"></canvas><b>${n}</b>${RA.has(k)||(k==='gear'&&techNew().length)?'<i class="bx">!</i>':''}</button>`).join('')+`</div>`
+      +`<div class="tiles2">`+[['gear',LN.gear],['shop',LN.shop],['smith',LN.smith],['quarter',Lx('Интендант')]].map(([k,n])=>`<button class="tile2" ${k==='quarter'?'data-rd="quarter"':`data-tab="${k}"`}><canvas width="64" height="64" data-loc="${k==='quarter'?'food':k}"></canvas><b>${n}</b>${RA.has(k)||(k==='gear'&&tkAlert())?'<i class="bx">!</i>':''}</button>`).join('')+`</div>`
       ;
   }else if(tab==='shop'){
     html=back(Lx('Торговец'))+sackHtml()+apprHome()+Lt`<p class="hint">«Припасы для тех, кто спускается во тьму. Добычу тоже возьму — по честной цене».</p>
@@ -249,7 +250,7 @@ $('#home').addEventListener('click',e=>{
   const icn=e.target.closest('canvas[data-ic]');if(icn&&S){if(tab==='gear')S.home.arsTip=1;return itemCard(icn.dataset.ic)}
   const t=e.target.closest('button');if(!t||!S)return;const o=S.home,h=H_(),d=t.dataset;
   if(d.rdmore){rdMore=true;renderHome();return}
-  if(d.rd){const a=d.rd;if(a.startsWith('do:'))return rdDo(a.slice(3));if(a.startsWith('claim:')){ordClaim(+a.slice(6));renderHome();hud();return}if(a==='quarter')return quarterMenu();tab=a;renderHome();$('#home').scrollTop=0;return} // строка готовности — сразу туда, где решается
+  if(d.rd){const a=d.rd;if(a.startsWith('do:'))return rdDo(a.slice(3));if(a.startsWith('claim:')){ordClaim(+a.slice(6));renderHome();hud();return}if(a==='quarter')return quarterMenu();if(a==='tvgo'){const L=tvNew();tab='gear';arsT='tech';if(L[0])tkCur=L[0].id;renderHome();$('#home').scrollTop=0;return}tab=a;renderHome();$('#home').scrollTop=0;return} // строка готовности — сразу туда, где решается
   if(t.id==='go')return roadEnter('camp');
   if(t.id==='front'){roadEnter('war');return warMenu()} // «На фронт»: сразу к Распорядителю войны
   if(d.road)return roadBack();
@@ -263,6 +264,7 @@ $('#home').addEventListener('click',e=>{
   if(d.tut){try{const off=tutSeen('off');localStorage.removeItem(TUTK);if(off)tutMark('off')}catch(e){}return dialog(Lx('Обучение'),Lx('<p>Объяснения и советы снова появятся, когда ты впервые встретишь ловушку, замок, погоню и другое.</p>'),[[Lx('Хорошо')]])}
   if(d.title){tab='hub';renderHome();return title()}
   if(d.ast){arsT=d.ast;renderHome();return}
+  if(d.tvc)return tvDlg(d.tvc);
   if(d.tks!==undefined||d.tki||d.tkput){const y=$('#home').scrollTop;if(d.tks!==undefined){tkSel=+d.tks;tkCur=(techSlots()[tkSel]||{}).id||null}if(d.tki)tkCur=d.tki;if(d.tkput&&tkCur)techSet(tkSel,tkCur);renderHome();$('#home').scrollTop=y;return}
   if(d.tab){tab=d.tab;renderHome();$('#home').scrollTop=tab==='hub'?0:$('#camp').offsetHeight;return}
   if(d.perk)return perkDialog();
@@ -468,7 +470,13 @@ function skUi(force){if(!F)return;const h=H_(),o=F.over;const parts=SKILLS.map(k
 
 /* ===== Арсенал → «Приёмы» (пункт 8, шаг 5а; ориентир владельца): карточка надетого оружия, слоты N/4, все приёмы с описанием ===== */
 const WKI={sword:[Lx('Меч'),Lx('ближний бой')],axe:[Lx('Топор'),Lx('ближний бой')],mace:[Lx('Булава'),Lx('ближний бой')],bow:[Lx('Лук'),Lx('дальний бой')],staff:[Lx('Посох'),Lx('магия · дальний бой')],dagger:[Lx('Кинжал'),Lx('ближний бой · скрытность')]};
-const arsSeg=()=>`<div class="aseg"><button data-ast="items" class="${arsT==='items'?'on':''}">${Lx('Вещи')}</button><button data-ast="tech" class="${arsT==='tech'?'on':''}">${Lx('Приёмы')}${techNew().length?'<i class="pend">!</i>':''}</button></div>`;
+const arsSeg=()=>`<div class="aseg"><button data-ast="items" class="${arsT==='items'?'on':''}">${Lx('Вещи')}</button><button data-ast="tech" class="${arsT==='tech'?'on':''}">${Lx('Приёмы')}${tkAlert()?'<i class="pend">!</i>':''}</button></div>`;
+/* выбор превращения: 3 варианта с ролями; первый раз — бесплатно, смена — за золото */
+function tvDlg(id){const t=TECH.find(x=>x.id===id),T=TV[id],h=H_();if(!t||!T)return;const cur=(h.tv||{})[id],cost=cur!=null?TVCOST[T.lv/10]:0;let sel=cur!=null?cur:-1;
+  const body=()=>`<p class="hint" style="text-align:center;margin:0 0 8px">${cur!=null?Lt`Сменить превращение — ${cost} золота (у тебя ${S.home.gold})`:Lx('Выбор можно сменить позже в лагере за золото.')}</p><div class="tvl">${T.v.map(([n,d],i)=>`<button class="tvo${i===sel?' on':''}${i===cur?' cur':''}" data-tvo="${i}"><i style="background:${TVR[i][1]}">${TVR[i][0]}</i><b>${n}${i===cur?' ✓':''}</b><small>${d}</small></button>`).join('')}</div>`;
+  const go=()=>{if(sel<0||sel===cur)return;if(tvSet(id,sel)){tkCur=id;renderHome()}};
+  dialog(Lt`Превращение: ${t.n}`,body(),[[cur!=null?Lt`Сменить за ${cost}`:Lx('Превратить'),go,true],[Lx('Позже')]]);
+  $('#dB').onclick=e=>{const b=e.target.closest('[data-tvo]');if(!b)return;sel=+b.dataset.tvo;$('#dB').innerHTML=body();const k=$('#dK button[data-i="0"]');k.disabled=sel===cur||(cost>0&&S.home.gold<cost)}}
 let tkSel=0,tkCur=null; // Арсенал → «Приёмы»: выбранный слот и приём в карточке
 function techTab(){const h=H_(),w=h.weapon,wk=wKind();if(!w||!wk)return`<div class="empty">${Lx('Надень оружие — у каждого свои приёмы.')}</div>`;
   const sh=hasShield(),th=isTH(w),pool=techPool(),slots=techSlots(),open=TECH.filter(techOpen),cap=sh?TK_MAX:3,choice=open.length>TK_MAX;
@@ -476,14 +484,18 @@ function techTab(){const h=H_(),w=h.weapon,wk=wKind();if(!w||!wk)return`<div cla
   if(tkSel>=cap||!fill[tkSel])tkSel=0;let cur=TECH.find(t=>t.id===tkCur);if(!cur||!pool.includes(cur))cur=fill[tkSel]||pool[0];tkCur=cur&&cur.id;
   const ml=t=>mLvl(t.w==='shield'?'shield':wk);
   const slot=i=>{if(i>=cap)return`<div class="tk2s off"><span class="tkm tkm0"></span><b>${th?Lx('Двуручное'):Lx('Нужен щит')}</b></div>`;const t=fill[i],op=techOpen(t);
-    return`<button class="tk2s${choice&&i===tkSel?' sel':''}${op?'':' lock'}" data-tks="${i}">${tkImg(t,!op)}<b>${t.n}</b>${op?'':`<small>${Lt`владение ${t.lv}`}</small>`}</button>`};
+    const tn=tvReady(t)&&!((h.tv||{})[t.id]!=null);return`<button class="tk2s${choice&&i===tkSel?' sel':''}${op?'':' lock'}" data-tks="${i}">${tkImg(t,!op)}${tn?'<i class="pend tvn">✦</i>':''}<b>${t.n}</b>${op?'':`<small>${Lt`владение ${t.lv}`}</small>`}</button>`};
   const cell=t=>{const op=techOpen(t),on=slots.includes(t);
-    return`<button class="tk2c${t===cur?' cur':''}${op?'':' lock'}" data-tki="${t.id}">${tkImg(t,!op)}${on?'<i class="ok">✓</i>':''}<b>${t.n}</b>${op?'':`<small>${Lt`владение ${t.lv}`}</small>`}</button>`};
+    const tn=tvReady(t)&&!((h.tv||{})[t.id]!=null);return`<button class="tk2c${t===cur?' cur':''}${op?'':' lock'}" data-tki="${t.id}">${tkImg(t,!op)}${on?'<i class="ok">✓</i>':''}${tn?'<i class="pend tvn">✦</i>':''}<b>${t.n}</b>${op?'':`<small>${Lt`владение ${t.lv}`}</small>`}</button>`};
   let card='';if(cur){const op=techOpen(cur),k=slots.indexOf(cur);let act;
-    if(!op)act=`<button class="tk2b" disabled>${Lt`Откроется: владение ${cur.lv} (сейчас ${ml(cur)})`}</button>`;
-    else if(!choice||k===tkSel)act=`<button class="tk2b" disabled>${Lt`В слоте ${k+1}`}</button>`;
+    let stt='';if(!op)stt=Lt`Откроется: владение ${cur.lv} (сейчас ${ml(cur)})`;else if(k>=0&&(!choice||k===tkSel))stt=Lt`В слоте ${k+1}`; /* статус — строкой в шапке карточки, кнопка — только когда есть что сделать */
+    if(stt)act='';
     else act=`<button class="tk2b go" data-tkput="1">${Lt`Поставить в слот ${tkSel+1}`}</button>`;
-    card=`<div class="tk2d"><div class="tk2dh">${tkImg(cur,!op,'big')}<span><b>${cur.n}</b><small>${cur.w==='shield'?Lx('щит'):Lx('оружие')} · ${Lt`перезарядка ${cur.cd} с`}${cur.chg?' · '+(cur.chg==='all'?Lx('все заряды'):Lt`заряды: ${cur.chg}`):''}</small></span></div><p>${cur.d[0].toUpperCase()+cur.d.slice(1)}.</p>${act}</div>`}
+    let tvh='';const T=TV[cur.id];if(T&&op){const lv=tvLv(cur),v=(h.tv||{})[cur.id];
+      if(lv<T.lv)tvh=`<div class="tvp"><small>${Lt`Превращение: владение ${T.lv} (сейчас ${lv})`}</small><i><u style="width:${Math.min(100,lv/T.lv*100).toFixed(0)}%"></u></i></div>`;
+      else if(v==null)tvh=`<button class="tk2b tvgo" data-tvc="${cur.id}">✦ ${Lx('Выбрать превращение')}</button>`;
+      else tvh=`<div class="tvc"><span><b style="color:${TVR[v][1]}">✦ ${T.v[v][0]}</b> <small>· ${TVR[v][0]}</small><br><small>${T.v[v][1]}</small></span><button class="tvch" data-tvc="${cur.id}">${Lx('Сменить')}</button></div>`}
+    card=`<div class="tk2d"><div class="tk2dh">${tkImg(cur,!op,'big')}<span><b>${cur.n}${stt?` <em class="tk2st${op?'':' lk'}">${stt}</em>`:''}</b><small>${cur.w==='shield'?Lx('щит'):Lx('оружие')} · ${Lt`перезарядка ${cur.cd} с`}${cur.chg?' · '+(cur.chg==='all'?Lx('все заряды'):Lt`заряды: ${cur.chg}`):''}</small></span></div><p>${cur.d[0].toUpperCase()+cur.d.slice(1)}${/[.!?]$/.test(cur.d)?'':'.'}</p>${tvh}${act}</div>`}
   h.tkSeen=[...new Set([...(h.tkSeen||[]),...open.map(t=>t.id)])];save();
   const wn=WKI[wk][0]+(sh?' '+Lx('и щит'):'');
   return`<div class="tk2w"><div class="tk2t">${Lt`В бою · ${wn.toLowerCase()} · ${cap} слота`}</div><div class="tk2g4">${Array.from({length:TK_MAX},(_,i)=>slot(i)).join('')}</div></div>

@@ -71,7 +71,7 @@ function rtopUi(){const rd=inRaid(),T=$('#rtop');if(!T)return;const on=rd&&!docu
   const tv=S.torch||0;setH($('#rTo'),S.surf?'':pxI('torch')+`<b style="color:${tv<=0?'#ff5a4f':tv<=30?'#ffa04a':''}">${tv}</b><i><u style="width:${Math.max(0,Math.min(100,tv))}%"></u></i>`);$('#rTo').hidden=!!S.surf;
   setH($('#rLoc'),S.vale?Lx('Тихая долина'):Lt`${B.short} · р.${S.floor}`+(S.rs&&S.rs.br&&!S.vale?`<small>${Lt`Прорыв ${S.rs.br}`}</small>`:''));$('#rLoc').classList.toggle('far',!S.surf&&!S.vale&&S.floor>pelenaReach());
   setH($('#rG'),pxI('coin')+`<b>${S.bag.gold}</b>`);const bf=bagFree()<=0;setH($('#rBag'),pxI('bag')+`<b>${bagN()}/${bagCap()}</b>`);$('#rBag').classList.toggle('full',bf);
-  setH($('#rMenu'),'<span class="hb"><i></i><i></i><i></i></span>'+(h.perkPts||(typeof techNew==='function'&&techNew().length)?'<i class="pend">!</i>':''));
+  setH($('#rMenu'),'<span class="hb"><i></i><i></i><i></i></span>'+(h.perkPts||(typeof tkAlert==='function'&&tkAlert())?'<i class="pend">!</i>':''));
   const A=$('#ammo'),wk=wKind(),am=!atkB.hidden&&(wk==='bow'||wk==='staff');A.hidden=!am;
   if(am){const v=wk==='bow'?(S.arrows||0):Math.floor(h.chg||0),mx=wk==='bow'?QUIVER:maxChg();setH(A,pxI(wk==='bow'?'arrow':'orb')+`<b>${v}/${mx}</b>`);A.classList.toggle('out',v<1)}}
 // меню ≡ в вылазке
