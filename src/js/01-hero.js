@@ -26,8 +26,8 @@ const MSTEP=[5,15,35,70]; // старые ступени (только для п
 // владение: 30 уровней на вид оружия и щит. Опыт — за победы, по силе врага. +1% урона за уровень оружия;
 // постоянный бонус (крит / кровотечение / оглушение / блок) — на 10, 20 и 30 уровнях; приёмы — на 5, 15, 25.
 // опыт до следующего уровня: первые 5 уровней быстрые (2,3,4,5,6 — всего 20: первый приём за 1–2 вылазки с одним оружием), дальше 10+4·уровень
-// очки мастерства на уровень. Темп, шаг 2 (2026-12-17): с 5-го уровня +18 за каждый следующий — у бота уровень 10/20/30 к ~15/~35/~100-й вылазке (было 11/20/26); первый приём (5-й) как раньше
-const MXN=l=>l<5?2+l:10+4*l+18*(l-5),MXN1=l=>l<5?2+l:10+4*l,MXMAX=30;
+// очки мастерства на уровень. Темп, шаг 2 (2026-12-17): до 10-го как было (быстрое начало — новичку и булаве), с 10-го +28 за каждый следующий — 30-й к ~100-й вылазке у бота
+const MXN=l=>l<5?2+l:10+4*l+28*Math.max(0,l-10),MXN1=l=>l<5?2+l:10+4*l,MXN2=l=>l<5?2+l:10+4*l+18*(l-5),MXMAX=30,MXV=3; // MXN1 — кривая до темпа, MXN2 — утренняя (выложена 2026-12-17, дорожала с 5-го): только для пересчёта сохранений
 const mxTot=l=>{let s=0;for(let i=0;i<l;i++)s+=MXN(i);return s};
 const mLvl=k=>{let x=((H_().mx||{})[k])||0,l=0;while(l<MXMAX&&x>=MXN(l)){x-=MXN(l);l++}return l};
 const mXp=k=>{const l=mLvl(k);return l>=MXMAX?[1,1]:[(((H_().mx||{})[k])||0)-mxTot(l),MXN(l)]};
@@ -52,7 +52,7 @@ const SKILLS=[
   {id:'guard',name:Lx('Оборона'),lvl:4,cd:20,info:Lx('−70% урона по тебе, слабый удар')},
   {id:'bleed',name:Lx('Рваная рана'),lvl:6,cd:30,info:Lx('удар и кровотечение на 3 хода')}
 ];
-function newHero(){return{lvl:1,xp:0,str:5,agi:5,vit:5,int:5,pts:0,hp:0,potions:0,weapon:null,armor:null,shield:null,helmet:null,boots:null,kills:0,perks:[],perkPts:0,mast:{},mx:{},mxv:2}}
+function newHero(){return{lvl:1,xp:0,str:5,agi:5,vit:5,int:5,pts:0,hp:0,potions:0,weapon:null,armor:null,shield:null,helmet:null,boots:null,kills:0,perks:[],perkPts:0,mast:{},mx:{},mxv:MXV}}
 const newHome=()=>({gold:20,food:3,potions:2,oil:2,picks:3,stash:[],raids:0,saved:0,lost:0,best:0});
 const inRaid=()=>S&&S.mode==='raid';
 const score=it=>((it.atk||0)*3+(it.arm||0)*2+(it.hp||0)/2+(it.blk||0)/2+(it.flee||0)/3)*crkK(it);
@@ -85,7 +85,7 @@ function migrate(h){
   if(h.str===undefined){Object.assign(h,{str:5,agi:5,vit:5,pts:(h.lvl-1)*3});delete h.baseHp;delete h.bMin;delete h.bMax}
   if(h.int===undefined)h.int=5; // «Разум» (посох) появился позже: у всех начинается с 5, как остальные
   // старое мастерство (число побед, 4 ступени) → уровни владения: ступень = 5 уровней, накопленное не пропадает
-  if(!h.mx){h.mxv=2;h.mx={};const M=h.mast||{};for(const[k]of MAST){const x=M[k]||0;let r=0;while(r<4&&x>=MSTEP[r])r++;const a=r?MSTEP[r-1]:0,b=MSTEP[r]||a,fr=r<4&&b>a?(x-a)/(b-a):0;h.mx[k]=mxTot(Math.min(20,r*5+Math.floor(fr*5)))}}
+  if(!h.mx){h.mxv=MXV;h.mx={};const M=h.mast||{};for(const[k]of MAST){const x=M[k]||0;let r=0;while(r<4&&x>=MSTEP[r])r++;const a=r?MSTEP[r-1]:0,b=MSTEP[r]||a,fr=r<4&&b>a?(x-a)/(b-a):0;h.mx[k]=mxTot(Math.min(20,r*5+Math.floor(fr*5)))}}
   return h;
 }
 
