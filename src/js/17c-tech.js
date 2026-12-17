@@ -52,7 +52,18 @@ function lungeTgt(){lungeTo=-1;const a=techTarget(false);if(a>=0)return a;mfHero
 // действующие сейчас приёмы на время: [id, цвет, сколько мс осталось]
 function techFx(){const now=performance.now(),L=[];if(!inRaid())return L;for(const[id,t,c]of [['guard',tkGuard,'#ffe29a'],['wall',tkWall,'#9cc2f0'],['parry',tkParry,'#ffe066']])if(now<t)L.push([id,c,t-now]);return L}
 const techOpen=t=>t.w==='shield'?hasShield()&&mLvl('shield')>=t.lv:wKind()===t.w&&mLvl(t.w)>=t.lv;
-const techList=()=>TECH.filter(techOpen);
+/* Набор приёмов (пункт 8, шаг 5а, 2026-12-17): в бою не больше 4 кнопок. Без щита у оружия 3 приёма — все в слотах.
+   Со щитом открытых бывает до 6 — игрок выбирает 4 в Арсенале → «Приёмы»; набор хранится для каждого вида оружия (h.tks[вид]).
+   Не выбрано — первые открытые по порядку (оружие, потом щит). Новый приём встаёт в свободный слот сам; слотов нет — «!» на вкладке. */
+const TK_MAX=4;
+const techPool=()=>TECH.filter(t=>t.w===wKind()||(t.w==='shield'&&hasShield()));
+function techSlots(){const open=TECH.filter(techOpen);if(open.length<=TK_MAX)return open;const h=H_(),sel=(((h.tks||{})[wKind()])||[]).filter(id=>open.some(t=>t.id===id)).slice(0,TK_MAX);
+  for(const t of open)if(sel.length<TK_MAX&&!sel.includes(t.id))sel.push(t.id);return sel.map(id=>TECH.find(t=>t.id===id))}
+// поставить приём в слот i: если он уже в другом слоте — меняются местами
+function techSet(i,id){const h=H_(),k=wKind();if(!k)return;const cur=techSlots().map(t=>t.id),j=cur.indexOf(id);if(j>=0)cur[j]=cur[i];cur[i]=id;(h.tks||(h.tks={}))[k]=cur.filter(Boolean);save()}
+// открытый приём, которого нет в слотах и который игрок ещё не видел во вкладке — «!»
+function techNew(){const h=H_(),on=techSlots().map(t=>t.id),seen=h.tkSeen||[];return TECH.filter(techOpen).filter(t=>!on.includes(t.id)&&!seen.includes(t.id))}
+const techList=techSlots;
 // цвет названия приёма по оружию
 const TCOL={sword:'#ffe29a',axe:'#ff9a5a',mace:'#ffd23a',bow:'#c8f0a0',staff:'#c79dff',shield:'#9cc2f0',dagger:'#d8b8ff'};
 const techCd=id=>Math.max(0,(((S.tcd||{})[id]||0)-Date.now())/1000);
@@ -102,7 +113,7 @@ function knockMon(n,o,quiet,soft){const P=S.py*W+S.px,dx=Math.sign(n%W-P%W),dy=M
 // второстепенная цель приёма по площади: урон без полной анимации
 // mag — магия посоха (сквозь броню, как по главной цели); arw — стрела (бронированная элита почти не чувствует, как главная цель)
 function techSide(n,k,label,dl,how){const o=S.obj[n];if(!o||o.k!=='mon'||arShield(n))return null;if(how==='arw'&&elOf(o.m)===0)k*=BOW_ARM;if(how==='mag')o.m.crush=1;const s=strike(k,label,o.m);delete o.m.crush;const t0=performance.now()+(dl||0);FX.push({k:'mhit',o,t0,miss:!!s.miss,cr:!!s.cr},{k:'mtxt',o,t:s.miss?Lx('уклон'):s.pop[0],col:'#fff0e0',t0});return s}
-function techUse(id){const t=TECH.find(x=>x.id===id);if(!t||!inRaid()||!MF()||busy()||F||!techOpen(t)||techCd(id)>0||performance.now()<trStun)return false;
+function techUse(id){const t=TECH.find(x=>x.id===id);if(!t||!inRaid()||!MF()||busy()||F||!techSlots().includes(t)||techCd(id)>0||performance.now()<trStun)return false;
   const now=performance.now();let n=-1;
   if(t.w==='staff'&&Math.floor(H_().chg||0)<(t.chg==='all'?2:t.chg)){if(now>mfSayT){mfSayT=now+2000;say(Lx('Не хватает зарядов для приёма.'))}return false}
   if(t.w==='bow'&&!(S.arrows>0)){if(now>mfSayT){mfSayT=now+2000;say(Lx('Нет стрел для приёма.'))}return false}
@@ -214,7 +225,7 @@ let tkQ=null;
 function techTick(now){if(tkQ){if(now-tkQ.t0>2500||!inRaid()){tkQ=null;tkSig=''}else if(now>=mfNext){const id=tkQ.id;tkQ=null;tkSig='';techUse(id)}}
   for(let n=0;n<W*H;n++){const o=S.obj[n];if(!o||o.k!=='mon'||!o.m.bl)continue;const b=o.m.bl;if(now<b.next)continue;
     o.m.hp-=b.d;FX.push({k:'mtxt',o,t:'−'+b.d,col:'#e2483f',t0:now});b.left--;b.next=now+1000;if(b.left<=0)delete o.m.bl;if(o.m.hp<=0){mfWin(n);return}}}
-// кнопки приёмов: оружие — в ряд слева от «Удара», щит — столбиком над ним
+// кнопки приёмов (не больше 4): дугой вокруг «Удара»
 const tkB=document.createElement('div');tkB.id='tkB';$('#view').append(tkB);
 let tkPD=-1e9;tkB.addEventListener('pointerdown',e=>{const b=e.target.closest('button[data-t]');if(!b)return;e.preventDefault();tkPD=performance.now();techUse(b.dataset.t)});
 /* второй палец (герой идёт под первым): если pointerdown не пришёл — срабатываем на касание */
@@ -222,7 +233,7 @@ tkB.addEventListener('touchstart',e=>{const b=e.target.closest('button[data-t]')
 let tkSig='';
 function techUi(){const show=inRaid()&&MF()&&!atkB.hidden,L=show?techList():[],now=performance.now();
   const hot=t=>!!(t.hot&&techCd(t.id)<=0&&t.hot());const sig=L.map(t=>t.id+':'+Math.ceil(techCd(t.id)*4)+(t.hit&&now<mfNext?'w':'')+(hot(t)?'h':'')+(tkQ&&tkQ.id===t.id?'q':'')).join(',');if(sig===tkSig)return;tkSig=sig;
-  let wi=0,si=0;tkB.innerHTML=L.map(t=>{const cd=techCd(t.id),p=cd>0?1-cd/(t.cd*(1-SP('cd'))):1,sh=t.w==='shield',pos=sh?`right:16px;bottom:${100+58*si++}px`:`right:${100+58*wi++}px;bottom:14px`;
+  const n=L.length;tkB.innerHTML=L.map((t,i)=>{const cd=techCd(t.id),p=cd>0?1-cd/(t.cd*(1-SP('cd'))):1,a0=n>3?-.1:0,a1=n>3?1.75:Math.PI/2,th=a0+(n>1?i/(n-1):0)*(a1-a0),R0=92,pos=`right:${Math.round(52+R0*Math.cos(th)-27)}px;bottom:${Math.round(52+R0*Math.sin(th)-27)}px`; /* дуга вокруг «Удара»: слева направо вверх */
     return `<button data-t="${t.id}" class="${cd>0?'cd':''}${hot(t)?' hot':''}${tkQ&&tkQ.id===t.id?' q':''}" style="${pos};--p:${(p*100).toFixed(0)}%" aria-label="${t.n}">${I(t.ic)}<b>${t.s||t.n}</b>${t.chg?`<i class="cst">${t.chg==='all'?Lx('все'):t.chg}</i>`:''}</button>`}).join('')}
 // раздел «Владение» на Арене: уровни, опыт, приёмы и бонусы каждого оружия
 function masteryHtml(h){

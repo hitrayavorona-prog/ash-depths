@@ -141,14 +141,14 @@ function win(){
   if(m.id==='mimic')drop+=Lx(' Из пасти мимика выпало: ')+dropG(S.floor>=3&&Math.random()<.15?2:1,F.n);
   if(chestDrop)S.obj[F.n]={k:'lchest',tier:lockTier(S.floor)};
   else if(!q.length){reveal(F.n%W,(F.n/W)|0)}
-  let up=false,perkUp=false;while(h.xp>=need(h.lvl)){h.xp-=need(h.lvl);h.lvl++;h.pts+=3;up=true;dLog('lvl',{L:h.lvl},{once:1});if(PERK_LV.includes(h.lvl)&&(h.perks||[]).length+(h.perkPts||0)<PERKS.length){h.perkPts=(h.perkPts||0)+1;perkUp=true}}
+  let up=false,perkUp=false;while(h.xp>=need(h.lvl)){h.xp-=need(h.lvl);h.lvl++;stUp(h);up=true;dLog('lvl',{L:h.lvl},{once:1});if(PERK_LV.includes(h.lvl)&&(h.perks||[]).length+(h.perkPts||0)<PERKS.length){h.perkPts=(h.perkPts||0)+1;perkUp=true}}
   drop+=mup;
   if(up){h.hp=maxHp();upPending=true}
   entry(Lx('Победа'),Lt`<span class="end">Враг «${m.name}» повержен: +${m.xp} опыта, +${m.gold} золота в рюкзак.${drop}${up?Lt` Новый уровень ${h.lvl}!`:''}</span>`);
   F.over=true;
   const fn=F.n;F.done=q.length?()=>{const log=F.log;closeFight();fight(q[0],q.slice(1),log)}:()=>{closeFight();
-    const lvlUp=()=>{upPending=false;const k=!MF()&&SKILLS.find(k=>k.lvl===h.lvl);dialog(Lx('Новый уровень!'),Lt`<p>Ты достиг уровня ${h.lvl}. Здоровье восстановлено, получено 3 очка характеристик.${k?Lt` Открыт приём «${k.name}»: ${k.info}.`:''}${perkUp?Lx(' <b style="color:var(--gold)">Доступен новый талант!</b>'):''}</p>`,[[Lx('Распределить'),sheet],...(perkUp?[[Lx('Выбрать талант'),perkDialog]]:[]),[Lx('Позже')]])};
-    if(m.boss){spot();const gf=S.floor+1;dialog(Lx('Страж повержен'),Lt`<p>Печать с лестницы снята. Аванпост теперь за Орденом: вылазку на этот фронт можно начинать сразу с ${gf}-го рубежа.</p><p>Можно вернуться в убежище прямо сейчас — трофей Стража заберёшь с собой. Или спуститься глубже.</p>${up?Lt`<p style="color:var(--gold)">Новый уровень ${h.lvl}! Очки характеристик сохранятся — распределишь, когда захочешь.</p>`:''}`,
+    const lvlUp=()=>{upPending=false;lvFlash(h.lvl,perkUp)}; /* в вылазке — только вспышка над героем; полный экран — в лагере (lvScreen) */
+    if(m.boss){spot();const gf=S.floor+1;dialog(Lx('Страж повержен'),Lt`<p>Печать с лестницы снята. Аванпост теперь за Орденом: вылазку на этот фронт можно начинать сразу с ${gf}-го рубежа.</p><p>Можно вернуться в убежище прямо сейчас — трофей Стража заберёшь с собой. Или спуститься глубже.</p>${up?Lt`<p style="color:var(--gold)">Новый уровень ${h.lvl}! Подробности — в лагере.</p>`:''}`,
       [[Lx('В убежище'),()=>{upPending=false;flushPend();const bx=fn%W,by=(fn/W)|0;for(let i=0;i<W*H;i++){const o=S.obj[i];if(o&&o.k==='loot'&&Math.max(Math.abs(i%W-bx),Math.abs(((i/W)|0)-by))<=4){grantLoot(o.L);S.obj[i]=null}}extract()}],[Lx('Идти дальше'),()=>{if(upPending)lvlUp();else say(Lx('Лестница вниз открыта.'))}]]);return}
     if(upPending)lvlUp();
     else say(drop?drop.trim():Lt`Враг «${m.name}» повержен. +${m.xp} опыта, +${m.gold} золота.`);

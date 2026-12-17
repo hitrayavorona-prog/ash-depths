@@ -54,9 +54,9 @@ const lowHp=()=>inRaid()&&!!S.t&&H_().hp>0&&H_().hp<=maxHp()*LOWHP;
 let lowWas=false;
 function dangerUi(){const lo=lowHp(),b=$('#qpot');if(!b)return;
   if(lo&&!lowWas){try{const T=window.Telegram&&Telegram.WebApp&&Telegram.WebApp.HapticFeedback;if(T)T.notificationOccurred('warning');else if(navigator.vibrate)navigator.vibrate([60,80,60])}catch(e){}}
-  lowWas=lo;const h=H_(),show=lo&&(h.potions||0)>0&&!busy()&&!$('#atkB').hidden;
-  if(b.hidden===show){b.hidden=!show;if(show){b.classList.remove('fly');void b.offsetWidth;b.classList.add('fly')}}
-  if(show){const cd=!potReady(),t=cd?potWait(true):'',sig=h.potions+'|'+t;if(b._s!==sig){b._s=sig;b.innerHTML=I('potion')+`<b>×${h.potions}</b>`+(cd?`<i>${t}</i>`:'');b.classList.toggle('cd',cd)}}}
+  lowWas=lo;const h=H_(),show=inRaid()&&!busy()&&!$('#atkB').hidden,warn=show&&lo&&(h.potions||0)>0; /* зелье — всегда круглой кнопкой слева внизу; мало здоровья — пульсирует */
+  if(b.hidden===show)b.hidden=!show;if(b.classList.contains('fly')!==warn){if(warn){b.classList.remove('fly');void b.offsetWidth}b.classList.toggle('fly',warn)}
+  if(show){const n=potCount(h),cd=!potReady()&&h.potions>0,t=cd?potWait(true):'',sig=n+'|'+t;b.disabled=!n;if(b._s!==sig){b._s=sig;b.innerHTML=I('potion')+`<b>${n}</b>`+(cd?`<i>${t}</i>`:'');b.classList.toggle('cd',cd)}}}
 function resize(){
   dpr=Math.min(3,window.devicePixelRatio||1);
   const w=view.clientWidth,h=view.clientHeight;

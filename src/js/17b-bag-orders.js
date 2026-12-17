@@ -2,7 +2,7 @@
 // Рюкзак: 8 мест под вещи. Золото, еда, материалы и головы мест не занимают.
 // Больше мест: сумка (пока её продаёт торговец, позже — кожевник) и сила (+1 место за каждые 4 очка сверх 5).
 const SACK_G=300;
-const strSlots=()=>Math.max(0,Math.floor((stA('str')-5)/4));
+const strSlots=()=>Math.floor((H_().lvl-1)/8); /* рюкзак растёт с уровнем у всех: +1 место за 8 уровней (пункт 8 — Сила теперь растёт у каждого) */
 const bagCap=()=>8+((H_().sack||{}).cap||0)+strSlots();
 const bagN=()=>((S.bag&&S.bag.items)||[]).length;
 const bagFree=()=>bagCap()-bagN();
@@ -42,7 +42,7 @@ const ordSum=q=>q.k==='deep'||q.k==='nopot'?Math.max(q.prog,ordRaid(q)):q.prog+o
 function ordRw(q){const p=[Lt`${q.rw.g} зол.`];for(const k in q.rw.m)p.push(`${MATN[k][0].toLowerCase()} ×${q.rw.m[k]}`);if(q.rw.it)p.push(Lx('редкая вещь'));return p.join(' · ')}
 // что-то в вылазке продвинуло заказ — короткая строка над картой
 function ordPing(kinds){if(!S.oq||!S.home.orders)return;for(const q of S.home.orders){if(q.done||!kinds.includes(q.k))continue;const s=Math.min(q.need,ordSum(q)),was=q._ping||0;if(s<=was)continue;q._ping=s;
-  const t=(s>=q.need?Lx('Заказ готов: '):Lx('Заказ: '))+ordTxt(q)+' '+(q.k==='deep'?Lt`рубеж ${s}/${q.need}`:`${s}/${q.need}`),c=s>=q.need?'#9fe0a0':'#e3d3a8';floatTxt(t,c);logNote(t,c)}}
+  const t=(s>=q.need?Lx('Заказ готов: '):Lx('Заказ: '))+ordTxt(q)+' '+(q.k==='deep'?Lt`рубеж ${s}/${q.need}`:`${s}/${q.need}`),c=s>=q.need?'#9fe0a0':'#e3d3a8';if(inRaid()&&typeof rToast==='function')rToast(t,c);else floatTxt(t,c);logNote(t,c)}}
 // слабые для героя враги (серая метка) для заказов не считаются — иначе заказ закрывался бы на мелких рубежах
 function oqKill(m,triv){const v=S.oq;if(!v)return;if(triv){if((S.home.orders||[]).some(q=>!q.done&&(q.k==='nopot'||(q.k==='kill'&&q.id===m.id))))floatTxt(Lx('Слабый враг — для заказа не в счёт'),'#c8c0b0');return}v.kill[m.id]=(v.kill[m.id]||0)+1;v.kills++;if(m.elite||m.deep||m.legend)v.elite++;ordPing(['kill','elite','nopot'])}
 function oqChest(){if(S.oq){S.oq.lchest++;ordPing(['lchest'])}}
