@@ -4,15 +4,15 @@
 // Сборы (зелья, стрелы, масло, отмычки) и паёк — в момент спуска у Распорядителя. Подъём с фронта — к Воротам, добыча уже дома.
 // Выше развилки — Пелена: долина откроется позже (шаг 4 ТЗ). НПС пока схематичные — графика будет отдельным шагом.
 const RW=13,RH=19,PATH_DEC=97,ROAD_X=6;
-const RSTOP={stash:[8,14,0],shop:[4,12,1],smith:[8,10,2],quarter:[4,8,3],war:[8,6,4]},RGATE=[10,6],RCAMP=[6,16]; // остановки через 2 клетки: путь от лагеря до развилки ~4 с (было через 3, ~5–6 с)
+const RSTOP={stash:[8,14,0],shop:[4,12,1],smith:[8,10,2],quarter:[4,8,3],war:[8,6,4],vet:[4,14,5]},RGATE=[10,6],RCAMP=[6,16]; // остановки через 2 клетки: путь от лагеря до развилки ~4 с (было через 3, ~5–6 с)
 const onRoad=()=>!!S&&S.mode==='road',onMap=()=>!!S&&(S.mode==='raid'||S.mode==='road');
 const roadSolid=o=>o.k==='npc'||o.k==='fgate'||o.k==='camp'||o.k==='vgo'||o.k==='vexit';
-const rName=o=>o.k==='fgate'?Lx('Ворота фронта'):o.k==='camp'?Lx('Лагерь'):o.k==='vgo'?Lx('Долина'):o.k==='vexit'?Lx('Дорога'):{stash:Lx('Склад'),shop:Lx('Торговец'),smith:Lx('Кузница'),quarter:Lx('Интендант'),war:Lx('Распорядитель')}[o.id];
+const rName=o=>o.k==='fgate'?Lx('Ворота фронта'):o.k==='camp'?Lx('Лагерь'):o.k==='vgo'?Lx('Долина'):o.k==='vexit'?Lx('Дорога'):{stash:Lx('Склад'),shop:Lx('Торговец'),smith:Lx('Кузница'),quarter:Lx('Интендант'),war:Lx('Распорядитель'),vet:Lx('Ветеран')}[o.id];
 function genRoad(){setDims(RW,RH);const t=new Array(W*H).fill(1),dec=new Array(W*H).fill(0),obj=new Array(W*H).fill(null),I=(x,y)=>y*W+x;
   for(let y=3;y<=RCAMP[1];y++)for(let x=2;x<=10;x++){t[I(x,y)]=0;if(Math.random()<.16)dec[I(x,y)]=R(1,3)}
   const path=(x,y)=>{dec[I(x,y)]=PATH_DEC};
   for(let y=3;y<RCAMP[1];y++)path(ROAD_X,y); // прямо — в Пелену (долина, шаг 4)
-  for(const id in RSTOP){const[x,y,v]=RSTOP[id];obj[I(x,y)]={k:'npc',id,v};for(let X=Math.min(x,ROAD_X)+1;X<Math.max(x,ROAD_X);X++)path(X,y)}
+  for(const id in RSTOP){if(id==='vet'&&!vetOn())continue;const[x,y,v]=RSTOP[id];obj[I(x,y)]={k:'npc',id,v};for(let X=Math.min(x,ROAD_X)+1;X<Math.max(x,ROAD_X);X++)path(X,y)}
   obj[I(RGATE[0],RGATE[1])]={k:'fgate'};for(let X=ROAD_X+1;X<RGATE[0];X++)path(X,RGATE[1]);
   obj[I(RCAMP[0],RCAMP[1])]={k:'camp'};
   t[I(ROAD_X,2)]=0;path(ROAD_X,2);obj[I(ROAD_X,2)]={k:'vgo'}; // указатель в долину — в тумане над развилкой
@@ -24,7 +24,7 @@ function roadEnter(at){MAPK.forEach(k=>delete S[k]);S.mode='road';Object.assign(
   say(Lx('Подойди к любому — откроется его окно.'))}
 function roadHome(){stopMove();MAPK.forEach(k=>delete S[k]);S.mode='home';save();showHome()}
 // подошёл к НПС (тап или упёрся) — сразу его окно
-function roadStop(o){stopMove();if(o.k==='camp')return setTimeout(roadHome,0); /* не посреди кадра: карта исчезает */if(o.k==='vgo')return setTimeout(valeEnter,0);if(o.k==='vexit')return setTimeout(valeLeave,0);if(o.k==='fgate')return say(Lx('Ворота открывает Распорядитель.')); /* Ворота — для вида: спуск только через Распорядителя (слово владельца) */if(o.id==='war')return warMenu();if(o.id==='quarter')return quarterMenu();
+function roadStop(o){stopMove();if(o.k==='camp')return setTimeout(roadHome,0); /* не посреди кадра: карта исчезает */if(o.k==='vgo')return setTimeout(valeEnter,0);if(o.k==='vexit')return setTimeout(valeLeave,0);if(o.k==='fgate')return say(Lx('Ворота открывает Распорядитель.')); /* Ворота — для вида: спуск только через Распорядителя (слово владельца) */if(o.id==='war')return warMenu();if(o.id==='quarter')return quarterMenu();if(o.id==='vet')return vetMenu();
   roadTab({stash:'gear',shop:'shop',smith:'smith'}[o.id])}
 // экраны лагеря открываются те же самые (один путь кода); «← Дорога» возвращает на тропу
 function roadTab(t){tab=t;$('#home').hidden=false;$('#view').hidden=true;$('#raidBar').hidden=true;renderHome();hud();$('#home').scrollTop=$('#camp').offsetHeight}
@@ -32,6 +32,22 @@ function roadBack(){tab='hub';$('#home').hidden=true;showRaid();hud();snap=true}
 function quarterMenu(){const o=S.home,p=foodP(),loan=!o.food&&o.gold<p;
   dialog(Lx('Интендант'),`<p class="qtr">${I('food')}<b>${o.food}</b><span>${I('coin')}<b>${o.gold}</b></span></p>`+(o.debt?`<p class="debt">${Lt`Должник Ордена: ${o.debt} золота.`}</p>`:''),
     [[Lt`Паёк · ${p} зол.`,()=>{if(o.gold<p)return;o.gold-=p;o.food++;save();hud();quarterMenu()},o.gold<p],...(loan?[[Lt`Паёк в долг · ${loanQ()} зол.`,()=>{orderLoan();save();hud();quarterMenu()}]]:[]),[Lx('Закрыть')]])}
+// Ветеран Ордена (пункт 4 блока экономики, решение владельца 2026-12-17): сток золота для рубежей 21–50, где копится излишек.
+// Продаёт только окалину и лунную сталь (заточка до +4); пепел душ, руду и тлеющее сердце — никогда (+5/+6 — награда глубины).
+// Живая цена: каждая покупка материала — ×1,15 к его цене; каждая вылазка — ступень вниз; подвиг (новый рубеж в любом подземелье
+// или новый аванпост) — сразу прежняя цена. Заказы Ордена подвигом не считаются: их сдают почти каждую вылазку.
+// Интендант Ордена (пайки) — твёрдая цена. Замер ботом (VET в tools/sim.js): темп тот же, запас на 21–50 — 40–113 тыс. → 4–15 тыс.
+const VET_FROM=20,VET_K=20,VET_UP=1.15,VET_M={scale:1,moon:4};
+const vetOn=()=>(S.home.best||0)>VET_FROM;
+const vetKey=()=>{const o=S.home;let n=0;for(const b in o.bd||{})n+=o.bd[b]||0;for(const b in o.bg||{})n+=(o.bg[b]||[]).length;return n};
+function vetCool(){const o=S.home,k=vetKey();if(!o.vet)o.vet={scale:0,moon:0,r:o.raids,k};const v=o.vet,d=o.raids-v.r;
+  if(k>v.k){if(v.scale||v.moon)v.deed=1;v.scale=v.moon=0}else if(d>0){v.scale=Math.max(0,v.scale-d);v.moon=Math.max(0,v.moon-d)}v.r=o.raids;v.k=k;return v}
+const vetP=(q,n)=>Math.round(VET_K*VET_M[q]*shopP(1)*Math.pow(VET_UP,n));
+function vetMenu(){const o=S.home,v=vetCool(),m=mats(),deed=v.deed;v.deed=0;
+  const row=q=>{const p=vetP(q,v[q]);return`<div class="vrow"><canvas class="mi" width="48" height="48" data-mat="${q}"></canvas><div><b style="color:${MATN[q][1]}">${MATN[q][0]}</b><small>${Lt`у тебя ${m[q]||0} · следующий ${vetP(q,v[q]+1)} зол.`}</small></div><button data-vb="${q}"${o.gold<p?' disabled':''}>${I('coin')}${p}</button></div>`};
+  dialog(Lx('Ветеран Ордена'),`<p class="qtr"><span>${I('coin')}<b>${o.gold}</b></span></p><p class="vq">${deed?Lx('«Слыхал о тебе. Для своих — по прежней цене.»'):Lx('«Сталь — тем, кто воюет. Скупать станешь — подорожает.»')}</p>`+row('scale')+row('moon')
+    +`<p class="hint">${Lx('Для заточки у кузнеца, до +4. Каждая покупка дороже; цена остывает после вылазки, а за новый рекорд или аванпост — сразу прежняя.')}</p>`,[[Lx('Закрыть')]]);
+  matIcons($('#dB'));$('#dB').onclick=e=>{const b=e.target.closest('[data-vb]');if(!b||b.disabled)return;const q=b.dataset.vb,p=vetP(q,v[q]);if(o.gold<p)return;o.gold-=p;m[q]=(m[q]||0)+1;v[q]++;save();hud();vetMenu()}}
 // Распорядитель войны: все входы в подземелья (фронты). Карточка фронта: картинка, граница Пелены, кнопки рубежей
 function warMenu(){const o=S.home;stopMove();ordTick();const nd=(o.orders||[]).filter(q=>q.done).length;
   const btn=(b,f,c,lab)=>`<button data-fr="${b}:${f}"${c>1&&o.food<c?' disabled':''}>${lab} <span class="fc">${I('food')}${c}</span></button>`;

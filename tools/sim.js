@@ -13,7 +13,7 @@
 //   Подстройка без пересборки: KD='формула' / KH='формула' — рост удара / здоровья врагов по рубежу f (в игре сейчас: удар 1+.22*(f-1)+.15*max(0,f-10), здоровье 1+.3*(f-1)).
 //   STKB=6 — отбрасывание древком посоха (в игре с 2026-12-15 — STAFF_KB, по умолчанию берётся оттуда): «Удар посохом» отбрасывает врага на клетку (не Стража, не крепких), перезарядка 6 с. AURA=12 — проба: двое и больше вплотную — все подошедшие замедлены на 4 с, перезарядка 12 с. Без зарядов. Игру не меняют.
 //   FARM=3 — «фармер»: не глубже 3-го рубежа, без врат (FARMAT=15 — так с 15-й вылазки, до того как обычно). CAUT=1 — «осторожный новичок»: играет как push, но за вылазку не глубже рекорда +1. (POL без push — сверхосторожный: обходит весь рубеж, рискованных боёв избегает, до Стража 5-го рубежа не доходит.)
-//   VET=20 — проба «ветеран Ордена»: продаёт окалину и лунную сталь, цена растёт с покупкой, остывает по вылазкам и подвигам
+//   ветеран Ордена (после 20-го рубежа) — бот покупает у него окалину и лунную сталь для заточки, как в игре; VET=0 — без ветерана, VET=N — проба со своей ценой
 //   LASTF=0 — бот не стартует с «рекорд − 1» (по умолчанию стартует, если враги там «По силам»)
 //   BQ=1 — бой со Стражем, когда честная метка не ниже BQ (1 — «По силам», 0,5 — «Опасный»)
 //   RETR=3 — «живой игрок»: после провала следующие RETRN (2) вылазки отступает — ворота не глубже рекорда−3 и не спускается ниже рекорда−3 (фармит), потом снова на рекорд.
@@ -252,12 +252,13 @@ const BOT=([RAIDS,POL,WPN])=>{const GATES=!/nog/.test(POL);const TL=process_env_
    const matP=q=>Math.round(MBUY*{scale:1,moon:4,soul:15,heart:60}[q]*shopP(1)),upGold=(it,c)=>Math.max(c.g,UPGK?Math.round(itemVal(it)*UPGK):0);
    // VET — проба «ветеран Ордена» (пункт 4): продаёт только окалину и лунную сталь; цена = VET × (1 / 4) × рост цен лавки × 1,15^ступень.
    // Покупка — ступень +1 (своя у каждого материала); вылазка — ступень −1; подвиг (новый рекорд или новый аванпост) — ступени в 0. Заказы не считаются: их сдают почти каждую вылазку.
-   const VET=+(process_env_VET||0);if(VET){o.vet=o.vet||{scale:0,moon:0};const nOut=((o.bg||{}).crypt||[]).length,deed=(o.best||0)>(o._vB||0)||nOut>(o._vO||0);
-     for(const q in o.vet)o.vet[q]=deed?0:Math.max(0,o.vet[q]-1);if(deed)st.deed=1;o._vB=o.best||0;o._vO=nOut}
-   const vetP=q=>Math.round(VET*{scale:1,moon:4}[q]*shopP(1)*Math.pow(1.15,o.vet[q]));
+   const VETG=typeof vetCool==='function'&&!process_env_VET,VET=VETG?(vetOn()?1:0):+(process_env_VET||0); /* по умолчанию — ветеран из игры (после 20-го рубежа); VET=0 — выключить, VET=N — проба со своей ценой */
+   if(VET&&VETG)vetCool();else if(VET){o.vet=o.vet||{scale:0,moon:0};const nOut=((o.bg||{}).crypt||[]).length,deed=(o.best||0)>(o._vB||0)||nOut>(o._vO||0);
+     for(const q of ['scale','moon'])o.vet[q]=deed?0:Math.max(0,o.vet[q]-1);if(deed)st.deed=1;o._vB=o.best||0;o._vO=nOut}
+   const vetPs=q=>VETG?vetP(q,o.vet[q]):Math.round(VET*{scale:1,moon:4}[q]*shopP(1)*Math.pow(1.15,o.vet[q]));
    if(FORGE)for(const[k]of SLOTS){const it=h[k];if(!it)continue;for(let t=0;t<6;t++){const u=it.up||0,c=upCost(it);if(!c||u>=Math.min(upCap(it),UPOPEN))break;const g=upGold(it,c),m=mats();
      if(MBUY){let need=0;for(const q of MATK)need+=Math.max(0,(c.m[q]||0)-(m[q]||0))*matP(q);if(o.gold-g-need<RES)break;for(const q of MATK){const n=Math.max(0,(c.m[q]||0)-(m[q]||0));if(n){m[q]+=n;o.gold-=n*matP(q);st.matG=(st.matG||0)+n*matP(q)}}}
-     if(VET&&!MBUY){for(const q of ['scale','moon']){let n=Math.max(0,(c.m[q]||0)-(m[q]||0));while(n>0&&o.gold-g-vetP(q)>=RES){o.gold-=vetP(q);st.matG=(st.matG||0)+vetP(q);st.vetN=(st.vetN||0)+1;o.vet[q]++;m[q]++;n--}}}
+     if(VET&&!MBUY){for(const q of ['scale','moon']){let n=Math.max(0,(c.m[q]||0)-(m[q]||0));while(n>0&&o.gold-g-vetPs(q)>=RES){const vp=vetPs(q);o.gold-=vp;st.matG=(st.matG||0)+vp;st.vetN=(st.vetN||0)+1;o.vet[q]++;m[q]++;n--}}}
      if(!MATK.every(q=>(m[q]||0)>=(c.m[q]||0))||o.gold-g<RES)break;
      MATK.forEach(q=>m[q]-=(c.m[q]||0));o.gold-=g;st.upG=(st.upG||0)+g;st.upN=(st.upN||0)+1;if(Math.random()>=upF(c)){it.up=u+1;applyUp(it)}else st.upF=(st.upF||0)+1}}
    if(WPN==='bow'&&+process_env_ARW)o.arrows=+process_env_ARW;

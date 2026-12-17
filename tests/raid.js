@@ -1370,6 +1370,18 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     ok(r.mk[0]===r.q[0]&&r.mk[1]===r.q[1]&&r.mk[1]==='skull'&&r.txt,'рекорд − 1: метка опасности совпадает с честной меткой врагов рубежа',JSON.stringify(r));
     ok(r.go.join()===['cave',29,1+Math.floor(28/5)+1,true].join(),'рекорд − 1: спуск на 29-й, пайков 1 + ворота, выход наверх есть',JSON.stringify(r.go));await done(p,'рекорд − 1')}
 
+  // 30bgd. Ветеран Ордена (пункт 4): после 20-го рубежа на дороге; только окалина и лунная сталь; цена ×1,15 за покупку, −ступень за вылазку, подвиг — прежняя цена
+  {const p=await fresh({mf:1});const r=await p.evaluate(()=>{const A=__ash,S=A.S(),o=S.home,out={};const has=()=>S.obj.some(x=>x&&x.k==='npc'&&x.id==='vet');
+      o.best=20;o.bd={crypt:20};roadEnter('camp');out.at20=has();roadHome();o.best=21;o.bd={crypt:21};roadEnter('camp');out.at21=has();
+      o.gold=100000;vetMenu();const B=q=>document.querySelector(`#dB [data-vb="${q}"]`);out.btn=[...document.querySelectorAll('#dB [data-vb]')].map(b=>b.dataset.vb).join();
+      const pr=()=>+B('scale').textContent.replace(/\D/g,''),p0=pr(),g0=o.gold,m0=A.mats().scale;B('scale').click();const p1=pr();B('scale').click();out.buy=[g0-o.gold===p0+p1,A.mats().scale-m0,o.vet.scale,Math.round(p1/p0*100)];
+      document.getElementById('dlg').hidden=true;o.raids++;vetMenu();out.cool=o.vet.scale;document.getElementById('dlg').hidden=true;
+      B&&0;o.bd.crypt=22;vetMenu();out.deed=[o.vet.scale,/по прежней цене/.test(document.getElementById('dB').textContent)];document.getElementById('dlg').hidden=true;
+      o.gold=0;vetMenu();out.poor=B('scale').disabled;document.getElementById('dlg').hidden=true;return out});
+    ok(!r.at20&&r.at21&&r.btn==='scale,moon','ветеран: появляется после 20-го рубежа, продаёт только окалину и лунную сталь',JSON.stringify(r));
+    ok(r.buy[0]&&r.buy[1]===2&&r.buy[2]===2&&r.buy[3]===115,'ветеран: покупка даёт материал, следующая на 15% дороже',JSON.stringify(r.buy));
+    ok(r.cool===1&&r.deed[0]===0&&r.deed[1]&&r.poor,'ветеран: вылазка — ступень вниз, новый рубеж — прежняя цена и похвала; без золота кнопка серая',JSON.stringify(r));await done(p,'ветеран')}
+
   // 30bg6. Глубина: враги крепнут накопительно +2% за рубеж после 20-го, +1% после 100-го; до 20-го — как было
   {const p=await fresh({mf:1});const r=await p.evaluate(()=>{const A=__ash,S=A.S();S.dun=null;const b=A.MON().find(m=>m.id==='skel');
       const old=f=>Math.round(b.hp*(1+.3*(f-1))),hp=f=>mkMon(b,f).max,dk=A.deepK;
