@@ -98,6 +98,7 @@ function start(data){
   if(!s){try{const v=JSON.parse(localStorage.getItem(OLD));if(v&&v.hero){const h=migrate(v.hero);const home=newHome();home.gold+=h.gold||0;home.potions+=h.potions||0;h.potions=0;delete h.gold;s={mode:'home',hero:h,home}}}catch(e){}}
   if(s&&s.hero&&s.home){S=s;migrate(S.hero);
     if(S.home.picks===undefined)S.home.picks=3;
+    if(!S.hero.mxv){const X=S.hero.mx||{};for(const k in X){let x=X[k],l=0;while(l<MXMAX&&x>=MXN1(l)){x-=MXN1(l);l++}X[k]=mxTot(l)+(l<MXMAX?Math.floor(x/MXN1(l)*MXN(l)):0)}S.hero.mxv=2} /* новая кривая мастерства: старым сохранениям уровень сохраняем, ничего не отнимаем */
     if(S.home.gates){if(!S.home.bg){S.home.bg={};ORDER.forEach(b=>S.home.bg[b]=S.home.gates.slice())}delete S.home.gates}
     if(!S.home.bd){S.home.bd={};if(S.home.best)ORDER.forEach(k=>S.home.bd[k]=S.home.best)} /* граница Пелены у каждого подземелья своя: старым сохранениям — по общему рекорду, ничего не отнимаем */
     if(!S.home.pf){S.home.pf={};const p=Math.min(PF_MAX,(S.home.best||0)-1);if(p>=2)ORDER.forEach(b=>S.home.pf[b]=p)} /* пройденные рубежи: старым сохранениям засчитываем по рекорду, не глубже 4-го */
