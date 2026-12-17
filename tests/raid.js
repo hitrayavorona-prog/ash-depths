@@ -1306,8 +1306,28 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       return out});
     ok(r.seq.join()==='0,0,1,1,2'&&/Прорыв 2$/.test(r.hud),'прорыв: 5-й и 6-й (бывал до 6-го) — нет; 7-й — 1, повтор не считается, 8-й — 2; в шапке',JSON.stringify(r));
     ok(r.low===0&&r.six===1&&Math.abs(r.luck[0]-1.2)<1e-9&&Math.abs(r.luck[1]-1.4)<1e-9,'прорыв: рубежи 1–5 не считаются (Пелена); удача +10% за шт., не больше +40%',JSON.stringify(r));
-    ok(r.rew.join()==='-1,1,1,2,2,2,3,2','прорыв: награда — одна вещь: 1–2 синяя, 3–4 фиолетовая, 5+ фиолетовая или (1 из 5) оранжевая, при 30 — так же',JSON.stringify(r.rew));
+    ok(r.rew.join()==='-1,-1,-1,2,2,2,3,2','прорыв: награда — одна вещь: 1–2 нет (только знаки), 3–4 фиолетовая, 5+ фиолетовая или (1 из 5) оранжевая, при 30 — так же',JSON.stringify(r.rew));
     ok(r.stash[0]>=1&&r.stash[1]===2&&r.stash[2]===1&&r.sum,'прорыв: при выходе награда в лагере, в итогах — «Награда Ордена · Прорыв 3»',JSON.stringify(r));await done(p,'прорыв')}
+
+  // 30bgm. Знаки и медаль Ордена (пункт 9): прорыв N — N знаков при выходе живым; 10 знаков — медаль, держится одна, знаки при ней до 10;
+  //        прорыв 1–2 — без вещи; гибель за Пеленой с медалью — оружие остаётся на герое, медаль тратится; без медали — пропадает; поражение медаль не тратит
+  {const p=await fresh({mf:1});const r=await p.evaluate(()=>{const A=__ash,S=A.S(),h=S.hero,o=S.home,out={};const hide=()=>['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);
+      o.zn=0;o.med=0;o.best=0;startRaid();hide();S.rs.br=2;const n0=o.stash.length;extract();hide();out.a=[o.zn,o.med,o.stash.length-n0];
+      const B=()=>document.getElementById('dB').textContent;
+      raidSum(true,{fl:8,k:0,xp:0,lv:0,lvl:1,gold:0,food:0,items:[],br:null,zn:2,wore:[],ord:[]});out.sumA=B().includes('Знаки Ордена: +2')&&B().includes('До Медали Ордена: 2 / 10')&&!B().includes('ничего, кроме опыта');hide();
+      o.zn=8;startRaid();hide();S.rs.br=3;extract();hide();out.b=[o.zn,o.med];raidSum(true,{fl:8,k:0,xp:0,lv:0,lvl:1,gold:0,food:0,items:[],br:null,zn:3,medGot:1,wore:[],ord:[]});out.sumB=B().includes('Получена Медаль Ордена');hide();
+      o.zn=0;startRaid();hide();S.rs.br=30;extract();hide();out.c=[o.zn,o.med];
+      sheet();out.card=B().includes('Медаль Ордена ✓ · знаки 10 / 10');hide();
+      const w=A.makeItem('w',3,1),ar=A.makeItem('a',3,1);h.weapon=w;h.armor=ar;o.bd={crypt:2};startRaid();hide();S.dun='crypt';enterFloor(7);hide();
+      let n=S.obj.findIndex(x=>x&&x.k==='mon');A.fight(n);h.hp=0;die();A.F().done();
+      out.d=[h.weapon===w,!h.armor,o.med,o.medU];out.sumD=B().includes('Медаль Ордена спасла оружие')&&!!document.querySelector('#dB canvas[data-mw]');hide();
+      o.bd={crypt:2};startRaid();hide();S.dun='crypt';enterFloor(7);hide();n=S.obj.findIndex(x=>x&&x.k==='mon');A.fight(n);h.hp=0;die();A.F().done();out.e=[!h.weapon,o.med];hide();
+      o.med=1;const w2=A.makeItem('w',3,1);h.weapon=w2;o.bd={crypt:9};startRaid();hide();S.dun='crypt';enterFloor(3);hide();n=S.obj.findIndex(x=>x&&x.k==='mon');A.fight(n);h.hp=0;die();A.F().done();out.f=[h.weapon===w2,o.med];
+      return out});
+    ok(r.a.join()==='2,0,0'&&r.sumA,'знаки: прорыв 2 — +2 знака, вещи нет; в итогах «Знаки Ордена: +2 · до медали 2 / 10»',JSON.stringify(r));
+    ok(r.b.join()==='1,1'&&r.sumB&&r.c.join()==='10,1'&&r.card,'медаль: 8+3 — медаль и 1 знак; при медали знаки копятся только до 10; в карточке героя «Медаль Ордена ✓ · знаки 10 / 10»',JSON.stringify(r));
+    ok(r.d.join()==='true,true,0,1'&&r.sumD&&r.e.join()==='true,0','гибель с медалью: оружие осталось, доспех потерян, медаль потрачена, в итогах — «Медаль Ордена спасла оружие»; без медали — оружие пропало',JSON.stringify(r));
+    ok(r.f.join()==='true,1','поражение (под Пеленой) медаль не тратит',JSON.stringify(r));await done(p,'медаль')}
 
   // 30bg4. Дневник героя: записи из событий (спуск, рекорд — одна на вылазку, выход с добычей и находкой, голодный спуск, гибель с убийцей, продажа — суммой),
   // по вылазкам, главная запись выделена, без пустых подстановок; один вариант подряд не повторяется; все шаблоны собираются

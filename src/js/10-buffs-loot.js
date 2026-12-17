@@ -108,11 +108,13 @@ function itemCard(key,back){
   btn.push([back?Lx('Назад'):Lx('Закрыть'),back||null]);
   dialog(it.name,body,btn);$('#dT').innerHTML=itemName(it,1);$('#dT').style.textAlign='center';itemIcon($('#icb'),it);
 }
+// медаль и знаки Ордена (пункт 9): строка в карточке героя — появляется после первого прорыва
+function medLine(){const o=S.home;if(!o.brTip&&!o.zn&&!o.med&&!o.medU)return'';return`<p class="ctl" style="color:#e8c46a">`+(o.med?Lt`Медаль Ордена ✓ · знаки ${o.zn||0} / ${ZN_MED}`:Lt`Знаки Ордена: ${o.zn||0} / ${ZN_MED} — до медали`)+'</p>'}
 function sheet(){
   const h=H_();
   const bag=inRaid()?S.bag.items:[];
   // строка рюкзака и заказы вставляются после слотов снаружи переводимого текста (чтобы не менять ключ перевода)
-  const body=()=>{const t=body0(),k=t.indexOf('</div>')+6;return t.slice(0,k)+`<p class="ctl">${apprLine()}</p>`+(inRaid()?`<p class="ctl"${bagFree()<=0?' style="color:#ff7a70"':''}>${bagLine()}</p>`:'')+ordSheet()+t.slice(k)};
+  const body=()=>{const t=body0(),k=t.indexOf('</div>')+6;return t.slice(0,k)+`<p class="ctl">${apprLine()}</p>`+medLine()+(inRaid()?`<p class="ctl"${bagFree()<=0?' style="color:#ff7a70"':''}>${bagLine()}</p>`:'')+ordSheet()+t.slice(k)};
   const body0=()=>Lt`<canvas id="shp" width="192" height="192" style="width:96px;height:96px;display:block;margin:0 auto 8px;border-radius:50%;border:1px solid var(--line);background:radial-gradient(circle at 50% 60%,#2e2833,#141116 70%)"></canvas>
   <div class="slots">${SLOTS.map(([k,t,n])=>h[k]?`<button data-it="h:${k}"><canvas class="ic" width="104" height="104" data-ic="h:${k}" style="border-color:${RAR[h[k].r||0].c}"></canvas>${powB(h[k])}${n}</button>`:`<button disabled><span class="ic slot0">${I({weapon:'sword',shield:'shield',helmet:'helm',armor:'armor',boots:'boot'}[k])}</span>${n}</button>`).join('')}</div>
   ${bag.length?Lt`<p class="ctl">В рюкзаке — нажми, чтобы рассмотреть или надеть:</p><div class="slots">${bag.map((it,i)=>`<button data-it="b:${i}"><canvas class="ic" width="104" height="104" data-ic="b:${i}" style="border-color:${RAR[it.r||0].c}"></canvas>${powB(it)}${better(it,h[slotOf(it.type)])?'<span class="up">▲</span>':''}</button>`).join('')}</div>`:''}${ptsBox(h)}${STATS.map(([k,n,d])=>Lt`<div class="st"><span>${I(k==='vit'?'heart':k)}<b style="font-size:16px;color:var(--ink)">${n}</b> · ${d}</span><b>${h[k]}${RB(k)?`<span style="color:#9fe0a0;font-size:13px"> +${RB(k)}</span>`:''}</b><button data-st="${k}" aria-label="Повысить: ${n}"${h.pts?' class="can"':' disabled'}>+</button></div>`).join('')}

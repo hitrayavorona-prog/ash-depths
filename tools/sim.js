@@ -281,7 +281,7 @@ const BOT=([RAIDS,POL,WPN])=>{const GATES=!/nog/.test(POL);const TL=process_env_
      if(sealed){ // Страж запер лестницу, выхода нет — придётся драться
        const bi=s.obj.findIndex(x=>x&&x.k==='mon'&&x.m.boss);walk(bi);if(!fightAt(bi)){dead=true;break}}
      walk(s.ey*W+s.ex);f++}
-   st.fFound=st.eat+(bagR.food||0);st.fHome=dead?0:(bagR.food||0); // еда: найдено за вылазку (съедено на привалах + донесено), донесено домой
+   st.med=O().med||0;st.medU=O().medU||0;st.zn=O().zn||0;st.fFound=st.eat+(bagR.food||0);st.fHome=dead?0:(bagR.food||0); // еда: найдено за вылазку (съедено на привалах + донесено), донесено домой
    st.dead=dead;st.soft=dead&&(O().defeats||0)>def0;st.lvl=h.lvl;st.ml=wKind()?mLvl(wKind()):0;st.mlb=Math.max(...['sword','axe','mace'].map(k=>mLvl(k)));st.wk=wKind()||'-';
    if(!dead){st.bagG=s.bag.gold;st.matB=MATK.reduce((a,k)=>a+((s.bag.mat||{})[k]||0)*{scale:1,moon:4,soul:15,heart:60}[k],0);st.items=s.bag.items.reduce((a,it)=>a+itemVal(it),0);st.potLeft=h.potions;extract();ordTick()} /* подъём — к Воротам у Распорядителя: заказы видны в его окне (раньше — в лагере) */
    else{st.bagG=0;st.items=0;st.potLeft=0}
