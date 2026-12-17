@@ -113,14 +113,14 @@ function warCard(b){const o=S.home,Bb=BIOMES[b],bd=bdOf(b),gd=warGd(b),L=warStar
     +(dz?`<p>${I('skull')}${Lx('Опасность:')} <b style="color:${dz.lv[1]}">${dz.q0>=TRIV?Lx('ничтожно'):dz.q>=3?Lx('легко'):dz.q>=DQ_HARD?Lx('по силам'):dz.q>=DQ_DEAD?Lx('опасно'):Lx('смертельно')}</b></p>`:'')+`</div></div>`
     +`<div class="wfs"><span class="wsl">${Lx('Старт')}</span><div class="wchs">${L.map(chip).join('')}</div>`
     +`<button class="main wgo" data-fr="${b}:${sel.f}"${sel.c>1&&o.food<sel.c?' disabled':''}>${I('swords')}${Lx('В бой')}<small>${sel.c===1&&o.food<1&&hngK()>0?Lx('голодным'):I('food')+sel.c}</small></button></div></div>`}
-function warBody(){return warT==='o'?boardHtml():ORDER.map(warCard).join('')}
+function warBody(){return warT==='o'?warBoard():ORDER.map(warCard).join('')}
 function warFoot(){const o=S.home,zero=o.food<1;
   return ''
     +`<button class="wfd${zero?' zero':''}" data-wq="1">${I('food')}<b>${Lt`Пайков: ${o.food}`}</b><span>${Lx('купить у интенданта')} →</span></button>`}
 // перерисовать список и низ (вкладки, выбор старта) — без перезапуска сцены в шапке
 function warFill(keep){const L=$('#dB .wrl');if(!L)return;const st=keep?L.scrollTop:0;L.innerHTML=warBody();$('#dB .wrf').innerHTML=warFoot();L.scrollTop=st;
   const nd=(S.home.orders||[]).filter(q=>q.done).length;$('#dB .wrtab').innerHTML=`<button data-wt="f"${warT==='f'?' class="on"':''}>${I('swords')}${Lx('Фронты')}</button><button data-wt="o"${warT==='o'?' class="on"':''}>${I('scroll')}${Lx('Заказы')}${nd?`<i class="bdg">${nd}</i>`:''}</button>`;
-  L.querySelectorAll('canvas[data-fa]').forEach(cv=>frontArt(cv,cv.dataset.fa))}
+  L.querySelectorAll('canvas[data-fa]').forEach(cv=>frontArt(cv,cv.dataset.fa));const OL=S.home.orders||[];L.querySelectorAll('canvas[data-oq]').forEach(cv=>{const q=OL[+cv.dataset.oq];if(q)ordIcon(cv,q)});matIcons(L);L.classList.toggle('ob',warT==='o')}
 function warMenu(tabO){const o=S.home;stopMove();ordTick();if(tabO)warT=tabO;
   dialog(Lx('Распорядитель войны'),`<div class="wr"><div class="wrh"><div class="wrn"><canvas class="lul" width="16" height="28"></canvas><h2>${Lx('Распорядитель войны')}</h2><canvas class="lul r" width="16" height="28"></canvas></div>`
     +`<div class="wrs"><canvas id="wrSc"></canvas><p class="wrb">${warLine()}</p></div></div><div class="wrtab"></div><div class="wrl"></div><div class="wrf"></div></div>`,[[Lx('Закрыть')]]);
@@ -132,3 +132,28 @@ function warMenu(tabO){const o=S.home;stopMove();ordTick();if(tabO)warT=tabO;
     if(d.wq){$('#dlg').hidden=true;return quarterMenu(warMenu)}
     if(d.oclaim!==undefined)return ordClaim(+d.oclaim,()=>warMenu('o'));
     if(d.fr){const[b,f]=d.fr.split(':');$('#dlg').hidden=true;descend(b,+f)}}}
+
+// ---------- вкладка «Заказы»: доска с пергаментами (макет владельца 2026-12-17) ----------
+// На заказе: иконка типа, задание крупно, полоска прогресса, награда иконками, срок с песочными часами. Выполненный — золотой, печать «Выполнено» и «Забрать».
+// «для кузницы» под материалом — пока игрок ни разу не открыл кузницу (o.smV).
+function ordIcon(cv,q){const N=20,g=cv.getContext('2d');cv.width=cv.height=N;const F=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h)},P=(x,y,c)=>F(x,y,1,1,c);
+  F(0,0,N,N,'#2a1e14');F(1,1,N-2,N-2,'#3a2a1c');
+  if(q.k==='kill'&&ART[q.id]){const s=sprite(q.id,0,40);g.imageSmoothingEnabled=false;g.drawImage(s,-1,0,N+2,N+2);return}
+  if(q.k==='lchest'){F(3,8,14,9,'#5a3416');F(3,8,14,1,'#9a6430');F(3,5,14,3,'#7a4a22');F(4,4,12,1,'#9a6430');F(3,11,14,1,'#8d949c');F(6,5,1,12,'#8d949c');F(13,5,1,12,'#8d949c');F(9,10,3,4,'#d1a54c');P(10,12,'#2a1e14');F(3,16,14,1,'#2c1a0c');return}
+  if(q.k==='deep'){F(4,3,12,15,'#120c0a');F(3,2,14,1,'#6a5848');F(3,2,1,16,'#6a5848');F(16,2,1,16,'#6a5848');for(let i=0;i<4;i++){F(5+i,14-i*3,11-i*2,2,'#8a7660');F(5+i,15-i*3,11-i*2,1,'#5a4a3c')}F(9,4,2,3,'#7fe0ff');P(9,7,'#3a8aa0');return}
+  if(q.k==='elite'){for(let a=0;a<40;a++){const t=a/40*Math.PI*2;P(Math.round(10+Math.cos(t)*7),Math.round(10+Math.sin(t)*7),a%3?'#e3b14c':'#ffe08a')}F(7,6,6,6,'#e8e0d0');F(6,8,8,3,'#e8e0d0');F(7,8,2,2,'#2a1e14');F(11,8,2,2,'#2a1e14');F(8,12,4,2,'#c8c0b0');P(9,13,'#2a1e14');return}
+  // без зелий: красная склянка, перечёркнутая
+  F(8,3,4,3,'#c8b894');F(7,6,6,2,'#a83030');F(5,8,10,8,'#c83a3a');F(6,9,3,3,'#ff8a7a');F(5,16,10,1,'#6a1a1a');for(let i=0;i<14;i++){F(3+i,3+i,2,2,'#f3e6c8');P(3+i,4+i,'#2a1e14')}}
+const ordHg=(()=>{let u;return()=>{if(u)return u;const c=document.createElement('canvas');c.width=9;c.height=13;const g=c.getContext('2d'),F=(x,y,w,h,k)=>{g.fillStyle=k;g.fillRect(x,y,w,h)};
+  F(0,0,9,2,'#8a5a2a');F(0,11,9,2,'#8a5a2a');F(1,0,7,1,'#b07a3e');for(let y=2;y<11;y++){const w=Math.max(1,Math.round(Math.abs(y-6.5)*1.3));F(4.5-w/2|0,y,w+1,1,'#d8e8ee')}F(3,3,3,2,'#e3b14c');F(4,5,1,4,'#e3b14c');F(2,9,5,2,'#e3b14c');return u=c.toDataURL()}})();
+const ordSeal=(()=>{let u;return()=>{if(u)return u;const c=document.createElement('canvas');c.width=10;c.height=12;const g=c.getContext('2d'),F=(x,y,w,h,k)=>{g.fillStyle=k;g.fillRect(x,y,w,h)};
+  F(0,0,10,8,'#c9a24a');F(1,1,8,7,'#1e2f6e');F(1,8,8,1,'#c9a24a');F(2,9,6,1,'#c9a24a');F(3,10,4,1,'#c9a24a');F(2,8,6,1,'#1e2f6e');F(3,9,4,1,'#1e2f6e');F(4,2,2,6,'#e3b14c');F(3,4,4,1,'#e3b14c');return u=c.toDataURL()}})();
+function ordTitle(q){return q.k==='kill'?Lt`Победи: ${monName(q.id)} ×${q.need}`:q.k==='deep'?Lt`Спустись на ${q.need}-й рубеж: ${BIOMES[q.dun].name}`:q.k==='elite'?Lt`Победи элиту (золотой круг) ×${q.need}`:q.k==='lchest'?Lt`Открой запертые сундуки ×${q.need}`:Lt`Победи ${q.need} врагов за вылазку без зелий`}
+function warBoard(){const o=S.home,L=ordTick(),sm=!o.smV;
+  return `<div class="obd"><p class="obh">${Lx('Засчитывается, только если вернёшься живым.')}</p>`+L.map((q,i)=>{const left=q.exp-o.raids,p=q.done?q.need:Math.min(q.need,q.prog||0),pc=Math.round(p/q.need*100);
+    const mats=Object.keys(q.rw.m).map(k=>`<span class="orm"><canvas width="40" height="40" data-mat="${k}"></canvas><span><b>${MATN[k][0]} ×${q.rw.m[k]}</b>${sm?`<small>${Lx('для кузницы')}</small>`:''}</span></span>`).join('');
+    return `<div class="opc${q.done?' done':''}"><img class="osl" src="${ordSeal()}" alt=""><canvas class="oic" data-oq="${i}"></canvas><div class="opm"><b class="opt">${ordTitle(q)}</b>`
+      +`<div class="opb"><i style="width:${pc}%"></i><span>${q.k==='deep'?Lt`рубеж ${p} / ${q.need}`:`${p} / ${q.need}`}</span></div>`
+      +`<div class="orw"><span class="org">${pxI('coin')}<b>${q.rw.g}</b></span>${mats}${q.rw.it?`<span class="ori">${Lx('+ редкая вещь')}</span>`:''}</div></div>`
+      +(q.done?`<div class="ops"><em class="ostp">${Lx('Выполнено')}</em><button class="main" data-oclaim="${i}">${Lx('Забрать')}</button></div>`
+        :`<div class="ops"><span class="otm"><img src="${ordHg()}" alt=""><span>${Lx('Срок:')}<b>${left} ${plural(left,Lx('вылазка'),Lx('вылазки'),Lx('вылазок'))}</b></span></span></div>`)+`</div>`}).join('')+`</div>`}

@@ -333,13 +333,16 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       out.fr=[...document.querySelectorAll('#dB [data-fs]')].map(b=>b.dataset.fs).join('|');out.lk=[...document.querySelectorAll('#dB .wch.lk')].map(c=>c.textContent).join('|');
       document.querySelector('#dB [data-fs="crypt:11"]').click();const g11=document.querySelector('#dB [data-fr^="crypt:"]');out.g11=[g11.dataset.fr,g11.disabled];out.pel=/Пелена до 12-го/.test(document.getElementById('dB').textContent)&&/Пелена до 5-го/.test(document.getElementById('dB').textContent)&&!document.querySelector('#dB .wpl');
       out.bub=document.querySelector('#dB .wrb').textContent.length>10;
-      document.querySelector('#dB [data-wt="o"]').click();out.ord=!!document.querySelector('#dB .wrl .board')&&document.querySelectorAll('#dB .wfc').length===0;document.querySelector('#dB [data-wt="f"]').click();out.back=document.querySelectorAll('#dB .wfc').length;
+      ordTick();o.orders[0].done=1;o.orders[0].prog=o.orders[0].need;const g0=o.gold;o.smV=0;document.querySelector('#dB [data-wt="o"]').click();const P=[...document.querySelectorAll('#dB .opc')];
+      out.ord=P.length===3&&document.querySelectorAll('#dB .wfc').length===0&&P[0].classList.contains('done')&&!!P[0].querySelector('[data-oclaim]')&&!P[1].querySelector('[data-oclaim]')&&/Срок:/.test(P[1].textContent)&&!!P[1].querySelector('.opb')&&/для кузницы/.test(P[1].textContent)&&document.querySelectorAll('#dB canvas.oic').length===3;
+      P[0].querySelector('[data-oclaim]').click();out.claim=[o.gold>g0,document.getElementById('dT').textContent];[...document.querySelectorAll('#dK button')][0].click();out.claimBack=document.querySelectorAll('#dB .opc').length===3&&document.querySelector('#dB [data-wt="o"]').classList.contains('on');
+      o.smV=1;document.querySelector('#dB [data-wt="f"]').click();document.querySelector('#dB [data-wt="o"]').click();out.noSm=!/для кузницы/.test(document.querySelector('#dB .wrl').textContent);document.querySelector('#dB [data-wt="f"]').click();out.back=document.querySelectorAll('#dB .wfc').length;
       o.potions=4;o.arrows=30;const f0=o.food;document.querySelector('#dB [data-fr="cave:1"]').click();['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);
       out.go=[S.mode,S.dun,S.floor,f0-o.food,S.hero.potions>0,o.potions<4,!!S.bag];return out});
     ok(r3.q0.some(([t,d])=>/Паёк ·/.test(t)&&d)&&r3.qd[0]===1&&r3.qd[1]>0,'Интендант: денег нет — паёк в долг',JSON.stringify(r3.q0)+JSON.stringify(r3.qd));
     ok(r3.qb[0]===2&&r3.qb[1]&&!r3.qb[2],'Интендант: покупка пайка, с едой в долг не дают',JSON.stringify(r3.qb));
     ok(r3.t==='Распорядитель войны'&&r3.war&&r3.cards===4&&r3.fr==='crypt:1|crypt:3|crypt:6|crypt:11|cave:1|swamp:1|forge:1'&&r3.g11[0]==='crypt:11'&&r3.g11[1]&&r3.pel&&r3.bub,'Распорядитель: свой экран, 4 фронта, старты 1 / пройденный / аванпосты; дорогой без пайков — «В бой» тусклая; плашка Пелены, реплика',JSON.stringify(r3));
-    ok(/4нужен 5-й/.test(r3.lk)&&/16Страж 15-го/.test(r3.lk)&&r3.ord&&r3.back===4,'Распорядитель: закрытые старты с условием; вкладка «Заказы» — доска, «Фронты» — обратно',JSON.stringify(r3));
+    ok(/4нужен 5-й/.test(r3.lk)&&/16Страж 15-го/.test(r3.lk)&&r3.ord&&r3.back===4&&r3.claim[0]&&r3.claim[1]==='Заказ выполнен'&&r3.claimBack&&r3.noSm,'Распорядитель: закрытые старты с условием; «Заказы» — 3 пергамента (иконка, полоска, срок, «для кузницы» до первой кузницы), «Забрать» — награда и обратно на доску; «Фронты» — обратно',JSON.stringify(r3));
     ok(r3.go.join()==='raid,cave,1,1,true,true,true','спуск: фронт выбран, 1 паёк, зелья взяты с собой в момент спуска',JSON.stringify(r3.go));
     const r4=await p.evaluate(async()=>{const A=__ash,S=A.S(),o=S.home;o.debt=0;const g0=o.gold;S.bag.gold=40;extract();const[W]=A.WH();
       return{mode:S.mode,at:[S.px,S.py],gold:o.gold-g0,load:!document.getElementById('load').hidden,ln:document.getElementById('ln').textContent,W}});
@@ -1440,8 +1443,8 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       const pur=A.makeItem('a',6,2,0,14),pur0=A.makeItem('a',6,2,0,6),org=A.makeItem('h',6,3,0,13),blu=A.makeItem('b',6,1,0,14);
       out.salv=[pur,pur0,org,blu].map(it=>salvage(it).ore||0);
       pur.up=4;out.c5=JSON.stringify(A.upCost(pur));o.gold=9999;Object.assign(A.mats(),{soul:9,ore:2});out.pay2=A.canPay(A.upCost(pur));A.mats().ore=3;out.pay3=A.canPay(A.upCost(pur));
-      startRaid();S.dun='crypt';A.enterFloor(25);hide();const bi=S.obj.findIndex(x=>x&&x.k==='mon'&&x.m.boss);out.bi=bi;if(bi>=0){A.fight(bi);for(let k=0;k<60&&S.obj[bi]&&S.obj[bi].k==='mon';k++){S.obj[bi].m.hp=1;round('a');hide()}}
-      out.bag=(S.bag.mat||{}).ore||0;A.enterFloor(20);hide();const b2=S.obj.findIndex(x=>x&&x.k==='mon'&&x.m.boss);if(b2>=0){A.fight(b2);for(let k=0;k<60&&S.obj[b2]&&S.obj[b2].k==='mon';k++){S.obj[b2].m.hp=1;round('a');hide()}}
+      startRaid();S.dun='crypt';A.enterFloor(25);hide();const bi=S.obj.findIndex(x=>x&&x.k==='mon'&&x.m.boss);out.bi=bi;if(bi>=0){A.fight(bi);for(let k=0;k<60&&S.obj[bi]&&S.obj[bi].k==='mon';k++){S.obj[bi].m.hp=1;S.hero.hp=1e5;round('a');hide()}}
+      out.bag=(S.bag.mat||{}).ore||0;A.enterFloor(20);hide();const b2=S.obj.findIndex(x=>x&&x.k==='mon'&&x.m.boss);if(b2>=0){A.fight(b2);for(let k=0;k<60&&S.obj[b2]&&S.obj[b2].k==='mon';k++){S.obj[b2].m.hp=1;S.hero.hp=1e5;round('a');hide()}}
       out.bag20=(S.bag.mat||{}).ore||0;const o0=A.mats().ore;extract();hide();out.home=A.mats().ore-o0;return out});
     ok(r.old.includes('"ore":0')&&r.salv.join()==='1,0,1,0','руда: старое сохранение — руда 0; разбор фиолетовой/оранжевой с глубины даёт 1, мелкой/синей — нет',JSON.stringify(r));
     ok(r.c5.includes('"ore":3')&&!r.pay2&&r.pay3,'руда: ступень +5 стоит 3 руды, без неё — нельзя',JSON.stringify(r));

@@ -202,7 +202,7 @@ function renderHome(){
     html=back(Lx('Арсенал'))+arsSeg()+doll()+((R=>R.length||rdNote?`<div class="arows">${rowsH(R)}${rdNoteH()}</div>`:'')(arsRows()))
     +`<div class="sth"><h2>${Lx('Склад')} <span>${o.stash.length} / ${stashCap()}</span></h2>${junkBtn()}</div>`+sflt()+(stF==='m'?matsH():sgrid())
     +(o.arsTip?'':`<p class="hint" style="text-align:center;margin-top:6px">${Lx('Нажми на вещь — сравнить с надетым, надеть, продать или разобрать.')}</p>`);
-  }else if(tab==='smith'){const m=mats(),eq=SLOTS.filter(([k])=>h[k]).map(([k])=>['h:'+k,h[k]]),st=o.stash.map((it,i)=>['s:'+i,it]);
+  }else if(tab==='smith'){o.smV=1;const m=mats(),eq=SLOTS.filter(([k])=>h[k]).map(([k])=>['h:'+k,h[k]]),st=o.stash.map((it,i)=>['s:'+i,it]);
     const urow=([key,it])=>{const u=it.up||0,cap=upCap(it),c=upCost(it),tx=u>=cap?Lx('предел'):u+1>UPOPEN?Lx('нужна руда'):Lt`+${u+1}: ${MATK.filter(k=>c.m[k]).map(k=>c.m[k]+' '+MATN[k][0].toLowerCase()).join(', ')}, ${c.g} зол.`,pw=u>=cap||u+1>UPOPEN?Lt`мощь ${pow(it)}`:Lt`мощь ${pow(it)} → ${powUp(it)}`;
       return Lt`<div class="row">${ic(it,key)}<div><b>${itemName(it)}</b><small>${key[0]==='h'?Lx('надето · '):''}<b class="pwt">${pw}</b> · ${tx}</small></div><button data-up="${key}"${u>=cap||u+1>UPOPEN?' disabled':canPay(c)?' class="can"':''}>${I('burst')}Улучшить</button></div>`};
     html=back(Lx('Кузница'))+Lt`<p class="hint">«Принеси, что не нужно, — разберу на материал. Принеси материал — сделаю твою вещь крепче». Неудача при улучшении сжигает материалы, но не вещь.</p>

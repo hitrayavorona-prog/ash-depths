@@ -55,9 +55,6 @@ function ordClaim(i,back){const o=S.home,q=(o.orders||[])[i];if(!q||!q.done)retu
   if(q.rw.it){const p=itemPow(Math.max(1,o.best||1));it=makeItem(pick(['w','w','a','a','h','s','b']),Math.min(6,p),1,R(0,2),p);o.stash.push(it)}
   o.orders.splice(i,1);ordTick();save();renderHome();hud();
   dialog(Lx('Заказ выполнен'),Lt`<p>Награда: ${ordRw(q)}.</p>`+(it?Lt`<p>Вещь ${itemName(it)} — на складе.</p>`:'')+Lx('<p>На доске уже висит новый заказ.</p>'),[[Lx('Отлично'),back]])}
-function boardHtml(){const o=S.home,L=ordTick();
-  return `<div class="board"><h3>${Lx('Доска заказов')}</h3><p class="hint">${Lx('Засчитывается, только если вернёшься живым.')}</p>`+L.map((q,i)=>{const left=q.exp-o.raids;/* дома: сколько ещё вылазок заказ действует */
-    return `<div class="ord${q.done?' done':''}"><div><b>${ordTxt(q)}</b><small>${q.done?Lx('выполнено'):(q.k==='deep'?Lt`лучший рубеж ${q.prog}/${q.need}`:`${q.prog}/${q.need}`)} · ${ordRw(q)}${q.done?'':' · '+Lt`ещё ${left} ${plural(left,Lx('вылазка'),Lx('вылазки'),Lx('вылазок'))}`}</small></div>${q.done?`<button class="main" data-oclaim="${i}">${Lx('Забрать')}</button>`:''}</div>`}).join('')+`</div>`}
 // заказы в окне «Герой» во время вылазки
 function ordSheet(){if(!inRaid()||!S.home.orders)return '';const L=S.home.orders.filter(q=>!q.done);if(!L.length)return '';
   return `<p class="ctl">${Lx('Заказы (засчитаются, если вернёшься живым):')}</p><ul class="ordl">`+L.map(q=>`<li>${ordTxt(q)} — <b>${q.k==='deep'?Lt`рубеж ${Math.min(q.need,ordSum(q))}/${q.need}`:`${Math.min(q.need,ordSum(q))}/${q.need}`}</b></li>`).join('')+`</ul>`}
