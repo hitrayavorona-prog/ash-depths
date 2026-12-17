@@ -1344,6 +1344,14 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       return{bad:bad.slice(0,5),seen}});
     ok(!r.bad.length&&r.seen['Опасный']&&r.seen['Смертельно']&&r.seen['По силам'],'метка опасности: пороги 6 / 3 / 1 / 0,5',JSON.stringify(r));await done(p,'метка')}
 
+  // 30bg6. Глубина: враги крепнут накопительно +2% за рубеж после 20-го, +1% после 100-го; до 20-го — как было
+  {const p=await fresh({mf:1});const r=await p.evaluate(()=>{const A=__ash,S=A.S();S.dun=null;const b=A.MON().find(m=>m.id==='skel');
+      const old=f=>Math.round(b.hp*(1+.3*(f-1))),hp=f=>mkMon(b,f).max,dk=A.deepK;
+      return{k:[1,20,21,50,100,101,150].map(f=>+dk(f).toFixed(4)),same:[1,5,10,20].every(f=>hp(f)===old(f)),h50:hp(50),e50:Math.round(b.hp*(1+.3*49)*Math.pow(1.02,30)),
+        mx:[mkMon(b,20).mx,mkMon(b,40).mx]}});
+    const e=[1,1,1.02,+Math.pow(1.02,30).toFixed(4),+Math.pow(1.02,80).toFixed(4),+(Math.pow(1.02,80)*1.01).toFixed(4),+(Math.pow(1.02,80)*Math.pow(1.01,50)).toFixed(4)];
+    ok(JSON.stringify(r.k)===JSON.stringify(e)&&r.same&&r.h50===r.e50&&r.mx[1]>r.mx[0]*1.8,'глубина: +2% накопительно после 20-го, +1% после 100-го, до 20-го без изменений',JSON.stringify(r)+' ждали '+JSON.stringify(e));await done(p,'глубина')}
+
   // 30bh. Зал Стража: на рубеже Стража комната с лестницей — зал 7×7, круг пепла — сам зал (не коридоры); в зале нет других врагов и вещей; рубеж связный
   {const p=await fresh({mf:1});const r=await p.evaluate(()=>{const A=__ash,S=A.S(),out={n:0,hall:0,bad:[]};startRaid();
       for(let k=0;k<160;k++){S.dun=['crypt','cave','swamp','forge'][k%4];const f=[5,10,15,20][k%4];A.enterFloor(f);const [W,H]=A.WH();out.n++;

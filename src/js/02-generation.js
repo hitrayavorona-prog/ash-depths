@@ -19,10 +19,12 @@ const GFR=f=>f<=5?GF(f):Math.sqrt(GF(f)*GF(5)),coinK=f=>GFR(f)/GF(f);
    числа, поведение и случайность — от роли, баланс не меняется. sk — рисунок, name — имя, lore — для бестиария */
 const CLAN={crypt:{bat:{sk:'gob',name:Lx('Гоблин-трупоед'),lore:Lx('Мелкая падаль клана шаманов: гложет кости в склепах и первой бежит на запах свежей крови.')},skel:{sk:'rsk',name:Lx('Поднятый скелет'),lore:Lx('Кости павших, поднятые шаманами клана. Связаны верёвкой и жилами, расписаны кровью — и служат, пока цела роспись.')},spider:{sk:'cut',name:Lx('Гоблин-резак'),lore:Lx('Ловкач клана шаманов: срезает с павших всё ценное, а с живых — сухожилия. Нападает из-за угла и не отстаёт.')}},cave:{},swamp:{},forge:{}};
 const skOf=m=>m?m.sk||m.id:'';
+const DEEP_F=20,DEEP_G=1.02,DEEP_F2=100,DEEP_G2=1.01,deepK=f=>Math.pow(DEEP_G,Math.max(0,Math.min(f,DEEP_F2)-DEEP_F))*Math.pow(DEEP_G2,Math.max(0,f-DEEP_F2));
 function mkMon(b,f){
   // рост по рубежу: здоровье +30%, удар +22% за рубеж; с 10-го рубежа удар растёт быстрее (+0,15 за рубеж) — сильный удар героя пробивает броню,
   // бои на глубине короткие, и сложность глубины идёт от удара врагов, а не от долгих боёв (подобрано ботом по всем оружиям, 2026-12-14)
-  const k=1+.2*(f-1),kh=1+.3*(f-1),kd=1+.22*(f-1)+.15*Math.max(0,f-10),hp=Math.round(b.hp*kh);
+  // глубже 20-го — враги крепнут накопительно (+2% за рубеж, после 100-го — +1%): без этого бой с глубиной дешевел, бот за 30 вылазок брал 100-й рубеж (замер 2026-12-17)
+  const k=1+.2*(f-1),kh=1+.3*(f-1),kd=(1+.22*(f-1)+.15*Math.max(0,f-10))*deepK(f),hp=Math.round(b.hp*kh*deepK(f));
   const cl=S&&S.dun&&CLAN[S.dun]&&CLAN[S.dun][b.id];
   return{id:b.id,name:cl?cl.name:b.name,...(cl?{sk:cl.sk}:{}),f,vs:R(0,999),hp,max:hp,min:Math.round(b.min*kd),mx:Math.round(b.max*kd),def:b.def+Math.floor((f-1)/3),xp:Math.round(b.xp*k),gold:Math.round(R(b.gold[0],b.gold[1])*GF(f))};
 }
