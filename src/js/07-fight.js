@@ -122,7 +122,7 @@ function beastDrop(m){const b=S.bag,p=BEAST_DROP[m.id]||{},t=[];
   return t.length?' '+Lx('Охота: ')+t.join(', ')+'.':' '+Lx('Добычи с него нет.')}
 let upPending=false;
 function win(){
-  const h=H_(),m=F.m,triv=!m.boss&&danger(m,true).q>=TRIV;if(triv){m.xp=Math.max(1,Math.round(m.xp*.2));m.gold=Math.max(1,Math.round(m.gold*.3))}m.gold=gm(m.gold);h.xp+=m.xp;S.bag.gold+=m.gold;h.kills++;if(S.rs){S.rs.k++;S.rs.xp+=m.xp}
+  const h=H_(),m=F.m,triv=!m.boss&&danger(m,true).q0>=TRIV;if(triv){m.xp=Math.max(1,Math.round(m.xp*.2));m.gold=Math.max(1,Math.round(m.gold*.3))}m.gold=gm(m.gold);h.xp+=m.xp;S.bag.gold+=m.gold;h.kills++;if(S.rs){S.rs.k++;S.rs.xp+=m.xp}
   let mup='';{const X=h.mx||(h.mx={}),g=mxGainOf(m,triv),gain=k=>{const l0=mLvl(k);X[k]=(X[k]||0)+g*mxCatch(k);const l1=mLvl(k);if(l1>l0)mup+=mxUpTxt(k,l0,l1)};const wk=wKind();if(g){if(wk)gain(wk);if(hasShield())gain('shield')}if(mup&&MF())setTimeout(()=>say(mup.trim()),0)}
   DEATHQ.push({n:F.n,id:skOf(m),v:monV(m),deep:m.deep,boss:m.boss});S.obj[F.n]=null;
   const q=F.queue.filter(n=>S.obj[n]&&S.obj[n].k==='mon');

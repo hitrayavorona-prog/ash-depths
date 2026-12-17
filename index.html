@@ -929,7 +929,7 @@ const mRank=k=>{const l=mLvl(k);return l>=30?3:l>=20?2:l>=10?1:0};
 // опыт владения за победу: слабые (серая метка) — ничего, опасные — больше; элита ×2, Страж и легенда ×5
 // догоняющее владение: оружие, что отстаёт от твоего лучшего больше чем на 5 уровней, учится втрое быстрее — новое оружие не наказание
 const MX_CATCH=3,mxCatch=k=>k!=='shield'&&mLvl(k)<Math.max(...WK.map(mLvl))-5?MX_CATCH:1;
-const mxGainOf=(m,triv)=>{if(triv)return 0;const q=danger(m,true).q;let g=q>=3?2:q>=1.6?3:q>=1?5:8;if(m.elite)g*=2;if(m.boss||m.legend)g*=5;return g};
+const mxGainOf=(m,triv)=>{if(triv)return 0;const q=danger(m,true).q0;let g=q>=3?2:q>=1.6?3:q>=1?5:8;if(m.elite)g*=2;if(m.boss||m.legend)g*=5;return g};
 const WK=['sword','axe','mace','bow','staff','dagger'];
 // щит в левой руке (там может быть и второй кинжал)
 const hasShield=()=>{const s=H_().shield;return !!s&&s.type==='s'};
@@ -1401,9 +1401,16 @@ function path(tx,ty){
 const TRIV=6,DQ_HARD=1,DQ_DEAD=.5; // пороги метки: «Опасный» ниже 1, «Смертельно опасный» ниже 0,5 (замер ботом 2026-12-17: при q 1–1,6 бой стоит 9–18% здоровья, гибель почти нет; ниже 0,5 — частая гибель)
 function danger(m,full){
   const pA=(atkMin()+atkMax())/2*(1-redM(m.def*4)),mA=Math.max(.01,(m.min+m.mx)/2*(1-red(armorPts())));
-  const k=Math.max(1,Math.ceil((full?m.max:m.hp)/pA)),d=Math.ceil(Math.max(1,full?maxHp():H_().hp)/mA),q=d/k;
-  const lv=q>=TRIV?[Lx('Ничтожный — награда за него мала'),'#9a948c']:q>=3?[Lx('Лёгкий противник'),'#9fe0a0']:q>=DQ_HARD?[Lx('По силам'),'#e3d36a']:q>=DQ_DEAD?[Lx('Опасный'),'#ff9a5a']:[Lx('Смертельно опасный'),'#ff5a4f'];
-  return{k,d,lv,q};
+  const k=Math.max(1,Math.ceil((full?m.max:m.hp)/pA)),d=Math.ceil(Math.max(1,full?maxHp():H_().hp)/mA),q0=d/k;
+  // q0 — прежний счёт «удары до победы»: на нём держится баланс (опыт мастерства, «Ничтожный» и урезанная награда, «захват»), его не трогаем.
+  // q — честная метка (пункт 2 «экономики уровней», 2026-12-17): время, за которое враг убьёт тебя, против времени, за которое ты убьёшь его.
+  // Учтены мастерство, крит, благословения, скорость героя и врага, уворот, блок, а зелья — сколько успеешь выпить за бой (раз в PCD_S с).
+  const h=H_(),wk=wKind(),hK=(1+.01*(wk?mLvl(wk):0))*(1+SP('dmg'))*(1+.5*crit())*(buff('mgt')?1.35:1)*(S.bl==='might'?1.2:S.bl==='weak'?.8:1);
+  const hDps=Math.max(.01,pA*hK/heroCd()),mHit=mA*PACE().dmg*(1+.06*.7)*(1-dodge())*(1-blk()/200)*(S.bl==='ward'?.8:1)*(1-SP('dr')),mDps=Math.max(.01,mHit/monCd(m));
+  const tWin=(full?m.max:m.hp)/hDps,np=Math.min(h.potions||0,Math.floor(tWin/PCD_S)),hp=Math.max(1,full?maxHp():h.hp)+np*maxHp()*(has('alch')?.6:.4)*intK();
+  const q=hp/mDps/tWin;
+  const lv=q0>=TRIV?[Lx('Ничтожный — награда за него мала'),'#9a948c']:q>=3?[Lx('Лёгкий противник'),'#9fe0a0']:q>=DQ_HARD?[Lx('По силам'),'#e3d36a']:q>=DQ_DEAD?[Lx('Опасный'),'#ff9a5a']:[Lx('Смертельно опасный'),'#ff5a4f'];
+  return{k,d,lv,q,q0};
 }
 // приметы во внешности: одинаковый язык для всех монстров
 function monSigns(m){const sk=skOf(m);if(!PXMON[sk]||m.beast)return'';const zt=pxZT(m.f||S.floor||1),t=m.sk?pxZ(zt):pxTier(m.f||S.floor||1),el=m.elite?AFX.findIndex(a=>a[0]===m.elite):-1,L=[];
@@ -1945,7 +1952,7 @@ function beastDrop(m){const b=S.bag,p=BEAST_DROP[m.id]||{},t=[];
   return t.length?' '+Lx('Охота: ')+t.join(', ')+'.':' '+Lx('Добычи с него нет.')}
 let upPending=false;
 function win(){
-  const h=H_(),m=F.m,triv=!m.boss&&danger(m,true).q>=TRIV;if(triv){m.xp=Math.max(1,Math.round(m.xp*.2));m.gold=Math.max(1,Math.round(m.gold*.3))}m.gold=gm(m.gold);h.xp+=m.xp;S.bag.gold+=m.gold;h.kills++;if(S.rs){S.rs.k++;S.rs.xp+=m.xp}
+  const h=H_(),m=F.m,triv=!m.boss&&danger(m,true).q0>=TRIV;if(triv){m.xp=Math.max(1,Math.round(m.xp*.2));m.gold=Math.max(1,Math.round(m.gold*.3))}m.gold=gm(m.gold);h.xp+=m.xp;S.bag.gold+=m.gold;h.kills++;if(S.rs){S.rs.k++;S.rs.xp+=m.xp}
   let mup='';{const X=h.mx||(h.mx={}),g=mxGainOf(m,triv),gain=k=>{const l0=mLvl(k);X[k]=(X[k]||0)+g*mxCatch(k);const l1=mLvl(k);if(l1>l0)mup+=mxUpTxt(k,l0,l1)};const wk=wKind();if(g){if(wk)gain(wk);if(hasShield())gain('shield')}if(mup&&MF())setTimeout(()=>say(mup.trim()),0)}
   DEATHQ.push({n:F.n,id:skOf(m),v:monV(m),deep:m.deep,boss:m.boss});S.obj[F.n]=null;
   const q=F.queue.filter(n=>S.obj[n]&&S.obj[n].k==='mon');
@@ -3848,7 +3855,7 @@ function clearLine(x0,y0,x1,y1,goal){const PASS={food:1,potion:1,gold:1,loot:1},
 function stopMove(){tpath=null;farGoal=null;mv.x=mv.y=0;drag=null;joy.hidden=true;for(const k in keys)delete keys[k]}
 // «захват»: враг рядом бьёт тебя — сорваться с места тяжелее. Чем опаснее враг, тем сильнее держит.
 // Тяжелее всего — первые 0,7 с рывка; дальше держит слабо, чтобы убежать было можно. Свойство «побег» (ботинки) и талант «Беглец» ослабляют захват.
-function grabK(was){if(!MF())return 1;let q=99;for(let n=0;n<W*H;n++){const o=S.obj[n];if(!o||o.k!=='mon')continue;if((o.m.agg||isChasing(n))&&mfNear(n))q=Math.min(q,danger(o.m).q)}
+function grabK(was){if(!MF())return 1;let q=99;for(let n=0;n<W*H;n++){const o=S.obj[n];if(!o||o.k!=='mon')continue;if((o.m.agg||isChasing(n))&&mfNear(n))q=Math.min(q,danger(o.m).q0)}
   if(q>=3){grab0=0;return 1}const now=performance.now();if(!was)grab0=now;
   const st=grab0&&now-grab0<700;let k=q>=1.6?(st?.85:1):q>=1?(st?.65:.92):(st?.45:.85);
   const free=Math.min(.7,gsum('flee')/100*1.5+(has('runner')?.3:0));k=1-(1-k)*(1-free);

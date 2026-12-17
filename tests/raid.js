@@ -1340,9 +1340,18 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
   // 30bg5. Метка опасности по замеру ботом: «По силам» от 1, «Опасный» 0,5–1, «Смертельно опасный» (череп) ниже 0,5; «Ничтожный» — по-прежнему от 6
   {const p=await fresh({mf:1});const r=await p.evaluate(()=>{const A=__ash,S=A.S();startRaid();S.dun='crypt';const bad=[],seen={};
       const want=q=>q>=6?'Ничтожный':q>=3?'Лёгкий':q>=1?'По силам':q>=.5?'Опасный':'Смертельно';
-      for(const f of [1,3,5,7,9,12,16]){A.enterFloor(f);S.hero.hp=A.maxHp();for(const o of S.obj){if(!o||o.k!=='mon')continue;const d=danger(o.m,true),w=want(d.q);seen[w]=(seen[w]||0)+1;if(!d.lv[0].startsWith(w))bad.push([f,d.q.toFixed(2),d.lv[0]])}}
+      for(const f of [1,3,5,7,9,12,16]){A.enterFloor(f);S.hero.hp=A.maxHp();for(const o of S.obj){if(!o||o.k!=='mon')continue;const d=danger(o.m,true),w=d.q0>=6?'Ничтожный':want(Math.min(d.q,5.99));seen[w]=(seen[w]||0)+1;if(!d.lv[0].startsWith(w))bad.push([f,d.q.toFixed(2),d.lv[0]])}}
       return{bad:bad.slice(0,5),seen}});
     ok(!r.bad.length&&r.seen['Опасный']&&r.seen['Смертельно']&&r.seen['По силам'],'метка опасности: пороги 6 / 3 / 1 / 0,5',JSON.stringify(r));await done(p,'метка')}
+
+  // 30bga. Честная метка (пункт 2, 2026-12-17): зелья считаются, только если бой долгий (Страж), мастерство и крит поднимают метку; прежний счёт q0 (баланс) от них не зависит
+  {const p=await fresh({mf:1});const r=await p.evaluate(()=>{const A=__ash,S=A.S(),h=S.hero;h.weapon=A.makeItem('w',3,1,0);startRaid();S.dun='crypt';A.enterFloor(20);h.hp=A.maxHp();
+      const boss=S.obj.find(o=>o&&o.k==='mon'&&o.m.boss).m;h.potions=0;const b0=danger(boss,true);h.potions=6;const b6=danger(boss,true);
+      A.enterFloor(1);const mob=S.obj.find(o=>o&&o.k==='mon'&&!o.m.boss).m;h.potions=0;const m0=danger(mob,true);h.potions=6;const m6=danger(mob,true);
+      const wk=['sword','axe','mace','bow','staff','dagger'][h.weapon.v||0];h.mx=h.mx||{};const x0=h.mx[wk];h.mx[wk]=A.mxTot(25);const bm=danger(boss,true);h.mx[wk]=x0;
+      return{b0:b0.q,b6:b6.q,m0:m0.q,m6:m6.q,bq0:[b0.q0,b6.q0,bm.q0],bm:bm.q}});
+    ok(r.b6>r.b0*1.2&&Math.abs(r.m6-r.m0)<1e-9,'метка: зелья — только в долгом бою (Страж), не в коротком',JSON.stringify(r));
+    ok(r.bm>r.b6&&r.bq0[0]===r.bq0[1]&&r.bq0[1]===r.bq0[2],'метка: мастерство поднимает метку; прежний счёт q0 (баланс) не меняется',JSON.stringify(r));await done(p,'честная метка')}
 
   // 30bg6. Глубина: враги крепнут накопительно +2% за рубеж после 20-го, +1% после 100-го; до 20-го — как было
   {const p=await fresh({mf:1});const r=await p.evaluate(()=>{const A=__ash,S=A.S();S.dun=null;const b=A.MON().find(m=>m.id==='skel');

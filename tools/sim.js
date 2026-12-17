@@ -186,7 +186,7 @@ const BOT=([RAIDS,POL,WPN])=>{const GATES=!/nog/.test(POL);const TL=process_env_
      while(st.hz>0){st.hz--;if(!horror())return'dead'}
      const d=bfs(s.t,s.py*W+s.px);let best=-1,bd=1e9;
      for(let i=0;i<W*H;i++){const o=s.obj[i];if(!o||d[i]<0||d[i]>=bd)continue;const lite=o.k==='oil'&&s.torch<=75||o.k==='brazier'&&!o.used&&s.torch<=65;if(d[i]>RAD&&!lite)continue;if(o.k==='brazier'&&!lite)continue;
-       if(o.k==='mon'){if(o.m.boss&&POL!=='boss')continue;const q=danger(o.m,true).q;if(q<(/push/.test(POL)?.75:1.1))continue}
+       if(o.k==='mon'){if(o.m.boss&&POL!=='boss')continue;const q=danger(o.m,true).q0;if(q<(/push/.test(POL)?.75:1.1))continue}
        else if(o.k!=='brazier'&&!['gold','food','potion','oil','chest','lchest','loot','trap'].includes(o.k))continue;
        if(o.k==='trap'&&(o.found||Math.random()>.012))continue;
        if((o.k==='potion'||o.k==='loot'&&o.L&&o.L.t==='potion')&&(h.potions||0)>=potMax())continue; // предел зелий: лишнее не берётся // на ловушку бот наступает случайно (~40% ловушек за рубеж)
@@ -264,7 +264,7 @@ const BOT=([RAIDS,POL,WPN])=>{const GATES=!/nog/.test(POL);const TL=process_env_
    while(true){rs(r,f+1);enterFloor(f);s.maxF=Math.max(s.maxF||0,f);st.f=f;if(clear()==='dead'){dead=true;break}
      const mh=A.maxHp();if(h.hp<mh*.6&&s.bag.food>0&&!CH().length){s.bag.food--;st.eat++;h.hp=Math.min(mh,h.hp+Math.round(mh*REST_HP))}
      const deep=farm?f<FARM:retr?f<(o.best||0)-RETR:CAUT?f<=(o.best||0)+CAUT-1:/push/.test(POL)||f<(o.best||0)+2,fine=h.hp>=mh*.55&&h.potions>=1&&s.torch>=TD;
-     if(s.sealed&&deep&&fine){const bi=s.obj.findIndex(x=>x&&x.k==='mon'&&x.m.boss);if(bi>=0&&danger(s.obj[bi].m,true).q>=.9){walk(bi);st.boss++;if(!fightAt(bi)){dead=true;break}}}
+     if(s.sealed&&deep&&fine){const bi=s.obj.findIndex(x=>x&&x.k==='mon'&&x.m.boss);if(bi>=0&&danger(s.obj[bi].m,true).q0>=.9){walk(bi);st.boss++;if(!fightAt(bi)){dead=true;break}}}
      const sealed=s.sealed;
      if(!sealed&&deep&&fine){walk(s.ey*W+s.ex);f++;continue}
      if(s.ox>=0){walk(s.oy*W+s.ox);break}

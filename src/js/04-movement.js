@@ -9,9 +9,16 @@ function path(tx,ty){
 const TRIV=6,DQ_HARD=1,DQ_DEAD=.5; // пороги метки: «Опасный» ниже 1, «Смертельно опасный» ниже 0,5 (замер ботом 2026-12-17: при q 1–1,6 бой стоит 9–18% здоровья, гибель почти нет; ниже 0,5 — частая гибель)
 function danger(m,full){
   const pA=(atkMin()+atkMax())/2*(1-redM(m.def*4)),mA=Math.max(.01,(m.min+m.mx)/2*(1-red(armorPts())));
-  const k=Math.max(1,Math.ceil((full?m.max:m.hp)/pA)),d=Math.ceil(Math.max(1,full?maxHp():H_().hp)/mA),q=d/k;
-  const lv=q>=TRIV?[Lx('Ничтожный — награда за него мала'),'#9a948c']:q>=3?[Lx('Лёгкий противник'),'#9fe0a0']:q>=DQ_HARD?[Lx('По силам'),'#e3d36a']:q>=DQ_DEAD?[Lx('Опасный'),'#ff9a5a']:[Lx('Смертельно опасный'),'#ff5a4f'];
-  return{k,d,lv,q};
+  const k=Math.max(1,Math.ceil((full?m.max:m.hp)/pA)),d=Math.ceil(Math.max(1,full?maxHp():H_().hp)/mA),q0=d/k;
+  // q0 — прежний счёт «удары до победы»: на нём держится баланс (опыт мастерства, «Ничтожный» и урезанная награда, «захват»), его не трогаем.
+  // q — честная метка (пункт 2 «экономики уровней», 2026-12-17): время, за которое враг убьёт тебя, против времени, за которое ты убьёшь его.
+  // Учтены мастерство, крит, благословения, скорость героя и врага, уворот, блок, а зелья — сколько успеешь выпить за бой (раз в PCD_S с).
+  const h=H_(),wk=wKind(),hK=(1+.01*(wk?mLvl(wk):0))*(1+SP('dmg'))*(1+.5*crit())*(buff('mgt')?1.35:1)*(S.bl==='might'?1.2:S.bl==='weak'?.8:1);
+  const hDps=Math.max(.01,pA*hK/heroCd()),mHit=mA*PACE().dmg*(1+.06*.7)*(1-dodge())*(1-blk()/200)*(S.bl==='ward'?.8:1)*(1-SP('dr')),mDps=Math.max(.01,mHit/monCd(m));
+  const tWin=(full?m.max:m.hp)/hDps,np=Math.min(h.potions||0,Math.floor(tWin/PCD_S)),hp=Math.max(1,full?maxHp():h.hp)+np*maxHp()*(has('alch')?.6:.4)*intK();
+  const q=hp/mDps/tWin;
+  const lv=q0>=TRIV?[Lx('Ничтожный — награда за него мала'),'#9a948c']:q>=3?[Lx('Лёгкий противник'),'#9fe0a0']:q>=DQ_HARD?[Lx('По силам'),'#e3d36a']:q>=DQ_DEAD?[Lx('Опасный'),'#ff9a5a']:[Lx('Смертельно опасный'),'#ff5a4f'];
+  return{k,d,lv,q,q0};
 }
 // приметы во внешности: одинаковый язык для всех монстров
 function monSigns(m){const sk=skOf(m);if(!PXMON[sk]||m.beast)return'';const zt=pxZT(m.f||S.floor||1),t=m.sk?pxZ(zt):pxTier(m.f||S.floor||1),el=m.elite?AFX.findIndex(a=>a[0]===m.elite):-1,L=[];
