@@ -69,7 +69,7 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     out.d1={mode:S.mode,w:!!w&&w.crk===1,a:!!a&&a.crk===1,gold:o.gold,pot:o.potions,picks:o.picks,arw:o.arrows,def:o.defeats,lost:o.lost,hp:h.hp===A.maxHp(),title:document.getElementById('dT').textContent,dlg:document.getElementById('dB').textContent};
     const raw=w.atk;
     // свойства надломленной вещи ×0,7: урон в бою и цена продажи
-    out.pw=(()=>{const p1=A.power();delete w.crk;const p0=A.power();w.crk=1;return [p0-p1,raw*.3]})();
+    out.pw=(()=>{const p1=A.power();delete w.crk;const p0=A.power();w.crk=1;return [p0-p1,raw*.3*(A.wKind&&A.wKind()==='mace'?1.2:1)]})(); /* булава ×1,2 к удару — вещь в тесте случайная */
     out.val=(()=>{const v1=A.itemVal(w);delete w.crk;const v0=A.itemVal(w);w.crk=1;return Math.abs(v1-Math.round(v0*.7))<=2})();
     out.txt=A.itemTxt(w).includes('надломлено');
     // рекорд 8: пал на 8-м — поражение, на 9-м — гибель
@@ -824,13 +824,13 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       Math.random=R0;h.potions=2;S.pcdT=0;h.hp=1;h.int=5;drink();const v5=h.hp-1;S.pcdT=0;h.hp=1;h.int=15;drink();const v15=h.hp-1;out.pot=v15/v5;h.int=5;
       let n=0,sN=0;for(let i=0;i<800;i++){const it=rollItem();if(it.type!=='w')continue;n++;if(it.v===4)sN++}out.share=sN/n;
       h.weapon=A.makeItem('w',0,0,0);hud();out.hudOff=document.getElementById('mnW').hidden;return out});
-    ok(r.kit[0]&&r.kit[1]&&r.kit[2]===5&&r.mig===5,'посох: в новой игре на складе двуручный посох, «Разум» 5 (и в старых сохранениях)',JSON.stringify(r));
-    ok(r.style.every(x=>Math.abs(x-24)<.01),'урон по стилю: меч от Силы, лук от Ловкости, посох от Разума',JSON.stringify(r.style));
+    ok(r.kit[0]&&r.kit[1]&&r.kit[2]===5&&r.mig===7,'посох: в новой игре на складе двуручный посох, «Разум» 5; старое сохранение 3-го уровня — все характеристики 5+2',JSON.stringify(r));
+    ok(Math.abs(r.style[0]-24)<.01&&Math.abs(r.style[1]-48)<.01&&Math.abs(r.style[2]-24)<.01,'урон по стилю: меч от Силы, лук от Ловкости (вдвое), посох от Разума',JSON.stringify(r.style));
     ok(r.mana[0]===6&&r.mana[1]===6&&r.m10===6&&r.mr===7&&r.hud&&r.hudOff,'посох: 6 зарядов, Разум их не меняет, +1 за ступень владения; счётчик только с посохом',JSON.stringify(r));
     ok(r.reach[0]&&!r.reach[1]&&r.bolt[0]&&r.bolt[1],'посох: заряд на 3 клетки (не дальше), тратит 1 заряд',JSON.stringify(r));
     ok(Math.abs(r.armor-1)<.01&&r.melee>.7&&r.melee<.95,'посох: заряд сквозь броню, вплотную удар древком ×0,7 (заряд ×0,85)',JSON.stringify(r));
     ok(r.noMana&&r.early&&r.regen,'посох: без зарядов издалека не бьёт, заряд копится сам за 2 с',JSON.stringify(r));
-    ok(r.pot>1.15&&r.pot<1.25,'Разум: зелья лечат сильнее (+2% за очко сверх 5)',JSON.stringify(r));
+    ok(Math.abs(r.pot-1)<.01,'Разум больше не усиливает зелья (характеристики растут у всех вместе)',JSON.stringify(r));
     ok(r.share>.09&&r.share<.22,'посох: примерно каждое седьмое найденное оружие',JSON.stringify(r));await done(p,'посох')}
 
   // 30x. Посох, шаг 2: приёмы «Стужа», «Огненный шар», «Выплеск»; цена в зарядах
@@ -1894,14 +1894,14 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
   // 34. Рюкзак: 8 мест; сила и сумка добавляют; полный рюкзак — вещь с земли меняется на выбранную, старая остаётся лежать; выбросить можно
   {const p=await fresh();const r=await p.evaluate(()=>{const S=__ash.S(),h=S.hero;startRaid();S.dun='crypt';enterFloor(1);['load','dlg'].forEach(i=>document.getElementById(i).hidden=true);const [W]=__ash.WH();
       for(let i=0;i<S.obj.length;i++){const o=S.obj[i];if(o&&o.k==='mon')S.obj[i]=null}S.chasers=[];
-      const cap0=__ash.bagCap();h.str=13;const capS=__ash.bagCap();h.str=5;h.sack={cap:2};const capB=__ash.bagCap();h.sack=null;
+      const cap0=__ash.bagCap();h.lvl=17;const capS=__ash.bagCap();h.lvl=1;h.sack={cap:2};const capB=__ash.bagCap();h.sack=null;
       for(let i=0;i<8;i++)S.bag.items.push(rollItem(0));hud();const hudTxt=document.getElementById('bagN').textContent;
       S.hx=S.px+.5;S.hy=S.py+.5;const P=S.py*W+S.px,q=[P+1,P-1,P+W,P-W].find(q=>!S.t[q]&&!S.obj[q]);const nw=rollItem(1);S.obj[q]={k:'loot',L:{t:'gear',it:nw}};S.seen[q]=2;
       itemCard('g:'+q);const btns=[...document.querySelectorAll('#dK button')].map(b=>b.textContent).join('|');document.getElementById('dlg').hidden=true;
       const old=S.bag.items[3];bagSwap(q,3);const swapped=S.bag.items[3]===nw&&S.obj[q]&&S.obj[q].L.it===old&&S.bag.items.length===8;
       bagDrop(0);const dropped=S.bag.items.length===7&&S.obj.some(o=>o&&o.k==='loot'&&o!==S.obj[q]);
       return {cap0,capS,capB,hudTxt,btns,swapped,dropped}});
-    ok(r.cap0===8&&r.capS===10&&r.capB===10,'рюкзак: 8 мест, сила (+1 за 4 очка) и сумка (+2) добавляют',JSON.stringify(r));
+    ok(r.cap0===8&&r.capS===10&&r.capB===10,'рюкзак: 8 мест, уровень (+1 за 8 уровней) и сумка (+2) добавляют',JSON.stringify(r));
     ok(/8\/8/.test(r.hudTxt)&&/Поменять/.test(r.btns)&&!/В рюкзак/.test(r.btns),'рюкзак: полный — в шапке 8/8, вместо «В рюкзак» — «Поменять»',r.hudTxt+' / '+r.btns);
     ok(r.swapped&&r.dropped,'рюкзак: обмен оставляет старую вещь на земле, выброшенная ложится рядом');await done(p,'рюкзак')}
 
@@ -1955,11 +1955,27 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     ok(r.blind&&r.est&&r.kvExact&&r.home,'оценка: уникальная без навыка — «?», находка — вилка, вещь из дома и цена дома — точные');
     ok(r.grew,'оценка: навык растёт от продажи и разбора');await done(p,'оценка цены')}
 
+  // 30lv. Характеристики растут сами (+1 к каждой за уровень); в вылазке новый уровень — только вспышка, без окна; экран с цифрами и выбор таланта — в лагере, один общий
+  {const p=await fresh();const r=await p.evaluate(async()=>{const A=__ash,S=A.S(),h=S.hero,out={},zz=t=>new Promise(f=>setTimeout(f,t));
+      startRaid();S.dun='crypt';A.enterFloor(1);['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);hud();
+      const s0=[h.str,h.agi,h.int,h.vit],l0=h.lvl;h.xp=A.need(1)+A.need(2);const n=S.obj.findIndex(x=>x&&x.k==='mon');A.fight(n);
+      for(let k=0;k<30&&S.obj[n]&&S.obj[n].k==='mon';k++){S.obj[n].m.hp=1;round('a')}A.F().done&&A.F().done();await zz(300);hud();
+      out.lvl=[l0,h.lvl,h.perkPts||0];out.st=[h.str-s0[0],h.agi-s0[1],h.int-s0[2],h.vit-s0[3]];out.hpFull=h.hp===A.maxHp();
+      out.noDlg=document.getElementById('dlg').hidden;out.pend=lvPending();out.mark=!!document.querySelector('#me .pend');
+      S.mode='home';renderHome();lvScreen();out.title=document.getElementById('dT').textContent;out.lun=(document.querySelector('.lun')||{}).textContent;
+      out.rows=[...document.querySelectorAll('.lur')].map(x=>x.textContent);out.chips=document.querySelectorAll('.luc').length;
+      out.btn=[...document.querySelectorAll('#dK button')].map(b=>b.textContent).join('|');document.getElementById('dlg').hidden=true;
+      out.again=lvPending();lvScreen();out.second=document.getElementById('dlg').hidden;return out});
+    ok(r.lvl[0]===1&&r.lvl[1]===3&&r.lvl[2]===1&&r.st.every(x=>x===2)&&r.hpFull,'уровень: два уровня за бой — каждая характеристика +2, здоровье полное, талант на 3-м',JSON.stringify(r));
+    ok(r.noDlg&&r.pend&&r.mark,'уровень: в вылазке окно не открывается, выбор ждёт, на кнопке героя «!»',JSON.stringify(r));
+    ok(r.title==='Новый уровень!'&&/1\s*→\s*3/.test(r.lun)&&r.chips===4&&r.rows.some(x=>/Удар/.test(x))&&r.rows.some(x=>/Здоровье/.test(x))&&/Выбрать талант/.test(r.btn)&&/Дальше/.test(r.btn),'уровень: в лагере один общий экран «1 → 3», прибавки и «было → стало», кнопка таланта',JSON.stringify(r));
+    ok(!r.again&&r.second,'уровень: экран показывается один раз',JSON.stringify(r));await done(p,'рост героя')}
+
   // 30t. Админ-панель: открывается 5 нажатиями по логотипу, правит героя/ресурсы/вещи/рубеж/врагов, «Вернуть мою игру» откатывает всё
   {const p=await fresh();for(let i=0;i<5;i++)await p.click('header .plogo');
     const r=await p.evaluate(()=>{const A=__ash,S=A.S(),h=S.hero,o=S.home,out={};const Q=s=>document.querySelector('#adm '+s),cl=a=>Q('[data-a='+a+']').click();
       out.open=!document.getElementById('adm').hidden;out.snap=!!localStorage.getItem('ashdepths_admin_snap');out.g0=o.gold;
-      Q('#aLvl').value=30;cl('lvl');out.lvl=[h.lvl,h.perkPts,h.pts];
+      Q('#aLvl').value=30;cl('lvl');out.lvl=[h.lvl,h.perkPts,h.pts,h.str];
       cl('perks');out.perks=[h.perks.length>5,h.perkPts];
       Q('#aM_bow').value=30;Q('[data-a=mast][data-k=bow]').click();out.mb=Q('#aM_bow').value;
       cl('gold');cl('arrows');out.res=[o.gold-out.g0,o.arrows];
@@ -1973,7 +1989,7 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     await p.evaluate(()=>{admOpen();document.querySelector('#adm [data-a=restore]').click()});await p.waitForLoadState('load');await p.waitForTimeout(500);
     const r2=await p.evaluate(()=>{const S=__ash.S();return {lvl:S.hero.lvl,mode:S.mode,snap:!!localStorage.getItem('ashdepths_admin_snap'),stash:S.home.stash.length}});
     ok(r.open&&r.snap,'админка: открылась по 5 нажатиям, копия игры сохранена',JSON.stringify(r));
-    ok(r.lvl[0]===30&&r.lvl[1]===10&&r.lvl[2]===87&&r.perks[0]&&r.perks[1]===0&&r.mb==='30','админка: уровень, таланты, владение',JSON.stringify(r));
+    ok(r.lvl[0]===30&&r.lvl[1]===7&&r.lvl[2]===0&&r.lvl[3]===34&&r.perks[0]&&r.perks[1]===0&&r.mb==='30','админка: уровень, таланты, владение',JSON.stringify(r));
     ok(r.res[0]===1000&&r.res[1]===130&&r.item.join()==='1,3,4,2'&&r.th,'админка: золото, стрелы, лук и двуручный топор',JSON.stringify(r));
     ok(r.god.includes('dodge')&&hp,'админка: бессмертие (удары мимо, здоровье полное)',JSON.stringify(r)+' hp '+hp);
     ok(r.go.join()==='raid,cave,7,80'&&r.mon>=1&&r.map,'админка: пещеры 7-й рубеж, враг с приметой, карта',JSON.stringify(r));

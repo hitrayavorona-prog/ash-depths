@@ -514,3 +514,24 @@ table.cmp td.ca{color:var(--dim)}table.cmp td.cb{font-weight:800;color:#f3e6c8}t
 /* дневник героя в Летописи: записи по вылазкам, главная запись вылазки — с золотой чертой */
 .dia{margin:0 0 14px}.dia h3{font:700 13px Cinzel,'Noto Serif Thai',Georgia,serif;color:#c9a25a;letter-spacing:.06em;text-transform:uppercase;margin:0 0 6px;padding-bottom:4px;border-bottom:1px solid #3e3124}
 .dia p{margin:0 0 7px;font-size:15px;line-height:1.45;color:#e6dccb}.dia p.best{border-left:3px solid #c9a25a;padding:2px 0 2px 9px;color:#f3e2bc}
+
+/* характеристики растут сами (пункт 8): вместо «+» — подпись */
+.st small.stu{font-size:11px;color:var(--dim);text-align:center;white-space:nowrap}
+/* экран нового уровня (в лагере): пиксельные лучи, герой, «9 → 11», прибавки по одной, «было → стало» */
+.luu{position:relative;height:120px;margin:-4px 0 2px}
+.luu #lvRay{position:absolute;left:0;top:0;width:100%;height:120px;image-rendering:pixelated}
+.luu #shp{position:absolute;left:50%;top:22px;width:96px;height:96px;margin-left:-48px;image-rendering:pixelated}
+.lun{text-align:center;font:700 30px Cinzel,'Noto Serif Thai',Georgia,serif;color:var(--dim);margin:2px 0 10px}
+.lun b{color:var(--gold);font-size:40px;text-shadow:0 0 12px rgba(255,214,90,.45)}.lun i{font-style:normal;font-size:22px;margin:0 6px}
+.lus{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-bottom:12px}
+.luc{display:inline-flex;align-items:center;gap:4px;padding:4px 8px;border:1px solid var(--line);background:var(--panel2);font-size:13px;opacity:0;animation:luIn .4s steps(4) forwards}
+.luc b{color:#9fe0a0}.luc .i{width:16px;height:16px;color:#c9a24a}
+.lut{display:grid;gap:6px}
+.lur{display:grid;grid-template-columns:1fr auto auto auto;gap:8px;align-items:center;padding:6px 10px;border:1px solid var(--line);background:rgba(240,190,90,.06);opacity:0;animation:luIn .4s steps(4) forwards}
+.lur span{color:var(--dim)}.lur s{color:var(--dim);opacity:.7}.lur i{font-style:normal;color:var(--gold)}.lur b{color:var(--ink);font-size:17px}
+#dB .lup,.lup{text-align:center;color:var(--gold);font-weight:700;margin:12px 0 0;opacity:0;animation:luIn .4s steps(4) 2.6s forwards}
+@keyframes luIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.luc,.lur,.lup{animation:none;opacity:1}}
+/* отложенный выбор таланта — значок «!» на кнопке героя */
+.pend{display:inline-block;margin-left:5px;padding:0 5px;background:var(--gold);color:#1a1208;font:700 12px/16px monospace;font-style:normal;animation:pendB 1.2s steps(2) infinite}
+@keyframes pendB{50%{opacity:.45}}

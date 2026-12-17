@@ -211,6 +211,11 @@ function mfDraw(ox,oy,ts){
     if(f.k==='hhit'&&p<.2){ctx.save();ctx.globalAlpha=.6*(1-p/.2);ctx.filter='sepia(1) saturate(8) hue-rotate(-40deg)';ctx.drawImage(sprite('hero'),HX-CS/2,HY-CS/2,CS,CS);ctx.restore()}
     if(f.k==='mtxt'&&p<1){const n=mfCell(f.o),pos=n>=0?monPos(n):f.pos;if(!pos)continue;f.pos=pos;txt(f.t,ox+pos[0]*CS,oy+(pos[1]-.55-(f.up||0))*CS-p*CS*.75,p,f.big?.46:.36,f.col)}
     if(f.k==='htxt'&&p<1)txt(f.t,ox+(ax+.5+(f.dx||.3))*CS,oy+(ay-.05)*CS-p*CS*.7,p,.34,f.col);
+    // новый уровень: золотой пиксельный столб и искры над героем (бой не останавливается)
+    if(f.k==='lvl'&&p<1.2){const a=p<.15?p/.15:Math.max(0,1-(p-.15)/1.05),g=Math.max(2,Math.round(CS/12));ctx.save();ctx.globalAlpha=a*.55;ctx.fillStyle='#ffd65a';
+      ctx.fillRect(Math.round(HX-CS*.28),Math.round(HY-CS*2.6),Math.round(CS*.56),Math.round(CS*2.9));ctx.globalAlpha=a*.9;ctx.fillStyle='#fff3c4';ctx.fillRect(Math.round(HX-CS*.08),Math.round(HY-CS*2.6),Math.round(CS*.16),Math.round(CS*2.9));
+      for(let i=0;i<10;i++){const sx=HX+((i*37)%11-5)*CS*.09,sy=HY+CS*.3-((p*1.6+i*.13)%1.2)*CS*2.2;ctx.globalAlpha=a;ctx.fillStyle=i%3?'#ffd65a':'#fff3c4';ctx.fillRect(Math.round(sx),Math.round(sy),g,g)}
+      ctx.globalAlpha=a*.8;ctx.strokeStyle='#ffd65a';ctx.lineWidth=g;ctx.beginPath();ctx.ellipse(HX,HY+CS*.36,CS*(.4+p*.5),CS*(.14+p*.18),0,0,7);ctx.stroke();ctx.restore()}
     if(f.k==='mcd'&&p<.3){ctx.save();ctx.strokeStyle=`rgba(200,200,200,${.6*(1-p/.3)})`;ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(HX,HY+CS*.36,CS*(.42+p*.4),CS*(.15+p*.14),0,0,7);ctx.stroke();ctx.restore()}}
   fxDrawKit(ox,oy,now,HX,HY)}
 // кнопка «Удар»: кольцо по краю наполняется, пока оружие готовится; золотая — «бей сейчас» (ритм); тусклая — рядом никого

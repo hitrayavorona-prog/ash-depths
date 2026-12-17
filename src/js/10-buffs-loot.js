@@ -51,7 +51,7 @@ function lootCard(n){const o=S.obj[n];if(!o||o.k!=='loot')return;const L=o.L,nea
 let PEND=[];
 function dropG(force,n){const it=rollItem(force);PEND.push({n,L:{t:'gear',it}});return Lt`«${it.name.replace(/[«»]/g,'')}» [${RAR[it.r||0].n}] — упало на землю.`}
 function flushPend(){if(!PEND.length||!inRaid())return PEND=[];const g={};PEND.forEach(x=>(g[x.n]=g[x.n]||[]).push(x.L));PEND=[];for(const n in g)spill(+n,g[n])}
-const ptsBox=h=>h.pts?Lt`<div class="ptsbox"><b>${h.pts}</b><span>${plural(h.pts,Lx('свободное очко'),Lx('свободных очка'),Lx('свободных очков'))} характеристик. Нажимай «+», чтобы вложить.</span></div>`:Lt`<div class="ptsbox off"><b>0</b><span>Свободных очков нет. Следующие 3 очка — на ${h.lvl+1}-м уровне.</span></div>`;
+const ptsBox=h=>Lx('<div class="ptsbox off"><b>+1</b><span>Характеристики растут сами: каждый уровень +1 к каждой.</span></div>');
 function perkIcons(root){root.querySelectorAll('canvas[data-pi]').forEach(cv=>perkIcon(cv,cv.dataset.pi))}
 function perkIcon(cv,id){const c=cv.getContext('2d');c.setTransform(cv.width/100,0,0,cv.height/100,0,0);c.clearRect(0,0,100,100);
   const g=c.createRadialGradient(50,42,6,50,50,50);g.addColorStop(0,'#3a2c24');g.addColorStop(1,'#16110f');c.beginPath();c.arc(50,50,47,0,7);c.fillStyle=g;c.fill();c.lineWidth=3;c.strokeStyle='#c9a24a';c.stroke();
@@ -68,6 +68,24 @@ function perkIcon(cv,id){const c=cv.getContext('2d');c.setTransform(cv.width/100
    scout(){c.lineWidth=4;c.beginPath();c.arc(50,50,30,0,7);c.stroke();c.beginPath();c.moveTo(50,24);c.lineTo(58,50);c.lineTo(50,76);c.lineTo(42,50);c.closePath();c.stroke();c.beginPath();c.moveTo(50,24);c.lineTo(58,50);c.lineTo(42,50);c.closePath();c.fill()}
   };(P[id]||P.tough)();c.restore()}
 function perkOffer(){const h=H_();h.perks=h.perks||[];if(!h.offer||!h.offer.length){const pool=PERKS.filter(p=>!h.perks.includes(p[0])).map(p=>p[0]);for(let i=pool.length-1;i>0;i--){const j=R(0,i);[pool[i],pool[j]]=[pool[j],pool[i]]}h.offer=pool.slice(0,3);save()}return h.offer}
+/* Новый уровень (пункт 8, решение владельца 2026-12-17): в вылазке бой не останавливается — короткая вспышка над героем;
+   полный экран с цифрами — в лагере (после итогов вылазки или выхода из долины), один общий за все уровни. Талант выбирается только в лагере. */
+function lvFlash(L,perk){floatTxt(Lt`Уровень ${L}!`,'#ffd65a');FX.push({k:'lvl',t0:performance.now()});if(perk)setTimeout(()=>{if(inRaid())floatTxt(Lx('Талант ждёт в лагере'),'#ffe29a')},900)}
+const lvSnap=()=>({a:[atkMin(),atkMax()],hp:maxHp(),cr:Math.round(crit()*100),dg:Math.round(dodge()*100),bag:bagCap()});
+function lvPending(){const o=S.home,h=H_();if(o.lvShown===undefined)o.lvShown=h.lvl;return h.lvl>o.lvShown}
+function lvScreen(next){const o=S.home,h=H_();if(!lvPending())return next&&next();const l0=o.lvShown,l1=h.lvl,d=l1-l0;o.lvShown=l1;save();
+  const keep={lvl:h.lvl};STK.forEach(k=>keep[k]=h[k]);h.lvl=l0;STK.forEach(k=>h[k]-=d*ST_UP);const A=lvSnap();Object.assign(h,keep);const B=lvSnap();
+  const st=STATS.map(([k,n],i)=>`<span class="luc" style="animation-delay:${.35+i*.18}s">${I(k==='vit'?'heart':k)}${n} <b>+${d*ST_UP}</b></span>`).join('');
+  const rows=[[Lx('Удар'),A.a.join('–'),B.a.join('–')],[Lx('Здоровье'),A.hp,B.hp],[Lx('Крит'),A.cr+'%',B.cr+'%'],[Lx('Уклонение'),A.dg+'%',B.dg+'%'],...(B.bag>A.bag?[[Lx('Рюкзак'),A.bag,B.bag]]:[])]
+    .filter(r=>String(r[1])!==String(r[2])).map((r,i)=>`<div class="lur" style="animation-delay:${1.2+i*.3}s"><span>${r[0]}</span><s>${r[1]}</s><i>→</i><b>${r[2]}</b></div>`).join('');
+  dialog(Lx('Новый уровень!'),`<div class="luu"><canvas id="lvRay" width="72" height="30"></canvas><canvas id="shp" width="192" height="192"></canvas></div><div class="lun">${l0} <i>→</i> <b>${l1}</b></div><div class="lus">${st}</div><div class="lut">${rows}</div>`
+    +(h.perkPts?`<p class="lup">${Lx('Доступен новый талант!')}</p>`:''),[...(h.perkPts?[[Lx('Выбрать талант'),perkDialog]]:[]),[Lx('Дальше'),()=>{if(next)next()}]]);
+  drawDlg();lvRays($('#lvRay'))}
+// пиксельные лучи за героем: рисуются в низком разрешении и растягиваются без сглаживания
+function lvRays(cv){if(!cv)return;const c=cv.getContext('2d'),W0=cv.width,H0=cv.height,cx=W0/2,cy=H0-2;let t0=performance.now();
+  const fr=now=>{if(!cv.isConnected)return;const t=(now-t0)/1000;c.clearRect(0,0,W0,H0);for(let i=0;i<14;i++){const a=Math.PI*1.1+i/13*Math.PI*.8+Math.sin(t*.8+i)*.03,L=H0*1.6;
+      c.strokeStyle=i%2?'rgba(227,177,76,.45)':'rgba(255,214,90,.7)';c.lineWidth=i%2?1:2;c.beginPath();c.moveTo(cx,cy);c.lineTo(Math.round(cx+Math.cos(a)*L),Math.round(cy+Math.sin(a)*L));c.stroke()}
+    c.fillStyle='rgba(255,226,154,.9)';c.fillRect(cx-3,cy-2,6,4);requestAnimationFrame(fr)};requestAnimationFrame(fr)}
 function perkDialog(){
   const h=H_();if(!h.perkPts)return;const off=perkOffer();if(!off.length)return;
   dialog(Lx('Выбери талант'),Lt`<p>Талант остаётся с героем навсегда, даже после гибели. Выбор один из трёх${h.perkPts>1?Lt` (доступно выборов: ${h.perkPts})`:''}.</p>${off.map(id=>{const p=PERKS.find(x=>x[0]===id);return `<button class="perkc" data-pk="${id}"><canvas width="104" height="104" data-pi="${id}"></canvas><span><b>${p[1]}</b><small>${p[2]}</small></span></button>`}).join('')}<p class="hint" style="text-align:center;margin:4px 0 0">Нажми на талант, чтобы выбрать его.</p>`,[[Lx('Позже')]]);
@@ -117,10 +135,10 @@ function sheet(){
   const body=()=>{const t=body0(),k=t.indexOf('</div>')+6;return t.slice(0,k)+`<p class="ctl">${apprLine()}</p>`+medLine()+(inRaid()?`<p class="ctl"${bagFree()<=0?' style="color:#ff7a70"':''}>${bagLine()}</p>`:'')+ordSheet()+t.slice(k)};
   const body0=()=>Lt`<canvas id="shp" width="192" height="192" style="width:96px;height:96px;display:block;margin:0 auto 8px;border-radius:50%;border:1px solid var(--line);background:radial-gradient(circle at 50% 60%,#2e2833,#141116 70%)"></canvas>
   <div class="slots">${SLOTS.map(([k,t,n])=>h[k]?`<button data-it="h:${k}"><canvas class="ic" width="104" height="104" data-ic="h:${k}" style="border-color:${RAR[h[k].r||0].c}"></canvas>${powB(h[k])}${n}</button>`:`<button disabled><span class="ic slot0">${I({weapon:'sword',shield:'shield',helmet:'helm',armor:'armor',boots:'boot'}[k])}</span>${n}</button>`).join('')}</div>
-  ${bag.length?Lt`<p class="ctl">В рюкзаке — нажми, чтобы рассмотреть или надеть:</p><div class="slots">${bag.map((it,i)=>`<button data-it="b:${i}"><canvas class="ic" width="104" height="104" data-ic="b:${i}" style="border-color:${RAR[it.r||0].c}"></canvas>${powB(it)}${better(it,h[slotOf(it.type)])?'<span class="up">▲</span>':''}</button>`).join('')}</div>`:''}${ptsBox(h)}${STATS.map(([k,n,d])=>Lt`<div class="st"><span>${I(k==='vit'?'heart':k)}<b style="font-size:16px;color:var(--ink)">${n}</b> · ${d}</span><b>${h[k]}${RB(k)?`<span style="color:#9fe0a0;font-size:13px"> +${RB(k)}</span>`:''}</b><button data-st="${k}" aria-label="Повысить: ${n}"${h.pts?' class="can"':' disabled'}>+</button></div>`).join('')}
+  ${bag.length?Lt`<p class="ctl">В рюкзаке — нажми, чтобы рассмотреть или надеть:</p><div class="slots">${bag.map((it,i)=>`<button data-it="b:${i}"><canvas class="ic" width="104" height="104" data-ic="b:${i}" style="border-color:${RAR[it.r||0].c}"></canvas>${powB(it)}${better(it,h[slotOf(it.type)])?'<span class="up">▲</span>':''}</button>`).join('')}</div>`:''}${ptsBox(h)}${STATS.map(([k,n,d])=>Lt`<div class="st"><span>${I(k==='vit'?'heart':k)}<b style="font-size:16px;color:var(--ink)">${n}</b> · ${d}</span><b>${h[k]}${RB(k)?`<span style="color:#9fe0a0;font-size:13px"> +${RB(k)}</span>`:''}</b><small class="stu">+1/ур.</small></div>`).join('')}
   <dl class="sheet"><dt>Уровень</dt><dd>${h.lvl} (опыт ${h.xp} / ${need(h.lvl)})</dd><dt>Здоровье</dt><dd>${h.hp} / ${maxHp()}</dd><dt>Урон</dt><dd>${atkMin()}–${atkMax()}</dd><dt>Крит / уклонение</dt><dd>${Math.round(crit()*100)}% / ${Math.round(dodge()*100)}%</dd><dt>Броня</dt><dd>${armorPts()} (−${Math.round(red(armorPts())*100)}% урона)</dd>${blk()?Lt`<dt>Блок щитом</dt><dd>${blk()}% (−50% урона)</dd>`:''}${gsum('flee')?Lt`<dt>Побег</dt><dd>+${gsum('flee')}%</dd>`:''}${setsActive()}<dt>Приёмы</dt><dd>${SKILLS.filter(k=>h.lvl>=k.lvl).map(k=>k.name).join(', ')||Lx('пока нет')}</dd><dt>Побеждено</dt><dd>${h.kills}</dd>${inRaid()?Lt`<dt>Рюкзак</dt><dd>${bagTxt()}</dd><dt>Отмычки</dt><dd>${S.picks||0}</dd>`:''}</dl>${activeFx()}`;
-  dialog(Lx('Герой'),body(),[[Lx('Закрыть')],...(h.perkPts?[[Lx('Талант'),perkDialog]]:[])]); // «Новая игра» — на титульном экране и в убежище, здесь лишняя (комментарий автора 2026-12-15)
-  $('#dB').onclick=e=>{const it=e.target.closest('[data-it]');if(it)return itemCard(it.dataset.it,sheet);const b=e.target.closest('[data-st]');if(!b||!h.pts)return;const old=maxHp();h[b.dataset.st]++;h.pts--;h.hp+=maxHp()-old;$('#dB').innerHTML=body();drawDlg();hud();save()};
+  dialog(Lx('Герой'),body(),[[Lx('Закрыть')],...(h.perkPts&&!inRaid()?[[Lx('Талант'),perkDialog]]:[])]); // «Новая игра» — на титульном экране и в убежище, здесь лишняя (комментарий автора 2026-12-15)
+  $('#dB').onclick=e=>{const it=e.target.closest('[data-it]');if(it)return itemCard(it.dataset.it,sheet);};
   drawDlg();
 }
 
