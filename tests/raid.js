@@ -329,15 +329,17 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     const r3=await p.evaluate(async()=>{const A=__ash,S=A.S(),o=S.home,out={};const zz=t=>new Promise(f=>setTimeout(f,t));const K=()=>[...document.querySelectorAll('#dK button')];
       o.food=0;o.gold=3;quarterMenu();out.q0=K().map(b=>[b.textContent,b.disabled]);K().find(b=>/в долг/.test(b.textContent)).click();out.qd=[o.food,o.debt];document.getElementById('dlg').hidden=true;
       o.gold=100;quarterMenu();const g=o.gold;K()[0].click();out.qb=[o.food,g-o.gold>0,K().some(b=>/в долг/.test(b.textContent))];document.getElementById('dlg').hidden=true;
-      o.food=3;o.bg={crypt:[6,11]};o.bd={crypt:12};o.pf={crypt:3};warMenu();out.t=document.getElementById('dT').textContent;out.cards=document.querySelectorAll('#dB .front').length;
-      out.fr=[...document.querySelectorAll('#dB [data-fr]')].map(b=>b.dataset.fr+(b.disabled?'x':'')).join('|');out.pel=/Пелена: до 12-го/.test(document.getElementById('dB').textContent);
-      document.querySelector('#dB [data-ord]').click();out.ord=document.getElementById('dT').textContent==='Заказы'&&!!document.querySelector('#dB .board');K().find(b=>b.textContent==='Назад').click();out.back=document.getElementById('dT').textContent;
+      o.food=3;o.bg={crypt:[6,11]};o.bd={crypt:12};o.pf={crypt:3};o.fsel={};warMenu();out.t=document.querySelector('#dB .wrn h2').textContent;out.cards=document.querySelectorAll('#dB .wfc').length;out.war=document.getElementById('dlg').classList.contains('war');
+      out.fr=[...document.querySelectorAll('#dB [data-fs]')].map(b=>b.dataset.fs).join('|');out.lk=[...document.querySelectorAll('#dB .wch.lk')].map(c=>c.textContent).join('|');
+      document.querySelector('#dB [data-fs="crypt:11"]').click();const g11=document.querySelector('#dB [data-fr^="crypt:"]');out.g11=[g11.dataset.fr,g11.disabled];out.pel=/Пелена бережёт/.test(document.getElementById('dB').textContent);
+      out.bub=document.querySelector('#dB .wrb').textContent.length>10;
+      document.querySelector('#dB [data-wt="o"]').click();out.ord=!!document.querySelector('#dB .wrl .board')&&document.querySelectorAll('#dB .wfc').length===0;document.querySelector('#dB [data-wt="f"]').click();out.back=document.querySelectorAll('#dB .wfc').length;
       o.potions=4;o.arrows=30;const f0=o.food;document.querySelector('#dB [data-fr="cave:1"]').click();['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);
       out.go=[S.mode,S.dun,S.floor,f0-o.food,S.hero.potions>0,o.potions<4,!!S.bag];return out});
     ok(r3.q0.some(([t,d])=>/Паёк ·/.test(t)&&d)&&r3.qd[0]===1&&r3.qd[1]>0,'Интендант: денег нет — паёк в долг',JSON.stringify(r3.q0)+JSON.stringify(r3.qd));
     ok(r3.qb[0]===2&&r3.qb[1]&&!r3.qb[2],'Интендант: покупка пайка, с едой в долг не дают',JSON.stringify(r3.qb));
-    ok(r3.t==='Распорядитель войны'&&r3.cards===4&&r3.fr==='crypt:1|crypt:3|crypt:6|crypt:11x|cave:1|swamp:1|forge:1'&&r3.pel,'Распорядитель: 4 фронта, рубежи 1 / пройденный / Врата (дорогие — тусклые), граница Пелены',JSON.stringify(r3));
-    ok(r3.ord&&r3.back==='Распорядитель войны','Распорядитель: «Заказы» — доска, «Назад» — обратно',JSON.stringify(r3));
+    ok(r3.t==='Распорядитель войны'&&r3.war&&r3.cards===4&&r3.fr==='crypt:1|crypt:3|crypt:6|crypt:11|cave:1|swamp:1|forge:1'&&r3.g11[0]==='crypt:11'&&r3.g11[1]&&r3.pel&&r3.bub,'Распорядитель: свой экран, 4 фронта, старты 1 / пройденный / аванпосты; дорогой без пайков — «В бой» тусклая; плашка Пелены, реплика',JSON.stringify(r3));
+    ok(/4нужен 5-й/.test(r3.lk)&&/16Страж 15-го/.test(r3.lk)&&r3.ord&&r3.back===4,'Распорядитель: закрытые старты с условием; вкладка «Заказы» — доска, «Фронты» — обратно',JSON.stringify(r3));
     ok(r3.go.join()==='raid,cave,1,1,true,true,true','спуск: фронт выбран, 1 паёк, зелья взяты с собой в момент спуска',JSON.stringify(r3.go));
     const r4=await p.evaluate(async()=>{const A=__ash,S=A.S(),o=S.home;o.debt=0;const g0=o.gold;S.bag.gold=40;extract();const[W]=A.WH();
       return{mode:S.mode,at:[S.px,S.py],gold:o.gold-g0,load:!document.getElementById('load').hidden,ln:document.getElementById('ln').textContent,W}});
@@ -1270,8 +1272,8 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
   // 30bg. Пройденные рубежи 1–4: спустился с рубежа — с него можно начать в этом подземелье (у входа, без лишней еды); глубже 4-го не сохраняется; после первого Стража — предупреждение; старым сохранениям — по рекорду
   {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const A=__ash,out={};const S=A.S(),o=S.home;startRaid();['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);
       S.dun='crypt';A.enterFloor(1);out.p1=JSON.stringify(o.pf||{});A.enterFloor(2);A.enterFloor(3);A.enterFloor(4);out.p4=(o.pf||{}).crypt;A.enterFloor(5);A.enterFloor(6);out.p6=(o.pf||{}).crypt;out.cave=(o.pf||{}).cave;
-      o.pf.crypt=3;o.pf.cave=0;S.mode='home';o.food=5;const f0=o.food;warMenu();out.btn=[...document.querySelectorAll('#dB [data-fr]')].map(b=>b.dataset.fr).join('|');out.noBtn=!/cave:[2-4]/.test(out.btn);
-      const bt=document.querySelector('#dB [data-fr="crypt:3"]');if(bt)bt.click();out.after=[S.floor,S.dun,o.food===f0-1];['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);
+      o.pf.crypt=3;o.pf.cave=0;S.mode='home';o.food=5;const f0=o.food;o.fsel={};warMenu();out.btn=[...document.querySelectorAll('#dB [data-fs]')].map(b=>b.dataset.fs).join('|');out.noBtn=!/cave:[2-4]/.test(out.btn);
+      const bt=document.querySelector('#dB [data-fs="crypt:3"]');if(bt){bt.click();document.querySelector('#dB [data-fr="crypt:3"]').click()}out.after=[S.floor,S.dun,o.food===f0-1];['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);
       S.dun='swamp';A.enterFloor(5);['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);const bi=S.obj.findIndex(x=>x&&x.k==='mon'&&x.m.boss);out.boss=bi>=0;if(bi>=0){mfWin(bi);await new Promise(f=>setTimeout(f,200))}
       out.warn=document.body.innerHTML.includes('не сохраняются');out.gates=JSON.stringify(S.home.bg);
       return out});
@@ -1382,13 +1384,13 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
 
   // 30bgc. Старт с «рекорд − 1» (пункт 6): кнопка у Распорядителя, только глубже аванпостов и дальше 1–4; цена как у ворот; метка опасности по силам героя
   {const p=await fresh({mf:1});const r=await p.evaluate(()=>{const A=__ash,S=A.S(),o=S.home,out={};S.mode='home';o.food=20;o.bg={crypt:[6],swamp:[15]};o.bd={crypt:12,cave:30,swamp:16,forge:4};o.pf={crypt:3};
-      warMenu();out.fr=[...document.querySelectorAll('#dB [data-fr]')].map(b=>b.dataset.fr).join('|');
-      const cards=[...document.querySelectorAll('#dB .front')];out.mk=cards.map(c=>{const b=c.querySelector('.fdg');return b?(b.querySelector('svg')?'skull':'!'):''});
-      out.q=[11,29].map(f=>{const d=floorDanger(f);return d.q<1?(d.q<.5?'skull':'!'):''});out.txt=/29 — рубеж перед рекордом/.test(cards[1].textContent);
+      o.fsel={};warMenu();out.fr=[...document.querySelectorAll('#dB [data-fs]')].map(b=>b.dataset.fs).join('|');
+      const dzT=b=>{document.querySelector(`#dB [data-fs="${b}"]`).click();return document.querySelectorAll('#dB .wfc')[b.startsWith('crypt')?0:1].querySelector('.wfm p:last-child b').textContent};
+      out.mk=[dzT('crypt:11'),dzT('cave:29')];out.q=[11,29].map(f=>{const d=floorDanger(f);return d.q<.5?'смертельно':d.q<1?'опасно':'ok'});out.txt=/рекорд − 1/.test(document.querySelectorAll('#dB .wfc')[1].textContent);
       const f0=o.food;document.querySelector('#dB [data-fr="cave:29"]').click();['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);
       out.go=[S.dun,S.floor,f0-o.food,S.ox>=0];return out});
     ok(r.fr==='crypt:1|crypt:3|crypt:6|crypt:11|cave:1|cave:29|swamp:1|swamp:15|forge:1','рекорд − 1: кнопка есть, если глубже аванпостов и 1–4 (топи 16 при аванпосте 15 и недра 4 — нет)',r.fr);
-    ok(r.mk[0]===r.q[0]&&r.mk[1]===r.q[1]&&r.mk[1]==='skull'&&r.txt,'рекорд − 1: метка опасности совпадает с честной меткой врагов рубежа',JSON.stringify(r));
+    ok((r.q[0]==='ok'?!/опасно|смертельно/.test(r.mk[0]):r.mk[0]===r.q[0])&&r.mk[1]===r.q[1]&&r.mk[1]==='смертельно'&&r.txt,'рекорд − 1: метка опасности совпадает с честной меткой врагов рубежа',JSON.stringify(r));
     ok(r.go.join()===['cave',29,1+Math.floor(28/5)+1,true].join(),'рекорд − 1: спуск на 29-й, пайков 1 + ворота, выход наверх есть',JSON.stringify(r.go));await done(p,'рекорд − 1')}
 
   // 30bgd. Ветеран Ордена (пункт 4): после 20-го рубежа на дороге; только окалина и лунная сталь; цена ×1,15 за покупку, −ступень за вылазку, подвиг — прежняя цена
