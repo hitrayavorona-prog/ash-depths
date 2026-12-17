@@ -1869,7 +1869,7 @@ function strike(mult,label,m=F.m){
   if(Math.random()<dodgeCh(m))return{t:Lt`<span class="blk">${label}: враг увернулся.</span>`,pop:[Lx('уклон'),'k'],miss:1};
   if(has('berserk'))mult*=1+.5*Math.max(0,1-H_().hp/maxHp());
   if(buff('mgt'))mult*=1.35;{const wk=wKind();if(wk)mult*=1+.01*mLvl(wk)}mult*=1+SP('dmg');if(S.bl==='might')mult*=1.2;else if(S.bl==='weak')mult*=.8;
-  const cr=Math.random()<crit();let d=R(atkMin(),atkMax())*mult*(1-redM((m.crush?0:m.sund&&m.sund>performance.now()?m.def/2:m.def)*4)); /* «Раскол брони» — броня вдвое слабее */if(cr)d*=1.75;d=Math.max(1,Math.round(d));
+  const cr=Math.random()<crit();let d=R(atkMin(),atkMax())*mult*(1-redM((m.crush?0:m.sund&&m.sund>performance.now()?m.def/2:m.def)*4)); /* «Раскол брони» — броня вдвое слабее */if(cr)d*=1.5;d=Math.max(1,Math.round(d));
   m.hp-=d;const ls=SP('ls'),hl=ls?Math.max(1,Math.round(d*ls)):0;if(hl)H_().hp=Math.min(maxHp(),H_().hp+hl);
   return{t:Lt`<span class="hit">${label}: −${d} врагу${cr?Lx(', критический удар'):''}${hl?Lt`, +${hl} тебе`:''}.</span>`,pop:['−'+d,cr?'c':''],d,cr};
 }
