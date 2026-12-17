@@ -1,0 +1,4 @@
+#!/bin/sh
+# Не даёт закоммитить index.html, собранный не из текущих src/ (случай 2026-12-17: в коммит ушёл крит ×1,75 вместо ×1,5).
+# Включение один раз в клоне: git config core.hooksPath .githooks
+node build.js --check || { echo "Коммит остановлен: запусти node build.js и добавь index.html"; exit 1; }
