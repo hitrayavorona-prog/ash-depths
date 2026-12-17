@@ -43,7 +43,10 @@ const wKind=()=>{const w=H_().weapon;return w?WK[w.v||0]:null};
 const blk=()=>gsum('blk')+(hasShield()?SP('blk')+mRank('shield')*4:0);
 const crit=()=>Math.min(.5,.05+stA('agi')*.01+(wKind()==='sword'?mRank('sword')*.04:0));
 const dodge=()=>Math.min(.3,.03+stA('agi')*.008);
-const need=l=>Math.round(18*l+4*l*l);
+// опыт на уровень; темп, шаг 2б (2026-12-17): после 20-го каждый уровень ещё на 6% дороже предыдущего — у бота 40-й уровень к ~55–65-й вылазке (было ~25–40)
+const XP_F=20,XP_G=1.06,need=l=>Math.round((18*l+4*l*l)*Math.pow(XP_G,Math.max(0,l-XP_F)));
+// уровни, на которых даётся талант (было: каждый 3-й — все 9 к 27-му, у бота к ~20-й вылазке)
+const PERK_LV=[3,6,9,12,15,20,26,33,40];
 const SKILLS=[
   {id:'power',name:Lx('Мощный удар'),lvl:2,cd:12,info:Lx('двойной урон')},
   {id:'guard',name:Lx('Оборона'),lvl:4,cd:20,info:Lx('−70% урона по тебе, слабый удар')},

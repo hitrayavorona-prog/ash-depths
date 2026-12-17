@@ -140,7 +140,7 @@ function win(){
   if(m.id==='mimic')drop+=Lx(' Из пасти мимика выпало: ')+dropG(S.floor>=3&&Math.random()<.15?2:1,F.n);
   if(chestDrop)S.obj[F.n]={k:'lchest',tier:lockTier(S.floor)};
   else if(!q.length){reveal(F.n%W,(F.n/W)|0)}
-  let up=false,perkUp=false;while(h.xp>=need(h.lvl)){h.xp-=need(h.lvl);h.lvl++;h.pts+=3;up=true;dLog('lvl',{L:h.lvl},{once:1});if(h.lvl%3===0){h.perkPts=(h.perkPts||0)+1;perkUp=true}}
+  let up=false,perkUp=false;while(h.xp>=need(h.lvl)){h.xp-=need(h.lvl);h.lvl++;h.pts+=3;up=true;dLog('lvl',{L:h.lvl},{once:1});if(PERK_LV.includes(h.lvl)&&(h.perks||[]).length+(h.perkPts||0)<PERKS.length){h.perkPts=(h.perkPts||0)+1;perkUp=true}}
   drop+=mup;
   if(up){h.hp=maxHp();upPending=true}
   entry(Lx('Победа'),Lt`<span class="end">Враг «${m.name}» повержен: +${m.xp} опыта, +${m.gold} золота в рюкзак.${drop}${up?Lt` Новый уровень ${h.lvl}!`:''}</span>`);

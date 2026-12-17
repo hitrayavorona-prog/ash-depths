@@ -1360,6 +1360,16 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     ok(r.t.join()==='20,390,2780,7370'&&r.mxv===2,'мастерство: накоплено к 5/10/20/30 — 20/390/2780/7370, у нового героя метка новой кривой',JSON.stringify(r.t)+' '+r.mxv);
     ok(r2.l.join()==='30,10,5'&&r2.mxv===2&&r2.ax>390&&r2.ax<390+90,'мастерство: старое сохранение — уровни 30/10/5 сохранены, остаток внутри уровня — по доле',JSON.stringify(r2));await done(p,'мастерство')}
 
+  // 30bg8. Опыт и таланты, шаг 2б темпа: после 20-го уровня опыт на уровень ×1,06 за каждый; таланты на 3/6/9/12/15/20/26/33/40; лишних талантов сверх списка не даётся
+  {const p=await fresh({mf:1});const r=await p.evaluate(()=>{const A=__ash,S=A.S(),h=S.hero,out={need:[10,20,21,30].map(A.need),lv:A.perkLv().join()};
+      startRaid();S.dun='crypt';A.enterFloor(1);['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);
+      const win=()=>{const n=S.obj.findIndex(x=>x&&x.k==='mon');if(n<0)return;A.fight(n);for(let k=0;k<30&&S.obj[n]&&S.obj[n].k==='mon';k++){S.obj[n].m.hp=1;round('a');document.getElementById('dlg').hidden=true}};
+      let x=0;for(let l=1;l<41;l++)x+=A.need(l);h.lvl=1;h.xp=x;h.perks=[];h.perkPts=0;win();out.lvl=h.lvl;out.pp=h.perkPts;
+      h.lvl=24;h.xp=0;h.perks=['night','burglar','looter','runner','berserk','tough','alch','brute'];h.perkPts=0;for(let l=24;l<40;l++)h.xp+=A.need(l);A.enterFloor(1);win();out.cap=[h.lvl,h.perkPts];return out});
+    ok(r.need.join()===[580,1960,Math.round(2142*1.06),Math.round(4140*Math.pow(1.06,10))].join()&&r.lv==='3,6,9,12,15,20,26,33,40','опыт: до 20-го как было, дальше ×1,06 за уровень; таланты на 3…40',JSON.stringify(r));
+    ok(r.lvl===41&&r.pp===9,'опыт: с 1-го до 41-го — ровно 9 талантов',JSON.stringify(r));
+    ok(r.cap[1]===1,'таланты: у старого героя с 8 талантами — не больше одного нового (всего 9)',JSON.stringify(r.cap));await done(p,'опыт')}
+
   // 30bh. Зал Стража: на рубеже Стража комната с лестницей — зал 7×7, круг пепла — сам зал (не коридоры); в зале нет других врагов и вещей; рубеж связный
   {const p=await fresh({mf:1});const r=await p.evaluate(()=>{const A=__ash,S=A.S(),out={n:0,hall:0,bad:[]};startRaid();
       for(let k=0;k<160;k++){S.dun=['crypt','cave','swamp','forge'][k%4];const f=[5,10,15,20][k%4];A.enterFloor(f);const [W,H]=A.WH();out.n++;
