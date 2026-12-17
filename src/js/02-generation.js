@@ -64,7 +64,7 @@ function gen(f,needOut){
   if(f%5!==0){const mx=d[ex.cy*W+ex.cx],far=rooms.filter(r=>r!==st&&d[r.cy*W+r.cx]>=mx*EXF);if(far.length)ex=pick(far)}
   const mids=rooms.filter(r=>r!==st&&r!==ex).sort((a,b)=>d[a.cy*W+a.cx]-d[b.cy*W+b.cx]);
   const ou=mids.length?mids[Math.floor(mids.length*(.35+Math.random()*.4))]:st;
-  const hasOut=needOut||f<=3||Math.random()<.55;
+  const hasOut=needOut||f<=3||f%5===0||Math.random()<.55; // на рубеже Стража выход наверх есть всегда: можно отступить и подготовиться к осаде аванпоста (решение владельца 2026-12-17)
   const oc=!hasOut?-1:ou===st?(st.cy*W+st.cx+1):(ou.cy*W+ou.cx);
   const obj=new Array(W*H).fill(null),free=[];let sealed=false;
   /* зал Стража (решение владельца 2026-12-15): комната с лестницей вниз — не меньше HALL×HALL клеток, круг пепла — сам зал (m.ar).

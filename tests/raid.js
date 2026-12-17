@@ -1353,6 +1353,11 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     ok(r.b6>r.b0*1.2&&Math.abs(r.m6-r.m0)<1e-9,'метка: зелья — только в долгом бою (Страж), не в коротком',JSON.stringify(r));
     ok(r.bm>r.b6&&r.bq0[0]===r.bq0[1]&&r.bq0[1]===r.bq0[2],'метка: мастерство поднимает метку; прежний счёт q0 (баланс) не меняется',JSON.stringify(r));await done(p,'честная метка')}
 
+  // 30bgb. Выход наверх на рубеже Стража есть всегда (решение владельца 2026-12-17): можно отступить и подготовиться к осаде аванпоста
+  {const p=await fresh({mf:1});const r=await p.evaluate(()=>{const A=__ash,S=A.S();startRaid();S.dun='crypt';let no=0,n=0;
+      for(let i=0;i<12;i++)for(const f of [5,10,15,20,25]){A.enterFloor(f);n++;if(!(S.ox>=0)||!S.obj.some(o=>o&&o.k==='mon'&&o.m.boss))no++}return{n,no}});
+    ok(r.no===0,'рубеж Стража: выход наверх есть всегда',JSON.stringify(r));await done(p,'выход у Стража')}
+
   // 30bg6. Глубина: враги крепнут накопительно +2% за рубеж после 20-го, +1% после 100-го; до 20-го — как было
   {const p=await fresh({mf:1});const r=await p.evaluate(()=>{const A=__ash,S=A.S();S.dun=null;const b=A.MON().find(m=>m.id==='skel');
       const old=f=>Math.round(b.hp*(1+.3*(f-1))),hp=f=>mkMon(b,f).max,dk=A.deepK;
