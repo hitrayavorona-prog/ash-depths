@@ -71,21 +71,72 @@ function perkOffer(){const h=H_();h.perks=h.perks||[];if(!h.offer||!h.offer.leng
 /* Новый уровень (пункт 8, решение владельца 2026-12-17): в вылазке бой не останавливается — короткая вспышка над героем;
    полный экран с цифрами — в лагере (после итогов вылазки или выхода из долины), один общий за все уровни. Талант выбирается только в лагере. */
 function lvFlash(L,perk){floatTxt(Lt`Уровень ${L}!`,'#ffd65a');FX.push({k:'lvl',t0:performance.now()});if(perk)setTimeout(()=>{if(inRaid())floatTxt(Lx('Талант ждёт в лагере'),'#ffe29a')},900)}
-const lvSnap=()=>({a:[atkMin(),atkMax()],hp:maxHp(),cr:Math.round(crit()*100),dg:Math.round(dodge()*100),bag:bagCap()});
+const lvSnap=()=>({a:[atkMin(),atkMax()],hp:maxHp(),cr:crit()*100,dg:dodge()*100,bag:bagCap()});
 function lvPending(){const o=S.home,h=H_();if(o.lvShown===undefined)o.lvShown=h.lvl;return h.lvl>o.lvShown}
+/* Экран нового уровня по ориентиру владельца (2026-12-17): «Уровень 7 → 9!» в рамке с лаврами, сцена лагеря со столбом света и знаменем Ордена,
+   «Герой стал сильнее» — только заметные прибавки (крит/уклонение от +1%), не больше 4 строк, рюкзак выделен; «Открыто» — только если есть что выбрать. */
+function lvRows(A,B){const r=[],ap=A.a[0]+A.a[1],bp=B.a[0]+B.a[1];
+  if(bp-ap>=2)r.push({p:2,ic:'sword',n:Lx('Удар'),a:A.a.join('–'),b:B.a.join('–'),d:'+'+Math.round((bp-ap)/2)});
+  if(B.hp-A.hp>=1)r.push({p:3,ic:'heart',n:Lx('Здоровье'),a:A.hp,b:B.hp,d:'+'+(B.hp-A.hp)});
+  if(B.cr-A.cr>=1)r.push({p:4,ic:'target',n:Lx('Крит'),a:Math.round(A.cr)+'%',b:Math.round(B.cr)+'%',d:'+'+Math.round(B.cr-A.cr)+'%'});
+  if(B.dg-A.dg>=1)r.push({p:5,ic:'wind',n:Lx('Уклонение'),a:Math.round(A.dg)+'%',b:Math.round(B.dg)+'%',d:'+'+Math.round(B.dg-A.dg)+'%'});
+  if(B.bag>A.bag)r.push({p:1,ic:'chest',n:Lx('Рюкзак'),a:A.bag,b:B.bag,d:'+'+(B.bag-A.bag),bag:1});
+  return r.sort((x,y)=>x.p-y.p).slice(0,4).sort((x,y)=>(x.bag?9:x.p)-(y.bag?9:y.p))}
 function lvScreen(next){const o=S.home,h=H_();if(!lvPending())return next&&next();const l0=o.lvShown,l1=h.lvl,d=l1-l0;o.lvShown=l1;save();
   const keep={lvl:h.lvl};STK.forEach(k=>keep[k]=h[k]);h.lvl=l0;STK.forEach(k=>h[k]-=d*ST_UP);const A=lvSnap();Object.assign(h,keep);const B=lvSnap();
-  const st=STATS.map(([k,n],i)=>`<span class="luc" style="animation-delay:${.35+i*.18}s">${I(k==='vit'?'heart':k)}${n} <b>+${d*ST_UP}</b></span>`).join('');
-  const rows=[[Lx('Удар'),A.a.join('–'),B.a.join('–')],[Lx('Здоровье'),A.hp,B.hp],[Lx('Крит'),A.cr+'%',B.cr+'%'],[Lx('Уклонение'),A.dg+'%',B.dg+'%'],...(B.bag>A.bag?[[Lx('Рюкзак'),A.bag,B.bag]]:[])]
-    .filter(r=>String(r[1])!==String(r[2])).map((r,i)=>`<div class="lur" style="animation-delay:${1.2+i*.3}s"><span>${r[0]}</span><s>${r[1]}</s><i>→</i><b>${r[2]}</b></div>`).join('');
-  dialog(Lx('Новый уровень!'),`<div class="luu"><canvas id="lvRay" width="72" height="30"></canvas><canvas id="shp" width="192" height="192"></canvas></div><div class="lun">${l0} <i>→</i> <b>${l1}</b></div><div class="lus">${st}</div><div class="lut">${rows}</div>`
-    +(h.perkPts?`<p class="lup">${Lx('Доступен новый талант!')}</p>`:''),[...(h.perkPts?[[Lx('Выбрать талант'),perkDialog]]:[]),[Lx('Дальше'),()=>{if(next)next()}]]);
-  drawDlg();lvRays($('#lvRay'))}
-// пиксельные лучи за героем: рисуются в низком разрешении и растягиваются без сглаживания
-function lvRays(cv){if(!cv)return;const c=cv.getContext('2d'),W0=cv.width,H0=cv.height,cx=W0/2,cy=H0-2;let t0=performance.now();
-  const fr=now=>{if(!cv.isConnected)return;const t=(now-t0)/1000;c.clearRect(0,0,W0,H0);for(let i=0;i<14;i++){const a=Math.PI*1.1+i/13*Math.PI*.8+Math.sin(t*.8+i)*.03,L=H0*1.6;
-      c.strokeStyle=i%2?'rgba(227,177,76,.45)':'rgba(255,214,90,.7)';c.lineWidth=i%2?1:2;c.beginPath();c.moveTo(cx,cy);c.lineTo(Math.round(cx+Math.cos(a)*L),Math.round(cy+Math.sin(a)*L));c.stroke()}
-    c.fillStyle='rgba(255,226,154,.9)';c.fillRect(cx-3,cy-2,6,4);requestAnimationFrame(fr)};requestAnimationFrame(fr)}
+  const rows=lvRows(A,B).map((r,i)=>`<div class="lur${r.bag?' bag':''}" style="animation-delay:${.5+i*.35}s">${I(r.ic)}<span>${r.n}</span><s>${r.a}</s><i>→</i><b>${r.b}</b><em>${r.d}</em></div>`).join('');
+  const t0=.5+4*.35,open=h.perkPts?`<h3 class="luh" style="animation-delay:${t0}s"><i></i>${Lx('Открыто')}<i></i></h3>
+    <div class="luo" style="animation-delay:${t0+.2}s"><canvas class="lu3" width="26" height="18"></canvas><span><b>${Lx('Новый талант')}</b><small>${h.perkPts>1?Lt`Выбери 1 из 3 · выборов: ${h.perkPts}`:Lx('Выбери 1 из 3')}</small></span><button class="main" data-lupk="1">${Lx('Выбрать')}</button></div>`:'';
+  const title=Lt`Уровень ${l0} → ${l1}!`;
+  dialog(title,`<div class="luu"><canvas id="lvSc"></canvas><div class="lut1"><canvas class="lul" width="16" height="28"></canvas><span>${title}</span><canvas class="lul r" width="16" height="28"></canvas></div></div>
+    <div class="lub"><h3 class="luh"><i></i>${Lx('Герой стал сильнее')}<i></i></h3><div class="lut">${rows}</div>${open}</div>`,
+    h.perkPts?[[Lx('Позже'),()=>{if(next)next()}]]:[[Lx('Дальше'),()=>{if(next)next()}]]);
+  $('#dT').hidden=true;$('#dlg .card').classList.add('lvc');if(h.perkPts){$('#dK button').classList.remove('main');$('#dK button').blur()}
+  $('#dB').onclick=e=>{if(e.target.closest('[data-lupk]')){$('#dlg').hidden=true;perkDialog()}};
+  $('#dB').querySelectorAll('.lul').forEach(lvLaurel);const c3=$('#dB .lu3');if(c3)lvCards(c3);lvScene($('#lvSc'))}
+// лавровая ветвь — пиксели золотом: изогнутый стебель и листья-«капли» по обе стороны (правая — зеркально стилем)
+function lvLaurel(cv){const g=cv.getContext('2d'),W0=cv.width,H0=cv.height,seen=new Set(),P=(x,y,c)=>{x=Math.round(x);y=Math.round(y);if(x<0||y<0||x>=W0||y>=H0)return;const k=x+','+y;if(seen.has(k)&&c!=='#ffe8a8')return;seen.add(k);g.fillStyle=c;g.fillRect(x,y,1,1)};
+  const st=t=>[W0*.72-W0*.42*Math.sin(Math.PI*t*.85),H0-2-(H0-4)*t];
+  const leaf=(t,side,len)=>{const[x0,y0]=st(t),[x1,y1]=st(t+.02),tx=x1-x0,ty=y1-y0,tl=Math.hypot(tx,ty);let nx=-ty/tl*side,ny=tx/tl*side;
+    const dx=(nx+tx/tl*.9),dy=(ny+ty/tl*.9),dl=Math.hypot(dx,dy),ux=dx/dl,uy=dy/dl;
+    for(let u=0;u<=len;u+=.4){const w=Math.sin(Math.PI*u/len)*1.25;for(let v=-w;v<=w;v+=.4)P(x0+ux*u-uy*v,y0+uy*u+ux*v,v<-w*.3?'#ffe8a8':'#e3b14c')}};
+  for(let t=0;t<=1;t+=.01){const[x,y]=st(t);P(x,y,'#8a6020')}
+  [.1,.28,.46,.64,.82].forEach(t=>leaf(t,1,6));[.19,.37,.55,.73].forEach(t=>leaf(t,-1,4.5));leaf(.97,1,4)}
+// иконка «три карты»: фиолетовое свечение, золотая кайма, четырёхлучевая звезда
+function lvCards(cv){const g=cv.getContext('2d'),F=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};
+  F(1,4,24,12,'rgba(150,80,220,.22)');[[2,4],[16,4]].forEach(([x,y])=>{F(x,y,8,12,'#c9a24a');F(x+1,y+1,6,10,'#2a1840');F(x+2,y+2,4,8,'#3c2258')});
+  F(8,1,10,16,'#ffd65a');F(9,2,8,14,'#2c1a46');F(10,3,6,12,'#3e2462');
+  F(12,4,2,10,'#ffe29a');F(9,8,8,2,'#ffe29a');F(11,7,4,4,'#ffe29a');F(12,8,2,2,'#fff6d0')}
+/* сцена: ночной лагерь, палатки, костёр слева, столб света за героем, знамя Ордена справа (синее, золотой лавр и меч) */
+function lvScene(cv){if(!cv)return;const dp=Math.max(1,devicePixelRatio||1),cw=cv.clientWidth||300,ch=cv.clientHeight||150;cv.width=Math.round(cw*dp);cv.height=Math.round(ch*dp);
+  const LW=120,LH=Math.round(120*ch/cw),k=cv.width/LW,off=document.createElement('canvas');off.width=LW;off.height=LH;const g=off.getContext('2d'),o=cv.getContext('2d');
+  const F=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))},P=(x,y,c)=>F(x,y,1,1,c),gy=Math.round(LH*.8),cx=LW/2;let st=performance.now();
+  const fr=now=>{if(!cv.isConnected)return;const t=(now-st)/1000,fl=1+.06*Math.sin(t*7.3)+.04*Math.sin(t*12.1);
+    ['#07070f','#0a0a16','#0d0d1c','#111022','#151226'].forEach((c,i,a)=>F(0,Math.floor(gy*i/a.length),LW,Math.ceil(gy/a.length)+1,c));
+    for(let i=0;i<26;i++){const x=Math.floor(tHash(i+31)*LW),y=Math.floor(tHash(i+331)*gy*.6);if(Math.sin(t*(.7+tHash(i+7))+i*3)>-.3)P(x,y,i%4?'#2e2c48':'#7a76a0')}
+    for(let x=0;x<LW;x++){const hh=LH*.14+LH*.06*(Math.sin(x*.09+1)*.6+Math.sin(x*.23)*.4),y0=Math.round(gy-hh);F(x,y0,1,gy-y0,'#100e18')} // ели и гряда
+    for(let i=0;i<9;i++){const x=Math.round(tHash(i+90)*LW),hh=8+Math.round(tHash(i+91)*7);for(let j=0;j<hh;j++){const w=Math.round(j/hh*4);F(x-w,gy-hh+j,w*2+1,1,'#0b0a12')}}
+    F(0,gy,LW,LH-gy,'#17110d');
+    const tent=(x,w,hh,c0,c1)=>{for(let i=0;i<hh;i++){const hw=Math.round(w/2*i/hh);F(x-hw,gy-hh+i,hw,1,c1);F(x,gy-hh+i,hw,1,c0)}F(x-1,gy-Math.round(hh*.5),2,Math.round(hh*.5),'#1e140c')};
+    tent(16,26,15,'#7a6448','#5c4a34');tent(106,24,14,'#7a6448','#5c4a34');
+    // столб света: вертикальные полосы, кромки пульсируют
+    g.globalCompositeOperation='lighter';for(let x=-9;x<=9;x++){const a=(1-Math.abs(x)/10)**1.3*(.5+.1*Math.sin(t*3+x));g.fillStyle=`rgba(255,200,90,${a.toFixed(3)})`;g.fillRect(Math.round(cx+x),0,1,gy+2)}
+    for(let i=0;i<12;i++){const a=Math.PI*1.08+i/11*Math.PI*.84,L=LH;g.strokeStyle=`rgba(255,214,90,${(.12+.06*Math.sin(t*2+i)).toFixed(3)})`;g.lineWidth=1;g.beginPath();g.moveTo(cx,gy);g.lineTo(cx+Math.cos(a)*L*1.4,gy+Math.sin(a)*L);g.stroke()}
+    [[26,.06],[16,.09]].forEach(([r,a])=>{g.fillStyle=`rgba(255,130,40,${a})`;const rr=r*fl;for(let y=-rr*.35;y<=rr*.35;y++){const w=rr*Math.sqrt(Math.max(0,1-(y/(rr*.35))**2));g.fillRect(Math.round(30-w),Math.round(gy+3+y),Math.round(w*2),1)}});
+    [[22,.10],[13,.16],[7,.22]].forEach(([r,al])=>{g.fillStyle=`rgba(255,200,90,${al})`;for(let y=-r*.3;y<=r*.3;y++){const w=r*Math.sqrt(Math.max(0,1-(y/(r*.3))**2));g.fillRect(Math.round(cx-w),Math.round(gy+y),Math.round(w*2),1)}});
+    g.globalCompositeOperation='source-over';
+    F(cx-12,gy,24,2,'#3a2c1c');F(cx-10,gy-1,20,1,'#4e3c26'); // помост под героем
+    // костёр
+    F(26,gy+2,9,2,'#4a2a16');const ff=Math.floor(t*9)%3;[7,6,6,5,4,3,2,1].forEach((w,i)=>{const sx=ff===1&&i>1?1:ff===2&&i>1?-1:0;F(Math.round(30.5-w/2)+sx,gy+1-i,w,1,i<2?'#e2483f':i<4?'#ff9a3a':i<6?'#ffd36a':'#fff6d0')});
+    // знамя Ордена: синее полотнище, золотая кайма, лавр и меч, хвост ласточкой; колышется
+    {const px=94,top=Math.round(gy-LH*.5),bw=13,bh=Math.round(LH*.36);F(px,top-2,1,gy-top+2,'#6a5232');F(px-1,top-3,3,1,'#c9a25a');F(px-2,top,bw+4,1,'#8a6a3a');P(px-2,top-1,'#e3b14c');P(px+bw+1,top-1,'#e3b14c');
+      for(let i=0;i<bw;i++){const wv=Math.round(Math.sin(t*2.2-i*.5)*.7),x=px+1+i,y0=top+1+wv,tail=Math.abs(i-(bw-1)/2)<1.5?3:0;F(x,y0,1,bh-tail,'#1e2f6e');P(x,y0,'#e3b14c');P(x,y0+bh-tail-1,'#e3b14c');if(i===0||i===bw-1)F(x,y0,1,bh-tail,'#e3b14c')}
+      const mx=px+1+Math.floor(bw/2),my=top+4;F(mx,my,1,9,'#e3b14c');F(mx-1,my+7,3,1,'#e3b14c');[[-3,4],[-3,6],[-2,8],[-1,10],[3,4],[3,6],[2,8],[1,10]].forEach(([dx,dy])=>P(mx+dx,my+dy,'#c9a24a'))}
+    // искры вокруг столба
+    for(let i=0;i<10;i++){const ph=(t*.35+tHash(i+400))%1,x=cx+(tHash(i+500)-.5)*34,y=gy-ph*gy*.9;if(ph<.9)P(x,y,ph<.5?'#ffe29a':'#e3b14c')}
+    o.imageSmoothingEnabled=false;o.clearRect(0,0,cv.width,cv.height);o.drawImage(off,0,0,LW*k,LH*k);
+    const hs=Math.round(Math.min(LH*.62*k,(gy*k-52*dp)/.95)),bob=Math.round(Math.sin(t*2.1)*k*.4);o.drawImage(sprite('hero',0,hs/dp*1),Math.round(cx*k-hs/2),Math.round(gy*k-hs*.95)+bob,hs,hs);
+    if(!RM)requestAnimationFrame(fr)};requestAnimationFrame(fr)}
 function perkDialog(){
   const h=H_();if(!h.perkPts)return;const off=perkOffer();if(!off.length)return;
   dialog(Lx('Выбери талант'),Lt`<p>Талант остаётся с героем навсегда, даже после гибели. Выбор один из трёх${h.perkPts>1?Lt` (доступно выборов: ${h.perkPts})`:''}.</p>${off.map(id=>{const p=PERKS.find(x=>x[0]===id);return `<button class="perkc" data-pk="${id}"><canvas width="104" height="104" data-pi="${id}"></canvas><span><b>${p[1]}</b><small>${p[2]}</small></span></button>`}).join('')}<p class="hint" style="text-align:center;margin:4px 0 0">Нажми на талант, чтобы выбрать его.</p>`,[[Lx('Позже')]]);

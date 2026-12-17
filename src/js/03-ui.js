@@ -64,7 +64,7 @@ function hud(){mfBtn();bagHud();
 }
 function save(){S.ts=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function dialog(title,body,btns){
-  $('#dlg').classList.remove('low');$('#dT').textContent=title;$('#dT').style.textAlign='center';$('#dB').innerHTML=body;$('#dB').onclick=null;
+  $('#dlg').classList.remove('low');$('#dT').hidden=false;$('#dlg .card').classList.remove('lvc');$('#dT').textContent=title;$('#dT').style.textAlign='center';$('#dB').innerHTML=body;$('#dB').onclick=null;
   $('#dK').innerHTML=btns.map((b,i)=>`<button data-i="${i}" class="${i===0?'main':''}"${b[2]?' disabled':''}>${b[0]}</button>`).join('');
   $('#dK').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('#dlg').hidden=true;btns[+b.dataset.i][1]&&btns[+b.dataset.i][1]()};
   // крестик сверху справа — то же, что «Закрыть»/«Назад» внизу (длинные окна не надо листать)

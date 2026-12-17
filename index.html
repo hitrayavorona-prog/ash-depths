@@ -528,21 +528,32 @@ table.cmp td.ca{color:var(--dim)}table.cmp td.cb{font-weight:800;color:#f3e6c8}t
 
 /* характеристики растут сами (пункт 8): вместо «+» — подпись */
 .st small.stu{font-size:11px;color:var(--dim);text-align:center;white-space:nowrap}
-/* экран нового уровня (в лагере): пиксельные лучи, герой, «9 → 11», прибавки по одной, «было → стало» */
-.luu{position:relative;height:120px;margin:-4px 0 2px}
-.luu #lvRay{position:absolute;left:0;top:0;width:100%;height:120px;image-rendering:pixelated}
-.luu #shp{position:absolute;left:50%;top:22px;width:96px;height:96px;margin-left:-48px;image-rendering:pixelated}
-.lun{text-align:center;font:700 30px Cinzel,'Noto Serif Thai',Georgia,serif;color:var(--dim);margin:2px 0 10px}
-.lun b{color:var(--gold);font-size:40px;text-shadow:0 0 12px rgba(255,214,90,.45)}.lun i{font-style:normal;font-size:22px;margin:0 6px}
-.lus{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-bottom:12px}
-.luc{display:inline-flex;align-items:center;gap:4px;padding:4px 8px;border:1px solid var(--line);background:var(--panel2);font-size:13px;opacity:0;animation:luIn .4s steps(4) forwards}
-.luc b{color:#9fe0a0}.luc .i{width:16px;height:16px;color:#c9a24a}
-.lut{display:grid;gap:6px}
-.lur{display:grid;grid-template-columns:1fr auto auto auto;gap:8px;align-items:center;padding:6px 10px;border:1px solid var(--line);background:rgba(240,190,90,.06);opacity:0;animation:luIn .4s steps(4) forwards}
-.lur span{color:var(--dim)}.lur s{color:var(--dim);opacity:.7}.lur i{font-style:normal;color:var(--gold)}.lur b{color:var(--ink);font-size:17px}
-#dB .lup,.lup{text-align:center;color:var(--gold);font-weight:700;margin:12px 0 0;opacity:0;animation:luIn .4s steps(4) 2.6s forwards}
+/* экран нового уровня (ориентир владельца): сцена лагеря со столбом света и знаменем Ордена, заголовок в золотой рамке с лаврами,
+   панель «Герой стал сильнее» (было → стало, прибавка зелёной плашкой), «Открыто» с кнопками «Выбрать» */
+#dlg .card.lvc{padding-top:0;border-color:#c9a24a;box-shadow:0 0 0 1px #4a3416,0 0 40px rgba(240,180,70,.25)}
+.luu{position:relative;margin:-14px -14px 8px}
+.luu #lvSc{display:block;width:100%;height:clamp(150px,44vw,200px);image-rendering:pixelated}
+.lut1{position:absolute;left:50%;top:8px;transform:translateX(-50%);display:flex;align-items:center;gap:4px;white-space:nowrap;animation:luPop .45s steps(5) both}
+.lut1 span{padding:4px 14px;border:2px solid #e3b14c;outline:2px solid #4a3416;background:linear-gradient(#2a1d10,#140d07);color:#ffd65a;font:700 clamp(20px,6.2vw,27px) Cinzel,'Noto Serif Thai',Georgia,serif;text-shadow:0 2px 0 #4a2a08,0 0 12px rgba(255,214,90,.45)}
+.lul{width:24px;height:42px;image-rendering:pixelated}.lul.r{transform:scaleX(-1)}
+.lub{border:2px solid #8a6a2a;outline:1px solid #3a2810;background:linear-gradient(#1c1510,#120d0a);padding:8px 10px 10px;margin:0 -4px}
+.luh{display:flex;align-items:center;gap:8px;margin:2px 0 8px;font:700 17px Cinzel,'Noto Serif Thai',Georgia,serif;color:#ffd65a;justify-content:center;white-space:nowrap}
+.luh i{flex:1;height:2px;background:linear-gradient(90deg,transparent,#c9a24a)}.luh i:last-child{transform:scaleX(-1)}
+h3.luh[style]{opacity:0;animation:luIn .4s steps(4) forwards;margin-top:12px}
+.lut{display:grid;gap:5px}
+.lur{display:grid;grid-template-columns:20px 1fr auto auto auto 48px;gap:7px;align-items:center;padding:6px 8px;border:1px solid #3a3024;background:#16110d;opacity:0;animation:luIn .35s steps(4) forwards;font-size:15px}
+.lur .i{width:18px;height:18px;color:#d8c8a8}.lur span{color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lur s{color:var(--dim);text-decoration:none}.lur i{font-style:normal;color:var(--dim)}.lur b{color:#9fe070;font-size:16px}
+.lur em{font-style:normal;font-weight:700;text-align:center;color:#d8ffc0;background:#2f5a1c;border:1px solid #6fae3a;padding:1px 0;font-size:14px}
+.lur.bag{border-color:#c9a24a;background:linear-gradient(90deg,rgba(227,177,76,.16),#16110d)}.lur.bag .i,.lur.bag span{color:#ffd65a}
+.luo{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:8px;border:1px solid #6a5226;background:#18120d;opacity:0;animation:luIn .4s steps(4) forwards}
+.lu3{width:52px;height:36px;image-rendering:pixelated}.luo b{display:block;color:var(--ink);font-size:16px}.luo small{color:var(--dim);font-size:13px}
+.luo button{min-height:40px;padding:6px 14px;font-size:16px}
 @keyframes luIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){.luc,.lur,.lup{animation:none;opacity:1}}
+@keyframes luPop{from{opacity:0;transform:translateX(-50%) scale(.6)}to{opacity:1;transform:translateX(-50%) scale(1)}}
+@media (max-width:360px){.lur{grid-template-columns:18px 1fr auto auto auto 42px;gap:5px;font-size:14px}.luo{gap:7px;padding:6px}.lu3{width:40px;height:28px}.luo b{font-size:15px;white-space:nowrap}.luo button{padding:6px 10px;font-size:15px}.lut1 span{padding:3px 10px}}
+@media (max-height:640px){.luu #lvSc{height:122px}.lur{padding:4px 8px}.luh{margin:0 0 6px;font-size:16px}h3.luh[style]{margin-top:8px}.lub{padding:6px 8px 8px}}
+@media (prefers-reduced-motion:reduce){.lur,.luo,h3.luh[style],.lut1{animation:none;opacity:1}}
 /* отложенный выбор таланта — значок «!» на кнопке героя */
 .pend{display:inline-block;margin-left:5px;padding:0 5px;background:var(--gold);color:#1a1208;font:700 12px/16px monospace;font-style:normal;animation:pendB 1.2s steps(2) infinite}
 @keyframes pendB{50%{opacity:.45}}
@@ -791,6 +802,7 @@ Object.assign(TH_DICT,{
 });
 /* пункт 8, шаг 4: характеристики растут сами, экран нового уровня */
 Object.assign(TH_DICT,{"<p class=\"hint\">Характеристики растут сами с уровнем. Лук и кинжал берут от Ловкости вдвое больше урона.</p>\n    {0}\n    {1}\n    <dl class=\"sheet\" style=\"margin-top:12px\"><dt>Уровень</dt><dd>{2} (опыт {3} / {4})</dd><dt>Урон</dt><dd>{5}–{6}</dd><dt>Крит / уклонение</dt><dd>{7}% / {8}%</dd><dt>Здоровье</dt><dd>{9}</dd></dl>\n    <h2>Таланты</h2>{10}{11}\n    {12}": "<p class=\"hint\">ค่าสถานะเพิ่มขึ้นเองตามเลเวล ธนูและมีดสั้นได้ความเสียหายจากความว่องไวเป็นสองเท่า</p>\n    {0}\n    {1}\n    <dl class=\"sheet\" style=\"margin-top:12px\"><dt>เลเวล</dt><dd>{2} (ค่าประสบการณ์ {3} / {4})</dd><dt>ความเสียหาย</dt><dd>{5}–{6}</dd><dt>คริติคอล / หลบ</dt><dd>{7}% / {8}%</dd><dt>พลังชีวิต</dt><dd>{9}</dd></dl>\n    <h2>พรสวรรค์</h2>{10}{11}\n    {12}", "<p style=\"color:var(--gold)\">Новый уровень {0}! Подробности — в лагере.</p>": "<p style=\"color:var(--gold)\">เลเวลใหม่ {0}! ดูรายละเอียดที่ค่าย</p>", "<div class=\"st\"><span>{0}<b style=\"font-size:16px;color:var(--ink)\">{1}</b> · {2}</span><b>{3}</b><small class=\"stu\">+1/ур.</small></div>": "<div class=\"st\"><span>{0}<b style=\"font-size:16px;color:var(--ink)\">{1}</b> · {2}</span><b>{3}</b><small class=\"stu\">+1/เลเวล</small></div>", "<div class=\"st\"><span>{0}<b style=\"font-size:16px;color:var(--ink)\">{1}</b> · {2}</span><b>{3}{4}</b><small class=\"stu\">+1/ур.</small></div>": "<div class=\"st\"><span>{0}<b style=\"font-size:16px;color:var(--ink)\">{1}</b> · {2}</span><b>{3}{4}</b><small class=\"stu\">+1/เลเวล</small></div>", "урон посоха": "ความเสียหายไม้เท้า", "<div class=\"ptsbox off\"><b>+1</b><span>Характеристики растут сами: каждый уровень +1 к каждой.</span></div>": "<div class=\"ptsbox off\"><b>+1</b><span>ค่าสถานะเพิ่มขึ้นเอง: ทุกเลเวล +1 ทุกค่า</span></div>", "Уровень {0}!": "เลเวล {0}!", "Талант ждёт в лагере": "พรสวรรค์รออยู่ที่ค่าย", "Уклонение": "หลบหลีก", "Доступен новый талант!": "มีพรสวรรค์ใหม่ให้เลือก!", "Уровень поставлен, характеристики — по уровню. Таланты сброшены — выбери заново.": "ตั้งเลเวลแล้ว ค่าสถานะตามเลเวล พรสวรรค์ถูกรีเซ็ต เลือกใหม่ได้เลย"});
+Object.assign(TH_DICT,{"Новый талант": "พรสวรรค์ใหม่", "Выбери 1 из 3": "เลือก 1 จาก 3", "Выбери 1 из 3 · выборов: {0}": "เลือก 1 จาก 3 · เหลือ {0} ครั้ง", "Выбрать": "เลือก", "Герой стал сильнее": "ฮีโร่แข็งแกร่งขึ้น", "Открыто": "ปลดล็อกแล้ว", "Уровень {0} → {1}!": "เลเวล {0} → {1}!"});
 </script>
 <script>
 {
@@ -1462,7 +1474,7 @@ function hud(){mfBtn();bagHud();
 }
 function save(){S.ts=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function dialog(title,body,btns){
-  $('#dlg').classList.remove('low');$('#dT').textContent=title;$('#dT').style.textAlign='center';$('#dB').innerHTML=body;$('#dB').onclick=null;
+  $('#dlg').classList.remove('low');$('#dT').hidden=false;$('#dlg .card').classList.remove('lvc');$('#dT').textContent=title;$('#dT').style.textAlign='center';$('#dB').innerHTML=body;$('#dB').onclick=null;
   $('#dK').innerHTML=btns.map((b,i)=>`<button data-i="${i}" class="${i===0?'main':''}"${b[2]?' disabled':''}>${b[0]}</button>`).join('');
   $('#dK').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('#dlg').hidden=true;btns[+b.dataset.i][1]&&btns[+b.dataset.i][1]()};
   // крестик сверху справа — то же, что «Закрыть»/«Назад» внизу (длинные окна не надо листать)
@@ -2554,9 +2566,9 @@ function drawCampPx(c,ts){const cw=c.clientWidth,ch=c.clientHeight;if(!cw||!ch)r
   // палатки: слева светлая, справа красная
   const tent=(x,w,hgt,c0,c1,c2)=>{for(let i=0;i<hgt;i++){const hw=Math.round(w/2*i/hgt);F(x-hw,gy-hgt+i,hw,1,c1);F(x,gy-hgt+i,hw,1,c0)}F(x-1,gy-Math.round(hgt*.55),2,Math.round(hgt*.55),c2);P(x,gy-hgt-1,c2)};
   tent(Math.round(LW*.17),30,Math.round(LH*.2),'#8a7354','#6e5a42','#2a2018');tent(Math.round(LW*.66),24,Math.round(LH*.16),'#7a2a22','#5e1e19','#241010');
-  // знамя Ордена: древко и полотнище с золотой каймой, колышется
+  // знамя Ордена (цвета Ордена: синий и золото): древко и полотнище с золотой каймой, колышется
   {const px=Math.round(LW*.56),top=gy-Math.round(LH*.36);F(px,top,1,gy-top,'#5a4632');P(px,top-1,'#c9a25a');
-    for(let i=0;i<9;i++){const wv=Math.round(Math.sin(t*2.4-i*.6)*.8);F(px+1+i,top+1+wv,1,6,i===8?'#5e1414':'#8a1c18');P(px+1+i,top+1+wv,'#c9a25a')}}
+    for(let i=0;i<9;i++){const wv=Math.round(Math.sin(t*2.4-i*.6)*.8);F(px+1+i,top+1+wv,1,6,i===8?'#16224f':'#1e2f6e');P(px+1+i,top+1+wv,'#c9a25a')}}
   // костёр: свет кольцами, поленья, языки пламени
   const fx=Math.round(LW*.4),fy=Math.round(gy+(LH-gy)*.42);
   g.globalCompositeOperation='lighter';[[34,.05],[22,.07],[13,.09]].forEach(([r,a])=>{const rr=r*fl,ry=Math.round(rr*.5);g.fillStyle=`rgba(255,130,40,${a})`;for(let y=-ry;y<=ry;y++){const w=rr*Math.sqrt(Math.max(0,1-(y/(rr*.5))**2));g.fillRect(Math.round(fx-w),fy+y,Math.round(w*2),1)}});g.globalCompositeOperation='source-over';
@@ -2775,21 +2787,72 @@ function perkOffer(){const h=H_();h.perks=h.perks||[];if(!h.offer||!h.offer.leng
 /* Новый уровень (пункт 8, решение владельца 2026-12-17): в вылазке бой не останавливается — короткая вспышка над героем;
    полный экран с цифрами — в лагере (после итогов вылазки или выхода из долины), один общий за все уровни. Талант выбирается только в лагере. */
 function lvFlash(L,perk){floatTxt(Lt`Уровень ${L}!`,'#ffd65a');FX.push({k:'lvl',t0:performance.now()});if(perk)setTimeout(()=>{if(inRaid())floatTxt(Lx('Талант ждёт в лагере'),'#ffe29a')},900)}
-const lvSnap=()=>({a:[atkMin(),atkMax()],hp:maxHp(),cr:Math.round(crit()*100),dg:Math.round(dodge()*100),bag:bagCap()});
+const lvSnap=()=>({a:[atkMin(),atkMax()],hp:maxHp(),cr:crit()*100,dg:dodge()*100,bag:bagCap()});
 function lvPending(){const o=S.home,h=H_();if(o.lvShown===undefined)o.lvShown=h.lvl;return h.lvl>o.lvShown}
+/* Экран нового уровня по ориентиру владельца (2026-12-17): «Уровень 7 → 9!» в рамке с лаврами, сцена лагеря со столбом света и знаменем Ордена,
+   «Герой стал сильнее» — только заметные прибавки (крит/уклонение от +1%), не больше 4 строк, рюкзак выделен; «Открыто» — только если есть что выбрать. */
+function lvRows(A,B){const r=[],ap=A.a[0]+A.a[1],bp=B.a[0]+B.a[1];
+  if(bp-ap>=2)r.push({p:2,ic:'sword',n:Lx('Удар'),a:A.a.join('–'),b:B.a.join('–'),d:'+'+Math.round((bp-ap)/2)});
+  if(B.hp-A.hp>=1)r.push({p:3,ic:'heart',n:Lx('Здоровье'),a:A.hp,b:B.hp,d:'+'+(B.hp-A.hp)});
+  if(B.cr-A.cr>=1)r.push({p:4,ic:'target',n:Lx('Крит'),a:Math.round(A.cr)+'%',b:Math.round(B.cr)+'%',d:'+'+Math.round(B.cr-A.cr)+'%'});
+  if(B.dg-A.dg>=1)r.push({p:5,ic:'wind',n:Lx('Уклонение'),a:Math.round(A.dg)+'%',b:Math.round(B.dg)+'%',d:'+'+Math.round(B.dg-A.dg)+'%'});
+  if(B.bag>A.bag)r.push({p:1,ic:'chest',n:Lx('Рюкзак'),a:A.bag,b:B.bag,d:'+'+(B.bag-A.bag),bag:1});
+  return r.sort((x,y)=>x.p-y.p).slice(0,4).sort((x,y)=>(x.bag?9:x.p)-(y.bag?9:y.p))}
 function lvScreen(next){const o=S.home,h=H_();if(!lvPending())return next&&next();const l0=o.lvShown,l1=h.lvl,d=l1-l0;o.lvShown=l1;save();
   const keep={lvl:h.lvl};STK.forEach(k=>keep[k]=h[k]);h.lvl=l0;STK.forEach(k=>h[k]-=d*ST_UP);const A=lvSnap();Object.assign(h,keep);const B=lvSnap();
-  const st=STATS.map(([k,n],i)=>`<span class="luc" style="animation-delay:${.35+i*.18}s">${I(k==='vit'?'heart':k)}${n} <b>+${d*ST_UP}</b></span>`).join('');
-  const rows=[[Lx('Удар'),A.a.join('–'),B.a.join('–')],[Lx('Здоровье'),A.hp,B.hp],[Lx('Крит'),A.cr+'%',B.cr+'%'],[Lx('Уклонение'),A.dg+'%',B.dg+'%'],...(B.bag>A.bag?[[Lx('Рюкзак'),A.bag,B.bag]]:[])]
-    .filter(r=>String(r[1])!==String(r[2])).map((r,i)=>`<div class="lur" style="animation-delay:${1.2+i*.3}s"><span>${r[0]}</span><s>${r[1]}</s><i>→</i><b>${r[2]}</b></div>`).join('');
-  dialog(Lx('Новый уровень!'),`<div class="luu"><canvas id="lvRay" width="72" height="30"></canvas><canvas id="shp" width="192" height="192"></canvas></div><div class="lun">${l0} <i>→</i> <b>${l1}</b></div><div class="lus">${st}</div><div class="lut">${rows}</div>`
-    +(h.perkPts?`<p class="lup">${Lx('Доступен новый талант!')}</p>`:''),[...(h.perkPts?[[Lx('Выбрать талант'),perkDialog]]:[]),[Lx('Дальше'),()=>{if(next)next()}]]);
-  drawDlg();lvRays($('#lvRay'))}
-// пиксельные лучи за героем: рисуются в низком разрешении и растягиваются без сглаживания
-function lvRays(cv){if(!cv)return;const c=cv.getContext('2d'),W0=cv.width,H0=cv.height,cx=W0/2,cy=H0-2;let t0=performance.now();
-  const fr=now=>{if(!cv.isConnected)return;const t=(now-t0)/1000;c.clearRect(0,0,W0,H0);for(let i=0;i<14;i++){const a=Math.PI*1.1+i/13*Math.PI*.8+Math.sin(t*.8+i)*.03,L=H0*1.6;
-      c.strokeStyle=i%2?'rgba(227,177,76,.45)':'rgba(255,214,90,.7)';c.lineWidth=i%2?1:2;c.beginPath();c.moveTo(cx,cy);c.lineTo(Math.round(cx+Math.cos(a)*L),Math.round(cy+Math.sin(a)*L));c.stroke()}
-    c.fillStyle='rgba(255,226,154,.9)';c.fillRect(cx-3,cy-2,6,4);requestAnimationFrame(fr)};requestAnimationFrame(fr)}
+  const rows=lvRows(A,B).map((r,i)=>`<div class="lur${r.bag?' bag':''}" style="animation-delay:${.5+i*.35}s">${I(r.ic)}<span>${r.n}</span><s>${r.a}</s><i>→</i><b>${r.b}</b><em>${r.d}</em></div>`).join('');
+  const t0=.5+4*.35,open=h.perkPts?`<h3 class="luh" style="animation-delay:${t0}s"><i></i>${Lx('Открыто')}<i></i></h3>
+    <div class="luo" style="animation-delay:${t0+.2}s"><canvas class="lu3" width="26" height="18"></canvas><span><b>${Lx('Новый талант')}</b><small>${h.perkPts>1?Lt`Выбери 1 из 3 · выборов: ${h.perkPts}`:Lx('Выбери 1 из 3')}</small></span><button class="main" data-lupk="1">${Lx('Выбрать')}</button></div>`:'';
+  const title=Lt`Уровень ${l0} → ${l1}!`;
+  dialog(title,`<div class="luu"><canvas id="lvSc"></canvas><div class="lut1"><canvas class="lul" width="16" height="28"></canvas><span>${title}</span><canvas class="lul r" width="16" height="28"></canvas></div></div>
+    <div class="lub"><h3 class="luh"><i></i>${Lx('Герой стал сильнее')}<i></i></h3><div class="lut">${rows}</div>${open}</div>`,
+    h.perkPts?[[Lx('Позже'),()=>{if(next)next()}]]:[[Lx('Дальше'),()=>{if(next)next()}]]);
+  $('#dT').hidden=true;$('#dlg .card').classList.add('lvc');if(h.perkPts){$('#dK button').classList.remove('main');$('#dK button').blur()}
+  $('#dB').onclick=e=>{if(e.target.closest('[data-lupk]')){$('#dlg').hidden=true;perkDialog()}};
+  $('#dB').querySelectorAll('.lul').forEach(lvLaurel);const c3=$('#dB .lu3');if(c3)lvCards(c3);lvScene($('#lvSc'))}
+// лавровая ветвь — пиксели золотом: изогнутый стебель и листья-«капли» по обе стороны (правая — зеркально стилем)
+function lvLaurel(cv){const g=cv.getContext('2d'),W0=cv.width,H0=cv.height,seen=new Set(),P=(x,y,c)=>{x=Math.round(x);y=Math.round(y);if(x<0||y<0||x>=W0||y>=H0)return;const k=x+','+y;if(seen.has(k)&&c!=='#ffe8a8')return;seen.add(k);g.fillStyle=c;g.fillRect(x,y,1,1)};
+  const st=t=>[W0*.72-W0*.42*Math.sin(Math.PI*t*.85),H0-2-(H0-4)*t];
+  const leaf=(t,side,len)=>{const[x0,y0]=st(t),[x1,y1]=st(t+.02),tx=x1-x0,ty=y1-y0,tl=Math.hypot(tx,ty);let nx=-ty/tl*side,ny=tx/tl*side;
+    const dx=(nx+tx/tl*.9),dy=(ny+ty/tl*.9),dl=Math.hypot(dx,dy),ux=dx/dl,uy=dy/dl;
+    for(let u=0;u<=len;u+=.4){const w=Math.sin(Math.PI*u/len)*1.25;for(let v=-w;v<=w;v+=.4)P(x0+ux*u-uy*v,y0+uy*u+ux*v,v<-w*.3?'#ffe8a8':'#e3b14c')}};
+  for(let t=0;t<=1;t+=.01){const[x,y]=st(t);P(x,y,'#8a6020')}
+  [.1,.28,.46,.64,.82].forEach(t=>leaf(t,1,6));[.19,.37,.55,.73].forEach(t=>leaf(t,-1,4.5));leaf(.97,1,4)}
+// иконка «три карты»: фиолетовое свечение, золотая кайма, четырёхлучевая звезда
+function lvCards(cv){const g=cv.getContext('2d'),F=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};
+  F(1,4,24,12,'rgba(150,80,220,.22)');[[2,4],[16,4]].forEach(([x,y])=>{F(x,y,8,12,'#c9a24a');F(x+1,y+1,6,10,'#2a1840');F(x+2,y+2,4,8,'#3c2258')});
+  F(8,1,10,16,'#ffd65a');F(9,2,8,14,'#2c1a46');F(10,3,6,12,'#3e2462');
+  F(12,4,2,10,'#ffe29a');F(9,8,8,2,'#ffe29a');F(11,7,4,4,'#ffe29a');F(12,8,2,2,'#fff6d0')}
+/* сцена: ночной лагерь, палатки, костёр слева, столб света за героем, знамя Ордена справа (синее, золотой лавр и меч) */
+function lvScene(cv){if(!cv)return;const dp=Math.max(1,devicePixelRatio||1),cw=cv.clientWidth||300,ch=cv.clientHeight||150;cv.width=Math.round(cw*dp);cv.height=Math.round(ch*dp);
+  const LW=120,LH=Math.round(120*ch/cw),k=cv.width/LW,off=document.createElement('canvas');off.width=LW;off.height=LH;const g=off.getContext('2d'),o=cv.getContext('2d');
+  const F=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))},P=(x,y,c)=>F(x,y,1,1,c),gy=Math.round(LH*.8),cx=LW/2;let st=performance.now();
+  const fr=now=>{if(!cv.isConnected)return;const t=(now-st)/1000,fl=1+.06*Math.sin(t*7.3)+.04*Math.sin(t*12.1);
+    ['#07070f','#0a0a16','#0d0d1c','#111022','#151226'].forEach((c,i,a)=>F(0,Math.floor(gy*i/a.length),LW,Math.ceil(gy/a.length)+1,c));
+    for(let i=0;i<26;i++){const x=Math.floor(tHash(i+31)*LW),y=Math.floor(tHash(i+331)*gy*.6);if(Math.sin(t*(.7+tHash(i+7))+i*3)>-.3)P(x,y,i%4?'#2e2c48':'#7a76a0')}
+    for(let x=0;x<LW;x++){const hh=LH*.14+LH*.06*(Math.sin(x*.09+1)*.6+Math.sin(x*.23)*.4),y0=Math.round(gy-hh);F(x,y0,1,gy-y0,'#100e18')} // ели и гряда
+    for(let i=0;i<9;i++){const x=Math.round(tHash(i+90)*LW),hh=8+Math.round(tHash(i+91)*7);for(let j=0;j<hh;j++){const w=Math.round(j/hh*4);F(x-w,gy-hh+j,w*2+1,1,'#0b0a12')}}
+    F(0,gy,LW,LH-gy,'#17110d');
+    const tent=(x,w,hh,c0,c1)=>{for(let i=0;i<hh;i++){const hw=Math.round(w/2*i/hh);F(x-hw,gy-hh+i,hw,1,c1);F(x,gy-hh+i,hw,1,c0)}F(x-1,gy-Math.round(hh*.5),2,Math.round(hh*.5),'#1e140c')};
+    tent(16,26,15,'#7a6448','#5c4a34');tent(106,24,14,'#7a6448','#5c4a34');
+    // столб света: вертикальные полосы, кромки пульсируют
+    g.globalCompositeOperation='lighter';for(let x=-9;x<=9;x++){const a=(1-Math.abs(x)/10)**1.3*(.5+.1*Math.sin(t*3+x));g.fillStyle=`rgba(255,200,90,${a.toFixed(3)})`;g.fillRect(Math.round(cx+x),0,1,gy+2)}
+    for(let i=0;i<12;i++){const a=Math.PI*1.08+i/11*Math.PI*.84,L=LH;g.strokeStyle=`rgba(255,214,90,${(.12+.06*Math.sin(t*2+i)).toFixed(3)})`;g.lineWidth=1;g.beginPath();g.moveTo(cx,gy);g.lineTo(cx+Math.cos(a)*L*1.4,gy+Math.sin(a)*L);g.stroke()}
+    [[26,.06],[16,.09]].forEach(([r,a])=>{g.fillStyle=`rgba(255,130,40,${a})`;const rr=r*fl;for(let y=-rr*.35;y<=rr*.35;y++){const w=rr*Math.sqrt(Math.max(0,1-(y/(rr*.35))**2));g.fillRect(Math.round(30-w),Math.round(gy+3+y),Math.round(w*2),1)}});
+    [[22,.10],[13,.16],[7,.22]].forEach(([r,al])=>{g.fillStyle=`rgba(255,200,90,${al})`;for(let y=-r*.3;y<=r*.3;y++){const w=r*Math.sqrt(Math.max(0,1-(y/(r*.3))**2));g.fillRect(Math.round(cx-w),Math.round(gy+y),Math.round(w*2),1)}});
+    g.globalCompositeOperation='source-over';
+    F(cx-12,gy,24,2,'#3a2c1c');F(cx-10,gy-1,20,1,'#4e3c26'); // помост под героем
+    // костёр
+    F(26,gy+2,9,2,'#4a2a16');const ff=Math.floor(t*9)%3;[7,6,6,5,4,3,2,1].forEach((w,i)=>{const sx=ff===1&&i>1?1:ff===2&&i>1?-1:0;F(Math.round(30.5-w/2)+sx,gy+1-i,w,1,i<2?'#e2483f':i<4?'#ff9a3a':i<6?'#ffd36a':'#fff6d0')});
+    // знамя Ордена: синее полотнище, золотая кайма, лавр и меч, хвост ласточкой; колышется
+    {const px=94,top=Math.round(gy-LH*.5),bw=13,bh=Math.round(LH*.36);F(px,top-2,1,gy-top+2,'#6a5232');F(px-1,top-3,3,1,'#c9a25a');F(px-2,top,bw+4,1,'#8a6a3a');P(px-2,top-1,'#e3b14c');P(px+bw+1,top-1,'#e3b14c');
+      for(let i=0;i<bw;i++){const wv=Math.round(Math.sin(t*2.2-i*.5)*.7),x=px+1+i,y0=top+1+wv,tail=Math.abs(i-(bw-1)/2)<1.5?3:0;F(x,y0,1,bh-tail,'#1e2f6e');P(x,y0,'#e3b14c');P(x,y0+bh-tail-1,'#e3b14c');if(i===0||i===bw-1)F(x,y0,1,bh-tail,'#e3b14c')}
+      const mx=px+1+Math.floor(bw/2),my=top+4;F(mx,my,1,9,'#e3b14c');F(mx-1,my+7,3,1,'#e3b14c');[[-3,4],[-3,6],[-2,8],[-1,10],[3,4],[3,6],[2,8],[1,10]].forEach(([dx,dy])=>P(mx+dx,my+dy,'#c9a24a'))}
+    // искры вокруг столба
+    for(let i=0;i<10;i++){const ph=(t*.35+tHash(i+400))%1,x=cx+(tHash(i+500)-.5)*34,y=gy-ph*gy*.9;if(ph<.9)P(x,y,ph<.5?'#ffe29a':'#e3b14c')}
+    o.imageSmoothingEnabled=false;o.clearRect(0,0,cv.width,cv.height);o.drawImage(off,0,0,LW*k,LH*k);
+    const hs=Math.round(Math.min(LH*.62*k,(gy*k-52*dp)/.95)),bob=Math.round(Math.sin(t*2.1)*k*.4);o.drawImage(sprite('hero',0,hs/dp*1),Math.round(cx*k-hs/2),Math.round(gy*k-hs*.95)+bob,hs,hs);
+    if(!RM)requestAnimationFrame(fr)};requestAnimationFrame(fr)}
 function perkDialog(){
   const h=H_();if(!h.perkPts)return;const off=perkOffer();if(!off.length)return;
   dialog(Lx('Выбери талант'),Lt`<p>Талант остаётся с героем навсегда, даже после гибели. Выбор один из трёх${h.perkPts>1?Lt` (доступно выборов: ${h.perkPts})`:''}.</p>${off.map(id=>{const p=PERKS.find(x=>x[0]===id);return `<button class="perkc" data-pk="${id}"><canvas width="104" height="104" data-pi="${id}"></canvas><span><b>${p[1]}</b><small>${p[2]}</small></span></button>`}).join('')}<p class="hint" style="text-align:center;margin:4px 0 0">Нажми на талант, чтобы выбрать его.</p>`,[[Lx('Позже')]]);

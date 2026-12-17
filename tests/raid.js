@@ -1962,13 +1962,19 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       for(let k=0;k<30&&S.obj[n]&&S.obj[n].k==='mon';k++){S.obj[n].m.hp=1;round('a')}A.F().done&&A.F().done();await zz(300);hud();
       out.lvl=[l0,h.lvl,h.perkPts||0];out.st=[h.str-s0[0],h.agi-s0[1],h.int-s0[2],h.vit-s0[3]];out.hpFull=h.hp===A.maxHp();
       out.noDlg=document.getElementById('dlg').hidden;out.pend=lvPending();out.mark=!!document.querySelector('#me .pend');
-      S.mode='home';renderHome();lvScreen();out.title=document.getElementById('dT').textContent;out.lun=(document.querySelector('.lun')||{}).textContent;
-      out.rows=[...document.querySelectorAll('.lur')].map(x=>x.textContent);out.chips=document.querySelectorAll('.luc').length;
-      out.btn=[...document.querySelectorAll('#dK button')].map(b=>b.textContent).join('|');document.getElementById('dlg').hidden=true;
-      out.again=lvPending();lvScreen();out.second=document.getElementById('dlg').hidden;return out});
+      S.mode='home';renderHome();lvScreen();out.title=(document.querySelector('.lut1 span')||{}).textContent;out.dT=document.getElementById('dT').hidden;
+      out.rows=[...document.querySelectorAll('.lur')].map(x=>x.textContent);out.pick=!!document.querySelector('#dB [data-lupk]');
+      out.btn=[...document.querySelectorAll('#dK button')].map(b=>b.textContent+(b.classList.contains('main')?'*':'')).join('|');document.getElementById('dlg').hidden=true;
+      out.again=lvPending();lvScreen();out.second=document.getElementById('dlg').hidden;
+      const sn=(a,hp,cr,dg,bag)=>({a,hp,cr,dg,bag});out.small=lvRows(sn([10,14],74,10,7,8),sn([12,17],94,10.4,7.6,8)).map(r=>r.n).join();
+      out.cap=lvRows(sn([10,14],74,10,7,8),sn([12,17],94,12,9,9)).map(r=>r.n).join();
+      h.perkPts=0;S.home.lvShown=h.lvl-1;lvScreen();out.btn2=[...document.querySelectorAll('#dK button')].map(b=>b.textContent+(b.classList.contains('main')?'*':'')).join('|');out.open2=!!document.querySelector('#dB .luo');out.dT2=document.getElementById('dT').hidden;
+      dialog('X','<p>y</p>',[['OK']]);out.dT3=document.getElementById('dT').hidden;document.getElementById('dlg').hidden=true;return out});
     ok(r.lvl[0]===1&&r.lvl[1]===3&&r.lvl[2]===1&&r.st.every(x=>x===2)&&r.hpFull,'уровень: два уровня за бой — каждая характеристика +2, здоровье полное, талант на 3-м',JSON.stringify(r));
     ok(r.noDlg&&r.pend&&r.mark,'уровень: в вылазке окно не открывается, выбор ждёт, на кнопке героя «!»',JSON.stringify(r));
-    ok(r.title==='Новый уровень!'&&/1\s*→\s*3/.test(r.lun)&&r.chips===4&&r.rows.some(x=>/Удар/.test(x))&&r.rows.some(x=>/Здоровье/.test(x))&&/Выбрать талант/.test(r.btn)&&/Дальше/.test(r.btn),'уровень: в лагере один общий экран «1 → 3», прибавки и «было → стало», кнопка таланта',JSON.stringify(r));
+    ok(r.title==='Уровень 1 → 3!'&&r.dT&&r.rows.some(x=>/Удар/.test(x))&&r.rows.some(x=>/Здоровье/.test(x))&&r.rows.length<=4&&r.pick&&r.btn==='Позже','уровень: в лагере один общий экран «Уровень 1 → 3!», было → стало, «Открыто» с «Выбрать», внизу тёмная «Позже»',JSON.stringify(r));
+    ok(r.small==='Удар,Здоровье'&&r.cap==='Удар,Здоровье,Крит,Рюкзак','уровень: прибавки меньше 1% не показываются, не больше 4 строк, рюкзак всегда в списке (последним)',JSON.stringify(r));
+    ok(r.btn2==='Дальше*'&&!r.open2&&r.dT2&&!r.dT3,'уровень: нечего выбирать — без «Открыто», внизу красная «Дальше»; обычные окна снова с заголовком',JSON.stringify(r));
     ok(!r.again&&r.second,'уровень: экран показывается один раз',JSON.stringify(r));await done(p,'рост героя')}
 
   // 30t. Админ-панель: открывается 5 нажатиями по логотипу, правит героя/ресурсы/вещи/рубеж/врагов, «Вернуть мою игру» откатывает всё

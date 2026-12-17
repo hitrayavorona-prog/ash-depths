@@ -312,9 +312,9 @@ function drawCampPx(c,ts){const cw=c.clientWidth,ch=c.clientHeight;if(!cw||!ch)r
   // палатки: слева светлая, справа красная
   const tent=(x,w,hgt,c0,c1,c2)=>{for(let i=0;i<hgt;i++){const hw=Math.round(w/2*i/hgt);F(x-hw,gy-hgt+i,hw,1,c1);F(x,gy-hgt+i,hw,1,c0)}F(x-1,gy-Math.round(hgt*.55),2,Math.round(hgt*.55),c2);P(x,gy-hgt-1,c2)};
   tent(Math.round(LW*.17),30,Math.round(LH*.2),'#8a7354','#6e5a42','#2a2018');tent(Math.round(LW*.66),24,Math.round(LH*.16),'#7a2a22','#5e1e19','#241010');
-  // знамя Ордена: древко и полотнище с золотой каймой, колышется
+  // знамя Ордена (цвета Ордена: синий и золото): древко и полотнище с золотой каймой, колышется
   {const px=Math.round(LW*.56),top=gy-Math.round(LH*.36);F(px,top,1,gy-top,'#5a4632');P(px,top-1,'#c9a25a');
-    for(let i=0;i<9;i++){const wv=Math.round(Math.sin(t*2.4-i*.6)*.8);F(px+1+i,top+1+wv,1,6,i===8?'#5e1414':'#8a1c18');P(px+1+i,top+1+wv,'#c9a25a')}}
+    for(let i=0;i<9;i++){const wv=Math.round(Math.sin(t*2.4-i*.6)*.8);F(px+1+i,top+1+wv,1,6,i===8?'#16224f':'#1e2f6e');P(px+1+i,top+1+wv,'#c9a25a')}}
   // костёр: свет кольцами, поленья, языки пламени
   const fx=Math.round(LW*.4),fy=Math.round(gy+(LH-gy)*.42);
   g.globalCompositeOperation='lighter';[[34,.05],[22,.07],[13,.09]].forEach(([r,a])=>{const rr=r*fl,ry=Math.round(rr*.5);g.fillStyle=`rgba(255,130,40,${a})`;for(let y=-ry;y<=ry;y++){const w=rr*Math.sqrt(Math.max(0,1-(y/(rr*.5))**2));g.fillRect(Math.round(fx-w),fy+y,Math.round(w*2),1)}});g.globalCompositeOperation='source-over';
