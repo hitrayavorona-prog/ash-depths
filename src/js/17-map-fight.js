@@ -219,8 +219,8 @@ function mfDraw(ox,oy,ts){
     if(f.k==='mcd'&&p<.3){ctx.save();ctx.strokeStyle=`rgba(200,200,200,${.6*(1-p/.3)})`;ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(HX,HY+CS*.36,CS*(.42+p*.4),CS*(.15+p*.14),0,0,7);ctx.stroke();ctx.restore()}}
   fxDrawKit(ox,oy,now,HX,HY)}
 // кнопка «Удар»: кольцо по краю наполняется, пока оружие готовится; золотая — «бей сейчас» (ритм); тусклая — рядом никого
-const atkB=$('#atkB');atkB.innerHTML='<span>'+I('sword')+'<b>'+Lx('Удар')+'</b></span>';
-function mfAtkUi(now){if(atkB.hidden)return;{const bw=isBow()?'b':isStaff()?'s':'';if(atkB._bw!==bw){atkB._bw=bw;atkB._st='';atkB.innerHTML='<span>'+I(bw==='b'?'bow':bw==='s'?'staff':'sword')+'<b>'+(bw==='b'?Lx('Выстрел'):bw==='s'?Lx('Заряд'):Lx('Удар'))+'</b></span>'}}const left=mfNext-now,cd=heroCd()*1000,p=left>0?1-left/cd:1,gold=left<=0&&-left<=MF_POST&&mfEng,
+const atkB=$('#atkB');
+function mfAtkUi(now){if(atkB.hidden)return;{const bw=isBow()?'b':isStaff()?'s':'',wk=wKind()||'sword';if(atkB._bw!==wk+bw){atkB._bw=wk+bw;atkB._st='';atkB.innerHTML='<span>'+tkImg({id:'atk_'+wk})+'<b>'+(bw==='b'?Lx('Выстрел'):bw==='s'?Lx('Заряд'):Lx('Удар'))+'</b></span>'}}const left=mfNext-now,cd=heroCd()*1000,p=left>0?1-left/cd:1,gold=left<=0&&-left<=MF_POST&&mfEng,
   live=mfNearest(true)>=0||mfCellM(mfTgt)>=0,st=(gold?'g':'')+(live?'':'o')+Math.round(p*50);if(atkB._st===st)return;atkB._st=st;
   atkB.style.setProperty('--p',(p*100).toFixed(1)+'%');atkB.classList.toggle('gold',gold);atkB.classList.toggle('off',!live)}
 // удержание «Удара»: герой бьёт сам, как только оружие готово (без бонуса «точно» — его даёт только нажатие в ритм)

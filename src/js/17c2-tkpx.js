@@ -46,14 +46,22 @@ const TKDRAW={
     g.R(6,5,4,4,'c');g.R(7,4,2,6,'c');g.R(5,6,6,2,'c');g.R(7,6,2,2,'C');g.R(11,3,2,8,'s')},
   bash:g=>{g.R(5,2,8,8,'S');g.R(6,10,6,2,'S');g.R(7,12,4,1,'S');g.R(8,13,2,1,'S');g.R(5,2,8,1,'W');g.L(5,2,5,9,'W');g.R(8,5,2,3,'c');g.R(11,3,2,7,'s');
     g.L(0,4,3,4,'E');g.L(0,7,3,7,'E');g.L(0,10,3,10,'E');g.p(14,1,'F');g.p(15,5,'F');g.p(14,12,'F');g.p(15,8,'Y')},
+  // «Удар» по виду оружия и зелье
+  atk_sword:g=>{g.L(3,12,13,2,'W');g.L(4,12,13,3,'S');g.L(13,1,14,1,'W');g.L(1,9,6,14,'Y');g.L(2,9,6,13,'y');g.L(3,13,1,15,'B');g.p(0,15,'Y')},
+  atk_axe:g=>{g.L(2,15,11,6,'B');g.L(3,15,11,7,'b');g.R(8,1,6,6,'S');g.R(9,0,4,1,'S');g.R(9,7,4,1,'S');g.L(14,1,14,6,'W');g.R(7,2,1,4,'s');g.R(9,2,2,2,'W')},
+  atk_mace:g=>{g.L(2,15,9,8,'B');g.L(3,15,10,8,'b');g.R(8,2,6,6,'S');g.R(9,1,4,8,'S');g.R(7,3,8,4,'S');g.R(9,2,2,2,'W');g.p(11,0,'s');g.p(15,5,'s');g.p(6,5,'s');g.p(11,9,'s')},
+  atk_bow:g=>{g.L(5,1,9,3,'B');g.L(9,3,11,7,'B');g.L(11,8,9,12,'B');g.L(9,12,5,14,'B');g.L(5,1,5,14,'E');g.L(1,8,13,8,'E');g.R(13,7,1,3,'W');g.p(14,8,'W');g.L(0,6,2,8,'G');g.L(0,10,2,8,'G')},
+  atk_staff:g=>{g.L(2,15,10,7,'B');g.L(3,15,11,7,'b');g.R(10,2,4,4,'P');g.R(11,1,2,6,'P');g.R(9,3,6,2,'P');g.R(11,3,2,2,'W');g.p(9,1,'C');g.p(15,6,'C');g.p(14,0,'C')},
+  atk_dagger:g=>{g.L(4,11,12,3,'W');g.L(5,11,12,4,'S');g.p(13,2,'W');g.L(2,8,7,13,'Y');g.L(3,12,1,14,'b');g.p(0,15,'Y')},
+  pot:g=>{g.R(6,1,4,1,'B');g.R(6,2,4,1,'E');g.R(7,3,2,2,'C');g.R(4,5,8,8,'C');g.R(3,7,10,5,'C');g.R(5,13,6,1,'C');g.R(4,8,8,4,'R');g.R(3,9,10,2,'R');g.R(5,12,6,1,'r');g.R(4,11,8,1,'r');g.R(5,6,1,2,'W');g.p(5,9,'F')},
   wall:g=>{for(let r=0;r<5;r++){const y=2+r*3,o=r%2?2:0;g.R(1,y,14,2,'S');g.R(1,y,14,1,'W');for(let x=o;x<16;x+=5)g.R(x,y,1,2,'s')}g.R(1,1,14,1,'s')}};
 const tkMedC={};
-function tkMed(id,lk){const k=id+(lk?':lk':'');if(tkMedC[k])return tkMedC[k];const t=TECH.find(x=>x.id===id),sh=t&&t.w==='shield';
+function tkMed(id,lk,st){const k=id+(lk?':lk':'');if(tkMedC[k])return tkMedC[k];const t=TECH.find(x=>x.id===id),sh=st?st==='s':t&&t.w==='shield',pt=st==='p';
   const N=26,c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d'),img=x.createImageData(N,N),D=img.data;
   const hex=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
   const set=(X,Y,h)=>{if(X<0||Y<0||X>=N||Y>=N)return;const[r,g,b]=Array.isArray(h)?h:hex(h),i=(Y*N+X)*4;D[i]=r;D[i+1]=g;D[i+2]=b;D[i+3]=255};
   const rim=sh?['#f2f7ff','#b4c2d8','#7e8ca6','#4a5670']:['#fff0b0','#e2b048','#a8741c','#5e3c0e'];
-  const fld=sh?['#5a74a6','#3e5688','#2c3e66','#1c2844']:['#9e3428','#7a2018','#561410','#380a08'];
+  const fld=sh?['#5a74a6','#3e5688','#2c3e66','#1c2844']:pt?['#3a6a4e','#28503a','#1a3a2a','#10261c']:['#9e3428','#7a2018','#561410','#380a08'];
   const cx=12.5,cy=12.5;
   for(let Y=0;Y<N;Y++)for(let X=0;X<N;X++){const dx=X-cx,dy=Y-cy,d=Math.hypot(dx,dy);if(d>12.6)continue;
     if(d>11.7){set(X,Y,'#120a08');continue}
@@ -68,3 +76,20 @@ function tkMed(id,lk){const k=id+(lk?':lk':'');if(tkMedC[k])return tkMedC[k];con
   if(lk)for(let i=0;i<D.length;i+=4){const l=(D[i]*.3+D[i+1]*.59+D[i+2]*.11)*.55;D[i]=D[i+1]=D[i+2]=l}
   x.putImageData(img,0,0);return tkMedC[k]=c.toDataURL()}
 const tkImg=(t,lk,cls)=>`<img class="tkm${cls?' '+cls:''}" src="${tkMed(t.id,lk)}" alt="">`;
+
+// маленькие пиксельные значки для верхней панели вылазки (10×10, рисуются как медальоны — примитивами, с контуром)
+const RPXI={
+  heart:g=>{g.R(1,2,3,3,'R');g.R(6,2,3,3,'R');g.R(0,3,10,3,'R');g.R(1,6,8,1,'R');g.R(2,7,6,1,'R');g.R(3,8,4,1,'R');g.R(4,9,2,1,'r');g.R(2,3,1,1,'W');g.R(1,4,1,1,'W');g.R(7,6,2,1,'r')},
+  torch:g=>{g.R(4,6,2,4,'B');g.R(3,5,4,1,'y');g.R(4,1,2,4,'O');g.R(3,2,4,3,'O');g.p(5,0,'O');g.R(4,3,2,2,'F');g.p(4,2,'F')},
+  coin:g=>{['..aaaaa..','.abbbbba.','abbccbbba','abcbbbcba','abcbbbbda','abcbbbbda','abbbbbdda','.addddda.','..aaaaa..'].forEach((r,y)=>[...r].forEach((ch,x)=>{if(ch!=='.')g.p(x,y+1,{a:'y',b:'Y',c:'F',d:'y'}[ch])}))},
+  bag:g=>{g.R(1,4,8,5,'B');g.R(1,4,8,1,'e');g.R(0,5,10,1,'b');g.R(4,5,2,2,'Y');g.R(2,2,6,2,'b');g.R(3,1,4,1,'B');g.R(1,8,8,1,'b')},
+  arrow:g=>{g.L(1,8,7,2,'E');g.R(7,1,2,1,'W');g.R(8,1,1,2,'W');g.p(8,1,'W');g.L(0,7,1,9,'G');g.L(1,9,2,9,'G')},
+  orb:g=>{g.R(3,2,4,6,'P');g.R(2,3,6,4,'P');g.R(3,3,2,2,'W');g.R(6,6,1,1,'p');g.p(1,1,'C');g.p(8,8,'C');g.p(8,1,'C')}};
+const pxIC={};
+function pxI(k){if(pxIC[k])return pxIC[k];const N=12,c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d'),ic=new Array(100).fill(null);
+  const g={p:(X,Y,col)=>{if(X>=0&&Y>=0&&X<10&&Y<10)ic[Y*10+X]=col},R:(X,Y,w,h,col)=>{for(let j=0;j<h;j++)for(let i=0;i<w;i++)g.p(X+i,Y+j,col)},
+    L:(x0,y0,x1,y1,col)=>{const n=Math.max(Math.abs(x1-x0),Math.abs(y1-y0))||1;for(let i=0;i<=n;i++)g.p(Math.round(x0+(x1-x0)*i/n),Math.round(y0+(y1-y0)*i/n),col)}};
+  RPXI[k](g);x.fillStyle='#120a08';for(let Y=-1;Y<=10;Y++)for(let X=-1;X<=10;X++){const on=(u,w)=>u>=0&&w>=0&&u<10&&w<10&&ic[w*10+u];if(!on(X,Y)&&(on(X+1,Y)||on(X-1,Y)||on(X,Y+1)||on(X,Y-1)))x.fillRect(X+1,Y+1,1,1)}
+  for(let Y=0;Y<10;Y++)for(let X=0;X<10;X++)if(ic[Y*10+X]){x.fillStyle=TKPAL[ic[Y*10+X]];x.fillRect(X+1,Y+1,1,1)}
+  return pxIC[k]=`<img class="pxi" src="${c.toDataURL()}" alt="">`}
+const tkImgP=()=>`<img class="tkm" src="${tkMed('pot',false,'p')}" alt="">`;

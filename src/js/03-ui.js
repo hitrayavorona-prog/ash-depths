@@ -67,13 +67,13 @@ function hud(){mfBtn();bagHud();
 function rtopUi(){const rd=inRaid(),T=$('#rtop');if(!T)return;const on=rd&&!document.body.classList.contains('infight');document.body.classList.toggle('rd2',rd);T.hidden=!on;if(!on){$('#ammo').hidden=true;return}
   const h=H_(),mh=maxHp();
   setH($('#rLvN'),String(h.lvl));$('#rXp').style.width=Math.min(100,h.xp/need(h.lvl)*100).toFixed(1)+'%';
-  $('#rHpB').style.width=Math.max(0,h.hp/mh*100).toFixed(1)+'%';setH($('#rHpT'),I('heart')+`${Math.max(0,h.hp)} / ${mh}`);$('#rtop').classList.toggle('low',h.hp<=mh*.3);
-  const tv=S.torch||0;setH($('#rTo'),S.surf?'':I('flame')+`<b style="color:${tv<=0?'#ff5a4f':tv<=30?'#ffa04a':''}">${tv}</b><i><u style="width:${Math.max(0,Math.min(100,tv))}%"></u></i>`);$('#rTo').hidden=!!S.surf;
+  $('#rHpB').style.width=Math.max(0,h.hp/mh*100).toFixed(1)+'%';setH($('#rHpT'),pxI('heart')+`${Math.max(0,h.hp)} / ${mh}`);$('#rtop').classList.toggle('low',h.hp<=mh*.3);
+  const tv=S.torch||0;setH($('#rTo'),S.surf?'':pxI('torch')+`<b style="color:${tv<=0?'#ff5a4f':tv<=30?'#ffa04a':''}">${tv}</b><i><u style="width:${Math.max(0,Math.min(100,tv))}%"></u></i>`);$('#rTo').hidden=!!S.surf;
   setH($('#rLoc'),S.vale?Lx('Тихая долина'):Lt`${B.short} · р.${S.floor}`+(S.rs&&S.rs.br&&!S.vale?`<small>${Lt`Прорыв ${S.rs.br}`}</small>`:''));$('#rLoc').classList.toggle('far',!S.surf&&!S.vale&&S.floor>pelenaReach());
-  setH($('#rG'),I('coin')+`<b>${S.bag.gold}</b>`);const bf=bagFree()<=0;setH($('#rBag'),I('chest')+`<b>${bagN()}/${bagCap()}</b>`);$('#rBag').classList.toggle('full',bf);
+  setH($('#rG'),pxI('coin')+`<b>${S.bag.gold}</b>`);const bf=bagFree()<=0;setH($('#rBag'),pxI('bag')+`<b>${bagN()}/${bagCap()}</b>`);$('#rBag').classList.toggle('full',bf);
   setH($('#rMenu'),'<span class="hb"><i></i><i></i><i></i></span>'+(h.perkPts||(typeof techNew==='function'&&techNew().length)?'<i class="pend">!</i>':''));
   const A=$('#ammo'),wk=wKind(),am=!atkB.hidden&&(wk==='bow'||wk==='staff');A.hidden=!am;
-  if(am){const v=wk==='bow'?(S.arrows||0):Math.floor(h.chg||0),mx=wk==='bow'?QUIVER:maxChg();setH(A,I(wk==='bow'?'bow':'star')+`<b>${v}/${mx}</b>`);A.classList.toggle('out',v<1)}}
+  if(am){const v=wk==='bow'?(S.arrows||0):Math.floor(h.chg||0),mx=wk==='bow'?QUIVER:maxChg();setH(A,pxI(wk==='bow'?'arrow':'orb')+`<b>${v}/${mx}</b>`);A.classList.toggle('out',v<1)}}
 // меню ≡ в вылазке
 function rMenu(){if(!inRaid()||busy())return;const h=H_();dialog(Lx('Меню'),'',[[Lx('Герой')+(h.perkPts?' !':''),sheet],[Lx('Журнал событий'),journal],[Lx('Как играть'),rulesDlg],[Lx('Закрыть')]]);$('#dK').classList.add('col')}
 // сообщение в вылазке — короткой плашкой над картой, гаснет само; полный текст — в журнале (меню ≡)

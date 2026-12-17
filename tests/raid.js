@@ -1369,7 +1369,7 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
   // 30bga. Честная метка (пункт 2, 2026-12-17): зелья считаются, только если бой долгий (Страж), мастерство и крит поднимают метку; прежний счёт q0 (баланс) от них не зависит
   {const p=await fresh({mf:1});const r=await p.evaluate(()=>{const A=__ash,S=A.S(),h=S.hero;h.weapon=A.makeItem('w',3,1,0);startRaid();S.dun='crypt';A.enterFloor(20);h.hp=A.maxHp();
       const boss=S.obj.find(o=>o&&o.k==='mon'&&o.m.boss).m;h.potions=0;const b0=danger(boss,true);h.potions=6;const b6=danger(boss,true);
-      A.enterFloor(1);const mob=S.obj.find(o=>o&&o.k==='mon'&&!o.m.boss).m;h.potions=0;const m0=danger(mob,true);h.potions=6;const m6=danger(mob,true);
+      A.enterFloor(1);const mob=S.obj.filter(o=>o&&o.k==='mon'&&!o.m.boss).map(o=>o.m).sort((x,y)=>x.max-y.max)[0]; /* самый хилый: бой короче перезарядки зелья (иначе зелья законно считаются — так было в редком падении теста) */h.potions=0;const m0=danger(mob,true);h.potions=6;const m6=danger(mob,true);
       const wk=['sword','axe','mace','bow','staff','dagger'][h.weapon.v||0];h.mx=h.mx||{};const x0=h.mx[wk];h.mx[wk]=A.mxTot(25);const bm=danger(boss,true);h.mx[wk]=x0;
       return{b0:b0.q,b6:b6.q,m0:m0.q,m6:m6.q,bq0:[b0.q0,b6.q0,bm.q0],bm:bm.q}});
     ok(r.b6>r.b0*1.2&&Math.abs(r.m6-r.m0)<1e-9,'метка: зелья — только в долгом бою (Страж), не в коротком',JSON.stringify(r));
