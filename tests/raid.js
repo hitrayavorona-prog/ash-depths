@@ -1298,7 +1298,7 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       o.bd={crypt:6};S.dun='crypt';const br=()=>S.rs.br||0;out.seq=[];for(const f of [5,6,7,7,8]){A.enterFloor(f);hide();out.seq.push(br())}
       hud();out.hud=document.getElementById('floor').textContent;out.luck=[A.brLuck()];S.rs.br=9;out.luck.push(A.brLuck());
       o.bd={};S.rs.br=0;S.rs.brF=0;A.enterFloor(3);out.low=br();A.enterFloor(6);out.six=br();
-      const R0=Math.random,rew=(n,x)=>{S.rs.br=n;let k=0;Math.random=()=>{k++;return k===1?x:k===2?.9:R0()};const it=brReward();Math.random=R0;return it?it.r:-1}; /* первый бросок — цвет награды, второй .9 — сапоги (у луков, посохов и кинжалов оранжевых нет — не выше фиолетового) */
+      const R0=Math.random,rew=(n,x)=>{S.rs.br=n;let k=0;Math.random=()=>{k++;return k===1?x:k<=3?.9:R0()};const it=brReward();Math.random=R0;return it?it.r:-1}; /* первый бросок — цвет награды, второй — сила вещи (itemPow), третий .9 — сапоги (у луков, посохов и кинжалов оранжевых нет — не выше фиолетового) */
       out.rew=[rew(0,.5),rew(1,.5),rew(2,.5),rew(3,.5),rew(4,.5),rew(5,.5),rew(5,.1),rew(30,.5)];
       S.rs.br=3;const n0=o.stash.length;extract();out.stash=[o.stash.length-n0,(o.stash[o.stash.length-1]||{}).r,(o.stash[o.stash.length-1]||{}).kv];hide();
       const it=o.stash[o.stash.length-1];raidSum(true,{fl:8,k:0,xp:0,lv:0,lvl:1,gold:0,food:0,items:[],br:{n:3,it},wore:[],ord:[]});out.sum=document.getElementById('dB').textContent.includes('Награда Ордена · Прорыв 3')&&!!document.querySelector('#dB canvas[data-bi]');
@@ -1336,6 +1336,13 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     ok(r2.tabs==='Дневник*|Цифры'&&r2.h3[0]==='Вылазка №2'&&r2.h3[1]==='Вылазка №1'&&r2.best.length===2&&r2.txt.every(x=>x&&!/[{}]|undefined/.test(x))&&r2.nums,'дневник: Летопись — вкладки, свежая вылазка сверху, главная запись выделена, без пустых подстановок; «Цифры» — таблица',JSON.stringify(r2));
     ok(!r2.bad.length&&!r2.rep&&r2.cap===30&&!r2.recUnder&&r2.recMerge.join()==='1,8,1','дневник: все шаблоны собираются; один вариант подряд не повторяется; хранится 30 вылазок; «Пелена не дотягивается» — только глубже 5-го',JSON.stringify({bad:r2.bad,rep:r2.rep,cap:r2.cap,ru:r2.recUnder,rm:r2.recMerge}));
     await p.screenshot({path:require('path').join(require('os').tmpdir(),'diary.png')});await done(p,'дневник')}
+
+  // 30bg5. Метка опасности по замеру ботом: «По силам» от 1, «Опасный» 0,5–1, «Смертельно опасный» (череп) ниже 0,5; «Ничтожный» — по-прежнему от 6
+  {const p=await fresh({mf:1});const r=await p.evaluate(()=>{const A=__ash,S=A.S();startRaid();S.dun='crypt';const bad=[],seen={};
+      const want=q=>q>=6?'Ничтожный':q>=3?'Лёгкий':q>=1?'По силам':q>=.5?'Опасный':'Смертельно';
+      for(const f of [1,3,5,7,9,12,16]){A.enterFloor(f);S.hero.hp=A.maxHp();for(const o of S.obj){if(!o||o.k!=='mon')continue;const d=danger(o.m,true),w=want(d.q);seen[w]=(seen[w]||0)+1;if(!d.lv[0].startsWith(w))bad.push([f,d.q.toFixed(2),d.lv[0]])}}
+      return{bad:bad.slice(0,5),seen}});
+    ok(!r.bad.length&&r.seen['Опасный']&&r.seen['Смертельно']&&r.seen['По силам'],'метка опасности: пороги 6 / 3 / 1 / 0,5',JSON.stringify(r));await done(p,'метка')}
 
   // 30bh. Зал Стража: на рубеже Стража комната с лестницей — зал 7×7, круг пепла — сам зал (не коридоры); в зале нет других врагов и вещей; рубеж связный
   {const p=await fresh({mf:1});const r=await p.evaluate(()=>{const A=__ash,S=A.S(),out={n:0,hall:0,bad:[]};startRaid();

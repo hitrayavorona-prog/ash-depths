@@ -1352,7 +1352,7 @@ function raidSum(ok,d){
 }
 function deathTip(m,pots,bagN){
   if(pots)return Lx('Совет: в бою можно выпить зелье — у тебя оставались нераспитые.');
-  if(m&&!m.boss&&danger(m,true).q<1.6)return Lx('Совет: нажми на врага до боя — карточка покажет, насколько он опасен. Опасных можно обойти.');
+  if(m&&!m.boss&&danger(m,true).q<DQ_HARD)return Lx('Совет: нажми на врага до боя — карточка покажет, насколько он опасен. Опасных можно обойти.');
   if(bagN)return Lx('Совет: чем полнее рюкзак, тем раньше стоит искать выход — добыча твоя, только когда донесёшь её.');
   return Lx('Совет: улучшай снаряжение в Кузнице. Глубже, чем ты заходил в подземелье, ты за пределами Пелены: гибель там отнимает всё надетое.')}
 /* кнопку перерисовываем, только если надпись изменилась: на iPhone перерисовка под пальцем съедает нажатие (зелье «не тапалось», когда враги били часто) */
@@ -1391,11 +1391,11 @@ function path(tx,ty){
       if(prev[n]!==-1||S.t[n]||!S.seen[n])continue;const o=S.obj[n];if(o&&o.k==='mon'&&n!==g)continue;prev[n]=c;q.push(n)}}
   if(prev[g]===-1)return null;const p=[];for(let c=g;c!==s;c=prev[c])p.push(c);return p.reverse();
 }
-const TRIV=6;
+const TRIV=6,DQ_HARD=1,DQ_DEAD=.5; // пороги метки: «Опасный» ниже 1, «Смертельно опасный» ниже 0,5 (замер ботом 2026-12-17: при q 1–1,6 бой стоит 9–18% здоровья, гибель почти нет; ниже 0,5 — частая гибель)
 function danger(m,full){
   const pA=(atkMin()+atkMax())/2*(1-redM(m.def*4)),mA=Math.max(.01,(m.min+m.mx)/2*(1-red(armorPts())));
   const k=Math.max(1,Math.ceil((full?m.max:m.hp)/pA)),d=Math.ceil(Math.max(1,full?maxHp():H_().hp)/mA),q=d/k;
-  const lv=q>=TRIV?[Lx('Ничтожный — награда за него мала'),'#9a948c']:q>=3?[Lx('Лёгкий противник'),'#9fe0a0']:q>=1.6?[Lx('По силам'),'#e3d36a']:q>=1?[Lx('Опасный'),'#ff9a5a']:[Lx('Смертельно опасный'),'#ff5a4f'];
+  const lv=q>=TRIV?[Lx('Ничтожный — награда за него мала'),'#9a948c']:q>=3?[Lx('Лёгкий противник'),'#9fe0a0']:q>=DQ_HARD?[Lx('По силам'),'#e3d36a']:q>=DQ_DEAD?[Lx('Опасный'),'#ff9a5a']:[Lx('Смертельно опасный'),'#ff5a4f'];
   return{k,d,lv,q};
 }
 // приметы во внешности: одинаковый язык для всех монстров
@@ -3639,7 +3639,7 @@ function bPos(m){const id=skOf(m),v=monV(m),k=id+v+'_'+CS;if(BPOS[k])return BPOS
   let best=null,bc=1e9;for(let y0=-sc;y0<=N-sc;y0++)for(let x0=0;x0<=N-sc;x0++){const c=(y0<0?-y0*3:y0)+Math.min(x0,N-sc-x0)*.6+(x0>N/2?.5:0);if(c<bc&&free(x0,y0)){bc=c;best=[x0/N,y0/N]}}
   return BPOS[k]=best||[0,-sc/N]}
 function badge(m,X,Y){const z=danger(m,true),u=Math.max(2,Math.round(CS/26)),[bx,by]=bPos(m);
-  pxStamp(ctx,z.q<1?STA_SKULL7:STA_DISC7,{k:'#120a0c',c:z.lv[1],h:'rgba(255,255,255,.55)',w:'#f4ecdc',d:'#1a0707'},Math.round(X+bx*CS),Math.round(Y+by*CS),u)}
+  pxStamp(ctx,z.q<DQ_DEAD?STA_SKULL7:STA_DISC7,{k:'#120a0c',c:z.lv[1],h:'rgba(255,255,255,.55)',w:'#f4ecdc',d:'#1a0707'},Math.round(X+bx*CS),Math.round(Y+by*CS),u)}
 // полоска сил преследователя: видна, когда он начал уставать; на последней трети мигает, идёт пар и всплывает «выдыхается»
 function sparks(fx,fy,ts,col){const u=Math.max(2,Math.round(CS/24));ctx.fillStyle=col;for(let i=0;i<5;i++){const t=(ts/1600+i*.2+fx*.013)%1,x=fx+CS*(.2+((i*37+fx)%60)/100),y=fy+CS*(.85-t*1.2);ctx.globalAlpha=Math.sin(t*Math.PI)*.85;ctx.fillRect(Math.round(x),Math.round(y),u,u)}ctx.globalAlpha=1}
 function chaseBar(c,X,Y,ts){if(!c.lm||c.left>=c.lm)return;const q=Math.max(0,c.left/c.lm),u=Math.max(2,Math.round(CS/26)),n=8,on=Math.ceil(q*n),low=q<=.35,
