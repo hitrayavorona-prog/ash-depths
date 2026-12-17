@@ -183,3 +183,4 @@ Object.assign(TH_DICT,{"Дневник":"บันทึก","Цифры":"ต�
 const Lx=s=>LANG==='th'&&typeof s==='string'&&TH_DICT[s]!=null?TH_DICT[s]:s;
 function Lt(q,...v){if(LANG==='th'){const k=q.map((s,i)=>i?'{'+(i-1)+'}'+s:s).join('');const r=TH_DICT[k];if(r!=null)return r.replace(/\{(\d+)\}/g,(m,i)=>v[+i])}let o=q[0];for(let i=0;i<v.length;i++)o+=v[i]+q[i+1];return o}
 Object.assign(TH_DICT,{"Руда":"แร่","руда":"แร่","глубинная руда — для ступеней +5 и +6":"แร่จากที่ลึก — ใช้กับขั้น +5 และ +6"," Страж охранял жилу: +1 руда.":" ผู้พิทักษ์เฝ้าสายแร่ไว้: +1 แร่"});
+Object.assign(TH_DICT,{"{0} — рубеж перед рекордом":"{0} — แนวก่อนสถิติ","смертельно для тебя":"อันตรายถึงชีวิตสำหรับเจ้า","опасно для тебя":"อันตรายสำหรับเจ้า"});

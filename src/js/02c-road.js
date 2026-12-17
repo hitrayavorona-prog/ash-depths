@@ -35,9 +35,10 @@ function quarterMenu(){const o=S.home,p=foodP(),loan=!o.food&&o.gold<p;
 // Распорядитель войны: все входы в подземелья (фронты). Карточка фронта: картинка, граница Пелены, кнопки рубежей
 function warMenu(){const o=S.home;stopMove();ordTick();const nd=(o.orders||[]).filter(q=>q.done).length;
   const btn=(b,f,c,lab)=>`<button data-fr="${b}:${f}"${c>1&&o.food<c?' disabled':''}>${lab} <span class="fc">${I('food')}${c}</span></button>`;
-  const card=b=>{const Bb=BIOMES[b],pf=pfOf(b);
+  const card=b=>{const Bb=BIOMES[b],pf=pfOf(b),lf=lastOf(b),dz=lf?floorDanger(lf):null;
     return `<div class="front"><canvas width="96" height="96" data-den="${ORDER.indexOf(b)}"></canvas><div class="frm"><b style="color:${Bb.acc}">${Bb.name}</b><small>${Lt`Пелена: до ${Math.max(PELENA_SAFE,bdOf(b))}-го`}</small><div class="frb">`
-      +`<span class="frl">${Lx('рубеж')}</span>`+btn(b,1,1,'1')+(pf?btn(b,pf,1,String(pf)):'')+gatesOf(b).map(f=>btn(b,f,1+gateCost(f),String(f))).join('')+`</div></div></div>`};
+      +`<span class="frl">${Lx('рубеж')}</span>`+btn(b,1,1,'1')+(pf?btn(b,pf,1,String(pf)):'')+gatesOf(b).map(f=>btn(b,f,1+gateCost(f),String(f))).join('')+(lf?btn(b,lf,1+gateCost(lf),String(lf)+(dz&&dz.q<DQ_HARD?`<i class="fdg" style="color:${dz.lv[1]}">${dz.q<DQ_DEAD?I('skull'):'!'}</i>`:'')):'')+`</div>`
+      +(lf?`<small class="frn">${Lt`${lf} — рубеж перед рекордом`}${dz&&dz.q<DQ_HARD?` · <b style="color:${dz.lv[1]}">${dz.q<DQ_DEAD?Lx('смертельно для тебя'):Lx('опасно для тебя')}</b>`:''}</small>`:'')+`</div></div>`};
   dialog(Lx('Распорядитель войны'),`<div class="frh"><span>${I('food')}<b>${o.food}</b></span><button data-ord="1">${Lx('Заказы')}${nd?`<i class="bdg">${nd}</i>`:''}</button></div>`+ORDER.map(card).join(''),[[Lx('Закрыть')]]);
   $('#dB').querySelectorAll('canvas[data-den]').forEach(cv=>{const c=cv.getContext('2d');c.imageSmoothingEnabled=false;c.scale(cv.width/100,cv.height/100);ART.den(c,+cv.dataset.den)});
   $('#dB').onclick=e=>{const t=e.target.closest('button');if(!t||t.disabled)return;if(t.dataset.ord)return ordersDlg();const[b,f]=t.dataset.fr.split(':');$('#dlg').hidden=true;descend(b,+f)}}

@@ -673,6 +673,7 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
   // 30o. Итоги вылазки: вещь, надетая в подземелье, видна в разделе «Надето в вылазке»; «В рюкзак» — на складе
   {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const A=__ash,S=A.S(),h=S.hero,[W]=A.WH(),out={};
       for(const mode of ['Надеть','В рюкзак']){h.shield=null;startRaid();S.dun='crypt';A.enterFloor(1);['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);
+        S.hx=S.px+.5;S.hy=S.py+.5; // герой в центре клетки: иначе вещь рядом бывает «далеко» (>2,6) и кнопки «Надеть» нет
         const P=S.py*W+S.px;let q=-1;for(const d of [1,-1,W,-W])if(!S.t[P+d]&&!S.obj[P+d]){q=P+d;break}
         if(q<0)for(const d of [1,-1,W,-W])if(!S.t[P+d]){q=P+d;S.obj[q]=null;break} // нет свободной соседней клетки — освобождаем (карта случайная)
         const it=A.makeItem('s',1,0);S.obj[q]={k:'loot',L:{t:'gear',it}};take(q,S.obj[q]);await new Promise(f=>setTimeout(f,30));
@@ -1358,6 +1359,17 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       for(let i=0;i<12;i++)for(const f of [5,10,15,20,25]){A.enterFloor(f);n++;if(!(S.ox>=0)||!S.obj.some(o=>o&&o.k==='mon'&&o.m.boss))no++}return{n,no}});
     ok(r.no===0,'рубеж Стража: выход наверх есть всегда',JSON.stringify(r));await done(p,'выход у Стража')}
 
+  // 30bgc. Старт с «рекорд − 1» (пункт 6): кнопка у Распорядителя, только глубже аванпостов и дальше 1–4; цена как у ворот; метка опасности по силам героя
+  {const p=await fresh({mf:1});const r=await p.evaluate(()=>{const A=__ash,S=A.S(),o=S.home,out={};S.mode='home';o.food=20;o.bg={crypt:[6],swamp:[15]};o.bd={crypt:12,cave:30,swamp:16,forge:4};o.pf={crypt:3};
+      warMenu();out.fr=[...document.querySelectorAll('#dB [data-fr]')].map(b=>b.dataset.fr).join('|');
+      const cards=[...document.querySelectorAll('#dB .front')];out.mk=cards.map(c=>{const b=c.querySelector('.fdg');return b?(b.querySelector('svg')?'skull':'!'):''});
+      out.q=[11,29].map(f=>{const d=floorDanger(f);return d.q<1?(d.q<.5?'skull':'!'):''});out.txt=/29 — рубеж перед рекордом/.test(cards[1].textContent);
+      const f0=o.food;document.querySelector('#dB [data-fr="cave:29"]').click();['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);
+      out.go=[S.dun,S.floor,f0-o.food,S.ox>=0];return out});
+    ok(r.fr==='crypt:1|crypt:3|crypt:6|crypt:11|cave:1|cave:29|swamp:1|swamp:15|forge:1','рекорд − 1: кнопка есть, если глубже аванпостов и 1–4 (топи 16 при аванпосте 15 и недра 4 — нет)',r.fr);
+    ok(r.mk[0]===r.q[0]&&r.mk[1]===r.q[1]&&r.mk[1]==='skull'&&r.txt,'рекорд − 1: метка опасности совпадает с честной меткой врагов рубежа',JSON.stringify(r));
+    ok(r.go.join()===['cave',29,1+Math.floor(28/5)+1,true].join(),'рекорд − 1: спуск на 29-й, пайков 1 + ворота, выход наверх есть',JSON.stringify(r.go));await done(p,'рекорд − 1')}
+
   // 30bg6. Глубина: враги крепнут накопительно +2% за рубеж после 20-го, +1% после 100-го; до 20-го — как было
   {const p=await fresh({mf:1});const r=await p.evaluate(()=>{const A=__ash,S=A.S();S.dun=null;const b=A.MON().find(m=>m.id==='skel');
       const old=f=>Math.round(b.hp*(1+.3*(f-1))),hp=f=>mkMon(b,f).max,dk=A.deepK;
@@ -1600,7 +1612,7 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       const[W]=A.WH();S.obj.forEach((o,i)=>{if(o&&o.k==='mon')S.obj[i]=null});const P=S.py*W+S.px;S.obj[P+2]={k:'loot',L:{t:'oil'}};S.obj[P-2]={k:'loot',L:{t:'gear',it:rollItem()}};S.obj[P+2*W]={k:'loot',L:{t:'food'}};S.torch=50;
       await new Promise(r=>setTimeout(r,400));return{P,W}});
     const dlg=()=>p.evaluate(()=>!document.getElementById('dlg').hidden);
-    let q=await at(setup.P+2);await p.mouse.click(q.x,q.y);await p.waitForTimeout(80);const d1=await dlg();await p.waitForTimeout(900);
+    let q=await at(setup.P+2);await p.mouse.click(q.x,q.y);await p.waitForTimeout(80);const d1=await dlg();for(let t=0;t<25&&!(await p.evaluate(P=>!__ash.S().obj[P+2],setup.P));t++)await p.waitForTimeout(100); // ждём, пока дойдёт (до 2,5 с): путь бывает длиннее
     const took=await p.evaluate(P=>({gone:!__ash.S().obj[P+2],torch:__ash.S().torch}),setup.P);
     q=await at(setup.P-2);await p.mouse.click(q.x,q.y);await p.waitForTimeout(120);const d2=await dlg();await p.evaluate(()=>document.getElementById('dlg').hidden=true);
     const P2=await p.evaluate(()=>{const S=__ash.S(),[W]=__ash.WH();return S.py*W+S.px});q=await at(setup.P+2*setup.W);

@@ -99,7 +99,7 @@ h2.ctr{text-align:center;font-size:16px;color:var(--dim);margin:14px 0 8px}
 .frh button{position:relative;min-height:40px;padding:4px 14px}.frh .bdg{position:absolute;top:-6px;right:-6px;background:var(--red);color:#fff;font:700 12px 'Alegreya Sans',sans-serif;font-style:normal;outline:2px solid #0c0809;padding:0 5px}
 .front{display:flex;gap:10px;align-items:center;padding:8px;margin:0 0 8px;background:rgba(0,0,0,.28);border:1px solid rgba(217,176,80,.28)}
 .front canvas{width:64px;height:64px;flex:none;image-rendering:pixelated}.frm{flex:1;min-width:0}.frm b{display:block;font:700 16px Cinzel,'Noto Serif Thai',Georgia,serif}.frm small{display:block;color:var(--dim);font-size:13px;margin:1px 0 6px}
-.frb{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.frl{font-size:12px;color:var(--dim);text-transform:uppercase;letter-spacing:.05em}.frb button{min-height:42px;min-width:56px;padding:4px 10px;font-weight:700}.frb .fc{display:inline-flex;align-items:center;gap:2px;font-weight:600;color:#f3d9b0}.frb .fc .i{width:15px;height:15px}
+.fdg{font-style:normal;margin-left:3px;display:inline-flex;vertical-align:middle}.fdg svg{width:14px;height:14px}.frn{display:block;margin-top:4px;font-size:12px;color:var(--dim)}.frn b{font:inherit;font-weight:700}.frb{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.frl{font-size:12px;color:var(--dim);text-transform:uppercase;letter-spacing:.05em}.frb button{min-height:42px;min-width:56px;padding:4px 10px;font-weight:700}.frb .fc{display:inline-flex;align-items:center;gap:2px;font-weight:600;color:#f3d9b0}.frb .fc .i{width:15px;height:15px}
 .qtr{display:flex;justify-content:center;align-items:center;gap:6px;font-size:20px}.qtr span{display:inline-flex;align-items:center;gap:6px;margin-left:18px}.qtr .i{width:22px;height:22px}
 .board{margin:0 0 10px;padding:8px 10px;border:1px solid var(--line);background:rgba(28,22,24,.7)}
 .board h3{margin:0;font:700 15px Cinzel,'Noto Serif Thai',Georgia,serif;color:var(--gold,#e3b14c)}.board .hint{margin:2px 0 6px;font-size:12px}
@@ -749,6 +749,7 @@ Object.assign(TH_DICT,{"Дневник":"บันทึก","Цифры":"ต�
 const Lx=s=>LANG==='th'&&typeof s==='string'&&TH_DICT[s]!=null?TH_DICT[s]:s;
 function Lt(q,...v){if(LANG==='th'){const k=q.map((s,i)=>i?'{'+(i-1)+'}'+s:s).join('');const r=TH_DICT[k];if(r!=null)return r.replace(/\{(\d+)\}/g,(m,i)=>v[+i])}let o=q[0];for(let i=0;i<v.length;i++)o+=v[i]+q[i+1];return o}
 Object.assign(TH_DICT,{"Руда":"แร่","руда":"แร่","глубинная руда — для ступеней +5 и +6":"แร่จากที่ลึก — ใช้กับขั้น +5 และ +6"," Страж охранял жилу: +1 руда.":" ผู้พิทักษ์เฝ้าสายแร่ไว้: +1 แร่"});
+Object.assign(TH_DICT,{"{0} — рубеж перед рекордом":"{0} — แนวก่อนสถิติ","смертельно для тебя":"อันตรายถึงชีวิตสำหรับเจ้า","опасно для тебя":"อันตรายสำหรับเจ้า"});
 </script>
 <script>
 {
@@ -1123,6 +1124,11 @@ const PF_MAX=4;
 function pfMark(f){if(!S.dun||!S.home)return;S.dmx=S.dmx||{};S.dmx[S.dun]=Math.max(S.dmx[S.dun]||0,f);if(f<2)return;const P=S.home.pf=S.home.pf||{};P[S.dun]=Math.max(P[S.dun]||0,Math.min(PF_MAX,f-1))}
 const pfOf=b=>{const p=((S.home.pf||{})[b])||0;return p>=2?p:0};
 const gatesOf=b=>{const o=S.home;return((o.bg&&o.bg[b])||[]).slice().sort((a,c)=>a-c)};
+// старт «рекорд − 1» (решение владельца 2026-12-16/17: умер на 8-м — можно начать с 7-го). Кнопка у Распорядителя, если этот рубеж глубже первых и аванпостов. Цена в пайках — по глубине, как у аванпоста
+const lastOf=b=>{const f=bdOf(b)-1;return f>PF_MAX&&f>Math.max(0,...gatesOf(b))?f:0};
+// сила обычных врагов рубежа против героя сейчас — средняя честная метка; для подсказки «опасно для тебя»
+function floorDanger(f){const pool=MON.filter(m=>m.from<999&&m.from<=f&&(!m.to||f<=m.to)&&!m.beast);if(!pool.length)return null;
+  const z=pool.map(b=>danger(mkMon(b,f),true)).sort((x,y)=>x.q-y.q);return z[z.length>>1]}
 // новая игра: на складе простое оружие разных стилей — игрок сам выбирает, с чем идти (классов нет, сменить можно всегда)
 const startKit=()=>{const w=makeItem('w',0,0,0),m=makeItem('w',0,0,2);w.atk=m.atk=3;w.nm=m.nm=0;w.nr=w.name=baseNameRu(w);locItem(w);const b=makeBow(0,0,0);b.atk=3;b.nm=0;b.nr=b.name=baseNameRu(b);locItem(b);const st=makeStaff(0,0,0);st.atk=3;st.nm=0;st.nr=st.name=baseNameRu(st);locItem(st);const dg=[0,1].map(()=>{const d=makeDagger(0,0,0);d.atk=2;d.nm=0;d.nr=d.name=baseNameRu(d);return locItem(d)});return [w,makeItem('s',0,0),twoHand(m),b,st,...dg]}; // урон 3 и 4 (двуручное)
 function newRun(){S={mode:'home',hero:newHero(),home:newHome()};S.home.stash=startKit();S.home.arrows=QUIVER;/* полный колчан на старте (было 15: лучник в первых вылазках не мог купить запас, 33% провалов) */S.hero.hp=maxHp();save();showHome()}
@@ -1248,9 +1254,10 @@ function quarterMenu(){const o=S.home,p=foodP(),loan=!o.food&&o.gold<p;
 // Распорядитель войны: все входы в подземелья (фронты). Карточка фронта: картинка, граница Пелены, кнопки рубежей
 function warMenu(){const o=S.home;stopMove();ordTick();const nd=(o.orders||[]).filter(q=>q.done).length;
   const btn=(b,f,c,lab)=>`<button data-fr="${b}:${f}"${c>1&&o.food<c?' disabled':''}>${lab} <span class="fc">${I('food')}${c}</span></button>`;
-  const card=b=>{const Bb=BIOMES[b],pf=pfOf(b);
+  const card=b=>{const Bb=BIOMES[b],pf=pfOf(b),lf=lastOf(b),dz=lf?floorDanger(lf):null;
     return `<div class="front"><canvas width="96" height="96" data-den="${ORDER.indexOf(b)}"></canvas><div class="frm"><b style="color:${Bb.acc}">${Bb.name}</b><small>${Lt`Пелена: до ${Math.max(PELENA_SAFE,bdOf(b))}-го`}</small><div class="frb">`
-      +`<span class="frl">${Lx('рубеж')}</span>`+btn(b,1,1,'1')+(pf?btn(b,pf,1,String(pf)):'')+gatesOf(b).map(f=>btn(b,f,1+gateCost(f),String(f))).join('')+`</div></div></div>`};
+      +`<span class="frl">${Lx('рубеж')}</span>`+btn(b,1,1,'1')+(pf?btn(b,pf,1,String(pf)):'')+gatesOf(b).map(f=>btn(b,f,1+gateCost(f),String(f))).join('')+(lf?btn(b,lf,1+gateCost(lf),String(lf)+(dz&&dz.q<DQ_HARD?`<i class="fdg" style="color:${dz.lv[1]}">${dz.q<DQ_DEAD?I('skull'):'!'}</i>`:'')):'')+`</div>`
+      +(lf?`<small class="frn">${Lt`${lf} — рубеж перед рекордом`}${dz&&dz.q<DQ_HARD?` · <b style="color:${dz.lv[1]}">${dz.q<DQ_DEAD?Lx('смертельно для тебя'):Lx('опасно для тебя')}</b>`:''}</small>`:'')+`</div></div>`};
   dialog(Lx('Распорядитель войны'),`<div class="frh"><span>${I('food')}<b>${o.food}</b></span><button data-ord="1">${Lx('Заказы')}${nd?`<i class="bdg">${nd}</i>`:''}</button></div>`+ORDER.map(card).join(''),[[Lx('Закрыть')]]);
   $('#dB').querySelectorAll('canvas[data-den]').forEach(cv=>{const c=cv.getContext('2d');c.imageSmoothingEnabled=false;c.scale(cv.width/100,cv.height/100);ART.den(c,+cv.dataset.den)});
   $('#dB').onclick=e=>{const t=e.target.closest('button');if(!t||t.disabled)return;if(t.dataset.ord)return ordersDlg();const[b,f]=t.dataset.fr.split(':');$('#dlg').hidden=true;descend(b,+f)}}

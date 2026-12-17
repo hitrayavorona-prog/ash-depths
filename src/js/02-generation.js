@@ -138,6 +138,11 @@ const PF_MAX=4;
 function pfMark(f){if(!S.dun||!S.home)return;S.dmx=S.dmx||{};S.dmx[S.dun]=Math.max(S.dmx[S.dun]||0,f);if(f<2)return;const P=S.home.pf=S.home.pf||{};P[S.dun]=Math.max(P[S.dun]||0,Math.min(PF_MAX,f-1))}
 const pfOf=b=>{const p=((S.home.pf||{})[b])||0;return p>=2?p:0};
 const gatesOf=b=>{const o=S.home;return((o.bg&&o.bg[b])||[]).slice().sort((a,c)=>a-c)};
+// старт «рекорд − 1» (решение владельца 2026-12-16/17: умер на 8-м — можно начать с 7-го). Кнопка у Распорядителя, если этот рубеж глубже первых и аванпостов. Цена в пайках — по глубине, как у аванпоста
+const lastOf=b=>{const f=bdOf(b)-1;return f>PF_MAX&&f>Math.max(0,...gatesOf(b))?f:0};
+// сила обычных врагов рубежа против героя сейчас — средняя честная метка; для подсказки «опасно для тебя»
+function floorDanger(f){const pool=MON.filter(m=>m.from<999&&m.from<=f&&(!m.to||f<=m.to)&&!m.beast);if(!pool.length)return null;
+  const z=pool.map(b=>danger(mkMon(b,f),true)).sort((x,y)=>x.q-y.q);return z[z.length>>1]}
 // новая игра: на складе простое оружие разных стилей — игрок сам выбирает, с чем идти (классов нет, сменить можно всегда)
 const startKit=()=>{const w=makeItem('w',0,0,0),m=makeItem('w',0,0,2);w.atk=m.atk=3;w.nm=m.nm=0;w.nr=w.name=baseNameRu(w);locItem(w);const b=makeBow(0,0,0);b.atk=3;b.nm=0;b.nr=b.name=baseNameRu(b);locItem(b);const st=makeStaff(0,0,0);st.atk=3;st.nm=0;st.nr=st.name=baseNameRu(st);locItem(st);const dg=[0,1].map(()=>{const d=makeDagger(0,0,0);d.atk=2;d.nm=0;d.nr=d.name=baseNameRu(d);return locItem(d)});return [w,makeItem('s',0,0),twoHand(m),b,st,...dg]}; // урон 3 и 4 (двуручное)
 function newRun(){S={mode:'home',hero:newHero(),home:newHome()};S.home.stash=startKit();S.home.arrows=QUIVER;/* полный колчан на старте (было 15: лучник в первых вылазках не мог купить запас, 33% провалов) */S.hero.hp=maxHp();save();showHome()}
