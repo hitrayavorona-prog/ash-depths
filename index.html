@@ -361,10 +361,10 @@ canvas.ic[data-ic]{cursor:pointer}
 #forge .ft{font-family:Cinzel,'Noto Serif Thai',serif;font-size:22px;color:var(--gold);margin-bottom:4px}#forge .fg{margin-bottom:14px;font-size:15px}#forge .fres button{min-width:180px}
 .fxr{display:flex;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}.fxr>span{width:30px;height:30px;flex:none;display:flex;align-items:center;justify-content:center}.fxr>span .i{width:22px;height:22px}.fxr small{display:block;color:var(--dim);font-size:12.5px}.fxr canvas.rli{width:30px;height:30px}
 
-#tkB button{position:absolute;z-index:3;width:54px;height:54px;min-height:0;padding:0;border:none;border-radius:50%;background:conic-gradient(#ffe29a var(--p,100%),rgba(255,226,154,.16) 0);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;color:#fff0e0;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;box-shadow:0 2px 8px rgba(0,0,0,.5)}
-#tkB button::before{content:'';position:absolute;inset:4px;border-radius:50%;background:radial-gradient(circle at 50% 35%,#4a3a5a,#1c1424);z-index:-1}
-#tkB button{isolation:isolate}#tkB .i{width:20px;height:20px}#tkB b{font-size:9px;line-height:1;max-width:48px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-#tkB button.cd{opacity:.6}#tkB button:active{transform:scale(.92)}
+#tkB button{position:absolute;z-index:3;width:56px;height:56px;min-height:0;padding:0;border:none;border-radius:50%;background:none;display:block;color:#fff0e0;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;isolation:isolate}
+#tkB .tkm{display:block;width:56px;height:56px;image-rendering:pixelated;filter:drop-shadow(0 2px 3px rgba(0,0,0,.65))}
+#tkB b{position:absolute;left:50%;bottom:-8px;transform:translateX(-50%);font-size:9.5px;line-height:1;padding:2px 4px 3px;background:rgba(12,7,5,.88);border-radius:3px;white-space:nowrap;color:#fff0e0;z-index:2}
+#tkB button.cd::after{content:'';position:absolute;inset:4px;border-radius:50%;background:conic-gradient(transparent var(--p,100%),rgba(0,0,0,.66) 0)}#tkB .cdn{position:absolute;left:0;right:0;top:15px;z-index:2;text-align:center;font:700 19px/1 Cinzel,Georgia,serif;font-style:normal;color:#fff;text-shadow:0 0 3px #000,0 1px 0 #000,1px 0 0 #000,-1px 0 0 #000}#tkB button:active{transform:scale(.92)}
 .tchs{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}.tch{font-size:12px;padding:1px 6px;border-radius:6px;background:#1a1620;color:var(--dim)}.tch.on{color:var(--gold,#e3b14c);background:#2a2214}.tch i{font-style:normal;opacity:.8}
 .nxt{display:block;margin-top:3px;font-size:12px;color:#c8b88a}
 
@@ -597,18 +597,20 @@ body.rd2 header,body.rd2 .hud,body.rd2 #raidBar{display:none}
 .aseg button{position:relative;flex:1;min-height:38px;border:none;background:#16110d;color:var(--dim);font:700 15px Cinzel,'Noto Serif Thai',Georgia,serif}
 .aseg button.on{background:linear-gradient(#3a2a16,#241a10);color:#ffd65a;box-shadow:inset 0 -3px 0 #c9a24a}
 .aseg .pend{position:absolute;top:4px;right:8px}
-.tkw{border:2px solid #8a6a2a;outline:1px solid #3a2810;background:linear-gradient(#1c1510,#120d0a);padding:10px}
-.tkh{display:flex;align-items:center;gap:10px;margin-bottom:8px}.tkh canvas{width:52px;height:52px}.tkh b{display:block;font:700 18px Cinzel,'Noto Serif Thai',Georgia,serif;color:#ffe29a}.tkh small{color:var(--dim);font-size:13px}
-.tkg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
-.tks{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 2px;min-height:0;background:#16110d;border:1px solid #3a3024;color:var(--ink)}
-.tks b{font-size:12px;line-height:1.1;text-align:center}.tks small{font-size:10.5px;color:var(--dim);text-align:center;line-height:1.1}
-.tks.off{opacity:.55;border-style:dashed}.tks.lock b{color:var(--dim)}
-.tkc{position:relative;display:inline-flex;align-items:center;justify-content:center;width:46px;height:46px;border-radius:50%;background:radial-gradient(circle at 50% 35%,#4a3a5a,#1c1424);box-shadow:0 0 0 3px var(--tc,#ffe29a),0 0 0 4px #0c0809;color:var(--tc,#ffe29a);flex:none}
-.tkc .i{width:22px;height:22px}.tkc.lk{filter:grayscale(1) brightness(.6)}.tkc.sh{box-shadow:0 0 0 2px #3a3024;color:#6a5a48}.tkc.big{width:64px;height:64px}.tkc.big .i{width:30px;height:30px}
-.tkl{display:grid;gap:6px}
-.tkr{display:flex;align-items:center;gap:10px;padding:8px 10px;min-height:0;text-align:left;background:#16110d;border:1px solid #3a3024;color:var(--ink);width:100%}
-.tkr .tkt{flex:1;min-width:0}.tkr b{display:block;font-size:15px}.tkr small{display:block;color:var(--dim);font-size:12.5px;line-height:1.25}
-.tkr.lock{opacity:.7}.tkr.cur{border-color:#c9a24a;background:linear-gradient(90deg,rgba(227,177,76,.14),#16110d)}
+.tkm{image-rendering:pixelated;display:block;width:56px;height:56px}.tkm.big{width:78px;height:78px}.tkm0{border-radius:50%;background:radial-gradient(#1a1410 60%,#2a2218 62%,#2a2218 70%,#0c0808 72%);opacity:.7}
+.tk2w{margin-top:4px;border:2px solid #8a6a2a;outline:1px solid #3a2810;background:linear-gradient(#1c1510,#120d0a);padding:5px 6px 6px}
+.tk2t{text-align:center;font-weight:700;font-size:13.5px;color:#e8d6b0;margin-bottom:4px}
+.tk2g4{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}.tk2g3{display:grid;grid-template-columns:repeat(3,1fr);gap:4px 6px}
+.tk2s,.tk2c{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:3px 1px 4px;min-height:0;background:none;border:2px solid transparent;color:var(--ink)}
+.tk2s.sel{border-color:#ffd66a;box-shadow:0 0 8px rgba(255,214,106,.35) inset}.tk2c.cur{border-color:#7a5a2a;background:rgba(227,177,76,.08)}
+.tk2s b,.tk2c b{font-size:12px;line-height:1.1;text-align:center}.tk2s small,.tk2c small{font-size:10px;color:var(--dim);line-height:1}.tk2s.lock b,.tk2c.lock b{color:var(--dim)}.tk2s.off b{color:#6a5a48;font-size:11px}
+.tk2s .tkm{width:52px;height:52px}.tk2c .tkm{width:46px;height:46px}
+.tk2c .ok{position:absolute;top:1px;right:calc(50% - 32px);width:15px;height:15px;background:#2e6a2a;border:1px solid #8ee06a;color:#d8ffc8;font:700 10px/13px sans-serif;font-style:normal;text-align:center}
+.tk2a{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:8px 2px 2px}.tk2a b{font:700 16px Cinzel,'Noto Serif Thai',Georgia,serif;color:#e8d6b0}.tk2a small{color:var(--dim);font-size:12px}
+.tk2d{margin-top:6px;border:2px solid #8a6a2a;outline:1px solid #3a2810;background:linear-gradient(#1c1510,#120d0a);padding:8px 10px 10px}
+.tk2dh{display:flex;align-items:center;gap:10px}.tk2dh .tkm.big{width:52px;height:52px;flex:none}.tk2dh b{display:block;font:700 18px Cinzel,'Noto Serif Thai',Georgia,serif;color:#ffe29a}.tk2dh small{color:var(--dim);font-size:12.5px}
+.tk2d p{margin:5px 0 7px;font-size:13px;line-height:1.3}
+.tk2b{width:100%;min-height:38px;font-weight:700;background:#2a1f16;border:2px solid #6a5030;color:#c8b898}.tk2b.go{background:linear-gradient(#8e2a1e,#5e1610);border-color:#e2b048;color:#fff0d8}.tk2b:disabled{opacity:1}
 </style>
 </head>
 <body>
@@ -858,6 +860,7 @@ Object.assign(TH_DICT,{"<p class=\"hint\">Характеристики раст�
 Object.assign(TH_DICT,{"Новый талант": "พรสวรรค์ใหม่", "Выбери 1 из 3": "เลือก 1 จาก 3", "Выбери 1 из 3 · выборов: {0}": "เลือก 1 จาก 3 · เหลือ {0} ครั้ง", "Выбрать": "เลือก", "Герой стал сильнее": "ฮีโร่แข็งแกร่งขึ้น", "Открыто": "ปลดล็อกแล้ว", "Уровень {0} → {1}!": "เลเวล {0} → {1}!"});
 /* пункт 8, шаг 5а: приёмы в Арсенале, экран вылазки */
 Object.assign(TH_DICT,{"{0} · р.{1}": "{0} · แนว {1}", "Меню": "เมนู", "ближний бой": "ระยะประชิด", "дальний бой": "ระยะไกล", "магия · дальний бой": "เวทมนตร์ · ระยะไกล", "ближний бой · скрытность": "ระยะประชิด · ลอบเร้น", "Вещи": "ไอเท็ม", "Надень оружие — у каждого свои приёмы.": "สวมอาวุธก่อน — อาวุธแต่ละชนิดมีท่าของตัวเอง", "владение {0}": "ความชำนาญ {0}", "Двуручное": "สองมือ", "Нужен щит": "ต้องมีโล่", "без щита": "ไม่มีโล่", "4-й слот": "ช่องที่ 4", "в бою": "ใช้ในการต่อสู้", "не в наборе": "ไม่อยู่ในชุด", "откроется: владение {0} (сейчас {1})": "ปลดล็อก: ความชำนาญ {0} (ตอนนี้ {1})", "перезарядка {0} с": "คูลดาวน์ {0} วิ", "щит": "โล่", "двуручное — без щита": "สองมือ — ไม่มีโล่", "со щитом — 4 приёма": "มีโล่ — 4 ท่า", "одноручное — со щитом 4 приёма": "มือเดียว — ถ้ามีโล่ได้ 4 ท่า", "Приёмы в бою ({0}/{1})": "ท่าในการต่อสู้ ({0}/{1})", "Нажми на слот, чтобы поставить другой приём.": "แตะช่องเพื่อเปลี่ยนท่า", "Все открытые приёмы помещаются в набор.": "ท่าที่ปลดล็อกทั้งหมดอยู่ในชุดได้", "Приёмы открываются владением оружием: 5, 15 и 25.": "ท่าปลดล็อกด้วยความชำนาญอาวุธ: 5, 15 และ 25", "Все приёмы": "ท่าทั้งหมด", "Слот {0} — выбери приём": "ช่อง {0} — เลือกท่า", "в наборе": "อยู่ในชุด", "откроется: владение {0}": "ปลดล็อก: ความชำนาญ {0}", "Перезарядка {0} с": "คูลดาวน์ {0} วิ"});
+Object.assign(TH_DICT,{"Откроется: владение {0} (сейчас {1})":"ปลดล็อก: ความชำนาญ {0} (ตอนนี้ {1})","В слоте {0}":"อยู่ในช่อง {0}","Поставить в слот {0}":"ใส่ในช่อง {0}","оружие":"อาวุธ","все заряды":"ทุกประจุ","заряды: {0}":"ประจุ: {0}","и щит":"และโล่","В бою · {0} · {1} слота":"ในการต่อสู้ · {0} · {1} ช่อง","Доступные приёмы":"ท่าที่มี","слот → приём → «Поставить»":"ช่อง → ท่า → «ใส่»","со щитом будет 4 слота":"ถือโล่จะได้ 4 ช่อง","все открытые — в бою":"ท่าที่ปลดล็อกอยู่ในการต่อสู้ทั้งหมด","Пронзить":"ทะลวง"});
 </script>
 <script>
 {
@@ -2588,8 +2591,7 @@ $('#home').addEventListener('click',e=>{
   if(d.tut){try{const off=tutSeen('off');localStorage.removeItem(TUTK);if(off)tutMark('off')}catch(e){}return dialog(Lx('Обучение'),Lx('<p>Объяснения и советы снова появятся, когда ты впервые встретишь ловушку, замок, погоню и другое.</p>'),[[Lx('Хорошо')]])}
   if(d.title){tab='hub';renderHome();return title()}
   if(d.ast){arsT=d.ast;renderHome();return}
-  if(d.tks!==undefined)return techSlotDlg(+d.tks);
-  if(d.tki)return techInfo(d.tki);
+  if(d.tks!==undefined||d.tki||d.tkput){const y=$('#home').scrollTop;if(d.tks!==undefined){tkSel=+d.tks;tkCur=(techSlots()[tkSel]||{}).id||null}if(d.tki)tkCur=d.tki;if(d.tkput&&tkCur)techSet(tkSel,tkCur);renderHome();$('#home').scrollTop=y;return}
   if(d.tab){tab=d.tab;renderHome();$('#home').scrollTop=tab==='hub'?0:$('#camp').offsetHeight;return}
   if(d.perk)return perkDialog();
   if(d.fix){const ok=fixItem(d.fix);renderHome();const t=$('#smithMsg');if(t){t.textContent=ok?Lx('Вещь починена — снова в полную силу.'):Lx('Не хватает золота или материала.');t.classList.remove('flash');void t.offsetWidth;t.classList.add('flash')}return}
@@ -2795,24 +2797,26 @@ function skUi(force){if(!F)return;const h=H_(),o=F.over;const parts=SKILLS.map(k
 /* ===== Арсенал → «Приёмы» (пункт 8, шаг 5а; ориентир владельца): карточка надетого оружия, слоты N/4, все приёмы с описанием ===== */
 const WKI={sword:[Lx('Меч'),Lx('ближний бой')],axe:[Lx('Топор'),Lx('ближний бой')],mace:[Lx('Булава'),Lx('ближний бой')],bow:[Lx('Лук'),Lx('дальний бой')],staff:[Lx('Посох'),Lx('магия · дальний бой')],dagger:[Lx('Кинжал'),Lx('ближний бой · скрытность')]};
 const arsSeg=()=>`<div class="aseg"><button data-ast="items" class="${arsT==='items'?'on':''}">${Lx('Вещи')}</button><button data-ast="tech" class="${arsT==='tech'?'on':''}">${Lx('Приёмы')}${techNew().length?'<i class="pend">!</i>':''}</button></div>`;
-const tkBtn=(t,cls,sub)=>`<span class="tkc ${cls||''}" style="--tc:${TCOL[t.w]}">${I(t.ic)}</span><b>${t.s||t.n}</b>${sub?`<small>${sub}</small>`:''}`;
+let tkSel=0,tkCur=null; // Арсенал → «Приёмы»: выбранный слот и приём в карточке
 function techTab(){const h=H_(),w=h.weapon,wk=wKind();if(!w||!wk)return`<div class="empty">${Lx('Надень оружие — у каждого свои приёмы.')}</div>`;
   const sh=hasShield(),th=isTH(w),pool=techPool(),slots=techSlots(),open=TECH.filter(techOpen),cap=sh?TK_MAX:3,choice=open.length>TK_MAX;
   const fill=[...slots];for(const t of pool)if(fill.length<cap&&!fill.includes(t)&&!techOpen(t))fill.push(t); // пустые места — ближайшие закрытые приёмы
-  const cell=(t,i)=>{if(!t)return`<div class="tks off"><span class="tkc"></span><b>—</b></div>`;const op=techOpen(t),src=t.w==='shield'?Lx('Щит'):WKI[wk][0];
-    return`<button class="tks${op?'':' lock'}" data-${op&&choice?'tks="'+i+'"':'tki="'+t.id+'"'}>${tkBtn(t,op?'':'lk',op?'':Lt`владение ${t.lv}`)}</button>`};
-  const cells=Array.from({length:TK_MAX},(_,i)=>i<cap?cell(fill[i],i):`<div class="tks off"><span class="tkc sh">${I('shield')}</span><b>${th?Lx('Двуручное'):Lx('Нужен щит')}</b><small>${th?Lx('без щита'):Lx('4-й слот')}</small></div>`).join('');
-  const row=t=>{const op=techOpen(t),on=slots.includes(t),mk=t.w==='shield'?'shield':wk,ml=mLvl(mk);
-    return`<button class="tkr${op?'':' lock'}" data-tki="${t.id}">${`<span class="tkc${op?'':' lk'}" style="--tc:${TCOL[t.w]}">${I(t.ic)}</span>`}<span class="tkt"><b style="color:${op?TCOL[t.w]:''}">${t.n}</b><small>${op?(on?Lx('в бою'):Lx('не в наборе')):Lt`откроется: владение ${t.lv} (сейчас ${ml})`} · ${Lt`перезарядка ${t.cd} с`}</small></span></button>`};
+  if(tkSel>=cap||!fill[tkSel])tkSel=0;let cur=TECH.find(t=>t.id===tkCur);if(!cur||!pool.includes(cur))cur=fill[tkSel]||pool[0];tkCur=cur&&cur.id;
+  const ml=t=>mLvl(t.w==='shield'?'shield':wk);
+  const slot=i=>{if(i>=cap)return`<div class="tk2s off"><span class="tkm tkm0"></span><b>${th?Lx('Двуручное'):Lx('Нужен щит')}</b></div>`;const t=fill[i],op=techOpen(t);
+    return`<button class="tk2s${choice&&i===tkSel?' sel':''}${op?'':' lock'}" data-tks="${i}">${tkImg(t,!op)}<b>${t.n}</b>${op?'':`<small>${Lt`владение ${t.lv}`}</small>`}</button>`};
+  const cell=t=>{const op=techOpen(t),on=slots.includes(t);
+    return`<button class="tk2c${t===cur?' cur':''}${op?'':' lock'}" data-tki="${t.id}">${tkImg(t,!op)}${on?'<i class="ok">✓</i>':''}<b>${t.n}</b>${op?'':`<small>${Lt`владение ${t.lv}`}</small>`}</button>`};
+  let card='';if(cur){const op=techOpen(cur),k=slots.indexOf(cur);let act;
+    if(!op)act=`<button class="tk2b" disabled>${Lt`Откроется: владение ${cur.lv} (сейчас ${ml(cur)})`}</button>`;
+    else if(!choice||k===tkSel)act=`<button class="tk2b" disabled>${Lt`В слоте ${k+1}`}</button>`;
+    else act=`<button class="tk2b go" data-tkput="1">${Lt`Поставить в слот ${tkSel+1}`}</button>`;
+    card=`<div class="tk2d"><div class="tk2dh">${tkImg(cur,!op,'big')}<span><b>${cur.n}</b><small>${cur.w==='shield'?Lx('щит'):Lx('оружие')} · ${Lt`перезарядка ${cur.cd} с`}${cur.chg?' · '+(cur.chg==='all'?Lx('все заряды'):Lt`заряды: ${cur.chg}`):''}</small></span></div><p>${cur.d[0].toUpperCase()+cur.d.slice(1)}.</p>${act}</div>`}
   h.tkSeen=[...new Set([...(h.tkSeen||[]),...open.map(t=>t.id)])];save();
-  return`<div class="tkw"><div class="tkh"><canvas class="ic" width="88" height="88" data-ic="h:weapon" style="border-color:${RAR[w.r||0].c}"></canvas><span><b>${WKI[wk][0]}${sh?' · '+Lx('щит'):''}</b><small>${WKI[wk][1]} · ${th?Lx('двуручное — без щита'):sh?Lx('со щитом — 4 приёма'):Lx('одноручное — со щитом 4 приёма')}</small></span></div>
-    <h3 class="luh"><i></i>${Lt`Приёмы в бою (${slots.length}/${cap})`}<i></i></h3><div class="tkg">${cells}</div>
-    <p class="hint" style="text-align:center;margin:6px 0 0">${choice?Lx('Нажми на слот, чтобы поставить другой приём.'):sh?Lx('Все открытые приёмы помещаются в набор.'):Lx('Приёмы открываются владением оружием: 5, 15 и 25.')}</p></div>
-    <h2>${Lx('Все приёмы')}</h2><div class="tkl">${pool.map(row).join('')}</div>`}
-function techSlotDlg(i){const slots=techSlots(),cur=slots[i],L=techPool();if(!cur)return;
-  dialog(Lt`Слот ${i+1} — выбери приём`,`<div class="tkl">${L.map(t=>{const op=techOpen(t);return`<button class="tkr${op?'':' lock'}${t===cur?' cur':''}" ${op?`data-pick="${t.id}"`:'disabled'}><span class="tkc${op?'':' lk'}" style="--tc:${TCOL[t.w]}">${I(t.ic)}</span><span class="tkt"><b style="color:${op?TCOL[t.w]:''}">${t.n}${t===cur?' ✓':slots.includes(t)?' · '+Lx('в наборе'):''}</b><small>${op?t.d:Lt`откроется: владение ${t.lv}`}</small></span></button>`}).join('')}</div>`,[[Lx('Закрыть')]]);
-  $('#dB').onclick=e=>{const b=e.target.closest('[data-pick]');if(!b)return;techSet(i,b.dataset.pick);$('#dlg').hidden=true;renderHome()}}
-function techInfo(id){const t=TECH.find(x=>x.id===id);if(!t)return;const op=techOpen(t);dialog(t.n,`<p style="text-align:center"><span class="tkc big" style="--tc:${TCOL[t.w]}">${I(t.ic)}</span></p><p>${t.d}.</p><p class="hint">${Lt`Перезарядка ${t.cd} с`}${op?'':' · '+Lt`откроется: владение ${t.lv}`}</p>`,[[Lx('Закрыть')]])}
+  const wn=WKI[wk][0]+(sh?' '+Lx('и щит'):'');
+  return`<div class="tk2w"><div class="tk2t">${Lt`В бою · ${wn.toLowerCase()} · ${cap} слота`}</div><div class="tk2g4">${Array.from({length:TK_MAX},(_,i)=>slot(i)).join('')}</div></div>
+    <div class="tk2a"><b>${Lx('Доступные приёмы')}</b><small>${choice?Lx('слот → приём → «Поставить»'):th?Lx('двуручное — без щита'):!sh?Lx('со щитом будет 4 слота'):Lx('все открытые — в бою')}</small></div>
+    <div class="tk2g3">${pool.map(cell).join('')}</div>${card}`}
 /* ---------- buffs & potions ---------- */
 const BUFF={spd:[30,Lx('Стремительность'),Lx('быстрее шаг, легче побег'),'wind'],mgt:[45,Lx('Ярость'),Lx('удары на 35% сильнее'),'burst']};
 const buff=k=>S&&S.bf&&S.bf[k]>Date.now();
@@ -4590,23 +4594,23 @@ function apprMark(){const h=H_();SLOTS.forEach(([k])=>{if(h[k])h[k].kv=1})}
 // hit: приём — это взмах оружием (нужна готовность оружия, считается за удар). Остальные — действия щитом или стойки.
 const TECH=[
   {id:'lunge',w:'sword',lv:5,cd:6,hit:1,ic:'sword',n:Lx('Выпад'),d:Lx('рывок к врагу (достаёт через клетку) и укол ×1,8 — враг отлетает назад (голем и Страж устоят)')},
-  {id:'parry',w:'sword',lv:15,cd:10,ic:'shield',n:Lx('Парирование'),s:Lx('Отбив'),d:Lx('1 с отбиваешь удар врага и бьёшь в ответ ×2. Кнопка вспыхивает, когда враг замахнулся — жми!'),hot:()=>anyWindup()},
+  {id:'parry',w:'sword',lv:15,cd:10,ic:'shield',n:Lx('Отбив'),d:Lx('1 с отбиваешь удар врага и бьёшь в ответ ×2. Кнопка вспыхивает, когда враг замахнулся — жми!'),hot:()=>anyWindup()},
   {id:'whirl',w:'sword',lv:25,cd:12,hit:1,ic:'burst',n:Lx('Вихрь'),d:Lx('герой крутится с клинком: удар ×1,2 по всем врагам рядом, они отлетают (кроме голема и Стража)')},
   {id:'rend',w:'axe',lv:5,cd:8,hit:1,ic:'drop',n:Lx('Рваная рана'),s:Lx('Рана'),d:Lx('удар и кровотечение на 3 с')},
   {id:'sunder',w:'axe',lv:15,cd:14,hit:1,ic:'burst',n:Lx('Раскол брони'),s:Lx('Раскол'),d:Lx('удар; 6 с броня врага вдвое слабее')},
   {id:'exec',w:'axe',lv:25,cd:10,hit:1,ic:'sword',n:Lx('Казнь'),d:Lx('урон ×3, если у врага меньше трети здоровья. Кнопка вспыхивает, а над врагом череп — когда можно добить'),hot:()=>{const n=tkPeek();return n>=0&&S.obj[n].m.hp<S.obj[n].m.max/3}},
   {id:'stun',w:'mace',lv:5,cd:10,hit:1,ic:'burst',n:Lx('Оглушение'),d:Lx('удар; враг пропускает полтора своих удара (2–4,5 с), крепкие — меньше')},
-  {id:'crush',w:'mace',lv:15,cd:9,hit:1,ic:'sword',n:Lx('Сокрушение'),s:Lx('Сокруш.'),d:Lx('урон ×2 сквозь броню')},
-  {id:'quake',w:'mace',lv:25,cd:16,hit:1,ic:'burst',n:Lx('Землетрясение'),s:Lx('Землетр.'),d:Lx('удар по всем рядом, каждый пропускает свой удар')},
+  {id:'crush',w:'mace',lv:15,cd:9,hit:1,ic:'sword',n:Lx('Сокрушение'),d:Lx('урон ×2 сквозь броню')},
+  {id:'quake',w:'mace',lv:25,cd:16,hit:1,ic:'burst',n:Lx('Землетрясение'),d:Lx('удар по всем рядом, каждый пропускает свой удар')},
   {id:'leap',w:'bow',lv:5,cd:8,hit:1,ic:'bow',n:Lx('Отскок'),d:Lx('выстрел в упор сбивает врага с ног на 1 с (крепких — короче), а ты отпрыгиваешь на 2 клетки назад; враги вплотную к тебе тоже сбиты с ног')},
-  {id:'pierce',w:'bow',lv:15,cd:10,hit:1,far:1,ic:'bow',n:Lx('Пронзающая стрела'),s:Lx('Пронз.'),d:Lx('стрела летит по прямой и ранит всех врагов на линии')},
-  {id:'pin',w:'bow',lv:25,cd:14,hit:1,far:1,ic:'bow',n:Lx('Пригвоздить'),s:Lx('Пригвозд.'),d:Lx('стрела пригвождает врага к полу: 3 с он не может сойти с места')},
+  {id:'pierce',w:'bow',lv:15,cd:10,hit:1,far:1,ic:'bow',n:Lx('Пронзающая стрела'),s:Lx('Пронзить'),d:Lx('стрела летит по прямой и ранит всех врагов на линии')},
+  {id:'pin',w:'bow',lv:25,cd:14,hit:1,far:1,ic:'bow',n:Lx('Пригвоздить'),d:Lx('стрела пригвождает врага к полу: 3 с он не может сойти с места')},
   {id:'frost',w:'staff',lv:5,cd:10,hit:1,far:1,chg:1,ic:'staff',n:Lx('Стужа'),d:Lx('враг 4 с ходит и бьёт вдвое медленнее (крепкие — меньше); враги вплотную к тебе — тоже')},
   {id:'fireball',w:'staff',lv:15,cd:12,hit:1,far:1,chg:2,ic:'staff',n:Lx('Огненный шар'),s:Lx('Шар'),d:Lx('взрыв: цель и все враги вплотную к ней')},
   {id:'surge',w:'staff',lv:25,cd:20,hit:1,far:1,chg:'all',ic:'staff',n:Lx('Выплеск'),d:Lx('тратит все заряды: урон ×0,8 за каждый (нужно минимум 2)')},
   {id:'shstep',w:'dagger',lv:5,cd:8,ic:'dagger',n:Lx('Теневой шаг'),s:Lx('Шаг'),d:Lx('появляешься за спиной врага (до 3 клеток); следующий удар — «врасплох»')},
   {id:'hide',w:'dagger',lv:15,cd:20,ic:'dagger',n:Lx('Скрыться'),d:Lx('3 с тебя не видят: враги теряют след; первый удар из тени — «врасплох». Стража не обмануть')},
-  {id:'gut',w:'dagger',lv:25,cd:12,hit:1,ic:'dagger',n:Lx('Потрошение'),s:Lx('Потрош.'),d:Lx('4 быстрых удара по ×0,7; по беззащитному (оглушён, замедлен, пригвождён, не видит тебя) — по ×1')},
+  {id:'gut',w:'dagger',lv:25,cd:12,hit:1,ic:'dagger',n:Lx('Потрошение'),d:Lx('4 быстрых удара по ×0,7; по беззащитному (оглушён, замедлен, пригвождён, не видит тебя) — по ×1')},
   {id:'guard',w:'shield',lv:5,cd:15,ic:'shield',n:Lx('Оборона'),d:Lx('3 с урон по тебе −70%')},
   {id:'bash',w:'shield',lv:15,cd:10,ic:'shield',n:Lx('Толчок'),d:Lx('отбрасывает врага на клетку и сбивает замах (Стража не сдвинуть — только замах)')},
   {id:'wall',w:'shield',lv:25,cd:25,ic:'shield',n:Lx('Стена'),d:Lx('2 с полный блок')}];
@@ -4820,8 +4824,8 @@ tkB.addEventListener('touchstart',e=>{const b=e.target.closest('button[data-t]')
 let tkSig='';
 function techUi(){const show=inRaid()&&MF()&&!atkB.hidden,L=show?techList():[],now=performance.now();
   const hot=t=>!!(t.hot&&techCd(t.id)<=0&&t.hot());const sig=L.map(t=>t.id+':'+Math.ceil(techCd(t.id)*4)+(t.hit&&now<mfNext?'w':'')+(hot(t)?'h':'')+(tkQ&&tkQ.id===t.id?'q':'')).join(',');if(sig===tkSig)return;tkSig=sig;
-  const n=L.length;tkB.innerHTML=L.map((t,i)=>{const cd=techCd(t.id),p=cd>0?1-cd/(t.cd*(1-SP('cd'))):1,a0=n>3?-.1:0,a1=n>3?1.75:Math.PI/2,th=a0+(n>1?i/(n-1):0)*(a1-a0),R0=92,pos=`right:${Math.round(52+R0*Math.cos(th)-27)}px;bottom:${Math.round(52+R0*Math.sin(th)-27)}px`; /* дуга вокруг «Удара»: слева направо вверх */
-    return `<button data-t="${t.id}" class="${cd>0?'cd':''}${hot(t)?' hot':''}${tkQ&&tkQ.id===t.id?' q':''}" style="${pos};--p:${(p*100).toFixed(0)}%" aria-label="${t.n}">${I(t.ic)}<b>${t.s||t.n}</b>${t.chg?`<i class="cst">${t.chg==='all'?Lx('все'):t.chg}</i>`:''}</button>`}).join('')}
+  const n=L.length;tkB.innerHTML=L.map((t,i)=>{const cd=techCd(t.id),p=cd>0?1-cd/(t.cd*(1-SP('cd'))):1,a0=n>3?-.1:0,a1=n>3?1.75:Math.PI/2,th=a0+(n>1?i/(n-1):0)*(a1-a0),R0=94,pos=`right:${Math.round(52+R0*Math.cos(th)-28)}px;bottom:${Math.round(52+R0*Math.sin(th)-28)}px`; /* дуга вокруг «Удара»: слева направо вверх */
+    return `<button data-t="${t.id}" class="${cd>0?'cd':''}${hot(t)?' hot':''}${tkQ&&tkQ.id===t.id?' q':''}" style="${pos};--p:${(p*100).toFixed(0)}%" aria-label="${t.n}">${tkImg(t)}${cd>0?`<i class="cdn">${Math.ceil(cd)}</i>`:''}<b>${t.s||t.n}</b>${t.chg?`<i class="cst">${t.chg==='all'?Lx('все'):t.chg}</i>`:''}</button>`}).join('')}
 // раздел «Владение» на Арене: уровни, опыт, приёмы и бонусы каждого оружия
 function masteryHtml(h){
   return '<h2>'+Lx('Владение')+'</h2><p class="hint" style="margin-bottom:4px">'+Lx('Растёт за победы оружием этого вида (щит — если он надет). Опыт зависит от силы врага: за слабых (серая метка) — ничего. Каждый уровень оружия — +1% урона. Оружие, что отстаёт от лучшего больше чем на 5 уровней, учится втрое быстрее.')+'</p>'
@@ -4829,6 +4833,76 @@ function masteryHtml(h){
     const tl=TECH.filter(t=>t.w===k).map(t=>`<span class="tch${l>=t.lv?' on':''}">${t.n} <i>${l>=t.lv?'✓':t.lv}</i></span>`).join(''),nt=TECH.find(t=>t.w===k&&l<t.lv),ct=mxCatch(k)>1;
     return `<div class="row"><div><b>${n} · ${Lx('уровень')} ${l} / 30</b><small>${Lx('бонус')}: ${e} — ${r?Lt`ступень ${r} из 3`:Lx('с 10-го уровня')} (${per}${Lx(' за ступень')})</small><div class="tchs">${tl}</div>${nt||ct?`<small class="nxt">${nt?Lt`Дальше: «${nt.n}» — через ${nt.lv-l} ур.`:''}${nt&&ct?' · ':''}${ct?Lx('догоняет: опыт ×3'):''}</small>`:''}<div class="xp" style="margin-top:4px"><i style="width:${l>=30?100:Math.min(100,x/nx*100)}%"></i></div></div></div>`}).join('')
   +(MF()?'':'<h2>'+Lx('Приёмы')+'</h2>'+SKILLS.map(k=>Lt`<div class="row"><div><b style="${h.lvl<k.lvl?'opacity:.5':''}">${k.name}</b><small>${k.info} · перезарядка ${k.cd} с${h.lvl<k.lvl?Lt` · откроется на ${k.lvl}-м уровне`:''}</small></div></div>`).join('')+'<p class="hint">'+Lx('Это приёмы боя на экране. В бою на карте приёмы дают уровни владения.')+'</p>')}
+/* ---------- пиксельные медальоны приёмов (по ориентиру владельца 2026-12-17) ----------
+   Медальон 26×26: ободок (оружие — золото, щит — серебро), поле (оружие — бордо, щит — сталь), в середине иконка 16×16.
+   Иконки рисуются примитивами; контур — автоматически тёмным по краю. Кэш — по id и состоянию (lk — закрыт, серый). */
+const TKPAL={W:'#f4f0e6',S:'#b8c4d0',s:'#6e7a8c',Y:'#f2c14e',y:'#a8721c',B:'#9a6632',b:'#5a3a1c',R:'#e2483f',r:'#8e1c18',O:'#ff8a2a',F:'#ffe066',
+  C:'#aee6ff',c:'#4a9ad8',P:'#c79dff',p:'#7448c8',G:'#8ee06a',g:'#3f8a3a',E:'#e8dcc0',e:'#9a8a6c',K:'#1a1014',N:'#8a7a9a',n:'#4a3e5a'};
+const TKDRAW={
+  // меч
+  lunge:g=>{g.L(5,10,13,2,'W');g.L(6,10,14,2,'S');g.p(14,1,'W');g.L(3,7,7,11,'Y');g.L(4,12,2,14,'B');g.p(1,15,'y');
+    g.L(0,8,2,8,'E');g.L(1,11,3,11,'E');g.L(3,4,5,4,'e')},
+  parry:g=>{g.L(2,13,13,2,'W');g.L(3,13,13,3,'S');g.L(1,11,4,14,'Y');g.L(13,13,2,2,'S');g.L(12,13,2,3,'W');g.L(11,14,14,11,'Y');
+    g.R(7,6,2,4,'F');g.R(6,7,4,2,'F');g.p(7,7,'W');g.p(5,5,'F');g.p(10,5,'F');g.p(5,10,'F');g.p(10,10,'F')},
+  whirl:g=>{for(let a=0;a<=4.7;a+=.05){const R=6.2-a*.35,X=8+Math.cos(a-1.6)*R,Y=8+Math.sin(a-1.6)*R,c=a<1.4?'W':a<2.6?'F':a<3.7?'O':'r';g.p(Math.round(X),Math.round(Y),c);if(a<3.2)g.p(Math.round(8+Math.cos(a-1.6)*(R-1)),Math.round(8+Math.sin(a-1.6)*(R-1)),a<1.4?'S':'O')}g.R(7,7,2,2,'Y');g.L(8,1,11,0,'W')},
+  // топор
+  rend:g=>{g.L(3,14,10,7,'B');g.L(4,14,11,7,'b');g.R(8,2,5,6,'S');g.R(9,1,4,1,'S');g.L(13,2,13,7,'W');g.R(7,3,1,4,'s');
+    g.R(3,3,2,3,'R');g.p(4,6,'R');g.p(3,2,'r');g.R(12,10,2,3,'R');g.p(13,13,'R');g.R(8,11,1,2,'r')},
+  sunder:g=>{g.R(3,3,10,11,'S');g.R(4,2,8,1,'S');g.R(5,14,6,1,'S');g.L(3,3,3,13,'W');g.R(4,3,8,1,'W');g.R(11,4,2,10,'s');
+    g.L(8,1,7,4,'K');g.L(7,4,9,7,'K');g.L(9,7,6,10,'K');g.L(6,10,8,13,'K');g.L(8,13,7,15,'K');g.p(10,6,'s');g.p(5,11,'s')},
+  exec:g=>{g.R(4,3,8,7,'E');g.R(3,4,10,5,'E');g.R(5,10,6,3,'E');g.R(5,5,2,3,'K');g.R(9,5,2,3,'K');g.p(5,6,'R');g.p(10,6,'R');g.p(8,8,'K');
+    g.p(6,12,'K');g.p(8,12,'K');g.p(10,12,'K');g.R(4,2,8,1,'W');g.R(11,4,2,5,'e');g.R(6,13,4,1,'e')},
+  // булава
+  stun:g=>{g.L(2,14,8,8,'B');g.L(3,14,9,8,'b');g.R(8,4,5,5,'S');g.R(9,3,3,7,'S');g.R(7,5,7,3,'S');g.R(9,4,2,2,'W');g.p(10,2,'s');g.p(14,6,'s');g.p(6,6,'s');
+    g.p(3,2,'F');g.R(2,3,3,1,'F');g.p(3,4,'F');g.p(13,12,'F');g.R(12,13,3,1,'F');g.p(13,14,'F');g.p(6,1,'Y');g.p(15,10,'Y')},
+  crush:g=>{g.R(7,0,2,4,'B');g.R(4,3,8,4,'S');g.R(5,2,6,6,'S');g.R(5,3,3,2,'W');g.p(3,4,'s');g.p(12,4,'s');g.R(3,11,10,4,'s');g.R(4,10,8,1,'s');g.R(4,11,8,1,'S');g.L(8,9,8,11,'F');g.L(5,9,4,8,'F');g.L(11,9,12,8,'F');g.L(8,11,6,14,'K');g.L(8,11,10,14,'K');g.p(2,10,'S');g.p(13,10,'S');g.p(1,12,'s');g.p(14,12,'s')},
+  quake:g=>{g.R(0,12,16,4,'B');g.R(0,12,16,1,'e');g.R(0,15,16,1,'b');g.L(8,12,7,15,'K');g.L(7,13,9,14,'K');g.L(3,12,2,15,'K');g.L(13,12,14,15,'K');for(const r of [3,5,7]){g.p(8-r,11-Math.floor(r/2),'F');g.p(8+r,11-Math.floor(r/2),'F');g.p(8-r+1,11-Math.floor(r/2)-1,'O');g.p(8+r-1,11-Math.floor(r/2)-1,'O')}g.R(6,4,2,2,'e');g.R(10,2,2,2,'e');g.p(4,3,'e');g.p(13,6,'e');g.R(7,8,2,2,'F')},
+  // лук
+  leap:g=>{g.L(12,1,14,4,'B');g.L(14,4,14,11,'B');g.L(14,11,12,14,'B');g.L(12,2,12,13,'E');g.L(6,8,13,8,'E');g.R(5,7,1,3,'W');g.p(4,8,'W');g.L(1,5,3,8,'G');g.L(1,11,3,8,'G');g.L(4,5,6,8,'g');g.L(4,11,6,8,'g')},
+  pierce:g=>{g.L(0,8,13,8,'E');g.R(13,7,1,3,'W');g.R(14,8,2,1,'W');g.L(0,6,2,8,'G');g.L(0,10,2,8,'G');
+    g.R(4,5,3,6,'R');g.R(5,4,1,8,'R');g.R(9,5,3,6,'R');g.R(10,4,1,8,'R');g.L(4,8,12,8,'E');g.p(5,5,'F');g.p(10,5,'F')},
+  pin:g=>{g.L(8,1,8,11,'E');g.R(7,11,3,1,'W');g.p(8,12,'W');g.L(6,1,8,3,'G');g.L(10,1,8,3,'G');g.L(6,3,8,5,'G');g.L(10,3,8,5,'G');
+    g.R(1,13,14,3,'B');g.R(1,13,14,1,'e');g.p(5,12,'F');g.p(11,12,'F');g.p(4,11,'O');g.p(12,11,'O')},
+  // посох
+  frost:g=>{g.L(8,1,8,15,'C');g.L(1,8,15,8,'C');g.L(3,3,13,13,'c');g.L(13,3,3,13,'c');g.L(6,2,8,4,'C');g.L(10,2,8,4,'C');g.L(6,14,8,12,'C');g.L(10,14,8,12,'C');
+    g.L(2,6,4,8,'C');g.L(2,10,4,8,'C');g.L(14,6,12,8,'C');g.L(14,10,12,8,'C');g.R(7,7,3,3,'W')},
+  fireball:g=>{g.R(7,5,7,7,'O');g.R(8,4,5,9,'O');g.R(6,6,9,5,'O');g.R(8,6,4,4,'F');g.R(9,7,2,2,'W');g.L(1,4,6,7,'r');g.L(0,8,6,8,'R');g.L(2,12,6,10,'r');
+    g.L(3,6,6,8,'O');g.L(3,10,6,9,'O');g.p(12,4,'F');g.p(14,7,'F')},
+  surge:g=>{g.L(8,0,8,15,'P');g.L(0,8,15,8,'P');g.L(3,3,12,12,'p');g.L(12,3,3,12,'p');g.R(6,6,4,4,'P');g.R(7,7,2,2,'W');
+    g.R(2,2,2,2,'P');g.R(12,2,2,2,'P');g.R(7,12,2,2,'P');g.p(2,2,'W');g.p(12,2,'W');g.p(7,12,'W')},
+  // кинжал
+  shstep:g=>{g.L(1,13,5,9,'n');g.L(4,13,8,9,'p');g.L(7,13,13,7,'W');g.L(8,13,13,8,'S');g.p(13,6,'W');g.L(5,11,7,13,'Y');g.L(4,15,6,13,'b');
+    g.L(1,9,3,7,'n');g.L(4,9,6,7,'p');g.p(11,2,'P');g.p(13,3,'P');g.p(9,3,'P')},
+  hide:g=>{g.R(5,1,6,1,'n');g.R(4,2,8,2,'n');g.R(3,4,10,10,'n');g.R(2,8,12,7,'n');g.R(5,5,6,6,'K');g.R(6,4,4,1,'K');g.R(6,7,1,1,'P');g.R(9,7,1,1,'P');g.L(3,4,3,13,'N');g.L(4,2,4,4,'N');g.R(1,14,14,1,'p')},
+  gut:g=>{g.L(2,14,9,7,'W');g.L(3,14,9,8,'S');g.L(1,11,4,14,'Y');g.p(0,15,'b');
+    g.L(10,1,14,5,'R');g.L(8,3,12,7,'R');g.L(12,0,15,3,'r');g.L(10,6,13,9,'r')},
+  // щит
+  guard:g=>{g.R(3,2,10,8,'S');g.R(4,10,8,2,'S');g.R(5,12,6,1,'S');g.R(6,13,4,1,'S');g.R(7,14,2,1,'S');g.R(3,2,10,1,'W');g.L(3,2,3,9,'W');
+    g.R(6,5,4,4,'c');g.R(7,4,2,6,'c');g.R(5,6,6,2,'c');g.R(7,6,2,2,'C');g.R(11,3,2,8,'s')},
+  bash:g=>{g.R(5,2,8,8,'S');g.R(6,10,6,2,'S');g.R(7,12,4,1,'S');g.R(8,13,2,1,'S');g.R(5,2,8,1,'W');g.L(5,2,5,9,'W');g.R(8,5,2,3,'c');g.R(11,3,2,7,'s');
+    g.L(0,4,3,4,'E');g.L(0,7,3,7,'E');g.L(0,10,3,10,'E');g.p(14,1,'F');g.p(15,5,'F');g.p(14,12,'F');g.p(15,8,'Y')},
+  wall:g=>{for(let r=0;r<5;r++){const y=2+r*3,o=r%2?2:0;g.R(1,y,14,2,'S');g.R(1,y,14,1,'W');for(let x=o;x<16;x+=5)g.R(x,y,1,2,'s')}g.R(1,1,14,1,'s')}};
+const tkMedC={};
+function tkMed(id,lk){const k=id+(lk?':lk':'');if(tkMedC[k])return tkMedC[k];const t=TECH.find(x=>x.id===id),sh=t&&t.w==='shield';
+  const N=26,c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d'),img=x.createImageData(N,N),D=img.data;
+  const hex=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
+  const set=(X,Y,h)=>{if(X<0||Y<0||X>=N||Y>=N)return;const[r,g,b]=Array.isArray(h)?h:hex(h),i=(Y*N+X)*4;D[i]=r;D[i+1]=g;D[i+2]=b;D[i+3]=255};
+  const rim=sh?['#f2f7ff','#b4c2d8','#7e8ca6','#4a5670']:['#fff0b0','#e2b048','#a8741c','#5e3c0e'];
+  const fld=sh?['#5a74a6','#3e5688','#2c3e66','#1c2844']:['#9e3428','#7a2018','#561410','#380a08'];
+  const cx=12.5,cy=12.5;
+  for(let Y=0;Y<N;Y++)for(let X=0;X<N;X++){const dx=X-cx,dy=Y-cy,d=Math.hypot(dx,dy);if(d>12.6)continue;
+    if(d>11.7){set(X,Y,'#120a08');continue}
+    if(d>9.6){const l=(-dx-dy)/d;set(X,Y,rim[l>.55?0:l>-.2?1:l>-.7?2:3]);continue}
+    if(d>8.9){set(X,Y,'#1a0e0a');continue}
+    const v=d/8.9+(dy>0?.12:-.1)+((X+Y)&1?.06:-.06);set(X,Y,fld[v<.35?0:v<.65?1:v<.9?2:3])}
+  if(TKDRAW[id]){const ic=new Array(256).fill(null),g={p:(X,Y,c)=>{if(X>=0&&Y>=0&&X<16&&Y<16)ic[Y*16+X]=c},R:(X,Y,w,h,c)=>{for(let j=0;j<h;j++)for(let i=0;i<w;i++)g.p(X+i,Y+j,c)},
+      L:(x0,y0,x1,y1,c)=>{const n=Math.max(Math.abs(x1-x0),Math.abs(y1-y0))||1;for(let i=0;i<=n;i++)g.p(Math.round(x0+(x1-x0)*i/n),Math.round(y0+(y1-y0)*i/n),c)}};
+    TKDRAW[id](g);const o=5;
+    for(let Y=0;Y<16;Y++)for(let X=0;X<16;X++)if(!ic[Y*16+X]&&[[1,0],[-1,0],[0,1],[0,-1]].some(([a,b])=>{const u=X+a,w=Y+b;return u>=0&&w>=0&&u<16&&w<16&&ic[w*16+u]}))set(X+o,Y+o,'#140a0a');
+    for(let Y=0;Y<16;Y++)for(let X=0;X<16;X++){const q=ic[Y*16+X];if(q)set(X+o,Y+o,TKPAL[q])}}
+  if(lk)for(let i=0;i<D.length;i+=4){const l=(D[i]*.3+D[i+1]*.59+D[i+2]*.11)*.55;D[i]=D[i+1]=D[i+2]=l}
+  x.putImageData(img,0,0);return tkMedC[k]=c.toDataURL()}
+const tkImg=(t,lk,cls)=>`<img class="tkm${cls?' '+cls:''}" src="${tkMed(t.id,lk)}" alt="">`;
 /* ---------- набор эффектов приёмов (пиксельный) ---------- */
 // Всё рисуется по пиксельной сетке u=PXU() — в стиле героя и врагов. Один набор на все приёмы:
 // • прыжок героя со шлейфом (hjump) и пыль (pdust); • пиксельная стрела и пронзающая стрела с огненным следом;

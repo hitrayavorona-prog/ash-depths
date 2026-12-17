@@ -1982,12 +1982,13 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
   //       без щита — 3 и закрытый слот «Нужен щит» только в Арсенале; экран вылазки — верхняя панель, зелье слева, дуга без пустых кнопок
   {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const A=__ash,S=A.S(),h=S.hero,o=S.home,out={},zz=t=>new Promise(f=>setTimeout(f,t));
       h.weapon=A.makeItem('w',1,1,0);h.shield=A.makeItem('s',1,1);h.mx={sword:A.mxTot(30),shield:A.mxTot(30)};
-      out.def=techSlots().map(t=>t.id).join();out.newb=techNew().map(t=>t.id).join();
+      out.uniq=new Set('lunge parry whirl rend sunder exec stun crush quake leap pierce pin frost fireball surge shstep hide gut guard bash wall'.split(' ').map(id=>tkMed(id))).size;out.def=techSlots().map(t=>t.id).join();out.newb=techNew().map(t=>t.id).join();
       renderHome();document.querySelector('[data-tab=gear]').click();document.querySelector('[data-ast=tech]').click();
-      out.cells=document.querySelectorAll('.tks').length;out.seenNew=techNew().length;document.querySelector('[data-tks="3"]').click();
-      out.dlg=document.getElementById('dT').textContent;document.querySelector('#dB [data-pick=wall]').click();out.set=techSlots().map(t=>t.id).join();
+      out.cells=document.querySelectorAll('.tk2s').length;out.seenNew=techNew().length;out.icons=new Set([...document.querySelectorAll('.tk2c img.tkm')].map(i=>i.src)).size;document.querySelector('[data-tks="3"]').click();
+      out.sel=!!document.querySelector('.tk2s.sel[data-tks="3"]');document.querySelector('[data-tki=wall]').click();out.set0=techSlots().map(t=>t.id).join();out.dlg=document.getElementById('dlg').hidden;
+      out.btn=document.querySelector('[data-tkput]').textContent;document.querySelector('[data-tkput]').click();out.set=techSlots().map(t=>t.id).join();out.btn2=document.querySelector('.tk2d .tk2b').textContent;
       techSet(0,'whirl');out.swap=techSlots().map(t=>t.id).join();
-      h.shield=null;out.noSh=techSlots().map(t=>t.id).join();renderHome();out.lock=[...document.querySelectorAll('.tks.off b')].map(x=>x.textContent).join();
+      h.shield=null;out.noSh=techSlots().map(t=>t.id).join();renderHome();out.lock=[...document.querySelectorAll('.tk2s.off b')].map(x=>x.textContent).join();
       h.shield=A.makeItem('s',1,1);
       startRaid();S.dun='crypt';A.enterFloor(1);['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);hud();await zz(200);
       const vis=s=>{const e=document.querySelector(s);return !!e&&!e.hidden&&getComputedStyle(e).display!=='none'&&e.offsetParent!==null};
@@ -1998,7 +1999,8 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       h.weapon=makeBow(1,1,0);h.shield=null;h.mx={bow:A.mxTot(30)};S.arrows=7;hud();await zz(100);out.bow=[document.querySelectorAll('#tkB button').length,vis('#ammo'),document.getElementById('ammo').textContent];
       return out});
     ok(r.def==='lunge,parry,whirl,guard'&&r.newb==='bash,wall','приёмы: со щитом 6 открытых — в бою 4 (оружие + «Оборона»), Толчок и Стена ждут со значком «!»',JSON.stringify(r));
-    ok(r.cells===4&&r.seenNew===0&&/Слот 4/.test(r.dlg)&&r.set==='lunge,parry,whirl,wall'&&r.swap==='whirl,parry,lunge,wall','приёмы: Арсенал — 4 слота, выбор в слот, перестановка меняет местами; просмотр гасит «!»',JSON.stringify(r));
+    ok(r.cells===4&&r.seenNew===0&&r.icons===6&&r.sel&&r.set0==='lunge,parry,whirl,guard'&&r.dlg&&r.btn==='Поставить в слот 4'&&r.set==='lunge,parry,whirl,wall'&&r.btn2==='В слоте 4'&&r.swap==='whirl,parry,lunge,wall','приёмы: Арсенал — 4 слота, у каждого приёма своя иконка; тап по приёму только показывает карточку, ставит кнопка «Поставить»; без окон; перестановка меняет местами; просмотр гасит «!»',JSON.stringify(r));
+    ok(r.uniq===21,'приёмы: 21 своя пиксельная иконка, все разные',JSON.stringify(r.uniq));
     ok(r.noSh==='lunge,parry,whirl'&&/Нужен щит/.test(r.lock),'приёмы: без щита — 3, в Арсенале закрытый слот «Нужен щит»',JSON.stringify(r));
     ok(r.ui[0]&&!r.ui[1]&&!r.ui[2]&&r.ui[3]&&r.ui[4]===4&&/Крипта · р\.1/.test(r.ui[5]),'экран вылазки: верхняя панель вместо шапки и нижней строки, зелье кнопкой, 4 приёма дугой',JSON.stringify(r));
     ok(r.bash===false&&r.wallOk,'приёмы: приём не из набора («Толчок») в бою не срабатывает',JSON.stringify(r));

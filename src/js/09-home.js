@@ -263,8 +263,7 @@ $('#home').addEventListener('click',e=>{
   if(d.tut){try{const off=tutSeen('off');localStorage.removeItem(TUTK);if(off)tutMark('off')}catch(e){}return dialog(Lx('Обучение'),Lx('<p>Объяснения и советы снова появятся, когда ты впервые встретишь ловушку, замок, погоню и другое.</p>'),[[Lx('Хорошо')]])}
   if(d.title){tab='hub';renderHome();return title()}
   if(d.ast){arsT=d.ast;renderHome();return}
-  if(d.tks!==undefined)return techSlotDlg(+d.tks);
-  if(d.tki)return techInfo(d.tki);
+  if(d.tks!==undefined||d.tki||d.tkput){const y=$('#home').scrollTop;if(d.tks!==undefined){tkSel=+d.tks;tkCur=(techSlots()[tkSel]||{}).id||null}if(d.tki)tkCur=d.tki;if(d.tkput&&tkCur)techSet(tkSel,tkCur);renderHome();$('#home').scrollTop=y;return}
   if(d.tab){tab=d.tab;renderHome();$('#home').scrollTop=tab==='hub'?0:$('#camp').offsetHeight;return}
   if(d.perk)return perkDialog();
   if(d.fix){const ok=fixItem(d.fix);renderHome();const t=$('#smithMsg');if(t){t.textContent=ok?Lx('Вещь починена — снова в полную силу.'):Lx('Не хватает золота или материала.');t.classList.remove('flash');void t.offsetWidth;t.classList.add('flash')}return}
@@ -470,21 +469,23 @@ function skUi(force){if(!F)return;const h=H_(),o=F.over;const parts=SKILLS.map(k
 /* ===== Арсенал → «Приёмы» (пункт 8, шаг 5а; ориентир владельца): карточка надетого оружия, слоты N/4, все приёмы с описанием ===== */
 const WKI={sword:[Lx('Меч'),Lx('ближний бой')],axe:[Lx('Топор'),Lx('ближний бой')],mace:[Lx('Булава'),Lx('ближний бой')],bow:[Lx('Лук'),Lx('дальний бой')],staff:[Lx('Посох'),Lx('магия · дальний бой')],dagger:[Lx('Кинжал'),Lx('ближний бой · скрытность')]};
 const arsSeg=()=>`<div class="aseg"><button data-ast="items" class="${arsT==='items'?'on':''}">${Lx('Вещи')}</button><button data-ast="tech" class="${arsT==='tech'?'on':''}">${Lx('Приёмы')}${techNew().length?'<i class="pend">!</i>':''}</button></div>`;
-const tkBtn=(t,cls,sub)=>`<span class="tkc ${cls||''}" style="--tc:${TCOL[t.w]}">${I(t.ic)}</span><b>${t.s||t.n}</b>${sub?`<small>${sub}</small>`:''}`;
+let tkSel=0,tkCur=null; // Арсенал → «Приёмы»: выбранный слот и приём в карточке
 function techTab(){const h=H_(),w=h.weapon,wk=wKind();if(!w||!wk)return`<div class="empty">${Lx('Надень оружие — у каждого свои приёмы.')}</div>`;
   const sh=hasShield(),th=isTH(w),pool=techPool(),slots=techSlots(),open=TECH.filter(techOpen),cap=sh?TK_MAX:3,choice=open.length>TK_MAX;
   const fill=[...slots];for(const t of pool)if(fill.length<cap&&!fill.includes(t)&&!techOpen(t))fill.push(t); // пустые места — ближайшие закрытые приёмы
-  const cell=(t,i)=>{if(!t)return`<div class="tks off"><span class="tkc"></span><b>—</b></div>`;const op=techOpen(t),src=t.w==='shield'?Lx('Щит'):WKI[wk][0];
-    return`<button class="tks${op?'':' lock'}" data-${op&&choice?'tks="'+i+'"':'tki="'+t.id+'"'}>${tkBtn(t,op?'':'lk',op?'':Lt`владение ${t.lv}`)}</button>`};
-  const cells=Array.from({length:TK_MAX},(_,i)=>i<cap?cell(fill[i],i):`<div class="tks off"><span class="tkc sh">${I('shield')}</span><b>${th?Lx('Двуручное'):Lx('Нужен щит')}</b><small>${th?Lx('без щита'):Lx('4-й слот')}</small></div>`).join('');
-  const row=t=>{const op=techOpen(t),on=slots.includes(t),mk=t.w==='shield'?'shield':wk,ml=mLvl(mk);
-    return`<button class="tkr${op?'':' lock'}" data-tki="${t.id}">${`<span class="tkc${op?'':' lk'}" style="--tc:${TCOL[t.w]}">${I(t.ic)}</span>`}<span class="tkt"><b style="color:${op?TCOL[t.w]:''}">${t.n}</b><small>${op?(on?Lx('в бою'):Lx('не в наборе')):Lt`откроется: владение ${t.lv} (сейчас ${ml})`} · ${Lt`перезарядка ${t.cd} с`}</small></span></button>`};
+  if(tkSel>=cap||!fill[tkSel])tkSel=0;let cur=TECH.find(t=>t.id===tkCur);if(!cur||!pool.includes(cur))cur=fill[tkSel]||pool[0];tkCur=cur&&cur.id;
+  const ml=t=>mLvl(t.w==='shield'?'shield':wk);
+  const slot=i=>{if(i>=cap)return`<div class="tk2s off"><span class="tkm tkm0"></span><b>${th?Lx('Двуручное'):Lx('Нужен щит')}</b></div>`;const t=fill[i],op=techOpen(t);
+    return`<button class="tk2s${choice&&i===tkSel?' sel':''}${op?'':' lock'}" data-tks="${i}">${tkImg(t,!op)}<b>${t.n}</b>${op?'':`<small>${Lt`владение ${t.lv}`}</small>`}</button>`};
+  const cell=t=>{const op=techOpen(t),on=slots.includes(t);
+    return`<button class="tk2c${t===cur?' cur':''}${op?'':' lock'}" data-tki="${t.id}">${tkImg(t,!op)}${on?'<i class="ok">✓</i>':''}<b>${t.n}</b>${op?'':`<small>${Lt`владение ${t.lv}`}</small>`}</button>`};
+  let card='';if(cur){const op=techOpen(cur),k=slots.indexOf(cur);let act;
+    if(!op)act=`<button class="tk2b" disabled>${Lt`Откроется: владение ${cur.lv} (сейчас ${ml(cur)})`}</button>`;
+    else if(!choice||k===tkSel)act=`<button class="tk2b" disabled>${Lt`В слоте ${k+1}`}</button>`;
+    else act=`<button class="tk2b go" data-tkput="1">${Lt`Поставить в слот ${tkSel+1}`}</button>`;
+    card=`<div class="tk2d"><div class="tk2dh">${tkImg(cur,!op,'big')}<span><b>${cur.n}</b><small>${cur.w==='shield'?Lx('щит'):Lx('оружие')} · ${Lt`перезарядка ${cur.cd} с`}${cur.chg?' · '+(cur.chg==='all'?Lx('все заряды'):Lt`заряды: ${cur.chg}`):''}</small></span></div><p>${cur.d[0].toUpperCase()+cur.d.slice(1)}.</p>${act}</div>`}
   h.tkSeen=[...new Set([...(h.tkSeen||[]),...open.map(t=>t.id)])];save();
-  return`<div class="tkw"><div class="tkh"><canvas class="ic" width="88" height="88" data-ic="h:weapon" style="border-color:${RAR[w.r||0].c}"></canvas><span><b>${WKI[wk][0]}${sh?' · '+Lx('щит'):''}</b><small>${WKI[wk][1]} · ${th?Lx('двуручное — без щита'):sh?Lx('со щитом — 4 приёма'):Lx('одноручное — со щитом 4 приёма')}</small></span></div>
-    <h3 class="luh"><i></i>${Lt`Приёмы в бою (${slots.length}/${cap})`}<i></i></h3><div class="tkg">${cells}</div>
-    <p class="hint" style="text-align:center;margin:6px 0 0">${choice?Lx('Нажми на слот, чтобы поставить другой приём.'):sh?Lx('Все открытые приёмы помещаются в набор.'):Lx('Приёмы открываются владением оружием: 5, 15 и 25.')}</p></div>
-    <h2>${Lx('Все приёмы')}</h2><div class="tkl">${pool.map(row).join('')}</div>`}
-function techSlotDlg(i){const slots=techSlots(),cur=slots[i],L=techPool();if(!cur)return;
-  dialog(Lt`Слот ${i+1} — выбери приём`,`<div class="tkl">${L.map(t=>{const op=techOpen(t);return`<button class="tkr${op?'':' lock'}${t===cur?' cur':''}" ${op?`data-pick="${t.id}"`:'disabled'}><span class="tkc${op?'':' lk'}" style="--tc:${TCOL[t.w]}">${I(t.ic)}</span><span class="tkt"><b style="color:${op?TCOL[t.w]:''}">${t.n}${t===cur?' ✓':slots.includes(t)?' · '+Lx('в наборе'):''}</b><small>${op?t.d:Lt`откроется: владение ${t.lv}`}</small></span></button>`}).join('')}</div>`,[[Lx('Закрыть')]]);
-  $('#dB').onclick=e=>{const b=e.target.closest('[data-pick]');if(!b)return;techSet(i,b.dataset.pick);$('#dlg').hidden=true;renderHome()}}
-function techInfo(id){const t=TECH.find(x=>x.id===id);if(!t)return;const op=techOpen(t);dialog(t.n,`<p style="text-align:center"><span class="tkc big" style="--tc:${TCOL[t.w]}">${I(t.ic)}</span></p><p>${t.d}.</p><p class="hint">${Lt`Перезарядка ${t.cd} с`}${op?'':' · '+Lt`откроется: владение ${t.lv}`}</p>`,[[Lx('Закрыть')]])}
+  const wn=WKI[wk][0]+(sh?' '+Lx('и щит'):'');
+  return`<div class="tk2w"><div class="tk2t">${Lt`В бою · ${wn.toLowerCase()} · ${cap} слота`}</div><div class="tk2g4">${Array.from({length:TK_MAX},(_,i)=>slot(i)).join('')}</div></div>
+    <div class="tk2a"><b>${Lx('Доступные приёмы')}</b><small>${choice?Lx('слот → приём → «Поставить»'):th?Lx('двуручное — без щита'):!sh?Lx('со щитом будет 4 слота'):Lx('все открытые — в бою')}</small></div>
+    <div class="tk2g3">${pool.map(cell).join('')}</div>${card}`}
