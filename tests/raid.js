@@ -470,7 +470,7 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       let wu=false;for(let k=0;k<150&&S.obj[adj]&&S.obj[adj].k==='mon';k++){mfTap(adj);await new Promise(r=>setTimeout(r,120));if(m.wu)wu=true}
       return {hit1,sameNow,buffered,perfect,wu,dead:!S.obj[adj]||S.obj[adj].k!=='mon',hurt:h.hp<hp0,fightHidden:document.getElementById('fight').hidden,kills:h.kills,mode:S.mode}});
     ok(r.hit1&&r.dead&&r.kills===1,'бой на карте: тапы бьют врага, победа и награда',JSON.stringify(r));
-    ok(r.sameNow&&r.buffered&&r.perfect,'бой на карте: ранний тап не теряется и срабатывает в ритм — «точно»');
+    ok(r.sameNow&&r.buffered&&!r.perfect,'бой на карте: ранний тап не теряется; ритма и надписи «точно» нет');
     ok(r.wu&&r.hurt,'бой на карте: враг замахивается (красная метка) и бьёт в ответ');
     ok(r.fightHidden&&r.mode==='raid','бой на карте: экран боя не открывался');await done(p,'бой на карте')}
 
@@ -1096,7 +1096,7 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     ok(r.boss.every(Boolean),'бой: Толчок не сдвигает Стража — только сбивает замах',JSON.stringify(r));
     ok(r.wall.every(Boolean),'бой: враг у стены не «отброшен», а «упёрся в стену»',JSON.stringify(r));
     ok(r.golem.every(Boolean),'бой: голем не отлетает от выпада, скелет отлетает',JSON.stringify(r));
-    ok(r.combo,'бой: приём не сбивает серию «точно»',JSON.stringify(r));
+    ok(!r.combo,'бой: серии «точно» больше нет (ритм убран)',JSON.stringify(r));
     ok(!r.helpless[0]&&r.helpless[1],'бой: Стража не обмануть — из тени он не беззащитен',JSON.stringify(r));
     ok(r.side[0]&&r.side[1],'бой: соседние цели — магия сквозь броню, стрела по бронированной элите слабее',JSON.stringify(r));
     ok(Math.abs(r.dodge[0]-.12)<1e-9&&Math.abs(r.dodge[1]-.06)<1e-9,'бой: замедленный враг уворачивается вдвое реже',JSON.stringify(r));
@@ -2271,7 +2271,7 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
   // 30ln. Строки над картой: совет — строка и «?» (тап — целиком); угроза держится, пока погоня; событие — короткое, в журнале полное; находки складываются; строки не ловят палец
   {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const A=__ash,S=A.S(),out={};S.home.mf=1;startRaid();S.dun='crypt';A.enterFloor(2);['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);
       const zz=t=>new Promise(f=>setTimeout(f,t)),$=s=>document.querySelector(s),vis=s=>!$(s).hidden;
-      window.tipCheck=()=>{};hint('ПОЛНЫЙ СОВЕТ длинный','короткий');await zz(100);out.h1=[vis('#rmsg'),$('#rmsg').textContent.includes('короткий'),vis('#rq')];
+      window.tipCheck=()=>{};hint('ПОЛНЫЙ СОВЕТ длинный','короткий');const H0=window.hint;window.hint=()=>{};setTimeout(()=>window.hint=H0,7000);await zz(100);out.h1=[vis('#rmsg'),$('#rmsg').textContent.includes('короткий'),vis('#rq')];
       const rc=$('#rmsg').getBoundingClientRect();out.pass=document.elementFromPoint(rc.left+rc.width/2,rc.top+rc.height/2)!==$('#rmsg');
       await zz(6200);out.h2=[vis('#rmsg'),vis('#rq')];$('#rq').click();await zz(50);out.h3=[vis('#tip'),$('#tip').textContent.includes('ПОЛНЫЙ'),vis('#rq')];
       S.chasers=[{n:0,t:0}];threat('Погоня: X — 5 шагов');say('Очень длинное полное сообщение о событии','коротко');await zz(4500);out.t1=[vis('#rthr'),$('#rmsg').classList.contains('low')||$('#rmsg').hidden,document.getElementById('msg').textContent];
