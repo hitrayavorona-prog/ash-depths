@@ -116,7 +116,7 @@ function frame(ts){
     let hx=ox+ax*CS,hy=oy+ay*CS;{const[mx,my]=mfHeroOff();hx+=mx;hy+=my}{const L=FX.find(f=>f.k==='hl');if(L){const q=Math.min(1,(performance.now()-L.t0)/600),dx=(L.n%W)-ax,dy=((L.n/W)|0)-ay;let e,j=0;if(q<.25)e=-.15*Math.sin(q/.25*Math.PI/2);else if(q<.5){const u=(q-.25)/.25;e=-.15+.85*u*u;j=Math.sin(u*Math.PI)*.35}else{const u=(q-.5)/.5;e=.7*(1-u*u*(3-2*u))}hx+=dx*e*CS;hy+=dy*e*CS-j*CS}}
     if(tpath&&tpath.goal>=0){const gx=ox+(tpath.goal%W+.5)*CS,gy=oy+(((tpath.goal/W)|0)+.8)*CS,pu=1+Math.sin(ts/150)*.12;ctx.strokeStyle='rgba(255,230,160,.85)';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(gx,gy,CS*.3*pu,CS*.11*pu,0,0,7);ctx.stroke()}
     // герой рисуется вместе с врагами, по порядку сверху вниз (шаг 5: фигуры крупнее клетки — нижний должен закрывать верхнего)
-    const heroDraw=()=>{const[gx,gy,HS]=figBox('hero',0,hx,hy,FIG_KH),sp=sprite('hero',0,Math.round(HS)),SW=sp.width,SH=sp.height,mvg=S.moving,ph=Math.sin(ts/105),by=gy-(mvg?Math.abs(ph)*HS*.05:0),fl=heroFlip();ctx.save();if(heroHidden()){ctx.globalAlpha=.38+.08*Math.sin(ts/120);ctx.filter='saturate(.3) brightness(.7) hue-rotate(220deg)'}if(fl){ctx.translate(hx*2+CS,0);ctx.scale(-1,1)}
+    const heroDraw=()=>{const[gx,gy,HS]=figBox('hero',0,hx,hy,FIG_KH),sp=sprite('hero',0,Math.round(HS)),SW=sp.width,SH=sp.height,mvg=S.moving,ph=Math.sin(ts/105),by=gy-(mvg?Math.abs(ph)*HS*.05:0),fl=heroFlip();ctx.save();if(heroHidden()||ghostOn()){ctx.globalAlpha=heroHidden()?.38+.08*Math.sin(ts/120):.5;ctx.filter='saturate(.3) brightness(.7) hue-rotate(220deg)'}if(fl){ctx.translate(hx*2+CS,0);ctx.scale(-1,1)}
       if(!mvg)ctx.drawImage(sp,gx,by,HS,HS);else{// шаг: двигаются только голени и сапоги (ниже щита и руки с оружием); ноги рисуются ПОД телом и щитом
         const cut=.8,lL=Math.max(0,ph)*HS*.06,lR=Math.max(0,-ph)*HS*.06;ctx.fillStyle='rgba(0,0,0,.28)';ctx.beginPath();ctx.ellipse(hx+CS/2,hy+CS*.9,CS*.26,CS*.06,0,0,7);ctx.fill();
         ctx.drawImage(sp,0,SH*cut,SW/2,SH*(1-cut),gx,by+HS*cut-lL,HS/2,HS*(1-cut));ctx.drawImage(sp,SW/2,SH*cut,SW/2,SH*(1-cut),gx+HS/2,by+HS*cut-lR,HS/2,HS*(1-cut));
@@ -160,7 +160,7 @@ function frame(ts){
       ctx.save();ctx.translate(px,py);ctx.rotate(a);ctx.globalAlpha=pl;ctx.fillStyle=col;ctx.strokeStyle='rgba(0,0,0,.7)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(CS*.32,0);ctx.lineTo(-CS*.2,-CS*.22);ctx.lineTo(-CS*.08,0);ctx.lineTo(-CS*.2,CS*.22);ctx.closePath();ctx.stroke();ctx.fill();ctx.restore()}}}
     if(lowHp()){const r=H_().hp/maxHp(),k=1+Math.max(0,(LOWHP-r)/LOWHP)*.7,t=(ts%860)/860,beat=RM?.5:Math.max(Math.exp(-(((t-.02)/.07)**2)),.6*Math.exp(-(((t-.24)/.07)**2))),a=Math.min(.6,(.2+.2*beat)*k),g=ctx.createRadialGradient(w/2,h/2,Math.min(w,h)*.3,w/2,h/2,Math.max(w,h)*.7);
       g.addColorStop(0,'rgba(170,10,10,0)');g.addColorStop(1,`rgba(170,10,10,${a.toFixed(3)})`);ctx.fillStyle=g;ctx.fillRect(0,0,w,h)} // мало здоровья: красноватая кайма бьётся, как сердце (решение владельца 2026-12-16)
-    const now=performance.now();FX=FX.filter(f=>now-f.t0<(f.k==='txt'?1900:f.k==='death'?4200:1100));let shake=0;
+    const now=performance.now();FX=FX.filter(f=>now-f.t0<(f.k==='txt'?1900:f.k==='death'?4200:f.k==='wind'?2100:1100));let shake=0;
     for(const f of FX){const p=(now-f.t0)/1000;if(p<0)continue;
       if(f.k==='sus'&&S.obj[f.n]&&S.obj[f.n].m&&S.obj[f.n].m.sus&&S.seen[f.n]===1){ // на свету «?» — в ряду значков над полоской (fxStates); здесь — только враг в тумане
         const X=ox+(f.n%W)*CS+CS/2,Y=oy+((f.n/W)|0)*CS,u=Math.max(1,Math.round(PXU()));ctx.globalAlpha=.6+.4*Math.sin(now/90);
