@@ -2219,6 +2219,12 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     ok(!r2,'касания: увёл палец за край кнопки — приём отменён');
     ok(r3,'касания: касание чуть мимо края (4 pt) — всё равно нажатие');
     ok(mv&&!r4,'касания: палец с карты заехал на кнопку — герой идёт, приём не нажат',[mv,r4]+'');
+    // «Вспышка» под пальцем исчезла (героя больше не зажимают): название не висит, нажатие снято, следующий приём жмётся
+    await p.evaluate(()=>{const A=__ash,S=A.S(),[W]=A.WH();for(let i=0;i<S.obj.length;i++)if(S.obj[i]&&S.obj[i].k==='mon')S.obj[i]=null;S.obj[S.py*W+S.px+1]={k:'mon',m:{id:'ghoul',name:'x',f:1,vs:1,hp:9999,max:9999,min:0,mx:0,def:0,xp:1,gold:1,dummy:1}};S.torch=60;brkT=0;brkShown=0;techUi()});await p.waitForTimeout(400);const fb2=await box('#tkB button[data-t=brk]');await T('touchStart',[{x:fb2.x,y:fb2.y,id:1}]);await p.waitForTimeout(600);
+    const g1=await p.evaluate(()=>!document.getElementById('tkTip').hidden);await p.evaluate(()=>{const A=__ash,S=A.S();for(let i=0;i<S.obj.length;i++)if(S.obj[i]&&S.obj[i].k==='mon')S.obj[i]=null});await p.waitForTimeout(300);
+    const g2=await p.evaluate(()=>document.getElementById('tkTip').hidden&&!document.querySelector('#tkB button[data-t=brk]'));await T('touchEnd',[]);
+    await reset();const pb2=await box('#tkB button[data-t=parry]');await T('touchStart',[{x:pb2.x,y:pb2.y,id:1}]);await T('touchEnd',[]);await p.waitForTimeout(60);const g3=await cd();
+    ok(g1&&g2&&g3,'касания: «Вспышка» пропала под пальцем — название исчезло, следующий приём жмётся',[g1,g2,g3]+'');
     ok(/Отбив/.test(lp)&&!r5&&lpOff,'касания: долгое нажатие — название над кнопкой, приём не срабатывает',JSON.stringify([lp,r5,lpOff]));
     ok(geo.n>=3&&geo.gaps.every(g=>g>=11&&g<=13)&&geo.ov===0,'панель: промежутки дуги ровно ~12 pt, зелье и кнопки не перекрываются',JSON.stringify(geo));
     ok(f1===60&&f2===40,'касания: «Вспышка» сразу после появления не нажимается, через 0,3 с — да',[f1,f2]+'');

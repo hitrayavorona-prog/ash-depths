@@ -166,6 +166,10 @@ function relBtn(root,pick,look,fire,hold,long){let P=null,mT=-1e9;const key=b=>b
   // слушаем документ: кнопку могли перерисовать, пока палец на ней, — касание старой кнопки до неё уже не дойдёт
   document.addEventListener('touchmove',e=>{if(!P)return;for(const t of e.changedTouches)if(t.identifier===P.id){const o=!inR(look(P.k),t.clientX,t.clientY);if(o!==P.out){P.out=o;hl(o?null:P.k)}}},{passive:true});
   const end=(e,cancel)=>{if(!P)return;for(const t of e.changedTouches)if(t.identifier===P.id){const k=P.k,ok=!cancel&&!P.long&&inR(look(k),t.clientX,t.clientY);clearTimeout(P.tm);hl(null);P=null;mT=performance.now();if(ok)fire(k)}};
+  /* кнопка исчезла, пока палец на ней («Вспышка» пропала — героя уже не зажимают): отпускание до неё не дойдёт — снимаем нажатие сами.
+     Вызывается каждый кадр (rc()) и при каждом новом касании */
+  root._rc=()=>{if(P&&!look(P.k)){clearTimeout(P.tm);hl(null);P=null}};
+  document.addEventListener('touchstart',e=>{if(P&&![...e.touches].some(t=>t.identifier===P.id)){clearTimeout(P.tm);hl(null);P=null}},{capture:true,passive:true});
   document.addEventListener('touchend',e=>end(e,false));document.addEventListener('touchcancel',e=>end(e,true));
   // мышь и проверки: click (браузер сам не даст click, если отпустили вне кнопки)
   root.addEventListener('click',e=>{if(performance.now()-mT<800)return;const b=pick(e.target);if(b&&!b.disabled)fire(key(b))})}
