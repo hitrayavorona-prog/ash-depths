@@ -19,10 +19,10 @@ const ICE5=['..c..','c.w.c','.www.','c.w.c','..c..'];
 const SHBRK=['kkk.kkk','kss.ssk','ksk.ksk','.ks.sk.','.ksk.k.','..k.k..','...k...'];
 // состояния врага (5в, владелец 2026-12-18: «состояния должны быть видны»): значок 7×7 своего цвета над врагом; удар по состоянию — цифра этого цвета и слово
 const SNOW7=['...c...','.c.w.c.','..www..','cwwwwwc','..www..','.c.w.c.','...c...'],DROP7=['...k...','..krk..','.krrrk.','.krwrk.','krrrrrk','.krrrk.','..kkk..'],
-  ARW7=['ww.....','wbw....','.wbw...','..wbw..','...wbk.','....kkk','....kkk'],EYE7=['.......','.......','v.....v','.vvvvv.','..v.v..','.v...v.','.......'];
+  ARW7=['f.f....','.f.....','f.s....','...s...','....s..','.....hh','.....hh'],EYE7=['.......','.......','v.....v','.vvvvv.','..v.v..','.v...v.','.......'];
 const TEAR=['.r.','rwr','.r.'];
 const STV={stun:{n:Lx('оглушён'),w:Lx('оглушён!'),c:'#ffd23a',ic:STAR5,p:{k:'#2a1a04',y:'#ffd23a',w:'#fff6c0'}},
-  pin:{n:Lx('пригвождён'),w:Lx('пригвождён!'),c:'#9fd0ff',ic:ARW7,p:{w:'#eef8ff',b:'#5a9ad8',k:'#2a3a4a'}},
+  pin:{n:Lx('пригвождён'),w:Lx('пригвождён!'),c:'#9fd0ff',ic:ARW7,p:{f:'#eef8ff',s:'#9fd0ff',h:'#5a9ad8'}},
   sund:{n:Lx('броня расколота'),w:Lx('по расколу!'),c:'#ff9a5a',ic:SHBRK,p:{k:'#1a0e08',s:'#ff9a5a'}},
   bl:{n:Lx('кровоточит'),w:Lx('по ране!'),c:'#ff5a4f',ic:DROP7,p:{k:'#3a0806',r:'#e2483f',w:'#ffb0a0'}},
   slow:{n:Lx('замедлен'),w:Lx('замедлен!'),c:'#7ec8ff',ic:SNOW7,p:{c:'#7ec8ff',w:'#eef8ff'}},
@@ -34,8 +34,9 @@ function mStates(m,now){now=now||performance.now();const L=[],bd=m.blindT>now;if
 const stIcC={};function stIcon(k){if(stIcC[k])return stIcC[k];const V=STV[k],c=document.createElement('canvas');c.width=c.height=9;const g=c.getContext('2d');g.fillStyle='#2a1e22';g.fillRect(0,0,9,9);if(V.ic)pxStamp(g,V.ic,V.p,1,1,1);return stIcC[k]=c.toDataURL()}
 // беззащитен из-за состояния (без «не заметил героя» — иначе рамка висела бы на каждом спящем враге)
 function mHelpSt(m,now){return m.helpT>now||m.stunT>now||m.slowT>now||m.pinT>now||(!m.boss&&(heroHidden()||now<tkAmbT))}
-function fxStates(m,X,Y,now){const L=mStates(m,now).slice(0,3);if(!L.length)return;const u=PXU(),w=9*u,gap=u,tw=L.length*w+(L.length-1)*gap,x0=Math.round(X+CS/2-tw/2),y0=Math.round(Y-u*12);
-  L.forEach((k,i)=>{const x=x0+i*(w+gap),V=STV[k];ctx.fillStyle='#120a0c';ctx.fillRect(x-u,y0-u,w+u*2,w+u*2);ctx.fillStyle='#2a1e22';ctx.fillRect(x,y0,w,w);pxStamp(ctx,V.ic,V.p,x+u,y0+u,u)})}
+function fxStates(m,X,Y,now){const L=mStates(m,now).slice(0,3);if(!L.length)return;const u=PXU(),w=7*u,gap=u*2,x0=Math.round(X+CS*.15),y0=Math.round(Y+u);
+  // маленькие значки без плашки, в строку под полоской здоровья; тонкая тёмная обводка — чтобы читались на любом полу
+  L.forEach((k,i)=>{const x=x0+i*(w+gap),V=STV[k],dk={};for(const c in V.p)dk[c]='#120a0c';for(const[dx,dy]of D4)pxStamp(ctx,V.ic,dk,x+dx*u,y0+dy*u,u);pxStamp(ctx,V.ic,V.p,x,y0,u)})}
 // удар попал по состоянию: вспышка цвета состояния; слово — раз в 4 с на врага, чтобы не мелькало на каждом ударе
 function stHitFx(o,k,t0){const V=STV[k];if(!V)return;const now=performance.now();FX.push({k:'sfl',o,c:V.c,t0});
   if(k==='sund'){const c=mfCellM(o.m);if(c>=0){const[x,y]=monPos(c),P=[];for(let i=0;i<10;i++)P.push({vx:(Math.random()-.5)*3,vy:-.5-Math.random()*1.5,c:['#c8ccd4','#8a929c','#f0f4f8','#ff9a5a'][i%4],s:i%3?1.5:2.5});FX.push({k:'deb',x,y,P,t0})}}o.m._sw=o.m._sw||{};if(!(o.m._sw[k]>now)){o.m._sw[k]=now+4000;FX.push({k:'mtxt',o,t:V.w,col:V.c,t0:t0+70,up:.62,big:true})}}

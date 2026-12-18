@@ -52,7 +52,7 @@ const wuMs=m=>Math.min(PACE().wu,monCd(m)*600);
 const mfCell=o=>o?S.obj.indexOf(o):-1;
 const mfHero=()=>{if(S.hx===undefined||Math.floor(S.hx)!==S.px||Math.floor(S.hy)!==S.py){S.hx=S.px+.5;S.hy=S.py+.5}};
 function monPos(n){const c=CH().find(c=>c.n===n);if(c&&c.fx!==undefined)return[c.fx,c.fy];const r=retAt(n);if(r&&r.fx!==undefined)return[r.fx,r.fy];return[n%W+.5,((n/W)|0)+.5]}
-const mfCellM=m=>{if(!m)return -1;for(let i=0;i<S.obj.length;i++){const o=S.obj[i];if(o&&o.k==='mon'&&o.m===m)return i}return -1};
+const mfCellM=m=>{if(!m||!S.obj)return -1;for(let i=0;i<S.obj.length;i++){const o=S.obj[i];if(o&&o.k==='mon'&&o.m===m)return i}return -1};
 const mfNear=n=>{mfHero();const[x,y]=monPos(n);return Math.hypot(x-S.hx,y-S.hy)<=MF_REACH};
 // враг из точки нажатия: с запасом, чтобы попасть пальцем по мелкой цели было легко
 function mfPick(wx,wy){let best=-1,bd=.85;for(let n=0;n<W*H;n++){const o=S.obj[n];if(!o||o.k!=='mon'||S.seen[n]!==2)continue;const[x,y]=monPos(n),d=Math.hypot(x-wx,y-wy);if(d<bd){bd=d;best=n}}return best}
@@ -186,7 +186,7 @@ function mfDraw(ox,oy,ts){
       for(const[x0,y0,sx,sy]of[[a,a,1,1],[b,a,-1,1],[a,b,1,-1],[b,b,-1,-1]]){ctx.moveTo(X+x0,Y+y0+sy*L);ctx.lineTo(X+x0,Y+y0);ctx.lineTo(X+x0+sx*L,Y+y0)}ctx.stroke();ctx.restore()}
     if(m.wu){const q=Math.min(1,(now-m.wu)/wuMs(m));ctx.fillStyle=`rgba(230,40,30,${.3+.3*q})`;ctx.beginPath();ctx.ellipse(X+CS/2,Y+CS*.86,CS*(.3+.18*q),CS*(.11+.06*q),0,0,7);ctx.fill();
       if(!RM){ctx.save();ctx.globalAlpha=.55*q;ctx.filter='sepia(1) saturate(6) hue-rotate(-40deg) brightness(1.2)';ctx.drawImage(sprite(skOf(m),monV(m)),X,Y,CS,CS);ctx.restore()}
-      const uu=PXU(),sc=q<.3?q/.3:1;if(sc>0){const us=Math.max(1,Math.round(uu*sc));pxStamp(ctx,STA_BUB,{k:'#1a0707',w:'#fff4e0',r:'#e2241a'},Math.round(X+CS/2-us*3.5),Math.round(Y-us*11-(mStates(m,now).length?uu*10:0)),us)}}
+      const uu=PXU(),sc=q<.3?q/.3:1;if(sc>0){const us=Math.max(1,Math.round(uu*sc));pxStamp(ctx,STA_BUB,{k:'#1a0707',w:'#fff4e0',r:'#e2241a'},Math.round(X+CS/2-us*3.5),Math.round(Y-us*11),us)}}
     fxMarks(m,X,Y,now);fxStates(m,X,Y,now);
     if(m.hp<m.max||m.agg){const bw=Math.round(CS*.7),bx=Math.round(X+CS*.15),by=Math.round(Y-u*2),k=Math.max(0,m.hp/m.max);
       ctx.fillStyle='#120a0c';ctx.fillRect(bx-1,by-1,bw+2,u+2);ctx.fillStyle='#4a1a1a';ctx.fillRect(bx,by,bw,u);ctx.fillStyle=k>.5?'#d8463a':k>.25?'#e07a2a':'#f0b030';ctx.fillRect(bx,by,Math.round(bw*k),u);
