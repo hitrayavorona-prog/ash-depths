@@ -175,6 +175,11 @@ function fxDrawKit(ox,oy,now,HX,HY){const u=PXU();
       pxLineQ(ctx,X0+px*jit,Y0+py*jit,X1+px*jit,Y1+py*jit,'#5a2ab8',u,w+3);pxLineQ(ctx,X0,Y0,X1,Y1,'#a070f0',u,w+1);pxLineQ(ctx,X0-px*jit*.5,Y0-py*jit*.5,X1,Y1,'#e8d8ff',u,Math.max(1,w-1));
       for(let i=0;i<8+w*2;i++){const t=((i*37)%100)/100,s=(((now/40|0)+i)%3-1)*u*(w+2);pxDotQ(ctx,X0+(X1-X0)*t+px*s,Y0+(Y1-Y0)*t+py*s,i%2?'#ffffff':'#c79dff',u)}
       const R=u*(w+3)*(1+p);for(let i=0;i<12;i++){const an=i/12*Math.PI*2;pxDotQ(ctx,X1+Math.cos(an)*R,Y1+Math.sin(an)*R,i%2?'#e8d8ff':'#a070f0',u)}ctx.restore()}
+    // «Вспышка»: вспышка факела — тёплый свет на 2 клетки и огненное кольцо
+    if(f.k==='brk'&&p<.6){const X=ox+f.x*CS,Y=oy+(f.y-.1)*CS,q=p/.6;ctx.save();
+      ctx.globalAlpha=(1-q)*.55;const gr=ctx.createRadialGradient(X,Y,0,X,Y,CS*2.6);gr.addColorStop(0,'#fff4c8');gr.addColorStop(.4,'#ffb040');gr.addColorStop(1,'rgba(255,120,30,0)');ctx.fillStyle=gr;ctx.fillRect(X-CS*2.6,Y-CS*2.6,CS*5.2,CS*5.2);
+      for(const[k,c1,c2]of[[1,'#ffe066','#fff4c8'],[.7,'#ff8a2a','#ffd04a']]){const R=CS*(.3+2.2*Math.min(1,q/.6)*k);ctx.globalAlpha=1-q;for(let i=0;i<20;i++){const an=i/20*Math.PI*2+k;pxDotQ(ctx,X+Math.cos(an)*R,Y+Math.sin(an)*R*.75,i%2?c1:c2,u,k===1?2:1)}}
+      ctx.restore()}
     // «Толчок»: синий щит вспыхивает в точке удара и расходится кольцом
     if(f.k==='sbash'&&p<.35){const X=ox+f.x*CS,Y=oy+(f.y-.15)*CS,a=1-p/.35,us=Math.max(2,Math.round(u*1.3));ctx.save();ctx.globalAlpha=a;
       pxStamp(ctx,SHLD,{k:'#0a1420',b:'#5a8ac8',w:'#eef6ff'},fxQ(X-us*3.5,u),fxQ(Y-us*3.5,u),us);

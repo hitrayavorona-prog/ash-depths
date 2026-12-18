@@ -392,6 +392,7 @@ canvas.ic[data-ic]{cursor:pointer}
 #tkB button.hot{box-shadow:0 0 0 3px #ffd23a,0 0 16px 4px rgba(255,190,40,.8);animation:tkhot .3s ease-in-out infinite alternate}
 @keyframes tkhot{from{transform:scale(1)}to{transform:scale(1.1)}}
 @media (prefers-reduced-motion:reduce){#tkB button.hot,#tkB button.q{animation:none}}
+#tkB button.brk.hot{box-shadow:0 0 0 3px #ff8a2a,0 0 16px 4px rgba(255,120,30,.8)}#tkB button.brk.low b{color:#ff9a6a}#tkB button.brk.low{opacity:.75}
 
 /* надломленная вещь: пунктирная рамка (цвет редкости остаётся) */
 canvas.ic.crk{border-style:dashed}
@@ -948,6 +949,7 @@ Object.assign(TH_DICT,{"броня +{0}": "เกราะ +{0}", "3 с вмес
 
 Object.assign(TH_DICT,{"кровотечение ×1,6":"เลือดไหล ×1.6","урон по цели ×1,8":"ดาเมจต่อเป้าหมาย ×1.8"});
 Object.assign(TH_DICT,{"15 с, до конца рубежа: шаг в 1,5 раза быстрее, побег +15%. До 2 на вылазку":"15 วิ จนจบชั้น: เดินเร็วขึ้น 1.5 เท่า หลบหนี +15% พกได้สูงสุด 2 ขวด","20 с, до конца рубежа: удары на 35% сильнее. До 2 на вылазку":"20 วิ จนจบชั้น: โจมตีแรงขึ้น 35% พกได้สูงสุด 2 ขวด","15 с, до конца рубежа: шаг в 1,5 раза быстрее, побег +15%":"15 วิ จนจบชั้น: เดินเร็วขึ้น 1.5 เท่า หลบหนี +15%","20 с, до конца рубежа: удары на 35% сильнее":"20 วิ จนจบชั้น: โจมตีแรงขึ้น 35%","Ты выпил зелье: «{0}» на {1} секунд, до конца рубежа — {2}.":"เจ้าดื่มยา: «{0}» {1} วินาที จนจบชั้น — {2}"});
+Object.assign(TH_DICT,{"мало огня":"ไฟไม่พอ","Вспышка ослепила врагов на полторы секунды — уходи. Стоит 20 огня, снова — через 10 с.":"แสงวาบทำให้ศัตรูตาบอดหนึ่งวินาทีครึ่ง — รีบหนี ใช้ไฟ 20 ใช้ได้อีกใน 10 วินาที","проскользнул":"ลอดผ่าน","Зажали? Вспышка факела ослепит и отбросит врагов. Стоит огня.":"ถูกต้อนจนมุม? แสงวาบจากคบเพลิงทำให้ศัตรูตาบอดและผลักออกไป ใช้ไฟ","Вспышка":"แสงวาบ"});
 </script>
 <script>
 {
@@ -4682,7 +4684,7 @@ const worldPaused=()=>inRaid()&&MF()&&!F&&(!$('#dlg').hidden||!$('#pick').hidden
 function worldPause(){if(worldPaused()){if(!wpP){wpP=performance.now();wpD=Date.now()}return}if(!wpP)return;const dt=performance.now()-wpP,dd=Date.now()-wpD;wpP=0;if(dt>=30)shiftTimes(dt,dd)}
 function shiftTimes(dt,dd){const MK=['at','wu','stunT','slowT','pinT','sund','blindT','helpT','tripT','chCd','drT','sus'];
   for(const o of S.obj||[]){if(!o||o.k!=='mon')continue;const m=o.m;for(const k of MK)if(m[k])m[k]+=dt;if(m.bl&&m.bl.next)m.bl.next+=dt;if(m.ch){m.ch.t0+=dt;m.ch.end+=dt}}
-  const sh=x=>x?x+dt:x;tkDodgeT=sh(tkDodgeT);tkDrT=sh(tkDrT);tkNxT=sh(tkNxT);tkSgT=sh(tkSgT);tkArmT=sh(tkArmT);tkExR=sh(tkExR);tkGuard=sh(tkGuard);tkParry=sh(tkParry);tkWall=sh(tkWall);tkAmbT=sh(tkAmbT);tkHide=sh(tkHide);tkS2=sh(tkS2);mfNext=sh(mfNext);chgT=sh(chgT);stfKbT=sh(stfKbT);
+  const sh=x=>x?x+dt:x;tkDodgeT=sh(tkDodgeT);tkDrT=sh(tkDrT);tkNxT=sh(tkNxT);tkSgT=sh(tkSgT);tkArmT=sh(tkArmT);tkExR=sh(tkExR);tkGuard=sh(tkGuard);tkParry=sh(tkParry);tkWall=sh(tkWall);tkAmbT=sh(tkAmbT);tkHide=sh(tkHide);tkS2=sh(tkS2);mfNext=sh(mfNext);chgT=sh(chgT);stfKbT=sh(stfKbT);brkT=sh(brkT);
   for(const B of [S.bf,S.tcd])if(B)for(const k in B)if(B[k]>0)B[k]+=dd;if(S.pcdT)S.pcdT+=dd}
 function mapFightTick(){
   worldPause();if(!inRaid()||!MF()||busy()||F)return;const now=performance.now();let eng=false;techTick(now);if(F||busy())return;atkTok();
@@ -5208,14 +5210,14 @@ function techTick(now){if(tkStH){const m=tkStH.m;if(!(m.stunT>now)||m.hp<=0||!in
     o.m.hp-=b.d;FX.push({k:'mtxt',o,t:'−'+b.d,col:'#e2483f',t0:now});b.left--;b.next=now+1000;if(b.left<=0)delete o.m.bl;if(o.m.hp<=0){mfWin(n);return}}}
 // кнопки приёмов (не больше 4): дугой вокруг «Удара»
 const tkB=document.createElement('div');tkB.id='tkB';$('#view').append(tkB);
-let tkPD=-1e9;tkB.addEventListener('pointerdown',e=>{const b=e.target.closest('button[data-t]');if(!b)return;e.preventDefault();tkPD=performance.now();techUse(b.dataset.t)});
+let tkPD=-1e9;tkB.addEventListener('pointerdown',e=>{const b=e.target.closest('button[data-t]');if(!b)return;e.preventDefault();tkPD=performance.now();b.dataset.t==='brk'?brkUse():techUse(b.dataset.t)});
 /* второй палец (герой идёт под первым): если pointerdown не пришёл — срабатываем на касание */
-tkB.addEventListener('touchstart',e=>{const b=e.target.closest('button[data-t]');if(!b)return;if(e.cancelable)e.preventDefault();if(performance.now()-tkPD<500)return;tkPD=performance.now();techUse(b.dataset.t)},{passive:false});
+tkB.addEventListener('touchstart',e=>{const b=e.target.closest('button[data-t]');if(!b)return;if(e.cancelable)e.preventDefault();if(performance.now()-tkPD<500)return;tkPD=performance.now();b.dataset.t==='brk'?brkUse():techUse(b.dataset.t)},{passive:false});
 let tkSig='';
-function techUi(){const show=inRaid()&&MF()&&!atkB.hidden,L=show?techList():[],now=performance.now();
-  const hot=t=>!!(t.hot&&techCd(t.id)<=0&&t.hot());const sig=L.map(t=>t.id+':'+Math.ceil(techCd(t.id)*4)+(t.hit&&now<mfNext?'w':'')+(hot(t)?'h':'')+(tkQ&&tkQ.id===t.id?'q':'')).join(',');if(sig===tkSig)return;tkSig=sig;
+function techUi(){const show=inRaid()&&MF()&&!atkB.hidden,L=show?techList():[],now=performance.now();let sig;
+  const hot=t=>!!(t.hot&&techCd(t.id)<=0&&t.hot());sig=L.map(t=>t.id+':'+Math.ceil(techCd(t.id)*4)+(t.hit&&now<mfNext?'w':'')+(hot(t)?'h':'')+(tkQ&&tkQ.id===t.id?'q':'')).join(','),bk=show?brkBtn():{h:'',s:''};sig+='|'+bk.s;if(sig===tkSig)return;tkSig=sig;
   const n=L.length;tkB.innerHTML=L.map((t,i)=>{const cd=techCd(t.id),p=cd>0?1-cd/(t.cd*(1-SP('cd'))):1,a0=n>3?-.1:0,a1=n>3?1.75:Math.PI/2,th=a0+(n>1?i/(n-1):0)*(a1-a0),R0=94,pos=`right:${Math.round(52+R0*Math.cos(th)-28)}px;bottom:${Math.round(52+R0*Math.sin(th)-28)}px`; /* дуга вокруг «Удара»: слева направо вверх */
-    return `<button data-t="${t.id}" class="${cd>0?'cd':''}${hot(t)?' hot':''}${tkQ&&tkQ.id===t.id?' q':''}" style="${pos};--p:${(p*100).toFixed(0)}%" aria-label="${t.n}">${tkImg(t)}${tv(t.id)>=0?'<i class="tvb">✦</i>':''}${cd>0?`<i class="cdn">${Math.ceil(cd)}</i>`:''}<b>${t.s||t.n}</b>${t.chg?`<i class="cst">${t.chg==='all'?Lx('все'):t.chg}</i>`:''}</button>`}).join('')}
+    return `<button data-t="${t.id}" class="${cd>0?'cd':''}${hot(t)?' hot':''}${tkQ&&tkQ.id===t.id?' q':''}" style="${pos};--p:${(p*100).toFixed(0)}%" aria-label="${t.n}">${tkImg(t)}${tv(t.id)>=0?'<i class="tvb">✦</i>':''}${cd>0?`<i class="cdn">${Math.ceil(cd)}</i>`:''}<b>${t.s||t.n}</b>${t.chg?`<i class="cst">${t.chg==='all'?Lx('все'):t.chg}</i>`:''}</button>`}).join('')+bk.h}
 // раздел «Владение» на Арене: уровни, опыт, приёмы и бонусы каждого оружия
 function masteryHtml(h){
   return '<h2>'+Lx('Владение')+'</h2><p class="hint" style="margin-bottom:4px">'+Lx('Растёт за победы оружием этого вида (щит — если он надет). Опыт зависит от силы врага: за слабых (серая метка) — ничего. Каждый уровень оружия — +1% урона. Оружие, что отстаёт от лучшего больше чем на 5 уровней, учится втрое быстрее.')+'</p>'
@@ -5279,14 +5281,17 @@ const TKDRAW={
   atk_staff:g=>{g.L(2,15,10,7,'B');g.L(3,15,11,7,'b');g.R(10,2,4,4,'P');g.R(11,1,2,6,'P');g.R(9,3,6,2,'P');g.R(11,3,2,2,'W');g.p(9,1,'C');g.p(15,6,'C');g.p(14,0,'C')},
   atk_dagger:g=>{g.L(4,11,12,3,'W');g.L(5,11,12,4,'S');g.p(13,2,'W');g.L(2,8,7,13,'Y');g.L(3,12,1,14,'b');g.p(0,15,'Y')},
   pot:g=>{g.R(6,1,4,1,'B');g.R(6,2,4,1,'E');g.R(7,3,2,2,'C');g.R(4,5,8,8,'C');g.R(3,7,10,5,'C');g.R(5,13,6,1,'C');g.R(4,8,8,4,'R');g.R(3,9,10,2,'R');g.R(5,12,6,1,'r');g.R(4,11,8,1,'r');g.R(5,6,1,2,'W');g.p(5,9,'F')},
+  // «Вспышка»: факел вспыхивает, во все стороны — лучи
+  brk:g=>{g.L(3,15,7,10,'B');g.L(4,15,8,10,'b');g.R(7,8,3,2,'e');g.R(6,4,5,4,'O');g.R(7,2,3,6,'O');g.R(7,4,3,3,'F');g.p(8,1,'F');g.R(8,4,1,2,'W');
+    g.L(1,5,3,5,'F');g.L(13,5,15,5,'F');g.L(2,1,4,3,'F');g.L(14,1,12,3,'F');g.L(8,0,8,0,'W');g.p(0,9,'O');g.p(15,9,'O');g.L(12,9,14,11,'O')},
   wall:g=>{for(let r=0;r<5;r++){const y=2+r*3,o=r%2?2:0;g.R(1,y,14,2,'S');g.R(1,y,14,1,'W');for(let x=o;x<16;x+=5)g.R(x,y,1,2,'s')}g.R(1,1,14,1,'s')}};
 const tkMedC={};
-function tkMed(id,lk,st){const k=id+(lk?':lk':'');if(tkMedC[k])return tkMedC[k];const t=TECH.find(x=>x.id===id),sh=st?st==='s':t&&t.w==='shield',pt=st==='p';
+function tkMed(id,lk,st){const k=id+(lk?':lk':'');if(tkMedC[k])return tkMedC[k];const t=TECH.find(x=>x.id===id),sh=st?st==='s':t&&t.w==='shield',pt=st==='p',fi=id==='brk';
   const N=26,c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d'),img=x.createImageData(N,N),D=img.data;
   const hex=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
   const set=(X,Y,h)=>{if(X<0||Y<0||X>=N||Y>=N)return;const[r,g,b]=Array.isArray(h)?h:hex(h),i=(Y*N+X)*4;D[i]=r;D[i+1]=g;D[i+2]=b;D[i+3]=255};
   const rim=sh?['#f2f7ff','#b4c2d8','#7e8ca6','#4a5670']:['#fff0b0','#e2b048','#a8741c','#5e3c0e'];
-  const fld=sh?['#5a74a6','#3e5688','#2c3e66','#1c2844']:pt?['#3a6a4e','#28503a','#1a3a2a','#10261c']:['#9e3428','#7a2018','#561410','#380a08'];
+  const fld=sh?['#5a74a6','#3e5688','#2c3e66','#1c2844']:fi?['#7a3210','#5a220a','#3e1606','#260c04']:pt?['#3a6a4e','#28503a','#1a3a2a','#10261c']:['#9e3428','#7a2018','#561410','#380a08'];
   const cx=12.5,cy=12.5;
   for(let Y=0;Y<N;Y++)for(let X=0;X<N;X++){const dx=X-cx,dy=Y-cy,d=Math.hypot(dx,dy);if(d>12.6)continue;
     if(d>11.7){set(X,Y,'#120a08');continue}
@@ -5318,6 +5323,42 @@ function pxI(k){if(pxIC[k])return pxIC[k];const N=12,c=document.createElement('c
   for(let Y=0;Y<10;Y++)for(let X=0;X<10;X++)if(ic[Y*10+X]){x.fillStyle=TKPAL[ic[Y*10+X]];x.fillRect(X+1,Y+1,1,1)}
   return pxIC[k]=`<img class="pxi" src="${c.toDataURL()}" alt="">`}
 const tkImgP=()=>`<img class="tkm" src="${tkMed('pot',false,'p')}" alt="">`;
+/* ---------- «Вспышка» — вспышка факела, когда героя зажали (замысел владельца 2026-12-18; в замысле — «Прорыв», но это слово уже занято наградой за глубину) ----------
+   Кнопка появляется, только когда герой зажат: шагнуть некуда, или рядом двое и больше врагов, а свободна одна клетка.
+   Цена — 20 огня (из 100), перезарядка 10 с. Вспышка ослепляет всех видимых врагов в 2 клетках на 1,5 с
+   (привыкание — как у оглушения) и отбрасывает их на клетку; голем и Страж не сдвигаются.
+   Если и после вспышки шагнуть некуда — герой проскальзывает мимо ослеплённого соседа (меняется с ним местами).
+   Урона нет. */
+const BRK_CD=10,BRK_COST=20,BRK_R=2,BRK_MS=1500;
+var brkT=0; // когда «Прорыв» снова готов (performance.now)
+const brkFree=()=>D4.filter(([a,b])=>leapFree(S.px+a,S.py+b)).length;
+// живые враги вокруг героя на расстоянии r клеток (по большей из осей)
+function brkFoes(r){const L=[];for(let y=S.py-r;y<=S.py+r;y++)for(let x=S.px-r;x<=S.px+r;x++){if(x<0||y<0||x>=W||y>=H)continue;const n=y*W+x,o=S.obj[n];if(o&&o.k==='mon'&&o.m.hp>0)L.push(n)}return L}
+function brkPinned(){if(!inRaid()||!MF()||S.surf||!S.obj)return false;const a=brkFoes(1).length;if(!a)return false;const f=brkFree();return f===0||a>=2&&f<=1}
+function brkUse(){const now=performance.now();if(!inRaid()||!MF()||busy()||F||now<brkT||now<trStun||!brkPinned())return false;
+  if((S.torch||0)<BRK_COST){techSay(Lx('мало огня'),'#ff9a6a');return false}
+  S.torch-=BRK_COST;brkT=now+BRK_CD*1000;mfHero();
+  // сначала дальних — чтобы ближним было куда отлететь
+  const L=brkFoes(BRK_R).filter(n=>S.seen[n]===2).sort((p,q)=>Math.hypot(q%W-S.px,((q/W)|0)-S.py)-Math.hypot(p%W-S.px,((p/W)|0)-S.py));
+  for(const n0 of L){const o=S.obj[n0];if(!o)continue;const m=o.m;knockMon(n0,o,1,1);const n=mfCellM(m);if(n<0)continue;
+    const rep=m.drT>now?(m.drN||0)+1:0;
+    if(rep>=2){FX.push({k:'mtxt',o,t:Lx('устоял'),col:'#c8d8f0',t0:now+120,up:.35});continue}
+    const ms=rep===1?BRK_MS/2:BRK_MS;m.drN=rep;m.blindT=now+ms;stunMon(n,o,ms,Lx('ослеплён'));m.drT=m.stunT+6000}
+  if(brkFree()===0)brkSlip();
+  FX.push({k:'brk',x:S.hx,y:S.hy,t0:now});fxDust(S.hx,S.hy+.35,10,'#ffb04a');
+  if(!S.home.brkTip2){S.home.brkTip2=1;say(Lx('Вспышка ослепила врагов на полторы секунды — уходи. Стоит 20 огня, снова — через 10 с.'))}
+  tkSig='';hud();return true}
+// проскользнуть мимо ослеплённого соседа: герой и враг меняются местами
+function brkSlip(){const now=performance.now(),P=S.py*W+S.px;
+  for(const[a,b]of D4){const X=S.px+a,Y=S.py+b,n=Y*W+X,o=S.obj[n];if(!o||o.k!=='mon'||!(o.m.stunT>now)||arCross(n))continue;
+    S.obj[P]=o;S.obj[n]=null;const c=CH().find(c=>c.n===n);if(c){c.n=P;c.fx=S.px+.5;c.fy=S.py+.5}const r=retAt(n);if(r){r.n=P;r.fx=S.px+.5;r.fy=S.py+.5}
+    const fx=S.px,fy=S.py;stopMove();tpath=null;S.px=X;S.py=Y;S.hx=X+.5;S.hy=Y+.5;reveal(X,Y);fxJump(fx,fy,180,.25);
+    FX.push({k:'mtxt',o,t:Lx('проскользнул'),col:'#ffd08a',t0:now+150,up:.35});return true}
+  return false}
+// кнопка «Вспышка» рядом с дугой приёмов: пока зажат — видна; нет огня — серая
+function brkBtn(){if(!brkPinned())return{h:'',s:''};const now=performance.now(),cd=Math.max(0,(brkT-now)/1000),low=(S.torch||0)<BRK_COST,p=cd>0?1-cd/BRK_CD:1;
+  if(!S.home.brkTip){S.home.brkTip=1;say(Lx('Зажали? Вспышка факела ослепит и отбросит врагов. Стоит огня.'))}
+  return{s:'brk'+Math.ceil(cd*4)+(low?'l':''),h:`<button data-t="brk" class="brk${cd>0?' cd':''}${low?' low':''}${!cd&&!low?' hot':''}" style="right:186px;bottom:14px;--p:${(p*100).toFixed(0)}%" aria-label="${Lx('Вспышка')}">${tkImg({id:'brk'},low)}${cd>0?`<i class="cdn">${Math.ceil(cd)}</i>`:''}<b>${low?Lx('мало огня'):Lx('Вспышка')+' −20%'}</b></button>`}}
 /* ---------- набор эффектов приёмов (пиксельный) ---------- */
 // Всё рисуется по пиксельной сетке u=PXU() — в стиле героя и врагов. Один набор на все приёмы:
 // • прыжок героя со шлейфом (hjump) и пыль (pdust); • пиксельная стрела и пронзающая стрела с огненным следом;
@@ -5495,6 +5536,11 @@ function fxDrawKit(ox,oy,now,HX,HY){const u=PXU();
       pxLineQ(ctx,X0+px*jit,Y0+py*jit,X1+px*jit,Y1+py*jit,'#5a2ab8',u,w+3);pxLineQ(ctx,X0,Y0,X1,Y1,'#a070f0',u,w+1);pxLineQ(ctx,X0-px*jit*.5,Y0-py*jit*.5,X1,Y1,'#e8d8ff',u,Math.max(1,w-1));
       for(let i=0;i<8+w*2;i++){const t=((i*37)%100)/100,s=(((now/40|0)+i)%3-1)*u*(w+2);pxDotQ(ctx,X0+(X1-X0)*t+px*s,Y0+(Y1-Y0)*t+py*s,i%2?'#ffffff':'#c79dff',u)}
       const R=u*(w+3)*(1+p);for(let i=0;i<12;i++){const an=i/12*Math.PI*2;pxDotQ(ctx,X1+Math.cos(an)*R,Y1+Math.sin(an)*R,i%2?'#e8d8ff':'#a070f0',u)}ctx.restore()}
+    // «Вспышка»: вспышка факела — тёплый свет на 2 клетки и огненное кольцо
+    if(f.k==='brk'&&p<.6){const X=ox+f.x*CS,Y=oy+(f.y-.1)*CS,q=p/.6;ctx.save();
+      ctx.globalAlpha=(1-q)*.55;const gr=ctx.createRadialGradient(X,Y,0,X,Y,CS*2.6);gr.addColorStop(0,'#fff4c8');gr.addColorStop(.4,'#ffb040');gr.addColorStop(1,'rgba(255,120,30,0)');ctx.fillStyle=gr;ctx.fillRect(X-CS*2.6,Y-CS*2.6,CS*5.2,CS*5.2);
+      for(const[k,c1,c2]of[[1,'#ffe066','#fff4c8'],[.7,'#ff8a2a','#ffd04a']]){const R=CS*(.3+2.2*Math.min(1,q/.6)*k);ctx.globalAlpha=1-q;for(let i=0;i<20;i++){const an=i/20*Math.PI*2+k;pxDotQ(ctx,X+Math.cos(an)*R,Y+Math.sin(an)*R*.75,i%2?c1:c2,u,k===1?2:1)}}
+      ctx.restore()}
     // «Толчок»: синий щит вспыхивает в точке удара и расходится кольцом
     if(f.k==='sbash'&&p<.35){const X=ox+f.x*CS,Y=oy+(f.y-.15)*CS,a=1-p/.35,us=Math.max(2,Math.round(u*1.3));ctx.save();ctx.globalAlpha=a;
       pxStamp(ctx,SHLD,{k:'#0a1420',b:'#5a8ac8',w:'#eef6ff'},fxQ(X-us*3.5,u),fxQ(Y-us*3.5,u),us);

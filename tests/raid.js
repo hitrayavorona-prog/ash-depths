@@ -2169,6 +2169,26 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     ok(r.b1===15&&r.stack===15,'зелья: «Стремительность» 15 с, второе не складывается',JSON.stringify(r));
     ok(r.stun>=26&&r.stun<=30&&r.cd>=46&&r.cd<=50&&r.spd>=140&&r.spd<=150,'пауза: пока открыто окно, оглушение, перезарядка и зелье стоят',JSON.stringify(r));
     ok(r.after==='{}','зелья кончаются при переходе на другой рубеж',JSON.stringify(r));await done(p,'сроки')}
+  // 30pr. «Вспышка»: кнопка только когда зажат; вспышка −20 огня, ослепляет и отбрасывает; голема не сдвинуть — герой проскальзывает мимо; мало огня — нельзя
+  {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const A=__ash,out={};newRun();const S=A.S(),h=S.hero,o=S.home,[W,H]=A.WH();o.mf=1;h.mx={sword:A.mxTot(30)};startRaid();S.dun='crypt';A.enterFloor(1);['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);
+      for(let i=0;i<W*H;i++){if(S.obj[i]&&S.obj[i].k==='mon')S.obj[i]=null}
+      const X=S.px,Y=S.py,c=(x,y)=>(Y+y)*W+X+x,mon=id=>({k:'mon',m:{id,name:'x',f:1,vs:1,hp:9999,max:9999,min:0,mx:0,def:0,xp:1,gold:1,dummy:1}});
+      const room=()=>{for(let y=-3;y<=3;y++)for(let x=-3;x<=3;x++){const q=c(x,y);S.t[q]=0;S.obj[q]=null;S.seen[q]=2}};
+      room();S.obj[c(2,0)]=mon('ghoul');techUi();out.open=[brkPinned(),tkB.innerHTML.includes('data-t="brk"')];
+      // тупик: слева, сверху и снизу стена, справа упырь
+      S.t[c(-1,0)]=1;S.t[c(0,-1)]=1;S.t[c(0,1)]=1;S.obj[c(2,0)]=null;S.obj[c(1,0)]=mon('ghoul');const g=S.obj[c(1,0)].m;S.torch=50;S.hx=X+.5;S.hy=Y+.5;
+      tkSig='';techUi();out.btn=tkB.innerHTML.includes('data-t="brk"');out.pin=brkPinned();
+      out.use=brkUse();const now=performance.now();out.torch=S.torch;out.gc=S.obj[c(2,0)]&&S.obj[c(2,0)].m===g;out.blind=g.blindT>now&&g.stunT>now;out.cd=brkUse();
+      // голем в тупике: не сдвигается — герой меняется с ним местами
+      brkT=0;room();S.t[c(-1,0)]=1;S.t[c(0,-1)]=1;S.t[c(0,1)]=1;S.obj[c(1,0)]=mon('golem');const gl=S.obj[c(1,0)].m;S.torch=50;
+      out.gu=brkUse();out.swap=[S.px===X+1&&S.py===Y,S.obj[c(0,0)]&&S.obj[c(0,0)].m===gl];
+      // мало огня
+      brkT=0;S.px=X;S.py=Y;S.hx=X+.5;S.hy=Y+.5;room();S.t[c(-1,0)]=1;S.t[c(0,-1)]=1;S.t[c(0,1)]=1;S.obj[c(1,0)]=mon('ghoul');S.torch=10;tkSig='';techUi();
+      out.low=[brkUse(),S.torch,tkB.querySelector('[data-t=brk]').classList.contains('low')];return out});
+    ok(r.open.join()==='false,false','вспышка: на просторе кнопки нет',JSON.stringify(r));
+    ok(r.btn&&r.pin&&r.use&&r.torch===30&&r.gc&&r.blind&&r.cd===false,'вспышка: в тупике есть кнопка; вспышка −20 огня, враг ослеплён и отброшен, повтор — после перезарядки',JSON.stringify(r));
+    ok(r.gu&&r.swap.join()==='true,true','вспышка: голема не сдвинуть — герой проскользнул мимо',JSON.stringify(r));
+    ok(r.low.join()==='false,10,true','вспышка: меньше 20 огня — кнопка серая, огонь не тратится',JSON.stringify(r));await done(p,'вспышка')}
   // 30t. Админ-панель: открывается 5 нажатиями по логотипу, правит героя/ресурсы/вещи/рубеж/врагов, «Вернуть мою игру» откатывает всё
   {const p=await fresh();for(let i=0;i<5;i++)await p.click('header .plogo');
     const r=await p.evaluate(()=>{const A=__ash,S=A.S(),h=S.hero,o=S.home,out={};const Q=s=>document.querySelector('#adm '+s),cl=a=>Q('[data-a='+a+']').click();
