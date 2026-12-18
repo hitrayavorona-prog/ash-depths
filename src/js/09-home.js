@@ -154,6 +154,10 @@ function bnav(){const o=S.home,h=H_(),bnew=BLD.some(([k])=>{const c=bldCost(k,bl
 // строка цели: фронт, где был последним (у старых сохранений — самый глубокий), его рекорд и ближайший неотбитый аванпост со Стражем
 function goalLine(){const o=S.home,bd=o.bd||{},f=o.lastF&&BIOMES[o.lastF]?o.lastF:ORDER.reduce((a,b)=>(bd[b]||0)>(bd[a]||0)?b:a,ORDER[0]),B0=BIOMES[f],r=bd[f]||0,g=gatesOf(f),next=(g.length?g[g.length-1]-1:0)+5;
   return`<div class="goal"><span>${r?Lt`${B0.short} · ${r}-й рубеж`:Lt`${B0.short} · первый спуск`}</span><span class="gb">${Lt`Страж ждёт на ${next}-м`} ☠</span></div>`}
+// строки связей приёма в Арсенале: «Создаёт: оглушён» · «Сильнее по: беззащитному» — цветными значками состояний
+const STBY={help:Lx('беззащитному'),pin:Lx('пригвождённому'),sund:Lx('расколотой броне'),bl:Lx('раненому'),stun:Lx('оглушённому'),slow:Lx('замедленному'),blind:Lx('не видящему тебя')};
+function tkLinkH(id){const L=tkLinks(id,(H_().tv||{})[id]),chip=(k,t)=>`<span class="tkl" style="--c:${STV[k].c}">${STV[k].ic?`<img src="${stIcon(k)}" alt="">`:''}${t}</span>`;if(!L.mk.length&&!L.by.length)return'';
+  return `<div class="tklk">${L.mk.length?`<p><small>${Lx('Создаёт:')}</small>${L.mk.map(k=>chip(k,STV[k].n)).join('')}</p>`:''}${L.by.length?`<p><small>${Lx('Сильнее по:')}</small>${L.by.map(k=>chip(k,STBY[k])).join('')}</p>`:''}</div>`}
 function renderHome(){
   const o=S.home,h=H_(),B_=$('#homeBody');
   const ic=(it,key)=>`<canvas class="ic${it.crk?' crk':''}" width="88" height="88" data-ic="${key}" style="border-color:${RAR[it.r||0].c}"></canvas>`;
@@ -496,7 +500,7 @@ function techTab(){const h=H_(),w=h.weapon,wk=wKind();if(!w||!wk)return`<div cla
       if(lv<T.lv)tvh=`<div class="tvp"><small>${Lt`Превращение: владение ${T.lv} (сейчас ${lv})`}</small><i><u style="width:${Math.min(100,lv/T.lv*100).toFixed(0)}%"></u></i></div>`;
       else if(v==null)tvh=`<button class="tk2b tvgo" data-tvc="${cur.id}">✦ ${Lx('Выбрать превращение')}</button>`;
       else tvh=`<div class="tvc"><span><b style="color:${TVR[v][1]}">✦ ${T.v[v][0]}</b> <small>· ${TVR[v][0]}</small><br><small>${T.v[v][1]}</small></span><button class="tvch" data-tvc="${cur.id}">${Lx('Сменить')}</button></div>`}
-    card=`<div class="tk2d"><div class="tk2dh">${tkImg(cur,!op,'big')}<span><b>${cur.n}${stt?` <em class="tk2st${op?'':' lk'}">${stt}</em>`:''}</b><small>${cur.w==='shield'?Lx('щит'):Lx('оружие')} · ${Lt`перезарядка ${cur.cd} с`}${cur.chg?' · '+(cur.chg==='all'?Lx('все заряды'):Lt`заряды: ${cur.chg}`):''}</small></span></div><p>${cur.d[0].toUpperCase()+cur.d.slice(1)}${/[.!?]$/.test(cur.d)?'':'.'}</p>${tvh}${act}</div>`}
+    card=`<div class="tk2d"><div class="tk2dh">${tkImg(cur,!op,'big')}<span><b>${cur.n}${stt?` <em class="tk2st${op?'':' lk'}">${stt}</em>`:''}</b><small>${cur.w==='shield'?Lx('щит'):Lx('оружие')} · ${Lt`перезарядка ${cur.cd} с`}${cur.chg?' · '+(cur.chg==='all'?Lx('все заряды'):Lt`заряды: ${cur.chg}`):''}</small></span></div><p>${cur.d[0].toUpperCase()+cur.d.slice(1)}${/[.!?]$/.test(cur.d)?'':'.'}</p>${tkLinkH(cur.id)}${tvh}${act}</div>`}
   h.tkSeen=[...new Set([...(h.tkSeen||[]),...open.map(t=>t.id)])];save();
   const wn=WKI[wk][0]+(sh?' '+Lx('и щит'):'');
   return`<div class="tk2w"><div class="tk2t">${Lt`В бою · ${wn.toLowerCase()} · ${cap} слота`}</div><div class="tk2g4">${Array.from({length:TK_MAX},(_,i)=>slot(i)).join('')}</div></div>

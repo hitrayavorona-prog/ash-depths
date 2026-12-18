@@ -672,3 +672,7 @@ body.rd2 header,body.rd2 .hud,body.rd2 #raidBar{display:none}
 .otm img{width:14px;height:20px;image-rendering:pixelated}.otm{display:flex;align-items:center;gap:4px;color:#5a3a1c;padding-left:6px;border-left:1px solid #a08050}.otm>span{display:flex;flex-direction:column;font:600 11.5px/1.15 'Alegreya Sans','Noto Sans Thai',sans-serif;color:#5a3a1c}.otm b{font-size:12.5px;color:#2a1c10;white-space:nowrap}
 .ostp{display:block;padding:1px 6px;font:700 12px Cinzel,'Noto Serif Thai',Georgia,serif;font-style:normal;color:#a82a1e;border:2px solid #a82a1e;transform:rotate(-8deg);background:#fff4d8aa}
 .ops button{min-height:44px;padding:4px 10px;font-size:15px}
+/* связи приёмов и состояния врага (5в) */
+.tklk{margin:4px 0 6px;display:flex;flex-direction:column;gap:3px}.tklk p{margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:4px}.tklk small{color:#a8987c;font-size:12px;margin-right:2px}
+.tkl{display:inline-flex;align-items:center;gap:4px;padding:1px 6px 1px 2px;border:1px solid var(--c);background:color-mix(in srgb,var(--c) 14%,#140f10);color:var(--c);font:700 12.5px 'Alegreya Sans','Noto Sans Thai',sans-serif;white-space:nowrap}
+.tkl img{width:16px;height:16px;image-rendering:pixelated}.est{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:4px;margin:-4px 0 8px}

@@ -2058,6 +2058,17 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     ok(r.r2&&nr(r.r1,2/1.2)&&r.r0,'лук: «Сковывающая» замедляет, «Бронебойная» ×2 по цели, «Веер» — вторая линия',JSON.stringify(r));
     ok(r.n2>=39&&r.n2<=41&&r.n0&&nr(r.n1,1.3),'лук: «Крепкий гвоздь» 4,5 с, «Двойной гвоздь» — двое, «Мишень» +30% урона',JSON.stringify(r));await done(p,'превращения')}
 
+  // 30st. Видимость состояний (5в-1): значки над врагом, удар по состоянию — своё слово один раз в 4 с, карточка врага и строки связей в Арсенале
+  {const p=await fresh({mf:1});const r=await p.evaluate(()=>{const A=__ash,out={};newRun();const S=A.S(),h=S.hero,o=S.home;o.mf=1;h.lvl=21;h.weapon=makeDagger(1,1);h.shield=null;h.mx={dagger:A.mxTot(30)};
+      const now=performance.now(),m={id:'skel',name:'x',f:1,vs:1,hp:999,max:999,min:1,mx:2,def:10,xp:1,gold:1,stunT:now+5000,sund:now+5000,bl:{left:3,d:1,next:now+1000}};
+      out.st=mStates(m,now).join();out.help=mHelpSt(m,now);m.stunT=0;out.help0=mHelpSt(m,now);
+      out.hit=strike(1,'x',m).st;const ob={m};const FX=A.FX();FX.length=0;stHitFx(ob,'sund',now);stHitFx(ob,'sund',now);out.words=FX.filter(f=>f.k==='mtxt').length;out.fl=FX.filter(f=>f.k==='sfl').length;A.FX().length=0;
+      out.mk=tkLinks('shstep').mk.join();out.by=tkLinks('gut').by.join();out.pv=tkLinks('pierce',2).mk.join();
+      renderHome();document.querySelector('[data-tab=gear]').click();document.querySelector('[data-ast=tech]').click();document.querySelector('[data-tki=gut]').click();out.card=document.querySelector('.tk2d .tklk')?.textContent||'';
+      return out});
+    ok(r.st==='stun,sund,bl'&&r.help&&!r.help0,'состояния: значки оглушён/раскол/рана, «беззащитен» при оглушении',JSON.stringify(r));
+    ok(r.hit==='sund'&&r.words===1&&r.fl===2,'удар по расколотой броне помечен, вспышка на каждый удар, слово — один раз',JSON.stringify(r));
+    ok(r.mk==='blind'&&r.by==='help'&&r.pv==='slow'&&/Сильнее по:\s*беззащитному/.test(r.card),'Арсенал: «Создаёт / Сильнее по» у приёмов и вариантов',JSON.stringify(r));await done(p,'состояния')}
   // 30t. Админ-панель: открывается 5 нажатиями по логотипу, правит героя/ресурсы/вещи/рубеж/врагов, «Вернуть мою игру» откатывает всё
   {const p=await fresh();for(let i=0;i<5;i++)await p.click('header .plogo');
     const r=await p.evaluate(()=>{const A=__ash,S=A.S(),h=S.hero,o=S.home,out={};const Q=s=>document.querySelector('#adm '+s),cl=a=>Q('[data-a='+a+']').click();
