@@ -4182,7 +4182,7 @@ function bPos(m){const id=skOf(m),v=monV(m),k=id+v+'_'+CS;if(BPOS[k])return BPOS
   const free=(x0,y0)=>{for(let y=Math.max(0,y0);y<y0+sc;y++)for(let x=x0;x<x0+sc;x++)if(M[y*N+x])return false;return true};
   let best=null,bc=1e9;for(let y0=-sc;y0<=N-sc;y0++)for(let x0=0;x0<=N-sc;x0++){const c=(y0<0?-y0*3:y0)+Math.min(x0,N-sc-x0)*.6+(x0>N/2?.5:0);if(c<bc&&free(x0,y0)){bc=c;best=[x0/N,y0/N]}}
   return BPOS[k]=best||[0,-sc/N]}
-function badge(m,X,Y){const z=danger(m,true),u=Math.max(2,Math.round(CS/26)),[bx,by]=bPos(m);
+function badge(m,X,Y){if(MF())return;const z=danger(m,true),u=Math.max(2,Math.round(CS/26)),[bx,by]=bPos(m);
   pxStamp(ctx,z.q<DQ_DEAD?STA_SKULL7:STA_DISC7,{k:'#120a0c',c:z.lv[1],h:'rgba(255,255,255,.55)',w:'#f4ecdc',d:'#1a0707'},Math.round(X+bx*CS),Math.round(Y+by*CS),u)}
 // полоска сил преследователя: видна, когда он начал уставать; на последней трети мигает, идёт пар и всплывает «выдыхается»
 function sparks(fx,fy,ts,col){const u=Math.max(2,Math.round(CS/24));ctx.fillStyle=col;for(let i=0;i<5;i++){const t=(ts/1600+i*.2+fx*.013)%1,x=fx+CS*(.2+((i*37+fx)%60)/100),y=fy+CS*(.85-t*1.2);ctx.globalAlpha=Math.sin(t*Math.PI)*.85;ctx.fillRect(Math.round(x),Math.round(y),u,u)}ctx.globalAlpha=1}
@@ -4710,8 +4710,9 @@ function mfDraw(ox,oy,ts){
       if(!RM){ctx.save();ctx.globalAlpha=.55*q;ctx.filter='sepia(1) saturate(6) hue-rotate(-40deg) brightness(1.2)';ctx.drawImage(sprite(skOf(m),monV(m)),X,Y,CS,CS);ctx.restore()}
       const uu=PXU(),sc=q<.3?q/.3:1;if(sc>0){const us=Math.max(1,Math.round(uu*sc));pxStamp(ctx,STA_BUB,{k:'#1a0707',w:'#fff4e0',r:'#e2241a'},Math.round(X+CS/2-us*3.5),Math.round(Y-us*11),us)}}
     fxMarks(m,X,Y,now);fxStates(m,X,Y,now);
-    if(m.hp<m.max||m.agg){const bw=Math.round(CS*.7),bx=Math.round(X+CS*.15),by=Math.round(Y-u*2),k=Math.max(0,m.hp/m.max);
-      ctx.fillStyle='#120a0c';ctx.fillRect(bx-1,by-1,bw+2,u+2);ctx.fillStyle='#4a1a1a';ctx.fillRect(bx,by,bw,u);ctx.fillStyle=k>.5?'#d8463a':k>.25?'#e07a2a':'#f0b030';ctx.fillRect(bx,by,Math.round(bw*k),u);
+    // полоска здоровья всегда; её цвет — опасность врага (серый ничтожный … красный смертельный), вместо прежнего кружка-метки в углу
+    {const bw=Math.round(CS*.7),bx=Math.round(X+CS*.15),by=Math.round(Y-u*2),k=Math.max(0,m.hp/m.max);
+      ctx.fillStyle='#120a0c';ctx.fillRect(bx-1,by-1,bw+2,u+2);ctx.fillStyle='#3a2224';ctx.fillRect(bx,by,bw,u);ctx.fillStyle=danger(m,true).lv[1];ctx.fillRect(bx,by,Math.round(bw*k),u);
       // топор с «Казнью»: метка трети на полоске; над тем, кого можно добить, — череп
       if(execOpen()){ctx.fillStyle='#fff4e0';ctx.fillRect(bx+Math.round(bw/3),by-1,Math.max(1,u>>1),u+2)}}
     if(m===execMark(now)){const pl=(now/160|0)%2;{const us=Math.max(2,Math.round(u*1.4));pxStamp(ctx,SKULL,{k:'#2a0606',w:pl?'#ff5a4f':'#fff0e0'},Math.round(X+CS*.15-us*6),Math.round(Y-us*4),us)}}}
@@ -5340,9 +5341,9 @@ function mStates(m,now){now=now||performance.now();const L=[],bd=m.blindT>now;if
 const stIcC={};function stIcon(k){if(stIcC[k])return stIcC[k];const V=STV[k],c=document.createElement('canvas');c.width=c.height=9;const g=c.getContext('2d');g.fillStyle='#2a1e22';g.fillRect(0,0,9,9);if(V.ic)pxStamp(g,V.ic,V.p,1,1,1);return stIcC[k]=c.toDataURL()}
 // беззащитен из-за состояния (без «не заметил героя» — иначе рамка висела бы на каждом спящем враге)
 function mHelpSt(m,now){return m.helpT>now||m.stunT>now||m.slowT>now||m.pinT>now||(!m.boss&&(heroHidden()||now<tkAmbT))}
-function fxStates(m,X,Y,now){const L=mStates(m,now).slice(0,3);if(!L.length)return;const u=PXU(),w=7*u,gap=u*2,x0=Math.round(X+CS*.15),y0=Math.round(Y+u);
-  // маленькие значки без плашки, в строку под полоской здоровья; тонкая тёмная обводка — чтобы читались на любом полу
-  L.forEach((k,i)=>{const x=x0+i*(w+gap),V=STV[k],dk={};for(const c in V.p)dk[c]='#120a0c';for(const[dx,dy]of D4)pxStamp(ctx,V.ic,dk,x+dx*u,y0+dy*u,u);pxStamp(ctx,V.ic,V.p,x,y0,u)})}
+function fxStates(m,X,Y,now){const L=mStates(m,now).slice(0,3);if(!L.length)return;const u=PXU(),us=Math.max(1,Math.round(u/2)),w=7*us,gap=us*2,x0=Math.round(X+CS*.15),y0=Math.round(Y-u+us*2);
+  // крошечные значки (с цифру урона) без плашки, в строку под полоской здоровья; главное — эффект на самом враге, значок вторичен
+  L.forEach((k,i)=>{const x=x0+i*(w+gap),V=STV[k],dk={};for(const c in V.p)dk[c]='#120a0c';for(const[dx,dy]of D4)pxStamp(ctx,V.ic,dk,x+dx*us,y0+dy*us,us);pxStamp(ctx,V.ic,V.p,x,y0,us)})}
 // удар попал по состоянию: вспышка цвета состояния; слово — раз в 4 с на врага, чтобы не мелькало на каждом ударе
 function stHitFx(o,k,t0){const V=STV[k];if(!V)return;const now=performance.now();FX.push({k:'sfl',o,c:V.c,t0});
   if(k==='sund'){const c=mfCellM(o.m);if(c>=0){const[x,y]=monPos(c),P=[];for(let i=0;i<10;i++)P.push({vx:(Math.random()-.5)*3,vy:-.5-Math.random()*1.5,c:['#c8ccd4','#8a929c','#f0f4f8','#ff9a5a'][i%4],s:i%3?1.5:2.5});FX.push({k:'deb',x,y,P,t0})}}o.m._sw=o.m._sw||{};if(!(o.m._sw[k]>now)){o.m._sw[k]=now+4000;FX.push({k:'mtxt',o,t:V.w,col:V.c,t0:t0+70,up:.62,big:true})}}
@@ -5498,8 +5499,8 @@ function fxDrawKit(ox,oy,now,HX,HY){const u=PXU();
 // силуэт спрайта одним цветом (контур)
 const tintWM=new WeakMap();function tintSil(sp,col){let M=tintWM.get(sp);if(!M){M={};tintWM.set(sp,M)}if(!M[col]){const c=document.createElement('canvas');c.width=sp.width;c.height=sp.height;const g=c.getContext('2d');g.drawImage(sp,0,0);g.globalCompositeOperation='source-in';g.fillStyle=col;g.fillRect(0,0,c.width,c.height);M[col]=c}return M[col]}
 function fxMarks(m,X,Y,now){const u=PXU(),us=u;
-  // беззащитен: пульсирующий фиолетовый контур по силуэту (красный занят замахом врага)
-  if(mHelpSt(m,now)){const sp=sprite(skOf(m),monV(m)),sl=tintSil(sp,'#c79dff'),o2=Math.max(1,Math.round(CS/32));ctx.save();ctx.globalAlpha=.65+.35*Math.sin(now/150);for(const[dx,dy]of D4)ctx.drawImage(sl,X+dx*o2,Y+dy*o2,CS,CS);ctx.globalAlpha=1;ctx.drawImage(sp,X,Y,CS,CS);ctx.restore()}
+  // беззащитен: мигающий красный контур (владелец 2026-12-18); только когда надето «Потрошение» — других приёмов «по беззащитному» нет, иначе контур — шум
+  if(mHelpSt(m,now)&&techList().some(t=>t.id==='gut')){const sp=sprite(skOf(m),monV(m)),sl=tintSil(sp,'#ff3a2a'),o2=Math.max(1,Math.round(CS/32));ctx.save();ctx.globalAlpha=(now/220|0)%2?1:.3;for(const[dx,dy]of D4)ctx.drawImage(sl,X+dx*o2,Y+dy*o2,CS,CS);ctx.globalAlpha=1;ctx.drawImage(sp,X,Y,CS,CS);ctx.restore()}
   if(m.slowT>now){if(!RM){ctx.save();ctx.globalAlpha=.38;ctx.filter='sepia(1) saturate(5) hue-rotate(170deg) brightness(1.15)';ctx.drawImage(sprite(skOf(m),monV(m)),X,Y,CS,CS);ctx.restore()}
     for(let i=0;i<3;i++){const ph=(now/600+i*.37)%1,tw=ph<.5;if(!tw)continue;const sx=X+CS*(.18+.3*i)+Math.sin(i*7)*CS*.06,sy=Y+CS*(.25+.22*((i*5)%3));ctx.save();ctx.globalAlpha=1-ph*2;pxStamp(ctx,ICE5,{c:'#7ec8ff',w:'#eef8ff'},fxQ(sx,us),fxQ(sy,us),us);ctx.restore()}
     for(let i=0;i<4;i++){const ix=X+CS*(.2+.2*i);pxDotQ(ctx,ix,Y+CS*.86,'#bfe6ff',u);pxDotQ(ctx,ix,Y+CS*.86-u,i%2?'#eef8ff':'#7ec8ff',u)}}

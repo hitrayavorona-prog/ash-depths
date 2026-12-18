@@ -7,7 +7,7 @@ function bPos(m){const id=skOf(m),v=monV(m),k=id+v+'_'+CS;if(BPOS[k])return BPOS
   const free=(x0,y0)=>{for(let y=Math.max(0,y0);y<y0+sc;y++)for(let x=x0;x<x0+sc;x++)if(M[y*N+x])return false;return true};
   let best=null,bc=1e9;for(let y0=-sc;y0<=N-sc;y0++)for(let x0=0;x0<=N-sc;x0++){const c=(y0<0?-y0*3:y0)+Math.min(x0,N-sc-x0)*.6+(x0>N/2?.5:0);if(c<bc&&free(x0,y0)){bc=c;best=[x0/N,y0/N]}}
   return BPOS[k]=best||[0,-sc/N]}
-function badge(m,X,Y){const z=danger(m,true),u=Math.max(2,Math.round(CS/26)),[bx,by]=bPos(m);
+function badge(m,X,Y){if(MF())return;const z=danger(m,true),u=Math.max(2,Math.round(CS/26)),[bx,by]=bPos(m);
   pxStamp(ctx,z.q<DQ_DEAD?STA_SKULL7:STA_DISC7,{k:'#120a0c',c:z.lv[1],h:'rgba(255,255,255,.55)',w:'#f4ecdc',d:'#1a0707'},Math.round(X+bx*CS),Math.round(Y+by*CS),u)}
 // полоска сил преследователя: видна, когда он начал уставать; на последней трети мигает, идёт пар и всплывает «выдыхается»
 function sparks(fx,fy,ts,col){const u=Math.max(2,Math.round(CS/24));ctx.fillStyle=col;for(let i=0;i<5;i++){const t=(ts/1600+i*.2+fx*.013)%1,x=fx+CS*(.2+((i*37+fx)%60)/100),y=fy+CS*(.85-t*1.2);ctx.globalAlpha=Math.sin(t*Math.PI)*.85;ctx.fillRect(Math.round(x),Math.round(y),u,u)}ctx.globalAlpha=1}
