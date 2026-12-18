@@ -570,7 +570,7 @@ body.rd2 header,body.rd2 .hud,body.rd2 #raidBar{display:none}
 #rMenu .pend,#rLv .pend{position:absolute;top:-6px;right:-6px;margin:0}
 #dK.col{flex-direction:column}#dK.col button{width:100%}
 /* зелье — круглая кнопка слева внизу карты */
-#qpot{left:12px;right:auto;bottom:14px;width:64px;height:64px;border:none;background:none;box-shadow:none}#qpot .tkm{width:64px;height:64px;image-rendering:pixelated;filter:drop-shadow(0 2px 4px rgba(0,0,0,.7))}
+#qpot{left:auto;right:208px;bottom:16px;width:60px;height:60px;border:none;background:none;box-shadow:none}#qpot .tkm{width:60px;height:60px;image-rendering:pixelated;filter:drop-shadow(0 2px 4px rgba(0,0,0,.7))}
 #qpot b{position:absolute;right:-4px;bottom:-4px;min-width:22px;height:22px;padding:0 4px;border-radius:3px;background:#1a0806;border:2px solid #e2b048;color:#fff;font:800 12px/18px 'Alegreya Sans',sans-serif}
 #qpot:disabled{filter:grayscale(.8) brightness(.6)}
 #qpot:not(.fly){animation:none}
@@ -681,3 +681,10 @@ body.rd2 header,body.rd2 .hud,body.rd2 #raidBar{display:none}
 #tkB button::before,#qpot::before,#atkB::before{content:'';position:absolute;inset:-6px;border-radius:50%}
 #tkB button *,#qpot *,#atkB *{pointer-events:none} /* палец попадает в саму кнопку, а не в картинку внутри */
 #tkB button.pr,#qpot.pr{transform:scale(.9);filter:brightness(1.25)}
+/* «Вспышка» — плашка над зельем: иконка + надпись, своё постоянное место (шаг 2 блока «Бой») */
+#tkB button.brk{width:116px;height:44px;border-radius:22px;background:#2a1408;border:2px solid #c8641e;display:flex;align-items:center;gap:2px;padding:0 6px 0 2px}
+#tkB button.brk .tkm{width:38px;height:38px;flex:none}#tkB button.brk b{position:static;transform:none;background:none;padding:0;font-size:12px;font-weight:700;color:#ffe0b0}
+#tkB button.brk::before{border-radius:28px}#tkB button.brk.cd::after{border-radius:20px;inset:0}
+/* название приёма по долгому нажатию */
+#tkTip{position:absolute;z-index:6;padding:4px 8px;background:rgba(12,7,5,.94);border:1px solid #8a6a2a;border-radius:4px;color:#fff0e0;font:700 13px 'Alegreya Sans',sans-serif;white-space:nowrap;pointer-events:none}#tkTip[hidden]{display:none}
+#tkB button.brk.cd::after{display:none}#tkB button.brk.cd{opacity:.8}

@@ -159,12 +159,13 @@ function tapBtn(el,fn){let tT=-1e9;el.addEventListener('touchstart',e=>{if(el.di
    Край кнопки на 6 pt шире видимого: промах мимо кнопки — всё равно нажатие (карта не теряет полос для движения).
    pick(target) — кнопка под пальцем или null; look(k) — живая кнопка по ключу (дугу перерисовывают на ходу); hold(k|null) — подсветка */
 const REL_PAD=6;
-function relBtn(root,pick,look,fire,hold){let P=null,mT=-1e9;const key=b=>b.dataset.t||'1',hl=k=>{if(hold)hold(k);else{const el=look(P?P.k:k);if(el)el.classList.toggle('pr',!!k)}};
+/* long(k,el) — долгое нажатие (0,45 с): показать название; отпускание после него приём не жмёт */
+function relBtn(root,pick,look,fire,hold,long){let P=null,mT=-1e9;const key=b=>b.dataset.t||'1',hl=k=>{if(hold)hold(k);else{const el=look(P?P.k:k);if(el)el.classList.toggle('pr',!!k)}};
   const inR=(el,x,y)=>{if(!el||el.hidden||el.disabled)return false;const r=el.getBoundingClientRect(),cx=(r.left+r.right)/2,cy=(r.top+r.bottom)/2;/* размер без «утопленного» сжатия */return Math.abs(x-cx)<=el.offsetWidth/2+REL_PAD&&Math.abs(y-cy)<=el.offsetHeight/2+REL_PAD};
-  root.addEventListener('touchstart',e=>{const b=pick(e.target);if(!b)return;if(e.cancelable)e.preventDefault();if(P||b.disabled)return;const t=e.changedTouches[0];P={id:t.identifier,k:key(b),out:false};hl(P.k)},{passive:false});
+  root.addEventListener('touchstart',e=>{const b=pick(e.target);if(!b)return;if(e.cancelable)e.preventDefault();if(P||b.disabled)return;const t=e.changedTouches[0],p={id:t.identifier,k:key(b),out:false};P=p;hl(P.k);if(long)p.tm=setTimeout(()=>{if(P===p&&!p.out){p.long=1;long(p.k,look(p.k))}},450)},{passive:false});
   // слушаем документ: кнопку могли перерисовать, пока палец на ней, — касание старой кнопки до неё уже не дойдёт
   document.addEventListener('touchmove',e=>{if(!P)return;for(const t of e.changedTouches)if(t.identifier===P.id){const o=!inR(look(P.k),t.clientX,t.clientY);if(o!==P.out){P.out=o;hl(o?null:P.k)}}},{passive:true});
-  const end=(e,cancel)=>{if(!P)return;for(const t of e.changedTouches)if(t.identifier===P.id){const k=P.k,ok=!cancel&&inR(look(k),t.clientX,t.clientY);hl(null);P=null;mT=performance.now();if(ok)fire(k)}};
+  const end=(e,cancel)=>{if(!P)return;for(const t of e.changedTouches)if(t.identifier===P.id){const k=P.k,ok=!cancel&&!P.long&&inR(look(k),t.clientX,t.clientY);clearTimeout(P.tm);hl(null);P=null;mT=performance.now();if(ok)fire(k)}};
   document.addEventListener('touchend',e=>end(e,false));document.addEventListener('touchcancel',e=>end(e,true));
   // мышь и проверки: click (браузер сам не даст click, если отпустили вне кнопки)
   root.addEventListener('click',e=>{if(performance.now()-mT<800)return;const b=pick(e.target);if(b&&!b.disabled)fire(key(b))})}

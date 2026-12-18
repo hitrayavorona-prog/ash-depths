@@ -2204,6 +2204,12 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     // палец ведёт героя с карты и заезжает на кнопку: это всё ещё движение, приём не жмётся
     await reset();const cv=await box('#cv'),hx0=await p.evaluate(()=>__ash.S().hx);await T('touchStart',[{x:cv.x,y:cv.y,id:1}]);for(let i=1;i<=5;i++){await T('touchMove',[{x:cv.x+i*10,y:cv.y,id:1}]);await p.waitForTimeout(20)}
     await T('touchMove',[{x:pb.x,y:pb.y,id:1}]);await p.waitForTimeout(40);const mv=await p.evaluate(h=>__ash.S().hx!==h,hx0);await T('touchEnd',[]);await p.waitForTimeout(60);const r4=await cd();
+    // долгое нажатие: название над кнопкой, приём не срабатывает
+    await reset();await T('touchStart',[{x:pb.x,y:pb.y,id:1}]);await p.waitForTimeout(600);const lp=await p.evaluate(()=>{const t=document.getElementById('tkTip');return t&&!t.hidden?t.textContent:''});await T('touchEnd',[]);await p.waitForTimeout(60);const r5=await cd();
+    const lpOff=await p.evaluate(()=>document.getElementById('tkTip').hidden);
+    // панель: соседние кнопки дуги — на одинаковом расстоянии (12 pt между краями), зелье и кнопки не перекрываются
+    const geo=await p.evaluate(()=>{const c=e=>{const r=e.getBoundingClientRect();return[(r.left+r.right)/2,(r.top+r.bottom)/2,r.width/2]};const B=[...document.querySelectorAll('#tkB button:not(.brk)')].map(c),q=c(document.getElementById('qpot')),a=c(document.getElementById('atkB'));
+      const gaps=B.slice(1).map((x,i)=>Math.round(Math.hypot(x[0]-B[i][0],x[1]-B[i][1])-x[2]-B[i][2]));const all=[...B,q,a];let ov=0;for(let i=0;i<all.length;i++)for(let j=i+1;j<all.length;j++)if(Math.hypot(all[i][0]-all[j][0],all[i][1]-all[j][1])<all[i][2]+all[j][2]+8)ov++;return{gaps,ov,n:B.length}});
     // «Вспышка»: только что появилась — касание не жжёт огонь; через 0,3 с — жжёт
     await p.evaluate(()=>{const A=__ash,S=A.S(),[W]=A.WH(),X=S.px,Y=S.py,c=(x,y)=>(Y+y)*W+X+x;for(let y=-3;y<=3;y++)for(let x=-3;x<=3;x++){const q=c(x,y);S.t[q]=0;S.obj[q]=null;S.seen[q]=2}
       S.t[c(-1,0)]=1;S.t[c(0,-1)]=1;S.t[c(0,1)]=1;S.obj[c(1,0)]={k:'mon',m:{id:'ghoul',name:'x',f:1,vs:1,hp:9999,max:9999,min:0,mx:0,def:0,xp:1,gold:1,dummy:1}};S.torch=60;S.home.brkTip=1;brkT=0;brkShown=0;techUi()});
@@ -2213,6 +2219,8 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     ok(!r2,'касания: увёл палец за край кнопки — приём отменён');
     ok(r3,'касания: касание чуть мимо края (4 pt) — всё равно нажатие');
     ok(mv&&!r4,'касания: палец с карты заехал на кнопку — герой идёт, приём не нажат',[mv,r4]+'');
+    ok(/Отбив/.test(lp)&&!r5&&lpOff,'касания: долгое нажатие — название над кнопкой, приём не срабатывает',JSON.stringify([lp,r5,lpOff]));
+    ok(geo.n>=3&&geo.gaps.every(g=>g>=11&&g<=13)&&geo.ov===0,'панель: промежутки дуги ровно ~12 pt, зелье и кнопки не перекрываются',JSON.stringify(geo));
     ok(f1===60&&f2===40,'касания: «Вспышка» сразу после появления не нажимается, через 0,3 с — да',[f1,f2]+'');
     await done(p,'касания боя');await ctx.close()}
   // 30t. Админ-панель: открывается 5 нажатиями по логотипу, правит героя/ресурсы/вещи/рубеж/врагов, «Вернуть мою игру» откатывает всё
