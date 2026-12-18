@@ -2433,7 +2433,7 @@ function die(){
 }
 function showRaid(){$('#home').hidden=true;$('#view').hidden=false;$('#raidBar').hidden=false;resize()}
 function showHome(){tab='hub';rdMore=false;$('#home').hidden=false;$('#view').hidden=true;$('#raidBar').hidden=true;renderHome();hud();drawCamp()}
-const SHOP=[['arrows',Lx('Стрелы ×10'),Lx('для лука; в колчане 80 стрел, лишние ждут дома'),6],['potion',Lx('Зелье лечения'),Lx('лечит 40% здоровья'),20],['food',Lx('Паёк еды'),Lx('нужен для сытой вылазки'),12],['oil',Lx('Фляга масла'),Lx('+20 к факелу, берётся до 2 на вылазку'),10],['picks',Lx('Отмычка'),Lx('для запертых сундуков, берётся до 5 на вылазку'),8],['ps',Lx('Зелье стремительности'),Lx('15 с, до конца рубежа: шаг в 1,5 раза быстрее, побег +15%. До 2 на вылазку'),30],['pm',Lx('Зелье ярости'),Lx('20 с, до конца рубежа: удары на 35% сильнее. До 2 на вылазку'),35]];
+const SHOP=[['arrows',Lx('Стрелы ×10'),Lx('для лука; в колчане 80 стрел, лишние ждут дома'),6],['potion',Lx('Зелье лечения'),Lx('лечит 40% здоровья'),20],['food',Lx('Паёк еды'),Lx('нужен для сытой вылазки'),12],['oil',Lx('Фляга масла'),Lx('+20 к факелу, берётся до 2 на вылазку'),10],['picks',Lx('Отмычка'),Lx('для запертых сундуков, берётся до 5 на вылазку'),8],['ps',Lx('Зелье стремительности'),Lx('15 с, до конца рубежа: шаг в 1,5 раза быстрее, побег +15%. До 2 на вылазку'),20],['pm',Lx('Зелье ярости'),Lx('20 с, до конца рубежа: удары на 35% сильнее. До 2 на вылазку'),25]];
 // цена припасов растёт с рекордом: × (множитель рекордного рубежа ÷ множитель 1-го); стрелы — «корнем» (GFR), чтобы лук не застревал
 // еда — главная трата поздней игры (Врата): её не удешевлять (decisions.md)
 const shopP=(p,k)=>{const b=Math.max(1,(S&&S.home&&S.home.best)||1);return Math.round(p*(k==='arrows'?GFR(b):GF(b))/GF(1))};
@@ -4721,9 +4721,9 @@ function mfDraw(ox,oy,ts){
       if(!RM){ctx.save();ctx.globalAlpha=.55*q;ctx.filter='sepia(1) saturate(6) hue-rotate(-40deg) brightness(1.2)';ctx.drawImage(sprite(skOf(m),monV(m)),X,Y,CS,CS);ctx.restore()}
       const uu=PXU(),sc=q<.3?q/.3:1;if(sc>0){const us=Math.max(1,Math.round(uu*sc));pxStamp(ctx,STA_BUB,{k:'#1a0707',w:'#fff4e0',r:'#e2241a'},Math.round(X+CS/2-us*3.5),Math.round(Y-us*14),us)}}
     fxMarks(m,X,Y,now);
-    // метки врага (рисунок владельца 2026-12-18): [череп опасности][полоска здоровья], над полоской — мини-символы состояний; череп только у опасных (оранжевый) и смертельных (красный, мигает)
+    // метки врага (рисунок владельца 2026-12-18): [череп опасности][полоска здоровья — всегда, и у ещё не напавших], над полоской — мини-символы состояний; череп только у опасных (оранжевый) и смертельных (красный, мигает)
     {const z=danger(m,true);if(z.q0<TRIV&&z.q<DQ_HARD&&m!==execMark(now)){const dd=z.q<DQ_DEAD,us=Math.max(2,Math.round(u*.7)),c=dd?((now/300|0)%2?'#ff3a2a':'#8a1410'):'#ff9a3a';pxStamp(ctx,STA_SKULL7,{k:'#120a0c',c,w:'#f4ecdc',d:'#1a0707'},Math.round(X+CS*.15-us*8),Math.round(Y-u*1.5-us*3.5),us)}}
-    if(m.hp<m.max||m.agg){const bw=Math.round(CS*.7),bx=Math.round(X+CS*.15),by=Math.round(Y-u*2),k=Math.max(0,m.hp/m.max);
+    {const bw=Math.round(CS*.7),bx=Math.round(X+CS*.15),by=Math.round(Y-u*2),k=Math.max(0,m.hp/m.max);
       ctx.fillStyle='#120a0c';ctx.fillRect(bx-1,by-1,bw+2,u+2);ctx.fillStyle='#4a1a1a';ctx.fillRect(bx,by,bw,u);ctx.fillStyle='#d8463a';ctx.fillRect(bx,by,Math.round(bw*k),u);
       // топор с «Казнью»: метка трети на полоске; над тем, кого можно добить, — череп
       if(execOpen()){ctx.fillStyle='#fff4e0';ctx.fillRect(bx+Math.round(bw/3),by-1,Math.max(1,u>>1),u+2)}}
