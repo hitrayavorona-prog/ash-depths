@@ -349,15 +349,14 @@ let tkSig='',tkPr=null;
 relBtn(tkB,t=>t.closest&&t.closest('button[data-t]'),k=>tkB.querySelector(`button[data-t="${k}"]`),k=>k==='brk'?(performance.now()-brkShown>=BRK_GUARD&&brkUse()):techUse(k),k=>{tkPr=k;tkSig='';if(!k)tkNameOff()},tkName);
 function techUi(){const show=inRaid()&&MF()&&!atkB.hidden,L=show?techList():[],now=performance.now();let sig;
   const hot=t=>!!(t.hot&&techCd(t.id)<=0&&t.hot());sig=L.map(t=>t.id+':'+Math.ceil(techCd(t.id)*4)+(t.hit&&now<mfNext?'w':'')+(hot(t)?'h':'')+(tkQ&&tkQ.id===t.id?'q':'')+(tkPr===t.id?'p':'')).join(',')+(tkPr==='brk'?'P':''),bk=show?brkBtn():{h:'',s:''};sig+='|'+bk.s;if(sig===tkSig)return;tkSig=sig;
-  const nb=tkNewbie();tkSet(L.map((t,i)=>{const cd=techCd(t.id),p=cd>0?1-cd/(t.cd*(1-SP('cd'))):1,[pr,pb]=arcPos(i),pos=`right:${pr}px;bottom:${pb}px`;
-    return `<button data-t="${t.id}" class="${cd>0?'cd':''}${hot(t)?' hot':''}${tkQ&&tkQ.id===t.id?' q':''}${tkPr===t.id?' pr':''}" style="${pos};--p:${(p*100).toFixed(0)}%" aria-label="${t.n}">${tkImg(t)}${tv(t.id)>=0?'<i class="tvb">✦</i>':''}${cd>0?`<i class="cdn">${Math.ceil(cd)}</i>`:''}${nb?`<b>${t.s||t.n}</b>`:''}${t.chg?`<i class="cst">${t.chg==='all'?Lx('все'):t.chg}</i>`:''}</button>`}).join('')+bk.h)}
+  tkSet(L.map((t,i)=>{const cd=techCd(t.id),p=cd>0?1-cd/(t.cd*(1-SP('cd'))):1,[pr,pb]=arcPos(i),pos=`right:${pr}px;bottom:${pb}px`;
+    return `<button data-t="${t.id}" class="${cd>0?'cd':''}${hot(t)?' hot':''}${tkQ&&tkQ.id===t.id?' q':''}${tkPr===t.id?' pr':''}" style="${pos};--p:${(p*100).toFixed(0)}%" aria-label="${t.n}">${tkImg(t)}${tv(t.id)>=0?'<i class="tvb">✦</i>':''}${cd>0?`<i class="cdn">${Math.ceil(cd)}</i>`:''}${t.chg?`<i class="cst">${t.chg==='all'?Lx('все'):t.chg}</i>`:''}</button>`}).join('')+bk.h)}
 /* боевая панель (блок «Бой», шаг 2, 2026-12-18): у каждого слота своё постоянное место — мышечная память.
    Дуга вокруг «Удара» (его центр — 52 pt от правого и нижнего края), радиус 116, шаг 0,595 рад: между кнопками 56 pt ровно 12 pt.
-   Слот 1 — слева от «Удара», дальше — вверх по дуге. Зелье — слева от слота 1, «Вспышка» — над зельем. */
+   Слот 1 — слева от «Удара», дальше — вверх по дуге. Зелье — слева от слота 1 (24 pt от него), «Вспышка» — над зельем. */
 const ARC_R=116,ARC_A0=-.08,ARC_ST=.595;
 const arcPos=i=>{const th=ARC_A0+i*ARC_ST;return[Math.round(52+ARC_R*Math.cos(th)-28),Math.round(52+ARC_R*Math.sin(th)-28)]};
-// подписи под кнопками — только первые 3 вылазки; потом — по долгому нажатию
-const tkNewbie=()=>(S.home.raids||0)<=3;
+// подписей под кнопками в бою нет (владелец 2026-12-18): названия — в Арсенале и в подсказке при открытии приёма; в бою — по долгому нажатию
 function tkName(k,el){const t=TECH.find(x=>x.id===k),nm=k==='brk'?Lx('Вспышка'):t?t.n:'';if(!nm||!el)return;let tip=$('#tkTip');if(!tip){tip=document.createElement('div');tip.id='tkTip';$('#view').append(tip)}
   const v=$('#view').getBoundingClientRect(),r=el.getBoundingClientRect();tip.textContent=nm+(t?' · '+Lt`${t.cd} с`:'');tip.hidden=false;tip.style.right=Math.max(4,Math.round(v.right-(r.left+r.right)/2-tip.offsetWidth/2))+'px';tip.style.bottom=Math.round(v.bottom-r.top+8)+'px'}
 const tkNameOff=()=>{const tip=$('#tkTip');if(tip)tip.hidden=true};

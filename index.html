@@ -581,7 +581,7 @@ body.rd2 header,body.rd2 .hud,body.rd2 #raidBar{display:none}
 #rMenu .pend,#rLv .pend{position:absolute;top:-6px;right:-6px;margin:0}
 #dK.col{flex-direction:column}#dK.col button{width:100%}
 /* зелье — круглая кнопка слева внизу карты */
-#qpot{left:auto;right:208px;bottom:16px;width:60px;height:60px;border:none;background:none;box-shadow:none}#qpot .tkm{width:60px;height:60px;image-rendering:pixelated;filter:drop-shadow(0 2px 4px rgba(0,0,0,.7))}
+#qpot{left:auto;right:220px;bottom:16px;width:60px;height:60px;border:none;background:none;box-shadow:none}#qpot .tkm{width:60px;height:60px;image-rendering:pixelated;filter:drop-shadow(0 2px 4px rgba(0,0,0,.7))}
 #qpot b{position:absolute;right:-4px;bottom:-4px;min-width:22px;height:22px;padding:0 4px;border-radius:3px;background:#1a0806;border:2px solid #e2b048;color:#fff;font:800 12px/18px 'Alegreya Sans',sans-serif}
 #qpot:disabled{filter:grayscale(.8) brightness(.6)}
 #qpot:not(.fly){animation:none}
@@ -693,8 +693,8 @@ body.rd2 header,body.rd2 .hud,body.rd2 #raidBar{display:none}
 #tkB button *,#qpot *,#atkB *{pointer-events:none} /* палец попадает в саму кнопку, а не в картинку внутри */
 #tkB button.pr,#qpot.pr{transform:scale(.9);filter:brightness(1.25)}
 /* «Вспышка» — плашка над зельем: иконка + надпись, своё постоянное место (шаг 2 блока «Бой») */
-#tkB button.brk{width:116px;height:44px;border-radius:22px;background:#2a1408;border:2px solid #c8641e;display:flex;align-items:center;gap:2px;padding:0 6px 0 2px}
-#tkB button.brk .tkm{width:38px;height:38px;flex:none}#tkB button.brk b{position:static;transform:none;background:none;padding:0;font-size:12px;font-weight:700;color:#ffe0b0}
+#tkB button.brk{width:96px;height:44px;border-radius:22px;background:#2a1408;border:2px solid #c8641e;display:flex;align-items:center;gap:2px;padding:0 6px 0 2px}
+#tkB button.brk .tkm{width:38px;height:38px;flex:none}#tkB button.brk b{position:static;transform:none;background:none;padding:0;font-size:11.5px;line-height:1.15;font-weight:700;color:#ffe0b0;display:flex;flex-direction:column;align-items:flex-start}
 #tkB button.brk::before{border-radius:28px}#tkB button.brk.cd::after{border-radius:20px;inset:0}
 /* название приёма по долгому нажатию */
 #tkTip{position:absolute;z-index:6;padding:4px 8px;background:rgba(12,7,5,.94);border:1px solid #8a6a2a;border-radius:4px;color:#fff0e0;font:700 13px 'Alegreya Sans',sans-serif;white-space:nowrap;pointer-events:none}#tkTip[hidden]{display:none}
@@ -5241,15 +5241,14 @@ let tkSig='',tkPr=null;
 relBtn(tkB,t=>t.closest&&t.closest('button[data-t]'),k=>tkB.querySelector(`button[data-t="${k}"]`),k=>k==='brk'?(performance.now()-brkShown>=BRK_GUARD&&brkUse()):techUse(k),k=>{tkPr=k;tkSig='';if(!k)tkNameOff()},tkName);
 function techUi(){const show=inRaid()&&MF()&&!atkB.hidden,L=show?techList():[],now=performance.now();let sig;
   const hot=t=>!!(t.hot&&techCd(t.id)<=0&&t.hot());sig=L.map(t=>t.id+':'+Math.ceil(techCd(t.id)*4)+(t.hit&&now<mfNext?'w':'')+(hot(t)?'h':'')+(tkQ&&tkQ.id===t.id?'q':'')+(tkPr===t.id?'p':'')).join(',')+(tkPr==='brk'?'P':''),bk=show?brkBtn():{h:'',s:''};sig+='|'+bk.s;if(sig===tkSig)return;tkSig=sig;
-  const nb=tkNewbie();tkSet(L.map((t,i)=>{const cd=techCd(t.id),p=cd>0?1-cd/(t.cd*(1-SP('cd'))):1,[pr,pb]=arcPos(i),pos=`right:${pr}px;bottom:${pb}px`;
-    return `<button data-t="${t.id}" class="${cd>0?'cd':''}${hot(t)?' hot':''}${tkQ&&tkQ.id===t.id?' q':''}${tkPr===t.id?' pr':''}" style="${pos};--p:${(p*100).toFixed(0)}%" aria-label="${t.n}">${tkImg(t)}${tv(t.id)>=0?'<i class="tvb">✦</i>':''}${cd>0?`<i class="cdn">${Math.ceil(cd)}</i>`:''}${nb?`<b>${t.s||t.n}</b>`:''}${t.chg?`<i class="cst">${t.chg==='all'?Lx('все'):t.chg}</i>`:''}</button>`}).join('')+bk.h)}
+  tkSet(L.map((t,i)=>{const cd=techCd(t.id),p=cd>0?1-cd/(t.cd*(1-SP('cd'))):1,[pr,pb]=arcPos(i),pos=`right:${pr}px;bottom:${pb}px`;
+    return `<button data-t="${t.id}" class="${cd>0?'cd':''}${hot(t)?' hot':''}${tkQ&&tkQ.id===t.id?' q':''}${tkPr===t.id?' pr':''}" style="${pos};--p:${(p*100).toFixed(0)}%" aria-label="${t.n}">${tkImg(t)}${tv(t.id)>=0?'<i class="tvb">✦</i>':''}${cd>0?`<i class="cdn">${Math.ceil(cd)}</i>`:''}${t.chg?`<i class="cst">${t.chg==='all'?Lx('все'):t.chg}</i>`:''}</button>`}).join('')+bk.h)}
 /* боевая панель (блок «Бой», шаг 2, 2026-12-18): у каждого слота своё постоянное место — мышечная память.
    Дуга вокруг «Удара» (его центр — 52 pt от правого и нижнего края), радиус 116, шаг 0,595 рад: между кнопками 56 pt ровно 12 pt.
-   Слот 1 — слева от «Удара», дальше — вверх по дуге. Зелье — слева от слота 1, «Вспышка» — над зельем. */
+   Слот 1 — слева от «Удара», дальше — вверх по дуге. Зелье — слева от слота 1 (24 pt от него), «Вспышка» — над зельем. */
 const ARC_R=116,ARC_A0=-.08,ARC_ST=.595;
 const arcPos=i=>{const th=ARC_A0+i*ARC_ST;return[Math.round(52+ARC_R*Math.cos(th)-28),Math.round(52+ARC_R*Math.sin(th)-28)]};
-// подписи под кнопками — только первые 3 вылазки; потом — по долгому нажатию
-const tkNewbie=()=>(S.home.raids||0)<=3;
+// подписей под кнопками в бою нет (владелец 2026-12-18): названия — в Арсенале и в подсказке при открытии приёма; в бою — по долгому нажатию
 function tkName(k,el){const t=TECH.find(x=>x.id===k),nm=k==='brk'?Lx('Вспышка'):t?t.n:'';if(!nm||!el)return;let tip=$('#tkTip');if(!tip){tip=document.createElement('div');tip.id='tkTip';$('#view').append(tip)}
   const v=$('#view').getBoundingClientRect(),r=el.getBoundingClientRect();tip.textContent=nm+(t?' · '+Lt`${t.cd} с`:'');tip.hidden=false;tip.style.right=Math.max(4,Math.round(v.right-(r.left+r.right)/2-tip.offsetWidth/2))+'px';tip.style.bottom=Math.round(v.bottom-r.top+8)+'px'}
 const tkNameOff=()=>{const tip=$('#tkTip');if(tip)tip.hidden=true};
@@ -5399,7 +5398,7 @@ function brkSlip(){const now=performance.now(),P=S.py*W+S.px;
 // кнопка «Вспышка» рядом с дугой приёмов: пока зажат — видна; нет огня — серая
 function brkBtn(){if(!brkPinned()){brkShown=0;return{h:'',s:''}}if(!brkShown)brkShown=performance.now();const now=performance.now(),cd=Math.max(0,(brkT-now)/1000),low=(S.torch||0)<BRK_COST,p=cd>0?1-cd/BRK_CD:1;
   if(!S.home.brkTip){S.home.brkTip=1;say(Lx('Зажали? Вспышка факела ослепит и отбросит врагов. Стоит огня.'))}
-  return{s:'brk'+Math.ceil(cd*4)+(low?'l':''),h:`<button data-t="brk" class="brk${tkPr==='brk'?' pr':''}${cd>0?' cd':''}${low?' low':''}${!cd&&!low?' hot':''}" style="right:200px;bottom:88px" aria-label="${Lx('Вспышка')}">${tkImg({id:'brk'},low)}<b>${low?Lx('мало огня'):cd>0?Lx('Вспышка')+' '+Math.ceil(cd):Lx('Вспышка')+' −20%'}</b></button>`}}
+  return{s:'brk'+Math.ceil(cd*4)+(low?'l':''),h:`<button data-t="brk" class="brk${tkPr==='brk'?' pr':''}${cd>0?' cd':''}${low?' low':''}${!cd&&!low?' hot':''}" style="right:202px;bottom:88px" aria-label="${Lx('Вспышка')}">${tkImg({id:'brk'},low)}<b><span>${low?Lx('мало огня'):Lx('Вспышка')}</span><span>${cd>0?Math.ceil(cd)+' '+Lx('с'):'−20%'}</span></b></button>`}}
 /* ---------- набор эффектов приёмов (пиксельный) ---------- */
 // Всё рисуется по пиксельной сетке u=PXU() — в стиле героя и врагов. Один набор на все приёмы:
 // • прыжок героя со шлейфом (hjump) и пыль (pdust); • пиксельная стрела и пронзающая стрела с огненным следом;
