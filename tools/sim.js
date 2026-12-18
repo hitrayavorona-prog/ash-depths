@@ -151,7 +151,7 @@ const BOT=([RAIDS,POL,WPN])=>{const GATES=!/nog/.test(POL);const TL=process_env_
        if(rdy('gut')){const v=TVg('gut'),hp=amb||stunE>T||slowE>T||pinE>T||helpE>T,k=hp?1:.7,N=v===1&&hp?6:4;use('gut');const r=hit(k,{amb,tk:1});amb=false;if(r.miss)refund('gut');else if(v===2&&gr())hl(.02);
          for(let i=1;i<N&&m.hp>0;i++){if(v===0&&i>=N-2&&sideOne(k*DAG_K))continue;const q=hit(k,{side:1,tk:1});if(!q.miss&&v===2&&gr())hl(.02)}return}
        const r=hit(1,{amb});amb=false;return r}
-     if(wk==='bow'){if(rdy('leap')&&S.arrows>0){const r=tk('leap',1,{shot:1});if(!r.miss&&!boss){stunE=Math.max(stunE,T+sk());}dist=3;tm=99;
+     if(wk==='bow'){if(rdy('leap')&&S.arrows>0){const v=TVg('leap'),r=tk('leap',1,{shot:1});if(!r.miss&&!boss){stunE=Math.max(stunE,T+sk());}dist=v===2?4:3;tm=99;if(v===1)nxSet(2,5000);
        const ringL=/вплотную/.test(TECH.find(t=>t.id==='leap').d); // правило игры: подошедшие сбиты с ног (не Страж)
        for(const x of ex)if(x.arr<=T&&x.m.hp>0)x.next=Math.max(x.next,T+(ringL&&!x.m.boss?1-(STAND[x.m.id]||0):0)+2/(HSPD*Math.max(.3,spd(x.m))*.85)+Math.max(PACE().first,wuMs(x.m)+60)/1000); // отскочил на 2 клетки — подошедшим снова идти
        return}return hit(1)}
@@ -164,7 +164,7 @@ const BOT=([RAIDS,POL,WPN])=>{const GATES=!/nog/.test(POL);const TL=process_env_
    const KITE=/1/.test(process_env_KITE),KBLK=+(process_env_KBLK||.35),KRD=+(process_env_KRD||.5),KMAX=+(process_env_KMAX||3),KMAXB=+(process_env_KMAXB||0);
    // удар врага по герою. 'dead' — герой погиб
    const swing=()=>{tm=slowE>T?slowStretch(monCd(m)*1000,(slowE-T)*1000)/1000:monCd(m);if(m.hp<=0)return;
-     if(wallE>T)return;if(wk==='sword'&&rdy('parry')){use('parry');hit(2,{tk:1});return}
+     if(wallE>T)return;if(wk==='sword'&&rdy('parry')){const v=TVg('parry');use('parry');hit(v===1?3:v===0?1.2:2,{tk:1});if(v===0)side(1.2);if(v===2)hl(.08);return}
      if(bl)m.bl=bl;const z=dmgHero(m,guardE>T);delete m.bl;if(!z.dodge){h.hp-=z.d;dSw+=z.d;taken++;hmin=Math.min(hmin,h.hp);gHit(m,z)}
      if(h.hp<=0){bossC(1,'удар');FL.push([s.floor,T-t0,1,1,m.id,HC,m.max,taken,spd(m),0,ex.filter(x=>x.hit).length,st.i]);if(boss)(st.bossLog=st.bossLog||[]).push([s.floor,arw0,S.arrows,1]);A.fight(n);h.hp=0;die();A.F().done();return 'dead'}};
    if(pre){if(wk==='bow'||wk==='staff'){dist=Math.min(dist,1+Math.max(0,pre.wait)*v0);tm=dist<=1?Math.max(.05,pre.tm):99}else{if(pre.wait>0)adv(pre.wait);dist=1;tm=Math.max(.05,pre.next-T)}}
