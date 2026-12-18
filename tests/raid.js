@@ -1615,34 +1615,35 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     ok(r.w1[0]===1&&r.w1[1]===1&&r.w1[2]&&r.w2===1&&r.w3===false,'Второе дыхание: 1 здоровья и 2 с защиты, раз за вылазку',JSON.stringify(r));
     ok(r.em===1&&r.emKeep===1&&Math.abs(r.emK-1.5)<.08&&r.emOff===0&&r.emCd,'Мастер приёмов: 2 разных приёма — следующий атакующий ×1,5; защитный не тратит',JSON.stringify(r));
     ok(r.o1.join()==='bast,emp'&&r.o2.join()==='stand,slay','заряды над героем: не больше двух, по важности',JSON.stringify(r));await done(p,'легендарные 6д')}
-  // 30ty. Пересборка талантов (шаг 6е): черновик — старый билд действует до «Применить»; первый раз бесплатно, дальше 100 × уровень; отмена — те же тройки; новые кости после применения; новый уровень добавляет выбор; выбор печати; в вылазке нельзя
-  {const p=await fresh({mf:1});const r=await p.evaluate(()=>{const A=__ash,S=A.S(),h=S.hero,out={},q=s=>document.querySelector(s),qa=s=>[...document.querySelectorAll(s)];
-      const perkOf=id=>A.PERKS().find(x=>x[0]===id),OLD=['f_seal','f_fan','f_coal','b_seal','v_luck','t_stand','f_leg'];h.lvl=30;h.perks=OLD.slice();h.seal='f_seal';h.perkPts=0;h.offer=[];S.home.gold=5000;
-      perkPage();out.btn=q('#dB [data-rs="go"]').textContent;q('#dB [data-rs="go"]').click();out.title=q('#dB .lut1 span').textContent;out.later=q('#dB [data-later]').textContent;
-      const d0=rsDraft();out.d0=[d0.perks.length,d0.perkPts,h.perks.length,h.perks.includes('f_leg')];const o1=d0.offer.slice();perkReroll(d0);const o2=d0.offer.slice();
-      rsCancel();out.gone=!h.draft;rsStart();const d1=rsDraft();perkOffer(d1);out.same1=d1.offer.join()===o1.join();perkReroll(d1);out.same2=d1.offer.join()===o2.join();
-      // пройти 7 выборов, беря печати первыми
-      const pick=()=>{const d=rsDraft(),o=perkOffer(d),id=o.find(x=>perkOf(x)[4]==='seal')||o.find(x=>perkOf(x)[4]==='leg')||o[0];perkTake(id,d);return id};
-      for(let i=0;i<6;i++)pick();out.mid=[rsDraft().perkPts,h.perks.join()===OLD.join()];
-      h.lvl=33;out.lvUp=rsDraft().perkPts;h.lvl=30;pick();const d2=rsDraft();out.done=d2.perkPts;
-      perkPage();out.blk=q('#dB .trs b').textContent;q('#dB [data-rs="on"]').click();out.fin=[q('#dT').textContent,qa('#dB .nbr').length,qa('#dB .nbr i.t').length,q('#dK button[data-i="0"]').textContent,q('#dK button[data-i="0"]').disabled];
-      const seals=d2.perks.filter(x=>perkOf(x)[4]==='seal');out.nSeal=seals.length;const want=seals[seals.length-1];if(seals.length>1){q(`#dB [data-rsl="${want}"]`).click();out.slOn=q('#dB .sl2 .on').dataset.rsl===want}
-      const seed0=h.rsSeed,NEW=d2.perks.slice();q('#dK button[data-i="0"]').click();out.app=[h.perks.join()===NEW.join(),h.seal===want,S.home.gold,h.rsN,h.rsSeed!==seed0,!h.draft,h.perkPts];
-      // второй раз — 100 × уровень; не хватает золота
-      S.home.gold=1000;perkPage();out.btn2=q('#dB [data-rs="go"]').textContent;rsStart();for(let i=0;i<7;i++)pick();rsFinal();out.lack=[q('#dK button[data-i="0"]').textContent,q('#dK button[data-i="0"]').disabled];out.noApp=rsApply()===false&&S.home.gold===1000;
-      S.home.gold=4000;out.ok2=rsApply()&&S.home.gold===1000&&h.rsN===2;
-      // новые кости после применения: первая тройка, скорее всего, другая
-      rsStart();const t3=perkOffer(rsDraft()).join();rsCancel();h.rsSeed=seed0;rsStart();out.seedK=perkOffer(rsDraft()).join()!==t3;rsCancel();
+  // 30ty. Пересборка талантов (шаг 6е, правки зама): черновик — сам выбираешь из сетки школ; старый билд действует до «Применить»; легендарный после 3/3 и не убрать его школу; новый уровень добавляет выбор; значок — описание; выбор печати; первый раз бесплатно, дальше 100 × уровень; метка «пересборка не закончена»; в вылазке нельзя
+  {const p=await fresh({mf:1});const r=await p.evaluate(()=>{const A=__ash,S=A.S(),h=S.hero,out={},q=s=>document.querySelector(s),qa=s=>[...document.querySelectorAll(s)],perkOf=id=>A.PERKS().find(x=>x[0]===id);
+      const OLD=['f_seal','f_fan','f_coal','b_seal','v_luck','t_stand','f_leg'];h.lvl=30;h.perks=OLD.slice();h.seal='f_seal';h.perkPts=0;h.offer=[];S.home.gold=5000;
+      perkPage();out.btn=q('#dB [data-rs="go"]').textContent;q('#dB [data-rs="go"]').click();out.ed=[q('#dT').textContent,q('#dB .tsum').textContent,qa('#dB .tl').length,q('#dK button[data-i="0"]').disabled,q('#dK button[data-i="0"]').textContent];
+      out.legLock=[rsToggle('t_leg'),rsWhy('t_leg')];
+      // через окно: нажать плитку, потом «Взять»
+      q('#dB [data-tl="t_seal"]').click();out.desc=q('#dB .tdesc b').textContent;q('#dB [data-rst="t_seal"]').click();out.on=q('#dB [data-tl="t_seal"]').classList.contains('on');
+      rsToggle('t_anvil');rsToggle('t_stand');out.leg=rsToggle('t_leg');out.noRm=[rsToggle('t_anvil'),rsWhy('t_anvil')];
+      rsToggle('b_seal');rsToggle('o_link');rsToggle('t_tough');out.full=[rsDraft().perkPts,rsToggle('v_luck'),rsWhy('v_luck')];out.old=h.perks.join()===OLD.join()&&h.seal==='f_seal';
+      h.lvl=33;out.lvUp=rsDraft().perkPts;h.lvl=30;rsEdit();out.ready=[q('#dK button[data-i="0"]').disabled,q('#dK button[data-i="0"]').textContent];
+      // метка в лагере
+      S.home.lvShown=h.lvl;renderHome();q('[data-tab="arena"]').click();out.mark=(q('.rsm')||{}).textContent;q('[data-tab="hub"]')&&q('[data-tab="hub"]').click();
+      q('#dlg').hidden=true;perkPage();out.blk=q('#dB .trs b').textContent;q('#dB [data-rs="on"]').click();out.fin=[q('#dT').textContent,qa('#dB .nbr').length,qa('#dB .nbr i.t').length,q('#dK button[data-i="0"]').textContent,q('#dK button[data-i="0"]').disabled];
+      q('#dB .nbr.new [data-ri="t_leg"]').click();out.info=q('#dB .tdesc.ri b').textContent;
+      q('#dB [data-rsl="b_seal"]').click();out.slOn=q('#dB .sl2 .on').dataset.rsl==='b_seal'&&q('#dB .tdesc.ri b').textContent===out.info;
+      const NEW=rsDraft().perks.slice();q('#dK button[data-i="0"]').click();out.app=[h.perks.join()===NEW.join(),h.seal,S.home.gold,h.rsN,!h.draft,h.perkPts];
+      // второй раз — 3000; не хватает
+      S.home.gold=1000;perkPage();out.btn2=q('#dB [data-rs="go"]').textContent;rsStart();OLD.forEach(rsToggle);rsFinal();out.lack=[q('#dK button[data-i="0"]').textContent,q('#dK button[data-i="0"]').disabled];out.noApp=rsApply()===false&&S.home.gold===1000;
+      S.home.gold=4000;out.ok2=rsApply()&&S.home.gold===1000&&h.rsN===2&&h.perks.join()===OLD.join();
       // в вылазке нельзя
       startRaid();out.raid=[rsStart(),rsCancel()];perkPage();out.raidBtn=q('#dB [data-rs]').disabled;
       return out});
-    ok(r.btn.includes('Бесплатно')&&r.title.startsWith('Пересборка')&&r.later==='Сохранить на потом'&&r.d0.join()==='0,7,7,true','пересборка: первый раз бесплатно; черновик пуст, старый билд действует',JSON.stringify(r));
-    ok(r.gone&&r.same1&&r.same2,'пересборка: отменил и начал заново — те же тройки и та же переброска',JSON.stringify(r));
-    ok(r.mid[0]===1&&r.mid[1]&&r.lvUp===2&&r.done===0,'пересборка: по ходу старый билд цел; новый уровень добавляет выбор в черновик',JSON.stringify(r));
-    ok(r.blk==='Новый билд готов'&&r.fin[0]==='Новый билд готов'&&r.fin[1]===2&&r.fin[2]===14&&r.fin[3]==='Применить'&&!r.fin[4],'пересборка: окно «Новый билд готов» — две строки по 7, «Применить · бесплатно»',JSON.stringify(r));
-    ok(r.nSeal>1&&r.slOn&&r.app.join()==='true,true,5000,1,true,true,0','пересборка: применить — новый билд и выбранная печать, золото цело, новые кости',JSON.stringify(r));
+    ok(r.btn.includes('Бесплатно')&&r.ed[0]==='Пересборка'&&r.ed[1].includes('0 из 7')&&r.ed[2]===30&&r.ed[3]&&r.ed[4]==='Готово (0 из 7)','пересборка: первый раз бесплатно; окно — сетка 6 школ, «Готово» серое, пока не выбраны все',JSON.stringify(r));
+    ok(r.legLock[0]===false&&r.legLock[1].includes('3/3')&&r.desc==='Печать Стали'&&r.on&&r.leg&&r.noRm[0]===false&&r.noRm[1].includes('легендарный'),'пересборка: легендарный — после 3/3; при нём талант школы не убрать; плитка → описание → «Взять»',JSON.stringify(r));
+    ok(r.full[0]===0&&r.full[1]===false&&r.full[2].includes('убери')&&r.old&&r.lvUp===1&&!r.ready[0]&&r.ready[1]==='Готово','пересборка: больше выборов не взять; старый билд цел; новый уровень добавляет выбор',JSON.stringify(r));
+    ok(r.mark==='пересборка не закончена','пересборка: метка «пересборка не закончена» у талантов героя',JSON.stringify(r));
+    ok(r.blk==='Новый билд готов'&&r.fin[0]==='Новый билд готов'&&r.fin[1]===2&&r.fin[2]===14&&r.fin[3]==='Применить'&&!r.fin[4]&&r.info==='Бастион'&&r.slOn,'пересборка: «Новый билд готов» — значок показывает описание, выбор печати',JSON.stringify(r));
+    ok(r.app.join()==='true,b_seal,5000,1,true,0','пересборка: применить — новый билд и выбранная печать, золото цело',JSON.stringify(r));
     ok(r.btn2.includes('3000')&&r.lack[0]==='Не хватает 2000'&&r.lack[1]&&r.noApp&&r.ok2,'пересборка: второй раз 3000 (30-й уровень); не хватает — кнопка серая с суммой',JSON.stringify(r));
-    ok(r.seedK,'пересборка: после применения тройки новые',JSON.stringify(r));
     ok(r.raid.join()==='false,false'&&r.raidBtn,'пересборка: в вылазке нельзя — кнопка серая',JSON.stringify(r));await done(p,'пересборка 6е')}
   // 30tw. Окно выбора таланта (шаг 6б, макет v4): 3 карточки с иконкой и школой; нажатие выбирает (кнопка «Взять …» меняется, окно не перерисовывается); переброска; «Решить позже»; строка «★ 3/3 — легендарный»; строка связки (пара → оружие); иконки у всех 30
   {const p=await fresh({mf:1});const r=await p.evaluate(()=>{const A=__ash,S=A.S(),h=S.hero,P=A.PERKS(),out={},q=s=>document.querySelector(s),qa=s=>[...document.querySelectorAll(s)];
