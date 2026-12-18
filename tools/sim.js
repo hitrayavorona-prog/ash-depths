@@ -116,7 +116,7 @@ const BOT=([RAIDS,POL,WPN])=>{const GATES=!/nog/.test(POL);const TL=process_env_
      if(wk==='staff')h.chg=Math.min(maxChg(),h.chg+dt*CHG_REG);T=T1;if(ex.length)exRun()};
    const canShot=()=>wk==='bow'?S.arrows>(boss?0:+(process_env_SAVEA||0)):wk==='staff'?h.chg>=1:false;
    // ход героя: что нажать сейчас
-   const frostT=near=>{const v=TVg('frost'),D=v===2?6.4:4;use('frost');const r=hit(v===1?2:1,{shot:1,tk:1});if(r.miss)refund('frost');ring(D);if(!r.miss){slowE=T+D*sk();if(near)tm=slowStretch(tm*1000,D*1000*sk())/1000}
+   const frostT=near=>{const v=TVg('frost'),D=v===2?6.4:4;use('frost');const r=hit(v===1?1.6:1,{shot:1,tk:1});if(r.miss)refund('frost');ring(D);if(!r.miss){slowE=T+D*sk();if(near)tm=slowStretch(tm*1000,D*1000*sk())/1000}
        if(v===0){const x=sideOne(.6,1);if(x&&x.m.hp>0){const d=D*(1-(STAND[x.m.id]||0));if(!(x.slowE>T)&&x.next>T)x.next=T+slowStretch((x.next-T)*1000,d*1000)/1000;x.slowE=T+d}}return r};
    const surgeT=()=>{const v=TVg('surge'),c=Math.floor(h.chg),per=v===1?1:.8;use('surge');let o2=0;if(v===0)for(const x of ex){if(o2>=c-1)break;if(x.m.hp>0&&x.arr<=T){x.m.crush=1;strike(per,'',x.m);delete x.m.crush;if(x.m.hp<=0)mfWin(x.n);o2++}}
        const r=hit(per*(c-o2),{shot:1,tk:1});h.chg-=c-1-(v===2?1:0);if(v===2)tkSgT=pnow()+1000;if(r.miss)refund('surge');return r};
@@ -137,7 +137,7 @@ const BOT=([RAIDS,POL,WPN])=>{const GATES=!/nog/.test(POL);const TL=process_env_
      if(wk==='axe'){const ve=TVg('exec');if(rdy('exec')&&m.hp<m.max*(ve===1?.4:1/3)){const r=tk('exec',ve===1?3.5:3);if(!r.miss&&m.hp<=0&&gr()){if(ve===2)hl(.15);if(ve===0&&T>=exR){exR=T+5;cdT.exec=T}}return r}
        if(rdy('sunder')&&sundE<=T){const v=TVg('sunder'),r=tk('sunder',1);if(!r.miss){sundE=T+(v===1?9:6);m.sundK=v===1?.25:.5;if(v===2&&m.def>0){tkArmT=pnow()+6000;tkArmV=Math.round(m.def*4*.5)}
            if(v===0)for(const x of ex)if(x.m.hp>0&&x.arr<=T){x.m.sund=pnow()+6000;x.m.sundK=.5}}return}
-       if(rdy('rend')){const v=TVg('rend'),bd=Math.max(2,Math.round(power()*.35*(v===1?2:1))),r=tk('rend',1);if(!r.miss&&m.hp>0)bl={left:3,d:bd,next:T+1};
+       if(rdy('rend')){const v=TVg('rend'),bd=Math.max(2,Math.round(power()*.35*(v===1?1.6:1))),r=tk('rend',1);if(!r.miss&&m.hp>0)bl={left:3,d:bd,next:T+1};
          if(v===0){const x=sideOne(1);if(x&&x.m.hp>0){x.m.hp-=3*bd;if(x.m.hp<=0)mfWin(x.n)}}return}return hit(1)}
      if(wk==='mace'){if(rdy('stun')&&stunE<=T){const v=TVg('stun'),r=tk('stun',1);if(!r.miss){const e0=stunE;stun(1.5);const got=stunE>e0;
            if(got&&v===1){const add=boss?.5:1;stunE+=add;drE+=add;if(dist<=1)tm+=add}
