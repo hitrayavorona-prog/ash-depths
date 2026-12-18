@@ -186,14 +186,15 @@ function mfDraw(ox,oy,ts){
       for(const[x0,y0,sx,sy]of[[a,a,1,1],[b,a,-1,1],[a,b,1,-1],[b,b,-1,-1]]){ctx.moveTo(X+x0,Y+y0+sy*L);ctx.lineTo(X+x0,Y+y0);ctx.lineTo(X+x0+sx*L,Y+y0)}ctx.stroke();ctx.restore()}
     if(m.wu){const q=Math.min(1,(now-m.wu)/wuMs(m));ctx.fillStyle=`rgba(230,40,30,${.3+.3*q})`;ctx.beginPath();ctx.ellipse(X+CS/2,Y+CS*.86,CS*(.3+.18*q),CS*(.11+.06*q),0,0,7);ctx.fill();
       if(!RM){ctx.save();ctx.globalAlpha=.55*q;ctx.filter='sepia(1) saturate(6) hue-rotate(-40deg) brightness(1.2)';ctx.drawImage(sprite(skOf(m),monV(m)),X,Y,CS,CS);ctx.restore()}
-      const uu=PXU(),sc=q<.3?q/.3:1;if(sc>0){const us=Math.max(1,Math.round(uu*sc));pxStamp(ctx,STA_BUB,{k:'#1a0707',w:'#fff4e0',r:'#e2241a'},Math.round(X+CS/2-us*3.5),Math.round(Y-us*11),us)}}
-    fxMarks(m,X,Y,now);fxStates(m,X,Y,now);
-    // каналы (владелец 2026-12-18): полоска красная, только у раненого или напавшего; опасность — череп слева от полоски, лишь у опасных (оранжевый) и смертельных (красный, мигает), остальные без метки
-    {const z=danger(m,true);if(z.q0<TRIV&&z.q<DQ_HARD&&m!==execMark(now)){const dd=z.q<DQ_DEAD,us=Math.max(2,Math.round(u*.9)),c=dd?((now/300|0)%2?'#ff3a2a':'#8a1410'):'#ff9a3a';pxStamp(ctx,STA_SKULL7,{k:'#120a0c',c,w:'#f4ecdc',d:'#1a0707'},Math.round(X+CS*.15-us*8),Math.round(Y-u*1.5-us*3.5),us)}}
+      const uu=PXU(),sc=q<.3?q/.3:1;if(sc>0){const us=Math.max(1,Math.round(uu*sc));pxStamp(ctx,STA_BUB,{k:'#1a0707',w:'#fff4e0',r:'#e2241a'},Math.round(X+CS/2-us*3.5),Math.round(Y-us*14),us)}}
+    fxMarks(m,X,Y,now);
+    // метки врага (рисунок владельца 2026-12-18): [череп опасности][полоска здоровья], над полоской — мини-символы состояний; череп только у опасных (оранжевый) и смертельных (красный, мигает)
+    {const z=danger(m,true);if(z.q0<TRIV&&z.q<DQ_HARD&&m!==execMark(now)){const dd=z.q<DQ_DEAD,us=Math.max(2,Math.round(u*.7)),c=dd?((now/300|0)%2?'#ff3a2a':'#8a1410'):'#ff9a3a';pxStamp(ctx,STA_SKULL7,{k:'#120a0c',c,w:'#f4ecdc',d:'#1a0707'},Math.round(X+CS*.15-us*8),Math.round(Y-u*1.5-us*3.5),us)}}
     if(m.hp<m.max||m.agg){const bw=Math.round(CS*.7),bx=Math.round(X+CS*.15),by=Math.round(Y-u*2),k=Math.max(0,m.hp/m.max);
       ctx.fillStyle='#120a0c';ctx.fillRect(bx-1,by-1,bw+2,u+2);ctx.fillStyle='#4a1a1a';ctx.fillRect(bx,by,bw,u);ctx.fillStyle='#d8463a';ctx.fillRect(bx,by,Math.round(bw*k),u);
       // топор с «Казнью»: метка трети на полоске; над тем, кого можно добить, — череп
       if(execOpen()){ctx.fillStyle='#fff4e0';ctx.fillRect(bx+Math.round(bw/3),by-1,Math.max(1,u>>1),u+2)}}
+    fxStates(m,X,Y,now);
     if(m===execMark(now)){const pl=(now/160|0)%2;{const us=Math.max(2,Math.round(u*1.4));pxStamp(ctx,SKULL,{k:'#2a0606',w:pl?'#ff5a4f':'#fff0e0'},Math.round(X+CS*.15-us*6),Math.round(Y-us*4),us)}}}
   const txt=(t,X,Y,p,sz,col)=>{ctx.save();ctx.globalAlpha=p>.65?Math.max(0,(1-p)/.35):1;ctx.font=`800 ${Math.round(CS*sz)}px "Alegreya Sans",sans-serif`;ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle='rgba(0,0,0,.85)';ctx.fillStyle=col;ctx.strokeText(t,X,Y);ctx.fillText(t,X,Y);ctx.restore()};
   for(const f of FX){const p=(now-f.t0)/1000;if(p<0)continue;
