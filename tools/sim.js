@@ -35,9 +35,9 @@
 //   Проверка: SEED=1 без FAST и с FAST должны дать одинаковый результат (tools/simcheck.sh).
 const FAST_STUBS=[
  ["function save(){S.ts=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}","function save(){S.ts=Date.now()}",'save'],
- ["function say(t){const m=$('#msg');m.textContent=t;m.scrollTop=0;","function say(t){",'say'],
+ ["function say(t,sh){const m=$('#msg');m.textContent=t;m.scrollTop=0;","function say(t,sh){",'say'],
  ["function hud(){mfBtn();bagHud();","function hud(){return;",'hud'],
- ["function floatTxt(t,col){FX.push(","function floatTxt(t,col){return;FX.push(",'float'],
+ ["function floatTxt(t,col){const now=performance.now(),","function floatTxt(t,col){return;const now=performance.now(),",'float'],
  ["function renderHome(){","function renderHome(){if(tab==='hub')ordTick();else if(tab==='shop')mStock();return;" /* заказы и товар создаются, когда игрок их видит — как в игре */,'home']];
 const {chromium}=require('playwright');const SIMG=require('path').join(require('os').tmpdir(),'ash_simg_'+process.pid+'.html');const fs0=require('fs');{let h=fs0.readFileSync(require('path').join(__dirname,'..','index.html'),'utf8');const k='if(location.hash==="#test")window.__ash=';if(!h.includes(k))throw 'no hook';if(process.env.KD){const re=/kd=.*?(?=,hp=Math\.round\(b\.hp)/;if(!re.test(h))throw 'no kd';h=h.replace(re,'kd='+process.env.KD)}if(process.env.PATCH){for(const[x,y]of JSON.parse(process.env.PATCH)){if(!h.includes(x))throw 'no patch '+x;h=h.split(x).join(y)}}if(process.env.KH){const a='kh=1+.3*(f-1)';if(!h.includes(a))throw 'no kh';h=h.replace(a,'kh='+process.env.KH)}if(process.env.FAST){const FS=process.env.FAST==='1'?null:process.env.FAST.split(',');for(const[x,y,nm]of FAST_STUBS){if(FS&&!FS.includes(nm))continue;if(h.split(x).length!==2)throw 'FAST: заглушка не найдена (игра изменилась?): '+x.slice(0,60);h=h.replace(x,y)}}
 h=h.replace(k,'window.__ev=s=>eval(s);window.__seed=s=>{let a=s>>>0;Math.random=()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}};'+k);fs0.writeFileSync(SIMG,h)}
