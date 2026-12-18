@@ -14,6 +14,7 @@ function pxArrow(c,X,Y,ux,uy,u,len,glow){const L=len||CS*.5,bx=X-ux*L,by=Y-uy*L;
   const px=-uy,py=ux;pxDotQ(c,bx-px*u,by-py*u,'#e8dcc4',u);pxDotQ(c,bx+px*u,by+py*u,'#e8dcc4',u);pxDotQ(c,bx-px*u+ux*u,by-py*u+uy*u,'#c8b898',u);pxDotQ(c,bx+px*u+ux*u,by+py*u+uy*u,'#c8b898',u);
   pxDotQ(c,X+ux*u,Y+uy*u,'#f4f0e8',u);pxDotQ(c,X-px*u,Y-py*u,'#a8b0b8',u);pxDotQ(c,X+px*u,Y+py*u,'#a8b0b8',u)}
 // пиксельные значки
+const STAR3=['..k..','.kwk.','kwywk','.kwk.','..k..'];
 const STAR5=['...k...','..kyk..','.kyyyk.','kyywyyk','.kyyyk.','..kyk..','...k...'];
 const ICE5=['..c..','c.w.c','.www.','c.w.c','..c..'];
 const SHBRK=['kkk.kkk','kss.ssk','ksk.ksk','.ks.sk.','.ksk.k.','..k.k..','...k...'];
@@ -207,7 +208,9 @@ function fxMarks(m,X,Y,now){const u=PXU(),us=u;
     pxLineQ(ctx,X+CS*.44,Y+CS*.5,X+CS*.34,Y+CS*.54,'#ff9a5a',u,1);ctx.restore()}
   if(m.pinT>now){const pl=.5+.5*Math.sin(now/120);ctx.save();ctx.globalAlpha=.6+.4*pl;for(let i=0;i<16;i++){if(i%4===3)continue;const an=i/16*Math.PI*2;pxDotQ(ctx,X+CS/2+Math.cos(an)*CS*.34,Y+CS*.9+Math.sin(an)*CS*.1,i%2?'#bfe6ff':'#5a9ad8',u)}ctx.restore();
     pxArrow(ctx,X+CS*.7,Y+CS*.95,-.5,.87,u,CS*.48,'#bfe6ff')}
-  if(m.stunT>now&&!(m.stunT-now<500&&((now/90)|0)%2)){/* мелкий венчик звёзд вокруг головы, ниже полоски — не сливается с символом над ней */const ss=Math.max(1,Math.round(u*.6));for(let i=0;i<3;i++){const an=now/260+i*2.094,sx=X+CS/2+Math.cos(an)*CS*.2-ss*3.5,sy=Y+CS*.2+Math.sin(an)*CS*.05-ss*3.5;ctx.save();ctx.globalAlpha=Math.sin(an)<0?.5:1;pxStamp(ctx,STAR5,{k:'#2a1a04',y:'#ffd23a',w:'#fff8d0'},fxQ(sx,ss),fxQ(sy,ss),ss);ctx.restore()}}}
+  if(m.stunT>now){/* оглушение: 3 крошечные бело-жёлтые звезды кружат нимбом вокруг макушки, ниже полоски, мерцают; в последние 0,5 с кружат медленнее и бледнеют */
+    const left=m.stunT-now,end=left<500?left/500:1,dt=Math.min(100,now-(m._stT||now));m._stT=now;m._stA=(m._stA||0)+dt/260*(.35+.65*end);const ss=Math.max(1,Math.round(u*.5));
+    for(let i=0;i<3;i++){const an=m._stA+i*2.094,sx=X+CS/2+Math.cos(an)*CS*.2-ss*2.5,sy=Y+CS*.16+Math.sin(an)*CS*.045-ss*2.5,tw=.75+.25*Math.sin(now/90+i*2);ctx.save();ctx.globalAlpha=(Math.sin(an)<0?.7:1)*tw*(.25+.75*end);pxStamp(ctx,STAR3,{k:'#2a1a04',y:'#ffd23a',w:'#fffbe8'},fxQ(sx,ss),fxQ(sy,ss),ss);ctx.restore()}}}
 // ауры стоек героя
 function fxAura(HX,HY,now){const u=PXU();
   if(now<tkWall){const pl=.6+.4*Math.sin(now/90);ctx.save();ctx.globalAlpha=.55*pl;for(let i=0;i<28;i++){const an=Math.PI+i/27*Math.PI;pxDotQ(ctx,HX+Math.cos(an)*CS*.62,HY+CS*.25+Math.sin(an)*CS*.82,i%3?'#9cc2f0':'#eef6ff',u)}ctx.restore()}
