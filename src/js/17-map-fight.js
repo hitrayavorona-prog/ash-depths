@@ -2,7 +2,7 @@
 // Режим боя: 0 — старый бой на отдельном экране; 1 — бой на карте: каждое нажатие по врагу рядом = удар.
 // Расчёт урона, награды и смерть берутся из старого боя (strike, dmgHero, win, die).
 // Ощущение удара: замах героя, дуга оружия, враг отлетает и замирает, стоп-кадр, тряска, осколки.
-// Ритм: кольцо под героем вспыхивает золотом, когда оружие готово. Тап в этот миг — «точно!», серия ×2…×5 сильнее бьёт.
+// Ритма нет (владелец 2026-12-18: урона он не добавлял, только надпись «точно» — убрали; вернёмся, если приживётся удар тапом по врагу). Кольцо под героем — просто «оружие готово».
 // бой всегда на карте (решение автора, 2026-12-13). Старый экран боя остался только для старых автотестов (#test) — убрать при ревью кода
 const MF=()=>!(S&&S.home)?0:S.home.mf===0&&location.hash==='#test'?0:1;
 const MFN=()=>[Lx('Бой: экран'),Lx('Бой: на карте')];
@@ -68,7 +68,7 @@ function mfHit(o,perfect,tk){if(performance.now()<trStun)return false; // огл
   const amb=!shot&&isDagW()&&!o.m.boss&&((!o.m.agg&&((!o.m.spotted&&!isChasing(n))||(o.m.surp&&now-o.m.surp<SURP_MS)))||now<tkAmbT||now<tkHide);o.m.surp=0;if(!shot&&isDagW()){tkAmbT=0}if(now<tkHide){tkHide=0;FX.push({k:'smoke',x:S.hx,y:S.hy,t0:now,P:fxPuff(8)});if(tkHideV>=0)setTimeout(()=>{if(inRaid())hideExit(performance.now())},60)}
   if(shot&&heroMoving())stopMove(); // выстрел на ходу останавливает героя: стрельбы на бегу нет (решение владельца 2026-12-16); ближний удар не останавливает — иначе не уйти от врага вплотную
   mfNext=now+heroCd()*1000;mfAggro(n);mfHero();const[x,y]=monPos(n),dx=x-S.hx,dy=y-S.hy,dl=Math.hypot(dx,dy)||1;S.face=dx<0?-1:1;
-  if(!tk)mfCombo=perfect?Math.min(5,mfCombo+1):0; // приём не сбивает и не наращивает серию «точно»
+  mfCombo=0; // серии «точно» больше нет
   // попадание видно, когда снаряд долетел: обычная стрела и заряд — 0,14 с, пронзающая — по своей скорости (tk.dl)
   const tf=now+(tk&&tk.dl!==undefined?tk.dl:shot?140:0);
   if(shot){if(bow){S.arrows--;if(!(tk&&tk.noArw))FX.push({k:'arw',x0:S.hx,y0:S.hy,x1:x,y1:y,t0:now});if(S.arrows<=0)ammoOut(true)}else{H_().chg-=1;if(H_().chg<1)ammoOut(false);if(!(tk&&tk.noArw))FX.push({k:'bolt',x0:S.hx,y0:S.hy,x1:x,y1:y,t0:now})}hud()}
@@ -90,9 +90,7 @@ function mfHit(o,perfect,tk){if(performance.now()<trStun)return false; // огл
   if(!shot&&!(tk&&tk.noArc))FX.push({k:'hsw',dx:dx/dl,dy:dy/dl,t0:now},{k:'arc',dx:dx/dl,dy:dy/dl,t0:now,cr:!!s.cr});FX.push({k:'mhit',o,t0:tf,miss:!!s.miss,cr:!!s.cr},
     {k:'mtxt',o,t:s.miss?Lx('уклон'):s.pop[0]+(s.cr?'!':''),col:s.miss?'#c8d8f0':s.st?STV[s.st].c:s.cr?'#ffd36a':'#fff0e0',big:!!s.cr||!!s.st||mfCombo>=3,t0:tf});if(s.st&&!s.miss)stHitFx(o,s.st,tf);
   if(!s.miss){FX.push({k:'shk',a:s.cr?.7:.35,t0:tf});const P=[];for(let i=0;i<(s.cr?10:6);i++)P.push({vx:dx/dl*(.6+Math.random())+(Math.random()-.5)*1.4,vy:dy/dl*(.6+Math.random())-Math.random()*1.2,c:['#fff4e0','#d8463a','#8a1a1a','#e8dcc4'][i%4]});FX.push({k:'deb',x,y,P,t0:tf})}
-  if(!tk&&mfCombo>=2)FX.push({k:'mtxt',o,t:Lx('точно')+' ×'+mfCombo,col:'#ffe066',t0:now+90,up:.35});
-  else if(perfect)FX.push({k:'mtxt',o,t:Lx('точно!'),col:'#ffe066',t0:now+90,up:.35});
-  try{navigator.vibrate&&navigator.vibrate(s.cr?45:perfect?25:15)}catch(e){}
+  try{navigator.vibrate&&navigator.vibrate(s.cr?45:15)}catch(e){}
   if(o.m.hp<=0){mfWin(n);return true}
   return true}
 // тап по врагу рядом: никогда не теряется — ранний тап сработает сам, как только оружие готово
@@ -167,7 +165,7 @@ function mapFightTick(){
     if(!(m.agg||isChasing(n))||!mfNear(n)){m.at=0;m.wu=0;continue}
     eng=true;if(m.dummy||(!m.boss&&!m.tok)){m.at=0;m.wu=0;continue} // манекен не бьёт; без места в очереди — ждёт
     if(!m.at){m.at=now+Math.max(PACE().first,wuMs(m)+60);                       // подошёл — короткая пауза перед первым ударом
-      if(!S.home.mfTip){S.home.mfTip=1;hint(Lx('Враг рядом! Жми кнопку «Удар» (или на самого врага). Лови ритм: жми, когда кнопка вспыхнет золотом, — удар сильнее. Красный «!» над врагом: сейчас ударит, можно отойти.'),Lx('враг рядом — жми «Удар» в такт'))}}
+      if(!S.home.mfTip){S.home.mfTip=1;hint(Lx('Враг рядом! Жми «Удар» или нажми на самого врага. Красный «!» над врагом — сейчас ударит, можно отойти.'),Lx('враг рядом — жми «Удар» или на врага'))}}
     if(!m.wu&&now>=m.at-wuMs(m))m.wu=now;            // замах: видно красную метку
     if(now>=m.at){m.wu=0;m.at=now+(m.slowT>now?slowStretch(monCd(m)*1000,m.slowT-now):monCd(m)*1000);mfEnemyHit(n,o);if(F||busy())return}}
   mfEng=eng;if(!eng&&now>mfNext+1500)mfCombo=0;mfHold(now);mfAuto(now);
@@ -180,10 +178,9 @@ const keenWM=new WeakMap();function keenSil(sp){let c=keenWM.get(sp);if(!c){c=do
 // рисование поверх карты: полоски здоровья, замах врага, вспышки, дуга, осколки, цифры, кольцо ритма
 function mfDraw(ox,oy,ts){
   if(!MF())return;const now=performance.now(),u=Math.max(2,Math.round(CS/22)),HX=ox+(ax+.5)*CS,HY=oy+(ay+.5)*CS;
-  // кольцо ритма под героем: заполняется, пока оружие перезаряжается; золотая вспышка — «бей сейчас»
+  // кольцо под героем: заполняется, пока оружие перезаряжается; полное — оружие готово
   if(mfEng||now<mfNext){const left=mfNext-now,cd=heroCd()*1000,rx=CS*.42,ry=CS*.15,cy=HY+CS*.36;ctx.save();ctx.lineWidth=Math.max(2,u*.8);
     if(left>0){ctx.strokeStyle='rgba(255,226,154,.28)';ctx.beginPath();ctx.ellipse(HX,cy,rx,ry,0,0,7);ctx.stroke();ctx.strokeStyle='rgba(255,226,154,.75)';ctx.beginPath();ctx.ellipse(HX,cy,rx,ry,0,-Math.PI/2,-Math.PI/2+(1-left/cd)*Math.PI*2);ctx.stroke()}
-    else if(-left<=MF_POST&&mfEng){const q=-left/MF_POST;ctx.strokeStyle=`rgba(255,214,80,${1-q*.5})`;ctx.lineWidth=Math.max(3,u*1.3);ctx.beginPath();ctx.ellipse(HX,cy,rx*(1+.15*(1-q)),ry*(1+.15*(1-q)),0,0,7);ctx.stroke()}
     else if(mfEng){ctx.strokeStyle='rgba(255,226,154,.45)';ctx.beginPath();ctx.ellipse(HX,cy,rx,ry,0,0,7);ctx.stroke()}
     ctx.restore()}
   mfAtkUi(now);techUi();fxAura(HX,HY,now);
@@ -240,7 +237,7 @@ function mfDraw(ox,oy,ts){
   fxDrawKit(ox,oy,now,HX,HY)}
 // кнопка «Удар»: кольцо по краю наполняется, пока оружие готовится; золотая — «бей сейчас» (ритм); тусклая — рядом никого
 const atkB=$('#atkB');
-function mfAtkUi(now){if(atkB.hidden)return;{const bw=isBow()?'b':isStaff()?'s':'',wk=wKind()||'sword';if(atkB._bw!==wk+bw){atkB._bw=wk+bw;atkB._st='';atkB.innerHTML='<span>'+tkImg({id:'atk_'+wk})+'<b>'+(bw==='b'?Lx('Выстрел'):bw==='s'?Lx('Заряд'):Lx('Удар'))+'</b></span>'}}const left=mfNext-now,cd=heroCd()*1000,p=left>0?1-left/cd:1,gold=left<=0&&-left<=MF_POST&&mfEng,
+function mfAtkUi(now){if(atkB.hidden)return;{const bw=isBow()?'b':isStaff()?'s':'',wk=wKind()||'sword';if(atkB._bw!==wk+bw){atkB._bw=wk+bw;atkB._st='';atkB.innerHTML='<span>'+tkImg({id:'atk_'+wk})+'<b>'+(bw==='b'?Lx('Выстрел'):bw==='s'?Lx('Заряд'):Lx('Удар'))+'</b></span>'}}const left=mfNext-now,cd=heroCd()*1000,p=left>0?1-left/cd:1,gold=false,
   live=mfNearest(true)>=0||mfCellM(mfTgt)>=0,st=(gold?'g':'')+(live?'':'o')+Math.round(p*50);if(atkB._st===st)return;atkB._st=st;
   atkB.style.setProperty('--p',(p*100).toFixed(1)+'%');atkB.classList.toggle('gold',gold);atkB.classList.toggle('off',!live)}
 // удержание «Удара»: герой бьёт сам, как только оружие готово (без бонуса «точно» — его даёт только нажатие в ритм)
@@ -253,9 +250,9 @@ const AUTO_SETTLE=200;let mvT=0;
 const heroMoving=()=>!!(tpath||drag||mv.x||mv.y||Object.keys(keys).length);
 function mfAuto(now){if(window.__noAuto)return; /* выключатель только для точных проверок боя в тестах */if(heroMoving()){mvT=now;return}if(now-mvT<AUTO_SETTLE||atkHold||mfBuf||tkQ||now<mfNext)return;
   let n=mfCellM(mfTgt);if(n<0||!mfCan(n)||!onScr(n)){n=-1;mfHero();let bd=1e9;for(let i=0;i<W*H;i++){const o=S.obj[i];if(!o||o.k!=='mon'||S.seen[i]!==2||!(o.m.agg||isChasing(i))||!mfCan(i)||!onScr(i))continue;const[x,y]=monPos(i),d=Math.hypot(x-S.hx,y-S.hy);if(d<bd){bd=d;n=i}}}
-  if(n<0)return;if(mfHit(S.obj[n],false)&&!S.home.autoTip){S.home.autoTip=1;hint(Lx('Стоишь — герой бьёт сам. Жми «Удар» в такт золотой вспышке — бьёшь сильнее.'),Lx('стоишь — герой бьёт сам'))}}
+  if(n<0)return;if(mfHit(S.obj[n],false)&&!S.home.autoTip){S.home.autoTip=1;hint(Lx('Стоишь — герой бьёт сам. Нажми на другого врага — герой переключится на него.'),Lx('стоишь — герой бьёт сам'))}}
 function mfHold(now){if(!atkHold||now<mfNext||mfBuf||tkQ)return;if(atkB.hidden||!inRaid()){atkHold=false;return}
   let n=mfCellM(mfTgt);if(n<0||!mfCan(n)){n=mfNearest(true);if(n>=0)mfTgt=S.obj[n].m}if(n>=0)mfHit(S.obj[n],false)}
 function mfBtn(){const b=$('#mfB');if(b){b.hidden=true;b.textContent=MFN()[MF()]}atkB.hidden=!inRaid()||!MF();if(typeof techUi==='function'&&S.obj)techUi()} /* до спуска (карты ещё нет) — приёмов не считать */
 $('#mfB').onclick=()=>{S.home.mf=MF()?0:1;mfBuf=null;mfCombo=0;save();mfBtn();
-  say([Lx('Старый бой: при встрече открывается отдельный экран боя.'),Lx('Бой на карте: нажми на врага — он станет целью, герой подойдёт. Бей кнопкой «Удар», лови ритм: жми, когда кнопка вспыхнет золотом. Долгое нажатие на врага — оценить его.')][MF()])};
+  say([Lx('Старый бой: при встрече открывается отдельный экран боя.'),Lx('Бой на карте: нажми на врага — он станет целью, герой подойдёт. Рядом — бей кнопкой «Удар» или нажатием на врага. Долгое нажатие на врага — оценить его.')][MF()])};

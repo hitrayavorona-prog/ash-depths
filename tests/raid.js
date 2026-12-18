@@ -2263,6 +2263,11 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       return {n:document.querySelectorAll('#tkB button:not(.brk)').length,brk:!!document.querySelector('#tkB .brk'),tech:Math.min(...G.filter(x=>!key(x)).map(x=>x[2])),hot:Math.min(...G.filter(key).map(x=>x[2])),G:G.filter(x=>x[2]<30)}});
     const pot=Math.min(...r.G.filter(x=>x[0]==='qpot'||x[1]==='qpot').map(x=>x[2])),fl=Math.min(...r.G.filter(x=>x[0]==='brk'||x[1]==='brk').map(x=>x[2]));
     ok(r.n===4&&r.brk&&r.tech>=12&&pot>=12&&fl>=14,'iPhone SE, 4 приёма + «Вспышка»: дуга R124 шаг 32° — приёмы и зелье ≥12 pt, вокруг «Вспышки» ≥14 pt, активные зоны (+6 pt) не пересекаются',JSON.stringify(r));await done(p,'защита от мискликов')}
+  // 30dr. Привыкание к оглушению (блок «Бой», пункт 6): первое — полное, повтор в течение 6 с после конца — вдвое короче, третье — «устоял»; через 6 с — снова полное
+  {const p=await fresh({mf:1});const r=await p.evaluate(()=>{const A=__ash,S=A.S();startRaid();S.dun='crypt';A.enterFloor(1);['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);
+      const [W,H]=A.WH();let n=-1;for(let i=0;i<W*H;i++)if(S.obj[i]&&S.obj[i].k==='mon'){n=i;break}if(n<0)return{none:1};const o=S.obj[n],m=o.m;m.boss=0;
+      const a=stunHit(n,o,1),b=stunHit(n,o,1),c=stunHit(n,o,1);m.drT=performance.now()-1;m.stunT=0;const d=stunHit(n,o,1);return{a,b,c,d}});
+    ok(r.a>0&&r.b===Math.round(r.a*.5)&&r.c===0&&r.d===r.a,'оглушение: привыкание — полное, вдвое короче, «устоял», через 6 с снова полное',JSON.stringify(r));await done(p,'привыкание к оглушению')}
   // 30ln. Строки над картой: совет — строка и «?» (тап — целиком); угроза держится, пока погоня; событие — короткое, в журнале полное; находки складываются; строки не ловят палец
   {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const A=__ash,S=A.S(),out={};S.home.mf=1;startRaid();S.dun='crypt';A.enterFloor(2);['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);
       const zz=t=>new Promise(f=>setTimeout(f,t)),$=s=>document.querySelector(s),vis=s=>!$(s).hidden;
