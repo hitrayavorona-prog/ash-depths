@@ -117,7 +117,7 @@ const ov=o=>o.k==='npc'?o.v:o.k==='den'?Math.max(0,ORDER.indexOf(o.b))+(o.sealed
 // пиксельный штамп по строкам: символ → цвет из pal, '.' — пусто; u — размер пикселя на экране
 function pxStamp(c,rows,pal,x,y,u){for(let j=0;j<rows.length;j++){const r=rows[j];for(let i=0;i<r.length;i++){const k=pal[r[i]];if(k){c.fillStyle=k;c.fillRect(Math.round(x+i*u),Math.round(y+j*u),u,u)}}}}
 const PXU=()=>Math.max(2,Math.round(CS/18));
-const mkBarH=()=>Math.max(4,Math.min(5,Math.round(CS/10))); // высота полоски здоровья врага: 4–5 pt (бой, шаг 4)
+const mkBarH=()=>Math.max(5,Math.min(6,Math.round(CS/8.6))); // высота полоски здоровья врага: 5 pt (бой, шаг 4; 6в — 4→5 pt)
 /* полоска над головой (владелец 2026-12-18): от верхней видимой границы фигуры, а не от клетки — прозрачные поля спрайта не в счёт.
    Отступ 5 pt, ширина 32 pt по центру фигуры. Верх фигуры считается один раз на спрайт и запоминается. */
 /* бой, шаг 5 «Масштаб» (владелец 2026-12-18): фигуры крупнее внутри клетки, клетка та же (обзор, факел, дальность не меняются).

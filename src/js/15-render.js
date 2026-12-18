@@ -95,7 +95,7 @@ function frame(ts){
         ctx.drawImage(sprite('wall',(hh>>>8)%6*16+mk),X,Y,CS,CS);continue}
       ctx.drawImage(sprite('floor',(hh>>>12)%3*64+(hh>>>4)%(hh%7===0?40:8)),X,Y,CS,CS);
       if(!S.surf&&y>0&&S.t[n-W]){const u=Math.max(1,Math.round(CS/25));ctx.fillStyle='rgba(0,0,0,.42)';ctx.fillRect(X,Y,CS,u*2);ctx.fillStyle='rgba(0,0,0,.2)';ctx.fillRect(X,Y+u*2,CS,u*2)}
-      if(sv<2){const om=S.obj[n];if(om&&((om.k==='mon'&&om.m.spotted&&!isChasing(n)&&!FX.some(f=>f.k==='lunge'&&f.n===n))||om.k==='chest'||om.k==='lchest'||(om.k==='trap'&&om.found)))glimpse.push([om,X,Y,n]);continue}
+      if(sv<2){const om=S.obj[n];if(om&&((om.k==='mon'&&om.m.brn)||(om.k==='mon'&&om.m.spotted&&!isChasing(n)&&!FX.some(f=>f.k==='lunge'&&f.n===n))||om.k==='chest'||om.k==='lchest'||(om.k==='trap'&&om.found)))glimpse.push([om,X,Y,n]);continue}
       const dk=S.dec&&S.dec[n]?(S.dec[n]===ASH_DEC?'brzash':S.dec[n]===PATH_DEC?'rpath':B.dec[S.dec[n]-1]):null;if(dk){ctx.drawImage(sprite(dk,dk==='candle'||dk==='lava'?((ts/(dk==='lava'?420:190)|0)+n)%3:(hh>>>16)%3),X,Y,CS,CS);if(GLOWDEC[dk])glows.push([X+CS/2,Y+CS*.6])}
       if(x===S.ex&&y===S.ey)ctx.drawImage(sprite('exit'),X,Y,CS,CS);
       if(x===S.ox&&y===S.oy){ctx.drawImage(sprite('out'),X,Y,CS,CS);glows.push([X+CS/2,Y+CS/2])}
@@ -162,12 +162,13 @@ function frame(ts){
       g.addColorStop(0,'rgba(170,10,10,0)');g.addColorStop(1,`rgba(170,10,10,${a.toFixed(3)})`);ctx.fillStyle=g;ctx.fillRect(0,0,w,h)} // мало здоровья: красноватая кайма бьётся, как сердце (решение владельца 2026-12-16)
     const now=performance.now();FX=FX.filter(f=>now-f.t0<(f.k==='txt'?1900:f.k==='death'?4200:1100));let shake=0;
     for(const f of FX){const p=(now-f.t0)/1000;if(p<0)continue;
-      if(f.k==='sus'&&S.obj[f.n]&&S.obj[f.n].m&&S.obj[f.n].m.sus&&S.seen[f.n]>=1){const X=ox+(f.n%W)*CS+CS/2,Y=oy+((f.n/W)|0)*CS,u=Math.max(1,Math.round(PXU()));ctx.globalAlpha=.6+.4*Math.sin(now/90);
+      if(f.k==='sus'&&S.obj[f.n]&&S.obj[f.n].m&&S.obj[f.n].m.sus&&S.seen[f.n]===1){ // на свету «?» — в ряду значков над полоской (fxStates); здесь — только враг в тумане
+        const X=ox+(f.n%W)*CS+CS/2,Y=oy+((f.n/W)|0)*CS,u=Math.max(1,Math.round(PXU()));ctx.globalAlpha=.6+.4*Math.sin(now/90);
         pxStamp(ctx,STA_Q,{k:'#1a1207',w:'#fff4e0',y:'#e0a020'},Math.round(X-u*3.5),Math.round(Y+CS*.2-u*11),u);ctx.globalAlpha=1}
       if(f.k==='alert'&&S.obj[f.n]){const X=ox+(f.n%W)*CS+CS/2,Y=oy+((f.n/W)|0)*CS;
         if(p<.8){ctx.strokeStyle=`rgba(226,72,63,${.9*(1-p/.8)})`;ctx.lineWidth=3;ctx.beginPath();ctx.arc(X,Y+CS/2,CS*(.45+p*1.3),0,7);ctx.stroke()}
         const sc=RM?1:p<.2?p/.2*1.25:p<.35?1.25-(p-.2)/.15*.25:1;ctx.globalAlpha=p>.85?Math.max(0,(1.1-p)/.25):1;
-        {const u=Math.max(1,Math.round(PXU()*sc));pxStamp(ctx,STA_BUB,{k:'#1a0707',w:'#fff4e0',r:'#e2241a'},Math.round(X-u*3.5),Math.round(Y+CS*.2-u*11),u)}ctx.globalAlpha=1}
+        if(S.obj[f.n].k!=='mon'){const u=Math.max(1,Math.round(PXU()*sc));pxStamp(ctx,STA_BUB,{k:'#1a0707',w:'#fff4e0',r:'#e2241a'},Math.round(X-u*3.5),Math.round(Y+CS*.2-u*11),u)}ctx.globalAlpha=1}
       if(f.k==='edge'&&p<.6){const a=.4*(1-p/.6),g=ctx.createRadialGradient(w/2,h/2,Math.min(w,h)*.28,w/2,h/2,Math.max(w,h)*.72);g.addColorStop(0,'rgba(210,30,30,0)');g.addColorStop(1,`rgba(210,30,30,${a})`);ctx.fillStyle=g;ctx.fillRect(0,0,w,h)}
       if(f.k==='flash'&&p<.45){ctx.fillStyle=`rgba(210,30,30,${.42*(1-p/.45)})`;ctx.fillRect(0,0,w,h);shake=Math.max(shake,1-p/.45)}
       if(f.k==='fly'){const q=Math.min(1,(now-f.t0)/450);if(q<1){const x0=f.from%W+.5,y0=((f.from/W)|0)+.5,x1=f.to%W+.5,y1=((f.to/W)|0)+.5,x=x0+(x1-x0)*q,y=y0+(y1-y0)*q-Math.sin(q*Math.PI)*.9,k=(f.L.t==='gear'?.6:.75)*CS;ctx.drawImage(lootSpr(f.L),ox+x*CS-k/2,oy+y*CS-k/2,k,k)}}

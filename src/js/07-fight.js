@@ -55,6 +55,7 @@ function dodgeCh(m){if(!m||m.dummy)return 0;const now=performance.now();if(m.stu
 function strike(mult,label,m=F.m,stk){let st=stk||null;
   if(Math.random()<dodgeCh(m))return{t:Lt`<span class="blk">${label}: враг увернулся.</span>`,pop:[Lx('уклон'),'k'],miss:1};
   if(has('b_bers'))mult*=1+.5*Math.max(0,1-H_().hp/maxHp());
+  if(m.mk){mult*=1+[.25,.35,.45][Math.min(3,m.mk)-1];m.mk=0;st=st||'mark'} // 6в, Печать Пелены: метка — следующий удар сильнее (Жатва растит её до ×3)
   {const now=performance.now();if(m.pinX&&m.pinT>now){mult*=1.3;st=st||'pin'} /* «Мишень» */if(typeof tkNxT!=='undefined'&&now<tkNxT&&F==null){tkNxT=0;mult*=tkNxK} /* «Прицельный отскок»: следующий удар ×2 */}
   if(buff('mgt'))mult*=1.35;{const wk=wKind();if(wk)mult*=1+.01*mLvl(wk)}mult*=1+SP('dmg');if(S.bl==='might')mult*=1.2;else if(S.bl==='weak')mult*=.8;
   const cr=Math.random()<crit();let d=R(atkMin(),atkMax())*mult*(1-redM((m.crush?0:m.sund&&m.sund>performance.now()?m.def*(m.sundK||.5):m.def)*4)); /* «Раскол брони» — броня вдвое слабее */if(cr)d*=1.5;d=Math.max(1,Math.round(d));if(!st&&!m.crush&&m.sund>performance.now()&&m.def>0)st='sund';

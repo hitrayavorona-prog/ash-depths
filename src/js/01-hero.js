@@ -38,6 +38,8 @@ const TSYN={f_seal:[['bow','staff'],['f_fan','f_coal','f_leg']],f_fan:[['staff',
  o_seal:[['staff','shield'],['o_link','o_leg']],o_link:[['sword','staff'],['o_seal']],o_first:[['staff'],['o_leg']],o_pack:[[],[]],o_leg:[['staff','shield'],['o_seal','o_first']]};
 const PKV=1; // версия талантов: старые герои (без tv) получают все выборы обратно один раз
 const perkOf=id=>PERKS.find(p=>p[0]===id);
+// действует только одна печать — выбранная (h.seal), и только если талант взят
+const sealOn=id=>{const h=H_();return !!h&&h.seal===id&&has(id)};
 const has=k=>!!(S&&S.hero&&(S.hero.perks||[]).includes(k));
 const gm=v=>Math.round(v*(1+RB('gold'))*coinK((S&&S.floor)||1));
 const MAST=[['sword',Lx('Меч'),Lx('крит'),Lx('+4% к шансу крита')],['axe',Lx('Топор'),Lx('кровотечение'),Lx('шанс кровотечения 8%')],['mace',Lx('Булава'),Lx('оглушение'),Lx('шанс оглушить 6%')],['bow',Lx('Лук'),Lx('дальность'),Lx('+1 клетка дальности')],['staff',Lx('Посох'),Lx('заряды'),Lx('+1 заряд')],['dagger',Lx('Кинжал'),Lx('врасплох'),Lx('+0,5 к удару врасплох')],['shield',Lx('Щит'),Lx('блок'),Lx('+4% к блоку')]];

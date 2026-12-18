@@ -80,6 +80,7 @@ function mfHit(o,perfect,tk){if(performance.now()<trStun)return false; // огл
     if(!S.home.tripTip){S.home.tripTip=1;hint(Lx('Стрела сбила погоню с шага: враг на полсекунды замер. Стреляй, пока он бежит, — успеешь выстрелить лишний раз.'),Lx('стрела сбивает погоню с шага'))}}}
   if(shot&&elOf(o.m)===0&&!S.home.arwTip){S.home.arwTip=1;hint(Lx('Белая примета — броня: стрелы почти не берут этого врага. Лучше обойти или встретить вплотную другим оружием.'),Lx('белая примета — броня, стрелы вязнут'))}delete o.m.crush;if(tk&&s.miss){const t=TECH.find(x=>x.n===tk.l);if(t&&S.tcd&&!admNoCdOn){S.tcd[t.id]=Math.min(S.tcd[t.id]||0,Date.now()+3000);if(!S.home.tkMissTip){S.home.tkMissTip=1;hint(Lx('Враг увернулся от приёма — приём снова будет готов через 3 с. Ловкие враги (мыши, тени) уворачиваются чаще, оглушённые — никогда.'),Lx('увернулся — приём вернётся через 3 с'))}}}
   if(s.miss){const c=CH().find(c=>c.n===n);if(c&&!RM){if(c.fx===undefined){c.fx=n%W+.5;c.fy=((n/W)|0)+.5}const sd=Math.random()<.5?1:-1;c.fx+=-dy/dl*.3*sd;c.fy+=dx/dl*.3*sd;c.w=Math.max(c.w||0,.15)}}
+  if(tk&&!s.miss)sealHit(o,0); // 6в: печать — от удара приёма
   if(tk&&tk.after)tk.after(o,s);mxPassive(o,s);
   if(stf&&!shot&&!tk&&!s.miss&&o.m.hp>0&&!o.m.boss&&(STAND[o.m.id]||0)<.5&&now>=stfKbT){stfKbT=now+STAFF_KB;setTimeout(()=>{const c=mfCellM(o.m);if(c>=0&&inRaid()&&knockMon(c,o,0,1)&&!S.home.stfKbTip){S.home.stfKbTip=1;hint(Lx('Удар посохом отбросил врага — отойди и колдуй. Отбрасывает раз в 6 с; крепких и Стража не сдвинуть.'),Lx('посох отбросил врага — отойди и колдуй'))}},60)}
   if(amb){FX.push({k:'mtxt',o,t:Lx('врасплох!'),col:'#c79dff',t0:now+40,up:.7,big:true});if(!S.home.surpTip){S.home.surpTip=1;hint(Lx('Врасплох! Враг тебя не заметил — первый удар кинжалом в 2,5 раза сильнее. Подкрадись и ударь первым: нажатием на врага или приёмом.'),Lx('врасплох — первый удар ×2,5'))}}
@@ -108,7 +109,10 @@ function mfDie(m){if(F)return;mfBuf=null;mfCombo=0;stopMove();
   die();const d=F.done;lock=1;FX.push({k:'flash',t0:performance.now()});setTimeout(()=>{lock=0;d()},1300)}
 // цифры над героем не наезжают друг на друга: каждая следующая — со сдвигом по времени и вбок
 let htxtN=0;const htxtAt=()=>{const now=performance.now();return now+Math.min(2,FX.filter(f=>f.k==='htxt'&&f.t0>now-300).length)*300};const htxtDx=()=>(htxtN++%2?-.32:.3);
-function mfEnemyHit(n,o){if(techDef(n,o))return;const m=o.m;if(!m.beast)S.lastBy=m.name;const z=dmgHero(m,techGuard()),now=htxtAt();mfHero();const[x,y]=monPos(n);
+function mfEnemyHit(n,o){const m=o.m;
+  // 6в, Печать Тени: растерянный бьёт мимо через раз (первый удар — мимо). Это не уворот героя
+  if(m.cfT>performance.now()){m.cfN=(m.cfN||0)+1;if(m.cfN%2===1){mfHero();const[x,y]=monPos(n);FX.push({k:'mlg',o,dx:S.hx-x,dy:S.hy-y,t0:performance.now()},{k:'htxt',dx:htxtDx(),t:Lx('мимо'),col:'#c8a0ff',t0:htxtAt()});return}}
+  if(techDef(n,o))return;if(!m.beast)S.lastBy=m.name;const z=dmgHero(m,techGuard()),now=htxtAt();mfHero();const[x,y]=monPos(n);
   FX.push({k:'mlg',o,dx:S.hx-x,dy:S.hy-y,t0:performance.now()});
   if(z.dodge){FX.push({k:'htxt',dx:htxtDx(),t:Lx('уклон'),col:'#c8d8f0',t0:now});return}
   if(techGuard())fxBlock(n,'#ffd23a',0);else if(z.bk)fxBlock(n,'#9cc2f0',0);
@@ -153,8 +157,8 @@ function atkTok(){const L=[];mfHero();
 let wpP=0,wpD=0;
 const worldPaused=()=>inRaid()&&MF()&&!F&&(!$('#dlg').hidden||!$('#pick').hidden||!$('#load').hidden||!$('#title').hidden);
 function worldPause(){if(worldPaused()){if(!wpP){wpP=performance.now();wpD=Date.now()}return}if(!wpP)return;const dt=performance.now()-wpP,dd=Date.now()-wpD;wpP=0;if(dt>=30)shiftTimes(dt,dd)}
-function shiftTimes(dt,dd){const MK=['at','wu','stunT','slowT','pinT','sund','blindT','helpT','tripT','chCd','drT','sus'];
-  for(const o of S.obj||[]){if(!o||o.k!=='mon')continue;const m=o.m;for(const k of MK)if(m[k])m[k]+=dt;if(m.bl&&m.bl.next)m.bl.next+=dt;if(m.ch){m.ch.t0+=dt;m.ch.end+=dt}}
+function shiftTimes(dt,dd){const MK=['at','wu','stunT','slowT','pinT','sund','blindT','helpT','tripT','chCd','drT','sus','cfT'];
+  for(const o of S.obj||[]){if(!o||o.k!=='mon')continue;const m=o.m;for(const k of MK)if(m[k])m[k]+=dt;if(m.bl&&m.bl.next)m.bl.next+=dt;if(m.brn&&m.brn.next)m.brn.next+=dt;if(m.ch){m.ch.t0+=dt;m.ch.end+=dt}}
   const sh=x=>x?x+dt:x;tkDodgeT=sh(tkDodgeT);tkDrT=sh(tkDrT);tkNxT=sh(tkNxT);tkSgT=sh(tkSgT);tkArmT=sh(tkArmT);tkExR=sh(tkExR);tkGuard=sh(tkGuard);tkParry=sh(tkParry);tkWall=sh(tkWall);tkAmbT=sh(tkAmbT);tkHide=sh(tkHide);tkS2=sh(tkS2);mfNext=sh(mfNext);chgT=sh(chgT);stfKbT=sh(stfKbT);brkT=sh(brkT);
   for(const B of [S.bf,S.tcd])if(B)for(const k in B)if(B[k]>0)B[k]+=dd;if(S.pcdT)S.pcdT+=dd}
 function mapFightTick(){
@@ -191,7 +195,7 @@ function mfDraw(ox,oy,ts){
       for(const[x0,y0,sx,sy]of[[a,a,1,1],[b,a,-1,1],[a,b,1,-1],[b,b,-1,-1]]){ctx.moveTo(X+x0,Y+y0+sy*L);ctx.lineTo(X+x0,Y+y0);ctx.lineTo(X+x0+sx*L,Y+y0)}ctx.stroke();ctx.restore()}
     if(m.wu){const q=Math.min(1,(now-m.wu)/wuMs(m));ctx.fillStyle=`rgba(230,40,30,${.3+.3*q})`;ctx.beginPath();ctx.ellipse(X+CS/2,Y+CS*.86,CS*(.3+.18*q),CS*(.11+.06*q),0,0,7);ctx.fill();
       if(!RM){ctx.save();ctx.globalAlpha=.55*q;ctx.filter='sepia(1) saturate(6) hue-rotate(-40deg) brightness(1.2)';monFig(m,X,Y);ctx.restore()}
-      const uu=PXU(),sc=q<.3?q/.3:1;if(sc>0){const us=Math.max(1,Math.round(uu*sc));pxStamp(ctx,STA_BUB,{k:'#1a0707',w:'#fff4e0',r:'#e2241a'},Math.round(X+CS/2-us*3.5),Math.round(mkBar(m,X,Y)[1]-4-us*11),us)}}
+      } // «!» замаха — первым в ряду значков над полоской (fxStates)
     fxMarks(m,X,Y,now);
     // метки врага (рисунок владельца 2026-12-18): [череп опасности][полоска здоровья — всегда, и у ещё не напавших], над полоской — мини-символы состояний; череп только у опасных (оранжевый) и смертельных (красный, мигает)
     // бой, шаг 4 (2026-12-18): метки крупнее — полоска ~4 pt (была 2), череп — значок ~18 pt: белый череп в цветном круге (оранжевый «опасный», красный мигающий «смертельный»), слева от полоски по центру
@@ -207,6 +211,8 @@ function mfDraw(ox,oy,ts){
     fxStates(m,X,Y,now);
     if(m===execMark(now)){const pl=(now/160|0)%2,[bx,by]=mkBar(m,X,Y);{const us=Math.max(2,Math.round(u*1.4));pxStamp(ctx,SKULL,{k:'#2a0606',w:pl?'#ff5a4f':'#fff0e0'},Math.round(bx-us*5-2),Math.round(by+mkBarH()/2-us*2.5),us)}}}
   const txt=(t,X,Y,p,sz,col)=>{ctx.save();ctx.globalAlpha=p>.65?Math.max(0,(1-p)/.35):1;ctx.font=`800 ${Math.round(CS*sz)}px "Alegreya Sans",sans-serif`;ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle='rgba(0,0,0,.85)';ctx.fillStyle=col;ctx.strokeText(t,X,Y);ctx.fillText(t,X,Y);ctx.restore()};
+  // 6в (владелец 2026-12-18): на экране одно слово за раз — самое свежее; цифры урона и лечения не считаются
+  const isW=f=>(f.k==='mtxt'||f.k==='htxt')&&!/^[−+\-]?\d/.test(f.t);let wTop=null;for(const f of FX)if(isW(f)&&now>=f.t0&&now-f.t0<1000&&(!wTop||f.t0>=wTop.t0))wTop=f;
   for(const f of FX){const p=(now-f.t0)/1000;if(p<0)continue;
     if(f.k==='sfl'&&p<.34){const n=mfCell(f.o);if(n>=0){const[fx,fy]=monPos(n),cx=ox+fx*CS-CS*.5+CS/2,cy=oy+fy*CS-CS*.5+CS/2,r=CS*(.32+p*1.3),a=1-p/.34,uu=PXU();ctx.save();ctx.globalAlpha=a;for(let i=0;i<20;i++){const an=i/20*Math.PI*2;pxDotQ(ctx,cx+Math.cos(an)*r,cy+Math.sin(an)*r*.8,i%2?f.c:'#fff6e0',uu,i%2?2:1)}ctx.restore()}}
     if(f.k==='mhit'&&p<.35){const n=mfCell(f.o);if(n<0)continue;const[fx,fy]=monPos(n),X=ox+(fx-.5)*CS,Y=oy+(fy-.5)*CS;
@@ -226,6 +232,8 @@ function mfDraw(ox,oy,ts){
     if(f.k==='mlg'&&p<.2&&!RM){const n=mfCell(f.o);if(n<0)continue;const[fx,fy]=monPos(n),l=Math.hypot(f.dx,f.dy)||1,e=Math.sin(p/.2*Math.PI)*.28,X=ox+(fx-.5+f.dx/l*e)*CS,Y=oy+(fy-.5+f.dy/l*e)*CS;ctx.save();ctx.globalAlpha=.85;monFig(f.o.m,X,Y);ctx.restore()}
     // герой краснеет от удара
     if(f.k==='hhit'&&p<.2){ctx.save();ctx.globalAlpha=.6*(1-p/.2);ctx.filter='sepia(1) saturate(8) hue-rotate(-40deg)';drawFig('hero',0,HX-CS/2,HY-CS/2,FIG_KH);ctx.restore()}
+    if(f.k==='sburst')fxSealBurst(f,p,ox,oy);
+    if(isW(f)&&f!==wTop)continue;
     if(f.k==='mtxt'&&p<1){const n=mfCell(f.o),pos=n>=0?monPos(n):f.pos;if(!pos)continue;f.pos=pos;txt(f.t,ox+pos[0]*CS,oy+(pos[1]-.55-(f.up||0))*CS-p*CS*.75,p,f.big?.46:.36,f.col)}
     if(f.k==='htxt'&&p<1)txt(f.t,ox+(ax+.5+(f.dx||.3))*CS,oy+(ay-.05)*CS-p*CS*.7,p,.34,f.col);
     // новый уровень: золотой пиксельный столб и искры над героем (бой не останавливается)

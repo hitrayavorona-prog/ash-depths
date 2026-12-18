@@ -1468,6 +1468,54 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     ok(r2.perks===0&&r2.pts===7&&r2.tv==='{"lunge":1}'&&r2.back&&r2.cards===3&&!r2.inv.length,'таланты: старый герой 27-го уровня — все 7 выборов вернулись, превращения приёмов целы, в окне сказано почему',JSON.stringify(r2));
     await p.reload();await p.waitForTimeout(400);const r3=await p.evaluate(()=>{const h=__ash.S().hero;return[h.perks.length,h.perkPts]});
     ok(r3.join()==='0,7','таланты: возврат выборов — только один раз',r3.join());await done(p,'таланты 6 школ')}
+  // 30sv. Печати (6в): действует одна выбранная печать и только от удара приёма; горит/кровь/растерян/раскол/метка/перезарядка; раз за применение; Огненный шар поджигает; страница «Таланты» и смена печати в лагере
+  {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const A=__ash,S=A.S(),[W]=A.WH(),h=S.hero,R0=Math.random,zz=t=>new Promise(f=>setTimeout(f,t)),out={},q=s=>document.querySelector(s),qa=s=>[...document.querySelectorAll(s)];
+      // страница в лагере
+      h.lvl=12;h.perks=['f_seal','v_seal','t_stand'];h.seal='f_seal';h.perkPts=0;perkPage('t_stand');
+      out.pg=[qa('#dB .tl').length,qa('#dB .tseal [data-seal]').length,!!q('#dB [data-seal="f_seal"]').disabled,q('#dB .tdesc b').textContent,qa('#dB .tl.on').length];
+      q('#dB [data-tl="v_reap"]').click();out.desc=q('#dB .tdesc b').textContent;q('#dB [data-seal="v_seal"]').click();out.sw=h.seal;out.swOn=!!q('#dB [data-seal="v_seal"]').disabled;
+      out.noSw=perkSealSet('t_stand')||perkSealSet('s_seal');document.getElementById('dlg').hidden=true;renderHome();
+      // вылазка
+      startRaid();S.dun='crypt';A.enterFloor(1);['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);S.obj.forEach((o,i)=>{if(o&&o.k==='mon')S.obj[i]=null});
+      out.raidSw=perkSealSet('f_seal');
+      h.weapon=A.makeItem('w',1,0,0);h.shield=null;h.mx={sword:A.mxTot(26)};h.perks=['f_seal','b_seal','s_seal','t_seal','v_seal','o_seal'];
+      const mk=(id,extra)=>Object.assign({id,name:'x',f:1,vs:1,hp:9999,max:9999,min:5,mx:5,def:0,xp:1,gold:1},extra||{});
+      const P=S.py*W+S.px,free=[];for(const[dx,dy]of [[1,0],[-1,0],[0,1],[0,-1]]){const c=P+dy*W+dx;if(!S.t[c]&&!S.obj[c])free.push(c)}
+      const put=(m)=>{const c=free[0];S.obj[c]={k:'mon',m};S.seen[c]=2;mfAggro(c);return S.obj[c]};
+      const use=async id=>{S.tcd={};await zz(1300);return techUse(id)};
+      Math.random=()=>.5;
+      // Огонь: обычный удар не поджигает, приём — горит 3 с, тикает
+      h.seal='f_seal';let a=put(mk('skel'));await zz(1300);mfHit(a,false);out.autoNo=!a.m.brn;await use('lunge');out.burn=a.m.brn&&a.m.brn.left===3;const hb=a.m.hp;await zz(1150);out.tick=a.m.hp<hb;out.st=mStates(a.m).includes('burn');
+      // раз за применение: повторный вызов той же печати не продлевает; новое применение — да
+      h.seal='t_seal';S.obj[free[0]]=null;a=put(mk('skel'));await use('lunge');const s1=a.m.sund;sealHit(a,0);out.once=a.m.sund===s1;await use('lunge');out.ext=a.m.sund>s1+2000;
+      // Кровь
+      h.seal='b_seal';S.obj[free[0]]=null;a=put(mk('skel'));await use('lunge');out.bl=!!a.m.bl;
+      // Тень: растерян 2 с, первый удар мимо, второй попадает
+      h.seal='s_seal';S.obj[free[0]]=null;a=put(mk('skel'));await use('lunge');out.cf=a.m.cfT>performance.now()+1500;const hp0=h.hp;mfEnemyHit(free[0],a);out.miss=h.hp===hp0;mfEnemyHit(free[0],a);out.hit2=h.hp<hp0;
+      const bo=mk('skel',{boss:1});S.obj[free[0]]=null;a=put(bo);await use('lunge');out.cfBoss=a.m.cfT<performance.now()+1100;
+      // Пелена: метка, следующий удар ×1,25 и метка снята
+      h.seal='v_seal';S.obj[free[0]]=null;a=put(mk('skel'));await zz(1300);let h0=a.m.hp;mfHit(a,false);const plain=h0-a.m.hp;await use('lunge');out.mk=a.m.mk===1;await zz(1300);h0=a.m.hp;mfHit(a,false);out.mkK=(h0-a.m.hp)/plain;out.mkOff=!a.m.mk;
+      // только выбранная печать: у Огня нет растерянности; печать не взята — не действует
+      h.seal='f_seal';S.obj[free[0]]=null;a=put(mk('skel'));await use('lunge');out.only=!a.m.cfT&&!a.m.mk&&!!a.m.brn;
+      h.perks=['b_seal'];h.seal='f_seal';S.obj[free[0]]=null;a=put(mk('skel'));await use('lunge');out.notTaken=!a.m.brn&&!a.m.bl;h.perks=['f_seal','b_seal','s_seal','t_seal','v_seal','o_seal'];
+      // Орден: перезарядка −25%
+      h.seal='f_seal';await use('lunge');const c1=A.techCd('lunge');h.seal='o_seal';await use('lunge');const c2=A.techCd('lunge');out.cdK=c2/c1;
+      await zz(100);out.os=!!q('#tkB button.os');
+      // Огненный шар поджигает сам (без печати), соседей — слабее
+      h.seal=null;h.weapon=makeStaff(1,0);h.mx={staff:A.mxTot(26)};h.chg=9;S.obj[free[0]]=null;a=put(mk('skel'));await use('fireball');out.fb=!!a.m.brn&&a.m.brn.left===2;
+      Math.random=R0;return out});
+    ok(r.pg[0]===30&&r.pg[1]===2&&r.pg[2]&&r.pg[3]==='Стойка'&&r.pg[4]===3,'печати: страница — 30 плиток, 2 печати, действующая отмечена, описание выбранного',JSON.stringify(r.pg));
+    ok(r.desc==='Жатва'&&r.sw==='v_seal'&&r.swOn&&!r.noSw,'печати: нажатие по плитке меняет описание; смена печати в лагере; чужое не выбрать',JSON.stringify(r));
+    ok(r.raidSw===false,'печати: в вылазке печать не сменить');
+    ok(r.autoNo&&r.burn&&r.tick&&r.st,'Печать Огня: обычный удар не поджигает, приём — горит 3 с, урон каждую секунду, значок',JSON.stringify(r));
+    ok(r.once&&r.ext,'печати: раз за применение на враге; новый приём продлевает раскол',JSON.stringify(r));
+    ok(r.bl,'Печать Крови: приём пускает кровь');
+    ok(r.cf&&r.miss&&r.hit2&&r.cfBoss,'Печать Тени: растерян 2 с (Страж 1 с), бьёт мимо через раз',JSON.stringify(r));
+    ok(r.mk&&r.mkK>1.2&&r.mkK<1.3&&r.mkOff,'Печать Пелены: метка, следующий удар +25%, метка снята',JSON.stringify(r));
+    ok(r.only&&r.notTaken,'печати: действует только выбранная и только взятая',JSON.stringify(r));
+    ok(Math.abs(r.cdK-.75)<.03&&r.os,'Печать Ордена: перезарядка −25%, синий блик на кнопках',JSON.stringify(r));
+    ok(r.fb,'Огненный шар поджигает сам на 2 с',JSON.stringify(r));await done(p,'печати')}
+
   // 30tw. Окно выбора таланта (шаг 6б, макет v4): 3 карточки с иконкой и школой; нажатие выбирает (кнопка «Взять …» меняется, окно не перерисовывается); переброска; «Решить позже»; строка «★ 3/3 — легендарный»; строка связки (пара → оружие); иконки у всех 30
   {const p=await fresh({mf:1});const r=await p.evaluate(()=>{const A=__ash,S=A.S(),h=S.hero,P=A.PERKS(),out={},q=s=>document.querySelector(s),qa=s=>[...document.querySelectorAll(s)];
       out.noIcon=P.filter(x=>{const c=document.createElement('canvas');ticoDraw(c,x[0]);const d=c.getContext('2d').getImageData(0,0,13,13).data;let n=0;for(let i=3;i<d.length;i+=4)if(d[i])n++;return n<20}).map(x=>x[0]);

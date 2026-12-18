@@ -169,6 +169,26 @@ function perkDialog(sel){
     if(e.target.closest('[data-later]')){$('#dlg').hidden=true;return}
     if(e.target.closest('[data-tk]')){const p=perkOf(sel);if(!perkTake(sel))return;$('#dlg').hidden=true;hud();if(!inRaid())renderHome();say(Lt`Новый талант: ${p[1]}.`);if(h.perkPts>0)perkDialog()}};
 }
+/* 6в: страница «Таланты» (макет v4, владелец 2026-12-18): сводка, «Действует печать» (смена — только в лагере, бесплатно), 6 школ по 5 плиток, описание выбранного */
+const TKIND={seal:Lx('печать'),pay:Lx('отдача'),fight:Lx('боевой'),out:Lx('вне боя'),leg:Lx('легендарный')};
+function perkSealSet(id){const h=H_();if(inRaid()||!has(id)||perkOf(id)[4]!=='seal'||h.seal===id)return false;h.seal=id;save();return true}
+function perkPage(sel){const h=H_(),own=h.perks||[],nx=PERK_LV.find(l=>l>h.lvl);
+  if(!sel||!perkOf(sel))sel=own[0]||'f_seal';
+  const seals=own.filter(id=>perkOf(id)[4]==='seal'),raid=inRaid();
+  const desc=id=>{const p=perkOf(id),sc=schOf(p[3]),L=p[4]==='leg',on=own.includes(id),lk=L&&!on&&schoolCnt(h,p[3])<3;
+    return `<div class="tdesc" style="--c:${L?'#ffd65a':sc[2]}"><canvas data-ti="${id}"></canvas><div><b>${p[1]}</b><small>${sc[1]} · ${TKIND[p[4]]} · ${on?Lx('изучен'):lk?Lx('откроется, когда в школе будет 3/3'):Lx('не изучен')}</small><p>${p[2]}</p></div></div>`};
+  const sch=([k,nm,c])=>{const n=schoolCnt(h,k),sl=PERKS.find(p=>p[3]===k&&p[4]==='seal')[0],lg=own.some(id=>{const p=perkOf(id);return p[3]===k&&p[4]==='leg'});
+    return `<div class="tsch" style="--c:${c};--bg2:${SCOL[k][1]}"><div class="hd"><canvas data-ti="${sl}"></canvas>${nm}<em>${n}/3${lg?' ★':''}</em></div><div class="tiles">${PERKS.filter(p=>p[3]===k).map(p=>{const L=p[4]==='leg',on=own.includes(p[0]);
+      return `<button class="tl${p[4]==='seal'?' seal':''}${on?' on':''}${L?' lg'+(n<3&&!on?' lk':''):''}${p[0]===sel?' sel':''}" data-tl="${p[0]}" aria-label="${p[1]}"><canvas data-ti="${p[0]}"></canvas></button>`}).join('')}</div></div>`};
+  dialog(Lx('Таланты'),`<div class="tsum"><span>${Lt`Взято <b>${own.length} из ${PERK_LV.length}</b>`}</span><span>${h.perkPts?'':nx?Lt`следующий — <b>${nx}-й</b> уровень`:Lx('все выборы сделаны')}</span></div>`+
+    (h.perkPts?`<button class="main" data-tpick="1" style="width:100%;margin-top:8px">${Lt`Выбрать талант (${h.perkPts})`}</button>`:'')+
+    (seals.length?`<div class="tseal"><h5>${Lx('Действует печать')}</h5><div class="sw">${seals.map(id=>{const p=perkOf(id),sc=schOf(p[3]),on=h.seal===id;
+      return `<button class="${on?'on':''}" data-seal="${id}" style="--c:${sc[2]}"${on||raid?' disabled':''}><canvas data-ti="${id}"></canvas><span>${p[1]}<b>${on?Lx('действует'):raid?Lx('сменить — в лагере'):Lx('нажми — сменить')}</b></span></button>`}).join('')}</div></div>`:'')+
+    SCHOOLS.map(sch).join('')+`<div id="tdW" class="tdw">${desc(sel)}</div>`,[[Lx('Закрыть')]]);
+  const draw=()=>$('#dB').querySelectorAll('canvas[data-ti]').forEach(c=>ticoDraw(c,c.dataset.ti));draw();
+  $('#dB').onclick=e=>{const t=e.target.closest('[data-tl]');if(t){sel=t.dataset.tl;$('#dB').querySelectorAll('.tl').forEach(x=>x.classList.toggle('sel',x===t));$('#tdW').innerHTML=desc(sel);ticoDraw($('#tdW canvas'),sel);return}
+    const g=e.target.closest('[data-seal]');if(g){if(perkSealSet(g.dataset.seal)){say(Lt`Действует: ${perkOf(g.dataset.seal)[1]}.`);perkPage(sel);if(!inRaid())renderHome()}return}
+    if(e.target.closest('[data-tpick]')){$('#dlg').hidden=true;perkDialog()}}}
 function setBlock(it){const sf=setOf(it);if(sf===null)return '';const st=SETS[sf],c=setCnt(sf);
   return Lt`<div class="setb"><div class="seth">Сет «${st.n}» · надето ${c} из 5</div>${st.b.map(([n,,t])=>Lt`<div class="${c>=n?'on':''}">${n} вещи: ${t}</div>`).join('')}</div>`}
 function setsActive(){return Object.keys(SETS).map(Number).map(sf=>[sf,setCnt(sf)]).filter(([,c])=>c>=2).map(([sf,c])=>Lt`<dt>Сет</dt><dd>«${SETS[sf].n}» ${c}/5: ${SETS[sf].b.filter(([n])=>c>=n).map(x=>x[2]).join('; ')}</dd>`).join('')}

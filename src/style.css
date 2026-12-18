@@ -725,3 +725,40 @@ body.rd2 header,body.rd2 .hud,body.rd2 #raidBar{display:none}
 .tact .tk{min-height:48px;font-size:16px}
 .tlater{display:block;margin:10px auto 0;background:none;border:0;color:#a8987e;font-size:15px;min-height:44px;padding:0 20px;text-decoration:underline;text-underline-offset:4px}
 .prow canvas{image-rendering:pixelated;border:2px solid var(--c);background:#0f0b08;padding:4px;box-sizing:border-box}
+/* 6в: страница «Таланты» (макет v4) */
+.tpg{width:100%;text-align:left;background:none;border:0;border-top:1px solid #29242d;border-radius:0;padding:8px 0;min-height:56px;font-weight:400}
+.tpg>div{flex:1;min-width:0}.tpg b{display:block}.tpg small{color:var(--dim)}.tpg .chev{font-size:24px;color:var(--gold);padding:0 4px}
+.tpg .tpi{display:flex;flex-wrap:wrap;gap:3px;max-width:150px}.tpg .tpi:empty{display:none}.prow.tpg canvas{width:30px;height:30px;padding:2px;border-width:1px}
+.tsum{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;border:1px solid #6a5226;background:#18120d;font-size:14px;color:#e8dccb}.tsum b{color:#ffd65a}
+.tseal{margin:8px 0 0;padding:8px;border:2px solid #8a6a2a;background:linear-gradient(#1c1510,#120d0a)}
+.tseal h5{margin:0 0 6px;font:700 14px Cinzel,Georgia,serif;color:#ffd65a;text-align:center}
+.tseal .sw{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.tseal .sw button{display:flex;align-items:center;gap:7px;padding:6px 7px;min-height:48px;border:2px solid #3a3024;border-radius:0;background:#120d0a;font:400 14px 'Alegreya Sans','Noto Sans Thai',sans-serif;color:#bfae92;text-align:left}
+.tseal .sw button:disabled{opacity:1;cursor:default}
+.tseal .sw button.on{border-color:var(--c);color:#fff0d8;box-shadow:inset 0 0 12px var(--c)}
+.tseal .sw canvas{width:26px;height:26px;image-rendering:pixelated;flex:none}
+.tseal .sw b{display:block;font-size:12px;color:var(--c)}
+.tsch{margin-top:8px;padding:6px 8px 8px;border:1px solid #3a3024;background:#16110d}
+.tsch .hd{display:flex;align-items:center;gap:7px;font-weight:700;color:var(--c);font-size:15px;margin-bottom:6px}
+.tsch .hd canvas{width:20px;height:20px;image-rendering:pixelated}
+.tsch .hd em{margin-left:auto;font-style:normal;font-size:14px}
+.tiles{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.tl{position:relative;aspect-ratio:1;max-width:58px;width:100%;min-height:0;padding:0;justify-self:center;display:flex;align-items:center;justify-content:center;border:2px solid #3a3024;border-radius:0;background:#0f0b08;transition:transform .12s}
+.tl canvas{width:65%;height:65%;image-rendering:pixelated;opacity:.52;filter:grayscale(.35)}.tl.seal canvas{border-radius:50%;box-shadow:0 0 0 2px var(--c);padding:2px;background:rgba(0,0,0,.35)}
+.tl.on{border-color:var(--c);background:radial-gradient(circle at 50% 40%,var(--bg2),#0f0b08 75%)}
+.tl.on canvas{opacity:1;filter:none}
+.tl.on::after{content:'✓';position:absolute;right:1px;bottom:-2px;font-size:12px;font-weight:800;color:var(--c)}
+.tl.lg{border-color:#7a6020;border-style:dashed}
+.tl.lg::before{content:'★';position:absolute;right:2px;top:-1px;font-size:11px;color:#a08440}
+.tl.lg.lk::after{content:'🔒';position:absolute;right:1px;bottom:0;font-size:10px;filter:grayscale(1) brightness(.8)}
+.tl.lg.on{border:2px solid #ffd65a;background:radial-gradient(circle at 50% 40%,#5a4210,#0f0b08 75%)}
+.tl.lg.on::before{color:#ffd65a}.tl.lg.on::after{color:#ffd65a}
+.tl.sel{box-shadow:0 0 0 2px #fff4d8,0 0 12px var(--c);transform:translateY(-3px)}
+.tdw{position:sticky;bottom:-1px;z-index:2}.tdesc{margin-top:10px;padding:8px 10px;border:2px solid var(--c);background:#1a110b;box-shadow:0 -10px 14px #120d0a;display:grid;grid-template-columns:40px 1fr;gap:8px;align-items:center}
+.tdesc canvas{width:40px;height:40px;image-rendering:pixelated}
+.tdesc b{color:var(--c);font-size:15px}.tdesc small{color:#bfae92;font-size:12px;display:block}.tdesc p{margin:2px 0 0;font-size:14px;color:#efe4d2;line-height:1.25}
+/* 6в: Печать Ордена — синий блик по кнопкам приёмов */
+#tkB button.os::before{content:'';position:absolute;inset:3px;border-radius:50%;z-index:2;pointer-events:none;background:linear-gradient(115deg,transparent 42%,rgba(150,195,255,.55) 50%,transparent 58%);background-size:300% 100%;animation:osGl 3.4s linear infinite}
+#tkB button.os.cd::after{background:conic-gradient(transparent var(--p,100%),rgba(10,24,60,.66) 0)}
+@keyframes osGl{0%,60%{background-position:100% 0}100%{background-position:-50% 0}}
+@media (prefers-reduced-motion:reduce){#tkB button.os::before{animation:none;opacity:0}}

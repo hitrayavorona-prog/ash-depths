@@ -22,26 +22,43 @@ const SHBRK=['kkk.kkk','kss.ssk','ksk.ksk','.ks.sk.','.ksk.k.','..k.k..','...k..
 const SNOW7=['...c...','.c.w.c.','..www..','cwwwwwc','..www..','.c.w.c.','...c...'],DROP7=['...k...','..krk..','.krrrk.','.krwrk.','krrrrrk','.krrrk.','..kkk..'],
   ARW7=['f.f....','.f.....','f.s....','...s...','....s..','.....hh','.....hh'],EYE7=['.......','.......','v.....v','.vvvvv.','..v.v..','.v...v.','.......'];
 const TEAR=['.r.','rwr','.r.'];
-const STV={stun:{n:Lx('оглушён'),w:Lx('оглушён!'),c:'#ffd23a',ic:STAR5,p:{k:'#2a1a04',y:'#ffd23a',w:'#fff6c0'}},
-  pin:{n:Lx('пригвождён'),w:Lx('пригвождён!'),c:'#9fd0ff',ic:ARW7,p:{f:'#eef8ff',s:'#9fd0ff',h:'#5a9ad8'}},
-  sund:{n:Lx('броня расколота'),w:Lx('по расколу!'),c:'#ff9a5a',ic:SHBRK,p:{k:'#1a0e08',s:'#ff9a5a'}},
-  bl:{n:Lx('кровоточит'),w:Lx('по ране!'),c:'#ff5a4f',ic:DROP7,p:{k:'#3a0806',r:'#e2483f',w:'#ffb0a0'}},
-  slow:{n:Lx('замедлен'),w:Lx('замедлен!'),c:'#7ec8ff',ic:SNOW7,p:{c:'#7ec8ff',w:'#eef8ff'}},
-  blind:{n:Lx('не видит тебя'),w:Lx('не видит!'),c:'#d8b8ff',ic:EYE7,p:{v:'#d8b8ff'}},
+// значки 10×10 (макет 6в, владелец 2026-12-18: «Да» — docs/design/talents-6v-crowd10.png): крупнее прежних 7×7, различаются формой и без цвета
+const STV={stun:{n:Lx('оглушён'),w:Lx('оглушён!'),c:'#ffd23a',ic:["....y....", "....y....", "...yyy...", "..yywyy..", "yyywwwyyy", "..yywyy..", "...yyy...", "....y....", "....y...."],p:{y:'#ffd23a',w:'#fff6c0'}},
+  pin:{n:Lx('пригвождён'),w:Lx('пригвождён!'),c:'#9fd0ff',ic:["hh........", "h.h.......", ".h.s......", "...s......", "....s.....", ".....s....", "......s...", ".......sff", ".......fff", "........f."],p:{h:'#5a9ad8',s:'#9fd0ff',f:'#eef8ff'}},
+  sund:{n:Lx('броня расколота'),w:Lx('по расколу!'),c:'#ff9a5a',ic:["sssss.ssss", "sllls.slls", "slll..slls", "sllll.llls", "slll.lllls", ".sll.llls.", ".slll.lls.", "..sl.lls..", "...s.ls...", "....ss...."],p:{s:'#c8602a',l:'#ff9a5a'}},
+  bl:{n:Lx('кровоточит'),w:Lx('по ране!'),c:'#ff5a4f',ic:["....r....", "....r....", "...rrr...", "...rrd...", "..rrrrd..", ".rwrrrrd.", ".rwrrrrd.", ".rrrrrdd.", "..rrddd..", "...ddd..."],p:{r:'#8a1022',d:'#5a0814',w:'#ff9aa0'}},
+  slow:{n:Lx('замедлен'),w:Lx('замедлен!'),c:'#7ec8ff',ic:["....c....", ".c..w..c.", "..c.w.c..", "...www...", "cwwwwwwwc", "...www...", "..c.w.c..", ".c..w..c.", "....c...."],p:{c:'#7ec8ff',w:'#eef8ff'}},
+  blind:{n:Lx('не видит тебя'),w:Lx('не видит!'),c:'#d8b8ff',ic:["..........", "..........", "v........v", ".vv....vv.", "...vvvv...", "..v.vv.v..", ".v..vv..v.", ".........."],p:{v:'#d8b8ff'}},
+  // 6в: состояния печатей — без слов над врагом (только значок и вспышка)
+  burn:{n:Lx('горит'),w:null,c:'#ff8a3a',ic:["....f.....", "...ff.....", "...fyf..f.", "..fyyf.ff.", ".ffyyyfyf.", ".fyyyyyyf.", "fyyywwyyyf", "fyywwwwyyf", ".fyywwyyf.", "..ffffff.."],p:{f:'#ff5a1a',y:'#ffb43a',w:'#fff0b0'}},
+  conf:{n:Lx('растерян'),w:null,c:'#c8a0ff',ic:["..vvvvvv..", ".v......v.", "v..vvvv..v", "v.v....v.v", "v.v.vv.v.v", "v.v.v..v.v", "v.v.vvvv.v", "v..v.....v", ".v..vvvvv.", "..v......."],p:{v:'#c8a0ff'}},
+  mark:{n:Lx('метка'),w:null,c:'#4fd8c8',ic:["..........", "....e.....", "...ele....", "..elwle...", ".elwwwle..", "..elwle...", "...ele....", "....e.....", "..........", ".........."],p:{e:'#1f8a80',l:'#2ab8a8',w:'#8ff0e4'}},
   help:{n:Lx('беззащитен'),w:Lx('беззащитен!'),c:'#c79dff'}};
+// метка растёт самим значком (Жатва, 6г): ×1 тёмно-бирюзовый ромб, ×2 светлее с уголками, ×3 почти белый
+const MARKV=[STV.mark,{ic:["p...e...p.", "...ele....", "..elwle...", ".elwwwle..", "elwwwwwle.", ".elwwwle..", "..elwle...", "...ele....", "p...e...p.", ".........."],p:{e:'#2ab8a8',l:'#4fd8c8',w:'#c8fff4',p:'#4fd8c8'}},{ic:["p...e...p.", ".p.ewe.p..", "..ewwwe...", ".ewwwwwe..", "ewwwwwwwe.", ".ewwwwwe..", "..ewwwe...", ".p.ewe.p..", "p...e...p.", ".........."],p:{e:'#8ff0e4',w:'#ffffff',p:'#c8fff4'}}];
+const stV=(k,m)=>k==='mark'&&m&&m.mk>1?MARKV[Math.min(3,m.mk)-1]:STV[k];
+// «?» не заметил — жёлтый, «!» заметил или замахнулся — красный, в 1,4 раза выше значков; оба первыми в ряду значков, полоска всегда видна целиком
+const ATQ=[".yyyy.", "yy..yy", "yy..yy", "....yy", "...yy.", "..yy..", "..yy..", "......", "..yy..", "..yy.."],ATX=["rrr", "rwr", "rrr", "rrr", "rrr", "rrr", "rrr", "rrr", "rrr", ".r.", "...", "...", "rrr", "rrr"];
 // что действует на врага сейчас (порядок — важность; на карте не больше 3 значков)
-function mStates(m,now){now=now||performance.now();const L=[],bd=m.blindT>now;if(m.stunT>now&&!(bd&&m.stunT<=m.blindT+50))L.push('stun');if(m.pinT>now)L.push('pin');if(m.sund>now)L.push('sund');if(m.bl)L.push('bl');if(m.slowT>now)L.push('slow');if(bd||!m.boss&&(heroHidden()||now<tkAmbT))L.push('blind');return L}
+function mStates(m,now){now=now||performance.now();const L=[],bd=m.blindT>now;if(m.stunT>now&&!(bd&&m.stunT<=m.blindT+50))L.push('stun');if(m.mk)L.push('mark');if(m.brn)L.push('burn');if(m.cfT>now)L.push('conf');if(m.pinT>now)L.push('pin');if(m.sund>now)L.push('sund');if(m.bl)L.push('bl');if(m.slowT>now)L.push('slow');if(bd||!m.boss&&(heroHidden()||now<tkAmbT))L.push('blind');return L}
 // значок состояния картинкой (для Арсенала и карточки врага)
-const stIcC={};function stIcon(k){if(stIcC[k])return stIcC[k];const V=STV[k],c=document.createElement('canvas');c.width=c.height=9;const g=c.getContext('2d');g.fillStyle='#2a1e22';g.fillRect(0,0,9,9);if(V.ic)pxStamp(g,V.ic,V.p,1,1,1);return stIcC[k]=c.toDataURL()}
+const stIcC={};function stIcon(k){if(stIcC[k])return stIcC[k];const V=STV[k],c=document.createElement('canvas');c.width=c.height=12;const g=c.getContext('2d');g.fillStyle='#2a1e22';g.fillRect(0,0,12,12);if(V.ic)pxStamp(g,V.ic,V.p,1,1,1);return stIcC[k]=c.toDataURL()}
 // беззащитен из-за состояния (без «не заметил героя» — иначе рамка висела бы на каждом спящем враге)
 function mHelpSt(m,now){return m.helpT>now||m.stunT>now||m.slowT>now||m.pinT>now||(!m.boss&&(heroHidden()||now<tkAmbT))}
-function fxStates(m,X,Y,now){const L=mStates(m,now).slice(0,3);if(!L.length)return;const u=PXU(),us=Math.max(1,Math.round(u/2)),w=7*us,gap=us*2,[x0,by0]=mkBar(m,X,Y),y0=Math.round(by0-3-us-w);
+function fxStates(m,X,Y,now){const L=mStates(m,now).slice(0,3),at=m.wu||FX.some(f=>f.k==='alert'&&now>=f.t0&&now-f.t0<1100&&S.obj[f.n]&&S.obj[f.n].m===m)?ATX:m.sus&&!m.agg?ATQ:null;if(!L.length&&!at)return;
+  const u=PXU(),us=Math.max(1,Math.round(u/2)),gap=us*2,[x0,by0]=mkBar(m,X,Y),bot=Math.round(by0-3);let x=x0;
+  const st=(ic,p,a)=>{const yy=bot-ic.length*us,dk={};for(const c in p)dk[c]='#120a0c';if(a<1){ctx.save();ctx.globalAlpha=a}for(const[dx,dy]of D4)pxStamp(ctx,ic,dk,x+dx*us,yy+dy*us,us);pxStamp(ctx,ic,p,x,yy,us);if(a<1)ctx.restore();x+=ic[0].length*us+gap};
+  if(at)st(at,at===ATX?{r:'#ff3a2a',w:'#ffb0a0'}:{y:'#ffd23a'},at===ATQ?.6+.4*Math.sin(now/90):1);
   // мини-символы над полоской здоровья, без фона; различаются формой; за 1,5 с до конца мигают
-  const end=k=>k==='stun'?m.stunT:k==='pin'?m.pinT:k==='sund'?m.sund:k==='slow'?m.slowT:k==='blind'?m.blindT||0:k==='bl'?now+(m.bl&&m.bl.left||0)*1000:0;
-  L.forEach((k,i)=>{const e=end(k);if(e&&e-now<1500&&(now/120|0)%2)return;const x=x0+i*(w+gap),V=STV[k],dk={};for(const c in V.p)dk[c]='#120a0c';for(const[dx,dy]of D4)pxStamp(ctx,V.ic,dk,x+dx*us,y0+dy*us,us);pxStamp(ctx,V.ic,V.p,x,y0,us)})}
+  const end=k=>k==='stun'?m.stunT:k==='pin'?m.pinT:k==='sund'?m.sund:k==='slow'?m.slowT:k==='blind'?m.blindT||0:k==='bl'?now+(m.bl&&m.bl.left||0)*1000:k==='burn'?now+(m.brn&&m.brn.left||0)*1000:k==='conf'?m.cfT:0;
+  L.forEach(k=>{const e=end(k),V=stV(k,m);if(e&&e-now<1500&&(now/120|0)%2){x+=V.ic[0].length*us+gap;return}st(V.ic,V.p,1)})}
+// 6в: удар приёма с печатью — короткий взрыв пикселей цвета школы вокруг врага
+const SBC={fire:['#ff6a2a','#ffb43a','#fff0b0'],blood:['#c8202a','#ff5a4a','#7a0e16'],shadow:['#7a4ac8','#b08aff','#3a2068'],steel:['#e8f0f8','#a4b0bc','#ffffff'],veil:['#4fd8c8','#a8fff0','#e8fff8']};
+function fxSealBurst(f,p,ox,oy){if(p>=.38)return;const n=mfCell(f.o);if(n<0)return;const[x,y]=monPos(n),cx=ox+x*CS,cy=oy+(y-.15)*CS,u=PXU(),q=p/.38,C=SBC[f.s]||SBC.fire;ctx.save();ctx.globalAlpha=1-q*q;
+  for(let i=0;i<14;i++){const r=((Math.sin((i+f.R*50)*91.7)*43758.5)%1+1)%1,a=i/14*Math.PI*2+r,d=CS*(.2+.32*q)*(.7+.5*r),X=cx+Math.cos(a)*d,Y=cy+Math.sin(a)*d*.8-(f.s==='fire'?q*CS*.2:0)+(f.s==='blood'?q*q*CS*.25:0);pxDotQ(ctx,X,Y,C[i%3],u,i%3?1:1.5)}ctx.restore()}
 // удар попал по состоянию: вспышка цвета состояния; слово — раз в 4 с на врага, чтобы не мелькало на каждом ударе
 function stHitFx(o,k,t0){const V=STV[k];if(!V)return;const now=performance.now();FX.push({k:'sfl',o,c:V.c,t0});
-  if(k==='sund'){const c=mfCellM(o.m);if(c>=0){const[x,y]=monPos(c),P=[];for(let i=0;i<10;i++)P.push({vx:(Math.random()-.5)*3,vy:-.5-Math.random()*1.5,c:['#c8ccd4','#8a929c','#f0f4f8','#ff9a5a'][i%4],s:i%3?1.5:2.5});FX.push({k:'deb',x,y,P,t0})}}o.m._sw=o.m._sw||{};if(!(o.m._sw[k]>now)){o.m._sw[k]=now+4000;FX.push({k:'mtxt',o,t:V.w,col:V.c,t0:t0+70,up:.62,big:true})}}
+  if(k==='sund'){const c=mfCellM(o.m);if(c>=0){const[x,y]=monPos(c),P=[];for(let i=0;i<10;i++)P.push({vx:(Math.random()-.5)*3,vy:-.5-Math.random()*1.5,c:['#c8ccd4','#8a929c','#f0f4f8','#ff9a5a'][i%4],s:i%3?1.5:2.5});FX.push({k:'deb',x,y,P,t0})}}o.m._sw=o.m._sw||{};if(V.w&&!(o.m._sw[k]>now)){o.m._sw[k]=now+4000;FX.push({k:'mtxt',o,t:V.w,col:V.c,t0:t0+70,up:.62,big:true})}}
 const CHAIN=['.kk.','k..k','.kk.'];
 // пыль: клубы пиксельных квадратов (в клетках карты)
 function fxDust(x,y,n,col){const P=[];for(let i=0;i<(n||8);i++){const a=Math.random()*Math.PI*2,s=.4+Math.random()*.9;P.push({vx:Math.cos(a)*s,vy:-Math.abs(Math.sin(a))*s*.6-.15,c:col||['#8a7a66','#a89478','#6a5c4c'][i%3],s:Math.random()<.35?2:1})}
@@ -206,6 +223,8 @@ function fxMarks(m,X,Y,now){const u=PXU(),us=u;
   if(m.bl){const B=bldOf(m),pr=.9+.1*Math.sin(now/300);ctx.save();ctx.globalAlpha=.75;ctx.fillStyle=B.p;ctx.beginPath();ctx.ellipse(X+CS/2,Y+CS*.92,CS*.36*pr,CS*.085*pr,0,0,7);ctx.fill();
     ctx.globalAlpha=.9;ctx.fillStyle=B.c[0];ctx.beginPath();ctx.ellipse(X+CS*.44,Y+CS*.915,CS*.18*pr,CS*.045*pr,0,0,7);ctx.fill();pxDotQ(ctx,X+CS*.36,Y+CS*.9,B.c[1],u);ctx.restore();
     for(let i=0;i<3;i++){const ph=(now/520+i/3)%1,dx=X+CS*(.32+.16*i),dy=Y+CS*(.42+.44*ph);ctx.save();ctx.globalAlpha=ph>.85?(1-ph)/.15:1;pxStamp(ctx,TEAR,{k:'#2a0606',r:B.c[0],w:B.c[1]},fxQ(dx,u),fxQ(dy,u),u);ctx.restore()}}
+  // 6в, горит: угольки поднимаются от врага и мерцают (без колец под ногами)
+  if(m.brn&&!RM){for(let i=0;i<4;i++){const ph=(now/700+i/4)%1,sx=X+CS*(.3+.13*i)+Math.sin(now/180+i*2)*u,sy=Y+CS*(.75-.55*ph);ctx.save();ctx.globalAlpha=ph>.7?(1-ph)/.3:1;pxDotQ(ctx,sx,sy,['#ff5a1a','#ffb43a','#fff0b0','#ff8a3a'][i],u,i%2?1:1.5);ctx.restore()}}
   // броня расколота: трещина через весь силуэт, мерцает
   if(m.sund>now&&!(m.sund-now<500&&((now/90)|0)%2)){const P=[[.4,.26],[.52,.38],[.44,.5],[.58,.62],[.5,.74]],hot=.5+.5*Math.sin(now/110);ctx.save();
     ctx.globalAlpha=.75;for(let i=0;i<P.length-1;i++){const[a,b]=P[i],[c,d]=P[i+1];pxLineQ(ctx,X+CS*a+u,Y+CS*b,X+CS*c+u,Y+CS*d,'#1a0e08',u,1)}ctx.globalAlpha=1;
