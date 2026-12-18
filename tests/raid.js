@@ -1596,8 +1596,8 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       {clr();h.perks=['s_leg'];tgGhostCd=0;const a=put(mk('skel'));Math.random=()=>0;mfEnemyHit(free[0],a);Math.random=()=>.5;const now=performance.now();out.gh=tgGhostT-now;out.ghBl=mStates(a.m).includes('blind')&&helpless(a.m);
         out.ghW=A.FX().filter(f=>f.t==='Призрак').length;const t1=tgGhostT;Math.random=()=>0;mfEnemyHit(free[0],a);Math.random=()=>.5;out.ghCd=tgGhostT===t1;const hp0=h.hp;a.m.at=performance.now()-1;a.m.tok=1;mapFightTick();out.ghSafe=h.hp===hp0}
       // Бастион: простоял 2 с и выдержал удар — заряд; автоатака — волна, соседи отлетают
-      {clr();await zz(1100);h.perks=['t_leg'];tgBast=0;tgBastCd=0;const a=put(mk('skel'));tgStand.still=performance.now()-2500;tgStand.px=S.px;tgStand.py=S.py;mfEnemyHit(free[0],a);out.bc=tgBast;out.bch=heroCh(performance.now())[0];
-        await zz(1300);const h0=a.m.hp;mfHit(a,false);await zz(200);out.bw=[cellM(a.m)!==free[0],h0-a.m.hp,tgBast,tgBastCd>performance.now()+7000];
+      {clr();await zz(1100);h.perks=['t_leg'];tgBast=0;tgBastCd=0;const bc=free.find(c=>{const b=c+(c-P);return !S.t[b]&&!S.obj[b]})??free[0];out.bcFree=bc!==undefined;const a=put(mk('skel'),bc);tgStand.still=performance.now()-2500;tgStand.px=S.px;tgStand.py=S.py;mfEnemyHit(bc,a);out.bc=tgBast;out.bch=heroCh(performance.now())[0];
+        await zz(1300);const h0=a.m.hp;mfHit(a,false);await zz(400);out.bw=[cellM(a.m)!==bc,h0-a.m.hp,tgBast,tgBastCd>performance.now()+7000];
         clr();tgBast=0;tgBastCd=0;const b=put(mk('skel'));tgStand.still=performance.now();mfEnemyHit(free[0],b);out.bNo=tgBast}
       // Второе дыхание: смертельный удар — 1 здоровья и 2 с защиты; раз за вылазку
       {clr();h.perks=['v_leg'];S.rs.v2=0;tgWindT=0;const a=put(mk('skel',{min:9999,mx:9999}));h.hp=5;mfEnemyHit(free[0],a);out.w1=[h.hp,S.rs.v2,tgWindT>performance.now()+1500];mfEnemyHit(free[0],a);out.w2=h.hp;tgWindT=0;const hh={hp:0};out.w3=tgSave(hh);h.hp=A.maxHp()}
