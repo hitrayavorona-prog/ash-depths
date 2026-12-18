@@ -188,9 +188,10 @@ function mfDraw(ox,oy,ts){
       if(!RM){ctx.save();ctx.globalAlpha=.55*q;ctx.filter='sepia(1) saturate(6) hue-rotate(-40deg) brightness(1.2)';ctx.drawImage(sprite(skOf(m),monV(m)),X,Y,CS,CS);ctx.restore()}
       const uu=PXU(),sc=q<.3?q/.3:1;if(sc>0){const us=Math.max(1,Math.round(uu*sc));pxStamp(ctx,STA_BUB,{k:'#1a0707',w:'#fff4e0',r:'#e2241a'},Math.round(X+CS/2-us*3.5),Math.round(Y-us*11),us)}}
     fxMarks(m,X,Y,now);fxStates(m,X,Y,now);
-    // каналы (владелец 2026-12-18): заливка всегда красная = здоровье; рамка = опасность (серая … красная, смертельный мигает); значки под полоской = состояния; контур = связка готова; кольцо под ногами = особый враг
-    {const bw=Math.round(CS*.7),bx=Math.round(X+CS*.15),by=Math.round(Y-u*2),k=Math.max(0,m.hp/m.max),z=danger(m,true),f=Math.max(1,Math.round(u/2)),dead=z.q0<TRIV&&z.q<DQ_DEAD;
-      ctx.fillStyle='#120a0c';ctx.fillRect(bx-f-1,by-f-1,bw+2*f+2,u+2*f+2);ctx.fillStyle=dead&&(now/300|0)%2?'#5a1410':z.lv[1];ctx.fillRect(bx-f,by-f,bw+2*f,u+2*f);ctx.fillStyle='#3a1416';ctx.fillRect(bx,by,bw,u);ctx.fillStyle='#d8463a';ctx.fillRect(bx,by,Math.round(bw*k),u);
+    // каналы (владелец 2026-12-18): полоска красная, только у раненого или напавшего; опасность — череп слева от полоски, лишь у опасных (оранжевый) и смертельных (красный, мигает), остальные без метки
+    {const z=danger(m,true);if(z.q0<TRIV&&z.q<DQ_HARD&&m!==execMark(now)){const dd=z.q<DQ_DEAD,us=Math.max(2,Math.round(u*.9)),c=dd?((now/300|0)%2?'#ff3a2a':'#8a1410'):'#ff9a3a';pxStamp(ctx,STA_SKULL7,{k:'#120a0c',c,w:'#f4ecdc',d:'#1a0707'},Math.round(X+CS*.15-us*8),Math.round(Y-u*1.5-us*3.5),us)}}
+    if(m.hp<m.max||m.agg){const bw=Math.round(CS*.7),bx=Math.round(X+CS*.15),by=Math.round(Y-u*2),k=Math.max(0,m.hp/m.max);
+      ctx.fillStyle='#120a0c';ctx.fillRect(bx-1,by-1,bw+2,u+2);ctx.fillStyle='#4a1a1a';ctx.fillRect(bx,by,bw,u);ctx.fillStyle='#d8463a';ctx.fillRect(bx,by,Math.round(bw*k),u);
       // топор с «Казнью»: метка трети на полоске; над тем, кого можно добить, — череп
       if(execOpen()){ctx.fillStyle='#fff4e0';ctx.fillRect(bx+Math.round(bw/3),by-1,Math.max(1,u>>1),u+2)}}
     if(m===execMark(now)){const pl=(now/160|0)%2;{const us=Math.max(2,Math.round(u*1.4));pxStamp(ctx,SKULL,{k:'#2a0606',w:pl?'#ff5a4f':'#fff0e0'},Math.round(X+CS*.15-us*6),Math.round(Y-us*4),us)}}}
