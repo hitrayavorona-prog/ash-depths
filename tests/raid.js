@@ -490,7 +490,7 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
   // 30q. Очередь на атаку: на 1–5 бьют разом не больше двух врагов, остальные ждут в шаге без замаха; пал один — вступает следующий
   {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const A=__ash,S=A.S();S.home.mfTip=1;startRaid();S.dun='crypt';enterFloor(1);['load','dlg'].forEach(i=>document.getElementById(i).hidden=true);const [W,H]=A.WH();
       for(let i=0;i<W*H;i++){S.t[i]=(i%W===0||i%W===W-1||i<W||i>=W*(H-1))?1:0;S.seen[i]=2;S.obj[i]=null}S.chasers=[];S.ret=[];S.ex=S.ey=-9;S.ox=S.oy=-9;S.px=8;S.py=8;S.hx=8.5;S.hy=8.5;window.__noAuto=1;
-      const h=S.hero;const hit=new Set();let poll=true;(async()=>{while(poll){h.hp=A.maxHp();for(const o of S.obj)if(o&&o.k==='mon'&&o.m.at>0)hit.add(o.m._k);await new Promise(f=>setTimeout(f,40))}})();
+      const h=S.hero;const hit=new Set();let poll=true;(async()=>{while(poll){h.hp=A.maxHp();for(const o of S.obj||[])if(o&&o.k==='mon'&&o.m.at>0)hit.add(o.m._k);await new Promise(f=>setTimeout(f,40))}})();
       const MON=A.MON(),mk=(x,y,k)=>{const m=mkMon(MON.find(q=>q.id==='skel'),1);m._k=k;m.agg=1;m.spotted=1;m.coward=false;const n=y*W+x;S.obj[n]={k:'mon',m};S.chasers.push({n,t:0,w:0});return m};
       const ms=[mk(7,8,1),mk(9,8,2),mk(8,7,3),mk(8,11,4)];const zz=t=>new Promise(f=>setTimeout(f,t));
       await zz(3000);const tok1=ms.filter(m=>m.tok).length,hit1=hit.size,wait=ms.filter(m=>!m.tok).map(m=>{const n=S.obj.findIndex(o=>o&&o.m===m),[x,y]=monPos(n);return Math.hypot(x-S.hx,y-S.hy)});
