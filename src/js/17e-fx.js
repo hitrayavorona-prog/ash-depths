@@ -33,6 +33,7 @@ function mStates(m,now){now=now||performance.now();const L=[],bd=m.blindT>now;if
 // значок состояния картинкой (для Арсенала и карточки врага)
 const stIcC={};function stIcon(k){if(stIcC[k])return stIcC[k];const V=STV[k],c=document.createElement('canvas');c.width=c.height=9;const g=c.getContext('2d');g.fillStyle='#2a1e22';g.fillRect(0,0,9,9);if(V.ic)pxStamp(g,V.ic,V.p,1,1,1);return stIcC[k]=c.toDataURL()}
 // беззащитен из-за состояния (без «не заметил героя» — иначе рамка висела бы на каждом спящем враге)
+function linkReady(m,now){const on=id=>techList().some(t=>t.id===id);return mHelpSt(m,now)&&on('gut')&&techCd('gut')<=0||m.pinT>now&&on('pin')&&tv('pin')===1}
 function mHelpSt(m,now){return m.helpT>now||m.stunT>now||m.slowT>now||m.pinT>now||(!m.boss&&(heroHidden()||now<tkAmbT))}
 function fxStates(m,X,Y,now){const L=mStates(m,now).slice(0,3);if(!L.length)return;const u=PXU(),us=Math.max(1,Math.round(u/2)),w=7*us,gap=us*2,x0=Math.round(X+CS*.15),y0=Math.round(Y-u+us*2);
   // крошечные значки (с цифру урона) без плашки, в строку под полоской здоровья; главное — эффект на самом враге, значок вторичен
@@ -192,8 +193,8 @@ function fxDrawKit(ox,oy,now,HX,HY){const u=PXU();
 // силуэт спрайта одним цветом (контур)
 const tintWM=new WeakMap();function tintSil(sp,col){let M=tintWM.get(sp);if(!M){M={};tintWM.set(sp,M)}if(!M[col]){const c=document.createElement('canvas');c.width=sp.width;c.height=sp.height;const g=c.getContext('2d');g.drawImage(sp,0,0);g.globalCompositeOperation='source-in';g.fillStyle=col;g.fillRect(0,0,c.width,c.height);M[col]=c}return M[col]}
 function fxMarks(m,X,Y,now){const u=PXU(),us=u;
-  // беззащитен: мигающий красный контур (владелец 2026-12-18); только когда надето «Потрошение» — других приёмов «по беззащитному» нет, иначе контур — шум
-  if(mHelpSt(m,now)&&techList().some(t=>t.id==='gut')){const sp=sprite(skOf(m),monV(m)),sl=tintSil(sp,'#ff3a2a'),o2=Math.max(1,Math.round(CS/32));ctx.save();ctx.globalAlpha=(now/220|0)%2?1:.3;for(const[dx,dy]of D4)ctx.drawImage(sl,X+dx*o2,Y+dy*o2,CS,CS);ctx.globalAlpha=1;ctx.drawImage(sp,X,Y,CS,CS);ctx.restore()}
+  // контур = «связка готова, бей сейчас» (владелец 2026-12-18): мигает красным, если надетое «Потрошение» готово, а враг беззащитен, или на луке «Мишень», а враг пригвождён
+  if(linkReady(m,now)){const sp=sprite(skOf(m),monV(m)),sl=tintSil(sp,'#ff3a2a'),o2=Math.max(1,Math.round(CS/32));ctx.save();ctx.globalAlpha=(now/220|0)%2?1:.3;for(const[dx,dy]of D4)ctx.drawImage(sl,X+dx*o2,Y+dy*o2,CS,CS);ctx.globalAlpha=1;ctx.drawImage(sp,X,Y,CS,CS);ctx.restore()}
   if(m.slowT>now){if(!RM){ctx.save();ctx.globalAlpha=.38;ctx.filter='sepia(1) saturate(5) hue-rotate(170deg) brightness(1.15)';ctx.drawImage(sprite(skOf(m),monV(m)),X,Y,CS,CS);ctx.restore()}
     for(let i=0;i<3;i++){const ph=(now/600+i*.37)%1,tw=ph<.5;if(!tw)continue;const sx=X+CS*(.18+.3*i)+Math.sin(i*7)*CS*.06,sy=Y+CS*(.25+.22*((i*5)%3));ctx.save();ctx.globalAlpha=1-ph*2;pxStamp(ctx,ICE5,{c:'#7ec8ff',w:'#eef8ff'},fxQ(sx,us),fxQ(sy,us),us);ctx.restore()}
     for(let i=0;i<4;i++){const ix=X+CS*(.2+.2*i);pxDotQ(ctx,ix,Y+CS*.86,'#bfe6ff',u);pxDotQ(ctx,ix,Y+CS*.86-u,i%2?'#eef8ff':'#7ec8ff',u)}}
