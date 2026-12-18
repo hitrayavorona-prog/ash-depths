@@ -81,11 +81,17 @@ const BOT=([RAIDS,POL,WPN])=>{const GATES=!/nog/.test(POL);const TL=process_env_
      const x=i%W,y=(i/W)|0;if(Math.hypot(x-s.px,y-s.py)>senseR(q.m)||!los(s.px,s.py,x,y))continue;if(q.m.coward===undefined)q.m.coward=Math.random()<info(q.m).coward;if(q.m.coward)continue;
      const pd=d[i];if(pd<0||pd>14)continue;const arr=T+PACE().sus/1000+Math.max(0,pd-1)/(HSPD*Math.max(.3,spd(q.m))*.85);ex.push({n:i,m:q.m,arr,next:arr+Math.max(PACE().first,wuMs(q.m)+60)/1000})}}}
    // очередь на атаку, как в игре (ATK_MAX): бьют не больше ATK_MAX врагов разом (главный враг боя — один из них), остальные ждут в шаге и не бьют; место освободилось — подходит следующий
-   const exRun=()=>{const cap=typeof ATK_MAX==='function'?ATK_MAX(s.floor)-1:1e9;let act=ex.filter(x=>x.m.hp>0&&x.arr<=T&&x.tok).length;const crw=()=>{const c=act+1;if(c>=3&&!(crowd&1)){crowd|=1;st.cr3=(st.cr3||0)+1}if(c>=4&&!(crowd&2)){crowd|=2;st.cr4=(st.cr4||0)+1}};crw();for(const x of ex){if(x.m.hp<=0||x.arr>T)continue;if(!x.tok){if(act>=cap)continue;x.tok=1;act++;crw();x.next=Math.max(x.next,T+Math.max(PACE().first,wuMs(x.m)+60)/1000)}x.hit=1;while(x.next<=T){x.next+=x.slowE>x.next?slowStretch(monCd(x.m)*1000,(x.slowE-x.next)*1000)/1000:monCd(x.m);if(wallE>T)continue;const z=dmgHero(x.m,guardE>T);if(!z.dodge){h.hp-=z.d;taken++;hmin=Math.min(hmin,h.hp)}if(h.hp<=0){exDead=true;return}}}};
+   const exRun=()=>{const cap=typeof ATK_MAX==='function'?ATK_MAX(s.floor)-1:1e9;let act=ex.filter(x=>x.m.hp>0&&x.arr<=T&&x.tok).length;const crw=()=>{const c=act+1;if(c>=3&&!(crowd&1)){crowd|=1;st.cr3=(st.cr3||0)+1}if(c>=4&&!(crowd&2)){crowd|=2;st.cr4=(st.cr4||0)+1}};crw();for(const x of ex){if(x.m.hp<=0||x.arr>T)continue;if(!x.tok){if(act>=cap)continue;x.tok=1;act++;crw();x.next=Math.max(x.next,T+Math.max(PACE().first,wuMs(x.m)+60)/1000)}x.hit=1;while(x.next<=T){x.next+=x.slowE>x.next?slowStretch(monCd(x.m)*1000,(x.slowE-x.next)*1000)/1000:monCd(x.m);if(wallE>T)continue;const z=dmgHero(x.m,guardE>T);if(!z.dodge){h.hp-=z.d;taken++;hmin=Math.min(hmin,h.hp);gHit(x.m,z);if(x.m.hp<=0){mfWin(x.n);break}}if(h.hp<=0){exDead=true;return}}}};
+   // принятый за «Оборону» удар: «Шипы» — 20% обратно, «Терпение» — +15% к следующему удару (до +60%)
+   const gHit=(q,z)=>{if(!(guardE>T))return;const v=TVg('guard');if(v===0)q.hp-=Math.max(1,Math.round(z.d/.3*.2));if(v===1){gdN++;nxSet(1+.15*Math.min(4,gdN),5000)}};
    // морозное кольцо «Стужи»: подошедшие враги замедлены, как в игре (slowMon растягивает и уже начатый замах)
-   const ring=()=>{if(!/вплотную/.test(TECH.find(t=>t.id==='frost').d))return; // правило есть в игре — по описанию приёма
-    for(const x of ex){if(x.m.hp<=0||x.arr>T||(typeof ATK_MAX==='function'&&!x.tok))continue;const d=4*(1-(STAND[x.m.id]||0));if(!(x.slowE>T)&&x.next>T)x.next=T+slowStretch((x.next-T)*1000,d*1000)/1000;x.slowE=T+d}};
-   const sideOne=k=>{const x=ex.find(x=>x.m.hp>0&&x.arr<=T&&(typeof ATK_MAX!=='function'||x.tok));if(!x)return;strike(k,'',x.m);if(x.m.hp<=0)mfWin(x.n)}; // превращения «толпа»: задет ещё один враг
+   const ring=(D=4)=>{if(!/вплотную/.test(TECH.find(t=>t.id==='frost').d))return; // правило есть в игре — по описанию приёма
+    for(const x of ex){if(x.m.hp<=0||x.arr>T||(typeof ATK_MAX==='function'&&!x.tok))continue;const d=D*(1-(STAND[x.m.id]||0));if(!(x.slowE>T)&&x.next>T)x.next=T+slowStretch((x.next-T)*1000,d*1000)/1000;x.slowE=T+d}};
+   const sideOne=(k,pc)=>{const x=ex.find(x=>x.m.hp>0&&x.arr<=T&&(typeof ATK_MAX!=='function'||x.tok));if(!x)return null;if(pc)x.m.crush=1;strike(k,'',x.m);delete x.m.crush;if(x.m.hp<=0)mfWin(x.n);return x};
+   const TVg=id=>typeof tv==='function'?tv(id):-1,pnow=()=>performance.now(),gr=()=>typeof notGrey==='function'&&notGrey(m),hl=p=>{if(typeof heal==='function')heal(p)};
+   // отброс/оглушение подошедших (5в): каждый в очереди теряет dt секунд
+   const exHold=dt=>{for(const x of ex)if(x.m.hp>0&&x.arr<=T&&(typeof ATK_MAX!=='function'||x.tok))x.next=Math.max(x.next,T+dt)};
+   let helpE=0,exR=0,s2E=0,gdN=0; // превращения «толпа»: задет ещё один враг
    const side=k=>{for(const x of ex){if(x.m.hp<=0||x.arr>T||(typeof ATK_MAX==='function'&&!x.tok))continue;const hpB=Math.max(0,x.m.hp);const r=strike(k,'',x.m);if(wk==='staff')st.dC=(st.dC||0)+hpB-Math.max(0,x.m.hp);if(x.m.hp<=0)mfWin(x.n)}};
    const rdy=id=>{const t=TECH.find(x=>x.id===id);return !!t&&(typeof techSlots==='function'?techSlots().includes(t):techOpen(t))&&!((cdT[id]||-1)>T)};
    const use=id=>{const t=TECH.find(x=>x.id===id);cdT[id]=T+t.cd*(1-SP('cd'))};
@@ -110,35 +116,48 @@ const BOT=([RAIDS,POL,WPN])=>{const GATES=!/nog/.test(POL);const TL=process_env_
      if(wk==='staff')h.chg=Math.min(maxChg(),h.chg+dt*CHG_REG);T=T1;if(ex.length)exRun()};
    const canShot=()=>wk==='bow'?S.arrows>(boss?0:+(process_env_SAVEA||0)):wk==='staff'?h.chg>=1:false;
    // ход героя: что нажать сейчас
+   const frostT=near=>{const v=TVg('frost'),D=v===2?6.4:4;use('frost');const r=hit(v===1?2:1,{shot:1,tk:1});if(r.miss)refund('frost');ring(D);if(!r.miss){slowE=T+D*sk();if(near)tm=slowStretch(tm*1000,D*1000*sk())/1000}
+       if(v===0){const x=sideOne(.6,1);if(x&&x.m.hp>0){const d=D*(1-(STAND[x.m.id]||0));if(!(x.slowE>T)&&x.next>T)x.next=T+slowStretch((x.next-T)*1000,d*1000)/1000;x.slowE=T+d}}return r};
+   const surgeT=()=>{const v=TVg('surge'),c=Math.floor(h.chg),per=v===1?1:.8;use('surge');let o2=0;if(v===0)for(const x of ex){if(o2>=c-1)break;if(x.m.hp>0&&x.arr<=T){x.m.crush=1;strike(per,'',x.m);delete x.m.crush;if(x.m.hp<=0)mfWin(x.n);o2++}}
+       const r=hit(per*(c-o2),{shot:1,tk:1});h.chg-=c-1-(v===2?1:0);if(v===2)tkSgT=pnow()+1000;if(r.miss)refund('surge');return r};
+   const fireT=()=>{const v=TVg('fireball');use('fireball');const r=hit(v===1?1.8:1,{shot:1,tk:1});if(r.miss)refund('fireball');h.chg-=1;side(v===1?.5:1);if(v===2)exHold(.4+1/v0);return r};
    const heroTurn=()=>{const tk=(id,k,op)=>{use(id);const r=hit(k,Object.assign({tk:1},op));if(r.miss)refund(id);return r};
      if(dist>1){ // враг подходит: стрельба
        const TVf=id=>typeof tv==='function'?tv(id):-1;
        if(wk==='bow'){if(rdy('pin')&&pinE<=T){const v=TVf('pin');m.pinX=v===1?1:0;const r=tk('pin',1,{shot:1});if(!r.miss&&!boss)pinE=T+(v===2?4.5:3);if(!r.miss&&v===0){const x=ex.find(x=>x.m.hp>0&&x.arr>T);if(x)x.arr+=3}}
          else if(rdy('pierce')){const v=TVf('pierce'),r=tk('pierce',v===1?2:1.2,{shot:1});if(v===0)sideOne(1);if(v===2&&!r.miss)slowE=Math.max(slowE,T+2*sk())}else{const r=hit(1,{shot:1});if(!r.miss&&!boss&&T>=tripE){trip+=.5;tripE=T+(typeof BOW_TRIP_CD!=='undefined'?BOW_TRIP_CD:0)}}}
-       else{if(rdy('frost')&&slowE<=T&&h.chg>=1){const r=tk('frost',1,{shot:1});ring();if(!r.miss)slowE=T+4*sk()}
-         else if(rdy('surge')&&h.chg>=Math.max(4,maxChg()-1)){const c=Math.floor(h.chg);use('surge');const r=hit(.8*c,{shot:1,tk:1});h.chg-=c-1;if(r.miss)refund('surge')}
-         else if(rdy('fireball')&&h.chg>=2){const r=tk('fireball',1,{shot:1});h.chg-=1;side(1)}else hit(1,{shot:1})}
+       else{if(rdy('frost')&&slowE<=T&&h.chg>=1)frostT();
+         else if(rdy('surge')&&h.chg>=Math.max(4,maxChg()-1))surgeT();
+         else if(rdy('fireball')&&h.chg>=2)fireT();else hit(1,{shot:1})}
        return}
-     if(wk==='sword'){if(hasShield()&&rdy('bash')&&tm>.3){use('bash');tm=boss?monCd(m):.4+1/v0+firstAt();return 'free'}
+     if(wk==='sword'){if(hasShield()&&rdy('bash')&&tm>.3){const v=TVg('bash');use('bash');tm=boss?monCd(m):.4+(v===2?3:1)/v0+firstAt();if(v===0)exHold(.4+1/v0);if(v===1&&!boss&&Math.random()<.35)tm+=sk();return 'free'}
        const TVf=id=>typeof tv==='function'?tv(id):-1;
        if(rdy('lunge')){const v=TVf('lunge'),r=tk('lunge',v===1?2.6:1.8);if(v===0)sideOne(.8);if(v===2&&typeof tkDodgeT!=='undefined')tkDodgeT=performance.now()+1500;if(!r.miss&&v!==1)knock();return}
        if(rdy('whirl')){const v=TVf('whirl'),r=tk('whirl',v===1?2.4:1.2);if(v!==1)side(1.2);if(v===2&&typeof tkDrT!=='undefined')tkDrT=performance.now()+2000;if(!r.miss)knock();return}return hit(1)}
-     if(wk==='axe'){if(rdy('exec')&&m.hp<m.max/3)return tk('exec',3);if(rdy('sunder')&&sundE<=T){const r=tk('sunder',1);if(!r.miss)sundE=T+6;return}
-       if(rdy('rend')){const r=tk('rend',1);if(!r.miss&&m.hp>0)bl={left:3,d:Math.max(2,Math.round(power()*.35)),next:T+1};return}return hit(1)}
-     if(wk==='mace'){if(rdy('stun')&&stunE<=T){const r=tk('stun',1);if(!r.miss)stun(1.5);return}if(rdy('crush'))return tk('crush',2,{pierce:1});
-       if(rdy('quake')){const r=tk('quake',.6);side(.6);if(m.hp>0)stun(1);return}return hit(1)}
-     if(wk==='dagger'){if(rdy('hide')&&!boss&&!amb){use('hide');amb=true;tm=Math.max(tm,3);return 'free'}
-       if(rdy('shstep')&&!amb){use('shstep');amb=true;if(!boss)tm=Math.max(tm,wuMs(m)/1000+.5);return 'free'}
-       if(rdy('gut')){const hl=amb||stunE>T||slowE>T||pinE>T,k=hl?1:.7;use('gut');const r=hit(k,{amb,tk:1});amb=false;if(r.miss)refund('gut');for(let i=0;i<3&&m.hp>0;i++)hit(k,{side:1,tk:1});return}
+     if(wk==='axe'){const ve=TVg('exec');if(rdy('exec')&&m.hp<m.max*(ve===1?.4:1/3)){const r=tk('exec',ve===1?3.5:3);if(!r.miss&&m.hp<=0&&gr()){if(ve===2)hl(.15);if(ve===0&&T>=exR){exR=T+5;cdT.exec=T}}return r}
+       if(rdy('sunder')&&sundE<=T){const v=TVg('sunder'),r=tk('sunder',1);if(!r.miss){sundE=T+(v===1?9:6);m.sundK=v===1?.25:.5;if(v===2&&m.def>0){tkArmT=pnow()+6000;tkArmV=Math.round(m.def*4*.5)}
+           if(v===0)for(const x of ex)if(x.m.hp>0&&x.arr<=T){x.m.sund=pnow()+6000;x.m.sundK=.5}}return}
+       if(rdy('rend')){const v=TVg('rend'),bd=Math.max(2,Math.round(power()*.35*(v===1?2:1))),r=tk('rend',1);if(!r.miss&&m.hp>0)bl={left:3,d:bd,next:T+1};
+         if(v===0){const x=sideOne(1);if(x&&x.m.hp>0){x.m.hp-=3*bd;if(x.m.hp<=0)mfWin(x.n)}}return}return hit(1)}
+     if(wk==='mace'){if(rdy('stun')&&stunE<=T){const v=TVg('stun'),r=tk('stun',1);if(!r.miss){const e0=stunE;stun(1.5);const got=stunE>e0;
+           if(got&&v===1){const add=boss?.5:1;stunE+=add;drE+=add;if(dist<=1)tm+=add}
+           if(got&&v===2&&gr())hl(.02*Math.max(0,stunE-T));
+           if(v===0)for(const x of ex)if(x.m.hp>0&&x.arr<=T)x.next=Math.max(x.next,T+stunMs(x.m,.75)/1000)}return}
+       if(rdy('crush')){const v=TVg('crush'),r=tk('crush',v===1?2.6:2,{pierce:1});if(!r.miss){if(v===0)sideOne(.6,1);if(v===2)knock()}return r}
+       if(rdy('quake')){const v=TVg('quake'),r=tk('quake',v===1?2:.6);if(v!==1)side(.6);if(m.hp>0)stun(1);
+         if(v===2){slowE=Math.max(slowE,T+3*sk());for(const x of ex)if(x.m.hp>0&&x.arr<=T){const d=3*(1-(STAND[x.m.id]||0));if(!(x.slowE>T)&&x.next>T)x.next=T+slowStretch((x.next-T)*1000,d*1000)/1000;x.slowE=T+d}}return}return hit(1)}
+     if(wk==='dagger'){if(rdy('hide')&&!boss&&!amb){const v=TVg('hide');use('hide');amb=true;tm=Math.max(tm,3);if(v===1)nxSet(2,3000);if(v===2)hl(.1);if(v===0)exHold(1.5*.85);return 'free'}
+       if(rdy('shstep')&&!amb){const v=TVg('shstep');use('shstep');if(v===2){if(T<s2E)s2E=0;else{s2E=T+4;cdT.shstep=T+.3}}amb=!boss;if(v===1)helpE=T+2;if(v===0)sideOne(.6*DAG_K);if(!boss)tm=Math.max(tm,wuMs(m)/1000+.5);return 'free'}
+       if(rdy('gut')){const v=TVg('gut'),hp=amb||stunE>T||slowE>T||pinE>T||helpE>T,k=hp?1:.7,N=v===1&&hp?6:4;use('gut');const r=hit(k,{amb,tk:1});amb=false;if(r.miss)refund('gut');else if(v===2&&gr())hl(.02);
+         for(let i=1;i<N&&m.hp>0;i++){if(v===0&&i>=N-2&&sideOne(k*DAG_K))continue;const q=hit(k,{side:1,tk:1});if(!q.miss&&v===2&&gr())hl(.02)}return}
        const r=hit(1,{amb});amb=false;return r}
      if(wk==='bow'){if(rdy('leap')&&S.arrows>0){const r=tk('leap',1,{shot:1});if(!r.miss&&!boss){stunE=Math.max(stunE,T+sk());}dist=3;tm=99;
        const ringL=/вплотную/.test(TECH.find(t=>t.id==='leap').d); // правило игры: подошедшие сбиты с ног (не Страж)
        for(const x of ex)if(x.arr<=T&&x.m.hp>0)x.next=Math.max(x.next,T+(ringL&&!x.m.boss?1-(STAND[x.m.id]||0):0)+2/(HSPD*Math.max(.3,spd(x.m))*.85)+Math.max(PACE().first,wuMs(x.m)+60)/1000); // отскочил на 2 клетки — подошедшим снова идти
        return}return hit(1)}
-     if(wk==='staff'){const crowd=ex.some(x=>x.m.hp>0&&x.arr<=T&&!(x.slowE>T));if(rdy('frost')&&(slowE<=T||crowd)&&h.chg>=1){ // окружили — «Стужа» ради кольца, даже если цель уже замедлена
-       const r=tk('frost',1,{shot:1});ring();if(!r.miss){slowE=T+4*sk();tm=slowStretch(tm*1000,4000*sk())/1000}return}
-       if(rdy('surge')&&h.chg>=Math.max(4,maxChg()-1)){const c=Math.floor(h.chg);use('surge');const r=hit(.8*c,{shot:1,tk:1});h.chg-=c-1;if(r.miss)refund('surge');return}
-       if(rdy('fireball')&&h.chg>=2){tk('fireball',1,{shot:1});h.chg-=1;side(1);return}
+     if(wk==='staff'){const crowd=ex.some(x=>x.m.hp>0&&x.arr<=T&&!(x.slowE>T));if(rdy('frost')&&(slowE<=T||crowd)&&h.chg>=1){frostT(1);return} // окружили — «Стужа» ради кольца, даже если цель уже замедлена
+       if(rdy('surge')&&h.chg>=Math.max(4,maxChg()-1)){surgeT();return}
+       if(rdy('fireball')&&h.chg>=2){fireT();return}
        if(STKB&&!boss&&!heavy&&T>=(h._kbT||0)){const r=hit(1);if(!r.miss&&m.hp>0){h._kbT=T+STKB;st.kb=(st.kb||0)+1;dist=2;tm=99}return r}return hit(1)}
      return hit(1)};
    let trip=0,th=0,taken=0,kites=0,kiteBan=0;
@@ -146,7 +165,7 @@ const BOT=([RAIDS,POL,WPN])=>{const GATES=!/nog/.test(POL);const TL=process_env_
    // удар врага по герою. 'dead' — герой погиб
    const swing=()=>{tm=slowE>T?slowStretch(monCd(m)*1000,(slowE-T)*1000)/1000:monCd(m);if(m.hp<=0)return;
      if(wallE>T)return;if(wk==='sword'&&rdy('parry')){use('parry');hit(2,{tk:1});return}
-     const z=dmgHero(m,guardE>T);if(!z.dodge){h.hp-=z.d;dSw+=z.d;taken++;hmin=Math.min(hmin,h.hp)}
+     if(bl)m.bl=bl;const z=dmgHero(m,guardE>T);delete m.bl;if(!z.dodge){h.hp-=z.d;dSw+=z.d;taken++;hmin=Math.min(hmin,h.hp);gHit(m,z)}
      if(h.hp<=0){bossC(1,'удар');FL.push([s.floor,T-t0,1,1,m.id,HC,m.max,taken,spd(m),0,ex.filter(x=>x.hit).length,st.i]);if(boss)(st.bossLog=st.bossLog||[]).push([s.floor,arw0,S.arrows,1]);A.fight(n);h.hp=0;die();A.F().done();return 'dead'}};
    if(pre){if(wk==='bow'||wk==='staff'){dist=Math.min(dist,1+Math.max(0,pre.wait)*v0);tm=dist<=1?Math.max(.05,pre.tm):99}else{if(pre.wait>0)adv(pre.wait);dist=1;tm=Math.max(.05,pre.next-T)}}
    const exDie=()=>{bossC(1,'толпа');FL.push([s.floor,T-t0,1,1,m.id,HC,m.max,taken,spd(m),0,ex.filter(x=>x.hit).length,st.i]);A.fight(n);h.hp=0;die();A.F().done();return false};
@@ -163,7 +182,7 @@ const BOT=([RAIDS,POL,WPN])=>{const GATES=!/nog/.test(POL);const TL=process_env_
        for(const x of ex){if(x.m.hp<=0||x.arr>T||(typeof ATK_MAX==='function'&&!x.tok))continue;const d=4*(1-(STAND[x.m.id]||0));if(!(x.slowE>T)&&x.next>T)x.next=T+slowStretch((x.next-T)*1000,d*1000)/1000;x.slowE=T+d}
        if(!boss&&slowE<=T){tm=slowStretch(tm*1000,4000*sk())/1000;slowE=T+4*sk()}}
      // щит: оборона и стена — без затрат хода
-     if(dist<=1&&hasShield()){if(rdy('guard')&&h.hp<mh()*.75){use('guard');guardE=T+3}if(rdy('wall')&&tm<.6&&h.hp<mh()*.5){use('wall');wallE=T+2}}
+     if(dist<=1&&hasShield()){if(rdy('guard')&&h.hp<mh()*.75){use('guard');guardE=T+(TVg('guard')===2?4.5:3);gdN=0}if(rdy('wall')&&tm<.6&&h.hp<mh()*.5){const v=TVg('wall');use('wall');wallE=T+(v===2?3:2);if(v===1)nxSet(2,(wallE-T)*1000+5000)}}
      if(dist>1){ // подход: враг идёт, пока не пригвождён/не сбит
        if(!canShot()){dist=1;tm=firstAt();continue}
        if(th>0){adv(th);th=0}
@@ -238,7 +257,8 @@ const BOT=([RAIDS,POL,WPN])=>{const GATES=!/nog/.test(POL);const TL=process_env_
        if(!h.weapon||!own(h.weapon)||better(it,h.weapon)){o.stash.splice(i,1);i=-1;wear(it,put)}}
      for(let i=o.stash.length-1;i>=0;i--){const it=o.stash[i],k=slotOf(it.type);if(it.type==='w')continue;if(it.type==='s'&&(isTH(h.weapon)||WPN==='dagger'))continue;if(better(it,h[k])){o.stash.splice(i,1);wear(it,put)}}}
    // запасное оружие своего вида не продаётся (лучшие 1–2 шт.)
-   if(process_env_TVV!==undefined&&process_env_TVV!==''){const V=+process_env_TVV;H_().tv={lunge:V,parry:V,whirl:V,leap:V,pierce:V,pin:V}} /* TVV=0|1|2 — превращения меча и лука: толпа / сильный враг / выживание */
+   if(process_env_TVV!==undefined&&process_env_TVV!==''){const V=+process_env_TVV;H_().tv={};for(const id in TV)if(TV[id].v[V])H_().tv[id]=V}
+   if(process_env_TVS){H_().tv=H_().tv||{};for(const x of String(process_env_TVS).split(',')){const[id,v]=x.split(':');H_().tv[id]=+v}} /* TVS='exec:1,stun:0' — отдельные превращения (замер по одному) */ /* TVV=0|1|2 — превращения меча и лука: толпа / сильный враг / выживание */
    const spare=[];if(WPN){const WV=['sword','axe','mace','bow','staff','dagger'].indexOf(WPN);const L=o.stash.filter(it=>it.type==='w'&&it.v===WV&&!(WPN==='sword'&&it.th)).sort((x,y)=>(y.atk||0)-(x.atk||0)).slice(0,WPN==='dagger'?2:1);
      for(const it of L){o.stash.splice(o.stash.indexOf(it),1);spare.push(it)}}
    const nextB=()=>{let best=null;for(const[k]of BLD){const c=bldCost(k,bl(k));if(c&&(!best||c.g<best.c.g))best={k,c}}return best};
@@ -293,7 +313,7 @@ const BOT=([RAIDS,POL,WPN])=>{const GATES=!/nog/.test(POL);const TL=process_env_
    else{st.bagG=0;st.items=0;st.potLeft=0}
    st.T=T;st.gold=O().gold;st.bld=Object.values(O().bld||{}).reduce((a,x)=>a+x,0);raids.push(st);A.FX().length=0}
  return {FL,raids,blog:O().blog||[],perks:HR().perks,stats:['str','agi','vit'].map(k=>HR()[k]),gear:SLOTS.map(([k])=>HR()[k]?HR()[k].t+':'+(HR()[k].r||0):'-')}};
-const res=await p.evaluate(([src,a,E])=>{window.process_env_KITE=E.KITE;window.process_env_TVV=E.TVV;window.process_env_NOBUY=E.NOBUY;window.process_env_KBLK=E.KBLK;window.process_env_KRD=E.KRD;window.process_env_KMAX=E.KMAX;window.process_env_KMAXB=E.KMAXB;window.process_env_SAVEA=E.SAVEA;window.process_env_ARW=E.ARW;window.process_env_CROWD=E.CROWD;window.process_env_AMB=E.AMB;window.process_env_CHDG=E.CHDG;window.process_env_STKB=E.STKB;window.process_env_AURA=E.AURA;window.process_env_FORGE=E.FORGE;window.process_env_FARM=E.FARM;window.process_env_DRINK=E.DRINK;window.process_env_CAUT=E.CAUT;window.process_env_RETR=E.RETR;window.process_env_RETRN=E.RETRN;window.process_env_SAVEF=E.SAVEF;window.process_env_FARMAT=E.FARMAT;window.process_env_MBUY=E.MBUY;window.process_env_UPGK=E.UPGK;window.process_env_SEED=E.SEED;window.process_env_TLV=E.TLV;window.process_env_FSTEP=E.FSTEP;window.process_env_RUN=E.RUN;window.process_env_BQ=E.BQ;window.process_env_LASTF=E.LASTF;window.process_env_VET=E.VET;return window.__ev('('+src+')')(a)},[BOT.toString(),[RAIDS,POL,WPN],{KITE:process.env.KITE||'',TVV:process.env.TVV||'',KBLK:process.env.KBLK||'',KRD:process.env.KRD||'',KMAX:process.env.KMAX||'',KMAXB:process.env.KMAXB||'',SAVEA:process.env.SAVEA||'',ARW:process.env.ARW||'',CROWD:process.env.CROWD||'',AMB:process.env.AMB||'',CHDG:process.env.CHDG||'',STKB:process.env.STKB||'',AURA:process.env.AURA||'',FORGE:process.env.FORGE||'',FARM:process.env.FARM||'',DRINK:process.env.DRINK||'',CAUT:process.env.CAUT||'',RETR:process.env.RETR||'',RETRN:process.env.RETRN||'',SAVEF:process.env.SAVEF||'',FARMAT:process.env.FARMAT||'',MBUY:process.env.MBUY||'',UPGK:process.env.UPGK||'',NOBUY:process.env.NOBUY||'',SEED:process.env.SEED||'',TLV:process.env.TLV||'',FSTEP:process.env.FSTEP||'',RUN:String(run),BQ:process.env.BQ||'',LASTF:process.env.LASTF||'',VET:process.env.VET||''}]);
+const res=await p.evaluate(([src,a,E])=>{window.process_env_KITE=E.KITE;window.process_env_TVS=E.TVS;window.process_env_TVV=E.TVV;window.process_env_NOBUY=E.NOBUY;window.process_env_KBLK=E.KBLK;window.process_env_KRD=E.KRD;window.process_env_KMAX=E.KMAX;window.process_env_KMAXB=E.KMAXB;window.process_env_SAVEA=E.SAVEA;window.process_env_ARW=E.ARW;window.process_env_CROWD=E.CROWD;window.process_env_AMB=E.AMB;window.process_env_CHDG=E.CHDG;window.process_env_STKB=E.STKB;window.process_env_AURA=E.AURA;window.process_env_FORGE=E.FORGE;window.process_env_FARM=E.FARM;window.process_env_DRINK=E.DRINK;window.process_env_CAUT=E.CAUT;window.process_env_RETR=E.RETR;window.process_env_RETRN=E.RETRN;window.process_env_SAVEF=E.SAVEF;window.process_env_FARMAT=E.FARMAT;window.process_env_MBUY=E.MBUY;window.process_env_UPGK=E.UPGK;window.process_env_SEED=E.SEED;window.process_env_TLV=E.TLV;window.process_env_FSTEP=E.FSTEP;window.process_env_RUN=E.RUN;window.process_env_BQ=E.BQ;window.process_env_LASTF=E.LASTF;window.process_env_VET=E.VET;return window.__ev('('+src+')')(a)},[BOT.toString(),[RAIDS,POL,WPN],{KITE:process.env.KITE||'',TVV:process.env.TVV||'',KBLK:process.env.KBLK||'',KRD:process.env.KRD||'',KMAX:process.env.KMAX||'',KMAXB:process.env.KMAXB||'',SAVEA:process.env.SAVEA||'',ARW:process.env.ARW||'',CROWD:process.env.CROWD||'',AMB:process.env.AMB||'',CHDG:process.env.CHDG||'',STKB:process.env.STKB||'',AURA:process.env.AURA||'',FORGE:process.env.FORGE||'',FARM:process.env.FARM||'',DRINK:process.env.DRINK||'',CAUT:process.env.CAUT||'',RETR:process.env.RETR||'',RETRN:process.env.RETRN||'',SAVEF:process.env.SAVEF||'',FARMAT:process.env.FARMAT||'',MBUY:process.env.MBUY||'',UPGK:process.env.UPGK||'',NOBUY:process.env.NOBUY||'',SEED:process.env.SEED||'',TLV:process.env.TLV||'',FSTEP:process.env.FSTEP||'',RUN:String(run),BQ:process.env.BQ||'',LASTF:process.env.LASTF||'',VET:process.env.VET||'',TVS:process.env.TVS||''}]);
 if(errs.length)console.log('ERR',errs.slice(0,3));all.push(res);await p.close()}
 require('fs').writeFileSync(process.env.OUT||require('path').join(require('os').tmpdir(),'ash_sim_'+POL+'_'+(process.env.PACE||'now')+(WPN?'_'+WPN:'')+'.json'),JSON.stringify(all)); // OUT — свой файл (для одновременных прогонов)
 // сводка по номеру вылазки (окна по 5)
