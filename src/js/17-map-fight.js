@@ -65,7 +65,7 @@ function mfHit(o,perfect,tk){if(performance.now()<trStun)return false; // огл
 
   const n=mfCell(o),now=performance.now();if(n<0||busy()||now<mfNext)return false;
   const bow=isBow(),stf=isStaff(),rng=bow||stf,shot=rng&&(!mfNear(n)||!!(tk&&tk.shot));if(shot&&!canShoot(n))return false;
-  const amb=!shot&&isDagW()&&!o.m.boss&&((!o.m.agg&&((!o.m.spotted&&!isChasing(n))||(o.m.surp&&now-o.m.surp<SURP_MS)))||now<tkAmbT||now<tkHide);o.m.surp=0;if(!shot&&isDagW()){tkAmbT=0}if(now<tkHide){tkHide=0;FX.push({k:'smoke',x:S.hx,y:S.hy,t0:now,P:fxPuff(8)})}
+  const amb=!shot&&isDagW()&&!o.m.boss&&((!o.m.agg&&((!o.m.spotted&&!isChasing(n))||(o.m.surp&&now-o.m.surp<SURP_MS)))||now<tkAmbT||now<tkHide);o.m.surp=0;if(!shot&&isDagW()){tkAmbT=0}if(now<tkHide){tkHide=0;FX.push({k:'smoke',x:S.hx,y:S.hy,t0:now,P:fxPuff(8)});if(tkHideV>=0)setTimeout(()=>{if(inRaid())hideExit(performance.now())},60)}
   if(shot&&heroMoving())stopMove(); // выстрел на ходу останавливает героя: стрельбы на бегу нет (решение владельца 2026-12-16); ближний удар не останавливает — иначе не уйти от врага вплотную
   mfNext=now+heroCd()*1000;mfAggro(n);mfHero();const[x,y]=monPos(n),dx=x-S.hx,dy=y-S.hy,dl=Math.hypot(dx,dy)||1;S.face=dx<0?-1:1;
   if(!tk)mfCombo=perfect?Math.min(5,mfCombo+1):0; // приём не сбивает и не наращивает серию «точно»
@@ -114,6 +114,9 @@ function mfEnemyHit(n,o){if(techDef(n,o))return;const m=o.m;if(!m.beast)S.lastBy
   FX.push({k:'mlg',o,dx:S.hx-x,dy:S.hy-y,t0:performance.now()});
   if(z.dodge){FX.push({k:'htxt',dx:htxtDx(),t:Lx('уклон'),col:'#c8d8f0',t0:now});return}
   if(techGuard())fxBlock(n,'#ffd23a',0);else if(z.bk)fxBlock(n,'#9cc2f0',0);
+  if(techGuard()){const v=tv('guard');if(v===1){tkGdN++;nxSet(1+.15*Math.min(4,tkGdN),5000);FX.push({k:'htxt',dx:htxtDx(),t:'+'+Math.min(60,15*tkGdN)+'%',col:'#ffe29a',t0:now+150})}
+    // «Шипы»: 20% удара (до Обороны) — обратно
+    if(v===0){const r=Math.max(1,Math.round(z.d/.3*.2));o.m.hp-=r;FX.push({k:'mtxt',o,t:'−'+r,col:'#ffe29a',t0:now+120});if(o.m.hp<=0){const h=H_();h.hp-=z.d;hud();if(h.hp<=0){mfDie(m);return}mfWin(n);return}}} // враг пал от шипов: свой удар он всё же нанёс
   const h=H_();h.hp-=z.d;FX.push({k:'htxt',dx:htxtDx(),t:'−'+z.d+(z.cr?'!':''),col:z.cr?'#ffd36a':'#ff5a4f',t0:now},{k:'edge',t0:now},{k:'hhit',t0:performance.now()},{k:'shk',a:z.cr?.6:.25,t0:performance.now()});
   if(z.bk)FX.push({k:'htxt',dx:htxtDx(),t:Lx('блок'),col:'#9cc2f0',t0:now+120});
   try{navigator.vibrate&&navigator.vibrate(z.cr?70:30)}catch(e){}

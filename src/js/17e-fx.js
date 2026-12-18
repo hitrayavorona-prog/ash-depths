@@ -28,11 +28,11 @@ const STV={stun:{n:Lx('оглушён'),w:Lx('оглушён!'),c:'#ffd23a',ic:S
   blind:{n:Lx('не видит тебя'),w:Lx('не видит!'),c:'#d8b8ff',ic:EYE7,p:{v:'#d8b8ff'}},
   help:{n:Lx('беззащитен'),w:Lx('беззащитен!'),c:'#c79dff'}};
 // что действует на врага сейчас (порядок — важность; на карте не больше 3 значков)
-function mStates(m,now){now=now||performance.now();const L=[];if(m.stunT>now)L.push('stun');if(m.pinT>now)L.push('pin');if(m.sund>now)L.push('sund');if(m.bl)L.push('bl');if(m.slowT>now)L.push('slow');if(!m.boss&&(heroHidden()||now<tkAmbT))L.push('blind');return L}
+function mStates(m,now){now=now||performance.now();const L=[],bd=m.blindT>now;if(m.stunT>now&&!(bd&&m.stunT<=m.blindT+50))L.push('stun');if(m.pinT>now)L.push('pin');if(m.sund>now)L.push('sund');if(m.bl)L.push('bl');if(m.slowT>now)L.push('slow');if(bd||!m.boss&&(heroHidden()||now<tkAmbT))L.push('blind');return L}
 // значок состояния картинкой (для Арсенала и карточки врага)
 const stIcC={};function stIcon(k){if(stIcC[k])return stIcC[k];const V=STV[k],c=document.createElement('canvas');c.width=c.height=9;const g=c.getContext('2d');g.fillStyle='#2a1e22';g.fillRect(0,0,9,9);if(V.ic)pxStamp(g,V.ic,V.p,1,1,1);return stIcC[k]=c.toDataURL()}
 // беззащитен из-за состояния (без «не заметил героя» — иначе рамка висела бы на каждом спящем враге)
-function mHelpSt(m,now){return m.stunT>now||m.slowT>now||m.pinT>now||(!m.boss&&(heroHidden()||now<tkAmbT))}
+function mHelpSt(m,now){return m.helpT>now||m.stunT>now||m.slowT>now||m.pinT>now||(!m.boss&&(heroHidden()||now<tkAmbT))}
 function fxStates(m,X,Y,now){const L=mStates(m,now).slice(0,3);if(!L.length)return;const u=PXU(),w=9*u,gap=u,tw=L.length*w+(L.length-1)*gap,x0=Math.round(X+CS/2-tw/2),y0=Math.round(Y-u*12);
   if(mHelpSt(m,now)){const pl=.6+.4*Math.sin(now/150);ctx.save();ctx.globalAlpha=pl;ctx.fillStyle='#c79dff';ctx.fillRect(x0-u*2,y0-u*2,tw+u*4,w+u*4);ctx.restore()}
   L.forEach((k,i)=>{const x=x0+i*(w+gap),V=STV[k];ctx.fillStyle='#120a0c';ctx.fillRect(x-u,y0-u,w+u*2,w+u*2);ctx.fillStyle='#2a1e22';ctx.fillRect(x,y0,w,w);pxStamp(ctx,V.ic,V.p,x+u,y0+u,u)})}
@@ -62,7 +62,7 @@ function fxSpray(x,y,m,n,dx,dy){const C=bldOf(m).c,P=[];for(let i=0;i<(n||12);i+
 // какой враг сейчас станет целью приёма ближнего боя (без смены цели)
 function tkPeek(){let n=mfCellM(mfTgt);if(!(n>=0&&mfNear(n)))n=mfNearest(false);return n>=0&&mfNear(n)?n:-1}
 let execM=null,execT=0;const execOpen=()=>{const t=TECH.find(x=>x.id==='exec');return !!(t&&inRaid()&&techSlots().includes(t))};
-function execMark(now){if(now-execT>120){execT=now;execM=null;if(execOpen()&&techCd('exec')<=0){const n=tkPeek();if(n>=0&&S.obj[n].m.hp<S.obj[n].m.max/3)execM=S.obj[n].m}}return execM}
+function execMark(now){if(now-execT>120){execT=now;execM=null;if(execOpen()&&techCd('exec')<=0){const n=tkPeek();if(n>=0&&execLow(S.obj[n].m))execM=S.obj[n].m}}return execM}
 const SKULL=['.kkk.','kwwwk','kwkwk','kwwwk','.kwk.'];
 // искры взрыва: летят во все стороны и падают
 function fxEmbers(n){const E=[];for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,sp=.8+Math.random()*1.6;E.push({vx:Math.cos(a)*sp,vy:Math.sin(a)*sp*.7-.6,c:['#fff4c0','#ffd040','#ff8a20','#e04010'][i%4]})}return E}

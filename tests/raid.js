@@ -2049,7 +2049,7 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       c=await run('pin',1,()=>mon(8*W+11));const q1=strike(1,'x',c.m).d;c.m.pinX=0;const q0=strike(1,'x',c.m).d;out.n1=q1/q0;
       Math.random=R0;return out});
     const nr=(x,y)=>Math.abs(x-y)<.12;
-    ok(r.nw==='lunge,parry,whirl'&&r.row&&r.free[0]&&r.free[1]===100&&!r.poor&&r.paid[0]&&r.paid[1]===800&&r.paid[2]===2,'превращения: открыты на вехах владения, строка в лагере, первый выбор бесплатно, смена 200 золота (без денег — нельзя)',JSON.stringify(r));
+    ok(r.nw==='lunge,parry,whirl,guard,bash,wall'&&r.row&&r.free[0]&&r.free[1]===100&&!r.poor&&r.paid[0]&&r.paid[1]===800&&r.paid[2]===2,'превращения: открыты на вехах владения, строка в лагере, первый выбор бесплатно, смена 200 золота (без денег — нельзя)',JSON.stringify(r));
     ok(/Превращение/.test(r.dlg)&&r.pick===1&&r.card,'превращения: окно выбора из карточки приёма — вариант выбран, в карточке его имя',JSON.stringify(r));
     ok(nr(r.lk[0],2.6/1.8)&&r.lk[1]&&r.l0&&r.l2[0]&&r.l2[1],'меч: «Укол» ×2,6 без отброса, «Сквозной выпад» задевает врага за целью, «Выпад с отходом» — шаг назад и уворот',JSON.stringify(r));
     ok(nr(r.w1[0],2)&&r.w1[1]&&r.w0&&nr(r.w2,.6),'меч: «Разящий оборот» ×2,4 без задетых, «Широкий вихрь» — 2 клетки, «Вихрь-заслон» — урон по герою ×0,6',JSON.stringify(r));
@@ -2058,6 +2058,94 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     ok(r.r2&&nr(r.r1,2/1.2)&&r.r0,'лук: «Сковывающая» замедляет, «Бронебойная» ×2 по цели, «Веер» — вторая линия',JSON.stringify(r));
     ok(r.n2>=39&&r.n2<=41&&r.n0&&nr(r.n1,1.3),'лук: «Крепкий гвоздь» 4,5 с, «Двойной гвоздь» — двое, «Мишень» +30% урона',JSON.stringify(r));await done(p,'превращения')}
 
+  // 30tv2. Превращения 5в: топор, булава, посох, кинжал, щит — каждый из 44 вариантов делает своё; предохранители (серые, раз в 5 с, «следующий удар» не складывается)
+  {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const A=__ash,out={};newRun();const S=A.S(),h=S.hero,o=S.home,[W,H]=A.WH();o.mf=1;
+      const zz=t=>new Promise(f=>setTimeout(f,t)),R0=Math.random;
+      startRaid();S.dun='crypt';A.enterFloor(1);['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);Math.random=()=>.5;
+      const room=()=>{for(let i=0;i<W*H;i++){S.t[i]=(i%W===0||i%W===W-1||i<W||i>=W*(H-1))?1:0;S.obj[i]=null;S.seen[i]=2}S.px=8;S.py=8;S.hx=8.5;S.hy=8.5;S.torch=100;S.chasers=[];S.ret=[];S.tcd={};S.ex=S.ey=S.ox=S.oy=-5;
+        tkDodgeT=tkDrT=tkNxT=tkGuard=tkWall=tkHide=tkAmbT=tkSgT=tkArmT=tkExR=tkS2=0;tkNxK=2;tkStH=null;tkHideV=-1;h.hp=A.maxHp();h.chg=10};
+      const mon=(n,x)=>{S.obj[n]={k:'mon',m:Object.assign({id:'skel',name:'x',f:1,vs:1,hp:9999,max:9999,min:900,mx:900,def:0,xp:1,gold:1,dummy:1},x||{})};return S.obj[n]};
+      const cell=m=>S.obj.findIndex(x=>x&&x.m===m),P=(x,y)=>y*W+x,now=()=>performance.now(),dmg=a=>9999-a.m.hp;
+      const arm=(v,mx)=>{h.weapon=v===5?makeDagger(1,1):v===4?makeStaff(1,1):A.makeItem('w',1,1,v);h.shield=null;h.mx={[['sword','axe','mace','bow','staff','dagger'][v]]:A.mxTot(30)};h.chg=10};
+      let T0=0;const run=async(id,v,setup,w)=>{room();h.tv=v<0?{}:{[id]:v};const c=setup();A.mfReset();A.setTgt((Array.isArray(c)?c[0]:c).m);await zz(30);T0=now();out['u_'+id+v]=techUse(id);await zz(w||650);return c};
+      // ТОПОР
+      arm(1);
+      let a=await run('rend',-1,()=>mon(P(9,8)));const b0=a.m.bl.d;a=await run('rend',1,()=>mon(P(9,8)));out.rd1=a.m.bl.d/b0;
+      let c=await run('rend',0,()=>[mon(P(9,8)),mon(P(7,8))]);out.rd0=!!(c[0].m.bl&&c[1].m.bl);
+      a=await run('rend',2,()=>mon(P(9,8)));out.rd2=tkInK(a.m);h.tv={};out.rd2b=tkInK(a.m);
+      c=await run('sunder',0,()=>[mon(P(9,8)),mon(P(10,8))]);out.sd0=c[1].m.sund>now();
+      a=await run('sunder',1,()=>mon(P(9,8),{def:10}));out.sd1=[a.m.sundK,Math.round((a.m.sund-now())/1000)];
+      a=await run('sunder',2,()=>mon(P(9,8),{def:10}));out.sd2=[tkArmV,tkArmT>now()];
+      a=await run('exec',0,()=>mon(P(9,8),{hp:50,max:9999}));out.ex0=[a.m.hp<=0,A.techCd('exec')];
+      a=await run('exec',0,()=>mon(P(9,8),{hp:50,max:9999,min:0,mx:0}));out.ex0g=A.techCd('exec')>5; // серый — без сброса
+      room();h.tv={exec:1};const m38={hp:38,max:100};out.ex1=[execLow(m38)];h.tv={};out.ex1.push(execLow(m38));
+      a=await run('exec',2,()=>{const q=mon(P(9,8),{hp:50,max:9999});h.hp=10;return q});out.ex2=h.hp>10;
+      // БУЛАВА
+      arm(2);
+      a=await run('stun',-1,()=>mon(P(9,8)));const s0=a.m.stunT-now();a=await run('stun',1,()=>mon(P(9,8)));out.st1=Math.round((a.m.stunT-now()-s0)/100)/10;
+      c=await run('stun',0,()=>[mon(P(9,8)),mon(P(10,8))]);out.st0=c[1].m.stunT>now();
+      a=await run('stun',2,()=>{const q=mon(P(9,8));h.hp=10;return q},1300);out.st2=h.hp>10;
+      a=await run('crush',-1,()=>mon(P(9,8)));const c0=dmg(a);a=await run('crush',1,()=>mon(P(9,8)));out.cr1=dmg(a)/c0;
+      c=await run('crush',0,()=>[mon(P(9,8)),mon(P(10,8))]);out.cr0=c[1].m.hp<9999;
+      a=await run('crush',2,()=>mon(P(9,8)));out.cr2=cell(a.m)!==P(9,8);
+      c=await run('quake',-1,()=>[mon(P(9,8)),mon(P(10,8))]);const q0=dmg(c[0]);out.qk=c[1].m.hp===9999;
+      c=await run('quake',0,()=>[mon(P(9,8)),mon(P(10,8))]);out.qk0=c[1].m.hp<9999;
+      c=await run('quake',1,()=>[mon(P(9,8)),mon(P(8,9))]);out.qk1=[dmg(c[0])/q0,c[1].m.hp===9999];
+      a=await run('quake',2,()=>mon(P(9,8)));out.qk2=a.m.slowT>now();
+      // ПОСОХ
+      arm(4);
+      a=await run('frost',-1,()=>mon(P(9,8)));const f0=dmg(a),fs=a.m.slowT-T0;a=await run('frost',1,()=>mon(P(9,8)));out.fr1=dmg(a)/f0;
+      a=await run('frost',2,()=>mon(P(9,8)));out.fr2=Math.round((a.m.slowT-T0)/fs*100)/100;
+      c=await run('frost',0,()=>[mon(P(9,8)),mon(P(11,8))]);out.fr0=[c[1].m.hp<9999,c[1].m.slowT>now()];
+      c=await run('fireball',-1,()=>[mon(P(9,8)),mon(P(10,9))]);const fb0=[dmg(c[0]),dmg(c[1])];
+      c=await run('fireball',0,()=>[mon(P(9,8)),mon(P(11,8))]);out.fb0=c[1].m.hp<9999;
+      c=await run('fireball',1,()=>[mon(P(9,8)),mon(P(10,9))]);out.fb1=[dmg(c[0])/fb0[0],dmg(c[1])/fb0[1]];
+      c=await run('fireball',2,()=>[mon(P(9,8)),mon(P(10,8))]);out.fb2=cell(c[1].m)!==P(10,8);
+      h.chg=3;a=await run('surge',-1,()=>{h.chg=3;return mon(P(9,8))});const g0=dmg(a),gc=h.chg;
+      a=await run('surge',1,()=>{h.chg=3;return mon(P(9,8))});out.sg1=dmg(a)/g0;
+      a=await run('surge',2,()=>{h.chg=3;return mon(P(9,8))});out.sg2=[Math.round(h.chg-gc),tkSgT>now()];
+      c=await run('surge',0,()=>{h.chg=3;return[mon(P(9,8)),mon(P(8,10)),mon(P(6,8))]});out.sg0=c.map(q=>q.m.hp<9999);
+      // КИНЖАЛ
+      arm(5);
+      c=await run('shstep',0,()=>[mon(P(10,8)),mon(P(9,8),{hp:9999})]);out.ss0=c[1].m.hp<9999;
+      a=await run('shstep',1,()=>mon(P(10,8),{boss:1}));out.ss1=helpless(a.m);
+      a=await run('shstep',2,()=>mon(P(10,8)));out.ss2=[A.techCd('shstep')<1];await zz(400);A.mfReset();techUse('shstep');await zz(300);out.ss2.push(A.techCd('shstep')>3);
+      c=await run('hide',0,()=>[mon(P(9,8)),mon(P(8,9))]);mfHit(c[0],false);await zz(200);out.hd0=c[1].m.blindT>now();
+      a=await run('hide',1,()=>mon(P(9,8)));out.hd1=[tkNxK,tkNxT>now()];
+      a=await run('hide',2,()=>{h.hp=10;return mon(P(9,8))});tkHide=now()-1;await zz(120);out.hd2=h.hp>10;
+      a=await run('gut',-1,()=>mon(P(9,8),{stunT:now()+9000,agg:1,spotted:1}));const u0=dmg(a);a=await run('gut',1,()=>mon(P(9,8),{stunT:now()+9000,agg:1,spotted:1}),900);out.gt1=dmg(a)/u0;
+      c=await run('gut',0,()=>[mon(P(9,8),{agg:1,spotted:1}),mon(P(7,9))]);out.gt0=c[1].m.hp<9999;
+      a=await run('gut',2,()=>{h.hp=10;return mon(P(9,8))});out.gt2=h.hp>10;
+      // ЩИТ (с мечом; набор: щит в слотах)
+      arm(0);h.shield=A.makeItem('s',1,1);h.mx.shield=A.mxTot(30);h.tks={sword:['guard','bash','wall','lunge']};
+      const hit=q=>mfEnemyHit(cell(q.m),q);
+      a=await run('guard',0,()=>mon(P(9,8),{dummy:0,min:50,mx:50}));hit(a);out.gd0=a.m.hp<9999;
+      a=await run('guard',1,()=>mon(P(9,8),{dummy:0,min:50,mx:50}));hit(a);hit(a);out.gd1=Math.round(tkNxK*100)/100;
+      a=await run('guard',2,()=>mon(P(9,8)));out.gd2=(tkGuard-T0)/1000;
+      c=await run('bash',0,()=>[mon(P(9,8)),mon(P(7,8))]);out.bs0=[cell(c[0].m)!==P(9,8),cell(c[1].m)!==P(7,8)];
+      a=await run('bash',1,()=>{S.t[P(10,8)]=1;return mon(P(9,8))});out.bs1=a.m.stunT>now();
+      a=await run('bash',2,()=>mon(P(9,8)));out.bs2=cell(a.m)%W;
+      a=await run('wall',1,()=>mon(P(9,8)));out.wl1=[tkNxK,tkNxT-now()>5000];
+      a=await run('wall',2,()=>mon(P(9,8)));out.wl2=(tkWall-T0)/1000;out.wl0=tvSet('wall',0);
+      // правило 4: «следующий удар» не складывается — берётся больший
+      tkNxT=0;nxSet(2,5000);nxSet(1.3,5000);out.nx=tkNxK;
+      Math.random=R0;return out});
+    const nr=(x,y,e)=>Math.abs(x-y)<(e||.12);
+    ok(nr(r.rd1,2,.25)&&r.rd0&&r.rd2===.8&&r.rd2b===1,'топор: «Глубокая рана» вдвое, «Двойная рана» — двое кровоточат, «Изнуряющая» — удары кровоточащего −20%',JSON.stringify(r));
+    ok(r.sd0&&r.sd1[0]===.25&&r.sd1[1]>=8&&r.sd2[0]===20&&r.sd2[1],'топор: «Раскол строя» — сосед цели, «Глубокий раскол» −75% на 9 с, «Трофейная броня» +половина брони герою',JSON.stringify(r));
+    ok(r.ex0[0]&&r.ex0[1]===0&&r.ex0g&&r.ex1[0]&&!r.ex1[1]&&r.ex2,'топор: «Цепная казнь» сбрасывает перезарядку (серый — нет), «Палач» с 40%, «Кровавая казнь» лечит',JSON.stringify(r));
+    ok(nr(r.st1,1,.2)&&r.st0&&r.st2,'булава: «Тяжёлый звон» +1 с, «Звон» — сосед оглушён, «Передышка» лечит',JSON.stringify(r));
+    ok(nr(r.cr1,1.3)&&r.cr0&&r.cr2,'булава: «Пролом» ×2,6/2, «Ударная волна» за целью, «Сбивающий удар» отбрасывает',JSON.stringify(r));
+    ok(r.qk&&r.qk0&&nr(r.qk1[0],2/.6,.3)&&r.qk1[1]&&r.qk2,'булава: «Широкий разлом» 2 клетки, «Удар в упор» ×2 без соседей, «Трещины» замедляют',JSON.stringify(r));
+    ok(nr(r.fr1,2)&&nr(r.fr2,1.6,.15)&&r.fr0[0]&&r.fr0[1],'посох: «Ледяное копьё» ×2, «Вечная стужа» ×1,6 дольше, «Ледяная волна» по линии',JSON.stringify(r));
+    ok(r.fb0&&nr(r.fb1[0],1.8)&&nr(r.fb1[1],.5)&&r.fb2,'посох: «Большой взрыв» 2 клетки, «Сгусток» ×1,8/×0,5, «Взрывная волна» отбрасывает',JSON.stringify(r));
+    ok(nr(r.sg1,1.25)&&r.sg2[0]===1&&r.sg2[1]&&r.sg0.every(Boolean),'посох: «Полный выплеск» ×1/0,8, «Бережливый» +1 заряд и защита, «Россыпь» — по разным врагам',JSON.stringify(r));
+    ok(r.ss0&&r.ss1&&r.ss2[0]&&r.ss2[1],'кинжал: «Сквозь строй» задевает на пути, «Удар в спину» — даже Страж беззащитен, «Двойной шаг» — второй сразу, потом перезарядка',JSON.stringify(r));
+    ok(r.hd0&&r.hd1[0]===2&&r.hd1[1]&&r.hd2,'кинжал: «Ослепляющий дым», «Удар из тени» ×2, «Отдышаться» лечит',JSON.stringify(r));
+    ok(nr(r.gt1,1.5,.2)&&r.gt0&&r.gt2,'кинжал: «Разделка» 6 ударов по беззащитному, «Веер ударов» — по соседу, «Пиявка» лечит',JSON.stringify(r));
+    ok(r.gd0&&nr(r.gd1,1.3,.02)&&nr(r.gd2,4.5,.05),'щит: «Шипы» ранят бьющего, «Терпение» +15% за удар, «Долгая оборона» 4,5 с',JSON.stringify(r));
+    ok(r.bs0[0]&&r.bs0[1]&&r.bs1&&r.bs2===12,'щит: «Таран» толкает всех, «О стену» оглушает, «Мощный толчок» на 3 клетки',JSON.stringify(r));
+    ok(r.wl1[0]===2&&r.wl1[1]&&nr(r.wl2,3,.05)&&r.wl0===false&&r.nx===2,'щит: «Стена и меч» ×2, «Крепость» 3 с, у Стены нет третьего варианта; «следующий удар» не складывается',JSON.stringify(r));await done(p,'превращения 5в')}
   // 30st. Видимость состояний (5в-1): значки над врагом, удар по состоянию — своё слово один раз в 4 с, карточка врага и строки связей в Арсенале
   {const p=await fresh({mf:1});const r=await p.evaluate(()=>{const A=__ash,out={};newRun();const S=A.S(),h=S.hero,o=S.home;o.mf=1;h.lvl=21;h.weapon=makeDagger(1,1);h.shield=null;h.mx={dagger:A.mxTot(30)};
       const now=performance.now(),m={id:'skel',name:'x',f:1,vs:1,hp:999,max:999,min:1,mx:2,def:10,xp:1,gold:1,stunT:now+5000,sund:now+5000,bl:{left:3,d:1,next:now+1000}};
