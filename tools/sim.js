@@ -116,7 +116,7 @@ const BOT=([RAIDS,POL,WPN])=>{const GATES=!/nog/.test(POL);const TL=process_env_
      if(wk==='staff')h.chg=Math.min(maxChg(),h.chg+dt*CHG_REG);T=T1;if(ex.length)exRun()};
    const canShot=()=>wk==='bow'?S.arrows>(boss?0:+(process_env_SAVEA||0)):wk==='staff'?h.chg>=1:false;
    // ход героя: что нажать сейчас
-   const frostT=near=>{const v=TVg('frost'),D=v===2?6.4:4;use('frost');const r=hit(v===1?1.6:1,{shot:1,tk:1});if(r.miss)refund('frost');ring(D);if(!r.miss){slowE=T+D*sk();if(near)tm=slowStretch(tm*1000,D*1000*sk())/1000}
+   const frostT=near=>{const v=TVg('frost'),D=v===2?6.4:4;use('frost');const r=hit(v===1?1.8:1,{shot:1,tk:1});if(r.miss)refund('frost');ring(D);if(!r.miss){slowE=T+D*sk();if(near)tm=slowStretch(tm*1000,D*1000*sk())/1000}
        if(v===0){const x=sideOne(.6,1);if(x&&x.m.hp>0){const d=D*(1-(STAND[x.m.id]||0));if(!(x.slowE>T)&&x.next>T)x.next=T+slowStretch((x.next-T)*1000,d*1000)/1000;x.slowE=T+d}}return r};
    const surgeT=()=>{const v=TVg('surge'),c=Math.floor(h.chg),per=v===1?1:.8;use('surge');let o2=0;if(v===0)for(const x of ex){if(o2>=c-1)break;if(x.m.hp>0&&x.arr<=T){x.m.crush=1;strike(per,'',x.m);delete x.m.crush;if(x.m.hp<=0)mfWin(x.n);o2++}}
        const r=hit(per*(c-o2),{shot:1,tk:1});h.chg-=c-1-(v===2?1:0);if(v===2)tkSgT=pnow()+1000;if(r.miss)refund('surge');return r};
