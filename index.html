@@ -688,6 +688,10 @@ body.rd2 header,body.rd2 .hud,body.rd2 #raidBar{display:none}
 .tklk{margin:4px 0 6px;display:flex;flex-direction:column;gap:3px}.tklk p{margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:4px}.tklk small{color:#a8987c;font-size:12px;margin-right:2px}
 .tkl{display:inline-flex;align-items:center;gap:4px;padding:1px 6px 1px 2px;border:1px solid var(--c);background:color-mix(in srgb,var(--c) 14%,#140f10);color:var(--c);font:700 12.5px 'Alegreya Sans','Noto Sans Thai',sans-serif;white-space:nowrap}
 .tkl img{width:16px;height:16px;image-rendering:pixelated}.est{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:4px;margin:-4px 0 8px}
+/* касания боя (2026-12-18): край кнопки на 6 pt шире видимого; нажатая кнопка чуть утоплена, пока палец на ней */
+#tkB button::before,#qpot::before,#atkB::before{content:'';position:absolute;inset:-6px;border-radius:50%}
+#tkB button *,#qpot *,#atkB *{pointer-events:none} /* палец попадает в саму кнопку, а не в картинку внутри */
+#tkB button.pr,#qpot.pr{transform:scale(.9);filter:brightness(1.25)}
 </style>
 </head>
 <body>
@@ -4523,7 +4527,21 @@ $('#flee').onclick=()=>{const m=F.m;if(Math.random()<fleeNow()){const all=[F.n,.
    второго пальца в «нажатие» (click). Срабатываем на само касание (touchstart); мышь и проверки — по click */
 function tapBtn(el,fn){let tT=-1e9;el.addEventListener('touchstart',e=>{if(el.disabled)return;if(e.cancelable)e.preventDefault();tT=performance.now();fn()},{passive:false});
   el.addEventListener('click',()=>{if(performance.now()-tT<1500)return;fn()})}
-tapBtn($('#pot'),()=>potMenu(false));tapBtn($('#qpot'),()=>{potMenu(false);hud()});tapBtn($('#rMenu'),rMenu);tapBtn($('#rLv'),sheet);$('#rmsg').onclick=journal;tapBtn($('#me'),sheet);
+/* кнопки боя «по отпусканию» (решение владельца 2026-12-18): срабатывают, когда палец отпущен внутри кнопки;
+   увёл палец за край — нажатие отменено. Каждый палец ведётся отдельно (второй палец, пока первый ведёт героя).
+   Край кнопки на 6 pt шире видимого: промах мимо кнопки — всё равно нажатие (карта не теряет полос для движения).
+   pick(target) — кнопка под пальцем или null; look(k) — живая кнопка по ключу (дугу перерисовывают на ходу); hold(k|null) — подсветка */
+const REL_PAD=6;
+function relBtn(root,pick,look,fire,hold){let P=null,mT=-1e9;const key=b=>b.dataset.t||'1',hl=k=>{if(hold)hold(k);else{const el=look(P?P.k:k);if(el)el.classList.toggle('pr',!!k)}};
+  const inR=(el,x,y)=>{if(!el||el.hidden||el.disabled)return false;const r=el.getBoundingClientRect(),cx=(r.left+r.right)/2,cy=(r.top+r.bottom)/2;/* размер без «утопленного» сжатия */return Math.abs(x-cx)<=el.offsetWidth/2+REL_PAD&&Math.abs(y-cy)<=el.offsetHeight/2+REL_PAD};
+  root.addEventListener('touchstart',e=>{const b=pick(e.target);if(!b)return;if(e.cancelable)e.preventDefault();if(P||b.disabled)return;const t=e.changedTouches[0];P={id:t.identifier,k:key(b),out:false};hl(P.k)},{passive:false});
+  // слушаем документ: кнопку могли перерисовать, пока палец на ней, — касание старой кнопки до неё уже не дойдёт
+  document.addEventListener('touchmove',e=>{if(!P)return;for(const t of e.changedTouches)if(t.identifier===P.id){const o=!inR(look(P.k),t.clientX,t.clientY);if(o!==P.out){P.out=o;hl(o?null:P.k)}}},{passive:true});
+  const end=(e,cancel)=>{if(!P)return;for(const t of e.changedTouches)if(t.identifier===P.id){const k=P.k,ok=!cancel&&inR(look(k),t.clientX,t.clientY);hl(null);P=null;mT=performance.now();if(ok)fire(k)}};
+  document.addEventListener('touchend',e=>end(e,false));document.addEventListener('touchcancel',e=>end(e,true));
+  // мышь и проверки: click (браузер сам не даст click, если отпустили вне кнопки)
+  root.addEventListener('click',e=>{if(performance.now()-mT<800)return;const b=pick(e.target);if(b&&!b.disabled)fire(key(b))})}
+tapBtn($('#pot'),()=>potMenu(false));{const q=$('#qpot');relBtn(q,t=>t.closest&&t.closest('#qpot'),()=>q,()=>{potMenu(false);hud()})}tapBtn($('#rMenu'),rMenu);tapBtn($('#rLv'),sheet);$('#rmsg').onclick=journal;tapBtn($('#me'),sheet);
 
 /* ---------- бой на карте (прототип) ---------- */
 // Режим боя: 0 — старый бой на отдельном экране; 1 — бой на карте: каждое нажатие по врагу рядом = удар.
@@ -5210,14 +5228,18 @@ function techTick(now){if(tkStH){const m=tkStH.m;if(!(m.stunT>now)||m.hp<=0||!in
     o.m.hp-=b.d;FX.push({k:'mtxt',o,t:'−'+b.d,col:'#e2483f',t0:now});b.left--;b.next=now+1000;if(b.left<=0)delete o.m.bl;if(o.m.hp<=0){mfWin(n);return}}}
 // кнопки приёмов (не больше 4): дугой вокруг «Удара»
 const tkB=document.createElement('div');tkB.id='tkB';$('#view').append(tkB);
-let tkPD=-1e9;tkB.addEventListener('pointerdown',e=>{const b=e.target.closest('button[data-t]');if(!b)return;e.preventDefault();tkPD=performance.now();b.dataset.t==='brk'?brkUse():techUse(b.dataset.t)});
-/* второй палец (герой идёт под первым): если pointerdown не пришёл — срабатываем на касание */
-tkB.addEventListener('touchstart',e=>{const b=e.target.closest('button[data-t]');if(!b)return;if(e.cancelable)e.preventDefault();if(performance.now()-tkPD<500)return;tkPD=performance.now();b.dataset.t==='brk'?brkUse():techUse(b.dataset.t)},{passive:false});
-let tkSig='';
+// приёмы и «Вспышка» — по отпусканию пальца внутри кнопки (relBtn); «Вспышка» первые 0,3 с после появления не нажимается
+let tkSig='',tkPr=null;
+relBtn(tkB,t=>t.closest&&t.closest('button[data-t]'),k=>tkB.querySelector(`button[data-t="${k}"]`),k=>k==='brk'?(performance.now()-brkShown>=BRK_GUARD&&brkUse()):techUse(k),k=>{tkPr=k;tkSig=''});
 function techUi(){const show=inRaid()&&MF()&&!atkB.hidden,L=show?techList():[],now=performance.now();let sig;
-  const hot=t=>!!(t.hot&&techCd(t.id)<=0&&t.hot());sig=L.map(t=>t.id+':'+Math.ceil(techCd(t.id)*4)+(t.hit&&now<mfNext?'w':'')+(hot(t)?'h':'')+(tkQ&&tkQ.id===t.id?'q':'')).join(','),bk=show?brkBtn():{h:'',s:''};sig+='|'+bk.s;if(sig===tkSig)return;tkSig=sig;
-  const n=L.length;tkB.innerHTML=L.map((t,i)=>{const cd=techCd(t.id),p=cd>0?1-cd/(t.cd*(1-SP('cd'))):1,a0=n>3?-.1:0,a1=n>3?1.75:Math.PI/2,th=a0+(n>1?i/(n-1):0)*(a1-a0),R0=94,pos=`right:${Math.round(52+R0*Math.cos(th)-28)}px;bottom:${Math.round(52+R0*Math.sin(th)-28)}px`; /* дуга вокруг «Удара»: слева направо вверх */
-    return `<button data-t="${t.id}" class="${cd>0?'cd':''}${hot(t)?' hot':''}${tkQ&&tkQ.id===t.id?' q':''}" style="${pos};--p:${(p*100).toFixed(0)}%" aria-label="${t.n}">${tkImg(t)}${tv(t.id)>=0?'<i class="tvb">✦</i>':''}${cd>0?`<i class="cdn">${Math.ceil(cd)}</i>`:''}<b>${t.s||t.n}</b>${t.chg?`<i class="cst">${t.chg==='all'?Lx('все'):t.chg}</i>`:''}</button>`}).join('')+bk.h}
+  const hot=t=>!!(t.hot&&techCd(t.id)<=0&&t.hot());sig=L.map(t=>t.id+':'+Math.ceil(techCd(t.id)*4)+(t.hit&&now<mfNext?'w':'')+(hot(t)?'h':'')+(tkQ&&tkQ.id===t.id?'q':'')+(tkPr===t.id?'p':'')).join(',')+(tkPr==='brk'?'P':''),bk=show?brkBtn():{h:'',s:''};sig+='|'+bk.s;if(sig===tkSig)return;tkSig=sig;
+  const n=L.length;tkSet(L.map((t,i)=>{const cd=techCd(t.id),p=cd>0?1-cd/(t.cd*(1-SP('cd'))):1,a0=n>3?-.1:0,a1=n>3?1.75:Math.PI/2,th=a0+(n>1?i/(n-1):0)*(a1-a0),R0=94,pos=`right:${Math.round(52+R0*Math.cos(th)-28)}px;bottom:${Math.round(52+R0*Math.sin(th)-28)}px`; /* дуга вокруг «Удара»: слева направо вверх */
+    return `<button data-t="${t.id}" class="${cd>0?'cd':''}${hot(t)?' hot':''}${tkQ&&tkQ.id===t.id?' q':''}${tkPr===t.id?' pr':''}" style="${pos};--p:${(p*100).toFixed(0)}%" aria-label="${t.n}">${tkImg(t)}${tv(t.id)>=0?'<i class="tvb">✦</i>':''}${cd>0?`<i class="cdn">${Math.ceil(cd)}</i>`:''}<b>${t.s||t.n}</b>${t.chg?`<i class="cst">${t.chg==='all'?Lx('все'):t.chg}</i>`:''}</button>`}).join('')+bk.h)}
+/* кнопки обновляются на месте, по data-t: кнопку под пальцем нельзя пересоздавать — иначе отпускание пальца до неё не дойдёт */
+function tkSet(html){const tmp=document.createElement('div');tmp.innerHTML=html;const nw=[...tmp.children],keep=new Set(nw.map(b=>b.dataset.t));
+  for(const o of [...tkB.children])if(!keep.has(o.dataset.t))o.remove();
+  for(const b of nw){const o=tkB.querySelector(`button[data-t="${b.dataset.t}"]`);if(!o){tkB.append(b);continue}
+    for(const a of ['class','style','aria-label']){const v=b.getAttribute(a)||'';if((o.getAttribute(a)||'')!==v)o.setAttribute(a,v)}if(o.innerHTML!==b.innerHTML)o.innerHTML=b.innerHTML}}
 // раздел «Владение» на Арене: уровни, опыт, приёмы и бонусы каждого оружия
 function masteryHtml(h){
   return '<h2>'+Lx('Владение')+'</h2><p class="hint" style="margin-bottom:4px">'+Lx('Растёт за победы оружием этого вида (щит — если он надет). Опыт зависит от силы врага: за слабых (серая метка) — ничего. Каждый уровень оружия — +1% урона. Оружие, что отстаёт от лучшего больше чем на 5 уровней, учится втрое быстрее.')+'</p>'
@@ -5330,7 +5352,8 @@ const tkImgP=()=>`<img class="tkm" src="${tkMed('pot',false,'p')}" alt="">`;
    Если и после вспышки шагнуть некуда — герой проскальзывает мимо ослеплённого соседа (меняется с ним местами).
    Урона нет. */
 const BRK_CD=10,BRK_COST=20,BRK_R=2,BRK_MS=1500;
-var brkT=0; // когда «Прорыв» снова готов (performance.now)
+var brkT=0,brkShown=0; // когда «Вспышка» снова готова; когда кнопка появилась (performance.now)
+const BRK_GUARD=300; // мс после появления кнопки, пока она не нажимается: тап по карте в этом месте не сожжёт огонь
 const brkFree=()=>D4.filter(([a,b])=>leapFree(S.px+a,S.py+b)).length;
 // живые враги вокруг героя на расстоянии r клеток (по большей из осей)
 function brkFoes(r){const L=[];for(let y=S.py-r;y<=S.py+r;y++)for(let x=S.px-r;x<=S.px+r;x++){if(x<0||y<0||x>=W||y>=H)continue;const n=y*W+x,o=S.obj[n];if(o&&o.k==='mon'&&o.m.hp>0)L.push(n)}return L}
@@ -5356,9 +5379,9 @@ function brkSlip(){const now=performance.now(),P=S.py*W+S.px;
     FX.push({k:'mtxt',o,t:Lx('проскользнул'),col:'#ffd08a',t0:now+150,up:.35});return true}
   return false}
 // кнопка «Вспышка» рядом с дугой приёмов: пока зажат — видна; нет огня — серая
-function brkBtn(){if(!brkPinned())return{h:'',s:''};const now=performance.now(),cd=Math.max(0,(brkT-now)/1000),low=(S.torch||0)<BRK_COST,p=cd>0?1-cd/BRK_CD:1;
+function brkBtn(){if(!brkPinned()){brkShown=0;return{h:'',s:''}}if(!brkShown)brkShown=performance.now();const now=performance.now(),cd=Math.max(0,(brkT-now)/1000),low=(S.torch||0)<BRK_COST,p=cd>0?1-cd/BRK_CD:1;
   if(!S.home.brkTip){S.home.brkTip=1;say(Lx('Зажали? Вспышка факела ослепит и отбросит врагов. Стоит огня.'))}
-  return{s:'brk'+Math.ceil(cd*4)+(low?'l':''),h:`<button data-t="brk" class="brk${cd>0?' cd':''}${low?' low':''}${!cd&&!low?' hot':''}" style="right:186px;bottom:14px;--p:${(p*100).toFixed(0)}%" aria-label="${Lx('Вспышка')}">${tkImg({id:'brk'},low)}${cd>0?`<i class="cdn">${Math.ceil(cd)}</i>`:''}<b>${low?Lx('мало огня'):Lx('Вспышка')+' −20%'}</b></button>`}}
+  return{s:'brk'+Math.ceil(cd*4)+(low?'l':''),h:`<button data-t="brk" class="brk${tkPr==='brk'?' pr':''}${cd>0?' cd':''}${low?' low':''}${!cd&&!low?' hot':''}" style="right:186px;bottom:14px;--p:${(p*100).toFixed(0)}%" aria-label="${Lx('Вспышка')}">${tkImg({id:'brk'},low)}${cd>0?`<i class="cdn">${Math.ceil(cd)}</i>`:''}<b>${low?Lx('мало огня'):Lx('Вспышка')+' −20%'}</b></button>`}}
 /* ---------- набор эффектов приёмов (пиксельный) ---------- */
 // Всё рисуется по пиксельной сетке u=PXU() — в стиле героя и врагов. Один набор на все приёмы:
 // • прыжок героя со шлейфом (hjump) и пыль (pdust); • пиксельная стрела и пронзающая стрела с огненным следом;

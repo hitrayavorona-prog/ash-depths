@@ -677,3 +677,7 @@ body.rd2 header,body.rd2 .hud,body.rd2 #raidBar{display:none}
 .tklk{margin:4px 0 6px;display:flex;flex-direction:column;gap:3px}.tklk p{margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:4px}.tklk small{color:#a8987c;font-size:12px;margin-right:2px}
 .tkl{display:inline-flex;align-items:center;gap:4px;padding:1px 6px 1px 2px;border:1px solid var(--c);background:color-mix(in srgb,var(--c) 14%,#140f10);color:var(--c);font:700 12.5px 'Alegreya Sans','Noto Sans Thai',sans-serif;white-space:nowrap}
 .tkl img{width:16px;height:16px;image-rendering:pixelated}.est{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:4px;margin:-4px 0 8px}
+/* касания боя (2026-12-18): край кнопки на 6 pt шире видимого; нажатая кнопка чуть утоплена, пока палец на ней */
+#tkB button::before,#qpot::before,#atkB::before{content:'';position:absolute;inset:-6px;border-radius:50%}
+#tkB button *,#qpot *,#atkB *{pointer-events:none} /* палец попадает в саму кнопку, а не в картинку внутри */
+#tkB button.pr,#qpot.pr{transform:scale(.9);filter:brightness(1.25)}

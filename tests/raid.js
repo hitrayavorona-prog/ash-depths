@@ -2189,6 +2189,32 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     ok(r.btn&&r.pin&&r.use&&r.torch===30&&r.gc&&r.blind&&r.cd===false,'вспышка: в тупике есть кнопка; вспышка −20 огня, враг ослеплён и отброшен, повтор — после перезарядки',JSON.stringify(r));
     ok(r.gu&&r.swap.join()==='true,true','вспышка: голема не сдвинуть — герой проскользнул мимо',JSON.stringify(r));
     ok(r.low.join()==='false,10,true','вспышка: меньше 20 огня — кнопка серая, огонь не тратится',JSON.stringify(r));await done(p,'вспышка')}
+  // 30tc. Касания боя: приём — по отпусканию внутри кнопки; увёл палец за край — отмена; край кнопки шире на 6 pt; «Вспышка» 0,3 с после появления не нажимается; палец с карты на кнопке — приём не жмёт
+  {const ctx=await b.newContext({viewport:{width:390,height:780},hasTouch:true,isMobile:true});const p=await ctx.newPage();p.errs=[];p.on('pageerror',e=>p.errs.push(e.message));
+    await p.goto(URL);await p.evaluate(()=>{localStorage.clear();localStorage.setItem('ashdelve_tut','{"qte":1,"lock":1}')});await p.reload();await p.waitForTimeout(300);
+    await p.evaluate(()=>{newRun();const A=__ash,S=A.S(),h=S.hero,o=S.home,[W,H]=A.WH();o.mf=1;window.__noAuto=1;document.getElementById('title').hidden=true;
+      wear(o.stash.splice(o.stash.findIndex(x=>x.type==='w'&&x.v===0&&!x.th),1)[0],x=>o.stash.push(x));h.mx={sword:A.mxTot(30)};startRaid();S.dun='crypt';A.enterFloor(1);['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);
+      for(let i=0;i<W*H;i++){if(S.obj[i]&&S.obj[i].k==='mon')S.obj[i]=null}S.tcd={};hud()});await p.waitForTimeout(300);
+    const cdp=await ctx.newCDPSession(p);const T=(type,tp)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:tp});
+    const box=async s=>{const r=await p.locator(s).boundingBox();return{x:r.x+r.width/2,y:r.y+r.height/2,w:r.width}};const cd=()=>p.evaluate(()=>(__ash.S().tcd.parry||0)>Date.now());const reset=()=>p.evaluate(()=>{__ash.S().tcd={};techUi()});
+    const pb=await box('#tkB button[data-t=parry]');
+    await T('touchStart',[{x:pb.x,y:pb.y,id:1}]);await p.waitForTimeout(60);const r0=await cd();await T('touchEnd',[]);await p.waitForTimeout(60);const r1=await cd();
+    await reset();await T('touchStart',[{x:pb.x,y:pb.y,id:1}]);await T('touchMove',[{x:pb.x-90,y:pb.y-90,id:1}]);await T('touchEnd',[]);await p.waitForTimeout(60);const r2=await cd();
+    await reset();await T('touchStart',[{x:pb.x+pb.w/2+4,y:pb.y,id:1}]);await T('touchEnd',[]);await p.waitForTimeout(60);const r3=await cd();
+    // палец ведёт героя с карты и заезжает на кнопку: это всё ещё движение, приём не жмётся
+    await reset();const cv=await box('#cv'),hx0=await p.evaluate(()=>__ash.S().hx);await T('touchStart',[{x:cv.x,y:cv.y,id:1}]);for(let i=1;i<=5;i++){await T('touchMove',[{x:cv.x+i*10,y:cv.y,id:1}]);await p.waitForTimeout(20)}
+    await T('touchMove',[{x:pb.x,y:pb.y,id:1}]);await p.waitForTimeout(40);const mv=await p.evaluate(h=>__ash.S().hx!==h,hx0);await T('touchEnd',[]);await p.waitForTimeout(60);const r4=await cd();
+    // «Вспышка»: только что появилась — касание не жжёт огонь; через 0,3 с — жжёт
+    await p.evaluate(()=>{const A=__ash,S=A.S(),[W]=A.WH(),X=S.px,Y=S.py,c=(x,y)=>(Y+y)*W+X+x;for(let y=-3;y<=3;y++)for(let x=-3;x<=3;x++){const q=c(x,y);S.t[q]=0;S.obj[q]=null;S.seen[q]=2}
+      S.t[c(-1,0)]=1;S.t[c(0,-1)]=1;S.t[c(0,1)]=1;S.obj[c(1,0)]={k:'mon',m:{id:'ghoul',name:'x',f:1,vs:1,hp:9999,max:9999,min:0,mx:0,def:0,xp:1,gold:1,dummy:1}};S.torch=60;S.home.brkTip=1;brkT=0;brkShown=0;techUi()});
+    const fb=await box('#tkB button[data-t=brk]');await T('touchStart',[{x:fb.x,y:fb.y,id:1}]);await T('touchEnd',[]);await p.waitForTimeout(60);const f1=await p.evaluate(()=>__ash.S().torch);
+    await p.waitForTimeout(350);await T('touchStart',[{x:fb.x,y:fb.y,id:1}]);await T('touchEnd',[]);await p.waitForTimeout(60);const f2=await p.evaluate(()=>__ash.S().torch);
+    ok(!r0&&r1,'касания: приём срабатывает при отпускании, а не при касании',[r0,r1]+'');
+    ok(!r2,'касания: увёл палец за край кнопки — приём отменён');
+    ok(r3,'касания: касание чуть мимо края (4 pt) — всё равно нажатие');
+    ok(mv&&!r4,'касания: палец с карты заехал на кнопку — герой идёт, приём не нажат',[mv,r4]+'');
+    ok(f1===60&&f2===40,'касания: «Вспышка» сразу после появления не нажимается, через 0,3 с — да',[f1,f2]+'');
+    await done(p,'касания боя');await ctx.close()}
   // 30t. Админ-панель: открывается 5 нажатиями по логотипу, правит героя/ресурсы/вещи/рубеж/врагов, «Вернуть мою игру» откатывает всё
   {const p=await fresh();for(let i=0;i<5;i++)await p.click('header .plogo');
     const r=await p.evaluate(()=>{const A=__ash,S=A.S(),h=S.hero,o=S.home,out={};const Q=s=>document.querySelector('#adm '+s),cl=a=>Q('[data-a='+a+']').click();

@@ -5,7 +5,8 @@
    Если и после вспышки шагнуть некуда — герой проскальзывает мимо ослеплённого соседа (меняется с ним местами).
    Урона нет. */
 const BRK_CD=10,BRK_COST=20,BRK_R=2,BRK_MS=1500;
-var brkT=0; // когда «Прорыв» снова готов (performance.now)
+var brkT=0,brkShown=0; // когда «Вспышка» снова готова; когда кнопка появилась (performance.now)
+const BRK_GUARD=300; // мс после появления кнопки, пока она не нажимается: тап по карте в этом месте не сожжёт огонь
 const brkFree=()=>D4.filter(([a,b])=>leapFree(S.px+a,S.py+b)).length;
 // живые враги вокруг героя на расстоянии r клеток (по большей из осей)
 function brkFoes(r){const L=[];for(let y=S.py-r;y<=S.py+r;y++)for(let x=S.px-r;x<=S.px+r;x++){if(x<0||y<0||x>=W||y>=H)continue;const n=y*W+x,o=S.obj[n];if(o&&o.k==='mon'&&o.m.hp>0)L.push(n)}return L}
@@ -31,6 +32,6 @@ function brkSlip(){const now=performance.now(),P=S.py*W+S.px;
     FX.push({k:'mtxt',o,t:Lx('проскользнул'),col:'#ffd08a',t0:now+150,up:.35});return true}
   return false}
 // кнопка «Вспышка» рядом с дугой приёмов: пока зажат — видна; нет огня — серая
-function brkBtn(){if(!brkPinned())return{h:'',s:''};const now=performance.now(),cd=Math.max(0,(brkT-now)/1000),low=(S.torch||0)<BRK_COST,p=cd>0?1-cd/BRK_CD:1;
+function brkBtn(){if(!brkPinned()){brkShown=0;return{h:'',s:''}}if(!brkShown)brkShown=performance.now();const now=performance.now(),cd=Math.max(0,(brkT-now)/1000),low=(S.torch||0)<BRK_COST,p=cd>0?1-cd/BRK_CD:1;
   if(!S.home.brkTip){S.home.brkTip=1;say(Lx('Зажали? Вспышка факела ослепит и отбросит врагов. Стоит огня.'))}
-  return{s:'brk'+Math.ceil(cd*4)+(low?'l':''),h:`<button data-t="brk" class="brk${cd>0?' cd':''}${low?' low':''}${!cd&&!low?' hot':''}" style="right:186px;bottom:14px;--p:${(p*100).toFixed(0)}%" aria-label="${Lx('Вспышка')}">${tkImg({id:'brk'},low)}${cd>0?`<i class="cdn">${Math.ceil(cd)}</i>`:''}<b>${low?Lx('мало огня'):Lx('Вспышка')+' −20%'}</b></button>`}}
+  return{s:'brk'+Math.ceil(cd*4)+(low?'l':''),h:`<button data-t="brk" class="brk${tkPr==='brk'?' pr':''}${cd>0?' cd':''}${low?' low':''}${!cd&&!low?' hot':''}" style="right:186px;bottom:14px;--p:${(p*100).toFixed(0)}%" aria-label="${Lx('Вспышка')}">${tkImg({id:'brk'},low)}${cd>0?`<i class="cdn">${Math.ceil(cd)}</i>`:''}<b>${low?Lx('мало огня'):Lx('Вспышка')+' −20%'}</b></button>`}}
