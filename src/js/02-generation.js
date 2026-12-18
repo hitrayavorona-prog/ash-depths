@@ -129,7 +129,7 @@ const ORDER=['crypt','cave','swamp','forge'];
 const biomeFor=f=>S.dun||ORDER[((S.b0||0)+Math.floor((f-1)/3))%4];
 function enterFloor(f,needOut){
   setDims(DW,DH);S.surf=0;S.maxF=Math.max(S.maxF||0,f);oqDeep(f);pfMark(f);const nb=biomeFor(f),changed=nb!==S.biome;S.biome=nb;setBiome(nb);
-  const m=gen(f,needOut);Object.assign(S,m,{floor:f,chasers:[],ret:[],arena:0,arOk:0}); /* стена пепла и ответ «Войти» — только на своём рубеже */
+  const m=gen(f,needOut);Object.assign(S,m,{floor:f,chasers:[],ret:[],arena:0,arOk:0});S.bf={}; /* зелья — до конца рубежа (блок «Сроки») */ /* стена пепла и ответ «Войти» — только на своём рубеже */
   S.known=knownFl(f);if(S.known)knownTrail();
   const brUp=brStep(f);if(S.dun&&!S.surf&&f>1&&f>bdOf(S.dun))dLog('record',{N:f,X:f>PELENA_SAFE?1:undefined},{once:1});
   reveal(S.px,S.py);ax=S.px;ay=S.py;snap=true;

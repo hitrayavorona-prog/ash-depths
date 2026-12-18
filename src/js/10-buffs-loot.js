@@ -1,10 +1,10 @@
 /* ---------- buffs & potions ---------- */
-const BUFF={spd:[30,Lx('Стремительность'),Lx('быстрее шаг, легче побег'),'wind'],mgt:[45,Lx('Ярость'),Lx('удары на 35% сильнее'),'burst']};
+const BUFF={spd:[15,Lx('Стремительность'),Lx('быстрее шаг, легче побег'),'wind'],mgt:[20,Lx('Ярость'),Lx('удары на 35% сильнее'),'burst']};
 const buff=k=>S&&S.bf&&S.bf[k]>Date.now();
-const POTS=[['potion',Lx('Зелье лечения'),Lx('лечит 40% здоровья; следующее — через 10 с'),0],['ps',Lx('Зелье стремительности'),Lx('30 с: шаг в 1,5 раза быстрее, побег +15%'),1],['pm',Lx('Зелье ярости'),Lx('45 с: удары на 35% сильнее'),2]];
+const POTS=[['potion',Lx('Зелье лечения'),Lx('лечит 40% здоровья; следующее — через 10 с'),0],['ps',Lx('Зелье стремительности'),Lx('15 с, до конца рубежа: шаг в 1,5 раза быстрее, побег +15%'),1],['pm',Lx('Зелье ярости'),Lx('20 с, до конца рубежа: удары на 35% сильнее'),2]];
 const potCount=h=>(h.potions||0)+(h.ps||0)+(h.pm||0);
-function drinkElixir(k,inFight){const h=H_(),b=k==='ps'?'spd':'mgt';if(!h[k])return false;h[k]--;S.bf=S.bf||{};S.bf[b]=Math.max(Date.now(),S.bf[b]||0)+BUFF[b][0]*1000;
-  const t=Lt`Ты выпил зелье: «${BUFF[b][1]}» на ${BUFF[b][0]} секунд — ${BUFF[b][2]}.`;if(!inFight)say(t);floatTxt(BUFF[b][1]+'!','#9fd0ff');hud();save();return t}
+function drinkElixir(k,inFight){const h=H_(),b=k==='ps'?'spd':'mgt';if(!h[k])return false;h[k]--;S.bf=S.bf||{};S.bf[b]=Date.now()+BUFF[b][0]*1000;/* не складываются: второе зелье обновляет срок (блок «Сроки») */
+  const t=Lt`Ты выпил зелье: «${BUFF[b][1]}» на ${BUFF[b][0]} секунд, до конца рубежа — ${BUFF[b][2]}.`;if(!inFight)say(t);floatTxt(BUFF[b][1]+'!','#9fd0ff');hud();save();return t}
 function potMenu(inFight){const h=H_(),mh=maxHp(),pc=k=>k==='potion'?h.potions:h[k],opts=POTS.filter(p=>pc(p[0])>0);
   if(!opts.length)return;
   const pr=potReady();if(opts.length===1&&opts[0][0]==='potion')return inFight?fightDrink('potion'):drink(false);
@@ -20,7 +20,7 @@ function fightDrink(k){if(!F||F.over)return;let line;
   else{const t=drinkElixir(k,true);if(!t)return;line=`<span class="heal">${t}</span>`}
   F.r++;entry(Lx('Раунд ')+F.r,line+enemyHits());after()}
 /* ---------- loot on the floor ---------- */
-const LOOTN={gold:[Lx('Золото'),Lx('монеты в рюкзак')],potion:[Lx('Зелье лечения'),Lx('лечит 40% здоровья')],ps:[Lx('Зелье стремительности'),Lx('30 с: шаг в 1,5 раза быстрее, побег +15%')],pm:[Lx('Зелье ярости'),Lx('45 с: удары на 35% сильнее')],food:[Lx('Паёк еды'),Lx('пригодится в убежище')],oil:[Lx('Фляга масла'),Lx('факел +25')],picks:[Lx('Отмычка'),Lx('для запертых сундуков')]};
+const LOOTN={gold:[Lx('Золото'),Lx('монеты в рюкзак')],potion:[Lx('Зелье лечения'),Lx('лечит 40% здоровья')],ps:[Lx('Зелье стремительности'),Lx('15 с, до конца рубежа: шаг в 1,5 раза быстрее, побег +15%')],pm:[Lx('Зелье ярости'),Lx('20 с, до конца рубежа: удары на 35% сильнее')],food:[Lx('Паёк еды'),Lx('пригодится в убежище')],oil:[Lx('Фляга масла'),Lx('факел +25')],picks:[Lx('Отмычка'),Lx('для запертых сундуков')]};
 const lootName=L=>L.t==='gear'?L.it.name:L.t==='gold'?Lt`${L.v} золота`:(L.c>1?`${LOOTN[L.t][0]} ×${L.c}`:LOOTN[L.t][0]);
 const lootCol=L=>L.t==='gear'?RAR[L.it.r||0].c:L.t==='gold'?'#e3b14c':L.t==='ps'?'#6aa8ff':L.t==='pm'?'#ff8a3d':L.t==='potion'?'#ff5a4f':'#d8d0c4';
 const LCV={};

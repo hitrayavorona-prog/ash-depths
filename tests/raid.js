@@ -2157,6 +2157,18 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     ok(r.st==='stun,sund,bl'&&r.help&&!r.help0,'состояния: значки оглушён/раскол/рана, «беззащитен» при оглушении',JSON.stringify(r));
     ok(r.hit==='sund'&&r.words===1&&r.fl===2,'удар по расколотой броне помечен, вспышка на каждый удар, слово — один раз',JSON.stringify(r));
     ok(r.mk==='blind'&&r.by==='help'&&r.pv==='slow'&&/Сильнее по:\s*беззащитному/.test(r.card),'Арсенал: «Создаёт / Сильнее по» у приёмов и вариантов',JSON.stringify(r));await done(p,'состояния')}
+  // 30sr. Сроки (блок «Сроки»): пока открыто окно — стоит всё (оглушение, замах, перезарядка, зелье); зелья не складываются и кончаются на другом рубеже
+  {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const A=__ash,out={};newRun();const S=A.S(),h=S.hero,o=S.home,[W,H]=A.WH();o.mf=1;h.mx={sword:A.mxTot(30)};startRaid();S.dun='crypt';A.enterFloor(1);['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);
+      const zz=t=>new Promise(f=>setTimeout(f,t));for(let i=0;i<W*H;i++){if(S.obj[i]&&S.obj[i].k==='mon')S.obj[i]=null}
+      const n=(S.py+2)*W+S.px+3;S.t[n]=0;S.obj[n]={k:'mon',m:{id:'skel',name:'x',f:1,vs:1,hp:9999,max:9999,min:0,mx:0,def:0,xp:1,gold:1,dummy:1}};const m=S.obj[n].m;
+      h.ps=2;h.pm=1;drinkElixir('ps',true);const b1=S.bf.spd-Date.now();drinkElixir('ps',true);out.stack=Math.round((S.bf.spd-Date.now())/1000);out.b1=Math.round(b1/1000);
+      let now=performance.now();m.stunT=now+3000;m.at=now+2000;S.tcd={lunge:Date.now()+5000};
+      const dl=document.getElementById('dlg');dl.hidden=false;await zz(1500);dl.hidden=true;await zz(150);now=performance.now();
+      out.stun=Math.round((m.stunT-now)/100);out.at=Math.round((m.at-now)/100);out.cd=Math.round((S.tcd.lunge-Date.now())/100);out.spd=Math.round((S.bf.spd-Date.now())/100);
+      A.enterFloor(2);out.after=JSON.stringify(S.bf||{});return out});
+    ok(r.b1===15&&r.stack===15,'зелья: «Стремительность» 15 с, второе не складывается',JSON.stringify(r));
+    ok(r.stun>=26&&r.stun<=30&&r.cd>=46&&r.cd<=50&&r.spd>=140&&r.spd<=150,'пауза: пока открыто окно, оглушение, перезарядка и зелье стоят',JSON.stringify(r));
+    ok(r.after==='{}','зелья кончаются при переходе на другой рубеж',JSON.stringify(r));await done(p,'сроки')}
   // 30t. Админ-панель: открывается 5 нажатиями по логотипу, правит героя/ресурсы/вещи/рубеж/врагов, «Вернуть мою игру» откатывает всё
   {const p=await fresh();for(let i=0;i<5;i++)await p.click('header .plogo');
     const r=await p.evaluate(()=>{const A=__ash,S=A.S(),h=S.hero,o=S.home,out={};const Q=s=>document.querySelector('#adm '+s),cl=a=>Q('[data-a='+a+']').click();
