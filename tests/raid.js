@@ -507,22 +507,22 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     const e=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
     ok(e(r.full,[true,false,false])&&e(r.low,[true,true,false])&&r.hap===1&&r.hap2===1&&r.drank===1&&e(r.after,[true,false,false])&&r.none[0]&&!r.none[1]&&r.none[2],'зелье: кнопка всегда в бою, мигает ниже 30% (вибрация один раз), выпил — не мигает, без зелий — погашена',JSON.stringify(r));await done(p,'мало здоровья')}
 
-  // 30c. Кнопка «Удар»: бьёт ближайшего врага без выбора; выбранная цель важнее ближайшей; к далёкой цели герой идёт; рядом никого — кнопка тусклая
+  // 30c. Удар с клавиатуры (пробел, mfAtk): бьёт ближайшего врага без выбора; выбранная цель важнее ближайшей; к далёкой цели герой идёт. Поле ходьбы видно только в бою на карте
   {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const S=__ash.S();S.home.mfTip=1;startRaid();S.dun='crypt';enterFloor(2);['load','dlg'].forEach(i=>document.getElementById(i).hidden=true);const [W,H]=__ash.WH();
       for(let i=0;i<W*H;i++){S.t[i]=(i%W===0||i%W===W-1||i<W||i>=W*(H-1))?1:0;S.seen[i]=2;S.obj[i]=null}S.chasers=[];S.ex=S.ey=-9;S.px=5;S.py=5;S.hx=5.5;S.hy=5.5;hud();
       const B=document.getElementById('atkB'),vis=!B.hidden,rnd=Math.random;Math.random=()=>.5;const wait=ms=>new Promise(r=>setTimeout(r,ms));
       const mk=n=>{const m=mkMon(__ash.MON().find(x=>x.id==='skel'),2);m.hp=m.max=500;m.min=m.mx=1;S.obj[n]={k:'mon',m};return m};
-      await wait(60);const off=B.classList.contains('off');
-      const a=mk(5*W+6),b=mk(5*W+4);B.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));B.dispatchEvent(new PointerEvent('pointerup',{bubbles:true}));const hitNear=a.hp<500||b.hp<500;
-      await wait(1100);mfTap(5*W+4);await wait(1100);const ha=a.hp,hb=b.hp;B.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));B.dispatchEvent(new PointerEvent('pointerup',{bubbles:true}));const tgt=b.hp<hb&&a.hp===ha;
+      await wait(60);
+      const a=mk(5*W+6),b=mk(5*W+4);mfAtk();const hitNear=a.hp<500||b.hp<500;
+      await wait(1100);mfTap(5*W+4);await wait(1100);const ha=a.hp,hb=b.hp;mfAtk();const tgt=b.hp<hb&&a.hp===ha;
       S.obj[5*W+6]=null;S.obj[5*W+4]=null;S.chasers=[];const far=mk(5*W+11);await wait(1100);mfTap(5*W+11);/* выбрали далёкую */
-      S.hx=5.5;S.hy=5.5;window.tpath=null;B.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));B.dispatchEvent(new PointerEvent('pointerup',{bubbles:true}));await wait(900);const walked=__ash.S().hx>6.4;
+      S.hx=5.5;S.hy=5.5;window.tpath=null;mfAtk();await wait(900);const walked=__ash.S().hx>6.4;
       Math.random=rnd;S.home.mf=0;hud();const hid=B.hidden;
-      return {vis,off,hitNear,tgt,walked,hid}});
-    ok(r.vis&&r.hid,'кнопка «Удар»: видна в бою на карте, скрыта в старом бою',JSON.stringify(r));
-    ok(r.off&&r.hitNear,'кнопка «Удар»: рядом никого — тусклая; враг рядом — бьёт без выбора цели');
-    ok(r.tgt,'кнопка «Удар»: бьёт выбранную цель, а не другого врага рядом');
-    ok(r.walked,'кнопка «Удар»: к выбранной далёкой цели герой идёт сам');await done(p,'кнопка удара')}
+      return {vis,hitNear,tgt,walked,hid}});
+    ok(r.vis&&r.hid,'поле ходьбы: видно в бою на карте, скрыто в старом бою',JSON.stringify(r));
+    ok(r.hitNear,'удар с клавиатуры: враг рядом — бьёт без выбора цели');
+    ok(r.tgt,'удар с клавиатуры: бьёт выбранную цель, а не другого врага рядом');
+    ok(r.walked,'удар с клавиатуры: к выбранной далёкой цели герой идёт сам');await done(p,'кнопка удара')}
 
   // 30d. Кнопка админ-панели для проверок: сразу в случайное подземелье, вылазка настоящая
   {const p=await fresh();const r=await p.evaluate(()=>{const S=__ash.S();S.mode='home';renderHome();admOpen();const b=document.querySelector('#adm [data-a=quick]');if(!b)return {nob:1};b.click();const T=__ash.S();
@@ -572,14 +572,21 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       ok(!p.errs.length,'тап в темноту: без ошибок JS',p.errs.join('|'));await p.close()}
     ok(moved>=2,'тап в темноту: герой идёт туда сам (из 3 попыток)',moved);ok(wall>=1,'тап по стене: герой идёт к свободной клетке рядом',wall)}
 
-  // 30i. Удержание «Удара»: удары идут сами в ритме оружия, без бонуса «точно»; отпустил — перестал
-  {const p=await fresh({mf:1});await p.evaluate(()=>{const A=__ash,S=A.S(),[W]=A.WH();startRaid();S.dun='crypt';A.enterFloor(1);
-      S.obj.forEach((o,i)=>{if(o&&o.k==='mon')S.obj[i]=null});const P=S.py*W+S.px;let mn=-1;for(const[dx,dy]of [[1,0],[-1,0],[0,1],[0,-1]]){const q=P+dy*W+dx;if(!S.t[q]&&!S.obj[q]){mn=q;break}}
-      window.__m={id:'skel',name:'x',f:1,vs:1,hp:9999,max:9999,min:0,mx:0,def:0,xp:1,gold:1};S.obj[mn]={k:'mon',m:window.__m};S.seen[mn]=2;mfAggro(mn);['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);mfBtn()});
-    const bb=await (await p.$('#atkB')).boundingBox();let hits=0;await p.evaluate(()=>{const o=strike;window.__n=0});
-    const hp=()=>p.evaluate(()=>window.__m.hp);await p.mouse.move(bb.x+bb.width/2,bb.y+bb.height/2);await p.mouse.down();await p.waitForTimeout(3300);await p.mouse.up();
-    const a=await hp();await p.waitForTimeout(1500);const b2=await hp();
-    ok(a<9999-12,'удержание «Удара»: несколько ударов подряд',9999-a);ok(a===b2,'удержание «Удара»: отпустил — удары прекратились');await done(p,'удержание удара')}
+  // 30i. Поле ходьбы: пока палец на поле — герой идёт и не бьёт; отпустил — стоит и бьёт заметившего сам; нажатие на поле не бьёт не заметившего
+  {const p=await fresh({mf:1,auto:1});await p.evaluate(()=>{const A=__ash,S=A.S(),[W,H]=A.WH();S.home.mfTip=S.home.padTip=S.home.autoTip=1;startRaid();S.dun='crypt';A.enterFloor(1);
+      for(let i=0;i<W*H;i++){S.t[i]=(i%W===0||i%W===W-1||i<W||i>=W*(H-1))?1:0;S.seen[i]=2;S.obj[i]=null}S.chasers=[];S.ex=S.ey=-9;S.px=8;S.py=8;S.hx=8.5;S.hy=8.5;
+      window.__m={id:'skel',name:'x',f:1,vs:1,hp:9999,max:9999,min:0,mx:0,def:0,xp:1,gold:1};S.obj[8*W+9]={k:'mon',m:window.__m};mfAggro(8*W+9);
+      window.__u={id:'skel',name:'y',f:1,vs:1,hp:9999,max:9999,min:0,mx:0,def:0,xp:1,gold:1};S.obj[9*W+8]={k:'mon',m:window.__u};
+      ['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);mfBtn();hud()});
+    await p.mouse.move(5,5);await p.waitForTimeout(150);const bb=await (await p.$('#atkB')).boundingBox(),cx=bb.x+bb.width/2,cy=bb.y+bb.height/2;
+    const st=()=>p.evaluate(()=>({m:window.__m.hp,u:window.__u.hp,x:__ash.S().hx,y:__ash.S().hy}));
+    await p.mouse.move(cx,cy);await p.mouse.down();await p.waitForTimeout(400);const h0=await st();await p.waitForTimeout(1000);const held=await st();held.m0=h0.m;await p.mouse.up();await p.waitForTimeout(1600);const rel=await st();rel.m0=held.m;
+    const u0=rel.u;await p.mouse.move(cx,cy);await p.mouse.down();await p.mouse.up();await p.waitForTimeout(300);const u1=(await st()).u;
+    await p.mouse.move(cx,cy);await p.mouse.down();await p.mouse.move(cx-28,cy,{steps:3});await p.waitForTimeout(400);const m1=(await st()).m;await p.waitForTimeout(500);const mv=await st();await p.mouse.up();mv.m0=m1;
+    ok(held.m===held.m0&&held.u===9999,'поле ходьбы: пока палец на поле — герой не бьёт',JSON.stringify(held));
+    ok(mv.x<8.3&&mv.m===mv.m0,'поле ходьбы: повёл пальцем влево — герой пошёл влево, не бьёт',JSON.stringify(mv));
+    ok(rel.m<rel.m0,'поле ходьбы: отпустил — герой бьёт заметившего врага сам',JSON.stringify(rel));
+    ok(rel.u===9999&&u1===u0,'поле ходьбы: не заметившего врага ни автоатака, ни нажатие на поле не бьют');await done(p,'поле ходьбы')}
 
   // 30j. Обзор от факела: полный — 3 клетки, погасший — 1; стена закрывает видимость
   {const p=await fresh({mf:1});const r=await p.evaluate(()=>{const A=__ash,S=A.S(),[W,H]=A.WH();startRaid();S.dun='crypt';A.enterFloor(2);
@@ -2204,6 +2211,11 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     // палец ведёт героя с карты и заезжает на кнопку: это всё ещё движение, приём не жмётся
     await reset();const cv=await box('#cv'),hx0=await p.evaluate(()=>__ash.S().hx);await T('touchStart',[{x:cv.x,y:cv.y,id:1}]);for(let i=1;i<=5;i++){await T('touchMove',[{x:cv.x+i*10,y:cv.y,id:1}]);await p.waitForTimeout(20)}
     await T('touchMove',[{x:pb.x,y:pb.y,id:1}]);await p.waitForTimeout(40);const mv=await p.evaluate(h=>__ash.S().hx!==h,hx0);await T('touchEnd',[]);await p.waitForTimeout(60);const r4=await cd();
+    { // поле ходьбы пальцем: герой идёт; второй палец жмёт приём, пока первый на поле; страница не прокручивается
+      await reset();const pd=await box('#atkB'),x0=await p.evaluate(()=>__ash.S().hx);await T('touchStart',[{x:pd.x,y:pd.y,id:1}]);for(let i=1;i<=3;i++){await T('touchMove',[{x:pd.x-i*10,y:pd.y,id:1}]);await p.waitForTimeout(20)}
+      await p.waitForTimeout(300);const pm=await p.evaluate(h=>__ash.S().hx<h-.2,x0);await T('touchStart',[{x:pd.x-30,y:pd.y,id:1},{x:pb.x,y:pb.y,id:2}]);await p.waitForTimeout(40);await T('touchEnd',[{x:pb.x,y:pb.y,id:2}]);await p.waitForTimeout(60);const p2=await cd(),still=await p.evaluate(()=>__ash.S().moving);
+      await T('touchEnd',[]);await p.waitForTimeout(80);const x1=await p.evaluate(()=>__ash.S().hx);await p.waitForTimeout(200);const stop=await p.evaluate(h=>Math.abs(__ash.S().hx-h)<.01,x1),sc=await p.evaluate(()=>scrollY+document.scrollingElement.scrollTop);
+      ok(pm&&p2&&still&&stop&&!sc,'касания: поле ходьбы — палец ведёт героя, второй палец жмёт приём (герой идёт дальше), отпустил — стоит, страница не сдвинулась',JSON.stringify({pm,p2,still,stop,sc}))}
     { // зелье (тратит запас): срабатывает только при отпускании внутри; увёл палец — отмена; палец с карты на зелье — не пьёт
       const pots=()=>p.evaluate(()=>__ash.S().hero.potions);
       const pr=()=>p.evaluate(()=>{const h=__ash.S().hero;h.potions=3;h.hp=5;hud()});await pr();const qb=await box('#qpot');
@@ -2269,7 +2281,7 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       const a=stunHit(n,o,1),b=stunHit(n,o,1),c=stunHit(n,o,1);m.drT=performance.now()-1;m.stunT=0;const d=stunHit(n,o,1);return{a,b,c,d}});
     ok(r.a>0&&r.b===Math.round(r.a*.5)&&r.c===0&&r.d===r.a,'оглушение: привыкание — полное, вдвое короче, «устоял», через 6 с снова полное',JSON.stringify(r));await done(p,'привыкание к оглушению')}
   // 30ln. Строки над картой: совет — строка и «?» (тап — целиком); угроза держится, пока погоня; событие — короткое, в журнале полное; находки складываются; строки не ловят палец
-  {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const A=__ash,S=A.S(),out={};S.home.mf=1;startRaid();S.dun='crypt';A.enterFloor(2);['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);
+  {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const A=__ash,S=A.S(),out={};S.home.mf=1;S.home.padTip=1;startRaid();S.dun='crypt';A.enterFloor(2);S.obj.forEach((o,i)=>{if(o&&o.k==='mon')S.obj[i]=null});S.chasers=[];['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);
       const zz=t=>new Promise(f=>setTimeout(f,t)),$=s=>document.querySelector(s),vis=s=>!$(s).hidden;
       window.tipCheck=()=>{};hint('ПОЛНЫЙ СОВЕТ длинный','короткий');const H0=window.hint;window.hint=()=>{};setTimeout(()=>window.hint=H0,7000);await zz(100);out.h1=[vis('#rmsg'),$('#rmsg').textContent.includes('короткий'),vis('#rq')];
       const rc=$('#rmsg').getBoundingClientRect();out.pass=document.elementFromPoint(rc.left+rc.width/2,rc.top+rc.height/2)!==$('#rmsg');
