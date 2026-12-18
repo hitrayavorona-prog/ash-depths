@@ -120,10 +120,21 @@ const PXU=()=>Math.max(2,Math.round(CS/18));
 const mkBarH=()=>Math.max(4,Math.min(5,Math.round(CS/10))); // высота полоски здоровья врага: 4–5 pt (бой, шаг 4)
 /* полоска над головой (владелец 2026-12-18): от верхней видимой границы фигуры, а не от клетки — прозрачные поля спрайта не в счёт.
    Отступ 5 pt, ширина 32 pt по центру фигуры. Верх фигуры считается один раз на спрайт и запоминается. */
+/* бой, шаг 5 «Масштаб» (владелец 2026-12-18): фигуры крупнее внутри клетки, клетка та же (обзор, факел, дальность не меняются).
+   Обычный враг ×1,2 (≈49–52 pt на iPhone SE/15), элита, Страж и легенда ×1,35 (≈55–58 pt).
+   Герой ×1,35: его фигура занимает 88% картинки (скелет — 100%), так он ростом с обычного врага, не мельче. Ноги стоят на месте: масштаб от нижней точки фигуры. */
+const FIG_K=1.2,FIG_KE=1.35,FIG_KH=1.35,figK=m=>m&&(m.elite||m.boss||m.legend)?FIG_KE:FIG_K;
+const SPR_BOT=new WeakMap();
+function sprBot(sp){let t=SPR_BOT.get(sp);if(t!==undefined)return t;t=1;try{const w=sp.width,h=sp.height,d=sp.getContext('2d').getImageData(0,0,w,h).data;
+  out:for(let y=h-1;y>=0;y--)for(let x=0;x<w;x++)if(d[(y*w+x)*4+3]>40){t=(y+1)/h;break out}}catch(e){t=1}SPR_BOT.set(sp,t);return t}
+// прямоугольник фигуры: [x, y, размер]; нижняя точка фигуры остаётся там же, где была при размере в клетку
+function figBox(id,v,X,Y,k){const b=sprBot(sprite(id,v)),S2=CS*k;return[X+CS/2-S2/2,Y+b*CS-b*S2,S2]}
+function drawFig(id,v,X,Y,k){const[x,y,s]=figBox(id,v,X,Y,k);ctx.drawImage(sprite(id,v,Math.round(s)),x,y,s,s)}
+const monFig=(m,X,Y)=>drawFig(skOf(m),monV(m),X,Y,figK(m));
 const SPR_TOP=new WeakMap();
 function sprTop(sp){let t=SPR_TOP.get(sp);if(t!==undefined)return t;t=0;try{const w=sp.width,h=sp.height,d=sp.getContext('2d').getImageData(0,0,w,h).data;
   out:for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(d[(y*w+x)*4+3]>40){t=y/h;break out}}catch(e){t=0}SPR_TOP.set(sp,t);return t}
-function mkBar(m,X,Y){const bw=32,top=Y+sprTop(sprite(skOf(m),monV(m)))*CS;return[Math.round(X+CS/2-bw/2),Math.round(top-5-mkBarH()),bw]}
+function mkBar(m,X,Y){const bw=32,id=skOf(m),v=monV(m),[,fy,s]=figBox(id,v,X,Y,figK(m)),top=fy+sprTop(sprite(id,v))*s;return[Math.round(X+CS/2-bw/2),Math.round(top-5-mkBarH()),bw]}
 const STA_BUB=['.kkkkk.','kwwwwwk','kwwrwwk','kwwrwwk','kwwrwwk','kwwwwwk','kwwrwwk','kwwwwwk','.kkkkk.','..kk...','..k....'],
   STA_Q=['.kkkkk.','kwwwwwk','kwyyywk','kwwwywk','kwwyywk','kwwywwk','kwwwwwk','kwwywwk','.kkkkk.','..kk...','..k....'],
   STA_DISC=['..kkkkk..','.kccccck.','kchccccck','kccccccck','kccccccck','kccccccck','kccccccck','.kccccck.','..kkkkk..'],

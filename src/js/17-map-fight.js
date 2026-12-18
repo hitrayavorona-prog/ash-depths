@@ -189,30 +189,31 @@ function mfDraw(ox,oy,ts){
   mfAtkUi(now);techUi();fxAura(HX,HY,now);
   for(let n=0;n<W*H;n++){const o=S.obj[n];if(!o||o.k!=='mon'||S.seen[n]!==2)continue;const m=o.m,kb=kbOff(m),[fx0,fy0]=monPos(n),fx=fx0+kb[0],fy=fy0+kb[1],X=ox+(fx-.5)*CS,Y=oy+(fy-.5)*CS;
     if(isBow()&&!S.surf&&Math.hypot(fx0-S.hx,fy0-S.hy)>lightR()+.3&&bowSee(n)){const sp=sprite(skOf(m),monV(m)),sl=keenSil(sp),o2=Math.max(1,Math.round(CS/40));ctx.save();ctx.globalAlpha=.55+.2*Math.sin(now/260);
-      for(const[dx,dy]of D4)ctx.drawImage(sl,X+dx*o2,Y+dy*o2,CS,CS);ctx.globalAlpha=.85;ctx.drawImage(sp,X,Y,CS,CS);ctx.restore()} // «Зоркий глаз»: враг в темноте обведён — лучник его различает
+      const[gx,gy,gs]=figBox(skOf(m),monV(m),X,Y,figK(m));for(const[dx,dy]of D4)ctx.drawImage(sl,gx+dx*o2,gy+dy*o2,gs,gs);ctx.globalAlpha=.85;ctx.drawImage(sp,gx,gy,gs,gs);ctx.restore()} // «Зоркий глаз»: враг в темноте обведён — лучник его различает
     if(m===mfTgt){const L=CS*.22,a=CS*.04,b=CS*.96,pulse=.75+.25*Math.sin(now/180);ctx.save();ctx.strokeStyle=`rgba(255,214,80,${pulse})`;ctx.lineWidth=Math.max(2,u);ctx.beginPath();
       for(const[x0,y0,sx,sy]of[[a,a,1,1],[b,a,-1,1],[a,b,1,-1],[b,b,-1,-1]]){ctx.moveTo(X+x0,Y+y0+sy*L);ctx.lineTo(X+x0,Y+y0);ctx.lineTo(X+x0+sx*L,Y+y0)}ctx.stroke();ctx.restore()}
     if(m.wu){const q=Math.min(1,(now-m.wu)/wuMs(m));ctx.fillStyle=`rgba(230,40,30,${.3+.3*q})`;ctx.beginPath();ctx.ellipse(X+CS/2,Y+CS*.86,CS*(.3+.18*q),CS*(.11+.06*q),0,0,7);ctx.fill();
-      if(!RM){ctx.save();ctx.globalAlpha=.55*q;ctx.filter='sepia(1) saturate(6) hue-rotate(-40deg) brightness(1.2)';ctx.drawImage(sprite(skOf(m),monV(m)),X,Y,CS,CS);ctx.restore()}
-      const uu=PXU(),sc=q<.3?q/.3:1;if(sc>0){const us=Math.max(1,Math.round(uu*sc));pxStamp(ctx,STA_BUB,{k:'#1a0707',w:'#fff4e0',r:'#e2241a'},Math.round(X+CS/2-us*3.5),Math.round(Y-us*14),us)}}
+      if(!RM){ctx.save();ctx.globalAlpha=.55*q;ctx.filter='sepia(1) saturate(6) hue-rotate(-40deg) brightness(1.2)';monFig(m,X,Y);ctx.restore()}
+      const uu=PXU(),sc=q<.3?q/.3:1;if(sc>0){const us=Math.max(1,Math.round(uu*sc));pxStamp(ctx,STA_BUB,{k:'#1a0707',w:'#fff4e0',r:'#e2241a'},Math.round(X+CS/2-us*3.5),Math.round(mkBar(m,X,Y)[1]-4-us*11),us)}}
     fxMarks(m,X,Y,now);
     // метки врага (рисунок владельца 2026-12-18): [череп опасности][полоска здоровья — всегда, и у ещё не напавших], над полоской — мини-символы состояний; череп только у опасных (оранжевый) и смертельных (красный, мигает)
     // бой, шаг 4 (2026-12-18): метки крупнее — полоска ~4 pt (была 2), череп — значок ~18 pt: белый череп в цветном круге (оранжевый «опасный», красный мигающий «смертельный»), слева от полоски по центру
-    {const bh=mkBarH(),[bx,by,bw]=mkBar(m,X,Y),k=Math.max(0,m.hp/m.max);
+    {const bh=mkBarH(),[bx,by,bw]=mkBar(m,X,Y),k=Math.max(0,m.hp/m.max),[hbx,hby,hbs]=figBox('hero',0,HX-CS/2,HY-CS/2,FIG_KH),onHero=bx<hbx+hbs*.7&&bx+bw>hbx+hbs*.3&&by<hby+hbs*.95&&by+bh>hby;ctx.save();if(onHero)ctx.globalAlpha=.45; // враг под героем: полоска не закрывает героя
+
       {const z=danger(m,true);if(z.q0<TRIV&&z.q<DQ_HARD&&m!==execMark(now)){const dd=z.q<DQ_DEAD,us=Math.max(2,Math.round(CS/20)),on=!dd||(now/300|0)%2,
         P={k:'#120a0c',c:dd?(on?'#ff3a2a':'#8a1410'):'#ff9a3a',w:'#f4ecdc',d:'#1a0707'};
         pxStamp(ctx,STA_SKULL,P,Math.round(bx-us*9-2),Math.round(by+bh/2-us*4.5),us)}}
       ctx.fillStyle='#120a0c';ctx.fillRect(bx-1,by-1,bw+2,bh+2);ctx.fillStyle='#3a1414';ctx.fillRect(bx,by,bw,bh);ctx.fillStyle='#e0483a';ctx.fillRect(bx,by,Math.round(bw*k),bh);
       ctx.fillStyle='rgba(255,220,200,.35)';ctx.fillRect(bx,by,Math.round(bw*k),1); // блик сверху — пиксельный объём
       // топор с «Казнью»: метка трети на полоске; над тем, кого можно добить, — череп
-      if(execOpen()){ctx.fillStyle='#fff4e0';ctx.fillRect(bx+Math.round(bw/3),by-1,Math.max(1,u>>1),bh+2)}}
+      if(execOpen()){ctx.fillStyle='#fff4e0';ctx.fillRect(bx+Math.round(bw/3),by-1,Math.max(1,u>>1),bh+2)}ctx.restore()}
     fxStates(m,X,Y,now);
     if(m===execMark(now)){const pl=(now/160|0)%2,[bx,by]=mkBar(m,X,Y);{const us=Math.max(2,Math.round(u*1.4));pxStamp(ctx,SKULL,{k:'#2a0606',w:pl?'#ff5a4f':'#fff0e0'},Math.round(bx-us*5-2),Math.round(by+mkBarH()/2-us*2.5),us)}}}
   const txt=(t,X,Y,p,sz,col)=>{ctx.save();ctx.globalAlpha=p>.65?Math.max(0,(1-p)/.35):1;ctx.font=`800 ${Math.round(CS*sz)}px "Alegreya Sans",sans-serif`;ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle='rgba(0,0,0,.85)';ctx.fillStyle=col;ctx.strokeText(t,X,Y);ctx.fillText(t,X,Y);ctx.restore()};
   for(const f of FX){const p=(now-f.t0)/1000;if(p<0)continue;
     if(f.k==='sfl'&&p<.34){const n=mfCell(f.o);if(n>=0){const[fx,fy]=monPos(n),cx=ox+fx*CS-CS*.5+CS/2,cy=oy+fy*CS-CS*.5+CS/2,r=CS*(.32+p*1.3),a=1-p/.34,uu=PXU();ctx.save();ctx.globalAlpha=a;for(let i=0;i<20;i++){const an=i/20*Math.PI*2;pxDotQ(ctx,cx+Math.cos(an)*r,cy+Math.sin(an)*r*.8,i%2?f.c:'#fff6e0',uu,i%2?2:1)}ctx.restore()}}
     if(f.k==='mhit'&&p<.35){const n=mfCell(f.o);if(n<0)continue;const[fx,fy]=monPos(n),X=ox+(fx-.5)*CS,Y=oy+(fy-.5)*CS;
-      if(!f.miss&&p<.16){ctx.save();ctx.globalAlpha=.9*(1-p/.16);ctx.filter='brightness(3) saturate(0)';ctx.drawImage(sprite(skOf(f.o.m),monV(f.o.m)),X,Y,CS,CS);ctx.restore()}
+      if(!f.miss&&p<.16){ctx.save();ctx.globalAlpha=.9*(1-p/.16);ctx.filter='brightness(3) saturate(0)';monFig(f.o.m,X,Y);ctx.restore()}
       if(!RM){const q=Math.min(1,p/.14),a=1-p/.35;ctx.save();ctx.strokeStyle=f.miss?`rgba(200,216,240,${a*.7})`:`rgba(255,244,220,${a})`;ctx.lineWidth=f.cr?6:4;ctx.lineCap='round';ctx.beginPath();
         const sx=X+CS*.12,sy=Y+CS*.16,ex=X+CS*.88,ey=Y+CS*.84;ctx.moveTo(sx,sy);ctx.lineTo(sx+(ex-sx)*q,sy+(ey-sy)*q);ctx.stroke();
         if(f.cr){ctx.beginPath();ctx.moveTo(ex,sy);ctx.lineTo(ex+(sx-ex)*q,sy+(ey-sy)*q);ctx.stroke()}ctx.restore()}}
@@ -225,9 +226,9 @@ function mfDraw(ox,oy,ts){
     // пиксельные осколки
     if(f.k==='deb'&&p<.5){const g=CS*.1;ctx.save();ctx.globalAlpha=1-p/.5;for(const d of f.P){ctx.fillStyle=d.c;ctx.fillRect(Math.round(ox+(f.x+d.vx*p)*CS),Math.round(oy+(f.y-.1+d.vy*p+2.4*p*p)*CS),Math.max(2,g*.5*(d.s||1)|0),Math.max(2,g*.5*(d.s||1)|0))}ctx.restore()}
     // враг рвётся вперёд, когда бьёт
-    if(f.k==='mlg'&&p<.2&&!RM){const n=mfCell(f.o);if(n<0)continue;const[fx,fy]=monPos(n),l=Math.hypot(f.dx,f.dy)||1,e=Math.sin(p/.2*Math.PI)*.28,X=ox+(fx-.5+f.dx/l*e)*CS,Y=oy+(fy-.5+f.dy/l*e)*CS;ctx.save();ctx.globalAlpha=.85;ctx.drawImage(sprite(skOf(f.o.m),monV(f.o.m)),X,Y,CS,CS);ctx.restore()}
+    if(f.k==='mlg'&&p<.2&&!RM){const n=mfCell(f.o);if(n<0)continue;const[fx,fy]=monPos(n),l=Math.hypot(f.dx,f.dy)||1,e=Math.sin(p/.2*Math.PI)*.28,X=ox+(fx-.5+f.dx/l*e)*CS,Y=oy+(fy-.5+f.dy/l*e)*CS;ctx.save();ctx.globalAlpha=.85;monFig(f.o.m,X,Y);ctx.restore()}
     // герой краснеет от удара
-    if(f.k==='hhit'&&p<.2){ctx.save();ctx.globalAlpha=.6*(1-p/.2);ctx.filter='sepia(1) saturate(8) hue-rotate(-40deg)';ctx.drawImage(sprite('hero'),HX-CS/2,HY-CS/2,CS,CS);ctx.restore()}
+    if(f.k==='hhit'&&p<.2){ctx.save();ctx.globalAlpha=.6*(1-p/.2);ctx.filter='sepia(1) saturate(8) hue-rotate(-40deg)';drawFig('hero',0,HX-CS/2,HY-CS/2,FIG_KH);ctx.restore()}
     if(f.k==='mtxt'&&p<1){const n=mfCell(f.o),pos=n>=0?monPos(n):f.pos;if(!pos)continue;f.pos=pos;txt(f.t,ox+pos[0]*CS,oy+(pos[1]-.55-(f.up||0))*CS-p*CS*.75,p,f.big?.46:.36,f.col)}
     if(f.k==='htxt'&&p<1)txt(f.t,ox+(ax+.5+(f.dx||.3))*CS,oy+(ay-.05)*CS-p*CS*.7,p,.34,f.col);
     // новый уровень: золотой пиксельный столб и искры над героем (бой не останавливается)
