@@ -41,7 +41,7 @@ const CSS=`
 .tsch .hd em{margin-left:auto;font-style:normal;font-size:14px}
 .tiles{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
 .tl{position:relative;aspect-ratio:1;max-width:58px;width:100%;justify-self:center;display:flex;align-items:center;justify-content:center;border:2px solid #3a3024;background:#0f0b08}
-.tl canvas{width:65%;height:65%;image-rendering:pixelated;opacity:.32;filter:grayscale(.7)}
+.tl canvas{width:65%;height:65%;image-rendering:pixelated;opacity:.52;filter:grayscale(.35)}.tl.seal canvas{border-radius:50%;box-shadow:0 0 0 2px var(--c);padding:2px;background:rgba(0,0,0,.35)}
 .tl.on{border-color:var(--c);background:radial-gradient(circle at 50% 40%,var(--bg2),#0f0b08 75%)}
 .tl.on canvas{opacity:1;filter:none}
 .tl.on::after{content:'✓';position:absolute;right:1px;bottom:-2px;font-size:12px;font-weight:800;color:var(--c)}
@@ -73,7 +73,7 @@ for(const [nm,w,h] of [['i15',393,852],['se',375,667]]){
    return `<div class="tc${j===sel?' sel':''}${L?' leg':''}" style="${L?'--c:#ffd65a;--bg:#2e2008;--bg2:#6a4c14':`--c:${s[0]};--bg:${s[1]};--bg2:${s[2]}`}"><div class="md"><canvas data-i="${t[0]}" data-p="${k}"></canvas></div>${L?'<i class="tag">ЛЕГЕНДА</i>':''}${sp}<h4${t[1].length>12?' class="lng"':''}>${t[1]}</h4><p>${t[3]}</p><div class="ft" style="color:${s[0]}">${s[3]}${L?'<span>легендарный</span>':`<span>${a}/3 → ${b2===3?'<b>3/3 ★</b>':b2+'/3'}</span>`}</div></div>`};
   const s=cards[sel],t=TAL[s[0]][s[1]];
   dialog('Новый талант!',`<div class="luu sm"><canvas id="lvSc"></canvas><div class="lut1"><canvas class="lul" width="16" height="28"></canvas><span>Новый талант!<small>выбор ${lg?6:5} из 9</small></span><canvas class="lul r" width="16" height="28"></canvas></div></div>
-   <div class="tgrid">${cards.map(card).join('')}</div>${s[3]===3&&!lg?`<p class="tlg">★ Откроется легендарный талант школы «${SC[s[0]][3]}»</p>`:'<p class="tlg" style="visibility:hidden">.</p>'}
+   <div class="tgrid">${cards.map(card).join('')}</div>${s[3]===3&&!lg?`<p class="tlg">★ Школа «${SC[s[0]][3]}» 3/3 — в следующей тройке будет её легендарный талант</p>`:'<p class="tlg" style="visibility:hidden">.</p>'}
    <div class="tact"><button class="rr">⟳ Перебросить (1)</button><button class="main tk">Взять «${t[1]}»</button></div><button class="tlater">Решить позже</button>`,[['x',()=>{}]]);
   document.getElementById('dT').hidden=true;document.querySelector('#dlg .card').classList.add('lvc');const k=document.getElementById('dK');if(k)k.hidden=true;
   document.querySelectorAll('#dB .lul').forEach(lvLaurel);lvScene(document.getElementById('lvSc'));document.querySelectorAll('canvas[data-i]').forEach(c=>ticoDraw(c,c.dataset.i,c.dataset.p))},[SC,TAL,cards,sel,lg]);
@@ -82,7 +82,7 @@ for(const [nm,w,h] of [['i15',393,852],['se',375,667]]){
  await pick([['fire',4],['shadow',1,0,1],['steel',3,1,2]],0,`${process.argv[2]}_leg_${nm}.png`,1);
  // страница
  await p.evaluate(([SC,TAL])=>{const own={fire:[0,1,3,4],veil:[0,3],steel:[2]},sel=['fire',4];
-  const sch=k=>{const s=SC[k],o=own[k]||[],n=o.filter(i=>i<4).length;return `<div class="tsch" style="--c:${s[0]};--bg2:${s[2]}"><div class="hd"><canvas data-i="${TAL[k][0][0]}" data-p="${k}"></canvas>${s[3]}<em>${n}/3${o.includes(4)?' ★':''}</em></div><div class="tiles">${TAL[k].map((t,i)=>`<div class="tl${o.includes(i)?' on':''}${i===4?' lg'+(n<3?' lk':''):''}${sel[0]===k&&sel[1]===i?' sel':''}"><canvas data-i="${t[0]}" data-p="${k}"></canvas></div>`).join('')}</div></div>`};
+  const sch=k=>{const s=SC[k],o=own[k]||[],n=o.filter(i=>i<4).length;return `<div class="tsch" style="--c:${s[0]};--bg2:${s[2]}"><div class="hd"><canvas data-i="${TAL[k][0][0]}" data-p="${k}"></canvas>${s[3]}<em>${n}/3${o.includes(4)?' ★':''}</em></div><div class="tiles">${TAL[k].map((t,i)=>`<div class="tl${i===0?' seal':''}${o.includes(i)?' on':''}${i===4?' lg'+(n<3?' lk':''):''}${sel[0]===k&&sel[1]===i?' sel':''}"><canvas data-i="${t[0]}" data-p="${k}"></canvas></div>`).join('')}</div></div>`};
   const t=TAL[sel[0]][sel[1]];
   dialog('Таланты',`<div class="tsum"><span>Взято <b>7 из 9</b></span><span>следующий — <b>33-й</b> уровень</span></div>
   <div class="tseal"><h5>Действует печать</h5><div class="sw"><div class="on" style="--c:${SC.fire[0]}"><canvas data-i="f_seal" data-p="fire"></canvas><span>Печать Огня<b>действует</b></span></div><div style="--c:${SC.veil[0]}"><canvas data-i="v_seal" data-p="veil"></canvas><span>Печать Пелены<b>нажми — сменить</b></span></div></div></div>
