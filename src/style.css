@@ -573,7 +573,7 @@ body.rd2 header,body.rd2 .hud,body.rd2 #raidBar{display:none}
 #qpot{left:auto;right:220px;bottom:16px;width:60px;height:60px;border:none;background:none;box-shadow:none}#qpot .tkm{width:60px;height:60px;image-rendering:pixelated;filter:drop-shadow(0 2px 4px rgba(0,0,0,.7))}
 #qpot b{position:absolute;right:-4px;bottom:-4px;min-width:22px;height:22px;padding:0 4px;border-radius:3px;background:#1a0806;border:2px solid #e2b048;color:#fff;font:800 12px/18px 'Alegreya Sans',sans-serif}
 #qpot:disabled{filter:grayscale(.8) brightness(.6)}
-#qpot:not(.fly){animation:none}
+#qpot:not(.fly){animation:none}#qpot{transition:right .35s ease,bottom .35s ease}@media (prefers-reduced-motion:reduce){#qpot{transition:none}}
 /* стрелы и заряды — плашка над «Ударом» */
 #ammo{position:absolute;z-index:4;right:52px;bottom:86px;transform:translateX(50%);white-space:nowrap;display:flex;align-items:center;gap:3px;padding:2px 7px;background:#140e0a;border:2px solid #8a6a2a;color:#f0e2c4;font:700 12px 'Alegreya Sans',sans-serif;pointer-events:none}
 #ammo[hidden]{display:none}#ammo .i{width:13px;height:13px;color:#c8f0a0}#ammo.out{border-color:#ff5a4f;color:#ff7a70}

@@ -2229,6 +2229,15 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     ok(geo.n>=3&&geo.gaps.every(g=>g>=11&&g<=13)&&geo.ov===0,'панель: промежутки дуги ровно ~12 pt, зелье и кнопки не перекрываются',JSON.stringify(geo));
     ok(f1===60&&f2===40,'касания: «Вспышка» сразу после появления не нажимается, через 0,3 с — да',[f1,f2]+'');
     await done(p,'касания боя');await ctx.close()}
+  // 30pp. Зелье — сразу за последним приёмом на дуге: без приёмов — рядом с «Ударом», 2 приёма — третье место, 4 — своё место слева
+  {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const A=__ash,S=A.S(),h=S.hero,o=S.home,out={};o.mf=1;window.__noAuto=1;
+      const zz=t=>new Promise(f=>setTimeout(f,t)),C=e=>{const r=e.getBoundingClientRect();return[(r.left+r.right)/2,(r.top+r.bottom)/2]};
+      const w=o.stash.findIndex(x=>x.type==='w'&&x.v===0&&!x.th);if(w>=0)wear(o.stash.splice(w,1)[0],x=>o.stash.push(x));h.potions=2;
+      const at=async lv=>{h.mx={sword:A.mxTot(lv)};tkSig='';await zz(500);const q=document.getElementById('qpot'),a=C(document.getElementById('atkB')),c=C(q),bs=[...document.querySelectorAll('#tkB button')];
+        return {n:bs.length,d:Math.round(Math.hypot(c[0]-a[0],c[1]-a[1])),gap:Math.min(99,...bs.map(b=>{const k=C(b);return Math.round(Math.hypot(k[0]-c[0],k[1]-c[1])-58)})),inl:q.style.right}};
+      h.mx={sword:0};startRaid();S.dun='crypt';A.enterFloor(1);['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);
+      out.z=await at(0);out.two=await at(15);h.mx={sword:A.mxTot(30)};out.three=await at(30);return out});
+    ok(r.z.n===0&&Math.abs(r.z.d-116)<=3&&r.two.n===2&&Math.abs(r.two.d-116)<=3&&r.two.gap>=8&&r.three.n===3&&r.three.gap>=8,'зелье: встаёт за последним приёмом на дуге, без наложений',JSON.stringify(r));await done(p,'зелье на дуге')}
   // 30ln. Строки над картой: совет — строка и «?» (тап — целиком); угроза держится, пока погоня; событие — короткое, в журнале полное; находки складываются; строки не ловят палец
   {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const A=__ash,S=A.S(),out={};S.home.mf=1;startRaid();S.dun='crypt';A.enterFloor(2);['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);
       const zz=t=>new Promise(f=>setTimeout(f,t)),$=s=>document.querySelector(s),vis=s=>!$(s).hidden;
