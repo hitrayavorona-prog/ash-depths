@@ -15,7 +15,7 @@ function danger(m,full){
   // Учтены мастерство, крит, благословения, скорость героя и врага, уворот, блок, а зелья — сколько успеешь выпить за бой (раз в PCD_S с).
   const h=H_(),wk=wKind(),hK=(1+.01*(wk?mLvl(wk):0))*(1+SP('dmg'))*(1+.5*crit())*(buff('mgt')?1.35:1)*(S.bl==='might'?1.2:S.bl==='weak'?.8:1);
   const hDps=Math.max(.01,pA*hK/heroCd()),mHit=mA*PACE().dmg*(1+.06*.7)*(1-dodge())*(1-blk()/200)*(S.bl==='ward'?.8:1)*(1-SP('dr')),mDps=Math.max(.01,mHit/monCd(m));
-  const tWin=(full?m.max:m.hp)/hDps,np=Math.min(h.potions||0,Math.floor(tWin/PCD_S)),hp=Math.max(1,full?maxHp():h.hp)+np*maxHp()*(has('alch')?.6:.4)*intK();
+  const tWin=(full?m.max:m.hp)/hDps,np=Math.min(h.potions||0,Math.floor(tWin/PCD_S)),hp=Math.max(1,full?maxHp():h.hp)+np*maxHp()*(has('v_alch')?.6:.4)*intK();
   const q=hp/mDps/tWin;
   const lv=q0>=TRIV?[Lx('Ничтожный — награда за него мала'),'#9a948c']:q>=3?[Lx('Лёгкий противник'),'#9fe0a0']:q>=DQ_HARD?[Lx('По силам'),'#e3d36a']:q>=DQ_DEAD?[Lx('Опасный'),'#ff9a5a']:[Lx('Смертельно опасный'),'#ff5a4f'];
   return{k,d,lv,q,q0};
@@ -41,7 +41,7 @@ function enemyCard(n){
   const ec=$('#ecv');if(ec)portrait(ec,skOf(m),monV(m));
 }
 function torchTick(){if(S.surf)return;
-  const before=S.torch;if(!(has('night')&&Math.random()<.2)&&!(Math.random()<RB('torch')))S.torch=Math.max(0,S.torch-1);
+  const before=S.torch;if(!(has('f_torch')&&Math.random()<.2)&&!(Math.random()<RB('torch')))S.torch=Math.max(0,S.torch-1);
   const w=before>30&&S.torch===30?Lx('Факел начинает тускнеть. Осталось 30 шагов света.'):before>10&&S.torch===10?Lx('Факел вот-вот погаснет! Из темноты доносятся звуки.'):before>0&&S.torch===0?Lx('Факел погас. Во тьме просыпаются твари.'):'';
   if(w)setTimeout(()=>say(w),0);
   const ch=S.torch<=0?.18:S.torch<15?.06:0;if(S.hzGap>0)S.hzGap--;if(S.torch>=15)S.hzN=0; /* снова светло — тьма «забыла» героя */
@@ -59,7 +59,7 @@ function spawnHorror(){S.hzN=S.hzN||0;S.hzGap=HZ_GAPS[Math.min(S.hzN,HZ_GAPS.len
 // чуткость: на каком расстоянии вид врага замечает героя (клетки). Яркий факел выдаёт тебя раньше, слабый — позже; ловкость и «Разведчик» помогают красться.
 const SENSE={bat:3.5,shade:3,spider:2.5,ghoul:2,dknight:2,skel:1.5,golem:1.5,horror:4};
 const senseBase=m=>SENSE[m.id]||2;
-function senseR(m){let r=senseBase(m)+(S.torch>60?.5:S.torch>30?0:S.torch>0?-.5:-1)-Math.max(0,stA('agi')-5)*.05-(has('scout')?.3:0);return Math.max(1.2,r)}
+function senseR(m){let r=senseBase(m)+(S.torch>60?.5:S.torch>30?0:S.torch>0?-.5:-1)-Math.max(0,stA('agi')-5)*.05-(has('s_track')?.3:0);return Math.max(1.2,r)}
 const senseTxt=m=>{const b=senseBase(m);return b>=3?Lx('замечает издалека'):b<=1.6?Lx('замечает только вблизи'):Lx('замечает на среднем расстоянии')};
 const senseRow=m=>m.boss?'':'<dt>'+Lx('Чутьё')+'</dt><dd>'+senseTxt(m)+'</dd>';
 // враг заметил героя: трус держится в стороне, остальные бросаются в погоню. Возвращает строку для сообщения.
@@ -185,7 +185,7 @@ function pickStart(n){
   $('#pT').textContent=L.n;$('#pick').hidden=false;pickUi(Lx('Отмычка подбрасывает штифт. Жми, когда он замрёт наверху у золотой линии.'));$('#ptry').focus();
   requestAnimationFrame(pickTick);
 }
-function pickZone(){const w=Math.min(.34,(P.L.zone*.75+stA('agi')*.004)*(has('burglar')?1.4:1));P.w=w;P.z=0;P.sw=Math.max(650,(P.L.sweep-P.set*80)*(.85+Math.random()*.35));P.t0=performance.now()}
+function pickZone(){const w=Math.min(.34,(P.L.zone*.75+stA('agi')*.004));P.w=w;P.z=0;P.sw=Math.max(650,(P.L.sweep-P.set*80)*(.85+Math.random()*.35));P.t0=performance.now()}
 function pickPh(ts){const t=(((ts-P.t0)%P.sw)+P.sw)%P.sw/P.sw,w=P.w,e=x=>1-(1-x)*(1-x);
   if(t<.3)return{p:e(t/.3),hold:t>.27};if(t<.3+w)return{p:1,hold:true};if(t<.3+w+.22)return{p:1-e((t-.3-w)/.22),hold:t<.3+w+.025};return{p:0,hold:false}}
 function pickFx(t,c){const e=$('#pfx');e.textContent=t;e.className=c;void e.offsetWidth;e.className=c+' go'}
@@ -212,7 +212,7 @@ function pickTry(){
     pickZone();pickUi(Lx('Штифт встал на место. Следующий!'),{jump:P.set-1});pickFx(Lx('Щёлк!'),'g');return}
   bar.classList.add('bad');try{navigator.vibrate&&navigator.vibrate([30,40,30])}catch(e){}
   const drop=P.set>0;if(drop)P.set--;torchTick();
-  if(Math.random()<(has('burglar')?.2:.4)){S.picks--;save();hud();
+  if(Math.random()<.4){S.picks--;save();hud();
     const cd=$('#pick .card');cd.classList.remove('shake');void cd.offsetWidth;cd.classList.add('shake');try{navigator.vibrate&&navigator.vibrate([70,40,90])}catch(e){}
     pickFx(Lx('Хрусь!'),'r');
     if(S.picks<=0){P.busy=1;pickUi(Lx('Отмычка сломалась. Больше отмычек нет.'),{broke:1,fall:drop?P.set:-1});setTimeout(()=>{pickClose();floatTxt(Lx('Все отмычки сломаны!'),'#ff5a4f');say(Lx('Последняя отмычка сломалась. Сундук остался запертым — можно попробовать силой.'),Lx('Последняя отмычка — пополам. Осталась сила.'))},1300);return}

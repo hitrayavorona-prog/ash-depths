@@ -50,7 +50,7 @@ await p.evaluate(([SD,RN])=>{if(SD)__seed(SD*7919+RN*104729+13);newRun();__ash.S
 const BOT=([RAIDS,POL,WPN])=>{const GATES=!/nog/.test(POL);const TL=process_env_TLV!==''&&process_env_TLV!==undefined?+process_env_TLV:22,RAD=/dive|push/.test(POL)?7:POL==='mid'?11:999,TD=POL==='base'?40:28;
  const A=__ash,HR=()=>S.hero,O=()=>S.home;
  const SEED=+(process_env_SEED||0),RUN=+(process_env_RUN||0);let RI=0;const rs=(r,f)=>{if(SEED)__seed(((SEED*7919+RUN*104729)^(r*1000003+f*7907))>>>0)};
- const PREF=['tough','looter','alch','brute','night','scout','berserk','burglar','runner'];
+ const PREF=['t_tough','v_alch','f_torch','s_track','b_bers','t_seal','t_stand','b_seal','b_cup']; // таланты 6 школ (6а): сначала те, у кого уже есть действие в коде
  const SPL={bow:['vit','agi','agi'],dagger:['vit','agi','agi'],staff:['vit','int','agi']}[WPN]||['vit','str','agi'];
  const spend=()=>{const h=HR();while(h.pts>0){const k=SPL[h.pts%3];h[k]++;h.pts--}
    while((h.perkPts||0)>0){const k=PREF.find(x=>!h.perks.includes(x));if(!k)break;h.perks.push(k);h.perkPts--}};

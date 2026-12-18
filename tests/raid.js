@@ -1439,11 +1439,35 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       startRaid();S.dun='crypt';A.enterFloor(1);['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);
       const win=()=>{const n=S.obj.findIndex(x=>x&&x.k==='mon');if(n<0)return;A.fight(n);for(let k=0;k<30&&S.obj[n]&&S.obj[n].k==='mon';k++){S.obj[n].m.hp=1;round('a');document.getElementById('dlg').hidden=true}};
       let x=0;for(let l=1;l<41;l++)x+=A.need(l);h.lvl=1;h.xp=x;h.perks=[];h.perkPts=0;win();out.lvl=h.lvl;out.pp=h.perkPts;
-      h.lvl=24;h.xp=0;h.perks=['night','burglar','looter','runner','berserk','tough','alch','brute'];h.perkPts=0;for(let l=24;l<40;l++)h.xp+=A.need(l);A.enterFloor(1);win();out.cap=[h.lvl,h.perkPts];return out});
+      h.lvl=24;h.xp=0;h.perks=['f_seal','f_fan','f_coal','b_seal','b_cup','b_bers','t_seal','t_tough'];h.perkPts=0;for(let l=24;l<40;l++)h.xp+=A.need(l);A.enterFloor(1);win();out.cap=[h.lvl,h.perkPts];return out});
     ok(r.need.join()===[580,1960,Math.round(2142*1.06),Math.round(4140*Math.pow(1.06,10))].join()&&r.lv==='3,6,9,12,15,20,26,33,40','опыт: до 20-го как было, дальше ×1,06 за уровень; таланты на 3…40',JSON.stringify(r));
     ok(r.lvl===41&&r.pp===9,'опыт: с 1-го до 41-го — ровно 9 талантов',JSON.stringify(r));
     ok(r.cap[1]===1,'таланты: у старого героя с 8 талантами — не больше одного нового (всего 9)',JSON.stringify(r.cap));await done(p,'опыт')}
 
+  // 30tl. Таланты 6 школ (шаг 6а): 30 талантов; тройка — открытый легендарный всегда в ней, иначе 1 из своей школы и 2 из разных других; без повторов; переброска 1 раз и без повтора обычных; печать становится действующей; старым героям выборы возвращаются один раз
+  {const p=await fresh({mf:1});const r=await p.evaluate(()=>{const A=__ash,S=A.S(),h=S.hero,P=A.PERKS(),out={n:P.length,bad:[]},of=id=>P.find(x=>x[0]===id);
+      out.kinds=['seal','pay','fight','out','leg'].map(k=>P.filter(x=>x[4]===k).length).join();out.sch=[...new Set(P.map(x=>x[3]))].length;
+      h.lvl=40;for(let t=0;t<300;t++){h.perks=[];h.perkPts=9;h.offer=[];h.seal=null;
+        for(let k=0;k<9;k++){const o=perkOffer();if(o.length!==3)out.bad.push('длина '+o.length);if(new Set(o).size!==3)out.bad.push('повтор в тройке');
+          if(o.some(id=>h.perks.includes(id)))out.bad.push('уже взятый в тройке');const sc=o.map(id=>of(id)[3]);if(k<6&&new Set(sc).size!==3)out.bad.push('школы повторяются: '+sc);
+          const open=P.filter(x=>x[4]==='leg'&&!h.perks.includes(x[0])&&schoolCnt(h,x[3])>=3);if(open.length&&!o.some(id=>of(id)[4]==='leg'))out.bad.push('открытого легендарного нет в тройке');
+          o.forEach(id=>{const q=of(id);if(q[4]==='leg'&&schoolCnt(h,q[3])<3)out.bad.push('закрытый легендарный')});
+          const mine=new Set(h.perks.map(id=>of(id)[3]));if(h.perks.length&&P.some(x=>mine.has(x[3])&&!h.perks.includes(x[0])&&(x[4]!=='leg'||schoolCnt(h,x[3])>=3))&&!o.some(id=>mine.has(of(id)[3])))out.bad.push('нет своей школы');
+          if(t%2&&perkReroll()){const o2=h.offer;if(o2.some(id=>of(id)[4]!=='leg'&&o.includes(id)))out.bad.push('переброска повторила');if(perkReroll())out.bad.push('вторая переброска')}
+          const pick=h.offer[t%3];if(!perkTake(pick))out.bad.push('не взялся '+pick)}
+        if(h.perkPts!==0||h.perks.length!==9)out.bad.push('итог '+h.perks.length);if(h.seal&&of(h.seal)[4]!=='seal')out.bad.push('печать не та');
+        if(h.perks.some(id=>of(id)[4]==='seal')&&!h.seal)out.bad.push('нет действующей печати');const leg=h.perks.filter(id=>of(id)[4]==='leg').length;out.maxLeg=Math.max(out.maxLeg||0,leg);
+        const e=__inv();if(e.length)out.bad.push('inv: '+e.join(';'));if(out.bad.length>5)break}
+      h.perks=[];h.perkPts=1;h.offer=[];out.notOffered=perkTake('o_leg');out.bad=out.bad.slice(0,6);
+      h.lvl=27;h.perks=['night','looter','tough'];h.perkPts=1;delete h.pkv;h.tv={lunge:1};out.save=JSON.stringify(S);return out});
+    ok(r.n===30&&r.kinds==='6,6,7,5,6'&&r.sch===6,'таланты: 30, 6 школ, у каждой печать и легендарный',JSON.stringify(r).slice(0,200));
+    ok(!r.bad.length&&r.maxLeg>=1&&r.maxLeg<=2,'таланты: правила тройки, переброска, легендарный после 3 своих (300 героев по 9 выборов)',JSON.stringify(r.bad)+' leg '+r.maxLeg);
+    ok(r.notOffered===false,'таланты: взять можно только из тройки');
+    await p.evaluate(s=>localStorage.setItem('ashdepths_v2',s),r.save);await p.reload();await p.waitForTimeout(400);
+    const r2=await p.evaluate(()=>{const h=__ash.S().hero;perkDialog();const t=document.getElementById('dB').textContent;return{perks:h.perks.length,pts:h.perkPts,tv:JSON.stringify(h.tv),back:/выборы вернулись/.test(t),cards:document.querySelectorAll('#dB [data-pk]').length,inv:__inv()}});
+    ok(r2.perks===0&&r2.pts===7&&r2.tv==='{"lunge":1}'&&r2.back&&r2.cards===3&&!r2.inv.length,'таланты: старый герой 27-го уровня — все 7 выборов вернулись, превращения приёмов целы, в окне сказано почему',JSON.stringify(r2));
+    await p.reload();await p.waitForTimeout(400);const r3=await p.evaluate(()=>{const h=__ash.S().hero;return[h.perks.length,h.perkPts]});
+    ok(r3.join()==='0,7','таланты: возврат выборов — только один раз',r3.join());await done(p,'таланты 6 школ')}
   // 30bg9. Руда (шаг 2в темпа): материал «Руда»; Страж с 25-го рубежа — +1 в рюкзак; сундуки глубже 30-го — иногда; разбор фиолетовой/оранжевой с глубины — +1; ступени +5/+6 открыты за руду; старым сохранениям руда = 0
   {const p=await fresh({mf:1});const r=await p.evaluate(()=>{const A=__ash,S=A.S(),o=S.home,out={};const hide=()=>['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);
       o.mat={scale:1,moon:2,soul:3,heart:4};out.old=JSON.stringify(A.mats());
@@ -1666,10 +1690,10 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     ok(d2,'добыча: нажал на вещь — карточка, чтобы сравнить с надетым',JSON.stringify({d2}));
     ok(d3,'добыча: долгое нажатие на мелочь — карточка «что это»',JSON.stringify({d3,P2}));
     await done(p,'добыча без окна')}
-  // 30bv. Кубик d20 «силой»: шанс как прежде (0,3+0,02·Сила−0,1·ступень, Громила +0,2), 1 — провал, 20 — крит; окно броска → сундук
+  // 30bv. Кубик d20 «силой»: шанс как прежде (0,3+0,02·Сила−0,1·ступень; Громилы больше нет — таланты 6 школ), 1 — провал, 20 — крит; окно броска → сундук
   {const p=await fresh();const r=await p.evaluate(async()=>{const A=__ash,S=A.S(),h=S.hero,out={bad:[]};const zz=t=>new Promise(f=>setTimeout(f,t));startRaid();S.dun='crypt';['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);
     enterFloor(2);S.obj.forEach((o,i)=>{if(o&&o.k==='mon')S.obj[i]=null});S.chasers=[];['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);const r0=Math.random;
-    for(const br of [0,1])for(const str of [5,10,20,30])for(const t of [0,1,2]){h.str=str;h.perks=br?['brute']:[];
+    for(const br of [0])for(const str of [5,10,20,30])for(const t of [0,1,2]){h.str=str;h.perks=br?['brute']:[];
       const old=Math.max(.1,Math.min(.9,.3+str*.02-t*.1+(br?.2:0))),nw=forceChance(t);
       if(Math.abs(nw-old)>.001)out.bad.push(`p br${br} s${str} t${t}: ${old}→${nw}`);
       {const cl=forceClean(t),pc=(21-cl)/20,oc=old*(br?.8:.5);if(Math.abs(pc-oc)>.051)out.bad.push(`clean br${br} s${str} t${t}: ${oc}→${pc}`)}

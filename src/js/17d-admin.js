@@ -94,8 +94,8 @@ admEl.addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if
   if(a==='slotSave'){const n=(admEl.querySelector('#aSlot').value||'').trim()||new Date().toLocaleTimeString();const L=admSlots();L[n]=JSON.parse(JSON.stringify(S));try{localStorage.setItem(ADM_SLOTS,JSON.stringify(L))}catch(x){return admMsg(Lx('Не хватило места для сохранения.'))}admDraw();return admMsg(Lx('Сохранено: ')+n)}
   if(a==='slotLoad'){const st=admSlots()[b.dataset.k];if(st)admLoad(JSON.parse(JSON.stringify(st)));return}
   if(a==='slotDel'){const L=admSlots();delete L[b.dataset.k];localStorage.setItem(ADM_SLOTS,JSON.stringify(L));return admDraw()}
-  if(a==='lvl'){const L=Math.max(1,Math.min(200,v('aLvl')));Object.assign(h,{lvl:L,xp:0,str:5+(L-1)*ST_UP,agi:5+(L-1)*ST_UP,int:5+(L-1)*ST_UP,vit:5+(L-1)*ST_UP,pts:0,perks:[],perkPts:PERK_LV.filter(x=>x<=L).length});S.home.lvShown=L;h.hp=maxHp();return done(Lx('Уровень поставлен, характеристики — по уровню. Таланты сброшены — выбери заново.'))}
-  if(a==='perks'){h.perks=PERKS.map(p=>p[0]);h.perkPts=0;h.hp=Math.min(maxHp(),h.hp);return done(Lx('Все таланты открыты.'))}
+  if(a==='lvl'){const L=Math.max(1,Math.min(200,v('aLvl')));Object.assign(h,{lvl:L,xp:0,str:5+(L-1)*ST_UP,agi:5+(L-1)*ST_UP,int:5+(L-1)*ST_UP,vit:5+(L-1)*ST_UP,pts:0,perks:[],perkPts:PERK_LV.filter(x=>x<=L).length,offer:[],seal:null,adm:0});S.home.lvShown=L;h.hp=maxHp();return done(Lx('Уровень поставлен, характеристики — по уровню. Таланты сброшены — выбери заново.'))}
+  if(a==='perks'){h.perks=PERKS.map(p=>p[0]);h.perkPts=0;h.offer=[];h.adm=1;h.seal=h.seal||'f_seal';h.hp=Math.min(maxHp(),h.hp);return done(Lx('Все таланты открыты.'))}
   if(a==='heal'){h.hp=maxHp();return done(Lx('Здоровье полное.'))}
   if(a==='mast'){(h.mx||(h.mx={}))[b.dataset.k]=mxTot(Math.min(30,v('aM_'+b.dataset.k)));return done(Lx('Владение поставлено.'))}
   if(a==='mastAll'||a==='mastNone'){h.mx={};if(a==='mastAll')MAST.forEach(([k])=>h.mx[k]=mxTot(30));return done(Lx('Владение поставлено.'))}

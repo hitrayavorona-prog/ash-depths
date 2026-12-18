@@ -54,7 +54,7 @@ function dodgeCh(m){if(!m||m.dummy)return 0;const now=performance.now();if(m.stu
   return ((DODGE[m.id]===undefined?.04:DODGE[m.id])+(m.elite&&m.elite===AFX[3][0]?.06:0))*(m.slowT>now?.5:1)} // замедленный уворачивается вдвое реже
 function strike(mult,label,m=F.m,stk){let st=stk||null;
   if(Math.random()<dodgeCh(m))return{t:Lt`<span class="blk">${label}: враг увернулся.</span>`,pop:[Lx('уклон'),'k'],miss:1};
-  if(has('berserk'))mult*=1+.5*Math.max(0,1-H_().hp/maxHp());
+  if(has('b_bers'))mult*=1+.5*Math.max(0,1-H_().hp/maxHp());
   {const now=performance.now();if(m.pinX&&m.pinT>now){mult*=1.3;st=st||'pin'} /* «Мишень» */if(typeof tkNxT!=='undefined'&&now<tkNxT&&F==null){tkNxT=0;mult*=tkNxK} /* «Прицельный отскок»: следующий удар ×2 */}
   if(buff('mgt'))mult*=1.35;{const wk=wKind();if(wk)mult*=1+.01*mLvl(wk)}mult*=1+SP('dmg');if(S.bl==='might')mult*=1.2;else if(S.bl==='weak')mult*=.8;
   const cr=Math.random()<crit();let d=R(atkMin(),atkMax())*mult*(1-redM((m.crush?0:m.sund&&m.sund>performance.now()?m.def*(m.sundK||.5):m.def)*4)); /* «Раскол брони» — броня вдвое слабее */if(cr)d*=1.5;d=Math.max(1,Math.round(d));if(!st&&!m.crush&&m.sund>performance.now()&&m.def>0)st='sund';
@@ -143,7 +143,7 @@ function win(){
   if(m.id==='mimic')drop+=Lx(' Из пасти мимика выпало: ')+dropG(S.floor>=3&&Math.random()<.15?2:1,F.n);
   if(chestDrop)S.obj[F.n]={k:'lchest',tier:lockTier(S.floor)};
   else if(!q.length){reveal(F.n%W,(F.n/W)|0)}
-  let up=false,perkUp=false;while(h.xp>=need(h.lvl)){h.xp-=need(h.lvl);h.lvl++;stUp(h);up=true;dLog('lvl',{L:h.lvl},{once:1});if(PERK_LV.includes(h.lvl)&&(h.perks||[]).length+(h.perkPts||0)<PERKS.length){h.perkPts=(h.perkPts||0)+1;perkUp=true}}
+  let up=false,perkUp=false;while(h.xp>=need(h.lvl)){h.xp-=need(h.lvl);h.lvl++;stUp(h);up=true;dLog('lvl',{L:h.lvl},{once:1});if(PERK_LV.includes(h.lvl)&&(h.perks||[]).length+(h.perkPts||0)<PERK_LV.length){h.perkPts=(h.perkPts||0)+1;perkUp=true}}
   drop+=mup;
   if(up){h.hp=maxHp();upPending=true}
   entry(Lx('Победа'),Lt`<span class="end">Враг «${m.name}» повержен: +${m.xp} опыта, +${m.gold} золота в рюкзак.${drop}${up?Lt` Новый уровень ${h.lvl}!`:''}</span>`);

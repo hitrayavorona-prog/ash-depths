@@ -69,8 +69,21 @@ function perkIcon(cv,id){const c=cv.getContext('2d');c.setTransform(cv.width/100
    alch(){c.beginPath();c.moveTo(43,20);c.lineTo(57,20);c.lineTo(57,40);c.lineTo(74,70);c.quadraticCurveTo(78,80,68,80);c.lineTo(32,80);c.quadraticCurveTo(22,80,26,70);c.lineTo(43,40);c.closePath();c.lineWidth=4;c.stroke();c.fillStyle='#6fe08a';c.shadowColor='rgba(110,224,138,.7)';c.beginPath();c.moveTo(34,62);c.lineTo(66,62);c.lineTo(72,72);c.quadraticCurveTo(74,77,68,77);c.lineTo(32,77);c.quadraticCurveTo(26,77,28,72);c.closePath();c.fill()},
    brute(){c.save();c.translate(50,50);c.rotate(-.6);c.fillStyle='#8a5a32';c.fillRect(-4,-8,8,42);c.fillStyle=G;c.beginPath();c.roundRect(-22,-30,44,22,4);c.fill();c.fillStyle=D;c.fillRect(-22,-22,44,4);c.restore()},
    scout(){c.lineWidth=4;c.beginPath();c.arc(50,50,30,0,7);c.stroke();c.beginPath();c.moveTo(50,24);c.lineTo(58,50);c.lineTo(50,76);c.lineTo(42,50);c.closePath();c.stroke();c.beginPath();c.moveTo(50,24);c.lineTo(58,50);c.lineTo(42,50);c.closePath();c.fill()}
-  };(P[id]||P.tough)();c.restore()}
-function perkOffer(){const h=H_();h.perks=h.perks||[];if(!h.offer||!h.offer.length){const pool=PERKS.filter(p=>!h.perks.includes(p[0])).map(p=>p[0]);for(let i=pool.length-1;i>0;i--){const j=R(0,i);[pool[i],pool[j]]=[pool[j],pool[i]]}h.offer=pool.slice(0,3);save()}return h.offer}
+  };(P[id]||P[{f_torch:'night',b_bers:'berserk',t_tough:'tough',v_alch:'alch',s_track:'scout'}[id]]||P.tough)() /* иконки 6 школ — шаг 6б */;c.restore()}
+/* Тройка талантов (шаг 6а): открытый легендарный (3 таланта его школы) — всегда в тройке; иначе 1 из школы, которую уже берёшь;
+   остальные — из разных других школ; без повторов. Переброска — 1 на выбор, уже показанные обычные не повторяет. */
+function schoolCnt(h,sc){return (h.perks||[]).filter(id=>{const p=perkOf(id);return p&&p[3]===sc&&p[4]!=='leg'}).length}
+function perkPool(h,ex){ex=ex||[];return PERKS.filter(p=>!h.perks.includes(p[0])&&!ex.includes(p[0])&&(p[4]!=='leg'||schoolCnt(h,p[3])>=3))}
+function perkRoll(h,ex){const pool=perkPool(h,ex),sh=a=>{for(let i=a.length-1;i>0;i--){const j=R(0,i);[a[i],a[j]]=[a[j],a[i]]}return a},out=[],sc=new Set(),
+    take=p=>{if(p&&out.length<3&&!out.includes(p[0])){out.push(p[0]);sc.add(p[3])}},reg=pool.filter(p=>p[4]!=='leg');
+  take(sh(pool.filter(p=>p[4]==='leg'))[0]);
+  if(!out.length){const mine=new Set(h.perks.map(id=>(perkOf(id)||[])[3]));take(sh(reg.filter(p=>mine.has(p[3])))[0])}
+  sh(reg.slice()).forEach(p=>{if(!sc.has(p[3]))take(p)});sh(pool.slice()).forEach(take);
+  if(out.length<3&&ex&&ex.length)sh(perkPool(h)).forEach(take);
+  return out}
+function perkOffer(){const h=H_();h.perks=h.perks||[];if(!h.offer||!h.offer.length||h.offer.some(id=>!perkOf(id)||h.perks.includes(id))){h.offer=perkRoll(h);h.rr=1;save()}return h.offer}
+function perkReroll(){const h=H_();if(!h.rr||!h.offer||!h.offer.length)return false;h.offer=perkRoll(h,h.offer.filter(id=>perkOf(id)[4]!=='leg'));h.rr=0;save();return true}
+function perkTake(id){const h=H_(),p=perkOf(id);if(!p||!h.perkPts||!(h.offer||[]).includes(id))return false;h.perks.push(id);h.perkPts--;h.offer=[];delete h.perkBack;if(p[4]==='seal'&&!h.seal)h.seal=id;save();return true}
 /* Новый уровень (пункт 8, решение владельца 2026-12-17): в вылазке бой не останавливается — короткая вспышка над героем;
    полный экран с цифрами — в лагере (после итогов вылазки или выхода из долины), один общий за все уровни. Талант выбирается только в лагере. */
 function lvFlash(L,perk){floatTxt(Lt`Уровень ${L}!`,'#ffd65a');FX.push({k:'lvl',t0:performance.now()});if(perk)setTimeout(()=>{if(inRaid())floatTxt(Lx('Талант ждёт в лагере'),'#ffe29a')},900)}
@@ -142,9 +155,9 @@ function lvScene(cv){if(!cv)return;const dp=Math.max(1,devicePixelRatio||1),cw=c
     if(!RM)requestAnimationFrame(fr)};requestAnimationFrame(fr)}
 function perkDialog(){
   const h=H_();if(!h.perkPts)return;const off=perkOffer();if(!off.length)return;
-  dialog(Lx('Выбери талант'),Lt`<p>Талант остаётся с героем навсегда, даже после гибели. Выбор один из трёх${h.perkPts>1?Lt` (доступно выборов: ${h.perkPts})`:''}.</p>${off.map(id=>{const p=PERKS.find(x=>x[0]===id);return `<button class="perkc" data-pk="${id}"><canvas width="104" height="104" data-pi="${id}"></canvas><span><b>${p[1]}</b><small>${p[2]}</small></span></button>`}).join('')}<p class="hint" style="text-align:center;margin:4px 0 0">Нажми на талант, чтобы выбрать его.</p>`,[[Lx('Позже')]]);
+  dialog(Lx('Выбери талант'),(h.perkBack?Lx('<p><b>Таланты обновлены: 6 школ.</b> Все прежние выборы вернулись — выбери заново.</p>'):'')+Lt`<p>Талант остаётся с героем навсегда, даже после гибели. Выбор один из трёх${h.perkPts>1?Lt` (доступно выборов: ${h.perkPts})`:''}.</p>${off.map(id=>{const p=PERKS.find(x=>x[0]===id);return `<button class="perkc" data-pk="${id}"><canvas width="104" height="104" data-pi="${id}"></canvas><span><b>${p[1]}</b><small>${p[2]}</small></span></button>`}).join('')}<p class="hint" style="text-align:center;margin:4px 0 0">Нажми на талант, чтобы выбрать его.</p>`,[[Lx('Позже')]]);
   $('#dK button').classList.remove('main');perkIcons($('#dB'));
-  $('#dB').onclick=e=>{const b=e.target.closest('[data-pk]');if(!b)return;const id=b.dataset.pk,p=PERKS.find(x=>x[0]===id);$('#dlg').hidden=true;h.perks.push(id);h.perkPts--;h.offer=[];save();hud();if(!inRaid())renderHome();say(Lt`Новый талант: ${p[1]}.`);if(h.perkPts>0)perkDialog()};
+  $('#dB').onclick=e=>{const b=e.target.closest('[data-pk]');if(!b)return;const id=b.dataset.pk,p=perkOf(id);if(!perkTake(id))return;$('#dlg').hidden=true;hud();if(!inRaid())renderHome();say(Lt`Новый талант: ${p[1]}.`);if(h.perkPts>0)perkDialog()};
 }
 function setBlock(it){const sf=setOf(it);if(sf===null)return '';const st=SETS[sf],c=setCnt(sf);
   return Lt`<div class="setb"><div class="seth">Сет «${st.n}» · надето ${c} из 5</div>${st.b.map(([n,,t])=>Lt`<div class="${c>=n?'on':''}">${n} вещи: ${t}</div>`).join('')}</div>`}

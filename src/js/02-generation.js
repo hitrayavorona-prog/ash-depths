@@ -157,11 +157,11 @@ function newRun(){S={mode:'home',hero:newHero(),home:newHome()};S.home.stash=sta
 const MAPK=['rs','known','lastBy','ret','bf','mood','deepN','t','dec','fog','biome','b0','torch','sealed','seen','obj','px','py','ex','ey','ox','oy','floor','bag','chasers','picks','cd','bl','relics','pcdT','pcdR','surf','vale','sv','dun','maxF','ins','insD','insW','oq','arrows','arena','arOk','beyW','dmx'];
 const info=m=>MON.find(x=>x.id===m.id)||MON[0];
 const spd=m=>info(m).speed+(m.spd||0);
-const fleeChance=m=>m.boss?.3:Math.max(.15,Math.min(.9,.65-(spd(m)-1)*.3+(buff('spd')?.15:0)+stA('agi')*.01+(gsum('flee')+SP('flee'))/100+(has('runner')?.15:0)));
+const fleeChance=m=>m.boss?.3:Math.max(.15,Math.min(.9,.65-(spd(m)-1)*.3+(buff('spd')?.15:0)+stA('agi')*.01+(gsum('flee')+SP('flee'))/100));
 const fleeNow=()=>F?Math.max(.1,fleeChance(F.m)-.1*F.queue.filter(n=>S.obj[n]).length):0;
 const SPEEDTXT=m=>{const v=spd(m);return v>=1.5?Lx('очень быстрый'):v>1.1?Lx('быстрый'):v<.8?Lx('медленный'):Lx('бежит с тобой вровень')};
 // упорство погони: сколько шагов враг гонится, пока ты не рядом. Мышь отстаёт за 4–5 шагов, мёртвый рыцарь — за двадцать с лишним
-function chaseLen(m){const b=info(m);return Math.max(3,Math.round((4+(b.persist-.7)/.3*24)*(m.elite||m.legend?1.4:1)*(has('runner')?.7:1)))}
+function chaseLen(m){const b=info(m);return Math.max(3,Math.round((4+(b.persist-.7)/.3*24)*(m.elite||m.legend?1.4:1)))}
 function chaseDist(){const p=S.py*W+S.px,d=bfs(S.t,p);return d}
 const CH=()=>S.chasers||(S.chasers=[]);
 const RT=()=>S.ret||(S.ret=[]);const retAt=n=>RT().find(r=>r.n===n);
@@ -235,12 +235,12 @@ function askOut(){
     [[Lx('Наверх'),extract],[Lx('Остаться'),()=>say(Lx('Выход отмечен на карте светом.'))]]);
 }
 // обзор в подземелье: на сколько светит факел (полный 3 клетки, слабый 2, погасший 1; «Разведчик» +1). Стены закрывают видимость.
-const lightR=()=>(S.torch>30?3:S.torch>0?2:1)+(has('scout')?1:0);
+const lightR=()=>(S.torch>30?3:S.torch>0?2:1)+(has('s_track')?1:0);
 function los(x0,y0,x1,y1){let dx=Math.abs(x1-x0),dy=Math.abs(y1-y0),sx=x0<x1?1:-1,sy=y0<y1?1:-1,e=dx-dy,x=x0,y=y0;
   while(!(x===x1&&y===y1)){const e2=2*e;let mx=false,my=false;if(e2>-dy){e-=dy;x+=sx;mx=true}if(e2<dx){e+=dx;y+=sy;my=true}
     if(mx&&my&&S.t[y*W+x-sx]&&S.t[(y-sy)*W+x])return false;if(x===x1&&y===y1)break;if(S.t[y*W+x])return false}return true}
 function lightReveal(x,y){const r=lightR();for(let j=-r-1;j<=r+1;j++)for(let i=-r-1;i<=r+1;i++){const X=x+i,Y=y+j;if(X<0||Y<0||X>=W||Y>=H)continue;const d=Math.hypot(i,j);if(d>r+1.3||!los(x,y,X,Y))continue;
   const n=Y*W+X;if(d<=r+.3)S.seen[n]=2;else if(!S.seen[n])S.seen[n]=1}}
-function reveal(x,y){if(!S.surf){lightReveal(x,y);keenReveal(x,y)}if(S.surf){for(let j=-5;j<=5;j++)for(let i=-5;i<=5;i++){if(i*i+j*j>28)continue;const X=x+i,Y=y+j;if(X<0||Y<0||X>=W||Y>=H)continue;S.seen[Y*W+X]=2}return}if(has('scout'))for(let j=-2;j<=2;j++)for(let i=-2;i<=2;i++){const X=x+i,Y=y+j;if(X<0||Y<0||X>=W||Y>=H)continue;const n=Y*W+X;if(!S.seen[n])S.seen[n]=1}
+function reveal(x,y){if(!S.surf){lightReveal(x,y);keenReveal(x,y)}if(S.surf){for(let j=-5;j<=5;j++)for(let i=-5;i<=5;i++){if(i*i+j*j>28)continue;const X=x+i,Y=y+j;if(X<0||Y<0||X>=W||Y>=H)continue;S.seen[Y*W+X]=2}return}if(has('s_track'))for(let j=-2;j<=2;j++)for(let i=-2;i<=2;i++){const X=x+i,Y=y+j;if(X<0||Y<0||X>=W||Y>=H)continue;const n=Y*W+X;if(!S.seen[n])S.seen[n]=1}
   S.seen[y*W+x]=2;for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){const X=x+i,Y=y+j;if(X<0||Y<0||X>=W||Y>=H)continue;const n=Y*W+X;if(S.t[n])S.seen[n]=2;else if(!S.seen[n])S.seen[n]=1}}
 
