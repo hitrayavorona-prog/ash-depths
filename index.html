@@ -1834,7 +1834,7 @@ function rToast(t,c,ms){const e=$('#rmsg');if(!e||!inRaid()||!t)return;e.textCon
 function threat(t){const e=$('#rthr');if(!e)return;t=inRaid()&&t||'';if(t===thrTx)return;thrTx=t;$('#rmsg').classList.toggle('low',!!t);if(!t){e.hidden=true;return}e.textContent=t;if(e.hidden){e.hidden=false;e.classList.remove('in');void e.offsetWidth;e.classList.add('in')}}
 setInterval(()=>{if(thrTx&&(!inRaid()||!(S.chasers||[]).length))threat('')},400);
 // обучающий совет: короткая строка, потом «?»; полный текст — по тапу и в журнале
-function hint(full,short){if(!full)return;if(LOG[0]!==full){LOG.unshift(full);if(LOG.length>30)LOG.length=30}$('#msg').textContent=full;
+function hint(full,short){if(!full)return;if(!inRaid()){say(full);return}if(LOG[0]!==full){LOG.unshift(full);if(LOG.length>30)LOG.length=30}
   if(!inRaid())return;hintFull=full;tipLast=performance.now();const q=$('#rq');q.hidden=false;q.classList.remove('new');void q.offsetWidth;q.classList.add('new');
   rToast(Lx('Совет')+': '+(short||full),'hint',5500)}
 function hintOpen(){if(!hintFull)return;const e=$('#tip');e.innerHTML=`<div><b>${Lx('Совет')}</b>${hintFull}</div><span class="x" aria-hidden="true">×</span>`;e.classList.toggle('fx',!$('#fxbar').hidden);e.classList.remove('out');e.hidden=false;

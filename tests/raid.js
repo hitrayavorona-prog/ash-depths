@@ -239,11 +239,11 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
 
   // 16. Советы: по одному, с паузой, каждый один раз, не в бою, выключаются
   {const p=await fresh();const r=await p.evaluate(()=>{const A=__ash,S=A.S();startRaid();S.dun='crypt';enterFloor(1);['load','dlg'].forEach(i=>document.getElementById(i).hidden=true);
-    const tip=()=>document.getElementById('tip'),vis=()=>!tip().hidden;A.tipGap();
-    S.bag.gold=5;tipCheck();const a=vis()&&/рюкзак/.test(tip().textContent);
-    S.torch=20;tip().hidden=true;tipCheck();const gap=!vis();// пауза между советами
-    A.tipGap();tipCheck();const b=vis()&&!/рюкзак/.test(tip().textContent);
-    tip().hidden=true;A.tipGap();S.torch=100;S.seen.fill(0);S.relics=[];tipCheck();const once=!vis();// показанные не повторяются, остальные ждут своего момента
+    const tip=()=>document.getElementById('rmsg'),rq=()=>document.getElementById('rq'),vis=()=>!rq().hidden; /* совет теперь — строка и «?»; полный текст — в нижней строке */A.tipGap();
+    S.bag.gold=5;tipCheck();const a=vis()&&/добыча/.test(tip().textContent);
+    S.torch=20;rq().hidden=true;tipCheck();const gap=!vis();// пауза между советами
+    A.tipGap();tipCheck();const b=vis()&&!/добыча/.test(tip().textContent);
+    rq().hidden=true;A.tipGap();S.torch=100;S.seen.fill(0);S.relics=[];tipCheck();const once=!vis();// показанные не повторяются, остальные ждут своего момента
     S.relics=['x'];document.getElementById('fight').hidden=false;A.tipGap();tipCheck();const fight=!vis();document.getElementById('fight').hidden=true;
     localStorage.setItem('ashdelve_tut',JSON.stringify(Object.assign(JSON.parse(localStorage.getItem('ashdelve_tut')),{off:1})));A.tipGap();tipCheck();const off=!vis();
     return {a,gap,b,once,fight,off}});
@@ -1181,7 +1181,7 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       const put=(n,id)=>{S.obj.forEach((x,i)=>{if(x&&x.k==='mon')S.obj[i]=null});S.chasers=[];S.ret=[]; /* прежние враги ушли совсем, как после победы */const m=mkMon(A.MON().find(x=>x.id===id),3);m.hp=m.max=9999;S.obj[n]={k:'mon',m};S.seen[n]=2;mfAggro(n);return m};
       const tap=async(n,m)=>{for(let i=0;i<6;i++){const hp=m.hp;const r=mfHit(S.obj[S.obj.findIndex(x=>x&&x.m===m)],false);await zz(250);if(m.hp<hp)return r;await zz(1100)}return false}; // уклон врага — бьём ещё раз
       const n=8*W+9,m=put(n,'skel');out.cd=A.stfKb();out.hit=await tap(n,m);await zz(150);out.moved=S.obj[8*W+10]&&S.obj[8*W+10].m===m&&!S.obj[n];
-      out.tip=/отбросил/.test(document.getElementById('msg').textContent);document.getElementById('msg').textContent='';
+      out.tip=/отбросил/.test(document.getElementById('rmsg').textContent);document.getElementById('msg').textContent='';
       S.obj[8*W+10]=null;const m2=put(n,'skel');await zz(1300);out.hit2=await tap(n,m2);out.cdOk=S.obj[n]&&S.obj[n].m===m2; // перезарядка 6 с ещё идёт
       S.obj[n]=null;await zz(4500);const g=put(n,'golem');out.hit3=await tap(n,g);out.heavy=S.obj[n]&&S.obj[n].m===g;
       S.obj[n]=null;await zz(1300);const sk=put(n,'skel');out.hit4=await tap(n,sk);await zz(150);out.again=S.obj[8*W+10]&&S.obj[8*W+10].m===sk;out.once=!/отбросил/.test(document.getElementById('msg').textContent);
@@ -2232,7 +2232,7 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
   // 30ln. Строки над картой: совет — строка и «?» (тап — целиком); угроза держится, пока погоня; событие — короткое, в журнале полное; находки складываются; строки не ловят палец
   {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const A=__ash,S=A.S(),out={};S.home.mf=1;startRaid();S.dun='crypt';A.enterFloor(2);['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);
       const zz=t=>new Promise(f=>setTimeout(f,t)),$=s=>document.querySelector(s),vis=s=>!$(s).hidden;
-      hint('ПОЛНЫЙ СОВЕТ длинный','короткий');await zz(100);out.h1=[vis('#rmsg'),$('#rmsg').textContent.includes('короткий'),vis('#rq')];
+      window.tipCheck=()=>{};hint('ПОЛНЫЙ СОВЕТ длинный','короткий');await zz(100);out.h1=[vis('#rmsg'),$('#rmsg').textContent.includes('короткий'),vis('#rq')];
       const rc=$('#rmsg').getBoundingClientRect();out.pass=document.elementFromPoint(rc.left+rc.width/2,rc.top+rc.height/2)!==$('#rmsg');
       await zz(6200);out.h2=[vis('#rmsg'),vis('#rq')];$('#rq').click();await zz(50);out.h3=[vis('#tip'),$('#tip').textContent.includes('ПОЛНЫЙ'),vis('#rq')];
       S.chasers=[{n:0,t:0}];threat('Погоня: X — 5 шагов');say('Очень длинное полное сообщение о событии','коротко');await zz(4500);out.t1=[vis('#rthr'),$('#rmsg').classList.contains('low')||$('#rmsg').hidden,document.getElementById('msg').textContent];
