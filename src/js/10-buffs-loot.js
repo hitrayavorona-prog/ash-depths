@@ -67,9 +67,9 @@ function perkRoll(h,ex){const pool=perkPool(h,ex),sh=a=>{for(let i=a.length-1;i>
   sh(reg.slice()).forEach(p=>{if(!sc.has(p[3]))take(p)});sh(pool.slice()).forEach(take);
   if(out.length<3&&ex&&ex.length)sh(perkPool(h)).forEach(take);
   return out}
-function perkOffer(){const h=H_();h.perks=h.perks||[];if(!h.offer||!h.offer.length||h.offer.some(id=>!perkOf(id)||h.perks.includes(id))){h.offer=perkRoll(h);h.rr=1;save()}return h.offer}
-function perkReroll(){const h=H_();if(!h.rr||!h.offer||!h.offer.length)return false;h.offer=perkRoll(h,h.offer.filter(id=>perkOf(id)[4]!=='leg'));h.rr=0;save();return true}
-function perkTake(id){const h=H_(),p=perkOf(id);if(!p||!h.perkPts||!(h.offer||[]).includes(id))return false;h.perks.push(id);h.perkPts--;h.offer=[];delete h.perkBack;if(p[4]==='seal'&&!h.seal)h.seal=id;save();return true}
+function perkOffer(T){const h=T||H_();h.perks=h.perks||[];if(!h.offer||!h.offer.length||h.offer.some(id=>!perkOf(id)||h.perks.includes(id))){h.offer=rsRoll(h);h.rr=1;save()}return h.offer}
+function perkReroll(T){const h=T||H_();if(!h.rr||!h.offer||!h.offer.length)return false;h.offer=rsRoll(h,h.offer.filter(id=>perkOf(id)[4]!=='leg'));h.rr=0;save();return true}
+function perkTake(id,T){const h=T||H_(),p=perkOf(id);if(!p||!h.perkPts||!(h.offer||[]).includes(id))return false;h.perks.push(id);h.perkPts--;h.offer=[];delete h.perkBack;if(p[4]==='seal'&&!h.seal)h.seal=id;save();return true}
 /* Новый уровень (пункт 8, решение владельца 2026-12-17): в вылазке бой не останавливается — короткая вспышка над героем;
    полный экран с цифрами — в лагере (после итогов вылазки или выхода из долины), один общий за все уровни. Талант выбирается только в лагере. */
 function lvFlash(L,perk){floatTxt(Lt`Уровень ${L}!`,'#ffd65a');FX.push({k:'lvl',t0:performance.now()});if(perk)setTimeout(()=>{if(inRaid())floatTxt(Lx('Талант ждёт в лагере'),'#ffe29a')},900)}
@@ -145,30 +145,64 @@ const SCOL={fire:['#3a1608','#5a240c'],blood:['#3a0c0c','#5a1414'],shadow:['#201
 const schOf=k=>SCHOOLS.find(x=>x[0]===k);
 const WPH={sword:Lx('с твоим мечом'),axe:Lx('с твоим топором'),mace:Lx('с твоей булавой'),bow:Lx('с твоим луком'),staff:Lx('с твоим посохом'),dagger:Lx('с твоим кинжалом'),shield:Lx('с твоим щитом')};
 // строка связки: сначала изученный талант-пара, иначе надетое оружие (или щит)
-function tSyn(id){const h=H_(),y=TSYN[id];if(!y)return '';const pr=y[1].find(x=>(h.perks||[]).includes(x));if(pr)return Lt`пара: «${perkOf(pr)[1]}»`;
+function tSyn(id,T){const h=T||H_(),y=TSYN[id];if(!y)return '';const pr=y[1].find(x=>(h.perks||[]).includes(x));if(pr)return Lt`пара: «${perkOf(pr)[1]}»`;
   const w=[wKind(),hasShield()?'shield':null].find(k=>k&&y[0].includes(k));return w?WPH[w]:''}
-function perkDialog(sel){
-  const h=H_();if(!h.perkPts)return;const off=perkOffer();if(!off.length)return;if(!off.includes(sel))sel=off[0];
-  const card=id=>{const p=perkOf(id),sc=schOf(p[3]),L=p[4]==='leg',a=schoolCnt(h,p[3]),b=a+(L?0:1),sy=tSyn(id),col=SCOL[p[3]];
+function perkDialog(sel,dr){
+  const h=dr?rsDraft():H_();if(!h||!h.perkPts)return;const off=perkOffer(h);if(!off.length)return;if(!off.includes(sel))sel=off[0];
+  const card=id=>{const p=perkOf(id),sc=schOf(p[3]),L=p[4]==='leg',a=schoolCnt(h,p[3]),b=a+(L?0:1),sy=tSyn(id,h),col=SCOL[p[3]];
     const sp=L?[...Array(7)].map((_,q)=>`<i class="sp" style="left:${8+q*13}%;top:${30+(q*37)%60}%;animation-delay:${q*.23}s"></i>`).join(''):'';
     const ft=L?Lx('легендарный'):a>=3?Lx('легендарный открыт'):`${a}/3 → ${b===3?'<b>3/3 ★</b>':b+'/3'}`;
     return `<button class="tc${id===sel?' sel':''}${L?' leg':''}" data-pk="${id}" style="${L?'--c:#ffd65a;--bg:#2e2008;--bg2:#6a4c14':`--c:${sc[2]};--bg:${col[0]};--bg2:${col[1]}`}"><span class="md"><canvas data-ti="${id}"></canvas></span>${L?`<i class="tag">${Lx('ЛЕГЕНДА')}</i>`:''}${sp}<h4${p[1].length>12?' class="lng"':''}>${p[1]}</h4><p>${p[2]}</p>${sy?`<em class="sy">${sy}</em>`:''}<span class="ft" style="color:${sc[2]}">${sc[1]}<span>${ft}</span></span></button>`};
   const lgNext=id=>{const p=perkOf(id);return p[4]!=='leg'&&schoolCnt(h,p[3])===2},lgTxt=id=>lgNext(id)?Lt`★ Школа «${schOf(perkOf(id)[3])[1]}» 3/3 — в следующей тройке будет её легендарный талант`:'.';
   const sp=perkOf(sel);
-  const n=h.perks.length+1,title=Lx('Новый талант!');
-  dialog(title,(h.perkBack?Lx('<p><b>Таланты обновлены: 6 школ.</b> Все прежние выборы вернулись — выбери заново.</p>'):'')+
-   `<div class="luu sm"><canvas id="lvSc"></canvas><div class="lut1"><canvas class="lul" width="16" height="28"></canvas><span>${title}<small>${Lt`выбор ${n} из ${PERK_LV.length}`}</small></span><canvas class="lul r" width="16" height="28"></canvas></div></div>
+  const n=h.perks.length+1,title=dr?Lx('Пересборка'):Lx('Новый талант!'),sub=dr?Lt`выбрано ${h.perks.length} из ${rsTot()} · пока действует старый билд`:Lt`выбор ${n} из ${PERK_LV.length}`;
+  dialog(title,(!dr&&h.perkBack?Lx('<p><b>Таланты обновлены: 6 школ.</b> Все прежние выборы вернулись — выбери заново.</p>'):'')+
+   `<div class="luu sm"><canvas id="lvSc"></canvas><div class="lut1"><canvas class="lul" width="16" height="28"></canvas><span>${title}<small>${sub}</small></span><canvas class="lul r" width="16" height="28"></canvas></div></div>
    <div class="tgrid">${off.map(card).join('')}</div><p class="tlg"${lgNext(sel)?'':' style="visibility:hidden"'}>${lgTxt(sel)}</p>
-   <div class="tact"><button class="rr" data-rr="1"${h.rr?'':' disabled'}>⟳ ${Lt`Перебросить (${h.rr?1:0})`}</button><button class="main tk" data-tk="1">${Lt`Взять «${sp[1]}»`}</button></div><button class="tlater" data-later="1">${Lx('Решить позже')}</button>`+
-   (h.perkPts>1?`<p class="hint" style="text-align:center;margin:2px 0 0">${Lt`Доступно выборов: ${h.perkPts}`}</p>`:''),[[Lx('Позже')]]);
+   <div class="tact"><button class="rr" data-rr="1"${h.rr?'':' disabled'}>⟳ ${Lt`Перебросить (${h.rr?1:0})`}</button><button class="main tk" data-tk="1">${Lt`Взять «${sp[1]}»`}</button></div><button class="tlater" data-later="1">${dr?Lx('Сохранить на потом'):Lx('Решить позже')}</button>`+
+   (!dr&&h.perkPts>1?`<p class="hint" style="text-align:center;margin:2px 0 0">${Lt`Доступно выборов: ${h.perkPts}`}</p>`:''),[[Lx('Позже')]]);
   $('#dT').hidden=true;$('#dlg .card').classList.add('lvc');$('#dK').innerHTML='';
   $('#dB').querySelectorAll('.lul').forEach(lvLaurel);lvScene($('#lvSc'));$('#dB').querySelectorAll('canvas[data-ti]').forEach(c=>ticoDraw(c,c.dataset.ti));
   $('#dB').onclick=e=>{const c=e.target.closest('[data-pk]');if(c){sel=c.dataset.pk;$('#dB').querySelectorAll('.tc').forEach(x=>x.classList.toggle('sel',x===c));
       const t=$('#dB .tlg');t.innerHTML=lgTxt(sel);t.style.visibility=lgNext(sel)?'':'hidden';$('#dB [data-tk]').textContent=Lt`Взять «${perkOf(sel)[1]}»`;return}
-    if(e.target.closest('[data-rr]')){if(perkReroll())perkDialog();return}
-    if(e.target.closest('[data-later]')){$('#dlg').hidden=true;return}
-    if(e.target.closest('[data-tk]')){const p=perkOf(sel);if(!perkTake(sel))return;$('#dlg').hidden=true;hud();if(!inRaid())renderHome();say(Lt`Новый талант: ${p[1]}.`);if(h.perkPts>0)perkDialog()}};
+    if(e.target.closest('[data-rr]')){if(perkReroll(h))perkDialog(null,dr);return}
+    if(e.target.closest('[data-later]')){$('#dlg').hidden=true;if(dr)perkPage();return}
+    if(e.target.closest('[data-tk]')){const p=perkOf(sel);if(dr){if(!perkTake(sel,rsDraft(1)))return;const d=rsDraft();if(d.perkPts>0)perkDialog(null,1);else rsFinal();return}
+      if(!perkTake(sel))return;$('#dlg').hidden=true;hud();if(!inRaid())renderHome();say(Lt`Новый талант: ${p[1]}.`);if(h.perkPts>0)perkDialog()}};
 }
+/* 6е: пересборка талантов через черновик (макет v2 + окно ChatGPT, владелец 2026-12-18). Пока не нажал «Применить» — действует старый билд,
+   золото не тронуто. Первый раз бесплатно, дальше 100 золота × уровень (на момент применения). Тройки черновика зависят только от «костей» героя
+   (h.rsSeed) и пути выборов: отменил и начал заново — те же тройки; новые кости — только после применённой пересборки. Только в лагере. */
+const rsTot=()=>PERK_LV.filter(l=>l<=H_().lvl).length;
+function rsCost(){const h=H_();return h.rsN?100*h.lvl:0}
+function rsDraft(){const h=H_(),d=h.draft;if(!d)return null;d.perkPts=Math.max(0,rsTot()-d.perks.length);return d}
+function rsRoll(T,ex){const h=H_();if(T!==h.draft)return perkRoll(T,ex);
+  let a=0,str=(h.rsSeed||1)+'|'+T.perks.join(',')+'|'+(ex||[]).join(',');for(let i=0;i<str.length;i++)a=Math.imul(a^str.charCodeAt(i),2654435761)>>>0;
+  const R0=Math.random;Math.random=()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+  try{return perkRoll(T,ex)}finally{Math.random=R0}}
+function rsStart(){const h=H_();if(inRaid()||h.draft||!rsTot())return false;if(!h.rsSeed)h.rsSeed=R(1,1e9);h.draft={perks:[],seal:null,offer:null,rr:1};save();return true}
+function rsCancel(){const h=H_();if(inRaid())return false;delete h.draft;save();return true}
+function rsApply(seal){const h=H_(),d=rsDraft(),c=rsCost();if(inRaid()||!d||d.perkPts||S.home.gold<c)return false;
+  S.home.gold-=c;h.perks=d.perks.slice();h.seal=d.perks.includes(seal)&&perkOf(seal)[4]==='seal'?seal:d.seal;h.perkPts=0;h.offer=[];h.rr=1;delete h.perkBack;
+  h.rsN=(h.rsN||0)+1;h.rsSeed=R(1,1e9);delete h.draft;save();return true}
+function rsBlock(){const h=H_(),d=rsDraft(),raid=inRaid(),c=rsCost(),T=rsTot();if(!T)return '';
+  if(d){const n=d.perks.length,done=!d.perkPts;
+    return `<div class="trs"><div class="tx"><b>${done?Lx('Новый билд готов'):Lt`Пересборка: ${n} из ${T}`}</b><span>${Lx('пока действует старый билд')}</span><div class="bar"><i style="width:${Math.round(n/T*100)}%"></i></div></div>
+      <div class="col"><button class="gb" data-rs="on"${raid?' disabled':''}>${raid?Lx('в лагере'):done?Lx('Посмотреть'):Lx('Продолжить')}</button>${raid?'':`<button class="lnk" data-rs="no">${Lx('Отменить')}</button>`}</div></div>`}
+  return `<div class="trs"><div class="tx"><b>${Lx('Пересобрать таланты')}</b><span>${Lx('выберешь заново из троек; пока не применишь — действует старый билд')}</span></div>
+    <button class="gb" data-rs="go"${raid?' disabled':''}>${raid?Lx('в лагере'):c?`⟳ ${c}<small>${Lx('золота')}</small>`:`⟳ ${Lx('Бесплатно')}<small>${Lx('первый раз')}</small>`}</button></div>`}
+function rsFinal(seal){const h=H_(),d=rsDraft();if(!d)return;if(d.perkPts)return perkDialog(null,1);
+  const seals=d.perks.filter(id=>perkOf(id)[4]==='seal');if(!seals.includes(seal))seal=d.seal||seals[0];
+  const c=rsCost(),g=S.home.gold,lack=c-g,leg=L=>{const x=L.find(id=>perkOf(id)[4]==='leg');return x?`<b>★ ${perkOf(x)[1]}</b>`:''};
+  const ic=(L,s)=>L.map(id=>{const p=perkOf(id);return `<i class="t${id===s?' sl':''}${p[4]==='leg'?' lg':''}" style="--c:${schOf(p[3])[2]}"><canvas data-ti="${id}"></canvas></i>`}).join('');
+  dialog(Lx('Новый билд готов'),`<div class="nb"><div class="nbr"><h6>${Lx('Сейчас')}${leg(h.perks)}</h6><div class="nbi">${ic(h.perks,h.seal)}</div></div>
+    <div class="nbr new"><h6>${Lx('Новый')}${leg(d.perks)}</h6><div class="nbi">${ic(d.perks,seal)}</div></div>
+    ${seals.length>1?`<div class="sl2"><span>${Lx('Активная печать')}</span>${seals.map(id=>`<button class="${id===seal?'on':''}" data-rsl="${id}" style="--c:${schOf(perkOf(id)[3])[2]}" aria-label="${perkOf(id)[1]}"><canvas data-ti="${id}"></canvas></button>`).join('')}</div>`:''}
+    <div class="pr l"><span>${Lx('Цена')}</span><b>${c?Lt`${c} золота`:Lx('бесплатно')}</b></div><div class="pr"><span>${Lx('Останется')}</span><span>${Math.max(0,g-c)}</span></div>
+    <p class="nt">${Lx('До применения действует старый билд.')}</p></div>`,
+    [[lack>0?Lt`Не хватает ${lack}`:c?Lt`Применить · ${c}`:Lx('Применить'),()=>{if(rsApply(seal)){say(Lx('Новый билд применён.'));hud();if(!inRaid())renderHome();perkPage()}},lack>0],[Lx('Позже')]]);
+  $('#dB').querySelectorAll('canvas[data-ti]').forEach(cv=>ticoDraw(cv,cv.dataset.ti));
+  $('#dB').onclick=e=>{const b=e.target.closest('[data-rsl]');if(b)rsFinal(b.dataset.rsl)}}
 /* 6в: страница «Таланты» (макет v4, владелец 2026-12-18): сводка, «Действует печать» (смена — только в лагере, бесплатно), 6 школ по 5 плиток, описание выбранного */
 const TKIND={seal:Lx('печать'),pay:Lx('отдача'),fight:Lx('боевой'),out:Lx('вне боя'),leg:Lx('легендарный')};
 function perkSealSet(id){const h=H_();if(inRaid()||!has(id)||perkOf(id)[4]!=='seal'||h.seal===id)return false;h.seal=id;save();return true}
@@ -184,11 +218,12 @@ function perkPage(sel){const h=H_(),own=h.perks||[],nx=PERK_LV.find(l=>l>h.lvl);
     (h.perkPts?`<button class="main" data-tpick="1" style="width:100%;margin-top:8px">${Lt`Выбрать талант (${h.perkPts})`}</button>`:'')+
     (seals.length?`<div class="tseal"><h5>${Lx('Действует печать')}</h5><div class="sw">${seals.map(id=>{const p=perkOf(id),sc=schOf(p[3]),on=h.seal===id;
       return `<button class="${on?'on':''}" data-seal="${id}" style="--c:${sc[2]}"${on||raid?' disabled':''}><canvas data-ti="${id}"></canvas><span>${p[1]}<b>${on?Lx('действует'):raid?Lx('сменить — в лагере'):Lx('нажми — сменить')}</b></span></button>`}).join('')}</div></div>`:'')+
-    SCHOOLS.map(sch).join('')+`<div id="tdW" class="tdw">${desc(sel)}</div>`,[[Lx('Закрыть')]]);
+    SCHOOLS.map(sch).join('')+rsBlock()+`<div id="tdW" class="tdw">${desc(sel)}</div>`,[[Lx('Закрыть')]]);
   const draw=()=>$('#dB').querySelectorAll('canvas[data-ti]').forEach(c=>ticoDraw(c,c.dataset.ti));draw();
   $('#dB').onclick=e=>{const t=e.target.closest('[data-tl]');if(t){sel=t.dataset.tl;$('#dB').querySelectorAll('.tl').forEach(x=>x.classList.toggle('sel',x===t));$('#tdW').innerHTML=desc(sel);ticoDraw($('#tdW canvas'),sel);return}
     const g=e.target.closest('[data-seal]');if(g){if(perkSealSet(g.dataset.seal)){say(Lt`Действует: ${perkOf(g.dataset.seal)[1]}.`);perkPage(sel);if(!inRaid())renderHome()}return}
-    if(e.target.closest('[data-tpick]')){$('#dlg').hidden=true;perkDialog()}}}
+    if(e.target.closest('[data-tpick]')){$('#dlg').hidden=true;perkDialog()}
+    const r=e.target.closest('[data-rs]');if(r&&!r.disabled){const a=r.dataset.rs;if(a==='go'){rsStart();$('#dlg').hidden=true;perkDialog(null,1)}else if(a==='on'){$('#dlg').hidden=true;if(rsDraft().perkPts)perkDialog(null,1);else rsFinal()}else if(a==='no'){rsCancel();perkPage(sel)}}}}
 function setBlock(it){const sf=setOf(it);if(sf===null)return '';const st=SETS[sf],c=setCnt(sf);
   return Lt`<div class="setb"><div class="seth">Сет «${st.n}» · надето ${c} из 5</div>${st.b.map(([n,,t])=>Lt`<div class="${c>=n?'on':''}">${n} вещи: ${t}</div>`).join('')}</div>`}
 function setsActive(){return Object.keys(SETS).map(Number).map(sf=>[sf,setCnt(sf)]).filter(([,c])=>c>=2).map(([sf,c])=>Lt`<dt>Сет</dt><dd>«${SETS[sf].n}» ${c}/5: ${SETS[sf].b.filter(([n])=>c>=n).map(x=>x[2]).join('; ')}</dd>`).join('')}
