@@ -1444,25 +1444,26 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     ok(r.lvl===41&&r.pp===9,'опыт: с 1-го до 41-го — ровно 9 талантов',JSON.stringify(r));
     ok(r.cap[1]===1,'таланты: у старого героя с 8 талантами — не больше одного нового (всего 9)',JSON.stringify(r.cap));await done(p,'опыт')}
 
-  // 30tl. Таланты 6 школ (шаг 6а): 30 талантов; тройка — открытый легендарный всегда в ней, иначе 1 из своей школы и 2 из разных других; без повторов; переброска 1 раз и без повтора обычных; печать становится действующей; старым героям выборы возвращаются один раз
+  // 30tl. Таланты 6 школ: 30 талантов; свободный выбор с 3 советами (под оружие, под билд/легендарный, новая школа) без случайности и повторов; печать становится действующей; старым героям выборы возвращаются один раз
   {const p=await fresh({mf:1});const r=await p.evaluate(()=>{const A=__ash,S=A.S(),h=S.hero,P=A.PERKS(),out={n:P.length,bad:[]},of=id=>P.find(x=>x[0]===id);
       out.kinds=['seal','pay','fight','out','leg'].map(k=>P.filter(x=>x[4]===k).length).join();out.sch=[...new Set(P.map(x=>x[3]))].length;
-      h.lvl=40;for(let t=0;t<300;t++){h.perks=[];h.perkPts=9;h.offer=[];h.seal=null;
-        for(let k=0;k<9;k++){const o=perkOffer();if(o.length!==3)out.bad.push('длина '+o.length);if(new Set(o).size!==3)out.bad.push('повтор в тройке');
-          if(o.some(id=>h.perks.includes(id)))out.bad.push('уже взятый в тройке');const sc=o.map(id=>of(id)[3]);if(k<6&&new Set(sc).size!==3)out.bad.push('школы повторяются: '+sc);
-          const open=P.filter(x=>x[4]==='leg'&&!h.perks.includes(x[0])&&schoolCnt(h,x[3])>=3);if(open.length&&!o.some(id=>of(id)[4]==='leg'))out.bad.push('открытого легендарного нет в тройке');
-          o.forEach(id=>{const q=of(id);if(q[4]==='leg'&&schoolCnt(h,q[3])<3)out.bad.push('закрытый легендарный')});
-          const mine=new Set(h.perks.map(id=>of(id)[3]));if(h.perks.length&&P.some(x=>mine.has(x[3])&&!h.perks.includes(x[0])&&(x[4]!=='leg'||schoolCnt(h,x[3])>=3))&&!o.some(id=>mine.has(of(id)[3])))out.bad.push('нет своей школы');
-          if(t%2&&perkReroll()){const o2=h.offer;if(o2.some(id=>of(id)[4]!=='leg'&&o.includes(id)))out.bad.push('переброска повторила');if(perkReroll())out.bad.push('вторая переброска')}
-          const pick=h.offer[t%3];if(!perkTake(pick))out.bad.push('не взялся '+pick)}
+      h.lvl=40;for(let t=0;t<300;t++){h.perks=[];h.perkPts=9;h.offer=[];h.seal=null;h.weapon=A.makeItem('w',1,0,t%6);
+        for(let k=0;k<9;k++){const rc=perkRec(h),o=rc.map(x=>x[0]);if(o.length!==3)out.bad.push('длина '+o.length);if(new Set(o).size!==o.length)out.bad.push('повтор в советах');
+          if(o.some(id=>!perkAvail(h,id)))out.bad.push('недоступный в советах');
+          const open=P.filter(x=>x[4]==='leg'&&perkAvail(h,x[0]));if(open.length&&!o.some(id=>of(id)[4]==='leg'))out.bad.push('открытого легендарного нет в советах');
+          const fit=P.filter(x=>perkAvail(h,x[0])&&wFit(x[0]));if(fit.length&&!(rc[0][1]==='w'&&wFit(rc[0][0])))out.bad.push('нет совета под оружие');
+          rc.filter(x=>x[1]==='n').forEach(x=>{if(schoolCnt(h,of(x[0])[3]))out.bad.push('«новая школа» не новая')});
+          if(JSON.stringify(perkRec(h))!==JSON.stringify(rc))out.bad.push('советы случайны');
+          const any=P.filter(x=>perkAvail(h,x[0])),pick=t%3?o[(t+k)%o.length]:any[(t*7+k)%any.length][0];if(!perkTake(pick))out.bad.push('не взялся '+pick)}
         if(h.perkPts!==0||h.perks.length!==9)out.bad.push('итог '+h.perks.length);if(h.seal&&of(h.seal)[4]!=='seal')out.bad.push('печать не та');
-        if(h.perks.some(id=>of(id)[4]==='seal')&&!h.seal)out.bad.push('нет действующей печати');const leg=h.perks.filter(id=>of(id)[4]==='leg').length;out.maxLeg=Math.max(out.maxLeg||0,leg);
+        if(h.perks.some(id=>of(id)[4]==='seal')&&!h.seal)out.bad.push('нет действующей печати');const leg=h.perks.filter(id=>of(id)[4]==='leg');out.maxLeg=Math.max(out.maxLeg||0,leg.length);
+        leg.forEach(id=>{const c=h.perks.filter(x=>of(x)[3]===of(id)[3]&&of(x)[4]!=='leg').length;if(c<3)out.bad.push('легендарный без 3/3')});
         const e=__inv();if(e.length)out.bad.push('inv: '+e.join(';'));if(out.bad.length>5)break}
-      h.perks=[];h.perkPts=1;h.offer=[];out.notOffered=perkTake('o_leg');out.bad=out.bad.slice(0,6);
+      h.perks=[];h.perkPts=1;h.offer=[];out.notOffered=perkTake('o_leg');out.freeTake=perkTake('o_pack');out.bad=out.bad.slice(0,6);
       h.lvl=27;h.perks=['night','looter','tough'];h.perkPts=1;delete h.pkv;h.tv={lunge:1};out.save=JSON.stringify(S);return out});
     ok(r.n===30&&r.kinds==='6,6,7,5,6'&&r.sch===6,'таланты: 30, 6 школ, у каждой печать и легендарный',JSON.stringify(r).slice(0,200));
-    ok(!r.bad.length&&r.maxLeg>=1&&r.maxLeg<=2,'таланты: правила тройки, переброска, легендарный после 3 своих (300 героев по 9 выборов)',JSON.stringify(r.bad)+' leg '+r.maxLeg);
-    ok(r.notOffered===false,'таланты: взять можно только из тройки');
+    ok(!r.bad.length&&r.maxLeg>=1&&r.maxLeg<=2,'таланты: 3 совета без случайности и повторов (под оружие, легендарный, новая школа), любой доступный берётся, легендарный после 3/3 (300 героев по 9 выборов)',JSON.stringify(r.bad)+' leg '+r.maxLeg);
+    ok(r.notOffered===false&&r.freeTake===true,'таланты: закрытый легендарный не взять; любой доступный — можно',r.notOffered+' '+r.freeTake);
     await p.evaluate(s=>localStorage.setItem('ashdepths_v2',s),r.save);await p.reload();await p.waitForTimeout(400);
     const r2=await p.evaluate(()=>{const h=__ash.S().hero;perkDialog();const t=document.getElementById('dB').textContent;return{perks:h.perks.length,pts:h.perkPts,tv:JSON.stringify(h.tv),back:/выборы вернулись/.test(t),cards:document.querySelectorAll('#dB [data-pk]').length,inv:__inv()}});
     ok(r2.perks===0&&r2.pts===7&&r2.tv==='{"lunge":1}'&&r2.back&&r2.cards===3&&!r2.inv.length,'таланты: старый герой 27-го уровня — все 7 выборов вернулись, превращения приёмов целы, в окне сказано почему',JSON.stringify(r2));
@@ -1645,31 +1646,32 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     ok(r.app.join()==='true,b_seal,5000,1,true,0','пересборка: применить — новый билд и выбранная печать, золото цело',JSON.stringify(r));
     ok(r.btn2.includes('3000')&&r.lack[0]==='Не хватает 2000'&&r.lack[1]&&r.noApp&&r.ok2,'пересборка: второй раз 3000 (30-й уровень); не хватает — кнопка серая с суммой',JSON.stringify(r));
     ok(r.raid.join()==='false,false'&&r.raidBtn,'пересборка: в вылазке нельзя — кнопка серая',JSON.stringify(r));await done(p,'пересборка 6е')}
-  // 30tw. Окно выбора таланта (шаг 6б, макет v4): 3 карточки с иконкой и школой; нажатие выбирает (кнопка «Взять …» меняется, окно не перерисовывается); переброска; «Решить позже»; строка «★ 3/3 — легендарный»; строка связки (пара → оружие); иконки у всех 30
+  // 30tw. Окно «Новый талант!» (свободный выбор): 3 карточки-совета с ярлыками; нажатие выбирает (окно не перерисовывается); «★ откроет «…»» у карточки, что доводит школу до 3/3; «Все таланты» — сетка 6 школ, советы с точкой, закрытый легендарный объяснён, «Взять»; «← К советам»; «Решить позже»; строка связки; иконки у всех 30
   {const p=await fresh({mf:1});const r=await p.evaluate(()=>{const A=__ash,S=A.S(),h=S.hero,P=A.PERKS(),out={},q=s=>document.querySelector(s),qa=s=>[...document.querySelectorAll(s)];
       out.noIcon=P.filter(x=>{const c=document.createElement('canvas');ticoDraw(c,x[0]);const d=c.getContext('2d').getImageData(0,0,13,13).data;let n=0;for(let i=3;i<d.length;i+=4)if(d[i])n++;return n<20}).map(x=>x[0]);
-      h.lvl=30;h.perks=['f_seal','f_coal','t_stand'];h.perkPts=2;h.offer=['f_fan','t_anvil','v_reap'];h.rr=1;perkDialog();
-      out.cards=qa('#dB .tc').length;out.icons=qa('#dB .tc canvas[data-ti]').length;out.sel=q('#dB .tc.sel').dataset.pk;out.tk=q('#dB [data-tk]').textContent;out.lg=getComputedStyle(q('#dB .tlg')).visibility;
-      out.syF=q('#dB [data-pk="f_fan"] .sy').textContent;out.syA=q('#dB [data-pk="t_anvil"] .sy')?q('#dB [data-pk="t_anvil"] .sy').textContent:'';
-      out.ft=q('#dB [data-pk="f_fan"] .ft').textContent;out.dK=q('#dK').children.length;out.hT=q('#dT').hidden;
-      const scene=q('#lvSc');q('#dB [data-pk="t_anvil"]').click();out.sel2=q('#dB .tc.sel').dataset.pk;out.tk2=q('#dB [data-tk]').textContent;out.lg2=getComputedStyle(q('#dB .tlg')).visibility;out.same=q('#lvSc')===scene;
-      q('#dB [data-rr]').click();out.rr=h.rr;out.off2=h.offer.join();out.rrDis=q('#dB [data-rr]').disabled;
-      q('#dB [data-later]').click();out.later=q('#dlg').hidden&&h.perkPts===2;
-      perkDialog();const id=q('#dB .tc.sel').dataset.pk;q('#dB [data-tk]').click();out.took=h.perks.includes(id)&&h.perkPts===1;out.reopen=!q('#dlg').hidden&&qa('#dB .tc').length===3;
-      // оружие: топор — у Печати Крови строка «с твоим топором»
-      h.weapon=A.makeItem('w',1,0,1,5);h.perks=[];h.seal=null;h.perkPts=1;h.offer=['b_seal','s_track','o_pack'];perkDialog();out.wk=A.wKind();out.syW=(q('#dB [data-pk="b_seal"] .sy')||{}).textContent;out.syNone=!q('#dB [data-pk="s_track"] .sy');
-      // легендарный в тройке — метка ЛЕГЕНДА, внизу «легендарный»
-      h.perks=['v_seal','v_reap','v_alch'];h.offer=['v_leg','b_seal','o_pack'];perkDialog();out.leg=!!q('#dB .tc.leg .tag')&&/легендарный/.test(q('#dB .tc.leg .ft').textContent);
+      h.lvl=30;h.weapon=A.makeItem('w',2,1,0);h.perks=['t_seal','t_anvil','b_seal'];h.seal='t_seal';h.perkPts=2;perkDialog();const rc=perkRec(h);out.rc=rc.map(x=>x.join(':')).join();
+      out.cards=qa('#dB .tc').length;out.icons=qa('#dB .tc canvas[data-ti]').length;out.labs=qa('#dB .tc .rec').map(e=>e.textContent).join();out.sel=q('#dB .tc.sel').dataset.pk;out.tk=q('#dB [data-tk]').textContent;
+      out.dK=q('#dK').children.length;out.hT=q('#dT').hidden;out.rr=!!q('#dB [data-rr]');
+      out.ol=qa('#dB .tc').filter(c=>c.querySelector('.ol')).map(c=>c.dataset.pk).join();out.olT=(q('#dB .tc .ol')||{}).textContent;
+      const scene=q('#lvSc'),c2=qa('#dB .tc')[1];c2.click();out.sel2=q('#dB .tc.sel').dataset.pk===c2.dataset.pk;out.same=q('#lvSc')===scene;out.lg2=getComputedStyle(q('#dB .tlg')).visibility;out.lgT=q('#dB .tlg').textContent;
+      q('#dB [data-all]').click();out.all=[q('#dT').textContent,qa('#dB .tl').length,qa('#dB .tl.rc').length,q('#dB .tsum').textContent];
+      q('#dB [data-tl="o_leg"]').click();out.lock=[q('#dB [data-pt]').disabled,q('#dB [data-pt]').textContent];
+      q('#dB [data-tl="o_pack"]').click();out.free=q('#dB [data-pt]').textContent;q('#dB [data-pt]').click();out.took=h.perks.includes('o_pack')&&h.perkPts===1&&!q('#dlg').hidden&&qa('#dB .tc').length===3;
+      q('#dB [data-all]').click();q('#dK button[data-i="0"]').click();out.back=qa('#dB .tc').length===3;
+      q('#dB [data-later]').click();out.later=q('#dlg').hidden&&h.perkPts===1;
+      // связки
+      h.perks=['f_seal'];h.seal='f_seal';out.syF=tSyn('f_fan',h);h.weapon=A.makeItem('w',1,0,1,5);h.perks=[];h.seal=null;out.wk=A.wKind();out.syW=tSyn('b_seal',h);out.syNone=tSyn('s_track',h);
+      // открытый легендарный — среди советов, с меткой ЛЕГЕНДА
+      h.perks=['v_seal','v_reap','v_alch'];h.seal='v_seal';h.perkPts=1;perkDialog();out.leg=!!q('#dB .tc.leg[data-pk="v_leg"] .tag')&&/легендарный/.test(q('#dB .tc.leg .ft').textContent);
       out.inv=__inv();return out});
-    ok(!r.noIcon.length,'таланты 6б: у всех 30 талантов есть пиксельная иконка',r.noIcon.join());
-    ok(r.cards===3&&r.icons===3&&r.sel==='f_fan'&&/Раздуть пламя/.test(r.tk)&&r.dK===0&&r.hT,'таланты 6б: окно — 3 карточки с иконками, выбрана первая, «Взять «Раздуть пламя»»',JSON.stringify(r).slice(0,300));
-    ok(r.lg==='visible'&&r.lg2==='hidden'&&r.ft.includes('2/3')&&r.ft.includes('3/3'),'таланты 6б: строка «★ Школа 3/3 — легендарный» только у карточки, что закрывает третью',r.lg+' '+r.lg2+' '+r.ft);
-    ok(r.sel2==='t_anvil'&&/Наковальня/.test(r.tk2)&&r.same,'таланты 6б: нажатие на карточку выбирает её, окно не перерисовывается',r.sel2+' '+r.tk2+' '+r.same);
-    ok(/Печать Огня/.test(r.syF)&&r.syA==='','таланты 6б: строка связки — изученный талант-пара; нет пары и оружия — строки нет',r.syF+' | '+r.syA);
-    ok(r.rr===0&&r.off2!=='f_fan,t_anvil,v_reap'&&r.rrDis,'таланты 6б: переброска одна, кнопка гаснет',r.rr+' '+r.off2+' '+r.rrDis);
-    ok(r.later&&r.took&&r.reopen,'таланты 6б: «Решить позже» закрывает без выбора; «Взять» берёт выбранный и открывает следующий выбор',r.later+' '+r.took+' '+r.reopen);
-    ok(r.wk==='axe'&&/топором/.test(r.syW)&&r.syNone,'таланты 6б: без пары — строка про надетое оружие; у талантов без связки строки нет',r.wk+' '+r.syW+' '+r.syNone);
-    ok(r.leg&&!r.inv.length,'таланты 6б: легендарный — метка «ЛЕГЕНДА», внизу «легендарный»; инварианты целы',r.inv.join());await done(p,'окно выбора таланта')}
+    ok(!r.noIcon.length,'таланты: у всех 30 талантов есть пиксельная иконка',r.noIcon.join());
+    ok(r.cards===3&&r.icons===3&&r.labs==='под оружие,под билд,новая школа'&&r.tk.startsWith('Взять «')&&r.dK===0&&r.hT&&!r.rr,'таланты: окно — 3 совета с ярлыками, без переброски',JSON.stringify(r).slice(0,400));
+    ok(r.ol.split(',').filter(Boolean).length>=1&&/откроет «Бастион»/.test(r.olT)&&r.lg2==='visible'&&/Бастион/.test(r.lgT),'таланты: «★ откроет «Бастион»» у карточек, что доводят Сталь до 3/3',JSON.stringify(r).slice(0,400));
+    ok(r.sel2&&r.same,'таланты: нажатие на карточку выбирает её, окно не перерисовывается');
+    ok(r.all[0]==='Все таланты'&&r.all[1]===30&&r.all[2]===3&&/пересобрать в лагере/.test(r.all[3])&&!/навсегда/.test(r.all[3]),'таланты: «Все таланты» — сетка 30, советы с точкой, «можно пересобрать в лагере»',JSON.stringify(r.all));
+    ok(r.lock[0]&&/3\/3/.test(r.lock[1])&&/Взять «Запасливый»/.test(r.free)&&r.took&&r.back&&r.later,'таланты: закрытый легендарный объяснён; любой взять из сетки; «← К советам»; «Решить позже»',JSON.stringify([r.lock,r.free,r.took,r.back,r.later]));
+    ok(/Печать Огня/.test(r.syF)&&r.wk==='axe'&&/топором/.test(r.syW)&&r.syNone==='','таланты: строка связки — пара, иначе надетое оружие; без связки — пусто',[r.syF,r.syW,r.syNone].join(' | '));
+    ok(r.leg&&!r.inv.length,'таланты: открытый легендарный — среди советов с меткой «ЛЕГЕНДА»; инварианты целы',r.inv.join());await done(p,'окно выбора таланта')}
   // 30bg9. Руда (шаг 2в темпа): материал «Руда»; Страж с 25-го рубежа — +1 в рюкзак; сундуки глубже 30-го — иногда; разбор фиолетовой/оранжевой с глубины — +1; ступени +5/+6 открыты за руду; старым сохранениям руда = 0
   {const p=await fresh({mf:1});const r=await p.evaluate(()=>{const A=__ash,S=A.S(),o=S.home,out={};const hide=()=>['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);
       o.mat={scale:1,moon:2,soul:3,heart:4};out.old=JSON.stringify(A.mats());

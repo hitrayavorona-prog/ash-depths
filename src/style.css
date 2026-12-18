@@ -792,3 +792,9 @@ body.rd2 header,body.rd2 .hud,body.rd2 #raidBar{display:none}
 .tdesc .rsb{margin-top:8px;width:100%;min-height:40px;font-size:15px}.tdesc .rsb:disabled{font-size:13px;opacity:1;background:#1a140e;border-color:#4a3a26;color:#a8957a}
 .nb .nbi i.t{cursor:pointer}.nb .nbi i.in{box-shadow:0 0 0 2px #fff4c0}.nb .tdesc.ri{margin:0 0 8px;box-shadow:none}
 .tc.leg .tag{font-size:11px}.tl.lg.lk::after{font-size:11px}
+/* свободный выбор талантов: ярлык совета на карточке, «откроет легендарный», кнопка «Все таланты», жёлтая точка совета в сетке */
+.tc .rec{display:block;margin:0 -5px 4px;padding:2px 0;font:700 11px 'Alegreya Sans',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#1a1208;background:var(--c);font-style:normal}
+.tc .ol,.tdesc .ol{display:block;font-style:normal;font-size:12px;color:#ffd65a;margin:2px 0 4px}
+.tact.all{grid-template-columns:1fr}.tact .ab{background:#1e160e;border:2px solid #c9a040;color:#ffd65a;font-size:15px;min-height:46px}
+.tl.rc::before{content:'';position:absolute;left:3px;top:3px;width:7px;height:7px;background:#ffd65a;box-shadow:0 0 0 1px #1a1208}
+.tsum.t2{flex-direction:column;align-items:flex-start;gap:2px}.tsum.t2 span:last-child{color:#b9a888;font-size:13px}

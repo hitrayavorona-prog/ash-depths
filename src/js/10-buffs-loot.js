@@ -56,20 +56,25 @@ function dropG(force,n){const it=rollItem(force);PEND.push({n,L:{t:'gear',it}});
 function flushPend(){if(!PEND.length||!inRaid())return PEND=[];const g={};PEND.forEach(x=>(g[x.n]=g[x.n]||[]).push(x.L));PEND=[];for(const n in g)spill(+n,g[n])}
 const ptsBox=h=>Lx('<div class="ptsbox off"><b>+1</b><span>Характеристики растут сами: каждый уровень +1 к каждой.</span></div>');
 function perkIcons(root){root.querySelectorAll('canvas[data-pi]').forEach(cv=>ticoDraw(cv,cv.dataset.pi))}
-/* Тройка талантов (шаг 6а): открытый легендарный (3 таланта его школы) — всегда в тройке; иначе 1 из школы, которую уже берёшь;
-   остальные — из разных других школ; без повторов. Переброска — 1 на выбор, уже показанные обычные не повторяет. */
+/* Свободный выбор талантов (владелец 2026-12-18: ORCDELVE — ММО-РПГ, герой на годы): берёшь любой доступный талант; легендарный — после 3 талантов
+   своей школы. Окно «Новый талант!» показывает 3 совета без случайности: под оружие (связка с оружием/щитом, сначала свои школы), под билд
+   (открытый легендарный, иначе следующий талант главной школы), новая школа (школа без талантов, по кругу; сначала талант под оружие, иначе боевой);
+   без повторов, не хватает — «ещё вариант». «Все таланты» — сетка 6 школ. Тройки и переброска убраны. */
 function schoolCnt(h,sc){return (h.perks||[]).filter(id=>{const p=perkOf(id);return p&&p[3]===sc&&p[4]!=='leg'}).length}
-function perkPool(h,ex){ex=ex||[];return PERKS.filter(p=>!h.perks.includes(p[0])&&!ex.includes(p[0])&&(p[4]!=='leg'||schoolCnt(h,p[3])>=3))}
-function perkRoll(h,ex){const pool=perkPool(h,ex),sh=a=>{for(let i=a.length-1;i>0;i--){const j=R(0,i);[a[i],a[j]]=[a[j],a[i]]}return a},out=[],sc=new Set(),
-    take=p=>{if(p&&out.length<3&&!out.includes(p[0])){out.push(p[0]);sc.add(p[3])}},reg=pool.filter(p=>p[4]!=='leg');
-  take(sh(pool.filter(p=>p[4]==='leg'))[0]);
-  if(!out.length){const mine=new Set(h.perks.map(id=>(perkOf(id)||[])[3]));take(sh(reg.filter(p=>mine.has(p[3])))[0])}
-  sh(reg.slice()).forEach(p=>{if(!sc.has(p[3]))take(p)});sh(pool.slice()).forEach(take);
-  if(out.length<3&&ex&&ex.length)sh(perkPool(h)).forEach(take);
+function perkAvail(h,id){const p=perkOf(id);return !!p&&!(h.perks||[]).includes(id)&&(p[4]!=='leg'||schoolCnt(h,p[3])>=3)}
+function wFit(id){const y=TSYN[id];return !!y&&[wKind(),hasShield()?'shield':null].some(k=>k&&y[0].includes(k))}
+const REC_L={w:Lx('под оружие'),b:Lx('под билд'),n:Lx('новая школа'),x:Lx('ещё вариант')};
+function perkRec(h){h.perks=h.perks||[];const SC=SCHOOLS.map(x=>x[0]),cnt=k=>schoolCnt(h,k),mine=SC.filter(k=>cnt(k)>0).sort((a,b)=>cnt(b)-cnt(a)||SC.indexOf(a)-SC.indexOf(b)),
+    rank=k=>{const i=mine.indexOf(k);return i<0?9:i},A=PERKS.filter(p=>perkAvail(h,p[0])),out=[],used=new Set(),
+    pick=(L,lab)=>{const p=L.find(p=>!used.has(p[0]));if(p){used.add(p[0]);out.push([p[0],lab])}return !!p},byMine=L=>L.slice().sort((a,b)=>rank(a[3])-rank(b[3]));
+  pick(byMine(A.filter(p=>wFit(p[0]))),'w');
+  if(!pick(A.filter(p=>p[4]==='leg'),'b')){const top=mine.find(k=>A.some(p=>p[3]===k&&p[4]!=='leg'&&!used.has(p[0])))||(out[0]&&perkOf(out[0][0])[3]);if(top)pick(A.filter(p=>p[3]===top&&p[4]!=='leg'),'b')}
+  const st=h.perks.length%SC.length,rot=SC.slice(st).concat(SC.slice(0,st)).filter(k=>!cnt(k)&&!out.some(x=>perkOf(x[0])[3]===k));
+  for(const k of rot){const L=A.filter(p=>p[3]===k&&p[4]!=='leg');if(pick(L.filter(p=>wFit(p[0])),'n')||pick(L.filter(p=>p[4]==='fight'),'n')||pick(L,'n'))break}
+  while(out.length<3&&pick(byMine(A),'x'));
   return out}
-function perkOffer(T){const h=T||H_();h.perks=h.perks||[];if(!h.offer||!h.offer.length||h.offer.some(id=>!perkOf(id)||h.perks.includes(id))){h.offer=perkRoll(h);h.rr=1;save()}return h.offer}
-function perkReroll(T){const h=T||H_();if(!h.rr||!h.offer||!h.offer.length)return false;h.offer=perkRoll(h,h.offer.filter(id=>perkOf(id)[4]!=='leg'));h.rr=0;save();return true}
-function perkTake(id,T){const h=T||H_(),p=perkOf(id);if(!p||!h.perkPts||!(h.offer||[]).includes(id))return false;h.perks.push(id);h.perkPts--;h.offer=[];delete h.perkBack;if(p[4]==='seal'&&!h.seal)h.seal=id;save();return true}
+function perkOffer(T){const h=T||H_();h.offer=perkRec(h).map(x=>x[0]);return h.offer}
+function perkTake(id,T){const h=T||H_(),p=perkOf(id);if(!p||!h.perkPts||!perkAvail(h,id))return false;h.perks.push(id);h.perkPts--;h.offer=[];delete h.perkBack;if(p[4]==='seal'&&!h.seal)h.seal=id;save();return true}
 /* Новый уровень (пункт 8, решение владельца 2026-12-17): в вылазке бой не останавливается — короткая вспышка над героем;
    полный экран с цифрами — в лагере (после итогов вылазки или выхода из долины), один общий за все уровни. Талант выбирается только в лагере. */
 function lvFlash(L,perk){floatTxt(Lt`Уровень ${L}!`,'#ffd65a');FX.push({k:'lvl',t0:performance.now()});if(perk)setTimeout(()=>{if(inRaid())floatTxt(Lx('Талант ждёт в лагере'),'#ffe29a')},900)}
@@ -148,24 +153,24 @@ const WPH={sword:Lx('с твоим мечом'),axe:Lx('с твоим топор
 function tSyn(id,T){const h=T||H_(),y=TSYN[id];if(!y)return '';const pr=y[1].find(x=>(h.perks||[]).includes(x));if(pr)return Lt`пара: «${perkOf(pr)[1]}»`;
   const w=[wKind(),hasShield()?'shield':null].find(k=>k&&y[0].includes(k));return w?WPH[w]:''}
 function perkDialog(sel){
-  const h=H_();if(!h.perkPts)return;const off=perkOffer(h);if(!off.length)return;if(!off.includes(sel))sel=off[0];
+  const h=H_();if(!h.perkPts)return;const rec=perkRec(h),off=rec.map(x=>x[0]);h.offer=off;if(!off.length)return perkAll();if(!off.includes(sel))sel=off[0];const labOf=id=>REC_L[(rec.find(x=>x[0]===id)||[])[1]],lgNext0=id=>perkOpens(h,id);
   const card=id=>{const p=perkOf(id),sc=schOf(p[3]),L=p[4]==='leg',a=schoolCnt(h,p[3]),b=a+(L?0:1),sy=tSyn(id,h),col=SCOL[p[3]];
     const sp=L?[...Array(7)].map((_,q)=>`<i class="sp" style="left:${8+q*13}%;top:${30+(q*37)%60}%;animation-delay:${q*.23}s"></i>`).join(''):'';
     const ft=L?Lx('легендарный'):a>=3?Lx('легендарный открыт'):`${a}/3 → ${b===3?'<b>3/3 ★</b>':b+'/3'}`;
-    return `<button class="tc${id===sel?' sel':''}${L?' leg':''}" data-pk="${id}" style="${L?'--c:#ffd65a;--bg:#2e2008;--bg2:#6a4c14':`--c:${sc[2]};--bg:${col[0]};--bg2:${col[1]}`}"><span class="md"><canvas data-ti="${id}"></canvas></span>${L?`<i class="tag">${Lx('ЛЕГЕНДА')}</i>`:''}${sp}<h4${p[1].length>12?' class="lng"':''}>${p[1]}</h4><p>${p[2]}</p>${sy?`<em class="sy">${sy}</em>`:''}<span class="ft" style="color:${sc[2]}">${sc[1]}<span>${ft}</span></span></button>`};
-  const lgNext=id=>{const p=perkOf(id);return p[4]!=='leg'&&schoolCnt(h,p[3])===2},lgTxt=id=>lgNext(id)?Lt`★ Школа «${schOf(perkOf(id)[3])[1]}» 3/3 — в следующей тройке будет её легендарный талант`:'.';
+    return `<button class="tc${id===sel?' sel':''}${L?' leg':''}" data-pk="${id}" style="${L?'--c:#ffd65a;--bg:#2e2008;--bg2:#6a4c14':`--c:${sc[2]};--bg:${col[0]};--bg2:${col[1]}`}"><span class="md"><canvas data-ti="${id}"></canvas></span>${L?`<i class="tag">${Lx('ЛЕГЕНДА')}</i>`:''}${sp}${labOf(id)?`<i class="rec">${labOf(id)}</i>`:''}<h4${p[1].length>12?' class="lng"':''}>${p[1]}</h4><p>${p[2]}</p>${sy?`<em class="sy">${sy}</em>`:''}${lgNext0(id)?`<em class="ol">${Lt`★ откроет «${legOf(p[3])[1]}»`}</em>`:''}<span class="ft" style="color:${sc[2]}">${sc[1]}<span>${ft}</span></span></button>`};
+  const lgNext=id=>perkOpens(h,id),lgTxt=id=>lgNext(id)?Lt`★ «${schOf(perkOf(id)[3])[1]}» 3/3 — откроется легендарный «${legOf(perkOf(id)[3])[1]}»`:'.';
   const sp=perkOf(sel);
   const n=h.perks.length+1,title=Lx('Новый талант!'),sub=Lt`выбор ${n} из ${PERK_LV.length}`;
   dialog(title,(h.perkBack?Lx('<p><b>Таланты обновлены: 6 школ.</b> Все прежние выборы вернулись — выбери заново.</p>'):'')+
    `<div class="luu sm"><canvas id="lvSc"></canvas><div class="lut1"><canvas class="lul" width="16" height="28"></canvas><span>${title}<small>${sub}</small></span><canvas class="lul r" width="16" height="28"></canvas></div></div>
    <div class="tgrid">${off.map(card).join('')}</div><p class="tlg"${lgNext(sel)?'':' style="visibility:hidden"'}>${lgTxt(sel)}</p>
-   <div class="tact"><button class="rr" data-rr="1"${h.rr?'':' disabled'}>⟳ ${Lt`Перебросить (${h.rr?1:0})`}</button><button class="main tk" data-tk="1">${Lt`Взять «${sp[1]}»`}</button></div><button class="tlater" data-later="1">${Lx('Решить позже')}</button>`+
+   <div class="tact all"><button class="main tk" data-tk="1">${Lt`Взять «${sp[1]}»`}</button><button class="ab" data-all="1">☰ ${Lx('Все таланты')}</button></div><button class="tlater" data-later="1">${Lx('Решить позже')}</button>`+
    (h.perkPts>1?`<p class="hint" style="text-align:center;margin:2px 0 0">${Lt`Доступно выборов: ${h.perkPts}`}</p>`:''),[[Lx('Позже')]]);
   $('#dT').hidden=true;$('#dlg .card').classList.add('lvc');$('#dK').innerHTML='';
   $('#dB').querySelectorAll('.lul').forEach(lvLaurel);lvScene($('#lvSc'));$('#dB').querySelectorAll('canvas[data-ti]').forEach(c=>ticoDraw(c,c.dataset.ti));
   $('#dB').onclick=e=>{const c=e.target.closest('[data-pk]');if(c){sel=c.dataset.pk;$('#dB').querySelectorAll('.tc').forEach(x=>x.classList.toggle('sel',x===c));
       const t=$('#dB .tlg');t.innerHTML=lgTxt(sel);t.style.visibility=lgNext(sel)?'':'hidden';$('#dB [data-tk]').textContent=Lt`Взять «${perkOf(sel)[1]}»`;return}
-    if(e.target.closest('[data-rr]')){if(perkReroll())perkDialog();return}
+    if(e.target.closest('[data-all]')){perkAll(sel);return}
     if(e.target.closest('[data-later]')){$('#dlg').hidden=true;return}
     if(e.target.closest('[data-tk]')){const p=perkOf(sel);if(!perkTake(sel))return;$('#dlg').hidden=true;hud();if(!inRaid())renderHome();say(Lt`Новый талант: ${p[1]}.`);if(h.perkPts>0)perkDialog()}};
 }
@@ -218,6 +223,23 @@ function rsFinal(seal,info){const h=H_(),d=rsDraft();if(!d)return;if(d.perkPts)r
     [[lack>0?Lt`Не хватает ${lack}`:c?Lt`Применить · ${c}`:Lx('Применить'),()=>{if(rsApply(seal)){say(Lx('Новый билд применён.'));hud();if(!inRaid())renderHome();perkPage()}},lack>0],[Lx('Позже')]]);
   $('#dB').querySelectorAll('canvas[data-ti]').forEach(cv=>ticoDraw(cv,cv.dataset.ti));
   $('#dB').onclick=e=>{if(e.target.closest('[data-rse]'))return rsEdit();const b=e.target.closest('[data-rsl]');if(b)return rsFinal(b.dataset.rsl,info);const i=e.target.closest('[data-ri]');if(i)rsFinal(seal,i.dataset.ri===info?null:i.dataset.ri)}}
+// школа доходит до 3/3 этим талантом — откроется её легендарный
+function perkOpens(h,id){const p=perkOf(id);return !!p&&p[4]!=='leg'&&schoolCnt(h,p[3])===2&&!(h.perks||[]).includes(legOf(p[3])[0])}
+const legOf=sc=>PERKS.find(p=>p[3]===sc&&p[4]==='leg');
+// «Все таланты»: сетка 6 школ, нажал — описание и «Взять»; жёлтая точка — советы; закрытые тоже нажимаются
+function perkAll(sel){const h=H_();if(!h.perkPts)return;const rec=perkOffer(h);if(!perkOf(sel))sel=rec[0]||'f_seal';
+  const sch=([k,nm,c])=>{const m=schoolCnt(h,k),sl=PERKS.find(p=>p[3]===k&&p[4]==='seal')[0];
+    return `<div class="tsch" style="--c:${c};--bg2:${SCOL[k][1]}"><div class="hd"><canvas data-ti="${sl}"></canvas>${nm}<em>${m}/3</em></div><div class="tiles">${PERKS.filter(p=>p[3]===k).map(p=>{const L=p[4]==='leg',on=h.perks.includes(p[0]);
+      return `<button class="tl${p[4]==='seal'?' seal':''}${on?' on':''}${L?' lg'+(m<3&&!on?' lk':''):''}${p[0]===sel?' sel':''}${rec.includes(p[0])&&!on?' rc':''}" data-tl="${p[0]}" aria-label="${p[1]}"><canvas data-ti="${p[0]}"></canvas></button>`}).join('')}</div></div>`};
+  const p=perkOf(sel),sc=schOf(p[3]),L=p[4]==='leg',on=h.perks.includes(sel),why=on?Lx('уже изучен'):!perkAvail(h,sel)?Lx('откроется, когда в школе будет 3/3'):'';
+  const desc=`<div class="tdesc" style="--c:${L?'#ffd65a':sc[2]}"><canvas data-ti="${sel}"></canvas><div><b>${p[1]}</b><small>${sc[1]} · ${TKIND[p[4]]}</small><p>${p[2]}</p>
+    ${perkOpens(h,sel)?`<em class="ol">${Lt`★ откроет «${legOf(p[3])[1]}»`}</em>`:''}<button class="${why?'gb':'main'} rsb" data-pt="${sel}"${why?' disabled':''}>${why||Lt`Взять «${p[1]}»`}</button></div></div>`;
+  dialog(Lx('Все таланты'),`<div class="tsum t2"><span>${Lt`Выбор таланта <b>${h.perks.length+1} из ${PERK_LV.length}</b>`}</span><span>${Lx('Таланты можно пересобрать в лагере')}</span></div>`+
+    SCHOOLS.map(sch).join('')+`<div id="tdW" class="tdw">${desc}</div>`,[[Lx('← К советам'),()=>perkDialog()],[Lx('Решить позже')]]);
+  $('#dK button[data-i="0"]').classList.remove('main');
+  $('#dB').querySelectorAll('canvas[data-ti]').forEach(c=>ticoDraw(c,c.dataset.ti));
+  $('#dB').onclick=e=>{const t=e.target.closest('[data-tl]');if(t){const y=$('#dlg .card').scrollTop;perkAll(t.dataset.tl);$('#dlg .card').scrollTop=y;return}
+    const b=e.target.closest('[data-pt]');if(b&&!b.disabled){const q=perkOf(b.dataset.pt);if(!perkTake(b.dataset.pt))return;$('#dlg').hidden=true;hud();if(!inRaid())renderHome();say(Lt`Новый талант: ${q[1]}.`);if(h.perkPts>0)perkDialog()}}}
 /* 6в: страница «Таланты» (макет v4, владелец 2026-12-18): сводка, «Действует печать» (смена — только в лагере, бесплатно), 6 школ по 5 плиток, описание выбранного */
 const TKIND={seal:Lx('печать'),pay:Lx('отдача'),fight:Lx('боевой'),out:Lx('вне боя'),leg:Lx('легендарный')};
 function perkSealSet(id){const h=H_();if(inRaid()||!has(id)||perkOf(id)[4]!=='seal'||h.seal===id)return false;h.seal=id;save();return true}
