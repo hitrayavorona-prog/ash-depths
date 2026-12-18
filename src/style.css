@@ -578,7 +578,7 @@ body.rd2 header,body.rd2 .hud,body.rd2 #raidBar{display:none}
 #ammo{position:absolute;z-index:4;right:52px;bottom:86px;transform:translateX(50%);white-space:nowrap;display:flex;align-items:center;gap:3px;padding:2px 7px;background:#140e0a;border:2px solid #8a6a2a;color:#f0e2c4;font:700 12px 'Alegreya Sans',sans-serif;pointer-events:none}
 #ammo[hidden]{display:none}#ammo .i{width:13px;height:13px;color:#c8f0a0}#ammo.out{border-color:#ff5a4f;color:#ff7a70}
 /* сообщение в вылазке — плашка над картой */
-#rmsg{position:absolute;z-index:3;left:50%;top:50px;transform:translateX(-50%);max-width:calc(100% - 24px);width:max-content;padding:6px 12px;background:rgba(14,10,8,.9);border:2px solid #5a4424;outline:1px solid #0c0809;color:#e8dccb;font:500 13.5px/1.3 'Alegreya Sans','Noto Sans Thai',sans-serif;text-align:center;cursor:pointer}
+#rmsg{position:absolute;z-index:3;left:50%;top:6px;transform:translateX(-50%);max-width:calc(100% - 96px);width:max-content;padding:3px 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;background:rgba(14,10,8,.9);border:2px solid #5a4424;outline:1px solid #0c0809;color:#e8dccb;font:500 13.5px/1.3 'Alegreya Sans','Noto Sans Thai',sans-serif;text-align:center;cursor:pointer}
 #rmsg[hidden]{display:none}#rmsg.in{animation:rmIn .25s steps(3)}#rmsg.out{opacity:0;transition:opacity .4s}
 @keyframes rmIn{from{opacity:0;transform:translate(-50%,-6px)}to{opacity:1;transform:translateX(-50%)}}
 @media (max-width:360px){.rrw{gap:6px;font-size:12px}.rto i{width:20px}.rloc{font-size:11.5px}#rMenu{width:38px;height:38px}}
@@ -688,3 +688,12 @@ body.rd2 header,body.rd2 .hud,body.rd2 #raidBar{display:none}
 /* название приёма по долгому нажатию */
 #tkTip{position:absolute;z-index:6;padding:4px 8px;background:rgba(12,7,5,.94);border:1px solid #8a6a2a;border-radius:4px;color:#fff0e0;font:700 13px 'Alegreya Sans',sans-serif;white-space:nowrap;pointer-events:none}#tkTip[hidden]{display:none}
 #tkB button.brk.cd::after{display:none}#tkB button.brk.cd{opacity:.8}
+/* строки над картой (блок «Бой», шаг 3): событие — одна строка; угроза — красная, держится; совет — золотая, потом «?» */
+#rmsg.low{top:34px}#rmsg.hint{border-color:#a8834a;color:#ffe29a}
+#rthr{position:absolute;z-index:4;left:50%;top:6px;transform:translateX(-50%);max-width:calc(100% - 96px);width:max-content;padding:3px 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;background:rgba(30,6,6,.92);border:2px solid #c8382c;outline:1px solid #0c0809;color:#ffd0c4;font:700 13.5px/1.3 'Alegreya Sans','Noto Sans Thai',sans-serif;animation:thrP 1.1s steps(2) infinite}
+#rthr[hidden]{display:none}@keyframes thrP{50%{border-color:#ff6a4a}}
+#rq{position:absolute;z-index:4;top:6px;right:8px;width:30px;height:30px;min-height:0;padding:0;border:2px solid #e2b048;outline:1px solid #0c0809;background:#2a1c08;color:#ffe29a;font:800 17px/1 Cinzel,Georgia,serif;display:flex;align-items:center;justify-content:center}
+#rq[hidden]{display:none}#rq.new{animation:rqN .5s steps(2) 3}@keyframes rqN{50%{background:#6a4a12}}
+#rq::before{content:'';position:absolute;inset:-6px}
+.rto.out{animation:toOut .9s steps(2) infinite}.rto.out .pxi{filter:drop-shadow(0 0 3px #ff3a2a)}@keyframes toOut{50%{color:#ff3a2a;opacity:.55}}
+@media(prefers-reduced-motion:reduce){#rthr,.rto.out,#rq.new{animation:none}}

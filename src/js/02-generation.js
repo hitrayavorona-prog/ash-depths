@@ -127,7 +127,7 @@ const lockTier=f=>{const r=Math.random();return r<Math.min(.35,.04*f)?2:r<Math.m
 const LOCKS=[{n:Lx('Простой замок'),pins:2,zone:.27,sweep:1150},{n:Lx('Прочный замок'),pins:3,zone:.21,sweep:1000},{n:Lx('Мастерский замок'),pins:4,zone:.16,sweep:900}];
 const ORDER=['crypt','cave','swamp','forge'];
 const biomeFor=f=>S.dun||ORDER[((S.b0||0)+Math.floor((f-1)/3))%4];
-function enterFloor(f,needOut){
+function enterFloor(f,needOut){if(typeof linesReset==="function")linesReset();
   setDims(DW,DH);S.surf=0;S.maxF=Math.max(S.maxF||0,f);oqDeep(f);pfMark(f);const nb=biomeFor(f),changed=nb!==S.biome;S.biome=nb;setBiome(nb);
   const m=gen(f,needOut);Object.assign(S,m,{floor:f,chasers:[],ret:[],arena:0,arOk:0});S.bf={}; /* зелья — до конца рубежа (блок «Сроки») */ /* стена пепла и ответ «Войти» — только на своём рубеже */
   S.known=knownFl(f);if(S.known)knownTrail();
@@ -135,10 +135,10 @@ function enterFloor(f,needOut){
   reveal(S.px,S.py);ax=S.px;ay=S.py;snap=true;
   const mt=[S.mood==='lair'?Lx('Здесь логово: врагов больше, среди них чаще элита — зато больше золота.'):S.mood==='calm'?Lx('Здесь непривычно тихо: врагов мало, сундуков больше.'):'',S.deepN?Lx('Чуется что-то чужое — на рубеж забрёл пришелец из глубин. Смотри на метки врагов.'):''].filter(Boolean).join(' ');
   if(mt)setTimeout(()=>{if(inRaid())say(mt)},1600);
-  if(brUp){const o=S.home,n=S.rs.br,first=!o.brTip;o.brTip=1;setTimeout(()=>{if(!inRaid())return;floatTxt(Lt`Прорыв ${n}`,'#ffcf6a');say(Lt`Прорыв ${n}!`+' '+brHint(n)+(first?' '+Lx('10 знаков — Медаль Ордена: при гибели она спасёт оружие. С 3-го прорыва подряд — ещё и вещь. Погибнешь — прорыв сгорит.'):''))},n===1?(mt?8000:5400):(mt?4000:1800))}
-  if(S.known&&S.rs&&!S.rs.kw){S.rs.kw=1;setTimeout(()=>{if(inRaid())say(Lx('Знакомая дорога: разведчики Ордена отметили путь к лестнице.'))},mt?3400:900)}
+  if(brUp){const o=S.home,n=S.rs.br,first=!o.brTip;o.brTip=1;setTimeout(()=>{if(!inRaid())return;floatTxt(Lt`Прорыв ${n}`,'#ffcf6a');say(Lt`Прорыв ${n}!`+' '+brHint(n)+(first?' '+Lx('10 знаков — Медаль Ордена: при гибели она спасёт оружие. С 3-го прорыва подряд — ещё и вещь. Погибнешь — прорыв сгорит.'):''),Lt`Прорыв ${n}!`)},n===1?(mt?8000:5400):(mt?4000:1800))}
+  if(S.known&&S.rs&&!S.rs.kw){S.rs.kw=1;setTimeout(()=>{if(inRaid())say(Lx('Знакомая дорога: разведчики Ордена отметили путь к лестнице.'),Lx('Разведка Ордена отметила путь к лестнице.'))},mt?3400:900)}
   // за рекордом — за пределами Пелены (правило поражения): один раз за вылазку сказать, что гибель здесь отнимет надетое
-  if(f>pelenaReach()&&!S.beyW){S.beyW=1;setTimeout(()=>{if(inRaid())say(Lx('Ты глубже, чем заходил в этом подземелье, — за пределами Пелены. Погибнешь здесь — потеряешь всё надетое. Выше Пелена вытащит тебя к костру.'))},mt?5200:2600)}
+  if(f>pelenaReach()&&!S.beyW){S.beyW=1;setTimeout(()=>{if(inRaid())say(Lx('Ты глубже, чем заходил в этом подземелье, — за пределами Пелены. Погибнешь здесь — потеряешь всё надетое. Выше Пелена вытащит тебя к костру.'),Lx('За Пеленой. Здесь смерть заберёт всё надетое.'))},mt?5200:2600)}
   return changed;
 }
 /* пройденные рубежи 1–4 (решение владельца 2026-12-15): спустился с рубежа — он пройден, с него можно начать следующую вылазку в этом подземелье. Глубже — только врата за Стражем */
@@ -177,10 +177,13 @@ function chaseTick(){
     if(d[c.n]>2&&(c.left<=0||d[c.n]<0||d[c.n]>14)){L.splice(L.indexOf(c),1);o.m.spotted=0;lost.push(o.m.name);if(o.m.hn!==undefined&&o.m.hn!==c.n)RT().push({n:c.n,fx:c.fx,fy:c.fy,w:1.6+Math.random()});continue}
   }
   if(caught.length){S.chasers=L.filter(c=>!caught.includes(c.n));const t0=performance.now();caught.forEach(n=>FX.push({k:'lunge',n,id:skOf(S.obj[n].m),v:monV(S.obj[n].m),t0}));FX.push({k:'flash',t0:t0+200});lock=1;walking=null;try{navigator.vibrate&&navigator.vibrate(80)}catch(e){}
-    say(caught.length>1?Lx('Тебя догнали!'):Lt`Враг «${S.obj[caught[0]].m.name}» догнал тебя!`);setTimeout(()=>{lock=0;ambush(caught)},550);return}
+    threat('');chLogK='';say(caught.length>1?Lx('Тебя догнали!'):Lt`Враг «${S.obj[caught[0]].m.name}» догнал тебя!`);setTimeout(()=>{lock=0;ambush(caught)},550);return}
   const parts=L.map(c=>`${S.obj[c.n].m.name} — ${d[c.n]} ${plural(d[c.n],Lx('шаг'),Lx('шага'),Lx('шагов'))}`);
-  if(parts.length)say((L.length>1?Lx('За тобой гонятся: '):Lx('Погоня: '))+parts.join(', ')+(lost.length?Lt`. ${lost.join(', ')} отстал(и).`:''));
-  else if(lost.length)say(Lt`${lost.join(', ')} потерял(и) твой след.`);
+  /* погоня — строка угрозы, пока за героем гонятся (блок «Бой», шаг 3); в журнал — только когда погоня началась или сменился её состав */
+  if(parts.length){const full=(L.length>1?Lx('За тобой гонятся: '):Lx('Погоня: '))+parts.join(', ')+(lost.length?Lt`. ${lost.join(', ')} отстал(и).`:''),dm=Math.min(...L.map(c=>d[c.n]));
+    threat(L.length>1?Lt`Погоня: ${L.length} — ближе всех ${dm} ${plural(dm,Lx('шаг'),Lx('шага'),Lx('шагов'))}`:Lx('Погоня: ')+parts[0]);$('#msg').textContent=full;
+    const k=L.map(c=>c.n).sort().join();if(k!==chLogK){chLogK=k;logLine(full)}if(lost.length)rToast(Lt`${lost.join(', ')} отстал(и).`)}
+  else{threat('');chLogK='';if(lost.length)say(Lt`${lost.join(', ')} потерял(и) твой след.`)}
 }
 function ambush(list,how=Lx('догнал тебя!')){
   list=list.filter(n=>S.obj[n]&&S.obj[n].k==='mon');if(!list.length||!inRaid())return; // за 550 мс до боя рубеж мог смениться, враг — исчезнуть
@@ -207,9 +210,9 @@ function startRaid(start=1){
   const fl=Math.min(2,o.oil||0);o.oil=(o.oil||0)-fl;if(fl)setTimeout(()=>{if(inRaid())say(Lt`Масло ×${fl}: факел ${60+fl*20}`)},1200);
   const pk=Math.min(5,o.picks||0);o.picks=(o.picks||0)-pk;S.picks=pk;S.arrows=Math.min(QUIVER,o.arrows||0);o.arrows=(o.arrows||0)-S.arrows;h.chg=maxChg();delete h.mana; // стрелы — до полного колчана (QUIVER), лишние остаются дома; заряды посоха — полные
   {const n=SLOTS.filter(([k])=>h[k]&&h[k].crk).length;if(n)setTimeout(()=>{if(inRaid())say(Lt`Снаряжение надломлено: ${n}`)},3600)}
-  if(wKind()==='staff'&&!o.staffTip){o.staffTip=1;setTimeout(()=>{if(inRaid())say(Lx('Посох: нажми на врага в 3 клетках — заряд магии бьёт сквозь броню. Заряды видно наверху, новый набирается сам за несколько секунд. Вплотную посох бьёт слабо.'))},2500)}
-  if(wKind()==='dagger'&&!o.dagTip){o.dagTip=1;setTimeout(()=>{if(inRaid())say(Lx('Кинжал: удары быстрые, но слабые, сила — от ловкости. Подкрадись к врагу незамеченным и ударь первым — удар «врасплох» в 2,5 раза сильнее. Во второй руке может быть ещё один кинжал.'))},2500)}
-  if(wKind()==='bow'&&!o.bowTip){o.bowTip=1;setTimeout(()=>{if(inRaid())say(Lx('Лук: нажми на врага вдали — герой выстрелит, если враг на виду и стрелы есть. Вплотную лук бьёт слабо — отходи и стреляй снова.'))},2500)}
+  if(wKind()==='staff'&&!o.staffTip){o.staffTip=1;setTimeout(()=>{if(inRaid())hint(Lx('Посох: нажми на врага в 3 клетках — заряд магии бьёт сквозь броню. Заряды видно наверху, новый набирается сам за несколько секунд. Вплотную посох бьёт слабо.'),Lx('посох бьёт издали, сквозь броню'))},2500)}
+  if(wKind()==='dagger'&&!o.dagTip){o.dagTip=1;setTimeout(()=>{if(inRaid())hint(Lx('Кинжал: удары быстрые, но слабые, сила — от ловкости. Подкрадись к врагу незамеченным и ударь первым — удар «врасплох» в 2,5 раза сильнее. Во второй руке может быть ещё один кинжал.'),Lx('кинжал любит бить первым, из тени'))},2500)}
+  if(wKind()==='bow'&&!o.bowTip){o.bowTip=1;setTimeout(()=>{if(inRaid())hint(Lx('Лук: нажми на врага вдали — герой выстрелит, если враг на виду и стрелы есть. Вплотную лук бьёт слабо — отходи и стреляй снова.'),Lx('лук бьёт издали — держи дистанцию'))},2500)}
   apprMark();S.mode='raid';S.bag={gold:0,food:0,items:[]};ordStart();S.oq={kill:{},elite:0,lchest:0,deep:{},kills:0,pot:0};SLOTS.forEach(([k])=>{if(h[k]&&!h[k].id)h[k].id=newId()});S.rs={k:0,xp:0,lv:h.lvl,g0:gearSig(),own:SLOTS.map(([k])=>h[k]&&h[k].id).filter(Boolean)};if(hungry){S.rs.hng=hngK();h.hp=maxHp()} /* голод: меньше наибольшего здоровья до конца вылазки — зельем не снять */ /* own — что взято из убежища: при поражении остаётся (надломленным), найденное — пропадает */LOG=[];S.b0=R(0,3);S.torch=60+fl*20;S.maxF=0;S.chasers=[];S.ret=[];
   $('#home').hidden=true;save();showRaid();hud(); /* карту даёт enterFloor: спуск у Распорядителя (descend) */
 }

@@ -99,7 +99,7 @@ function valeEnter(){const h=H_(),o=S.home;stopMove();MAPK.forEach(k=>delete S[k
   SLOTS.forEach(([k])=>{if(h[k]&&!h[k].id)h[k].id=newId()});
   lvPending(); /* запомнить уровень до вылазки, чтобы экран нового уровня показался в лагере */S.mode='raid';S.bag={gold:0,food:0,items:[]};S.oq={kill:{},elite:0,lchest:0,deep:{},kills:0,pot:0};S.rs={k:0,xp:0,lv:h.lvl,g0:gearSig(),own:SLOTS.map(([k])=>h[k]&&h[k].id).filter(Boolean)};S.torch=100;S.maxF=0;S.b0=0;
   Object.assign(S,genVale());setBiome('meadow');reveal(S.px,S.py);ax=S.px;ay=S.py;snap=true;tab='hub';
-  $('#home').hidden=true;save();showRaid();hud();say(Lx('Тихая долина. Пайки здесь не тратятся, выход — внизу.'))}
+  $('#home').hidden=true;save();showRaid();hud();say(Lx('Тихая долина. Пайки здесь не тратятся, выход — внизу.'),Lx('Тихая долина: пайки целы, выход внизу.'))}
 // выход к дороге: найденное и неистраченное — в лагерь, герой — у края тумана над развилкой
 function valeLeave(){const h=H_(),o=S.home,b=S.bag||{gold:0,food:0,items:[]};
   (b.items||[]).forEach(it=>it.kv=1);o.gold+=b.gold||0;o.food+=b.food||0;o.stash.push(...(b.items||[]));if(b.mat){const m=mats();MATK.forEach(k=>m[k]+=(b.mat[k]||0))}if(b.oil)o.oil=(o.oil||0)+b.oil;

@@ -2229,6 +2229,19 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     ok(geo.n>=3&&geo.gaps.every(g=>g>=11&&g<=13)&&geo.ov===0,'панель: промежутки дуги ровно ~12 pt, зелье и кнопки не перекрываются',JSON.stringify(geo));
     ok(f1===60&&f2===40,'касания: «Вспышка» сразу после появления не нажимается, через 0,3 с — да',[f1,f2]+'');
     await done(p,'касания боя');await ctx.close()}
+  // 30ln. Строки над картой: совет — строка и «?» (тап — целиком); угроза держится, пока погоня; событие — короткое, в журнале полное; находки складываются; строки не ловят палец
+  {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const A=__ash,S=A.S(),out={};S.home.mf=1;startRaid();S.dun='crypt';A.enterFloor(2);['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);
+      const zz=t=>new Promise(f=>setTimeout(f,t)),$=s=>document.querySelector(s),vis=s=>!$(s).hidden;
+      hint('ПОЛНЫЙ СОВЕТ длинный','короткий');await zz(100);out.h1=[vis('#rmsg'),$('#rmsg').textContent.includes('короткий'),vis('#rq')];
+      const rc=$('#rmsg').getBoundingClientRect();out.pass=document.elementFromPoint(rc.left+rc.width/2,rc.top+rc.height/2)!==$('#rmsg');
+      await zz(6200);out.h2=[vis('#rmsg'),vis('#rq')];$('#rq').click();await zz(50);out.h3=[vis('#tip'),$('#tip').textContent.includes('ПОЛНЫЙ'),vis('#rq')];
+      S.chasers=[{n:0,t:0}];threat('Погоня: X — 5 шагов');say('Очень длинное полное сообщение о событии','коротко');await zz(4500);out.t1=[vis('#rthr'),$('#rmsg').classList.contains('low')||$('#rmsg').hidden,document.getElementById('msg').textContent];
+      S.chasers=[];await zz(600);out.t2=vis('#rthr');
+      floatTxt('+3 золота','#fff');floatTxt('+5 золота','#fff');out.fl=A.fx().filter(f=>f.k==='txt').map(f=>f.t).join('|');return out});
+    ok(r.h1.join()==='true,true,true'&&r.pass,'строки: совет — короткая строка и «?», сквозь строку можно вести героя',JSON.stringify(r));
+    ok(r.h2.join()==='false,true'&&r.h3.join()==='true,true,false','строки: совет свернулся в «?», тап — совет целиком',JSON.stringify(r));
+    ok(r.t1[0]&&r.t1[1]&&r.t1[2]==='Очень длинное полное сообщение о событии'&&!r.t2,'строки: угроза держится, пока погоня; событие — ниже; в журнале полный текст',JSON.stringify(r));
+    ok(r.fl==='+8 золота','находки: «+3 золота» и «+5 золота» — одной надписью',JSON.stringify(r));await done(p,'строки над картой')}
   // 30t. Админ-панель: открывается 5 нажатиями по логотипу, правит героя/ресурсы/вещи/рубеж/врагов, «Вернуть мою игру» откатывает всё
   {const p=await fresh();for(let i=0;i<5;i++)await p.click('header .plogo');
     const r=await p.evaluate(()=>{const A=__ash,S=A.S(),h=S.hero,o=S.home,out={};const Q=s=>document.querySelector('#adm '+s),cl=a=>Q('[data-a='+a+']').click();

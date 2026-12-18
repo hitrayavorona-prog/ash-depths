@@ -22,7 +22,7 @@ const BOW_R=4,BOW_K=1,BOW_NEAR=.7,/* вплотную лучник бьёт но
 function keenReveal(x,y){if(S.surf||wKind()!=='bow')return;const r=bowR(),L=lightR()+.3;let far=false;
   for(let j=-r;j<=r;j++)for(let i=-r;i<=r;i++){const X=x+i,Y=y+j;if(X<1||Y<1||X>=W-1||Y>=H-1)continue;const n=Y*W+X,o=S.obj[n],d=Math.hypot(i,j);
     if(!o||o.k!=='mon'||S.seen[n]===2||d>r||!los(x,y,X,Y))continue;S.seen[n]=2;if(d>L)far=true}
-  if(far&&!S.home.keenTip){S.home.keenTip=1;say(Lx('Зоркий глаз: с луком ты замечаешь врагов в темноте на всю дальность выстрела. Владение луком добавляет дальности.'))}}
+  if(far&&!S.home.keenTip){S.home.keenTip=1;hint(Lx('Зоркий глаз: с луком ты замечаешь врагов в темноте на всю дальность выстрела. Владение луком добавляет дальности.'),Lx('с луком видишь врагов и во тьме'))}}
 const isBow=()=>wKind()==='bow';
 const bowR=()=>BOW_R+mRank('bow');
 function bowSee(n){if(S.seen[n]!==2)return false;mfHero();const[x,y]=monPos(n);return Math.hypot(x-S.hx,y-S.hy)<=bowR()&&los(S.px,S.py,n%W,(n/W)|0)}
@@ -42,7 +42,7 @@ let chgT=0;function chgTick(){const now=performance.now(),dt=Math.min(1,Math.max
 function chgHud(){const e=$('#mn');if(!e)return;const h=H_(),v=Math.floor(h.chg||0);e.textContent=v+'/'+maxChg();e.style.color=v<1?'#ff5a4f':''}
 // стрелы или заряды кончились: крупная надпись над героем и сообщение (заряды — только надпись: они копятся сами)
 function ammoOut(bow){const now=performance.now();FX.push({k:'tban',t:bow?Lx('Стрелы кончились!'):Lx('Нет зарядов'),col:'#ff7a70',t0:now+250});
-  if(bow){mfSayT=now+3000;say(Lx('Стрелы кончились! Вплотную бьёшь ножом. Стрелы можно подобрать после боя или купить у торговца.'))}}
+  if(bow){mfSayT=now+3000;say(Lx('Стрелы кончились! Вплотную бьёшь ножом. Стрелы можно подобрать после боя или купить у торговца.'),Lx('Стрелы кончились — в ход идёт нож.'))}}
 let mfNext=0,mfBuf=null,mfCombo=0,mfStop=0,mfEng=false; // готовность удара, запомненный тап, серия, стоп-кадр, враг рядом
 let mfTgt=null,mfSayT=0;                // выбранная цель (сам монстр, а не клетка: враг двигается)
 const heroCd=()=>(WSPD[wKind()]||.9)/(buff('spd')?1.25:1);
@@ -77,12 +77,12 @@ function mfHit(o,perfect,tk){if(performance.now()<trStun)return false; // огл
   if(shot&&bow&&!s.miss&&Math.random()<BOW_PICK)o.m.arw=(o.m.arw||0)+1; // ¾ попавших стрел можно подобрать после победы
   // выстрел в погоне: стрела сбивает бегущего к тебе врага с шага (Стража не сбить)
   if(shot&&bow&&!s.miss&&o.m.hp>0&&!o.m.boss&&!(o.m.tripT>now)){const c=CH().find(c=>c.n===n);if(c){o.m.tripT=now+BOW_TRIP_CD*1000;c.w=Math.max(c.w||0,BOW_TRIP);FX.push({k:'mtxt',o,t:Lx('сбит с шага'),col:'#9fd0ff',t0:now+80,up:.45});
-    if(!S.home.tripTip){S.home.tripTip=1;say(Lx('Стрела сбила погоню с шага: враг на полсекунды замер. Стреляй, пока он бежит, — успеешь выстрелить лишний раз.'))}}}
-  if(shot&&elOf(o.m)===0&&!S.home.arwTip){S.home.arwTip=1;say(Lx('Белая примета — броня: стрелы почти не берут этого врага. Лучше обойти или встретить вплотную другим оружием.'))}delete o.m.crush;if(tk&&s.miss){const t=TECH.find(x=>x.n===tk.l);if(t&&S.tcd&&!admNoCdOn){S.tcd[t.id]=Math.min(S.tcd[t.id]||0,Date.now()+3000);if(!S.home.tkMissTip){S.home.tkMissTip=1;say(Lx('Враг увернулся от приёма — приём снова будет готов через 3 с. Ловкие враги (мыши, тени) уворачиваются чаще, оглушённые — никогда.'))}}}
+    if(!S.home.tripTip){S.home.tripTip=1;hint(Lx('Стрела сбила погоню с шага: враг на полсекунды замер. Стреляй, пока он бежит, — успеешь выстрелить лишний раз.'),Lx('стрела сбивает погоню с шага'))}}}
+  if(shot&&elOf(o.m)===0&&!S.home.arwTip){S.home.arwTip=1;hint(Lx('Белая примета — броня: стрелы почти не берут этого врага. Лучше обойти или встретить вплотную другим оружием.'),Lx('белая примета — броня, стрелы вязнут'))}delete o.m.crush;if(tk&&s.miss){const t=TECH.find(x=>x.n===tk.l);if(t&&S.tcd&&!admNoCdOn){S.tcd[t.id]=Math.min(S.tcd[t.id]||0,Date.now()+3000);if(!S.home.tkMissTip){S.home.tkMissTip=1;hint(Lx('Враг увернулся от приёма — приём снова будет готов через 3 с. Ловкие враги (мыши, тени) уворачиваются чаще, оглушённые — никогда.'),Lx('увернулся — приём вернётся через 3 с'))}}}
   if(s.miss){const c=CH().find(c=>c.n===n);if(c&&!RM){if(c.fx===undefined){c.fx=n%W+.5;c.fy=((n/W)|0)+.5}const sd=Math.random()<.5?1:-1;c.fx+=-dy/dl*.3*sd;c.fy+=dx/dl*.3*sd;c.w=Math.max(c.w||0,.15)}}
   if(tk&&tk.after)tk.after(o,s);mxPassive(o,s);
-  if(stf&&!shot&&!tk&&!s.miss&&o.m.hp>0&&!o.m.boss&&(STAND[o.m.id]||0)<.5&&now>=stfKbT){stfKbT=now+STAFF_KB;setTimeout(()=>{const c=mfCellM(o.m);if(c>=0&&inRaid()&&knockMon(c,o,0,1)&&!S.home.stfKbTip){S.home.stfKbTip=1;say(Lx('Удар посохом отбросил врага — отойди и колдуй. Отбрасывает раз в 6 с; крепких и Стража не сдвинуть.'))}},60)}
-  if(amb){FX.push({k:'mtxt',o,t:Lx('врасплох!'),col:'#c79dff',t0:now+40,up:.7,big:true});if(!S.home.surpTip){S.home.surpTip=1;say(Lx('Врасплох! Враг не ждал удара — первый удар кинжалом бьёт в 2,5 раза сильнее. Подкрадывайся со слабым факелом и бей, пока над врагом нет «!».'))}}
+  if(stf&&!shot&&!tk&&!s.miss&&o.m.hp>0&&!o.m.boss&&(STAND[o.m.id]||0)<.5&&now>=stfKbT){stfKbT=now+STAFF_KB;setTimeout(()=>{const c=mfCellM(o.m);if(c>=0&&inRaid()&&knockMon(c,o,0,1)&&!S.home.stfKbTip){S.home.stfKbTip=1;hint(Lx('Удар посохом отбросил врага — отойди и колдуй. Отбрасывает раз в 6 с; крепких и Стража не сдвинуть.'),Lx('посох отбросил врага — отойди и колдуй'))}},60)}
+  if(amb){FX.push({k:'mtxt',o,t:Lx('врасплох!'),col:'#c79dff',t0:now+40,up:.7,big:true});if(!S.home.surpTip){S.home.surpTip=1;hint(Lx('Врасплох! Враг не ждал удара — первый удар кинжалом бьёт в 2,5 раза сильнее. Подкрадывайся со слабым факелом и бей, пока над врагом нет «!».'),Lx('врасплох — первый удар ×2,5'))}}
   // враг отлетает чуть назад и на миг замирает (позиция погони сама вернёт его на клетку)
   const c=CH().find(c=>c.n===n);if(c&&!s.miss){if(c.fx===undefined){c.fx=n%W+.5;c.fy=((n/W)|0)+.5}const cx=n%W+.5,cy=((n/W)|0)+.5,k=s.cr?.32:.22;
     c.fx=Math.max(cx-.38,Math.min(cx+.38,c.fx+dx/dl*k));c.fy=Math.max(cy-.38,Math.min(cy+.38,c.fy+dy/dl*k));c.w=Math.max(c.w||0,s.cr?.22:.12)}
@@ -127,15 +127,15 @@ let rngSel=null;
 function mfTap(n){const o=S.obj[n];if(!o||o.k!=='mon')return;mfTgt=o.m;
   if(mfCan(n)){rngSel=null;mfTryTap(o);return}
   if(isRng()&&!mfNear(n)&&rngSel!==o.m){rngSel=o.m;const now=performance.now();FX.push({k:'mtxt',o,t:Lx('цель'),col:'#ffe29a',t0:now,up:.2});
-    const no=isBow()?!(S.arrows>0):(H_().chg||0)<1;if(no){if(now>mfSayT){mfSayT=now+3000;say(isBow()?Lx('Стрелы кончились — бей ножом вплотную. Нажми на врага ещё раз, чтобы подойти.'):Lx('Заряды кончились — новый набирается сам за несколько секунд. Нажми на врага ещё раз, чтобы подойти.'))}}
-    else if((S.home.selTip||0)<3&&now>mfSayT){S.home.selTip=(S.home.selTip||0)+1;mfSayT=now+3000;say(Lx('Цель выбрана, но она далеко или за преградой. Нажми на врага ещё раз — герой подойдёт и выстрелит, как только сможет.'))}return}
+    const no=isBow()?!(S.arrows>0):(H_().chg||0)<1;if(no){if(now>mfSayT){mfSayT=now+3000;say(isBow()?Lx('Стрелы кончились — бей ножом вплотную. Нажми на врага ещё раз, чтобы подойти.'):Lx('Заряды кончились — новый набирается сам за несколько секунд. Нажми на врага ещё раз, чтобы подойти.'),isBow()?Lx('Стрел нет — только нож, вплотную.'):Lx('Зарядов нет — подожди пару секунд.'))}}
+    else if((S.home.selTip||0)<3&&now>mfSayT){S.home.selTip=(S.home.selTip||0)+1;mfSayT=now+3000;say(Lx('Цель выбрана, но она далеко или за преградой. Нажми на врага ещё раз — герой подойдёт и выстрелит, как только сможет.'),Lx('Цель далеко — нажми ещё раз, подойду.'))}return}
   rngSel=null;
   {mfAggro(n);const pth=tapPath(n);if(pth){tpath=pth;tpath.t=0;tpath.goal=n}}}
 // кнопка «Удар»: бьёт выбранную цель; если её нет рядом — ближайшего врага; если рядом никого — идёт к выбранной цели
 function mfAtk(){if(!inRaid()||!MF()||busy()||F)return false;
   let n=mfCellM(mfTgt);
   if(n<0||!mfCan(n)){const k=mfNearest(true);if(k>=0){n=k;mfTgt=S.obj[k].m}}
-  if(n<0){const now=performance.now();FX.push({k:'mcd',t0:now});if(now>mfSayT){mfSayT=now+2500;const b=arBoss(),bx=b?b.n%W:0,by=b?(b.n/W)|0:0;say(b&&arShield(b.n)&&Math.abs(bx-S.px)+Math.abs(by-S.py)<=2?Lx('Стража не достать снаружи круга пепла. Шагни в круг, чтобы сражаться.'):Lx('Рядом нет врага. Нажми на врага на карте, чтобы выбрать цель, — герой подойдёт сам.'))}return false}
+  if(n<0){const now=performance.now();FX.push({k:'mcd',t0:now});if(now>mfSayT){mfSayT=now+2500;const b=arBoss(),bx=b?b.n%W:0,by=b?(b.n/W)|0:0;{const ar=b&&arShield(b.n)&&Math.abs(bx-S.px)+Math.abs(by-S.py)<=2;say(ar?Lx('Стража не достать снаружи круга пепла. Шагни в круг, чтобы сражаться.'):Lx('Рядом нет врага. Нажми на врага на карте, чтобы выбрать цель, — герой подойдёт сам.'),ar?Lx('Стража бьют только в круге пепла.'):Lx('Рядом пусто — нажми на врага.'))}}return false}
   if(!mfCan(n)){mfTap(n);return true}
   return mfTryTap(S.obj[n])}
 // упёрся во врага на ходу — первый удар
@@ -167,7 +167,7 @@ function mapFightTick(){
     if(!(m.agg||isChasing(n))||!mfNear(n)){m.at=0;m.wu=0;continue}
     eng=true;if(m.dummy||(!m.boss&&!m.tok)){m.at=0;m.wu=0;continue} // манекен не бьёт; без места в очереди — ждёт
     if(!m.at){m.at=now+Math.max(PACE().first,wuMs(m)+60);                       // подошёл — короткая пауза перед первым ударом
-      if(!S.home.mfTip){S.home.mfTip=1;say(Lx('Враг рядом! Жми кнопку «Удар» (или на самого врага). Лови ритм: жми, когда кнопка вспыхнет золотом, — удар сильнее. Красный «!» над врагом: сейчас ударит, можно отойти.'))}}
+      if(!S.home.mfTip){S.home.mfTip=1;hint(Lx('Враг рядом! Жми кнопку «Удар» (или на самого врага). Лови ритм: жми, когда кнопка вспыхнет золотом, — удар сильнее. Красный «!» над врагом: сейчас ударит, можно отойти.'),Lx('враг рядом — жми «Удар» в такт'))}}
     if(!m.wu&&now>=m.at-wuMs(m))m.wu=now;            // замах: видно красную метку
     if(now>=m.at){m.wu=0;m.at=now+(m.slowT>now?slowStretch(monCd(m)*1000,m.slowT-now):monCd(m)*1000);mfEnemyHit(n,o);if(F||busy())return}}
   mfEng=eng;if(!eng&&now>mfNext+1500)mfCombo=0;mfHold(now);mfAuto(now);
@@ -248,7 +248,7 @@ const AUTO_SETTLE=200;let mvT=0;
 const heroMoving=()=>!!(tpath||drag||mv.x||mv.y||Object.keys(keys).length);
 function mfAuto(now){if(window.__noAuto)return; /* выключатель только для точных проверок боя в тестах */if(heroMoving()){mvT=now;return}if(now-mvT<AUTO_SETTLE||atkHold||mfBuf||tkQ||now<mfNext)return;
   let n=mfCellM(mfTgt);if(n<0||!mfCan(n)||!onScr(n)){n=-1;mfHero();let bd=1e9;for(let i=0;i<W*H;i++){const o=S.obj[i];if(!o||o.k!=='mon'||S.seen[i]!==2||!(o.m.agg||isChasing(i))||!mfCan(i)||!onScr(i))continue;const[x,y]=monPos(i),d=Math.hypot(x-S.hx,y-S.hy);if(d<bd){bd=d;n=i}}}
-  if(n<0)return;if(mfHit(S.obj[n],false)&&!S.home.autoTip){S.home.autoTip=1;say(Lx('Стоишь — герой бьёт сам. Жми «Удар» в такт золотой вспышке — бьёшь сильнее.'))}}
+  if(n<0)return;if(mfHit(S.obj[n],false)&&!S.home.autoTip){S.home.autoTip=1;hint(Lx('Стоишь — герой бьёт сам. Жми «Удар» в такт золотой вспышке — бьёшь сильнее.'),Lx('стоишь — герой бьёт сам'))}}
 function mfHold(now){if(!atkHold||now<mfNext||mfBuf||tkQ)return;if(atkB.hidden||!inRaid()){atkHold=false;return}
   let n=mfCellM(mfTgt);if(n<0||!mfCan(n)){n=mfNearest(true);if(n>=0)mfTgt=S.obj[n].m}if(n>=0)mfHit(S.obj[n],false)}
 function mfBtn(){const b=$('#mfB');if(b){b.hidden=true;b.textContent=MFN()[MF()]}atkB.hidden=!inRaid()||!MF();if(typeof techUi==='function'&&S.obj)techUi()} /* до спуска (карты ещё нет) — приёмов не считать */

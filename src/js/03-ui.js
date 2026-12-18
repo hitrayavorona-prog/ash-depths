@@ -1,6 +1,7 @@
 /* ---------- ui ---------- */
 let LOG=[];
-function say(t){const m=$('#msg');m.textContent=t;m.scrollTop=0;if(t&&inRaid())rToast(t);if(t&&LOG[0]!==t){LOG.unshift(t);if(LOG.length>30)LOG.length=30}}
+/* sh — короткая версия для строки над картой (смысл тот же); целиком — в нижней строке и в журнале */
+function say(t,sh){const m=$('#msg');m.textContent=t;m.scrollTop=0;if(t&&inRaid())rToast(sh||t);if(t&&LOG[0]!==t){LOG.unshift(t);if(LOG.length>30)LOG.length=30}}
 $('#msgW').onclick=journal;$('#msgW').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();journal()}};
 // запись в журнал с цветом (без строки внизу экрана): заказы и другие всплывающие события
 function logNote(t,c){LOG.unshift({t,c});if(LOG.length>30)LOG.length=30}
@@ -68,7 +69,7 @@ function rtopUi(){const rd=inRaid(),T=$('#rtop');if(!T)return;const on=rd&&!docu
   const h=H_(),mh=maxHp();
   setH($('#rLvN'),String(h.lvl));$('#rXp').style.width=Math.min(100,h.xp/need(h.lvl)*100).toFixed(1)+'%';
   $('#rHpB').style.width=Math.max(0,h.hp/mh*100).toFixed(1)+'%';setH($('#rHpT'),pxI('heart')+`${Math.max(0,h.hp)} / ${mh}`);$('#rtop').classList.toggle('low',h.hp<=mh*.3);
-  const tv=S.torch||0;setH($('#rTo'),S.surf?'':pxI('torch')+`<b style="color:${tv<=0?'#ff5a4f':tv<=30?'#ffa04a':''}">${tv}</b><i><u style="width:${Math.max(0,Math.min(100,tv))}%"></u></i>`);$('#rTo').hidden=!!S.surf;
+  const tv=S.torch||0;$('#rTo').classList.toggle('out',!S.surf&&tv<=0); /* без огня — значок факела горит красным, пока тьма (вместо вечной строки) */setH($('#rTo'),S.surf?'':pxI('torch')+`<b style="color:${tv<=0?'#ff5a4f':tv<=30?'#ffa04a':''}">${tv}</b><i><u style="width:${Math.max(0,Math.min(100,tv))}%"></u></i>`);$('#rTo').hidden=!!S.surf;
   setH($('#rLoc'),S.vale?Lx('Тихая долина'):Lt`${B.short} · р.${S.floor}`+(S.rs&&S.rs.br&&!S.vale?`<small>${Lt`Прорыв ${S.rs.br}`}</small>`:''));$('#rLoc').classList.toggle('far',!S.surf&&!S.vale&&S.floor>pelenaReach());
   setH($('#rG'),pxI('coin')+`<b>${S.bag.gold}</b>`);const bf=bagFree()<=0;setH($('#rBag'),pxI('bag')+`<b>${bagN()}/${bagCap()}</b>`);$('#rBag').classList.toggle('full',bf);
   setH($('#rMenu'),'<span class="hb"><i></i><i></i><i></i></span>'+(h.perkPts||(typeof tkAlert==='function'&&tkAlert())?'<i class="pend">!</i>':''));
@@ -77,7 +78,7 @@ function rtopUi(){const rd=inRaid(),T=$('#rtop');if(!T)return;const on=rd&&!docu
 // меню ≡ в вылазке
 function rMenu(){if(!inRaid()||busy())return;const h=H_();dialog(Lx('Меню'),'',[[Lx('Герой')+(h.perkPts?' !':''),sheet],[Lx('Журнал событий'),journal],[Lx('Как играть'),rulesDlg],[Lx('Закрыть')]]);$('#dK').classList.add('col')}
 // сообщение в вылазке — короткой плашкой над картой, гаснет само; полный текст — в журнале (меню ≡)
-let rmsgT=0;function rToast(t,c){const e=$('#rmsg');if(!e||!inRaid()||!t)return;e.textContent=t;e.style.color=c||'';e.hidden=false;e.classList.remove('out');void e.offsetWidth;e.classList.add('in');clearTimeout(rmsgT);rmsgT=setTimeout(()=>{e.classList.add('out');rmsgT=setTimeout(()=>{e.hidden=true},400)},Math.min(6000,2200+t.length*40))}
+/* строка над картой — в 03b-lines.js */
 function save(){S.ts=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function dialog(title,body,btns){
   $('#dlg').classList.remove('low');$('#dK').classList.remove('col');$('#dT').hidden=false;$('#dlg .card').classList.remove('lvc','war');$('#dlg').classList.remove('war');$('#dT').textContent=title;$('#dT').style.textAlign='center';$('#dB').innerHTML=body;$('#dB').onclick=null;

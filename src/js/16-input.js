@@ -39,7 +39,7 @@ function farStep(){const g=farGoal;if(busy()){farGoal=null;return}
   if(seenMons()>g.mons){farGoal=null;say(Lx('Впереди враг — ты остановился.'));return}
   const P=S.py*W+S.px,dd=Math.hypot(P%W-g.n%W,((P/W)|0)-((g.n/W)|0));
   if(P===g.n||dd<1.5||(S.seen[g.n]&&S.t[g.n]&&dd<3))return farGoal=null;
-  if(++g.legs>8||!goToward(g.n,g.tried)){farGoal=null;say(Lx('Дальше в ту сторону пути не видно — попробуй другой дорогой.'))}}
+  if(++g.legs>8||!goToward(g.n,g.tried)){farGoal=null;say(Lx('Дальше в ту сторону пути не видно — попробуй другой дорогой.'),Lx('Туда пути не видно.'))}}
 function moveHero(dt){const was=S.moving;
   if(S.hx===undefined||Math.floor(S.hx)!==S.px||Math.floor(S.hy)!==S.py){S.hx=S.px+.5;S.hy=S.py+.5}
   let vx=mv.x,vy=mv.y;for(const k in keys){const d=KEYD[k];if(d){vx+=d[0];vy+=d[1]}}
@@ -173,5 +173,5 @@ function relBtn(root,pick,look,fire,hold,long){let P=null,mT=-1e9;const key=b=>b
   document.addEventListener('touchend',e=>end(e,false));document.addEventListener('touchcancel',e=>end(e,true));
   // мышь и проверки: click (браузер сам не даст click, если отпустили вне кнопки)
   root.addEventListener('click',e=>{if(performance.now()-mT<800)return;const b=pick(e.target);if(b&&!b.disabled)fire(key(b))})}
-tapBtn($('#pot'),()=>potMenu(false));{const q=$('#qpot');relBtn(q,t=>t.closest&&t.closest('#qpot'),()=>q,()=>{potMenu(false);hud()})}tapBtn($('#rMenu'),rMenu);tapBtn($('#rLv'),sheet);$('#rmsg').onclick=journal;tapBtn($('#me'),sheet);
+tapBtn($('#pot'),()=>potMenu(false));tapBtn($('#rq'),hintOpen);{const q=$('#qpot');relBtn(q,t=>t.closest&&t.closest('#qpot'),()=>q,()=>{potMenu(false);hud()})}tapBtn($('#rMenu'),rMenu);tapBtn($('#rLv'),sheet);$('#rmsg').onclick=journal;tapBtn($('#me'),sheet);
 

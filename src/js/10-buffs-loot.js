@@ -27,7 +27,7 @@ const LCV={};
 function lootSpr(L){if(L.t==='gear'){const k=L.it.id;if(!LCV[k]){const cv=document.createElement('canvas');cv.width=cv.height=96;itemIcon(cv,L.it);LCV[k]=cv}return LCV[k]}
   return L.t==='potion'?sprite('potion',0):L.t==='ps'?sprite('potion',1):L.t==='pm'?sprite('potion',2):sprite(L.t==='picks'?'pick':L.t)}
 /* предел зелий как у колчана: сверх кладовой не унести — остаток лежит на полу; возвращает, сколько не взято */
-function potFull(){if(S.rs){if(S.rs.pf)return;S.rs.pf=1}/* «полно» — один раз, пока не выпил */floatTxt(Lt`Зелий полно: ${potMax()}/${potMax()}`,'#ff8a80');if(!S.home.potCapTip){S.home.potCapTip=1;say(Lx('Больше зелий не унести. Выпей своё — и найденное можно будет подобрать: оно останется лежать здесь. Предел растёт с Кладовой в лагере.'))}}
+function potFull(){if(S.rs){if(S.rs.pf)return;S.rs.pf=1}/* «полно» — один раз, пока не выпил */floatTxt(Lt`Зелий полно: ${potMax()}/${potMax()}`,'#ff8a80');if(!S.home.potCapTip){S.home.potCapTip=1;hint(Lx('Больше зелий не унести. Выпей своё — и найденное можно будет подобрать: оно останется лежать здесь. Предел растёт с Кладовой в лагере.'),Lx('зелий больше не унести'))}}
 function grantLoot(L){const h=H_(),b=S.bag;let left=0;
   if(L.t==='potion'){const c=L.c||1,g=Math.max(0,Math.min(c,potMax()-(h.potions||0)));left=c-g;if(!g){potFull();return left}if(left)L={...L,c:g};h.potions+=g}
   else if(L.t==='gold')b.gold+=L.v;else if(L.t==='ps'||L.t==='pm')h[L.t]=(h[L.t]||0)+(L.c||1);
@@ -35,7 +35,10 @@ function grantLoot(L){const h=H_(),b=S.bag;let left=0;
   floatTxt('+ '+lootName(L),lootCol(L));if(left)potFull();hud();save();return left}
 function chestFx(n,s,v){FX.push({k:'copen',n,s,v,t0:performance.now()});try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}}
 function dropNear(n,it){const L={k:'loot',L:{t:'gear',it}};if(!S.obj[n]){S.obj[n]=L;return}for(const[dx,dy]of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1]]){const q=n+dy*W+dx;if(q>=0&&q<W*H&&!S.t[q]&&!S.obj[q]&&q!==S.py*W+S.px){S.obj[q]=L;return}}S.bag.items.push(it)}
-function floatTxt(t,col){FX.push({k:'txt',t,col,t0:performance.now()+FX.filter(f=>f.k==='txt'&&performance.now()-f.t0<300).length*260})}
+/* находки над героем (блок «Бой», шаг 3): 1,8 с; однотипное подряд («+3 золота», «+5 золота») складывается в одну надпись */
+function floatTxt(t,col){const now=performance.now(),m=/^\+\s?(\d+)\s(.+)$/.exec(t);
+  if(m){const f=FX.find(f=>f.k==='txt'&&f.sfx===m[2]&&now-f.t0<1200);if(f){f.n+=+m[1];f.t='+'+f.n+' '+m[2];f.t0=Math.max(f.t0,now-300);return}}
+  FX.push(Object.assign({k:'txt',t,col,t0:now+FX.filter(f=>f.k==='txt'&&now-f.t0<300).length*260},m?{sfx:m[2],n:+m[1]}:{}))}
 function spill(n0,list){const P=S.py*W+S.px,seen=new Set([n0]),q=[[n0,0]],c=[];
   while(q.length){const[n,d]=q.shift();if(n!==n0&&n!==P&&!S.obj[n]&&!(n%W===S.ex&&((n/W)|0)===S.ey)&&!(n%W===S.ox&&((n/W)|0)===S.oy))c.push(n);if(d>=3)continue;
     for(const[dx,dy]of D4){const x=n%W+dx,y=((n/W)|0)+dy;if(x<0||y<0||x>=W||y>=H)continue;const m=y*W+x;if(S.t[m]||seen.has(m))continue;seen.add(m);q.push([m,d+1])}}
@@ -160,7 +163,7 @@ function itemCard(key,back){
   const btn=[];
   // кинжал: главная (первая) кнопка — свободная левая рука; если левая занята — правая. Чтобы не надеть дважды в ту же руку
   const hands=f=>h.shield?[[Lx('В правую руку'),f()],[Lx('В левую руку'),f('shield')]]:[[Lx('В левую руку'),f('shield')],[Lx('В правую руку'),f()]];
-  const bw=side=>()=>{const i=+key.split(':')[1];if(S.bag.items[i]!==it)return;if(handOff(it,side).length>bagFree()+1){say(Lx('Рюкзак полон — некуда убрать вторую руку. Освободи место.'));return}S.bag.items.splice(i,1);wear(it,x=>S.bag.items.push(x),side);save();hud();say(Lt`Ты надел: ${it.name}.`);back&&back()};
+  const bw=side=>()=>{const i=+key.split(':')[1];if(S.bag.items[i]!==it)return;if(handOff(it,side).length>bagFree()+1){say(Lx('Рюкзак полон — некуда убрать вторую руку. Освободи место.'),Lx('Рюкзак полон — освободи место.'));return}S.bag.items.splice(i,1);wear(it,x=>S.bag.items.push(x),side);save();hud();say(Lt`Ты надел: ${it.name}.`);back&&back()};
   if(key[0]==='b')btn.push(...(two?hands(bw):[[Lx('Надеть'),bw()]]),[Lx('Выбросить'),()=>{const i=+key.split(':')[1];if(S.bag.items[i]!==it)return;bagDrop(i);back&&back()}]);
   if(key[0]==='g'){const n=+key.split(':')[1],o=S.obj[n],near=Math.hypot(S.hx-(n%W+.5),S.hy-(((n/W)|0)+.5))<=2.6;
     const full=bagFree()<=0;

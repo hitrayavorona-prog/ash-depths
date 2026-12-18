@@ -26,13 +26,13 @@ function arAsk(n){dialog(Lx('Круг пепла'),'<p>'+Lx('Внутри — б
 function arEnter(){if(!MF()||S.arena||!arHero())return;const b=arBoss();if(!b)return;
   S.arena=1;const m=b.o.m;m.agg=1;m.spotted=1;m.chCd=performance.now()+CHG_FIRST;if(!isChasing(b.n))CH().push({n:b.n,t:0,w:.6});
   const t0=performance.now();FX.push({k:'arise',t0},{k:'shk',a:.5,t0});try{navigator.vibrate&&navigator.vibrate([30,40,60])}catch(e){}
-  say(Lx('Пепел поднимается стеной: бой со Стражем до конца. Прорваться наружу можно, но дорого.'))}
+  say(Lx('Пепел поднимается стеной: бой со Стражем до конца. Прорваться наружу можно, но дорого.'),Lx('Пепел встал стеной: бой до конца.'))}
 function arEscape(n){const h=H_(),loss=Math.min(Math.max(0,h.hp-1),Math.round(maxHp()*ARENA_ESC));
   dialog(Lx('Стена пепла'),Lt`<p>Прорваться сквозь пепел? Потеряешь ${loss} здоровья, а Страж за это время залечит раны и вернётся на пост.</p>`,
     [[Lx('Прорваться'),()=>{const b=arBoss();h.hp=Math.max(1,h.hp-loss);S.arena=0;
       if(b){const m=b.o.m;m.hp=m.max;delete m.ch;m.agg=0;m.spotted=0;m.at=0;m.wu=0;m.stunT=0;m.slowT=0;m.pinT=0;const c=CH().find(c=>c.n===b.n);S.chasers=CH().filter(c=>c.n!==b.n);
         m.hn=m.post;if(b.n!==m.post&&!RT().some(r=>r.n===b.n))RT().push({n:b.n,fx:c&&c.fx,fy:c&&c.fy,w:.8})}
-      FX.push({k:'shk',a:.4,t0:performance.now()});say(Lt`Ты прорвался сквозь пепел (−${loss} здоровья). Страж залечивает раны.`);hud();save();
+      FX.push({k:'shk',a:.4,t0:performance.now()});say(Lt`Ты прорвался сквозь пепел (−${loss} здоровья). Страж залечивает раны.`,Lt`Сквозь пепел: −${loss} здоровья.`);hud();save();
       walking=[n];step()}],[Lx('Остаться')]])}
 // рисунок (пиксели, как вся игра). До боя: пол круга чуть припорошен пеплом, по границе — кучки пепла с тлеющими угольками.
 // В бою: граница — завеса пепла: тёмная полоса, багровое свечение снизу, хлопья летят вверх; пол круга едва краснеет.
@@ -71,7 +71,7 @@ function arCharge(n,o,now){const m=o.m;if(!arOn()||!isChasing(n))return false;
   mfHero();const[bx,by]=monPos(n),d=Math.hypot(S.hx-bx,S.hy-by);if(d<2||d>6.5||!los(n%W,(n/W)|0,S.px,S.py))return false;
   m.ch={t0:now,end:now+chWind()*(m.slowT>now?1.5:1),x0:bx,y0:by,tx:S.hx,ty:S.hy};m.wu=0;m.at=0;
   try{navigator.vibrate&&navigator.vibrate([40,60,40])}catch(e){}
-  if(S.home&&!S.home.chTip){S.home.chTip=1;say(Lx('Страж готовит рывок — уйди с красной полосы!'))}return true}
+  if(S.home&&!S.home.chTip){S.home.chTip=1;hint(Lx('Страж готовит рывок — уйди с красной полосы!'),Lx('Страж готовит рывок — уйди с линии'))}return true}
 function arDash(n,o,now){const m=o.m,c=m.ch;delete m.ch;m.chCd=now+CHG_CD;mfHero();
   const dx=c.tx-c.x0,dy=c.ty-c.y0,L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L,P=S.py*W+S.px;let land=n,hit=false;
   for(let s=.25;s<=L+1.01;s+=.25){const X=Math.floor(c.x0+ux*s),Y=Math.floor(c.y0+uy*s),q=Y*W+X;if(X<0||Y<0||X>=W||Y>=H||S.t[q]||!arIn(q))break;

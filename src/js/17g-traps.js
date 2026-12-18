@@ -23,7 +23,7 @@ function trapSpring(n,kind){const now=performance.now(),T=TRAPS[kind]||TRAPS.spi
   if(kind==='darts'){const ms=(deep?1100:500)*trAgiK();trStun=Math.max(trStun,now+ms);stopMove();
     const L=trLine(n);TZ.push({k:'darts',cells:L.cells,a:L.a,b:L.b,v:[{t:now,done:1},{t:now+1600,done:0}]});
     for(const i of trMons(i=>L.cells.includes(i)&&i!==P))trHurtMon(i,.15);
-    say(T.txt+Lt` −${d} здоровья, ты оглушён. Второй залп — сойди с линии!`);return}
+    say(T.txt+Lt` −${d} здоровья, ты оглушён. Второй залп — сойди с линии!`,Lt`−${d} здоровья, оглушён. Сойди с линии!`);return}
   const ms=(deep?2200:1200)*trAgiK();trRoot=Math.max(trRoot,now+ms);stopMove();TZ.push({k:'snare',c:n,t0:now,t1:now+ms});
   say(T.txt+Lt` −${d} здоровья. Не двинуться ${(ms/1000).toFixed(1).replace('.',',')} с — отбивайся!`)}
 // линия дротиков: по строке или столбцу от стены до стены через ловушку (короче — опаснее)

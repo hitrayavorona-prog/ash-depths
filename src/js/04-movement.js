@@ -54,7 +54,7 @@ function spawnHorror(){S.hzN=S.hzN||0;S.hzGap=HZ_GAPS[Math.min(S.hzN,HZ_GAPS.len
   for(let i=0;i<W*H;i++)if(d[i]>=3&&d[i]<=6&&!S.obj[i]&&!(wall&&arIn(i))&&!(i%W===S.ex&&((i/W)|0)===S.ey)&&!(i%W===S.ox&&((i/W)|0)===S.oy))c.push(i);
   if(!c.length)return;const n=pick(c),m=mkMon(MON.find(x=>x.id==='horror'),S.floor);m.spotted=1;m.coward=false;
   S.obj[n]={k:'mon',m};CH().push({n,t:0});FX.push({k:'alert',n,t0:performance.now()},{k:'edge',t0:performance.now()});
-  setTimeout(()=>say(Lx('Из тьмы выползает Тварь и идёт на свет твоего факела!')),0);
+  setTimeout(()=>say(Lx('Из тьмы выползает Тварь и идёт на свет твоего факела!'),Lx('Из тьмы ползёт Тварь — на твой свет!')),0);
 }
 // чуткость: на каком расстоянии вид врага замечает героя (клетки). Яркий факел выдаёт тебя раньше, слабый — позже; ловкость и «Разведчик» помогают красться.
 const SENSE={bat:3.5,shade:3,spider:2.5,ghoul:2,dknight:2,skel:1.5,golem:1.5,horror:4};
@@ -75,7 +75,7 @@ function susTick(now){if(S.vale)valeTick();if(S.surf||!S.t||heroHidden())return;
   for(let n=0;n<W*H;n++){const o=S.obj[n];if(!o||o.k!=='mon')continue;const m=o.m;if(m.spotted||m.boss||m.dummy||isChasing(n)){m.sus=0;continue}
     const x=n%W,y=(n/W)|0,d=Math.hypot(x+.5-S.hx,y+.5-S.hy);
     if(d>senseR(m)||!los(S.px,S.py,x,y)){m.sus=0;continue}
-    if(!m.sus){m.sus=now;FX.push({k:'sus',n,t0:now});if(S.home&&!S.home.susTip){S.home.susTip=1;say(Lx('Над врагом «?» — он что-то почуял. Отойди, пока не заметил, или нападай первым. Слабый факел и ловкость помогают красться.'))}}
+    if(!m.sus){m.sus=now;FX.push({k:'sus',n,t0:now});if(S.home&&!S.home.susTip){S.home.susTip=1;hint(Lx('Над врагом «?» — он что-то почуял. Отойди, пока не заметил, или нападай первым. Слабый факел и ловкость помогают красться.'),Lx('над врагом «?» — он тебя почуял'))}}
     else if(now-m.sus>=PACE().sus){const t=notice(n);if(t)msgs.push(t)}}
   if(msgs.length)say(msgs.join(' ')+(msgs.length>1?Lx(' Осторожно!'):''))}
 function spot(){
@@ -108,7 +108,7 @@ function step(){
   if(o&&o.k==='mon'){walking=null;const fresh=S.seen[n]<2;S.seen[n]=2;if(fresh)say(Lt`Из тумана выходит враг «${o.m.name}»!`);heroAttack(n);return}
   S.px=x;S.py=y;reveal(x,y);torchTick();arEnter();
   let stop=false;
-  if(o){if(o.k==='altar')setTimeout(()=>{if(!lock&&!busy())altarMenu(o)},0);else if(o.k==='relic')relicTake(n);else if(o.k==='brazier'){if(!o.used){S.torch=Math.min(100,S.torch+35);say(Lx('Ты зажёг факел от жаровни: +35 к свету. Жаровня прогорела — осталась зола, через неё можно пройти.'))}brazAsh(n)}else if(o.k==='lchest')setTimeout(()=>{if(!lock&&!busy()&&S.obj[n]===o)lockMenu(n)},0);else take(n,o);stop=true}
+  if(o){if(o.k==='altar')setTimeout(()=>{if(!lock&&!busy())altarMenu(o)},0);else if(o.k==='relic')relicTake(n);else if(o.k==='brazier'){if(!o.used){S.torch=Math.min(100,S.torch+35);say(Lx('Ты зажёг факел от жаровни: +35 к свету. Жаровня прогорела — осталась зола, через неё можно пройти.'),Lx('Факел ожил от жаровни: +35 света.'))}brazAsh(n)}else if(o.k==='lchest')setTimeout(()=>{if(!lock&&!busy()&&S.obj[n]===o)lockMenu(n)},0);else take(n,o);stop=true}
   if((x===S.ex&&y===S.ey)||(x===S.ox&&y===S.oy)){if(CH().length&&!arOn()){CH().forEach(c=>{const o=S.obj[c.n];if(o&&o.k==='mon'){o.m.spotted=0;if(o.m.hn!==undefined&&o.m.hn!==c.n)RT().push({n:c.n,fx:c.fx,fy:c.fy,w:1.2})}});S.chasers=[];say(Lx('Ты оторвался от погони.'))}}
   else chaseTick();
   spot();
@@ -128,7 +128,7 @@ function take(n,o){
   const fl=L=>floatTxt('+ '+lootName(L),lootCol(L));
   if(o.k==='potion'){if(h.potions>=potMax()){S.obj[n]=o;potFull();return}h.potions++;say(Lx('Найдено зелье лечения.'));fl({t:'potion'})}
   else if(o.k==='gold'){const v=gm(o.v);b.gold+=v;say(Lt`Горсть монет: +${v} золота в рюкзак.`);fl({t:'gold',v})}
-  else if(o.k==='food'){b.food++;say(Lx('Найден паёк. Съешь его на привале у лестницы вниз — или донеси до убежища.'));fl({t:'food'})}
+  else if(o.k==='food'){b.food++;say(Lx('Найден паёк. Съешь его на привале у лестницы вниз — или донеси до убежища.'),Lx('Паёк. Съешь у лестницы — или донеси.'));fl({t:'food'})}
   else if(o.k==='oil'){S.torch=Math.min(100,S.torch+25);say(Lx('Фляга масла: факел +25.'));fl({t:'oil'})}
   else if(o.k==='trap')trapSpring(n,o.kind);
   else if(o.k==='chest'){
@@ -169,7 +169,7 @@ function forceOpen(n){
     verdict:{crit:Lx('Крит! Замок слетел'),open:Lx('С запасом — добыча цела'),broke:Lx('Впритык — хрупкое разобьётся'),fail:Lx('Провал — сундук не выдержит')}},()=>
   {lock=0;if(S.obj[n]!==o)return;const c=noise(6),nz=c?Lt` Грохот разбудил врагов поблизости: ${c}.`:''; // взлом — громко; итог сразу на карте, без отдельной сцены
     if(br)chestBreak(n,o.tier,false);
-    if(ok)say(lockLoot(n,o.tier,br)+nz);else{chestBreak(n,o.tier,true);S.obj[n]=null;say(Lx('Крышка трещит, и сундук разлетается в щепки вместе со всем содержимым.')+nz);hud();save()}});
+    if(ok)say(lockLoot(n,o.tier,br)+nz);else{chestBreak(n,o.tier,true);S.obj[n]=null;say(Lx('Крышка трещит, и сундук разлетается в щепки вместе со всем содержимым.')+nz,Lx('Сундук — в щепки. Вместе с добром.'));hud();save()}});
 }
 // щепки на карте: big — сундук разлетается на куски (провал), иначе — только щепки (треснул, хрупкое разбилось)
 function chestBreak(n,v,big){const rnd=(a,b)=>a+Math.random()*(b-a),P=[],C=['#6b4426','#8a5a34','#3c2414','#b08040'];
@@ -215,7 +215,7 @@ function pickTry(){
   if(Math.random()<(has('burglar')?.2:.4)){S.picks--;save();hud();
     const cd=$('#pick .card');cd.classList.remove('shake');void cd.offsetWidth;cd.classList.add('shake');try{navigator.vibrate&&navigator.vibrate([70,40,90])}catch(e){}
     pickFx(Lx('Хрусь!'),'r');
-    if(S.picks<=0){P.busy=1;pickUi(Lx('Отмычка сломалась. Больше отмычек нет.'),{broke:1,fall:drop?P.set:-1});setTimeout(()=>{pickClose();floatTxt(Lx('Все отмычки сломаны!'),'#ff5a4f');say(Lx('Последняя отмычка сломалась. Сундук остался запертым — можно попробовать силой.'))},1300);return}
+    if(S.picks<=0){P.busy=1;pickUi(Lx('Отмычка сломалась. Больше отмычек нет.'),{broke:1,fall:drop?P.set:-1});setTimeout(()=>{pickClose();floatTxt(Lx('Все отмычки сломаны!'),'#ff5a4f');say(Lx('Последняя отмычка сломалась. Сундук остался запертым — можно попробовать силой.'),Lx('Последняя отмычка — пополам. Осталась сила.'))},1300);return}
     pickZone();pickUi(Lt`Отмычка сломалась${drop?Lx(', и штифт сорвался вниз'):''}! Берёшь новую.`,{broke:1,fall:drop?P.set:-1});return}
   pickZone();pickUi(drop?Lx('Мимо — штифт сорвался вниз.'):Lx('Мимо. Отмычка уцелела.'),{fall:drop?P.set:-1});pickFx(Lx('Мимо'),'n');save();
 }
@@ -231,4 +231,4 @@ const trapNotice=()=>Math.min(.9,.45+stA('agi')*.03);
 function trapReward(kind){const b=S.bag,f=S.floor;if(!b.mat)b.mat={};const add=(k,n)=>{b.mat[k]=(b.mat[k]||0)+n;floatTxt(`+${n} ${MATN[k][0].toLowerCase()}`,MATN[k][1])};
   const v=gm(R(6,12)*GF(f)*(kind==='darts'?1.6:1));b.gold+=v;floatTxt(Lt`+${v} золота`,'#ffd36a');
   if(kind==='spikes')add('scale',R(1,2));if(kind==='rocks'){add('scale',1);if(Math.random()<.25)add('moon',1)}
-  const nm=TRAPS[kind].n;say(kind==='darts'?Lt`Ты заметил ловушку «${nm}» и вовремя остановился. С механизма: ${v} золота. Обойди её — наступишь, сработает.`:Lt`Ты заметил ловушку «${nm}» и вовремя остановился. С механизма: ${v} золота и материалы (твои, если донесёшь до выхода). Обойди её — наступишь, сработает.`);hud();save()}
+  const nm=TRAPS[kind].n;say(kind==='darts'?Lt`Ты заметил ловушку «${nm}» и вовремя остановился. С механизма: ${v} золота. Обойди её — наступишь, сработает.`:Lt`Ты заметил ловушку «${nm}» и вовремя остановился. С механизма: ${v} золота и материалы (твои, если донесёшь до выхода). Обойди её — наступишь, сработает.`,Lt`Ловушка «${nm}» — вовремя замер. +${v} золота.`);hud();save()}

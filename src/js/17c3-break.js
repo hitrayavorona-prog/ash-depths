@@ -22,7 +22,7 @@ function brkUse(){const now=performance.now();if(!inRaid()||!MF()||busy()||F||no
     const ms=rep===1?BRK_MS/2:BRK_MS;m.drN=rep;m.blindT=now+ms;stunMon(n,o,ms,Lx('ослеплён'));m.drT=m.stunT+6000}
   if(brkFree()===0)brkSlip();
   FX.push({k:'brk',x:S.hx,y:S.hy,t0:now});fxDust(S.hx,S.hy+.35,10,'#ffb04a');
-  if(!S.home.brkTip2){S.home.brkTip2=1;say(Lx('Вспышка ослепила врагов на полторы секунды — уходи. Стоит 20 огня, снова — через 10 с.'))}
+  if(!S.home.brkTip2){S.home.brkTip2=1;hint(Lx('Вспышка ослепила врагов на полторы секунды — уходи. Стоит 20 огня, снова — через 10 с.'),Lx('враги ослеплены — уходи!'))}
   tkSig='';hud();return true}
 // проскользнуть мимо ослеплённого соседа: герой и враг меняются местами
 function brkSlip(){const now=performance.now(),P=S.py*W+S.px;
@@ -33,5 +33,5 @@ function brkSlip(){const now=performance.now(),P=S.py*W+S.px;
   return false}
 // кнопка «Вспышка» рядом с дугой приёмов: пока зажат — видна; нет огня — серая
 function brkBtn(){if(!brkPinned()){brkShown=0;return{h:'',s:''}}if(!brkShown)brkShown=performance.now();const now=performance.now(),cd=Math.max(0,(brkT-now)/1000),low=(S.torch||0)<BRK_COST,p=cd>0?1-cd/BRK_CD:1;
-  if(!S.home.brkTip){S.home.brkTip=1;say(Lx('Зажали? Вспышка факела ослепит и отбросит врагов. Стоит огня.'))}
+  if(!S.home.brkTip){S.home.brkTip=1;hint(Lx('Зажали? Вспышка факела ослепит и отбросит врагов. Стоит огня.'),Lx('зажали? Вспышка факела'))}
   return{s:'brk'+Math.ceil(cd*4)+(low?'l':''),h:`<button data-t="brk" class="brk${tkPr==='brk'?' pr':''}${cd>0?' cd':''}${low?' low':''}${!cd&&!low?' hot':''}" style="right:202px;bottom:88px" aria-label="${Lx('Вспышка')}">${tkImg({id:'brk'},low)}<b><span>${low?Lx('мало огня'):Lx('Вспышка')}</span><span>${cd>0?Math.ceil(cd)+' '+Lx('с'):'−20%'}</span></b></button>`}}
