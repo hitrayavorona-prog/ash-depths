@@ -1468,6 +1468,31 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     ok(r2.perks===0&&r2.pts===7&&r2.tv==='{"lunge":1}'&&r2.back&&r2.cards===3&&!r2.inv.length,'таланты: старый герой 27-го уровня — все 7 выборов вернулись, превращения приёмов целы, в окне сказано почему',JSON.stringify(r2));
     await p.reload();await p.waitForTimeout(400);const r3=await p.evaluate(()=>{const h=__ash.S().hero;return[h.perks.length,h.perkPts]});
     ok(r3.join()==='0,7','таланты: возврат выборов — только один раз',r3.join());await done(p,'таланты 6 школ')}
+  // 30tw. Окно выбора таланта (шаг 6б, макет v4): 3 карточки с иконкой и школой; нажатие выбирает (кнопка «Взять …» меняется, окно не перерисовывается); переброска; «Решить позже»; строка «★ 3/3 — легендарный»; строка связки (пара → оружие); иконки у всех 30
+  {const p=await fresh({mf:1});const r=await p.evaluate(()=>{const A=__ash,S=A.S(),h=S.hero,P=A.PERKS(),out={},q=s=>document.querySelector(s),qa=s=>[...document.querySelectorAll(s)];
+      out.noIcon=P.filter(x=>{const c=document.createElement('canvas');ticoDraw(c,x[0]);const d=c.getContext('2d').getImageData(0,0,13,13).data;let n=0;for(let i=3;i<d.length;i+=4)if(d[i])n++;return n<20}).map(x=>x[0]);
+      h.lvl=30;h.perks=['f_seal','f_coal','t_stand'];h.perkPts=2;h.offer=['f_fan','t_anvil','v_reap'];h.rr=1;perkDialog();
+      out.cards=qa('#dB .tc').length;out.icons=qa('#dB .tc canvas[data-ti]').length;out.sel=q('#dB .tc.sel').dataset.pk;out.tk=q('#dB [data-tk]').textContent;out.lg=getComputedStyle(q('#dB .tlg')).visibility;
+      out.syF=q('#dB [data-pk="f_fan"] .sy').textContent;out.syA=q('#dB [data-pk="t_anvil"] .sy')?q('#dB [data-pk="t_anvil"] .sy').textContent:'';
+      out.ft=q('#dB [data-pk="f_fan"] .ft').textContent;out.dK=q('#dK').children.length;out.hT=q('#dT').hidden;
+      const scene=q('#lvSc');q('#dB [data-pk="t_anvil"]').click();out.sel2=q('#dB .tc.sel').dataset.pk;out.tk2=q('#dB [data-tk]').textContent;out.lg2=getComputedStyle(q('#dB .tlg')).visibility;out.same=q('#lvSc')===scene;
+      q('#dB [data-rr]').click();out.rr=h.rr;out.off2=h.offer.join();out.rrDis=q('#dB [data-rr]').disabled;
+      q('#dB [data-later]').click();out.later=q('#dlg').hidden&&h.perkPts===2;
+      perkDialog();const id=q('#dB .tc.sel').dataset.pk;q('#dB [data-tk]').click();out.took=h.perks.includes(id)&&h.perkPts===1;out.reopen=!q('#dlg').hidden&&qa('#dB .tc').length===3;
+      // оружие: топор — у Печати Крови строка «с твоим топором»
+      h.weapon=A.makeItem('w',1,0,1,5);h.perks=[];h.seal=null;h.perkPts=1;h.offer=['b_seal','s_track','o_pack'];perkDialog();out.wk=A.wKind();out.syW=(q('#dB [data-pk="b_seal"] .sy')||{}).textContent;out.syNone=!q('#dB [data-pk="s_track"] .sy');
+      // легендарный в тройке — метка ЛЕГЕНДА, внизу «легендарный»
+      h.perks=['v_seal','v_reap','v_alch'];h.offer=['v_leg','b_seal','o_pack'];perkDialog();out.leg=!!q('#dB .tc.leg .tag')&&/легендарный/.test(q('#dB .tc.leg .ft').textContent);
+      out.inv=__inv();return out});
+    ok(!r.noIcon.length,'таланты 6б: у всех 30 талантов есть пиксельная иконка',r.noIcon.join());
+    ok(r.cards===3&&r.icons===3&&r.sel==='f_fan'&&/Раздуть пламя/.test(r.tk)&&r.dK===0&&r.hT,'таланты 6б: окно — 3 карточки с иконками, выбрана первая, «Взять «Раздуть пламя»»',JSON.stringify(r).slice(0,300));
+    ok(r.lg==='visible'&&r.lg2==='hidden'&&r.ft.includes('2/3')&&r.ft.includes('3/3'),'таланты 6б: строка «★ Школа 3/3 — легендарный» только у карточки, что закрывает третью',r.lg+' '+r.lg2+' '+r.ft);
+    ok(r.sel2==='t_anvil'&&/Наковальня/.test(r.tk2)&&r.same,'таланты 6б: нажатие на карточку выбирает её, окно не перерисовывается',r.sel2+' '+r.tk2+' '+r.same);
+    ok(/Печать Огня/.test(r.syF)&&r.syA==='','таланты 6б: строка связки — изученный талант-пара; нет пары и оружия — строки нет',r.syF+' | '+r.syA);
+    ok(r.rr===0&&r.off2!=='f_fan,t_anvil,v_reap'&&r.rrDis,'таланты 6б: переброска одна, кнопка гаснет',r.rr+' '+r.off2+' '+r.rrDis);
+    ok(r.later&&r.took&&r.reopen,'таланты 6б: «Решить позже» закрывает без выбора; «Взять» берёт выбранный и открывает следующий выбор',r.later+' '+r.took+' '+r.reopen);
+    ok(r.wk==='axe'&&/топором/.test(r.syW)&&r.syNone,'таланты 6б: без пары — строка про надетое оружие; у талантов без связки строки нет',r.wk+' '+r.syW+' '+r.syNone);
+    ok(r.leg&&!r.inv.length,'таланты 6б: легендарный — метка «ЛЕГЕНДА», внизу «легендарный»; инварианты целы',r.inv.join());await done(p,'окно выбора таланта')}
   // 30bg9. Руда (шаг 2в темпа): материал «Руда»; Страж с 25-го рубежа — +1 в рюкзак; сундуки глубже 30-го — иногда; разбор фиолетовой/оранжевой с глубины — +1; ступени +5/+6 открыты за руду; старым сохранениям руда = 0
   {const p=await fresh({mf:1});const r=await p.evaluate(()=>{const A=__ash,S=A.S(),o=S.home,out={};const hide=()=>['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);
       o.mat={scale:1,moon:2,soul:3,heart:4};out.old=JSON.stringify(A.mats());
