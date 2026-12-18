@@ -581,7 +581,7 @@ body.rd2 header,body.rd2 .hud,body.rd2 #raidBar{display:none}
 #rMenu .pend,#rLv .pend{position:absolute;top:-6px;right:-6px;margin:0}
 #dK.col{flex-direction:column}#dK.col button{width:100%}
 /* зелье — круглая кнопка слева внизу карты */
-#qpot{left:auto;right:142px;bottom:10px;width:60px;height:60px;border:none;background:none;box-shadow:none}#qpot .tkm{width:60px;height:60px;image-rendering:pixelated;filter:drop-shadow(0 2px 4px rgba(0,0,0,.7))}
+#qpot{left:auto;right:148px;bottom:10px;width:60px;height:60px;border:none;background:none;box-shadow:none}#qpot .tkm{width:60px;height:60px;image-rendering:pixelated;filter:drop-shadow(0 2px 4px rgba(0,0,0,.7))}
 #qpot b{position:absolute;right:-4px;bottom:-4px;min-width:22px;height:22px;padding:0 4px;border-radius:3px;background:#1a0806;border:2px solid #e2b048;color:#fff;font:800 12px/18px 'Alegreya Sans',sans-serif}
 #qpot:disabled{filter:grayscale(.8) brightness(.6)}
 #qpot:not(.fly){animation:none}
@@ -5292,8 +5292,8 @@ function techUi(){if(tkB._rc)tkB._rc();const show=inRaid()&&MF()&&!atkB.hidden,L
 const ARC_R=116,ARC_A0=-.08,ARC_ST=.595;
 const arcPos=i=>{const th=ARC_A0+i*ARC_ST;return[Math.round(52+ARC_R*Math.cos(th)-28),Math.round(52+ARC_R*Math.sin(th)-28)]};
 /* владелец 2026-12-18: зелье навсегда на первом месте дуги, рядом с «Ударом» (кнопка на крайний случай — ближе всех к пальцу, никогда не двигается).
-   Приёмы 1–3 — выше по дуге, 4-й — слева от зелья, в линию с «Ударом». Ни одна кнопка не переезжает. Промежутки ≥12 pt. */
-const tkPos=i=>i<3?arcPos(i+1):[214,12];
+   Приёмы 1–3 — выше по дуге, 4-й — слева от зелья, в линию с «Ударом». Ни одна кнопка не переезжает. Промежутки: приёмы 12 pt, вокруг зелья и «Вспышки» ≥14 pt (случайное нажатие тратит зелье или огонь). */
+const tkPos=i=>i<3?arcPos(i+1):[222,12];
 // подписей под кнопками в бою нет (владелец 2026-12-18): названия — в Арсенале и в подсказке при открытии приёма; в бою — по долгому нажатию
 function tkName(k,el){const t=TECH.find(x=>x.id===k),nm=k==='brk'?Lx('Вспышка'):t?t.n:'';if(!nm||!el)return;let tip=$('#tkTip');if(!tip){tip=document.createElement('div');tip.id='tkTip';$('#view').append(tip)}
   const v=$('#view').getBoundingClientRect(),r=el.getBoundingClientRect();tip.textContent=nm+(t?' · '+Lt`${t.cd} с`:'');tip.hidden=false;tip.style.right=Math.max(4,Math.round(v.right-(r.left+r.right)/2-tip.offsetWidth/2))+'px';tip.style.bottom=Math.round(v.bottom-r.top+8)+'px'}

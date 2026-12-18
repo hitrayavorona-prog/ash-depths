@@ -2204,6 +2204,13 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     // палец ведёт героя с карты и заезжает на кнопку: это всё ещё движение, приём не жмётся
     await reset();const cv=await box('#cv'),hx0=await p.evaluate(()=>__ash.S().hx);await T('touchStart',[{x:cv.x,y:cv.y,id:1}]);for(let i=1;i<=5;i++){await T('touchMove',[{x:cv.x+i*10,y:cv.y,id:1}]);await p.waitForTimeout(20)}
     await T('touchMove',[{x:pb.x,y:pb.y,id:1}]);await p.waitForTimeout(40);const mv=await p.evaluate(h=>__ash.S().hx!==h,hx0);await T('touchEnd',[]);await p.waitForTimeout(60);const r4=await cd();
+    { // зелье (тратит запас): срабатывает только при отпускании внутри; увёл палец — отмена; палец с карты на зелье — не пьёт
+      const pots=()=>p.evaluate(()=>__ash.S().hero.potions);
+      const pr=()=>p.evaluate(()=>{const h=__ash.S().hero;h.potions=3;h.hp=5;hud()});await pr();const qb=await box('#qpot');
+      await T('touchStart',[{x:qb.x,y:qb.y,id:1}]);await p.waitForTimeout(60);const q0=await pots();await T('touchMove',[{x:qb.x-90,y:qb.y-90,id:1}]);await T('touchEnd',[]);await p.waitForTimeout(80);const q1=await pots();
+      const cv2=await box('#cv');await T('touchStart',[{x:cv2.x,y:cv2.y,id:1}]);for(let i=1;i<=5;i++){await T('touchMove',[{x:cv2.x+i*10,y:cv2.y,id:1}]);await p.waitForTimeout(20)}await T('touchMove',[{x:qb.x,y:qb.y,id:1}]);await T('touchEnd',[]);await p.waitForTimeout(80);const q2=await pots();
+      await T('touchStart',[{x:qb.x,y:qb.y,id:1}]);await T('touchEnd',[]);await p.waitForTimeout(80);const q3=await pots();
+      ok(q0===3&&q1===3&&q2===3&&q3===2,'касания: зелье — только отпусканием внутри; увёл палец — не выпито; палец с карты — не выпито',JSON.stringify({q0,q1,q2,q3}))}
     // долгое нажатие: название над кнопкой, приём не срабатывает
     await reset();await T('touchStart',[{x:pb.x,y:pb.y,id:1}]);await p.waitForTimeout(600);const lp=await p.evaluate(()=>{const t=document.getElementById('tkTip');return t&&!t.hidden?t.textContent:''});await T('touchEnd',[]);await p.waitForTimeout(60);const r5=await cd();
     const lpOff=await p.evaluate(()=>document.getElementById('tkTip').hidden);
@@ -2238,6 +2245,23 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       const [W]=A.WH();for(let i=0;i<S.obj.length;i++)if(S.obj[i]&&S.obj[i].k==='mon')S.obj[i]=null;
       out.a=await at(0,0);out.b=await at(15,0);const si=o.stash.findIndex(x=>x.type==='s');if(si>=0)wear(o.stash.splice(si,1)[0],x=>o.stash.push(x));out.c=await at(30,30);return out});
     ok(r.a[0]===0&&r.b[0]===2&&r.c[0]===4&&r.a[1]===r.b[1]&&r.b[1]===r.c[1]&&!r.a[2]&&!r.b[2]&&!r.c[2],'зелье: одно место при 0, 2 и 4 приёмах; «Вспышки» нет, пока не зажали',JSON.stringify(r));await done(p,'зелье на месте')}
+  // 30gp. Защита от случайных нажатий (iPhone SE, 4 приёма и «Вспышка» сразу): приёмы — 12 pt, вокруг зелья и «Вспышки» ≥14 pt, активные зоны (+6 pt) не пересекаются
+  {const p=await fresh({mf:1});await p.setViewportSize({width:375,height:667});const r=await p.evaluate(async()=>{const A=__ash,S=A.S(),h=S.hero,o=S.home;o.mf=1;window.__noAuto=1;
+      const zz=t=>new Promise(f=>setTimeout(f,t));const tk=(k)=>{const i=o.stash.findIndex(x=>x.type===k&&(k!=='w'||x.v===0&&!x.th));if(i>=0)wear(o.stash.splice(i,1)[0],x=>o.stash.push(x))};tk('w');tk('s');
+      h.mx={sword:A.mxTot(30),shield:A.mxTot(30)};h.potions=2;startRaid();S.dun='crypt';A.enterFloor(1);['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);
+      const [W,H]=A.WH();for(let i=0;i<W*H;i++)if(S.obj[i]&&S.obj[i].k==='mon')S.obj[i]=null;
+      const X=S.px,Y=S.py,c=(x,y)=>(Y+y)*W+X+x,mon=id=>({k:'mon',m:{id,name:'x',f:1,vs:1,hp:90,max:90,min:0,mx:0,def:0,xp:1,gold:1,dummy:1}});
+      for(let y=-3;y<=3;y++)for(let x=-3;x<=3;x++){const q=c(x,y);S.t[q]=0;S.obj[q]=null;S.seen[q]=2}
+      S.t[c(-1,0)]=1;S.t[c(0,-1)]=1;S.obj[c(1,0)]=mon('ghoul');S.obj[c(0,1)]=mon('skel');S.torch=60;o.brkTip=1;hud();await zz(800);
+      window.__gaps=()=>{const bs=[...document.querySelectorAll('#tkB button,#qpot,#atkB')].filter(e=>!e.hidden&&e.offsetWidth),o=[];
+ const box=e=>{const r=e.getBoundingClientRect();return r},nm=e=>e.dataset.t||e.id;
+ for(let i=0;i<bs.length;i++)for(let j=i+1;j<bs.length;j++){const a=box(bs[i]),c=box(bs[j]);let g;
+  if(nm(bs[i])==='brk'||nm(bs[j])==='brk'){const [p,q]=nm(bs[i])==='brk'?[a,c]:[c,a],cx=(q.left+q.right)/2,cy=(q.top+q.bottom)/2,dx=Math.max(p.left-cx,0,cx-p.right),dy=Math.max(p.top-cy,0,cy-p.bottom);g=Math.hypot(dx,dy)-q.width/2}
+  else g=Math.hypot((a.left+a.right-c.left-c.right)/2,(a.top+a.bottom-c.top-c.bottom)/2)-a.width/2-c.width/2;
+  o.push([nm(bs[i]),nm(bs[j]),Math.round(g)])}return o};
+      const G=__gaps(),key=x=>x[0]==='qpot'||x[1]==='qpot'||x[0]==='brk'||x[1]==='brk';
+      return {n:document.querySelectorAll('#tkB button:not(.brk)').length,brk:!!document.querySelector('#tkB .brk'),tech:Math.min(...G.filter(x=>!key(x)).map(x=>x[2])),hot:Math.min(...G.filter(key).map(x=>x[2])),G:G.filter(x=>x[2]<30)}});
+    ok(r.n===4&&r.brk&&r.tech>=12&&r.hot>=14,'iPhone SE, 4 приёма + «Вспышка»: приёмы ≥12 pt, вокруг зелья и «Вспышки» ≥14 pt, активные зоны не пересекаются',JSON.stringify(r));await done(p,'защита от мискликов')}
   // 30ln. Строки над картой: совет — строка и «?» (тап — целиком); угроза держится, пока погоня; событие — короткое, в журнале полное; находки складываются; строки не ловят палец
   {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const A=__ash,S=A.S(),out={};S.home.mf=1;startRaid();S.dun='crypt';A.enterFloor(2);['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);
       const zz=t=>new Promise(f=>setTimeout(f,t)),$=s=>document.querySelector(s),vis=s=>!$(s).hidden;
