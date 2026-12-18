@@ -108,14 +108,57 @@ const SEAL_SCH={f_seal:'fire',b_seal:'blood',s_seal:'shadow',t_seal:'steel',v_se
 const sealCdK=id=>sealOn('o_seal')?(id==='hide'||id==='stun'?.875:.75):1;
 const tkCdMs=t=>t.cd*1000*(1-SP('cd'))*sealCdK(t.id);
 // горение: урон раз в секунду, как кровотечение; не складывается — продлевается
-function burnMon(o,sec,k){const m=o.m,now=performance.now(),d=Math.max(1,Math.round(power()*.3*(k||1)));if(m.brn){m.brn.left=Math.max(m.brn.left,sec);m.brn.d=Math.max(m.brn.d,d)}else m.brn={left:sec,d,next:now+1000}}
+function burnMon(o,sec,k){if(has('f_fan'))sec+=1;const m=o.m,now=performance.now(),d=Math.max(1,Math.round(power()*.3*(k||1)));if(m.brn){m.brn.left=Math.max(m.brn.left,sec);m.brn.d=Math.max(m.brn.d,d)}else m.brn={left:sec,d,next:now+1000}}
 function sealHit(o,side){const h=H_(),id=h&&h.seal;if(!id||!SEAL_SCH[id]||!has(id)||!o||!o.m||o.m.hp<=0)return;const m=o.m,now=performance.now();if(m.sealU===tkUseN)return;m.sealU=tkUseN;
   if(id==='f_seal')burnMon(o,3,side?.6:1);
   else if(id==='b_seal'){const d=Math.max(2,Math.round(power()*.3));if(m.bl){m.bl.left=Math.max(m.bl.left,3);m.bl.d=Math.max(m.bl.d,d)}else m.bl={left:3,d,next:now+1000}}
   else if(id==='s_seal'){m.cfT=now+(m.boss?1000:2000);m.cfN=0}
   else if(id==='t_seal'){if(m.sund>now)m.sund=Math.min(now+9000,m.sund+3000);else{m.sund=now+3000;m.sundK=.5}}
-  else if(id==='v_seal')m.mk=Math.max(m.mk||0,1);
+  else if(id==='v_seal'){if(!m.mk)m.mkJ=0;m.mk=Math.max(m.mk||0,1)}
   FX.push({k:'sburst',o,s:SEAL_SCH[id],t0:now+60,R:Math.random()})}
+
+/* ---------- 6г: отдача, боевые и «вне боя» таланты (документ талантов v2.1, макет 6г) ----------
+   Раздуть пламя: по горящему +25%, горит на 1 с дольше. Жажда: кровотечение врага лечит (половина урона, не больше 3% здоровья в секунду, не со слабых).
+   Беспощадность: по беззащитному +15%. Наковальня: отброшенный в стену или во врага — оглушён 1 с (с привыканием; слово «о стену!» — раз за бой).
+   Жатва: удар метки убил — метка прыгает на ближайшего непомеченного в 3 клетках и растёт до ×3, не больше 3 прыжков.
+   Связка: после приёма следующий удар +30% (с другими «следующий удар ×N» не складывается — берётся больший).
+   Жар углей: убил горящего (не слабого) — факел +3. Резня: 3 убийства за 6 с — 5 с удары на 30% быстрее.
+   Шаг в сторону: увернулся или ушёл из-под начатого замаха — следующий удар крит. Стойка: сдвинулся и простоял 1 с — следующий удар по тебе −40%, не чаще раза в 5 с.
+   Первый в строю: первый приём в новом бою перезаряжается вдвое быстрее, не чаще раза в 20 с. */
+var tgSlayK=[],tgSlayT=0,tgCrit=0,tgStand={mv:0,still:0,rdy:0,cd:0,px:-1,py:-1},tgLinkT=0,tgFightN=0,tgFightOn=0,tgFightOff=-1e9,tgFirstN=-1,tgFirstT=0,tgWallN=-1,tgCupW={t:0,v:0},tgCoal={t:0,n:0},tgRdyT={};
+function tgReset(){tgSlayK=[];tgSlayT=0;tgCrit=0;tgStand={mv:0,still:0,rdy:0,cd:0,px:-1,py:-1};tgLinkT=0;tgFightOn=0;tgFightOff=-1e9;tgFirstT=0;tgRdyT={}}
+function tgCritSet(){if(!has('s_step')||tgCrit)return;tgCrit=1;tgRdyT.crit=performance.now()}
+// бой начался, если враги гонятся или рядом, а до этого 3 с было тихо; приём, начавший бой, тоже открывает новый бой
+function tgFight(now,on){if(on){if(!tgFightOn){if(now-tgFightOff>3000)tgFightN++;tgFightOn=1}}else if(tgFightOn){tgFightOn=0;tgFightOff=now}}
+function tgTick(now){tgFight(now,CH().length>0||mfEng);
+  const st=tgStand;if(st.px!==S.px||st.py!==S.py){if(st.px>=0)st.mv=1;st.px=S.px;st.py=S.py;st.rdy=0;st.still=now}
+  if(heroMoving())st.still=now;
+  if(has('t_stand')&&st.mv&&!st.rdy&&now-st.still>=1000&&now>=st.cd){st.rdy=1;st.mv=0;tgRdyT.stand=now}}
+// урон по герою: Стойка срезает 40%
+function tgHurt(z){if(!z||z.dodge||!tgStand.rdy||!has('t_stand'))return;z.d=Math.max(1,Math.round(z.d*.6));tgStand.rdy=0;tgStand.cd=performance.now()+5000}
+// «Наковальня»: враг упёрся в стену или в другого врага (вызывается из knockMon)
+function tgAnvil(n,o){if(!has('t_anvil')||o.m.boss)return false;const m=o.m,now=performance.now();if(m.anvT>now-1000)return true;m.anvT=now;
+  const rep=m.drT>now?(m.drN||0)+1:0;if(rep>=2){FX.push({k:'mtxt',o,t:Lx('устоял'),col:'#c8d8f0',t0:now+120,up:.35});return true}
+  const w=tgWallN!==tgFightN;tgWallN=tgFightN;stunMon(n,o,Math.round(1000*standK(m)*(rep?.5:1)),w?Lx('о стену!'):0);m.drN=rep;m.drT=m.stunT+6000;
+  if(w)FX[FX.length-1].big=true,FX[FX.length-1].up=.62;FX.push({k:'sburst',o,s:'steel',t0:now+40,R:Math.random()});return true}
+// убийство героя: Резня, Жар углей, Жатва
+function tgKill(o,n){const m=o.m,now=performance.now();
+  if(has('b_slay')){tgSlayK=tgSlayK.filter(t=>now-t<6000);tgSlayK.push(now);if(tgSlayK.length>=3){tgSlayK=[];if(!(now<tgSlayT))tgRdyT.slay=now;tgSlayT=now+5000}}
+  if(has('f_coal')&&(m.brn||m.byBurn)&&notGrey(m))tgCoalAdd(3);
+  if(m.reap&&has('v_reap'))tgReap(n,m)}
+function tgReap(n,m){const j=m.mkJ||0,lv=m.reap;m.reap=0;if(j>=3)return;const X=n%W,Y=(n/W)|0;let best=-1,bd=9;
+  for(let i=0;i<W*H;i++){const q=S.obj[i];if(i===n||!q||q.k!=='mon'||q.m.hp<=0||q.m.mk||S.seen[i]!==2)continue;const d=Math.hypot(i%W-X,((i/W)|0)-Y);if(d>3.2||d>=bd||!los(X,Y,i%W,(i/W)|0))continue;bd=d;best=i}
+  if(best<0)return;const q=S.obj[best],nv=Math.min(3,lv+1),now=performance.now();q.m.mk=nv;q.m.mkJ=j+1;
+  FX.push({k:'rjump',x0:X+.5,y0:Y+.5,o:q,t0:now});if(nv>lv)FX.push({k:'mtxt',o:q,t:Lt`Жатва ×${nv}`,col:'#4fd8c8',t0:now+260,up:.62,big:true})}
+// «Жар углей»: факел +3; несколько убийств подряд складываются в одну прибавку, пламя коротко вспыхивает
+function tgCoalAdd(v){const now=performance.now(),was=S.torch||0;S.torch=Math.min(100,was+v);const got=S.torch-was;if(got<=0)return;
+  tgCoal.n=now-tgCoal.t<700?tgCoal.n+got:got;tgCoal.t=now;hud();const to=$('#rTo');if(!to)return;to.classList.remove('fl');void to.offsetWidth;to.classList.add('fl');
+  let e=$('#rToP');if(!e){e=document.createElement('b');e.id='rToP';document.body.append(e)}const r=to.getBoundingClientRect();e.textContent='+'+tgCoal.n;e.style.left=Math.round(r.right+4)+'px';e.style.top=Math.round(r.top+r.height/2-9)+'px';e.classList.remove('on');void e.offsetWidth;e.classList.add('on')}
+// «Жажда»: лечение от кровотечения врага
+function tgCup(m,d){if(!has('b_cup')||!notGrey(m))return;const h=H_(),now=performance.now(),mh=maxHp();if(h.hp>=mh)return;if(now-tgCupW.t>1000){tgCupW.t=now;tgCupW.v=0}
+  const v=Math.min(Math.max(1,Math.round(d*.5)),Math.ceil(mh*.03)-tgCupW.v);if(v<=0)return;tgCupW.v+=v;h.hp=Math.min(mh,h.hp+v);FX.push({k:'htxt',dx:0,t:'+'+v,col:'#7ee07a',t0:now+60})}
+// «Первый в строю»: множитель перезарядки приёма
+function tgFirstK(now){if(!tgFightOn&&now-tgFightOff>3000)tgFight(now,1);if(tgFirstN===tgFightN)return 1;tgFirstN=tgFightN;if(!has('o_first')||now<tgFirstT)return 1;tgFirstT=now+20000;return .5}
 
 function lungeTgt(){lungeTo=-1;const a=techTarget(false);if(a>=0)return a;mfHero();let best=-1,bd=9;
   for(let n=0;n<W*H;n++){const o=S.obj[n];if(!o||o.k!=='mon'||S.seen[n]!==2)continue;const[x,y]=monPos(n),d=Math.hypot(x-S.hx,y-S.hy);if(d>2.9||!los(S.px,S.py,n%W,(n/W)|0))continue;
@@ -184,7 +227,7 @@ function knockMon(n,o,quiet,soft,from){const P=S.py*W+S.px,F0=from!=null&&from!=
   if(soft&&(STAND[o.m.id]||0)>=.5){say(Lx('не сдвинулся'));return false}
   o.m.wu=0;o.m.at=t0+monCd(o.m)*1000;
   if(o.m.boss){say(Lx('замах сбит'));return false}
-  if(X<0||Y<0||X>=W||Y>=H||S.t[q]||S.obj[q]||q===P||(X===S.ex&&Y===S.ey)||(X===S.ox&&Y===S.oy)){say(Lx('упёрся в стену'));fxDust(n%W+.5,((n/W)|0)+.85,4);knWall=1;return false}
+  if(X<0||Y<0||X>=W||Y>=H||S.t[q]||S.obj[q]||q===P||(X===S.ex&&Y===S.ey)||(X===S.ox&&Y===S.oy)){const ob=!S.t[q]&&S.obj[q]&&S.obj[q].k==='mon';if(!tgAnvil(n,o))say(ob?Lx('упёрся во врага'):Lx('упёрся в стену'));fxDust(n%W+.5,((n/W)|0)+.85,4);knWall=1;return false}
   say(Lx('отброшен'));FX.push({k:'kslide',m:o.m,dx:n%W-X,dy:((n/W)|0)-Y,t0,dur:200});fxDust(n%W+.5,((n/W)|0)+.85,6);
   S.obj[q]=o;S.obj[n]=null;const c=CH().find(c=>c.n===n);if(c){c.n=q;c.fx=X+.5;c.fy=Y+.5;c.w=Math.max(c.w||0,.4)}const r=retAt(n);if(r){r.n=q;r.fx=X+.5;r.fy=Y+.5}return true}
 // второстепенная цель приёма по площади: урон без полной анимации
@@ -196,7 +239,7 @@ function techUse(id){const t=TECH.find(x=>x.id===id);if(!t||!inRaid()||!MF()||bu
   if(t.w==='bow'&&!(S.arrows>0)){if(now>mfSayT){mfSayT=now+2000;say(Lx('Нет стрел для приёма.'))}return false}
   if(id==='shstep'){n=stepTgt();if(n<0||stepCell(n)<0){if(now>mfSayT){mfSayT=now+2000;say(n<0?Lx('Рядом нет врага для приёма.'):Lx('За спиной врага нет места.'))}return false}}
   if(t.hit||id==='bash'){n=id==='lunge'?lungeTgt():techTarget(!!t.far);if(n<0){if(now>mfSayT){mfSayT=now+2000;say(t.far?Lx('Нет врага на линии выстрела.'):Lx('Рядом нет врага для приёма.'))}return false}if(t.hit&&now<mfNext){tkQ={id,t0:now};mfBuf=null;tkSig='';return false}}
-  tkUseN++;(S.tcd||(S.tcd={}))[id]=admNoCdOn?0:Date.now()+tkCdMs(t);fxBanner(t.n,TCOL[t.w]);
+  tkUseN++;(S.tcd||(S.tcd={}))[id]=admNoCdOn?0:Date.now()+tkCdMs(t)*tgFirstK(now);if(has('o_link'))tgLinkT=now+6000;fxBanner(t.n,TCOL[t.w]);
   const o=n>=0?S.obj[n]:null,near=()=>{const L=[];for(let i=0;i<W*H;i++){const q=S.obj[i];if(q&&q.k==='mon'&&i!==n&&mfNear(i))L.push(i)}return L};
   if(id==='shstep'){const q=stepCell(n),fx=S.px,fy=S.py,v=tv('shstep');stopMove();
     // «Двойной шаг»: после первого — второй сразу (4 с), после второго — обычная перезарядка
@@ -223,7 +266,7 @@ function techUse(id){const t=TECH.find(x=>x.id===id);if(!t||!inRaid()||!MF()||bu
     FX.push({k:'hsw',dx:dx/dl,dy:dy/dl,t0:now},{k:'sbash',x:S.hx+dx/dl*.55,y:S.hy+dy/dl*.55,t0:now+40},{k:'shk',a:.55,t0:now+40});if(!RM)mfStop=Math.max(mfStop,now+60);
     const v=tv('bash'),push=(q,k)=>{const c=mfCellM(q.m);if(c<0||!inRaid()||q.m.hp<=0)return;const ok=knockMon(c,q,k>0);
         // «О стену»: врезался — оглушён на 1 с (Стражу — только сбитый замах)
-        if(!ok&&knWall&&v===1&&!q.m.boss){const c2=mfCellM(q.m);if(c2>=0)stunMon(c2,q,Math.round(1000*standK(q.m)),Lx('о стену!'))}
+        if(!ok&&knWall&&v===1&&!q.m.boss&&!(q.m.anvT>performance.now()-50)){const c2=mfCellM(q.m);if(c2>=0)stunMon(c2,q,Math.round(1000*standK(q.m)),Lx('о стену!'))}
         // «Мощный толчок»: ещё 2 клетки
         if(ok&&v===2&&k<2)setTimeout(()=>push(q,k+1),90)};
     setTimeout(()=>push(o,0),60);
@@ -356,10 +399,10 @@ function techDef(n,o){const now=performance.now();
 // каждый кадр: кровотечение на врагах
 // приём, нажатый, пока оружие ещё не готово после удара: запоминается и срабатывает сам (ждёт до 2,5 с)
 let tkQ=null;
-function techTick(now){if(tkStH){const m=tkStH.m;if(!(m.stunT>now)||m.hp<=0||!inRaid())tkStH=null;else if(now>=tkStH.next){tkStH.next+=1000;heal(.02)}}
+function techTick(now){tgTick(now);if(tkStH){const m=tkStH.m;if(!(m.stunT>now)||m.hp<=0||!inRaid())tkStH=null;else if(now>=tkStH.next){tkStH.next+=1000;heal(.02)}}
   if(tkHideV>=0&&now>=tkHide)hideExit(now);if(tkQ){if(now-tkQ.t0>2500||!inRaid()){tkQ=null;tkSig=''}else if(now>=mfNext){const id=tkQ.id;tkQ=null;tkSig='';techUse(id)}}
   for(let n=0;n<W*H;n++){const o=S.obj[n];if(!o||o.k!=='mon'||!o.m.bl)continue;const b=o.m.bl;if(now<b.next)continue;
-    o.m.hp-=b.d;FX.push({k:'mtxt',o,t:'−'+b.d,col:'#e2483f',t0:now});b.left--;b.next=now+1000;if(b.left<=0)delete o.m.bl;if(o.m.hp<=0){mfWin(n);return}}
+    o.m.hp-=b.d;FX.push({k:'mtxt',o,t:'−'+b.d,col:'#e2483f',t0:now});tgCup(o.m,b.d);b.left--;b.next=now+1000;if(b.left<=0)delete o.m.bl;if(o.m.hp<=0){mfWin(n);return}}
   // 6в: горение — урон раз в секунду, оранжевая цифра
   for(let n=0;n<W*H;n++){const o=S.obj[n];if(!o||o.k!=='mon'||!o.m.brn)continue;const b=o.m.brn;if(now<b.next)continue;
     o.m.hp-=b.d;FX.push({k:'mtxt',o,t:'−'+b.d,col:'#ff8a3a',t0:now});b.left--;b.next=now+1000;if(b.left<=0)delete o.m.brn;if(o.m.hp<=0){o.m.byBurn=1;mfWin(n);return}}}

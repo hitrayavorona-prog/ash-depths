@@ -3,7 +3,7 @@
 // Больше мест: сумка (пока её продаёт торговец, позже — кожевник) и сила (+1 место за каждые 4 очка сверх 5).
 const SACK_G=300;
 const strSlots=()=>Math.floor((H_().lvl-1)/8); /* рюкзак растёт с уровнем у всех: +1 место за 8 уровней (пункт 8 — Сила теперь растёт у каждого) */
-const bagCap=()=>8+((H_().sack||{}).cap||0)+strSlots();
+const bagCap=()=>8+((H_().sack||{}).cap||0)+strSlots()+(has('o_pack')?1:0); // 6г: Запасливый
 const bagN=()=>((S.bag&&S.bag.items)||[]).length;
 const bagFree=()=>bagCap()-bagN();
 const bagFullTxt=()=>Lt`Рюкзак полон: ${bagN()} из ${bagCap()}. Выброси вещь из рюкзака — или неси добычу домой.`;

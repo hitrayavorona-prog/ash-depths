@@ -773,6 +773,14 @@ body.rd2 header,body.rd2 .hud,body.rd2 #raidBar{display:none}
 #tkB button.os.cd::after{background:conic-gradient(transparent var(--p,100%),rgba(10,24,60,.66) 0)}
 @keyframes osGl{0%,60%{background-position:100% 0}100%{background-position:-50% 0}}
 @media (prefers-reduced-motion:reduce){#tkB button.os::before{animation:none;opacity:0}}
+/* 6г: Жар углей — пламя факела коротко вспыхивает, прибавка «+3» всплывает рядом и тает */
+#rTo.fl{animation:rToFl .22s ease-out}
+@keyframes rToFl{0%{filter:brightness(1)}40%{filter:brightness(1.9) saturate(1.3)}100%{filter:brightness(1)}}
+#rToP{position:fixed;z-index:40;pointer-events:none;color:#ffa04a;font:800 15px "Alegreya Sans",sans-serif;text-shadow:0 0 2px #000,1px 1px 0 #000,-1px -1px 0 #000;opacity:0}
+#rToP.on{animation:rToP 1s ease-out forwards}
+@keyframes rToP{0%{opacity:0;transform:translateY(4px)}15%{opacity:1;transform:translateY(0)}70%{opacity:1}100%{opacity:0;transform:translateY(-8px)}}
+@keyframes rToPf{0%,70%{opacity:1}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){#rTo.fl{animation:none}#rToP.on{animation:rToPf 1s linear forwards}}
 </style>
 </head>
 <body>
@@ -1053,6 +1061,7 @@ Object.assign(TH_DICT,{"Взято {0} из {1}":"เลือกแล้ว {0
 "Таланты":"พรสวรรค์","Взято <b>{0} из {1}</b>":"เลือกแล้ว <b>{0} จาก {1}</b>","следующий — <b>{0}-й</b> уровень":"ถัดไป — เลเวล <b>{0}</b>","все выборы сделаны":"เลือกครบทุกครั้งแล้ว",
 "Выбрать талант ({0})":"เลือกพรสวรรค์ ({0})","Действует печать":"ตราที่ใช้อยู่","действует":"ใช้อยู่","сменить — в лагере":"เปลี่ยนได้ที่ค่าย","нажми — сменить":"แตะเพื่อเปลี่ยน","Действует: {0}.":"ใช้อยู่: {0}",
 "мимо":"พลาด","горит":"ติดไฟ","растерян":"สับสน","метка":"เครื่องหมาย"});
+Object.assign(TH_DICT,{"упёрся во врага":"ชนศัตรู","Жатва ×{0}":"เก็บเกี่ยว ×{0}"});
 </script>
 <script>
 {
@@ -1519,6 +1528,7 @@ function debtPay(){const o=S.home;if(!o.debt)return 0;const t=Math.min(o.debt,o.
 function startRaid(start=1){
   const h=H_(),o=S.home;let hungry=false;
   lvPending(); /* запомнить уровень до вылазки, чтобы экран нового уровня показался в лагере */
+  if(typeof tgReset==='function')tgReset(); // 6г: заряды героя не переходят из вылазки в вылазку
   if(start>1){o.food-=gateCost(start);h.hp=maxHp()}
   else if(o.food>0){o.food--;h.hp=maxHp()}else hungry=true;
   h.potions=Math.min(potMax(),o.potions);o.potions-=h.potions;h.ps=Math.min(2,o.ps||0);o.ps=(o.ps||0)-h.ps;h.pm=Math.min(2,o.pm||0);o.pm=(o.pm||0)-h.pm;o.raids++;
@@ -1550,7 +1560,7 @@ function askOut(){
     [[Lx('Наверх'),extract],[Lx('Остаться'),()=>say(Lx('Выход отмечен на карте светом.'))]]);
 }
 // обзор в подземелье: на сколько светит факел (полный 3 клетки, слабый 2, погасший 1; «Разведчик» +1). Стены закрывают видимость.
-const lightR=()=>(S.torch>30?3:S.torch>0?2:1)+(has('s_track')?1:0);
+const lightR=()=>S.torch>30?3:S.torch>0?2:1; // 6г: Следопыт больше не даёт света — только туман (v2)
 function los(x0,y0,x1,y1){let dx=Math.abs(x1-x0),dy=Math.abs(y1-y0),sx=x0<x1?1:-1,sy=y0<y1?1:-1,e=dx-dy,x=x0,y=y0;
   while(!(x===x1&&y===y1)){const e2=2*e;let mx=false,my=false;if(e2>-dy){e-=dy;x+=sx;mx=true}if(e2<dx){e+=dx;y+=sy;my=true}
     if(mx&&my&&S.t[y*W+x-sx]&&S.t[(y-sy)*W+x])return false;if(x===x1&&y===y1)break;if(S.t[y*W+x])return false}return true}
@@ -2007,7 +2017,7 @@ function spawnHorror(){S.hzN=S.hzN||0;S.hzGap=HZ_GAPS[Math.min(S.hzN,HZ_GAPS.len
 // чуткость: на каком расстоянии вид врага замечает героя (клетки). Яркий факел выдаёт тебя раньше, слабый — позже; ловкость и «Разведчик» помогают красться.
 const SENSE={bat:3.5,shade:3,spider:2.5,ghoul:2,dknight:2,skel:1.5,golem:1.5,horror:4};
 const senseBase=m=>SENSE[m.id]||2;
-function senseR(m){let r=senseBase(m)+(S.torch>60?.5:S.torch>30?0:S.torch>0?-.5:-1)-Math.max(0,stA('agi')-5)*.05-(has('s_track')?.3:0);return Math.max(1.2,r)}
+function senseR(m){let r=senseBase(m)+(S.torch>60?.5:S.torch>30?0:S.torch>0?-.5:-1)-Math.max(0,stA('agi')-5)*.05;return Math.max(1.2,r)}
 const senseTxt=m=>{const b=senseBase(m);return b>=3?Lx('замечает издалека'):b<=1.6?Lx('замечает только вблизи'):Lx('замечает на среднем расстоянии')};
 const senseRow=m=>m.boss?'':'<dt>'+Lx('Чутьё')+'</dt><dd>'+senseTxt(m)+'</dd>';
 // враг заметил героя: трус держится в стороне, остальные бросаются в погоню. Возвращает строку для сообщения.
@@ -2186,8 +2196,8 @@ function trapReward(kind){const b=S.bag,f=S.floor;if(!b.mat)b.mat={};const add=(
 // Ниже порога «цела», но не ниже «откроется» — открыл, но хрупкое разбилось (золото цело). 20 — всегда чисто, 1 — всегда провал.
 // (Пробовали «d20 + Сила против сложности»: у сильного героя прибавка перекрывала весь кубик — 95% чистых вместо 72%.)
 function forceP(t){return Math.max(.1,Math.min(.9,.3+stA('str')*.02-t*.1))}
-function forceNeed(t){return 21-Math.round(forceP(t)*20)}
-function forceClean(t){return Math.max(forceNeed(t),21-Math.round(forceP(t)*.5*20))}
+function forceNeed(t){return Math.max(2,21-Math.round(forceP(t)*20)-(has('v_luck')?1:0))} // 6г: Благосклонность — +1 к броску
+function forceClean(t){return Math.max(forceNeed(t),21-Math.round(forceP(t)*.5*20)-(has('v_luck')?1:0))}
 function forceRoll(t){const d=R(1,20),need=forceNeed(t),clean=forceClean(t);
   return{d,need,clean,out:d===20||d>=clean?'open':d>=need?'broke':'fail'}}
 function forceChance(t){return(21-forceNeed(t))/20}
@@ -2440,11 +2450,12 @@ function dodgeCh(m){if(!m||m.dummy)return 0;const now=performance.now();if(m.stu
 function strike(mult,label,m=F.m,stk){let st=stk||null;
   if(Math.random()<dodgeCh(m))return{t:Lt`<span class="blk">${label}: враг увернулся.</span>`,pop:[Lx('уклон'),'k'],miss:1};
   if(has('b_bers'))mult*=1+.5*Math.max(0,1-H_().hp/maxHp());
-  if(m.mk){mult*=1+[.25,.35,.45][Math.min(3,m.mk)-1];m.mk=0;st=st||'mark'} // 6в, Печать Пелены: метка — следующий удар сильнее (Жатва растит её до ×3)
+  let mkL=0;if(m.mk){mkL=Math.min(3,m.mk);mult*=1+[.25,.35,.45][mkL-1];m.mk=0;st=st||'mark'}
+  if(F==null){if(m.brn&&has('f_fan')){mult*=1.25;st=st||'burn'} /* 6г: Раздуть пламя */if(has('s_dag')&&helpless(m))mult*=1.15} /* 6г: Беспощадность */ // 6в, Печать Пелены: метка — следующий удар сильнее (Жатва растит её до ×3)
   {const now=performance.now();if(m.pinX&&m.pinT>now){mult*=1.3;st=st||'pin'} /* «Мишень» */if(typeof tkNxT!=='undefined'&&now<tkNxT&&F==null){tkNxT=0;mult*=tkNxK} /* «Прицельный отскок»: следующий удар ×2 */}
   if(buff('mgt'))mult*=1.35;{const wk=wKind();if(wk)mult*=1+.01*mLvl(wk)}mult*=1+SP('dmg');if(S.bl==='might')mult*=1.2;else if(S.bl==='weak')mult*=.8;
-  const cr=Math.random()<crit();let d=R(atkMin(),atkMax())*mult*(1-redM((m.crush?0:m.sund&&m.sund>performance.now()?m.def*(m.sundK||.5):m.def)*4)); /* «Раскол брони» — броня вдвое слабее */if(cr)d*=1.5;d=Math.max(1,Math.round(d));if(!st&&!m.crush&&m.sund>performance.now()&&m.def>0)st='sund';
-  m.hp-=d;const ls=SP('ls'),hl=ls?Math.max(1,Math.round(d*ls)):0;if(hl)H_().hp=Math.min(maxHp(),H_().hp+hl);
+  let cr=Math.random()<crit();if(tgCrit&&F==null){cr=true;tgCrit=0} /* 6г: Шаг в сторону */let d=R(atkMin(),atkMax())*mult*(1-redM((m.crush?0:m.sund&&m.sund>performance.now()?m.def*(m.sundK||.5):m.def)*4)); /* «Раскол брони» — броня вдвое слабее */if(cr)d*=1.5;d=Math.max(1,Math.round(d));if(!st&&!m.crush&&m.sund>performance.now()&&m.def>0)st='sund';
+  m.hp-=d;if(mkL&&m.hp<=0)m.reap=mkL; /* 6г: Жатва — убил удар метки */const ls=SP('ls'),hl=ls?Math.max(1,Math.round(d*ls)):0;if(hl)H_().hp=Math.min(maxHp(),H_().hp+hl);
   return{t:Lt`<span class="hit">${label}: −${d} врагу${cr?Lx(', критический удар'):''}${hl?Lt`, +${hl} тебе`:''}.</span>`,pop:['−'+d,cr?'c':''],d,cr,st};
 }
 // ---------- эффекты боя: вспышка портрета, выпад, пиксельные росчерки поверх ----------
@@ -4860,7 +4871,7 @@ function ammoOut(bow){const now=performance.now();FX.push({k:'tban',t:bow?Lx('С
   if(bow){mfSayT=now+3000;say(Lx('Стрелы кончились! Вплотную бьёшь ножом. Стрелы можно подобрать после боя или купить у торговца.'),Lx('Стрелы кончились — в ход идёт нож.'))}}
 let mfNext=0,mfBuf=null,mfCombo=0,mfStop=0,mfEng=false; // готовность удара, запомненный тап, серия, стоп-кадр, враг рядом
 let mfTgt=null,mfSayT=0;                // выбранная цель (сам монстр, а не клетка: враг двигается)
-const heroCd=()=>(WSPD[wKind()]||.9)/(buff('spd')?1.25:1);
+const heroCd=()=>(WSPD[wKind()]||.9)/(buff('spd')?1.25:1)/(typeof tgSlayT!=='undefined'&&performance.now()<tgSlayT?1.3:1); // 6г: Резня — удары на 30% быстрее
 const monCd=m=>PACE().cdB/Math.pow(Math.max(.6,spd(m)),PACE().cdP);
 // замах врага (мс): по темпу, но не дольше 60% паузы между его ударами
 const wuMs=m=>Math.min(PACE().wu,monCd(m)*600);
@@ -4888,7 +4899,7 @@ function mfHit(o,perfect,tk){if(performance.now()<trStun)return false; // огл
   const tf=now+(tk&&tk.dl!==undefined?tk.dl:shot?140:0);
   if(shot){if(bow){S.arrows--;if(!(tk&&tk.noArw))FX.push({k:'arw',x0:S.hx,y0:S.hy,x1:x,y1:y,t0:now});if(S.arrows<=0)ammoOut(true)}else{H_().chg-=1;if(H_().chg<1)ammoOut(false);if(!(tk&&tk.noArw))FX.push({k:'bolt',x0:S.hx,y0:S.hy,x1:x,y1:y,t0:now})}hud()}
   const bm=shot?(bow?(elOf(o.m)===0?BOW_ARM:1)*BOW_K:STAFF_K):rng?BOW_NEAR:isDagW()?DAG_K*(amb?surpK():1):1,lb=tk?tk.l:shot?(bow?Lx('Выстрел'):Lx('Заряд')):bow?Lx('Нож'):stf?Lx('Удар посохом'):Lx('Ты бьёшь');
-  if((tk&&tk.pierce)||(shot&&stf))o.m.crush=1;/* магия посоха бьёт сквозь броню */if(bow&&!shot&&!tk&&!S.home.knifeTip){S.home.knifeTip=1;setTimeout(()=>{if(inRaid())say(Lx('Враг вплотную — лучник бьёт ножом.'))},3000)} /* позже обучающих подсказок первого боя, чтобы не затёрлась */const s=strike((tk?1:1+.08*mfCombo)*(tk?tk.k:1)*bm,lb,o.m,tk&&tk.st);
+  if((tk&&tk.pierce)||(shot&&stf))o.m.crush=1;/* магия посоха бьёт сквозь броню */if(bow&&!shot&&!tk&&!S.home.knifeTip){S.home.knifeTip=1;setTimeout(()=>{if(inRaid())say(Lx('Враг вплотную — лучник бьёт ножом.'))},3000)} /* позже обучающих подсказок первого боя, чтобы не затёрлась */let lk=1;if(!tk&&now<tgLinkT){tgLinkT=0;if(now<tkNxT){if(tkNxK<1.3)tkNxK=1.3}else lk=1.3} /* 6г: Связка — с «следующим ударом ×N» не складывается */const s=strike((tk?1:1+.08*mfCombo)*(tk?tk.k:1)*bm*lk,lb,o.m,tk&&tk.st);
   if(shot&&bow&&!s.miss&&Math.random()<BOW_PICK)o.m.arw=(o.m.arw||0)+1; // ¾ попавших стрел можно подобрать после победы
   // выстрел в погоне: стрела сбивает бегущего к тебе врага с шага (Стража не сбить)
   if(shot&&bow&&!s.miss&&o.m.hp>0&&!o.m.boss&&!(o.m.tripT>now)){const c=CH().find(c=>c.n===n);if(c){o.m.tripT=now+BOW_TRIP_CD*1000;c.w=Math.max(c.w||0,BOW_TRIP);FX.push({k:'mtxt',o,t:Lx('сбит с шага'),col:'#9fd0ff',t0:now+80,up:.45});
@@ -4914,7 +4925,7 @@ function mfTryTap(o){const now=performance.now(),left=mfNext-now;
   if(left<=0){const perfect=mfEng&&-left<=MF_POST&&mfNext>0;return mfHit(o,perfect)}
   if(left<=MF_EARLY){mfBuf={o,perfect:left<=MF_PRE};return true}
   mfCombo=0;FX.push({k:'mcd',t0:now});return false}
-function mfWin(n){const o=S.obj[n];if(mfBuf&&mfBuf.o===o)mfBuf=null;
+function mfWin(n){const o=S.obj[n];if(mfBuf&&mfBuf.o===o)mfBuf=null;if(o&&o.k==='mon')tgKill(o,n);
   if(o&&o.m.arw){const g=Math.max(0,Math.min(o.m.arw,QUIVER-(S.arrows||0)));S.arrows=(S.arrows||0)+g;floatTxt(g?Lx('Стрелы подобраны: ')+g:Lx('Колчан полон'),'#e3d3a8');delete o.m.arw}
   S.chasers=CH().filter(c=>c.n!==n);S.ret=RT().filter(r=>r.n!==n);
   F={n,m:o.m,log:[],r:1,over:false,cd:S.cd||(S.cd={}),guard:false,bleed:null,queue:[]};
@@ -4929,7 +4940,7 @@ function mfEnemyHit(n,o){const m=o.m;
   if(m.cfT>performance.now()){m.cfN=(m.cfN||0)+1;if(m.cfN%2===1){mfHero();const[x,y]=monPos(n);FX.push({k:'mlg',o,dx:S.hx-x,dy:S.hy-y,t0:performance.now()},{k:'htxt',dx:htxtDx(),t:Lx('мимо'),col:'#c8a0ff',t0:htxtAt()});return}}
   if(techDef(n,o))return;if(!m.beast)S.lastBy=m.name;const z=dmgHero(m,techGuard()),now=htxtAt();mfHero();const[x,y]=monPos(n);
   FX.push({k:'mlg',o,dx:S.hx-x,dy:S.hy-y,t0:performance.now()});
-  if(z.dodge){FX.push({k:'htxt',dx:htxtDx(),t:Lx('уклон'),col:'#c8d8f0',t0:now});return}
+  if(z.dodge){FX.push({k:'htxt',dx:htxtDx(),t:Lx('уклон'),col:'#c8d8f0',t0:now});if(!m.dummy)tgCritSet();return}tgHurt(z);
   if(techGuard())fxBlock(n,'#ffd23a',0);else if(z.bk)fxBlock(n,'#9cc2f0',0);
   if(techGuard()){const v=tv('guard');if(v===1){tkGdN++;nxSet(1+.15*Math.min(4,tkGdN),5000);FX.push({k:'htxt',dx:htxtDx(),t:'+'+Math.min(60,15*tkGdN)+'%',col:'#ffe29a',t0:now+150})}
     // «Шипы»: 20% удара (до Обороны) — обратно
@@ -4974,14 +4985,14 @@ const worldPaused=()=>inRaid()&&MF()&&!F&&(!$('#dlg').hidden||!$('#pick').hidden
 function worldPause(){if(worldPaused()){if(!wpP){wpP=performance.now();wpD=Date.now()}return}if(!wpP)return;const dt=performance.now()-wpP,dd=Date.now()-wpD;wpP=0;if(dt>=30)shiftTimes(dt,dd)}
 function shiftTimes(dt,dd){const MK=['at','wu','stunT','slowT','pinT','sund','blindT','helpT','tripT','chCd','drT','sus','cfT'];
   for(const o of S.obj||[]){if(!o||o.k!=='mon')continue;const m=o.m;for(const k of MK)if(m[k])m[k]+=dt;if(m.bl&&m.bl.next)m.bl.next+=dt;if(m.brn&&m.brn.next)m.brn.next+=dt;if(m.ch){m.ch.t0+=dt;m.ch.end+=dt}}
-  const sh=x=>x?x+dt:x;tkDodgeT=sh(tkDodgeT);tkDrT=sh(tkDrT);tkNxT=sh(tkNxT);tkSgT=sh(tkSgT);tkArmT=sh(tkArmT);tkExR=sh(tkExR);tkGuard=sh(tkGuard);tkParry=sh(tkParry);tkWall=sh(tkWall);tkAmbT=sh(tkAmbT);tkHide=sh(tkHide);tkS2=sh(tkS2);mfNext=sh(mfNext);chgT=sh(chgT);stfKbT=sh(stfKbT);brkT=sh(brkT);
+  const sh=x=>x?x+dt:x;tkDodgeT=sh(tkDodgeT);tkDrT=sh(tkDrT);tkNxT=sh(tkNxT);tkSgT=sh(tkSgT);tkArmT=sh(tkArmT);tkExR=sh(tkExR);tkGuard=sh(tkGuard);tkParry=sh(tkParry);tkWall=sh(tkWall);tkAmbT=sh(tkAmbT);tkHide=sh(tkHide);tkS2=sh(tkS2);mfNext=sh(mfNext);chgT=sh(chgT);tgSlayT=sh(tgSlayT);tgLinkT=sh(tgLinkT);tgFirstT=sh(tgFirstT);tgFightOff=sh(tgFightOff);tgStand.still=sh(tgStand.still);tgStand.cd=sh(tgStand.cd);tgSlayK=tgSlayK.map(sh);stfKbT=sh(stfKbT);brkT=sh(brkT);
   for(const B of [S.bf,S.tcd])if(B)for(const k in B)if(B[k]>0)B[k]+=dd;if(S.pcdT)S.pcdT+=dd}
 function mapFightTick(){
   worldPause();if(!inRaid()||!MF()||busy()||F)return;const now=performance.now();let eng=false;techTick(now);if(F||busy())return;atkTok();
   for(let n=0;n<W*H;n++){const o=S.obj[n];if(!o||o.k!=='mon')continue;const m=o.m;if(m.at&&Math.abs(m.at-now)>5000)m.at=m.wu=0;
     if(m.stunT&&m.stunT>now){m.wu=0;if(m.ch)delete m.ch;/* оглушение срывает и рывок */if(m.at)m.at=Math.max(m.at,m.stunT+wuMs(m)+100);if((m.agg||isChasing(n))&&mfNear(n))eng=true;continue}
     if(m.boss&&arCharge(n,o,now)){eng=true;if(F||busy())return;continue} // рывок Стража: замах или бросок
-    if(!(m.agg||isChasing(n))||!mfNear(n)){m.at=0;m.wu=0;continue}
+    if(!(m.agg||isChasing(n))||!mfNear(n)){if(m.wu&&!m.dummy)tgCritSet(); /* 6г: ушёл из-под начатого замаха */m.at=0;m.wu=0;continue}
     eng=true;if(m.dummy||(!m.boss&&!m.tok)){m.at=0;m.wu=0;continue} // манекен не бьёт; без места в очереди — ждёт
     if(!m.at){m.at=now+Math.max(PACE().first,wuMs(m)+60);                       // подошёл — короткая пауза перед первым ударом
       if(!S.home.mfTip){S.home.mfTip=1;hint(Lx('Враг рядом! Отпусти поле ходьбы — герой встанет и будет бить сам. Нажми на врага — ударит его. Красный «!» над врагом — сейчас ударит, можно отойти.'),Lx('враг рядом — отпусти поле или нажми на врага'))}}
@@ -5025,6 +5036,7 @@ function mfDraw(ox,oy,ts){
       if(execOpen()){ctx.fillStyle='#fff4e0';ctx.fillRect(bx+Math.round(bw/3),by-1,Math.max(1,u>>1),bh+2)}ctx.restore()}
     fxStates(m,X,Y,now);
     if(m===execMark(now)){const pl=(now/160|0)%2,[bx,by]=mkBar(m,X,Y);{const us=Math.max(2,Math.round(u*1.4));pxStamp(ctx,SKULL,{k:'#2a0606',w:pl?'#ff5a4f':'#fff0e0'},Math.round(bx-us*5-2),Math.round(by+mkBarH()/2-us*2.5),us)}}}
+  fxHeroCh(HX,HY,now);
   const txt=(t,X,Y,p,sz,col)=>{ctx.save();ctx.globalAlpha=p>.65?Math.max(0,(1-p)/.35):1;ctx.font=`800 ${Math.round(CS*sz)}px "Alegreya Sans",sans-serif`;ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle='rgba(0,0,0,.85)';ctx.fillStyle=col;ctx.strokeText(t,X,Y);ctx.fillText(t,X,Y);ctx.restore()};
   // 6в (владелец 2026-12-18): на экране одно слово за раз — самое свежее; цифры урона и лечения не считаются
   const isW=f=>(f.k==='mtxt'||f.k==='htxt')&&!/^[−+\-]?\d/.test(f.t);let wTop=null;for(const f of FX)if(isW(f)&&now>=f.t0&&now-f.t0<1000&&(!wTop||f.t0>=wTop.t0))wTop=f;
@@ -5047,7 +5059,7 @@ function mfDraw(ox,oy,ts){
     if(f.k==='mlg'&&p<.2&&!RM){const n=mfCell(f.o);if(n<0)continue;const[fx,fy]=monPos(n),l=Math.hypot(f.dx,f.dy)||1,e=Math.sin(p/.2*Math.PI)*.28,X=ox+(fx-.5+f.dx/l*e)*CS,Y=oy+(fy-.5+f.dy/l*e)*CS;ctx.save();ctx.globalAlpha=.85;monFig(f.o.m,X,Y);ctx.restore()}
     // герой краснеет от удара
     if(f.k==='hhit'&&p<.2){ctx.save();ctx.globalAlpha=.6*(1-p/.2);ctx.filter='sepia(1) saturate(8) hue-rotate(-40deg)';drawFig('hero',0,HX-CS/2,HY-CS/2,FIG_KH);ctx.restore()}
-    if(f.k==='sburst')fxSealBurst(f,p,ox,oy);
+    if(f.k==='sburst')fxSealBurst(f,p,ox,oy);if(f.k==='rjump')fxReapJump(f,p,ox,oy);
     if(isW(f)&&f!==wTop)continue;
     if(f.k==='mtxt'&&p<1){const n=mfCell(f.o),pos=n>=0?monPos(n):f.pos;if(!pos)continue;f.pos=pos;txt(f.t,ox+pos[0]*CS,oy+(pos[1]-.55-(f.up||0))*CS-p*CS*.75,p,f.big?.46:.36,f.col)}
     if(f.k==='htxt'&&p<1)txt(f.t,ox+(ax+.5+(f.dx||.3))*CS,oy+(ay-.05)*CS-p*CS*.7,p,.34,f.col);
@@ -5088,7 +5100,7 @@ $('#mfB').onclick=()=>{S.home.mf=MF()?0:1;mfBuf=null;mfCombo=0;save();mfBtn();
 // Больше мест: сумка (пока её продаёт торговец, позже — кожевник) и сила (+1 место за каждые 4 очка сверх 5).
 const SACK_G=300;
 const strSlots=()=>Math.floor((H_().lvl-1)/8); /* рюкзак растёт с уровнем у всех: +1 место за 8 уровней (пункт 8 — Сила теперь растёт у каждого) */
-const bagCap=()=>8+((H_().sack||{}).cap||0)+strSlots();
+const bagCap=()=>8+((H_().sack||{}).cap||0)+strSlots()+(has('o_pack')?1:0); // 6г: Запасливый
 const bagN=()=>((S.bag&&S.bag.items)||[]).length;
 const bagFree=()=>bagCap()-bagN();
 const bagFullTxt=()=>Lt`Рюкзак полон: ${bagN()} из ${bagCap()}. Выброси вещь из рюкзака — или неси добычу домой.`;
@@ -5276,14 +5288,57 @@ const SEAL_SCH={f_seal:'fire',b_seal:'blood',s_seal:'shadow',t_seal:'steel',v_se
 const sealCdK=id=>sealOn('o_seal')?(id==='hide'||id==='stun'?.875:.75):1;
 const tkCdMs=t=>t.cd*1000*(1-SP('cd'))*sealCdK(t.id);
 // горение: урон раз в секунду, как кровотечение; не складывается — продлевается
-function burnMon(o,sec,k){const m=o.m,now=performance.now(),d=Math.max(1,Math.round(power()*.3*(k||1)));if(m.brn){m.brn.left=Math.max(m.brn.left,sec);m.brn.d=Math.max(m.brn.d,d)}else m.brn={left:sec,d,next:now+1000}}
+function burnMon(o,sec,k){if(has('f_fan'))sec+=1;const m=o.m,now=performance.now(),d=Math.max(1,Math.round(power()*.3*(k||1)));if(m.brn){m.brn.left=Math.max(m.brn.left,sec);m.brn.d=Math.max(m.brn.d,d)}else m.brn={left:sec,d,next:now+1000}}
 function sealHit(o,side){const h=H_(),id=h&&h.seal;if(!id||!SEAL_SCH[id]||!has(id)||!o||!o.m||o.m.hp<=0)return;const m=o.m,now=performance.now();if(m.sealU===tkUseN)return;m.sealU=tkUseN;
   if(id==='f_seal')burnMon(o,3,side?.6:1);
   else if(id==='b_seal'){const d=Math.max(2,Math.round(power()*.3));if(m.bl){m.bl.left=Math.max(m.bl.left,3);m.bl.d=Math.max(m.bl.d,d)}else m.bl={left:3,d,next:now+1000}}
   else if(id==='s_seal'){m.cfT=now+(m.boss?1000:2000);m.cfN=0}
   else if(id==='t_seal'){if(m.sund>now)m.sund=Math.min(now+9000,m.sund+3000);else{m.sund=now+3000;m.sundK=.5}}
-  else if(id==='v_seal')m.mk=Math.max(m.mk||0,1);
+  else if(id==='v_seal'){if(!m.mk)m.mkJ=0;m.mk=Math.max(m.mk||0,1)}
   FX.push({k:'sburst',o,s:SEAL_SCH[id],t0:now+60,R:Math.random()})}
+
+/* ---------- 6г: отдача, боевые и «вне боя» таланты (документ талантов v2.1, макет 6г) ----------
+   Раздуть пламя: по горящему +25%, горит на 1 с дольше. Жажда: кровотечение врага лечит (половина урона, не больше 3% здоровья в секунду, не со слабых).
+   Беспощадность: по беззащитному +15%. Наковальня: отброшенный в стену или во врага — оглушён 1 с (с привыканием; слово «о стену!» — раз за бой).
+   Жатва: удар метки убил — метка прыгает на ближайшего непомеченного в 3 клетках и растёт до ×3, не больше 3 прыжков.
+   Связка: после приёма следующий удар +30% (с другими «следующий удар ×N» не складывается — берётся больший).
+   Жар углей: убил горящего (не слабого) — факел +3. Резня: 3 убийства за 6 с — 5 с удары на 30% быстрее.
+   Шаг в сторону: увернулся или ушёл из-под начатого замаха — следующий удар крит. Стойка: сдвинулся и простоял 1 с — следующий удар по тебе −40%, не чаще раза в 5 с.
+   Первый в строю: первый приём в новом бою перезаряжается вдвое быстрее, не чаще раза в 20 с. */
+var tgSlayK=[],tgSlayT=0,tgCrit=0,tgStand={mv:0,still:0,rdy:0,cd:0,px:-1,py:-1},tgLinkT=0,tgFightN=0,tgFightOn=0,tgFightOff=-1e9,tgFirstN=-1,tgFirstT=0,tgWallN=-1,tgCupW={t:0,v:0},tgCoal={t:0,n:0},tgRdyT={};
+function tgReset(){tgSlayK=[];tgSlayT=0;tgCrit=0;tgStand={mv:0,still:0,rdy:0,cd:0,px:-1,py:-1};tgLinkT=0;tgFightOn=0;tgFightOff=-1e9;tgFirstT=0;tgRdyT={}}
+function tgCritSet(){if(!has('s_step')||tgCrit)return;tgCrit=1;tgRdyT.crit=performance.now()}
+// бой начался, если враги гонятся или рядом, а до этого 3 с было тихо; приём, начавший бой, тоже открывает новый бой
+function tgFight(now,on){if(on){if(!tgFightOn){if(now-tgFightOff>3000)tgFightN++;tgFightOn=1}}else if(tgFightOn){tgFightOn=0;tgFightOff=now}}
+function tgTick(now){tgFight(now,CH().length>0||mfEng);
+  const st=tgStand;if(st.px!==S.px||st.py!==S.py){if(st.px>=0)st.mv=1;st.px=S.px;st.py=S.py;st.rdy=0;st.still=now}
+  if(heroMoving())st.still=now;
+  if(has('t_stand')&&st.mv&&!st.rdy&&now-st.still>=1000&&now>=st.cd){st.rdy=1;st.mv=0;tgRdyT.stand=now}}
+// урон по герою: Стойка срезает 40%
+function tgHurt(z){if(!z||z.dodge||!tgStand.rdy||!has('t_stand'))return;z.d=Math.max(1,Math.round(z.d*.6));tgStand.rdy=0;tgStand.cd=performance.now()+5000}
+// «Наковальня»: враг упёрся в стену или в другого врага (вызывается из knockMon)
+function tgAnvil(n,o){if(!has('t_anvil')||o.m.boss)return false;const m=o.m,now=performance.now();if(m.anvT>now-1000)return true;m.anvT=now;
+  const rep=m.drT>now?(m.drN||0)+1:0;if(rep>=2){FX.push({k:'mtxt',o,t:Lx('устоял'),col:'#c8d8f0',t0:now+120,up:.35});return true}
+  const w=tgWallN!==tgFightN;tgWallN=tgFightN;stunMon(n,o,Math.round(1000*standK(m)*(rep?.5:1)),w?Lx('о стену!'):0);m.drN=rep;m.drT=m.stunT+6000;
+  if(w)FX[FX.length-1].big=true,FX[FX.length-1].up=.62;FX.push({k:'sburst',o,s:'steel',t0:now+40,R:Math.random()});return true}
+// убийство героя: Резня, Жар углей, Жатва
+function tgKill(o,n){const m=o.m,now=performance.now();
+  if(has('b_slay')){tgSlayK=tgSlayK.filter(t=>now-t<6000);tgSlayK.push(now);if(tgSlayK.length>=3){tgSlayK=[];if(!(now<tgSlayT))tgRdyT.slay=now;tgSlayT=now+5000}}
+  if(has('f_coal')&&(m.brn||m.byBurn)&&notGrey(m))tgCoalAdd(3);
+  if(m.reap&&has('v_reap'))tgReap(n,m)}
+function tgReap(n,m){const j=m.mkJ||0,lv=m.reap;m.reap=0;if(j>=3)return;const X=n%W,Y=(n/W)|0;let best=-1,bd=9;
+  for(let i=0;i<W*H;i++){const q=S.obj[i];if(i===n||!q||q.k!=='mon'||q.m.hp<=0||q.m.mk||S.seen[i]!==2)continue;const d=Math.hypot(i%W-X,((i/W)|0)-Y);if(d>3.2||d>=bd||!los(X,Y,i%W,(i/W)|0))continue;bd=d;best=i}
+  if(best<0)return;const q=S.obj[best],nv=Math.min(3,lv+1),now=performance.now();q.m.mk=nv;q.m.mkJ=j+1;
+  FX.push({k:'rjump',x0:X+.5,y0:Y+.5,o:q,t0:now});if(nv>lv)FX.push({k:'mtxt',o:q,t:Lt`Жатва ×${nv}`,col:'#4fd8c8',t0:now+260,up:.62,big:true})}
+// «Жар углей»: факел +3; несколько убийств подряд складываются в одну прибавку, пламя коротко вспыхивает
+function tgCoalAdd(v){const now=performance.now(),was=S.torch||0;S.torch=Math.min(100,was+v);const got=S.torch-was;if(got<=0)return;
+  tgCoal.n=now-tgCoal.t<700?tgCoal.n+got:got;tgCoal.t=now;hud();const to=$('#rTo');if(!to)return;to.classList.remove('fl');void to.offsetWidth;to.classList.add('fl');
+  let e=$('#rToP');if(!e){e=document.createElement('b');e.id='rToP';document.body.append(e)}const r=to.getBoundingClientRect();e.textContent='+'+tgCoal.n;e.style.left=Math.round(r.right+4)+'px';e.style.top=Math.round(r.top+r.height/2-9)+'px';e.classList.remove('on');void e.offsetWidth;e.classList.add('on')}
+// «Жажда»: лечение от кровотечения врага
+function tgCup(m,d){if(!has('b_cup')||!notGrey(m))return;const h=H_(),now=performance.now(),mh=maxHp();if(h.hp>=mh)return;if(now-tgCupW.t>1000){tgCupW.t=now;tgCupW.v=0}
+  const v=Math.min(Math.max(1,Math.round(d*.5)),Math.ceil(mh*.03)-tgCupW.v);if(v<=0)return;tgCupW.v+=v;h.hp=Math.min(mh,h.hp+v);FX.push({k:'htxt',dx:0,t:'+'+v,col:'#7ee07a',t0:now+60})}
+// «Первый в строю»: множитель перезарядки приёма
+function tgFirstK(now){if(!tgFightOn&&now-tgFightOff>3000)tgFight(now,1);if(tgFirstN===tgFightN)return 1;tgFirstN=tgFightN;if(!has('o_first')||now<tgFirstT)return 1;tgFirstT=now+20000;return .5}
 
 function lungeTgt(){lungeTo=-1;const a=techTarget(false);if(a>=0)return a;mfHero();let best=-1,bd=9;
   for(let n=0;n<W*H;n++){const o=S.obj[n];if(!o||o.k!=='mon'||S.seen[n]!==2)continue;const[x,y]=monPos(n),d=Math.hypot(x-S.hx,y-S.hy);if(d>2.9||!los(S.px,S.py,n%W,(n/W)|0))continue;
@@ -5352,7 +5407,7 @@ function knockMon(n,o,quiet,soft,from){const P=S.py*W+S.px,F0=from!=null&&from!=
   if(soft&&(STAND[o.m.id]||0)>=.5){say(Lx('не сдвинулся'));return false}
   o.m.wu=0;o.m.at=t0+monCd(o.m)*1000;
   if(o.m.boss){say(Lx('замах сбит'));return false}
-  if(X<0||Y<0||X>=W||Y>=H||S.t[q]||S.obj[q]||q===P||(X===S.ex&&Y===S.ey)||(X===S.ox&&Y===S.oy)){say(Lx('упёрся в стену'));fxDust(n%W+.5,((n/W)|0)+.85,4);knWall=1;return false}
+  if(X<0||Y<0||X>=W||Y>=H||S.t[q]||S.obj[q]||q===P||(X===S.ex&&Y===S.ey)||(X===S.ox&&Y===S.oy)){const ob=!S.t[q]&&S.obj[q]&&S.obj[q].k==='mon';if(!tgAnvil(n,o))say(ob?Lx('упёрся во врага'):Lx('упёрся в стену'));fxDust(n%W+.5,((n/W)|0)+.85,4);knWall=1;return false}
   say(Lx('отброшен'));FX.push({k:'kslide',m:o.m,dx:n%W-X,dy:((n/W)|0)-Y,t0,dur:200});fxDust(n%W+.5,((n/W)|0)+.85,6);
   S.obj[q]=o;S.obj[n]=null;const c=CH().find(c=>c.n===n);if(c){c.n=q;c.fx=X+.5;c.fy=Y+.5;c.w=Math.max(c.w||0,.4)}const r=retAt(n);if(r){r.n=q;r.fx=X+.5;r.fy=Y+.5}return true}
 // второстепенная цель приёма по площади: урон без полной анимации
@@ -5364,7 +5419,7 @@ function techUse(id){const t=TECH.find(x=>x.id===id);if(!t||!inRaid()||!MF()||bu
   if(t.w==='bow'&&!(S.arrows>0)){if(now>mfSayT){mfSayT=now+2000;say(Lx('Нет стрел для приёма.'))}return false}
   if(id==='shstep'){n=stepTgt();if(n<0||stepCell(n)<0){if(now>mfSayT){mfSayT=now+2000;say(n<0?Lx('Рядом нет врага для приёма.'):Lx('За спиной врага нет места.'))}return false}}
   if(t.hit||id==='bash'){n=id==='lunge'?lungeTgt():techTarget(!!t.far);if(n<0){if(now>mfSayT){mfSayT=now+2000;say(t.far?Lx('Нет врага на линии выстрела.'):Lx('Рядом нет врага для приёма.'))}return false}if(t.hit&&now<mfNext){tkQ={id,t0:now};mfBuf=null;tkSig='';return false}}
-  tkUseN++;(S.tcd||(S.tcd={}))[id]=admNoCdOn?0:Date.now()+tkCdMs(t);fxBanner(t.n,TCOL[t.w]);
+  tkUseN++;(S.tcd||(S.tcd={}))[id]=admNoCdOn?0:Date.now()+tkCdMs(t)*tgFirstK(now);if(has('o_link'))tgLinkT=now+6000;fxBanner(t.n,TCOL[t.w]);
   const o=n>=0?S.obj[n]:null,near=()=>{const L=[];for(let i=0;i<W*H;i++){const q=S.obj[i];if(q&&q.k==='mon'&&i!==n&&mfNear(i))L.push(i)}return L};
   if(id==='shstep'){const q=stepCell(n),fx=S.px,fy=S.py,v=tv('shstep');stopMove();
     // «Двойной шаг»: после первого — второй сразу (4 с), после второго — обычная перезарядка
@@ -5391,7 +5446,7 @@ function techUse(id){const t=TECH.find(x=>x.id===id);if(!t||!inRaid()||!MF()||bu
     FX.push({k:'hsw',dx:dx/dl,dy:dy/dl,t0:now},{k:'sbash',x:S.hx+dx/dl*.55,y:S.hy+dy/dl*.55,t0:now+40},{k:'shk',a:.55,t0:now+40});if(!RM)mfStop=Math.max(mfStop,now+60);
     const v=tv('bash'),push=(q,k)=>{const c=mfCellM(q.m);if(c<0||!inRaid()||q.m.hp<=0)return;const ok=knockMon(c,q,k>0);
         // «О стену»: врезался — оглушён на 1 с (Стражу — только сбитый замах)
-        if(!ok&&knWall&&v===1&&!q.m.boss){const c2=mfCellM(q.m);if(c2>=0)stunMon(c2,q,Math.round(1000*standK(q.m)),Lx('о стену!'))}
+        if(!ok&&knWall&&v===1&&!q.m.boss&&!(q.m.anvT>performance.now()-50)){const c2=mfCellM(q.m);if(c2>=0)stunMon(c2,q,Math.round(1000*standK(q.m)),Lx('о стену!'))}
         // «Мощный толчок»: ещё 2 клетки
         if(ok&&v===2&&k<2)setTimeout(()=>push(q,k+1),90)};
     setTimeout(()=>push(o,0),60);
@@ -5524,10 +5579,10 @@ function techDef(n,o){const now=performance.now();
 // каждый кадр: кровотечение на врагах
 // приём, нажатый, пока оружие ещё не готово после удара: запоминается и срабатывает сам (ждёт до 2,5 с)
 let tkQ=null;
-function techTick(now){if(tkStH){const m=tkStH.m;if(!(m.stunT>now)||m.hp<=0||!inRaid())tkStH=null;else if(now>=tkStH.next){tkStH.next+=1000;heal(.02)}}
+function techTick(now){tgTick(now);if(tkStH){const m=tkStH.m;if(!(m.stunT>now)||m.hp<=0||!inRaid())tkStH=null;else if(now>=tkStH.next){tkStH.next+=1000;heal(.02)}}
   if(tkHideV>=0&&now>=tkHide)hideExit(now);if(tkQ){if(now-tkQ.t0>2500||!inRaid()){tkQ=null;tkSig=''}else if(now>=mfNext){const id=tkQ.id;tkQ=null;tkSig='';techUse(id)}}
   for(let n=0;n<W*H;n++){const o=S.obj[n];if(!o||o.k!=='mon'||!o.m.bl)continue;const b=o.m.bl;if(now<b.next)continue;
-    o.m.hp-=b.d;FX.push({k:'mtxt',o,t:'−'+b.d,col:'#e2483f',t0:now});b.left--;b.next=now+1000;if(b.left<=0)delete o.m.bl;if(o.m.hp<=0){mfWin(n);return}}
+    o.m.hp-=b.d;FX.push({k:'mtxt',o,t:'−'+b.d,col:'#e2483f',t0:now});tgCup(o.m,b.d);b.left--;b.next=now+1000;if(b.left<=0)delete o.m.bl;if(o.m.hp<=0){mfWin(n);return}}
   // 6в: горение — урон раз в секунду, оранжевая цифра
   for(let n=0;n<W*H;n++){const o=S.obj[n];if(!o||o.k!=='mon'||!o.m.brn)continue;const b=o.m.brn;if(now<b.next)continue;
     o.m.hp-=b.d;FX.push({k:'mtxt',o,t:'−'+b.d,col:'#ff8a3a',t0:now});b.left--;b.next=now+1000;if(b.left<=0)delete o.m.brn;if(o.m.hp<=0){o.m.byBurn=1;mfWin(n);return}}}
@@ -5727,7 +5782,7 @@ const TEAR=['.r.','rwr','.r.'];
 const STV={stun:{n:Lx('оглушён'),w:Lx('оглушён!'),c:'#ffd23a',ic:["....y....", "....y....", "...yyy...", "..yywyy..", "yyywwwyyy", "..yywyy..", "...yyy...", "....y....", "....y...."],p:{y:'#ffd23a',w:'#fff6c0'}},
   pin:{n:Lx('пригвождён'),w:Lx('пригвождён!'),c:'#9fd0ff',ic:["hh........", "h.h.......", ".h.s......", "...s......", "....s.....", ".....s....", "......s...", ".......sff", ".......fff", "........f."],p:{h:'#5a9ad8',s:'#9fd0ff',f:'#eef8ff'}},
   sund:{n:Lx('броня расколота'),w:Lx('по расколу!'),c:'#ff9a5a',ic:["sssss.ssss", "sllls.slls", "slll..slls", "sllll.llls", "slll.lllls", ".sll.llls.", ".slll.lls.", "..sl.lls..", "...s.ls...", "....ss...."],p:{s:'#c8602a',l:'#ff9a5a'}},
-  bl:{n:Lx('кровоточит'),w:Lx('по ране!'),c:'#ff5a4f',ic:["....r....", "....r....", "...rrr...", "...rrd...", "..rrrrd..", ".rwrrrrd.", ".rwrrrrd.", ".rrrrrdd.", "..rrddd..", "...ddd..."],p:{r:'#8a1022',d:'#5a0814',w:'#ff9aa0'}},
+  bl:{n:Lx('кровоточит'),w:Lx('по ране!'),c:'#ff5a4f',ic:["....r....", "....r....", "...rrr...", "...rrd...", "..rrrrd..", ".rwrrrrd.", ".rwrrrrd.", ".rrrrrdd.", "..rrddd..", "...ddd..."],p:{r:'#b8142a',d:'#6e0a18',w:'#ffc0c4'}}, /* 6г: малиновая капля посветлее, но не цвета полоски здоровья */
   slow:{n:Lx('замедлен'),w:Lx('замедлен!'),c:'#7ec8ff',ic:["....c....", ".c..w..c.", "..c.w.c..", "...www...", "cwwwwwwwc", "...www...", "..c.w.c..", ".c..w..c.", "....c...."],p:{c:'#7ec8ff',w:'#eef8ff'}},
   blind:{n:Lx('не видит тебя'),w:Lx('не видит!'),c:'#d8b8ff',ic:["..........", "..........", "v........v", ".vv....vv.", "...vvvv...", "..v.vv.v..", ".v..vv..v.", ".........."],p:{v:'#d8b8ff'}},
   // 6в: состояния печатей — без слов над врагом (только значок и вспышка)
@@ -5746,7 +5801,10 @@ function mStates(m,now){now=now||performance.now();const L=[],bd=m.blindT>now;if
 const stIcC={};function stIcon(k){if(stIcC[k])return stIcC[k];const V=STV[k],c=document.createElement('canvas');c.width=c.height=12;const g=c.getContext('2d');g.fillStyle='#2a1e22';g.fillRect(0,0,12,12);if(V.ic)pxStamp(g,V.ic,V.p,1,1,1);return stIcC[k]=c.toDataURL()}
 // беззащитен из-за состояния (без «не заметил героя» — иначе рамка висела бы на каждом спящем враге)
 function mHelpSt(m,now){return m.helpT>now||m.stunT>now||m.slowT>now||m.pinT>now||(!m.boss&&(heroHidden()||now<tkAmbT))}
-function fxStates(m,X,Y,now){const L=mStates(m,now).slice(0,3),at=m.wu||FX.some(f=>f.k==='alert'&&now>=f.t0&&now-f.t0<1100&&S.obj[f.n]&&S.obj[f.n].m===m)?ATX:m.sus&&!m.agg?ATQ:null;if(!L.length&&!at)return;
+// 6г: первым в ряду — состояние, под которое у героя взят талант отдачи; остальные — в обычном порядке
+const ST_PAY={f_fan:'burn',b_cup:'bl',v_reap:'mark'};
+function stOrder(L){const f=[];for(const id in ST_PAY)if(has(id)&&L.includes(ST_PAY[id]))f.push(ST_PAY[id]);return f.length?f.concat(L.filter(k=>!f.includes(k))):L}
+function fxStates(m,X,Y,now){const L=stOrder(mStates(m,now)).slice(0,3),at=m.wu||FX.some(f=>f.k==='alert'&&now>=f.t0&&now-f.t0<1100&&S.obj[f.n]&&S.obj[f.n].m===m)?ATX:m.sus&&!m.agg?ATQ:null;if(!L.length&&!at)return;
   const u=PXU(),us=Math.max(1,Math.round(u/2)),gap=us*2,[x0,by0]=mkBar(m,X,Y),bot=Math.round(by0-3);let x=x0;
   const st=(ic,p,a)=>{const yy=bot-ic.length*us,dk={};for(const c in p)dk[c]='#120a0c';if(a<1){ctx.save();ctx.globalAlpha=a}for(const[dx,dy]of D4)pxStamp(ctx,ic,dk,x+dx*us,yy+dy*us,us);pxStamp(ctx,ic,p,x,yy,us);if(a<1)ctx.restore();x+=ic[0].length*us+gap};
   if(at)st(at,at===ATX?{r:'#ff3a2a',w:'#ffb0a0'}:{y:'#ffd23a'},at===ATQ?.6+.4*Math.sin(now/90):1);
@@ -5945,6 +6003,16 @@ function fxAura(HX,HY,now){const u=PXU();
     const fl=S.face===-1?-1:1;pxLineQ(ctx,HX-fl*CS*.3,HY+CS*.22,HX+fl*CS*.34,HY-CS*.3,'#dfe6f0',u,1);pxLineQ(ctx,HX-fl*CS*.28,HY+CS*.24,HX+fl*CS*.32,HY-CS*.28,g?'#ffffff':'#b8c4d0',u);pxDotQ(ctx,HX+fl*CS*.34,HY-CS*.3,'#ffffff',u,2);
     // кольцо-таймер: сжимается, пока окно открыто
     const R=CS*(.42+.3*left);for(let i=0;i<20;i++){const an=i/20*Math.PI*2;ctx.globalAlpha=.4+.6*left;pxDotQ(ctx,HX+Math.cos(an)*R,HY+CS*.1+Math.sin(an)*R*.7,i%2?'#ffe066':'#fff8e0',u)}ctx.restore()}}
+// 6г: заряды героя над головой (макет 6г, владелец 2026-12-18): 10×10, не больше двух, тёмная обводка без подложки;
+// готов — короткая белая вспышка; Резня мигает последние 1,5 с
+const HCH={"stand": [[".ssssssss.", "slwwllllls", "slwlllllls", "slllllllls", "slllllllls", ".slllllls.", ".slllllls.", "..slllls..", "...slls...", "....ss...."], {"s": "#7a8898", "l": "#c8d2dc", "w": "#ffffff"}], "crit": [["........ww", ".......wwv", "......wwv.", ".....wwv..", "....wwv...", "...wwv....", "g.wwv.....", ".ggv......", ".hgg......", "h........."], {"w": "#f4e8ff", "v": "#b08aff", "g": "#7a4ac8", "h": "#5a3a8a"}], "slay": [["...w..w..w", "..lr.lr.lr", "..lr.lr.lr", ".lr.lr.lr.", ".lr.lr.lr.", ".lr.lr.lr.", "lr.lr.lr..", "lr.lr.lr..", "lr.lr.lr..", "d..d..d..."], {"l": "#ff5a4a", "r": "#a8141e", "w": "#ffd0c8", "d": "#5a0814"}]};
+function heroCh(now){const L=[];if(now<tgSlayT)L.push('slay');if(tgCrit)L.push('crit');if(tgStand.rdy)L.push('stand');return L.slice(0,2)}
+function fxHeroCh(HX,HY,now){const L=heroCh(now);if(!L.length)return;const us=Math.max(1,Math.round(PXU()/2)),w=10*us,gap=2*us;let x=Math.round(HX-(L.length*w+(L.length-1)*gap)/2);const y=Math.round(HY-CS*.95);
+  for(const k of L){const[ic,p]=HCH[k];if(k==='slay'&&tgSlayT-now<1500&&(now/120|0)%2){x+=w+gap;continue}
+    const fl=now-(tgRdyT[k]||0)<250,P={},dk={};for(const c in p){P[c]=fl?'#ffffff':p[c];dk[c]='#120a0c'}for(const[dx,dy]of D4)pxStamp(ctx,ic,dk,x+dx*us,y+dy*us,us);pxStamp(ctx,ic,P,x,y,us);x+=w+gap}}
+// 6г: Жатва — метка перелетает дугой к соседу (бирюзовые точки, 0,35 с полёт, потом тает)
+function fxReapJump(f,p,ox,oy){if(p>=.6)return;const n=mfCell(f.o);if(n<0)return;const[x1,y1]=monPos(n),u=PXU(),q=Math.min(1,p/.35),a=p<.35?1:1-(p-.35)/.25;ctx.save();ctx.globalAlpha=a;
+  for(let i=0;i<=18;i++){const t=i/18;if(t>q)break;const x=ox+(f.x0+(x1-f.x0)*t)*CS,y=oy+(f.y0+(y1-f.y0)*t-.2)*CS-Math.sin(t*Math.PI)*CS*.9;pxDotQ(ctx,x,y,i%2?'#4fd8c8':'#e8fff8',u,i%2?1:1.5)}ctx.restore()}
 // ---------- Арена Стража (решение 2026-12-14) ----------
 // Вокруг поста Стража — круг пепла: клетки не дальше ARENA_R шагов от поста. Пока Страж жив, круг виден на полу.
 // Вошёл в круг — пепел поднимается стеной: бой до конца. Страж идёт за героем, но из круга не выходит; чужие враги внутрь не входят.
@@ -6542,7 +6610,7 @@ if(location.hash==="#test")window.__inv=function(){const E=[],h=S.hero,o=S.home,
   for(const sel of ['.hud','#msg','#homeBody','#dB','#flog']){const el=$(sel);if(el&&!el.closest('[hidden]')&&/undefined|NaN|\[object/.test(el.textContent))E.push(Lx('текст ')+sel+': '+el.textContent.match(/.{0,40}(undefined|NaN|\[object).{0,20}/)[0])}
   try{JSON.parse(JSON.stringify(S))}catch(e){E.push('save '+e.message)}
   return E};
-if(location.hash==="#test")window.__ash={AFX:()=>AFX,PERKS:()=>PERKS,mats:()=>mats(),upCost:it=>upCost(it),canPay:c=>canPay(c),deepK:f=>deepK(f),need:l=>need(l),perkLv:()=>PERK_LV,diary:()=>DIARY,brLuck:()=>brLuck(),itemVal:it=>itemVal(it),itemTxt:it=>itemTxt(it),fixCost:it=>fixCost(it),bowNear:()=>BOW_NEAR,stfKb:()=>STAFF_KB,power:()=>power(),stunMs:(m,a)=>stunMs(m,a),dodgeCh:m=>dodgeCh(m),monCd:m=>monCd(m),wuMs:m=>wuMs(m),pace:()=>paceK,fx:()=>FX,tpath:()=>tpath,tgt:()=>mfTgt,clrPath:()=>{tpath=null;stopMove()},mfReset:()=>{mfNext=0;tkQ=null},setTgt:m=>{mfTgt=m},blk:()=>blk(),hasShield:()=>hasShield(),pStat:()=>pStat(),heroCd:()=>heroCd(),maxChg:()=>maxChg(),mfCan:n=>mfCan(n),arIn:q=>arIn(q),arOn:()=>arOn(),better:(a,b)=>better(a,b),wKind:()=>wKind(),thBase:it=>thBase(it),mxTot:l=>mxTot(l),mLvl:k=>mLvl(k),mRank:k=>mRank(k),mxGainOf:(m,t)=>mxGainOf(m,t),techList:()=>techList().map(t=>t.id),techAll:()=>TECH.filter(techOpen).map(t=>t.id),techCd:id=>techCd(id),techGuard:()=>techGuard(),MON:()=>MON,FX:()=>FX,buyVal:it=>buyVal(it),GF:f=>GF(f),lock:()=>lock,W:()=>W,walk:q=>{walking=[q];step()},busy:()=>busy(),trz:()=>({TZ,trRoot,trStun,held:trHeld(performance.now()),same:tzObj===S.obj}),TRAPS:()=>TRAPS,bagCap:()=>bagCap(),ordLost:()=>ordLost(),apprRange:it=>apprRange(it),apprLvl:()=>apprLvl(),priceShort:it=>priceShort(it),itemVal:it=>itemVal(it),tipGap:()=>{tipLast=-1e9},WH:()=>[W,H],potMax,stA,CH:()=>CH(),RT:()=>RT(),fleeNow,cam:()=>({CS,camX,camY}),tp:()=>tpath,portrait,S:()=>S,salvage,applyUp,upDialog,salvageDlg,reforge,canReforge,maxHp,armorPts,blk,SP,baseName,SUF,makeItem,fight,win,ambush,showHome,gear,enterFloor,go,perkDialog,P:()=>P,F:()=>F};
+if(location.hash==="#test")window.__ash={AFX:()=>AFX,PERKS:()=>PERKS,mats:()=>mats(),upCost:it=>upCost(it),canPay:c=>canPay(c),deepK:f=>deepK(f),need:l=>need(l),perkLv:()=>PERK_LV,diary:()=>DIARY,brLuck:()=>brLuck(),itemVal:it=>itemVal(it),itemTxt:it=>itemTxt(it),fixCost:it=>fixCost(it),bowNear:()=>BOW_NEAR,stfKb:()=>STAFF_KB,power:()=>power(),stunMs:(m,a)=>stunMs(m,a),dodgeCh:m=>dodgeCh(m),monCd:m=>monCd(m),wuMs:m=>wuMs(m),pace:()=>paceK,fx:()=>FX,tpath:()=>tpath,tgt:()=>mfTgt,clrPath:()=>{tpath=null;stopMove()},mfReset:()=>{mfNext=0;tkQ=null},setTgt:m=>{mfTgt=m},blk:()=>blk(),hasShield:()=>hasShield(),pStat:()=>pStat(),heroCd:()=>heroCd(),maxChg:()=>maxChg(),mfCan:n=>mfCan(n),arIn:q=>arIn(q),arOn:()=>arOn(),better:(a,b)=>better(a,b),wKind:()=>wKind(),thBase:it=>thBase(it),mxTot:l=>mxTot(l),mLvl:k=>mLvl(k),mRank:k=>mRank(k),mxGainOf:(m,t)=>mxGainOf(m,t),techList:()=>techList().map(t=>t.id),techAll:()=>TECH.filter(techOpen).map(t=>t.id),techCd:id=>techCd(id),techGuard:()=>techGuard(),MON:()=>MON,FX:()=>FX,buyVal:it=>buyVal(it),GF:f=>GF(f),lock:()=>lock,W:()=>W,walk:q=>{walking=[q];step()},busy:()=>busy(),trz:()=>({TZ,trRoot,trStun,held:trHeld(performance.now()),same:tzObj===S.obj}),TRAPS:()=>TRAPS,bagCap:()=>bagCap(),lightR:()=>lightR(),ordLost:()=>ordLost(),apprRange:it=>apprRange(it),apprLvl:()=>apprLvl(),priceShort:it=>priceShort(it),itemVal:it=>itemVal(it),tipGap:()=>{tipLast=-1e9},WH:()=>[W,H],potMax,stA,CH:()=>CH(),RT:()=>RT(),fleeNow,cam:()=>({CS,camX,camY}),tp:()=>tpath,portrait,S:()=>S,salvage,applyUp,upDialog,salvageDlg,reforge,canReforge,maxHp,armorPts,blk,SP,baseName,SUF,makeItem,fight,win,ambush,showHome,gear,enterFloor,go,perkDialog,P:()=>P,F:()=>F};
 window.claude?.hot?.snapshot?.(()=>S);
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }

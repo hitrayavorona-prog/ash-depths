@@ -762,3 +762,11 @@ body.rd2 header,body.rd2 .hud,body.rd2 #raidBar{display:none}
 #tkB button.os.cd::after{background:conic-gradient(transparent var(--p,100%),rgba(10,24,60,.66) 0)}
 @keyframes osGl{0%,60%{background-position:100% 0}100%{background-position:-50% 0}}
 @media (prefers-reduced-motion:reduce){#tkB button.os::before{animation:none;opacity:0}}
+/* 6г: Жар углей — пламя факела коротко вспыхивает, прибавка «+3» всплывает рядом и тает */
+#rTo.fl{animation:rToFl .22s ease-out}
+@keyframes rToFl{0%{filter:brightness(1)}40%{filter:brightness(1.9) saturate(1.3)}100%{filter:brightness(1)}}
+#rToP{position:fixed;z-index:40;pointer-events:none;color:#ffa04a;font:800 15px "Alegreya Sans",sans-serif;text-shadow:0 0 2px #000,1px 1px 0 #000,-1px -1px 0 #000;opacity:0}
+#rToP.on{animation:rToP 1s ease-out forwards}
+@keyframes rToP{0%{opacity:0;transform:translateY(4px)}15%{opacity:1;transform:translateY(0)}70%{opacity:1}100%{opacity:0;transform:translateY(-8px)}}
+@keyframes rToPf{0%,70%{opacity:1}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){#rTo.fl{animation:none}#rToP.on{animation:rToPf 1s linear forwards}}

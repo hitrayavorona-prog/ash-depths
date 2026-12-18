@@ -1516,6 +1516,66 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     ok(Math.abs(r.cdK-.75)<.03&&r.os,'Печать Ордена: перезарядка −25%, синий блик на кнопках',JSON.stringify(r));
     ok(r.fb,'Огненный шар поджигает сам на 2 с',JSON.stringify(r));await done(p,'печати')}
 
+  // 30tg. Таланты 6г: отдача (Раздуть пламя, Жажда, Беспощадность, Наковальня, Жатва, Связка), боевые (Жар углей, Резня, Шаг в сторону, Стойка, Первый в строю), вне боя (Следопыт без света, Благосклонность, Запасливый); заряды над героем
+  {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const A=__ash,S=A.S(),[W]=A.WH(),h=S.hero,R0=Math.random,zz=t=>new Promise(f=>setTimeout(f,t)),out={},q=s=>document.querySelector(s);
+      h.lvl=40;startRaid();S.dun='crypt';A.enterFloor(1);['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);S.obj.forEach((o,i)=>{if(o&&o.k==='mon')S.obj[i]=null});
+      h.weapon=A.makeItem('w',1,0,0);h.shield=null;h.mx={sword:A.mxTot(26)};h.perks=[];h.seal=null;S.torch=50;
+      const mk=(id,extra)=>Object.assign({id,name:'x',f:1,vs:1,hp:9999,max:9999,min:5,mx:5,def:0,xp:1,gold:1},extra||{});
+      const P=S.py*W+S.px,free=[];for(const[dx,dy]of [[1,0],[-1,0],[0,1],[0,-1]]){const c=P+dy*W+dx;if(!S.t[c]&&!S.obj[c])free.push(c)}
+      const put=(m,c)=>{c=c===undefined?free[0]:c;S.obj[c]={k:'mon',m};S.seen[c]=2;mfAggro(c);return S.obj[c]};
+      const X0=S.px,Y0=S.py,clr=()=>{free.forEach(c=>S.obj[c]=null);S.chasers=[];h.hp=A.maxHp();S.px=X0;S.py=Y0;S.hx=S.px+.5;S.hy=S.py+.5;A.clrPath()};
+      const dmg=(m,perks)=>{h.perks=perks;const h0=m.hp;strike(20,'t',m);return h0-m.hp};
+      Math.random=()=>.5;
+      // Раздуть пламя: по горящему +25%, горит на 1 с дольше
+      {const m=mk('skel');m.brn={left:3,d:1,next:performance.now()+9e5};const a=dmg(m,[]),b=dmg(m,['f_fan']);out.fan=b/a;h.perks=['f_fan'];const o={m:mk('skel')};burnMon(o,3,1);out.fanSec=o.m.brn.left}
+      // Беспощадность: по беззащитному +15%
+      {const m=mk('skel',{spotted:1,agg:1});m.stunT=performance.now()+9e5;const a=dmg(m,[]),b=dmg(m,['s_dag']);out.dag=b/a;const m2=mk('skel',{spotted:1,agg:1});out.dagNo=dmg(m2,['s_dag'])/dmg(m2,[])}
+      // Жажда: кровотечение лечит, не больше 3% здоровья в секунду
+      {clr();h.perks=['b_cup'];const a=put(mk('skel'));h.hp=10;a.m.bl={left:3,d:999,next:performance.now()};await zz(80);out.cup=h.hp-10;out.cupCap=Math.ceil(A.maxHp()*.03)}
+      // Наковальня: в стену — оглушён 1 с, слово «о стену!» раз за бой
+      {clr();h.perks=['t_anvil'];const c=free[0],b=c+(c-P),t0=S.t[b],o0=S.obj[b];S.t[b]=1;S.obj[b]=null;const a=put(mk('skel'),c);await zz(60);const FX=A.FX();const n0=FX.length;knockMon(c,a);
+        out.anv=a.m.stunT-performance.now();out.anvW=FX.slice(n0).some(f=>f.t==='о стену!');await zz(1100);const n1=FX.length;a.m.stunT=0;knockMon(c,a);out.anv2=a.m.stunT-performance.now();out.anvW2=FX.slice(n1).some(f=>f.t==='о стену!');
+        h.perks=[];a.m.anvT=0;a.m.drT=0;a.m.stunT=0;knockMon(c,a);out.anvNo=!(a.m.stunT>performance.now());S.t[b]=t0;S.obj[b]=o0}
+      // Жатва: удар метки убил — метка прыгает на соседа и растёт; не больше 3 прыжков
+      {clr();h.perks=['v_reap'];const A1=put(mk('skel',{hp:1,max:50}),free[0]),B1=put(mk('skel',{hp:1,max:50}),free[1]);A1.m.mk=1;strike(1,'t',A1.m);mfWin(free[0]);out.reap=[B1.m.mk,B1.m.mkJ];
+        out.reapW=A.FX().some(f=>f.t==='Жатва ×2');const C1=put(mk('skel'),free[0]);strike(1,'t',B1.m);mfWin(free[1]);out.reap2=[C1.m.mk,C1.m.mkJ];
+        clr();const D1=put(mk('skel',{hp:1,max:50}),free[0]),E1=put(mk('skel'),free[1]);D1.m.mk=3;D1.m.mkJ=3;strike(1,'t',D1.m);mfWin(free[0]);out.reapMax=!E1.m.mk;
+        clr();h.perks=[];const F1=put(mk('skel',{hp:1,max:50}),free[0]),G1=put(mk('skel'),free[1]);F1.m.mk=1;strike(1,'t',F1.m);mfWin(free[0]);out.reapNo=!G1.m.mk}
+      // Жар углей: убил горящего — факел +3; два подряд складываются в «+6»
+      {clr();h.perks=['f_coal'];S.torch=50;hud();const a=put(mk('skel',{hp:0}),free[0]);a.m.brn={left:1,d:1,next:9e9};mfWin(free[0]);const b=put(mk('skel',{hp:0}),free[0]);b.m.byBurn=1;mfWin(free[0]);out.coal=[S.torch,q('#rToP')&&q('#rToP').textContent,q('#rTo').classList.contains('fl')];
+        const c=put(mk('skel',{hp:0}),free[0]);mfWin(free[0]);out.coalNo=S.torch===56}
+      // Резня: 3 убийства за 6 с — удары быстрее на 5 с
+      {clr();h.perks=['b_slay'];const cd0=A.heroCd();for(let i=0;i<3;i++){put(mk('skel',{hp:0}),free[0]);mfWin(free[0])}out.slay=cd0/A.heroCd();out.slayT=tgSlayT-performance.now();out.chS=heroCh(performance.now())}
+      // Шаг в сторону: увернулся — следующий удар крит
+      {clr();h.perks=['s_step'];tgCrit=0;const a=put(mk('skel'));Math.random=()=>0;mfEnemyHit(free[0],a);Math.random=()=>.5;out.step=tgCrit;out.stepCr=!!strike(1,'t',a.m).cr&&!tgCrit;
+        // ушёл из-под замаха
+        tgCrit=0;a.m.wu=performance.now();a.m.at=performance.now()+400;a.m.tok=1;const x0=S.px,y0=S.py;S.px=x0+(x0-free[0]%W)*3;S.py=y0;S.hx=S.px+.5;S.hy=S.py+.5;mapFightTick();out.stepWu=tgCrit;S.px=x0;S.py=y0;S.hx=S.px+.5;S.hy=S.py+.5;tgCrit=0}
+      // Стойка: шагнул и простоял 1 с — следующий удар по тебе −40%, не чаще раза в 5 с
+      {clr();h.perks=['t_stand'];tgStand.rdy=0;tgStand.cd=0;const x0=S.px,y0=S.py;S.px=free[1]%W;S.py=(free[1]/W)|0;S.hx=S.px+.5;S.hy=S.py+.5;tgTick(performance.now());await zz(1150);tgTick(performance.now());out.stand=tgStand.rdy;out.chT=heroCh(performance.now());
+        const z={d:100};tgHurt(z);out.standD=z.d;const z2={d:100};tgHurt(z2);out.standD2=z2.d;S.px=x0;S.py=y0;S.hx=S.px+.5;S.hy=S.py+.5;tgTick(performance.now());await zz(1150);tgTick(performance.now());out.standCd=tgStand.rdy}
+      // Связка: после приёма следующий удар +30%; с «следующим ударом ×2» не складывается
+      {clr();h.perks=['o_link'];const a=put(mk('skel'));await zz(1300);let h0=a.m.hp;mfHit(a,false);const plain=h0-a.m.hp;S.tcd={};await zz(1300);techUse('lunge');await zz(1300);h0=a.m.hp;mfHit(a,false);out.link=(h0-a.m.hp)/plain;
+        S.tcd={};await zz(1300);techUse('lunge');nxSet(2,5000);await zz(1300);h0=a.m.hp;mfHit(a,false);out.linkNx=(h0-a.m.hp)/plain}
+      // Первый в строю: первый приём в новом бою — перезарядка вдвое короче; второй — обычная
+      {clr();h.perks=['o_first'];tgFightOn=0;tgFightOff=-1e9;tgFirstT=0;const a=put(mk('skel'));tgTick(performance.now());S.tcd={};await zz(1300);techUse('lunge');const c1=A.techCd('lunge');S.tcd={};await zz(1300);techUse('lunge');const c2=A.techCd('lunge');out.first=c1/c2}
+      // вне боя
+      {h.perks=[];const l0=A.lightR(),b0=A.bagCap(),n0=forceNeed(1);h.perks=['s_track','o_pack','v_luck'];out.out=[A.lightR()-l0,A.bagCap()-b0,n0-forceNeed(1)]}
+      // порядок значков: состояние под талант — первым
+      {h.perks=[];const m=mk('skel');m.stunT=performance.now()+9e5;m.bl={left:3,d:1,next:9e9};out.ord0=stOrder(mStates(m))[0];h.perks=['b_cup'];out.ord1=stOrder(mStates(m))[0]}
+      Math.random=R0;return out});
+    ok(Math.abs(r.fan-1.25)<.03&&r.fanSec===4,'Раздуть пламя: по горящему +25%, горит на 1 с дольше',JSON.stringify(r));
+    ok(Math.abs(r.dag-1.15)<.03&&Math.abs(r.dagNo-1)<.02,'Беспощадность: по беззащитному +15%, по обычному — нет',JSON.stringify(r));
+    ok(r.cup>0&&r.cup<=r.cupCap,'Жажда: кровотечение врага лечит, не больше 3% здоровья в секунду',JSON.stringify(r));
+    ok(r.anv>700&&r.anv<1100&&r.anvW&&r.anv2>300&&r.anv2<600&&!r.anvW2&&r.anvNo,'Наковальня: о стену — оглушён 1 с, повтор вдвое короче, слово раз за бой; без таланта — нет',JSON.stringify(r));
+    ok(r.reap[0]===2&&r.reap[1]===1&&r.reapW&&r.reap2[0]===3&&r.reap2[1]===2&&r.reapMax&&r.reapNo,'Жатва: метка прыгает и растёт до ×3, не больше 3 прыжков; без таланта — нет',JSON.stringify(r));
+    ok(r.coal[0]===56&&r.coal[1]==='+6'&&r.coal[2]&&r.coalNo,'Жар углей: убил горящего — факел +3, подряд — «+6», пламя вспыхивает; негорящий — нет',JSON.stringify(r));
+    ok(Math.abs(r.slay-1.3)<.02&&r.slayT>4800&&r.chS.includes('slay'),'Резня: 3 убийства — удары на 30% быстрее 5 с, значок над героем',JSON.stringify(r));
+    ok(r.step===1&&r.stepCr&&r.stepWu===1,'Шаг в сторону: уворот или уход из-под замаха — следующий удар крит',JSON.stringify(r));
+    ok(r.stand===1&&r.chT.includes('stand')&&r.standD===60&&r.standD2===100&&r.standCd===0,'Стойка: шагнул и простоял 1 с — удар −40%, потом 5 с перерыв',JSON.stringify(r));
+    ok(Math.abs(r.link-1.3)<.04&&Math.abs(r.linkNx-2)<.06,'Связка: после приёма удар +30%; с ×2 не складывается',JSON.stringify(r));
+    ok(Math.abs(r.first-.5)<.04,'Первый в строю: первый приём в бою — перезарядка вдвое короче',JSON.stringify(r));
+    ok(r.out[0]===0&&r.out[1]===1&&r.out[2]===1,'Следопыт не даёт света; Запасливый +1 место; Благосклонность +1 к кубику',JSON.stringify(r));
+    ok(r.ord0==='stun'&&r.ord1==='bl','значки: состояние под взятый талант — первым',JSON.stringify(r));await done(p,'таланты 6г')}
   // 30tw. Окно выбора таланта (шаг 6б, макет v4): 3 карточки с иконкой и школой; нажатие выбирает (кнопка «Взять …» меняется, окно не перерисовывается); переброска; «Решить позже»; строка «★ 3/3 — легендарный»; строка связки (пара → оружие); иконки у всех 30
   {const p=await fresh({mf:1});const r=await p.evaluate(()=>{const A=__ash,S=A.S(),h=S.hero,P=A.PERKS(),out={},q=s=>document.querySelector(s),qa=s=>[...document.querySelectorAll(s)];
       out.noIcon=P.filter(x=>{const c=document.createElement('canvas');ticoDraw(c,x[0]);const d=c.getContext('2d').getImageData(0,0,13,13).data;let n=0;for(let i=3;i<d.length;i+=4)if(d[i])n++;return n<20}).map(x=>x[0]);

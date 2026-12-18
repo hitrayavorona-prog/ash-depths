@@ -204,6 +204,7 @@ function debtPay(){const o=S.home;if(!o.debt)return 0;const t=Math.min(o.debt,o.
 function startRaid(start=1){
   const h=H_(),o=S.home;let hungry=false;
   lvPending(); /* запомнить уровень до вылазки, чтобы экран нового уровня показался в лагере */
+  if(typeof tgReset==='function')tgReset(); // 6г: заряды героя не переходят из вылазки в вылазку
   if(start>1){o.food-=gateCost(start);h.hp=maxHp()}
   else if(o.food>0){o.food--;h.hp=maxHp()}else hungry=true;
   h.potions=Math.min(potMax(),o.potions);o.potions-=h.potions;h.ps=Math.min(2,o.ps||0);o.ps=(o.ps||0)-h.ps;h.pm=Math.min(2,o.pm||0);o.pm=(o.pm||0)-h.pm;o.raids++;
@@ -235,7 +236,7 @@ function askOut(){
     [[Lx('Наверх'),extract],[Lx('Остаться'),()=>say(Lx('Выход отмечен на карте светом.'))]]);
 }
 // обзор в подземелье: на сколько светит факел (полный 3 клетки, слабый 2, погасший 1; «Разведчик» +1). Стены закрывают видимость.
-const lightR=()=>(S.torch>30?3:S.torch>0?2:1)+(has('s_track')?1:0);
+const lightR=()=>S.torch>30?3:S.torch>0?2:1; // 6г: Следопыт больше не даёт света — только туман (v2)
 function los(x0,y0,x1,y1){let dx=Math.abs(x1-x0),dy=Math.abs(y1-y0),sx=x0<x1?1:-1,sy=y0<y1?1:-1,e=dx-dy,x=x0,y=y0;
   while(!(x===x1&&y===y1)){const e2=2*e;let mx=false,my=false;if(e2>-dy){e-=dy;x+=sx;mx=true}if(e2<dx){e+=dx;y+=sy;my=true}
     if(mx&&my&&S.t[y*W+x-sx]&&S.t[(y-sy)*W+x])return false;if(x===x1&&y===y1)break;if(S.t[y*W+x])return false}return true}

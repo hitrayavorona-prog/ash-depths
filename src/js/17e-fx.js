@@ -26,7 +26,7 @@ const TEAR=['.r.','rwr','.r.'];
 const STV={stun:{n:Lx('оглушён'),w:Lx('оглушён!'),c:'#ffd23a',ic:["....y....", "....y....", "...yyy...", "..yywyy..", "yyywwwyyy", "..yywyy..", "...yyy...", "....y....", "....y...."],p:{y:'#ffd23a',w:'#fff6c0'}},
   pin:{n:Lx('пригвождён'),w:Lx('пригвождён!'),c:'#9fd0ff',ic:["hh........", "h.h.......", ".h.s......", "...s......", "....s.....", ".....s....", "......s...", ".......sff", ".......fff", "........f."],p:{h:'#5a9ad8',s:'#9fd0ff',f:'#eef8ff'}},
   sund:{n:Lx('броня расколота'),w:Lx('по расколу!'),c:'#ff9a5a',ic:["sssss.ssss", "sllls.slls", "slll..slls", "sllll.llls", "slll.lllls", ".sll.llls.", ".slll.lls.", "..sl.lls..", "...s.ls...", "....ss...."],p:{s:'#c8602a',l:'#ff9a5a'}},
-  bl:{n:Lx('кровоточит'),w:Lx('по ране!'),c:'#ff5a4f',ic:["....r....", "....r....", "...rrr...", "...rrd...", "..rrrrd..", ".rwrrrrd.", ".rwrrrrd.", ".rrrrrdd.", "..rrddd..", "...ddd..."],p:{r:'#8a1022',d:'#5a0814',w:'#ff9aa0'}},
+  bl:{n:Lx('кровоточит'),w:Lx('по ране!'),c:'#ff5a4f',ic:["....r....", "....r....", "...rrr...", "...rrd...", "..rrrrd..", ".rwrrrrd.", ".rwrrrrd.", ".rrrrrdd.", "..rrddd..", "...ddd..."],p:{r:'#b8142a',d:'#6e0a18',w:'#ffc0c4'}}, /* 6г: малиновая капля посветлее, но не цвета полоски здоровья */
   slow:{n:Lx('замедлен'),w:Lx('замедлен!'),c:'#7ec8ff',ic:["....c....", ".c..w..c.", "..c.w.c..", "...www...", "cwwwwwwwc", "...www...", "..c.w.c..", ".c..w..c.", "....c...."],p:{c:'#7ec8ff',w:'#eef8ff'}},
   blind:{n:Lx('не видит тебя'),w:Lx('не видит!'),c:'#d8b8ff',ic:["..........", "..........", "v........v", ".vv....vv.", "...vvvv...", "..v.vv.v..", ".v..vv..v.", ".........."],p:{v:'#d8b8ff'}},
   // 6в: состояния печатей — без слов над врагом (только значок и вспышка)
@@ -45,7 +45,10 @@ function mStates(m,now){now=now||performance.now();const L=[],bd=m.blindT>now;if
 const stIcC={};function stIcon(k){if(stIcC[k])return stIcC[k];const V=STV[k],c=document.createElement('canvas');c.width=c.height=12;const g=c.getContext('2d');g.fillStyle='#2a1e22';g.fillRect(0,0,12,12);if(V.ic)pxStamp(g,V.ic,V.p,1,1,1);return stIcC[k]=c.toDataURL()}
 // беззащитен из-за состояния (без «не заметил героя» — иначе рамка висела бы на каждом спящем враге)
 function mHelpSt(m,now){return m.helpT>now||m.stunT>now||m.slowT>now||m.pinT>now||(!m.boss&&(heroHidden()||now<tkAmbT))}
-function fxStates(m,X,Y,now){const L=mStates(m,now).slice(0,3),at=m.wu||FX.some(f=>f.k==='alert'&&now>=f.t0&&now-f.t0<1100&&S.obj[f.n]&&S.obj[f.n].m===m)?ATX:m.sus&&!m.agg?ATQ:null;if(!L.length&&!at)return;
+// 6г: первым в ряду — состояние, под которое у героя взят талант отдачи; остальные — в обычном порядке
+const ST_PAY={f_fan:'burn',b_cup:'bl',v_reap:'mark'};
+function stOrder(L){const f=[];for(const id in ST_PAY)if(has(id)&&L.includes(ST_PAY[id]))f.push(ST_PAY[id]);return f.length?f.concat(L.filter(k=>!f.includes(k))):L}
+function fxStates(m,X,Y,now){const L=stOrder(mStates(m,now)).slice(0,3),at=m.wu||FX.some(f=>f.k==='alert'&&now>=f.t0&&now-f.t0<1100&&S.obj[f.n]&&S.obj[f.n].m===m)?ATX:m.sus&&!m.agg?ATQ:null;if(!L.length&&!at)return;
   const u=PXU(),us=Math.max(1,Math.round(u/2)),gap=us*2,[x0,by0]=mkBar(m,X,Y),bot=Math.round(by0-3);let x=x0;
   const st=(ic,p,a)=>{const yy=bot-ic.length*us,dk={};for(const c in p)dk[c]='#120a0c';if(a<1){ctx.save();ctx.globalAlpha=a}for(const[dx,dy]of D4)pxStamp(ctx,ic,dk,x+dx*us,yy+dy*us,us);pxStamp(ctx,ic,p,x,yy,us);if(a<1)ctx.restore();x+=ic[0].length*us+gap};
   if(at)st(at,at===ATX?{r:'#ff3a2a',w:'#ffb0a0'}:{y:'#ffd23a'},at===ATQ?.6+.4*Math.sin(now/90):1);
@@ -244,3 +247,13 @@ function fxAura(HX,HY,now){const u=PXU();
     const fl=S.face===-1?-1:1;pxLineQ(ctx,HX-fl*CS*.3,HY+CS*.22,HX+fl*CS*.34,HY-CS*.3,'#dfe6f0',u,1);pxLineQ(ctx,HX-fl*CS*.28,HY+CS*.24,HX+fl*CS*.32,HY-CS*.28,g?'#ffffff':'#b8c4d0',u);pxDotQ(ctx,HX+fl*CS*.34,HY-CS*.3,'#ffffff',u,2);
     // кольцо-таймер: сжимается, пока окно открыто
     const R=CS*(.42+.3*left);for(let i=0;i<20;i++){const an=i/20*Math.PI*2;ctx.globalAlpha=.4+.6*left;pxDotQ(ctx,HX+Math.cos(an)*R,HY+CS*.1+Math.sin(an)*R*.7,i%2?'#ffe066':'#fff8e0',u)}ctx.restore()}}
+// 6г: заряды героя над головой (макет 6г, владелец 2026-12-18): 10×10, не больше двух, тёмная обводка без подложки;
+// готов — короткая белая вспышка; Резня мигает последние 1,5 с
+const HCH={"stand": [[".ssssssss.", "slwwllllls", "slwlllllls", "slllllllls", "slllllllls", ".slllllls.", ".slllllls.", "..slllls..", "...slls...", "....ss...."], {"s": "#7a8898", "l": "#c8d2dc", "w": "#ffffff"}], "crit": [["........ww", ".......wwv", "......wwv.", ".....wwv..", "....wwv...", "...wwv....", "g.wwv.....", ".ggv......", ".hgg......", "h........."], {"w": "#f4e8ff", "v": "#b08aff", "g": "#7a4ac8", "h": "#5a3a8a"}], "slay": [["...w..w..w", "..lr.lr.lr", "..lr.lr.lr", ".lr.lr.lr.", ".lr.lr.lr.", ".lr.lr.lr.", "lr.lr.lr..", "lr.lr.lr..", "lr.lr.lr..", "d..d..d..."], {"l": "#ff5a4a", "r": "#a8141e", "w": "#ffd0c8", "d": "#5a0814"}]};
+function heroCh(now){const L=[];if(now<tgSlayT)L.push('slay');if(tgCrit)L.push('crit');if(tgStand.rdy)L.push('stand');return L.slice(0,2)}
+function fxHeroCh(HX,HY,now){const L=heroCh(now);if(!L.length)return;const us=Math.max(1,Math.round(PXU()/2)),w=10*us,gap=2*us;let x=Math.round(HX-(L.length*w+(L.length-1)*gap)/2);const y=Math.round(HY-CS*.95);
+  for(const k of L){const[ic,p]=HCH[k];if(k==='slay'&&tgSlayT-now<1500&&(now/120|0)%2){x+=w+gap;continue}
+    const fl=now-(tgRdyT[k]||0)<250,P={},dk={};for(const c in p){P[c]=fl?'#ffffff':p[c];dk[c]='#120a0c'}for(const[dx,dy]of D4)pxStamp(ctx,ic,dk,x+dx*us,y+dy*us,us);pxStamp(ctx,ic,P,x,y,us);x+=w+gap}}
+// 6г: Жатва — метка перелетает дугой к соседу (бирюзовые точки, 0,35 с полёт, потом тает)
+function fxReapJump(f,p,ox,oy){if(p>=.6)return;const n=mfCell(f.o);if(n<0)return;const[x1,y1]=monPos(n),u=PXU(),q=Math.min(1,p/.35),a=p<.35?1:1-(p-.35)/.25;ctx.save();ctx.globalAlpha=a;
+  for(let i=0;i<=18;i++){const t=i/18;if(t>q)break;const x=ox+(f.x0+(x1-f.x0)*t)*CS,y=oy+(f.y0+(y1-f.y0)*t-.2)*CS-Math.sin(t*Math.PI)*CS*.9;pxDotQ(ctx,x,y,i%2?'#4fd8c8':'#e8fff8',u,i%2?1:1.5)}ctx.restore()}

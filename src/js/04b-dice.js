@@ -4,8 +4,8 @@
 // Ниже порога «цела», но не ниже «откроется» — открыл, но хрупкое разбилось (золото цело). 20 — всегда чисто, 1 — всегда провал.
 // (Пробовали «d20 + Сила против сложности»: у сильного героя прибавка перекрывала весь кубик — 95% чистых вместо 72%.)
 function forceP(t){return Math.max(.1,Math.min(.9,.3+stA('str')*.02-t*.1))}
-function forceNeed(t){return 21-Math.round(forceP(t)*20)}
-function forceClean(t){return Math.max(forceNeed(t),21-Math.round(forceP(t)*.5*20))}
+function forceNeed(t){return Math.max(2,21-Math.round(forceP(t)*20)-(has('v_luck')?1:0))} // 6г: Благосклонность — +1 к броску
+function forceClean(t){return Math.max(forceNeed(t),21-Math.round(forceP(t)*.5*20)-(has('v_luck')?1:0))}
 function forceRoll(t){const d=R(1,20),need=forceNeed(t),clean=forceClean(t);
   return{d,need,clean,out:d===20||d>=clean?'open':d>=need?'broke':'fail'}}
 function forceChance(t){return(21-forceNeed(t))/20}
