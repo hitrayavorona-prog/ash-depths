@@ -208,7 +208,7 @@ function mfDraw(ox,oy,ts){
     if(f.k==='bolt'&&p<.2){const q=p/.2,x=f.x0+(f.x1-f.x0)*q,y=f.y0+(f.y1-f.y0)*q,X=ox+x*CS,Y=oy+(y-.15)*CS,r=CS*.16;
       ctx.save();const g=ctx.createRadialGradient(X,Y,1,X,Y,r*2);g.addColorStop(0,'rgba(235,225,255,1)');g.addColorStop(.35,'rgba(170,130,255,.9)');g.addColorStop(1,'rgba(120,80,255,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(X,Y,r*2,0,7);ctx.fill();ctx.restore()}
     // пиксельные осколки
-    if(f.k==='deb'&&p<.5){const g=CS*.1;ctx.save();ctx.globalAlpha=1-p/.5;for(const d of f.P){ctx.fillStyle=d.c;ctx.fillRect(Math.round(ox+(f.x+d.vx*p)*CS),Math.round(oy+(f.y-.1+d.vy*p+2.4*p*p)*CS),Math.max(2,g*.5|0),Math.max(2,g*.5|0))}ctx.restore()}
+    if(f.k==='deb'&&p<.5){const g=CS*.1;ctx.save();ctx.globalAlpha=1-p/.5;for(const d of f.P){ctx.fillStyle=d.c;ctx.fillRect(Math.round(ox+(f.x+d.vx*p)*CS),Math.round(oy+(f.y-.1+d.vy*p+2.4*p*p)*CS),Math.max(2,g*.5*(d.s||1)|0),Math.max(2,g*.5*(d.s||1)|0))}ctx.restore()}
     // враг рвётся вперёд, когда бьёт
     if(f.k==='mlg'&&p<.2&&!RM){const n=mfCell(f.o);if(n<0)continue;const[fx,fy]=monPos(n),l=Math.hypot(f.dx,f.dy)||1,e=Math.sin(p/.2*Math.PI)*.28,X=ox+(fx-.5+f.dx/l*e)*CS,Y=oy+(fy-.5+f.dy/l*e)*CS;ctx.save();ctx.globalAlpha=.85;ctx.drawImage(sprite(skOf(f.o.m),monV(f.o.m)),X,Y,CS,CS);ctx.restore()}
     // герой краснеет от удара
