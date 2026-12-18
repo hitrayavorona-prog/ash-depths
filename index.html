@@ -4222,6 +4222,7 @@ const ov=o=>o.k==='npc'?o.v:o.k==='den'?Math.max(0,ORDER.indexOf(o.b))+(o.sealed
 // пиксельный штамп по строкам: символ → цвет из pal, '.' — пусто; u — размер пикселя на экране
 function pxStamp(c,rows,pal,x,y,u){for(let j=0;j<rows.length;j++){const r=rows[j];for(let i=0;i<r.length;i++){const k=pal[r[i]];if(k){c.fillStyle=k;c.fillRect(Math.round(x+i*u),Math.round(y+j*u),u,u)}}}}
 const PXU=()=>Math.max(2,Math.round(CS/18));
+const mkBarH=()=>Math.max(4,Math.round(CS/10)); // высота полоски здоровья врага (бой, шаг 4)
 const STA_BUB=['.kkkkk.','kwwwwwk','kwwrwwk','kwwrwwk','kwwrwwk','kwwwwwk','kwwrwwk','kwwwwwk','.kkkkk.','..kk...','..k....'],
   STA_Q=['.kkkkk.','kwwwwwk','kwyyywk','kwwwywk','kwwyywk','kwwywwk','kwwwwwk','kwwywwk','.kkkkk.','..kk...','..k....'],
   STA_DISC=['..kkkkk..','.kccccck.','kchccccck','kccccccck','kccccccck','kccccccck','kccccccck','.kccccck.','..kkkkk..'],
@@ -4793,11 +4794,15 @@ function mfDraw(ox,oy,ts){
       const uu=PXU(),sc=q<.3?q/.3:1;if(sc>0){const us=Math.max(1,Math.round(uu*sc));pxStamp(ctx,STA_BUB,{k:'#1a0707',w:'#fff4e0',r:'#e2241a'},Math.round(X+CS/2-us*3.5),Math.round(Y-us*14),us)}}
     fxMarks(m,X,Y,now);
     // метки врага (рисунок владельца 2026-12-18): [череп опасности][полоска здоровья — всегда, и у ещё не напавших], над полоской — мини-символы состояний; череп только у опасных (оранжевый) и смертельных (красный, мигает)
-    {const z=danger(m,true);if(z.q0<TRIV&&z.q<DQ_HARD&&m!==execMark(now)){const dd=z.q<DQ_DEAD,us=Math.max(2,Math.round(u*.7)),c=dd?((now/300|0)%2?'#ff3a2a':'#8a1410'):'#ff9a3a';pxStamp(ctx,STA_SKULL7,{k:'#120a0c',c,w:'#f4ecdc',d:'#1a0707'},Math.round(X+CS*.15-us*8),Math.round(Y-u*1.5-us*3.5),us)}}
-    {const bw=Math.round(CS*.7),bx=Math.round(X+CS*.15),by=Math.round(Y-u*2),k=Math.max(0,m.hp/m.max);
-      ctx.fillStyle='#120a0c';ctx.fillRect(bx-1,by-1,bw+2,u+2);ctx.fillStyle='#4a1a1a';ctx.fillRect(bx,by,bw,u);ctx.fillStyle='#d8463a';ctx.fillRect(bx,by,Math.round(bw*k),u);
+    // бой, шаг 4 (2026-12-18): метки крупнее — полоска ~4 pt (была 2), череп — значок ~18 pt: белый череп в цветном круге (оранжевый «опасный», красный мигающий «смертельный»), слева от полоски по центру
+    {const bh=mkBarH(),bw=Math.round(CS*.7),bx=Math.round(X+CS*.15),by=Math.round(Y-bh-1),k=Math.max(0,m.hp/m.max);
+      {const z=danger(m,true);if(z.q0<TRIV&&z.q<DQ_HARD&&m!==execMark(now)){const dd=z.q<DQ_DEAD,us=Math.max(2,Math.round(CS/20)),on=!dd||(now/300|0)%2,
+        P={k:'#120a0c',c:dd?(on?'#ff3a2a':'#8a1410'):'#ff9a3a',w:'#f4ecdc',d:'#1a0707'};
+        pxStamp(ctx,STA_SKULL,P,Math.round(bx-us*9-2),Math.round(by+bh/2-us*4.5),us)}}
+      ctx.fillStyle='#120a0c';ctx.fillRect(bx-1,by-1,bw+2,bh+2);ctx.fillStyle='#3a1414';ctx.fillRect(bx,by,bw,bh);ctx.fillStyle='#e0483a';ctx.fillRect(bx,by,Math.round(bw*k),bh);
+      ctx.fillStyle='rgba(255,220,200,.35)';ctx.fillRect(bx,by,Math.round(bw*k),1); // блик сверху — пиксельный объём
       // топор с «Казнью»: метка трети на полоске; над тем, кого можно добить, — череп
-      if(execOpen()){ctx.fillStyle='#fff4e0';ctx.fillRect(bx+Math.round(bw/3),by-1,Math.max(1,u>>1),u+2)}}
+      if(execOpen()){ctx.fillStyle='#fff4e0';ctx.fillRect(bx+Math.round(bw/3),by-1,Math.max(1,u>>1),bh+2)}}
     fxStates(m,X,Y,now);
     if(m===execMark(now)){const pl=(now/160|0)%2;{const us=Math.max(2,Math.round(u*1.4));pxStamp(ctx,SKULL,{k:'#2a0606',w:pl?'#ff5a4f':'#fff0e0'},Math.round(X+CS*.15-us*6),Math.round(Y-us*4),us)}}}
   const txt=(t,X,Y,p,sz,col)=>{ctx.save();ctx.globalAlpha=p>.65?Math.max(0,(1-p)/.35):1;ctx.font=`800 ${Math.round(CS*sz)}px "Alegreya Sans",sans-serif`;ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle='rgba(0,0,0,.85)';ctx.fillStyle=col;ctx.strokeText(t,X,Y);ctx.fillText(t,X,Y);ctx.restore()};
@@ -5482,7 +5487,7 @@ function mStates(m,now){now=now||performance.now();const L=[],bd=m.blindT>now;if
 const stIcC={};function stIcon(k){if(stIcC[k])return stIcC[k];const V=STV[k],c=document.createElement('canvas');c.width=c.height=9;const g=c.getContext('2d');g.fillStyle='#2a1e22';g.fillRect(0,0,9,9);if(V.ic)pxStamp(g,V.ic,V.p,1,1,1);return stIcC[k]=c.toDataURL()}
 // беззащитен из-за состояния (без «не заметил героя» — иначе рамка висела бы на каждом спящем враге)
 function mHelpSt(m,now){return m.helpT>now||m.stunT>now||m.slowT>now||m.pinT>now||(!m.boss&&(heroHidden()||now<tkAmbT))}
-function fxStates(m,X,Y,now){const L=mStates(m,now).slice(0,3);if(!L.length)return;const u=PXU(),us=Math.max(1,Math.round(u/2)),w=7*us,gap=us*2,x0=Math.round(X+CS*.15),y0=Math.round(Y-u*2-2-us-w);
+function fxStates(m,X,Y,now){const L=mStates(m,now).slice(0,3);if(!L.length)return;const u=PXU(),us=Math.max(1,Math.round(u/2)),w=7*us,gap=us*2,x0=Math.round(X+CS*.15),y0=Math.round(Y-mkBarH()-3-us-w);
   // мини-символы над полоской здоровья, без фона; различаются формой; за 1,5 с до конца мигают
   const end=k=>k==='stun'?m.stunT:k==='pin'?m.pinT:k==='sund'?m.sund:k==='slow'?m.slowT:k==='blind'?m.blindT||0:k==='bl'?now+(m.bl&&m.bl.left||0)*1000:0;
   L.forEach((k,i)=>{const e=end(k);if(e&&e-now<1500&&(now/120|0)%2)return;const x=x0+i*(w+gap),V=STV[k],dk={};for(const c in V.p)dk[c]='#120a0c';for(const[dx,dy]of D4)pxStamp(ctx,V.ic,dk,x+dx*us,y0+dy*us,us);pxStamp(ctx,V.ic,V.p,x,y0,us)})}

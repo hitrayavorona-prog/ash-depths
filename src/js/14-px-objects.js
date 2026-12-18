@@ -117,6 +117,7 @@ const ov=o=>o.k==='npc'?o.v:o.k==='den'?Math.max(0,ORDER.indexOf(o.b))+(o.sealed
 // пиксельный штамп по строкам: символ → цвет из pal, '.' — пусто; u — размер пикселя на экране
 function pxStamp(c,rows,pal,x,y,u){for(let j=0;j<rows.length;j++){const r=rows[j];for(let i=0;i<r.length;i++){const k=pal[r[i]];if(k){c.fillStyle=k;c.fillRect(Math.round(x+i*u),Math.round(y+j*u),u,u)}}}}
 const PXU=()=>Math.max(2,Math.round(CS/18));
+const mkBarH=()=>Math.max(4,Math.round(CS/10)); // высота полоски здоровья врага (бой, шаг 4)
 const STA_BUB=['.kkkkk.','kwwwwwk','kwwrwwk','kwwrwwk','kwwrwwk','kwwwwwk','kwwrwwk','kwwwwwk','.kkkkk.','..kk...','..k....'],
   STA_Q=['.kkkkk.','kwwwwwk','kwyyywk','kwwwywk','kwwyywk','kwwywwk','kwwwwwk','kwwywwk','.kkkkk.','..kk...','..k....'],
   STA_DISC=['..kkkkk..','.kccccck.','kchccccck','kccccccck','kccccccck','kccccccck','kccccccck','.kccccck.','..kkkkk..'],

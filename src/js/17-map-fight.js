@@ -197,11 +197,15 @@ function mfDraw(ox,oy,ts){
       const uu=PXU(),sc=q<.3?q/.3:1;if(sc>0){const us=Math.max(1,Math.round(uu*sc));pxStamp(ctx,STA_BUB,{k:'#1a0707',w:'#fff4e0',r:'#e2241a'},Math.round(X+CS/2-us*3.5),Math.round(Y-us*14),us)}}
     fxMarks(m,X,Y,now);
     // метки врага (рисунок владельца 2026-12-18): [череп опасности][полоска здоровья — всегда, и у ещё не напавших], над полоской — мини-символы состояний; череп только у опасных (оранжевый) и смертельных (красный, мигает)
-    {const z=danger(m,true);if(z.q0<TRIV&&z.q<DQ_HARD&&m!==execMark(now)){const dd=z.q<DQ_DEAD,us=Math.max(2,Math.round(u*.7)),c=dd?((now/300|0)%2?'#ff3a2a':'#8a1410'):'#ff9a3a';pxStamp(ctx,STA_SKULL7,{k:'#120a0c',c,w:'#f4ecdc',d:'#1a0707'},Math.round(X+CS*.15-us*8),Math.round(Y-u*1.5-us*3.5),us)}}
-    {const bw=Math.round(CS*.7),bx=Math.round(X+CS*.15),by=Math.round(Y-u*2),k=Math.max(0,m.hp/m.max);
-      ctx.fillStyle='#120a0c';ctx.fillRect(bx-1,by-1,bw+2,u+2);ctx.fillStyle='#4a1a1a';ctx.fillRect(bx,by,bw,u);ctx.fillStyle='#d8463a';ctx.fillRect(bx,by,Math.round(bw*k),u);
+    // бой, шаг 4 (2026-12-18): метки крупнее — полоска ~4 pt (была 2), череп — значок ~18 pt: белый череп в цветном круге (оранжевый «опасный», красный мигающий «смертельный»), слева от полоски по центру
+    {const bh=mkBarH(),bw=Math.round(CS*.7),bx=Math.round(X+CS*.15),by=Math.round(Y-bh-1),k=Math.max(0,m.hp/m.max);
+      {const z=danger(m,true);if(z.q0<TRIV&&z.q<DQ_HARD&&m!==execMark(now)){const dd=z.q<DQ_DEAD,us=Math.max(2,Math.round(CS/20)),on=!dd||(now/300|0)%2,
+        P={k:'#120a0c',c:dd?(on?'#ff3a2a':'#8a1410'):'#ff9a3a',w:'#f4ecdc',d:'#1a0707'};
+        pxStamp(ctx,STA_SKULL,P,Math.round(bx-us*9-2),Math.round(by+bh/2-us*4.5),us)}}
+      ctx.fillStyle='#120a0c';ctx.fillRect(bx-1,by-1,bw+2,bh+2);ctx.fillStyle='#3a1414';ctx.fillRect(bx,by,bw,bh);ctx.fillStyle='#e0483a';ctx.fillRect(bx,by,Math.round(bw*k),bh);
+      ctx.fillStyle='rgba(255,220,200,.35)';ctx.fillRect(bx,by,Math.round(bw*k),1); // блик сверху — пиксельный объём
       // топор с «Казнью»: метка трети на полоске; над тем, кого можно добить, — череп
-      if(execOpen()){ctx.fillStyle='#fff4e0';ctx.fillRect(bx+Math.round(bw/3),by-1,Math.max(1,u>>1),u+2)}}
+      if(execOpen()){ctx.fillStyle='#fff4e0';ctx.fillRect(bx+Math.round(bw/3),by-1,Math.max(1,u>>1),bh+2)}}
     fxStates(m,X,Y,now);
     if(m===execMark(now)){const pl=(now/160|0)%2;{const us=Math.max(2,Math.round(u*1.4));pxStamp(ctx,SKULL,{k:'#2a0606',w:pl?'#ff5a4f':'#fff0e0'},Math.round(X+CS*.15-us*6),Math.round(Y-us*4),us)}}}
   const txt=(t,X,Y,p,sz,col)=>{ctx.save();ctx.globalAlpha=p>.65?Math.max(0,(1-p)/.35):1;ctx.font=`800 ${Math.round(CS*sz)}px "Alegreya Sans",sans-serif`;ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle='rgba(0,0,0,.85)';ctx.fillStyle=col;ctx.strokeText(t,X,Y);ctx.fillText(t,X,Y);ctx.restore()};

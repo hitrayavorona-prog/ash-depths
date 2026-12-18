@@ -35,7 +35,7 @@ function mStates(m,now){now=now||performance.now();const L=[],bd=m.blindT>now;if
 const stIcC={};function stIcon(k){if(stIcC[k])return stIcC[k];const V=STV[k],c=document.createElement('canvas');c.width=c.height=9;const g=c.getContext('2d');g.fillStyle='#2a1e22';g.fillRect(0,0,9,9);if(V.ic)pxStamp(g,V.ic,V.p,1,1,1);return stIcC[k]=c.toDataURL()}
 // беззащитен из-за состояния (без «не заметил героя» — иначе рамка висела бы на каждом спящем враге)
 function mHelpSt(m,now){return m.helpT>now||m.stunT>now||m.slowT>now||m.pinT>now||(!m.boss&&(heroHidden()||now<tkAmbT))}
-function fxStates(m,X,Y,now){const L=mStates(m,now).slice(0,3);if(!L.length)return;const u=PXU(),us=Math.max(1,Math.round(u/2)),w=7*us,gap=us*2,x0=Math.round(X+CS*.15),y0=Math.round(Y-u*2-2-us-w);
+function fxStates(m,X,Y,now){const L=mStates(m,now).slice(0,3);if(!L.length)return;const u=PXU(),us=Math.max(1,Math.round(u/2)),w=7*us,gap=us*2,x0=Math.round(X+CS*.15),y0=Math.round(Y-mkBarH()-3-us-w);
   // мини-символы над полоской здоровья, без фона; различаются формой; за 1,5 с до конца мигают
   const end=k=>k==='stun'?m.stunT:k==='pin'?m.pinT:k==='sund'?m.sund:k==='slow'?m.slowT:k==='blind'?m.blindT||0:k==='bl'?now+(m.bl&&m.bl.left||0)*1000:0;
   L.forEach((k,i)=>{const e=end(k);if(e&&e-now<1500&&(now/120|0)%2)return;const x=x0+i*(w+gap),V=STV[k],dk={};for(const c in V.p)dk[c]='#120a0c';for(const[dx,dy]of D4)pxStamp(ctx,V.ic,dk,x+dx*us,y0+dy*us,us);pxStamp(ctx,V.ic,V.p,x,y0,us)})}
