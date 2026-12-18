@@ -117,7 +117,13 @@ const ov=o=>o.k==='npc'?o.v:o.k==='den'?Math.max(0,ORDER.indexOf(o.b))+(o.sealed
 // пиксельный штамп по строкам: символ → цвет из pal, '.' — пусто; u — размер пикселя на экране
 function pxStamp(c,rows,pal,x,y,u){for(let j=0;j<rows.length;j++){const r=rows[j];for(let i=0;i<r.length;i++){const k=pal[r[i]];if(k){c.fillStyle=k;c.fillRect(Math.round(x+i*u),Math.round(y+j*u),u,u)}}}}
 const PXU=()=>Math.max(2,Math.round(CS/18));
-const mkBarH=()=>Math.max(4,Math.round(CS/10)); // высота полоски здоровья врага (бой, шаг 4)
+const mkBarH=()=>Math.max(4,Math.min(5,Math.round(CS/10))); // высота полоски здоровья врага: 4–5 pt (бой, шаг 4)
+/* полоска над головой (владелец 2026-12-18): от верхней видимой границы фигуры, а не от клетки — прозрачные поля спрайта не в счёт.
+   Отступ 5 pt, ширина 32 pt по центру фигуры. Верх фигуры считается один раз на спрайт и запоминается. */
+const SPR_TOP=new WeakMap();
+function sprTop(sp){let t=SPR_TOP.get(sp);if(t!==undefined)return t;t=0;try{const w=sp.width,h=sp.height,d=sp.getContext('2d').getImageData(0,0,w,h).data;
+  out:for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(d[(y*w+x)*4+3]>40){t=y/h;break out}}catch(e){t=0}SPR_TOP.set(sp,t);return t}
+function mkBar(m,X,Y){const bw=32,top=Y+sprTop(sprite(skOf(m),monV(m)))*CS;return[Math.round(X+CS/2-bw/2),Math.round(top-5-mkBarH()),bw]}
 const STA_BUB=['.kkkkk.','kwwwwwk','kwwrwwk','kwwrwwk','kwwrwwk','kwwwwwk','kwwrwwk','kwwwwwk','.kkkkk.','..kk...','..k....'],
   STA_Q=['.kkkkk.','kwwwwwk','kwyyywk','kwwwywk','kwwyywk','kwwywwk','kwwwwwk','kwwywwk','.kkkkk.','..kk...','..k....'],
   STA_DISC=['..kkkkk..','.kccccck.','kchccccck','kccccccck','kccccccck','kccccccck','kccccccck','.kccccck.','..kkkkk..'],

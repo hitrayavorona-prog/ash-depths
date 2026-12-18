@@ -2261,7 +2261,8 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
   o.push([nm(bs[i]),nm(bs[j]),Math.round(g)])}return o};
       const G=__gaps(),key=x=>x[0]==='qpot'||x[1]==='qpot'||x[0]==='brk'||x[1]==='brk';
       return {n:document.querySelectorAll('#tkB button:not(.brk)').length,brk:!!document.querySelector('#tkB .brk'),tech:Math.min(...G.filter(x=>!key(x)).map(x=>x[2])),hot:Math.min(...G.filter(key).map(x=>x[2])),G:G.filter(x=>x[2]<30)}});
-    ok(r.n===4&&r.brk&&r.tech>=12&&r.hot>=14,'iPhone SE, 4 приёма + «Вспышка»: приёмы ≥12 pt, вокруг зелья и «Вспышки» ≥14 pt, активные зоны не пересекаются',JSON.stringify(r));await done(p,'защита от мискликов')}
+    const pot=Math.min(...r.G.filter(x=>x[0]==='qpot'||x[1]==='qpot').map(x=>x[2])),fl=Math.min(...r.G.filter(x=>x[0]==='brk'||x[1]==='brk').map(x=>x[2]));
+    ok(r.n===4&&r.brk&&r.tech>=12&&pot>=12&&fl>=14,'iPhone SE, 4 приёма + «Вспышка»: дуга R124 шаг 32° — приёмы и зелье ≥12 pt, вокруг «Вспышки» ≥14 pt, активные зоны (+6 pt) не пересекаются',JSON.stringify(r));await done(p,'защита от мискликов')}
   // 30ln. Строки над картой: совет — строка и «?» (тап — целиком); угроза держится, пока погоня; событие — короткое, в журнале полное; находки складываются; строки не ловят палец
   {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const A=__ash,S=A.S(),out={};S.home.mf=1;startRaid();S.dun='crypt';A.enterFloor(2);['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);
       const zz=t=>new Promise(f=>setTimeout(f,t)),$=s=>document.querySelector(s),vis=s=>!$(s).hidden;

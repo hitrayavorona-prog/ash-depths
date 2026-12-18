@@ -570,7 +570,7 @@ body.rd2 header,body.rd2 .hud,body.rd2 #raidBar{display:none}
 #rMenu .pend,#rLv .pend{position:absolute;top:-6px;right:-6px;margin:0}
 #dK.col{flex-direction:column}#dK.col button{width:100%}
 /* зелье — круглая кнопка слева внизу карты */
-#qpot{left:auto;right:148px;bottom:10px;width:60px;height:60px;border:none;background:none;box-shadow:none}#qpot .tkm{width:60px;height:60px;image-rendering:pixelated;filter:drop-shadow(0 2px 4px rgba(0,0,0,.7))}
+#qpot{left:auto;right:148px;bottom:24px;width:56px;height:56px;border:none;background:none;box-shadow:none}#qpot .tkm{width:56px;height:56px;image-rendering:pixelated;filter:drop-shadow(0 2px 4px rgba(0,0,0,.7))}
 #qpot b{position:absolute;right:-4px;bottom:-4px;min-width:22px;height:22px;padding:0 4px;border-radius:3px;background:#1a0806;border:2px solid #e2b048;color:#fff;font:800 12px/18px 'Alegreya Sans',sans-serif}
 #qpot:disabled{filter:grayscale(.8) brightness(.6)}
 #qpot:not(.fly){animation:none}
