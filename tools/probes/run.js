@@ -116,6 +116,15 @@ if(process.env.GROUP==='v3c'){J.length=0;const PK=JSON.parse(fs.readFileSync(pro
 // В3: «общий» билд без связки с оружием против билдов документа (N=100)
 if(process.env.GROUP==='v3g'){J.length=0;const st='l',SC={clear:ST[st][1].clear,k5:'52,66',boss:ST[st][1].boss},G=process.env.V3G||'t_seal,t_stand,t_tough,b_bers,v_alch,s_dag,o_link,t_leg';
  for(const w of ['sword','axe','mace','bow','staff','dagger'])for(const sc of ['clear','k5','boss'])add(`v3g.${process.env.V3GN||'g'}.${w}.${sc}`,w,{STYLE:'skill',BENCH:ST[st][0],BFL:SC[sc],BBOSS:sc==='boss'?'1':'',BCROWD:sc==='k5'?'5':'',BUILD:G,N:100})}
+// В3 диагностика (N=100, поздний): 1) общий билд без Берсерка / Алхимика / Стойки+Бастиона / Закалки и «стеклянный» билд с Берсерком и без;
+// 2) слабые таланты в своих билдах: билд без таланта (замена на Запасливый)
+if(process.env.GROUP==='v3d'){J.length=0;const st='l',SC={clear:ST[st][1].clear,k5:'52,66',boss:ST[st][1].boss};
+ const sc3=(nm,w,b)=>{for(const sc of ['clear','k5','boss'])add(`${nm}.${sc}`,w,{STYLE:'skill',BENCH:ST[st][0],BFL:SC[sc],BBOSS:sc==='boss'?'1':'',BCROWD:sc==='k5'?'5':'',BUILD:b,N:100})};
+ const G='t_seal,t_stand,t_tough,b_bers,v_alch,s_dag,o_link,t_leg',GL='t_seal,s_track,v_luck,b_bers,o_pack,s_dag,o_link,f_torch';
+ const GV={g:G,gNB:G.replace('b_bers','o_pack'),gNA:G.replace('v_alch','o_pack'),gNS:G.replace('t_stand','s_track').replace('t_leg','v_luck'),gNT:G.replace('t_tough','t_anvil'),gl:GL,glNB:GL.replace('b_bers','o_seal')};
+ for(const w of ['sword','axe','mace','bow','staff','dagger'])for(const[k,b]of Object.entries(GV))sc3(`v3d.${k}.${w}`,w,b);
+ const WK={t_anvil:['fort','knight','crush'],v_reap:['exec','hunt'],v_seal:['exec'],b_leg:['blood','terz'],b_slay:['blood','terz'],s_step:['duel','assn','crush'],o_first:['knight','fort','exec','assn']};
+ for(const[t,bs]of Object.entries(WK))for(const b of bs){const[w,bb]=V3B[b];sc3(`v3d.no.${t}.${b}`,w,bb.split(',').map(x=>x===t?'o_pack':x).join(','));sc3(`v3d.base.${b}`,w,bb)}}
 const F=process.argv[2]?new RegExp(process.argv[2]):null,todo=J.filter(j=>(!F||F.test(j.nm))&&!fs.existsSync(path.join(O,'res',j.nm+'.json')));
 fs.mkdirSync(path.join(O,'res'),{recursive:true});console.log('прогонов',todo.length,'из',J.length);
 let i=0,run=0,done=0;const t0=Date.now();
