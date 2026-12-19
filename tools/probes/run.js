@@ -44,6 +44,10 @@ if(process.env.GROUP==='b'){J.length=0;const STL='t_seal,t_anvil,t_stand,t_leg';
  for(const sty of STY)for(const g of ['sh','th'])for(const b of ['nov','steel'])for(const st of ['e','l'])for(const sc of ['clear','boss']){const base={STYLE:sty,BENCH:ST[st][0],BFL:ST[st][1][sc],BBOSS:sc==='boss'?'1':'',BUILD:b==='steel'?STL:'',BTH:g==='th'?'1':'',N:sc==='boss'?20:40};
   for(const v of ['0','B1','B2'])add(`b.axe.${v}.${g}.${b}.${st}.${sc}.${sty}`,'axe',Object.assign({},base,{XP:v==='0'?'':v==='B1'?'sk2':'sk2,axb',PATCH:v==='0'?'':JSON.stringify(v==='B1'?[AX_C]:[AX_C,...AX_B])}));
   for(const w of ['sword','mace'])add(`b.${w}.0.${g}.${b}.${st}.${sc}.${sty}`,w,base)}}
+// 9. Шаг 7: топор +20%, булава +25% за удар (равный базовый урон с мечом); топор ещё и с Расколом с отбросом на 1. Рядом меч
+if(process.env.GROUP==='am'){J.length=0;const STL='t_seal,t_anvil,t_stand,t_leg',MW=[["if(wk)mult*=1+.01*mLvl(wk)}","if(wk)mult*=(1+.01*mLvl(wk))*(wk==='axe'?1.2:wk==='mace'?1.25:1)}"]];
+ for(const sty of STY)for(const g of ['sh','th'])for(const b of ['nov','steel'])for(const st of ['e','l'])for(const sc of ['clear','boss']){const base={STYLE:sty,BENCH:ST[st][0],BFL:ST[st][1][sc],BBOSS:sc==='boss'?'1':'',BUILD:b==='steel'?STL:'',BTH:g==='th'?'1':'',N:sc==='boss'?20:40};
+  for(const [w,v] of [['sword','0'],['mace','0'],['mace','P'],['axe','0'],['axe','P'],['axe','PK']])add(`am.${w}.${v}.${g}.${b}.${st}.${sc}.${sty}`,w,Object.assign({},base,{XP:v==='PK'?'sk2':'',PATCH:v==='0'?'':JSON.stringify(MW)}))}}
 const F=process.argv[2]?new RegExp(process.argv[2]):null,todo=J.filter(j=>(!F||F.test(j.nm))&&!fs.existsSync(path.join(O,'res',j.nm+'.json')));
 fs.mkdirSync(path.join(O,'res'),{recursive:true});console.log('прогонов',todo.length,'из',J.length);
 let i=0,run=0,done=0;const t0=Date.now();

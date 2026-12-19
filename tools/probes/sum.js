@@ -46,3 +46,9 @@ if(m==='b'){const rows=[];for(const g of ['sh','th'])for(const b of ['nov','stee
   rows.push({рука:g==='sh'?'щит':'двуруч',сборка:b==='nov'?'новичок':'Сталь',этап:STN[st],стиль:SN[s],оружие:{sword:'меч',mace:'булава',axe:'топор'}[w]+(v==='0'?'':' '+v),
    'гибель':P(c.dead),'бой, с':f0(c.T),'урон по герою':f0(c.inc),'крепкие: здоровья в с':sp(kl.filter(x=>x[0]>=q)),'в броне: здоровья в с':sp(kl.filter(x=>x[1]>0)),'Жажда':f0((tc.b_cup||0)/n),'Наковальня':f1((tc.t_anvil||0)/n),'Страж':bb?P(bb.dead):'-'})}
   T('Топор Б1/Б2 рядом с мечом и булавой',rows)}
+if(m==='am'){const rows=[];for(const g of ['sh','th'])for(const b of ['nov','steel'])for(const st of ['e','l'])for(const s of ['s','skill'])for(const [w,v] of [['sword','0'],['mace','0'],['mace','P'],['axe','0'],['axe','P'],['axe','PK']]){
+  const nm=`am.${w}.${v}.${g}.${b}.${st}`;const c=ld(nm+'.clear.'+s),bb=ld(nm+'.boss.'+s);if(!c)continue;const R=JSON.parse(fs.readFileSync(D+nm+'.clear.'+s+'.json'))[0].raids;
+  const kl=R.flatMap(r=>r.kl||[]).filter(x=>!x[3]),mx=kl.map(x=>x[0]).sort((a,b)=>a-b),q=mx[Math.floor(mx.length*.67)]||0,sp=L=>L.length?f0(sm(L.map(x=>x[0]))/Math.max(.1,sm(L.map(x=>x[2])))):'-';
+  rows.push({рука:g==='sh'?'щит':'двуруч',сборка:b==='nov'?'новичок':'Сталь',этап:STN[st],стиль:SN[s],оружие:{sword:'меч',mace:'булава',axe:'топор'}[w]+{0:'',P:' +%',PK:' +%+отброс'}[v],
+   'гибель':P(c.dead),'бой, с':f0(c.T),'урон по герою':f0(c.inc),'урон в с':f0(c.dps),'крепкие: здоровья в с':sp(kl.filter(x=>x[0]>=q)),'в броне: здоровья в с':sp(kl.filter(x=>x[1]>0)),'Страж':bb?P(bb.dead):'-','Страж урон в с':bb?f0(bb.bdps):'-'})}
+  T('Топор +20% / булава +25% рядом с мечом',rows)}
