@@ -1058,13 +1058,15 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       const zz=t=>new Promise(f=>setTimeout(f,t)),R0=Math.random;Math.random=()=>.6;const said=()=>A.fx().filter(f=>f.k==='mtxt').map(f=>f.t);
       // обычный удар по бодрствующему врагу — для сравнения
       room();const z=mon(8*W+9);const hz=z.m.hp;mfHit(z,false);const plain=hz-z.m.hp;
-      await zz(900);room();const a=mon(8*W+10);out.step=[techUse('shstep'),S.px===11&&S.py===8];await zz(150);const ha=a.m.hp;mfHit(a,false);out.stepAmb=[(ha-a.m.hp)>plain*2,said().includes('врасплох!')];
+      await zz(900);room();const pk0=h.perks,sl0=h.seal;h.perks=['s_seal'];h.seal='s_seal';const a=mon(8*W+10);out.step=[techUse('shstep'),S.px===11&&S.py===8];out.seal0=a.m.sealU===undefined;await zz(150);const ha=a.m.hp;mfHit(a,false);out.stepAmb=[(ha-a.m.hp)>plain*2,said().includes('врасплох!')];
+      out.stepSeal=[out.seal0,a.m.sealU!==undefined,tkStepSeal===null];h.perks=pk0;h.seal=sl0;
       await zz(900);room();const b=mon(8*W+9);b.m.hn=8*W+12;S.chasers=[{n:8*W+9,t:0}];out.hide=[techUse('hide'),!S.chasers.length,!b.m.agg&&!b.m.spotted];
       const hb=b.m.hp;mfHit(b,false);out.hideAmb=(hb-b.m.hp)>plain*2;
       await zz(900);room();const c=mon(8*W+9);const hc=c.m.hp;out.gut=techUse('gut');await zz(450);const dg=hc-c.m.hp;
       await zz(900);room();const d=mon(8*W+9,{stunT:performance.now()+9000});const hd=d.m.hp;techUse('gut');await zz(450);const dh=hd-d.m.hp;out.gutD=[dg,dh,plain];
       Math.random=R0;return out});
     ok(r.step.every(Boolean)&&r.stepAmb.every(Boolean),'кинжалы: «Теневой шаг» — герой за спиной врага, следующий удар «врасплох»',JSON.stringify(r));
+    ok(r.stepSeal.every(Boolean),'кинжалы: после «Теневого шага» обычный удар по цели ставит печать (один раз)',JSON.stringify(r));
     ok(r.hide.every(Boolean)&&r.hideAmb,'кинжалы: «Скрыться» — погоня теряет след, первый удар из тени «врасплох»',JSON.stringify(r));
     ok(r.gut&&r.gutD[0]>r.gutD[2]*2.4&&r.gutD[1]>r.gutD[0]*1.25,'кинжалы: «Потрошение» — 4 удара (~×2,8), по оглушённому сильнее (~×4)',JSON.stringify(r));await done(p,'кинжалы-приёмы')}
 
@@ -1546,7 +1548,8 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       {clr();h.perks=['f_coal'];S.torch=50;hud();const a=put(mk('skel',{hp:0}),free[0]);a.m.brn={left:1,d:1,next:9e9};mfWin(free[0]);const b=put(mk('skel',{hp:0}),free[0]);b.m.byBurn=1;mfWin(free[0]);out.coal=[S.torch,q('#rToP')&&q('#rToP').textContent,q('#rTo').classList.contains('fl')];
         const c=put(mk('skel',{hp:0}),free[0]);mfWin(free[0]);out.coalNo=S.torch===56}
       // Резня: 3 убийства за 6 с — удары быстрее на 5 с
-      {clr();h.perks=['b_slay'];const cd0=A.heroCd();for(let i=0;i<3;i++){put(mk('skel',{hp:0}),free[0]);mfWin(free[0])}out.slay=cd0/A.heroCd();out.slayT=tgSlayT-performance.now();out.chS=heroCh(performance.now())}
+      {clr();h.perks=['b_slay'];const cd0=A.heroCd(),K=x=>{put(mk('skel',Object.assign({hp:0},x||{})),free[0]);mfWin(free[0])};K();out.slay1=cd0/A.heroCd();for(let i=0;i<3;i++)K();out.slay=cd0/A.heroCd();out.slayT=tgSlayT-performance.now();out.chS=heroCh(performance.now());
+        tgSlayT=0;tgSlayN=0;K({byBl:1});K({byBurn:1});out.slayDot=cd0/A.heroCd()}
       // Шаг в сторону: увернулся — следующий удар крит
       {clr();h.perks=['s_step'];tgCrit=0;const a=put(mk('skel'));Math.random=()=>0;mfEnemyHit(free[0],a);Math.random=()=>.5;out.step=tgCrit;out.stepCr=!!strike(1,'t',a.m).cr&&!tgCrit;
         // ушёл из-под замаха
@@ -1570,7 +1573,7 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     ok(r.anv>700&&r.anv<1100&&r.anvW&&r.anv2>300&&r.anv2<600&&!r.anvW2&&r.anvNo,'Наковальня: о стену — оглушён 1 с, повтор вдвое короче, слово раз за бой; без таланта — нет',JSON.stringify(r));
     ok(r.reap[0]===2&&r.reap[1]===1&&r.reapW&&r.reap2[0]===3&&r.reap2[1]===2&&r.reapMax&&r.reapNo,'Жатва: метка прыгает и растёт до ×3, не больше 3 прыжков; без таланта — нет',JSON.stringify(r));
     ok(r.coal[0]===56&&r.coal[1]==='+6'&&r.coal[2]&&r.coalNo,'Жар углей: убил горящего — факел +3, подряд — «+6», пламя вспыхивает; негорящий — нет',JSON.stringify(r));
-    ok(Math.abs(r.slay-1.3)<.02&&r.slayT>4800&&r.chS.includes('slay'),'Резня: 3 убийства — удары на 30% быстрее 5 с, значок над героем',JSON.stringify(r));
+    ok(Math.abs(r.slay1-1.1)<.02&&Math.abs(r.slay-1.3)<.02&&r.slayT>5800&&r.chS.includes('slay')&&Math.abs(r.slayDot-1)<.02,'Резня: убийство +10% к скорости на 6 с, до 3 раз; кровь и огонь не в счёт; значок над героем',JSON.stringify(r));
     ok(r.step===1&&r.stepCr&&r.stepWu===1,'Шаг в сторону: уворот или уход из-под замаха — следующий удар крит',JSON.stringify(r));
     ok(r.stand===1&&r.chT.includes('stand')&&r.standD===60&&r.standD2===100&&r.standCd===0,'Стойка: шагнул и простоял 1 с — удар −40%, потом 5 с перерыв',JSON.stringify(r));
     ok(Math.abs(r.link-1.3)<.07&&Math.abs(r.linkNx-2)<.1,'Связка: после приёма удар +30%; с ×2 не складывается',JSON.stringify(r));

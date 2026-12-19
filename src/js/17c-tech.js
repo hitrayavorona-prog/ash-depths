@@ -17,7 +17,7 @@ const TECH=[
   {id:'frost',w:'staff',lv:5,cd:10,hit:1,far:1,chg:1,ic:'staff',n:Lx('Стужа'),d:Lx('враг 4 с ходит и бьёт вдвое медленнее (крепкие — меньше); враги вплотную к тебе — тоже')},
   {id:'fireball',w:'staff',lv:15,cd:12,hit:1,far:1,chg:2,ic:'staff',n:Lx('Огненный шар'),s:Lx('Шар'),d:Lx('взрыв: цель и все враги вплотную к ней')},
   {id:'surge',w:'staff',lv:25,cd:20,hit:1,far:1,chg:'all',ic:'staff',n:Lx('Выплеск'),d:Lx('тратит все заряды: урон ×0,8 за каждый (нужно минимум 2)')},
-  {id:'shstep',w:'dagger',lv:5,cd:8,ic:'dagger',n:Lx('Теневой шаг'),s:Lx('Шаг'),d:Lx('появляешься за спиной врага (до 3 клеток); следующий удар — «врасплох»')},
+  {id:'shstep',w:'dagger',lv:5,cd:8,ic:'dagger',n:Lx('Теневой шаг'),s:Lx('Шаг'),d:Lx('появляешься за спиной врага (до 3 клеток); следующий удар — «врасплох» и ставит печать')},
   {id:'hide',w:'dagger',lv:15,cd:20,ic:'dagger',n:Lx('Скрыться'),d:Lx('3 с тебя не видят: враги теряют след; первый удар из тени — «врасплох». Стража не обмануть')},
   {id:'gut',w:'dagger',lv:25,cd:12,hit:1,hot:()=>{const n=tkPeek();return n>=0&&helpless(S.obj[n].m)},ic:'dagger',n:Lx('Потрошение'),d:Lx('4 быстрых удара по ×0,7; по беззащитному (оглушён, замедлен, пригвождён, не видит тебя) — по ×1')},
   {id:'guard',w:'shield',lv:5,cd:15,ic:'shield',n:Lx('Оборона'),d:Lx('3 с урон по тебе −70%')},
@@ -122,11 +122,11 @@ function sealHit(o,side){const h=H_(),id=h&&h.seal;if(!id||!SEAL_SCH[id]||!has(i
    Беспощадность: по беззащитному +15%. Наковальня: отброшенный в стену или во врага — оглушён 1 с (с привыканием; слово «о стену!» — раз за бой).
    Жатва: удар метки убил — метка прыгает на ближайшего непомеченного в 3 клетках и растёт до ×3, не больше 3 прыжков.
    Связка: после приёма следующий удар +30% (с другими «следующий удар ×N» не складывается — берётся больший).
-   Жар углей: убил горящего (не слабого) — факел +3. Резня: 3 убийства за 6 с — 5 с удары на 30% быстрее.
+   Жар углей: убил горящего (не слабого) — факел +3. Резня: каждое убийство (не серого, не кровью/огнём) — удары на 10% быстрее на 6 с, до 3 раз.
    Шаг в сторону: увернулся или ушёл из-под начатого замаха — следующий удар крит. Стойка: сдвинулся и простоял 1 с — следующий удар по тебе −40%, не чаще раза в 5 с.
    Первый в строю: первый приём в новом бою перезаряжается вдвое быстрее, не чаще раза в 20 с. */
-var tgSlayK=[],tgSlayT=0,tgCrit=0,tgStand={mv:0,still:0,rdy:0,cd:0,px:-1,py:-1},tgLinkT=0,tgFightN=0,tgFightOn=0,tgFightOff=-1e9,tgFirstN=-1,tgFirstT=0,tgWallN=-1,tgCupW={t:0,v:0},tgCoal={t:0,n:0},tgRdyT={};
-function tgReset(){tgLegReset();tgSlayK=[];tgSlayT=0;tgCrit=0;tgStand={mv:0,still:0,rdy:0,cd:0,px:-1,py:-1};tgLinkT=0;tgFightOn=0;tgFightOff=-1e9;tgFirstT=0;tgRdyT={}}
+var tgSlayN=0,tgSlayT=0,tkStepSeal=null,tgCrit=0,tgStand={mv:0,still:0,rdy:0,cd:0,px:-1,py:-1},tgLinkT=0,tgFightN=0,tgFightOn=0,tgFightOff=-1e9,tgFirstN=-1,tgFirstT=0,tgWallN=-1,tgCupW={t:0,v:0},tgCoal={t:0,n:0},tgRdyT={};
+function tgReset(){tgLegReset();tgSlayN=0;tgSlayT=0;tkStepSeal=null;tgCrit=0;tgStand={mv:0,still:0,rdy:0,cd:0,px:-1,py:-1};tgLinkT=0;tgFightOn=0;tgFightOff=-1e9;tgFirstT=0;tgRdyT={}}
 function tgCritSet(){if(!has('s_step')||tgCrit)return;tgCrit=1;tgRdyT.crit=performance.now()}
 // бой начался, если враги гонятся или рядом, а до этого 3 с было тихо; приём, начавший бой, тоже открывает новый бой
 function tgFight(now,on){if(on){if(!tgFightOn){if(now-tgFightOff>3000)tgFightN++;tgFightOn=1}}else if(tgFightOn){tgFightOn=0;tgFightOff=now}}
@@ -145,7 +145,7 @@ function tgAnvil(n,o){if(!has('t_anvil')||o.m.boss)return false;const m=o.m,now=
   if(w)FX[FX.length-1].big=true,FX[FX.length-1].up=.62;FX.push({k:'sburst',o,s:'steel',t0:now+40,R:Math.random()});return true}
 // убийство героя: Резня, Жар углей, Жатва
 function tgKill(o,n){const m=o.m,now=performance.now();
-  if(has('b_slay')){tgSlayK=tgSlayK.filter(t=>now-t<6000);tgSlayK.push(now);if(tgSlayK.length>=3){tgSlayK=[];if(!(now<tgSlayT))tgRdyT.slay=now;tgSlayT=now+5000}}
+  if(has('b_slay')&&notGrey(m)&&!m.byBl&&!m.byBurn){if(!(now<tgSlayT)){tgSlayN=0;tgRdyT.slay=now}tgSlayN=Math.min(3,tgSlayN+1);tgSlayT=now+6000} // Резня: +10% за убийство, до 3, каждое обновляет 6 с; серые, кровь и огонь не в счёт
   if(has('f_coal')&&(m.brn||m.byBurn)&&notGrey(m))tgCoalAdd(3);
   if(m.reap&&has('v_reap'))tgReap(n,m);tgSplash(n,m)}
 function tgReap(n,m){const j=m.mkJ||0,lv=m.reap;m.reap=0;if(j>=3)return;const X=n%W,Y=(n/W)|0;let best=-1,bd=9;
@@ -294,7 +294,7 @@ function techUse(id){const t=TECH.find(x=>x.id===id);if(!t||!inRaid()||!MF()||bu
     S.px=q%W;S.py=(q/W)|0;S.hx=S.px+.5;S.hy=S.py+.5;reveal(S.px,S.py);const[x,y]=monPos(n);S.face=x<S.hx?-1:1;mfTgt=o.m;
     FX.push({k:'shtrail',x0:fx+.5,y0:fy+.5,x1:S.hx,y1:S.hy,t0:now},{k:'smoke',x:S.hx,y:S.hy,t0:now+60,P:fxPuff(10)});
     // враг потерял героя из виду: замах сорван, разворачивается
-    if(!o.m.boss){o.m.wu=0;o.m.at=Math.max(o.m.at||0,now+wuMs(o.m)+500)}tkAmbT=now+1500;
+    if(!o.m.boss){o.m.wu=0;o.m.at=Math.max(o.m.at||0,now+wuMs(o.m)+500)}tkAmbT=now+1500;tkStepSeal=o.m; // следующий удар по цели ставит печать (раз за шаг)
     if(v===1){o.m.helpT=now+2000;techSay(Lx('удар в спину'),'#c79dff')}
     for(const i of path){const p=S.obj[i];const s=techSide(i,.6*DAG_K,t.n,40);if(!s)continue;if(p.m.hp<=0){mfWin(i);continue}mfAggro(i)}mfNext=Math.min(mfNext,now+120);try{navigator.vibrate&&navigator.vibrate(20)}catch(e){}}
   else if(id==='hide'){tkHide=now+3000;tkAmbT=0;tkHideV=tv('hide');if(tkHideV===1)nxSet(2,3000);stopMove();mfHero();FX.push({k:'smoke',x:S.hx,y:S.hy,t0:now,P:fxPuff(16)});

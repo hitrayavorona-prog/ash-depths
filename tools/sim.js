@@ -157,6 +157,7 @@ const CROWD=/1/.test(process_env_CROWD),AMBR=/rule/.test(process_env_AMB);      
    const adv=dt=>{const T1=T+dt; // кровотечение и горение — dotTick игры, секунда за секундой
      if(dt>0){st.fT=(st.fT||0)+dt;const se=secOf(tgSlayT);if(se>T){const q=Math.min(T1,se)-T;st.slayT=(st.slayT||0)+q;const k='slay'+(typeof tgSlayN!=='undefined'?tgSlayN:0);st[k]=(st[k]||0)+q}
        if(m.hp>0&&m.bl&&m.bl.ax){const e=secOf(m.bl.next)+(m.bl.left-1);if(e>T)st.axT=(st.axT||0)+Math.min(T1,e)-T}} // доля боя под ослаблением топора; время в Резне по накоплениям
+     if(dt>0){const ce=Math.max(stunE,pinE,secOf(m.stunT||0),secOf(m.pinT||0));if(ce>T)st.ctlT=(st.ctlT||0)+Math.min(T1,ce)-T} // контроль главного врага (все бои)
      if(boss&&dt>0){const ce=Math.max(stunE,pinE,secOf(m.stunT||0),secOf(m.pinT||0));st.bT=(st.bT||0)+dt;if(ce>T)st.bCtl=(st.bCtl||0)+Math.min(T1,ce)-T} // контроль Стража: доля боя, когда он оглушён или пригвождён
      for(let g=0;g<400;g++){let nx=Infinity;for(let q=0;q<W*H;q++){const z=s.obj[q];if(!z||z.k!=='mon')continue;const b=z.m.bl,f=z.m.brn;if(b&&b.next<nx)nx=b.next;if(f&&f.next<nx)nx=f.next}
        const tn=secOf(nx);if(!(tn<=T1))break;if(tn>T){if(wk==='staff')h.chg=Math.min(maxChg(),h.chg+(tn-T)*CHG_REG);T=tn}
@@ -179,8 +180,9 @@ const CROWD=/1/.test(process_env_CROWD),AMBR=/rule/.test(process_env_AMB);      
          else if(rdy('surge')&&h.chg>=Math.max(4,maxChg()-1))surgeT();
          else if(rdy('fireball')&&h.chg>=2)fireT();else hit(1,{shot:1})}
        return}
-     if(wk==='sword'){if(hasShield()&&rdy('bash')&&tm>.3){const v=TVg('bash');use('bash');let k=0;for(;;){const c=N();const ok=c>=0&&!!s.obj[c]&&knockMon(c,s.obj[c],k>0);if(!ok){if(knWall&&v===1&&!boss&&!(m.anvT>pnow()-50)){const c2=N();if(c2>=0)stunMon(c2,s.obj[c2],Math.round(1000*standK(m)),0)}break}k++;if(!(v===2&&k<3))break}
-         tm=k?.4+k/v0+firstAt():monCd(m);pull();if(v===0)for(const x of ex)if(x.m.hp>0&&x.arr<=T&&(typeof ATK_MAX!=='function'||x.tok)&&near1(xn(x)))kx(x,0);return 'free'} // толчок щитом — knockMon игры, «О стену», «Мощный толчок», «Таран»
+     if(['sword','axe','mace'].includes(wk)&&hasShield()&&rdy('bash')&&tm>.3){const v=TVg('bash');use('bash');let k=0;for(;;){const c=N();const ok=c>=0&&!!s.obj[c]&&knockMon(c,s.obj[c],k>0);if(!ok){if(knWall&&v===1&&!boss&&!(m.anvT>pnow()-50)){const c2=N();if(c2>=0)stunMon(c2,s.obj[c2],Math.round(1000*standK(m)),0)}break}k++;if(!(v===2&&k<3))break}
+         tm=k?.4+k/v0+firstAt():monCd(m);pull();if(v===0)for(const x of ex)if(x.m.hp>0&&x.arr<=T&&(typeof ATK_MAX!=='function'||x.tok)&&near1(xn(x)))kx(x,0);return 'free'} // толчок щитом — с любым одноручным оружием (раньше бот толкал только с мечом)
+     if(wk==='sword'){
        const TVf=id=>typeof tv==='function'?tv(id):-1;
        if(rdy('lunge')){const v=TVf('lunge'),r=tk('lunge',v===1?2.6:1.8);if(v===0)sideOne(.8);if(v===2&&typeof tkDodgeT!=='undefined')tkDodgeT=performance.now()+1500;if(!r.miss&&v!==1&&!boss&&m.hp>0)knock();return}
        if(rdy('whirl')){const v=TVf('whirl'),r=tk('whirl',v===1?2.4:1.2);if(v!==1)side(1.2,undefined,x=>kx(x,1));if(v===2&&typeof tkDrT!=='undefined')tkDrT=performance.now()+2000;if(!r.miss&&!boss&&m.hp>0)knock();return}return hit(1)}
@@ -198,7 +200,7 @@ const CROWD=/1/.test(process_env_CROWD),AMBR=/rule/.test(process_env_AMB);      
          if(v===2){slowE=Math.max(slowE,T+3*sk());for(const x of ex)if(x.m.hp>0&&x.arr<=T){const d=3*(1-(STAND[x.m.id]||0));if(!(x.slowE>T)&&x.next>T)x.next=T+slowStretch((x.next-T)*1000,d*1000)/1000;x.slowE=T+d}}return}return hit(1)}
      if(wk==='dagger'){if(!boss&&pnow()<tkAmbT)amb=true; // Призрак: «врасплох» (игра)
        if(rdy('hide')&&!boss&&!amb){const v=TVg('hide');use('hide');amb=true;tm=Math.max(tm,3);if(v===1)nxSet(2,3000);if(v===2)hl(.1);if(v===0)exHold(1.5*.85);return 'free'}
-       if(rdy('shstep')&&!amb){const v=TVg('shstep');use('shstep');if(v===2){if(T<s2E)s2E=0;else{s2E=T+4;cdT.shstep=T+.3}}amb=!boss;if(v===1)helpE=T+2;if(v===0)sideOne(.6*DAG_K);if(!boss||XPf('dgw')){if(boss&&tm<wuMs(m)/1000+.5)st.bWu=(st.bWu||0)+1;tm=Math.max(tm,wuMs(m)/1000+.5)}if(XPf('dgs'))sNext=1;st.stepN=(st.stepN||0)+1;return 'free'}
+       if(rdy('shstep')&&!amb){const v=TVg('shstep');use('shstep');if(v===2){if(T<s2E)s2E=0;else{s2E=T+4;cdT.shstep=T+.3}}amb=!boss;if(v===1)helpE=T+2;if(v===0)sideOne(.6*DAG_K);if(!boss||XPf('dgw')){if(boss&&tm<wuMs(m)/1000+.5)st.bWu=(st.bWu||0)+1;tm=Math.max(tm,wuMs(m)/1000+.5)}if(XPf('dgs')||typeof tkStepSeal!=='undefined')sNext=1;st.stepN=(st.stepN||0)+1;return 'free'}
        if(rdy('gut')){const v=TVg('gut'),hp=amb||stunE>T||slowE>T||pinE>T||helpE>T,k=hp?1:.7,N=v===1&&hp?6:4;use('gut');const r=hit(k,{amb,tk:1});amb=false;if(r.miss)refund('gut');else if(v===2&&gr())hl(.02);
          for(let i=1;i<N&&m.hp>0;i++){if(v===0&&i>=N-2&&sideOne(k*DAG_K))continue;const q=hit(k,{side:1,tk:1});if(!q.miss&&v===2&&gr())hl(.02)}return}
        const r=hit(1,{amb});amb=false;return r}

@@ -29,6 +29,12 @@ for(const sty of STY){
   for(const v of ['0','N'])for(const w of ['dagger','axe'])for(const st of ['e','l'])for(const sc of ['clear','k5'])
     add(`sl.${v}.${w}.${st}.${sc}.${sty}`,w,{STYLE:sty,BENCH:ST[st][0],BFL:sc==='clear'?ST[st][1].clear:(st==='e'?'7,11':'52,66'),BCROWD:sc==='k5'?'5':'',BUILD:BLD.terz,PATCH:v==='N'?JSON.stringify(SLAY):'',N:sc==='clear'?40:20});
 }
+// 6. Перепроверка после починки толчка щитом: щит / без щита / двуручное ×1,35 / ×1,5 / ×1,65 × новичок / Сталь / Берсерк; и топор А/Б/В со щитом
+if(process.env.GROUP==='re'){J.length=0;const STL='t_seal,t_anvil,t_stand,t_leg';
+ for(const sty of STY)for(const w of ['sword','axe','mace'])for(const g of ['sh','nosh','1.35','1.5','1.65'])for(const b of ['nov','steel','bers'])for(const st of ['e','l'])for(const sc of ['clear','boss'])
+  add(`re.${w}.${g}.${b}.${st}.${sc}.${sty}`,w,{STYLE:sty,BENCH:ST[st][0],BFL:ST[st][1][sc],BBOSS:sc==='boss'?'1':'',BUILD:b==='steel'?STL:BLD[b],BTH:['sh','nosh'].includes(g)?'':'1',BNOSH:g==='nosh'?'1':'',PATCH:['sh','nosh','1.35'].includes(g)?'':JSON.stringify(TH(g)),N:sc==='boss'?20:40});
+ for(const sty of STY)for(const v of ['A','B','C'])for(const st of ['e','l'])for(const sc of ['clear','boss']){const P=v==='A'?[AX_A]:v==='B'?AX_B:[AX_C,...AX_B];
+  add(`re.axe.${v}.nov.${st}.${sc}.${sty}`,'axe',{STYLE:sty,BENCH:ST[st][0],BFL:ST[st][1][sc],BBOSS:sc==='boss'?'1':'',BUILD:'',XP:/[BC]/.test(v)?'axb':'',PATCH:JSON.stringify(P),N:sc==='boss'?20:40})}}
 const F=process.argv[2]?new RegExp(process.argv[2]):null,todo=J.filter(j=>(!F||F.test(j.nm))&&!fs.existsSync(path.join(O,'res',j.nm+'.json')));
 fs.mkdirSync(path.join(O,'res'),{recursive:true});console.log('прогонов',todo.length,'из',J.length);
 let i=0,run=0,done=0;const t0=Date.now();
