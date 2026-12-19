@@ -67,6 +67,10 @@ if(process.env.GROUP==='fl'){J.length=0;const STL='t_seal,t_anvil,t_stand,t_leg'
 if(process.env.GROUP==='sb'){J.length=0;
  for(const sty of STY)for(const v of ['n','B','BG'])for(const tv of ['n','2'])for(const st of ['e','m','l'])for(const sc of ['boss','clear','k5'])
   add(`sb.${v}.${tv}.${st}.${sc}.${sty}`,'dagger',{STYLE:sty,BENCH:ST[st][0],BFL:sc==='boss'?ST[st][1].boss:sc==='k5'?(st==='e'?'7,11':st==='m'?'35,46':'52,66'):ST[st][1].clear,BBOSS:sc==='boss'?'1':'',BCROWD:sc==='k5'?'5':'',BUILD:BLD.kill,TVS:tv==='n'?'':'shstep:2',SHB:v==='n'?'':'1',SHG:v==='BG'?'1':'',N:sc==='clear'?40:30})}
+// Кинжал, проба Б2: B — Б; C — Б и рывок; C6 — Б, рывок и перезарядка шага 6 с вместо 8
+if(process.env.GROUP==='sc'){J.length=0;const CD6=[["{id:'shstep',w:'dagger',lv:5,cd:8,","{id:'shstep',w:'dagger',lv:5,cd:6,"]];
+ for(const sty of STY)for(const v of ['B','C','C6'])for(const tv of ['n','2'])for(const st of ['e','m','l'])for(const sc of ['boss','clear','k5'])
+  add(`sc.${v}.${tv}.${st}.${sc}.${sty}`,'dagger',{STYLE:sty,BENCH:ST[st][0],BFL:sc==='boss'?ST[st][1].boss:sc==='k5'?(st==='e'?'7,11':st==='m'?'35,46':'52,66'):ST[st][1].clear,BBOSS:sc==='boss'?'1':'',BCROWD:sc==='k5'?'5':'',BUILD:BLD.kill,TVS:tv==='n'?'':'shstep:2',SHB:'1',SHC:v==='B'?'':'1',PATCH:v==='C6'?JSON.stringify(CD6):'',N:sc==='clear'?40:30})}
 if(process.env.GROUP==='gt'){J.length=0;const V=[['dagger','shstep'],['dagger','hide'],['dagger','gut'],['staff','frost']];
  for(const[w,t]of V)for(const v of ['n','0','1','2'])for(const st of ['m','l'])add(`gt.${w}.${t}.${v}.${st}.skill`,w,{STYLE:'skill',BENCH:ST[st][0],BFL:ST[st][1].boss,BBOSS:'1',TVS:v==='n'?'':t+':'+v,N:30})}
 if(process.env.GROUP==='gd'){J.length=0;const ARM=[["{id:'boss',name:Lx('Страж глубин'),hp:150,min:11,max:17,def:4,","{id:'boss',name:Lx('Страж глубин'),hp:150,min:11,max:17,def:7,"]];
