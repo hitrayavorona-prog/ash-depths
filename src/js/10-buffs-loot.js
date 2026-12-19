@@ -68,9 +68,16 @@ function sealWorks(id,k){const p=perkOf(id);if(!p||p[4]!=='seal')return true;con
 /* Совет только тому таланту, которым герой уже может воспользоваться (владелец 2026-12-19): печати — при приёме, от которого они срабатывают;
    Связка, Первый в строю, Мастер приёмов — при любом открытом приёме. В «Все таланты» такой талант берётся свободно, с предупреждением */
 const TK_NEED=['o_link','o_first','o_leg'];
+// таланты, которым нужен эффект от другого источника: без него в советы не идут, в описании — что нужно
+const sealLive=id=>{const h=H_();return !!h&&h.seal===id&&has(id)&&tkReady(id)};
+const bleedSrc=()=>sealLive('b_seal')||has('b_leg')||wKind()==='axe'&&(techOpen(TECH.find(t=>t.id==='rend'))||mRank('axe')>0);
+const fireSrc=()=>sealLive('f_seal')||has('f_leg')||techOpen(TECH.find(t=>t.id==='fireball'));
+const TK_SRC={b_cup:[bleedSrc,Lx('Нужна кровь: Печать Крови или топор с 5-го владения.')],f_fan:[fireSrc,Lx('Нужен огонь: Печать Огня или «Огненный шар» посоха.')],
+  f_coal:[fireSrc,Lx('Нужен огонь: Печать Огня или «Огненный шар» посоха.')],v_reap:[()=>sealLive('v_seal'),Lx('Нужна действующая Печать Пелены.')],
+  o_leg:[()=>TECH.filter(t=>techOpen(t)).length>=2,Lx('Нужны 2 открытых приёма.')]};
 function tkReady(id){const p=perkOf(id);if(!p)return false;const ks=[wKind(),hasShield()?'shield':null].filter(Boolean);
-  if(p[4]==='seal')return ks.some(k=>sealWorks(id,k));if(TK_NEED.includes(id))return TECH.some(t=>techOpen(t));return true}
-function tkWarn(id){const p=perkOf(id);if(!p||tkReady(id))return '';const ks=[wKind(),hasShield()?'shield':null].filter(Boolean);let best=null;
+  if(p[4]==='seal')return ks.some(k=>sealWorks(id,k));if(TK_SRC[id])return TK_SRC[id][0]();if(TK_NEED.includes(id))return TECH.some(t=>techOpen(t));return true}
+function tkWarn(id){const p=perkOf(id);if(!p||tkReady(id))return '';if(TK_SRC[id])return `<p class="tw">${TK_SRC[id][1]}</p>`;const ks=[wKind(),hasShield()?'shield':null].filter(Boolean);let best=null;
   for(const k of ks)for(const t of TECH)if(t.w===k&&(p[4]!=='seal'||id==='o_seal'||t.hit)&&(!best||t.lv<best.lv))best={k,lv:t.lv};
   return best?`<p class="tw">${Lt`Заработает ${WPH[best.k]} на ${best.lv}-м владении.`}</p>`:''}
 function wFit(id){const y=TSYN[id];return !!y&&[wKind(),hasShield()?'shield':null].some(k=>k&&y[0].includes(k)&&sealWorks(id,k))}

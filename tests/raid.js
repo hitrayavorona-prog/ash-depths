@@ -1660,8 +1660,16 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       h.perks=[];perkAll('b_seal');out.warn=(document.querySelector('#dB .tdesc .tw')||{}).textContent||'';
       set(5,25);perkAll('b_seal');out.warn25=!!document.querySelector('#dB .tdesc .tw');
       set(1,5);out.axeRec=perkRec(h).map(x=>x[0]).join();
+      // таланты от чужого эффекта: Жажда/огонь/Жатва/Мастер приёмов
+      const R=id=>A.tkReady?A.tkReady(id):tkReady(id);h.perks=[];h.seal=null;
+      set(5,3);out.src0=['b_cup','f_fan','f_coal','v_reap','o_leg'].map(R).join();
+      set(1,5);out.axe5=R('b_cup');set(1,3);out.axe3=R('b_cup');
+      set(4,15);out.staff15=R('f_fan')&&R('f_coal')&&R('o_leg');
+      set(0,5);out.sw1=R('o_leg');h.shield=A.makeItem('s',2,1,0);h.mx.shield=A.mxTot(5);out.sw2=R('o_leg');h.shield=null;
+      h.perks=['v_seal'];h.seal=null;out.vOff=R('v_reap');h.seal='v_seal';out.vOn=R('v_reap');h.perks=[];h.seal=null;
+      set(5,3);perkAll('b_cup');out.wCup=(document.querySelector('#dB .tdesc .tw')||{}).textContent||'';
       return out});
-    ok(r.d0[0]===''&&r.d0[1]===''&&!r.d0[2]&&r.d24[0]===''&&!r.d24[1]&&r.d25[0]!==''&&r.d25[1]&&r.d25[2]==='dagger'&&r.a0[0]===''&&!r.a0[1]&&r.a0[2]==='axe'&&r.a5[0]!==''&&r.a5[1]&&r.nonSeal!==''&&r.bad===''&&/Заработает с твоим кинжалом на 25-м владении/.test(r.warn)&&!r.warn25,
+    ok(r.d0[0]===''&&r.d0[1]===''&&!r.d0[2]&&r.d24[0]===''&&!r.d24[1]&&r.d25[0]!==''&&r.d25[1]&&r.d25[2]==='dagger'&&r.a0[0]===''&&!r.a0[1]&&r.a0[2]==='axe'&&r.a5[0]!==''&&r.a5[1]&&r.nonSeal!==''&&r.bad===''&&/Заработает с твоим кинжалом на 25-м владении/.test(r.warn)&&!r.warn25&&r.src0==='false,false,false,false,false'&&r.axe5&&!r.axe3&&r.staff15&&!r.sw1&&r.sw2&&!r.vOff&&r.vOn&&/Нужна кровь/.test(r.wCup),
       'таланты: связь печати с оружием — только при открытом ударном приёме (кинжал с 25-го, топор с 5-го)',JSON.stringify(r));await p.close()}
   // 30tw. Окно «Новый талант!» (свободный выбор): 3 карточки-совета с ярлыками; нажатие выбирает (окно не перерисовывается); «★ откроет «…»» у карточки, что доводит школу до 3/3; «Все таланты» — сетка 6 школ, советы с точкой, закрытый легендарный объяснён, «Взять»; «← К советам»; «Решить позже»; строка связки; иконки у всех 30
   {const p=await fresh({mf:1});const r=await p.evaluate(()=>{const A=__ash,S=A.S(),h=S.hero,P=A.PERKS(),out={},q=s=>document.querySelector(s),qa=s=>[...document.querySelectorAll(s)];
