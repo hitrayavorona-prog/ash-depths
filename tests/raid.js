@@ -1519,7 +1519,7 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     ok(r.once&&r.ext,'печати: раз за применение на враге; новый приём продлевает раскол',JSON.stringify(r));
     ok(r.bl,'Печать Крови: приём пускает кровь');
     ok(r.cf&&r.miss&&r.hit2&&r.cfBoss,'Печать Тени: растерян 2 с (Страж 1 с), бьёт мимо через раз',JSON.stringify(r));
-    ok(r.mk&&r.mkK>1.2&&r.mkK<1.3&&r.mkOff,'Печать Пелены: метка, следующий удар +25%, метка снята',JSON.stringify(r));
+    ok(r.mk&&r.mkK>1.35&&r.mkK<1.45&&r.mkOff,'Печать Пелены: метка, следующий удар +40%, метка снята',JSON.stringify(r));
     ok(r.only&&r.notTaken,'печати: действует только выбранная и только взятая',JSON.stringify(r));
     ok(Math.abs(r.cdK-.75)<.03&&r.os,'Печать Ордена: перезарядка −25%, синий блик на кнопках',JSON.stringify(r));
     ok(r.fb,'Огненный шар поджигает сам на 2 с',JSON.stringify(r));await done(p,'печати')}
@@ -1536,6 +1536,8 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       Math.random=()=>.5;
       // Раздуть пламя: по горящему +25%, горит на 1 с дольше
       {const m=mk('skel');m.brn={left:3,d:1,next:performance.now()+9e5};const a=dmg(m,[]),b=dmg(m,['f_fan']);out.fan=b/a;h.perks=['f_fan'];const o={m:mk('skel')};burnMon(o,3,1);out.fanSec=o.m.brn.left}
+      // Берсерк: бонус только ниже половины здоровья — 100% и 50% → ×1, 25% → ×1,25, 10% → ×1,4
+      {const m=mk('skel'),mh=A.maxHp(),at=f=>{h.hp=Math.round(mh*f);return dmg(m,['b_bers'])/dmg(m,[])};out.bers=[at(1),at(.5),at(.25),at(.1)];h.hp=mh}
       // Беспощадность: по беззащитному +15%
       {const m=mk('skel',{spotted:1,agg:1});m.stunT=performance.now()+9e5;const a=dmg(m,[]),b=dmg(m,['s_dag']);out.dag=b/a;const m2=mk('skel',{spotted:1,agg:1});out.dagNo=dmg(m2,['s_dag'])/dmg(m2,[])}
       // Жажда: кровотечение лечит, не больше 3% здоровья в секунду
@@ -1555,8 +1557,8 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       // Резня: 3 убийства за 6 с — удары быстрее на 5 с
       {clr();h.perks=['b_slay'];const cd0=A.heroCd(),K=x=>{put(mk('skel',Object.assign({hp:0},x||{})),free[0]);mfWin(free[0])};K();out.slay1=cd0/A.heroCd();for(let i=0;i<3;i++)K();out.slay=cd0/A.heroCd();out.slayT=tgSlayT-performance.now();out.chS=heroCh(performance.now());
         tgSlayT=0;tgSlayN=0;K({byBl:1});K({byBurn:1});out.slayDot=cd0/A.heroCd()}
-      // Шаг в сторону: увернулся — следующий удар крит
-      {clr();h.perks=['s_step'];tgCrit=0;const a=put(mk('skel'));Math.random=()=>0;mfEnemyHit(free[0],a);Math.random=()=>.5;out.step=tgCrit;out.stepCr=!!strike(1,'t',a.m).cr&&!tgCrit;
+      // Шаг в сторону: увернулся — два следующих удара крит; новый уход не копит (счёт снова 2)
+      {clr();h.perks=['s_step'];tgCrit=0;const a=put(mk('skel'));Math.random=()=>0;mfEnemyHit(free[0],a);Math.random=()=>.5;out.step=tgCrit;out.stepCr=!!strike(1,'t',a.m).cr&&tgCrit===1&&!!strike(1,'t',a.m).cr&&tgCrit===0;tgCritSet();strike(1,'t',a.m);tgCritSet();tgCritSet();out.stepNoStack=tgCrit;
         // ушёл из-под замаха
         tgCrit=0;a.m.wu=performance.now();a.m.at=performance.now()+400;a.m.tok=1;const x0=S.px,y0=S.py;S.px=x0+(x0-free[0]%W)*3;S.py=y0;S.hx=S.px+.5;S.hy=S.py+.5;mapFightTick();out.stepWu=tgCrit;S.px=x0;S.py=y0;S.hx=S.px+.5;S.hy=S.py+.5;tgCrit=0}
       // Стойка: шагнул и простоял 1 с — следующий удар по тебе −40%, не чаще раза в 5 с
@@ -1572,6 +1574,7 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       // порядок значков: состояние под талант — первым
       {h.perks=[];const m=mk('skel');m.stunT=performance.now()+9e5;m.bl={left:3,d:1,next:9e9};out.ord0=stOrder(mStates(m))[0];h.perks=['b_cup'];out.ord1=stOrder(mStates(m))[0]}
       Math.random=R0;return out});
+    ok(Math.abs(r.bers[0]-1)<.02&&Math.abs(r.bers[1]-1)<.02&&Math.abs(r.bers[2]-1.25)<.03&&Math.abs(r.bers[3]-1.4)<.03,'Берсерк: сила только ниже половины здоровья (25% → +25%, 10% → +40%)',JSON.stringify(r.bers));
     ok(Math.abs(r.fan-1.25)<.03&&r.fanSec===4,'Раздуть пламя: по горящему +25%, горит на 1 с дольше',JSON.stringify(r));
     ok(Math.abs(r.dag-1.15)<.03&&Math.abs(r.dagNo-1)<.02,'Беспощадность: по беззащитному +15%, по обычному — нет',JSON.stringify(r));
     ok(r.cup>0&&r.cup<=r.cupCap,'Жажда: кровотечение врага лечит, не больше 3% здоровья в секунду',JSON.stringify(r));
@@ -1579,7 +1582,7 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     ok(r.reap[0]===2&&r.reap[1]===1&&r.reapW&&r.reap2[0]===3&&r.reap2[1]===2&&r.reapMax&&r.reapNo,'Жатва: метка прыгает и растёт до ×3, не больше 3 прыжков; без таланта — нет',JSON.stringify(r));
     ok(r.coal[0]===56&&r.coal[1]==='+6'&&r.coal[2]&&r.coalNo,'Жар углей: убил горящего — факел +3, подряд — «+6», пламя вспыхивает; негорящий — нет',JSON.stringify(r));
     ok(Math.abs(r.slay1-1.1)<.02&&Math.abs(r.slay-1.3)<.02&&r.slayT>5800&&r.chS.includes('slay')&&Math.abs(r.slayDot-1)<.02,'Резня: убийство +10% к скорости на 6 с, до 3 раз; кровь и огонь не в счёт; значок над героем',JSON.stringify(r));
-    ok(r.step===1&&r.stepCr&&r.stepWu===1,'Шаг в сторону: уворот или уход из-под замаха — следующий удар крит',JSON.stringify(r));
+    ok(r.step===2&&r.stepCr&&r.stepWu===2&&r.stepNoStack===2,'Шаг в сторону: уворот или уход из-под замаха — два следующих удара крит, не копится',JSON.stringify(r));
     ok(r.stand===1&&r.chT.includes('stand')&&r.standD===60&&r.standD2===100&&r.standCd===0,'Стойка: шагнул и простоял 1 с — удар −40%, потом 5 с перерыв',JSON.stringify(r));
     ok(Math.abs(r.link-1.3)<.07&&Math.abs(r.linkNx-2)<.1,'Связка: после приёма удар +30%; с ×2 не складывается',JSON.stringify(r));
     ok(Math.abs(r.first-.5)<.04,'Первый в строю: первый приём в бою — перезарядка вдвое короче',JSON.stringify(r));
@@ -2471,7 +2474,7 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       const mon=(n,x)=>{S.obj[n]={k:'mon',m:Object.assign({id:'skel',name:'x',f:1,vs:1,hp:9999,max:9999,min:0,mx:0,def:0,xp:1,gold:1,dummy:1},x||{})};return S.obj[n]};
       h.weapon=makeDagger(1,1);h.shield=null;h.mx={dagger:A.mxTot(30)};h.tv={};h.perks=['s_step'];const now=()=>performance.now();
       room();const a=mon(9+8*W,{boss:1});A.mfReset();A.setTgt(a.m);const at0=now()+300;a.m.at=at0;a.m.wu=now()-100;out.hot=shHot();out.tip=!!o.shTip;
-      out.use=techUse('shstep');out.esc=[a.m.wu===0,a.m.at-at0>600,tgCrit===1,A.FX().some(f=>f.t==='Ускользнул!')];out.cd=Math.round(A.techCd('shstep'));
+      out.use=techUse('shstep');out.esc=[a.m.wu===0,a.m.at-at0>600,tgCrit===2,A.FX().some(f=>f.t==='Ускользнул!')];out.cd=Math.round(A.techCd('shstep'));
       room();const b=mon(9+8*W,{boss:1});A.mfReset();A.setTgt(b.m);const at1=now()+1000;b.m.at=at1;b.m.wu=0;out.hot0=shHot();techUse('shstep');out.calm=[b.m.at===at1,tgCrit===0];
       room();const c=mon(9+8*W);A.mfReset();A.setTgt(c.m);const at2=now()+200;c.m.at=at2;c.m.wu=now()-50;techUse('shstep');out.mob=[c.m.wu===0,c.m.at-at2>600];return out});
     ok(r.hot&&r.tip&&r.use,'ускользнуть: на замахе кнопка шага горит, подсказка один раз',JSON.stringify(r));

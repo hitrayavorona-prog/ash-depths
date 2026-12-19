@@ -155,7 +155,7 @@ const CROWD=/1/.test(process_env_CROWD),AMBR=/rule/.test(process_env_AMB);      
      if(dist<=1)tm=Math.max(tm+(e-Math.max(stunE,T)),e-T+wuMs(m)/1000+.1);stunE=e;drE=stunE+6};
    // время идёт: кровотечение, заряды посоха
    const adv=dt=>{const T1=T+dt; // кровотечение и горение — dotTick игры, секунда за секундой
-     if(dt>0){const hf=Math.max(0,H_().hp/maxHp());if(hf<.5)st.hpLo=(st.hpLo||0)+dt;if(hf<.25)st.hpLo2=(st.hpLo2||0)+dt;st.hpS=(st.hpS||0)+dt*hf;if(has('b_bers'))st.bbB=(st.bbB||0)+dt*.5*Math.max(0,1-(/1/.test(process_env_BBV||'')?2:1)*hf)} // В3: время на низком здоровье и бонус Берсерка (как в игре: +50% × недостающая доля)
+     if(dt>0){const hf=Math.max(0,H_().hp/maxHp());if(hf<.5)st.hpLo=(st.hpLo||0)+dt;if(hf<.25)st.hpLo2=(st.hpLo2||0)+dt;st.hpS=(st.hpS||0)+dt*hf;if(has('b_bers'))st.bbB=(st.bbB||0)+dt*.5*Math.max(0,1-2*hf)} // В3: время на низком здоровье и бонус Берсерка (как в игре: +50% × недостающая доля)
      if(dt>0){st.fT=(st.fT||0)+dt;const se=secOf(tgSlayT);if(se>T){const q=Math.min(T1,se)-T;st.slayT=(st.slayT||0)+q;const k='slay'+(typeof tgSlayN!=='undefined'?tgSlayN:0);st[k]=(st[k]||0)+q}
        if(m.hp>0&&m.bl&&m.bl.ax){const e=secOf(m.bl.next)+(m.bl.left-1);if(e>T)st.axT=(st.axT||0)+Math.min(T1,e)-T}if(m.hp>0&&m.wkT){const e=secOf(m.wkT);if(e>T)st.wkT=(st.wkT||0)+Math.min(T1,e)-T}} // доля боя под ослаблением топора; время в Резне по накоплениям
      if(dt>0){const ce=Math.max(stunE,pinE,secOf(m.stunT||0),secOf(m.pinT||0));if(ce>T)st.ctlT=(st.ctlT||0)+Math.min(T1,ce)-T} // контроль главного врага (все бои)

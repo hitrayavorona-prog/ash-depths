@@ -99,7 +99,7 @@ if(process.env.GROUP==='gd'){J.length=0;const ARM=[["{id:'boss',name:Lx('Стр�
 const V3B={duel:['sword','s_seal,s_step,s_dag,s_leg,o_link,o_first,t_tough,s_track'],knight:['sword','t_seal,t_anvil,t_stand,t_leg,t_tough,o_link,o_first,s_track'],
  blood:['axe','b_seal,b_cup,b_bers,b_leg,b_slay,t_stand,t_tough,s_track'],exec:['axe','v_seal,v_reap,v_alch,v_leg,o_link,o_first,t_tough,v_luck'],
  crush:['mace','s_seal,s_dag,s_step,s_leg,t_anvil,t_tough,o_link,s_track'],fort:['mace','t_seal,t_stand,t_anvil,t_leg,t_tough,o_link,o_first,s_track'],
- ign:['bow','f_seal,f_fan,f_coal,f_leg,f_torch,o_link,o_first,s_track'],hunt:['bow','s_seal,s_dag,s_step,s_leg,v_reap,v_alch,t_tough,s_track'],
+ ign:['bow','f_seal,f_fan,f_coal,f_leg,f_torch,o_link,o_first,s_track'],hunt:['bow','s_seal,s_dag,s_step,s_leg,o_link,v_alch,t_tough,s_track'],
  pyro:['staff','f_seal,f_fan,f_coal,f_leg,f_torch,o_link,o_first,t_tough'],keep:['staff','o_seal,o_link,o_first,o_leg,f_coal,t_tough,v_alch,o_pack'],
  assn:['dagger','s_seal,s_dag,s_step,s_leg,o_link,o_first,t_tough,s_track'],terz:['dagger','b_seal,b_cup,b_bers,b_slay,b_leg,t_stand,t_tough,s_track']};
 const V3T='f_seal,f_fan,f_coal,f_torch,f_leg,b_seal,b_cup,b_bers,b_slay,b_leg,s_seal,s_dag,s_step,s_leg,t_seal,t_anvil,t_stand,t_tough,t_leg,v_seal,v_reap,v_alch,v_leg,o_seal,o_link,o_first,o_leg,o_pack'.split(',');
