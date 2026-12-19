@@ -722,7 +722,12 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       let n=0,t=0,names=new Set();for(let i=0;i<4000;i++){const it=rollItem();if(it.type!=='w'||it.v>=3)continue;n++;if(it.th){t++;names.add(it.nr.split(' ').slice(-2).join(' '))}}out.share=t/n;out.names=[...names].slice(0,6);
       out.unq=!twoHand(A.makeItem('w',1,3,0)).th;
       const tw=A.makeItem('w',2,0,0);tw.nm=0;twoHand(tw);out.thai=A.thBase(tw);return out});
-    ok(r.kit==='w:3,s:0,w2:4,w2:3,w2:3,w:2,w:2'&&/боевой молот/.test(r.kitName),'двуручное: в новой игре на складе меч, щит, двуручный молот, лук, посох и два кинжала (урон 3, 4, 3, 3, 2, 2)',JSON.stringify(r));
+    ok(r.kit==='w:3,s:0,w2:5,w2:3,w2:3,w:2,w:2'&&/боевой молот/.test(r.kitName),'двуручное: в новой игре на складе меч, щит, двуручный молот, лук, посох и два кинжала (урон 3, 5, 3, 3, 2, 2; двуручное ×1,5)',JSON.stringify(r));
+    {const sv=await p.evaluate(()=>{const s=JSON.parse(JSON.stringify(__ash.S()));delete s.home.th15;const w=s.home.stash.find(x=>x.th)||{};w.atk=27;s.hero.weapon=Object.assign({},w,{atk:135});return JSON.stringify(s)});
+     await p.evaluate(s=>localStorage.setItem('ashdepths_v2',s),sv);await p.reload();await p.waitForTimeout(400);
+     const r3=await p.evaluate(()=>{const S=__ash.S();return{st:(S.home.stash.find(x=>x.th&&x.atk===30)||0).atk,hw:S.hero.weapon&&S.hero.weapon.atk,f:S.home.th15,_:save()}});
+     await p.reload();await p.waitForTimeout(300);const r4=await p.evaluate(()=>__ash.S().hero.weapon.atk);
+     ok(r3.st===30&&r3.hw===150&&r3.f===1&&r4===150,'двуручное: в старом сохранении урон двуручных пересчитан ×1,35 → ×1,5 один раз (27→30, 135→150)',JSON.stringify([r3,r4]))}
     ok(r.thOn[0]&&r.thOn[1]&&r.thOn[2]===6&&r.shOn[0]&&r.shOn[1]&&r.shOn[2],'двуручное: надел — щит ушёл на склад; надел щит — двуручное ушло на склад');
     ok(r.betterTH===false,'двуручное: сравнение учитывает потерю щита');ok(r.wk==='mace','двуручный молот качает владение булавой');
     ok(r.full[0]&&r.full[1],'двуручное: при полном рюкзаке из рюкзака не надеть — некуда убрать щит');

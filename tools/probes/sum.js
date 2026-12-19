@@ -33,3 +33,10 @@ if(m==='re'){for(const w of ['sword','axe','mace']){const rows=[];for(const b of
   T(({sword:'Меч',axe:'Топор',mace:'Булава'})[w]+' — перепроверка (толчок щитом у всех)',rows)}
   const rows=[];for(const st of ['e','l'])for(const s of ['s','skill']){const r={этап:STN[st],стиль:SN[s]};for(const v of ['0','A','B','C']){const nm=v==='0'?`re.axe.sh.nov.${st}`:`re.axe.${v}.nov.${st}`;const c=ld(nm+'.clear.'+s),b=ld(nm+'.boss.'+s);r[{0:'было',A:'А +20%',B:'Б кровь',C:'В +10%+Б'}[v]]=(c?P(c.dead):'-')+' / '+(b?P(b.dead):'-')}rows.push(r)}
   T('Топор со щитом: зачистка / Страж',rows)}
+if(m==='sk'){const rows=[];for(const g of ['sh','nosh','th'])for(const b of ['nov','steel'])for(const st of ['m','l'])for(const s of ['s','skill'])for(const v of ['0','A','B','C']){
+  const nm=`sk.${g}.${b}.${v}.${st}`,c=ld(nm+'.clear.'+s),bb=ld(nm+'.boss.'+s);if(!c)continue;const raw=JSON.parse(fs.readFileSync(D+nm+'.clear.'+s+'.json'))[0],R=raw.raids,t=k=>sm(R.map(r=>+r[k]||0)),n=R.length;
+  const rb=bb?JSON.parse(fs.readFileSync(D+nm+'.boss.'+s+'.json'))[0].raids:[],tb=k=>sm(rb.map(r=>+r[k]||0));
+  rows.push({рука:{sh:'щит',nosh:'без щита',th:'двуруч'}[g],сборка:b==='nov'?'новичок':'Сталь',этап:STN[st],стиль:SN[s],Раскол:{0:'было',A:'А сбив',B:'Б +отброс 1',C:'В 1/2'}[v],
+   'гибель':P(c.dead),'бой, с':f0(c.T),'зелий':f1(c.pot),'урон по герою':f0(c.inc),'Расколов':f1(t('skN')/n),'отбросов':f1(t('skKn')/n),'ударов врага в мин':f0(60*(t('nIn')+t('nDodge'))/Math.max(1,t('fT'))),
+   'Страж':bb?P(bb.dead):'-','сбив Стража в мин':bb?f1(60*tb('skWu')/Math.max(1,tb('bT'))):'-'})}
+  T('Топор: проба Раскола',rows)}

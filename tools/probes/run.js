@@ -5,7 +5,7 @@ const ST={e:['10,10,4,0,0',{clear:'11',boss:'10,15'}],m:['28,18,13,1,3',{clear:'
 const AX_A=["if(wk)mult*=1+.01*mLvl(wk)}","if(wk)mult*=(1+.01*mLvl(wk))*(wk==='axe'?1.2:1)}"],AX_C=["if(wk)mult*=1+.01*mLvl(wk)}","if(wk)mult*=(1+.01*mLvl(wk))*(wk==='axe'?1.1:1)}"];
 const AX_B=[["Math.random()<mRank('axe')*.08){o.m.bl={left:3,","Math.random()<Math.max(1,mRank('axe'))*.08){o.m.bl={ax:1,left:3,"],["if(m._k)d*=m._k;","if(m._k)d*=m._k;if(m.bl&&m.bl.ax)d*=.85;"]];
 const SLAY=[["var tgSlayK=[],","var tgSlayN=0,tgSlayK=[],"],["if(has('b_slay')){tgSlayK=tgSlayK.filter(t=>now-t<6000);tgSlayK.push(now);if(tgSlayK.length>=3){tgSlayK=[];if(!(now<tgSlayT))tgRdyT.slay=now;tgSlayT=now+5000}}","if(has('b_slay')&&notGrey(m)&&!m.byBl&&!m.byBurn){if(!(now<tgSlayT)){tgSlayN=0;tgRdyT.slay=now}tgSlayN=Math.min(3,tgSlayN+1);tgSlayT=now+6000}"],["performance.now()<tgSlayT?1.3:1)","performance.now()<tgSlayT?1+.1*tgSlayN:1)"]];
-const TH=k=>[["const TH_K=1.35;","const TH_K="+k+";"]];
+const TH=k=>[["const TH_K=1.5;","const TH_K="+k+";"]]; // в игре с шага 7 — ×1,5
 const J=[];const add=(nm,w,env)=>J.push({nm,w,env});
 const STY=['s','skill'];
 const BLD={nov:'',blood:'b_seal,b_cup,b_bers,b_leg',kill:'s_seal,s_leg,s_dag,s_step',terz:'b_seal,b_cup,b_bers,b_slay',pyro:'f_seal,f_fan,f_coal,f_leg',bers:'b_bers'};
@@ -32,9 +32,13 @@ for(const sty of STY){
 // 6. Перепроверка после починки толчка щитом: щит / без щита / двуручное ×1,35 / ×1,5 / ×1,65 × новичок / Сталь / Берсерк; и топор А/Б/В со щитом
 if(process.env.GROUP==='re'){J.length=0;const STL='t_seal,t_anvil,t_stand,t_leg';
  for(const sty of STY)for(const w of ['sword','axe','mace'])for(const g of ['sh','nosh','1.35','1.5','1.65'])for(const b of ['nov','steel','bers'])for(const st of ['e','l'])for(const sc of ['clear','boss'])
-  add(`re.${w}.${g}.${b}.${st}.${sc}.${sty}`,w,{STYLE:sty,BENCH:ST[st][0],BFL:ST[st][1][sc],BBOSS:sc==='boss'?'1':'',BUILD:b==='steel'?STL:BLD[b],BTH:['sh','nosh'].includes(g)?'':'1',BNOSH:g==='nosh'?'1':'',PATCH:['sh','nosh','1.35'].includes(g)?'':JSON.stringify(TH(g)),N:sc==='boss'?20:40});
+  add(`re.${w}.${g}.${b}.${st}.${sc}.${sty}`,w,{STYLE:sty,BENCH:ST[st][0],BFL:ST[st][1][sc],BBOSS:sc==='boss'?'1':'',BUILD:b==='steel'?STL:BLD[b],BTH:['sh','nosh'].includes(g)?'':'1',BNOSH:g==='nosh'?'1':'',PATCH:['sh','nosh','1.5'].includes(g)?'':JSON.stringify(TH(g)),N:sc==='boss'?20:40});
  for(const sty of STY)for(const v of ['A','B','C'])for(const st of ['e','l'])for(const sc of ['clear','boss']){const P=v==='A'?[AX_A]:v==='B'?AX_B:[AX_C,...AX_B];
   add(`re.axe.${v}.nov.${st}.${sc}.${sty}`,'axe',{STYLE:sty,BENCH:ST[st][0],BFL:ST[st][1][sc],BBOSS:sc==='boss'?'1':'',BUILD:'',XP:/[BC]/.test(v)?'axb':'',PATCH:JSON.stringify(P),N:sc==='boss'?20:40})}}
+// 7. Проба Раскола брони у топора: А сбивает замах; Б + отброс на 1; В отброс 1, двуручным 2. Средний и поздний этап (Раскол с 15-го владения)
+if(process.env.GROUP==='sk'){J.length=0;const STL='t_seal,t_anvil,t_stand,t_leg';
+ for(const sty of STY)for(const g of ['sh','nosh','th'])for(const b of ['nov','steel'])for(const v of ['0','A','B','C'])for(const st of ['m','l'])for(const sc of ['clear','boss'])
+  add(`sk.${g}.${b}.${v}.${st}.${sc}.${sty}`,'axe',{STYLE:sty,BENCH:ST[st][0],BFL:ST[st][1][sc],BBOSS:sc==='boss'?'1':'',BUILD:b==='steel'?STL:'',BTH:g==='th'?'1':'',BNOSH:g==='nosh'?'1':'',XP:{0:'',A:'sk1',B:'sk2',C:'sk3'}[v],N:sc==='boss'?20:40})}
 const F=process.argv[2]?new RegExp(process.argv[2]):null,todo=J.filter(j=>(!F||F.test(j.nm))&&!fs.existsSync(path.join(O,'res',j.nm+'.json')));
 fs.mkdirSync(path.join(O,'res'),{recursive:true});console.log('прогонов',todo.length,'из',J.length);
 let i=0,run=0,done=0;const t0=Date.now();

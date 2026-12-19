@@ -1220,8 +1220,8 @@ function makeItem(type,t,r,v=R(0,2),p=t){
   if(r===2){it.lore=R(0,EL.length-1)}
   it.name=r===3?UNQ[type][v]:r===2?epicName(it):r===1?baseNameRu(it)+' '+SUF[it.sf][0]:baseNameRu(it);it.nr=it.name;it.nv=1;it.id=newId();return locItem(it);
 }
-// сделать оружие двуручным: урон ×1,35, своё название (уникальные остаются одноручными)
-const TH_K=1.35;
+// сделать оружие двуручным: урон ×1,5 (шаг 7, 2026-12-19; было ×1,35), своё название (уникальные остаются одноручными)
+const TH_K=1.5;
 // лук (v=3): двуручный, урон как у обычного оружия (его сила — дальность), уникальным не бывает
 function makeBow(t,r,p){const it=makeItem('w',t,Math.min(2,r),3,p);it.th=1;return it}
 // посох (v=4): двуручный, бьёт магией на расстоянии за ману, уникальным не бывает
@@ -1326,7 +1326,7 @@ const SKILLS=[
   {id:'bleed',name:Lx('Рваная рана'),lvl:6,cd:30,info:Lx('удар и кровотечение на 3 хода')}
 ];
 function newHero(){return{lvl:1,xp:0,str:5,agi:5,vit:5,int:5,pts:0,sa:1,hp:0,potions:0,weapon:null,armor:null,shield:null,helmet:null,boots:null,kills:0,perks:[],perkPts:0,pkv:PKV,mast:{},mx:{},mxv:MXV}}
-const newHome=()=>({gold:20,food:3,potions:2,oil:2,picks:3,stash:[],raids:0,saved:0,lost:0,best:0});
+const newHome=()=>({gold:20,food:3,potions:2,oil:2,picks:3,stash:[],raids:0,saved:0,lost:0,best:0,th15:1});
 const inRaid=()=>S&&S.mode==='raid';
 const score=it=>((it.atk||0)*3+(it.arm||0)*2+(it.hp||0)/2+(it.blk||0)/2+(it.flee||0)/3)*crkK(it);
 const itemVal=it=>Math.round(score(it)*1.7*(RAR[it.r||0].v/RAR[it.r||0].k));
@@ -6784,6 +6784,7 @@ function start(data){
   if(!s){try{const v=JSON.parse(localStorage.getItem(OLD));if(v&&v.hero){const h=migrate(v.hero);const home=newHome();home.gold+=h.gold||0;home.potions+=h.potions||0;h.potions=0;delete h.gold;s={mode:'home',hero:h,home}}}catch(e){}}
   if(s&&s.hero&&s.home){S=s;migrate(S.hero);
     if(S.home.picks===undefined)S.home.picks=3;
+    if(!S.home.th15){S.home.th15=1;const L=[...SLOTS.map(([k])=>S.hero[k]),...(S.home.stash||[]),...((S.bag&&S.bag.items)||[])];for(const it of L)if(it&&it.th)it.atk=Math.max(1,Math.round(it.atk*1.5/1.35))} /* двуручное ×1,35 → ×1,5 (шаг 7): старым двуручным — новый урон */
     if((S.hero.mxv||0)<MXV){const C=S.hero.mxv===2?MXN2:MXN1,X=S.hero.mx||{};for(const k in X){let x=X[k],l=0;while(l<MXMAX&&x>=C(l)){x-=C(l);l++}X[k]=mxTot(l)+(l<MXMAX?Math.floor(x/C(l)*MXN(l)):0)}S.hero.mxv=MXV} /* новая кривая мастерства: старым сохранениям уровень сохраняем, ничего не отнимаем */
     if(S.home.gates){if(!S.home.bg){S.home.bg={};ORDER.forEach(b=>S.home.bg[b]=S.home.gates.slice())}delete S.home.gates}
     if(!S.home.bd){S.home.bd={};if(S.home.best)ORDER.forEach(k=>S.home.bd[k]=S.home.best)} /* граница Пелены у каждого подземелья своя: старым сохранениям — по общему рекорду, ничего не отнимаем */

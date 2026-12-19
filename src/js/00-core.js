@@ -108,8 +108,8 @@ function makeItem(type,t,r,v=R(0,2),p=t){
   if(r===2){it.lore=R(0,EL.length-1)}
   it.name=r===3?UNQ[type][v]:r===2?epicName(it):r===1?baseNameRu(it)+' '+SUF[it.sf][0]:baseNameRu(it);it.nr=it.name;it.nv=1;it.id=newId();return locItem(it);
 }
-// сделать оружие двуручным: урон ×1,35, своё название (уникальные остаются одноручными)
-const TH_K=1.35;
+// сделать оружие двуручным: урон ×1,5 (шаг 7, 2026-12-19; было ×1,35), своё название (уникальные остаются одноручными)
+const TH_K=1.5;
 // лук (v=3): двуручный, урон как у обычного оружия (его сила — дальность), уникальным не бывает
 function makeBow(t,r,p){const it=makeItem('w',t,Math.min(2,r),3,p);it.th=1;return it}
 // посох (v=4): двуручный, бьёт магией на расстоянии за ману, уникальным не бывает

@@ -74,7 +74,7 @@ const SKILLS=[
   {id:'bleed',name:Lx('Рваная рана'),lvl:6,cd:30,info:Lx('удар и кровотечение на 3 хода')}
 ];
 function newHero(){return{lvl:1,xp:0,str:5,agi:5,vit:5,int:5,pts:0,sa:1,hp:0,potions:0,weapon:null,armor:null,shield:null,helmet:null,boots:null,kills:0,perks:[],perkPts:0,pkv:PKV,mast:{},mx:{},mxv:MXV}}
-const newHome=()=>({gold:20,food:3,potions:2,oil:2,picks:3,stash:[],raids:0,saved:0,lost:0,best:0});
+const newHome=()=>({gold:20,food:3,potions:2,oil:2,picks:3,stash:[],raids:0,saved:0,lost:0,best:0,th15:1});
 const inRaid=()=>S&&S.mode==='raid';
 const score=it=>((it.atk||0)*3+(it.arm||0)*2+(it.hp||0)/2+(it.blk||0)/2+(it.flee||0)/3)*crkK(it);
 const itemVal=it=>Math.round(score(it)*1.7*(RAR[it.r||0].v/RAR[it.r||0].k));

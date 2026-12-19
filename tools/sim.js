@@ -106,7 +106,7 @@ const CROWD=/1/.test(process_env_CROWD),AMBR=/rule/.test(process_env_AMB);      
    const TVg=id=>typeof tv==='function'?tv(id):-1,pnow=()=>performance.now(),gr=()=>typeof notGrey==='function'&&notGrey(m),hl=p=>{if(typeof heal==='function')heal(p)};
    // отброс/оглушение подошедших (5в): каждый в очереди теряет dt секунд
    const exHold=dt=>{for(const x of ex)if(x.m.hp>0&&x.arr<=T&&(typeof ATK_MAX!=='function'||x.tok))x.next=Math.max(x.next,T+dt)};
-   let helpE=0,exR=0,s2E=0,gdN=0,sNext=0;const XPf=k=>(','+(process_env_XP||'')+',').includes(','+k+','); // XP — пробы правок (шаг 7, только бот) // превращения «толпа»: задет ещё один враг
+   let helpE=0,exR=0,s2E=0,gdN=0,sNext=0,nearE=0;const MEL=['sword','axe','mace','dagger'].includes(wk);const XPf=k=>(','+(process_env_XP||'')+',').includes(','+k+','); // XP — пробы правок (шаг 7, только бот) // превращения «толпа»: задет ещё один враг
    // ---- шаг 7: правила игры для талантов. Подошедшие враги встают на настоящие клетки рядом с героем; состояния, урон по времени, отброс — считает игра
    const xn=x=>{const c=cellOf(x.m);if(c>=0)x.n=c;return x.n};
    const near1=c=>Math.max(Math.abs(c%W-s.px),Math.abs(((c/W)|0)-s.py))<=1;
@@ -120,7 +120,7 @@ const CROWD=/1/.test(process_env_CROWD),AMBR=/rule/.test(process_env_AMB);      
    const xPull=x=>{if(x.m.stunT>pnow())x.next=Math.max(x.next,secOf(x.m.stunT)+wuMs(x.m)/1000+.1)};
    // отброс по правилам игры (knockMon): сдвинулся — идёт обратно; упёрся в стену или во врага — замах заново (с Наковальней — ещё и оглушён)
    const knock=(soft=1,from)=>{const c=N();if(c<0||!s.obj[c])return false;const ok=knockMon(c,s.obj[c],1,soft,from);
-     if(ok)tm=.4+1/(v0*(slowE>T?.5:1))+firstAt();else if(!(soft&&heavy)&&!(stunE>T))tm=monCd(m);pull();return ok};
+     if(ok){tm=.4+1/(v0*(slowE>T?.5:1))+firstAt();if(MEL)nearE=T+.4+1/(v0*(slowE>T?.5:1))} /* отброшенный враг не рядом: пока не вернётся, ударить вплотную нельзя (как в игре) */else if(!(soft&&heavy)&&!(stunE>T))tm=monCd(m);pull();return ok};
    const kx=(x,soft=1,from)=>{const c=xn(x);if(c<0||!s.obj[c]||x.m.hp<=0)return false;const ok=knockMon(c,s.obj[c],1,soft,from);xn(x);const v=HSPD*Math.max(.3,spd(x.m))*.85;
      if(ok)x.next=T+.4+1/v+Math.max(PACE().first,wuMs(x.m)+60)/1000;else if(!(soft&&(STAND[x.m.id]||0)>=.5))x.next=T+monCd(x.m);xPull(x);return ok};
    // Призрак: враги (кроме Стража) теряют героя на 1 с
@@ -181,13 +181,14 @@ const CROWD=/1/.test(process_env_CROWD),AMBR=/rule/.test(process_env_AMB);      
          else if(rdy('fireball')&&h.chg>=2)fireT();else hit(1,{shot:1})}
        return}
      if(['sword','axe','mace'].includes(wk)&&hasShield()&&rdy('bash')&&tm>.3){const v=TVg('bash');use('bash');let k=0;for(;;){const c=N();const ok=c>=0&&!!s.obj[c]&&knockMon(c,s.obj[c],k>0);if(!ok){if(knWall&&v===1&&!boss&&!(m.anvT>pnow()-50)){const c2=N();if(c2>=0)stunMon(c2,s.obj[c2],Math.round(1000*standK(m)),0)}break}k++;if(!(v===2&&k<3))break}
-         tm=k?.4+k/v0+firstAt():monCd(m);pull();if(v===0)for(const x of ex)if(x.m.hp>0&&x.arr<=T&&(typeof ATK_MAX!=='function'||x.tok)&&near1(xn(x)))kx(x,0);return 'free'} // толчок щитом — с любым одноручным оружием (раньше бот толкал только с мечом)
+         tm=k?.4+k/v0+firstAt():monCd(m);if(k)nearE=T+.4+k/v0;pull();if(v===0)for(const x of ex)if(x.m.hp>0&&x.arr<=T&&(typeof ATK_MAX!=='function'||x.tok)&&near1(xn(x)))kx(x,0);return 'free'} // толчок щитом — с любым одноручным оружием (раньше бот толкал только с мечом)
      if(wk==='sword'){
        const TVf=id=>typeof tv==='function'?tv(id):-1;
        if(rdy('lunge')){const v=TVf('lunge'),r=tk('lunge',v===1?2.6:1.8);if(v===0)sideOne(.8);if(v===2&&typeof tkDodgeT!=='undefined')tkDodgeT=performance.now()+1500;if(!r.miss&&v!==1&&!boss&&m.hp>0)knock();return}
        if(rdy('whirl')){const v=TVf('whirl'),r=tk('whirl',v===1?2.4:1.2);if(v!==1)side(1.2,undefined,x=>kx(x,1));if(v===2&&typeof tkDrT!=='undefined')tkDrT=performance.now()+2000;if(!r.miss&&!boss&&m.hp>0)knock();return}return hit(1)}
      if(wk==='axe'){const ve=TVg('exec');if(rdy('exec')&&m.hp<m.max*(ve===1?.4:1/3)){const r=tk('exec',ve===1?3.5:3);if(!r.miss&&m.hp<=0&&gr()){if(ve===2)hl(.15);if(ve===0&&T>=exR){exR=T+5;cdT.exec=T}}return r}
-       if(rdy('sunder')&&sundE<=T){const v=TVg('sunder'),r=tk('sunder',1);if(!r.miss){sundE=T+(v===1?9:6);m.sundK=v===1?.25:.5;if(v===2&&m.def>0){tkArmT=pnow()+6000;tkArmV=Math.round(m.def*4*.5)}
+       const SK=XPf('sk1')?1:XPf('sk2')?2:XPf('sk3')?3:0;if(rdy('sunder')&&(SK||sundE<=T)){const v=TVg('sunder'),r=tk('sunder',1);if(!r.miss&&SK&&m.hp>0){st.skN=(st.skN||0)+1;const w=wuMs(m)/1000+.5;if(tm<w){st.skWu=(st.skWu||0)+1;tm=w} /* проба Раскола: сбил замах; 2 — и отброс на 1; 3 — отброс 1, двуручным 2 */
+           if(SK>1&&!boss&&!heavy){const n2=SK===3&&isTH(h.weapon)?2:1;let kk=0;for(let i=0;i<n2;i++){if(knock(1))kk++;else break}if(kk>1){const vv=v0*(slowE>T?.5:1);tm=.4+kk/vv+firstAt();nearE=T+.4+kk/vv}st.skKn=(st.skKn||0)+kk}}if(!r.miss){sundE=T+(v===1?9:6);m.sundK=v===1?.25:.5;if(v===2&&m.def>0){tkArmT=pnow()+6000;tkArmV=Math.round(m.def*4*.5)}
            if(v===0)for(const x of ex)if(x.m.hp>0&&x.arr<=T){x.m.sund=pnow()+6000;x.m.sundK=.5}}return}
        if(rdy('rend')){const v=TVg('rend'),bd=Math.max(2,Math.round(power()*.35*(v===1?1.6:1))),r=tk('rend',1);if(!r.miss&&m.hp>0)m.bl={left:3,d:bd,next:msT(T+1),ax:XPf('axb')?1:0};
          if(v===0){const x=sideOne(1);if(x&&x.m.hp>0)x.m.bl={left:3,d:bd,next:msT(T+1),ax:XPf('axb')?1:0}}return}return hit(1)}
@@ -282,7 +283,7 @@ const CROWD=/1/.test(process_env_CROWD),AMBR=/rule/.test(process_env_AMB);      
            tgStand.mv=1;tgStand.rdy=0;tgStand.still=pnow(); /* герой сдвинулся (для Стойки и Бастиона) */
            if(has('f_leg')&&!S.surf&&Math.max(0,Math.max(pinE,stunE)-T)+1/Math.max(.01,v0*(slowE>T?.5:1))<2){ashTouch(o,pnow());for(const x of ex)if(x.arr<=T&&x.m.hp>0)ashTouch(s.obj[xn(x)],pnow())} /* Пепельный след: враг идёт за отступившим по свежему пеплу */
            for(const x of ex)if(x.arr<=T)x.next=Math.max(x.next,T+Math.max(PACE().first,wuMs(x.m)+60)/1000);continue}}}
-       const r=heroTurn();if(m.hp<=0){win=true;break}th=r==='free'?0:heroCd();if(dist>1)continue}
+       const r=heroTurn();if(m.hp<=0){win=true;break}th=Math.max(r==='free'?0:heroCd(),nearE-T);if(dist>1)continue}
      else{const dg=SKILL&&dist<=1&&!(stunE>T)?dodgeOf():null;
        if(dg){const a=Math.max(0,dg.at-T);adv(a);th=Math.max(0,th-a);if(exDead)return exDie();if(m.hp<=0){win=true;break}
          const H=s.py*W+s.px,M=N();if(M>=0&&s.obj[M]&&!s.obj[H]){s.px=dg.d%W;s.py=(dg.d/W)|0;s.obj[H]=s.obj[M];if(M!==H)s.obj[M]=null}
