@@ -125,12 +125,28 @@ if(process.env.GROUP==='v3d'){J.length=0;const st='l',SC={clear:ST[st][1].clear,
  for(const w of ['sword','axe','mace','bow','staff','dagger'])for(const[k,b]of Object.entries(GV))sc3(`v3d.${k}.${w}`,w,b);
  const WK={t_anvil:['fort','knight','crush'],v_reap:['exec','hunt'],v_seal:['exec'],b_leg:['blood','terz'],b_slay:['blood','terz'],s_step:['duel','assn','crush'],o_first:['knight','fort','exec','assn']};
  for(const[t,bs]of Object.entries(WK))for(const b of bs){const[w,bb]=V3B[b];sc3(`v3d.no.${t}.${b}`,w,bb.split(',').map(x=>x===t?'o_pack':x).join(','));sc3(`v3d.base.${b}`,w,bb)}}
+// В3: Берсерк с 75% здоровья (запасной вариант) вместе с правками S и V
+if(process.env.GROUP==='v3b'){J.length=0;const PP=JSON.parse(fs.readFileSync(path.join(__dirname,'v3p.json'))),st='l',SC={clear:ST[st][1].clear,k5:'52,66',boss:ST[st][1].boss};
+ const G='t_seal,t_stand,t_tough,b_bers,v_alch,s_dag,o_link,t_leg',pp=JSON.stringify([...PP.B75,...PP.S,...PP.V]);
+ const sc3=(nm,w,b)=>{for(const sc of ['clear','k5','boss'])add(`${nm}.${sc}`,w,{STYLE:'skill',BENCH:ST[st][0],BFL:SC[sc],BBOSS:sc==='boss'?'1':'',BCROWD:sc==='k5'?'5':'',BUILD:b,N:100,PATCH:pp})};
+ for(const w of ['sword','axe','mace','bow','staff','dagger']){sc3(`v3b.g.${w}`,w,G);sc3(`v3b.gNB.${w}`,w,G.replace('b_bers','o_pack'))}
+ for(const b of ['blood','terz']){const[w,bb]=V3B[b];sc3(`v3b.${b}`,w,bb);sc3(`v3b.${b}NB`,w,bb.replace('b_bers','o_pack'))}}
+// В3 пробы правок (N=100, поздний): B — Берсерк с половины здоровья; S — Шаг в сторону: 2 крита, без накопления; V — Печать Пелены +40/50/60%
+if(process.env.GROUP==='v3p'){J.length=0;const PP=JSON.parse(fs.readFileSync(path.join(__dirname,'v3p.json'))),st='l',SC={clear:ST[st][1].clear,k5:'52,66',boss:ST[st][1].boss};
+ const sc3=(nm,w,b,e)=>{for(const sc of ['clear','k5','boss'])add(`${nm}.${sc}`,w,Object.assign({STYLE:'skill',BENCH:ST[st][0],BFL:SC[sc],BBOSS:sc==='boss'?'1':'',BCROWD:sc==='k5'?'5':'',BUILD:b,N:100},e||{}))};
+ const G='t_seal,t_stand,t_tough,b_bers,v_alch,s_dag,o_link,t_leg',GL='t_seal,s_track,v_luck,b_bers,o_pack,s_dag,o_link,f_torch',no=(b,t,r)=>b.split(',').map(x=>x===t?(r||'o_pack'):x).join(',');
+ const pB={PATCH:JSON.stringify(PP.B),BBV:'1'},pS={PATCH:JSON.stringify(PP.S)},pV={PATCH:JSON.stringify(PP.V)};
+ for(const w of ['sword','axe','mace','bow','staff','dagger']){sc3(`v3p.B.g.${w}`,w,G,pB);sc3(`v3p.B.gNB.${w}`,w,no(G,'b_bers'),pB);sc3(`v3p.B.gl.${w}`,w,GL,pB);sc3(`v3p.B.glNB.${w}`,w,no(GL,'b_bers','o_seal'),pB)}
+ for(const b of ['blood','terz']){const[w,bb]=V3B[b];sc3(`v3p.B.${b}`,w,bb,pB);sc3(`v3p.B.${b}NB`,w,no(bb,'b_bers'),pB)}
+ for(const b of ['duel','assn','crush']){const[w,bb]=V3B[b];sc3(`v3p.S.${b}`,w,bb,pS);sc3(`v3p.S.${b}NS`,w,no(bb,'s_step'),pS)}
+ {const[w,bb]=V3B.assn;sc3('v3p.S.assnDS',w,bb,Object.assign({TVS:'shstep:2'},pS));sc3('v3p.0.assnDS',w,bb,{TVS:'shstep:2'});sc3('v3p.S.assnDSNS',w,no(bb,'s_step'),Object.assign({TVS:'shstep:2'},pS))}
+ {const[w,bb]=V3B.exec;sc3('v3p.V.exec',w,bb,pV);sc3('v3p.V.execNV',w,no(bb,'v_seal','o_seal'),pV);sc3('v3p.V.exec2h',w,bb,Object.assign({BTH:'1'},pV));sc3('v3p.0.exec2h',w,bb,{BTH:'1'})}}
 const F=process.argv[2]?new RegExp(process.argv[2]):null,todo=J.filter(j=>(!F||F.test(j.nm))&&!fs.existsSync(path.join(O,'res',j.nm+'.json')));
 fs.mkdirSync(path.join(O,'res'),{recursive:true});console.log('прогонов',todo.length,'из',J.length);
 let i=0,run=0,done=0;const t0=Date.now();
 const next=()=>{if(i>=todo.length){if(!run)console.log('готово',done,Math.round((Date.now()-t0)/1000)+'с');return}const j=todo[i++];run++;
   const env=Object.assign({},process.env,{NODE_PATH:NP,KITE:'1',PACE:'calm',CROWD:'1',SEED:'1',FAST:'1',WPN:j.w,OUT:path.join(O,'res',j.nm+'.json')},j.env);for(const k in env)if(env[k]==='')delete env[k];
-  if(j.env.PATCH==='')delete env.PATCH;if(j.env.BUILD==='')env.BUILD='';
+  if(j.env.PATCH==='')delete env.PATCH;if(process.env.V3PATCH&&!j.env.PATCH)env.PATCH=process.env.V3PATCH;if(j.env.BUILD==='')env.BUILD='';
   const p=spawn('node',['tools/sim.js','1',String(j.env.N),'bench'],{cwd:ROOT,env});let err='';p.stderr.on('data',d=>err+=d);p.stdout.on('data',()=>{});
   p.on('close',c=>{run--;done++;if(c)console.log('ОШИБКА',j.nm,c,err.slice(0,300));if(done%50===0)console.log(done,'/',todo.length);next()})};
 for(let k=0;k<(+process.env.PAR||4);k++)next();
