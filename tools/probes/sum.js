@@ -1,0 +1,29 @@
+const fs=require('fs'),D=(process.env.XOUT||__dirname)+'/res/',sm=a=>a.reduce((x,y)=>x+y,0),P=x=>isNaN(x)?'-':Math.round(x*100)+'%';
+const ld=n=>{const f=D+n+'.json';if(!fs.existsSync(f))return null;const a=JSON.parse(fs.readFileSync(f))[0];const R=a.raids,t=k=>sm(R.map(r=>+r[k]||0)),n0=R.length;
+  const dmg=t('dA')+t('dT')+t('dS')+t('dSide')+t('dDot');
+  return{n:n0,dead:t('dead')/n0,T:t('fT')/n0,pot:t('potU')/n0,inc:t('dIn')/n0,dps:dmg/Math.max(1,t('fT')),bdps:t('bDmg')/Math.max(1,t('bT')),bin:t('bIn')/Math.max(1,t('bT')),
+    axT:t('axT')/Math.max(1,t('fT')),cup:((a.tc||{}).b_cup||0)/n0,bWu:60*t('bWu')/Math.max(1,t('bT')),seal:t('dgSeal')/n0,step:t('stepN')/n0,
+    s1:t('slay1')/Math.max(1,t('fT')),s2:t('slay2')/Math.max(1,t('fT')),s3:t('slay3')/Math.max(1,t('fT')),s0:t('slay0')/Math.max(1,t('fT')),slay:t('slayT')/Math.max(1,t('fT')),
+    side:t('dSide')/Math.max(1,dmg),fb:t('fbS')/Math.max(1,t('fbN')),hpEnd:sm(R.map(r=>r.dead?0:(r.hpEnd||0)))/n0,dmg:dmg/n0}};
+const SN={s:'простой',skill:'умелый'},STN={e:'ранний',m:'средний',l:'поздний'},f0=x=>Math.round(x),f1=x=>x.toFixed(1);
+const m=process.argv[2];const T=(title,rows)=>{console.log('\n== '+title);console.table(rows)};
+if(m==='ax'){for(const sc of ['clear','boss']){const rows=[];for(const b of ['nov','blood'])for(const st of ['e','l'])for(const s of ['s','skill']){const r={сборка:b==='nov'?'новичок':'Кровопийца',этап:STN[st],стиль:SN[s]};
+  for(const v of ['0','A','B','C']){const a=ld(`ax.${v}.${b}.${st}.${sc}.${s}`);if(!a)continue;r[{0:'было',A:'А +20%',B:'Б кровь',C:'В +10%+Б'}[v]]=P(a.dead)+(sc==='boss'?' · '+f0(a.bdps)+'/'+f0(a.bin):' · '+f0(a.T)+'с');if(v==='B')r['Б: под слабостью']=P(a.axT);if(b==='blood'){r['лечение Жаждой '+v]=f0(a.cup)}}rows.push(r)}
+  T('Топор, '+(sc==='clear'?'зачистка «тяжело»: гибель · время боя за рубеж':'Страж: гибель · урон в с / урон по герою в с'),rows)}}
+if(m==='dg'){for(const sc of ['clear','boss']){const rows=[];for(const b of ['nov','kill','terz'])for(const st of ['e','l'])for(const s of ['s','skill']){const r={сборка:{nov:'новичок',kill:'Убийца',terz:'Терзатель'}[b],этап:STN[st],стиль:SN[s]};
+  for(const v of ['0','W','S','WS']){const a=ld(`dg.${v}.${b}.${st}.${sc}.${s}`);if(!a)continue;r[{0:'было',W:'срыв',S:'печать',WS:'оба'}[v]]=P(a.dead)+(sc==='boss'?' · '+f0(a.bdps)+'/'+f0(a.bin):'');if(sc==='boss'&&v==='WS')r['срывов в мин']=f1(a.bWu)}rows.push(r)}
+  T('Кинжал, '+(sc==='clear'?'зачистка: гибель':'Страж: гибель · урон в с / по герою в с'),rows)}
+  const rows=[];for(const st of ['e','l'])for(const s of ['s','skill'])for(const tv of ['0','1','2']){const r={этап:STN[st],стиль:SN[s],'превращение шага':['Сквозь строй','2-е','Двойной шаг'][tv]};
+    for(const v of ['0','W','WS']){const a=ld(`dgtv.${v}.${tv}.${st}.${s}`);if(!a)continue;r[{0:'было',W:'срыв',WS:'оба'}[v]]=P(a.dead);if(v!=='0')r['срывов в мин '+v]=f1(a.bWu)}rows.push(r)}
+  T('Кинжал (Убийца) против Стража по превращениям шага: обходят ли ограничение',rows)}
+if(m==='th'){for(const w of ['sword','axe','mace']){const rows=[];for(const b of ['nov','bers'])for(const st of ['e','l'])for(const s of ['s','skill'])for(const g of ['sh','1.35','1.5','1.65','1.8']){
+  const c=ld(`th.${w}.${g}.${b}.${st}.clear.${s}`),bb=ld(`th.${w}.${g}.${b}.${st}.boss.${s}`);if(!c)continue;
+  rows.push({сборка:b==='nov'?'новичок':'Берсерк',этап:STN[st],стиль:SN[s],рука:g==='sh'?'щит':'двуруч ×'+g,'гибель зачистка':P(c.dead),'время боя, с':f0(c.T),'зелий':f1(c.pot),'урон по герою':f0(c.inc),'урон в с':f0(c.dps),'Страж гибель':bb?P(bb.dead):'-','Страж урон в с':bb?f0(bb.bdps):'-'})}
+  T(({sword:'Меч',axe:'Топор',mace:'Булава'})[w]+': щит против двуручного',rows)}}
+if(m==='st'){const rows=[];for(const b of ['nov','pyro'])for(const st of ['m','l'])for(const s of ['s','skill'])for(const v of ['0','R','v1','v1F','v1RF']){
+  const k3=ld(`st.${v}.${b}.${st}.k3.${s}`),k5=ld(`st.${v}.${b}.${st}.k5.${s}`),bo=ld(`st.${v}.${b}.${st}.boss.${s}`);if(!k5)continue;
+  rows.push({сборка:b==='nov'?'новичок':'Пиромант',этап:STN[st],стиль:SN[s],вариант:{0:'было',R:'радиус +1',v1:'«Большой шар» было',v1F:'«Б.шар» соседи полностью',v1RF:'«Б.шар» оба'}[v],'толпа 3 гибель':P(k3.dead),'толпа 5 гибель':P(k5.dead),'урон по соседям (5)':P(k5.side),'задето шаром':f1(k5.fb),'Страж гибель':bo?P(bo.dead):'-'})}
+  T('Посох: толпа 3 и 5, Страж',rows)}
+if(m==='sl'){const rows=[];for(const w of ['dagger','axe'])for(const st of ['e','l'])for(const sc of ['clear','k5'])for(const s of ['s','skill']){const a=ld(`sl.0.${w}.${st}.${sc}.${s}`),b=ld(`sl.N.${w}.${st}.${sc}.${s}`);if(!a||!b)continue;
+  rows.push({оружие:w==='dagger'?'кинжал':'топор',этап:STN[st],бой:sc==='clear'?'зачистка':'толпа 5',стиль:SN[s],'было: время в Резне':P(a.slay),'стало: 1 / 2 / 3 накопл.':P(b.s1)+' / '+P(b.s2)+' / '+P(b.s3),'урон в с было→стало':f0(a.dps)+' → '+f0(b.dps)+' ('+(b.dps/a.dps>=1?'+':'')+Math.round((b.dps/a.dps-1)*100)+'%)','время боя было→стало':f0(a.T)+' → '+f0(b.T)+'с','гибель было→стало':P(a.dead)+' → '+P(b.dead)})}
+  T('Резня: старое правило и новое (Терзатель)',rows)}

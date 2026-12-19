@@ -1,0 +1,40 @@
+// Пробы 5 проблем (шаг 7): только бот, игра не меняется. node run.js [фильтр]
+const {spawn}=require('child_process'),fs=require('fs'),path=require('path');
+const O=process.env.XOUT||__dirname,ROOT='/home/user/ash-depths',NP=require('child_process').execSync('npm root -g').toString().trim();
+const ST={e:['10,10,4,0,0',{clear:'11',boss:'10,15'}],m:['28,18,13,1,3',{clear:'46',boss:'40,50'}],l:['36,23,24,2,5',{clear:'66',boss:'60,70'}]};
+const AX_A=["if(wk)mult*=1+.01*mLvl(wk)}","if(wk)mult*=(1+.01*mLvl(wk))*(wk==='axe'?1.2:1)}"],AX_C=["if(wk)mult*=1+.01*mLvl(wk)}","if(wk)mult*=(1+.01*mLvl(wk))*(wk==='axe'?1.1:1)}"];
+const AX_B=[["Math.random()<mRank('axe')*.08){o.m.bl={left:3,","Math.random()<Math.max(1,mRank('axe'))*.08){o.m.bl={ax:1,left:3,"],["if(m._k)d*=m._k;","if(m._k)d*=m._k;if(m.bl&&m.bl.ax)d*=.85;"]];
+const SLAY=[["var tgSlayK=[],","var tgSlayN=0,tgSlayK=[],"],["if(has('b_slay')){tgSlayK=tgSlayK.filter(t=>now-t<6000);tgSlayK.push(now);if(tgSlayK.length>=3){tgSlayK=[];if(!(now<tgSlayT))tgRdyT.slay=now;tgSlayT=now+5000}}","if(has('b_slay')&&notGrey(m)&&!m.byBl&&!m.byBurn){if(!(now<tgSlayT)){tgSlayN=0;tgRdyT.slay=now}tgSlayN=Math.min(3,tgSlayN+1);tgSlayT=now+6000}"],["performance.now()<tgSlayT?1.3:1)","performance.now()<tgSlayT?1+.1*tgSlayN:1)"]];
+const TH=k=>[["const TH_K=1.35;","const TH_K="+k+";"]];
+const J=[];const add=(nm,w,env)=>J.push({nm,w,env});
+const STY=['s','skill'];
+const BLD={nov:'',blood:'b_seal,b_cup,b_bers,b_leg',kill:'s_seal,s_leg,s_dag,s_step',terz:'b_seal,b_cup,b_bers,b_slay',pyro:'f_seal,f_fan,f_coal,f_leg',bers:'b_bers'};
+for(const sty of STY){
+  // 1. Топор: было / А +20% / Б кровь со слабостью / В +10% и Б
+  for(const v of ['0','A','B','C'])for(const b of ['nov','blood'])for(const st of ['e','l'])for(const sc of ['clear','boss']){
+    const P=v==='A'?[AX_A]:v==='B'?AX_B:v==='C'?[AX_C,...AX_B]:[];add(`ax.${v}.${b}.${st}.${sc}.${sty}`,'axe',{STYLE:sty,BENCH:ST[st][0],BFL:ST[st][1][sc],BBOSS:sc==='boss'?'1':'',BUILD:BLD[b],XP:/[BC]/.test(v)?'axb':'',PATCH:P.length?JSON.stringify(P):'',N:sc==='boss'?20:40})}
+  // 2. Кинжал: было / срыв замаха / печать / оба; + «Двойной шаг» (обход ограничения)
+  for(const v of ['0','W','S','WS'])for(const b of ['nov','kill','terz'])for(const st of ['e','l'])for(const sc of ['clear','boss'])
+    add(`dg.${v}.${b}.${st}.${sc}.${sty}`,'dagger',{STYLE:sty,BENCH:ST[st][0],BFL:ST[st][1][sc],BBOSS:sc==='boss'?'1':'',BUILD:BLD[b],XP:{0:'',W:'dgw',S:'dgs',WS:'dgw,dgs'}[v],N:sc==='boss'?20:40});
+  for(const v of ['0','W','WS'])for(const tv of ['0','1','2'])for(const st of ['e','l'])
+    add(`dgtv.${v}.${tv}.${st}.${sty}`,'dagger',{STYLE:sty,BENCH:ST[st][0],BFL:ST[st][1].boss,BBOSS:'1',BUILD:BLD.kill,XP:{0:'',W:'dgw',WS:'dgw,dgs'}[v],TVS:'shstep:'+tv,N:20});
+  // 3. Двуручное: щит / ×1,35 / ×1,5 / ×1,65 / ×1,8
+  for(const w of ['sword','axe','mace'])for(const g of ['sh','1.35','1.5','1.65','1.8'])for(const b of ['nov','bers'])for(const st of ['e','l'])for(const sc of ['clear','boss'])
+    add(`th.${w}.${g}.${b}.${st}.${sc}.${sty}`,w,{STYLE:sty,BENCH:ST[st][0],BFL:ST[st][1][sc],BBOSS:sc==='boss'?'1':'',BUILD:BLD[b],BTH:g==='sh'?'':'1',PATCH:g==='sh'||g==='1.35'?'':JSON.stringify(TH(g)),N:sc==='boss'?20:40});
+  // 4. Посох: было / радиус +1; «Сила» (Большой шар): было / соседи в полную силу / оба. Толпа 3 и 5, Страж. Средний и поздний (шар с 15-го владения)
+  for(const v of ['0','R','v1','v1F','v1RF'])for(const b of ['nov','pyro'])for(const st of ['m','l'])for(const sc of ['k3','k5','boss']){
+    if(v.startsWith('v1')&&st!=='l')continue;
+    add(`st.${v}.${b}.${st}.${sc}.${sty}`,'staff',{STYLE:sty,BENCH:ST[st][0],BFL:sc==='boss'?ST[st][1].boss:(st==='m'?'35,46':'52,66'),BBOSS:sc==='boss'?'1':'',BCROWD:sc==='k3'?'3':sc==='k5'?'5':'',BUILD:BLD[b],XP:{0:'',R:'str',v1:'',v1F:'stf',v1RF:'str,stf'}[v],TVS:v.startsWith('v1')?'fireball:1':'',N:20})}
+  // 5. Резня: было / новое правило; кинжал и топор, Терзатель; зачистка и толпа 5
+  for(const v of ['0','N'])for(const w of ['dagger','axe'])for(const st of ['e','l'])for(const sc of ['clear','k5'])
+    add(`sl.${v}.${w}.${st}.${sc}.${sty}`,w,{STYLE:sty,BENCH:ST[st][0],BFL:sc==='clear'?ST[st][1].clear:(st==='e'?'7,11':'52,66'),BCROWD:sc==='k5'?'5':'',BUILD:BLD.terz,PATCH:v==='N'?JSON.stringify(SLAY):'',N:sc==='clear'?40:20});
+}
+const F=process.argv[2]?new RegExp(process.argv[2]):null,todo=J.filter(j=>(!F||F.test(j.nm))&&!fs.existsSync(path.join(O,'res',j.nm+'.json')));
+fs.mkdirSync(path.join(O,'res'),{recursive:true});console.log('прогонов',todo.length,'из',J.length);
+let i=0,run=0,done=0;const t0=Date.now();
+const next=()=>{if(i>=todo.length){if(!run)console.log('готово',done,Math.round((Date.now()-t0)/1000)+'с');return}const j=todo[i++];run++;
+  const env=Object.assign({},process.env,{NODE_PATH:NP,KITE:'1',PACE:'calm',CROWD:'1',SEED:'1',FAST:'1',WPN:j.w,OUT:path.join(O,'res',j.nm+'.json')},j.env);for(const k in env)if(env[k]==='')delete env[k];
+  if(j.env.PATCH==='')delete env.PATCH;if(j.env.BUILD==='')env.BUILD='';
+  const p=spawn('node',['tools/sim.js','1',String(j.env.N),'bench'],{cwd:ROOT,env});let err='';p.stderr.on('data',d=>err+=d);p.stdout.on('data',()=>{});
+  p.on('close',c=>{run--;done++;if(c)console.log('ОШИБКА',j.nm,c,err.slice(0,300));if(done%50===0)console.log(done,'/',todo.length);next()})};
+for(let k=0;k<4;k++)next();
