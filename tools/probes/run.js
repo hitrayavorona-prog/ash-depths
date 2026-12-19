@@ -58,6 +58,10 @@ if(process.env.GROUP==='rw'){J.length=0;const STL='t_seal,t_anvil,t_stand,t_leg'
 if(process.env.GROUP==='rv'){J.length=0;const STL='t_seal,t_anvil,t_stand,t_leg',I40=[["k*=tv('rend')===2?.65:.75;","k*=tv('rend')===2?.6:.75;"]];
  for(const sty of STY)for(const g of ['sh','th'])for(const b of ['nov','steel','blood'])for(const st of ['e','l'])for(const sc of ['clear','k5','boss']){const base={STYLE:sty,BENCH:ST[st][0],BFL:sc==='boss'?ST[st][1].boss:sc==='k5'?(st==='e'?'7,11':'52,66'):ST[st][1].clear,BBOSS:sc==='boss'?'1':'',BCROWD:sc==='k5'?'5':'',BUILD:b==='steel'?STL:BLD[b],BTH:g==='th'?'1':'',N:sc==='clear'?40:20};
   for(const v of ['n','0','1','2','40'])add(`rv.${v}.${g}.${b}.${st}.${sc}.${sty}`,'axe',Object.assign({},base,{TVS:v==='n'?'':'rend:'+(v==='40'?2:v),PATCH:v==='40'?JSON.stringify(I40):''}))}}
+// 12. Шаг 7: «Вспышка» против толпы, все 6 оружий. 0 — как сейчас (20 огня, стоит); A — 20 огня, уходит; B — без огня, перезарядка 15 с, уходит; C — B и ослепление 2,5 с. Толпа 3 и 5, Страж; меч ещё со Сталью
+if(process.env.GROUP==='fl'){J.length=0;const STL='t_seal,t_anvil,t_stand,t_leg';
+ for(const sty of STY)for(const w of ['sword','axe','mace','dagger','bow','staff'])for(const b of (w==='sword'?['nov','steel']:['nov']))for(const st of ['e','l'])for(const sc of ['k3','k5','boss'])for(const v of ['0','A','B','C'])
+  add(`fl.${v}.${w}.${b}.${st}.${sc}.${sty}`,w,{STYLE:sty,BENCH:ST[st][0],BFL:sc==='boss'?ST[st][1].boss:(st==='e'?'7,11':'52,66'),BBOSS:sc==='boss'?'1':'',BCROWD:sc==='k3'?'3':sc==='k5'?'5':'',BUILD:b==='steel'?STL:'',BRKV:v==='0'?'':v,N:20})}
 const F=process.argv[2]?new RegExp(process.argv[2]):null,todo=J.filter(j=>(!F||F.test(j.nm))&&!fs.existsSync(path.join(O,'res',j.nm+'.json')));
 fs.mkdirSync(path.join(O,'res'),{recursive:true});console.log('прогонов',todo.length,'из',J.length);
 let i=0,run=0,done=0;const t0=Date.now();

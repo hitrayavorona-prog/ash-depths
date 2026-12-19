@@ -60,3 +60,7 @@ if(m==='rv'){const V=[['n','без'],['0','Двойная'],['1','Глубока
  for(const sc of ['clear','k5','boss']){const rows=[];for(const g of ['sh','th'])for(const b of ['nov','steel','blood'])for(const st of ['e','l'])for(const s of ['s','skill']){const r={рука:g==='sh'?'щит':'двуруч',сборка:{nov:'новичок',steel:'Сталь',blood:'Кровопийца'}[b],этап:STN[st],стиль:SN[s]};
   for(const [v,nm] of V){const a=ld(`rv.${v}.${g}.${b}.${st}.${sc}.${s}`);if(!a)continue;r[nm]=P(a.dead)+' · '+f0(a.T)+'с'}rows.push(r)}
   T('Рана в игре: превращения — '+{clear:'зачистка',k5:'толпа 5',boss:'Страж'}[sc]+': гибель · время боя',rows)}}
+if(m==='fl'){const V=[['0','сейчас'],['A','А уходит'],['B','Б без огня'],['C','В +2,5с']],WN={sword:'меч',axe:'топор',mace:'булава',dagger:'кинжал',bow:'лук',staff:'посох'};
+ for(const sc of ['k3','k5','boss']){const rows=[];for(const w of Object.keys(WN))for(const b of (w==='sword'?['nov','steel']:['nov']))for(const st of ['e','l'])for(const s of ['s','skill']){const r={оружие:WN[w]+(b==='steel'?' Сталь':''),этап:STN[st],стиль:SN[s]};
+  for(const [v,nm] of V){const f=D+`fl.${v}.${w}.${b}.${st}.${sc}.${s}.json`;if(!fs.existsSync(f))continue;const R=JSON.parse(fs.readFileSync(f))[0].raids,t=k=>sm(R.map(x=>+x[k]||0));r[nm]=P(t('dead')/R.length)+' · '+f1(t('brk')/R.length)+' · '+f0(t('fT')/R.length)+'с'}rows.push(r)}
+  T('Вспышка — '+{k3:'толпа 3',k5:'толпа 5',boss:'Страж'}[sc]+': гибель · вспышек за бой · время боя',rows)}}
