@@ -95,6 +95,27 @@ if(process.env.GROUP==='gt'){J.length=0;const V=[['dagger','shstep'],['dagger','
 if(process.env.GROUP==='gd'){J.length=0;const ARM=[["{id:'boss',name:Lx('Страж глубин'),hp:150,min:11,max:17,def:4,","{id:'boss',name:Lx('Страж глубин'),hp:150,min:11,max:17,def:7,"]];
  for(const sty of STY)for(const w of ['sword','axe','mace','dagger','bow','staff'])for(const st of ['e','m','l'])for(const r of ['crypt','cave','forge'])
   add(`gd.${w}.${r}.${st}.${sty}`,w,{STYLE:sty,BENCH:ST[st][0],BFL:ST[st][1].boss,BBOSS:'1',BADD:r==='cave'?(process.env.BADDN||'2'):'',BADDK:r==='cave'?'.4':'',PATCH:r==='forge'?JSON.stringify(ARM):'',N:30})}
+// В3: поиск связок. 12 билдов документа (8 талантов, поздний этап) и замены по одному таланту; таланты вне боя (Следопыт, Благосклонность, Запасливый) — одна «пустая» замена (o_pack)
+const V3B={duel:['sword','s_seal,s_step,s_dag,s_leg,o_link,o_first,t_tough,s_track'],knight:['sword','t_seal,t_anvil,t_stand,t_leg,t_tough,o_link,o_first,s_track'],
+ blood:['axe','b_seal,b_cup,b_bers,b_leg,b_slay,t_stand,t_tough,s_track'],exec:['axe','v_seal,v_reap,v_alch,v_leg,o_link,o_first,t_tough,v_luck'],
+ crush:['mace','s_seal,s_dag,s_step,s_leg,t_anvil,t_tough,o_link,s_track'],fort:['mace','t_seal,t_stand,t_anvil,t_leg,t_tough,o_link,o_first,s_track'],
+ ign:['bow','f_seal,f_fan,f_coal,f_leg,f_torch,o_link,o_first,s_track'],hunt:['bow','s_seal,s_dag,s_step,s_leg,v_reap,v_alch,t_tough,s_track'],
+ pyro:['staff','f_seal,f_fan,f_coal,f_leg,f_torch,o_link,o_first,t_tough'],keep:['staff','o_seal,o_link,o_first,o_leg,f_coal,t_tough,v_alch,o_pack'],
+ assn:['dagger','s_seal,s_dag,s_step,s_leg,o_link,o_first,t_tough,s_track'],terz:['dagger','b_seal,b_cup,b_bers,b_slay,b_leg,t_stand,t_tough,s_track']};
+const V3T='f_seal,f_fan,f_coal,f_torch,f_leg,b_seal,b_cup,b_bers,b_slay,b_leg,s_seal,s_dag,s_step,s_leg,t_seal,t_anvil,t_stand,t_tough,t_leg,v_seal,v_reap,v_alch,v_leg,o_seal,o_link,o_first,o_leg,o_pack'.split(',');
+const V3OUT=['s_track','v_luck','o_pack'];
+if(process.env.GROUP==='v3'){J.length=0;const st=process.env.V3ST||'l',N=+(process.env.V3N||20),SC={clear:ST[st][1].clear,k5:st==='e'?'7,11':st==='m'?'35,46':'52,66',boss:ST[st][1].boss};
+ const sc3=(nm,w,b)=>{for(const sc of ['clear','k5','boss'])add(`${nm}.${sc}`,w,{STYLE:process.env.V3S||'skill',BENCH:ST[st][0],BFL:SC[sc],BBOSS:sc==='boss'?'1':'',BCROWD:sc==='k5'?'5':'',BUILD:b,N})};
+ const only=process.env.V3ONLY?process.env.V3ONLY.split(','):null;
+ for(const[k,[w,b]]of Object.entries(V3B)){if(only&&!only.includes(k))continue;const L=b.split(',');sc3(`v3.${st}.${k}.base.x`,w,b);if(process.env.V3BASE)continue;
+  for(let i=0;i<L.length;i++){if(V3OUT.includes(L[i]))continue;for(const t of V3T){if(L.includes(t))continue;const M=[...L];M[i]=t;sc3(`v3.${st}.${k}.${i}.${t}`,w,M.join(','))}}}}
+// В3 перепроверка: билд как есть, с лучшей заменой на Берсерк и на Алхимик (V3PICK — файл с позициями), N=100
+if(process.env.GROUP==='v3c'){J.length=0;const PK=JSON.parse(fs.readFileSync(process.env.V3PICK));const st='l',SC={clear:ST[st][1].clear,k5:'52,66',boss:ST[st][1].boss};
+ for(const[k,[w,b]]of Object.entries(V3B)){const L=b.split(','),vs={base:b};for(const t of ['b_bers','v_alch']){const p=PK[k+':'+t];if(!p)continue;const M=[...L];M[p.i]=t;vs[t]=M.join(',')}
+  for(const[v,bb]of Object.entries(vs))for(const sc of ['clear','k5','boss'])add(`v3c.${k}.${v}.${sc}`,w,{STYLE:'skill',BENCH:ST[st][0],BFL:SC[sc],BBOSS:sc==='boss'?'1':'',BCROWD:sc==='k5'?'5':'',BUILD:bb,N:100})}}
+// В3: «общий» билд без связки с оружием против билдов документа (N=100)
+if(process.env.GROUP==='v3g'){J.length=0;const st='l',SC={clear:ST[st][1].clear,k5:'52,66',boss:ST[st][1].boss},G=process.env.V3G||'t_seal,t_stand,t_tough,b_bers,v_alch,s_dag,o_link,t_leg';
+ for(const w of ['sword','axe','mace','bow','staff','dagger'])for(const sc of ['clear','k5','boss'])add(`v3g.${process.env.V3GN||'g'}.${w}.${sc}`,w,{STYLE:'skill',BENCH:ST[st][0],BFL:SC[sc],BBOSS:sc==='boss'?'1':'',BCROWD:sc==='k5'?'5':'',BUILD:G,N:100})}
 const F=process.argv[2]?new RegExp(process.argv[2]):null,todo=J.filter(j=>(!F||F.test(j.nm))&&!fs.existsSync(path.join(O,'res',j.nm+'.json')));
 fs.mkdirSync(path.join(O,'res'),{recursive:true});console.log('прогонов',todo.length,'из',J.length);
 let i=0,run=0,done=0;const t0=Date.now();
@@ -103,4 +124,4 @@ const next=()=>{if(i>=todo.length){if(!run)console.log('готово',done,Math.
   if(j.env.PATCH==='')delete env.PATCH;if(j.env.BUILD==='')env.BUILD='';
   const p=spawn('node',['tools/sim.js','1',String(j.env.N),'bench'],{cwd:ROOT,env});let err='';p.stderr.on('data',d=>err+=d);p.stdout.on('data',()=>{});
   p.on('close',c=>{run--;done++;if(c)console.log('ОШИБКА',j.nm,c,err.slice(0,300));if(done%50===0)console.log(done,'/',todo.length);next()})};
-for(let k=0;k<4;k++)next();
+for(let k=0;k<(+process.env.PAR||4);k++)next();
