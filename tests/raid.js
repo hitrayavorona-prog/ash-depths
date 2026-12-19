@@ -2478,6 +2478,27 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     ok(r.esc.join()==='true,true,true,true'&&r.cd===6,'ускользнуть: шаг в замах — удар Стража мимо (следующий через полный цикл), Шаг в сторону, «Ускользнул!», перезарядка 6 с',JSON.stringify(r));
     ok(r.hot0===false&&r.calm.join()==='true,true','ускользнуть: без замаха кнопка не горит, Страж бьёт как прежде',JSON.stringify(r));
     ok(r.mob.join()==='true,true','ускользнуть: обычный враг — тоже мимо',JSON.stringify(r));await done(p,'ускользнуть')}
+  // 30hv. Мощный удар: 4-й приём только у двуручных меча/топора/булавы с 5-го владения; удар и отброс на клетку, перезарядка 10 с; голем не сдвинут — замах сбит; Страж — замах сбит
+  {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const A=__ash,out={};newRun();const S=A.S(),h=S.hero,o=S.home,[W,H]=A.WH();o.mf=1;
+      const zz=t=>new Promise(f=>setTimeout(f,t));startRaid();S.dun='crypt';A.enterFloor(1);['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);
+      const room=()=>{for(let i=0;i<W*H;i++){S.t[i]=(i%W===0||i%W===W-1||i<W||i>=W*(H-1))?1:0;S.obj[i]=null;S.seen[i]=2}S.px=8;S.py=8;S.hx=8.5;S.hy=8.5;S.torch=100;S.chasers=[];S.ret=[];S.tcd={};h.hp=A.maxHp()};
+      const mon=(n,x)=>{S.obj[n]={k:'mon',m:Object.assign({id:'skel',name:'x',f:1,vs:1,hp:9999,max:9999,min:0,mx:0,def:0,xp:1,gold:1,dummy:1},x||{})};return S.obj[n]};
+      const ids=()=>techSlots().map(t=>t.id).join();h.shield=null;h.tv={};h.perks=[];
+      h.weapon=twoHand(makeItem('w',1,0,1));h.mx={axe:A.mxTot(5)};out.th=ids();
+      h.mx={axe:A.mxTot(4)};out.lv4=ids();
+      h.weapon=makeItem('w',1,0,1);h.mx={axe:A.mxTot(30)};out.oneH=ids();
+      h.weapon=makeBow(1,0);h.mx={bow:A.mxTot(30)};out.bow=ids();
+      h.weapon=twoHand(makeItem('w',1,0,0));h.mx={sword:A.mxTot(30)};out.sw=ids();
+      const now=()=>performance.now();
+      room();const a=mon(9+8*W);A.mfReset();A.setTgt(a.m);out.use=techUse('heavy');out.cd=Math.round(A.techCd('heavy'));await zz(500);
+      out.push=[!S.obj[9+8*W],S.obj[10+8*W]===a,a.m.hp<9999];
+      room();const g=mon(9+8*W,{id:'golem'});A.mfReset();A.setTgt(g.m);g.m.wu=now()-50;const g0=now()+3000;g.m.at=g0;techUse('heavy');await zz(400);
+      out.gol=[S.obj[9+8*W]===g,g.m.wu===0,g.m.at!==g0];
+      room();const b=mon(9+8*W,{boss:1});A.mfReset();A.setTgt(b.m);b.m.wu=now()-50;const b0=now()+3000;b.m.at=b0;techUse('heavy');await zz(400);
+      out.boss=[S.obj[9+8*W]===b,b.m.wu===0,b.m.at!==b0];return out});
+    ok(/heavy/.test(r.th)&&!/heavy/.test(r.lv4)&&!/heavy/.test(r.oneH)&&!/heavy/.test(r.bow)&&r.sw.split(',').length===4,'мощный удар: только двуручный меч/топор/булава с 5-го владения, у двуручного меча 4 приёма',JSON.stringify(r));
+    ok(r.use&&r.cd===10&&r.push.join()==='true,true,true','мощный удар: удар и отброс на клетку, перезарядка 10 с',JSON.stringify(r));
+    ok(r.gol.join()==='true,true,true'&&r.boss.join()==='true,true,true','мощный удар: голем и Страж не сдвинуты — замах сбит',JSON.stringify(r));await done(p,'мощный удар')}
   // 30mm. Выпад мимика: отступившего на 2 клетки достаёт (красная полоса, подсказка); ушёл с линии — промах и заминка; на 3 клетки — нет выпада; вплотную — обычный укус
   {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const A=__ash,out={};newRun();const S=A.S(),h=S.hero,o=S.home,[W,H]=A.WH();o.mf=1;startRaid();S.dun='crypt';A.enterFloor(1);['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);
       const zz=t=>new Promise(f=>setTimeout(f,t));for(let i=0;i<W*H;i++){if(S.obj[i]&&S.obj[i].k==='mon')S.obj[i]=null}

@@ -485,7 +485,7 @@ function tvDlg(id){const t=TECH.find(x=>x.id===id),T=TV[id],h=H_();if(!t||!T)ret
   $('#dB').onclick=e=>{const b=e.target.closest('[data-tvo]');if(!b)return;sel=+b.dataset.tvo;$('#dB').innerHTML=body();const k=$('#dK button[data-i="0"]');k.disabled=sel===cur||(cost>0&&S.home.gold<cost)}}
 let tkSel=0,tkCur=null; // Арсенал → «Приёмы»: выбранный слот и приём в карточке
 function techTab(){const h=H_(),w=h.weapon,wk=wKind();if(!w||!wk)return`<div class="empty">${Lx('Надень оружие — у каждого свои приёмы.')}</div>`;
-  const sh=hasShield(),th=isTH(w),pool=techPool(),slots=techSlots(),open=TECH.filter(techOpen),cap=sh?TK_MAX:3,choice=open.length>TK_MAX;
+  const sh=hasShield(),th=isTH(w),pool=techPool(),slots=techSlots(),open=TECH.filter(techOpen),cap=sh||thMel()?TK_MAX:3,choice=open.length>TK_MAX;
   const fill=[...slots];for(const t of pool)if(fill.length<cap&&!fill.includes(t)&&!techOpen(t))fill.push(t); // пустые места — ближайшие закрытые приёмы
   if(tkSel>=cap||!fill[tkSel])tkSel=0;let cur=TECH.find(t=>t.id===tkCur);if(!cur||!pool.includes(cur))cur=fill[tkSel]||pool[0];tkCur=cur&&cur.id;
   const ml=t=>mLvl(t.w==='shield'?'shield':wk);

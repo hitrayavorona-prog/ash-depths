@@ -11,6 +11,7 @@ const TECH=[
   {id:'stun',w:'mace',lv:5,cd:10,hit:1,ic:'burst',n:Lx('Оглушение'),d:Lx('удар; враг пропускает полтора своих удара (2–4,5 с), крепкие — меньше')},
   {id:'crush',w:'mace',lv:15,cd:9,hit:1,ic:'sword',n:Lx('Сокрушение'),d:Lx('урон ×2 сквозь броню')},
   {id:'quake',w:'mace',lv:25,cd:16,hit:1,ic:'burst',n:Lx('Землетрясение'),d:Lx('удар по всем рядом, каждый пропускает свой удар')},
+  {id:'heavy',w:'th',lv:5,cd:10,hit:1,ic:'sword',n:Lx('Мощный удар'),s:Lx('Мощный'),d:Lx('только двуручным мечом, топором или булавой: удар ×1,5 и отброс на клетку; кого не сдвинуть (Страж, голем) — сбит замах')},
   {id:'leap',w:'bow',lv:5,cd:8,hit:1,ic:'bow',n:Lx('Отскок'),d:Lx('выстрел в упор сбивает врага с ног на 1 с (крепких — короче), а ты отпрыгиваешь на 2 клетки назад; враги вплотную к тебе тоже сбиты с ног')},
   {id:'pierce',w:'bow',lv:15,cd:10,hit:1,far:1,ic:'bow',n:Lx('Пронзающая стрела'),s:Lx('Пронзить'),d:Lx('стрела летит по прямой и ранит всех врагов на линии')},
   {id:'pin',w:'bow',lv:25,cd:14,hit:1,far:1,ic:'bow',n:Lx('Пригвоздить'),d:Lx('стрела пригвождает врага к полу: 3 с он не может сойти с места')},
@@ -51,7 +52,9 @@ const TV={
   bash:{lv:20,v:[[Lx('Таран'),Lx('толкает всех врагов вплотную')],[Lx('О стену'),Lx('врезался в стену — оглушён на 1 с')],[Lx('Мощный толчок'),Lx('отбрасывает на 3 клетки')]]},
   wall:{lv:30,v:[null,[Lx('Стена и меч'),Lx('после Стены следующий удар ×2')],[Lx('Крепость'),Lx('3 с вместо 2')]]}};
 const TVCOST=[0,200,400,600]; // смена превращения: 200/400/600 золота за вехи 10/20/30
-const tvLv=t=>mLvl(t.w==='shield'?'shield':t.w);
+const TH_MEL=['sword','axe','mace'],thMel=()=>{const w=H_().weapon;return !!(w&&w.th)&&TH_MEL.includes(wKind())}; // «Мощный удар» — 4-й приём двуручного ближнего боя
+const tOf=(t,k)=>t.w===k||(t.w==='th'&&TH_MEL.includes(k)); // приём относится к виду оружия k
+const tvLv=t=>mLvl(t.w==='shield'?'shield':t.w==='th'?wKind():t.w);
 function tv(id){const T=TV[id],h=H_();if(!T||!h.tv||h.tv[id]==null)return -1;const t=TECH.find(x=>x.id===id);return tvLv(t)>=T.lv?h.tv[id]:-1}
 const tvReady=t=>!!TV[t.id]&&tvLv(t)>=TV[t.id].lv&&techOpen(t);
 function tvNew(){const h=H_();return techPool().filter(t=>tvReady(t)&&!(h.tv&&h.tv[t.id]!=null))}
@@ -69,7 +72,7 @@ function tkInK(m){const now=performance.now();let k=1;if(m&&m.wkT&&now<m.wkT)k*=
 function heal(p,o){const h=H_(),v=Math.max(1,Math.round(maxHp()*p));if(h.hp>=maxHp())return 0;h.hp=Math.min(maxHp(),h.hp+v);FX.push({k:'htxt',dx:0,t:'+'+v,col:'#7ee07a',t0:performance.now()+60});return v} // «Выпад с отходом» — уворот; «Вихрь-заслон» — меньше урона; «Прицельный отскок» — следующий удар ×2
 // строка о росте владения: новый уровень, открытый приём, постоянный бонус
 function mxUpTxt(k,l0,l1){const d=MAST.find(x=>x[0]===k);let t=Lt` Владение «${d[1]}»: уровень ${l1}!`;
-  for(const q of TECH)if(q.w===k&&q.lv>l0&&q.lv<=l1)t+=Lt` Открыт приём «${q.n}»: ${q.d}.`;
+  for(const q of TECH)if(tOf(q,k)&&q.lv>l0&&q.lv<=l1)t+=Lt` Открыт приём «${q.n}»: ${q.d}.`;
   for(const p of [10,20,30])if(p>l0&&p<=l1)t+=Lt` Бонус владения: ${d[2]} сильнее.`;
   for(const q of TECH)if(q.w===k&&TV[q.id]&&TV[q.id].lv>l0&&TV[q.id].lv<=l1)t+=Lt` Приём «${q.n}» можно превратить — выбери в лагере: Арсенал → Приёмы.`;return t}
 // пассивки владения в бою на карте: топор — кровотечение, булава — оглушение
@@ -213,12 +216,12 @@ function lungeTgt(){lungeTo=-1;const a=techTarget(false);if(a>=0)return a;mfHero
   if(best>=0)mfTgt=S.obj[best].m;return best} // var: панель «Действует сейчас» читает их и до загрузки этого файла
 // действующие сейчас приёмы на время: [id, цвет, сколько мс осталось]
 function techFx(){const now=performance.now(),L=[];if(!inRaid())return L;for(const[id,t,c]of [['guard',tkGuard,'#ffe29a'],['wall',tkWall,'#9cc2f0'],['parry',tkParry,'#ffe066'],['lunge',tkDodgeT,'#8ec8ff'],['whirl',tkDrT,'#8ec8ff'],['leap',tkNxT,'#ff7a6a']])if(now<t)L.push([id,c,t-now]);return L}
-const techOpen=t=>t.w==='shield'?hasShield()&&mLvl('shield')>=t.lv:wKind()===t.w&&mLvl(t.w)>=t.lv;
+const techOpen=t=>t.w==='shield'?hasShield()&&mLvl('shield')>=t.lv:t.w==='th'?thMel()&&mLvl(wKind())>=t.lv:wKind()===t.w&&mLvl(t.w)>=t.lv;
 /* Набор приёмов (пункт 8, шаг 5а, 2026-12-17): в бою не больше 4 кнопок. Без щита у оружия 3 приёма — все в слотах.
    Со щитом открытых бывает до 6 — игрок выбирает 4 в Арсенале → «Приёмы»; набор хранится для каждого вида оружия (h.tks[вид]).
    Не выбрано — первые открытые по порядку (оружие, потом щит). Новый приём встаёт в свободный слот сам; слотов нет — «!» на вкладке. */
 const TK_MAX=4;
-const techPool=()=>TECH.filter(t=>t.w===wKind()||(t.w==='shield'&&hasShield()));
+const techPool=()=>TECH.filter(t=>t.w===wKind()||(t.w==='shield'&&hasShield())||(t.w==='th'&&thMel()));
 function techSlots(){const open=TECH.filter(techOpen);if(open.length<=TK_MAX)return open;const h=H_(),sel=(((h.tks||{})[wKind()])||[]).filter(id=>open.some(t=>t.id===id)).slice(0,TK_MAX);
   for(const t of open)if(sel.length<TK_MAX&&!sel.includes(t.id))sel.push(t.id);return sel.map(id=>TECH.find(t=>t.id===id))}
 // поставить приём в слот i: если он уже в другом слоте — меняются местами
@@ -227,7 +230,7 @@ function techSet(i,id){const h=H_(),k=wKind();if(!k)return;const cur=techSlots()
 function techNew(){const h=H_(),on=techSlots().map(t=>t.id),seen=h.tkSeen||[];return TECH.filter(techOpen).filter(t=>!on.includes(t.id)&&!seen.includes(t.id))}
 const techList=techSlots;
 // цвет названия приёма по оружию
-const TCOL={sword:'#ffe29a',axe:'#ff9a5a',mace:'#ffd23a',bow:'#c8f0a0',staff:'#c79dff',shield:'#9cc2f0',dagger:'#d8b8ff'};
+const TCOL={sword:'#ffe29a',axe:'#ff9a5a',mace:'#ffd23a',bow:'#c8f0a0',staff:'#c79dff',shield:'#9cc2f0',dagger:'#d8b8ff',th:'#ffb070'};
 const techCd=id=>Math.max(0,(((S.tcd||{})[id]||0)-Date.now())/1000);
 const techGuard=()=>performance.now()<tkGuard;
 // цель приёма: как у «Удара» — выбранная, иначе ближайшая рядом
@@ -387,6 +390,12 @@ function techUse(id){const t=TECH.find(x=>x.id===id);if(!t||!inRaid()||!MF()||bu
     const DL=120;FX.push({k:'guil',x,y,t0:now});mfHit(o,false,{k:low?(v===1?3.5:3):1,l:t.n,noArc:1,dl:DL,after:(q,s)=>{if(s.miss)return;const kill=q.m.hp<=0;
       if(kill&&notGrey(q.m)){if(v===2)heal(.15);if(v===0&&now>=tkExR){tkExR=now+5000;if(S.tcd)S.tcd.exec=0;setTimeout(()=>techSay(Lx('Казнь снова готова'),'#ff9a5a'),DL+60)}}
       setTimeout(()=>{if(!inRaid())return;const t2=performance.now();fxSpray(x,y,q.m,low?18:10,0,.4);if(low){FX.push({k:'shk',a:.8,t0:t2});if(!RM)mfStop=Math.max(mfStop,t2+(kill?170:110))}},DL)}})}
+  else if(id==='heavy'){const[x,y]=monPos(n),dx=x-S.hx,dy=y-S.hy,dl=Math.hypot(dx,dy)||1;S.face=dx<0?-1:1;mfAggro(n);
+    // «Мощный удар» (двуручное): тяжёлый удар ×1,5, враг отлетает на клетку; кого не сдвинуть — сбит замах
+    FX.push({k:'hsw',dx:dx/dl,dy:dy/dl,t0:now},{k:'shk',a:.6,t0:now+60});
+    mfHit(o,false,{k:1.5,l:t.n,dl:60,after:(q,s)=>{if(s.miss)return;setTimeout(()=>{const c=mfCellM(q.m);if(c<0||!inRaid()||q.m.hp<=0)return;
+      if(!q.m.boss&&(STAND[q.m.id]||0)>=.5){q.m.wu=0;q.m.at=performance.now()+monCd(q.m)*1000;FX.push({k:'mtxt',o:q,t:Lx('замах сбит'),col:'#9cc2f0',t0:performance.now()+80,up:.35})}
+      else knockMon(c,q,0)},40)}})}
   else if(id==='crush'){// замах вверх (герой привстаёт), удар сверху: трещины в полу, осколки брони
     const dur=230;stopMove();tpath=null;mfNext=now+dur+20;mfHero();S.face=monPos(n)[0]<S.hx?-1:1;fxJump(S.px,S.py,dur,.38);
     setTimeout(()=>{if(!inRaid()||H_().hp<=0)return;mfNext=0;const t2=performance.now(),c=mfCellM(o.m);
@@ -490,6 +499,6 @@ function tkSet(html){const tmp=document.createElement('div');tmp.innerHTML=html;
 function masteryHtml(h){
   return '<h2>'+Lx('Владение')+'</h2><p class="hint" style="margin-bottom:4px">'+Lx('Растёт за победы оружием этого вида (щит — если он надет). Опыт зависит от силы врага: за слабых (серая метка) — ничего. Каждый уровень оружия — +1% урона. Оружие, что отстаёт от лучшего больше чем на 5 уровней, учится втрое быстрее.')+'</p>'
   +MAST.map(([k,n,e,per])=>{const l=mLvl(k),[x,nx]=mXp(k),r=mRank(k);
-    const tl=TECH.filter(t=>t.w===k).map(t=>`<span class="tch${l>=t.lv?' on':''}">${t.n} <i>${l>=t.lv?'✓':t.lv}</i></span>`).join(''),nt=TECH.find(t=>t.w===k&&l<t.lv),ct=mxCatch(k)>1;
+    const tl=TECH.filter(t=>tOf(t,k)).map(t=>`<span class="tch${l>=t.lv?' on':''}">${t.n}${t.w==='th'?' ('+Lx('двуруч.')+')':''} <i>${l>=t.lv?'✓':t.lv}</i></span>`).join(''),nt=TECH.find(t=>tOf(t,k)&&l<t.lv),ct=mxCatch(k)>1;
     return `<div class="row"><div><b>${n} · ${Lx('уровень')} ${l} / 30</b><small>${Lx('бонус')}: ${e} — ${r?Lt`ступень ${r} из 3`:Lx('с 10-го уровня')} (${per}${Lx(' за ступень')})</small><div class="tchs">${tl}</div>${nt||ct?`<small class="nxt">${nt?Lt`Дальше: «${nt.n}» — через ${nt.lv-l} ур.`:''}${nt&&ct?' · ':''}${ct?Lx('догоняет: опыт ×3'):''}</small>`:''}<div class="xp" style="margin-top:4px"><i style="width:${l>=30?100:Math.min(100,x/nx*100)}%"></i></div></div></div>`}).join('')
   +(MF()?'':'<h2>'+Lx('Приёмы')+'</h2>'+SKILLS.map(k=>Lt`<div class="row"><div><b style="${h.lvl<k.lvl?'opacity:.5':''}">${k.name}</b><small>${k.info} · перезарядка ${k.cd} с${h.lvl<k.lvl?Lt` · откроется на ${k.lvl}-м уровне`:''}</small></div></div>`).join('')+'<p class="hint">'+Lx('Это приёмы боя на экране. В бою на карте приёмы дают уровни владения.')+'</p>')}

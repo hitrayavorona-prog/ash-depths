@@ -33,7 +33,7 @@ const PERKS=[
 const TSYN={f_seal:[['bow','staff'],['f_fan','f_coal','f_leg']],f_fan:[['staff','bow'],['f_seal']],f_coal:[['bow','staff'],['f_seal','f_torch']],f_torch:[[],['f_coal']],f_leg:[['bow'],['f_seal','f_fan']],
  b_seal:[['axe','dagger'],['b_cup','b_leg']],b_cup:[['axe','dagger'],['b_seal','b_bers']],b_bers:[['axe','dagger'],['b_cup']],b_slay:[['dagger','axe'],['b_bers']],b_leg:[['axe'],['b_seal','b_cup']],
  s_seal:[['mace','dagger'],['s_dag']],s_dag:[['dagger','mace','bow'],['s_seal']],s_step:[['sword','dagger'],['s_leg','s_dag']],s_track:[[],[]],s_leg:[['dagger'],['s_step']],
- t_seal:[['axe','mace'],[]],t_anvil:[['sword','mace','shield'],['t_leg']],t_stand:[['sword','mace','shield'],['t_leg']],t_tough:[[],['t_stand']],t_leg:[['sword','mace','shield'],['t_anvil','t_stand']],
+ t_seal:[['axe','mace'],[]],t_anvil:[['sword','axe','mace','shield'],['t_leg']],t_stand:[['sword','axe','mace','shield'],['t_leg']],t_tough:[[],['t_stand']],t_leg:[['sword','mace','shield'],['t_anvil','t_stand']],
  v_seal:[['axe','bow'],['v_reap']],v_reap:[['axe'],['v_seal']],v_alch:[[],[]],v_luck:[[],[]],v_leg:[[],[]],
  o_seal:[['staff','shield'],['o_link','o_leg']],o_link:[['sword','staff'],['o_seal']],o_first:[['staff'],['o_leg']],o_pack:[[],[]],o_leg:[['staff','shield'],['o_seal','o_first']]};
 const PKV=1; // версия талантов: старые герои (без tv) получают все выборы обратно один раз
