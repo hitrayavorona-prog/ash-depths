@@ -147,6 +147,6 @@ let i=0,run=0,done=0;const t0=Date.now();
 const next=()=>{if(i>=todo.length){if(!run)console.log('готово',done,Math.round((Date.now()-t0)/1000)+'с');return}const j=todo[i++];run++;
   const env=Object.assign({},process.env,{NODE_PATH:NP,KITE:'1',PACE:'calm',CROWD:'1',SEED:'1',FAST:'1',WPN:j.w,OUT:path.join(O,'res',j.nm+'.json')},j.env);for(const k in env)if(env[k]==='')delete env[k];
   if(j.env.PATCH==='')delete env.PATCH;if(process.env.V3PATCH&&!j.env.PATCH)env.PATCH=process.env.V3PATCH;if(j.env.BUILD==='')env.BUILD='';
-  const p=spawn('node',['tools/sim.js','1',String(j.env.N),'bench'],{cwd:ROOT,env});let err='';p.stderr.on('data',d=>err+=d);p.stdout.on('data',()=>{});
+  const p=spawn('node',['tools/sim.js','1',String(process.env.NOVR||j.env.N),'bench'],{cwd:ROOT,env});let err='';p.stderr.on('data',d=>err+=d);p.stdout.on('data',()=>{});
   p.on('close',c=>{run--;done++;if(c)console.log('ОШИБКА',j.nm,c,err.slice(0,300));if(done%50===0)console.log(done,'/',todo.length);next()})};
 for(let k=0;k<(+process.env.PAR||4);k++)next();
