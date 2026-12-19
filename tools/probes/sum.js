@@ -72,3 +72,7 @@ if(m==='gt'){const V=[['dagger','shstep','Теневой шаг',['Сквозь 
  for(const st of ['m','l']){const rows=[];for(const[w,t,tn,vn]of V)for(const v of ['n','0','1','2']){const f=D+`gt.${w}.${t}.${v}.${st}.skill.json`;if(!fs.existsSync(f))continue;const R=JSON.parse(fs.readFileSync(f))[0].raids,s=k=>sm(R.map(x=>+x[k]||0)),n=R.length,bc=R.flatMap(x=>x.bossC||[]);
   rows.push({приём:tn,вариант:v==='n'?'без превращения':vn[+v],гибель:P(s('dead')/n),'бой, с':f0(s('bT')/n),'урон по Стражу в с':f0(s('bDmg')/Math.max(1,s('bT'))),'урон по герою в с':f0(s('bIn')/Math.max(1,s('bT'))),'потеря от рывка':P(sm(bc.map(x=>x[1]))/Math.max(1,bc.length)),зелий:f1(s('potU')/n)})}
   T('Превращения против Стража — '+STN[st]+' (умелый)',rows)}}
+if(m==='sb'){const VN={n:'как сейчас',B:'Б',BG:'Б + Призрак'};
+ for(const sc of ['boss','clear','k5'])for(const sty of ['skill','s']){const rows=[];for(const st of ['e','m','l'])for(const tv of ['n','2'])for(const v of ['n','B','BG']){const f=D+`sb.${v}.${tv}.${st}.${sc}.${sty}.json`;if(!fs.existsSync(f))continue;const R=JSON.parse(fs.readFileSync(f))[0].raids,s=k=>sm(R.map(x=>+x[k]||0)),n=R.length,fT=Math.max(1,s('fT'));
+  rows.push({этап:STN[st],шаг:tv==='2'?'Двойной':'обычный',вариант:VN[v],гибель:P(s('dead')/n),'бой, с':f0(s('fT')/n),'урон по герою в с':f0(s('dIn')/fT),'шагов в мин':f1(s('stepN')/fT*60),'спасено ударов в мин':f1(s('sbS')/fT*60),зелий:f1(s('potU')/n)})}
+  T('Кинжал, Б — '+{boss:'Страж',clear:'зачистка',k5:'толпа 5'}[sc]+' ('+SN[sty]+')',rows)}}
