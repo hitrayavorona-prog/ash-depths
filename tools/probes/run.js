@@ -63,6 +63,8 @@ if(process.env.GROUP==='fl'){J.length=0;const STL='t_seal,t_anvil,t_stand,t_leg'
  for(const sty of STY)for(const w of ['sword','axe','mace','dagger','bow','staff'])for(const b of (w==='sword'?['nov','steel']:['nov']))for(const st of ['e','l'])for(const sc of ['k3','k5','boss'])for(const v of ['0','A','B','C'])
   add(`fl.${v}.${w}.${b}.${st}.${sc}.${sty}`,w,{STYLE:sty,BENCH:ST[st][0],BFL:sc==='boss'?ST[st][1].boss:(st==='e'?'7,11':'52,66'),BBOSS:sc==='boss'?'1':'',BCROWD:sc==='k3'?'3':sc==='k5'?'5':'',BUILD:b==='steel'?STL:'',BRKV:v==='0'?'':v,N:20})}
 // 13. Шаг 7: кинжал и посох против трёх ролей Стражей (рядом все 6 оружий): Склеп — настоящий Страж; Пещера — Страж + 4 врага подходят по ходу боя; Кузня — Страж с бронёй +3 (как элита «броня»). Разбор причин гибели
+if(process.env.GROUP==='gt'){J.length=0;const V=[['dagger','shstep'],['dagger','hide'],['dagger','gut'],['staff','frost']];
+ for(const[w,t]of V)for(const v of ['n','0','1','2'])for(const st of ['m','l'])add(`gt.${w}.${t}.${v}.${st}.skill`,w,{STYLE:'skill',BENCH:ST[st][0],BFL:ST[st][1].boss,BBOSS:'1',TVS:v==='n'?'':t+':'+v,N:30})}
 if(process.env.GROUP==='gd'){J.length=0;const ARM=[["{id:'boss',name:Lx('Страж глубин'),hp:150,min:11,max:17,def:4,","{id:'boss',name:Lx('Страж глубин'),hp:150,min:11,max:17,def:7,"]];
  for(const sty of STY)for(const w of ['sword','axe','mace','dagger','bow','staff'])for(const st of ['e','m','l'])for(const r of ['crypt','cave','forge'])
   add(`gd.${w}.${r}.${st}.${sty}`,w,{STYLE:sty,BENCH:ST[st][0],BFL:ST[st][1].boss,BBOSS:'1',BADD:r==='cave'?(process.env.BADDN||'2'):'',BADDK:r==='cave'?'.4':'',PATCH:r==='forge'?JSON.stringify(ARM):'',N:30})}
