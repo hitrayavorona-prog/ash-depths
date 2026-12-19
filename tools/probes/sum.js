@@ -56,3 +56,7 @@ if(m==='rw'){const V=[['0','было'],['.8_3','−20% 3с'],['.8_6','−20% 6с
  for(const sc of ['clear','boss']){const rows=[];for(const g of ['sh','th'])for(const b of ['nov','steel'])for(const st of ['e','l'])for(const s of ['s','skill']){const r={рука:g==='sh'?'щит':'двуруч',сборка:b==='nov'?'новичок':'Сталь',этап:STN[st],стиль:SN[s]};
   for(const [v,nm] of V){const f=D+`rw.${v}.${g}.${b}.${st}.${sc}.${s}.json`;if(!fs.existsSync(f))continue;const R=JSON.parse(fs.readFileSync(f))[0].raids,t=k=>sm(R.map(x=>+x[k]||0));r[nm]=P(t('dead')/R.length)+(v==='0'?'':' ('+P(t('wkT')/Math.max(1,t('fT')))+')')}rows.push(r)}
   T('Топор: Рана ослабляет — '+(sc==='clear'?'зачистка':'Страж')+': гибель (доля боя под слабостью)',rows)}}
+if(m==='rv'){const V=[['n','без'],['0','Двойная'],['1','Глубокая'],['2','Изнур. −35%'],['40','Изнур. −40%']];
+ for(const sc of ['clear','k5','boss']){const rows=[];for(const g of ['sh','th'])for(const b of ['nov','steel','blood'])for(const st of ['e','l'])for(const s of ['s','skill']){const r={рука:g==='sh'?'щит':'двуруч',сборка:{nov:'новичок',steel:'Сталь',blood:'Кровопийца'}[b],этап:STN[st],стиль:SN[s]};
+  for(const [v,nm] of V){const a=ld(`rv.${v}.${g}.${b}.${st}.${sc}.${s}`);if(!a)continue;r[nm]=P(a.dead)+' · '+f0(a.T)+'с'}rows.push(r)}
+  T('Рана в игре: превращения — '+{clear:'зачистка',k5:'толпа 5',boss:'Страж'}[sc]+': гибель · время боя',rows)}}

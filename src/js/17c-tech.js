@@ -5,7 +5,7 @@ const TECH=[
   {id:'lunge',w:'sword',lv:5,cd:6,hit:1,ic:'sword',n:Lx('Выпад'),d:Lx('рывок к врагу (достаёт через клетку) и укол ×1,8 — враг отлетает назад (голем и Страж устоят)')},
   {id:'parry',w:'sword',lv:15,cd:10,ic:'shield',n:Lx('Отбив'),d:Lx('1 с отбиваешь удар врага и бьёшь в ответ ×2. Кнопка вспыхивает, когда враг замахнулся — жми!'),hot:()=>anyWindup()},
   {id:'whirl',w:'sword',lv:25,cd:12,hit:1,ic:'burst',n:Lx('Вихрь'),d:Lx('герой крутится с клинком: удар ×1,2 по всем врагам рядом, они отлетают (кроме голема и Стража)')},
-  {id:'rend',w:'axe',lv:5,cd:8,hit:1,ic:'drop',n:Lx('Рваная рана'),s:Lx('Рана'),d:Lx('удар и кровотечение на 3 с')},
+  {id:'rend',w:'axe',lv:5,cd:8,hit:1,ic:'drop',n:Lx('Рваная рана'),s:Lx('Рана'),d:Lx('удар и кровотечение на 3 с; 6 с враг бьёт на 25% слабее')},
   {id:'sunder',w:'axe',lv:15,cd:14,hit:1,ic:'burst',n:Lx('Раскол брони'),s:Lx('Раскол'),d:Lx('удар; 6 с броня врага вдвое слабее')},
   {id:'exec',w:'axe',lv:25,cd:10,hit:1,ic:'sword',n:Lx('Казнь'),d:Lx('урон ×3, если у врага меньше трети здоровья. Кнопка вспыхивает, а над врагом череп — когда можно добить'),hot:()=>{const n=tkPeek();return n>=0&&execLow(S.obj[n].m)}},
   {id:'stun',w:'mace',lv:5,cd:10,hit:1,ic:'burst',n:Lx('Оглушение'),d:Lx('удар; враг пропускает полтора своих удара (2–4,5 с), крепкие — меньше')},
@@ -35,7 +35,7 @@ const TV={
   pin:{lv:30,v:[[Lx('Двойной гвоздь'),Lx('пригвождает цель и ближайшего к ней врага')],[Lx('Мишень'),Lx('пригвождённый получает +30% урона')],[Lx('Крепкий гвоздь'),Lx('держит 4,5 с вместо 3')]]},
   /* 5в: топор, булава, посох, кинжал, щит (бумага docs/plans/talents.md). Лечение и «снова готов» за убийство — только не за серых врагов; «снова готов» — не чаще раза в 5 с;
      «следующий удар ×N» не складываются — берётся больший (nxSet). У «Стены» два варианта: null — роли нет */
-  rend:{lv:10,v:[[Lx('Двойная рана'),Lx('задевает и второго врага рядом — он тоже кровоточит')],[Lx('Глубокая рана'),Lx('кровотечение ×1,6')],[Lx('Изнуряющая рана'),Lx('пока враг кровоточит, его удары по тебе −20%')]]},
+  rend:{lv:10,v:[[Lx('Двойная рана'),Lx('задевает и второго врага рядом — он тоже кровоточит')],[Lx('Глубокая рана'),Lx('кровотечение ×1,6')],[Lx('Изнуряющая рана'),Lx('после Раны враг бьёт на 35% слабее, а не на 25%')]]},
   sunder:{lv:20,v:[[Lx('Раскол строя'),Lx('броня треснула и у врагов вплотную к цели')],[Lx('Глубокий раскол'),Lx('броня цели −75% вместо −50%, 9 с')],[Lx('Трофейная броня'),Lx('половина сбитой брони 6 с прибавляется тебе')]]},
   exec:{lv:30,v:[[Lx('Цепная казнь'),Lx('убил Казнью — приём снова готов (не чаще раза в 5 с; серые не в счёт)')],[Lx('Палач'),Lx('добивает с 40% здоровья, урон ×3,5')],[Lx('Кровавая казнь'),Lx('убийство Казнью лечит 15% здоровья (серые не в счёт)')]]},
   stun:{lv:10,v:[[Lx('Звон'),Lx('соседи цели тоже оглушены, вдвое короче')],[Lx('Тяжёлый звон'),Lx('оглушение на 1 с дольше (Стражу — на 0,5 с)')],[Lx('Передышка'),Lx('пока цель оглушена, лечишься на 2% в секунду (серые не в счёт)')]]},
@@ -65,7 +65,7 @@ function nxSet(k,ms){const now=performance.now();if(now<tkNxT&&tkNxK>k){tkNxT=Ma
 const notGrey=m=>!!m&&(m.boss||danger(m,true).q0<TRIV);
 // 5в: время и значения вариантов (урон по герою, броня, лечение)
 var tkSgT=0,tkArmT=0,tkArmV=0,tkExR=0,tkStH=null,tkGdN=0,tkS2=0,tkHideV=-1;
-function tkInK(m){const now=performance.now();let k=1;if(m&&m.bl&&tv('rend')===2)k*=.8;if(now<tkSgT)k*=.5;return k}
+function tkInK(m){const now=performance.now();let k=1;if(m&&m.wkT&&now<m.wkT)k*=tv('rend')===2?.65:.75;if(now<tkSgT)k*=.5;return k}
 function heal(p,o){const h=H_(),v=Math.max(1,Math.round(maxHp()*p));if(h.hp>=maxHp())return 0;h.hp=Math.min(maxHp(),h.hp+v);FX.push({k:'htxt',dx:0,t:'+'+v,col:'#7ee07a',t0:performance.now()+60});return v} // «Выпад с отходом» — уворот; «Вихрь-заслон» — меньше урона; «Прицельный отскок» — следующий удар ×2
 // строка о росте владения: новый уровень, открытый приём, постоянный бонус
 function mxUpTxt(k,l0,l1){const d=MAST.find(x=>x[0]===k);let t=Lt` Владение «${d[1]}»: уровень ${l1}!`;
@@ -394,7 +394,7 @@ function techUse(id){const t=TECH.find(x=>x.id===id);if(!t||!inRaid()||!MF()||bu
           FX.push({k:'deb',x,y,P,t0:t2},{k:'shk',a:.9,t0:t2});if(!RM)mfStop=Math.max(mfStop,t2+120)}})}
       else{mfHero();FX.push({k:'crater',x:S.hx+S.face*.5,y:S.hy+.35,t0:t2,R:.45,L:crackRays(.45,5)},{k:'shk',a:.5,t0:t2});fxDust(S.hx+S.face*.5,S.hy+.35,8)}
       try{navigator.vibrate&&navigator.vibrate([10,30,50])}catch(e){}},dur)}
-  else if(id==='rend'){const[x,y]=monPos(n),v=tv('rend'),bd=()=>Math.max(2,Math.round(power()*.35*(v===1?1.6:1))),bleed=q=>{const B=bldOf(q.m);q.m.bl={left:3,d:bd(),next:now+1000};FX.push({k:'mtxt',o:q,t:B.w,col:B.c[1],t0:now+140,up:.35})};
+  else if(id==='rend'){const[x,y]=monPos(n),v=tv('rend'),bd=()=>Math.max(2,Math.round(power()*.35*(v===1?1.6:1))),bleed=q=>{const B=bldOf(q.m);q.m.bl={left:3,d:bd(),next:now+1000};q.m.wkT=now+6000;FX.push({k:'mtxt',o:q,t:B.w,col:B.c[1],t0:now+140,up:.35})};
     mfHit(o,false,{k:1,l:t.n,noArc:1,after:(q,s)=>{if(s.miss)return;const B=bldOf(q.m);FX.push({k:'rslash',x,y,t0:now,col:q.m.id==='skel'?'#8a8070':B.c[0]});fxSpray(x,y,q.m,14,(x-S.hx)*.8,(y-S.hy)*.8);
       if(q.m.hp>0)bleed(q)}});
     // «Двойная рана»: второй враг вплотную к герою — тоже удар и кровотечение

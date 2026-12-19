@@ -2340,7 +2340,9 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       arm(1);
       let a=await run('rend',-1,()=>mon(P(9,8)));const b0=a.m.bl.d;a=await run('rend',1,()=>mon(P(9,8)));out.rd1=a.m.bl.d/b0;
       let c=await run('rend',0,()=>[mon(P(9,8)),mon(P(7,8))]);out.rd0=!!(c[0].m.bl&&c[1].m.bl);
-      a=await run('rend',2,()=>mon(P(9,8)));out.rd2=tkInK(a.m);h.tv={};out.rd2b=tkInK(a.m);
+      a=await run('rend',-1,()=>mon(P(9,8)));out.rdW=[tkInK(a.m),Math.round((a.m.wkT-T0)/1000)];a.m.wkT=now()-1;out.rdW0=tkInK(a.m);
+      c=await run('rend',0,()=>[mon(P(9,8)),mon(P(7,8))]);out.rdW2=tkInK(c[1].m);
+      a=await run('rend',2,()=>mon(P(9,8)));out.rd2=tkInK(a.m);h.tv={};out.rd2b=tkInK(a.m);a.m.wkT=0;a.m.bl={left:3,d:5,next:now()+1000};out.rd2c=tkInK(a.m);
       c=await run('sunder',0,()=>[mon(P(9,8)),mon(P(10,8))]);out.sd0=c[1].m.sund>now();
       a=await run('sunder',1,()=>mon(P(9,8),{def:10}));out.sd1=[a.m.sundK,Math.round((a.m.sund-now())/1000)];
       a=await run('sunder',2,()=>mon(P(9,8),{def:10}));out.sd2=[tkArmV,tkArmT>now()];
@@ -2399,7 +2401,7 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       tkNxT=0;nxSet(2,5000);nxSet(1.3,5000);out.nx=tkNxK;
       Math.random=R0;return out});
     const nr=(x,y,e)=>Math.abs(x-y)<(e||.12);
-    ok(nr(r.rd1,1.6,.25)&&r.rd0&&r.rd2===.8&&r.rd2b===1,'топор: «Глубокая рана» ×1,6, «Двойная рана» — двое кровоточат, «Изнуряющая» — удары кровоточащего −20%',JSON.stringify(r));
+    ok(nr(r.rd1,1.6,.25)&&r.rd0&&r.rd2===.65&&r.rd2b===.75&&r.rd2c===1&&r.rdW[0]===.75&&r.rdW[1]===6&&r.rdW0===1&&r.rdW2===.75,'топор: «Глубокая рана» ×1,6, «Двойная рана» — двое кровоточат и слабеют; Рана: враг слабее на 25% 6 с, «Изнуряющая» −35%; простая кровь не ослабляет',JSON.stringify(r));
     ok(r.sd0&&r.sd1[0]===.25&&r.sd1[1]>=8&&r.sd2[0]===20&&r.sd2[1],'топор: «Раскол строя» — сосед цели, «Глубокий раскол» −75% на 9 с, «Трофейная броня» +половина брони герою',JSON.stringify(r));
     ok(r.ex0[0]&&r.ex0[1]===0&&r.ex0g&&r.ex1[0]&&!r.ex1[1]&&r.ex2,'топор: «Цепная казнь» сбрасывает перезарядку (серый — нет), «Палач» с 40%, «Кровавая казнь» лечит',JSON.stringify(r));
     ok(nr(r.st1,1,.2)&&r.st0&&r.st2,'булава: «Тяжёлый звон» +1 с, «Звон» — сосед оглушён, «Передышка» лечит',JSON.stringify(r));

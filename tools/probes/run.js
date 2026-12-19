@@ -54,6 +54,10 @@ if(process.env.GROUP==='rw'){J.length=0;const STL='t_seal,t_anvil,t_stand,t_leg'
   add(`rw.0.${g}.${b}.${st}.${sc}.${sty}`,'axe',base);
   for(const k of ['.8','.75','.7'])for(const d of ['3','6'])add(`rw.${k}_${d}.${g}.${b}.${st}.${sc}.${sty}`,'axe',Object.assign({},base,{XP:'rw'+d,PATCH:JSON.stringify(WK(k))}));
   add(`rw.iz.${g}.${b}.${st}.${sc}.${sty}`,'axe',Object.assign({},base,{XP:'rw3',TVS:'rend:2',PATCH:JSON.stringify(WK('.75'))}))}}
+// 11. Шаг 7: Рана в игре (−25% на 6 с). Превращения: нет / Двойная / Глубокая / Изнуряющая −35% (игра) / −40%; новичок, Сталь (Стойка), Кровопийца (Жажда); зачистка, толпа 5, Страж
+if(process.env.GROUP==='rv'){J.length=0;const STL='t_seal,t_anvil,t_stand,t_leg',I40=[["k*=tv('rend')===2?.65:.75;","k*=tv('rend')===2?.6:.75;"]];
+ for(const sty of STY)for(const g of ['sh','th'])for(const b of ['nov','steel','blood'])for(const st of ['e','l'])for(const sc of ['clear','k5','boss']){const base={STYLE:sty,BENCH:ST[st][0],BFL:sc==='boss'?ST[st][1].boss:sc==='k5'?(st==='e'?'7,11':'52,66'):ST[st][1].clear,BBOSS:sc==='boss'?'1':'',BCROWD:sc==='k5'?'5':'',BUILD:b==='steel'?STL:BLD[b],BTH:g==='th'?'1':'',N:sc==='clear'?40:20};
+  for(const v of ['n','0','1','2','40'])add(`rv.${v}.${g}.${b}.${st}.${sc}.${sty}`,'axe',Object.assign({},base,{TVS:v==='n'?'':'rend:'+(v==='40'?2:v),PATCH:v==='40'?JSON.stringify(I40):''}))}}
 const F=process.argv[2]?new RegExp(process.argv[2]):null,todo=J.filter(j=>(!F||F.test(j.nm))&&!fs.existsSync(path.join(O,'res',j.nm+'.json')));
 fs.mkdirSync(path.join(O,'res'),{recursive:true});console.log('прогонов',todo.length,'из',J.length);
 let i=0,run=0,done=0;const t0=Date.now();
