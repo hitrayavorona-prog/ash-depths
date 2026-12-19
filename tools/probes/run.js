@@ -48,6 +48,12 @@ if(process.env.GROUP==='b'){J.length=0;const STL='t_seal,t_anvil,t_stand,t_leg';
 if(process.env.GROUP==='am'){J.length=0;const STL='t_seal,t_anvil,t_stand,t_leg',MW=[["if(wk)mult*=1+.01*mLvl(wk)}","if(wk)mult*=(1+.01*mLvl(wk))*(wk==='axe'?1.2:wk==='mace'?1.25:1)}"]];
  for(const sty of STY)for(const g of ['sh','th'])for(const b of ['nov','steel'])for(const st of ['e','l'])for(const sc of ['clear','boss']){const base={STYLE:sty,BENCH:ST[st][0],BFL:ST[st][1][sc],BBOSS:sc==='boss'?'1':'',BUILD:b==='steel'?STL:'',BTH:g==='th'?'1':'',N:sc==='boss'?20:40};
   for(const [w,v] of [['sword','0'],['mace','0'],['mace','P'],['axe','0'],['axe','P'],['axe','PK']])add(`am.${w}.${v}.${g}.${b}.${st}.${sc}.${sty}`,w,Object.assign({},base,{XP:v==='PK'?'sk2':'',PATCH:v==='0'?'':JSON.stringify(MW)}))}}
+// 10. Шаг 7: Рваная рана ослабляет врага −20/−25/−30% на 3 или 6 с (только от Раны, не складывается); Изнуряющая (tv rend:2) — слабость вдвое дольше
+if(process.env.GROUP==='rw'){J.length=0;const STL='t_seal,t_anvil,t_stand,t_leg',WK=k=>[["if(m&&m.bl&&tv('rend')===2)k*=.8;","if(m&&m.wkT&&now<m.wkT)k*="+k+";"]];
+ for(const sty of STY)for(const g of ['sh','th'])for(const b of ['nov','steel'])for(const st of ['e','l'])for(const sc of ['clear','boss']){const base={STYLE:sty,BENCH:ST[st][0],BFL:ST[st][1][sc],BBOSS:sc==='boss'?'1':'',BUILD:b==='steel'?STL:'',BTH:g==='th'?'1':'',N:sc==='boss'?20:40};
+  add(`rw.0.${g}.${b}.${st}.${sc}.${sty}`,'axe',base);
+  for(const k of ['.8','.75','.7'])for(const d of ['3','6'])add(`rw.${k}_${d}.${g}.${b}.${st}.${sc}.${sty}`,'axe',Object.assign({},base,{XP:'rw'+d,PATCH:JSON.stringify(WK(k))}));
+  add(`rw.iz.${g}.${b}.${st}.${sc}.${sty}`,'axe',Object.assign({},base,{XP:'rw3',TVS:'rend:2',PATCH:JSON.stringify(WK('.75'))}))}}
 const F=process.argv[2]?new RegExp(process.argv[2]):null,todo=J.filter(j=>(!F||F.test(j.nm))&&!fs.existsSync(path.join(O,'res',j.nm+'.json')));
 fs.mkdirSync(path.join(O,'res'),{recursive:true});console.log('прогонов',todo.length,'из',J.length);
 let i=0,run=0,done=0;const t0=Date.now();

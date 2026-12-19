@@ -156,7 +156,7 @@ const CROWD=/1/.test(process_env_CROWD),AMBR=/rule/.test(process_env_AMB);      
    // время идёт: кровотечение, заряды посоха
    const adv=dt=>{const T1=T+dt; // кровотечение и горение — dotTick игры, секунда за секундой
      if(dt>0){st.fT=(st.fT||0)+dt;const se=secOf(tgSlayT);if(se>T){const q=Math.min(T1,se)-T;st.slayT=(st.slayT||0)+q;const k='slay'+(typeof tgSlayN!=='undefined'?tgSlayN:0);st[k]=(st[k]||0)+q}
-       if(m.hp>0&&m.bl&&m.bl.ax){const e=secOf(m.bl.next)+(m.bl.left-1);if(e>T)st.axT=(st.axT||0)+Math.min(T1,e)-T}} // доля боя под ослаблением топора; время в Резне по накоплениям
+       if(m.hp>0&&m.bl&&m.bl.ax){const e=secOf(m.bl.next)+(m.bl.left-1);if(e>T)st.axT=(st.axT||0)+Math.min(T1,e)-T}if(m.hp>0&&m.wkT){const e=secOf(m.wkT);if(e>T)st.wkT=(st.wkT||0)+Math.min(T1,e)-T}} // доля боя под ослаблением топора; время в Резне по накоплениям
      if(dt>0){const ce=Math.max(stunE,pinE,secOf(m.stunT||0),secOf(m.pinT||0));if(ce>T)st.ctlT=(st.ctlT||0)+Math.min(T1,ce)-T} // контроль главного врага (все бои)
      if(boss&&dt>0){const ce=Math.max(stunE,pinE,secOf(m.stunT||0),secOf(m.pinT||0));st.bT=(st.bT||0)+dt;if(ce>T)st.bCtl=(st.bCtl||0)+Math.min(T1,ce)-T} // контроль Стража: доля боя, когда он оглушён или пригвождён
      for(let g=0;g<400;g++){let nx=Infinity;for(let q=0;q<W*H;q++){const z=s.obj[q];if(!z||z.k!=='mon')continue;const b=z.m.bl,f=z.m.brn;if(b&&b.next<nx)nx=b.next;if(f&&f.next<nx)nx=f.next}
@@ -190,7 +190,7 @@ const CROWD=/1/.test(process_env_CROWD),AMBR=/rule/.test(process_env_AMB);      
        const SK=XPf('sk1')?1:XPf('sk2')?2:XPf('sk3')?3:0;if(rdy('sunder')&&(SK||sundE<=T)){const v=TVg('sunder'),r=tk('sunder',1);if(!r.miss&&SK&&m.hp>0){st.skN=(st.skN||0)+1;const w=wuMs(m)/1000+.5;if(tm<w){st.skWu=(st.skWu||0)+1;tm=w} /* проба Раскола: сбил замах; 2 — и отброс на 1; 3 — отброс 1, двуручным 2 */
            if(SK>1&&!boss&&!heavy){const n2=SK===3&&isTH(h.weapon)?2:1;let kk=0;for(let i=0;i<n2;i++){if(knock(1))kk++;else break}if(kk>1){const vv=v0*(slowE>T?.5:1);tm=.4+kk/vv+firstAt();nearE=T+.4+kk/vv}st.skKn=(st.skKn||0)+kk}}if(!r.miss){sundE=T+(v===1?9:6);m.sundK=v===1?.25:.5;if(v===2&&m.def>0){tkArmT=pnow()+6000;tkArmV=Math.round(m.def*4*.5)}
            if(v===0)for(const x of ex)if(x.m.hp>0&&x.arr<=T){x.m.sund=pnow()+6000;x.m.sundK=.5}}return}
-       if(rdy('rend')){const v=TVg('rend'),bd=Math.max(2,Math.round(power()*.35*(v===1?1.6:1))),r=tk('rend',1);if(!r.miss&&m.hp>0)m.bl={left:3,d:bd,next:msT(T+1),ax:XPf('axb')?1:0};
+       if(rdy('rend')){const v=TVg('rend'),bd=Math.max(2,Math.round(power()*.35*(v===1?1.6:1))),r=tk('rend',1);if(!r.miss&&m.hp>0){m.bl={left:3,d:bd,next:msT(T+1),ax:XPf('axb')?1:0};if(XPf('rw3')||XPf('rw6'))m.wkT=msT(T+(XPf('rw6')||v===2?6:3))} /* проба: Рана ослабляет врага 3 или 6 с; Изнуряющая — вдвое дольше */
          if(v===0){const x=sideOne(1);if(x&&x.m.hp>0)x.m.bl={left:3,d:bd,next:msT(T+1),ax:XPf('axb')?1:0}}return}return hit(1)}
      if(wk==='mace'){if(rdy('stun')&&stunE<=T){const v=TVg('stun'),r=tk('stun',1);if(!r.miss){const e0=stunE;stun(1.5);const got=stunE>e0;
            if(got&&v===1){const add=boss?.5:1;stunE+=add;m.stunT=msT(stunE);m.drT=m.stunT+6000;if(dist<=1)tm+=add}
