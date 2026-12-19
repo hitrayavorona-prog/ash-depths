@@ -93,3 +93,10 @@ if(m==='th'){const WN={sword:'меч',axe:'топор',mace:'булава'};
   for(const sc of ['clear','k5','boss']){const f=D+`th.${w}.${g}.${st}.${sc}.${sty}.json`;if(!fs.existsSync(f))continue;const R=JSON.parse(fs.readFileSync(f))[0].raids,s=k=>sm(R.map(x=>+x[k]||0)),n=R.length,fT=Math.max(1,s('fT'));
    r[{clear:'зачистка',k5:'толпа 5',boss:'Страж'}[sc]]=P(s('dead')/n)+' · '+f0(s('dA')/fT)+'↗ '+f0(s('dIn')/fT)+'↘'}rows.push(r)}
   T('Двуручное ('+SN[sty]+'): гибель · урон врагам в с ↗ · урон по герою в с ↘',rows)}}
+if(m==='tg'){const WN={sword:'меч',axe:'топор',mace:'булава'},VN={base:'бот сам','0':'без талантов',A:'А Сталь',B:'Б слабость всем',V:'В кровь+Жажда',Vn:'В кровь без Жажды',G1:'Г1 Мощный удар',G2:'Г2 Размах'};
+ const cell=f=>{if(!fs.existsSync(f))return null;const R=JSON.parse(fs.readFileSync(f))[0].raids,s=k=>sm(R.map(x=>+x[k]||0)),n=R.length,fT=Math.max(1,s('fT'));return{t:P(s('dead')/n)+' · '+f0(s('fT')/n)+'с · '+f1(s('potU')/n),g:s('g4')?f1(s('g4wu')/fT*60)+'/'+f1(s('g4kn')/fT*60):''}};
+ for(const st of ['e','m','l']){const rows=[];for(const w of Object.keys(WN))for(const v of Object.keys(VN)){const r={оружие:WN[w]+' 2р',вариант:VN[v]};let any=0,g='';for(const sc of ['clear','k5','boss']){const c=cell(D+`tg.${w}.${v}.${st}.${sc}.json`);if(!c)continue;any=1;r[{clear:'зачистка',k5:'толпа 5',boss:'Страж'}[sc]]=c.t;if(c.g)g+=c.g+' '}if(g)r['сбив/отброс в мин']=g;if(any)rows.push(r)}
+  T('Двуручное, '+STN[st]+' (умелый): гибель · время боя · зелий',rows)}
+ const BN={steel:'Сталь (Наковальня, Бастион)',order:'Орден (Печать, Мастер приёмов)',bers:'Берсерк с Жаждой'},HN={sh:'щит',th:'двуруч',G1:'2р + Мощный удар',G2:'2р + Размах'};
+ for(const st of ['e','l']){const rows=[];for(const w of Object.keys(WN))for(const b of Object.keys(BN))for(const h of Object.keys(HN)){const r={оружие:WN[w],сборка:BN[b],рука:HN[h]};for(const sc of ['clear','k5','boss']){const c=cell(D+`tc.${w}.${b}.${h}.${st}.${sc}.json`);if(c)r[{clear:'зачистка',k5:'толпа 5',boss:'Страж'}[sc]]=c.t}rows.push(r)}
+  T('Связки со щитом и двуручным, '+STN[st]+': гибель · время боя · зелий',rows)}}

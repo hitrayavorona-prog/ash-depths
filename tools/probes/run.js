@@ -83,6 +83,13 @@ if(process.env.GROUP==='mm'){J.length=0;const M={st:{SKM:'1'},sk:{},dn:{SKM:'0',
 if(process.env.GROUP==='th'){J.length=0;
  for(const sty of STY)for(const w of ['sword','axe','mace'])for(const g of ['sh','th'])for(const st of ['e','m','l'])for(const sc of ['clear','k5','boss'])
   add(`th.${w}.${g}.${st}.${sc}.${sty}`,w,{STYLE:sty,BENCH:ST[st][0],BFL:sc==='boss'?ST[st][1].boss:sc==='k5'?(st==='e'?'7,11':st==='m'?'35,46':'52,66'):ST[st][1].clear,BBOSS:sc==='boss'?'1':'',BCROWD:sc==='k5'?'5':'',BTH:g==='th'?'1':'',N:sc==='clear'?40:30})}
+// Двуручное: 6 проб. base — бот сам; 0 — без талантов; A — Сталь (Стойка, Закалка); B — Рана ослабляет всех вплотную; V — кровь ×1,5 (Кровопийца с Жаждой); Vn — то же без Жажды; G1 — Мощный удар; G2 — Размах
+if(process.env.GROUP==='tg'){J.length=0;const SC=st=>({clear:ST[st][1].clear,k5:st==='e'?'7,11':st==='m'?'35,46':'52,66',boss:ST[st][1].boss});
+ const V={base:{},'0':{BUILD:'none'},A:{BUILD:'t_stand,t_tough,t_anvil,t_seal'},B:{TH_B:'1'},V:{TH_V:'1',BUILD:'b_seal,b_cup,b_bers,b_leg'},Vn:{TH_V:'1',BUILD:'b_seal,b_bers,b_slay,t_tough'},G1:{G4:'1'},G2:{G4:'2'}};
+ const BL={steel:'t_anvil,t_leg,t_stand,t_seal',order:'o_seal,o_leg,o_link,o_first',bers:'b_bers,b_cup,b_seal,b_slay'};
+ const sc3=(nm,w,st,e)=>{for(const sc of ['clear','k5','boss'])add(`${nm}.${st}.${sc}`,w,Object.assign({STYLE:'skill',BENCH:ST[st][0],BFL:SC(st)[sc],BBOSS:sc==='boss'?'1':'',BCROWD:sc==='k5'?'5':'',N:sc==='clear'?40:30},e))};
+ for(const w of ['sword','axe','mace'])for(const v of Object.keys(V)){if(w!=='axe'&&/^(B|V|Vn)$/.test(v))continue;for(const st of ['e','m','l'])sc3(`tg.${w}.${v}`,w,st,Object.assign({BTH:'1'},V[v]))}
+ for(const w of ['sword','axe','mace'])for(const b of Object.keys(BL))for(const h of ['sh','th','G1','G2'])for(const st of ['e','l'])sc3(`tc.${w}.${b}.${h}`,w,st,Object.assign({BUILD:BL[b]},h==='sh'?{}:{BTH:'1'},h==='G1'?{G4:'1'}:h==='G2'?{G4:'2'}:{}))}
 if(process.env.GROUP==='gt'){J.length=0;const V=[['dagger','shstep'],['dagger','hide'],['dagger','gut'],['staff','frost']];
  for(const[w,t]of V)for(const v of ['n','0','1','2'])for(const st of ['m','l'])add(`gt.${w}.${t}.${v}.${st}.skill`,w,{STYLE:'skill',BENCH:ST[st][0],BFL:ST[st][1].boss,BBOSS:'1',TVS:v==='n'?'':t+':'+v,N:30})}
 if(process.env.GROUP==='gd'){J.length=0;const ARM=[["{id:'boss',name:Lx('Страж глубин'),hp:150,min:11,max:17,def:4,","{id:'boss',name:Lx('Страж глубин'),hp:150,min:11,max:17,def:7,"]];
