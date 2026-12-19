@@ -2439,7 +2439,7 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     ok(r.b1===15&&r.stack===15,'зелья: «Стремительность» 15 с, второе не складывается',JSON.stringify(r));
     ok(r.stun>=26&&r.stun<=30&&r.cd>=46&&r.cd<=50&&r.spd>=140&&r.spd<=150,'пауза: пока открыто окно, оглушение, перезарядка и зелье стоят',JSON.stringify(r));
     ok(r.after==='{}','зелья кончаются при переходе на другой рубеж',JSON.stringify(r));await done(p,'сроки')}
-  // 30pr. «Вспышка»: кнопка только когда зажат; вспышка −20 огня, ослепляет и отбрасывает; голема не сдвинуть — герой проскальзывает мимо; мало огня — нельзя
+  // 30pr. «Вспышка»: кнопка только когда зажат; огня не тратит (шаг 7), ослепляет и отбрасывает; голема не сдвинуть — герой проскальзывает мимо; мало огня — нельзя
   {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const A=__ash,out={};newRun();const S=A.S(),h=S.hero,o=S.home,[W,H]=A.WH();o.mf=1;h.mx={sword:A.mxTot(30)};startRaid();S.dun='crypt';A.enterFloor(1);['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);
       for(let i=0;i<W*H;i++){if(S.obj[i]&&S.obj[i].k==='mon')S.obj[i]=null}
       const X=S.px,Y=S.py,c=(x,y)=>(Y+y)*W+X+x,mon=id=>({k:'mon',m:{id,name:'x',f:1,vs:1,hp:9999,max:9999,min:0,mx:0,def:0,xp:1,gold:1,dummy:1}});
@@ -2452,13 +2452,18 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       // голем в тупике: не сдвигается — герой меняется с ним местами
       brkT=0;room();S.t[c(-1,0)]=1;S.t[c(0,-1)]=1;S.t[c(0,1)]=1;S.obj[c(1,0)]=mon('golem');const gl=S.obj[c(1,0)].m;S.torch=50;
       out.gu=brkUse();out.swap=[S.px===X+1&&S.py===Y,S.obj[c(0,0)]&&S.obj[c(0,0)].m===gl];
-      // мало огня
-      brkT=0;S.px=X;S.py=Y;S.hx=X+.5;S.hy=Y+.5;room();S.t[c(-1,0)]=1;S.t[c(0,-1)]=1;S.t[c(0,1)]=1;S.obj[c(1,0)]=mon('ghoul');S.torch=10;tkSig='';techUi();
-      out.low=[brkUse(),S.torch,tkB.querySelector('[data-t=brk]').classList.contains('low')];return out});
+      // огня нет — вспышка всё равно работает (шаг 7: огня не тратит)
+      brkT=0;S.px=X;S.py=Y;S.hx=X+.5;S.hy=Y+.5;room();S.t[c(-1,0)]=1;S.t[c(0,-1)]=1;S.t[c(0,1)]=1;S.obj[c(1,0)]=mon('ghoul');S.torch=0;tkSig='';techUi();
+      const g2=S.obj[c(1,0)].m,t2=performance.now();const lb=tkB.querySelector('[data-t=brk]');out.low=[!!lb&&lb.classList.contains('low'),brkUse(),S.torch];out.ms=Math.round((g2.stunT-t2)/100)/10;out.cdS=Math.round((brkT-t2)/1000);
+      // Страж: один в тупике — кнопки нет; Страж и упырь — упырь ослеплён, Страж нет, даже с Наковальней
+      brkT=0;S.px=X;S.py=Y;S.hx=X+.5;S.hy=Y+.5;room();S.t[c(-1,0)]=1;S.t[c(0,-1)]=1;S.t[c(0,1)]=1;const bs=mon('ghoul');bs.m.boss=1;S.obj[c(1,0)]=bs;h.perks=(h.perks||[]).concat('t_anvil');
+      out.bossOnly=brkPinned();S.t[c(0,1)]=0;S.obj[c(0,1)]=mon('skel');S.t[c(0,2)]=1;const sk=S.obj[c(0,1)].m;
+      out.bossPin=brkPinned();out.bossUse=brkUse();const t3=performance.now();out.boss=[!(bs.m.stunT>t3),!(bs.m.blindT>t3),S.obj[c(1,0)]===bs];out.skel=sk.stunT>t3;return out});
     ok(r.open.join()==='false,false','вспышка: на просторе кнопки нет',JSON.stringify(r));
-    ok(r.btn&&r.pin&&r.use&&r.torch===30&&r.gc&&r.blind&&r.cd===false,'вспышка: в тупике есть кнопка; вспышка −20 огня, враг ослеплён и отброшен, повтор — после перезарядки',JSON.stringify(r));
+    ok(r.btn&&r.pin&&r.use&&r.torch===50&&r.gc&&r.blind&&r.cd===false,'вспышка: в тупике есть кнопка; огонь не тратится, враг ослеплён и отброшен, повтор — после перезарядки',JSON.stringify(r));
     ok(r.gu&&r.swap.join()==='true,true','вспышка: голема не сдвинуть — герой проскользнул мимо',JSON.stringify(r));
-    ok(r.low.join()==='false,10,true','вспышка: меньше 20 огня — кнопка серая, огонь не тратится',JSON.stringify(r));await done(p,'вспышка')}
+    ok(r.low.join()==='false,true,0'&&r.ms===2.5&&r.cdS===15,'вспышка: без огня работает, ослепление 2,5 с, перезарядка 15 с',JSON.stringify(r));
+    ok(r.bossOnly===false&&r.bossPin&&r.bossUse&&r.boss.join()==='true,true,true'&&r.skel,'вспышка: один Страж кнопку не вызывает; Страж не слепнет и не сдвигается (и с Наковальней), соседа ослепляет',JSON.stringify(r));await done(p,'вспышка')}
   // 30tc. Касания боя: приём — по отпусканию внутри кнопки; увёл палец за край — отмена; край кнопки шире на 6 pt; «Вспышка» 0,3 с после появления не нажимается; палец с карты на кнопке — приём не жмёт
   {const ctx=await b.newContext({viewport:{width:390,height:780},hasTouch:true,isMobile:true});const p=await ctx.newPage();p.errs=[];p.on('pageerror',e=>p.errs.push(e.message));
     await p.goto(URL);await p.evaluate(()=>{localStorage.clear();localStorage.setItem('ashdelve_tut','{"qte":1,"lock":1}')});await p.reload();await p.waitForTimeout(300);
@@ -2495,8 +2500,8 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     // «Вспышка»: только что появилась — касание не жжёт огонь; через 0,3 с — жжёт
     await p.evaluate(()=>{const A=__ash,S=A.S(),[W]=A.WH(),X=S.px,Y=S.py,c=(x,y)=>(Y+y)*W+X+x;for(let y=-3;y<=3;y++)for(let x=-3;x<=3;x++){const q=c(x,y);S.t[q]=0;S.obj[q]=null;S.seen[q]=2}
       S.t[c(-1,0)]=1;S.t[c(0,-1)]=1;S.t[c(0,1)]=1;S.obj[c(1,0)]={k:'mon',m:{id:'ghoul',name:'x',f:1,vs:1,hp:9999,max:9999,min:0,mx:0,def:0,xp:1,gold:1,dummy:1}};S.torch=60;S.home.brkTip=1;brkT=0;brkShown=0;techUi()});
-    const fb=await box('#tkB button[data-t=brk]');await T('touchStart',[{x:fb.x,y:fb.y,id:1}]);await T('touchEnd',[]);await p.waitForTimeout(60);const f1=await p.evaluate(()=>__ash.S().torch);
-    await p.waitForTimeout(350);await T('touchStart',[{x:fb.x,y:fb.y,id:1}]);await T('touchEnd',[]);await p.waitForTimeout(60);const f2=await p.evaluate(()=>__ash.S().torch);
+    const fb=await box('#tkB button[data-t=brk]');await T('touchStart',[{x:fb.x,y:fb.y,id:1}]);await T('touchEnd',[]);await p.waitForTimeout(60);const f1=await p.evaluate(()=>brkT>0);
+    await p.waitForTimeout(350);await T('touchStart',[{x:fb.x,y:fb.y,id:1}]);await T('touchEnd',[]);await p.waitForTimeout(60);const f2=await p.evaluate(()=>brkT>0);
     ok(!r0&&r1,'касания: приём срабатывает при отпускании, а не при касании',[r0,r1]+'');
     ok(!r2,'касания: увёл палец за край кнопки — приём отменён');
     ok(r3,'касания: касание чуть мимо края (4 pt) — всё равно нажатие');
@@ -2509,7 +2514,7 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     ok(g1&&g2&&g3,'касания: «Вспышка» пропала под пальцем — название исчезло, следующий приём жмётся',[g1,g2,g3]+'');
     ok(/Отбив/.test(lp)&&!r5&&lpOff,'касания: долгое нажатие — название над кнопкой, приём не срабатывает',JSON.stringify([lp,r5,lpOff]));
     ok(geo.n>=3&&geo.gaps.every(g=>g>=11&&g<=13)&&geo.ov===0,'панель: промежутки дуги ровно ~12 pt, зелье и кнопки не перекрываются',JSON.stringify(geo));
-    ok(f1===60&&f2===40,'касания: «Вспышка» сразу после появления не нажимается, через 0,3 с — да',[f1,f2]+'');
+    ok(f1===false&&f2===true,'касания: «Вспышка» сразу после появления не нажимается, через 0,3 с — да',[f1,f2]+'');
     await done(p,'касания боя');await ctx.close()}
   // 30pp. Зелье — одно постоянное место (мышечная память): при 0, 2 и 4 приёмах там же; «Вспышки» нет, пока героя не зажали
   {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const A=__ash,S=A.S(),h=S.hero,o=S.home,out={};o.mf=1;window.__noAuto=1;

@@ -261,13 +261,13 @@ const CROWD=/1/.test(process_env_CROWD),AMBR=/rule/.test(process_env_AMB);      
        if(!boss&&slowE<=T){tm=slowStretch(tm*1000,4000*sk())/1000;slowE=T+4*sk()}}
      // щит: оборона и стена — без затрат хода
      // «Вспышка» (как в игре): зажали — бьют двое и больше, здоровья меньше 60%, огня ≥20 → вспышка: все ослеплены 1,5 с, лёгкие отброшены. BRK=0 — бот не знает приёма
-     const BV=process_env_BRKV||'',bFree=/[BC]/.test(BV),bEsc=!!BV,bD=BV==='C'?2.5:1.5; /* проба шага 7: A — после вспышки уходит; B — без огня, перезарядка 15 с; C — B и ослепление 2,5 с */
-     if(process_env_BRK!=='0'&&dist<=1&&brkE<=T&&s.torch>=(bFree?0:20)&&h.hp<mh()*.6&&ex.some(x=>x.m.hp>0&&x.arr<=T&&x.tok)){if(!bFree)s.torch-=20;brkE=T+(bFree?15:10);st.brk=(st.brk||0)+1;
-       const rep=m.drT>pnow()?(m.drN||0)+1:0;if(rep<2){const d=rep?bD/2:bD,e=Math.max(stunE,T+d);tm=Math.max(tm+(e-Math.max(stunE,T)),e-T+wuMs(m)/1000+.1);stunE=e;m.drN=rep;m.stunT=Math.max(m.stunT||0,msT(e));m.drT=m.stunT+6000}if(!boss)knock();
+     const BV=process_env_BRKV||'',bGame=typeof BRK_COST==='undefined',bFree=bGame?BV!=='0'&&BV!=='A':/[BC]/.test(BV),bEsc=BV!=='0',bD=typeof BRK_MS!=='undefined'?BRK_MS/1000:BV==='C'?2.5:1.5,bCd=typeof BRK_CD!=='undefined'?BRK_CD:bFree?15:10; /* Вспышка как в игре (шаг 7: без огня, 15 с, 2,5 с, Стража не слепит); бот после неё уходит. BRKV=0 — по-старому стоит */
+     if(process_env_BRK!=='0'&&dist<=1&&brkE<=T&&s.torch>=(bFree?0:20)&&h.hp<mh()*.6&&ex.some(x=>x.m.hp>0&&x.arr<=T&&x.tok)){if(!bFree)s.torch-=20;brkE=T+bCd;st.brk=(st.brk||0)+1;
+       const rep=boss?2:m.drT>pnow()?(m.drN||0)+1:0;if(rep<2){const d=rep?bD/2:bD,e=Math.max(stunE,T+d);tm=Math.max(tm+(e-Math.max(stunE,T)),e-T+wuMs(m)/1000+.1);stunE=e;m.drN=rep;m.stunT=Math.max(m.stunT||0,msT(e));m.drT=m.stunT+6000}if(!boss)knock();
        for(const x of ex)if(x.m.hp>0&&x.arr<=T)x.next=Math.max(x.next,T+bD+wuMs(x.m)/1000+.1);
        if(bEsc){const g=HSPD*bD;st.brkEsc=(st.brkEsc||0)+1; /* уход: пока враги ослеплены, герой отходит на g клеток; потом они догоняют все вместе (без допущения о проходе) */
          for(const x of ex)if(x.m.hp>0&&x.arr<=T)x.next=Math.max(x.next,T+bD+g/(HSPD*Math.max(.3,spd(x.m))*.85)+wuMs(x.m)/1000+.1);
-         if(canShot()&&rep<2){dist=1+g;continue}else tm=Math.max(tm,bD+g/Math.max(.1,v0)+wuMs(m)/1000+.1)}}
+         if(canShot()&&rep<2){dist=1+g;continue}else tm=Math.max(tm,(boss?0:bD)+g/Math.max(.1,v0)+wuMs(m)/1000+.1)}}
      if(dist<=1&&hasShield()){if(rdy('guard')&&h.hp<mh()*.75){use('guard');guardE=T+(TVg('guard')===2?4.5:3);gdN=0}if(rdy('wall')&&tm<.6&&h.hp<mh()*.5){const v=TVg('wall');use('wall');wallE=T+(v===2?3:2);if(v===1)nxSet(2,(wallE-T)*1000+5000)}}
      if(dist>1){ // подход: враг идёт, пока не пригвождён/не сбит
        if(!canShot()){dist=1;kArr();tm=firstAt();continue}
