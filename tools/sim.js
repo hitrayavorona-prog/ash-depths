@@ -295,6 +295,7 @@ const CROWD=/1/.test(process_env_CROWD),AMBR=/rule/.test(process_env_AMB);      
        if(SKILL&&dist<=1)st.dgF=(st.dgF||0)+1;
        adv(tm);th-=tm;if(m.hp<=0){win=true;break}if(swing()==='dead')return false;if(m.hp<=0){win=true;break}}}
    if(exDead)return exDie();
+   (st.kl=st.kl||[]).push([m.max,m.def||0,Math.round((T-t0)*10)/10,boss?1:0]); // разбор: здоровье, броня врага и время боя (кого топор бьёт быстрее)
    FL.push([s.floor,T-t0,Math.max(0,(hp0-h.hp)/mh()),0,m.id,HC,m.max,taken,spd(m),Math.max(0,hmin)/mh(),ex.filter(x=>x.hit).length,st.i]);if(boss)(st.bossLog=st.bossLog||[]).push([s.floor,arw0,S.arrows,0]);bossC(0,'');fin(N(),m);spend();
    const rest=ex.filter(x=>x.m.hp>0&&xn(x)>=0&&s.obj[x.n]&&s.obj[x.n].m===x.m).sort((a,b)=>a.next-b.next);if(!rest.length)return true;
    const nx=rest.shift();return fightW(nx.n,rest,{wait:nx.arr-T,next:nx.next,tm:nx.next-T})};

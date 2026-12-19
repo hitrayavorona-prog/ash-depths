@@ -40,3 +40,9 @@ if(m==='sk'){const rows=[];for(const g of ['sh','nosh','th'])for(const b of ['no
    'гибель':P(c.dead),'бой, с':f0(c.T),'зелий':f1(c.pot),'урон по герою':f0(c.inc),'Расколов':f1(t('skN')/n),'отбросов':f1(t('skKn')/n),'ударов врага в мин':f0(60*(t('nIn')+t('nDodge'))/Math.max(1,t('fT'))),
    'Страж':bb?P(bb.dead):'-','сбив Стража в мин':bb?f1(60*tb('skWu')/Math.max(1,tb('bT'))):'-'})}
   T('Топор: проба Раскола',rows)}
+if(m==='b'){const rows=[];for(const g of ['sh','th'])for(const b of ['nov','steel'])for(const st of ['e','l'])for(const s of ['s','skill'])for(const [w,v] of [['sword','0'],['mace','0'],['axe','0'],['axe','B1'],['axe','B2']]){
+  const nm=`b.${w}.${v}.${g}.${b}.${st}`;const c=ld(nm+'.clear.'+s),bb=ld(nm+'.boss.'+s);if(!c)continue;const raw=JSON.parse(fs.readFileSync(D+nm+'.clear.'+s+'.json'))[0],R=raw.raids,n=R.length,tc=raw.tc||{};
+  const kl=R.flatMap(r=>r.kl||[]).filter(x=>!x[3]),mx=kl.map(x=>x[0]).sort((a,b)=>a-b),q=mx[Math.floor(mx.length*.67)]||0,sp=L=>L.length?f0(sm(L.map(x=>x[0]))/Math.max(.1,sm(L.map(x=>x[2])))):'-';
+  rows.push({рука:g==='sh'?'щит':'двуруч',сборка:b==='nov'?'новичок':'Сталь',этап:STN[st],стиль:SN[s],оружие:{sword:'меч',mace:'булава',axe:'топор'}[w]+(v==='0'?'':' '+v),
+   'гибель':P(c.dead),'бой, с':f0(c.T),'урон по герою':f0(c.inc),'крепкие: здоровья в с':sp(kl.filter(x=>x[0]>=q)),'в броне: здоровья в с':sp(kl.filter(x=>x[1]>0)),'Жажда':f0((tc.b_cup||0)/n),'Наковальня':f1((tc.t_anvil||0)/n),'Страж':bb?P(bb.dead):'-'})}
+  T('Топор Б1/Б2 рядом с мечом и булавой',rows)}

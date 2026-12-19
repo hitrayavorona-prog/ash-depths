@@ -39,6 +39,11 @@ if(process.env.GROUP==='re'){J.length=0;const STL='t_seal,t_anvil,t_stand,t_leg'
 if(process.env.GROUP==='sk'){J.length=0;const STL='t_seal,t_anvil,t_stand,t_leg';
  for(const sty of STY)for(const g of ['sh','nosh','th'])for(const b of ['nov','steel'])for(const v of ['0','A','B','C'])for(const st of ['m','l'])for(const sc of ['clear','boss'])
   add(`sk.${g}.${b}.${v}.${st}.${sc}.${sty}`,'axe',{STYLE:sty,BENCH:ST[st][0],BFL:ST[st][1][sc],BBOSS:sc==='boss'?'1':'',BUILD:b==='steel'?STL:'',BTH:g==='th'?'1':'',BNOSH:g==='nosh'?'1':'',XP:{0:'',A:'sk1',B:'sk2',C:'sk3'}[v],N:sc==='boss'?20:40})}
+// 8. Топор: Б1 = Раскол с отбросом на 1 + 10% урона; Б2 = Б1 + кровь с 1-го владения и слабость врага −15%. Рядом меч и булава
+if(process.env.GROUP==='b'){J.length=0;const STL='t_seal,t_anvil,t_stand,t_leg';
+ for(const sty of STY)for(const g of ['sh','th'])for(const b of ['nov','steel'])for(const st of ['e','l'])for(const sc of ['clear','boss']){const base={STYLE:sty,BENCH:ST[st][0],BFL:ST[st][1][sc],BBOSS:sc==='boss'?'1':'',BUILD:b==='steel'?STL:'',BTH:g==='th'?'1':'',N:sc==='boss'?20:40};
+  for(const v of ['0','B1','B2'])add(`b.axe.${v}.${g}.${b}.${st}.${sc}.${sty}`,'axe',Object.assign({},base,{XP:v==='0'?'':v==='B1'?'sk2':'sk2,axb',PATCH:v==='0'?'':JSON.stringify(v==='B1'?[AX_C]:[AX_C,...AX_B])}));
+  for(const w of ['sword','mace'])add(`b.${w}.0.${g}.${b}.${st}.${sc}.${sty}`,w,base)}}
 const F=process.argv[2]?new RegExp(process.argv[2]):null,todo=J.filter(j=>(!F||F.test(j.nm))&&!fs.existsSync(path.join(O,'res',j.nm+'.json')));
 fs.mkdirSync(path.join(O,'res'),{recursive:true});console.log('прогонов',todo.length,'из',J.length);
 let i=0,run=0,done=0;const t0=Date.now();
