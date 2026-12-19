@@ -71,6 +71,10 @@ if(process.env.GROUP==='sb'){J.length=0;
 if(process.env.GROUP==='sc'){J.length=0;const CD6=[["{id:'shstep',w:'dagger',lv:5,cd:8,","{id:'shstep',w:'dagger',lv:5,cd:6,"]];
  for(const sty of STY)for(const v of ['B','C','C6'])for(const tv of ['n','2'])for(const st of ['e','m','l'])for(const sc of ['boss','clear','k5'])
   add(`sc.${v}.${tv}.${st}.${sc}.${sty}`,'dagger',{STYLE:sty,BENCH:ST[st][0],BFL:sc==='boss'?ST[st][1].boss:sc==='k5'?(st==='e'?'7,11':st==='m'?'35,46':'52,66'):ST[st][1].clear,BBOSS:sc==='boss'?'1':'',BCROWD:sc==='k5'?'5':'',BUILD:BLD.kill,TVS:tv==='n'?'':'shstep:2',SHB:'1',SHC:v==='B'?'':'1',PATCH:v==='C6'?JSON.stringify(CD6):'',N:sc==='clear'?40:30})}
+// Танец «подошёл — отошёл»: st — стоит (не уходит из-под замаха), sk — умелый как обычно, dn — танцор (уходит всегда, реакция 0,15–0,25 с)
+if(process.env.GROUP==='dn'){J.length=0;const M={st:{SKM:'1'},sk:{},dn:{SKM:'0',SRD:'.15,.25'},skR:{RHY:'1'},dnR:{SKM:'0',SRD:'.15,.25',RHY:'1'}};
+ for(const w of ['sword','axe','mace','dagger','bow','staff'])for(const v of Object.keys(M))for(const st of ['e','m','l'])for(const sc of ['clear','boss','k5'])
+  add(`dn.${w}.${v}.${st}.${sc}`,w,Object.assign({STYLE:'skill',BENCH:ST[st][0],BFL:sc==='boss'?ST[st][1].boss:sc==='k5'?(st==='e'?'7,11':st==='m'?'35,46':'52,66'):ST[st][1].clear,BBOSS:sc==='boss'?'1':'',BCROWD:sc==='k5'?'5':'',N:sc==='clear'?40:30},M[v]))}
 if(process.env.GROUP==='gt'){J.length=0;const V=[['dagger','shstep'],['dagger','hide'],['dagger','gut'],['staff','frost']];
  for(const[w,t]of V)for(const v of ['n','0','1','2'])for(const st of ['m','l'])add(`gt.${w}.${t}.${v}.${st}.skill`,w,{STYLE:'skill',BENCH:ST[st][0],BFL:ST[st][1].boss,BBOSS:'1',TVS:v==='n'?'':t+':'+v,N:30})}
 if(process.env.GROUP==='gd'){J.length=0;const ARM=[["{id:'boss',name:Lx('Страж глубин'),hp:150,min:11,max:17,def:4,","{id:'boss',name:Lx('Страж глубин'),hp:150,min:11,max:17,def:7,"]];

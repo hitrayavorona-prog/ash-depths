@@ -17,7 +17,7 @@ const TECH=[
   {id:'frost',w:'staff',lv:5,cd:10,hit:1,far:1,chg:1,ic:'staff',n:Lx('Стужа'),d:Lx('враг 4 с ходит и бьёт вдвое медленнее (крепкие — меньше); враги вплотную к тебе — тоже')},
   {id:'fireball',w:'staff',lv:15,cd:12,hit:1,far:1,chg:2,ic:'staff',n:Lx('Огненный шар'),s:Lx('Шар'),d:Lx('взрыв: цель и все враги вплотную к ней')},
   {id:'surge',w:'staff',lv:25,cd:20,hit:1,far:1,chg:'all',ic:'staff',n:Lx('Выплеск'),d:Lx('тратит все заряды: урон ×0,8 за каждый (нужно минимум 2)')},
-  {id:'shstep',w:'dagger',lv:5,cd:8,ic:'dagger',n:Lx('Теневой шаг'),s:Lx('Шаг'),d:Lx('появляешься за спиной врага (до 3 клеток); следующий удар — «врасплох» и ставит печать')},
+  {id:'shstep',w:'dagger',lv:5,cd:6,hot:()=>shHot(),ic:'dagger',n:Lx('Теневой шаг'),s:Lx('Шаг'),d:Lx('появляешься за спиной врага (до 3 клеток); следующий удар — «врасплох» и ставит печать. Шагни во время замаха — удар пройдёт мимо')},
   {id:'hide',w:'dagger',lv:15,cd:20,ic:'dagger',n:Lx('Скрыться'),d:Lx('3 с тебя не видят: враги теряют след; первый удар из тени — «врасплох». Стража не обмануть')},
   {id:'gut',w:'dagger',lv:25,cd:12,hit:1,hot:()=>{const n=tkPeek();return n>=0&&helpless(S.obj[n].m)},ic:'dagger',n:Lx('Потрошение'),d:Lx('4 быстрых удара по ×0,7; по беззащитному (оглушён, замедлен, пригвождён, не видит тебя) — по ×1')},
   {id:'guard',w:'shield',lv:5,cd:15,ic:'shield',n:Lx('Оборона'),d:Lx('3 с урон по тебе −70%')},
@@ -87,6 +87,8 @@ const heroHidden=()=>performance.now()<tkHide;
 // «Казнь» добивает с трети здоровья, «Палач» — с 40%
 function execLow(m){return m.hp<m.max*(tv('exec')===1?.4:1/3)}
 // «Теневой шаг»: цель — враг в 3 клетках на виду; клетка за его спиной (напротив героя), иначе сбоку за спиной
+// Теневой шаг горит, пока цель шага замахивается или готовит рывок (как Отбив у меча); первый раз — одна строка подсказки
+const SH_ESC=1;function shHot(){const n=stepTgt();if(n<0||stepCell(n)<0)return false;const m=S.obj[n].m,on=!!(m.wu||m.ch);if(on&&S.home&&!S.home.shTip){S.home.shTip=1;hint(Lx('Враг замахнулся — Теневой шаг уведёт тебя из-под удара!'),Lx('замах — жми Теневой шаг'))}return on}
 function stepTgt(){mfHero();const ok=q=>{if(q<0||!S.obj[q]||S.obj[q].k!=='mon'||S.seen[q]!==2)return false;const[x,y]=monPos(q);return Math.hypot(x-S.hx,y-S.hy)<=3.2&&los(S.px,S.py,q%W,(q/W)|0)};
   let n=mfCellM(mfTgt);if(!ok(n)){n=-1;let bd=9;for(let q=0;q<W*H;q++)if(ok(q)){const[x,y]=monPos(q),d=Math.hypot(x-S.hx,y-S.hy);if(d<bd){bd=d;n=q}}}return n}
 function stepCell(n){const ex=n%W,ey=(n/W)|0,sx=Math.sign(ex-S.px),sy=Math.sign(ey-S.py);for(const[dx,dy]of[[sx,sy],[sx,0],[0,sy],[sx,-sy||1],[-sx||1,sy]]){if(!dx&&!dy)continue;const X=ex+dx,Y=ey+dy;if(leapFree(X,Y)&&!(X===S.px&&Y===S.py))return Y*W+X}return -1}
@@ -294,7 +296,10 @@ function techUse(id){const t=TECH.find(x=>x.id===id);if(!t||!inRaid()||!MF()||bu
     S.px=q%W;S.py=(q/W)|0;S.hx=S.px+.5;S.hy=S.py+.5;reveal(S.px,S.py);const[x,y]=monPos(n);S.face=x<S.hx?-1:1;mfTgt=o.m;
     FX.push({k:'shtrail',x0:fx+.5,y0:fy+.5,x1:S.hx,y1:S.hy,t0:now},{k:'smoke',x:S.hx,y:S.hy,t0:now+60,P:fxPuff(10)});
     // враг потерял героя из виду: замах сорван, разворачивается
-    if(!o.m.boss){o.m.wu=0;o.m.at=Math.max(o.m.at||0,now+wuMs(o.m)+500)}tkAmbT=now+1500;tkStepSeal=o.m; // следующий удар по цели ставит печать (раз за шаг)
+    // Ускользнуть (2026-12-19): шаг во время замаха или рывка — начатый удар проходит мимо (рывок мимо сам: герой за спиной, не на линии)
+    const esc=!!(o.m.wu||o.m.ch);if(o.m.wu){o.m.wu=0;o.m.at=(o.m.at||now)+(o.m.slowT>now?slowStretch(monCd(o.m)*1000,o.m.slowT-now):monCd(o.m)*1000)}
+    else if(!o.m.boss){o.m.wu=0;o.m.at=Math.max(o.m.at||0,now+wuMs(o.m)+500)}
+    if(esc){tgCritSet();FX.push({k:'htxt',dx:htxtDx(),t:Lx('Ускользнул!'),col:'#c79dff',t0:now})}tkAmbT=now+1500;tkStepSeal=o.m; // следующий удар по цели ставит печать (раз за шаг)
     if(v===1){o.m.helpT=now+2000;techSay(Lx('удар в спину'),'#c79dff')}
     for(const i of path){const p=S.obj[i];const s=techSide(i,.6*DAG_K,t.n,40);if(!s)continue;if(p.m.hp<=0){mfWin(i);continue}mfAggro(i)}mfNext=Math.min(mfNext,now+120);try{navigator.vibrate&&navigator.vibrate(20)}catch(e){}}
   else if(id==='hide'){tkHide=now+3000;tkAmbT=0;tkHideV=tv('hide');if(tkHideV===1)nxSet(2,3000);stopMove();mfHero();FX.push({k:'smoke',x:S.hx,y:S.hy,t0:now,P:fxPuff(16)});

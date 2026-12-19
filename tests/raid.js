@@ -2464,6 +2464,20 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     ok(r.gu&&r.swap.join()==='true,true','вспышка: голема не сдвинуть — герой проскользнул мимо',JSON.stringify(r));
     ok(r.low.join()==='false,true,0'&&r.ms===2.5&&r.cdS===15,'вспышка: без огня работает, ослепление 2,5 с, перезарядка 15 с',JSON.stringify(r));
     ok(r.bossOnly===false&&r.bossPin&&r.bossUse&&r.boss.join()==='true,true,true'&&r.skel,'вспышка: один Страж кнопку не вызывает; Страж не слепнет и не сдвигается (и с Наковальней), соседа ослепляет',JSON.stringify(r));await done(p,'вспышка')}
+  // 30sh. Ускользнуть: Теневой шаг во время замаха — удар мимо (и у Стража), кнопка горит на замахе, Шаг в сторону срабатывает, «Ускользнул!», перезарядка 6 с; без замаха — у Стража ничего
+  {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const A=__ash,out={};newRun();const S=A.S(),h=S.hero,o=S.home,[W,H]=A.WH();o.mf=1;
+      const zz=t=>new Promise(f=>setTimeout(f,t));startRaid();S.dun='crypt';A.enterFloor(1);['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);
+      const room=()=>{for(let i=0;i<W*H;i++){S.t[i]=(i%W===0||i%W===W-1||i<W||i>=W*(H-1))?1:0;S.obj[i]=null;S.seen[i]=2}S.px=8;S.py=8;S.hx=8.5;S.hy=8.5;S.torch=100;S.chasers=[];S.ret=[];S.tcd={};tkS2=0;tkAmbT=0;tgCrit=0;h.hp=A.maxHp()};
+      const mon=(n,x)=>{S.obj[n]={k:'mon',m:Object.assign({id:'skel',name:'x',f:1,vs:1,hp:9999,max:9999,min:0,mx:0,def:0,xp:1,gold:1,dummy:1},x||{})};return S.obj[n]};
+      h.weapon=makeDagger(1,1);h.shield=null;h.mx={dagger:A.mxTot(30)};h.tv={};h.perks=['s_step'];const now=()=>performance.now();
+      room();const a=mon(9+8*W,{boss:1});A.mfReset();A.setTgt(a.m);const at0=now()+300;a.m.at=at0;a.m.wu=now()-100;out.hot=shHot();out.tip=!!o.shTip;
+      out.use=techUse('shstep');out.esc=[a.m.wu===0,a.m.at-at0>600,tgCrit===1,A.FX().some(f=>f.t==='Ускользнул!')];out.cd=Math.round(A.techCd('shstep'));
+      room();const b=mon(9+8*W,{boss:1});A.mfReset();A.setTgt(b.m);const at1=now()+1000;b.m.at=at1;b.m.wu=0;out.hot0=shHot();techUse('shstep');out.calm=[b.m.at===at1,tgCrit===0];
+      room();const c=mon(9+8*W);A.mfReset();A.setTgt(c.m);const at2=now()+200;c.m.at=at2;c.m.wu=now()-50;techUse('shstep');out.mob=[c.m.wu===0,c.m.at-at2>600];return out});
+    ok(r.hot&&r.tip&&r.use,'ускользнуть: на замахе кнопка шага горит, подсказка один раз',JSON.stringify(r));
+    ok(r.esc.join()==='true,true,true,true'&&r.cd===6,'ускользнуть: шаг в замах — удар Стража мимо (следующий через полный цикл), Шаг в сторону, «Ускользнул!», перезарядка 6 с',JSON.stringify(r));
+    ok(r.hot0===false&&r.calm.join()==='true,true','ускользнуть: без замаха кнопка не горит, Страж бьёт как прежде',JSON.stringify(r));
+    ok(r.mob.join()==='true,true','ускользнуть: обычный враг — тоже мимо',JSON.stringify(r));await done(p,'ускользнуть')}
   // 30tc. Касания боя: приём — по отпусканию внутри кнопки; увёл палец за край — отмена; край кнопки шире на 6 pt; «Вспышка» 0,3 с после появления не нажимается; палец с карты на кнопке — приём не жмёт
   {const ctx=await b.newContext({viewport:{width:390,height:780},hasTouch:true,isMobile:true});const p=await ctx.newPage();p.errs=[];p.on('pageerror',e=>p.errs.push(e.message));
     await p.goto(URL);await p.evaluate(()=>{localStorage.clear();localStorage.setItem('ashdelve_tut','{"qte":1,"lock":1}')});await p.reload();await p.waitForTimeout(300);
