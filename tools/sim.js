@@ -113,6 +113,8 @@ const CROWD=/1/.test(process_env_CROWD),AMBR=/rule/.test(process_env_AMB);      
    const place=x=>{const c=xn(x);if(c<0||near1(c))return;let b=-1,bd=1e9;for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){if(!i&&!j)continue;const X=s.px+i,Y=s.py+j,q=Y*W+X;if(X<0||Y<0||X>=W||Y>=H||s.t[q]||s.obj[q]||(X===s.ex&&Y===s.ey)||(X===s.ox&&Y===s.oy))continue;const d=Math.hypot(X-c%W,Y-((c/W)|0));if(d<bd){bd=d;b=q}}if(b<0)return;s.obj[b]=s.obj[c];s.obj[c]=null;x.n=b};
    const fin=(c,mm)=>{if(c>=0&&s.obj[c]&&s.obj[c].k==='mon'&&s.obj[c].m===mm)mfWin(c)};
    const N=()=>{const c=cellOf(m);return c>=0?c:n};
+   // клетка врага, от которого погиб герой (главный мог уже пасть — тогда кто-то из толпы)
+   const KC=()=>{let c=cellOf(m);if(c>=0)return c;for(const x of ex){c=cellOf(x.m);if(c>=0&&x.m.hp>0)return c}c=s.py*W+s.px;s.obj[c]={k:'mon',m};return c};
    // оглушение из игры (Наковальня, владение булавой, «О стену», приёмы) → часы бота
    const pull=()=>{const e=m.stunT>pnow()?secOf(m.stunT):0;if(e>stunE){if(dist<=1)tm=Math.max(tm+(e-Math.max(stunE,T)),e-T+wuMs(m)/1000+.1);stunE=e}};
    const xPull=x=>{if(x.m.stunT>pnow())x.next=Math.max(x.next,secOf(x.m.stunT)+wuMs(x.m)/1000+.1)};
@@ -208,16 +210,16 @@ const CROWD=/1/.test(process_env_CROWD),AMBR=/rule/.test(process_env_AMB);      
    const swing=()=>{tm=slowE>T?slowStretch(monCd(m)*1000,(slowE-T)*1000)/1000:monCd(m);if(m.hp<=0)return;
      if(cfMiss(m))return;if(wallE>T){tgBastHit();return}if(wk==='sword'&&rdy('parry')){tgBastHit();const v=TVg('parry');use('parry');hit(v===1?3:v===0?1.2:2,{tk:1});if(v===0)side(1.2);if(v===2)hl(.08);return}
      const z=dmgHero(m,guardE>T);const dd=hurt(m,z);if(dd){dSw+=dd;taken++;hmin=Math.min(hmin,h.hp);gHit(m,z)}
-     if(h.hp<=0){bossC(1,'удар');FL.push([s.floor,T-t0,1,1,m.id,HC,m.max,taken,spd(m),0,ex.filter(x=>x.hit).length,st.i]);if(boss)(st.bossLog=st.bossLog||[]).push([s.floor,arw0,S.arrows,1]);A.fight(N());h.hp=0;die();A.F().done();return 'dead'}};
+     if(h.hp<=0){bossC(1,'удар');FL.push([s.floor,T-t0,1,1,m.id,HC,m.max,taken,spd(m),0,ex.filter(x=>x.hit).length,st.i]);if(boss)(st.bossLog=st.bossLog||[]).push([s.floor,arw0,S.arrows,1]);A.fight(KC());h.hp=0;die();A.F().done();return 'dead'}};
    if(pre){if(wk==='bow'||wk==='staff'){dist=Math.min(dist,1+Math.max(0,pre.wait)*v0);tm=dist<=1?Math.max(.05,pre.tm):99}else{if(pre.wait>0)adv(pre.wait);dist=1;tm=Math.max(.05,pre.next-T)}}
-   const exDie=()=>{bossC(1,'толпа');FL.push([s.floor,T-t0,1,1,m.id,HC,m.max,taken,spd(m),0,ex.filter(x=>x.hit).length,st.i]);A.fight(N());h.hp=0;die();A.F().done();return false};
+   const exDie=()=>{bossC(1,'толпа');FL.push([s.floor,T-t0,1,1,m.id,HC,m.max,taken,spd(m),0,ex.filter(x=>x.hit).length,st.i]);A.fight(KC());h.hp=0;die();A.F().done();return false};
    // рывок Стража (если он есть в игре): герой в 2+ клетках — замах chWind(), бросок; бот уворачивается с вероятностью CHDG (по умолчанию 0,6)
    const CHG=boss&&typeof CHG_K!=='undefined',CHDG=+(process_env_CHDG||.6),STKB=+(process_env_STKB||(typeof STAFF_KB==='number'?STAFF_KB/1000:0)),AURA=+(process_env_AURA||0);
    const chStart=()=>{if(CHG&&!chW&&T>=chNext&&dist>=2&&stunE<=T)chW=T+chWind()/1000*(slowE>T?1.5:1)};
    const chEnd=()=>{if(!chW||T<chW)return false;chW=0;chNext=T+CHG_CD/1000;st.chN=(st.chN||0)+1;
      if(Math.random()<CHDG){st.chMiss=(st.chMiss||0)+1;stunE=Math.max(stunE,T+CHG_MISS/1000);dist=1;tm=CHG_MISS/1000+firstAt();return false}
      dist=1;if(cfMiss(m)){tm=monCd(m);return false}m._k=CHG_K;const z=dmgHero(m,guardE>T);delete m._k;const dd=hurt(m,z);if(dd){dCh+=dd;taken++;hmin=Math.min(hmin,h.hp)}tm=monCd(m);
-     if(h.hp<=0){bossC(1,'рывок');FL.push([s.floor,T-t0,1,1,m.id,HC,m.max,taken,spd(m),0,ex.filter(x=>x.hit).length,st.i]);if(boss)(st.bossLog=st.bossLog||[]).push([s.floor,arw0,S.arrows,1]);A.fight(N());h.hp=0;die();A.F().done();return 'dead'}return false};
+     if(h.hp<=0){bossC(1,'рывок');FL.push([s.floor,T-t0,1,1,m.id,HC,m.max,taken,spd(m),0,ex.filter(x=>x.hit).length,st.i]);if(boss)(st.bossLog=st.bossLog||[]).push([s.floor,arw0,S.arrows,1]);A.fight(KC());h.hp=0;die();A.F().done();return 'dead'}return false};
    {const x0={m,n};place(x0);n=x0.n}tgMoveTick(pnow()); // главный враг — рядом с героем; Стойка: «пришёл и встал»
    for(let g=0;g<3000;g++){if(exDead)return exDie();
      if(h.hp<mh()*(+(process_env_DRINK||.35))&&h.potions>0&&(T-lastPot>=PCD_S)){s.pcdT=0;drink(true);lastPot=T;st.pot++}
