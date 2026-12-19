@@ -204,7 +204,8 @@ const CROWD=/1/.test(process_env_CROWD),AMBR=/rule/.test(process_env_AMB);      
        if(rdy('fireball')&&h.chg>=2){fireT();return}
        if(STKB&&!boss&&!heavy&&T>=(h._kbT||0)){const r=hit(1);if(!r.miss&&m.hp>0){h._kbT=T+STKB;if(knock(1)){st.kb=(st.kb||0)+1;dist=2;tm=99}}return r}return hit(1)}
      return hit(1)};
-   let trip=0,th=0,taken=0,kites=0,kiteBan=0;
+   let trip=0,th=0,taken=0,kites=0,kiteBan=0,kMove=null;
+   const kArr=()=>{if(kMove==null)return;const M=N();if(M>=0&&s.obj[M]&&kMove!==M&&!s.obj[kMove]&&kMove!==s.py*W+s.px){s.obj[kMove]=s.obj[M];s.obj[M]=null}kMove=null};
    // STYLE=skill — «умелый» игрок: видит замах «!» врага и уходит на соседнюю клетку, пока удар не начался (как в игре: враг вне досягаемости — замах сорван).
    // Ограничения живого игрока: реакция SRD (0,25–0,45 с), в доле SKM (0,2) случаев не успел/не заметил; клетка — настоящая: свободная и вне досягаемости врага;
    // выбор клетки: не рядом с другими подошедшими, лучше так, чтобы враг, догнав, встал спиной к стене (для отбросов). Шаг стоит времени: враг догоняет, пауза перед ударом, герой бьёт, только когда враг рядом.
@@ -219,7 +220,14 @@ const CROWD=/1/.test(process_env_CROWD),AMBR=/rule/.test(process_env_AMB);      
        const bx=2*s.px-X,by=2*s.py-Y,wall=bx<0||by<0||bx>=W||by>=H||!!s.t[by*W+bx];
        const sc=crowdN*10+(wall?0:1)+L*.01;if(!best||sc<best.sc)best={sc,d:q,at:ws+rd,out:f*L/vh,md:Math.hypot(s.px-M%W,s.py-((M/W)|0))}}
      return best};
-   const SKILL=/skill/.test(process_env_STYLE||''),SKM=+(process_env_SKM||.2),SRD=(process_env_SRD||'.25,.45').split(',').map(Number),KITE=/1/.test(process_env_KITE),KBLK=+(process_env_KBLK||.35),KRD=+(process_env_KRD||.5),KMAX=+(process_env_KMAX||3),KMAXB=+(process_env_KMAXB||0);
+   // умелый стрелок отходит по настоящей карте: клетка в G шагах (свободный путь), дальше от врага, не рядом с толпой; в зале Стража — в круге. Враг встаёт на путь рядом с героем
+   const kiteCell=G=>{const H=s.py*W+s.px,M=N();if(M<0)return null;const prev=new Int32Array(W*H).fill(-2),dd=new Int16Array(W*H).fill(-1),Q=[H];dd[H]=0;prev[H]=-1;let best=null;
+     for(let qi=0;qi<Q.length;qi++){const c=Q[qi];if(dd[c]>=G)continue;for(const[i,j]of [[1,0],[-1,0],[0,1],[0,-1]]){const X=c%W+i,Y=((c/W)|0)+j,q=Y*W+X;if(X<0||Y<0||X>=W||Y>=H||s.t[q]||s.obj[q]||dd[q]>=0)continue;
+       if(boss&&s.arena&&typeof arIn==='function'&&!arIn(q))continue;dd[q]=dd[c]+1;prev[q]=c;Q.push(q)}}
+     for(const q of Q){if(dd[q]!==G)continue;const X=q%W,Y=(q/W)|0,dm=Math.hypot(X-M%W,Y-((M/W)|0));if(dm<G)continue;
+       const cr=ex.filter(x=>x.m.hp>0&&x.arr<=T&&x.tok&&(()=>{const c=xn(x);return c>=0&&Math.max(Math.abs(c%W-X),Math.abs(((c/W)|0)-Y))<=1})()).length;const sc=cr*10-dm;if(!best||sc<best.sc)best={sc,d:q,mc:prev[q]>=0?prev[q]:H}}
+     return best};
+   const SKILL=/skill/.test(process_env_STYLE||''),SKM=+(process_env_SKM||.2),SRD=(process_env_SRD||'.25,.45').split(',').map(Number),KITE=/1/.test(process_env_KITE),KBLK=+(process_env_KBLK||.35),KRD=+(process_env_KRD||.5),KMAX=SKILL?1e9:+(process_env_KMAX||3),KMAXB=+(process_env_KMAXB||0);
    // удар врага по герою. 'dead' — герой погиб
    const swing=()=>{tm=slowE>T?slowStretch(monCd(m)*1000,(slowE-T)*1000)/1000:monCd(m);if(m.hp<=0)return;
      if(cfMiss(m))return;if(wallE>T){tgBastHit();return}if(wk==='sword'&&rdy('parry')){tgBastHit();const v=TVg('parry');use('parry');hit(v===1?3:v===0?1.2:2,{tk:1});if(v===0)side(1.2);if(v===2)hl(.08);return}
@@ -247,18 +255,21 @@ const CROWD=/1/.test(process_env_CROWD),AMBR=/rule/.test(process_env_AMB);      
        for(const x of ex)if(x.m.hp>0&&x.arr<=T)x.next=Math.max(x.next,T+1.5+wuMs(x.m)/1000+.1)}
      if(dist<=1&&hasShield()){if(rdy('guard')&&h.hp<mh()*.75){use('guard');guardE=T+(TVg('guard')===2?4.5:3);gdN=0}if(rdy('wall')&&tm<.6&&h.hp<mh()*.5){const v=TVg('wall');use('wall');wallE=T+(v===2?3:2);if(v===1)nxSet(2,(wallE-T)*1000+5000)}}
      if(dist>1){ // подход: враг идёт, пока не пригвождён/не сбит
-       if(!canShot()){dist=1;tm=firstAt();continue}
+       if(!canShot()){dist=1;kArr();tm=firstAt();continue}
        if(th>0){adv(th);th=0}
        heroTurn();if(m.hp<=0){win=true;break}th=heroCd();chStart();
-       if(chW&&T+th>=chW){adv(chW-T);th=Math.max(0,th-(chW-T));if(chEnd()==='dead')return false;if(dist<=1)continue}
+       if(chW&&T+th>=chW){adv(chW-T);th=Math.max(0,th-(chW-T));if(chEnd()==='dead')return false;if(dist<=1){kArr();continue}}
        let mv=chW?0:th-trip;trip=0;if(pinE>T)mv=Math.max(0,mv-(pinE-T));if(stunE>T)mv=Math.max(0,mv-(stunE-T));
-       dist-=Math.max(0,mv)*v0*(slowE>T?.5:1);if(dist<=1){dist=1;tm=th+firstAt()}continue}
+       dist-=Math.max(0,mv)*v0*(slowE>T?.5:1);if(dist<=1){dist=1;kArr();tm=th+firstAt()}continue}
      if(th<=tm){adv(th);tm-=th;if(m.hp<=0){win=true;break}
        // стрелок отходит: враг медленнее героя (или стоит), есть чем стрелять, есть куда и не исчерпан запас отходов
        if(KITE&&(wk==='bow'||wk==='staff')&&kites<(boss&&KMAXB?KMAXB:KMAX)&&T>=kiteBan&&canShot()&&!(wk==='bow'&&rdy('leap'))){
          const held=pinE>T||stunE>T,v=held?0:v0*(slowE>T?.5:1),vh=HSPD*(buff('spd')?1.5:1);
-         if(vh>v*1.05){if(Math.random()<KBLK)kiteBan=T+2;else{kites++;let rd=KRD;if(tm<rd){adv(tm);rd-=tm;if(swing()==='dead')return false;if(m.hp<=0){win=true;break}}adv(rd);
-           const G=wk==='bow'?3:2;adv(G/(vh-v));dist=1+G;tm=99;th=0;tgStand.mv=1;tgStand.rdy=0;tgStand.still=pnow(); /* герой сдвинулся (для Стойки и Бастиона) */
+         const G=wk==='bow'?3:2,kc=SKILL?kiteCell(G):null;
+         if(vh>v*1.05){if(SKILL?!kc:Math.random()<KBLK){kiteBan=T+2;if(SKILL)st.kBlk=(st.kBlk||0)+1}else{kites++;let rd=KRD;if(tm<rd){adv(tm);rd-=tm;if(swing()==='dead')return false;if(m.hp<=0){win=true;break}}adv(rd);
+           adv(G/(vh-v));dist=1+G;tm=99;th=0;st.kite=(st.kite||0)+1;torch(G);st.stp=(st.stp||0)+G;
+           if(kc){s.px=kc.d%W;s.py=(kc.d/W)|0;kMove=kc.mc;if(typeof reveal==='function')reveal(s.px,s.py);tgMoveTick(pnow())} /* враг встанет рядом, когда догонит (kArr) */
+           tgStand.mv=1;tgStand.rdy=0;tgStand.still=pnow(); /* герой сдвинулся (для Стойки и Бастиона) */
            if(has('f_leg')&&!S.surf&&Math.max(0,Math.max(pinE,stunE)-T)+1/Math.max(.01,v0*(slowE>T?.5:1))<2){ashTouch(o,pnow());for(const x of ex)if(x.arr<=T&&x.m.hp>0)ashTouch(s.obj[xn(x)],pnow())} /* Пепельный след: враг идёт за отступившим по свежему пеплу */
            for(const x of ex)if(x.arr<=T)x.next=Math.max(x.next,T+Math.max(PACE().first,wuMs(x.m)+60)/1000);continue}}}
        const r=heroTurn();if(m.hp<=0){win=true;break}th=r==='free'?0:heroCd();if(dist>1)continue}
@@ -266,6 +277,9 @@ const CROWD=/1/.test(process_env_CROWD),AMBR=/rule/.test(process_env_AMB);      
        if(dg){const a=Math.max(0,dg.at-T);adv(a);th=Math.max(0,th-a);if(exDead)return exDie();if(m.hp<=0){win=true;break}
          const H=s.py*W+s.px,M=N();if(M>=0&&s.obj[M]&&!s.obj[H]){s.px=dg.d%W;s.py=(dg.d/W)|0;s.obj[H]=s.obj[M];if(M!==H)s.obj[M]=null}
          if(typeof reveal==='function')reveal(s.px,s.py);tgCritSet();st.dg=(st.dg||0)+1;tgMoveTick(pnow()); // ушёл из-под замаха: Шаг в сторону, Стойка, пепел — правила игры
+         torch(1);st.stp=(st.stp||0)+1; // шаг в бою тратит факел, как в игре
+         // Страж: герой в 2+ клетках — рывок по правилам игры (замах chWind, перезарядка CHG_CD), вместо того чтобы догонять шагом
+         if(CHG&&T+1/HSPD>=chNext&&!(stunE>T)&&!(pinE>T)){st.dgCh=(st.dgCh||0)+1;const w=1/HSPD+chWind()/1000*(slowE>T?1.5:1);adv(w);th=Math.max(0,th-w);if(exDead)return exDie();if(m.hp<=0){win=true;break}chW=T;if(chEnd()==='dead')return false;continue}
          const ar=dg.out+dg.md/(v0*(slowE>T?.5:1));th=Math.max(th,ar,1/HSPD);tm=ar+firstAt();continue}
        if(SKILL&&dist<=1)st.dgF=(st.dgF||0)+1;
        adv(tm);th-=tm;if(m.hp<=0){win=true;break}if(swing()==='dead')return false;if(m.hp<=0){win=true;break}}}
