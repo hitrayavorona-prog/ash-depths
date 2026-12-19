@@ -62,8 +62,10 @@ function perkIcons(root){root.querySelectorAll('canvas[data-pi]').forEach(cv=>ti
    без повторов, не хватает — «ещё вариант». «Все таланты» — сетка 6 школ. Тройки и переброска убраны. */
 function schoolCnt(h,sc){return (h.perks||[]).filter(id=>{const p=perkOf(id);return p&&p[3]===sc&&p[4]!=='leg'}).length}
 function perkAvail(h,id){const p=perkOf(id);return !!p&&!(h.perks||[]).includes(id)&&(p[4]!=='leg'||schoolCnt(h,p[3])>=3)}
-function wFit(id){const y=TSYN[id];return !!y&&[wKind(),hasShield()?'shield':null].some(k=>k&&y[0].includes(k))}
-const REC_L={w:Lx('под оружие'),b:Lx('под билд'),n:Lx('новая школа'),x:Lx('ещё вариант')};
+/* Печать работает с оружием, только когда у героя уже открыт приём, от которого она срабатывает (владелец 2026-12-19: ложная подсказка обманывает):
+   печати школ — от удара приёмом (у кинжала первый такой — «Вспороть», 25-е владение), печать Ордена — от любого приёма */
+function sealWorks(id,k){const p=perkOf(id);if(!p||p[4]!=='seal')return true;const ts=TECH.filter(t=>t.w===k&&techOpen(t));return id==='o_seal'?ts.length>0:ts.some(t=>t.hit)}
+function wFit(id){const y=TSYN[id];return !!y&&[wKind(),hasShield()?'shield':null].some(k=>k&&y[0].includes(k)&&sealWorks(id,k))}
 function perkRec(h){h.perks=h.perks||[];const SC=SCHOOLS.map(x=>x[0]),cnt=k=>schoolCnt(h,k),mine=SC.filter(k=>cnt(k)>0).sort((a,b)=>cnt(b)-cnt(a)||SC.indexOf(a)-SC.indexOf(b)),
     rank=k=>{const i=mine.indexOf(k);return i<0?9:i},A=PERKS.filter(p=>perkAvail(h,p[0])),out=[],used=new Set(),
     pick=(L,lab)=>{const p=L.find(p=>!used.has(p[0]));if(p){used.add(p[0]);out.push([p[0],lab])}return !!p},byMine=L=>L.slice().sort((a,b)=>rank(a[3])-rank(b[3]));
@@ -151,13 +153,13 @@ const schOf=k=>SCHOOLS.find(x=>x[0]===k);
 const WPH={sword:Lx('с твоим мечом'),axe:Lx('с твоим топором'),mace:Lx('с твоей булавой'),bow:Lx('с твоим луком'),staff:Lx('с твоим посохом'),dagger:Lx('с твоим кинжалом'),shield:Lx('с твоим щитом')};
 // строка связки: сначала изученный талант-пара, иначе надетое оружие (или щит)
 function tSyn(id,T){const h=T||H_(),y=TSYN[id];if(!y)return '';const pr=y[1].find(x=>(h.perks||[]).includes(x));if(pr)return Lt`пара: «${perkOf(pr)[1]}»`;
-  const w=[wKind(),hasShield()?'shield':null].find(k=>k&&y[0].includes(k));return w?WPH[w]:''}
+  const w=[wKind(),hasShield()?'shield':null].find(k=>k&&y[0].includes(k)&&sealWorks(id,k));return w?WPH[w]:''}
 function perkDialog(sel){
-  const h=H_();if(!h.perkPts)return;const rec=perkRec(h),off=rec.map(x=>x[0]);h.offer=off;if(!off.length)return perkAll();if(!off.includes(sel))sel=off[0];const labOf=id=>REC_L[(rec.find(x=>x[0]===id)||[])[1]],lgNext0=id=>perkOpens(h,id);
+  const h=H_();if(!h.perkPts)return;const rec=perkRec(h),off=rec.map(x=>x[0]);h.offer=off;if(!off.length)return perkAll();if(!off.includes(sel))sel=off[0];const lgNext0=id=>perkOpens(h,id);
   const card=id=>{const p=perkOf(id),sc=schOf(p[3]),L=p[4]==='leg',a=schoolCnt(h,p[3]),b=a+(L?0:1),sy=tSyn(id,h),col=SCOL[p[3]];
     const sp=L?[...Array(7)].map((_,q)=>`<i class="sp" style="left:${8+q*13}%;top:${30+(q*37)%60}%;animation-delay:${q*.23}s"></i>`).join(''):'';
     const ft=L?Lx('легендарный'):a>=3?Lx('легендарный открыт'):`${a}/3 → ${b===3?'<b>3/3 ★</b>':b+'/3'}`;
-    return `<button class="tc${id===sel?' sel':''}${L?' leg':''}" data-pk="${id}" style="${L?'--c:#ffd65a;--bg:#2e2008;--bg2:#6a4c14':`--c:${sc[2]};--bg:${col[0]};--bg2:${col[1]}`}"><span class="md"><canvas data-ti="${id}"></canvas></span>${L?`<i class="tag">${Lx('ЛЕГЕНДА')}</i>`:''}${sp}${labOf(id)?`<i class="rec">${labOf(id)}</i>`:''}<h4${p[1].length>12?' class="lng"':''}>${p[1]}</h4><p>${p[2]}</p>${sy?`<em class="sy">${sy}</em>`:''}${lgNext0(id)?`<em class="ol">${Lt`★ откроет «${legOf(p[3])[1]}»`}</em>`:''}<span class="ft" style="color:${sc[2]}">${sc[1]}<span>${ft}</span></span></button>`};
+    return `<button class="tc${id===sel?' sel':''}${L?' leg':''}" data-pk="${id}" style="${L?'--c:#ffd65a;--bg:#2e2008;--bg2:#6a4c14':`--c:${sc[2]};--bg:${col[0]};--bg2:${col[1]}`}"><span class="md"><canvas data-ti="${id}"></canvas></span>${L?`<i class="tag">${Lx('ЛЕГЕНДА')}</i>`:''}${sp}<h4${p[1].length>12?' class="lng"':''}>${p[1]}</h4><p>${p[2]}</p>${sy?`<em class="sy">${sy}</em>`:''}${lgNext0(id)?`<em class="ol">${Lt`★ откроет «${legOf(p[3])[1]}»`}</em>`:''}<span class="ft" style="color:${sc[2]}">${sc[1]}<span>${ft}</span></span></button>`};
   const lgNext=id=>perkOpens(h,id),lgTxt=id=>lgNext(id)?Lt`★ «${schOf(perkOf(id)[3])[1]}» 3/3 — откроется легендарный «${legOf(perkOf(id)[3])[1]}»`:'.';
   const sp=perkOf(sel);
   const n=h.perks.length+1,title=Lx('Новый талант!'),sub=Lt`выбор ${n} из ${PERK_LV.length}`;

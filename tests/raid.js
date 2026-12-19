@@ -1646,6 +1646,18 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     ok(r.app.join()==='true,b_seal,5000,1,true,0','пересборка: применить — новый билд и выбранная печать, золото цело',JSON.stringify(r));
     ok(r.btn2.includes('3000')&&r.lack[0]==='Не хватает 2000'&&r.lack[1]&&r.noApp&&r.ok2,'пересборка: второй раз 3000 (30-й уровень); не хватает — кнопка серая с суммой',JSON.stringify(r));
     ok(r.raid.join()==='false,false'&&r.raidBtn,'пересборка: в вылазке нельзя — кнопка серая',JSON.stringify(r));await done(p,'пересборка 6е')}
+  // 30tz. Связь печати с оружием (владелец 2026-12-19): «с твоим …» и совет под оружие — только когда открыт приём, от которого печать срабатывает.
+  //   Кинжал: первый ударный приём — на 25-м владении; топор — с 5-го; печать Ордена — от любого приёма (щит: Оборона с 5-го)
+  {const p=await fresh({mf:1});const r=await p.evaluate(()=>{const A=__ash,S=A.S(),h=S.hero,out={};h.perks=[];h.seal=null;
+      const set=(v,ml,sh)=>{h.weapon=A.makeItem('w',2,1,v);h.offhand=sh?A.makeItem('o',2,1,0):null;h.mx={};const k=A.wKind();h.mx[k]=A.mxTot(ml);if(sh)h.mx.shield=A.mxTot(ml)};
+      set(5,0);out.d0=[tSyn('b_seal'),tSyn('s_seal'),wFit('b_seal')];
+      set(5,24);out.d24=[tSyn('b_seal'),wFit('b_seal')];
+      set(5,25);out.d25=[tSyn('b_seal'),wFit('b_seal'),A.wKind()];
+      set(1,0);out.a0=[tSyn('b_seal'),wFit('b_seal'),A.wKind()];set(1,5);out.a5=[tSyn('b_seal'),wFit('b_seal')];
+      out.nonSeal=(set(5,0),tSyn('b_cup'));
+      return out});
+    ok(r.d0[0]===''&&r.d0[1]===''&&!r.d0[2]&&r.d24[0]===''&&!r.d24[1]&&r.d25[0]!==''&&r.d25[1]&&r.d25[2]==='dagger'&&r.a0[0]===''&&!r.a0[1]&&r.a0[2]==='axe'&&r.a5[0]!==''&&r.a5[1]&&r.nonSeal!=='',
+      'таланты: связь печати с оружием — только при открытом ударном приёме (кинжал с 25-го, топор с 5-го)',JSON.stringify(r));await p.close()}
   // 30tw. Окно «Новый талант!» (свободный выбор): 3 карточки-совета с ярлыками; нажатие выбирает (окно не перерисовывается); «★ откроет «…»» у карточки, что доводит школу до 3/3; «Все таланты» — сетка 6 школ, советы с точкой, закрытый легендарный объяснён, «Взять»; «← К советам»; «Решить позже»; строка связки; иконки у всех 30
   {const p=await fresh({mf:1});const r=await p.evaluate(()=>{const A=__ash,S=A.S(),h=S.hero,P=A.PERKS(),out={},q=s=>document.querySelector(s),qa=s=>[...document.querySelectorAll(s)];
       out.noIcon=P.filter(x=>{const c=document.createElement('canvas');ticoDraw(c,x[0]);const d=c.getContext('2d').getImageData(0,0,13,13).data;let n=0;for(let i=3;i<d.length;i+=4)if(d[i])n++;return n<20}).map(x=>x[0]);
@@ -1660,12 +1672,12 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       q('#dB [data-all]').click();q('#dK button[data-i="0"]').click();out.back=qa('#dB .tc').length===3;
       q('#dB [data-later]').click();out.later=q('#dlg').hidden&&h.perkPts===1;
       // связки
-      h.perks=['f_seal'];h.seal='f_seal';out.syF=tSyn('f_fan',h);h.weapon=A.makeItem('w',1,0,1,5);h.perks=[];h.seal=null;out.wk=A.wKind();out.syW=tSyn('b_seal',h);out.syNone=tSyn('s_track',h);
+      h.perks=['f_seal'];h.seal='f_seal';out.syF=tSyn('f_fan',h);h.weapon=A.makeItem('w',1,0,1,5);h.perks=[];h.seal=null;out.wk=A.wKind();out.syW=tSyn('b_bers',h);out.syNone=tSyn('s_track',h);
       // открытый легендарный — среди советов, с меткой ЛЕГЕНДА
       h.perks=['v_seal','v_reap','v_alch'];h.seal='v_seal';h.perkPts=1;perkDialog();out.leg=!!q('#dB .tc.leg[data-pk="v_leg"] .tag')&&/легендарный/.test(q('#dB .tc.leg .ft').textContent);
       out.inv=__inv();return out});
     ok(!r.noIcon.length,'таланты: у всех 30 талантов есть пиксельная иконка',r.noIcon.join());
-    ok(r.cards===3&&r.icons===3&&r.labs==='под оружие,под билд,новая школа'&&r.tk.startsWith('Взять «')&&r.dK===0&&r.hT&&!r.rr,'таланты: окно — 3 совета с ярлыками, без переброски',JSON.stringify(r).slice(0,400));
+    ok(r.cards===3&&r.icons===3&&r.labs===''&&r.tk.startsWith('Взять «')&&r.dK===0&&r.hT&&!r.rr,'таланты: окно — 3 совета без плашек, без переброски',JSON.stringify(r).slice(0,400));
     ok(r.ol.split(',').filter(Boolean).length>=1&&/откроет «Бастион»/.test(r.olT)&&r.lg2==='visible'&&/Бастион/.test(r.lgT),'таланты: «★ откроет «Бастион»» у карточек, что доводят Сталь до 3/3',JSON.stringify(r).slice(0,400));
     ok(r.sel2&&r.same,'таланты: нажатие на карточку выбирает её, окно не перерисовывается');
     ok(r.all[0]==='Все таланты'&&r.all[1]===30&&r.all[2]===3&&/пересобрать в лагере/.test(r.all[3])&&!/навсегда/.test(r.all[3]),'таланты: «Все таланты» — сетка 30, советы с точкой, «можно пересобрать в лагере»',JSON.stringify(r.all));
