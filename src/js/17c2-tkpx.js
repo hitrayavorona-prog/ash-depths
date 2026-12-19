@@ -62,12 +62,12 @@ const TKDRAW={
     g.L(1,5,3,5,'F');g.L(13,5,15,5,'F');g.L(2,1,4,3,'F');g.L(14,1,12,3,'F');g.L(8,0,8,0,'W');g.p(0,9,'O');g.p(15,9,'O');g.L(12,9,14,11,'O')},
   wall:g=>{for(let r=0;r<5;r++){const y=2+r*3,o=r%2?2:0;g.R(1,y,14,2,'S');g.R(1,y,14,1,'W');for(let x=o;x<16;x+=5)g.R(x,y,1,2,'s')}g.R(1,1,14,1,'s')}};
 const tkMedC={};
-function tkMed(id,lk,st){const k=id+(lk?':lk':'');if(tkMedC[k])return tkMedC[k];const t=TECH.find(x=>x.id===id),sh=st?st==='s':t&&t.w==='shield',pt=st==='p',fi=id==='brk';
+function tkMed(id,lk,st){const k=id+(lk?':lk':'');if(tkMedC[k])return tkMedC[k];const t=TECH.find(x=>x.id===id),sh=st?st==='s':t&&t.w==='shield',pt=st==='p',fi=id==='brk',hv=!st&&t&&t.w==='th'; // двуручный приём — свой медальон: медный ободок, тёмное железо
   const N=26,c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d'),img=x.createImageData(N,N),D=img.data;
   const hex=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
   const set=(X,Y,h)=>{if(X<0||Y<0||X>=N||Y>=N)return;const[r,g,b]=Array.isArray(h)?h:hex(h),i=(Y*N+X)*4;D[i]=r;D[i+1]=g;D[i+2]=b;D[i+3]=255};
-  const rim=sh?['#f2f7ff','#b4c2d8','#7e8ca6','#4a5670']:['#fff0b0','#e2b048','#a8741c','#5e3c0e'];
-  const fld=sh?['#5a74a6','#3e5688','#2c3e66','#1c2844']:fi?['#7a3210','#5a220a','#3e1606','#260c04']:pt?['#3a6a4e','#28503a','#1a3a2a','#10261c']:['#9e3428','#7a2018','#561410','#380a08'];
+  const rim=sh?['#f2f7ff','#b4c2d8','#7e8ca6','#4a5670']:hv?['#ffd2a8','#d88a50','#9a5228','#52280e']:['#fff0b0','#e2b048','#a8741c','#5e3c0e'];
+  const fld=sh?['#5a74a6','#3e5688','#2c3e66','#1c2844']:hv?['#5e5650','#46403c','#322c2a','#201c1a']:fi?['#7a3210','#5a220a','#3e1606','#260c04']:pt?['#3a6a4e','#28503a','#1a3a2a','#10261c']:['#9e3428','#7a2018','#561410','#380a08'];
   const cx=12.5,cy=12.5;
   for(let Y=0;Y<N;Y++)for(let X=0;X<N;X++){const dx=X-cx,dy=Y-cy,d=Math.hypot(dx,dy);if(d>12.6)continue;
     if(d>11.7){set(X,Y,'#120a08');continue}
