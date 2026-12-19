@@ -130,7 +130,9 @@ function tgReset(){tgLegReset();tgSlayK=[];tgSlayT=0;tgCrit=0;tgStand={mv:0,stil
 function tgCritSet(){if(!has('s_step')||tgCrit)return;tgCrit=1;tgRdyT.crit=performance.now()}
 // бой начался, если враги гонятся или рядом, а до этого 3 с было тихо; приём, начавший бой, тоже открывает новый бой
 function tgFight(now,on){if(on){if(!tgFightOn){if(now-tgFightOff>3000)tgFightN++;tgFightOn=1}}else if(tgFightOn){tgFightOn=0;tgFightOff=now}}
-function tgTick(now){tgFight(now,CH().length>0||mfEng);
+function tgTick(now){tgFight(now,CH().length>0||mfEng);tgMoveTick(now)}
+// шаги и стояние героя: пепел, Стойка (общее для игры и бота)
+function tgMoveTick(now){
   tgAshTick(now);const st=tgStand;if(st.px!==S.px||st.py!==S.py){if(st.px>=0){st.mv=1;tgAshStep(st.px,st.py,now)}st.px=S.px;st.py=S.py;st.rdy=0;st.still=now}
   if(heroMoving())st.still=now;
   if(has('t_stand')&&st.mv&&!st.rdy&&now-st.still>=1000&&now>=st.cd){st.rdy=1;st.mv=0;tgRdyT.stand=now}}
@@ -174,7 +176,8 @@ function tgLegReset(){tgAsh=[];tgGhostT=0;tgGhostCd=0;tgBast=0;tgBastCd=0;tgWind
 // Пепельный след: клетка, с которой ушёл герой, тлеет 2 с
 function tgAshStep(x,y,now){if(!has('f_leg')||S.surf)return;tgAsh.push({x,y,t:now,map:S.t})}
 function tgAshTick(now){if(!tgAsh.length)return;tgAsh=tgAsh.filter(a=>now-a.t<2000&&a.map===S.t);
-  for(const a of tgAsh){const o=S.obj[a.y*W+a.x];if(!o||o.k!=='mon'||o.m.hp<=0||o.m.dummy||o.m.ashT>now-2000)continue;o.m.ashT=now;burnMon(o,2,.6)}}
+  for(const a of tgAsh)ashTouch(S.obj[a.y*W+a.x],now)}
+function ashTouch(o,now){if(!o||o.k!=='mon'||o.m.hp<=0||o.m.dummy||o.m.ashT>now-2000)return;o.m.ashT=now;burnMon(o,2,.6)}
 // Неутолимый
 function tgSplash(n,m){if(!has('b_leg')||m.byBl)return;const X=n%W,Y=(n/W)|0,now=performance.now(),d=Math.max(2,Math.round(power()*.3));
   for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){if(!i&&!j)continue;const c=(Y+j)*W+X+i,q=S.obj[c];if(!q||q.k!=='mon'||q.m.hp<=0)continue;
@@ -187,7 +190,7 @@ const ghostOn=()=>performance.now()<tgGhostT;
 // Бастион: удар выдержан, стоя на месте 2 с
 function tgBastHit(){const now=performance.now();if(!has('t_leg')||tgBast||now<tgBastCd||now-tgStand.still<2000||heroMoving())return;tgBast=1;tgRdyT.bast=now}
 function tgWave(){if(!tgBast)return;tgBast=0;const now=performance.now();tgBastCd=now+8000;mfHero();FX.push({k:'bwave',x:S.hx,y:S.hy,t0:now},{k:'shk',a:.6,t0:now});
-  for(let i=0;i<W*H;i++){const q=S.obj[i];if(!q||q.k!=='mon'||q.m.hp<=0||!mfNear(i))continue;const s=techSide(i,.6,Lx('Бастион'),60);if(!s)continue;if(q.m.hp<=0){mfWin(i);continue}mfAggro(i);const m=q.m;setTimeout(()=>{const c=mfCellM(m);if(c>=0&&inRaid()&&m.hp>0)knockMon(c,S.obj[c],1)},80)}}
+  for(let i=0;i<W*H;i++){const q=S.obj[i];if(!q||q.k!=='mon'||q.m.hp<=0||!mfNear(i))continue;const s=techSide(i,.6,Lx('Бастион'),60);if(!s)continue;if(q.m.hp<=0){mfWin(i);continue}mfAggro(i);const m=q.m;later(()=>{const c=mfCellM(m);if(c>=0&&inRaid()&&m.hp>0)knockMon(c,S.obj[c],1)},80)}}
 // Второе дыхание: true — герой спасён
 function tgSave(h){if(h.hp>0)return false;const now=performance.now();if(now<tgWindT){h.hp=1;return true}
   if(!has('v_leg')||!S.rs||S.rs.v2)return false;S.rs.v2=1;h.hp=1;tgWindT=now+2000;FX.push({k:'wind',t0:now},{k:'htxt',dx:0,t:Lx('Второе дыхание!'),col:'#ffd65a',t0:now+40,sz:.44});save();return true}
@@ -197,6 +200,10 @@ function tgMaster(t,now){if(tgEmp&&!TK_DEF(t)){tgEmp=0;tgEmpU=tkUseN}
   if(!has('o_leg'))return;tgMsU=tgMsU.filter(u=>now-u.t<6000);tgMsU.push({id:t.id,t:now});
   if(!tgEmp&&now>=tgMsCd&&new Set(tgMsU.map(u=>u.id)).size>=2){tgEmp=1;tgMsCd=now+15000;tgMsU=[];tgRdyT.emp=now}}
 const empK=()=>tgEmpU===tkUseN?1.5:1;
+// начало приёма — общие правила для игры и бота-замерщика: счёт применений (печати), Мастер приёмов, Связка; ответ — перезарядка, мс (с Первым в строю)
+function tkBegin(t,now,noCd){tkUseN++;tgMaster(t,now);const cd=noCd?0:tkCdMs(t)*tgFirstK(now);if(has('o_link'))tgLinkT=now+6000;return cd}
+// отложенное действие (отброс после удара): у бота — сразу, его часы — время симуляции
+function later(fn,ms){if(window.__sync)fn();else setTimeout(fn,ms)}
 
 function lungeTgt(){lungeTo=-1;const a=techTarget(false);if(a>=0)return a;mfHero();let best=-1,bd=9;
   for(let n=0;n<W*H;n++){const o=S.obj[n];if(!o||o.k!=='mon'||S.seen[n]!==2)continue;const[x,y]=monPos(n),d=Math.hypot(x-S.hx,y-S.hy);if(d>2.9||!los(S.px,S.py,n%W,(n/W)|0))continue;
@@ -277,7 +284,7 @@ function techUse(id){const t=TECH.find(x=>x.id===id);if(!t||!inRaid()||!MF()||bu
   if(t.w==='bow'&&!(S.arrows>0)){if(now>mfSayT){mfSayT=now+2000;say(Lx('Нет стрел для приёма.'))}return false}
   if(id==='shstep'){n=stepTgt();if(n<0||stepCell(n)<0){if(now>mfSayT){mfSayT=now+2000;say(n<0?Lx('Рядом нет врага для приёма.'):Lx('За спиной врага нет места.'))}return false}}
   if(t.hit||id==='bash'){n=id==='lunge'?lungeTgt():techTarget(!!t.far);if(n<0){if(now>mfSayT){mfSayT=now+2000;say(t.far?Lx('Нет врага на линии выстрела.'):Lx('Рядом нет врага для приёма.'))}return false}if(t.hit&&now<mfNext){tkQ={id,t0:now};mfBuf=null;tkSig='';return false}}
-  tkUseN++;tgMaster(t,now);(S.tcd||(S.tcd={}))[id]=admNoCdOn?0:Date.now()+tkCdMs(t)*tgFirstK(now);if(has('o_link'))tgLinkT=now+6000;fxBanner(t.n,TCOL[t.w]);
+  (S.tcd||(S.tcd={}))[id]=admNoCdOn?(tkBegin(t,now,1),0):Date.now()+tkBegin(t,now);fxBanner(t.n,TCOL[t.w]);
   const o=n>=0?S.obj[n]:null,near=()=>{const L=[];for(let i=0;i<W*H;i++){const q=S.obj[i];if(q&&q.k==='mon'&&i!==n&&mfNear(i))L.push(i)}return L};
   if(id==='shstep'){const q=stepCell(n),fx=S.px,fy=S.py,v=tv('shstep');stopMove();
     // «Двойной шаг»: после первого — второй сразу (4 с), после второго — обычная перезарядка
@@ -439,11 +446,15 @@ function techDef(n,o){const now=performance.now();
 let tkQ=null;
 function techTick(now){tgTick(now);if(tkStH){const m=tkStH.m;if(!(m.stunT>now)||m.hp<=0||!inRaid())tkStH=null;else if(now>=tkStH.next){tkStH.next+=1000;heal(.02)}}
   if(tkHideV>=0&&now>=tkHide)hideExit(now);if(tkQ){if(now-tkQ.t0>2500||!inRaid()){tkQ=null;tkSig=''}else if(now>=mfNext){const id=tkQ.id;tkQ=null;tkSig='';techUse(id)}}
+  dotTick(now)}
+// кровотечение и горение: урон раз в секунду (общее для игры и бота); true — кто-то погиб (за раз — один)
+function dotTick(now){
   for(let n=0;n<W*H;n++){const o=S.obj[n];if(!o||o.k!=='mon'||!o.m.bl)continue;const b=o.m.bl;if(now<b.next)continue;
-    o.m.hp-=b.d;FX.push({k:'mtxt',o,t:'−'+b.d,col:'#e2483f',t0:now});tgCup(o.m,b.d);b.left--;b.next=now+1000;if(b.left<=0)delete o.m.bl;if(o.m.hp<=0){o.m.byBl=1;mfWin(n);return}}
+    o.m.hp-=b.d;FX.push({k:'mtxt',o,t:'−'+b.d,col:'#e2483f',t0:now});tgCup(o.m,b.d);b.left--;b.next=now+1000;if(b.left<=0)delete o.m.bl;if(o.m.hp<=0){o.m.byBl=1;mfWin(n);return true}}
   // 6в: горение — урон раз в секунду, оранжевая цифра
   for(let n=0;n<W*H;n++){const o=S.obj[n];if(!o||o.k!=='mon'||!o.m.brn)continue;const b=o.m.brn;if(now<b.next)continue;
-    o.m.hp-=b.d;FX.push({k:'mtxt',o,t:'−'+b.d,col:'#ff8a3a',t0:now});b.left--;b.next=now+1000;if(b.left<=0)delete o.m.brn;if(o.m.hp<=0){o.m.byBurn=1;mfWin(n);return}}}
+    o.m.hp-=b.d;FX.push({k:'mtxt',o,t:'−'+b.d,col:'#ff8a3a',t0:now});b.left--;b.next=now+1000;if(b.left<=0)delete o.m.brn;if(o.m.hp<=0){o.m.byBurn=1;mfWin(n);return true}}
+  return false}
 // кнопки приёмов (не больше 4): дугой вокруг «Удара»
 const tkB=document.createElement('div');tkB.id='tkB';$('#view').append(tkB);
 // приёмы и «Вспышка» — по отпусканию пальца внутри кнопки (relBtn); «Вспышка» первые 0,3 с после появления не нажимается

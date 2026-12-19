@@ -40,8 +40,10 @@ function enemyCard(n){
     [[Lx('В бой'),()=>heroAttack(n)],[Lx('Обойти'),()=>say(Lt`Ты решил не связываться с врагом «${m.name}».`)]]);
   const ec=$('#ecv');if(ec)portrait(ec,skOf(m),monV(m));
 }
+// шаг факела: −1 огня (Живое пламя и благословение — иногда без траты); общее для игры и бота
+function torchBurn(){if(!(has('f_torch')&&Math.random()<.2)&&!(Math.random()<RB('torch')))S.torch=Math.max(0,S.torch-1)}
 function torchTick(){if(S.surf)return;
-  const before=S.torch;if(!(has('f_torch')&&Math.random()<.2)&&!(Math.random()<RB('torch')))S.torch=Math.max(0,S.torch-1);
+  const before=S.torch;torchBurn();
   const w=before>30&&S.torch===30?Lx('Факел начинает тускнеть. Осталось 30 шагов света.'):before>10&&S.torch===10?Lx('Факел вот-вот погаснет! Из темноты доносятся звуки.'):before>0&&S.torch===0?Lx('Факел погас. Во тьме просыпаются твари.'):'';
   if(w)setTimeout(()=>say(w),0);
   const ch=S.torch<=0?.18:S.torch<15?.06:0;if(S.hzGap>0)S.hzGap--;if(S.torch>=15)S.hzN=0; /* снова светло — тьма «забыла» героя */
