@@ -1450,8 +1450,8 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       h.lvl=40;for(let t=0;t<300;t++){h.perks=[];h.perkPts=9;h.offer=[];h.seal=null;h.weapon=A.makeItem('w',1,0,t%6);
         for(let k=0;k<9;k++){const rc=perkRec(h),o=rc.map(x=>x[0]);if(o.length!==3)out.bad.push('длина '+o.length);if(new Set(o).size!==o.length)out.bad.push('повтор в советах');
           if(o.some(id=>!perkAvail(h,id)))out.bad.push('недоступный в советах');
-          const open=P.filter(x=>x[4]==='leg'&&perkAvail(h,x[0]));if(open.length&&!o.some(id=>of(id)[4]==='leg'))out.bad.push('открытого легендарного нет в советах');
-          const fit=P.filter(x=>perkAvail(h,x[0])&&wFit(x[0]));if(fit.length&&!(rc[0][1]==='w'&&wFit(rc[0][0])))out.bad.push('нет совета под оружие');
+          const open=P.filter(x=>x[4]==='leg'&&perkAvail(h,x[0])&&tkReady(x[0]));if(open.length&&!o.some(id=>of(id)[4]==='leg'))out.bad.push('открытого легендарного нет в советах');
+          const fit=P.filter(x=>perkAvail(h,x[0])&&tkReady(x[0])&&wFit(x[0]));if(fit.length&&!(rc[0][1]==='w'&&wFit(rc[0][0])))out.bad.push('нет совета под оружие');
           rc.filter(x=>x[1]==='n').forEach(x=>{if(schoolCnt(h,of(x[0])[3]))out.bad.push('«новая школа» не новая')});
           if(JSON.stringify(perkRec(h))!==JSON.stringify(rc))out.bad.push('советы случайны');
           const any=P.filter(x=>perkAvail(h,x[0])),pick=t%3?o[(t+k)%o.length]:any[(t*7+k)%any.length][0];if(!perkTake(pick))out.bad.push('не взялся '+pick)}
@@ -1655,8 +1655,13 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       set(5,25);out.d25=[tSyn('b_seal'),wFit('b_seal'),A.wKind()];
       set(1,0);out.a0=[tSyn('b_seal'),wFit('b_seal'),A.wKind()];set(1,5);out.a5=[tSyn('b_seal'),wFit('b_seal')];
       out.nonSeal=(set(5,0),tSyn('b_cup'));
+      // советы: неработающие печати и «приёмные» таланты Ордена не советуются; в «Все таланты» — предупреждение
+      set(5,3);h.lvl=3;h.perkPts=1;const bad=[];for(let i=0;i<40;i++){h.perks=i%2?['b_cup']:[];for(const[id]of perkRec(h)){const P=A.PERKS().find(x=>x[0]===id);if(P[4]==='seal'||['o_link','o_first','o_leg'].includes(id))bad.push(id)}}out.bad=bad.join();
+      h.perks=[];perkAll('b_seal');out.warn=(document.querySelector('#dB .tdesc .tw')||{}).textContent||'';
+      set(5,25);perkAll('b_seal');out.warn25=!!document.querySelector('#dB .tdesc .tw');
+      set(1,5);out.axeRec=perkRec(h).map(x=>x[0]).join();
       return out});
-    ok(r.d0[0]===''&&r.d0[1]===''&&!r.d0[2]&&r.d24[0]===''&&!r.d24[1]&&r.d25[0]!==''&&r.d25[1]&&r.d25[2]==='dagger'&&r.a0[0]===''&&!r.a0[1]&&r.a0[2]==='axe'&&r.a5[0]!==''&&r.a5[1]&&r.nonSeal!=='',
+    ok(r.d0[0]===''&&r.d0[1]===''&&!r.d0[2]&&r.d24[0]===''&&!r.d24[1]&&r.d25[0]!==''&&r.d25[1]&&r.d25[2]==='dagger'&&r.a0[0]===''&&!r.a0[1]&&r.a0[2]==='axe'&&r.a5[0]!==''&&r.a5[1]&&r.nonSeal!==''&&r.bad===''&&/Заработает с твоим кинжалом на 25-м владении/.test(r.warn)&&!r.warn25,
       'таланты: связь печати с оружием — только при открытом ударном приёме (кинжал с 25-го, топор с 5-го)',JSON.stringify(r));await p.close()}
   // 30tw. Окно «Новый талант!» (свободный выбор): 3 карточки-совета с ярлыками; нажатие выбирает (окно не перерисовывается); «★ откроет «…»» у карточки, что доводит школу до 3/3; «Все таланты» — сетка 6 школ, советы с точкой, закрытый легендарный объяснён, «Взять»; «← К советам»; «Решить позже»; строка связки; иконки у всех 30
   {const p=await fresh({mf:1});const r=await p.evaluate(()=>{const A=__ash,S=A.S(),h=S.hero,P=A.PERKS(),out={},q=s=>document.querySelector(s),qa=s=>[...document.querySelectorAll(s)];

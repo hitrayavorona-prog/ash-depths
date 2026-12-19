@@ -65,9 +65,17 @@ function perkAvail(h,id){const p=perkOf(id);return !!p&&!(h.perks||[]).includes(
 /* Печать работает с оружием, только когда у героя уже открыт приём, от которого она срабатывает (владелец 2026-12-19: ложная подсказка обманывает):
    печати школ — от удара приёмом (у кинжала первый такой — «Вспороть», 25-е владение), печать Ордена — от любого приёма */
 function sealWorks(id,k){const p=perkOf(id);if(!p||p[4]!=='seal')return true;const ts=TECH.filter(t=>t.w===k&&techOpen(t));return id==='o_seal'?ts.length>0:ts.some(t=>t.hit)}
+/* Совет только тому таланту, которым герой уже может воспользоваться (владелец 2026-12-19): печати — при приёме, от которого они срабатывают;
+   Связка, Первый в строю, Мастер приёмов — при любом открытом приёме. В «Все таланты» такой талант берётся свободно, с предупреждением */
+const TK_NEED=['o_link','o_first','o_leg'];
+function tkReady(id){const p=perkOf(id);if(!p)return false;const ks=[wKind(),hasShield()?'shield':null].filter(Boolean);
+  if(p[4]==='seal')return ks.some(k=>sealWorks(id,k));if(TK_NEED.includes(id))return TECH.some(t=>techOpen(t));return true}
+function tkWarn(id){const p=perkOf(id);if(!p||tkReady(id))return '';const ks=[wKind(),hasShield()?'shield':null].filter(Boolean);let best=null;
+  for(const k of ks)for(const t of TECH)if(t.w===k&&(p[4]!=='seal'||id==='o_seal'||t.hit)&&(!best||t.lv<best.lv))best={k,lv:t.lv};
+  return best?`<p class="tw">${Lt`Заработает ${WPH[best.k]} на ${best.lv}-м владении.`}</p>`:''}
 function wFit(id){const y=TSYN[id];return !!y&&[wKind(),hasShield()?'shield':null].some(k=>k&&y[0].includes(k)&&sealWorks(id,k))}
 function perkRec(h){h.perks=h.perks||[];const SC=SCHOOLS.map(x=>x[0]),cnt=k=>schoolCnt(h,k),mine=SC.filter(k=>cnt(k)>0).sort((a,b)=>cnt(b)-cnt(a)||SC.indexOf(a)-SC.indexOf(b)),
-    rank=k=>{const i=mine.indexOf(k);return i<0?9:i},A=PERKS.filter(p=>perkAvail(h,p[0])),out=[],used=new Set(),
+    rank=k=>{const i=mine.indexOf(k);return i<0?9:i},A=PERKS.filter(p=>perkAvail(h,p[0])&&tkReady(p[0])),out=[],used=new Set(),
     pick=(L,lab)=>{const p=L.find(p=>!used.has(p[0]));if(p){used.add(p[0]);out.push([p[0],lab])}return !!p},byMine=L=>L.slice().sort((a,b)=>rank(a[3])-rank(b[3]));
   pick(byMine(A.filter(p=>wFit(p[0]))),'w');
   if(!pick(A.filter(p=>p[4]==='leg'),'b')){const top=mine.find(k=>A.some(p=>p[3]===k&&p[4]!=='leg'&&!used.has(p[0])))||(out[0]&&perkOf(out[0][0])[3]);if(top)pick(A.filter(p=>p[3]===top&&p[4]!=='leg'),'b')}
@@ -196,7 +204,7 @@ function rsEdit(sel){const d=rsDraft();if(!d)return;const T=rsTot(),n=d.perks.le
     return `<div class="tsch" style="--c:${c};--bg2:${SCOL[k][1]}"><div class="hd"><canvas data-ti="${sl}"></canvas>${nm}<em>${m}/3</em></div><div class="tiles">${PERKS.filter(p=>p[3]===k).map(p=>{const L=p[4]==='leg',on=d.perks.includes(p[0]);
       return `<button class="tl${p[4]==='seal'?' seal':''}${on?' on':''}${L?' lg'+(m<3&&!on?' lk':''):''}${p[0]===sel?' sel':''}" data-tl="${p[0]}" aria-label="${p[1]}"><canvas data-ti="${p[0]}"></canvas></button>`}).join('')}</div></div>`};
   const p=perkOf(sel),sc=schOf(p[3]),L=p[4]==='leg',on=d.perks.includes(sel),why=rsWhy(sel);
-  const desc=`<div class="tdesc" style="--c:${L?'#ffd65a':sc[2]}"><canvas data-ti="${sel}"></canvas><div><b>${p[1]}</b><small>${sc[1]} · ${TKIND[p[4]]}</small><p>${p[2]}</p>
+  const desc=`<div class="tdesc" style="--c:${L?'#ffd65a':sc[2]}"><canvas data-ti="${sel}"></canvas><div><b>${p[1]}</b><small>${sc[1]} · ${TKIND[p[4]]}</small><p>${p[2]}</p>${tkWarn(sel)}
     <button class="${on?'gb':'main'} rsb" data-rst="${sel}"${why?' disabled':''}>${why||(on?Lx('Убрать'):Lx('Взять'))}</button></div></div>`;
   dialog(Lx('Пересборка'),`<div class="tsum"><span>${Lt`Выбрано <b>${n} из ${T}</b>`}</span><span>${Lx('пока действует старый билд')}</span></div><div class="trs bar1"><div class="bar"><i style="width:${Math.round(n/T*100)}%"></i></div></div>`+
     SCHOOLS.map(sch).join('')+`<div id="tdW" class="tdw">${desc}</div>`,[[n<T?Lt`Готово (${n} из ${T})`:Lx('Готово'),()=>rsFinal(),n<T],[Lx('Сохранить на потом'),()=>perkPage()]]);
@@ -234,7 +242,7 @@ function perkAll(sel){const h=H_();if(!h.perkPts)return;const rec=perkOffer(h);i
     return `<div class="tsch" style="--c:${c};--bg2:${SCOL[k][1]}"><div class="hd"><canvas data-ti="${sl}"></canvas>${nm}<em>${m}/3</em></div><div class="tiles">${PERKS.filter(p=>p[3]===k).map(p=>{const L=p[4]==='leg',on=h.perks.includes(p[0]);
       return `<button class="tl${p[4]==='seal'?' seal':''}${on?' on':''}${L?' lg'+(m<3&&!on?' lk':''):''}${p[0]===sel?' sel':''}${rec.includes(p[0])&&!on?' rc':''}" data-tl="${p[0]}" aria-label="${p[1]}"><canvas data-ti="${p[0]}"></canvas></button>`}).join('')}</div></div>`};
   const p=perkOf(sel),sc=schOf(p[3]),L=p[4]==='leg',on=h.perks.includes(sel),why=on?Lx('уже изучен'):!perkAvail(h,sel)?Lx('откроется, когда в школе будет 3/3'):'';
-  const desc=`<div class="tdesc" style="--c:${L?'#ffd65a':sc[2]}"><canvas data-ti="${sel}"></canvas><div><b>${p[1]}</b><small>${sc[1]} · ${TKIND[p[4]]}</small><p>${p[2]}</p>
+  const desc=`<div class="tdesc" style="--c:${L?'#ffd65a':sc[2]}"><canvas data-ti="${sel}"></canvas><div><b>${p[1]}</b><small>${sc[1]} · ${TKIND[p[4]]}</small><p>${p[2]}</p>${tkWarn(sel)}
     ${perkOpens(h,sel)?`<em class="ol">${Lt`★ откроет «${legOf(p[3])[1]}»`}</em>`:''}<button class="${why?'gb':'main'} rsb" data-pt="${sel}"${why?' disabled':''}>${why||Lt`Взять «${p[1]}»`}</button></div></div>`;
   dialog(Lx('Все таланты'),`<div class="tsum t2"><span>${Lt`Выбор таланта <b>${h.perks.length+1} из ${PERK_LV.length}</b>`}</span><span>${Lx('Таланты можно пересобрать в лагере')}</span></div>`+
     SCHOOLS.map(sch).join('')+`<div id="tdW" class="tdw">${desc}</div>`,[[Lx('← К советам'),()=>perkDialog()],[Lx('Решить позже')]]);
@@ -249,7 +257,7 @@ function perkPage(sel){const h=H_(),own=h.perks||[],nx=PERK_LV.find(l=>l>h.lvl);
   if(!sel||!perkOf(sel))sel=own[0]||'f_seal';
   const seals=own.filter(id=>perkOf(id)[4]==='seal'),raid=inRaid();
   const desc=id=>{const p=perkOf(id),sc=schOf(p[3]),L=p[4]==='leg',on=own.includes(id),lk=L&&!on&&schoolCnt(h,p[3])<3;
-    return `<div class="tdesc" style="--c:${L?'#ffd65a':sc[2]}"><canvas data-ti="${id}"></canvas><div><b>${p[1]}</b><small>${sc[1]} · ${TKIND[p[4]]} · ${on?Lx('изучен'):lk?Lx('откроется, когда в школе будет 3/3'):Lx('не изучен')}</small><p>${p[2]}</p></div></div>`};
+    return `<div class="tdesc" style="--c:${L?'#ffd65a':sc[2]}"><canvas data-ti="${id}"></canvas><div><b>${p[1]}</b><small>${sc[1]} · ${TKIND[p[4]]} · ${on?Lx('изучен'):lk?Lx('откроется, когда в школе будет 3/3'):Lx('не изучен')}</small><p>${p[2]}</p>${tkWarn(id)}</div></div>`};
   const sch=([k,nm,c])=>{const n=schoolCnt(h,k),sl=PERKS.find(p=>p[3]===k&&p[4]==='seal')[0],lg=own.some(id=>{const p=perkOf(id);return p[3]===k&&p[4]==='leg'});
     return `<div class="tsch" style="--c:${c};--bg2:${SCOL[k][1]}"><div class="hd"><canvas data-ti="${sl}"></canvas>${nm}<em>${n}/3${lg?' ★':''}</em></div><div class="tiles">${PERKS.filter(p=>p[3]===k).map(p=>{const L=p[4]==='leg',on=own.includes(p[0]);
       return `<button class="tl${p[4]==='seal'?' seal':''}${on?' on':''}${L?' lg'+(n<3&&!on?' lk':''):''}${p[0]===sel?' sel':''}" data-tl="${p[0]}" aria-label="${p[1]}"><canvas data-ti="${p[0]}"></canvas></button>`}).join('')}</div></div>`};

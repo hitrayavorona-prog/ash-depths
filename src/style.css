@@ -798,3 +798,5 @@ body.rd2 header,body.rd2 .hud,body.rd2 #raidBar{display:none}
 .tact.all{grid-template-columns:1fr}.tact .ab{background:#1e160e;border:2px solid #c9a040;color:#ffd65a;font-size:15px;min-height:46px}
 .tl.rc::before{content:'';position:absolute;left:3px;top:3px;width:7px;height:7px;background:#ffd65a;box-shadow:0 0 0 1px #1a1208}
 .tsum.t2{flex-direction:column;align-items:flex-start;gap:2px}.tsum.t2 span:last-child{color:#b9a888;font-size:13px}
+
+.tdesc .tw{margin-top:4px;color:#e0b060;font-size:13px}
