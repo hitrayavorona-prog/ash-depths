@@ -82,9 +82,22 @@ function arDash(n,o,now){const m=o.m,c=m.ch;delete m.ch;m.chCd=now+CHG_CD;mfHero
   FX.push({k:'bdash',x0:c.x0,y0:c.y0,x1:land%W+.5,y1:((land/W)|0)+.5,t0:now},{k:'shk',a:.45,t0:now});
   if(hit){m._k=CHG_K;mfEnemyHit(land,o);delete m._k;m.at=now+monCd(m)*1000}
   else{m.at=0;m.wu=0;m.stunT=Math.max(m.stunT||0,now+CHG_MISS);FX.push({k:'mtxt',o,t:Lx('промахнулся'),col:'#ffd36a',t0:now+60,up:.35})}}
+// Выпад мимика (2026-12-19): мимик не ходит, но отступившего на 1–2 клетки достаёт выпадом. Замах MM_WIND с красной полосой (направление фиксировано),
+// ушёл с линии — промах, мимик MM_MISS мс приходит в себя; попал — укус ×MM_K. Не чаще раза в MM_CD. Вплотную кусает как обычно.
+const MM_R=2,MM_WIND=700,MM_CD=4000,MM_MISS=900,MM_K=1.3;
+function mmLunge(n,o,now){const m=o.m;
+  if(m.ch){if(now<m.ch.end)return true;const c=m.ch;delete m.ch;m.chCd=now+MM_CD;mfHero();
+    const dx=c.tx-c.x0,dy=c.ty-c.y0,L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L,hx=S.hx-c.x0,hy=S.hy-c.y0,t=hx*ux+hy*uy,hit=t>0&&t<=MM_R+.6&&Math.hypot(hx-ux*t,hy-uy*t)<.45;
+    FX.push({k:'bdash',x0:c.x0,y0:c.y0,x1:c.x0+ux*Math.min(L,MM_R+.3),y1:c.y0+uy*Math.min(L,MM_R+.3),t0:now});
+    if(hit){m._k=MM_K;mfEnemyHit(n,o);delete m._k;m.at=now+monCd(m)*1000}
+    else{m.at=0;m.wu=0;m.stunT=Math.max(m.stunT||0,now+MM_MISS);FX.push({k:'mtxt',o,t:Lx('промахнулся'),col:'#ffd36a',t0:now+60,up:.35})}return true}
+  if(!(m.agg||isChasing(n))||m.stunT>now||m.pinT>now||(m.chCd||0)>now||m.blindT>now)return false;
+  mfHero();const[bx,by]=monPos(n),d=Math.hypot(S.hx-bx,S.hy-by);if(d<1.5||d>MM_R+.9||!los(n%W,(n/W)|0,S.px,S.py))return false;
+  m.ch={t0:now,end:now+MM_WIND*(m.slowT>now?1.5:1),x0:bx,y0:by,tx:S.hx,ty:S.hy,mm:1};m.wu=0;m.at=0;
+  if(S.home&&!S.home.mmTip){S.home.mmTip=1;hint(Lx('Мимик тянется к тебе — уйди с красной полосы!'),Lx('мимик тянется — уйди с линии'))}return true}
 // рисунок рывка: во время замаха — красная полоса по линии броска (ярче к концу); после — след броска
 function arDrawCharge(ox,oy,ts){const now=performance.now();
-  for(const c of CH()){const q=S.obj[c.n];if(!q||q.k!=='mon'||!q.m.ch)continue;ctx.save();const h=q.m.ch,p=Math.min(1,(now-h.t0)/(h.end-h.t0)),dx=h.tx-h.x0,dy=h.ty-h.y0,L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L,E=L+1;
+  for(let n=0;n<W*H;n++){const q=S.obj[n];if(!q||q.k!=='mon'||!q.m.ch)continue;ctx.save();const h=q.m.ch,p=Math.min(1,(now-h.t0)/(h.end-h.t0)),dx=h.tx-h.x0,dy=h.ty-h.y0,L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L,E=h.mm?Math.min(L,MM_R)+.6:L+1;
     ctx.translate(ox+h.x0*CS,oy+h.y0*CS);ctx.rotate(Math.atan2(uy,ux));
     const g=ctx.createLinearGradient(0,0,E*CS,0);g.addColorStop(0,`rgba(255,60,40,${.15+.35*p})`);g.addColorStop(1,`rgba(255,60,40,${.05+.25*p})`);ctx.fillStyle=g;ctx.fillRect(0,-CS*.32,E*CS,CS*.64);
     const blink=p>.7&&Math.sin(ts/45)>0;ctx.fillStyle=`rgba(255,${blink?220:90},70,${.5+.4*p})`;ctx.fillRect(0,-CS*.32,E*CS,Math.max(2,CS*.05));ctx.fillRect(0,CS*.32-Math.max(2,CS*.05),E*CS,Math.max(2,CS*.05));

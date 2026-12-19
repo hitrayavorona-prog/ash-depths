@@ -84,3 +84,7 @@ if(m==='dn'){const WN={sword:'меч',axe:'топор',mace:'булава',dagge
  for(const sc of ['clear','boss','k5'])for(const st of ['e','m','l']){const rows=[];for(const w of Object.keys(WN)){const r={оружие:WN[w]};for(const v of ['st','sk','dn','skR','dnR']){const f=D+`dn.${w}.${v}.${st}.${sc}.json`;if(!fs.existsSync(f))continue;const R=JSON.parse(fs.readFileSync(f))[0].raids,s=k=>sm(R.map(x=>+x[k]||0)),n=R.length,fT=Math.max(1,s('fT'));
    r[VN[v]]=P(s('dead')/n)+' · '+f0(s('dIn')/fT)+'/с · '+f0(s('fT')/n)+'с · '+f1(s('dg')/fT*60)}rows.push(r)}
   T('Танец — '+{clear:'зачистка',boss:'Страж',k5:'толпа 5'}[sc]+', '+STN[st]+': гибель · урон по герою в с · время боя · уходов из-под удара в мин',rows)}}
+if(m==='mm'){const WN={sword:'меч',axe:'топор',mace:'булава',dagger:'кинжал'},VN={st:'стоит',sk:'умелый',dn:'танцор'},CN={old:'без выпада','3000':'3 с','4000':'4 с','6000':'6 с'};
+ for(const st of ['e','m','l']){const rows=[];for(const w of Object.keys(WN))for(const v of Object.keys(VN)){const r={оружие:WN[w],игрок:VN[v]};for(const cd of Object.keys(CN)){const f=D+`mm.${w}.${v}.${cd}.${st}.json`;if(!fs.existsSync(f))continue;const R=JSON.parse(fs.readFileSync(f))[0].raids,s=k=>sm(R.map(x=>+x[k]||0)),n=R.length,fT=Math.max(1,s('fT'));
+   r[CN[cd]]=P(s('dead')/n)+' · '+f0(s('dIn')/n)+' · '+f0(s('fT')/n)+'с'}rows.push(r)}
+  T('Мимик, '+STN[st]+': гибель · урон по герою за бой · время боя',rows)}}

@@ -2478,6 +2478,18 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     ok(r.esc.join()==='true,true,true,true'&&r.cd===6,'ускользнуть: шаг в замах — удар Стража мимо (следующий через полный цикл), Шаг в сторону, «Ускользнул!», перезарядка 6 с',JSON.stringify(r));
     ok(r.hot0===false&&r.calm.join()==='true,true','ускользнуть: без замаха кнопка не горит, Страж бьёт как прежде',JSON.stringify(r));
     ok(r.mob.join()==='true,true','ускользнуть: обычный враг — тоже мимо',JSON.stringify(r));await done(p,'ускользнуть')}
+  // 30mm. Выпад мимика: отступившего на 2 клетки достаёт (красная полоса, подсказка); ушёл с линии — промах и заминка; на 3 клетки — нет выпада; вплотную — обычный укус
+  {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const A=__ash,out={};newRun();const S=A.S(),h=S.hero,o=S.home,[W,H]=A.WH();o.mf=1;startRaid();S.dun='crypt';A.enterFloor(1);['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);
+      const zz=t=>new Promise(f=>setTimeout(f,t));for(let i=0;i<W*H;i++){if(S.obj[i]&&S.obj[i].k==='mon')S.obj[i]=null}
+      const X=S.px,Y=S.py,c=(x,y)=>(Y+y)*W+X+x,room=()=>{for(let y=-4;y<=4;y++)for(let x=-4;x<=4;x++){const q=c(x,y);S.t[q]=0;S.obj[q]=null;S.seen[q]=2}S.px=X;S.py=Y;S.hx=X+.5;S.hy=Y+.5;h.hp=A.maxHp();S.chasers=[]};
+      const mim=q=>{S.obj[q]={k:'mon',m:{id:'mimic',name:'x',f:1,vs:1,hp:9999,max:9999,min:5,mx:5,def:0,xp:1,gold:1,speed:0,agg:1,tok:1}};return S.obj[q].m};
+      room();let m=mim(c(2,0));await zz(120);out.ch=!!m.ch;out.tip=!!o.mmTip;const hp0=h.hp;await zz(900);out.hit=h.hp<hp0;
+      room();m=mim(c(2,0));await zz(120);out.ch2=!!m.ch;S.py=Y+1;S.hy=Y+1.5;const hp1=h.hp;await zz(900);out.miss=[h.hp===hp1,m.stunT>performance.now()];
+      room();m=mim(c(3,0));await zz(400);out.far=!m.ch;
+      room();m=mim(c(1,0));await zz(400);out.near=!m.ch;return out});
+    ok(r.ch&&r.tip&&r.hit,'мимик: отступившего на 2 клетки достаёт выпадом, подсказка один раз',JSON.stringify(r));
+    ok(r.ch2&&r.miss.join()==='true,true','мимик: ушёл с полосы — промах и заминка',JSON.stringify(r));
+    ok(r.far&&r.near,'мимик: на 3 клетки и вплотную выпада нет',JSON.stringify(r));await done(p,'мимик')}
   // 30tc. Касания боя: приём — по отпусканию внутри кнопки; увёл палец за край — отмена; край кнопки шире на 6 pt; «Вспышка» 0,3 с после появления не нажимается; палец с карты на кнопке — приём не жмёт
   {const ctx=await b.newContext({viewport:{width:390,height:780},hasTouch:true,isMobile:true});const p=await ctx.newPage();p.errs=[];p.on('pageerror',e=>p.errs.push(e.message));
     await p.goto(URL);await p.evaluate(()=>{localStorage.clear();localStorage.setItem('ashdelve_tut','{"qte":1,"lock":1}')});await p.reload();await p.waitForTimeout(300);
