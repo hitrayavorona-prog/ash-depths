@@ -388,12 +388,17 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
   // 24w. Охота в долине: олень убегает, кабан бросается сам; добыча — масло, окалина, редко паёк; без золота и заказов; масло — в лагерь
   {const p=await fresh();
     const r=await p.evaluate(()=>{window.__noAuto=1;const S=__ash.S(),o=S.home;o.best=8;valeEnter();document.getElementById('dlg').hidden=true;const[W,H]=__ash.WH();
-      const near=id=>{for(let i=0;i<W*H;i++){const q=S.obj[i];if(!q||q.k!=='mon'||q.m.id!==id)continue;const x=i%W,y=(i/W)|0;for(const[dx,dy]of[[3,0],[-3,0],[0,3],[0,-3],[2,2],[-2,2],[2,-2],[-2,-2]]){const X=x+dx,Y=y+dy,c=Y*W+X;if(X<1||Y<1||X>=W-1||Y>=H-1||S.t[c]||S.obj[c]||!los(X,Y,x,y))continue;S.px=X;S.py=Y;S.hx=X+.5;S.hy=Y+.5;return{i,m:q.m,d:Math.hypot(dx,dy)}}}return null};
+      // оленю есть куда бежать: за 7 шагов есть свободная клетка заметно дальше от героя (иначе он «загнан в угол» и по правилам стоит)
+      const esc=(n,P,d0)=>{const hx=P%W+.5,hy=((P/W)|0)+.5,dd=new Int16Array(W*H).fill(-1),Q=[n];dd[n]=0;while(Q.length){const c=Q.shift();if(dd[c]>=7)continue;const x=c%W,y=(c/W)|0;for(const[ex,ey]of[[1,0],[-1,0],[0,1],[0,-1]]){const X=x+ex,Y=y+ey,m=Y*W+X;if(X<0||Y<0||X>=W||Y>=H||dd[m]>=0||S.t[m]||m===P||S.obj[m])continue;dd[m]=dd[c]+1;if(Math.hypot(X+.5-hx,Y+.5-hy)>d0+2)return true;Q.push(m)}}return false};
+      const near=id=>{for(let i=0;i<W*H;i++){const q=S.obj[i];if(!q||q.k!=='mon'||q.m.id!==id)continue;const x=i%W,y=(i/W)|0;for(const[dx,dy]of[[3,0],[-3,0],[0,3],[0,-3],[2,2],[-2,2],[2,-2],[-2,-2]]){const X=x+dx,Y=y+dy,c=Y*W+X;if(X<1||Y<1||X>=W-1||Y>=H-1||S.t[c]||S.obj[c]||!los(X,Y,x,y)||(id==='deer'&&!esc(i,c,Math.hypot(dx,dy))))continue;S.px=X;S.py=Y;S.hx=X+.5;S.hy=Y+.5;return{i,m:q.m,d:Math.hypot(dx,dy)}}}return null};
       const a=near('deer');valeTick();const flee=a&&(S.ret||[]).some(c=>c.n===a.i)&&a.m.hn!==a.i;const far=a?Math.hypot(a.m.hn%W+.5-S.hx,((a.m.hn/W)|0)+.5-S.hy):0;
       const chase0=(S.chasers||[]).some(c=>c.n===a.i);
       const b=near('boar');valeTick();const chase=b&&(S.chasers||[]).some(c=>c.n===b.i);
-      return{a:!!a,flee,far,d0:a&&a.d,chase0,b:!!b,chase,f:b&&b.m.f}});
+      // загнан в угол: все соседние клетки закрыты — бежать некуда, олень стоит (стены ставим на миг и убираем)
+      const cn=(()=>{const n=a.i,x=n%W,y=(n/W)|0,sv=[];if(S.obj[n]&&S.obj[n].m===a.m){for(let j=-1;j<=1;j++)for(let i2=-1;i2<=1;i2++){if(!i2&&!j)continue;const c=(y+j)*W+x+i2;sv.push([c,S.t[c]]);S.t[c]=1}const h0=a.m.hn,f=deerFlee(n);sv.forEach(([c,v])=>S.t[c]=v);return{f,same:a.m.hn===h0}}return null})();
+      return{a:!!a,flee,far,d0:a&&a.d,chase0,b:!!b,chase,f:b&&b.m.f,cn}});
     ok(r.a&&r.flee&&r.far>r.d0&&!r.chase0,'охота: олень заметил героя — бежит прочь, не нападает',JSON.stringify(r));
+    if(r.cn)ok(r.cn.f===false&&r.cn.same,'охота: олень загнан в угол — бежать некуда, стоит на месте',JSON.stringify(r.cn));
     ok(r.b&&r.chase,'охота: кабан замечает героя и бросается сам',JSON.stringify(r));
     ok(r.f===4,'охота: сила зверей — по половине рекорда',JSON.stringify(r));
     await p.waitForTimeout(400);
