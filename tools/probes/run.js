@@ -79,6 +79,10 @@ if(process.env.GROUP==='dn'){J.length=0;const M={st:{SKM:'1'},sk:{},dn:{SKM:'0',
 if(process.env.GROUP==='mm'){J.length=0;const M={st:{SKM:'1'},sk:{},dn:{SKM:'0',SRD:'.15,.25'}},CD=k=>[["MM_CD=4000","MM_CD="+k]];
  for(const w of ['sword','axe','mace','dagger'])for(const v of Object.keys(M))for(const cd of ['old','3000','4000','6000'])for(const st of ['e','m','l'])
   add(`mm.${w}.${v}.${cd}.${st}`,w,Object.assign({STYLE:'skill',BENCH:ST[st][0],BFL:st==='e'?'3,4':st==='m'?'30,40':'60,70',BMIM:'1',N:40,PATCH:cd==='old'||cd==='4000'?'':JSON.stringify(CD(cd))},cd==='old'?{MMOFF:'1'}:{},M[v]))}
+// Двуручное сейчас: меч / топор / булава, щит и двуручное; зачистка, толпа 5, Страж
+if(process.env.GROUP==='th'){J.length=0;
+ for(const sty of STY)for(const w of ['sword','axe','mace'])for(const g of ['sh','th'])for(const st of ['e','m','l'])for(const sc of ['clear','k5','boss'])
+  add(`th.${w}.${g}.${st}.${sc}.${sty}`,w,{STYLE:sty,BENCH:ST[st][0],BFL:sc==='boss'?ST[st][1].boss:sc==='k5'?(st==='e'?'7,11':st==='m'?'35,46':'52,66'):ST[st][1].clear,BBOSS:sc==='boss'?'1':'',BCROWD:sc==='k5'?'5':'',BTH:g==='th'?'1':'',N:sc==='clear'?40:30})}
 if(process.env.GROUP==='gt'){J.length=0;const V=[['dagger','shstep'],['dagger','hide'],['dagger','gut'],['staff','frost']];
  for(const[w,t]of V)for(const v of ['n','0','1','2'])for(const st of ['m','l'])add(`gt.${w}.${t}.${v}.${st}.skill`,w,{STYLE:'skill',BENCH:ST[st][0],BFL:ST[st][1].boss,BBOSS:'1',TVS:v==='n'?'':t+':'+v,N:30})}
 if(process.env.GROUP==='gd'){J.length=0;const ARM=[["{id:'boss',name:Lx('Страж глубин'),hp:150,min:11,max:17,def:4,","{id:'boss',name:Lx('Страж глубин'),hp:150,min:11,max:17,def:7,"]];

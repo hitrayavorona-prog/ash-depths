@@ -88,3 +88,8 @@ if(m==='mm'){const WN={sword:'меч',axe:'топор',mace:'булава',dagge
  for(const st of ['e','m','l']){const rows=[];for(const w of Object.keys(WN))for(const v of Object.keys(VN)){const r={оружие:WN[w],игрок:VN[v]};for(const cd of Object.keys(CN)){const f=D+`mm.${w}.${v}.${cd}.${st}.json`;if(!fs.existsSync(f))continue;const R=JSON.parse(fs.readFileSync(f))[0].raids,s=k=>sm(R.map(x=>+x[k]||0)),n=R.length,fT=Math.max(1,s('fT'));
    r[CN[cd]]=P(s('dead')/n)+' · '+f0(s('dIn')/n)+' · '+f0(s('fT')/n)+'с'}rows.push(r)}
   T('Мимик, '+STN[st]+': гибель · урон по герою за бой · время боя',rows)}}
+if(m==='th'){const WN={sword:'меч',axe:'топор',mace:'булава'};
+ for(const sty of ['skill','s']){const rows=[];for(const w of Object.keys(WN))for(const g of ['sh','th'])for(const st of ['e','m','l']){const r={оружие:WN[w],рука:g==='sh'?'щит':'двуруч',этап:STN[st]};
+  for(const sc of ['clear','k5','boss']){const f=D+`th.${w}.${g}.${st}.${sc}.${sty}.json`;if(!fs.existsSync(f))continue;const R=JSON.parse(fs.readFileSync(f))[0].raids,s=k=>sm(R.map(x=>+x[k]||0)),n=R.length,fT=Math.max(1,s('fT'));
+   r[{clear:'зачистка',k5:'толпа 5',boss:'Страж'}[sc]]=P(s('dead')/n)+' · '+f0(s('dA')/fT)+'↗ '+f0(s('dIn')/fT)+'↘'}rows.push(r)}
+  T('Двуручное ('+SN[sty]+'): гибель · урон врагам в с ↗ · урон по герою в с ↘',rows)}}
