@@ -133,7 +133,7 @@ const CROWD=/1/.test(process_env_CROWD),AMBR=/rule/.test(process_env_AMB);      
    // удары по соседям — techSide игры (печать, Мастер приёмов); cb — что ещё делает приём с задетым (поджог, отброс)
    const side=(k,how,cb,flt)=>{for(const x of ex){if(x.m.hp<=0||!flt&&(x.arr>T||(typeof ATK_MAX==='function'&&!x.tok)))continue;const c=xn(x);if(c<0||!s.obj[c])continue;if(flt&&!flt(c))continue;const hpB=Math.max(0,x.m.hp);const r=techSide(c,k,'',0,how);if(!r)continue;st.dSide=(st.dSide||0)+hpB-Math.max(0,x.m.hp);if(wk==='staff')st.dC=(st.dC||0)+hpB-Math.max(0,x.m.hp);if(cb&&!r.miss&&x.m.hp>0)cb(x);if(x.m.hp<=0)fin(xn(x),x.m)}};
    const rdy=id=>{const t=TECH.find(x=>x.id===id);return !!t&&(typeof techSlots==='function'?techSlots().includes(t):techOpen(t))&&!((cdT[id]||-1)>T)};
-   const use=id=>{const t=TECH.find(x=>x.id===id);cdT[id]=T+tkBegin(t,pnow())/1000}; // начало приёма — по правилам игры (печать Ордена, Первый в строю, Связка, Мастер приёмов)
+   const use=id=>{const t=TECH.find(x=>x.id===id);cdT[id]=T+tkBegin(t,pnow())/1000;st.tu=st.tu||{};st.tu[id]=(st.tu[id]||0)+1}; // начало приёма — по правилам игры (печать Ордена, Первый в строю, Связка, Мастер приёмов)
    const refund=id=>{cdT[id]=Math.min(cdT[id],T+3)};
    const sk=()=>1-(STAND[m.id]||0);
    let dist=wk==='bow'?bowR():wk==='staff'?Math.min(STAFF_R,lightR()):1,tm=99; // посох — только в свете факела, как в игре
