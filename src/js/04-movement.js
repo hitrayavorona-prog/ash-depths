@@ -167,14 +167,18 @@ function lockLoot(n,tier,broken){
   chestFx(n,'lchest',tier);spill(n,L);hud();save();
   return Lt`Сундук открыт! Добыча высыпалась рядом: ${L.map(lootName).join(', ')}.`+(broken?Lx(' От удара разбилось всё хрупкое: вещь и склянки внутри. Уцелело только золото.'):'')+Lx(' Нажми на предмет, чтобы рассмотреть.');
 }
+/* бросок записывается в сундук и в сохранение ДО показа кубика (поиск лазеек, 2026-12-20): перезагрузка его не перебросит —
+   при загрузке исход уже сделанного броска применяется сам (forceBack), ровно один раз */
 function forceOpen(n){
-  const o=S.obj[n];torchTick();const r=forceRoll(o.tier),ok=r.out!=='fail',br=r.out==='broke';lock=1;stopMove();
+  const o=S.obj[n];if(!o.fr){torchTick();o.fr=forceRoll(o.tier);save()}const r=o.fr;lock=1;stopMove();
   diceRoll({title:LOCKS[o.tier].n,need:r.need,clean:r.clean,note:Lx('Сила и «Громила» снижают пороги.'),roll:r,
     verdict:{crit:Lx('Крит! Замок слетел'),open:Lx('С запасом — добыча цела'),broke:Lx('Впритык — хрупкое разобьётся'),fail:Lx('Провал — сундук не выдержит')}},()=>
-  {lock=0;if(S.obj[n]!==o)return;const c=noise(6),nz=c?Lt` Грохот разбудил врагов поблизости: ${c}.`:''; // взлом — громко; итог сразу на карте, без отдельной сцены
-    if(br)chestBreak(n,o.tier,false);
-    if(ok)say(lockLoot(n,o.tier,br)+nz);else{chestBreak(n,o.tier,true);S.obj[n]=null;say(Lx('Крышка трещит, и сундук разлетается в щепки вместе со всем содержимым.')+nz,Lx('Сундук — в щепки. Вместе с добром.'));hud();save()}});
+  {lock=0;if(S.obj[n]!==o)return;forceEnd(n,o)});
 }
+function forceEnd(n,o){const r=o.fr,ok=r.out!=='fail',br=r.out==='broke';delete o.fr;const c=noise(6),nz=c?Lt` Грохот разбудил врагов поблизости: ${c}.`:''; // взлом — громко; итог сразу на карте, без отдельной сцены
+  if(br)chestBreak(n,o.tier,false);
+  if(ok)say(lockLoot(n,o.tier,br)+nz);else{chestBreak(n,o.tier,true);S.obj[n]=null;say(Lx('Крышка трещит, и сундук разлетается в щепки вместе со всем содержимым.')+nz,Lx('Сундук — в щепки. Вместе с добром.'));hud();save()}}
+function forceBack(){(S.obj||[]).forEach((o,n)=>{if(o&&o.k==='lchest'&&o.fr)forceEnd(n,o)})}
 // щепки на карте: big — сундук разлетается на куски (провал), иначе — только щепки (треснул, хрупкое разбилось)
 function chestBreak(n,v,big){const rnd=(a,b)=>a+Math.random()*(b-a),P=[],C=['#6b4426','#8a5a34','#3c2414','#b08040'];
   for(let i=0;i<(big?16:8);i++)P.push({vx:rnd(-1.3,1.3),vy:rnd(-1.5,-.4),c:C[i%4],s:Math.random()<.4?2:1});

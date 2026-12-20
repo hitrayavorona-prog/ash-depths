@@ -738,7 +738,7 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       const tw=A.makeItem('w',2,0,0);tw.nm=0;twoHand(tw);out.thai=A.thBase(tw);return out});
     ok(r.kit==='w:3,s:0,w2:5,w2:3,w2:3,w:2,w:2'&&/боевой молот/.test(r.kitName),'двуручное: в новой игре на складе меч, щит, двуручный молот, лук, посох и два кинжала (урон 3, 5, 3, 3, 2, 2; двуручное ×1,5)',JSON.stringify(r));
     {const sv=await p.evaluate(()=>{const s=JSON.parse(JSON.stringify(__ash.S()));delete s.home.th15;const w=s.home.stash.find(x=>x.th)||{};w.atk=27;s.hero.weapon=Object.assign({},w,{atk:135});return JSON.stringify(s)});
-     await p.evaluate(s=>localStorage.setItem('ashdepths_v2',s),sv);await p.reload();await p.waitForTimeout(400);
+     await p.evaluate(s=>{localStorage.setItem('ashdepths_v2',s);Storage.prototype.setItem=()=>{} /* уход со страницы не перезапишет подложенную запись */},sv);await p.reload();await p.waitForTimeout(400);
      const r3=await p.evaluate(()=>{const S=__ash.S();return{st:(S.home.stash.find(x=>x.th&&x.atk===30)||0).atk,hw:S.hero.weapon&&S.hero.weapon.atk,f:S.home.th15,_:save()}});
      await p.reload();await p.waitForTimeout(300);const r4=await p.evaluate(()=>__ash.S().hero.weapon.atk);
      ok(r3.st===30&&r3.hw===150&&r3.f===1&&r4===150,'двуручное: в старом сохранении урон двуручных пересчитан ×1,35 → ×1,5 один раз (27→30, 135→150)',JSON.stringify([r3,r4]))}
@@ -943,6 +943,81 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     ok(r.perr==='[]','кинжал со щитом: проверка сохранения не ругается',r.perr);
     ok(r.tk.every(Boolean)&&r.tk0==='shstep','кинжал со щитом: в слотах приёмы кинжала и щита (не больше 4); без владения щитом — только кинжальные',JSON.stringify(r));
     ok(r.two.every(Boolean),'кинжал со щитом: второй кинжал в левую руку снимает щит на склад — блока нет, удар сильнее',JSON.stringify(r));await done(p,'кинжал-щит')}
+
+  // 30lz. Поиск лазеек (2026-12-20): перезагрузка и сворачивание — пауза, а не подарок; кубик, торговец, заказ на сундуки, ловушки в проходах, вещи в бою
+  {const sv=p=>p.evaluate(()=>JSON.parse(localStorage.getItem(Object.keys(localStorage).find(k=>/^ash/.test(k)&&(localStorage.getItem(k)||'').includes('"hero"')&&!/admin/.test(k)))));
+   const raid=(p,f)=>p.evaluate(f=>{const S=__ash.S();S.home.food=3;startRaid();S.dun='crypt';__ash.enterFloor(f);['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);
+      const [W,H]=__ash.WH(),P=S.py*W+S.px;for(let i=0;i<W*H;i++)if(S.obj[i]&&S.obj[i].k==='mon')S.obj[i]=null;S.chasers=[];window.__adj=[P+1,P-1,P+W,P-W].find(q=>!S.t[q]&&!S.obj[q]);save()},f);
+   // 1. удар по герою записан сразу; перезагрузка здоровье не возвращает
+   {const p=await fresh({mf:1});await raid(p,3);
+    const hp0=await p.evaluate(()=>{const S=__ash.S(),m=mkMon(__ash.MON().find(x=>x.id==='skel'),3);m.hp=m.max=5000;m.min=m.mx=3;S.obj[window.__adj]={k:'mon',m};S.seen[window.__adj]=2;mfAggro(window.__adj);return S.hero.hp});
+    await p.waitForFunction(h=>__ash.S().hero.hp<h,hp0,{timeout:8000});const live=await p.evaluate(()=>__ash.S().hero.hp),s1=await sv(p);
+    await p.reload();await p.waitForTimeout(500);const after=await p.evaluate(()=>__ash.S().hero.hp);
+    ok(live<hp0&&s1.hero.hp<=live&&after<=live,'лазейки: удар по герою записан сразу — перезагрузка здоровье не возвращает',JSON.stringify({hp0,live,saved:s1.hero.hp,after}));await done(p,'лазейки-здоровье')}
+   // 2. гибель записана до анимации: перезагрузка её не отменяет
+   {const p=await fresh({mf:1});await raid(p,3);
+    await p.evaluate(()=>{const S=__ash.S(),m=mkMon(__ash.MON().find(x=>x.id==='skel'),3);S.obj[window.__adj]={k:'mon',m};S.bag.gold=77;S.hero.hp=0;mfDie(m)});
+    const s1=await sv(p);await p.reload();await p.waitForTimeout(2200);
+    const r=await p.evaluate(()=>{const S=__ash.S(),o=S.home;return{mode:S.mode,n:(o.defeats||0)+(o.lost||0),bag:'bag' in S,dead:'dead' in S,gold:o.gold}});const s2=await sv(p);
+    ok(!!s1.dead&&s1.mode==='raid'&&r.mode==='home'&&r.n===1&&!r.bag&&!r.dead&&s2.mode==='home'&&!s2.dead,'лазейки: гибель записана до анимации — после перезагрузки вылазка окончена, сумка потеряна',JSON.stringify({s1dead:!!s1.dead,r}));await done(p,'лазейки-гибель')}
+   // 3. состояния врага и таймеры героя после перезагрузки — с тем же остатком
+   {const p=await fresh({mf:1});await raid(p,3);await p.waitForTimeout(2500);
+    const a=await p.evaluate(()=>{const S=__ash.S(),m=mkMon(__ash.MON().find(x=>x.id==='skel'),3),now=performance.now();m.hp=m.max=5000;m.dummy=1;S.obj[window.__adj]={k:'mon',m};m.stunT=now+1500;m.slowT=now+4000;m.surp=now-5000;
+      tkGuard=now+3000;tgBastCd=now+8000;S.tcd={guard:Date.now()+12000};S.pcdT=Date.now()+9000;save();return{now}});
+    await p.reload();await p.waitForTimeout(600);
+    const b=await p.evaluate(()=>{const S=__ash.S(),m=S.obj.find(o=>o&&o.k==='mon'&&o.m.max===5000).m,now=performance.now();return{now,stun:m.stunT-now,slow:m.slowT-now,surp:now-m.surp,guard:tkGuard-now,bast:tgBastCd-now,tcd:S.tcd.guard-Date.now(),pot:S.pcdT-Date.now()}});
+    ok(b.stun<=1500&&b.stun>-700&&b.slow<=4000&&b.slow>1800&&b.surp>=5000,'лазейки: оглушение и замедление врага после перезагрузки — с тем же остатком, не дольше',JSON.stringify(b));
+    ok(b.guard<=3000&&b.guard>800&&b.bast<=8000&&b.bast>5800&&b.tcd>10300&&b.tcd<=12050&&b.pot>7300&&b.pot<=9050,'лазейки: защита и перезарядки героя после перезагрузки — с тем же остатком (перезагрузка = пауза)',JSON.stringify(b));
+    // старое сохранение без времени: чужие таймеры врагов снимаются
+    const k0=await p.evaluate(()=>{const S=__ash.S(),m=S.obj.find(o=>o&&o.k==='mon'&&o.m.max===5000).m;m.stunT=performance.now()+999999;save();
+      const k=Object.keys(localStorage).find(k=>/^ash/.test(k)&&(localStorage.getItem(k)||'').includes('"hero"')&&!/admin/.test(k)),v=JSON.parse(localStorage.getItem(k));delete v.tm;localStorage.setItem(k,JSON.stringify(v));
+      Storage.prototype.setItem=()=>{}; /* уход со страницы не перезапишет сохранение */return 'tm' in JSON.parse(localStorage.getItem(k))});
+    await p.reload();await p.waitForTimeout(500);const c=await p.evaluate(()=>{const m=__ash.S().obj.find(o=>o&&o.k==='mon'&&o.m.max===5000).m;return m.stunT||0});
+    ok(!k0&&c===0,'лазейки: старое сохранение без времени — состояния врагов сняты',JSON.stringify({k0,c}));await done(p,'лазейки-время')}
+   // 4. свернул игру — перезарядки приёмов и зелья не истекают
+   {const p=await fresh({mf:1});await raid(p,3);
+    await p.evaluate(()=>{const S=__ash.S(),m=mkMon(__ash.MON().find(x=>x.id==='skel'),3),now=performance.now();m.hp=m.max=5000;m.dummy=1;S.obj[window.__adj]={k:'mon',m};m.stunT=now+12000;S.tcd={guard:Date.now()+12000};S.pcdT=Date.now()+12000;tgBastCd=now+8000;
+      delete S.tm;localStorage.setItem('ashdepths_v2',JSON.stringify(S)); /* в записи времени нет — появится при сворачивании */
+      Object.defineProperty(document,'hidden',{get:()=>true,configurable:true});document.dispatchEvent(new Event('visibilitychange'))});
+    const s1=await sv(p);
+    // свёрнутая игра кадров не получает: 3 с придерживаем кадры, потом отпускаем
+    await p.evaluate(()=>{const raf=window.requestAnimationFrame,q=[];window.requestAnimationFrame=f=>{q.push(f);return 0};setTimeout(()=>{window.requestAnimationFrame=raf;q.forEach(f=>raf(f))},3000)});
+    await p.waitForTimeout(3400);
+    const r=await p.evaluate(()=>{const S=__ash.S(),m=S.obj.find(o=>o&&o.k==='mon'&&o.m.max===5000).m,now=performance.now();return{tcd:S.tcd.guard-Date.now(),pot:S.pcdT-Date.now(),stun:m.stunT-now,bast:tgBastCd-now}});
+    ok(r.tcd>11200&&r.pot>11200&&r.stun>11200&&r.bast>7200&&r.tcd<=12000&&!!s1.tm,'лазейки: 3 с в фоне — перезарядки приёма, зелья и оглушение врага не истекли; игра записана при сворачивании',JSON.stringify(r));await done(p,'лазейки-сворачивание')}
+   // 5. кубик «Силой»: бросок записан до показа, после перезагрузки исход применён один раз
+   {const p=await fresh({mf:1});await raid(p,3);
+    const a=await p.evaluate(()=>{const S=__ash.S();S.obj[window.__adj]={k:'lchest',tier:1};S.seen[window.__adj]=2;save();forceOpen(window.__adj);return{adj:window.__adj,fr:S.obj[window.__adj].fr}});
+    const s1=await sv(p);await p.reload();await p.waitForTimeout(700);
+    const b=await p.evaluate(n=>{const S=__ash.S();return{chest:S.obj[n]&&S.obj[n].k,loot:S.obj.filter(o=>o&&o.k==='loot').length,fr:S.obj.some(o=>o&&o.fr)}},a.adj);const s2=await sv(p);
+    ok(!!a.fr&&s1.obj[a.adj].fr&&s1.obj[a.adj].fr.d===a.fr.d&&b.chest!=='lchest'&&!b.fr&&(a.fr.out==='fail'?b.loot===0:b.loot>0)&&!(s2.obj[a.adj]&&s2.obj[a.adj].k==='lchest'),'лазейки: бросок кубика записан сразу — после перезагрузки тот же исход, сундук не перебросить',JSON.stringify({a,b}));await done(p,'лазейки-кубик')}
+   // 6. товар торговца записан при первом показе
+   {const p=await fresh({mf:1});const a=await p.evaluate(()=>{const o=__ash.S().home;o.best=6;save();return mStock().map(i=>i.id+i.name).join('|')});const s1=await sv(p);
+    await p.reload();await p.waitForTimeout(400);const b=await p.evaluate(()=>mStock().map(i=>i.id+i.name).join('|'));
+    ok(!!s1.home.mstock&&a===b,'лазейки: товар торговца записан при показе — перезагрузка его не меняет',JSON.stringify({a,b}));await done(p,'лазейки-торговец')}
+   // 7. заказ «Открой запертые сундуки»: наименьший рубеж — половина рекорда на момент выдачи
+   {const p=await fresh({mf:1});const r=await p.evaluate(()=>{const A=__ash,S=A.S(),o=S.home,out={};
+      o.best=1;const q1=ordNew(['kill','deep','elite','nopot']);out.q1=[q1.k,q1.min,ordTxt(q1)];
+      o.best=20;const q=ordNew(['kill','deep','elite','nopot']);out.q=[q.k,q.min,ordTxt(q)];const old={k:'lchest',prog:0,need:2,exp:99,rw:{g:5,m:{}}};o.orders=[q,old];
+      o.food=3;startRaid();S.dun='crypt';A.enterFloor(3);oqChest();out.low=[(q.prog+ordRaid(q)),(old.prog+ordRaid(old))];A.enterFloor(10);oqChest();oqChest();out.ok=[(q.prog+ordRaid(q)),(old.prog+ordRaid(old))];
+      o.best=40;out.keep=q.min;return out});
+    ok(r.q1[0]==='lchest'&&r.q1[1]===1&&!/рубежа/.test(r.q1[2])&&r.q[1]===10&&/с 10-го рубежа/.test(r.q[2]),'лазейки: заказ на сундуки — наименьший рубеж половина рекорда, записан в тексте заказа; у новичка — любой',JSON.stringify(r));
+    ok(r.low[0]===0&&r.low[1]===1&&r.ok[0]===2&&r.ok[1]===3&&r.keep===10,'лазейки: сундук на мелком рубеже в новый заказ не идёт, на нужном — идёт; старый заказ и рост рекорда условий не меняют',JSON.stringify(r));await done(p,'лазейки-заказ')}
+   // 8. ловушки не перекрывают проход: со всеми ловушками и мебелью рубеж связен (враг всегда дойдёт, герой обойдёт замеченную)
+   {const p=await fresh({mf:1});const r=await p.evaluate(()=>{const A=__ash,S=A.S();startRaid();S.dun='crypt';let bad=0,tr=0;const F={chest:1,lchest:1,brazier:1,altar:1,trap:1};
+      for(let k=0;k<120;k++){A.enterFloor(1+k%30);const [W,H]=A.WH();const g=S.t.map((v,i)=>v||(S.obj[i]&&F[S.obj[i].k])?1:0),d=bfs(g,S.py*W+S.px);let un=0;for(let i=0;i<W*H;i++)if(!g[i]&&d[i]<0)un++;if(un)bad++;tr+=S.obj.filter(o=>o&&o.k==='trap').length}
+      return {bad,tr:tr/120}});
+    ok(r.bad===0&&r.tr>=5,'лазейки: ловушки не перекрывают проходы — 120 рубежей связны, ловушек столько же',JSON.stringify(r));await done(p,'лазейки-ловушки')}
+   // 9. в бою вещи не меняются; вне боя — меняются, перезарядки приёмов при этом не сбрасываются
+   {const p=await fresh({mf:1});await raid(p,3);
+    const r=await p.evaluate(()=>{const A=__ash,S=A.S(),h=S.hero,out={};const btn=t=>[...document.querySelectorAll('#dK button')].find(b=>b.textContent===t);
+      const w=A.makeItem('w',1,1,0);w.id='t1';S.bag.items.unshift(w);if(!h.weapon){h.weapon=A.makeItem('w',1,0,0);h.weapon.id='t0'}const m=mkMon(A.MON().find(x=>x.id==='skel'),3);m.dummy=1;S.obj[window.__adj]={k:'mon',m};
+      S.chasers=[{n:window.__adj,t:0,w:9}];out.on=fightOn();itemCard('b:0');out.wearOff=btn('Надеть').disabled;out.txt=/Сначала выйди из боя/.test(document.querySelector('#dB').textContent);btn('Надеть').click();out.still=S.bag.items[0]===w;
+      itemCard('h:weapon');out.takeOff=btn('Снять в рюкзак').disabled;
+      S.chasers=[];out.off=fightOn();S.tcd={guard:Date.now()+9000};const cd0=S.tcd.guard;itemCard('b:0');out.wearOn=!btn('Надеть').disabled;out.txt0=/Сначала выйди из боя/.test(document.querySelector('#dB').textContent);btn('Надеть').click();out.worn=h.weapon===w;out.cd=S.tcd.guard===cd0;
+      S.arena=1;return out});
+    ok(r.on&&r.wearOff&&r.txt&&r.still&&r.takeOff,'лазейки: враг гонится — «Надеть» и «Снять» закрыты, подпись «Сначала выйди из боя»',JSON.stringify(r));
+    ok(!r.off&&r.wearOn&&!r.txt0&&r.worn&&r.cd,'лазейки: вне боя вещи меняются, перезарядка приёма при смене не сбрасывается',JSON.stringify(r));await done(p,'лазейки-вещи')}}
 
   // 30z. Тренировочная комната в админке: комната с манекенами, оружие одной кнопкой, все приёмы, без перезарядки, манекены не ранят
   {const p=await fresh({mf:1});for(let i=0;i<5;i++)await p.click('header .plogo');
@@ -1463,11 +1538,11 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
   // 30bg7. Мастерство, шаг 2 темпа: до 10-го как было, с 10-го +28 за уровень; старым сохранениям (до темпа и утренней кривой mxv=2) уровни сохраняются
   {const p=await fresh({mf:1});const r=await p.evaluate(()=>{const A=__ash,S=A.S();return{t:[5,10,20,30].map(A.mxTot),mxv:S.hero.mxv,
       save:(()=>{const s=JSON.parse(JSON.stringify(S));delete s.hero.mxv;s.hero.mx={sword:1970,axe:210+27,bow:20};return JSON.stringify(s)})()}});
-    await p.evaluate(s=>localStorage.setItem('ashdepths_v2',s),r.save);await p.reload();await p.waitForTimeout(400);
+    await p.evaluate(s=>{localStorage.setItem('ashdepths_v2',s);Storage.prototype.setItem=()=>{} /* уход со страницы не перезапишет подложенную запись */},r.save);await p.reload();await p.waitForTimeout(400);
     const r2=await p.evaluate(()=>{const A=__ash,h=A.S().hero;return{l:['sword','axe','bow'].map(A.mLvl),mxv:h.mxv,ax:h.mx.axe}});
     ok(r.t.join()==='20,210,2150,7290'&&r.mxv===3,'мастерство: накоплено к 5/10/20/30 — 20/210/2150/7290, у нового героя метка новой кривой',JSON.stringify(r.t)+' '+r.mxv);
     ok(r2.l.join()==='30,10,5'&&r2.mxv===3&&r2.ax>210&&r2.ax<210+50,'мастерство: старое сохранение — уровни 30/10/5 сохранены, остаток внутри уровня — по доле',JSON.stringify(r2));
-    {const sv=await p.evaluate(()=>{const s=JSON.parse(JSON.stringify(__ash.S()));s.hero.mxv=2;s.hero.mx={sword:692,staff:2780};return JSON.stringify(s)});await p.evaluate(s=>localStorage.setItem('ashdepths_v2',s),sv);await p.reload();await p.waitForTimeout(400);
+    {const sv=await p.evaluate(()=>{const s=JSON.parse(JSON.stringify(__ash.S()));s.hero.mxv=2;s.hero.mx={sword:692,staff:2780};return JSON.stringify(s)});await p.evaluate(s=>{localStorage.setItem('ashdepths_v2',s);Storage.prototype.setItem=()=>{} /* уход со страницы не перезапишет подложенную запись */},sv);await p.reload();await p.waitForTimeout(400);
      const r3=await p.evaluate(()=>{const A=__ash,h=A.S().hero;return{l:['sword','staff'].map(A.mLvl),mxv:h.mxv}});
      ok(r3.l.join()==='12,20'&&r3.mxv===3,'мастерство: сохранение с утренней кривой (mxv=2) — уровни 12/20 сохранены',JSON.stringify(r3))}await done(p,'мастерство')}
 
@@ -1501,7 +1576,7 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     ok(r.n===30&&r.kinds==='6,6,7,5,6'&&r.sch===6,'таланты: 30, 6 школ, у каждой печать и легендарный',JSON.stringify(r).slice(0,200));
     ok(!r.bad.length&&r.maxLeg>=1&&r.maxLeg<=2,'таланты: 3 совета без случайности и повторов (под оружие, легендарный, новая школа), любой доступный берётся, легендарный после 3/3 (300 героев по 9 выборов)',JSON.stringify(r.bad)+' leg '+r.maxLeg);
     ok(r.notOffered===false&&r.freeTake===true,'таланты: закрытый легендарный не взять; любой доступный — можно',r.notOffered+' '+r.freeTake);
-    await p.evaluate(s=>localStorage.setItem('ashdepths_v2',s),r.save);await p.reload();await p.waitForTimeout(400);
+    await p.evaluate(s=>{localStorage.setItem('ashdepths_v2',s);Storage.prototype.setItem=()=>{} /* уход со страницы не перезапишет подложенную запись */},r.save);await p.reload();await p.waitForTimeout(400);
     const r2=await p.evaluate(()=>{const h=__ash.S().hero;perkDialog();const t=document.getElementById('dB').textContent;return{perks:h.perks.length,pts:h.perkPts,tv:JSON.stringify(h.tv),back:/выборы вернулись/.test(t),cards:document.querySelectorAll('#dB [data-pk]').length,inv:__inv()}});
     ok(r2.perks===0&&r2.pts===7&&r2.tv==='{"lunge":1}'&&r2.back&&r2.cards===3&&!r2.inv.length,'таланты: старый герой 27-го уровня — все 7 выборов вернулись, превращения приёмов целы, в окне сказано почему',JSON.stringify(r2));
     await p.reload();await p.waitForTimeout(400);const r3=await p.evaluate(()=>{const h=__ash.S().hero;return[h.perks.length,h.perkPts]});

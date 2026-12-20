@@ -9,7 +9,7 @@
 let TZ=[],tzObj=null,trRoot=0,trStun=0;
 const trAgiK=()=>Math.max(.5,1-(stA('agi')-5)*.01),trDeep=()=>(S.floor||1)>5,trHeld=now=>now<trRoot||now<trStun;
 const trCell=n=>[n%W,(n/W)|0],trIn3=(c,i)=>Math.abs(c%W-i%W)<=1&&Math.abs(((c/W)|0)-((i/W)|0))<=1;
-function trHurtHero(k){S.lastBy=null;const h=H_(),d=Math.max(1,Math.round(maxHp()*k*(1-red(armorPts())*.5)));h.hp=Math.max(1,h.hp-d);const t=performance.now();
+function trHurtHero(k){S.lastBy=null;const h=H_(),d=Math.max(1,Math.round(maxHp()*k*(1-red(armorPts())*.5)));h.hp=Math.max(1,h.hp-d);save();const t=performance.now();
   FX.push({k:'htxt',dx:typeof htxtDx==='function'?htxtDx():0,t:'−'+d,col:'#ff5a4f',t0:t},{k:'edge',t0:t},{k:'hhit',t0:t},{k:'shk',a:.35,t0:t});
   try{navigator.vibrate&&navigator.vibrate([60,30,60])}catch(e){}hud();return d}
 function trHurtMon(i,frac){const o=S.obj[i];if(!o||o.k!=='mon'||o.m.dummy)return;const m=o.m,d=Math.max(1,Math.round(m.max*frac*(m.boss?.3:1))),t=performance.now();m.hp-=d;
@@ -30,6 +30,7 @@ function trapSpring(n,kind){const now=performance.now(),T=TRAPS[kind]||TRAPS.spi
 function trLine(n){const[x,y]=trCell(n),walk=(dx,dy)=>{let X=x,Y=y,k=0;while(k<8){const q=(Y+dy)*W+X+dx;if(X+dx<0||Y+dy<0||X+dx>=W||Y+dy>=H||S.t[q])break;X+=dx;Y+=dy;k++}return[X,Y]};
   const h=[walk(-1,0),walk(1,0)],v=[walk(0,-1),walk(0,1)],lh=h[1][0]-h[0][0],lv=v[1][1]-v[0][1],[a,b]=(lv>=1&&(lh<1||lv<lh))?v:h,cells=[];
   for(let Y=a[1];Y<=b[1];Y++)for(let X=a[0];X<=b[0];X++)cells.push(Y*W+X);return{cells,a,b}}
+function trShift(s){if(!s)return;trRoot&&(trRoot+=s);trStun&&(trStun+=s);for(const z of TZ){if(z.waves)z.waves.forEach(w=>{w.t0+=s;w.t1+=s;if(w.hitT)w.hitT+=s});if(z.v)z.v.forEach(v=>{v.t+=s;if(v.hitT)v.hitT+=s});if(z.t1)z.t1+=s,z.t0+=s}}
 function trTick(dt){if(!S||!inRaid()){TZ=[];return}if(tzObj!==S.obj){TZ=[];trRoot=trStun=0;tzObj=S.obj;return}if(!TZ.length)return;
   if(busy()){const s=dt*1000;trRoot&&(trRoot+=s);trStun&&(trStun+=s);for(const z of TZ){if(z.waves)z.waves.forEach(w=>{w.t0+=s;w.t1+=s});if(z.v)z.v.forEach(v=>v.t+=s);if(z.t1)z.t1+=s,z.t0+=s}return}
   const now=performance.now(),P=S.py*W+S.px,deep=trDeep();

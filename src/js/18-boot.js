@@ -109,7 +109,7 @@ function start(data){
     {const h=S.hero;['weapon','armor'].forEach(k=>migItem(h[k]));SLOTS.forEach(([k])=>renItem(h[k]));S.home.stash.forEach(renItem);if(S.bag)S.bag.items.forEach(renItem);SLOTS.forEach(([k])=>{if(h[k]===undefined)h[k]=null});if(!h.perks){h.perks=[];h.perkPts=Math.floor(h.lvl/3)}if(h.pkv!==PKV){h.perkBack=(h.perks.length||h.perkPts)?1:0;h.perks=[];h.perkPts=PERK_LV.filter(x=>x<=h.lvl).length;h.offer=[];h.seal=null;h.pkv=PKV} /* таланты 6 школ (шаг 6а): старым героям один раз возвращаем все выборы */if(!h.mast)h.mast={};S.home.stash.forEach(migItem);if(S.bag)S.bag.items.forEach(migItem)}
     if(inRaid()&&S.t){if(S.fog!==2){S.seen=S.seen.map(v=>v?2:0);S.fog=2}if(S.chase){S.chasers=[S.chase];delete S.chase}if(S.torch===undefined)S.torch=100;if(S.b0===undefined)S.b0=Math.max(0,ORDER.indexOf(S.biome||'crypt'));setBiome(S.surf?'meadow':S.biome||'crypt');S.hero.hp=Math.min(S.hero.hp,maxHp());ax=S.px;ay=S.py;snap=true;showRaid();hud();
       if(S.surf&&!S.vale){delete S.sv;extract()} /* старое сохранение в Тихой долине (до дороги сборов): добыча — в лагерь, герой — у Ворот */
-      else say(Lt`С возвращением. ${B.name+Lx(", рубеж ")+S.floor}, в рюкзаке: ${bagTxt()}.`)}
+      else{say(Lt`С возвращением. ${B.name+Lx(", рубеж ")+S.floor}, в рюкзаке: ${bagTxt()}.`);tmBack();forceBack();if(S.dead)mfDie(S.dead)}}
     else{S.mode='home';showHome()}}
   else newRun();
   if(inRaid()&&S.t)snap=true;else title();

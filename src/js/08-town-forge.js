@@ -11,7 +11,7 @@ const bldCost=(k,n)=>{const b=BLD.find(x=>x[0]===k),base=[300,900,2500][n];retur
 // 3 обычные вещи и одна «особая»: редкая с шансом 45% (с рекорда 2+), эпическая 12% (с рекорда 4+).
 function mStock(){const o=S.home;if(o.mstock&&o.mraid===o.raids)return o.mstock;const f=Math.max(1,o.best||1),ty=()=>pick(['w','w','a','a','h','s','b']),
     mk=r=>{const p=Math.max(0,Math.floor((f-2)/2)+R(0,1));return makeItem(ty(),Math.min(6,p),r,0,p)},x=Math.random(),sr=f>=4&&x<.12?2:f>=2&&x<.45?1:0;
-  o.mstock=[mk(0),mk(0),mk(0),mk(sr)];o.mraid=o.raids;return o.mstock}
+  o.mstock=[mk(0),mk(0),mk(0),mk(sr)];o.mraid=o.raids;save(); /* товар записан сразу: перезагрузка его не меняет (поиск лазеек, 2026-12-20) */return o.mstock}
 // цена покупки: обычная ×4 к цене продажи, редкая ×8, эпическая ×12 — хорошая вещь стоит пары удачных вылазок
 const buyVal=it=>itemVal(it)*[4,8,12,12][it.r||0];
 let tab='hub';

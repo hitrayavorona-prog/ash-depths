@@ -185,6 +185,7 @@ function defeat(dfl){dLog('defeat',{N:dfl||undefined});const h=H_(),o=S.home,rs=
     o.defeats=(o.defeats||0)+1;o.best=Math.max(o.best,S.floor||0,S.maxF||0);bdSave();MAPK.forEach(k=>delete S[k]);S.mode='home';h.hp=maxHp();save();showHome();raidSum(false,sd)};
   fui();hud()}
 function die(){
+  S.dead=F.m;save(); /* гибель записана до анимации и итогов (поиск лазеек, 2026-12-20): перезагрузка её не отменит — при загрузке итог наступит сам */
   const h=H_(),o=S.home,lost=[],dfl0=S.surf?0:(S.floor||0);
   if(dfl0<=pelenaReach())return defeat(dfl0);
   dLog('death',{N:dfl0||undefined,K:S.lastBy||undefined});

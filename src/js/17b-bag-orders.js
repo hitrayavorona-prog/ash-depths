@@ -27,7 +27,7 @@ function ordNew(skip){const o=S.home,b=Math.max(1,o.best||1),gf=GF(b),ks=ORDK.fi
   if(k==='kill'){const ms=MON.filter(m=>m.from<999&&m.from<=b&&(!m.to||m.to>=b));const m=pick(ms);q.id=m.id;q.need=R(4,7);q.rw.g=r5(18*q.need*gf)}
   else if(k==='deep'){q.dun=pick(ORDER);q.need=Math.max(2,b+R(0,1));q.rw.g=r5(160*GF(q.need));q.rw.it=Math.random()<.25}
   else if(k==='elite'){q.need=R(1,2);q.rw.g=r5(90*q.need*gf);q.rw.it=Math.random()<.25}
-  else if(k==='lchest'){q.need=R(2,3);q.rw.g=r5(70*q.need*gf)}
+  else if(k==='lchest'){q.need=R(2,3);q.rw.g=r5(70*q.need*gf);q.min=Math.max(1,Math.ceil(b/2))} /* наименьший рубеж — половина рекорда на момент выдачи, потом не меняется (поиск лазеек, 2026-12-20: заказ закрывался на 1-м рубеже за награду по рекорду) */
   else{q.need=R(5,8);q.rw.g=r5(22*q.need*gf)}
   if(k==='deep'||k==='elite')q.rw.m=b>=3?{moon:1}:{scale:3};else q.rw.m={scale:R(2,4)};
   return q}
@@ -35,9 +35,9 @@ function ordNew(skip){const o=S.home,b=Math.max(1,o.best||1),gf=GF(b),ks=ORDK.fi
 function ordTick(){const o=S.home;if(!o)return[];const cur=inRaid()?o.raids:o.raids+1,L=o.orders=(o.orders||[]).filter(q=>q.done||cur<=q.exp);
   while(L.length<3)L.push(ordNew(L.map(q=>q.k)));return L}
 const monName=id=>(MON.find(m=>m.id===id)||{}).name||id;
-function ordTxt(q){return q.k==='kill'?Lt`Победи «${monName(q.id)}» ×${q.need}`:q.k==='deep'?Lt`Спустись на ${q.need}-й рубеж: ${BIOMES[q.dun].name}`:q.k==='elite'?Lt`Победи элиту (золотой круг) ×${q.need}`:q.k==='lchest'?Lt`Открой запертые сундуки ×${q.need}`:Lt`За одну вылазку победи ${q.need} врагов, не выпив ни одного зелья`}
+function ordTxt(q){return q.k==='kill'?Lt`Победи «${monName(q.id)}» ×${q.need}`:q.k==='deep'?Lt`Спустись на ${q.need}-й рубеж: ${BIOMES[q.dun].name}`:q.k==='elite'?Lt`Победи элиту (золотой круг) ×${q.need}`:q.k==='lchest'?Lt`Открой запертые сундуки ×${q.need}`+(q.min>1?Lt` (с ${q.min}-го рубежа)`:''):Lt`За одну вылазку победи ${q.need} врагов, не выпив ни одного зелья`}
 // сделанное в текущей вылазке для заказа q
-function ordRaid(q){const v=S.oq;if(!v)return 0;return q.k==='kill'?(v.kill[q.id]||0):q.k==='elite'?v.elite:q.k==='lchest'?v.lchest:q.k==='deep'?(v.deep[q.dun]||0):(v.pot?0:v.kills)}
+function ordRaid(q){const v=S.oq;if(!v)return 0;return q.k==='kill'?(v.kill[q.id]||0):q.k==='elite'?v.elite:q.k==='lchest'?(v.lcf?v.lcf.filter(f=>f>=(q.min||0)).length:v.lchest):q.k==='deep'?(v.deep[q.dun]||0):(v.pot?0:v.kills)}
 const ordSum=q=>q.k==='deep'||q.k==='nopot'?Math.max(q.prog,ordRaid(q)):q.prog+ordRaid(q);
 function ordRw(q){const p=[Lt`${q.rw.g} зол.`];for(const k in q.rw.m)p.push(`${MATN[k][0].toLowerCase()} ×${q.rw.m[k]}`);if(q.rw.it)p.push(Lx('редкая вещь'));return p.join(' · ')}
 // что-то в вылазке продвинуло заказ — короткая строка над картой
@@ -45,7 +45,7 @@ function ordPing(kinds){if(!S.oq||!S.home.orders)return;for(const q of S.home.or
   const t=(s>=q.need?Lx('Заказ готов: '):Lx('Заказ: '))+ordTxt(q)+' '+(q.k==='deep'?Lt`рубеж ${s}/${q.need}`:`${s}/${q.need}`),c=s>=q.need?'#9fe0a0':'#e3d3a8';if(inRaid()&&typeof rToast==='function')rToast(t,c);else floatTxt(t,c);logNote(t,c)}}
 // слабые для героя враги (серая метка) для заказов не считаются — иначе заказ закрывался бы на мелких рубежах
 function oqKill(m,triv){const v=S.oq;if(!v)return;if(triv){if((S.home.orders||[]).some(q=>!q.done&&(q.k==='nopot'||(q.k==='kill'&&q.id===m.id))))floatTxt(Lx('Слабый враг — для заказа не в счёт'),'#c8c0b0');return}v.kill[m.id]=(v.kill[m.id]||0)+1;v.kills++;if(m.elite||m.deep||m.legend)v.elite++;ordPing(['kill','elite','nopot'])}
-function oqChest(){if(S.oq){S.oq.lchest++;ordPing(['lchest'])}}
+function oqChest(){const v=S.oq;if(!v)return;v.lchest++;const f=S.floor||0;(v.lcf||(v.lcf=[])).push(f);if((S.home.orders||[]).some(q=>!q.done&&q.k==='lchest'&&f<(q.min||0)))floatTxt(Lx('Мелкий рубеж — для заказа не в счёт'),'#c8c0b0');ordPing(['lchest'])}
 function oqDeep(f){const v=S.oq;if(!v||!S.dun)return;v.deep[S.dun]=Math.max(v.deep[S.dun]||0,f);ordPing(['deep'])}
 function oqPot(){if(S.oq&&!S.oq.pot){S.oq.pot=1;if((S.home.orders||[]).some(q=>q.k==='nopot'&&!q.done)){floatTxt(Lx('Заказ «без зелий» в этой вылазке сорван'),'#ff7a70');logNote(Lx('Заказ «без зелий» в этой вылазке сорван'),'#ff7a70')}}}
 // вернулся живым: сделанное засчитывается; возвращает выполненные заказы

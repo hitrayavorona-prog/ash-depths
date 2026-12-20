@@ -126,7 +126,7 @@ function mfEnemyHit(n,o){const m=o.m;
   const h=H_();h.hp-=z.d;tgSave(h);tgBastHit();FX.push({k:'htxt',dx:htxtDx(),t:'−'+z.d+(z.cr?'!':''),col:z.cr?'#ffd36a':'#ff5a4f',t0:now},{k:'edge',t0:now},{k:'hhit',t0:performance.now()},{k:'shk',a:z.cr?.6:.25,t0:performance.now()});
   if(z.bk)FX.push({k:'htxt',dx:htxtDx(),t:Lx('блок'),col:'#9cc2f0',t0:now+120});
   try{navigator.vibrate&&navigator.vibrate(z.cr?70:30)}catch(e){}
-  hud();if(h.hp<=0)mfDie(m)}
+  hud();if(h.hp<=0)mfDie(m);else save()} /* каждый удар по герою записан: перезагрузка здоровье не возвращает */
 // нажатие по врагу на карте: рядом — удар, далеко — герой идёт к нему
 // лук и посох: враг вне выстрела — первое нажатие только выбирает цель, второе по ней же — герой идёт (решение автора)
 let rngSel=null;
@@ -161,10 +161,30 @@ function atkTok(){const L=[];mfHero();
 let wpP=0,wpD=0;
 const worldPaused=()=>inRaid()&&MF()&&!F&&(!$('#dlg').hidden||!$('#pick').hidden||!$('#load').hidden||!$('#title').hidden);
 function worldPause(){if(worldPaused()){if(!wpP){wpP=performance.now();wpD=Date.now()}return}if(!wpP)return;const dt=performance.now()-wpP,dd=Date.now()-wpD;wpP=0;if(dt>=30)shiftTimes(dt,dd)}
-function shiftTimes(dt,dd){const MK=['at','wu','stunT','slowT','pinT','sund','blindT','helpT','tripT','chCd','drT','sus','cfT','wkT'];
+const TM_MK=['at','wu','stunT','slowT','pinT','sund','blindT','helpT','tripT','chCd','drT','sus','cfT','wkT','surp','ashT','anvT','_stT'];
+function shiftTimes(dt,dd){const MK=TM_MK;
   for(const o of S.obj||[]){if(!o||o.k!=='mon')continue;const m=o.m;for(const k of MK)if(m[k])m[k]+=dt;if(m.bl&&m.bl.next)m.bl.next+=dt;if(m.brn&&m.brn.next)m.brn.next+=dt;if(m.ch){m.ch.t0+=dt;m.ch.end+=dt}}
   const sh=x=>x?x+dt:x;tkDodgeT=sh(tkDodgeT);tkDrT=sh(tkDrT);tkNxT=sh(tkNxT);tkSgT=sh(tkSgT);tkArmT=sh(tkArmT);tkExR=sh(tkExR);tkGuard=sh(tkGuard);tkParry=sh(tkParry);tkWall=sh(tkWall);tkAmbT=sh(tkAmbT);tkHide=sh(tkHide);tkS2=sh(tkS2);mfNext=sh(mfNext);chgT=sh(chgT);tgSlayT=sh(tgSlayT);tgGhostT=sh(tgGhostT);tgGhostCd=sh(tgGhostCd);tgBastCd=sh(tgBastCd);tgWindT=sh(tgWindT);tgMsCd=sh(tgMsCd);tgAsh.forEach(a=>a.t+=dt);tgMsU.forEach(u=>u.t+=dt);tgLinkT=sh(tgLinkT);tgFirstT=sh(tgFirstT);tgFightOff=sh(tgFightOff);tgStand.still=sh(tgStand.still);tgStand.cd=sh(tgStand.cd);stfKbT=sh(stfKbT);brkT=sh(brkT);
   for(const B of [S.bf,S.tcd])if(B)for(const k in B)if(B[k]>0)B[k]+=dd;if(S.pcdT)S.pcdT+=dd}
+/* Время и сохранение (поиск лазеек, 2026-12-20): перезагрузка и сворачивание игры — пауза, а не подарок.
+   В сохранение пишутся «сейчас» по часам страницы и таймеры героя; при загрузке всё сдвигается на разницу часов:
+   остаток оглушения, перезарядок, защиты и ловушек — тот же, что был. Старое сохранение без времени — состояния врагов снимаются. */
+function tmKeep(){if(!S||!inRaid()||!S.t)return;try{S.tm={pn:performance.now(),
+  a:[tkDodgeT,tkDrT,tkNxT,tkSgT,tkArmT,tkExR,tkGuard,tkParry,tkWall,tkAmbT,tkHide,tkS2,mfNext,tgSlayT,tgGhostT,tgGhostCd,tgBastCd,tgWindT,tgMsCd,tgLinkT,tgFirstT,tgFightOff,stfKbT,brkT,trRoot,trStun],
+  n:[tgSlayN,tgCrit,tgBast,tgEmp,tgEmpU,tkUseN,tkNxK,tkGdN,tkHideV,tkArmV,tgFightN,tgFightOn,tgFirstN],st:tgStand,ms:tgMsU,tz:tzObj===S.obj&&TZ.length?TZ:undefined}}catch(e){}}
+function tmBack(){const o=S.tm,now=performance.now();
+  if(!o||!o.a){for(const q of S.obj||[])if(q&&q.k==='mon'){const m=q.m;for(const k of TM_MK)if(m[k])m[k]=0;delete m.ch;if(m.bl)m.bl.next=now+1000;if(m.brn)m.brn.next=now+1000}return}
+  try{[tkDodgeT,tkDrT,tkNxT,tkSgT,tkArmT,tkExR,tkGuard,tkParry,tkWall,tkAmbT,tkHide,tkS2,mfNext,tgSlayT,tgGhostT,tgGhostCd,tgBastCd,tgWindT,tgMsCd,tgLinkT,tgFirstT,tgFightOff,stfKbT,brkT,trRoot,trStun]=o.a;
+    [tgSlayN,tgCrit,tgBast,tgEmp,tgEmpU,tkUseN,tkNxK,tkGdN,tkHideV,tkArmV,tgFightN,tgFightOn,tgFirstN]=o.n;if(o.st)tgStand=o.st;tgMsU=o.ms||[];TZ=o.tz||[];tzObj=S.obj}catch(e){}
+  shiftTimes(now-o.pn,Math.max(0,Date.now()-(S.ts||Date.now())));trShift(now-o.pn)}
+// свернул игру — время боя стоит: перезарядки приёмов и зелий не истекают в фоне (на телефоне часы страницы могут стоять, а обычные — идти: сдвигаем каждые на своё)
+// сворачивание = пауза (поиск лазеек, 2026-12-20). Игра живёт от кадров: свернули, заснул телефон, вкладка заморожена — кадров нет.
+// Первый же кадр после перерыва дольше секунды сдвигает все сроки на длину перерыва. Один механизм на все случаи, от событий браузера не зависит.
+let gapP=0,gapD=0;
+function gapTick(){const p=performance.now(),d=Date.now(),dp=p-gapP,dd=d-gapD,was=gapP;gapP=p;gapD=d;
+  if(!was||(dp<1000&&dd<1000)||!S||!inRaid()||!S.t||window.__sync)return; /* __sync — бот со своими часами */if(!wpP)shiftTimes(Math.max(0,dp),Math.max(0,dd));trShift(Math.max(0,dp))}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&S&&inRaid()&&S.t)save()});
+window.addEventListener('pagehide',()=>{if(S&&inRaid()&&S.t)save()});
 function mapFightTick(){
   worldPause();if(!inRaid()||!MF()||busy()||F)return;const now=performance.now();let eng=false;techTick(now);if(F||busy())return;atkTok();
   for(let n=0;n<W*H;n++){const o=S.obj[n];if(!o||o.k!=='mon')continue;const m=o.m;if(m.at&&Math.abs(m.at-now)>5000)m.at=m.wu=0;

@@ -41,7 +41,7 @@
 //   Игра не меняется. Если какой-то кусок не найден (игра изменилась) — бот падает с ошибкой, а не мерит молча что-то не то.
 //   Проверка: SEED=1 без FAST и с FAST должны дать одинаковый результат (tools/simcheck.sh).
 const FAST_STUBS=[
- ["function save(){S.ts=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}","function save(){S.ts=Date.now()}",'save'],
+ ["function save(){S.ts=Date.now();tmKeep();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}","function save(){S.ts=Date.now()}",'save'],
  ["function say(t,sh){const m=$('#msg');m.textContent=t;m.scrollTop=0;","function say(t,sh){",'say'],
  ["function hud(){mfBtn();bagHud();","function hud(){return;",'hud'],
  ["function floatTxt(t,col){const now=performance.now(),","function floatTxt(t,col){return;const now=performance.now(),",'float'],

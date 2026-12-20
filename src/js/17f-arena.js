@@ -12,6 +12,7 @@ const arIn=q=>{const d=arMap();if(!d||q<0)return false;const r=arBoss().o.m.ar;i
 const arOn=()=>!!(S&&S.arena&&MF()&&arBoss());            // стена поднята
 const arHero=()=>arIn(S.py*W+S.px);
 // Страж снаружи круга недосягаем; изнутри — как обычно
+function fightOn(){return !!(S&&inRaid()&&MF()&&((S.chasers||[]).length>0||arOn()))}
 const arShield=n=>{const o=S.obj[n];return !!(o&&o.k==='mon'&&o.m.boss&&MF()&&arMap()&&!arHero())};
 // приём-перемещение (выпад, отскок, теневой шаг) не пересекает границу круга, пока Страж жив
 const arCross=q=>!!(MF()&&arMap()&&arIn(q)!==arHero());
