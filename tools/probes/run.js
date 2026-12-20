@@ -146,6 +146,17 @@ if(process.env.GROUP==='v3p'){J.length=0;const PP=JSON.parse(fs.readFileSync(pat
 if(process.env.GROUP==='ds'){J.length=0;const STL='t_seal,t_anvil,t_stand,t_leg';
  for(const sty of STY)for(const g of ['2d','sh'])for(const b of ['nov','kill','steel'])for(const st of ['e','l'])for(const sc of ['clear','k5','boss'])
   add(`ds.${g}.${b}.${st}.${sc}.${sty}`,'dagger',{STYLE:sty,BENCH:ST[st][0],BFL:sc==='boss'?ST[st][1].boss:sc==='k5'?(st==='e'?'7,11':'52,66'):ST[st][1].clear,BBOSS:sc==='boss'?'1':'',BCROWD:sc==='k5'?'5':'',BUILD:b==='steel'?STL:BLD[b],BDSH:g==='sh'?'1':'',N:sc==='clear'?40:20})}
+// 13. Броня и щиты, шаг 1 — аудит (2026-12-20, игра не меняется). Один и тот же герой на рубеж; меняется только количество брони: ×0,5 / ×1 / ×2.
+//   Рубежи 5/15/30/50/100 (герой — оценка по В2, продлена до 100). Зачистка (меч со щитом, лук), Страж (30/50/100), толпа 5 (лук, посох), меч: щит / без щита / двуручное.
+//   Запуск: GROUP=ar node tools/probes/run.js; сводка: node tools/probes/sum.js ar
+const AR_ST={5:'5,4,2,0,0',15:'12,11,5,0,1',30:'20,15,9,1,2',50:'30,20,16,1,4',100:'42,27,32,2,6'};
+const ARK=k=>JSON.stringify([["const armorPts=()=>Math.round(gsum('arm')*(1+SP('arm')));","const armorPts=()=>Math.round(gsum('arm')*(1+SP('arm'))*"+k+");"]]);
+if(process.env.GROUP==='ar'){J.length=0;
+ for(const sty of STY)for(const f of [5,15,30,50,100])for(const k of ['0','.25','.5','1']){
+  for(const w of ['sword','bow'])add(`ar.c.${w}.${k}.${f}.${sty}`,w,{STYLE:sty,BENCH:AR_ST[f],BFL:String(f),BUILD:'',PATCH:k==='1'?'':ARK(k),N:30});
+  if(f>=30)for(const w of ['sword','bow'])add(`ar.b.${w}.${k}.${f}.${sty}`,w,{STYLE:sty,BENCH:AR_ST[f],BFL:String(f),BBOSS:'1',BUILD:'',PATCH:k==='1'?'':ARK(k),N:20});
+  if((f===15||f===50)&&(k==='1'||k==='.25'))for(const w of ['bow','staff'])add(`ar.k.${w}.${k}.${f}.${sty}`,w,{STYLE:sty,BENCH:AR_ST[f],BFL:String(f),BCROWD:'5',BUILD:'',PATCH:k==='1'?'':ARK(k),N:20})}
+ for(const sty of STY)for(const f of [15,50,100])for(const g of ['sh','nosh','th'])add(`ar.h.${g}.${f}.${sty}`,'sword',{STYLE:sty,BENCH:AR_ST[f],BFL:String(f),BUILD:'',BTH:g==='th'?'1':'',BNOSH:g==='nosh'?'1':'',N:30})}
 const F=process.argv[2]?new RegExp(process.argv[2]):null,todo=J.filter(j=>(!F||F.test(j.nm))&&!fs.existsSync(path.join(O,'res',j.nm+'.json')));
 fs.mkdirSync(path.join(O,'res'),{recursive:true});console.log('прогонов',todo.length,'из',J.length);
 let i=0,run=0,done=0;const t0=Date.now();
