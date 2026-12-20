@@ -449,12 +449,12 @@ const CROWD=/1/.test(process_env_CROWD),AMBR=/rule/.test(process_env_AMB);      
     s.obj[n]=null;const T0=TRAPS[o.kind],dk=k=>Math.max(1,Math.round(A.maxHp()*k*(1-red(A.armorPts())*.5)));let dd=0;
     if(o.kind==='rocks'){const N=s.floor>5?4:3;for(let w=0;w<N;w++)if(Math.random()<(w?.25:.5))dd+=dk(T0.dmg)}else{dd=dk(T0.dmg);if(o.kind==='darts'&&Math.random()<.3)dd+=dk(.06)}
     st.trapD=(st.trapD||0)+dd/A.maxHp();HR().hp=Math.max(1,HR().hp-dd);if(dd)st.trapHit++;else st.trapDodge++};
-  const fight=n=>{const o=S.obj[n];st._boss=!!(o&&o.m&&o.m.boss);st._pf=HR().potions||0;st._pot0=st.pot;const r=fightAt(n);if(r)st._boss=false;return r};
+  const fight=n=>{const o=S.obj[n];st._boss=!!(o&&o.m&&o.m.boss);st._tf=S.torch;st._pf=HR().potions||0;st._pot0=st.pot;const r=fightAt(n);if(r)st._boss=false;return r};
   // шагать по пути к цели (по разведанному), открывая карту; враг рядом с путём нападает; false — герой пал
   const go=(to,E,adj)=>{const s=S,d=E.dist;if(d[to]<0)return true;
     const path=[to];let c=to;while(d[c]>0){const x=c%W,y=(c/W)|0;let nx=-1;for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){const X=x+a,Y=y+b,q=Y*W+X;if(X<0||Y<0||X>=W||Y>=H)continue;if(d[q]===d[c]-1){nx=q;break}}if(nx<0)break;path.unshift(nx);c=nx}
     if(adj)path.pop();
-    for(let i=1;i<path.length;i++){const q=path[i];s.px=q%W;s.py=(q/W)|0;st.steps++;torch(1);regen(.6);T+=.6;reveal(s.px,s.py);trapStep(q);
+    for(let i=1;i<path.length;i++){const q=path[i];s.px=q%W;s.py=(q/W)|0;st.steps++;if(s._visF!==s.floor){s._visF=s.floor;s._vis=new Set()}const vs=s._vis;if(vs.has(q))st.stOld=(st.stOld||0)+1;else{vs.add(q);st.stNew=(st.stNew||0)+1}if(st._up)st.upSt=(st.upSt||0)+1;torch(1);regen(.6);T+=.6;reveal(s.px,s.py);trapStep(q);
       for(let j=0;j<W*H;j++){const o=s.obj[j];if(!o||o.k!=='mon'||o.m.boss||o.m.coward||j===to||s.seen[j]!==2)continue;
         if(Math.max(Math.abs(j%W-s.px),Math.abs(((j/W)|0)-s.py))<=1){st.amb=(st.amb||0)+1;if(!fight(j))return false}}
       while(st.hz>0){st.hz--;if(!horror())return false}}
@@ -504,11 +504,11 @@ const CROWD=/1/.test(process_env_CROWD),AMBR=/rule/.test(process_env_AMB);      
      const mh=A.maxHp();if(h.hp<mh*.6&&s.bag.food>0&&!CH().length){s.bag.food--;st.eat++;h.hp=Math.min(mh,h.hp+Math.round(mh*REST_HP))}
      const dec=res==='up'?'up':NB.next(eye().v);(st.tr=st.tr||[]).push([f,res,dec,st.steps,Math.round(s.torch),Math.round(h.hp/mh*100),h.potions||0,o.best||0]); /* след решений по рубежам (для разбора) */
      if(dec==='boss'){const bi=s.obj.findIndex(x=>x&&x.k==='mon'&&x.m.boss);if(bi>=0){walk(bi);st.boss++;if(!fight(bi)){dead=true;break}}}
-     if(dec==='up'||s.sealed){if(s.ox>=0){if(reach('exit')==='dead'){dead=true;break}up=true;break}
+     if(dec==='up'||s.sealed){if(s.ox>=0){st._up=1;st.upKnown=eye().v.exit?1:0;if(reach('exit')==='dead'){dead=true;st.upDead=1;break}up=true;break}
        const bi=s.obj.findIndex(x=>x&&x.k==='mon'&&x.m.boss);if(bi>=0){walk(bi);st.boss++;if(!fight(bi)){dead=true;break}}}
      if(reach('stairs')==='dead'){dead=true;break}f++}
    // ---- счётчик ----
-   st.dead=dead;st.soft=dead&&(o.defeats||0)>def0;st.lvl=h.lvl;st.wk=wKind()||'-';st.torchEnd=dead?null:S.torch;
+   st.dead=dead;st.soft=dead&&(o.defeats||0)>def0;st.lvl=h.lvl;st.wk=wKind()||'-';st.torchEnd=dead?null:S.torch;st.darkDead=dead&&st._tf<=0?1:0;
    const potAtFail=dead?Math.max(0,(st._pf||0)-(st.pot-(st._pot0||0))):h.potions;
    if(!dead){st.bagG=s.bag.gold;st.items=s.bag.items.reduce((a,it)=>a+itemVal(it),0);st.potLeft=h.potions;extract();ordTick()}else{st.bagG=0;st.items=0;st.potLeft=0}
    streak=dead?streak+1:0;st.streak=streak;st.T=T;st.gold=O().gold;st.bld=Object.values(O().bld||{}).reduce((a,x)=>a+x,0);
