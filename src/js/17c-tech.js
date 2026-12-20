@@ -67,7 +67,7 @@ function nxSet(k,ms){const now=performance.now();if(now<tkNxT&&tkNxK>k){tkNxT=Ma
 // враг не серой метки: только за таких лечение и «снова готов» (на слабых не нафармить)
 const notGrey=m=>!!m&&(m.boss||danger(m,true).q0<TRIV);
 // 5в: время и значения вариантов (урон по герою, броня, лечение)
-var tkSgT=0,tkArmT=0,tkArmV=0,tkExR=0,tkStH=null,tkGdN=0,tkS2=0,tkHideV=-1;
+var tkBkU=0,tkSgT=0,tkArmT=0,tkArmV=0,tkExR=0,tkStH=null,tkGdN=0,tkS2=0,tkHideV=-1;
 function tkInK(m){const now=performance.now();let k=1;if(m&&m.wkT&&now<m.wkT)k*=tv('rend')===2?.65:.75;if(now<tkSgT)k*=.5;return k}
 function heal(p,o){const h=H_(),v=Math.max(1,Math.round(maxHp()*p));if(h.hp>=maxHp())return 0;h.hp=Math.min(maxHp(),h.hp+v);FX.push({k:'htxt',dx:0,t:'+'+v,col:'#7ee07a',t0:performance.now()+60});return v} // «Выпад с отходом» — уворот; «Вихрь-заслон» — меньше урона; «Прицельный отскок» — следующий удар ×2
 // строка о росте владения: новый уровень, открытый приём, постоянный бонус
@@ -111,7 +111,7 @@ let lungeTo=-1;
 let tkUseN=0;
 const SEAL_SCH={f_seal:'fire',b_seal:'blood',s_seal:'shadow',t_seal:'steel',v_seal:'veil'};
 const sealCdK=id=>sealOn('o_seal')?(id==='hide'||id==='stun'?.875:.75):1;
-const tkCdMs=t=>t.cd*1000*(1-SP('cd'))*sealCdK(t.id);
+const tkCdMs=t=>t.cd*1000*(1-SP('cd'))*sealCdK(t.id)*(1-.15*matSh().c)*(t.w==='shield'?({b:.7,t:1.3}[shKind()]||1):1); /* ткань −15% перезарядки; баклер −30%, башенный +30% у приёмов щита */
 // горение: урон раз в секунду, как кровотечение; не складывается — продлевается
 function burnMon(o,sec,k){if(has('f_fan'))sec+=1;const m=o.m,now=performance.now(),d=Math.max(1,Math.round(power()*.3*(k||1)));if(m.brn){m.brn.left=Math.max(m.brn.left,sec);m.brn.d=Math.max(m.brn.d,d)}else m.brn={left:sec,d,next:now+1000}}
 function sealHit(o,side){const h=H_(),id=h&&h.seal;if(!id||!SEAL_SCH[id]||!has(id)||!o||!o.m||o.m.hp<=0)return;const m=o.m,now=performance.now();if(m.sealU===tkUseN)return;m.sealU=tkUseN;
@@ -311,7 +311,7 @@ function techUse(id){const t=TECH.find(x=>x.id===id);if(!t||!inRaid()||!MF()||bu
     S.chasers=CH().filter(c=>{const q=S.obj[c.n];return q&&q.m.boss});
     for(let i=0;i<W*H;i++){const q=S.obj[i];if(q&&q.k==='mon'&&!q.m.boss&&q.m.agg){q.m.agg=0;q.m.spotted=0;q.m.wu=0;q.m.at=0}}
     techSay(Lx('скрылся'),'#d8b8ff')}
-  else if(id==='guard'){tkGuard=now+(tv('guard')===2?4500:3000);tkGdN=0}
+  else if(id==='guard'){tkGuard=now+(tv('guard')===2?4500:3000);tkGdN=0;tkBkU=0}
   else if(id==='parry'){tkParry=now+(tv('parry')===2?1600:tkParryLen)}
   else if(id==='wall'){const v=tv('wall');tkWall=now+(v===2?3000:2000);if(v===1)nxSet(2,tkWall-now+5000)}
   else if(id==='bash'){mfAggro(n);mfHero();const[x,y]=monPos(n),dx=x-S.hx,dy=y-S.hy,dl=Math.hypot(dx,dy)||1;S.face=dx<0?-1:1;
@@ -450,7 +450,7 @@ function techDef(n,o){const now=performance.now();
   if(now<tkWall){techSay(Lx('стена'),'#9cc2f0');fxBlock(n,'#9cc2f0',1);return true}
   if(now<tkParry){tkParry=0;mfHero();const[x,y]=monPos(n),dx=x-S.hx,dy=y-S.hy,dl=Math.hypot(dx,dy)||1;
     FX.push({k:'clang',x:S.hx+dx/dl*.5,y:S.hy+dy/dl*.5,t0:now},{k:'shk',a:.6,t0:now},{k:'tban',t:Lx('Парировал!'),col:'#ffe066',t0:now});if(!RM)mfStop=Math.max(mfStop,now+140);
-    const v=tv('parry'),s=strike(v===1?3:v===0?1.2:2,Lx('Ответный удар'),o.m);if(!s.miss)sealHit(o,0);FX.push({k:'hsw',dx:dx/dl,dy:dy/dl,t0:now+140},{k:'thr',x0:S.hx,y0:S.hy,x1:x,y1:y,col:'#ffe066',t0:now+150},{k:'mhit',o,t0:now+160,miss:!!s.miss,cr:!!s.cr},{k:'mtxt',o,t:s.miss?Lx('уклон'):s.pop[0],col:'#ffd36a',big:true,t0:now+170});
+    const v=tv('parry'),s=strike((v===1?3:v===0?1.2:2)*clothK(),Lx('Ответный удар'),o.m);if(!s.miss)sealHit(o,0);FX.push({k:'hsw',dx:dx/dl,dy:dy/dl,t0:now+140},{k:'thr',x0:S.hx,y0:S.hy,x1:x,y1:y,col:'#ffe066',t0:now+150},{k:'mhit',o,t0:now+160,miss:!!s.miss,cr:!!s.cr},{k:'mtxt',o,t:s.miss?Lx('уклон'):s.pop[0],col:'#ffd36a',big:true,t0:now+170});
     if(v===2){const h=H_(),hl=Math.max(1,Math.round(maxHp()*.08));h.hp=Math.min(maxHp(),h.hp+hl);FX.push({k:'htxt',dx:0,t:'+'+hl,col:'#7ee07a',t0:now+200})}
     if(v===0)for(let i=0;i<W*H;i++){const q=S.obj[i];if(!q||q.k!=='mon'||q===o||q.m.hp<=0||!mfNear(i))continue;const s2=techSide(i,1.2,Lx('Ответный удар'),160);if(!s2)continue;if(q.m.hp<=0)mfWin(i);else mfAggro(i)}
     try{navigator.vibrate&&navigator.vibrate([30,30,60])}catch(e){}if(o.m.hp<=0)mfWin(n);return true}

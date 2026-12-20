@@ -73,7 +73,7 @@ function mfHit(o,perfect,tk){if(performance.now()<trStun)return false; // огл
   const tf=now+(tk&&tk.dl!==undefined?tk.dl:shot?140:0);
   if(shot){if(bow){S.arrows--;if(!(tk&&tk.noArw))FX.push({k:'arw',x0:S.hx,y0:S.hy,x1:x,y1:y,t0:now});if(S.arrows<=0)ammoOut(true)}else{H_().chg-=1;if(H_().chg<1)ammoOut(false);if(!(tk&&tk.noArw))FX.push({k:'bolt',x0:S.hx,y0:S.hy,x1:x,y1:y,t0:now})}hud()}
   const bm=shot?(bow?(elOf(o.m)===0?BOW_ARM:1)*BOW_K:STAFF_K):rng?BOW_NEAR:isDagW()?DAG_K*(amb?surpK():1):1,lb=tk?tk.l:shot?(bow?Lx('Выстрел'):Lx('Заряд')):bow?Lx('Нож'):stf?Lx('Удар посохом'):Lx('Ты бьёшь');
-  if((tk&&tk.pierce)||(shot&&stf))o.m.crush=1;/* магия посоха бьёт сквозь броню */if(bow&&!shot&&!tk&&!S.home.knifeTip){S.home.knifeTip=1;setTimeout(()=>{if(inRaid())say(Lx('Враг вплотную — лучник бьёт ножом.'))},3000)} /* позже обучающих подсказок первого боя, чтобы не затёрлась */const lk=tk?1:linkK(now); /* 6г: Связка — с «следующим ударом ×N» не складывается */const s=strike((tk?1:1+.08*mfCombo)*(tk?tk.k*empK():1)*bm*lk,lb,o.m,tk&&tk.st);if(!tk&&tgBast)setTimeout(tgWave,40); /* 6д: Мастер приёмов ×1,5; Бастион — волна от автоатаки */
+  if((tk&&tk.pierce)||(shot&&stf))o.m.crush=1;/* магия посоха бьёт сквозь броню */if(bow&&!shot&&!tk&&!S.home.knifeTip){S.home.knifeTip=1;setTimeout(()=>{if(inRaid())say(Lx('Враг вплотную — лучник бьёт ножом.'))},3000)} /* позже обучающих подсказок первого боя, чтобы не затёрлась */const lk=tk?1:linkK(now); /* 6г: Связка — с «следующим ударом ×N» не складывается */const s=strike((tk?1:1+.08*mfCombo)*(tk?tk.k*empK()*clothK():1)*bm*lk,lb,o.m,tk&&tk.st);if(!tk&&tgBast)setTimeout(tgWave,40); /* 6д: Мастер приёмов ×1,5; Бастион — волна от автоатаки */
   if(shot&&bow&&!s.miss&&Math.random()<BOW_PICK)o.m.arw=(o.m.arw||0)+1; // ¾ попавших стрел можно подобрать после победы
   // выстрел в погоне: стрела сбивает бегущего к тебе врага с шага (Стража не сбить)
   if(shot&&bow&&!s.miss&&o.m.hp>0&&!o.m.boss&&!(o.m.tripT>now)){const c=CH().find(c=>c.n===n);if(c){o.m.tripT=now+BOW_TRIP_CD*1000;c.w=Math.max(c.w||0,BOW_TRIP);FX.push({k:'mtxt',o,t:Lx('сбит с шага'),col:'#9fd0ff',t0:now+80,up:.45});
@@ -120,6 +120,8 @@ function mfEnemyHit(n,o){const m=o.m;
   FX.push({k:'mlg',o,dx:S.hx-x,dy:S.hy-y,t0:performance.now()});
   if(z.dodge){FX.push({k:'htxt',dx:htxtDx(),t:Lx('уклон'),col:'#c8d8f0',t0:now});if(!m.dummy){tgCritSet();tgGhost()}return}tgHurt(z);
   if(techGuard())fxBlock(n,'#ffd23a',0);else if(z.bk)fxBlock(n,'#9cc2f0',0);
+  /* баклер: удар, принятый в «Обороне», сразу готовит «Толчок» — не чаще раза за одну «Оборону» (бесконечного оглушения нет) */
+  if(techGuard()&&!tkBkU&&shKind()==='b'&&S.tcd&&S.tcd.bash>Date.now()){tkBkU=1;S.tcd.bash=0;FX.push({k:'htxt',dx:htxtDx(),t:Lx('Толчок готов'),col:'#ffe29a',t0:now+300})}
   if(techGuard()){const v=tv('guard');if(v===1){tkGdN++;nxSet(1+.15*Math.min(4,tkGdN),5000);FX.push({k:'htxt',dx:htxtDx(),t:'+'+Math.min(60,15*tkGdN)+'%',col:'#ffe29a',t0:now+150})}
     // «Шипы»: 20% удара (до Обороны) — обратно
     if(v===0){const r=Math.max(1,Math.round(z.d/.3*.2));o.m.hp-=r;FX.push({k:'mtxt',o,t:'−'+r,col:'#ffe29a',t0:now+120});if(o.m.hp<=0){const h=H_();h.hp-=z.d;tgSave(h);hud();if(h.hp<=0){mfDie(m);return}mfWin(n);return}}} // враг пал от шипов: свой удар он всё же нанёс

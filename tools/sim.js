@@ -94,7 +94,7 @@ const CROWD=/1/.test(process_env_CROWD),AMBR=/rule/.test(process_env_AMB);      
    return true};
  // ---- бой оружием WPN с приёмами (сим-время T, секунды). Числа — из игры: strike, dmgHero, monCd, stunMs, TECH, стойкость
  const FL=[];
- const fightW=(n,ex,pre)=>{const s=S,h=HR(),o=s.obj[n],m=o.m,wk=wKind(),mh=()=>A.maxHp(),cdT=(h._cd=h._cd||{}),pn=performance.now(),t0=T,hp0=h.hp;let ctrE=0;st.fights++;
+ const fightW=(n,ex,pre)=>{const s=S,h=HR(),o=s.obj[n],m=o.m,wk=wKind(),mh=()=>A.maxHp(),cdT=(h._cd=h._cd||{}),pn=performance.now(),t0=T,hp0=h.hp;let ctrE=0,bkU=0;st.fights++;
    const boss=!!m.boss,heavy=(STAND[m.id]||0)>=.5,v0=HSPD*Math.max(.3,spd(m))*.85;
    let dCh=0,dSw=0,mhB=mh(),bossC=(dead,fin)=>{if(boss)(st.bossC=st.bossC||[]).push([dead,dCh/mhB,dSw/mhB,fin,wk==='bow'?S.arrows<=0:wk==='staff'?h.chg<1:false,s.floor])},chW=0,chNext=boss&&typeof CHG_FIRST==='number'?CHG_FIRST/1000:0,arw0=S.arrows,tripE=0,HC=0,stunE=0,slowE=0,sundE=0,pinE=0,drN=0,drE=0,guardE=0,wallE=0,amb=wk==='dagger'&&!boss&&!pre&&(AMBR?(senseR(m)-1)/HSPD<PACE().sus/1000:Math.random()<.5),bl=null,win=false,hmin=h.hp,exDead=false,crowd=0,brkE=-1;
    if(wk==='dagger'&&!boss&&!pre){st.ambN=(st.ambN||0)+1;if(amb)st.amb=(st.amb||0)+1}
@@ -149,7 +149,7 @@ const CROWD=/1/.test(process_env_CROWD),AMBR=/rule/.test(process_env_AMB);      
      let bm=1;if(op.shot)bm=wk==='bow'?(elOf(m)===0?BOW_ARM:1)*(typeof BOW_K==='number'?BOW_K:1):STAFF_K;else if(wk==='bow'||wk==='staff')bm=BOW_NEAR;else if(wk==='dagger'&&!op.side)bm=DAG_K*(op.amb?surpK():1);else if(wk==='dagger')bm=DAG_K;
      if(op.pierce||(op.shot&&wk==='staff'))m.crush=1;
      if(op.shot&&wk==='bow'){S.arrows--}else if(op.shot&&wk==='staff'&&!op.free){h.chg-=1}
-     /* блок «Броня»: ткань — урон приёмов (CL=A/B), баклер — ответный удар ×2 на одну автоатаку (BCT=1) */if(op.tk&&process_env_CL&&typeof __AMx==='function'){k*=1+({A:.3,B:.2}[process_env_CL]||0)*__AMx().c}if(!op.tk&&!op.side&&!op.shot&&ctrE>T){k*=2;ctrE=0;st.ctr=(st.ctr||0)+1}
+     /* блок «Броня»: ткань — урон приёмов (CL=A/B), баклер — ответный удар ×2 на одну автоатаку (BCT=1) */if(op.tk&&process_env_CL&&typeof __AMx==='function'){k*=1+({A:.3,B:.2}[process_env_CL]||0)*__AMx().c}else if(op.tk&&typeof clothK==='function')k*=clothK();if(!op.tk&&!op.side&&!op.shot&&ctrE>T){k*=2;ctrE=0;st.ctr=(st.ctr||0)+1}
      HC++;const hpB=Math.max(0,m.hp);const r=strike((op.tk?empK():linkK(P))*k*bm,'',m);if(wk==='staff'){const dd=hpB-Math.max(0,m.hp);if(op.shot)st.dC=(st.dC||0)+dd;else st.dB=(st.dB||0)+dd}delete m.crush;
      {const dd=hpB-Math.max(0,m.hp),kk=op.side?'dSide':op.tk?'dT':op.shot?'dS':'dA';st[kk]=(st[kk]||0)+dd;if(boss)st.bDmg=(st.bDmg||0)+dd;if(!op.tk&&!op.side){st.nA=(st.nA||0)+1;if(pnow()<tgSlayT)st.nSlay=(st.nSlay||0)+1}} // разбор: урон по источникам; удары в Резне
      if(op.shot&&wk==='bow'&&!r.miss&&Math.random()<(typeof BOW_PICK!=='undefined'?BOW_PICK:.5))m.arw=(m.arw||0)+1;
@@ -258,7 +258,7 @@ const CROWD=/1/.test(process_env_CROWD),AMBR=/rule/.test(process_env_AMB);      
    // удар врага по герою. 'dead' — герой погиб
    const swing=()=>{tm=slowE>T?slowStretch(monCd(m)*1000,(slowE-T)*1000)/1000:monCd(m);if(m.hp<=0)return;
      if(cfMiss(m))return;if(wallE>T){tgBastHit();return}if(wk==='sword'&&rdy('parry')){tgBastHit();const v=TVg('parry');use('parry');hit(v===1?3:v===0?1.2:2,{tk:1});if(v===0)side(1.2);if(v===2)hl(.08);return}
-     const z=dmgHero(m,guardE>T);const dd=hurt(m,z);if(dd&&guardE>T&&String(process_env_SHT||'')==='b'&&hasShield()){if(/1/.test(process_env_BCT||'')){ctrE=T+3;st.ctrOn=(st.ctrOn||0)+1}if(/2/.test(process_env_BCT||'')&&(cdT.bash||-1)>T){cdT.bash=T;st.ctrOn=(st.ctrOn||0)+1}} /* BCT=2: отражённый удар перезаряжает «Толчок» */if(dd){dSw+=dd;taken++;hmin=Math.min(hmin,h.hp);gHit(m,z)}
+     const z=dmgHero(m,guardE>T);const dd=hurt(m,z);if(dd&&guardE>T&&String(process_env_SHT||'')==='b'&&hasShield()){if(/1/.test(process_env_BCT||'')){ctrE=T+3;st.ctrOn=(st.ctrOn||0)+1}if(/2/.test(process_env_BCT||'')&&(cdT.bash||-1)>T){cdT.bash=T;st.ctrOn=(st.ctrOn||0)+1}} if(dd&&guardE>T&&!bkU&&typeof shKind==='function'&&shKind()==='b'&&(cdT.bash||-1)>T){cdT.bash=T;bkU=1;st.ctrOn=(st.ctrOn||0)+1} /* игра: баклер готовит «Толчок» раз за «Оборону» */ /* BCT=2: отражённый удар перезаряжает «Толчок» */if(dd){dSw+=dd;taken++;hmin=Math.min(hmin,h.hp);gHit(m,z)}
      if(h.hp<=0){bossC(1,'удар');FL.push([s.floor,T-t0,1,1,m.id,HC,m.max,taken,spd(m),0,ex.filter(x=>x.hit).length,st.i]);if(boss)(st.bossLog=st.bossLog||[]).push([s.floor,arw0,S.arrows,1]);A.fight(KC());h.hp=0;die();A.F().done();return 'dead'}};
    if(pre){if(wk==='bow'||wk==='staff'){dist=Math.min(dist,1+Math.max(0,pre.wait)*v0);tm=dist<=1?Math.max(.05,pre.tm):99}else{if(pre.wait>0)adv(pre.wait);dist=1;tm=Math.max(.05,pre.next-T)}}
    const exDie=()=>{bossC(1,'толпа');FL.push([s.floor,T-t0,1,1,m.id,HC,m.max,taken,spd(m),0,ex.filter(x=>x.hit).length,st.i]);A.fight(KC());h.hp=0;die();A.F().done();return false};
@@ -285,7 +285,7 @@ const CROWD=/1/.test(process_env_CROWD),AMBR=/rule/.test(process_env_AMB);      
        if(bEsc){const g=HSPD*bD;st.brkEsc=(st.brkEsc||0)+1; /* уход: пока враги ослеплены, герой отходит на g клеток; потом они догоняют все вместе (без допущения о проходе) */
          for(const x of ex)if(x.m.hp>0&&x.arr<=T)x.next=Math.max(x.next,T+bD+g/(HSPD*Math.max(.3,spd(x.m))*.85)+wuMs(x.m)/1000+.1);
          if(canShot()&&rep<2){dist=1+g;continue}else tm=Math.max(tm,(boss?0:bD)+g/Math.max(.1,v0)+wuMs(m)/1000+.1)}}
-     if(dist<=1&&hasShield()){if(rdy('guard')&&h.hp<mh()*.75){use('guard');guardE=T+(TVg('guard')===2?4.5:3);gdN=0}if(rdy('wall')&&tm<.6&&h.hp<mh()*.5){const v=TVg('wall');use('wall');wallE=T+(v===2?3:2);if(v===1)nxSet(2,(wallE-T)*1000+5000)}}
+     if(dist<=1&&hasShield()){if(rdy('guard')&&h.hp<mh()*.75){use('guard');guardE=T+(TVg('guard')===2?4.5:3);gdN=0;bkU=0}if(rdy('wall')&&tm<.6&&h.hp<mh()*.5){const v=TVg('wall');use('wall');wallE=T+(v===2?3:2);if(v===1)nxSet(2,(wallE-T)*1000+5000)}}
      if(dist>1){ // подход: враг идёт, пока не пригвождён/не сбит
        if(!canShot()){dist=1;kArr();tm=firstAt();continue}
        if(th>0){adv(th);th=0}

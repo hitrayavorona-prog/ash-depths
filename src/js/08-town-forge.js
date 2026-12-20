@@ -73,7 +73,7 @@ const powUp=it=>{const c=JSON.parse(JSON.stringify(it));c.up=(c.up||0)+1;applyUp
 const upCost=it=>UPC[(it.up||0)+1]||null,upF=c=>Math.max(0,c.f-.05*bl('forge'));
 const canPay=c=>{const m=mats();return S.home.gold>=c.g&&MATK.every(k=>(m[k]||0)>=(c.m[k]||0))};
 function applyUp(it){if(!it.b0){it.b0={};UPK.forEach(k=>{if(it[k])it.b0[k]=it[k]})}const u=it.up||0;
-  UPK.forEach(k=>{const b=it.b0[k];if(!b)return;let v=b+Math.max(u,Math.round(b*.08*u));if(k==='blk'||k==='flee')v=Math.min(50,v);it[k]=v})}
+  UPK.forEach(k=>{const b=it.b0[k];if(!b)return;let v=b+Math.max(u,Math.round(b*.08*u));if(k==='blk'||k==='flee')v=Math.min(k==='blk'&&it.type==='s'?Math.round(50*SHK[itSk(it)]):50,v);it[k]=v})}
 /* надломленная вещь при разборке: с шансом CRK_SALV — один основной материал, иначе ничего (идея владельца; позже шанс сможет поднимать удача) */
 const CRK_SALV=.5;
 function salvage(it){apprXp();if(it.crk){const k=['scale','moon','soul','heart'][Math.min(3,it.r||0)];return Math.random()<CRK_SALV?{[k]:1}:{}}const t=it.t||0,r=it.r||0,o={};const add=(k,n)=>{if(n>0)o[k]=(o[k]||0)+n};

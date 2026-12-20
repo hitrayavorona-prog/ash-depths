@@ -35,7 +35,7 @@ function enemyHits(){
 function dmgHero(m,guard){
   if(admGodOn||m.dummy)return{dodge:1}; // админ-панель: бессмертие; манекен тренировки не ранит
   if(Math.random()<dodge()+(typeof tkDodgeT!=='undefined'&&performance.now()<tkDodgeT?.3:0))return{dodge:1}; // «Выпад с отходом»: +30% уворота на 1,5 с
-  const cr=Math.random()<.06;let d=R(m.min,m.mx)*PACE().dmg*(1-red(armorPts()+(typeof tkArmT!=='undefined'&&F==null&&performance.now()<tkArmT?tkArmV:0))); /* «Трофейная броня» */if(cr)d*=1.7;if(m._k)d*=m._k; // _k — множитель особого удара (рывок Стража)
+  const cr=Math.random()<.06;let d=R(m.min,m.mx)*PACE().dmg*(1-red(armorPts()+(typeof tkArmT!=='undefined'&&F==null&&performance.now()<tkArmT?tkArmV:0),m.f)); /* «Трофейная броня» */if(cr)d*=1.7;if(m._k)d*=m._k; // _k — множитель особого удара (рывок Стража)
   if(S.bl==='ward')d*=.8;d*=1-SP('dr');
   let note='';const bk=blk();if(bk&&Math.random()<bk/100){d*=.5;note=Lx(', щит принял удар')}if(guard){d*=.3;note+=Lx(', оборона поглотила большую часть');}if(typeof tkDrT!=='undefined'&&performance.now()<tkDrT)d*=.6; // «Вихрь-заслон»
   if(typeof tkInK!=='undefined'&&F==null)d*=tkInK(m); // 5в: «Изнуряющая рана», «Бережливый выплеск»
@@ -44,7 +44,7 @@ function dmgHero(m,guard){
 function sideHits(){
   let t='';for(const q of F.queue){const o=S.obj[q];if(!o||o.k!=='mon'||Math.random()>.35)continue;const m=o.m;
     if(Math.random()<dodge()){t+=Lt`<span class="blk">${m.name} заходит сбоку — ты уклонился.</span>`;continue}
-    const d=Math.max(1,Math.round(R(m.min,m.mx)*(1-red(armorPts()))*(F.guard?.3:1)*(1-SP('dr'))));H_().hp-=d;pop('#sH','−'+d);
+    const d=Math.max(1,Math.round(R(m.min,m.mx)*(1-red(armorPts(),m.f))*(F.guard?.3:1)*(1-SP('dr'))));H_().hp-=d;pop('#sH','−'+d);
     t+=Lt`<span class="hurt">${m.name} бьёт сбоку: −${d}.</span>`}
   return t;
 }

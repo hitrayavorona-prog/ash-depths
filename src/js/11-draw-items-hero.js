@@ -104,7 +104,7 @@ const PXC=[['#8a2f2c','#b0453f','#5c1d1b'],['#2f4f8a','#4a70b4','#1d335c'],['#2f
 const PXGOLD=['#d9a83e','#f3d27a','#9a7224'];
 const PXR=['#d8d0c4','#6aa8ff','#c77dff','#ffb347'];
 function pxTint(p,m){if(!m)return p;const t=m===1?'#c08040':'#4070c0';return p.map(c=>c&&c[0]==='#'?pxMix(c,t,.12):c)}
-function pxMat(it,kind){const t=Math.min(6,it.t||0);if(it.r===3)return kind==='leather'?pxTint(PXL[t],it.m):[...pxTint(PXM[t],it.m).slice(0,3),'#ffcf5a'];
+function pxMat(it,kind){const t=Math.min(6,it.t||0);/* материал брони красит вещь: ткань — сукно, кожа — кожа, латы — как раньше */if(it.mt==='c'||it.mt==='l'){const P=it.mt==='c'?PXC[t%PXC.length]:PXL[t];return it.r===3?[...pxTint(P,it.m).slice(0,3),'#ffcf5a']:pxTint(P,it.m)}if(it.r===3)return kind==='leather'?pxTint(PXL[t],it.m):[...pxTint(PXM[t],it.m).slice(0,3),'#ffcf5a'];
   return kind==='leather'?pxTint(PXL[t],it.m):pxTint(PXM[t],it.m)}
 function pxRnd(it,k){const x=Math.sin(((it.s||0)+1)*12.9898+k*78.233)*43758.5453;return x-Math.floor(x)}
 function pxBuild(h,back,icon){

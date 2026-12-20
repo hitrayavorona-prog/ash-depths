@@ -8,7 +8,7 @@ function path(tx,ty){
 }
 const TRIV=6,DQ_HARD=1,DQ_DEAD=.5; // пороги метки: «Опасный» ниже 1, «Смертельно опасный» ниже 0,5 (замер ботом 2026-12-17: при q 1–1,6 бой стоит 9–18% здоровья, гибель почти нет; ниже 0,5 — частая гибель)
 function danger(m,full){
-  const pA=(atkMin()+atkMax())/2*(1-redM(m.def*4)),mA=Math.max(.01,(m.min+m.mx)/2*(1-red(armorPts())));
+  const pA=(atkMin()+atkMax())/2*(1-redM(m.def*4)),mA=Math.max(.01,(m.min+m.mx)/2*(1-red(armorPts(),m.f)));
   const k=Math.max(1,Math.ceil((full?m.max:m.hp)/pA)),d=Math.ceil(Math.max(1,full?maxHp():H_().hp)/mA),q0=d/k;
   // q0 — прежний счёт «удары до победы»: на нём держится баланс (опыт мастерства, «Ничтожный» и урезанная награда, «захват»), его не трогаем.
   // q — честная метка (пункт 2 «экономики уровней», 2026-12-17): время, за которое враг убьёт тебя, против времени, за которое ты убьёшь его.

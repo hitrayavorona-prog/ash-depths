@@ -4,7 +4,7 @@ const wAtk=()=>gsum('atk');
 // надлом (правило поражения, 2026-12-14): все свойства надломленной вещи слабее на 30%, пока кузнец не починит
 const CRACK_K=.7,crkK=it=>it&&it.crk?CRACK_K:1;
 const gsum=k=>{const h=H_();return SLOTS.reduce((a,[sl])=>a+(h[sl]&&h[sl][k]||0)*crkK(h[sl]),0)};
-const maxHp=()=>{const h=H_();return Math.round((40+stA('vit')*6+h.lvl*4+gsum('hp'))*(has('t_tough')?1.15:1)*(1+SP('hp'))*(1-(inRaid()&&S.rs&&S.rs.hng||0)))};
+const maxHp=()=>{const h=H_();return Math.round((40+stA('vit')*6+h.lvl*4+gsum('hp'))*(has('t_tough')?1.15:1)*(1+SP('hp'))*(1+.1*matSh().p)*(1-(inRaid()&&S.rs&&S.rs.hng||0)))};
 // урон по стилю: ближний бой — от Силы, лук — от Ловкости, посох — от Разума
 const pStat=()=>{const k=wKind();return k==='bow'||k==='dagger'?'agi':k==='staff'?'int':'str'};
 // булава — «медленно, но тяжело» (пункт 3 блока экономики, 2026-12-17): удар ×1,2, иначе она — просто меч на 80% скорости
@@ -18,7 +18,8 @@ const armorPts=()=>Math.round(gsum('arm')*(1+SP('arm')));
 // чем выше сила удара героя (power), тем меньше доля, которую срезает та же броня. Так бронированный враг на любой глубине срезает
 // около половины урона, лёгкий — около трети. Полностью сквозь броню бьют только магия посоха и «Сокрушение» булавы
 const ARM_PEN=.3;
-const red=a=>Math.min(.75,a/(a+25)),redM=(a,p)=>a/(a+15+(p===undefined?power():p)*ARM_PEN);
+/* формула брони (2026-12-20): K растёт с рубежом врага — обычный доспех своей глубины режет примерно как раньше, у лат запас сверху; потолок 85% */
+const red=(a,f)=>{const K=25*Math.max(1,Math.pow((f||S.floor||1)/24,1.3));return Math.min(.85,a/(a+K))},redM=(a,p)=>a/(a+15+(p===undefined?power():p)*ARM_PEN);
 /* Таланты (шаг 6а, макет v4 принят владельцем 2026-12-18): 6 школ × печать · отдача · боевой · вне боя + легендарный.
    Запись: [id, имя, описание, школа, вид]. Вид: seal — печать, pay — отдача, fight — боевой, out — вне боя, leg — легендарный (3 таланта школы). */
 const SCHOOLS=[['fire',Lx('Огонь'),'#ff8a3a'],['blood',Lx('Кровь'),'#ff5a4a'],['shadow',Lx('Тень'),'#b08aff'],['steel',Lx('Сталь'),'#c8d2dc'],['veil',Lx('Пелена'),'#4fd8c8'],['order',Lx('Орден'),'#6aa4ff']];
@@ -63,7 +64,13 @@ const hasShield=()=>{const s=H_().shield;return !!s&&s.type==='s'};
 const wKind=()=>{const w=H_().weapon;return w?WK[w.v||0]:null};
 const blk=()=>gsum('blk')+(hasShield()?SP('blk')+mRank('shield')*4:0);
 const crit=()=>Math.min(.5,.05+stA('agi')*.01+(wKind()==='sword'?mRank('sword')*.04:0));
-const dodge=()=>Math.min(.3,.03+stA('agi')*.008);
+/* доли материала на герое: доспех ½, шлем ¼, обувь ¼ (комплект не обязателен). Ткань: приёмы бьют сильнее и быстрее перезаряжаются;
+   кожа: уворот сверх потолка 30%; латы: +10% здоровья. Щит: баклер — приёмы щита быстрее, башенный — медленнее */
+const MSH={armor:.5,helmet:.25,boots:.25};
+const matSh=()=>{const h=H_(),o={c:0,l:0,p:0};for(const k in MSH){const m=itMat(h[k]);if(m)o[m]+=MSH[k]}return o};
+const shKind=()=>hasShield()?itSk(H_().shield):null;
+const clothK=()=>1+.2*matSh().c;
+const dodge=()=>Math.min(.3,.03+stA('agi')*.008)+.12*matSh().l;
 // опыт на уровень; темп, шаг 2б (2026-12-17): после 20-го каждый уровень ещё на 6% дороже предыдущего — у бота 40-й уровень к ~55–65-й вылазке (было ~25–40)
 const XP_F=20,XP_G=1.06,need=l=>Math.round((18*l+4*l*l)*Math.pow(XP_G,Math.max(0,l-XP_F)));
 // уровни, на которых даётся талант (было: каждый 3-й — все 9 к 27-му, у бота к ~20-й вылазке)
