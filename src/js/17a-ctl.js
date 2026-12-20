@@ -2,6 +2,8 @@
    'old' — прежняя: поле ходьбы в углу, приёмы дугой вокруг него.
    'one' — одной рукой: поле лежит там, где палец отдыхает сам (на дуге от угла), и встаёт под палец при касании рядом;
            приёмы и зелье — на внешней дуге по ходу пальца, палец их не закрывает.
+   'two' — двумя руками (2026-12-20): поле слева под левым большим пальцем; справа веер приёмов вокруг места правого пальца,
+           раскрыт вверх (зелье слева сверху, защита щита справа), «Вспышка» — в центре веера.
    CTL.h — высота: весь блок выше на столько pt (у всех разные руки и телефоны).
    CTL.x — сдвиг всего блока влево, к середине экрана (проба: середина выглядит ровнее и годится обеим рукам, но зелье дальше от пальца).
    Пока это проба: у тестеров режим 'old' и высота 0, ничего не меняется. Числа — предположение, подбираем на телефоне. */
@@ -15,7 +17,13 @@ const ONE={pv:34,f:[190,48]};
 const ctlPol=([r,a])=>[r*Math.cos(a*Math.PI/180),r*Math.sin(a*Math.PI/180)-ONE.pv];
 // центр элемента: [от правого края, от низа поля игры]; i — место на веере (0 — зелье, 1–4 — приёмы)
 function ctlFan(i){const[fx,fy]=ctlPol(ONE.f),R=CTL.r,th=i*2*Math.asin(34/R);return[fx+R*Math.cos(th),fy+R*Math.sin(th)]}
+/* «двумя руками»: центр веера — в r+34 pt от правого края (крайний приём справа не уходит за край), 100 pt от низа; приёмы через 36° от 36° до 180°.
+   Поле — в 70 pt от левого края, на той же высоте. Сдвиг влево-вправо здесь не нужен: поле и веер и так у краёв. */
+const TWO={y:100,fl:70};
+function ctlTwo(k,i){const R=CTL.r,ax=R+34,vw=($('#view')&&$('#view').clientWidth)||390,st=2*Math.asin(34/R),a0=Math.PI-4*st;
+  if(k==='f')return[vw-TWO.fl,TWO.y];if(k==='brk')return[ax,TWO.y];const th=a0+(k==='pot'?0:i+1)*st;return[ax+R*Math.cos(th),TWO.y+R*Math.sin(th)]}
 function ctlC(k,i){const one=CTL.m==='one';let c;
+  if(CTL.m==='two'){c=ctlTwo(k,i);return[Math.round(c[0]),Math.round(c[1]+CTL.h)]}
   if(k==='f')c=one?ctlPol(ONE.f):[52,52];
   else if(k==='pot')c=one?ctlFan(0):[176,52];
   else if(k==='brk'){if(one){const[fx,fy]=ctlPol(ONE.f);c=[fx+CTL.r+53,Math.max(26,fy-67)]}else c=[256,120]}
@@ -23,9 +31,9 @@ function ctlC(k,i){const one=CTL.m==='one';let c;
   else{const[r,b]=i<3?arcPos(i+1):[218,24];c=[r+28,b+28]}
   return[Math.round(c[0]+CTL.x),Math.round(c[1]+CTL.h)]}
 // «одной рукой»: блок кнопок стоит выше — картинку поднимаем на клетку, чтобы под кнопками не прятались враги рядом с героем
-const ctlCamY=()=>CTL.m==='one'?CS:0;
+const ctlCamY=()=>CTL.m!=='old'?CS:0;
 const padHome=()=>{const[r,b]=ctlC('f');atkB.style.right=(r-46)+'px';atkB.style.bottom=(b-46)+'px'};
-function ctlPlace(){padHome();atkB.classList.toggle('nk',CTL.m==='one');snap=true;const q=$('#qpot'),[pr,pb]=ctlC('pot');q.style.right=(pr-28)+'px';q.style.bottom=(pb-28)+'px';
+function ctlPlace(){padHome();atkB.classList.toggle('nk',CTL.m!=='old');snap=true;const q=$('#qpot'),[pr,pb]=ctlC('pot');q.style.right=(pr-28)+'px';q.style.bottom=(pb-28)+'px';
   const A=$('#ammo'),[fr,fb]=ctlC('f');A.style.right=fr+'px';A.style.bottom=(fb+34)+'px';
   tkSig='';if(S&&S.obj&&inRaid())techUi()}
 /* адаптивная прозрачность (идея владельца, 2026-12-20): поднятый блок кнопок заходит на карту, поэтому пока врагов не видно — он полупрозрачный
@@ -33,7 +41,7 @@ function ctlPlace(){padHome();atkB.classList.toggle('nk',CTL.m==='one');snap=tru
    или мало здоровья — всё яркое, и ещё 1,5 с после: на уклонениях кнопки не мигают. Места, размеры и нажатия не меняются. */
 let ctlDimT=0,ctlDimN=0;
 function ctlDimTick(now){if(now<ctlDimN)return;ctlDimN=now+150;let hot=true;
-  if(CTL.a&&(CTL.m==='one'||CTL.h>0)&&inRaid()&&S.obj&&!S.surf){hot=CH().length>0||arOn()||lowHp();
+  if(CTL.a&&(CTL.m!=='old'||CTL.h>0)&&inRaid()&&S.obj&&!S.surf){hot=CH().length>0||arOn()||lowHp();
     if(!hot)for(let n=0;n<W*H;n++){const o=S.obj[n];if(o&&o.k==='mon'&&S.seen[n]===2&&onScr(n)){hot=true;break}}}
   if(hot)ctlDimT=now+1500;$('#view').classList.toggle('cdim',now>=ctlDimT)}
 /* плавающий джойстик: палец коснулся поля или карты рядом с ним — поле встаёт под палец; кнопки приёмов неподвижны.
@@ -47,17 +55,17 @@ function ctlNearFire(el){const root=el.closest('#tkB')||el;if(root._fire)root._f
 const PAD_ZONE=105,padSt={n:0,x:0,y:0};let padFl=false;
 function padMove(e){const v=$('#view').getBoundingClientRect(),x=Math.max(v.left+46,Math.min(v.right-46,e.clientX)),y=Math.max(v.top+46,Math.min(v.bottom-46,e.clientY));
   atkB.style.right=Math.round(v.right-x-46)+'px';atkB.style.bottom=Math.round(v.bottom-y-46)+'px';padFl=true;padSt.n++;padSt.x+=v.right-e.clientX;padSt.y+=v.bottom-e.clientY;ctlInfo()}
-function padFloat(e){if(CTL.m!=='one'||atkB.hidden||padP!==null||busy())return false;const v=$('#view').getBoundingClientRect(),[cr,cb]=ctlC('f');
+function padFloat(e){if(CTL.m==='old'||atkB.hidden||padP!==null||busy())return false;const v=$('#view').getBoundingClientRect(),[cr,cb]=ctlC('f');
   if(Math.hypot(e.clientX-(v.right-cr),e.clientY-(v.bottom-cb))>PAD_ZONE)return false;padP=e.pointerId;atkB.classList.add('dr');padMove(e);padSet(e);return true}
 /* --- проба: полоска настройки поверх игры и герой с четырьмя приёмами (только на закрытой пробной странице) --- */
 const ctlMm=v=>Math.round(v/6.4);
 function ctlInfo(){const e=$('#ctlInf');if(e)e.textContent=padSt.n?Lt`палец ложится: ${ctlMm(padSt.x/padSt.n)} мм от правого края, ${ctlMm(padSt.y/padSt.n)} мм от низа игры`:Lx('походи — здесь появится, куда ложится палец')}
 function ctlBar(){let b=$('#ctlBar');if(!b){b=document.createElement('div');b.id='ctlBar';$('#view').append(b);
     b.addEventListener('click',e=>{const a=e.target.closest('[data-c]');if(!a)return;const c=a.dataset.c;if(c==='x'){b.hidden=true;return}
-      if(c==='one'||c==='old')CTL.m=c;if(c==='up')CTL.h=Math.min(160,CTL.h+10);if(c==='dn')CTL.h=Math.max(0,CTL.h-10);if(c==='lf')CTL.x=Math.min(120,CTL.x+10);if(c==='rt')CTL.x=Math.max(0,CTL.x-10);if(c==='in')CTL.r=Math.max(98,CTL.r-4);if(c==='out')CTL.r=Math.min(130,CTL.r+4);if(c==='al')CTL.a=CTL.a?0:1;if(c==='z'){CTL.h=CTL.x=0;CTL.r=110;padSt.n=padSt.x=padSt.y=0}ctlSave();ctlPlace();ctlBarDraw()})}
+      if(c==='one'||c==='old'||c==='two')CTL.m=c;if(c==='up')CTL.h=Math.min(160,CTL.h+10);if(c==='dn')CTL.h=Math.max(0,CTL.h-10);if(c==='lf')CTL.x=Math.min(120,CTL.x+10);if(c==='rt')CTL.x=Math.max(0,CTL.x-10);if(c==='in')CTL.r=Math.max(98,CTL.r-4);if(c==='out')CTL.r=Math.min(130,CTL.r+4);if(c==='al')CTL.a=CTL.a?0:1;if(c==='z'){CTL.h=CTL.x=0;CTL.r=110;padSt.n=padSt.x=padSt.y=0}ctlSave();ctlPlace();ctlBarDraw()})}
   b.hidden=false;ctlBarDraw()}
-function ctlBarDraw(){const b=$('#ctlBar');if(!b)return;b.innerHTML=`<div><button data-c="one" class="${CTL.m==='one'?'on':''}">${Lx('Одной рукой')}</button><button data-c="old" class="${CTL.m==='old'?'on':''}">${Lx('Прежняя')}</button><button data-c="x" aria-label="${Lx('Закрыть')}">✕</button></div>
-<div><button data-c="dn">▼ ${Lx('ниже')}</button><b>${Lx('высота')} +${CTL.h}</b><button data-c="up">▲ ${Lx('выше')}</button><button data-c="z">${Lx('сброс')}</button></div><div><button data-c="lf">◄ ${Lx('левее')}</button><b>${Lx('влево')} +${CTL.x}</b><button data-c="rt">${Lx('правее')} ►</button></div>${CTL.m==='one'?`<div><button data-c="in">${Lx('кнопки ближе')}</button><b>${Lx('веер')} ${CTL.r}</b><button data-c="out">${Lx('кнопки дальше')}</button></div>`:''}${CTL.m==='one'||CTL.h>0?`<div><button data-c="al" class="${CTL.a?'on':''}">${CTL.a?Lx('прозрачные без врагов: да'):Lx('прозрачные без врагов: нет')}</button></div>`:''}<p id="ctlInf"></p>`;ctlInfo()}
+function ctlBarDraw(){const b=$('#ctlBar');if(!b)return;b.innerHTML=`<div><button data-c="one" class="${CTL.m==='one'?'on':''}">${Lx('Одной рукой')}</button><button data-c="two" class="${CTL.m==='two'?'on':''}">${Lx('Двумя руками')}</button><button data-c="old" class="${CTL.m==='old'?'on':''}">${Lx('Прежняя')}</button><button data-c="x" aria-label="${Lx('Закрыть')}">✕</button></div>
+<div><button data-c="dn">▼ ${Lx('ниже')}</button><b>${Lx('высота')} +${CTL.h}</b><button data-c="up">▲ ${Lx('выше')}</button><button data-c="z">${Lx('сброс')}</button></div>${CTL.m!=='two'?`<div><button data-c="lf">◄ ${Lx('левее')}</button><b>${Lx('влево')} +${CTL.x}</b><button data-c="rt">${Lx('правее')} ►</button></div>`:''}${CTL.m!=='old'?`<div><button data-c="in">${Lx('кнопки ближе')}</button><b>${Lx('веер')} ${CTL.r}</b><button data-c="out">${Lx('кнопки дальше')}</button></div>`:''}${CTL.m!=='old'||CTL.h>0?`<div><button data-c="al" class="${CTL.a?'on':''}">${CTL.a?Lx('прозрачные без врагов: да'):Lx('прозрачные без врагов: нет')}</button></div>`:''}<p id="ctlInf"></p>`;ctlInfo()}
 // один раз говорим тестеру, где сменить раскладку (на пробной странице не нужно — там она уже включена)
 function ctlTip(){if(CTL_PROTO||!inRaid()||!S.home||S.home.ctlTip)return;S.home.ctlTip=1;hint(Lx('Пробуем новую раскладку кнопок: меню ≡ → «Управление». Там же высота и сдвиг.'),Lx('новая раскладка: меню ≡ → «Управление»'))}
 // герой для пробы: 14-й уровень, всё владение 30 (четыре приёма у меча со щитом), зелья, 6-й рубеж

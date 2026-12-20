@@ -261,7 +261,7 @@ function padSet(e){const r=atkB.getBoundingClientRect(),dx=e.clientX-(r.left+r.r
   const c=Math.min(1,22/(l||1));if(kn)kn.style.transform=`translate(${Math.round(dx*c)}px,${Math.round(dy*c)}px)`}
 function padEnd(e){if(e&&e.pointerId!==padP)return;padP=null;mv.x=mv.y=0;mvT=performance.now();atkB.classList.remove('dr');const kn=atkB.querySelector('.kn');if(kn)kn.style.transform='';if(padFl){padFl=false;padHome()}}
 atkB.addEventListener('touchstart',e=>{if(e.cancelable)e.preventDefault()},{passive:false}); /* страница не прокручивается и не обновляется */
-atkB.addEventListener('pointerdown',e=>{e.preventDefault();if(padP!==null||busy())return;padP=e.pointerId;tpath=null;farGoal=null;atkB.classList.add('dr');try{atkB.setPointerCapture(e.pointerId)}catch(_){}if(CTL.m==='one')padMove(e);padSet(e)});
+atkB.addEventListener('pointerdown',e=>{e.preventDefault();if(padP!==null||busy())return;padP=e.pointerId;tpath=null;farGoal=null;atkB.classList.add('dr');try{atkB.setPointerCapture(e.pointerId)}catch(_){}if(CTL.m!=='old')padMove(e);padSet(e)});
 atkB.addEventListener('pointermove',e=>{if(e.pointerId===padP)padSet(e)});
 ['pointerup','pointercancel','lostpointercapture'].forEach(t=>atkB.addEventListener(t,padEnd));
 ['pointerup','pointercancel'].forEach(t=>document.addEventListener(t,e=>{if(padP!==null&&e.pointerId===padP)padEnd(e)},true)); // страховка: отпустил палец где угодно — поле свободно
