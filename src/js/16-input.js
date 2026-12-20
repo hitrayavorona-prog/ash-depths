@@ -14,7 +14,7 @@ function tapPath(n){const P=S.py*W+S.px;if(n===P||S.t[n]||!S.seen[n])return null
 function clearLine(x0,y0,x1,y1,goal){const PASS={food:1,potion:1,gold:1,loot:1},d=Math.hypot(x1-x0,y1-y0),st=Math.max(1,Math.ceil(d/.12)),r=HR+.04;
   const bad=(x,y)=>{const X=Math.floor(x),Y=Math.floor(y);if(X<0||Y<0||X>=W||Y>=H)return true;const i=Y*W+X;if(X===S.px&&Y===S.py)return false;if(S.t[i]||!S.seen[i])return true;const o=S.obj[i];return !!(o&&!PASS[o.k]&&!(o.k==='trap'&&!o.found)&&i!==goal)};
   for(let s=1;s<=st;s++){const t=s/st,x=x0+(x1-x0)*t,y=y0+(y1-y0)*t;if(bad(x-r,y-r)||bad(x+r,y-r)||bad(x-r,y+r)||bad(x+r,y+r))return false}return true}
-function stopMove(){tpath=null;farGoal=null;mv.x=mv.y=0;drag=null;joy.hidden=true;for(const k in keys)delete keys[k]}
+function stopMove(){if(drag&&drag.pad)padEnd();tpath=null;farGoal=null;mv.x=mv.y=0;drag=null; /* видео Мины 2026-12-20: без padEnd поле ходьбы «заедало» — палец числился на поле, новые касания не принимались */joy.hidden=true;for(const k in keys)delete keys[k]}
 // «захват»: враг рядом бьёт тебя — сорваться с места тяжелее. Чем опаснее враг, тем сильнее держит.
 // Тяжелее всего — первые 0,7 с рывка; дальше держит слабо, чтобы убежать было можно. Свойство «побег» (ботинки) и талант «Беглец» ослабляют захват.
 function grabK(was){if(!MF())return 1;let q=99;for(let n=0;n<W*H;n++){const o=S.obj[n];if(!o||o.k!=='mon')continue;if((o.m.agg||isChasing(n))&&mfNear(n))q=Math.min(q,danger(o.m).q0)}

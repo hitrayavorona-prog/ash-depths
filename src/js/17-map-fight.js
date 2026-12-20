@@ -264,6 +264,7 @@ atkB.addEventListener('touchstart',e=>{if(e.cancelable)e.preventDefault()},{pass
 atkB.addEventListener('pointerdown',e=>{e.preventDefault();if(padP!==null||busy())return;padP=e.pointerId;tpath=null;farGoal=null;atkB.classList.add('dr');try{atkB.setPointerCapture(e.pointerId)}catch(_){}if(CTL.m==='one')padMove(e);padSet(e)});
 atkB.addEventListener('pointermove',e=>{if(e.pointerId===padP)padSet(e)});
 ['pointerup','pointercancel','lostpointercapture'].forEach(t=>atkB.addEventListener(t,padEnd));
+['pointerup','pointercancel'].forEach(t=>document.addEventListener(t,e=>{if(padP!==null&&e.pointerId===padP)padEnd(e)},true)); // страховка: отпустил палец где угодно — поле свободно
 // автоатака с остановки (решение владельца 2026-12-16): герой стоит ≥0,2 с — бьёт сам, как только оружие готово, без бонуса ритма.
 // Только выбранную цель или врагов, которые о тебе знают (гонятся, напали): спящих не будит, засада кинжалом — за игроком.
 const AUTO_SETTLE=200;let mvT=0;

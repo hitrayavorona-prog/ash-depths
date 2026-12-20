@@ -2608,6 +2608,12 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       const y0=await p.evaluate(()=>[__ash.S().hx,__ash.S().hy]);await T('touchStart',[{x:tx,y:ty,id:1}]);await p.waitForTimeout(40);await T('touchEnd',[]);await p.waitForTimeout(500);const y1=await p.evaluate(()=>[__ash.S().hx,__ash.S().hy]);
       ok(Math.hypot(y1[0]-y0[0],y1[1]-y0[1])>.3,'управление «одной рукой»: короткий тап в зоне поля — это тап по карте, герой идёт к клетке',JSON.stringify({y0,y1}));
       await p.evaluate(()=>stopMove());await p.waitForTimeout(100);
+      { // видео Мины: игра сама остановила героя посреди ходьбы (stopMove) — поле не «заедает»: ручка на месте, следующее касание поля ведёт героя
+        await T('touchStart',[{x:tx,y:ty,id:1}]);await p.waitForTimeout(40);await T('touchMove',[{x:tx-20,y:ty,id:1}]);await p.waitForTimeout(60);await p.evaluate(()=>stopMove());await p.waitForTimeout(40);await T('touchEnd',[]);await p.waitForTimeout(120);
+        const st=await p.evaluate(()=>{const a=document.getElementById('atkB'),k=a.querySelector('.kn');return{dr:a.classList.contains('dr'),kn:k?k.style.transform:''}}),g7=await geo(),f7=at(g7,'atkB');
+        const cx=g7.vr-f7.x,cy=g7.vb-f7.y,x0=await p.evaluate(()=>[__ash.S().hx,__ash.S().hy]);await T('touchStart',[{x:cx,y:cy,id:2}]);for(let i=1;i<=3;i++){await T('touchMove',[{x:cx,y:cy-i*10,id:2}]);await p.waitForTimeout(20)}await p.waitForTimeout(300);
+        const x1=await p.evaluate(()=>[__ash.S().hx,__ash.S().hy]);await T('touchEnd',[]);await p.waitForTimeout(120);await p.evaluate(()=>stopMove());
+        ok(!st.dr&&!st.kn&&f7.x===f1.x&&f7.y===f1.y&&Math.hypot(x1[0]-x0[0],x1[1]-x0[1])>.2,'управление: игра остановила героя посреди ходьбы — поле не заедает: ручка на месте, поле дома, следующее касание ведёт героя',JSON.stringify({st,f7,x0,x1}))}
       // прежняя раскладка: то же касание карты поле не трогает
       await p.evaluate(()=>{__ash.ctl().m='old';ctlPlace()});await p.waitForTimeout(60);await T('touchStart',[{x:tx,y:ty,id:1}]);await p.waitForTimeout(40);const g4=await geo();await T('touchEnd',[]);await p.waitForTimeout(60);await p.evaluate(()=>stopMove());
       ok(at(g4,'atkB').x===52&&at(g4,'atkB').y===52,'управление: в прежней раскладке касание карты поле ходьбы не двигает',JSON.stringify(at(g4,'atkB')))}
