@@ -78,7 +78,7 @@ function frame(ts){
   if(!onMap()&&S)drawCamp(ts);
   if(onMap()&&S.t&&view.clientWidth){
     const w=view.clientWidth,h=view.clientHeight;
-    if(!(performance.now()<mfStop)){moveHero(dt);chaseMove(dt);retMove(dt);mapFightTick();if(!busy())susTick(performance.now())}trTick(dt);fxBar();chgTick();dangerUi();if(admNoCdOn&&inRaid()){H_().chg=maxChg();if((S.arrows||0)<20)S.arrows=20}if(admGodOn&&inRaid()&&H_().hp<maxHp())H_().hp=maxHp();ax=S.hx-.5;ay=S.hy-.5;
+    if(!(performance.now()<mfStop)){moveHero(dt);chaseMove(dt);retMove(dt);mapFightTick();if(!busy())susTick(performance.now())}trTick(dt);fxBar();chgTick();dangerUi();ctlDimTick(performance.now());if(admNoCdOn&&inRaid()){H_().chg=maxChg();if((S.arrows||0)<20)S.arrows=20}if(admGodOn&&inRaid()&&H_().hp<maxHp())H_().hp=maxHp();ax=S.hx-.5;ay=S.hy-.5;
     let tx=(ax+.5)*CS-w/2,ty=(ay+.5)*CS-h/2+ctlCamY();
     if(onRoad()){const RWp=W*CS,RHp=H*CS;tx=RWp>w?Math.max(0,Math.min(RWp-w,tx)):(RWp-w)/2;ty=RHp>h?Math.max(0,Math.min(RHp-h,ty)):(RHp-h)/2} // дорога короткая: камера не уходит за её край
     const mw=W*CS,mh=H*CS;

@@ -818,6 +818,9 @@ body.rd2 header,body.rd2 .hud,body.rd2 #raidBar{display:none}
 #ctlBar button.on{background:#6a4a18;border-color:#ffd27a;color:#fff}#ctlBar button[data-c=x],#ctlBar button[data-c=z]{flex:none;min-width:40px}#ctlBar b{flex:none;min-width:86px;text-align:center}#ctlBar p{margin:0;font-weight:400;font-size:12px;color:#c8b894}
 /* «одной рукой»: ручка поля — просто ручка, без оружия (меч читался как кнопка удара) */
 #atkB.nk .kn .tkm{display:none}#atkB.nk .kn{background:radial-gradient(circle at 50% 35%,#8a7458,#3a2a1c)}#atkB.nk .kn::after{content:'';width:14px;height:14px;border-radius:50%;background:rgba(20,12,8,.55);box-shadow:inset 0 1px 2px rgba(0,0,0,.6)}
+/* адаптивная прозрачность блока кнопок: врагов не видно — карта видна сквозь кнопки; горящая, нажатая кнопка и зелье при малом здоровье — всегда яркие */
+#tkB button,#qpot,#atkB{transition:opacity .18s}
+#view.cdim #tkB button:not(.hot):not(.pr):not(.q),#view.cdim #qpot:not(.fly):not(.pr),#view.cdim #atkB:not(.dr){opacity:.45}
 </style>
 </head>
 <body>
@@ -1116,6 +1119,7 @@ Object.assign(TH_DICT,{"Заработает {0} на {1}-м владении.":
 Object.assign(TH_DICT,{"Нужна кровь: Печать Крови или топор с 5-го владения.":"ต้องมีเลือด: ตราแห่งเลือด หรือขวานตั้งแต่ความชำนาญระดับ 5","Нужен огонь: Печать Огня или «Огненный шар» посоха.":"ต้องมีไฟ: ตราแห่งไฟ หรือ «ลูกไฟ» ของคทา","Нужна действующая Печать Пелены.":"ต้องมีตราแห่งม่านหมอกที่ใช้งานอยู่","Нужны 2 открытых приёма.":"ต้องปลดล็อกท่าไว้ 2 ท่า"});
 Object.assign(TH_DICT,{"Мощный удар":"ฟาดสุดแรง","Мощный":"สุดแรง","только двуручным мечом, топором или булавой: удар ×1,5 и отброс на клетку; кого не сдвинуть (Страж, голем) — сбит замах":"เฉพาะดาบ ขวาน หรือกระบองสองมือ: ฟาด ×1.5 และกระแทกศัตรูถอยไป 1 ช่อง; ศัตรูที่ผลักไม่ได้ (ผู้พิทักษ์ โกเลม) — ขัดจังหวะการง้าง","двуруч.":"สองมือ"});
 Object.assign(TH_DICT,{"Управление": "การควบคุม", "Одной рукой": "มือเดียว", "Прежняя": "แบบเดิม", "ниже": "ต่ำลง", "выше": "สูงขึ้น", "высота": "ความสูง", "сброс": "รีเซ็ต", "левее": "ไปซ้าย", "правее": "ไปขวา", "влево": "ซ้าย", "кнопки ближе": "ปุ่มชิดขึ้น", "кнопки дальше": "ปุ่มห่างขึ้น", "веер": "ระยะปุ่ม", "палец ложится: {0} мм от правого края, {1} мм от низа игры": "นิ้ววางที่: {0} มม. จากขอบขวา, {1} มม. จากขอบล่าง", "походи — здесь появится, куда ложится палец": "ลองเดินดู — ตรงนี้จะแสดงตำแหน่งที่นิ้ววาง", "Пробуем новую раскладку кнопок: меню ≡ → «Управление». Там же высота и сдвиг.": "ลองการจัดวางปุ่มแบบใหม่: เมนู ≡ → «การควบคุม» ปรับความสูงและตำแหน่งได้ที่นั่น", "новая раскладка: меню ≡ → «Управление»": "การจัดวางใหม่: เมนู ≡ → «การควบคุม»"});
+Object.assign(TH_DICT,{"прозрачные без врагов: да": "โปร่งใสเมื่อไม่มีศัตรู: เปิด", "прозрачные без врагов: нет": "โปร่งใสเมื่อไม่มีศัตรู: ปิด"});
 </script>
 <script>
 {
@@ -4679,7 +4683,7 @@ function frame(ts){
   if(!onMap()&&S)drawCamp(ts);
   if(onMap()&&S.t&&view.clientWidth){
     const w=view.clientWidth,h=view.clientHeight;
-    if(!(performance.now()<mfStop)){moveHero(dt);chaseMove(dt);retMove(dt);mapFightTick();if(!busy())susTick(performance.now())}trTick(dt);fxBar();chgTick();dangerUi();if(admNoCdOn&&inRaid()){H_().chg=maxChg();if((S.arrows||0)<20)S.arrows=20}if(admGodOn&&inRaid()&&H_().hp<maxHp())H_().hp=maxHp();ax=S.hx-.5;ay=S.hy-.5;
+    if(!(performance.now()<mfStop)){moveHero(dt);chaseMove(dt);retMove(dt);mapFightTick();if(!busy())susTick(performance.now())}trTick(dt);fxBar();chgTick();dangerUi();ctlDimTick(performance.now());if(admNoCdOn&&inRaid()){H_().chg=maxChg();if((S.arrows||0)<20)S.arrows=20}if(admGodOn&&inRaid()&&H_().hp<maxHp())H_().hp=maxHp();ax=S.hx-.5;ay=S.hy-.5;
     let tx=(ax+.5)*CS-w/2,ty=(ay+.5)*CS-h/2+ctlCamY();
     if(onRoad()){const RWp=W*CS,RHp=H*CS;tx=RWp>w?Math.max(0,Math.min(RWp-w,tx)):(RWp-w)/2;ty=RHp>h?Math.max(0,Math.min(RHp-h,ty)):(RHp-h)/2} // дорога короткая: камера не уходит за её край
     const mw=W*CS,mh=H*CS;
@@ -5254,7 +5258,7 @@ $('#mfB').onclick=()=>{S.home.mf=MF()?0:1;mfBuf=null;mfCombo=0;save();mfBtn();
    CTL.x — сдвиг всего блока влево, к середине экрана (проба: середина выглядит ровнее и годится обеим рукам, но зелье дальше от пальца).
    Пока это проба: у тестеров режим 'old' и высота 0, ничего не меняется. Числа — предположение, подбираем на телефоне. */
 const CTL_PROTO=!!window.__ctlProto,CTL_KEY=CTL_PROTO?'ashdepths_ctl_proto':'ashdepths_ctl';
-const CTL=Object.assign({m:CTL_PROTO?'one':'old',h:0,x:0,r:110},(()=>{try{return JSON.parse(localStorage.getItem(CTL_KEY))||{}}catch(e){return{}}})());
+const CTL=Object.assign({m:CTL_PROTO?'one':'old',h:0,x:0,r:110,a:1},(()=>{try{return JSON.parse(localStorage.getItem(CTL_KEY))||{}}catch(e){return{}}})());
 const ctlSave=()=>{try{localStorage.setItem(CTL_KEY,JSON.stringify(CTL))}catch(e){}};
 // «одной рукой»: поле — в ONE.f[0] pt от угла телефона под углом ONE.f[1]° (угол телефона ниже края игры на pv pt — полоска iPhone);
 // зелье и приёмы — тесным веером вокруг поля (радиус CTL.r от его центра, между кнопками 12 pt): зелье слева, приёмы 1–4 вверх и направо.
@@ -5276,6 +5280,14 @@ const padHome=()=>{const[r,b]=ctlC('f');atkB.style.right=(r-46)+'px';atkB.style.
 function ctlPlace(){padHome();atkB.classList.toggle('nk',CTL.m==='one');snap=true;const q=$('#qpot'),[pr,pb]=ctlC('pot');q.style.right=(pr-28)+'px';q.style.bottom=(pb-28)+'px';
   const A=$('#ammo'),[fr,fb]=ctlC('f');A.style.right=fr+'px';A.style.bottom=(fb+34)+'px';
   tkSig='';if(S&&S.obj&&inRaid())techUi()}
+/* адаптивная прозрачность (идея владельца, 2026-12-20): поднятый блок кнопок заходит на карту, поэтому пока врагов не видно — он полупрозрачный
+   и карта видна сквозь него. Враг на виду (ещё до того, как заметил героя: засада кинжалом и выстрел по спящему — тоже бой), погоня, круг Стража
+   или мало здоровья — всё яркое, и ещё 1,5 с после: на уклонениях кнопки не мигают. Места, размеры и нажатия не меняются. */
+let ctlDimT=0,ctlDimN=0;
+function ctlDimTick(now){if(now<ctlDimN)return;ctlDimN=now+150;let hot=true;
+  if(CTL.a&&(CTL.m==='one'||CTL.h>0)&&inRaid()&&S.obj&&!S.surf){hot=CH().length>0||arOn()||lowHp();
+    if(!hot)for(let n=0;n<W*H;n++){const o=S.obj[n];if(o&&o.k==='mon'&&S.seen[n]===2&&onScr(n)){hot=true;break}}}
+  if(hot)ctlDimT=now+1500;$('#view').classList.toggle('cdim',now>=ctlDimT)}
 /* плавающий джойстик: палец коснулся поля или карты рядом с ним — поле встаёт под палец; кнопки приёмов неподвижны.
    Короткое касание карты в этой зоне без движения остаётся обычным тапом (идти, выбрать врага). */
 const PAD_ZONE=105,padSt={n:0,x:0,y:0};let padFl=false;
@@ -5288,10 +5300,10 @@ const ctlMm=v=>Math.round(v/6.4);
 function ctlInfo(){const e=$('#ctlInf');if(e)e.textContent=padSt.n?Lt`палец ложится: ${ctlMm(padSt.x/padSt.n)} мм от правого края, ${ctlMm(padSt.y/padSt.n)} мм от низа игры`:Lx('походи — здесь появится, куда ложится палец')}
 function ctlBar(){let b=$('#ctlBar');if(!b){b=document.createElement('div');b.id='ctlBar';$('#view').append(b);
     b.addEventListener('click',e=>{const a=e.target.closest('[data-c]');if(!a)return;const c=a.dataset.c;if(c==='x'){b.hidden=true;return}
-      if(c==='one'||c==='old')CTL.m=c;if(c==='up')CTL.h=Math.min(160,CTL.h+10);if(c==='dn')CTL.h=Math.max(0,CTL.h-10);if(c==='lf')CTL.x=Math.min(120,CTL.x+10);if(c==='rt')CTL.x=Math.max(0,CTL.x-10);if(c==='in')CTL.r=Math.max(98,CTL.r-4);if(c==='out')CTL.r=Math.min(130,CTL.r+4);if(c==='z'){CTL.h=CTL.x=0;CTL.r=110;padSt.n=padSt.x=padSt.y=0}ctlSave();ctlPlace();ctlBarDraw()})}
+      if(c==='one'||c==='old')CTL.m=c;if(c==='up')CTL.h=Math.min(160,CTL.h+10);if(c==='dn')CTL.h=Math.max(0,CTL.h-10);if(c==='lf')CTL.x=Math.min(120,CTL.x+10);if(c==='rt')CTL.x=Math.max(0,CTL.x-10);if(c==='in')CTL.r=Math.max(98,CTL.r-4);if(c==='out')CTL.r=Math.min(130,CTL.r+4);if(c==='al')CTL.a=CTL.a?0:1;if(c==='z'){CTL.h=CTL.x=0;CTL.r=110;padSt.n=padSt.x=padSt.y=0}ctlSave();ctlPlace();ctlBarDraw()})}
   b.hidden=false;ctlBarDraw()}
 function ctlBarDraw(){const b=$('#ctlBar');if(!b)return;b.innerHTML=`<div><button data-c="one" class="${CTL.m==='one'?'on':''}">${Lx('Одной рукой')}</button><button data-c="old" class="${CTL.m==='old'?'on':''}">${Lx('Прежняя')}</button><button data-c="x" aria-label="${Lx('Закрыть')}">✕</button></div>
-<div><button data-c="dn">▼ ${Lx('ниже')}</button><b>${Lx('высота')} +${CTL.h}</b><button data-c="up">▲ ${Lx('выше')}</button><button data-c="z">${Lx('сброс')}</button></div><div><button data-c="lf">◄ ${Lx('левее')}</button><b>${Lx('влево')} +${CTL.x}</b><button data-c="rt">${Lx('правее')} ►</button></div>${CTL.m==='one'?`<div><button data-c="in">${Lx('кнопки ближе')}</button><b>${Lx('веер')} ${CTL.r}</b><button data-c="out">${Lx('кнопки дальше')}</button></div>`:''}<p id="ctlInf"></p>`;ctlInfo()}
+<div><button data-c="dn">▼ ${Lx('ниже')}</button><b>${Lx('высота')} +${CTL.h}</b><button data-c="up">▲ ${Lx('выше')}</button><button data-c="z">${Lx('сброс')}</button></div><div><button data-c="lf">◄ ${Lx('левее')}</button><b>${Lx('влево')} +${CTL.x}</b><button data-c="rt">${Lx('правее')} ►</button></div>${CTL.m==='one'?`<div><button data-c="in">${Lx('кнопки ближе')}</button><b>${Lx('веер')} ${CTL.r}</b><button data-c="out">${Lx('кнопки дальше')}</button></div>`:''}${CTL.m==='one'||CTL.h>0?`<div><button data-c="al" class="${CTL.a?'on':''}">${CTL.a?Lx('прозрачные без врагов: да'):Lx('прозрачные без врагов: нет')}</button></div>`:''}<p id="ctlInf"></p>`;ctlInfo()}
 // один раз говорим тестеру, где сменить раскладку (на пробной странице не нужно — там она уже включена)
 function ctlTip(){if(CTL_PROTO||!inRaid()||!S.home||S.home.ctlTip)return;S.home.ctlTip=1;hint(Lx('Пробуем новую раскладку кнопок: меню ≡ → «Управление». Там же высота и сдвиг.'),Lx('новая раскладка: меню ≡ → «Управление»'))}
 // герой для пробы: 14-й уровень, всё владение 30 (четыре приёма у меча со щитом), зелья, 6-й рубеж

@@ -2607,6 +2607,13 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       await p.evaluate(()=>{[...document.querySelectorAll('#dK button')].find(b=>b.textContent==='Управление').click()});await p.waitForTimeout(80);
       const bar=await p.evaluate(()=>{const b=document.getElementById('ctlBar');if(!b||b.hidden)return null;b.querySelector('[data-c=old]').click();const m1=__ash.ctl().m;b.querySelector('[data-c=one]').click();b.querySelector('[data-c=up]').click();b.querySelector('[data-c=lf]').click();const r={m1,m2:__ash.ctl().m,h:__ash.ctl().h,x:__ash.ctl().x,ls:JSON.parse(localStorage.getItem('ashdepths_ctl'))};b.querySelector('[data-c=x]').click();r.hid=b.hidden;return r});
       ok(mn.includes('Управление')&&!mn.some(t=>/проб/i.test(t))&&bar&&bar.m1==='old'&&bar.m2==='one'&&bar.h===10&&bar.x===10&&bar.ls.m==='one'&&bar.ls.h===10&&bar.hid,'управление: меню ≡ → «Управление» открывает полоску; раскладка, высота и сдвиг меняются и запоминаются; «героя для пробы» в игре нет',JSON.stringify({mn,bar}))}
+    { // адаптивная прозрачность: врагов не видно — кнопки полупрозрачные; враг на виду — яркие; в прежней раскладке без подъёма — всегда яркие
+      const dim=()=>p.evaluate(()=>({c:document.getElementById('view').classList.contains('cdim'),o:+getComputedStyle(document.querySelector('#tkB button')).opacity}));
+      await p.evaluate(()=>{const c=__ash.ctl();c.m='one';c.h=0;c.x=0;ctlPlace()});await p.waitForTimeout(2100);const d0=await dim();
+      await p.evaluate(()=>{const S=__ash.S(),[W]=__ash.WH(),c=[[0,-2],[2,0],[-2,0],[0,2],[1,-1],[-1,-1],[1,1],[-1,1]].map(([x,y])=>(S.py+y)*W+S.px+x),n=c.find(k=>!S.t[k]&&!S.obj[k]);S.obj[n]={k:'mon',m:{id:'skel',name:'x',f:1,vs:1,hp:9999,max:9999,min:0,mx:0,def:0,xp:1,gold:1}};S.seen[n]=2;window.__mn=n});await p.waitForTimeout(500);const d1=await dim();
+      await p.evaluate(()=>{__ash.S().obj[window.__mn]=null});await p.waitForTimeout(700);const d2=await dim();await p.waitForTimeout(1500);const d3=await dim();
+      await p.evaluate(()=>{const c=__ash.ctl();c.m='old';ctlPlace()});await p.waitForTimeout(400);const d4=await dim();
+      ok(d0.c&&d0.o<.5&&!d1.c&&d1.o>.95&&!d2.c&&d3.c&&!d4.c&&d4.o>.95,'управление: врагов не видно — кнопки полупрозрачные; враг на виду — яркие и ещё 1,5 с после; в прежней раскладке — всегда яркие',JSON.stringify({d0,d1,d2,d3,d4}))}
     ok(!p.errs.length,'управление: без ошибок на странице',p.errs.join('; '));await ctx.close()}
 
   // 30pp. Зелье — одно постоянное место (мышечная память): при 0, 2 и 4 приёмах там же; «Вспышки» нет, пока героя не зажали
