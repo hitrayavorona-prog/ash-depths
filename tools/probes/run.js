@@ -234,6 +234,10 @@ if(process.env.GROUP==='cr'){J.length=0;
   add(`cr.sword.ppp.k5.${f}.${sty}`,'sword',{STYLE:sty,BENCH:AM_ST[f],BFL:String(f),BCROWD:'5',BMAT:'ppp',BSK:'r',N:40,BUILD:''});
   if(f===30)for(const k of ['k5','k0'])add(`cr.swth.ppp.${k}.${f}.${sty}`,'sword',Object.assign({STYLE:sty,BENCH:AM_ST[f],BFL:String(f),BMAT:'ppp',BTH:'1',N:40,BUILD:''},k==='k5'?{BCROWD:'5'}:{})); // двуручный меч: та же беда без щита?
   if(f!==15)add(`cr.sword.ppp.k0.${f}.${sty}`,'sword',{STYLE:sty,BENCH:AM_ST[f],BFL:String(f),BMAT:'ppp',BSK:'r',N:40,BUILD:''})}}
+// 20. Разбор толпы (2026-12-20): бот по-честному (BPHYS=1 — толпа идёт по пути, бьют только соседи, «Отскок» по правилам игры), состав толпы и место боя. GROUP=cg
+if(process.env.GROUP==='cg'){J.length=0;
+ for(const w of ['bow','staff','dagger','sword','swth'])for(const g of ['slow','fast','even','mix'])for(const geo of ['room1','room4','corr','corner']){
+  const W2=w==='swth'?'sword':w;add(`cg.${w}.${g}.${geo}`,W2,Object.assign({STYLE:'skill',BENCH:AM_ST[30],BFL:'30',BCROWD:'5',BMAT:'ppp',BPHYS:'1',BGRP:g,BGEO:geo,N:30,BUILD:''},w==='swth'?{BTH:'1'}:{}))}}
 const F=process.argv[2]?new RegExp(process.argv[2]):null,todo=J.filter(j=>(!F||F.test(j.nm))&&!fs.existsSync(path.join(O,'res',j.nm+'.json')));
 fs.mkdirSync(path.join(O,'res'),{recursive:true});console.log('прогонов',todo.length,'из',J.length);
 let i=0,run=0,done=0;const t0=Date.now();
