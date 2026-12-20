@@ -173,7 +173,7 @@ const BOSS_REP_EPIC=.15,ELITE_DROP=.4;
 function bdSave(){const o=S.home;o.bd=o.bd||{};for(const k in S.dmx||{})o.bd[k]=Math.max(o.bd[k]||0,S.dmx[k])}
 // Своё (взятое из убежища, S.rs.own) остаётся надломленным, даже если лежит в сумке; найденное в этой вылазке пропадает вместе с сумкой,
 // даже если надето (просьба автора 2026-12-14: иначе через поражение можно без риска выносить находки). Старое сохранение без own — всё надетое своё.
-function defeat(dfl){dLog('defeat',{N:dfl||undefined});const h=H_(),o=S.home,rs=S.rs||{k:0,xp:0,lv:h.lvl},bg=S.bag||{gold:0,food:0,items:[]};
+function defeat(dfl){const fm=F&&F.m; /* для статистики: к F.done бой уже закрыт */dLog('defeat',{N:dfl||undefined});const h=H_(),o=S.home,rs=S.rs||{k:0,xp:0,lv:h.lvl},bg=S.bag||{gold:0,food:0,items:[]};
   const own=rs.own?new Set(rs.own):null,isOwn=it=>!own||own.has(it.id),fnd=SLOTS.filter(([k])=>h[k]&&!isOwn(h[k])).map(([k])=>[k,h[k]]);
   const bgIt=(bg.items||[]).filter(it=>!(own&&own.has(it.id))),home=own?(bg.items||[]).filter(it=>own.has(it.id)):[];
   const crk=SLOTS.map(([k])=>h[k]).filter(it=>it&&isOwn(it)).concat(home),kept=[];if(potCount(h))kept.push(Lx('зелья: ')+potCount(h));if(S.picks)kept.push(Lx('отмычки: ')+S.picks);if(S.arrows)kept.push(Lx('стрелы: ')+S.arrows);
@@ -182,9 +182,9 @@ function defeat(dfl){dLog('defeat',{N:dfl||undefined});const h=H_(),o=S.home,rs=
   F.over=true;F.done=()=>{closeFight();crk.forEach(it=>it.crk=1);fnd.forEach(([k])=>h[k]=null);home.forEach(it=>o.stash.push(it));
     o.potions+=h.potions;o.ps=(o.ps||0)+(h.ps||0);o.pm=(o.pm||0)+(h.pm||0);h.potions=h.ps=h.pm=0;o.picks=(o.picks||0)+(S.picks||0);o.arrows=(o.arrows||0)+(S.arrows||0);
     o.gold+=insRefund(); // залог отменён: уплаченный в старом сохранении — назад
-    o.defeats=(o.defeats||0)+1;o.best=Math.max(o.best,S.floor||0,S.maxF||0);bdSave();MAPK.forEach(k=>delete S[k]);S.mode='home';h.hp=maxHp();save();showHome();raidSum(false,sd)};
+    o.defeats=(o.defeats||0)+1;o.best=Math.max(o.best,S.floor||0,S.maxF||0);bdSave();rstEnd('def',fm);MAPK.forEach(k=>delete S[k]);S.mode='home';h.hp=maxHp();save();showHome();raidSum(false,sd)};
   fui();hud()}
-function die(){
+function die(){const fm=F&&F.m;
   S.dead=F.m;save(); /* гибель записана до анимации и итогов (поиск лазеек, 2026-12-20): перезагрузка её не отменит — при загрузке итог наступит сам */
   const h=H_(),o=S.home,lost=[],dfl0=S.surf?0:(S.floor||0);
   if(dfl0<=pelenaReach())return defeat(dfl0);
@@ -197,7 +197,7 @@ function die(){
   entry(Lx('Поражение'),Lt`<span class="end">Ты пал в бою с врагом «${F.m.name}».</span>`);
   F.over=true;F.done=()=>{closeFight();
     SLOTS.forEach(([k])=>h[k]=null);h.sack=null;back.forEach(([k,it])=>{if(!h[k])h[k]=it;else o.stash.push(it)});h.potions=h.ps=h.pm=0;o.gold+=insRefund();o.lost++;o.best=Math.max(o.best,S.floor||0,S.maxF||0);bdSave();
-    const fl=S.floor;MAPK.forEach(k=>delete S[k]);S.mode='home';h.hp=maxHp();save();showHome();
+    rstEnd('dead',fm);const fl=S.floor;MAPK.forEach(k=>delete S[k]);S.mode='home';h.hp=maxHp();save();showHome();
     raidSum(false,sd)};
   fui();hud();
 }

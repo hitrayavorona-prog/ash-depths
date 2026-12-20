@@ -1361,6 +1361,27 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       const mi=S.obj.findIndex(x=>x&&x.k==='mon');out.my=(mi/W)|0;out.pots=S.obj.filter(x=>x&&x.k==='potion').length;out.py=(S.obj.findIndex(x=>x&&x.k==='potion')/W)|0;return out});
     ok(r.my>=7&&r.pots===1&&r.py<r.my,'зелье в проходе: враг проходит к герою, зелье остаётся за спиной',JSON.stringify(r));await done(p,'зелье в проходе')}
 
+  // 30ls. Статистика вылазок (блок 13): запись идёт всю вылазку, перезагрузка её не дублирует, в журнал — один раз; итог «наверх» и «поражение»; экран «Цифры» и отчёт
+  {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const A=__ash,S=A.S(),o=S.home,h=S.hero,[W,H]=A.WH(),zz=t=>new Promise(f=>setTimeout(f,t)),R={};
+      o.potions=3;o.oil=1;startRaid();S.dun='crypt';A.enterFloor(2);S.obj.forEach((q,i)=>{if(q&&q.k==='mon')S.obj[i]=null});['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);
+      const d=bfs(S.t,S.py*W+S.px);let far=-1;for(let i=0;i<W*H;i++)if(d[i]===6&&!S.obj[i]){far=i;break}const path=[far];let c=far;while(d[c]>0){for(const q of[c-1,c+1,c-W,c+W])if(d[q]===d[c]-1){c=q;path.unshift(q);break}}
+      for(const q of path.slice(1))torchTick(torchKnown(q));for(const q of path.slice(0,-1).reverse())torchTick(torchKnown(q));
+      h.hp=5;drink();S.rst.ms=125000;R.mid=JSON.parse(JSON.stringify(S.rst));save();return R});
+    await p.reload();await p.waitForTimeout(700);
+    const r2=await p.evaluate(async()=>{const A=__ash,S=A.S(),o=S.home,h=S.hero,R={};R.same=!!S.rst&&S.rst.n===1&&S.rst.sn===6;R.log0=(o.rlog||[]).length;
+      S.bag.gold=40;extract();R.log1=o.rlog.length;R.a=o.rlog[0];
+      for(let i=0;i<30&&S.mode!=='home'&&!document.querySelector('#home:not([hidden])');i++)await new Promise(f=>setTimeout(f,100));
+      ['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);
+      startRaid();S.dun='crypt';A.enterFloor(3);['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);let n=S.obj.findIndex(x=>x&&x.k==='mon');R.n=n;try{A.fight(n);h.hp=0;die();A.F().done()}catch(e){R.err=e.stack.slice(0,300)}
+      R.log2=o.rlog.length;R.b=o.rlog[1]||{err:R.err,n:R.n};R.rstGone=!S.rst;
+      document.querySelector('#dlg').hidden=true;renderHome();document.querySelector('#home [data-tab="log"]').click();const nb=document.querySelector('#home [data-lg="n"]');if(nb)nb.click();R.rows=document.querySelectorAll('#home .srow').length;R.btn=!!document.querySelector('#home [data-rcopy]');R.rep=rstReport();return R});
+    const a=r2.a||{},bb=r2.b||{};
+    ok(r2.same&&r2.log0===0,'статистика: перезагрузка продолжает ту же запись',JSON.stringify(r2).slice(0,300));
+    ok(r2.log1===1&&a.r==='up'&&a.sn===6&&a.sk===6&&a.pot===1&&a.f0===1&&a.f===2&&a.gb===40&&a.t0===80&&a.ms>=125000&&a.g1!=null,'статистика: вылазка «наверх» — шаги, зелье, свет, золото, время',JSON.stringify(a));
+    ok(r2.log2===2&&bb.r==='def'&&bb.by&&r2.rstGone,'статистика: поражение записано один раз, с врагом',JSON.stringify(bb));
+    ok(r2.rows===2&&r2.btn&&/ORCDELVE/.test(r2.rep)&&r2.rep.split('\n').length===5,'статистика: «Цифры» — 2 строки и кнопка; отчёт',JSON.stringify({rows:r2.rows,btn:r2.btn,n:r2.rep.split("\n").length}));
+    await done(p,'статистика вылазок')}
+
   // 30lx. Выход наверх и свет (2026-12-20): прогноз у лестницы совпадает с рубежом, двух рубежей без выхода подряд нет; знакомая клетка — ¼ света; пройденное сохраняется; окно лестницы и карточка факела
   {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const A=__ash,S=A.S(),[W,H]=A.WH();startRaid();S.dun='crypt';const R={};
       let two=0,mis=0,no=0,prev=1;for(let k=0;k<200;k++){const f=6+k%4;if(f===6){S.floor=5;S.ox=1;S.nxF=null}const fore=S.nxF===f?S.nxOut:null;A.enterFloor(f);const has=S.ox>=0;if(fore!=null&&!!fore!==has)mis++;if(!has){no++;if(f>6&&!prev)two++}prev=has}

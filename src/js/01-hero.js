@@ -100,7 +100,7 @@ const canOff=it=>isDag(it)&&isDag(H_().weapon);
 // после снятия: кинжал из левой руки переходит в пустую правую
 function fixHands(){const h=H_();if(isDag(h.shield)&&!h.weapon){h.weapon=h.shield;h.shield=null}}
 // надеть вещь; всё снятое отдаётся в put (рюкзак, склад или земля). Возвращает список снятого
-function wear(it,put,side){if(side==='shield'&&!canOff(it))side=null;const h=H_(),sl=side||slotOf(it.type),old=maxHp(),off=handOff(it,side).map(k=>{const x=h[k];h[k]=null;return x});h[sl]=it;off.forEach(put);
+function wear(it,put,side){if(S&&S.rst&&inRaid()&&slotOf(it.type)==='weapon')S.rst.sw++; /* статистика: смена оружия в вылазке */if(side==='shield'&&!canOff(it))side=null;const h=H_(),sl=side||slotOf(it.type),old=maxHp(),off=handOff(it,side).map(k=>{const x=h[k];h[k]=null;return x});h[sl]=it;off.forEach(put);
   h.hp=inRaid()?Math.min(maxHp(),h.hp):maxHp();return off} /* в вылазке смена вещей не лечит (аудит 2026-12-20: снять-надеть броню прибавляло здоровье без конца); дома — полное */
 /* Рост героя (пункт 8 блока экономики, решение владельца 2026-12-17): характеристики растут сами — +1 к каждой за уровень, ручных очков нет.
    Замер ботом (a1y): темп и провалы как у прежнего бота; поэтому зелья не от Разума, рюкзак — от уровня, лук и кинжал берут от Ловкости урон вдвое. */

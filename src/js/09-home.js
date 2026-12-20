@@ -243,7 +243,7 @@ function renderHome(){
   }else{
     const dv=diaOn();html=back(Lx('Летопись'))+(dv?`<div class="sflt">${[['d',Lx('Дневник')],['n',Lx('Цифры')]].map(([k,t])=>`<button data-lg="${k}" class="${logT===k?'on':''}">${t}</button>`).join('')}</div>`:'')+(dv&&logT==='d'?diaryHtml():Lt`<dl class="sheet"><dt>Вылазок начато</dt><dd>${o.raids}</dd><dt>Вернулся живым</dt><dd>${o.saved}</dd><dt>Поражений</dt><dd>${o.defeats||0}</dd><dt>Гибелей</dt><dd>${o.lost}</dd><dt>Самый глубокий рубеж</dt><dd>${o.best||'—'}</dd><dt>Аванпосты</dt><dd>${ORDER.filter(b=>gatesOf(b).length).map(b=>BIOMES[b].short+': '+gatesOf(b).join(', ')).join('; ')||Lx('ещё не открыты')}</dd><dt>Врагов повержено</dt><dd>${h.kills}</dd><dt>Уровень героя</dt><dd>${h.lvl}</dd></dl>
     <p class="hint">Здесь будут записаны твои подвиги. Когда появятся другие игроки, летопись станет таблицей лучших.</p>
-    <button data-new="1" style="width:100%">Начать игру заново</button>`);
+    <button data-new="1" style="width:100%">Начать игру заново</button>`);if(!(dv&&logT==='d'))html=html.replace('</dl>','</dl>'+statsHtml());
   }
   if(!onRoad())html+=bnav(); // нижняя панель — только в лагере (на дороге окна НПС открываются без неё)
   document.body.classList.toggle('hubtab',tab==='hub');
@@ -285,6 +285,7 @@ $('#home').addEventListener('click',e=>{
   if(d.junk)return junkDlg();
   if(d.sf){stF=d.sf;renderHome();return}
   if(d.lg){logT=d.lg;renderHome();return}
+  if(d.rcopy){rstCopy();return}
   if(d.new)return dialog(Lx('Начать с нуля?'),Lx('<p>Герой, убежище и склад будут стёрты.</p>'),[[Lx('Да, с нуля'),()=>{tab='hub';newRun()}],[Lx('Отмена')]]);
   else if(d.auto){autoEquip()}
   else if(d.unequip){o.stash.push(h[d.unequip]);h[d.unequip]=null;fixHands()}

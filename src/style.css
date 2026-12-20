@@ -821,3 +821,6 @@ body.rd2 header,body.rd2 .hud,body.rd2 #raidBar{display:none}
 .lrow.bad{color:#ff7a70}.lrow.warn{color:#ffb86a;font-weight:700}.lrow .lbar{margin-left:auto}
 .lbar{display:inline-block;width:108px;height:10px;border:2px solid #8a6a2a;background:#1a120c;vertical-align:middle;flex:none}.lbar u{display:block;height:100%;background:linear-gradient(#ffc45a,#e08a1c)}.lnote .lbar{width:160px}
 #rTo{cursor:pointer}
+
+/* Летопись → Цифры: последние вылазки */
+.slog{display:flex;flex-direction:column;gap:2px;margin:0 0 8px}.srow{display:grid;grid-template-columns:18px 28px 62px 1fr 1.3fr 44px;gap:6px;align-items:center;font-size:13px;padding:6px 8px;background:rgba(0,0,0,.25);border:1px solid #2c2219}.srow span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.srow span:last-child{text-align:right;color:var(--dim)}

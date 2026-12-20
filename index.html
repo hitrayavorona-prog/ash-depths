@@ -832,6 +832,9 @@ body.rd2 header,body.rd2 .hud,body.rd2 #raidBar{display:none}
 .lrow.bad{color:#ff7a70}.lrow.warn{color:#ffb86a;font-weight:700}.lrow .lbar{margin-left:auto}
 .lbar{display:inline-block;width:108px;height:10px;border:2px solid #8a6a2a;background:#1a120c;vertical-align:middle;flex:none}.lbar u{display:block;height:100%;background:linear-gradient(#ffc45a,#e08a1c)}.lnote .lbar{width:160px}
 #rTo{cursor:pointer}
+
+/* Летопись → Цифры: последние вылазки */
+.slog{display:flex;flex-direction:column;gap:2px;margin:0 0 8px}.srow{display:grid;grid-template-columns:18px 28px 62px 1fr 1.3fr 44px;gap:6px;align-items:center;font-size:13px;padding:6px 8px;background:rgba(0,0,0,.25);border:1px solid #2c2219}.srow span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.srow span:last-child{text-align:right;color:var(--dim)}
 </style>
 </head>
 <body>
@@ -1134,6 +1137,7 @@ Object.assign(TH_DICT,{"прозрачные без врагов: да": "โป
 Object.assign(TH_DICT,{"Двумя руками":"สองมือ"});
 Object.assign(TH_DICT,{"Мелкий рубеж — для заказа не в счёт":"แนวตื้นเกินไป — ไม่นับในภารกิจ"," (с {0}-го рубежа)":" (ตั้งแต่แนว {0})","Сначала выйди из боя — в бою вещи не меняются.":"ออกจากการต่อสู้ก่อน — ระหว่างต่อสู้เปลี่ยนของไม่ได้"});
 Object.assign(TH_DICT,{"Золотая стрелка у края экрана ведёт к выходу наверх. Дойдёшь — сможешь уйти с добычей.": "ลูกศรสีทองที่ขอบจอชี้ไปยังทางออกขึ้นข้างบน ไปถึงแล้วจะกลับออกไปพร้อมของที่เก็บได้", "золотая стрелка ведёт к выходу наверх": "ลูกศรสีทองชี้ไปทางออกขึ้นข้างบน", "По знакомой дороге факел расходуется в четыре раза медленнее.": "เดินบนทางที่เคยผ่านแล้ว คบเพลิงจะหมดช้าลงสี่เท่า", "знакомая дорога: расход света −75%": "ทางที่เคยผ่าน: ใช้แสง −75%", "Рубеж {0}. Выхода наверх здесь нет — он будет глубже.": "แนว {0} ที่นี่ไม่มีทางออกขึ้นข้างบน — ต้องลงลึกกว่านี้", "На этом рубеже нет выхода наверх": "แนวนี้ไม่มีทางออกขึ้นข้างบน", "<p class=\"lsub\">Рубеж {0}</p>": "<p class=\"lsub\">แนว {0}</p>", "Опаснее враги. Богаче добыча.": "ศัตรูอันตรายขึ้น ของดีขึ้น", "<div class=\"lrow\">{0}<span>Осталось света: {1}</span>{2}</div>": "<div class=\"lrow\">{0}<span>แสงที่เหลือ: {1}</span>{2}</div>", "На следующем рубеже нет выхода наверх. Придётся спуститься глубже.": "แนวถัดไปไม่มีทางออกขึ้นข้างบน ต้องลงลึกกว่านั้นอีก", "Рискнуть": "เสี่ยงดู", "Вернуться на этот рубеж нельзя.": "กลับมาแนวนี้ไม่ได้อีก", "Факел": "คบเพลิง", "Новая клетка": "ช่องใหม่", "Знакомая клетка": "ช่องที่เคยผ่าน", "Меньше 30": "ต่ำกว่า 30", "свет тускнеет": "แสงหรี่ลง", "При 0 — темнота и Твари": "เหลือ 0 — ความมืดและอสูร", "Масло из лавки": "น้ำมันจากร้าน", "Масло на рубеже": "น้ำมันที่เก็บได้", "Жаровня": "กระถางไฟ", "В лавке — до 2 фляг на вылазку.": "ซื้อจากร้านได้สูงสุด 2 ขวดต่อการบุก"});
+Object.assign(TH_DICT,{"меч": "ดาบ", "топор": "ขวาน", "булава": "กระบอง", "лук": "ธนู", "посох": "ไม้เท้า", "кинжал": "มีดสั้น", "Твари во тьме": "อสูรในความมืด", "р.{0}→{1}": "แนว {0}→{1}", "свет {0}": "แสง {0}", "{0} мин": "{0} นาที", "<h2 class=\"ctr\">Последние вылазки</h2>": "<h2 class=\"ctr\">การบุกล่าสุด</h2>", "<p class=\"hint\" style=\"text-align:center\">Пока пусто — запись начнётся со следующей вылазки.</p>": "<p class=\"hint\" style=\"text-align:center\">ยังว่างอยู่ — จะเริ่มบันทึกตั้งแต่การบุกครั้งถัดไป</p>", "Первый бой со Стражем: вылазка {0}, {1} мин игры": "สู้กับผู้พิทักษ์ครั้งแรก: การบุกครั้งที่ {0}, เล่นไป {1} นาที", "Скопировать для разработчика": "คัดลอกให้ผู้พัฒนา", "Отчёт скопирован — вставь его в сообщение разработчику.": "คัดลอกรายงานแล้ว — วางลงในข้อความถึงผู้พัฒนา", "Отчёт": "รายงาน", "Выдели текст и скопируй его вручную.": "เลือกข้อความแล้วคัดลอกเอง"});
 </script>
 <script>
 {
@@ -1379,7 +1383,7 @@ const canOff=it=>isDag(it)&&isDag(H_().weapon);
 // после снятия: кинжал из левой руки переходит в пустую правую
 function fixHands(){const h=H_();if(isDag(h.shield)&&!h.weapon){h.weapon=h.shield;h.shield=null}}
 // надеть вещь; всё снятое отдаётся в put (рюкзак, склад или земля). Возвращает список снятого
-function wear(it,put,side){if(side==='shield'&&!canOff(it))side=null;const h=H_(),sl=side||slotOf(it.type),old=maxHp(),off=handOff(it,side).map(k=>{const x=h[k];h[k]=null;return x});h[sl]=it;off.forEach(put);
+function wear(it,put,side){if(S&&S.rst&&inRaid()&&slotOf(it.type)==='weapon')S.rst.sw++; /* статистика: смена оружия в вылазке */if(side==='shield'&&!canOff(it))side=null;const h=H_(),sl=side||slotOf(it.type),old=maxHp(),off=handOff(it,side).map(k=>{const x=h[k];h[k]=null;return x});h[sl]=it;off.forEach(put);
   h.hp=inRaid()?Math.min(maxHp(),h.hp):maxHp();return off} /* в вылазке смена вещей не лечит (аудит 2026-12-20: снять-надеть броню прибавляло здоровье без конца); дома — полное */
 /* Рост героя (пункт 8 блока экономики, решение владельца 2026-12-17): характеристики растут сами — +1 к каждой за уровень, ручных очков нет.
    Замер ботом (a1y): темп и провалы как у прежнего бота; поэтому зелья не от Разума, рюкзак — от уровня, лук и кинжал берут от Ловкости урон вдвое. */
@@ -1552,7 +1556,7 @@ function floorDanger(f){const pool=MON.filter(m=>m.from<999&&m.from<=f&&(!m.to||
 // новая игра: на складе простое оружие разных стилей — игрок сам выбирает, с чем идти (классов нет, сменить можно всегда)
 const startKit=()=>{const w=makeItem('w',0,0,0),m=makeItem('w',0,0,2);w.atk=m.atk=3;w.nm=m.nm=0;w.nr=w.name=baseNameRu(w);locItem(w);const b=makeBow(0,0,0);b.atk=3;b.nm=0;b.nr=b.name=baseNameRu(b);locItem(b);const st=makeStaff(0,0,0);st.atk=3;st.nm=0;st.nr=st.name=baseNameRu(st);locItem(st);const dg=[0,1].map(()=>{const d=makeDagger(0,0,0);d.atk=2;d.nm=0;d.nr=d.name=baseNameRu(d);return locItem(d)});return [w,makeItem('s',0,0),twoHand(m),b,st,...dg]}; // урон 3 и 4 (двуручное)
 function newRun(){S={mode:'home',hero:newHero(),home:newHome()};S.home.stash=startKit();S.home.arrows=QUIVER;/* полный колчан на старте (было 15: лучник в первых вылазках не мог купить запас, 33% провалов) */S.hero.hp=maxHp();save();showHome()}
-const MAPK=['rs','known','lastBy','ret','bf','mood','deepN','t','dec','fog','biome','b0','torch','sealed','seen','obj','px','py','ex','ey','ox','oy','floor','bag','chasers','picks','cd','bl','relics','pcdT','pcdR','surf','vale','sv','dun','maxF','ins','insD','insW','oq','arrows','arena','arOk','beyW','dmx','dead','tm','vis','tq','nxF','nxOut'];
+const MAPK=['rs','known','lastBy','ret','bf','mood','deepN','t','dec','fog','biome','b0','torch','sealed','seen','obj','px','py','ex','ey','ox','oy','floor','bag','chasers','picks','cd','bl','relics','pcdT','pcdR','surf','vale','sv','dun','maxF','ins','insD','insW','oq','arrows','arena','arOk','beyW','dmx','dead','tm','vis','tq','nxF','nxOut','rst'];
 const info=m=>MON.find(x=>x.id===m.id)||MON[0];
 const spd=m=>info(m).speed+(m.spd||0);
 const fleeChance=m=>m.boss?.3:Math.max(.15,Math.min(.9,.65-(spd(m)-1)*.3+(buff('spd')?.15:0)+stA('agi')*.01+(gsum('flee')+SP('flee'))/100));
@@ -1613,7 +1617,7 @@ function startRaid(start=1){
   if(wKind()==='staff'&&!o.staffTip){o.staffTip=1;setTimeout(()=>{if(inRaid())hint(Lx('Посох: нажми на врага в 3 клетках — заряд магии бьёт сквозь броню. Заряды видно наверху, новый набирается сам за несколько секунд. Вплотную посох бьёт слабо.'),Lx('посох бьёт издали, сквозь броню'))},2500+pdT)}
   if(wKind()==='dagger'&&!o.dagTip){o.dagTip=1;setTimeout(()=>{if(inRaid())hint(Lx('Кинжал: удары быстрые, но слабые, сила — от ловкости. Первый удар, пока враг тебя не заметил («?» ещё горит), — «врасплох»: в 2,5 раза сильнее. Такого врага бей сам — нажатием на него или приёмом. Во второй руке может быть ещё один кинжал.'),Lx('кинжал любит бить первым, из тени'))},2500+pdT)}
   if(wKind()==='bow'&&!o.bowTip){o.bowTip=1;setTimeout(()=>{if(inRaid())hint(Lx('Лук: нажми на врага вдали — герой выстрелит, если враг на виду и стрелы есть. Вплотную лук бьёт слабо — отходи и стреляй снова.'),Lx('лук бьёт издали — держи дистанцию'))},2500+pdT)}
-  apprMark();S.mode='raid';S.bag={gold:0,food:0,items:[]};ordStart();S.oq={kill:{},elite:0,lchest:0,lcf:[],deep:{},kills:0,pot:0};SLOTS.forEach(([k])=>{if(h[k]&&!h[k].id)h[k].id=newId()});S.rs={k:0,xp:0,lv:h.lvl,g0:gearSig(),own:SLOTS.map(([k])=>h[k]&&h[k].id).filter(Boolean)};if(hungry){S.rs.hng=hngK();h.hp=maxHp()} /* голод: меньше наибольшего здоровья до конца вылазки — зельем не снять */ /* own — что взято из убежища: при поражении остаётся (надломленным), найденное — пропадает */LOG=[];S.b0=R(0,3);S.torch=60+fl*20;S.maxF=0;S.chasers=[];S.ret=[];
+  apprMark();S.mode='raid';S.bag={gold:0,food:0,items:[]};ordStart();S.oq={kill:{},elite:0,lchest:0,lcf:[],deep:{},kills:0,pot:0};SLOTS.forEach(([k])=>{if(h[k]&&!h[k].id)h[k].id=newId()});S.rs={k:0,xp:0,lv:h.lvl,g0:gearSig(),own:SLOTS.map(([k])=>h[k]&&h[k].id).filter(Boolean)};if(hungry){S.rs.hng=hngK();h.hp=maxHp()} /* голод: меньше наибольшего здоровья до конца вылазки — зельем не снять */ /* own — что взято из убежища: при поражении остаётся (надломленным), найденное — пропадает */LOG=[];S.b0=R(0,3);S.torch=60+fl*20;S.maxF=0;S.chasers=[];S.ret=[];rstStart(start);
   $('#home').hidden=true;save();showRaid();hud(); /* карту даёт enterFloor: спуск у Распорядителя (descend) */
 }
 function bagTxt(){const b=S.bag,p=[];if(b.gold)p.push(b.gold+Lx(' золота'));if(b.food)p.push(b.food+Lx(' еды'));if(b.oil)p.push(Lx('масло ×')+b.oil);if(b.items.length)p.push(b.items.length+' '+(b.items.length===1?Lx('вещь'):b.items.length<5?Lx('вещи'):Lx('вещей')));if(b.mat)MATK.forEach(k=>{if(b.mat[k])p.push(MATN[k][0].toLowerCase()+' ×'+b.mat[k])});if(b.heads&&b.heads.length)p.push(Lx('трофейные головы ×')+b.heads.length);return p.join(', ')||Lx('пусто')}
@@ -1624,7 +1628,7 @@ function extract(){
   b.items.forEach(it=>it.kv=1);apprMark();o.gold+=b.gold;o.food+=b.food;o.stash.push(...b.items);if(b.mat){const m=mats();MATK.forEach(k=>m[k]+=(b.mat[k]||0))}o.potions+=h.potions;h.potions=0;o.ps=(o.ps||0)+(h.ps||0);o.pm=(o.pm||0)+(h.pm||0);h.ps=h.pm=0;o.picks=(o.picks||0)+(S.picks||0);o.arrows=(o.arrows||0)+(S.arrows||0);o.saved++;o.best=Math.max(o.best,S.floor||0,S.maxF||0);bdSave();
   const hd=b.heads||[];if(hd.length)(o.tro=o.tro||[]).push(...hd);const ref=insRefund();o.gold+=ref;const debt=debtPay(); // залог отменён (2026-12-14): уплаченный в старых сохранениях — назад целиком
   const ord=ordApply(),rs=S.rs||{k:0,xp:0,lv:h.lvl},sd={ord,fl:Math.max(S.floor||0,S.maxF||0),k:rs.k,xp:rs.xp,lv:h.lvl-rs.lv,lvl:h.lvl,gold:b.gold+0,food:b.food,mat:b.mat,heads:hd.length,items:b.items.slice(),br:brIt?{n:brN,it:brIt}:null,zn,medGot,ref,debt,debtLeft:o.debt||0,wore:rs.g0?SLOTS.map(([k],i)=>h[k]&&gearSig()[i]!==rs.g0[i]?h[k]:null).filter(Boolean):[]};
-  diaBack(sd,brIt,brN);
+  rstEnd('up');diaBack(sd,brIt,brN);
   const sc=hd.length?{k:'upboss',id:hd[hd.length-1].id}:{k:'up'};roadEnter('gate');h.hp=maxHp();save(); // подъём с фронта — к Воротам на дороге сборов: вылазка окончена, добыча в лагере
   sc.done=()=>raidSum(true,sd);
   loading(Lx('Подъём к свету'),sc,Lx('Ворота фронта'),hd.length?Lx('Ты выбираешься наверх с мешком добычи и головой поверженного врага. Добыча уже в лагере.'):Lx('Ты выбираешься наверх с мешком добычи. Добыча уже в лагере.'),Lx('Дальше'));
@@ -2078,9 +2082,9 @@ function enemyCard(n){
 // шаг факела: −1 огня (Живое пламя и благословение — иногда без траты); общее для игры и бота
 function torchBurn(){if(!(has('f_torch')&&Math.random()<.2)&&!(Math.random()<RB('torch')))S.torch=Math.max(0,S.torch-1)}
 /* знакомая дорога (2026-12-20): шаг по клетке, где герой уже ходил, — ¼ света: огонь тратится на каждый четвёртый такой шаг. Счёт ровный, без случайности. Общее для игры и бота */
-function torchKnown(n){if(S.surf||!S.vis)return 0;const k=S.vis[n];S.vis[n]=1;if(!k)return 0;S.tqT=1;S.tq=((S.tq||0)+1)%4;return S.tq?1:0}
+function torchKnown(n){if(S.surf||!S.vis)return 0;const k=S.vis[n];S.vis[n]=1;if(S.rst){if(k)S.rst.sk++;else S.rst.sn++}if(!k)return 0;S.tqT=1;S.tq=((S.tq||0)+1)%4;return S.tq?1:0}
 function torchTick(skip){if(S.surf)return;
-  const before=S.torch;if(!skip)torchBurn();
+  const before=S.torch;if(!skip)torchBurn();if(S.rst&&S.torch<=0)S.rst.dk++;
   const w=before>30&&S.torch===30?Lx('Факел начинает тускнеть. Осталось 30 шагов света.'):before>10&&S.torch===10?Lx('Факел вот-вот погаснет! Из темноты доносятся звуки.'):before>0&&S.torch===0?Lx('Факел погас. Во тьме просыпаются твари.'):'';
   if(w)setTimeout(()=>say(w),0);
   const ch=S.torch<=0?.18:S.torch<15?.06:0;if(S.hzGap>0)S.hzGap--;if(S.torch>=15)S.hzN=0; /* снова светло — тьма «забыла» героя */
@@ -2147,7 +2151,7 @@ function step(){
   if(o&&o.k==='mon'){walking=null;const fresh=S.seen[n]<2;S.seen[n]=2;if(fresh)say(Lt`Из тумана выходит враг «${o.m.name}»!`);heroAttack(n);return}
   S.px=x;S.py=y;reveal(x,y);torchTick(torchKnown(n));arEnter();
   let stop=false;
-  if(o){if(o.k==='altar')setTimeout(()=>{if(!lock&&!busy())altarMenu(o)},0);else if(o.k==='relic')relicTake(n);else if(o.k==='brazier'){if(!o.used){S.torch=Math.min(100,S.torch+35);say(Lx('Ты зажёг факел от жаровни: +35 к свету. Жаровня прогорела — осталась зола, через неё можно пройти.'),Lx('Факел ожил от жаровни: +35 света.'))}brazAsh(n)}else if(o.k==='lchest')setTimeout(()=>{if(!lock&&!busy()&&S.obj[n]===o)lockMenu(n)},0);else take(n,o);stop=true}
+  if(o){if(o.k==='altar')setTimeout(()=>{if(!lock&&!busy())altarMenu(o)},0);else if(o.k==='relic')relicTake(n);else if(o.k==='brazier'){if(!o.used){S.torch=Math.min(100,S.torch+35);if(S.rst)S.rst.br++;say(Lx('Ты зажёг факел от жаровни: +35 к свету. Жаровня прогорела — осталась зола, через неё можно пройти.'),Lx('Факел ожил от жаровни: +35 света.'))}brazAsh(n)}else if(o.k==='lchest')setTimeout(()=>{if(!lock&&!busy()&&S.obj[n]===o)lockMenu(n)},0);else take(n,o);stop=true}
   if((x===S.ex&&y===S.ey)||(x===S.ox&&y===S.oy)){if(CH().length&&!arOn()){CH().forEach(c=>{const o=S.obj[c.n];if(o&&o.k==='mon'){o.m.spotted=0;if(o.m.hn!==undefined&&o.m.hn!==c.n)RT().push({n:c.n,fx:c.fx,fy:c.fy,w:1.2})}});S.chasers=[];say(Lx('Ты оторвался от погони.'))}}
   else chaseTick();
   spot();
@@ -2168,7 +2172,7 @@ function take(n,o){
   if(o.k==='potion'){if(h.potions>=potMax()){S.obj[n]=o;potFull();return}h.potions++;say(Lx('Найдено зелье лечения.'));fl({t:'potion'})}
   else if(o.k==='gold'){const v=gm(o.v);b.gold+=v;say(Lt`Горсть монет: +${v} золота в рюкзак.`);fl({t:'gold',v})}
   else if(o.k==='food'){b.food++;say(Lx('Найден паёк. Съешь его на привале у лестницы вниз — или донеси до убежища.'),Lx('Паёк. Съешь у лестницы — или донеси.'));fl({t:'food'})}
-  else if(o.k==='oil'){S.torch=Math.min(100,S.torch+25);say(Lx('Фляга масла: факел +25.'));fl({t:'oil'})}
+  else if(o.k==='oil'){S.torch=Math.min(100,S.torch+25);if(S.rst)S.rst.oil++;say(Lx('Фляга масла: факел +25.'));fl({t:'oil'})}
   else if(o.k==='trap')trapSpring(n,o.kind);
   else if(o.k==='chest'){
     const r=Math.random(),L=[];
@@ -2477,7 +2481,7 @@ function drink(inFight){
   const h=H_();if(!h.potions)return false;
   if(!potReady()){say(Lt`Зелье ещё не улеглось. Следующее — через ${potWait()}.`);floatTxt(Lt`Зелье через ${potWait()}`,'#ffb0a8');return false}
   const mh=maxHp();if(h.hp>=mh&&!inFight){say(Lx('Ты и так полон сил.'));return false}
-  const v=Math.round(mh*(has('v_alch')?.6:.4)*intK());h.potions--;if(S.rs)S.rs.pf=0;oqPot();S.pcdT=Date.now()+PCD_S*1000;S.pcdR=S.fr||0;h.hp=Math.min(mh,h.hp+v);
+  const v=Math.round(mh*(has('v_alch')?.6:.4)*intK());h.potions--;if(S.rst)S.rst.pot++;if(S.rs)S.rs.pf=0;oqPot();S.pcdT=Date.now()+PCD_S*1000;S.pcdR=S.fr||0;h.hp=Math.min(mh,h.hp+v);
   if(!inFight)say(Lt`Ты выпил зелье: +${v} здоровья.`);hud();save();return v;
 }
 
@@ -2662,7 +2666,7 @@ const BOSS_REP_EPIC=.15,ELITE_DROP=.4;
 function bdSave(){const o=S.home;o.bd=o.bd||{};for(const k in S.dmx||{})o.bd[k]=Math.max(o.bd[k]||0,S.dmx[k])}
 // Своё (взятое из убежища, S.rs.own) остаётся надломленным, даже если лежит в сумке; найденное в этой вылазке пропадает вместе с сумкой,
 // даже если надето (просьба автора 2026-12-14: иначе через поражение можно без риска выносить находки). Старое сохранение без own — всё надетое своё.
-function defeat(dfl){dLog('defeat',{N:dfl||undefined});const h=H_(),o=S.home,rs=S.rs||{k:0,xp:0,lv:h.lvl},bg=S.bag||{gold:0,food:0,items:[]};
+function defeat(dfl){const fm=F&&F.m; /* для статистики: к F.done бой уже закрыт */dLog('defeat',{N:dfl||undefined});const h=H_(),o=S.home,rs=S.rs||{k:0,xp:0,lv:h.lvl},bg=S.bag||{gold:0,food:0,items:[]};
   const own=rs.own?new Set(rs.own):null,isOwn=it=>!own||own.has(it.id),fnd=SLOTS.filter(([k])=>h[k]&&!isOwn(h[k])).map(([k])=>[k,h[k]]);
   const bgIt=(bg.items||[]).filter(it=>!(own&&own.has(it.id))),home=own?(bg.items||[]).filter(it=>own.has(it.id)):[];
   const crk=SLOTS.map(([k])=>h[k]).filter(it=>it&&isOwn(it)).concat(home),kept=[];if(potCount(h))kept.push(Lx('зелья: ')+potCount(h));if(S.picks)kept.push(Lx('отмычки: ')+S.picks);if(S.arrows)kept.push(Lx('стрелы: ')+S.arrows);
@@ -2671,9 +2675,9 @@ function defeat(dfl){dLog('defeat',{N:dfl||undefined});const h=H_(),o=S.home,rs=
   F.over=true;F.done=()=>{closeFight();crk.forEach(it=>it.crk=1);fnd.forEach(([k])=>h[k]=null);home.forEach(it=>o.stash.push(it));
     o.potions+=h.potions;o.ps=(o.ps||0)+(h.ps||0);o.pm=(o.pm||0)+(h.pm||0);h.potions=h.ps=h.pm=0;o.picks=(o.picks||0)+(S.picks||0);o.arrows=(o.arrows||0)+(S.arrows||0);
     o.gold+=insRefund(); // залог отменён: уплаченный в старом сохранении — назад
-    o.defeats=(o.defeats||0)+1;o.best=Math.max(o.best,S.floor||0,S.maxF||0);bdSave();MAPK.forEach(k=>delete S[k]);S.mode='home';h.hp=maxHp();save();showHome();raidSum(false,sd)};
+    o.defeats=(o.defeats||0)+1;o.best=Math.max(o.best,S.floor||0,S.maxF||0);bdSave();rstEnd('def',fm);MAPK.forEach(k=>delete S[k]);S.mode='home';h.hp=maxHp();save();showHome();raidSum(false,sd)};
   fui();hud()}
-function die(){
+function die(){const fm=F&&F.m;
   S.dead=F.m;save(); /* гибель записана до анимации и итогов (поиск лазеек, 2026-12-20): перезагрузка её не отменит — при загрузке итог наступит сам */
   const h=H_(),o=S.home,lost=[],dfl0=S.surf?0:(S.floor||0);
   if(dfl0<=pelenaReach())return defeat(dfl0);
@@ -2686,7 +2690,7 @@ function die(){
   entry(Lx('Поражение'),Lt`<span class="end">Ты пал в бою с врагом «${F.m.name}».</span>`);
   F.over=true;F.done=()=>{closeFight();
     SLOTS.forEach(([k])=>h[k]=null);h.sack=null;back.forEach(([k,it])=>{if(!h[k])h[k]=it;else o.stash.push(it)});h.potions=h.ps=h.pm=0;o.gold+=insRefund();o.lost++;o.best=Math.max(o.best,S.floor||0,S.maxF||0);bdSave();
-    const fl=S.floor;MAPK.forEach(k=>delete S[k]);S.mode='home';h.hp=maxHp();save();showHome();
+    rstEnd('dead',fm);const fl=S.floor;MAPK.forEach(k=>delete S[k]);S.mode='home';h.hp=maxHp();save();showHome();
     raidSum(false,sd)};
   fui();hud();
 }
@@ -3068,7 +3072,7 @@ function renderHome(){
   }else{
     const dv=diaOn();html=back(Lx('Летопись'))+(dv?`<div class="sflt">${[['d',Lx('Дневник')],['n',Lx('Цифры')]].map(([k,t])=>`<button data-lg="${k}" class="${logT===k?'on':''}">${t}</button>`).join('')}</div>`:'')+(dv&&logT==='d'?diaryHtml():Lt`<dl class="sheet"><dt>Вылазок начато</dt><dd>${o.raids}</dd><dt>Вернулся живым</dt><dd>${o.saved}</dd><dt>Поражений</dt><dd>${o.defeats||0}</dd><dt>Гибелей</dt><dd>${o.lost}</dd><dt>Самый глубокий рубеж</dt><dd>${o.best||'—'}</dd><dt>Аванпосты</dt><dd>${ORDER.filter(b=>gatesOf(b).length).map(b=>BIOMES[b].short+': '+gatesOf(b).join(', ')).join('; ')||Lx('ещё не открыты')}</dd><dt>Врагов повержено</dt><dd>${h.kills}</dd><dt>Уровень героя</dt><dd>${h.lvl}</dd></dl>
     <p class="hint">Здесь будут записаны твои подвиги. Когда появятся другие игроки, летопись станет таблицей лучших.</p>
-    <button data-new="1" style="width:100%">Начать игру заново</button>`);
+    <button data-new="1" style="width:100%">Начать игру заново</button>`);if(!(dv&&logT==='d'))html=html.replace('</dl>','</dl>'+statsHtml());
   }
   if(!onRoad())html+=bnav(); // нижняя панель — только в лагере (на дороге окна НПС открываются без неё)
   document.body.classList.toggle('hubtab',tab==='hub');
@@ -3110,6 +3114,7 @@ $('#home').addEventListener('click',e=>{
   if(d.junk)return junkDlg();
   if(d.sf){stF=d.sf;renderHome();return}
   if(d.lg){logT=d.lg;renderHome();return}
+  if(d.rcopy){rstCopy();return}
   if(d.new)return dialog(Lx('Начать с нуля?'),Lx('<p>Герой, убежище и склад будут стёрты.</p>'),[[Lx('Да, с нуля'),()=>{tab='hub';newRun()}],[Lx('Отмена')]]);
   else if(d.auto){autoEquip()}
   else if(d.unequip){o.stash.push(h[d.unequip]);h[d.unequip]=null;fixHands()}
@@ -4721,7 +4726,7 @@ setInterval(()=>{if(!S||!inRaid()||!S.t)return;bfUi();if(S.pcdT&&Date.now()<S.pc
 // найденная ловушка: мигающая красная рамка (видна и в полутени — герой уже знает, что она там)
 function trapFrame(X,Y,n,ts){const pl=RM?.7:.6+.3*Math.sin(ts/260+n),lw=Math.max(2,Math.round(CS/20));ctx.strokeStyle=`rgba(255,70,50,${pl})`;ctx.lineWidth=lw;ctx.strokeRect(X+lw,Y+lw,CS-lw*2,CS-lw*2)}
 function frame(ts){
-  const dt=Math.min(.05,(ts-last)/1000||0);last=ts;gapTick();
+  const dt=Math.min(.05,(ts-last)/1000||0);last=ts;gapTick();rstTick(dt);
   if(!onMap()&&S)drawCamp(ts);
   if(onMap()&&S.t&&view.clientWidth){
     const w=view.clientWidth,h=view.clientHeight;
@@ -6452,7 +6457,7 @@ function arStep(n){if(!MF())return true;const P=S.py*W+S.px;
 function arAsk(n){dialog(Lx('Круг пепла'),'<p>'+Lx('Внутри — бой со Стражем до конца. Выйти можно только сквозь стену, ценой здоровья.')+'</p>'+(isBow()?'<p>'+Lt`Стрел с собой: ${S.arrows||0}.`+'</p>':''),
   [[Lx('Войти'),()=>{S.arOk=S.floor;walking=[n];step()}],[Lx('Назад')]])}
 function arEnter(){if(!MF()||S.arena||!arHero())return;const b=arBoss();if(!b)return;
-  S.arena=1;const m=b.o.m;m.agg=1;m.spotted=1;m.chCd=performance.now()+CHG_FIRST;if(!isChasing(b.n))CH().push({n:b.n,t:0,w:.6});
+  S.arena=1;rstBoss();const m=b.o.m;m.agg=1;m.spotted=1;m.chCd=performance.now()+CHG_FIRST;if(!isChasing(b.n))CH().push({n:b.n,t:0,w:.6});
   const t0=performance.now();FX.push({k:'arise',t0},{k:'shk',a:.5,t0});try{navigator.vibrate&&navigator.vibrate([30,40,60])}catch(e){}
   say(Lx('Пепел поднимается стеной: бой со Стражем до конца. Прорваться наружу можно, но дорого.'),Lx('Пепел встал стеной: бой до конца.'))}
 function arEscape(n){const h=H_(),loss=Math.min(Math.max(0,h.hp-1),Math.round(maxHp()*ARENA_ESC));
@@ -6772,6 +6777,41 @@ function diaBack(sd,brIt,brN){
   if(brIt)dLog('br',{N:brN,I:brIt.name});
   if(sd.medGot)dLog('med');
   if(sd.debt&&!sd.debtLeft)dLog('debt',{G:sd.debt})}
+/* Статистика вылазок (блок 13, владелец 2026-12-20). Сервера нет — пишем в сохранение.
+   S.rst — запись идущей вылазки (живёт в сохранении: перезагрузка продолжает ту же запись, двойных нет);
+   в журнал o.rlog (последние RLOG_MAX) она попадает один раз — когда вылазка закончилась (наверх, поражение, гибель).
+   Общие итоги (o.raids, o.saved, o.defeats, o.lost, o.tms, o.fb) не зависят от лимита. На игру не влияет. */
+const GVER='2026-12-20c',RLOG_MAX=60;
+const WKNAME={sword:Lx('меч'),axe:Lx('топор'),mace:Lx('булава'),bow:Lx('лук'),staff:Lx('посох'),dagger:Lx('кинжал')};
+function rstStart(f0){const h=H_(),o=S.home,wk=wKind();
+  S.rst={n:o.raids,v:GVER,d:new Date().toISOString().slice(0,10),w:wk||'-',wm:wk?mLvl(wk):0,lv:h.lvl,c:CTL.m+(CTL.l?'-L':''),f0:f0||1,g0:o.gold,t0:S.torch,
+    sn:0,sk:0,dk:0,pot:0,oil:0,br:0,sw:0,ms:0,boss:0,tal:(h.perks||[]).slice()}}
+const rstOn=()=>S&&S.rst&&inRaid();
+function rstTick(dt){if(rstOn()&&!busy()&&!S.surf)S.rst.ms+=dt*1000} // активное время: кадры идут только на открытом экране; окна и пауза не считаются
+function rstBoss(){if(!rstOn())return;S.rst.boss=1;const o=S.home;if(!o.fb)o.fb={n:S.rst.n,min:Math.round(((o.tms||0)+S.rst.ms)/60000)}}
+/* найденное в этой вылазке: в рюкзаке и надетое, кроме взятого из убежища (S.rs.own) — по редкости */
+function rstFound(){const own=new Set((S.rs&&S.rs.own)||[]),h=H_(),L=((S.bag&&S.bag.items)||[]).filter(it=>!own.has(it.id)).concat(SLOTS.map(([k])=>h[k]).filter(it=>it&&!own.has(it.id))),c=[0,0,0,0,0];
+  L.forEach(it=>c[Math.min(4,it.r||0)]++);return c}
+function rstEnd(res,m){const r=S.rst;if(!r)return;S.rst=null;const o=S.home,h=H_(),fc=rstFound(),n=fc.reduce((a,b)=>a+b,0);
+  Object.assign(r,{r:res,f:Math.max(S.floor||0,S.maxF||0),lv1:h.lvl,t1:Math.round(S.torch||0),gb:(S.bag&&S.bag.gold)||0,g1:o.gold,it:fc,itOut:res==='up'?n:0,itLost:res==='up'?0:n,ms:Math.round(r.ms)});
+  if(m){r.by=m.id==='horror'?'horror':m.boss?'boss':m.id;r.byN=m.name}
+  o.tms=(o.tms||0)+r.ms;o.rlog=(o.rlog||[]).concat([r]).slice(-RLOG_MAX)}
+const rstMin=ms=>Math.max(1,Math.round(ms/60000));
+function statsHtml(){const o=S.home,L=(o.rlog||[]).slice(-10).reverse();
+  const row=r=>{const ok=r.r==='up',col=ok?'#9fe0a0':r.r==='def'?'#ffb86a':'#ff7a70',by=r.by==='horror'?Lx('Твари во тьме'):r.byN||'';
+    return `<div class="srow"><b style="color:${col}">${ok?'✓':'✗'}</b><span>${r.n}</span><span>${Lt`р.${r.f0}→${r.f}`}</span><span>${WKNAME[r.w]||'—'}</span><span>${ok?Lt`свет ${r.t1}`:by}</span><span>${Lt`${rstMin(r.ms)} мин`}</span></div>`};
+  return Lx('<h2 class="ctr">Последние вылазки</h2>')+(L.length?`<div class="slog">${L.map(row).join('')}</div>`:Lx('<p class="hint" style="text-align:center">Пока пусто — запись начнётся со следующей вылазки.</p>'))
+    +(o.fb?`<p class="hint" style="text-align:center">${Lt`Первый бой со Стражем: вылазка ${o.fb.n}, ${o.fb.min} мин игры`}</p>`:'')
+    +`<button data-rcopy="1" style="width:100%;margin:6px 0 14px">${Lx('Скопировать для разработчика')}</button>`}
+/* отчёт для разработчика: только числа, оружие, враги и таланты — без имени героя и без сохранения целиком */
+function rstReport(){const o=S.home,h=H_(),L=o.rlog||[];
+  const head=`ORCDELVE ${GVER} · ${LANG} · ${innerWidth}x${innerHeight} · ${CTL.m}${CTL.l?'-L':''}\nвылазок ${o.raids} · вернулся ${o.saved} · поражений ${o.defeats||0} · гибелей ${o.lost} · рекорд ${o.best||0} · ур ${h.lvl} · золото ${o.gold} · минут ${Math.round((o.tms||0)/60000)}${o.fb?` · 1-й Страж: вылазка ${o.fb.n}, ${o.fb.min} мин`:''}`;
+  const cols='n|ver|date|res|f0>f|weapon(m)|lv|ctl|by|boss|min|torch0>1|dark|new/known|pot|oil|braz|items r0-4|out|lost|gold0>1 bag|swaps|talents';
+  const line=r=>[r.n,r.v,r.d,r.r,r.f0+'>'+r.f,r.w+'('+r.wm+')',r.lv+(r.lv1>r.lv?'>'+r.lv1:''),r.c,r.by||'-',r.boss?1:0,(r.ms/60000).toFixed(1),r.t0+'>'+r.t1,r.dk,r.sn+'/'+r.sk,r.pot,r.oil,r.br,(r.it||[]).join(','),r.itOut,r.itLost,r.g0+'>'+(r.g1==null?'?':r.g1)+' '+r.gb,r.sw,(r.tal||[]).join(',')].join('|');
+  return head+'\n'+cols+'\n'+L.map(line).join('\n')}
+function rstCopy(){const t=rstReport(),ok=()=>say(Lx('Отчёт скопирован — вставь его в сообщение разработчику.')),
+  fb=()=>dialog(Lx('Отчёт'),`<p class="hint">${Lx('Выдели текст и скопируй его вручную.')}</p><textarea readonly style="width:100%;height:220px;font-size:11px">${t.replace(/</g,'&lt;')}</textarea>`,[[Lx('Закрыть')]]);
+  try{navigator.clipboard.writeText(t).then(ok,fb)}catch(e){fb()}}
 /* ---------- админ-панель (только для тестов автора) ---------- */
 // Открывается пятью быстрыми нажатиями по логотипу ORCDELVE вверху. Обычный игрок её не видит.
 // При первом открытии сохраняется копия настоящей игры: «Вернуть мою игру» восстанавливает всё как было.
