@@ -560,8 +560,8 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
 
   // 30g. Камера держит героя в центре экрана, даже у края карты
   {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const A=__ash,S=A.S();startRaid();S.dun='crypt';A.enterFloor(2);['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);
-      S.px=1;S.py=1;S.hx=S.hy=undefined;await new Promise(r=>setTimeout(r,700));const c=A.cam(),v=document.getElementById('view');return {x:(S.hx)*c.CS-c.camX,y:(S.hy)*c.CS-c.camY,w:v.clientWidth,h:v.clientHeight}});
-    ok(Math.abs(r.x-r.w/2)<4&&Math.abs(r.y-r.h/2)<4,'камера: герой в центре у края карты',JSON.stringify(r));await done(p,'камера')}
+      S.px=1;S.py=1;S.hx=S.hy=undefined;await new Promise(r=>setTimeout(r,700));const c=A.cam(),v=document.getElementById('view');return {x:(S.hx)*c.CS-c.camX,y:(S.hy)*c.CS-c.camY,w:v.clientWidth,h:v.clientHeight,cs:c.CS}});
+    ok(Math.abs(r.x-r.w/2)<4&&Math.abs(r.y-(r.h/2-r.cs))<4,'камера: герой в центре у края карты (в «Одной рукой» картинка поднята на клетку)',JSON.stringify(r));await done(p,'камера')}
 
   // 30h. Тап в темноту: герой идёт в ту сторону, разведывая путь сам; тап по стене — к соседней свободной клетке
   {let moved=0,wall=0;for(let tr=0;tr<3;tr++){const p=await fresh({mf:1});const r=await p.evaluate(()=>{const A=__ash,S=A.S(),[W,H]=A.WH();startRaid();S.dun='crypt';A.enterFloor(2);
@@ -2592,8 +2592,10 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     const cdp=await ctx.newCDPSession(p);const T=(type,tp)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:tp});
     const geo=()=>p.evaluate(()=>{const V=document.getElementById('view'),bb=parseFloat(getComputedStyle(V).borderBottomWidth)||0,v0=V.getBoundingClientRect(),v={width:v0.width,height:v0.height,right:v0.right,bottom:v0.bottom-bb},c=e=>{const r=e.getBoundingClientRect();return{id:e.dataset.t||e.id,x:Math.round(v.right-(r.left+r.right)/2),y:Math.round(v.bottom-(r.top+r.bottom)/2),w:r.width}};
       return{m:__ash.ctl().m,h:__ash.ctl().h,vw:v.width,vh:v.height,vr:v.right,vb:v.bottom,L:[...document.querySelectorAll('#atkB,#qpot,#tkB button')].filter(e=>!e.hidden).map(c)}});
-    const g0=await geo(),at=(g,id)=>g.L.find(e=>e.id===id);
-    ok(g0.m==='old'&&g0.h===0&&at(g0,'atkB').x===52&&at(g0,'atkB').y===52&&at(g0,'qpot').x===176&&at(g0,'qpot').y===52&&g0.L.length===6,'управление: по умолчанию прежняя раскладка — поле в углу, зелье и четыре приёма на своих местах',JSON.stringify(g0));
+    const gD=await geo(),at=(g,id)=>g.L.find(e=>e.id===id);
+    ok(gD.m==='one'&&gD.h===0&&gD.L.length===6,'управление: по умолчанию «Одной рукой» (владелец 2026-12-20)',JSON.stringify(gD));
+    await p.evaluate(()=>{__ash.ctl().m='old';ctlPlace()});await p.waitForTimeout(80);const g0=await geo();
+    ok(g0.m==='old'&&g0.h===0&&at(g0,'atkB').x===52&&at(g0,'atkB').y===52&&at(g0,'qpot').x===176&&at(g0,'qpot').y===52&&g0.L.length===6,'управление: прежняя раскладка (в меню её нет, код сохранён) — поле в углу, зелье и четыре приёма на своих местах',JSON.stringify(g0));
     await p.evaluate(()=>{__ash.ctl().m='one';ctlPlace()});await p.waitForTimeout(80);const g1=await geo(),f1=at(g1,'atkB');
     let gap=1e9,ins=true;for(const a of g1.L){if(a.x-a.w/2<0||a.y-a.w/2<0||a.x+a.w/2>g1.vw)ins=false;for(const c of g1.L)if(a!==c)gap=Math.min(gap,Math.hypot(a.x-c.x,a.y-c.y)-a.w/2-c.w/2)}
     const rF=Math.hypot(f1.x,f1.y+34);
@@ -2622,8 +2624,8 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     { // меню ≡ → «Управление»: полоска настройки; кнопки героя для пробы в игре нет (она стёрла бы настоящего героя)
       await p.evaluate(()=>{__ash.ctl().h=0;__ash.ctl().x=0;ctlPlace();rMenu()});await p.waitForTimeout(80);const mn=await p.evaluate(()=>[...document.querySelectorAll('#dK button')].map(b=>b.textContent));
       await p.evaluate(()=>{[...document.querySelectorAll('#dK button')].find(b=>b.textContent==='Управление').click()});await p.waitForTimeout(80);
-      const bar=await p.evaluate(()=>{const b=document.getElementById('ctlBar');if(!b||b.hidden)return null;b.querySelector('[data-c=old]').click();const m1=__ash.ctl().m;b.querySelector('[data-c=one]').click();b.querySelector('[data-c=up]').click();b.querySelector('[data-c=lf]').click();const r={m1,m2:__ash.ctl().m,h:__ash.ctl().h,x:__ash.ctl().x,ls:JSON.parse(localStorage.getItem('ashdepths_ctl'))};b.querySelector('[data-c=x]').click();r.hid=b.hidden;return r});
-      ok(mn.includes('Управление')&&!mn.some(t=>/проб/i.test(t))&&bar&&bar.m1==='old'&&bar.m2==='one'&&bar.h===10&&bar.x===10&&bar.ls.m==='one'&&bar.ls.h===10&&bar.hid,'управление: меню ≡ → «Управление» открывает полоску; раскладка, высота и сдвиг меняются и запоминаются; «героя для пробы» в игре нет',JSON.stringify({mn,bar}))}
+      const bar=await p.evaluate(()=>{const b=document.getElementById('ctlBar');if(!b||b.hidden)return null;const old=!!b.querySelector('[data-c=old]');b.querySelector('[data-c=two]').click();const m1=__ash.ctl().m;b.querySelector('[data-c=one]').click();b.querySelector('[data-c=up]').click();b.querySelector('[data-c=lf]').click();const r={old,m1,m2:__ash.ctl().m,h:__ash.ctl().h,x:__ash.ctl().x,ls:JSON.parse(localStorage.getItem('ashdepths_ctl'))};b.querySelector('[data-c=x]').click();r.hid=b.hidden;return r});
+      ok(mn.includes('Управление')&&!mn.some(t=>/проб/i.test(t))&&bar&&!bar.old&&bar.m1==='two'&&bar.m2==='one'&&bar.h===10&&bar.x===10&&bar.ls.m==='one'&&bar.ls.h===10&&bar.hid,'управление: меню ≡ → «Управление» открывает полоску; раскладка, высота и сдвиг меняются и запоминаются; «героя для пробы» в игре нет',JSON.stringify({mn,bar}))}
     { // адаптивная прозрачность: врагов не видно — кнопки полупрозрачные; враг на виду — яркие; в прежней раскладке без подъёма — всегда яркие
       const dim=()=>p.evaluate(()=>({c:document.getElementById('view').classList.contains('cdim'),o:+getComputedStyle(document.querySelector('#tkB button')).opacity}));
       await p.evaluate(()=>{const c=__ash.ctl();c.m='one';c.h=0;c.x=0;ctlPlace()});await p.waitForTimeout(2100);const d0=await dim();
