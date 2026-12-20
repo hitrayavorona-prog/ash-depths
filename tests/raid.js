@@ -2648,6 +2648,12 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       const right=g.L.filter(e=>e!==f).every(e=>e.x<g.vw/2+40);
       const tx=g.vr-f.x+10,ty=g.vb-f.y-50;await T('touchStart',[{x:tx,y:ty,id:1}]);await p.waitForTimeout(40);const g2=await geo(),f2=at(g2,'atkB');await T('touchEnd',[]);await p.waitForTimeout(120);const g3=await geo(),f3=at(g3,'atkB');
       ok(g.L.length===6&&Math.abs(g.vw-f.x-70)<=2&&ins&&gp>=7.5&&right&&Math.abs(g2.vr-f2.x-tx)<=2&&Math.abs(g2.vb-f2.y-ty)<=2&&f3.x===f.x&&f3.y===f.y,'управление «двумя руками»: поле слева под левым пальцем, справа ровная дуга из четырёх приёмов и зелье отдельно; ничего не налезает; поле встаёт под палец и возвращается',JSON.stringify({L:g.L,gp,ins,right,f2,f3}));
+      // зеркало для левшей: каждая кнопка ровно напротив своего места, высота та же; поле встаёт под правый палец; выключили — всё на прежних местах
+      await p.evaluate(()=>{__ash.ctl().l=1;ctlPlace()});await p.waitForTimeout(80);const gm=await geo(),fm=at(gm,'atkB');
+      const mir=g.L.every(a=>gm.L.some(c=>c.id===a.id&&Math.abs(c.x-(g.vw-a.x))<=2&&Math.abs(c.y-a.y)<=1));
+      const mx=g.vr-fm.x-10,my=g.vb-fm.y-50;await T('touchStart',[{x:mx,y:my,id:1}]);await p.waitForTimeout(40);const gm2=await geo(),fm2=at(gm2,'atkB');await T('touchEnd',[]);await p.waitForTimeout(120);
+      await p.evaluate(()=>{__ash.ctl().l=0;ctlPlace()});await p.waitForTimeout(80);const gb=await geo(),back=g.L.every(a=>gb.L.some(c=>c.id===a.id&&c.x===a.x&&c.y===a.y));
+      ok(mir&&Math.abs(fm.x-70)<=2&&Math.abs(gm2.vr-fm2.x-mx)<=2&&Math.abs(gm2.vb-fm2.y-my)<=2&&back,'управление: зеркало для левшей — раскладка отражена, поле справа встаёт под палец; выключили — всё на местах',JSON.stringify({mir,fm,fm2,back}));
       await p.evaluate(()=>{__ash.ctl().m='old';ctlPlace();stopMove()})}
     ok(!p.errs.length,'управление: без ошибок на странице',p.errs.join('; '));await ctx.close()}
 
