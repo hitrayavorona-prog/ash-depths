@@ -76,9 +76,9 @@ const BOT=([RAIDS,POL,WPN])=>{const GATES=!/nog/.test(POL);const TL=process_env_
  const msT=E=>(RI*1e5+E)*1000+1,secOf=v=>(v-1)/1000-RI*1e5,pnow=()=>performance.now(),cellOf=mm=>mfCellM(mm);
 const CROWD=/1/.test(process_env_CROWD),AMBR=/rule/.test(process_env_AMB);                 // время в секундах симуляции
  const regen=sec=>{const h=HR(),mh=A.maxHp();h.hp=Math.min(mh,h.hp+mh*.005*sec*(1+.4*bl('hearth')))};
- const torch=n=>{for(let i=0;i<n;i++){const s=S;torchBurn();
+ const torch=(n,nb)=>{for(let i=0;i<n;i++){const s=S;if(!nb)torchBurn();
    if(s.torch<=0)st.dark++;const ch=s.torch<=0?.18:s.torch<15?.06:0;if(hzG>0)hzG--;if(s.torch>=15)hzN=0;if(ch&&!(hzG>0)&&Math.random()<ch){st.hz++;if(inHor)st.grp=(st.grp||0)+1;hzG=typeof HZ_GAPS==='object'?HZ_GAPS[Math.min(hzN,HZ_GAPS.length-1)]:0;hzN++}}};let hzG=0,hzN=0,inHor=0;const FSTEP=+(process_env_FSTEP||0);
- const walk=to=>{const s=S,D=bfs(s.t,s.py*W+s.px),d=D[to];const n=d>0?d:3;st.steps+=n;torch(n);regen(n*.6);T+=n*.6;let c=to;
+ const walk=to=>{const s=S,D=bfs(s.t,s.py*W+s.px),d=D[to];const n=d>0?d:3;st.steps+=n;let kn=0;if(d>0&&typeof torchKnown==='function'){let q=to;for(let g=0;g<d&&q>=0;g++){if(torchKnown(q))kn++;let nx=-1;const X=q%W,Y=(q/W)|0;for(const[i,j]of[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){const u=(Y+j)*W+X+i;if(X+i<0||Y+j<0||X+i>=W||Y+j>=H)continue;if(D[u]===D[q]-1){nx=u;break}}q=nx}} /* знакомые клетки пути — ¼ света, как в игре */torch(n-kn);torch(kn,1);regen(n*.6);T+=n*.6;let c=to;
    if(s.obj[to]&&s.obj[to].k==='mon'&&d>0){const X=to%W,Y=(to/W)|0;let b=-1;for(const[i,j]of[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){const q=(Y+j)*W+X+i;if(X+i<0||Y+j<0||X+i>=W||Y+j>=H||s.t[q]||(s.obj[q]&&q!==s.py*W+s.px))continue;if(D[q]>=0&&D[q]<d&&(b<0||D[q]<D[b]))b=q}if(b>=0)c=b} // к врагу — на соседнюю клетку (стена за его спиной — настоящая)
    s.px=c%W;s.py=(c/W)|0;reveal(s.px,s.py);return d>=0};
  // бой на карте: удары по времени, враг с замахом. true — победа
@@ -446,7 +446,7 @@ const CROWD=/1/.test(process_env_CROWD),AMBR=/rule/.test(process_env_AMB);      
     const at=(X,Y)=>{const n=Y*W+X;return X>=0&&s.seen[n]&&d[n]>=0?{n,d:d[n]}:null};
     const exAt=()=>{if(s.ox<0)return null;const n=s.oy*W+s.ox,far=Math.hypot(s.ox-s.px,s.oy-s.py);if(s.seen[n]&&d[n]>=0)return {n,d:d[n],far};return NLo('glow')?{n,d:null,far}:null}; // отблеск: где выход — видно, дорогу — нет
     return {g,dist:d,v:{f:s.floor,best:O().best||0,hpF:h.hp/mh,potions:h.potions||0,potMax:potMax(),torch:s.torch,bagFree:bagFree(),sealed:!!s.sealed,
-      stairs:at(s.ex,s.ey),exit:exAt(),nextNoExit:NLo('fore')&&typeof window.__exitRoll==='function'&&!s.sealed?!window.__exitRoll(s.floor+1):false,things,frontier}}};
+      stairs:at(s.ex,s.ey),exit:exAt(),nextNoExit:!s.sealed&&s.nxF===s.floor+1&&s.nxOut===0,things,frontier}}};
   // ---- руки: только действия игрока ----
   const trapStep=(n)=>{const s=S,o=s.obj[n];if(!o||o.k!=='trap'||o.found)return;o.found=1;
     if(Math.random()<trapNotice()){st.trapAv++;trapReward(o.kind);return}
@@ -458,7 +458,7 @@ const CROWD=/1/.test(process_env_CROWD),AMBR=/rule/.test(process_env_AMB);      
   const go=(to,E,adj)=>{const s=S,d=E.dist;if(d[to]<0)return true;
     const path=[to];let c=to;while(d[c]>0){const x=c%W,y=(c/W)|0;let nx=-1;for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){const X=x+a,Y=y+b,q=Y*W+X;if(X<0||Y<0||X>=W||Y>=H)continue;if(d[q]===d[c]-1){nx=q;break}}if(nx<0)break;path.unshift(nx);c=nx}
     if(adj)path.pop();
-    for(let i=1;i<path.length;i++){const q=path[i];s.px=q%W;s.py=(q/W)|0;st.steps++;if(s._visF!==s.floor){s._visF=s.floor;s._vis=new Set()}const vs=s._vis;const old=vs.has(q);if(old)st.stOld=(st.stOld||0)+1;else{vs.add(q);st.stNew=(st.stNew||0)+1}if(st._up)st.upSt=(st.upSt||0)+1;if(!(old&&NLo('vis')&&Math.random()>=NLo('vis')))torch(1);regen(.6);T+=.6;reveal(s.px,s.py);trapStep(q);
+    for(let i=1;i<path.length;i++){const q=path[i];s.px=q%W;s.py=(q/W)|0;st.steps++;if(s._visF!==s.floor){s._visF=s.floor;s._vis=new Set()}const vs=s._vis;const old=vs.has(q);if(old)st.stOld=(st.stOld||0)+1;else{vs.add(q);st.stNew=(st.stNew||0)+1}if(st._up)st.upSt=(st.upSt||0)+1;{const sk=typeof torchKnown==='function'?torchKnown(q):0;torch(1,sk)}regen(.6);T+=.6;reveal(s.px,s.py);trapStep(q);
       for(let j=0;j<W*H;j++){const o=s.obj[j];if(!o||o.k!=='mon'||o.m.boss||o.m.coward||j===to||s.seen[j]!==2)continue;
         if(Math.max(Math.abs(j%W-s.px),Math.abs(((j/W)|0)-s.py))<=1){st.amb=(st.amb||0)+1;if(!fight(j))return false}}
       while(st.hz>0){st.hz--;if(!horror())return false}}

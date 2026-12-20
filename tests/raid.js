@@ -1361,6 +1361,22 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       const mi=S.obj.findIndex(x=>x&&x.k==='mon');out.my=(mi/W)|0;out.pots=S.obj.filter(x=>x&&x.k==='potion').length;out.py=(S.obj.findIndex(x=>x&&x.k==='potion')/W)|0;return out});
     ok(r.my>=7&&r.pots===1&&r.py<r.my,'зелье в проходе: враг проходит к герою, зелье остаётся за спиной',JSON.stringify(r));await done(p,'зелье в проходе')}
 
+  // 30lx. Выход наверх и свет (2026-12-20): прогноз у лестницы совпадает с рубежом, двух рубежей без выхода подряд нет; знакомая клетка — ¼ света; пройденное сохраняется; окно лестницы и карточка факела
+  {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const A=__ash,S=A.S(),[W,H]=A.WH();startRaid();S.dun='crypt';const R={};
+      let two=0,mis=0,no=0,prev=1;for(let k=0;k<200;k++){const f=6+k%4;if(f===6){S.floor=5;S.ox=1;S.nxF=null}const fore=S.nxF===f?S.nxOut:null;A.enterFloor(f);const has=S.ox>=0;if(fore!=null&&!!fore!==has)mis++;if(!has){no++;if(f>6&&!prev)two++}prev=has}
+      R.two=two;R.mis=mis;R.no=no;
+      A.enterFloor(2);S.obj.forEach((q,i)=>{if(q)S.obj[i]=null});S.torch=60;const d=bfs(S.t,S.py*W+S.px);let far=-1;for(let i=0;i<W*H;i++)if(d[i]===8){far=i;break}
+      const path=[far];let c=far;while(d[c]>0){for(const q of[c-1,c+1,c-W,c+W])if(d[q]===d[c]-1){c=q;path.unshift(q);break}}
+      const t0=S.torch;for(const q of path.slice(1))torchTick(torchKnown(q));R.nw=t0-S.torch;const t1=S.torch;for(const q of path.slice(0,-1).reverse())torchTick(torchKnown(q));R.kn=t1-S.torch;R.vis=S.vis.filter(Boolean).length;
+      ['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);S.nxF=S.floor+1;S.nxOut=0;askExit();R.risk=document.querySelector('#dK button').textContent;R.warn=!!document.querySelector('#dB .lrow.warn');
+      S.nxOut=1;askExit();R.down=document.querySelector('#dK button').textContent;R.warn2=!!document.querySelector('#dB .lrow.warn');document.querySelector('#dlg').hidden=true;
+      document.querySelector('#rTo').click();R.card=document.querySelector('#dT').textContent;R.rows=document.querySelectorAll('#dB .lrow').length;document.querySelector('#dlg').hidden=true;save();return R});
+    ok(r.two===0&&r.mis===0&&r.no>20,'выход: прогноз у лестницы сбывается, двух рубежей без выхода подряд нет',JSON.stringify(r));
+    ok(r.nw===8&&r.kn===2&&r.vis===9,'свет: 8 новых клеток — 8, 8 знакомых — 2',JSON.stringify(r));
+    ok(r.risk==='Рискнуть'&&r.warn&&r.down==='Спуститься'&&!r.warn2,'лестница: «ниже выхода нет» и «Рискнуть» только когда это правда',JSON.stringify(r));
+    ok(r.card==='Факел'&&r.rows===7,'карточка факела по тапу на значок',JSON.stringify(r));
+    await p.reload();await p.waitForTimeout(500);const v=await p.evaluate(()=>{const S=__ash.S();return S.vis?S.vis.filter(Boolean).length:-1});ok(v===9,'пройденные клетки сохраняются после перезагрузки',String(v));await done(p,'выход и свет')}
+
   // 30bc. Мебель (сундук, жаровня, алтарь) не перекрывает проходы: на 120 новых рубежах все свободные клетки связаны (враг не упирается и не стоит за углом)
   {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const A=__ash,S=A.S();startRaid();S.dun='crypt';let bad=0,furn=0;const F={chest:1,lchest:1,brazier:1,altar:1};
       for(let k=0;k<120;k++){A.enterFloor(1+k%30);const [W,H]=A.WH();const g=S.t.map((v,i)=>v||(S.obj[i]&&F[S.obj[i].k])?1:0),d=bfs(g,S.py*W+S.px);let un=0;for(let i=0;i<W*H;i++)if(!g[i]&&d[i]<0)un++;if(un)bad++;furn+=S.obj.filter(o=>o&&F[o.k]).length}

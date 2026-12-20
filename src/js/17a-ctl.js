@@ -47,6 +47,8 @@ function ctlC0(k,i){const one=CTL.m==='one';let c;
   else{const[r,b]=i<3?arcPos(i+1):[218,24];c=[r+28,b+28]}
   return[Math.round(c[0]+CTL.x),Math.round(c[1]+CTL.h)]}
 // «одной рукой»: блок кнопок стоит выше — картинку поднимаем на клетку, чтобы под кнопками не прятались враги рядом с героем
+/* сколько снизу занято полем ходьбы и зельем — стрелки-указатели встают выше */
+function ctlArrowBot(){try{return Math.max(ctlC('f')[1]+46,ctlC('pot')[1]+28)+14}catch(e){return 170}}
 const ctlCamY=()=>CTL.m!=='old'?CS:0;
 const padHome=()=>{const[r,b]=ctlC('f');atkB.style.right=(r-46)+'px';atkB.style.bottom=(b-46)+'px'};
 function ctlPlace(){padHome();atkB.classList.toggle('nk',CTL.m!=='old');snap=true;const q=$('#qpot'),[pr,pb]=ctlC('pot');q.style.right=(pr-28)+'px';q.style.bottom=(pb-28)+'px';

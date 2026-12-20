@@ -823,6 +823,15 @@ body.rd2 header,body.rd2 .hud,body.rd2 #raidBar{display:none}
 /* адаптивная прозрачность блока кнопок: врагов не видно — карта видна сквозь кнопки; горящая, нажатая кнопка и зелье при малом здоровье — всегда яркие */
 #tkB button,#qpot,#atkB{transition:opacity .18s}
 #view.cdim #tkB button:not(.hot):not(.pr):not(.q),#view.cdim #qpot:not(.fly):not(.pr),#view.cdim #atkB:not(.dr){opacity:.45}
+
+/* окно лестницы и карточка факела (блок «Выход наверх и свет») */
+.lhd{text-align:center;margin:0 0 2px}.lhd img{width:84px;height:84px;image-rendering:pixelated}.lhd.ltc .pxi{width:60px;height:60px}
+#dB .lsub{text-align:center;font:700 18px Cinzel,'Noto Serif Thai',Georgia,serif;color:#e3b14c;margin:0}#dB .lnote{text-align:center;color:var(--dim);font-size:14px;margin:4px 0 8px}
+.lbox{border:1px solid #5a4423;border-radius:6px;padding:2px 10px;margin:8px 0;background:rgba(0,0,0,.25)}
+.lrow{display:flex;align-items:center;gap:10px;padding:7px 0;font-size:15px}.lrow+.lrow{border-top:1px solid #2c2219}.lrow .pxi{width:22px;height:22px}.lrow b{margin-left:auto;font-weight:700;white-space:nowrap}
+.lrow.bad{color:#ff7a70}.lrow.warn{color:#ffb86a;font-weight:700}.lrow .lbar{margin-left:auto}
+.lbar{display:inline-block;width:108px;height:10px;border:2px solid #8a6a2a;background:#1a120c;vertical-align:middle;flex:none}.lbar u{display:block;height:100%;background:linear-gradient(#ffc45a,#e08a1c)}.lnote .lbar{width:160px}
+#rTo{cursor:pointer}
 </style>
 </head>
 <body>
@@ -1124,6 +1133,7 @@ Object.assign(TH_DICT,{"Управление": "การควบคุม", "�
 Object.assign(TH_DICT,{"прозрачные без врагов: да": "โปร่งใสเมื่อไม่มีศัตรู: เปิด", "прозрачные без врагов: нет": "โปร่งใสเมื่อไม่มีศัตรู: ปิด", "для левой руки: да": "สำหรับมือซ้าย: เปิด", "Оружие не надето": "ยังไม่ได้ถืออาวุธ", "значок смены рук: да": "ปุ่มสลับมือ: เปิด", "значок смены рук: нет": "ปุ่มสลับมือ: ปิด", "Сменить раскладку": "สลับการจัดวาง", "выбери на складе": "เลือกจากคลัง", "Оружия нет": "ไม่มีอาวุธ", "купи у торговца": "ซื้อจากพ่อค้า", "Идти без оружия?": "ไปโดยไม่มีอาวุธ?", "Без оружия урон слабый.": "ไม่มีอาวุธ ความเสียหายจะต่ำ", "Выбрать оружие": "เลือกอาวุธ", "Идти так": "ไปแบบนี้", "для левой руки: нет": "สำหรับมือซ้าย: ปิด", "вправо": "ขวา", "палец ложится: {0} мм от левого края, {1} мм от низа игры": "นิ้ววางที่: {0} มม. จากขอบซ้าย, {1} มม. จากขอบล่าง"});
 Object.assign(TH_DICT,{"Двумя руками":"สองมือ"});
 Object.assign(TH_DICT,{"Мелкий рубеж — для заказа не в счёт":"แนวตื้นเกินไป — ไม่นับในภารกิจ"," (с {0}-го рубежа)":" (ตั้งแต่แนว {0})","Сначала выйди из боя — в бою вещи не меняются.":"ออกจากการต่อสู้ก่อน — ระหว่างต่อสู้เปลี่ยนของไม่ได้"});
+Object.assign(TH_DICT,{"Золотая стрелка у края экрана ведёт к выходу наверх. Дойдёшь — сможешь уйти с добычей.": "ลูกศรสีทองที่ขอบจอชี้ไปยังทางออกขึ้นข้างบน ไปถึงแล้วจะกลับออกไปพร้อมของที่เก็บได้", "золотая стрелка ведёт к выходу наверх": "ลูกศรสีทองชี้ไปทางออกขึ้นข้างบน", "По знакомой дороге факел расходуется в четыре раза медленнее.": "เดินบนทางที่เคยผ่านแล้ว คบเพลิงจะหมดช้าลงสี่เท่า", "знакомая дорога: расход света −75%": "ทางที่เคยผ่าน: ใช้แสง −75%", "Рубеж {0}. Выхода наверх здесь нет — он будет глубже.": "แนว {0} ที่นี่ไม่มีทางออกขึ้นข้างบน — ต้องลงลึกกว่านี้", "На этом рубеже нет выхода наверх": "แนวนี้ไม่มีทางออกขึ้นข้างบน", "<p class=\"lsub\">Рубеж {0}</p>": "<p class=\"lsub\">แนว {0}</p>", "Опаснее враги. Богаче добыча.": "ศัตรูอันตรายขึ้น ของดีขึ้น", "<div class=\"lrow\">{0}<span>Осталось света: {1}</span>{2}</div>": "<div class=\"lrow\">{0}<span>แสงที่เหลือ: {1}</span>{2}</div>", "На следующем рубеже нет выхода наверх. Придётся спуститься глубже.": "แนวถัดไปไม่มีทางออกขึ้นข้างบน ต้องลงลึกกว่านั้นอีก", "Рискнуть": "เสี่ยงดู", "Вернуться на этот рубеж нельзя.": "กลับมาแนวนี้ไม่ได้อีก", "Факел": "คบเพลิง", "Новая клетка": "ช่องใหม่", "Знакомая клетка": "ช่องที่เคยผ่าน", "Меньше 30": "ต่ำกว่า 30", "свет тускнеет": "แสงหรี่ลง", "При 0 — темнота и Твари": "เหลือ 0 — ความมืดและอสูร", "Масло из лавки": "น้ำมันจากร้าน", "Масло на рубеже": "น้ำมันที่เก็บได้", "Жаровня": "กระถางไฟ", "В лавке — до 2 фляг на вылазку.": "ซื้อจากร้านได้สูงสุด 2 ขวดต่อการบุก"});
 </script>
 <script>
 {
@@ -1432,7 +1442,7 @@ function monster(f,lair){
 }
 const HALL=7;
 const EXF=.6; // лестница не ближе этой доли пути до самой дальней комнаты
-function gen(f,needOut){
+function gen(f,needOut,pre){
   const t=new Array(W*H).fill(1),rooms=[];
   for(let k=0;k<300&&rooms.length<9+Math.min(f,4);k++){
     const w=R(3,6),h=R(3,6),x=R(1,W-w-1),y=R(1,H-h-1);
@@ -1450,7 +1460,7 @@ function gen(f,needOut){
   if(f%5!==0){const mx=d[ex.cy*W+ex.cx],far=rooms.filter(r=>r!==st&&d[r.cy*W+r.cx]>=mx*EXF);if(far.length)ex=pick(far)}
   const mids=rooms.filter(r=>r!==st&&r!==ex).sort((a,b)=>d[a.cy*W+a.cx]-d[b.cy*W+b.cx]);
   const ou=mids.length?mids[Math.floor(mids.length*(.35+Math.random()*.4))]:st;
-  const hasOut=needOut||f<=3||f%5===0||Math.random()<.55; // на рубеже Стража выход наверх есть всегда: можно отступить и подготовиться к осаде аванпоста (решение владельца 2026-12-17)
+  const hasOut=needOut||f<=3||f%5===0||(pre!=null?!!pre:Math.random()<.55); /* pre — прогноз, показанный у лестницы (блок «Выход наверх и свет», 2026-12-20) */ // на рубеже Стража выход наверх есть всегда: можно отступить и подготовиться к осаде аванпоста (решение владельца 2026-12-17)
   const oc=!hasOut?-1:ou===st?(st.cy*W+st.cx+1):(ou.cy*W+ou.cx);
   const obj=new Array(W*H).fill(null),free=[];let sealed=false;
   /* зал Стража (решение владельца 2026-12-15): комната с лестницей вниз — не меньше HALL×HALL клеток, круг пепла — сам зал (m.ar).
@@ -1515,7 +1525,9 @@ const ORDER=['crypt','cave','swamp','forge'];
 const biomeFor=f=>S.dun||ORDER[((S.b0||0)+Math.floor((f-1)/3))%4];
 function enterFloor(f,needOut){if(typeof linesReset==="function")linesReset();
   setDims(DW,DH);S.surf=0;S.maxF=Math.max(S.maxF||0,f);oqDeep(f);pfMark(f);const nb=biomeFor(f),changed=nb!==S.biome;S.biome=nb;setBiome(nb);
-  const m=gen(f,needOut);Object.assign(S,m,{floor:f,chasers:[],ret:[],arena:0,arOk:0});S.bf={}; /* зелья — до конца рубежа (блок «Сроки») */ /* стена пепла и ответ «Войти» — только на своём рубеже */
+  /* прогноз выхода: бросок за следующий рубеж делается заранее — у лестницы игрок видит «ниже выхода нет»; двух рубежей без выхода подряд не бывает */
+  const pre=S.nxF===f&&S.nxOut!=null?S.nxOut:(!S.surf&&S.floor===f-1&&S.ox<0?1:null);
+  const m=gen(f,needOut,pre);Object.assign(S,m,{floor:f,chasers:[],ret:[],arena:0,arOk:0});S.vis=new Array(W*H).fill(0);S.vis[S.py*W+S.px]=1;S.tq=0;S.nxF=f+1;S.nxOut=(f+1<=3||(f+1)%5===0||S.ox<0||Math.random()<.55)?1:0;S.bf={}; /* зелья — до конца рубежа (блок «Сроки») */ /* стена пепла и ответ «Войти» — только на своём рубеже */
   S.known=knownFl(f);if(S.known)knownTrail();
   const brUp=brStep(f);if(S.dun&&!S.surf&&f>1&&f>bdOf(S.dun))dLog('record',{N:f,X:f>PELENA_SAFE?1:undefined},{once:1});
   reveal(S.px,S.py);ax=S.px;ay=S.py;snap=true;
@@ -1540,7 +1552,7 @@ function floorDanger(f){const pool=MON.filter(m=>m.from<999&&m.from<=f&&(!m.to||
 // новая игра: на складе простое оружие разных стилей — игрок сам выбирает, с чем идти (классов нет, сменить можно всегда)
 const startKit=()=>{const w=makeItem('w',0,0,0),m=makeItem('w',0,0,2);w.atk=m.atk=3;w.nm=m.nm=0;w.nr=w.name=baseNameRu(w);locItem(w);const b=makeBow(0,0,0);b.atk=3;b.nm=0;b.nr=b.name=baseNameRu(b);locItem(b);const st=makeStaff(0,0,0);st.atk=3;st.nm=0;st.nr=st.name=baseNameRu(st);locItem(st);const dg=[0,1].map(()=>{const d=makeDagger(0,0,0);d.atk=2;d.nm=0;d.nr=d.name=baseNameRu(d);return locItem(d)});return [w,makeItem('s',0,0),twoHand(m),b,st,...dg]}; // урон 3 и 4 (двуручное)
 function newRun(){S={mode:'home',hero:newHero(),home:newHome()};S.home.stash=startKit();S.home.arrows=QUIVER;/* полный колчан на старте (было 15: лучник в первых вылазках не мог купить запас, 33% провалов) */S.hero.hp=maxHp();save();showHome()}
-const MAPK=['rs','known','lastBy','ret','bf','mood','deepN','t','dec','fog','biome','b0','torch','sealed','seen','obj','px','py','ex','ey','ox','oy','floor','bag','chasers','picks','cd','bl','relics','pcdT','pcdR','surf','vale','sv','dun','maxF','ins','insD','insW','oq','arrows','arena','arOk','beyW','dmx','dead','tm'];
+const MAPK=['rs','known','lastBy','ret','bf','mood','deepN','t','dec','fog','biome','b0','torch','sealed','seen','obj','px','py','ex','ey','ox','oy','floor','bag','chasers','picks','cd','bl','relics','pcdT','pcdR','surf','vale','sv','dun','maxF','ins','insD','insW','oq','arrows','arena','arOk','beyW','dmx','dead','tm','vis','tq','nxF','nxOut'];
 const info=m=>MON.find(x=>x.id===m.id)||MON[0];
 const spd=m=>info(m).speed+(m.spd||0);
 const fleeChance=m=>m.boss?.3:Math.max(.15,Math.min(.9,.65-(spd(m)-1)*.3+(buff('spd')?.15:0)+stA('agi')*.01+(gsum('flee')+SP('flee'))/100));
@@ -2065,8 +2077,10 @@ function enemyCard(n){
 }
 // шаг факела: −1 огня (Живое пламя и благословение — иногда без траты); общее для игры и бота
 function torchBurn(){if(!(has('f_torch')&&Math.random()<.2)&&!(Math.random()<RB('torch')))S.torch=Math.max(0,S.torch-1)}
-function torchTick(){if(S.surf)return;
-  const before=S.torch;torchBurn();
+/* знакомая дорога (2026-12-20): шаг по клетке, где герой уже ходил, — ¼ света: огонь тратится на каждый четвёртый такой шаг. Счёт ровный, без случайности. Общее для игры и бота */
+function torchKnown(n){if(S.surf||!S.vis)return 0;const k=S.vis[n];S.vis[n]=1;if(!k)return 0;S.tqT=1;S.tq=((S.tq||0)+1)%4;return S.tq?1:0}
+function torchTick(skip){if(S.surf)return;
+  const before=S.torch;if(!skip)torchBurn();
   const w=before>30&&S.torch===30?Lx('Факел начинает тускнеть. Осталось 30 шагов света.'):before>10&&S.torch===10?Lx('Факел вот-вот погаснет! Из темноты доносятся звуки.'):before>0&&S.torch===0?Lx('Факел погас. Во тьме просыпаются твари.'):'';
   if(w)setTimeout(()=>say(w),0);
   const ch=S.torch<=0?.18:S.torch<15?.06:0;if(S.hzGap>0)S.hzGap--;if(S.torch>=15)S.hzN=0; /* снова светло — тьма «забыла» героя */
@@ -2131,7 +2145,7 @@ function step(){
   if(o&&o.k==='chest'&&o.mimic){walking=null;const m=mkMon(MON.find(x=>x.id==='mimic'),S.floor);m.spotted=1;m.coward=false;S.obj[n]={k:'mon',m};S.seen[n]=2;
     const t0=performance.now();FX.push({k:'lunge',n,id:'mimic',t0},{k:'flash',t0:t0+150});lock=1;try{navigator.vibrate&&navigator.vibrate(90)}catch(e){}say(Lx('Сундук распахивает пасть — это мимик!'));setTimeout(()=>{lock=0;if(MF())mfAggro(n);else ambush([n],Lx('бросается на тебя!'))},550);save();return}
   if(o&&o.k==='mon'){walking=null;const fresh=S.seen[n]<2;S.seen[n]=2;if(fresh)say(Lt`Из тумана выходит враг «${o.m.name}»!`);heroAttack(n);return}
-  S.px=x;S.py=y;reveal(x,y);torchTick();arEnter();
+  S.px=x;S.py=y;reveal(x,y);torchTick(torchKnown(n));arEnter();
   let stop=false;
   if(o){if(o.k==='altar')setTimeout(()=>{if(!lock&&!busy())altarMenu(o)},0);else if(o.k==='relic')relicTake(n);else if(o.k==='brazier'){if(!o.used){S.torch=Math.min(100,S.torch+35);say(Lx('Ты зажёг факел от жаровни: +35 к свету. Жаровня прогорела — осталась зола, через неё можно пройти.'),Lx('Факел ожил от жаровни: +35 света.'))}brazAsh(n)}else if(o.k==='lchest')setTimeout(()=>{if(!lock&&!busy()&&S.obj[n]===o)lockMenu(n)},0);else take(n,o);stop=true}
   if((x===S.ex&&y===S.ey)||(x===S.ox&&y===S.oy)){if(CH().length&&!arOn()){CH().forEach(c=>{const o=S.obj[c.n];if(o&&o.k==='mon'){o.m.spotted=0;if(o.m.hn!==undefined&&o.m.hn!==c.n)RT().push({n:c.n,fx:c.fx,fy:c.fy,w:1.2})}});S.chasers=[];say(Lx('Ты оторвался от погони.'))}}
@@ -2343,6 +2357,8 @@ const TIPS=[
  ['bag',()=>S.bag&&(S.bag.gold>0||S.bag.items.length||S.bag.food>0),Lx('Добыча лежит в рюкзаке. Она станет твоей, только если вернёшься в убежище. Погибнешь — рюкзак пропадёт.'),Lx('добыча твоя, лишь когда вернёшься')],
  ['stairs',()=>!S.surf&&S.ex>=0&&S.seen[S.ey*W+S.ex]===2,Lx('Это лестница вниз. Глубже — опаснее, но и добыча богаче.'),Lx('лестница вниз: глубже — злее, но богаче')],
  ['exitup',()=>!S.surf&&S.ox>=0&&S.seen[S.oy*W+S.ox]===2,Lx('Это выход наверх, к Воротам фронта. Поднимешься — вылазка окончена, всё несённое ляжет в лагерь.'),Lx('выход наверх — конец вылазки')],
+ ['uparrow',()=>!S.surf&&S.ox>=0&&!S.seen[S.oy*W+S.ox]&&S.floor>1,Lx('Золотая стрелка у края экрана ведёт к выходу наверх. Дойдёшь — сможешь уйти с добычей.'),Lx('золотая стрелка ведёт к выходу наверх')],
+ ['known',()=>!S.surf&&S.tqT,Lx('По знакомой дороге факел расходуется в четыре раза медленнее.'),Lx('знакомая дорога: расход света −75%')],
  ['torch',()=>!S.surf&&S.torch<=30,Lx('Факел гаснет с каждым шагом. Подбирай масло, а когда станет темно — из мрака полезут Твари. Не задерживайся.'),Lx('факел тает с каждым шагом')],
  ['log',()=>LOG.length>=6,Lx('Пропустил сообщение? Открой меню ≡ → «Журнал событий»: там всё, что случилось в вылазке, целиком.'),Lx('всё сказанное — в журнале, меню ≡')],
  ['relic',()=>(S.relics||[]).length>0,Lx('Реликвия действует до конца вылазки. Все действующие эффекты — в значке слева вверху: нажми на него.'),Lx('реликвия служит до конца вылазки')]];
@@ -2445,9 +2461,10 @@ function restTxt(){const b=S.bag||{},h=H_();if(!b.food)return Lx('<p class="hint
 function restBtn(){return canRest()?[[Lx('Привал · 1 паёк'),()=>{if(!canRest())return;const h=H_(),v=Math.min(maxHp()-h.hp,Math.round(maxHp()*REST_HP));S.bag.food--;h.hp+=v;floatTxt(Lt`Привал: +${v} здоровья`,'#9fe0a0');say(Lt`Ты перевёл дух у лестницы и съел паёк: +${v} здоровья. Пайков осталось: ${S.bag.food}.`,Lt`Паёк съеден: +${v} здоровья.`);hud();save();askExit()}]]:[]}
 function askExit(){
   if(S.sealed){dialog(Lx('Лестница запечатана'),Lt`<p>Чёрная печать держит проход вниз, пока жив Страж глубин. Он где-то рядом с лестницей.</p>`,[[Lx('Понятно')]]);return}
-  dialog(Lx('Лестница вниз'),Lt`<p>Спуститься на рубеж ${S.floor+1}? Там опаснее, но и добыча богаче. Вернуться сюда не получится.${S.floor+1>3?Lx(' Глубже 3-го рубежа выход на поверхность есть не на каждом рубеже.'):''}${(S.floor+1)%5===0?Lx(' Внизу ждёт Страж глубин.'):''}</p><p>Масла в факеле: ${S.torch}.</p>`+restTxt()+(S.floor%5===0&&!S.surf?Lx('<p class="hint">Страж повержен — отсюда Пелена вернёт тебя в убежище вместе с добычей.</p>'):'')+(S.floor+1>pelenaReach()?Lt`<p style="color:#ff7a70">${S.floor+1}-й рубеж глубже, чем ты заходил в этом подземелье, — за пределами Пелены. Погибнешь там — потеряешь всё надетое.</p>`:''),
-    [[Lx('Спуститься'),()=>{enterFloor(S.floor+1);save();hud();loading(Lt`Спуск на рубеж ${S.floor}`,{k:'down'},Lt`${B.name} · рубеж ${S.floor}`);
-      say(S.floor%5===0?Lx('Здесь обитает Страж глубин. Лестница вниз запечатана, пока он жив.'):Lt`Рубеж ${S.floor}. Здесь холоднее.`,S.floor%5===0?Lx('Здесь Страж. Лестница вниз запечатана.'):'')}],...restBtn(),...(S.floor%5===0&&!S.surf?[[Lx('Наверх'),extract]]:[]),[Lx('Остаться'),()=>say(Lx('Лестница никуда не денется.'))]]); /* на рубеже Стража после победы — путь домой, даже если сперва выбрал «Идти дальше» */
+  const noOut=S.nxF===S.floor+1&&S.nxOut===0; /* прогноз: бросок за следующий рубеж уже сделан (enterFloor) */
+  dialog(Lx('Лестница вниз'),`<p class="lhd"><img src="${sprite('exit').toDataURL()}" alt=""></p>`+Lt`<p class="lsub">Рубеж ${S.floor+1}</p>`+`<p class="lnote">${Lx('Опаснее враги. Богаче добыча.')}${(S.floor+1)%5===0?Lx(' Внизу ждёт Страж глубин.'):''}</p><div class="lbox">`+Lt`<div class="lrow">${pxI('torch')}<span>Осталось света: ${S.torch}</span>${lBar()}</div>`+(noOut?`<div class="lrow warn">${pxI('noout')}<span>${Lx('На следующем рубеже нет выхода наверх. Придётся спуститься глубже.')}</span></div>`:'')+`</div>`+restTxt()+(S.floor%5===0&&!S.surf?Lx('<p class="hint">Страж повержен — отсюда Пелена вернёт тебя в убежище вместе с добычей.</p>'):'')+(S.floor+1>pelenaReach()?Lt`<p style="color:#ff7a70">${S.floor+1}-й рубеж глубже, чем ты заходил в этом подземелье, — за пределами Пелены. Погибнешь там — потеряешь всё надетое.</p>`:'')+`<p class="lnote">${Lx('Вернуться на этот рубеж нельзя.')}</p>`,
+    [[noOut?Lx('Рискнуть'):Lx('Спуститься'),()=>{enterFloor(S.floor+1);save();hud();loading(Lt`Спуск на рубеж ${S.floor}`,{k:'down'},Lt`${B.name} · рубеж ${S.floor}`);
+      say(S.floor%5===0?Lx('Здесь обитает Страж глубин. Лестница вниз запечатана, пока он жив.'):S.ox<0?Lt`Рубеж ${S.floor}. Выхода наверх здесь нет — он будет глубже.`:Lt`Рубеж ${S.floor}. Здесь холоднее.`,S.floor%5===0?Lx('Здесь Страж. Лестница вниз запечатана.'):S.ox<0?Lx('На этом рубеже нет выхода наверх'):'')}],...restBtn(),...(S.floor%5===0&&!S.surf?[[Lx('Наверх'),extract]]:[]),[Lx('Остаться'),()=>say(Lx('Лестница никуда не денется.'))]]); /* на рубеже Стража после победы — путь домой, даже если сперва выбрал «Идти дальше» */
 }
 /* перерыв между зельями — только по времени, одинаковый для всех оружий (было 20 с или 3 раунда; в бою на карте раунды не считались). Замер 2026-12-15: 8/10/12 с почти равны, 20 с — заметно тяжелее */
 const PCD_S=10;
@@ -2464,6 +2481,12 @@ function drink(inFight){
   if(!inFight)say(Lt`Ты выпил зелье: +${v} здоровья.`);hud();save();return v;
 }
 
+
+/* карточка факела (блок «Выход наверх и свет», 2026-12-20): тап по значку факела в шапке вылазки — правила света одной таблицей */
+function lBar(){return `<i class="lbar"><u style="width:${Math.max(0,Math.min(100,S.torch||0))}%"></u></i>`}
+function torchCard(){const row=(ic,t,v,c)=>`<div class="lrow${c?' '+c:''}">${pxI(ic)}<span>${t}</span>${v?`<b>${v}</b>`:''}</div>`;
+  dialog(Lx('Факел'),`<p class="lhd ltc">${pxI('torch')}</p><p class="lsub">${S.torch} / 100</p><p class="lnote">${lBar()}</p><div class="lbox">`+row('celln',Lx('Новая клетка'),'−1')+row('cellk',Lx('Знакомая клетка'),'−¼')+row('dim',Lx('Меньше 30'),Lx('свет тускнеет'))+row('skull',Lx('При 0 — темнота и Твари'),'','bad')+`</div><div class="lbox">`+row('oilf',Lx('Масло из лавки'),'+20')+row('oilf',Lx('Масло на рубеже'),'+25')+row('braz',Lx('Жаровня'),'+35')+`</div><p class="lnote">${Lx('В лавке — до 2 фляг на вылазку.')}</p>`,[[Lx('Понятно')]])}
+$('#rTo').onclick=()=>{if(inRaid()&&!S.surf&&!busy())torchCard()};
 /* ---------- fight ---------- */
 function fight(n,queue=[],log){
   if(!S.home.tapE&&!$('#tapE'))$('#sE').insertAdjacentHTML('beforeend','<small id="tapE">'+Lx('нажми на врага, чтобы ударить')+'</small>');
@@ -4778,10 +4801,12 @@ function frame(ts){
     // подписи добычи — поверх врагов и эффектов, чтобы враг рядом не закрывал текст
     if(rlab.length){ctx.save();ctx.font=`700 ${Math.round(CS*.22)}px "Alegreya Sans",sans-serif`;ctx.textAlign='center';ctx.textBaseline='bottom';ctx.lineWidth=3;ctx.strokeStyle='rgba(0,0,0,.85)';
       for(const[X,Y,tx,col]of rlab){const hw=ctx.measureText(tx).width/2+3,cx=Math.min(Math.max(X+CS/2,hw),w-hw);ctx.fillStyle=col;ctx.strokeText(tx,cx,Y+CS*.36);ctx.fillText(tx,cx,Y+CS*.36)} /* подпись в своей клетке: не налезает на предмет сверху (скрин владельца 2026-12-18: «Паёк» у основания булавы) */ /* подпись не уходит за край экрана */ctx.restore()}
-    if(!busy()){const tg=[];if(S.ox>=0&&S.seen[S.oy*W+S.ox])tg.push([S.ox,S.oy,'#ffe29a']);if(S.known&&S.ex>=0)tg.push([S.ex,S.ey,'#9fd4ff']); /* знакомая дорога: стрелка к лестнице вниз */
+    if(!busy()){const tg=[];if(S.ox>=0&&!S.surf)tg.push([S.ox,S.oy,'#f5d48b',1]); /* выход наверх: стрелка есть и пока он не найден (2026-12-20) */if(S.known&&S.ex>=0)tg.push([S.ex,S.ey,'#9fd4ff']); /* знакомая дорога: стрелка к лестнице вниз */
       if(MF()&&mfTgt){const n=mfCellM(mfTgt);if(n>=0&&mfCan(n)&&!onScr(n)){const[fx,fy]=monPos(n);tg.push([fx-.5,fy-.5,'#ff5a4f'])}} // выбранная цель за краем экрана — красная стрелка: туда летят выстрелы
-      for(const[TX,TY,col]of tg){const X=ox+TX*CS+CS/2,Y=oy+TY*CS+CS/2,m=CS*.5;if(X<-CS*.2||X>w+CS*.2||Y<-CS*.2||Y>h+CS*.2){const cx3=w/2,cy3=h/2,dx=X-cx3,dy=Y-cy3,k=Math.min((w/2-m)/Math.abs(dx||1e-6),(h/2-m)/Math.abs(dy||1e-6)),px=cx3+dx*k,py=cy3+dy*k,a=Math.atan2(dy,dx),pl=.7+Math.sin(ts/300)*.3;
-      ctx.save();ctx.translate(px,py);ctx.rotate(a);ctx.globalAlpha=pl;ctx.fillStyle=col;ctx.strokeStyle='rgba(0,0,0,.7)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(CS*.32,0);ctx.lineTo(-CS*.2,-CS*.22);ctx.lineTo(-CS*.08,0);ctx.lineTo(-CS*.2,CS*.22);ctx.closePath();ctx.stroke();ctx.fill();ctx.restore()}}}
+      const aT=58,aB=h-ctlArrowBot(),aM=22; /* стрелки у края: не под шапкой и строкой сообщений, не под полем ходьбы и зельем */
+      for(const[TX,TY,col,up]of tg){const X=ox+TX*CS+CS/2,Y=oy+TY*CS+CS/2;if(X<-CS*.2||X>w+CS*.2||Y<-CS*.2||Y>h+CS*.2){const cx3=w/2,cy3=(aT+aB)/2,dx=X-cx3,dy=Y-cy3,k=Math.min((w/2-aM)/Math.abs(dx||1e-6),((aB-aT)/2)/Math.abs(dy||1e-6)),px=cx3+dx*k,py=cy3+dy*k,a=Math.atan2(dy,dx),low=up&&S.torch<30&&!RM,pl=up?(low?.65+Math.sin(ts/200)*.35:1):.7+Math.sin(ts/300)*.3;
+      ctx.save();ctx.translate(px,py);if(up){const g=ctx.createRadialGradient(0,0,2,0,0,low?22:18);g.addColorStop(0,`rgba(245,212,139,${.4*pl})`);g.addColorStop(1,'rgba(245,212,139,0)');ctx.fillStyle=g;ctx.fillRect(-24,-24,48,48)}
+      ctx.rotate(a);ctx.globalAlpha=pl;ctx.fillStyle=col;ctx.strokeStyle='rgba(0,0,0,.8)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(12,0);ctx.lineTo(-9,-10);ctx.lineTo(-4,0);ctx.lineTo(-9,10);ctx.closePath();ctx.stroke();ctx.fill();ctx.restore()}}}
     if(lowHp()){const r=H_().hp/maxHp(),k=1+Math.max(0,(LOWHP-r)/LOWHP)*.7,t=(ts%860)/860,beat=RM?.5:Math.max(Math.exp(-(((t-.02)/.07)**2)),.6*Math.exp(-(((t-.24)/.07)**2))),a=Math.min(.6,(.2+.2*beat)*k),g=ctx.createRadialGradient(w/2,h/2,Math.min(w,h)*.3,w/2,h/2,Math.max(w,h)*.7);
       g.addColorStop(0,'rgba(170,10,10,0)');g.addColorStop(1,`rgba(170,10,10,${a.toFixed(3)})`);ctx.fillStyle=g;ctx.fillRect(0,0,w,h)} // мало здоровья: красноватая кайма бьётся, как сердце (решение владельца 2026-12-16)
     const now=performance.now();FX=FX.filter(f=>now-f.t0<(f.k==='txt'?1900:f.k==='death'?4200:f.k==='wind'?2100:1100));let shake=0;
@@ -5341,6 +5366,8 @@ function ctlC0(k,i){const one=CTL.m==='one';let c;
   else{const[r,b]=i<3?arcPos(i+1):[218,24];c=[r+28,b+28]}
   return[Math.round(c[0]+CTL.x),Math.round(c[1]+CTL.h)]}
 // «одной рукой»: блок кнопок стоит выше — картинку поднимаем на клетку, чтобы под кнопками не прятались враги рядом с героем
+/* сколько снизу занято полем ходьбы и зельем — стрелки-указатели встают выше */
+function ctlArrowBot(){try{return Math.max(ctlC('f')[1]+46,ctlC('pot')[1]+28)+14}catch(e){return 170}}
 const ctlCamY=()=>CTL.m!=='old'?CS:0;
 const padHome=()=>{const[r,b]=ctlC('f');atkB.style.right=(r-46)+'px';atkB.style.bottom=(b-46)+'px'};
 function ctlPlace(){padHome();atkB.classList.toggle('nk',CTL.m!=='old');snap=true;const q=$('#qpot'),[pr,pb]=ctlC('pot');q.style.right=(pr-28)+'px';q.style.bottom=(pb-28)+'px';
@@ -6069,6 +6096,13 @@ const RPXI={
   coin:g=>{['..aaaaa..','.abbbbba.','abbccbbba','abcbbbcba','abcbbbbda','abcbbbbda','abbbbbdda','.addddda.','..aaaaa..'].forEach((r,y)=>[...r].forEach((ch,x)=>{if(ch!=='.')g.p(x,y+1,{a:'y',b:'Y',c:'F',d:'y'}[ch])}))},
   bag:g=>{g.R(1,4,8,5,'B');g.R(1,4,8,1,'e');g.R(0,5,10,1,'b');g.R(4,5,2,2,'Y');g.R(2,2,6,2,'b');g.R(3,1,4,1,'B');g.R(1,8,8,1,'b')},
   arrow:g=>{g.L(1,8,7,2,'E');g.R(7,1,2,1,'W');g.R(8,1,1,2,'W');g.p(8,1,'W');g.L(0,7,1,9,'G');g.L(1,9,2,9,'G')},
+  noout:g=>{g.R(4,0,2,3,'F');g.R(3,3,4,3,'Y');g.R(2,6,6,2,'y');g.R(1,8,8,2,'s');g.L(0,9,9,0,'R');g.L(1,9,9,1,'R')},
+  skull:g=>{g.R(2,1,6,5,'R');g.R(1,2,8,3,'R');g.R(3,6,4,2,'R');g.R(3,3,1,2,'b');g.R(6,3,1,2,'b');g.p(4,5,'r');g.p(5,5,'r');g.p(4,8,'r');g.p(6,8,'r')},
+  oilf:g=>{g.R(4,0,2,2,'B');g.R(3,2,4,1,'S');g.R(2,3,6,6,'Y');g.R(3,9,4,1,'y');g.R(3,4,1,3,'F');g.R(2,7,6,2,'y')},
+  braz:g=>{g.R(1,5,8,2,'s');g.R(2,7,6,1,'s');g.R(3,8,1,2,'s');g.R(6,8,1,2,'s');g.R(3,2,4,3,'O');g.R(4,1,2,1,'O');g.R(4,3,2,2,'F')},
+  celln:g=>{g.R(0,0,4,4,'S');g.R(5,0,5,4,'s');g.R(0,5,5,5,'s');g.R(6,5,4,5,'S')},
+  cellk:g=>{for(let i=0;i<10;i+=2){g.R(i,0,1,1,'Y');g.R(i+1,9,1,1,'Y');g.R(0,i+1,1,1,'Y');g.R(9,i,1,1,'Y')}},
+  dim:g=>{g.R(4,3,2,5,'y');g.R(3,5,4,3,'y');g.p(4,2,'y');g.R(4,6,2,2,'B')},
   orb:g=>{g.R(3,2,4,6,'P');g.R(2,3,6,4,'P');g.R(3,3,2,2,'W');g.R(6,6,1,1,'p');g.p(1,1,'C');g.p(8,8,'C');g.p(8,1,'C')}};
 const pxIC={};
 function pxI(k){if(pxIC[k])return pxIC[k];const N=12,c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d'),ic=new Array(100).fill(null);

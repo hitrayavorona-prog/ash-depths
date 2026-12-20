@@ -90,6 +90,13 @@ const RPXI={
   coin:g=>{['..aaaaa..','.abbbbba.','abbccbbba','abcbbbcba','abcbbbbda','abcbbbbda','abbbbbdda','.addddda.','..aaaaa..'].forEach((r,y)=>[...r].forEach((ch,x)=>{if(ch!=='.')g.p(x,y+1,{a:'y',b:'Y',c:'F',d:'y'}[ch])}))},
   bag:g=>{g.R(1,4,8,5,'B');g.R(1,4,8,1,'e');g.R(0,5,10,1,'b');g.R(4,5,2,2,'Y');g.R(2,2,6,2,'b');g.R(3,1,4,1,'B');g.R(1,8,8,1,'b')},
   arrow:g=>{g.L(1,8,7,2,'E');g.R(7,1,2,1,'W');g.R(8,1,1,2,'W');g.p(8,1,'W');g.L(0,7,1,9,'G');g.L(1,9,2,9,'G')},
+  noout:g=>{g.R(4,0,2,3,'F');g.R(3,3,4,3,'Y');g.R(2,6,6,2,'y');g.R(1,8,8,2,'s');g.L(0,9,9,0,'R');g.L(1,9,9,1,'R')},
+  skull:g=>{g.R(2,1,6,5,'R');g.R(1,2,8,3,'R');g.R(3,6,4,2,'R');g.R(3,3,1,2,'b');g.R(6,3,1,2,'b');g.p(4,5,'r');g.p(5,5,'r');g.p(4,8,'r');g.p(6,8,'r')},
+  oilf:g=>{g.R(4,0,2,2,'B');g.R(3,2,4,1,'S');g.R(2,3,6,6,'Y');g.R(3,9,4,1,'y');g.R(3,4,1,3,'F');g.R(2,7,6,2,'y')},
+  braz:g=>{g.R(1,5,8,2,'s');g.R(2,7,6,1,'s');g.R(3,8,1,2,'s');g.R(6,8,1,2,'s');g.R(3,2,4,3,'O');g.R(4,1,2,1,'O');g.R(4,3,2,2,'F')},
+  celln:g=>{g.R(0,0,4,4,'S');g.R(5,0,5,4,'s');g.R(0,5,5,5,'s');g.R(6,5,4,5,'S')},
+  cellk:g=>{for(let i=0;i<10;i+=2){g.R(i,0,1,1,'Y');g.R(i+1,9,1,1,'Y');g.R(0,i+1,1,1,'Y');g.R(9,i,1,1,'Y')}},
+  dim:g=>{g.R(4,3,2,5,'y');g.R(3,5,4,3,'y');g.p(4,2,'y');g.R(4,6,2,2,'B')},
   orb:g=>{g.R(3,2,4,6,'P');g.R(2,3,6,4,'P');g.R(3,3,2,2,'W');g.R(6,6,1,1,'p');g.p(1,1,'C');g.p(8,8,'C');g.p(8,1,'C')}};
 const pxIC={};
 function pxI(k){if(pxIC[k])return pxIC[k];const N=12,c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d'),ic=new Array(100).fill(null);

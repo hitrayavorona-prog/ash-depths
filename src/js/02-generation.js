@@ -46,7 +46,7 @@ function monster(f,lair){
 }
 const HALL=7;
 const EXF=.6; // лестница не ближе этой доли пути до самой дальней комнаты
-function gen(f,needOut){
+function gen(f,needOut,pre){
   const t=new Array(W*H).fill(1),rooms=[];
   for(let k=0;k<300&&rooms.length<9+Math.min(f,4);k++){
     const w=R(3,6),h=R(3,6),x=R(1,W-w-1),y=R(1,H-h-1);
@@ -64,7 +64,7 @@ function gen(f,needOut){
   if(f%5!==0){const mx=d[ex.cy*W+ex.cx],far=rooms.filter(r=>r!==st&&d[r.cy*W+r.cx]>=mx*EXF);if(far.length)ex=pick(far)}
   const mids=rooms.filter(r=>r!==st&&r!==ex).sort((a,b)=>d[a.cy*W+a.cx]-d[b.cy*W+b.cx]);
   const ou=mids.length?mids[Math.floor(mids.length*(.35+Math.random()*.4))]:st;
-  const hasOut=needOut||f<=3||f%5===0||Math.random()<.55; // на рубеже Стража выход наверх есть всегда: можно отступить и подготовиться к осаде аванпоста (решение владельца 2026-12-17)
+  const hasOut=needOut||f<=3||f%5===0||(pre!=null?!!pre:Math.random()<.55); /* pre — прогноз, показанный у лестницы (блок «Выход наверх и свет», 2026-12-20) */ // на рубеже Стража выход наверх есть всегда: можно отступить и подготовиться к осаде аванпоста (решение владельца 2026-12-17)
   const oc=!hasOut?-1:ou===st?(st.cy*W+st.cx+1):(ou.cy*W+ou.cx);
   const obj=new Array(W*H).fill(null),free=[];let sealed=false;
   /* зал Стража (решение владельца 2026-12-15): комната с лестницей вниз — не меньше HALL×HALL клеток, круг пепла — сам зал (m.ar).
@@ -129,7 +129,9 @@ const ORDER=['crypt','cave','swamp','forge'];
 const biomeFor=f=>S.dun||ORDER[((S.b0||0)+Math.floor((f-1)/3))%4];
 function enterFloor(f,needOut){if(typeof linesReset==="function")linesReset();
   setDims(DW,DH);S.surf=0;S.maxF=Math.max(S.maxF||0,f);oqDeep(f);pfMark(f);const nb=biomeFor(f),changed=nb!==S.biome;S.biome=nb;setBiome(nb);
-  const m=gen(f,needOut);Object.assign(S,m,{floor:f,chasers:[],ret:[],arena:0,arOk:0});S.bf={}; /* зелья — до конца рубежа (блок «Сроки») */ /* стена пепла и ответ «Войти» — только на своём рубеже */
+  /* прогноз выхода: бросок за следующий рубеж делается заранее — у лестницы игрок видит «ниже выхода нет»; двух рубежей без выхода подряд не бывает */
+  const pre=S.nxF===f&&S.nxOut!=null?S.nxOut:(!S.surf&&S.floor===f-1&&S.ox<0?1:null);
+  const m=gen(f,needOut,pre);Object.assign(S,m,{floor:f,chasers:[],ret:[],arena:0,arOk:0});S.vis=new Array(W*H).fill(0);S.vis[S.py*W+S.px]=1;S.tq=0;S.nxF=f+1;S.nxOut=(f+1<=3||(f+1)%5===0||S.ox<0||Math.random()<.55)?1:0;S.bf={}; /* зелья — до конца рубежа (блок «Сроки») */ /* стена пепла и ответ «Войти» — только на своём рубеже */
   S.known=knownFl(f);if(S.known)knownTrail();
   const brUp=brStep(f);if(S.dun&&!S.surf&&f>1&&f>bdOf(S.dun))dLog('record',{N:f,X:f>PELENA_SAFE?1:undefined},{once:1});
   reveal(S.px,S.py);ax=S.px;ay=S.py;snap=true;
@@ -154,7 +156,7 @@ function floorDanger(f){const pool=MON.filter(m=>m.from<999&&m.from<=f&&(!m.to||
 // новая игра: на складе простое оружие разных стилей — игрок сам выбирает, с чем идти (классов нет, сменить можно всегда)
 const startKit=()=>{const w=makeItem('w',0,0,0),m=makeItem('w',0,0,2);w.atk=m.atk=3;w.nm=m.nm=0;w.nr=w.name=baseNameRu(w);locItem(w);const b=makeBow(0,0,0);b.atk=3;b.nm=0;b.nr=b.name=baseNameRu(b);locItem(b);const st=makeStaff(0,0,0);st.atk=3;st.nm=0;st.nr=st.name=baseNameRu(st);locItem(st);const dg=[0,1].map(()=>{const d=makeDagger(0,0,0);d.atk=2;d.nm=0;d.nr=d.name=baseNameRu(d);return locItem(d)});return [w,makeItem('s',0,0),twoHand(m),b,st,...dg]}; // урон 3 и 4 (двуручное)
 function newRun(){S={mode:'home',hero:newHero(),home:newHome()};S.home.stash=startKit();S.home.arrows=QUIVER;/* полный колчан на старте (было 15: лучник в первых вылазках не мог купить запас, 33% провалов) */S.hero.hp=maxHp();save();showHome()}
-const MAPK=['rs','known','lastBy','ret','bf','mood','deepN','t','dec','fog','biome','b0','torch','sealed','seen','obj','px','py','ex','ey','ox','oy','floor','bag','chasers','picks','cd','bl','relics','pcdT','pcdR','surf','vale','sv','dun','maxF','ins','insD','insW','oq','arrows','arena','arOk','beyW','dmx','dead','tm'];
+const MAPK=['rs','known','lastBy','ret','bf','mood','deepN','t','dec','fog','biome','b0','torch','sealed','seen','obj','px','py','ex','ey','ox','oy','floor','bag','chasers','picks','cd','bl','relics','pcdT','pcdR','surf','vale','sv','dun','maxF','ins','insD','insW','oq','arrows','arena','arOk','beyW','dmx','dead','tm','vis','tq','nxF','nxOut'];
 const info=m=>MON.find(x=>x.id===m.id)||MON[0];
 const spd=m=>info(m).speed+(m.spd||0);
 const fleeChance=m=>m.boss?.3:Math.max(.15,Math.min(.9,.65-(spd(m)-1)*.3+(buff('spd')?.15:0)+stA('agi')*.01+(gsum('flee')+SP('flee'))/100));
