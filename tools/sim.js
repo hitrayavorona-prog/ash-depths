@@ -499,8 +499,8 @@ const CROWD=/1/.test(process_env_CROWD),AMBR=/rule/.test(process_env_AMB);      
    st.gates=gatesOf('crypt').length;st.start=sf>1&&o.food>=gateCost(sf)?sf:1;st.cracked0=SLOTS.some(([k])=>h[k]&&h[k].crk)?1:0;st.lvl0=h.lvl;st.best0=o.best||0;
    // ---- вылазка ----
    const def0=o.defeats||0;st.food0=o.food;startRaid(st.start);const s=S,bagR=S.bag;st.potIn=HR().potions;s.dun='crypt';T=0;HR()._cd={};lastPot=-99;let f=st.start,dead=false,up=false;
-   while(true){rs(r,f+1);enterFloor(f);s.maxF=Math.max(s.maxF||0,f);st.f=f;
-     const res=floor();if(res==='dead'){dead=true;break}
+   while(true){rs(r,f+1);enterFloor(f,f===st.start&&f>1);s.maxF=Math.max(s.maxF||0,f);st.f=f;const hasEx=s.ox>=0;(st.ex=st.ex||[]).push(hasEx?1:0); /* как в игре: на рубеже входа через Врата выход есть всегда */
+     const res=floor();if(res==='dead'){dead=true;st.failNoEx=hasEx?0:1;break}
      const mh=A.maxHp();if(h.hp<mh*.6&&s.bag.food>0&&!CH().length){s.bag.food--;st.eat++;h.hp=Math.min(mh,h.hp+Math.round(mh*REST_HP))}
      const dec=res==='up'?'up':NB.next(eye().v);(st.tr=st.tr||[]).push([f,res,dec,st.steps,Math.round(s.torch),Math.round(h.hp/mh*100),h.potions||0,o.best||0]); /* след решений по рубежам (для разбора) */
      if(dec==='boss'){const bi=s.obj.findIndex(x=>x&&x.k==='mon'&&x.m.boss);if(bi>=0){walk(bi);st.boss++;if(!fight(bi)){dead=true;break}}}
