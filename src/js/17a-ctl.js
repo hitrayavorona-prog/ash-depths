@@ -37,20 +37,22 @@ function padFloat(e){if(CTL.m!=='one'||atkB.hidden||padP!==null||busy())return f
   if(Math.hypot(e.clientX-(v.right-cr),e.clientY-(v.bottom-cb))>PAD_ZONE)return false;padP=e.pointerId;atkB.classList.add('dr');padMove(e);padSet(e);return true}
 /* --- проба: полоска настройки поверх игры и герой с четырьмя приёмами (только на закрытой пробной странице) --- */
 const ctlMm=v=>Math.round(v/6.4);
-function ctlInfo(){const e=$('#ctlInf');if(e)e.textContent=padSt.n?`палец ложится: ${ctlMm(padSt.x/padSt.n)} мм от правого края, ${ctlMm(padSt.y/padSt.n)} мм от низа игры (касаний: ${padSt.n})`:'походи — здесь появится, куда ложится палец'}
+function ctlInfo(){const e=$('#ctlInf');if(e)e.textContent=padSt.n?Lt`палец ложится: ${ctlMm(padSt.x/padSt.n)} мм от правого края, ${ctlMm(padSt.y/padSt.n)} мм от низа игры`:Lx('походи — здесь появится, куда ложится палец')}
 function ctlBar(){let b=$('#ctlBar');if(!b){b=document.createElement('div');b.id='ctlBar';$('#view').append(b);
     b.addEventListener('click',e=>{const a=e.target.closest('[data-c]');if(!a)return;const c=a.dataset.c;if(c==='x'){b.hidden=true;return}
-      if(c==='one'||c==='old')CTL.m=c;if(c==='up')CTL.h=Math.min(160,CTL.h+10);if(c==='dn')CTL.h=Math.max(0,CTL.h-10);if(c==='lf')CTL.x=Math.min(120,CTL.x+10);if(c==='rt')CTL.x=Math.max(0,CTL.x-10);if(c==='in')CTL.r=Math.max(98,CTL.r-4);if(c==='out')CTL.r=Math.min(130,CTL.r+4);if(c==='z'){padSt.n=padSt.x=padSt.y=0}ctlSave();ctlPlace();ctlBarDraw()})}
+      if(c==='one'||c==='old')CTL.m=c;if(c==='up')CTL.h=Math.min(160,CTL.h+10);if(c==='dn')CTL.h=Math.max(0,CTL.h-10);if(c==='lf')CTL.x=Math.min(120,CTL.x+10);if(c==='rt')CTL.x=Math.max(0,CTL.x-10);if(c==='in')CTL.r=Math.max(98,CTL.r-4);if(c==='out')CTL.r=Math.min(130,CTL.r+4);if(c==='z'){CTL.h=CTL.x=0;CTL.r=110;padSt.n=padSt.x=padSt.y=0}ctlSave();ctlPlace();ctlBarDraw()})}
   b.hidden=false;ctlBarDraw()}
-function ctlBarDraw(){const b=$('#ctlBar');if(!b)return;b.innerHTML=`<div><button data-c="one" class="${CTL.m==='one'?'on':''}">Одной рукой</button><button data-c="old" class="${CTL.m==='old'?'on':''}">Прежняя</button><button data-c="x">✕</button></div>
-<div><button data-c="dn">▼ ниже</button><b>высота +${CTL.h}</b><button data-c="up">▲ выше</button><button data-c="z">сброс</button></div><div><button data-c="lf">◄ левее</button><b>влево +${CTL.x}</b><button data-c="rt">правее ►</button></div>${CTL.m==='one'?`<div><button data-c="in">кнопки ближе</button><b>веер ${CTL.r}</b><button data-c="out">кнопки дальше</button></div>`:''}<p id="ctlInf"></p>`;ctlInfo()}
+function ctlBarDraw(){const b=$('#ctlBar');if(!b)return;b.innerHTML=`<div><button data-c="one" class="${CTL.m==='one'?'on':''}">${Lx('Одной рукой')}</button><button data-c="old" class="${CTL.m==='old'?'on':''}">${Lx('Прежняя')}</button><button data-c="x" aria-label="${Lx('Закрыть')}">✕</button></div>
+<div><button data-c="dn">▼ ${Lx('ниже')}</button><b>${Lx('высота')} +${CTL.h}</b><button data-c="up">▲ ${Lx('выше')}</button><button data-c="z">${Lx('сброс')}</button></div><div><button data-c="lf">◄ ${Lx('левее')}</button><b>${Lx('влево')} +${CTL.x}</b><button data-c="rt">${Lx('правее')} ►</button></div>${CTL.m==='one'?`<div><button data-c="in">${Lx('кнопки ближе')}</button><b>${Lx('веер')} ${CTL.r}</b><button data-c="out">${Lx('кнопки дальше')}</button></div>`:''}<p id="ctlInf"></p>`;ctlInfo()}
+// один раз говорим тестеру, где сменить раскладку (на пробной странице не нужно — там она уже включена)
+function ctlTip(){if(CTL_PROTO||!inRaid()||!S.home||S.home.ctlTip)return;S.home.ctlTip=1;hint(Lx('Пробуем новую раскладку кнопок: меню ≡ → «Управление». Там же высота и сдвиг.'),Lx('новая раскладка: меню ≡ → «Управление»'))}
 // герой для пробы: 14-й уровень, всё владение 30 (четыре приёма у меча со щитом), зелья, 6-й рубеж
 function ctlHero(){const go=()=>{['#load','#dlg'].forEach(s=>$(s).hidden=true);const h=H_(),L=14;
     Object.assign(h,{lvl:L,xp:0,str:5+(L-1)*ST_UP,agi:5+(L-1)*ST_UP,int:5+(L-1)*ST_UP,vit:5+(L-1)*ST_UP,pts:0,perks:[],perkPts:0,offer:[],seal:null});S.home.lvShown=L;
     h.mx={};MAST.forEach(([k])=>h.mx[k]=mxTot(30));S.home.best=Math.max(S.home.best||0,8);admGo(S.dun||pick(ORDER),6);
     const put=x=>S.bag.items.push(x);admArm('w0');admArm('s');['h','a','b'].forEach(k=>wear(makeItem(k,3,1,0,3),put));S.bag.items=[];
     h.potions=potMax();h.hp=maxHp();S.torch=100;try{localStorage.setItem(CTL_KEY+'_hero','1')}catch(e){}save();hud();mfBtn();ctlPlace();ctlBar();
-    say('Проба управления: меч, щит и четыре приёма. Настройка — полоска сверху; вернуть её — меню ≡.')};
+    say('Проба управления: меч, щит и четыре приёма. Настройка — полоска сверху; вернуть её — меню ≡ → «Управление».')};
   if(!inRaid()){$('#dlg').hidden=true;quickDun();return setTimeout(go,80)}go()}
 if(CTL_PROTO){const t=setInterval(()=>{if(!S||!S.hero||!S.home||!$('#title').hidden||!$('#load').hidden||!$('#dlg').hidden)return;clearInterval(t);
     let was=false;try{was=!!localStorage.getItem(CTL_KEY+'_hero')}catch(e){}if(was)return;

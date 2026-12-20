@@ -1115,6 +1115,7 @@ Object.assign(TH_DICT,{"★ откроет «{0}»":"★ ปลดล็อก �
 Object.assign(TH_DICT,{"Заработает {0} на {1}-м владении.":"จะเริ่มทำงาน{0} เมื่อความชำนาญถึงระดับ {1}"});
 Object.assign(TH_DICT,{"Нужна кровь: Печать Крови или топор с 5-го владения.":"ต้องมีเลือด: ตราแห่งเลือด หรือขวานตั้งแต่ความชำนาญระดับ 5","Нужен огонь: Печать Огня или «Огненный шар» посоха.":"ต้องมีไฟ: ตราแห่งไฟ หรือ «ลูกไฟ» ของคทา","Нужна действующая Печать Пелены.":"ต้องมีตราแห่งม่านหมอกที่ใช้งานอยู่","Нужны 2 открытых приёма.":"ต้องปลดล็อกท่าไว้ 2 ท่า"});
 Object.assign(TH_DICT,{"Мощный удар":"ฟาดสุดแรง","Мощный":"สุดแรง","только двуручным мечом, топором или булавой: удар ×1,5 и отброс на клетку; кого не сдвинуть (Страж, голем) — сбит замах":"เฉพาะดาบ ขวาน หรือกระบองสองมือ: ฟาด ×1.5 และกระแทกศัตรูถอยไป 1 ช่อง; ศัตรูที่ผลักไม่ได้ (ผู้พิทักษ์ โกเลม) — ขัดจังหวะการง้าง","двуруч.":"สองมือ"});
+Object.assign(TH_DICT,{"Управление": "การควบคุม", "Одной рукой": "มือเดียว", "Прежняя": "แบบเดิม", "ниже": "ต่ำลง", "выше": "สูงขึ้น", "высота": "ความสูง", "сброс": "รีเซ็ต", "левее": "ไปซ้าย", "правее": "ไปขวา", "влево": "ซ้าย", "кнопки ближе": "ปุ่มชิดขึ้น", "кнопки дальше": "ปุ่มห่างขึ้น", "веер": "ระยะปุ่ม", "палец ложится: {0} мм от правого края, {1} мм от низа игры": "นิ้ววางที่: {0} มม. จากขอบขวา, {1} มม. จากขอบล่าง", "походи — здесь появится, куда ложится палец": "ลองเดินดู — ตรงนี้จะแสดงตำแหน่งที่นิ้ววาง", "Пробуем новую раскладку кнопок: меню ≡ → «Управление». Там же высота и сдвиг.": "ลองการจัดวางปุ่มแบบใหม่: เมนู ≡ → «การควบคุม» ปรับความสูงและตำแหน่งได้ที่นั่น", "новая раскладка: меню ≡ → «Управление»": "การจัดวางใหม่: เมนู ≡ → «การควบคุม»"});
 </script>
 <script>
 {
@@ -1972,7 +1973,7 @@ function rtopUi(){const rd=inRaid(),T=$('#rtop');if(!T)return;const on=rd&&!docu
   const A=$('#ammo'),wk=wKind(),am=!atkB.hidden&&(wk==='bow'||wk==='staff');A.hidden=!am;
   if(am){const v=wk==='bow'?(S.arrows||0):Math.floor(h.chg||0),mx=wk==='bow'?QUIVER:maxChg();setH(A,pxI(wk==='bow'?'arrow':'orb')+`<b>${v}/${mx}</b>`);A.classList.toggle('out',v<1)}}
 // меню ≡ в вылазке
-function rMenu(){if(!inRaid()||busy())return;const h=H_();dialog(Lx('Меню'),'',[[Lx('Герой')+(h.perkPts?' !':''),sheet],[Lx('Журнал событий'),journal],[Lx('Как играть'),rulesDlg],...(CTL_PROTO?[['Управление (проба)',ctlBar],['Герой для пробы',ctlHero]]:[]),[Lx('Закрыть')]]);$('#dK').classList.add('col')}
+function rMenu(){if(!inRaid()||busy())return;const h=H_();dialog(Lx('Меню'),'',[[Lx('Герой')+(h.perkPts?' !':''),sheet],[Lx('Журнал событий'),journal],[Lx('Как играть'),rulesDlg],[Lx('Управление'),ctlBar],...(CTL_PROTO?[['Герой для пробы',ctlHero]]:[]),[Lx('Закрыть')]]);$('#dK').classList.add('col')}
 // сообщение в вылазке — короткой плашкой над картой, гаснет само; полный текст — в журнале (меню ≡)
 /* строка над картой — в 03b-lines.js */
 function save(){S.ts=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
@@ -5242,7 +5243,7 @@ const heroMoving=()=>!!(tpath||drag||padP!==null||mv.x||mv.y||Object.keys(keys).
 function mfAuto(now){if(window.__noAuto)return; /* выключатель только для точных проверок боя в тестах */if(heroMoving()){mvT=now;return}if(now<tgGhostT)return; /* Призрак: автоатака по потерявшим не бьёт */if(now-mvT<AUTO_SETTLE||mfBuf||tkQ||now<mfNext)return;
   let n=mfCellM(mfTgt);if(n<0||!mfCan(n)||!onScr(n)){n=-1;mfHero();let bd=1e9;for(let i=0;i<W*H;i++){const o=S.obj[i];if(!o||o.k!=='mon'||S.seen[i]!==2||!(o.m.agg||isChasing(i))||!mfCan(i)||!onScr(i))continue;const[x,y]=monPos(i),d=Math.hypot(x-S.hx,y-S.hy);if(d<bd){bd=d;n=i}}}
   if(n<0)return;if(mfHit(S.obj[n],false)&&!S.home.autoTip){S.home.autoTip=1;hint(Lx('Стоишь — герой бьёт сам. Нажми на другого врага — герой переключится на него.'),Lx('стоишь — герой бьёт сам'))}}
-function mfBtn(){const b=$('#mfB');if(b){b.hidden=true;b.textContent=MFN()[MF()]}atkB.hidden=!inRaid()||!MF();if(typeof techUi==='function'&&S.obj)techUi()} /* до спуска (карты ещё нет) — приёмов не считать */
+function mfBtn(){const b=$('#mfB');if(b){b.hidden=true;b.textContent=MFN()[MF()]}atkB.hidden=!inRaid()||!MF();if(typeof techUi==='function'&&S.obj){techUi();if(!atkB.hidden)ctlTip()}} /* до спуска (карты ещё нет) — приёмов не считать */
 $('#mfB').onclick=()=>{S.home.mf=MF()?0:1;mfBuf=null;mfCombo=0;save();mfBtn();
   say([Lx('Старый бой: при встрече открывается отдельный экран боя.'),Lx('Бой на карте: веди пальцем по полю внизу справа — герой идёт; отпустил — стоит и бьёт сам. Нажми на врага — ударит его или подойдёт. Долгое нажатие на врага — оценить его.')][MF()])};
 /* ---------- раскладка управления (блок «Управление», 2026-12-20) ----------
@@ -5284,20 +5285,22 @@ function padFloat(e){if(CTL.m!=='one'||atkB.hidden||padP!==null||busy())return f
   if(Math.hypot(e.clientX-(v.right-cr),e.clientY-(v.bottom-cb))>PAD_ZONE)return false;padP=e.pointerId;atkB.classList.add('dr');padMove(e);padSet(e);return true}
 /* --- проба: полоска настройки поверх игры и герой с четырьмя приёмами (только на закрытой пробной странице) --- */
 const ctlMm=v=>Math.round(v/6.4);
-function ctlInfo(){const e=$('#ctlInf');if(e)e.textContent=padSt.n?`палец ложится: ${ctlMm(padSt.x/padSt.n)} мм от правого края, ${ctlMm(padSt.y/padSt.n)} мм от низа игры (касаний: ${padSt.n})`:'походи — здесь появится, куда ложится палец'}
+function ctlInfo(){const e=$('#ctlInf');if(e)e.textContent=padSt.n?Lt`палец ложится: ${ctlMm(padSt.x/padSt.n)} мм от правого края, ${ctlMm(padSt.y/padSt.n)} мм от низа игры`:Lx('походи — здесь появится, куда ложится палец')}
 function ctlBar(){let b=$('#ctlBar');if(!b){b=document.createElement('div');b.id='ctlBar';$('#view').append(b);
     b.addEventListener('click',e=>{const a=e.target.closest('[data-c]');if(!a)return;const c=a.dataset.c;if(c==='x'){b.hidden=true;return}
-      if(c==='one'||c==='old')CTL.m=c;if(c==='up')CTL.h=Math.min(160,CTL.h+10);if(c==='dn')CTL.h=Math.max(0,CTL.h-10);if(c==='lf')CTL.x=Math.min(120,CTL.x+10);if(c==='rt')CTL.x=Math.max(0,CTL.x-10);if(c==='in')CTL.r=Math.max(98,CTL.r-4);if(c==='out')CTL.r=Math.min(130,CTL.r+4);if(c==='z'){padSt.n=padSt.x=padSt.y=0}ctlSave();ctlPlace();ctlBarDraw()})}
+      if(c==='one'||c==='old')CTL.m=c;if(c==='up')CTL.h=Math.min(160,CTL.h+10);if(c==='dn')CTL.h=Math.max(0,CTL.h-10);if(c==='lf')CTL.x=Math.min(120,CTL.x+10);if(c==='rt')CTL.x=Math.max(0,CTL.x-10);if(c==='in')CTL.r=Math.max(98,CTL.r-4);if(c==='out')CTL.r=Math.min(130,CTL.r+4);if(c==='z'){CTL.h=CTL.x=0;CTL.r=110;padSt.n=padSt.x=padSt.y=0}ctlSave();ctlPlace();ctlBarDraw()})}
   b.hidden=false;ctlBarDraw()}
-function ctlBarDraw(){const b=$('#ctlBar');if(!b)return;b.innerHTML=`<div><button data-c="one" class="${CTL.m==='one'?'on':''}">Одной рукой</button><button data-c="old" class="${CTL.m==='old'?'on':''}">Прежняя</button><button data-c="x">✕</button></div>
-<div><button data-c="dn">▼ ниже</button><b>высота +${CTL.h}</b><button data-c="up">▲ выше</button><button data-c="z">сброс</button></div><div><button data-c="lf">◄ левее</button><b>влево +${CTL.x}</b><button data-c="rt">правее ►</button></div>${CTL.m==='one'?`<div><button data-c="in">кнопки ближе</button><b>веер ${CTL.r}</b><button data-c="out">кнопки дальше</button></div>`:''}<p id="ctlInf"></p>`;ctlInfo()}
+function ctlBarDraw(){const b=$('#ctlBar');if(!b)return;b.innerHTML=`<div><button data-c="one" class="${CTL.m==='one'?'on':''}">${Lx('Одной рукой')}</button><button data-c="old" class="${CTL.m==='old'?'on':''}">${Lx('Прежняя')}</button><button data-c="x" aria-label="${Lx('Закрыть')}">✕</button></div>
+<div><button data-c="dn">▼ ${Lx('ниже')}</button><b>${Lx('высота')} +${CTL.h}</b><button data-c="up">▲ ${Lx('выше')}</button><button data-c="z">${Lx('сброс')}</button></div><div><button data-c="lf">◄ ${Lx('левее')}</button><b>${Lx('влево')} +${CTL.x}</b><button data-c="rt">${Lx('правее')} ►</button></div>${CTL.m==='one'?`<div><button data-c="in">${Lx('кнопки ближе')}</button><b>${Lx('веер')} ${CTL.r}</b><button data-c="out">${Lx('кнопки дальше')}</button></div>`:''}<p id="ctlInf"></p>`;ctlInfo()}
+// один раз говорим тестеру, где сменить раскладку (на пробной странице не нужно — там она уже включена)
+function ctlTip(){if(CTL_PROTO||!inRaid()||!S.home||S.home.ctlTip)return;S.home.ctlTip=1;hint(Lx('Пробуем новую раскладку кнопок: меню ≡ → «Управление». Там же высота и сдвиг.'),Lx('новая раскладка: меню ≡ → «Управление»'))}
 // герой для пробы: 14-й уровень, всё владение 30 (четыре приёма у меча со щитом), зелья, 6-й рубеж
 function ctlHero(){const go=()=>{['#load','#dlg'].forEach(s=>$(s).hidden=true);const h=H_(),L=14;
     Object.assign(h,{lvl:L,xp:0,str:5+(L-1)*ST_UP,agi:5+(L-1)*ST_UP,int:5+(L-1)*ST_UP,vit:5+(L-1)*ST_UP,pts:0,perks:[],perkPts:0,offer:[],seal:null});S.home.lvShown=L;
     h.mx={};MAST.forEach(([k])=>h.mx[k]=mxTot(30));S.home.best=Math.max(S.home.best||0,8);admGo(S.dun||pick(ORDER),6);
     const put=x=>S.bag.items.push(x);admArm('w0');admArm('s');['h','a','b'].forEach(k=>wear(makeItem(k,3,1,0,3),put));S.bag.items=[];
     h.potions=potMax();h.hp=maxHp();S.torch=100;try{localStorage.setItem(CTL_KEY+'_hero','1')}catch(e){}save();hud();mfBtn();ctlPlace();ctlBar();
-    say('Проба управления: меч, щит и четыре приёма. Настройка — полоска сверху; вернуть её — меню ≡.')};
+    say('Проба управления: меч, щит и четыре приёма. Настройка — полоска сверху; вернуть её — меню ≡ → «Управление».')};
   if(!inRaid()){$('#dlg').hidden=true;quickDun();return setTimeout(go,80)}go()}
 if(CTL_PROTO){const t=setInterval(()=>{if(!S||!S.hero||!S.home||!$('#title').hidden||!$('#load').hidden||!$('#dlg').hidden)return;clearInterval(t);
     let was=false;try{was=!!localStorage.getItem(CTL_KEY+'_hero')}catch(e){}if(was)return;
