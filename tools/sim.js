@@ -118,7 +118,7 @@ const CROWD=/1/.test(process_env_CROWD),AMBR=/rule/.test(process_env_AMB);      
    const xn=x=>{const c=cellOf(x.m);if(c>=0)x.n=c;return x.n};
    const pathD=c=>{const D=new Int16Array(W*H).fill(-1),H0=s.py*W+s.px,Q=[c];D[c]=0;for(let qi=0;qi<Q.length;qi++){const a=Q[qi];for(const[i,j]of[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){const X=a%W+i,Y=((a/W)|0)+j,u=Y*W+X;if(X<0||Y<0||X>=W||Y>=H||s.t[u]||u===H0||D[u]>=0)continue;if(i&&j&&(s.t[a+i]||s.t[a+j*W]))continue;D[u]=D[a]+1;Q.push(u)}}return D};
    const near1=c=>Math.max(Math.abs(c%W-s.px),Math.abs(((c/W)|0)-s.py))<=1;
-   const place=x=>{const c=xn(x);if(c<0||near1(c))return;let b=-1,bd=1e9;const PD=PHYS?pathD(c):null; /* BPHYS: к герою — только туда, куда можно дойти, не проходя сквозь него */for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){if(!i&&!j)continue;const X=s.px+i,Y=s.py+j,q=Y*W+X;if(X<0||Y<0||X>=W||Y>=H||s.t[q]||s.obj[q]||(X===s.ex&&Y===s.ey)||(X===s.ox&&Y===s.oy))continue;if(PD&&PD[q]<0)continue;const d=PD?PD[q]:Math.hypot(X-c%W,Y-((c/W)|0));if(d<bd){bd=d;b=q}}if(b<0)return;s.obj[b]=s.obj[c];s.obj[c]=null;x.n=b};
+   const place=x=>{const c=xn(x);if(c<0||near1(c))return;let b=-1,bd=1e9;const PD=PHYS?pathD(c):null;let pmin=1e9;if(PD)for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){const q=(s.py+j)*W+s.px+i;if((i||j)&&PD[q]>=0)pmin=Math.min(pmin,PD[q])} /* BPHYS: к герою — только туда, куда можно дойти, не проходя сквозь него, и не в обход кольцом (путь не длиннее кратчайшего + 2) */for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){if(!i&&!j)continue;const X=s.px+i,Y=s.py+j,q=Y*W+X;if(X<0||Y<0||X>=W||Y>=H||s.t[q]||s.obj[q]||(X===s.ex&&Y===s.ey)||(X===s.ox&&Y===s.oy))continue;if(PD&&(PD[q]<0||PD[q]>pmin+2))continue;const d=PD?PD[q]:Math.hypot(X-c%W,Y-((c/W)|0));if(d<bd){bd=d;b=q}}if(b<0)return;s.obj[b]=s.obj[c];s.obj[c]=null;x.n=b};
    /* BPHYS=1 (разбор толпы, 2026-12-20): враги толпы идут за героем по настоящему пути, бьют только с соседней клетки, «Отскок» прыгает по правилам игры (leapCell) */
    const PHYS=/1/.test(process_env_BPHYS||'');let surWas=false;
    const back=(dt0)=>{const D=bfs(s.t,s.py*W+s.px),vh=HSPD*(buff('spd')?1.5:1);for(const x of ex){if(x.m.hp<=0||x.arr>T)continue;const c=xn(x);if(c<0)continue;const vx=HSPD*Math.max(.3,spd(x.m))*.85*(x.slowE>T?.5:1),d=D[c]>0?D[c]:1,rem=Math.max(0,d-1-vx*dt0);
@@ -261,8 +261,8 @@ const CROWD=/1/.test(process_env_CROWD),AMBR=/rule/.test(process_env_AMB);      
    const kiteCell=G=>{const H=s.py*W+s.px,M=N();if(M<0)return null;const prev=new Int32Array(W*H).fill(-2),dd=new Int16Array(W*H).fill(-1),Q=[H];dd[H]=0;prev[H]=-1;let best=null;
      for(let qi=0;qi<Q.length;qi++){const c=Q[qi];if(dd[c]>=G)continue;for(const[i,j]of [[1,0],[-1,0],[0,1],[0,-1]]){const X=c%W+i,Y=((c/W)|0)+j,q=Y*W+X;if(X<0||Y<0||X>=W||Y>=H||s.t[q]||s.obj[q]||dd[q]>=0)continue;
        if(boss&&s.arena&&typeof arIn==='function'&&!arIn(q))continue;dd[q]=dd[c]+1;prev[q]=c;Q.push(q)}}
-     for(const q of Q){if(dd[q]!==G)continue;const X=q%W,Y=(q/W)|0,dm=Math.hypot(X-M%W,Y-((M/W)|0));if(dm<G)continue;
-       const cr=ex.filter(x=>x.m.hp>0&&x.arr<=T&&x.tok&&(()=>{const c=xn(x);return c>=0&&Math.max(Math.abs(c%W-X),Math.abs(((c/W)|0)-Y))<=1})()).length;const sc=cr*10-dm;if(!best||sc<best.sc)best={sc,d:q,mc:prev[q]>=0?prev[q]:H}}
+     for(const q of Q){if(dd[q]!==G)continue;const X=q%W,Y=(q/W)|0,dm=Math.hypot(X-M%W,Y-((M/W)|0));if(dm<(PHYS?2.5:G))continue; /* BPHYS: отход в любую сторону, лишь бы расстояние выросло (живой игрок шагает вбок, а не только строго назад) */
+       const cr=ex.filter(x=>x.m.hp>0&&x.arr<=T&&x.tok&&(()=>{const c=xn(x);return c>=0&&Math.max(Math.abs(c%W-X),Math.abs(((c/W)|0)-Y))<=1})()).length;const sc=cr*10-dm;if(!best||sc<best.sc)best={sc,d:q,dm,mc:prev[q]>=0?prev[q]:H}}
      return best};
    const SKILL=/skill/.test(process_env_STYLE||''),SKM=+(process_env_SKM||.2),SRD=(process_env_SRD||'.25,.45').split(',').map(Number),KITE=/1/.test(process_env_KITE),KBLK=+(process_env_KBLK||.35),KRD=+(process_env_KRD||.5),KMAX=SKILL?1e9:+(process_env_KMAX||3),KMAXB=+(process_env_KMAXB||0);
    // удар врага по герою. 'dead' — герой погиб
@@ -308,8 +308,8 @@ const CROWD=/1/.test(process_env_CROWD),AMBR=/rule/.test(process_env_AMB);      
        if(KITE&&(wk==='bow'||wk==='staff')&&kites<(boss&&KMAXB?KMAXB:KMAX)&&T>=kiteBan&&canShot()&&!(wk==='bow'&&rdy('leap'))){
          const held=pinE>T||stunE>T,v=held?0:v0*(slowE>T?.5:1),vh=HSPD*(buff('spd')?1.5:1);
          const G=wk==='bow'?3:2,kc=SKILL?kiteCell(G):null;
-         if(vh>v*1.05){if(SKILL?!kc:Math.random()<KBLK){kiteBan=T+2;if(SKILL)st.kBlk=(st.kBlk||0)+1}else{kites++;let rd=KRD;if(tm<rd){adv(tm);rd-=tm;if(swing()==='dead')return false;if(m.hp<=0){win=true;break}}adv(rd);
-           const tkT=G/(vh-v);adv(tkT);dist=1+G;tm=99;th=0;st.kite=(st.kite||0)+1;torch(G);st.stp=(st.stp||0)+G;
+         if(vh>v*1.05){if(SKILL?!kc:Math.random()<KBLK){kiteBan=T+2;if(SKILL)st.kBlk=(st.kBlk||0)+1;if(process_env_BDBG&&!st.kbD){let o='';const M0=N();for(let j=-4;j<=4;j++){for(let i=-4;i<=4;i++){const q=(s.py+j)*W+s.px+i;o+=(!i&&!j)?'@':q===M0?'M':s.t[q]?'#':s.obj[q]&&s.obj[q].k==='mon'?'e':'.'}o+='|'}st.kbD=o+' dist'+dist.toFixed(1)}}else{kites++;let rd=KRD;if(tm<rd){adv(tm);rd-=tm;if(swing()==='dead')return false;if(m.hp<=0){win=true;break}}adv(rd);
+           const tkT=PHYS&&kc?G/vh:G/(vh-v);adv(tkT);dist=PHYS&&kc?1+Math.max(.3,kc.dm-1-v*tkT):1+G;tm=99;th=0;st.kite=(st.kite||0)+1;torch(G);st.stp=(st.stp||0)+G;
            if(kc){s.px=kc.d%W;s.py=(kc.d/W)|0;kMove=kc.mc;if(typeof reveal==='function')reveal(s.px,s.py);tgMoveTick(pnow())} /* враг встанет рядом, когда догонит (kArr) */
            tgStand.mv=1;tgStand.rdy=0;tgStand.still=pnow(); /* герой сдвинулся (для Стойки и Бастиона) */
            if(has('f_leg')&&!S.surf&&Math.max(0,Math.max(pinE,stunE)-T)+1/Math.max(.01,v0*(slowE>T?.5:1))<2){ashTouch(o,pnow());for(const x of ex)if(x.arr<=T&&x.m.hp>0)ashTouch(s.obj[xn(x)],pnow())} /* Пепельный след: враг идёт за отступившим по свежему пеплу */
