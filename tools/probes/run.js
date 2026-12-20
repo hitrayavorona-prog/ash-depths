@@ -231,7 +231,8 @@ if(process.env.GROUP==='cr'){J.length=0;
   for(const w of ['bow','staff'])for(const m of ['ccc','lll','ppp']){
    add(`cr.${w}.${m}.k5.${f}.${sty}`,w,{STYLE:sty,BENCH:AM_ST[f],BFL:String(f),BCROWD:'5',BMAT:m,N:40,BUILD:''});
    if(f!==15)add(`cr.${w}.${m}.k0.${f}.${sty}`,w,{STYLE:sty,BENCH:AM_ST[f],BFL:String(f),BMAT:m,N:40,BUILD:''})}
-  add(`cr.sword.ppp.k5.${f}.${sty}`,'sword',{STYLE:sty,BENCH:AM_ST[f],BFL:String(f),BCROWD:'5',BMAT:'ppp',BSK:'r',N:40,BUILD:''})}}
+  add(`cr.sword.ppp.k5.${f}.${sty}`,'sword',{STYLE:sty,BENCH:AM_ST[f],BFL:String(f),BCROWD:'5',BMAT:'ppp',BSK:'r',N:40,BUILD:''});
+  if(f!==15)add(`cr.sword.ppp.k0.${f}.${sty}`,'sword',{STYLE:sty,BENCH:AM_ST[f],BFL:String(f),BMAT:'ppp',BSK:'r',N:40,BUILD:''})}}
 const F=process.argv[2]?new RegExp(process.argv[2]):null,todo=J.filter(j=>(!F||F.test(j.nm))&&!fs.existsSync(path.join(O,'res',j.nm+'.json')));
 fs.mkdirSync(path.join(O,'res'),{recursive:true});console.log('прогонов',todo.length,'из',J.length);
 let i=0,run=0,done=0;const t0=Date.now();
