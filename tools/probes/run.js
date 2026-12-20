@@ -219,6 +219,11 @@ if(process.env.GROUP==='am5'){J.length=0;const B={AK:'2',AKP:AKP5,AV:'1',PATCH:A
   for(const c of ['ctl','shb','shbC'])add(`am5.swb.${c}.50.${sty}`,'sword',Object.assign({STYLE:sty,BENCH:AM_ST[50],BFL:'50',BBOSS:'1',N:60},B,cfg[c]));
   add(`am5.swb.cBshbC.50.${sty}`,'sword',Object.assign({STYLE:sty,BENCH:AM_ST[50],BFL:'50',BBOSS:'1',N:60},B,{AMAT:'ccc',CL:'B',SHT:'b',BCT:'1'}));
   add(`am5.sw.cBshbC.50.${sty}`,'sword',Object.assign({STYLE:sty,BENCH:AM_ST[50],BFL:'50',N:100},B,{AMAT:'ccc',CL:'B',SHT:'b',BCT:'1'}))}}
+// 18. Баклер: отражённый удар перезаряжает «Толчок» (BCT=2). GROUP=am6
+if(process.env.GROUP==='am6'){J.length=0;const B={AK:'2',AKP:'1.3',AV:'1',PATCH:AM_P,BUILD:''};
+ for(const sty of STY)for(const w of ['sword','mace','axe'])for(const[c,o]of [['shr',{SHT:'r'}],['shb',{SHT:'b'}],['shb2',{SHT:'b',BCT:'2'}],['sht',{SHT:'t'}]]){
+  add(`am6.${w}.${c}.c.${sty}`,w,Object.assign({STYLE:sty,BENCH:AM_ST[50],BFL:'50',N:100},B,o));
+  add(`am6.${w}.${c}.b.${sty}`,w,Object.assign({STYLE:sty,BENCH:AM_ST[50],BFL:'50',BBOSS:'1',N:60},B,o))}}
 const F=process.argv[2]?new RegExp(process.argv[2]):null,todo=J.filter(j=>(!F||F.test(j.nm))&&!fs.existsSync(path.join(O,'res',j.nm+'.json')));
 fs.mkdirSync(path.join(O,'res'),{recursive:true});console.log('прогонов',todo.length,'из',J.length);
 let i=0,run=0,done=0;const t0=Date.now();

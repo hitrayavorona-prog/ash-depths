@@ -258,7 +258,7 @@ const CROWD=/1/.test(process_env_CROWD),AMBR=/rule/.test(process_env_AMB);      
    // удар врага по герою. 'dead' — герой погиб
    const swing=()=>{tm=slowE>T?slowStretch(monCd(m)*1000,(slowE-T)*1000)/1000:monCd(m);if(m.hp<=0)return;
      if(cfMiss(m))return;if(wallE>T){tgBastHit();return}if(wk==='sword'&&rdy('parry')){tgBastHit();const v=TVg('parry');use('parry');hit(v===1?3:v===0?1.2:2,{tk:1});if(v===0)side(1.2);if(v===2)hl(.08);return}
-     const z=dmgHero(m,guardE>T);const dd=hurt(m,z);if(dd&&guardE>T&&/1/.test(process_env_BCT||'')&&String(process_env_SHT||'')==='b'&&hasShield()){ctrE=T+3;st.ctrOn=(st.ctrOn||0)+1}if(dd){dSw+=dd;taken++;hmin=Math.min(hmin,h.hp);gHit(m,z)}
+     const z=dmgHero(m,guardE>T);const dd=hurt(m,z);if(dd&&guardE>T&&String(process_env_SHT||'')==='b'&&hasShield()){if(/1/.test(process_env_BCT||'')){ctrE=T+3;st.ctrOn=(st.ctrOn||0)+1}if(/2/.test(process_env_BCT||'')&&(cdT.bash||-1)>T){cdT.bash=T;st.ctrOn=(st.ctrOn||0)+1}} /* BCT=2: отражённый удар перезаряжает «Толчок» */if(dd){dSw+=dd;taken++;hmin=Math.min(hmin,h.hp);gHit(m,z)}
      if(h.hp<=0){bossC(1,'удар');FL.push([s.floor,T-t0,1,1,m.id,HC,m.max,taken,spd(m),0,ex.filter(x=>x.hit).length,st.i]);if(boss)(st.bossLog=st.bossLog||[]).push([s.floor,arw0,S.arrows,1]);A.fight(KC());h.hp=0;die();A.F().done();return 'dead'}};
    if(pre){if(wk==='bow'||wk==='staff'){dist=Math.min(dist,1+Math.max(0,pre.wait)*v0);tm=dist<=1?Math.max(.05,pre.tm):99}else{if(pre.wait>0)adv(pre.wait);dist=1;tm=Math.max(.05,pre.next-T)}}
    const exDie=()=>{bossC(1,'толпа');FL.push([s.floor,T-t0,1,1,m.id,HC,m.max,taken,spd(m),0,ex.filter(x=>x.hit).length,st.i]);A.fight(KC());h.hp=0;die();A.F().done();return false};
