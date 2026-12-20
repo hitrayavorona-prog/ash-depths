@@ -63,8 +63,9 @@ function perkIcons(root){root.querySelectorAll('canvas[data-pi]').forEach(cv=>ti
 function schoolCnt(h,sc){return (h.perks||[]).filter(id=>{const p=perkOf(id);return p&&p[3]===sc&&p[4]!=='leg'}).length}
 function perkAvail(h,id){const p=perkOf(id);return !!p&&!(h.perks||[]).includes(id)&&(p[4]!=='leg'||schoolCnt(h,p[3])>=3)}
 /* Печать работает с оружием, только когда у героя уже открыт приём, от которого она срабатывает (владелец 2026-12-19: ложная подсказка обманывает):
-   печати школ — от удара приёмом (у кинжала первый такой — «Вспороть», 25-е владение), печать Ордена — от любого приёма */
-function sealWorks(id,k){const p=perkOf(id);if(!p||p[4]!=='seal')return true;const ts=TECH.filter(t=>t.w===k&&techOpen(t));return id==='o_seal'?ts.length>0:ts.some(t=>t.hit)}
+   печати школ — от удара приёмом или от удара после «Теневого шага» (кинжал, 5-е владение; до 2026-12-20 здесь ошибочно считалось 25-е — «Вспороть»), печать Ордена — от любого приёма */
+const sealSrcT=t=>t.hit||t.id==='shstep'; // приёмы, после которых печать школы срабатывает
+function sealWorks(id,k){const p=perkOf(id);if(!p||p[4]!=='seal')return true;const ts=TECH.filter(t=>t.w===k&&techOpen(t));return id==='o_seal'?ts.length>0:ts.some(sealSrcT)}
 /* Совет только тому таланту, которым герой уже может воспользоваться (владелец 2026-12-19): печати — при приёме, от которого они срабатывают;
    Связка, Первый в строю, Мастер приёмов — при любом открытом приёме. В «Все таланты» такой талант берётся свободно, с предупреждением */
 const TK_NEED=['o_link','o_first','o_leg'];
@@ -78,7 +79,7 @@ const TK_SRC={b_cup:[bleedSrc,Lx('Нужна кровь: Печать Крови
 function tkReady(id){const p=perkOf(id);if(!p)return false;const ks=[wKind(),hasShield()?'shield':null].filter(Boolean);
   if(p[4]==='seal')return ks.some(k=>sealWorks(id,k));if(TK_SRC[id])return TK_SRC[id][0]();if(TK_NEED.includes(id))return TECH.some(t=>techOpen(t));return true}
 function tkWarn(id){const p=perkOf(id);if(!p||tkReady(id))return '';if(TK_SRC[id])return `<p class="tw">${TK_SRC[id][1]}</p>`;const ks=[wKind(),hasShield()?'shield':null].filter(Boolean);let best=null;
-  for(const k of ks)for(const t of TECH)if(t.w===k&&(p[4]!=='seal'||id==='o_seal'||t.hit)&&(!best||t.lv<best.lv))best={k,lv:t.lv};
+  for(const k of ks)for(const t of TECH)if(t.w===k&&(p[4]!=='seal'||id==='o_seal'||sealSrcT(t))&&(!best||t.lv<best.lv))best={k,lv:t.lv};
   return best?`<p class="tw">${Lt`Заработает ${WPH[best.k]} на ${best.lv}-м владении.`}</p>`:''}
 function wFit(id){const y=TSYN[id];return !!y&&[wKind(),hasShield()?'shield':null].some(k=>k&&y[0].includes(k)&&sealWorks(id,k))}
 function perkRec(h){h.perks=h.perks||[];const SC=SCHOOLS.map(x=>x[0]),cnt=k=>schoolCnt(h,k),mine=SC.filter(k=>cnt(k)>0).sort((a,b)=>cnt(b)-cnt(a)||SC.indexOf(a)-SC.indexOf(b)),

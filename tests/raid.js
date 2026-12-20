@@ -1663,11 +1663,11 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     ok(r.btn2.includes('3000')&&r.lack[0]==='Не хватает 2000'&&r.lack[1]&&r.noApp&&r.ok2,'пересборка: второй раз 3000 (30-й уровень); не хватает — кнопка серая с суммой',JSON.stringify(r));
     ok(r.raid.join()==='false,false'&&r.raidBtn,'пересборка: в вылазке нельзя — кнопка серая',JSON.stringify(r));await done(p,'пересборка 6е')}
   // 30tz. Связь печати с оружием (владелец 2026-12-19): «с твоим …» и совет под оружие — только когда открыт приём, от которого печать срабатывает.
-  //   Кинжал: первый ударный приём — на 25-м владении; топор — с 5-го; печать Ордена — от любого приёма (щит: Оборона с 5-го)
+  //   Кинжал: «Теневой шаг» с 5-го владения (после него обычный удар ставит печать; до 2026-12-20 ошибочно было 25-е); топор — с 5-го; печать Ордена — от любого приёма (щит: Оборона с 5-го)
   {const p=await fresh({mf:1});const r=await p.evaluate(()=>{const A=__ash,S=A.S(),h=S.hero,out={};h.perks=[];h.seal=null;
       const set=(v,ml,sh)=>{h.weapon=A.makeItem('w',2,1,v);h.offhand=sh?A.makeItem('o',2,1,0):null;h.mx={};const k=A.wKind();h.mx[k]=A.mxTot(ml);if(sh)h.mx.shield=A.mxTot(ml)};
       set(5,0);out.d0=[tSyn('b_seal'),tSyn('s_seal'),wFit('b_seal')];
-      set(5,24);out.d24=[tSyn('b_seal'),wFit('b_seal')];
+      set(5,4);out.d4=[tSyn('b_seal'),wFit('b_seal')];set(5,5);out.d5=[tSyn('b_seal'),wFit('b_seal')];
       set(5,25);out.d25=[tSyn('b_seal'),wFit('b_seal'),A.wKind()];
       set(1,0);out.a0=[tSyn('b_seal'),wFit('b_seal'),A.wKind()];set(1,5);out.a5=[tSyn('b_seal'),wFit('b_seal')];
       out.nonSeal=(set(5,0),tSyn('b_cup'));
@@ -1685,8 +1685,8 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       h.perks=['v_seal'];h.seal=null;out.vOff=R('v_reap');h.seal='v_seal';out.vOn=R('v_reap');h.perks=[];h.seal=null;
       set(5,3);perkAll('b_cup');out.wCup=(document.querySelector('#dB .tdesc .tw')||{}).textContent||'';
       return out});
-    ok(r.d0[0]===''&&r.d0[1]===''&&!r.d0[2]&&r.d24[0]===''&&!r.d24[1]&&r.d25[0]!==''&&r.d25[1]&&r.d25[2]==='dagger'&&r.a0[0]===''&&!r.a0[1]&&r.a0[2]==='axe'&&r.a5[0]!==''&&r.a5[1]&&r.nonSeal!==''&&r.bad===''&&/Заработает с твоим кинжалом на 25-м владении/.test(r.warn)&&!r.warn25&&r.src0==='false,false,false,false,false'&&r.axe5&&!r.axe3&&r.staff15&&!r.sw1&&r.sw2&&!r.vOff&&r.vOn&&/Нужна кровь/.test(r.wCup),
-      'таланты: связь печати с оружием — только при открытом ударном приёме (кинжал с 25-го, топор с 5-го)',JSON.stringify(r));await p.close()}
+    ok(r.d0[0]===''&&r.d0[1]===''&&!r.d0[2]&&r.d4[0]===''&&!r.d4[1]&&r.d5[0]!==''&&r.d5[1]&&r.d25[0]!==''&&r.d25[1]&&r.d25[2]==='dagger'&&r.a0[0]===''&&!r.a0[1]&&r.a0[2]==='axe'&&r.a5[0]!==''&&r.a5[1]&&r.nonSeal!==''&&r.bad===''&&/Заработает с твоим кинжалом на 5-м владении/.test(r.warn)&&!r.warn25&&r.src0==='false,false,false,false,false'&&r.axe5&&!r.axe3&&r.staff15&&!r.sw1&&r.sw2&&!r.vOff&&r.vOn&&/Нужна кровь/.test(r.wCup),
+      'таланты: связь печати с оружием — только при открытом приёме, от которого печать срабатывает (кинжал — «Теневой шаг» с 5-го, топор с 5-го)',JSON.stringify(r));await p.close()}
   // 30tw. Окно «Новый талант!» (свободный выбор): 3 карточки-совета с ярлыками; нажатие выбирает (окно не перерисовывается); «★ откроет «…»» у карточки, что доводит школу до 3/3; «Все таланты» — сетка 6 школ, советы с точкой, закрытый легендарный объяснён, «Взять»; «← К советам»; «Решить позже»; строка связки; иконки у всех 30
   {const p=await fresh({mf:1});const r=await p.evaluate(()=>{const A=__ash,S=A.S(),h=S.hero,P=A.PERKS(),out={},q=s=>document.querySelector(s),qa=s=>[...document.querySelectorAll(s)];
       out.noIcon=P.filter(x=>{const c=document.createElement('canvas');ticoDraw(c,x[0]);const d=c.getContext('2d').getImageData(0,0,13,13).data;let n=0;for(let i=3;i<d.length;i+=4)if(d[i])n++;return n<20}).map(x=>x[0]);
