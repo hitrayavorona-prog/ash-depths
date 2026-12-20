@@ -46,12 +46,15 @@ function novBrain(P,rnd,O){
       let fine=v.hpF>=P.leaveHp+.1+(v.nextNoExit?.2:0)&&(v.potions>=P.needPot+(v.nextNoExit?1:0)||v.hpF>=.8&&!v.nextNoExit)&&v.torch>=need;
       if(!fine&&fl.late)fine=v.hpF>=P.leaveHp*.6; // «ещё один рубеж» — решение уйти откладывает
       if(!deeper||!fine)return 'up';
+      // первая вылазка, п.2 (допущение): совет «Крайне опасный рубеж» слушают — осторожный всегда, обычный в 70%, любопытный в 40%
+      if(O.coach&&v.risk==='fbad'&&!v.sealed&&rnd()<(P.heed!=null?P.heed:({'осторожный':1,'обычный':.7,'любопытный':.4}[P.name]??.7))){M.heeded=(M.heeded||0)+1;return 'up'}
       if(!v.sealed)return 'down';
       const g=v.things.find(t=>t.boss),scary=g&&rnd()<P.bossSee&&g.label>=P.avoid;
       return v.hpF>=P.bossHp+M.bossHp&&v.potions>=P.bossPot+M.bossPot&&!scary?'boss':'up'},
     // ---- бой ----
-    fightStart(){thr=Math.min(.8,Math.max(.1,P.drink+M.drink+gauss()*P.drinkSd));forgot=rnd()<P.forget},
-    drink(hpF){return hpF<(forgot?thr/2:thr)},
+    fightStart(){thr=Math.min(.8,Math.max(.1,P.drink+M.drink+gauss()*P.drinkSd));forgot=rnd()<P.forget*(M.coached?.5:1)},
+    // первая вылазка, п.1 (допущение): обучение зелью — в первый раз «мало здоровья» (30%) пьёт точно; дальше забывает вдвое реже
+    drink(hpF,pots){if(O.coach&&!M.coached&&hpF<=.3&&pots>0){M.coached=1;return true}return hpF<(forgot?thr/2:thr)},
     tech(){return rnd()<P.tech},
     // ---- лагерь: список желаний по порядку; руки покупают, пока хватает золота ----
     camp(c){

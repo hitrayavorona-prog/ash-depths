@@ -159,7 +159,7 @@ function atkTok(){const L=[];mfHero();
   L.sort((a,b)=>a[1]-b[1]||a[2]-b[2]);const k=ATK_MAX(S.floor||1);L.forEach(([m],i)=>m.tok=i<k?1:0);atkFull=L.length>k}
 // настоящая пауза (блок «Сроки», владелец 2026-12-18): пока открыто окно, меню или сумка — стоит всё: замахи, состояния врагов, стойки, перезарядки, зелья
 let wpP=0,wpD=0;
-const worldPaused=()=>inRaid()&&MF()&&!F&&(!$('#dlg').hidden||!$('#pick').hidden||!$('#load').hidden||!$('#title').hidden);
+const worldPaused=()=>inRaid()&&MF()&&!F&&(coachOn||!$('#dlg').hidden||!$('#pick').hidden||!$('#load').hidden||!$('#title').hidden);
 function worldPause(){if(worldPaused()){if(!wpP){wpP=performance.now();wpD=Date.now()}return}if(!wpP)return;const dt=performance.now()-wpP,dd=Date.now()-wpD;wpP=0;if(dt>=30)shiftTimes(dt,dd)}
 const TM_MK=['at','wu','stunT','slowT','pinT','sund','blindT','helpT','tripT','chCd','drT','sus','cfT','wkT','surp','ashT','anvT','_stT'];
 function shiftTimes(dt,dd){const MK=TM_MK;

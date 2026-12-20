@@ -113,10 +113,24 @@ function restTxt(){const b=S.bag||{},h=H_();if(!b.food)return Lx('<p class="hint
   if(CH().length)return Lx('<p class="hint">Привал невозможен: за тобой погоня.</p>');if(h.hp>=maxHp())return '';
   return Lt`<p class="hint">Привал: съешь паёк — +${Math.round(maxHp()*REST_HP)} здоровья. Пайков в рюкзаке: ${b.food}.</p>`}
 function restBtn(){return canRest()?[[Lx('Привал · 1 паёк'),()=>{if(!canRest())return;const h=H_(),v=Math.min(maxHp()-h.hp,Math.round(maxHp()*REST_HP));S.bag.food--;h.hp+=v;floatTxt(Lt`Привал: +${v} здоровья`,'#9fe0a0');say(Lt`Ты перевёл дух у лестницы и съел паёк: +${v} здоровья. Пайков осталось: ${S.bag.food}.`,Lt`Паёк съеден: +${v} здоровья.`);hud();save();askExit()}]]:[]}
+/* первая вылазка, п.2 (2026-12-20): прогноз следующего рубежа в окне лестницы — по самому опасному врагу, что там водится. Запрета нет, только совет */
+function nxRiskW(){const f=S.floor+1;let w=null;
+  for(const b of MON){if(b.from>=999||b.from>f||b.to<f)continue;const m=mkMon(b,f),d=danger(m,false);if(!w||d.q<w.d.q)w={m,d}}
+  if(w)w.c=w.d.q>=DQ_HARD?'fok':w.d.q>=DQ_DEAD?'fwarn':'fbad';return w}
+function nxRisk(){const w=nxRiskW();if(!w)return'';const q=w.d.q;
+  const ph=w.d.q0>=TRIV?Lx('ничтожный противник'):q>=3?Lx('лёгкий противник'):q>=DQ_HARD?Lx('противник по силам'):q>=DQ_DEAD?Lx('опасный противник'):Lx('смертельно опасный противник');
+  return`<div class="lrow rk ${w.c}">${pxI('skull')}<span><b class="lrt">${w.m.name} — ${ph}</b>${w.c==='fbad'?`<small class="lrs">${Lx('Орден советует вернуться в лагерь.')}</small>`:''}</span></div>`}
+/* окно лестницы (правки владельца 2026-12-20): выход на следующем рубеже — и когда есть, и когда нет; привал — по состоянию героя */
+function nxExitRow(){const f=S.floor+1;if(S.nxF!==f||S.nxOut==null)return'';
+  return S.nxOut===0?`<div class="lrow warn">${pxI('noout')}<span>${Lx('На следующем рубеже нет выхода наверх. Придётся спуститься глубже.')}</span></div>`
+    :`<div class="lrow fok">${pxI('arrow')}<span>${Lt`На рубеже ${f} есть выход наверх`}</span></div>`}
+function restRow(){const b=S.bag||{},h=H_(),mh=maxHp(),n=b.food||0,v=Math.min(mh-h.hp,Math.round(mh*REST_HP));
+  const t=!n?Lx('Пайка нет — привал невозможен'):CH().length?Lx('Привал невозможен: за тобой погоня.'):h.hp>=mh?Lt`Пайков: ${n} · здоровье полное`:Lt`Пайков: ${n} · привал вернёт +${v} здоровья`;
+  return`<div class="lrow${!n||CH().length?' dimr':''}">${I('food')}<span>${t}</span></div>`}
 function askExit(){
   if(S.sealed){dialog(Lx('Лестница запечатана'),Lt`<p>Чёрная печать держит проход вниз, пока жив Страж глубин. Он где-то рядом с лестницей.</p>`,[[Lx('Понятно')]]);return}
   const noOut=S.nxF===S.floor+1&&S.nxOut===0; /* прогноз: бросок за следующий рубеж уже сделан (enterFloor) */
-  dialog(Lx('Лестница вниз'),`<p class="lhd"><img src="${sprite('exit').toDataURL()}" alt=""></p>`+Lt`<p class="lsub">Рубеж ${S.floor+1}</p>`+`<p class="lnote">${Lx('Опаснее враги. Богаче добыча.')}${(S.floor+1)%5===0?Lx(' Внизу ждёт Страж глубин.'):''}</p><div class="lbox">`+Lt`<div class="lrow">${pxI('torch')}<span>Осталось света: ${S.torch}</span>${lBar()}</div>`+(noOut?`<div class="lrow warn">${pxI('noout')}<span>${Lx('На следующем рубеже нет выхода наверх. Придётся спуститься глубже.')}</span></div>`:'')+`</div>`+restTxt()+(S.floor%5===0&&!S.surf?Lx('<p class="hint">Страж повержен — отсюда Пелена вернёт тебя в убежище вместе с добычей.</p>'):'')+(S.floor+1>pelenaReach()?Lt`<p style="color:#ff7a70">${S.floor+1}-й рубеж глубже, чем ты заходил в этом подземелье, — за пределами Пелены. Погибнешь там — потеряешь всё надетое.</p>`:'')+`<p class="lnote">${Lx('Вернуться на этот рубеж нельзя.')}</p>`,
+  dialog(Lt`Спуск на рубеж ${S.floor+1}`,`<p class="lhd lst"><img src="${sprite('exit').toDataURL()}" alt=""></p>`+`<p class="lnote">${Lx('Опаснее враги. Богаче добыча.')}${(S.floor+1)%5===0?Lx(' Внизу ждёт Страж глубин.'):''}</p><div class="lbox">`+Lt`<div class="lrow">${pxI('torch')}<span>Осталось света: ${S.torch}</span>${lBar()}</div>`+nxRisk()+nxExitRow()+restRow()+`</div>`+(S.floor%5===0&&!S.surf?Lx('<p class="hint">Страж повержен — отсюда Пелена вернёт тебя в убежище вместе с добычей.</p>'):'')+(S.floor+1>pelenaReach()?Lt`<p style="color:#ff7a70">${S.floor+1}-й рубеж глубже, чем ты заходил в этом подземелье, — за пределами Пелены. Погибнешь там — потеряешь всё надетое.</p>`:'')+`<p class="lnote">${Lx('Вернуться на этот рубеж нельзя.')}</p>`,
     [[noOut?Lx('Рискнуть'):Lx('Спуститься'),()=>{enterFloor(S.floor+1);save();hud();loading(Lt`Спуск на рубеж ${S.floor}`,{k:'down'},Lt`${B.name} · рубеж ${S.floor}`);
       say(S.floor%5===0?Lx('Здесь обитает Страж глубин. Лестница вниз запечатана, пока он жив.'):S.ox<0?Lt`Рубеж ${S.floor}. Выхода наверх здесь нет — он будет глубже.`:Lt`Рубеж ${S.floor}. Здесь холоднее.`,S.floor%5===0?Lx('Здесь Страж. Лестница вниз запечатана.'):S.ox<0?Lx('На этом рубеже нет выхода наверх'):'')}],...restBtn(),...(S.floor%5===0&&!S.surf?[[Lx('Наверх'),extract]]:[]),[Lx('Остаться'),()=>say(Lx('Лестница никуда не денется.'))]]); /* на рубеже Стража после победы — путь домой, даже если сперва выбрал «Идти дальше» */
 }

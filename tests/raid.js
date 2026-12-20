@@ -11,7 +11,7 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
   const b=await chromium.launch();
   // свежая страница и новая игра для каждого сценария
   const fresh=async(o={})=>{const p=await b.newPage({viewport:{width:390,height:780}});p.errs=[];p.on('pageerror',e=>p.errs.push(e.message));
-    await p.goto(URL);await p.evaluate(t=>{localStorage.clear();if(t)localStorage.setItem('ashdelve_tut','{"qte":1,"lock":1}')},!o.newbie);await p.reload();await p.waitForTimeout(300);
+    await p.goto(URL);await p.evaluate(t=>{localStorage.clear();if(t)localStorage.setItem('ashdelve_tut','{"qte":1,"lock":1,"potcoach":1,"tktip":1,"ctlpick":1}')},!o.newbie);await p.reload();await p.waitForTimeout(300);
     await p.evaluate(([mf,au])=>{newRun();__ash.S().home.mf=mf;document.getElementById('title').hidden=true;window.__noAuto=!au},[o.mf||0,!!o.auto]);return p}; // автоатака выключена в точных проверках боя; {auto:1} — включить
   const done=async(p,name)=>{ok(!p.errs.length,name+': без ошибок JS',p.errs.join(' | '));await p.close()};
 
@@ -731,6 +731,7 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       const P=S2.py*W+S2.px;let q=-1;for(const d of [1,-1,W,-W])if(!S2.t[P+d]&&!S2.obj[P+d]){q=P+d;break}
       const th2=twoHand(A.makeItem('w',1,0,2));S2.obj[q]={k:'loot',L:{t:'gear',it:th2}};take(q,S2.obj[q]);
       await new Promise(f=>setTimeout(f,30));[...document.querySelectorAll('#dK button')].find(b=>b.textContent==='Надеть').click();
+      await new Promise(f=>setTimeout(f,450));if(/Сменить оружие/.test(document.querySelector('#dT').textContent))[...document.querySelectorAll('#dK button')].find(b=>b.textContent==='Надеть').click(); // другой вид — окно смены оружия
       out.ground=[h2.weapon===th2,!h2.shield,S2.obj.filter(x=>x&&x.k==='loot').length];
       // добыча: около трети оружия двуручное, у него свои названия; уникальное не бывает двуручным
       let n=0,t=0,names=new Set();for(let i=0;i<4000;i++){const it=rollItem();if(it.type!=='w'||it.v>=3)continue;n++;if(it.th){t++;names.add(it.nr.split(' ').slice(-2).join(' '))}}out.share=t/n;out.names=[...names].slice(0,6);
@@ -1382,6 +1383,50 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     ok(r2.rows===2&&r2.btn&&/ORCDELVE/.test(r2.rep)&&r2.rep.split('\n').length===5,'статистика: «Цифры» — 2 строки и кнопка; отчёт',JSON.stringify({rows:r2.rows,btn:r2.btn,n:r2.rep.split("\n").length}));
     await done(p,'статистика вылазок')}
 
+  // 30lf. Первая вылазка (2026-12-20): прогноз у лестницы, зелье-обучение (пауза, пропуск, один раз), Интендант без накопления, выбор раскладки, окно смены оружия, оружие в пустую руку в бою, совет по приёму
+  {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const A=__ash,S=A.S(),o=S.home,h=S.hero,[W,H]=A.WH(),zz=t=>new Promise(f=>setTimeout(f,t)),R={},hide=()=>['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);
+      const tut=k=>{const t=JSON.parse(localStorage.getItem('ashdelve_tut'));delete t[k];localStorage.setItem('ashdelve_tut',JSON.stringify(t))};
+      startRaid();S.dun='crypt';A.enterFloor(2);hide();
+      // лестница: прогноз + прежние предупреждения
+      S.nxF=S.floor+1;S.nxOut=0;S.torch=40;askExit();const B=()=>document.querySelector('#dB');R.rk=B().querySelector('.lrow.rk')?B().querySelector('.lrow.rk').className:'';R.rkTxt=B().querySelector('.lrow.rk')?B().querySelector('.lrow.rk').textContent:'';
+      R.noOut=!!B().querySelector('.lrow.warn');R.torch=/40/.test(B().textContent);R.noBack=/Вернуться на этот рубеж нельзя/.test(B().textContent);R.btn=document.querySelector('#dK button').textContent;hide();S.nxOut=1;askExit();R.exYes=/есть выход наверх/.test(B().textContent)&&!B().querySelector('.lrow.warn');R.rest=/Пайков|Пайка нет/.test(B().textContent);R.ttl=document.querySelector('#dT').textContent;hide();
+      const hp0=h.hp;h.hp=1;S.floor=14;askExit();R.rkLow=(B().querySelector('.lrow.rk')||{}).className||'';R.pel=/Пелен/.test(B().textContent);h.hp=hp0;S.floor=2;hide();
+      // зелье-обучение
+      tut('potcoach');S.obj.forEach((q,i)=>{if(q&&q.k==='mon')S.obj[i]=null});const me=S.py*W+S.px;let nb=-1;for(const q of[me-1,me+1,me-W,me+W])if(S.t[q]===0&&!S.obj[q]){nb=q;break}if(nb<0)for(const q of[me-1,me+1,me-W,me+W])if(!S.obj[q]){S.t[q]=0;nb=q;break}
+      S.obj[nb]={k:'mon',m:mkMon(A.MON().find(x=>x.id==='skel'),2)};S.chasers=[{n:nb,t:0}];h.potions=2;S.pcdT=0;h.hp=Math.max(1,Math.floor(A.maxHp()*.15));R.hpLow=h.hp;
+      for(let i=0;i<20&&!document.querySelector('#coach');i++)await zz(50);R.coach=!!document.querySelector('#coach');const hpA=h.hp;await zz(1500);R.paused=h.hp===hpA;
+      const pb=document.querySelector('#qpot').getBoundingClientRect(),cx=pb.left+pb.width/2,cy=pb.top+pb.height/2;R.potVis=pb.width>0;
+      const box=document.querySelector('#coach .cbox').getBoundingClientRect();R.boxOff=box.bottom<=pb.top||box.top>=pb.bottom;
+      document.querySelector('#coach').dispatchEvent(new MouseEvent('click',{clientX:cx,clientY:cy,bubbles:true}));await zz(50);R.drank=h.potions===1&&h.hp>R.hpLow;R.gone=!document.querySelector('#coach');
+      h.hp=1;S.pcdT=0;await zz(400);R.once=!document.querySelector('#coach');
+      // пропуск
+      tut('potcoach');S.pcdT=0;h.hp=1;for(let i=0;i<20&&!document.querySelector('#coach');i++)await zz(50);const pc=h.potions;document.querySelector('#coach .cskip').click();await zz(50);R.skip=!document.querySelector('#coach')&&h.potions===pc;
+      // поверх окна — нет
+      tut('potcoach');dialog('x','y',[['ok']]);h.hp=1;await zz(400);R.noOver=!document.querySelector('#coach');hide();h.hp=A.maxHp();
+      // совет по приёму
+      tut('tktip');h.chg=99;h.weapon=A.makeItem('w',2,0,0);h.mx={sword:A.mxTot(10),axe:A.mxTot(10),mace:A.mxTot(10),bow:A.mxTot(10),staff:A.mxTot(10),dagger:A.mxTot(10)};S.tcd={};hud();for(let i=0;i<30&&!document.querySelector('#tkRing');i++)await zz(100);R.ring=!!document.querySelector('#tkRing');R.tl=[A.techList().length,document.querySelector('#atkB').hidden,JSON.stringify(h.mx).slice(0,80),h.weapon&&h.weapon.v];R.tkSeen=JSON.parse(localStorage.getItem('ashdelve_tut')).tktip===1;
+      // оружие в пустую руку в бою, смена — нельзя
+      const w0=h.weapon;h.weapon=null;const sw=A.makeItem('w',2,0,0);S.bag.items=[sw];itemCard('b:0');const bt=[...document.querySelectorAll('#dK button')].find(b=>/Надеть/.test(b.textContent));R.emptyOk=bt&&!bt.disabled;bt&&bt.click();await zz(50);R.worn=h.weapon===sw;hide();
+      const st=A.makeItem('w',2,0,4);S.bag.items=[st];itemCard('b:0');const b2=[...document.querySelectorAll('#dK button')].find(b=>/Надеть/.test(b.textContent));R.swapBlk=!!(b2&&b2.disabled);hide();
+      S.chasers=[];S.obj[nb]=null;
+      // окно смены вида оружия (вне боя)
+      itemCard('b:0');[...document.querySelectorAll('#dK button')].find(b=>/Надеть/.test(b.textContent)).click();await zz(50);R.wkT=document.querySelector('#dT').textContent;R.wkB=document.querySelector('#dB').textContent;R.notYet=h.weapon===sw;
+      [...document.querySelectorAll('#dK button')].find(b=>/Надеть/.test(b.textContent)).click();await zz(50);R.wkDone=h.weapon===st;hide();
+      // Интендант: после поражения в первых 3 вылазках, только чего нет
+      o.raids=2;o.potions=0;o.food=3;o.qmR=null;quartermaster(()=>{R.next=1});R.qmT=document.querySelector('#dT').textContent;R.qmP=o.potions;R.qmF=o.food;document.querySelector('#dK button').click();
+      o.potions=0;quartermaster();R.qmTwice=o.potions===0;o.raids=5;o.qmR=null;quartermaster();R.qmLate=o.potions===0;
+      return R});
+    ok(/rk f(ok|warn|bad)/.test(r.rk)&&r.noOut&&r.torch&&r.noBack&&r.btn==='Рискнуть'&&r.exYes&&r.rest&&/Спуск на рубеж 3/.test(r.ttl),'лестница: прогноз, выход есть/нет, привал по состоянию, прежние строки (свет, «вернуться нельзя»)',JSON.stringify(r).slice(0,500));
+    ok(/fbad|fwarn/.test(r.rkLow)&&!/fok/.test(r.rkLow)&&r.pel,'лестница: глубоко и без здоровья — предупреждение, Пелена на месте',r.rkLow);
+    ok(r.coach&&r.paused&&r.potVis&&r.boxOff,'зелье-обучение: появилось, бой стоит, кнопка видна, текст не закрывает её',JSON.stringify(r));
+    ok(r.drank&&r.gone&&r.once,'зелье-обучение: тап — выпил, второй раз не показывается');
+    ok(r.skip,'зелье-обучение: «Пропустить» — без зелья');ok(r.noOver,'зелье-обучение: не поверх окна');
+    ok(r.ring&&r.tkSeen,'совет по приёму: кольцо на кнопке, один раз',JSON.stringify({ring:r.ring,seen:r.tkSeen,tl:r.tl}));
+    ok(r.emptyOk&&r.worn&&r.swapBlk,'бой: оружие в пустую руку — можно, менять — нельзя',JSON.stringify({e:r.emptyOk,w:r.worn,s:r.swapBlk}));
+    ok(/Сменить оружие/.test(r.wkT)&&/Сейчас/.test(r.wkB)&&/Посох/.test(r.wkB)&&/Таланты сохранятся/.test(r.wkB)&&/Владение мечом сохраняется/.test(r.wkB)&&/Эффективность/.test(r.wkB)&&r.notYet&&r.wkDone,'смена вида оружия: окно, потом надето',r.wkB);
+    ok(/Интендант/.test(r.qmT)&&r.qmP===1&&r.qmF===3&&r.next&&r.qmTwice&&r.qmLate,'Интендант: зелье только если нет, раз за вылазку, только первые 3',JSON.stringify({t:r.qmT,p:r.qmP,f:r.qmF,n:r.next,tw:r.qmTwice,l:r.qmLate}));
+    await done(p,'первая вылазка')}
+
   // 30lx. Выход наверх и свет (2026-12-20): прогноз у лестницы совпадает с рубежом, двух рубежей без выхода подряд нет; знакомая клетка — ¼ света; пройденное сохраняется; окно лестницы и карточка факела
   {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const A=__ash,S=A.S(),[W,H]=A.WH();startRaid();S.dun='crypt';const R={};
       let two=0,mis=0,no=0,prev=1;for(let k=0;k<200;k++){const f=6+k%4;if(f===6){S.floor=5;S.ox=1;S.nxF=null}const fore=S.nxF===f?S.nxOut:null;A.enterFloor(f);const has=S.ox>=0;if(fore!=null&&!!fore!==has)mis++;if(!has){no++;if(f>6&&!prev)two++}prev=has}
@@ -1890,7 +1935,7 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
 
   // 30bi. Второй палец: пока первый ведёт героя по экрану, касание кнопки зелья срабатывает (раньше телефон не давал «нажатия»); обычное касание — одно зелье
   {const ctx=await b.newContext({viewport:{width:390,height:780},hasTouch:true,isMobile:true});const p=await ctx.newPage();p.errs=[];p.on('pageerror',e=>p.errs.push(e.message));
-    await p.goto(URL);await p.evaluate(()=>{localStorage.clear();localStorage.setItem('ashdelve_tut','{"qte":1,"lock":1}')});await p.reload();await p.waitForTimeout(300);
+    await p.goto(URL);await p.evaluate(()=>{localStorage.clear();localStorage.setItem('ashdelve_tut','{"qte":1,"lock":1,"potcoach":1,"tktip":1,"ctlpick":1}')});await p.reload();await p.waitForTimeout(300);
     await p.evaluate(()=>{newRun();const A=__ash,S=A.S();S.home.mf=1;document.getElementById('title').hidden=true;S.home.potions=3;startRaid();S.dun='crypt';A.enterFloor(3);['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);S.hero.hp=10;hud()});await p.waitForTimeout(200);
     const cdp=await ctx.newCDPSession(p);const bx=async s=>{const r=await p.locator(s).boundingBox();return{x:r.x+r.width/2,y:r.y+r.height/2}};const cv=await bx('#cv'),pot=await bx('#qpot');const T=(type,tp)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:tp});
     await T('touchStart',[{x:cv.x,y:cv.y,id:1}]);for(let i=1;i<=6;i++){await T('touchMove',[{x:cv.x+i*8,y:cv.y,id:1}]);await p.waitForTimeout(30)}
@@ -2669,7 +2714,7 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     ok(r.far&&r.near,'мимик: на 3 клетки и вплотную выпада нет',JSON.stringify(r));await done(p,'мимик')}
   // 30tc. Касания боя: приём — по отпусканию внутри кнопки; увёл палец за край — отмена; край кнопки шире на 6 pt; «Вспышка» 0,3 с после появления не нажимается; палец с карты на кнопке — приём не жмёт
   {const ctx=await b.newContext({viewport:{width:390,height:780},hasTouch:true,isMobile:true});const p=await ctx.newPage();p.errs=[];p.on('pageerror',e=>p.errs.push(e.message));
-    await p.goto(URL);await p.evaluate(()=>{localStorage.clear();localStorage.setItem('ashdelve_tut','{"qte":1,"lock":1}')});await p.reload();await p.waitForTimeout(300);
+    await p.goto(URL);await p.evaluate(()=>{localStorage.clear();localStorage.setItem('ashdelve_tut','{"qte":1,"lock":1,"potcoach":1,"tktip":1,"ctlpick":1}')});await p.reload();await p.waitForTimeout(300);
     await p.evaluate(()=>{newRun();const A=__ash,S=A.S(),h=S.hero,o=S.home,[W,H]=A.WH();o.mf=1;window.__noAuto=1;document.getElementById('title').hidden=true;
       wear(o.stash.splice(o.stash.findIndex(x=>x.type==='w'&&x.v===0&&!x.th),1)[0],x=>o.stash.push(x));h.mx={sword:A.mxTot(30)};startRaid();S.dun='crypt';A.enterFloor(1);['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);
       for(let i=0;i<W*H;i++){if(S.obj[i]&&S.obj[i].k==='mon')S.obj[i]=null}S.tcd={};hud()});await p.waitForTimeout(300);
@@ -2721,7 +2766,7 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     await done(p,'касания боя');await ctx.close()}
   // 30ct. Раскладка управления: по умолчанию прежняя (ничего не сдвинулось); «одной рукой» — поле на дуге пальца, кнопки не налезают; плавающее поле встаёт под палец; тап в зоне — обычный тап по карте; высота поднимает весь блок
   {const ctx=await b.newContext({viewport:{width:390,height:780},hasTouch:true,isMobile:true});const p=await ctx.newPage();p.errs=[];p.on('pageerror',e=>p.errs.push(e.message));
-    await p.goto(URL);await p.evaluate(()=>{localStorage.clear();localStorage.setItem('ashdelve_tut','{"qte":1,"lock":1}')});await p.reload();await p.waitForTimeout(300);
+    await p.goto(URL);await p.evaluate(()=>{localStorage.clear();localStorage.setItem('ashdelve_tut','{"qte":1,"lock":1,"potcoach":1,"tktip":1,"ctlpick":1}')});await p.reload();await p.waitForTimeout(300);
     await p.evaluate(()=>{newRun();const A=__ash,S=A.S(),h=S.hero,o=S.home,[W,H]=A.WH();o.mf=1;window.__noAuto=1;document.getElementById('title').hidden=true;
       wear(o.stash.splice(o.stash.findIndex(x=>x.type==='w'&&x.v===0&&!x.th),1)[0],x=>o.stash.push(x));wear(makeItem('s',1,1,0,1),x=>o.stash.push(x));h.mx={sword:A.mxTot(30),shield:A.mxTot(30)};startRaid();S.dun='crypt';A.enterFloor(1);['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);
       for(let y=Math.max(1,S.py-9);y<=Math.min(H-2,S.py+9);y++)for(let x=Math.max(1,S.px-9);x<=Math.min(W-2,S.px+9);x++){const q=y*W+x;S.t[q]=0;S.obj[q]=null;S.seen[q]=2}

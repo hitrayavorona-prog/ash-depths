@@ -818,9 +818,37 @@ body.rd2 header,body.rd2 .hud,body.rd2 #raidBar{display:none}
 #dB .lsub{text-align:center;font:700 18px Cinzel,'Noto Serif Thai',Georgia,serif;color:#e3b14c;margin:0}#dB .lnote{text-align:center;color:var(--dim);font-size:14px;margin:4px 0 8px}
 .lbox{border:1px solid #5a4423;border-radius:6px;padding:2px 10px;margin:8px 0;background:rgba(0,0,0,.25)}
 .lrow{display:flex;align-items:center;gap:10px;padding:7px 0;font-size:15px}.lrow+.lrow{border-top:1px solid #2c2219}.lrow .pxi{width:22px;height:22px}.lrow b{margin-left:auto;font-weight:700;white-space:nowrap}
-.lrow.bad{color:#ff7a70}.lrow.warn{color:#ffb86a;font-weight:700}.lrow .lbar{margin-left:auto}
+.lrow.bad{color:#ff7a70}.lrow.fok{color:#9fe0a0}.lrow.fwarn{color:#ffb86a}.lrow.fbad{color:#ff7a70}.lrow .lrt{margin:0;font-weight:700}.lrow .lrs{color:var(--dim);font-size:13px}.lrow.warn{color:#ffc27a;font-weight:700;font-size:16px}.lrow.fbad .lrt,.lrow.fwarn .lrt{font-size:17px}.lrow .lbar{margin-left:auto}
 .lbar{display:inline-block;width:108px;height:10px;border:2px solid #8a6a2a;background:#1a120c;vertical-align:middle;flex:none}.lbar u{display:block;height:100%;background:linear-gradient(#ffc45a,#e08a1c)}.lnote .lbar{width:160px}
 #rTo{cursor:pointer}
 
 /* Летопись → Цифры: последние вылазки */
 .slog{display:flex;flex-direction:column;gap:2px;margin:0 0 8px}.srow{display:grid;grid-template-columns:18px 28px 62px 1fr 1.3fr 44px;gap:6px;align-items:center;font-size:13px;padding:6px 8px;background:rgba(0,0,0,.25);border:1px solid #2c2219}.srow span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.srow span:last-child{text-align:right;color:var(--dim)}
+/* первая вылазка: обучение зелью и кольцо приёма */
+#coach{position:fixed;inset:0;z-index:9000;touch-action:none}
+.cring{position:absolute;border-radius:50%;border:3px solid #f5d48b;box-shadow:0 0 14px #f5d48b;animation:cpul 1s ease-in-out infinite;pointer-events:none}
+@keyframes cpul{50%{transform:scale(1.12);opacity:.6}}
+#coach .cbox{position:absolute;background:#1c140e;border:2px solid #8a6a3a;border-radius:10px;padding:12px 14px;color:#f1e6d2;text-align:center;font-size:16px}
+#coach .cbox b{display:block;color:#ff9a7a;font-size:18px;margin-bottom:4px}#coach .cbox p{margin:0 0 10px}
+#coach .cskip{background:none;border:1px solid #6a5238;color:#c8b89c;border-radius:8px;padding:6px 16px;font-size:14px}
+/* окно смены вида оружия: тёмный фон, бронзово-золотые рамки */
+#dB .wkc{display:flex;align-items:center;justify-content:center;gap:10px;margin:4px 0 10px;text-align:center}
+#dB .wkc>div{display:flex;flex-direction:column;align-items:center;gap:2px}#dB .wkc small{color:#c8b89c;font-size:14px}
+#dB .wkc canvas{width:84px;height:84px;background:#140e09;border:2px solid #b08a4a;border-radius:3px;box-shadow:inset 0 0 0 2px #3a2a18;image-rendering:pixelated}
+#dB .wkc b{font-size:19px;color:#f1e6d2}#dB .wkc span{color:#c8b89c;font-size:14px}#dB .wkc i{font-style:normal;color:#e0b060;font-size:26px}
+#dB .wkl{border-top:1px solid #6a5230;padding-top:8px}#dB .wkl>div{display:flex;align-items:center;gap:10px;padding:5px 0;font-size:16px}
+#dB .wkl .pxi{width:22px;height:22px;flex:none}#dB .wkl small{display:block;color:var(--dim);font-size:13px}#dB .wkl .ok{color:#9fe0a0}#dB .wkl .bad{color:#ff7a70;font-weight:700}
+#dB .wkh{margin:8px 0 0;padding:7px;border:1px solid #6a5230;border-radius:3px;text-align:center;color:#c8b89c;font-size:14px}
+/* окна — часть мира (владелец 2026-12-20): тёмно-коричневый фон, тонкая бронзовая рамка, почти прямые углы. Только окна (#dlg), остальной интерфейс не трогаем */
+#dlg .card{background:linear-gradient(#1f150d,#160f09);border:1px solid #9a7442;border-radius:4px;box-shadow:inset 0 0 0 1px #3a2814,inset 0 0 0 3px #120c07,inset 0 0 0 4px #5a4224,0 20px 60px rgba(0,0,0,.7)}
+#dlg #dT{color:#f1e2c0}
+#dK button{border-radius:3px;background:#2a1d13;border-color:#6e5230;color:#f1e6d2}
+#dK button.main{background:linear-gradient(#b52c22,#7f1b14);border:1px solid #e0a04a;box-shadow:inset 0 1px 0 #d4493a}
+#dK button:disabled{opacity:.45}
+#dlg .lbox{border-color:#6e5230;border-radius:3px;background:rgba(0,0,0,.3)}
+#dlg .lrow+.lrow{border-top-color:#3a2a18}
+.lhd.lst img{width:59px;height:59px}
+.lrow.dimr{color:var(--dim)}.lrow .lrt+.lrs{display:block}
+.lrow .lrt{white-space:normal;margin-left:0}
+#coach .cbox{border-radius:3px;border-color:#9a7442;background:linear-gradient(#1f150d,#160f09)}#coach .cskip{border-radius:3px}
+#dlg #dK{background:#160f09;box-shadow:0 -12px 12px -4px #160f09}

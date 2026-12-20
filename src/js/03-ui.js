@@ -38,7 +38,7 @@ function raidSum(ok,d){
     if(d.sack)html+=Lx('<p style="color:#ff7a70">Сумка потеряна вместе со снаряжением.</p>');if(d.ordLost)html+=Lx('<p style="color:#ff7a70">Сделанное для заказов в этой вылазке не засчитано.</p>');
     html+=Lx('<p class="hint" style="margin:4px 0 6px">Уровень и навыки остались с тобой.</p>');
     if(d.tip)html+=`<div class="sumtip">${d.tip}</div>`}
-  dialog(ok?Lx('Ты вернулся'):d.soft?Lx('Поражение'):Lx('Гибель'),html,[[ok?Lx('В убежище'):Lx('К костру'),()=>lvScreen()]]);
+  dialog(ok?Lx('Ты вернулся'):d.soft?Lx('Поражение'):Lx('Гибель'),html,[[ok?Lx('В убежище'):Lx('К костру'),()=>ok?lvScreen():lvScreen(()=>quartermaster())]]);
   const B=$('#dB');matIcons(B);B.querySelectorAll('canvas[data-si]').forEach(c=>{try{itemIcon(c,d.items[+c.dataset.si])}catch(e){}});B.querySelectorAll('canvas[data-bi]').forEach(c=>{try{itemIcon(c,d.br.it)}catch(e){}});B.querySelectorAll('canvas[data-mw]').forEach(c=>{try{itemIcon(c,d.medW)}catch(e){}});B.querySelectorAll('canvas[data-wi]').forEach(c=>{try{itemIcon(c,d.wore[+c.dataset.wi])}catch(e){}});B.querySelectorAll('canvas[data-ci]').forEach(c=>{try{itemIcon(c,d.crk[+c.dataset.ci])}catch(e){}});
 }
 function deathTip(m,pots,bagN){
@@ -88,5 +88,5 @@ function dialog(title,body,btns){
   const xi=btns.findIndex(b=>b[0]===Lx('Закрыть')||b[0]===Lx('Назад'));$('#dX').hidden=xi<0;$('#dX').setAttribute('aria-label',xi<0?'':btns[xi][0]);$('#dX').onclick=()=>{if(xi<0)return;$('#dlg').hidden=true;btns[xi][1]&&btns[xi][1]()};
   $('#dlg').hidden=false;decor($('#dB'));$('#dK button').focus({preventScroll:true});$('#dlg .card').scrollTop=0;
 }
-const busy=()=>lock||!onMap()||!$('#fight').hidden||!$('#dlg').hidden||!$('#pick').hidden||!$('#title').hidden||!$('#load').hidden;
+const busy=()=>lock||coachOn||!onMap()||!$('#fight').hidden||!$('#dlg').hidden||!$('#pick').hidden||!$('#title').hidden||!$('#load').hidden;
 

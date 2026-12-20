@@ -62,7 +62,7 @@ const BOT=([RAIDS,POL,WPN])=>{const GATES=!/nog/.test(POL);const TL=process_env_
  const A=__ash,HR=()=>S.hero,O=()=>S.home;
  const NL=String(process_env_NL||''); /* пробы света (блок «Выход наверх и свет»): dist — решает по расстоянию до выхода; glow — выход виден сквозь туман; vis=.5 — шаг по знакомой клетке тратит долю света; fore — у лестницы сказано, есть ли ниже выход */
  const NLo=k=>{const m=NL.match(new RegExp(k+'(=([0-9.]+))?'));return m?(m[2]!==undefined?+m[2]:1):0};
- const NB=process_env_NOV&&typeof novBrain==='function'?novBrain(NOV_PROFILES[process_env_NOV],null,{dist:!!NLo('dist'),oilMax:NLo('oil')||2}):null; /* «живой новичок»: решения и профиль из tools/bot */
+ const NB=process_env_NOV&&typeof novBrain==='function'?novBrain(NOV_PROFILES[process_env_NOV],null,{dist:!!NLo('dist'),oilMax:NLo('oil')||2,coach:!!NLo('coach')}):null; /* «живой новичок»: решения и профиль из tools/bot */
  const SEED=+(process_env_SEED||0),RUN=+(process_env_RUN||0);let RI=0;const rs=(r,f)=>{if(SEED)__seed(((SEED*7919+RUN*104729)^(r*1000003+f*7907))>>>0)};
  const PREF=['t_tough','v_alch','f_torch','s_track','b_bers','t_seal','t_stand','b_seal','b_cup']; // таланты 6 школ (6а): сначала те, у кого уже есть действие в коде
  const SPL={bow:['vit','agi','agi'],dagger:['vit','agi','agi'],staff:['vit','int','agi']}[WPN]||['vit','str','agi'];
@@ -86,7 +86,7 @@ const CROWD=/1/.test(process_env_CROWD),AMBR=/rule/.test(process_env_AMB);      
  const fightAt=n=>{if(NB)NB.fightStart();const t0=T,o=S.obj[n],h0=o&&o.m&&o.m.id==='horror';tgFight(pnow(),1);const r=WPN?fightW(n):fightA(n);tgFight(pnow(),0);FX.length=0;if(r&&FSTEP){if(h0)inHor=1;torch(Math.round((T-t0)*FSTEP));inHor=0}return r};
  const fightA=n=>{const s=S,h=HR(),o=s.obj[n],m=o.m,mh=()=>A.maxHp();let th=heroCd(),tm=monCd(m)+.42,hits=0;st.fights++;
    for(let g=0;g<2000;g++){
-     if((NB?NB.drink(h.hp/mh()):h.hp<mh()*(+(process_env_DRINK||.35)))&&h.potions>0&&(T-lastPot>=PCD_S)){s.pcdT=0;drink(true);lastPot=T;hits=0;st.pot++}
+     if((NB?NB.drink(h.hp/mh(),h.potions):h.hp<mh()*(+(process_env_DRINK||.35)))&&h.potions>0&&(T-lastPot>=PCD_S)){s.pcdT=0;drink(true);lastPot=T;hits=0;st.pot++}
      if(th<=tm){T+=th;tm-=th;th=heroCd();hits++;strike(1.08,'',m);
        if(m.hp<=0){mfWin(n);spend();return true}}
      else{T+=tm;th-=tm;tm=monCd(m);const z=dmgHero(m,false);if(!z.dodge)h.hp-=z.d;
@@ -271,7 +271,7 @@ const CROWD=/1/.test(process_env_CROWD),AMBR=/rule/.test(process_env_AMB);      
      if(h.hp<=0){bossC(1,'рывок');FL.push([s.floor,T-t0,1,1,m.id,HC,m.max,taken,spd(m),0,ex.filter(x=>x.hit).length,st.i]);if(boss)(st.bossLog=st.bossLog||[]).push([s.floor,arw0,S.arrows,1]);A.fight(KC());h.hp=0;die();A.F().done();return 'dead'}return false};
    {const x0={m,n};place(x0);n=x0.n}tgMoveTick(pnow()); // главный враг — рядом с героем; Стойка: «пришёл и встал»
    for(let g=0;g<3000;g++){if(exDead)return exDie();
-     if((NB?NB.drink(h.hp/mh()):h.hp<mh()*(+(process_env_DRINK||.35)))&&h.potions>0&&(T-lastPot>=PCD_S)){s.pcdT=0;drink(true);lastPot=T;st.pot++}
+     if((NB?NB.drink(h.hp/mh(),h.potions):h.hp<mh()*(+(process_env_DRINK||.35)))&&h.potions>0&&(T-lastPot>=PCD_S)){s.pcdT=0;drink(true);lastPot=T;st.pot++}
      if(AURA&&wk==='staff'&&dist<=1&&T>=(h._auT||0)&&ex.some(x=>x.m.hp>0&&x.arr<=T)){h._auT=T+AURA;st.au=(st.au||0)+1;
        for(const x of ex){if(x.m.hp<=0||x.arr>T||(typeof ATK_MAX==='function'&&!x.tok))continue;const d=4*(1-(STAND[x.m.id]||0));if(!(x.slowE>T)&&x.next>T)x.next=T+slowStretch((x.next-T)*1000,d*1000)/1000;x.slowE=T+d}
        if(!boss&&slowE<=T){tm=slowStretch(tm*1000,4000*sk())/1000;slowE=T+4*sk()}}
@@ -446,7 +446,7 @@ const CROWD=/1/.test(process_env_CROWD),AMBR=/rule/.test(process_env_AMB);      
     const at=(X,Y)=>{const n=Y*W+X;return X>=0&&s.seen[n]&&d[n]>=0?{n,d:d[n]}:null};
     const exAt=()=>{if(s.ox<0)return null;const n=s.oy*W+s.ox,far=Math.hypot(s.ox-s.px,s.oy-s.py);if(s.seen[n]&&d[n]>=0)return {n,d:d[n],far};return NLo('glow')?{n,d:null,far}:null}; // отблеск: где выход — видно, дорогу — нет
     return {g,dist:d,v:{f:s.floor,best:O().best||0,hpF:h.hp/mh,potions:h.potions||0,potMax:potMax(),torch:s.torch,bagFree:bagFree(),sealed:!!s.sealed,
-      stairs:at(s.ex,s.ey),exit:exAt(),nextNoExit:!s.sealed&&s.nxF===s.floor+1&&s.nxOut===0,things,frontier}}};
+      stairs:at(s.ex,s.ey),exit:exAt(),nextNoExit:!s.sealed&&s.nxF===s.floor+1&&s.nxOut===0,risk:NLo('coach')&&typeof nxRiskW==='function'?(nxRiskW()||{}).c:null,things,frontier}}};
   // ---- руки: только действия игрока ----
   const trapStep=(n)=>{const s=S,o=s.obj[n];if(!o||o.k!=='trap'||o.found)return;o.found=1;
     if(Math.random()<trapNotice()){st.trapAv++;trapReward(o.kind);return}
@@ -518,6 +518,8 @@ const CROWD=/1/.test(process_env_CROWD),AMBR=/rule/.test(process_env_AMB);      
    if(!dead){st.bagG=s.bag.gold;st.items=s.bag.items.reduce((a,it)=>a+itemVal(it),0);st.potLeft=h.potions;extract();ordTick()}else{st.bagG=0;st.items=0;st.potLeft=0}
    streak=dead?streak+1:0;st.streak=streak;st.T=T;st.gold=O().gold;st.bld=Object.values(O().bld||{}).reduce((a,x)=>a+x,0);
    NB.learn({fail:dead,dead:dead&&!st.soft,f:Math.max(f,s.maxF||0),best:st.best0,dark:st.dark>0,potions:potAtFail,boss:!!st._boss,cracked:!!st.cracked0},r+1);
+   if(NLo('coach')&&dead&&o.raids<=3){st.qm=(o.potions<1?1:0)+(o.food<1?2:0);if(o.potions<1)o.potions++;if(o.food<1)o.food++} /* первая вылазка, п.3: Интендант (как quartermaster в игре, без окна) */
+   st.coached=NB.mem.coached||0;st.heeded=NB.mem.heeded||0;
    st.lessons=NB.mem.lessons.filter(x=>x[0]===r+1).map(x=>x[1]).join(',');raids.push(st);A.FX().length=0}
   return {FL,raids,tc:TC,blog:O().blog||[],perks:HR().perks,stats:['str','agi','vit'].map(k=>HR()[k]),gear:SLOTS.map(([k])=>HR()[k]?HR()[k].t+':'+(HR()[k].r||0):'-'),nov:P.name}};
  if(NB)return novRun();
