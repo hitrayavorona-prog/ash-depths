@@ -176,5 +176,5 @@ function relBtn(root,pick,look,fire,hold,long){let P=null,mT=-1e9;const key=b=>b
   document.addEventListener('touchend',e=>end(e,false));document.addEventListener('touchcancel',e=>end(e,true));
   // мышь и проверки: click (браузер сам не даст click, если отпустили вне кнопки)
   root.addEventListener('click',e=>{if(performance.now()-mT<800)return;const b=pick(e.target);if(b&&!b.disabled)fire(key(b))})}
-tapBtn($('#pot'),()=>potMenu(false));tapBtn($('#rq'),hintOpen);{const q=$('#qpot');relBtn(q,t=>t.closest&&t.closest('#qpot'),()=>q,()=>{potMenu(false);hud()})}tapBtn($('#rMenu'),rMenu);tapBtn($('#rLv'),sheet);$('#rmsg').onclick=journal;tapBtn($('#me'),sheet);
+tapBtn($('#pot'),()=>potMenu(false));tapBtn($('#rq'),hintOpen);{const q=$('#qpot');relBtn(q,t=>t.closest&&t.closest('#qpot'),()=>q,()=>{potMenu(false);hud()})}tapBtn($('#rMenu'),rMenu);tapBtn($('#rHand'),()=>{if(inRaid())ctlSwitch()});tapBtn($('#rLv'),sheet);$('#rmsg').onclick=journal;tapBtn($('#me'),sheet);
 

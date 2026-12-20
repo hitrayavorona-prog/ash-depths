@@ -2665,6 +2665,17 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       const mx=g.vr-fm.x-10,my=g.vb-fm.y-50;await T('touchStart',[{x:mx,y:my,id:1}]);await p.waitForTimeout(40);const gm2=await geo(),fm2=at(gm2,'atkB');await T('touchEnd',[]);await p.waitForTimeout(120);
       await p.evaluate(()=>{__ash.ctl().l=0;ctlPlace()});await p.waitForTimeout(80);const gb=await geo(),back=g.L.every(a=>gb.L.some(c=>c.id===a.id&&c.x===a.x&&c.y===a.y));
       ok(mir&&Math.abs(fm.x-70)<=2&&Math.abs(gm2.vr-fm2.x-mx)<=2&&Math.abs(gm2.vb-fm2.y-my)<=2&&back,'управление: зеркало для левшей — раскладка отражена, поле справа встаёт под палец; выключили — всё на местах',JSON.stringify({mir,fm,fm2,back}));
+      { // значок смены рук (2026-12-20): виден, рисует раскладку, на которую переключит; нажатие — смена; у каждой раскладки своя высота;
+        // палец держит поле — смена после отпускания; галочка прячет значок
+        const hv=()=>p.evaluate(()=>{const b=document.getElementById('rHand');return{m:__ash.ctl().m,h:__ash.ctl().h,vis:!b.hidden&&b.offsetWidth>0,two:b.querySelectorAll('g').length===2}});
+        await p.evaluate(()=>{const c=__ash.ctl();c.m='one';c.h=0;c.k={};c.hs=1;ctlPlace();ctlHandDraw()});const h0=await hv();
+        await p.evaluate(()=>document.getElementById('rHand').click());await p.waitForTimeout(80);const h1=await hv();
+        await p.evaluate(()=>{__ash.ctl().h=30;ctlPlace()});await p.evaluate(()=>document.getElementById('rHand').click());await p.waitForTimeout(80);const h2=await hv();
+        await p.evaluate(()=>document.getElementById('rHand').click());await p.waitForTimeout(80);const h3=await hv();
+        const gq=await geo(),fq=at(gq,'atkB'),cx=gq.vr-fq.x,cy=gq.vb-fq.y;await T('touchStart',[{x:cx,y:cy,id:1}]);await p.waitForTimeout(40);
+        await p.evaluate(()=>document.getElementById('rHand').click());await p.waitForTimeout(80);const hd=await hv();await T('touchEnd',[]);await p.waitForTimeout(150);const hu=await hv();await p.evaluate(()=>stopMove());
+        await p.evaluate(()=>{__ash.ctl().hs=0;ctlHandDraw()});const hh=await hv();await p.evaluate(()=>{const c=__ash.ctl();c.hs=1;c.m='one';c.h=0;c.k={};ctlPlace();ctlHandDraw()});
+        ok(h0.vis&&h0.two&&h1.m==='two'&&!h1.two&&h2.m==='one'&&h2.h===0&&h3.m==='two'&&h3.h===30&&hd.m==='two'&&hu.m==='one'&&!hh.vis,'управление: значок смены рук — одно нажатие меняет раскладку, на значке та, на которую переключит; у каждой раскладки своя высота; палец на поле — смена после отпускания; можно спрятать',JSON.stringify({h0,h1,h2,h3,hd,hu,hh}))}
       await p.evaluate(()=>{__ash.ctl().m='old';ctlPlace();stopMove()})}
     ok(!p.errs.length,'управление: без ошибок на странице',p.errs.join('; '));await ctx.close()}
 

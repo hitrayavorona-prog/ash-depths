@@ -567,6 +567,8 @@ body.rd2 header,body.rd2 .hud,body.rd2 #raidBar{display:none}
 .rloc.far{color:#ff8f80}.rloc small{margin-left:5px;color:#ffd65a;font:700 11px 'Alegreya Sans',sans-serif}
 .rbag.full b{color:#ff7a70}
 #rMenu{position:relative;flex:none;width:42px;height:42px;min-height:0;padding:0;display:flex;align-items:center;justify-content:center;background:#241a12;border:2px solid #8a6a2a}
+#rtop .rhr{display:flex;gap:6px;align-items:stretch}#rtop .rhr .rhp{flex:1;min-width:0}
+#rHand{position:relative;flex:none;width:40px;height:24px;min-height:0;padding:0;display:flex;align-items:center;justify-content:center;background:#241a12;border:2px solid #6a5222}#rHand[hidden]{display:none}#rHand svg{width:24px;height:14px;shape-rendering:crispEdges}#rHand:active{background:#3a2a18}
 #rMenu .hb{display:flex;flex-direction:column;gap:4px}#rMenu .hb i{display:block;width:18px;height:3px;background:#e6c06a}
 #rMenu .pend,#rLv .pend{position:absolute;top:-6px;right:-6px;margin:0}
 #dK.col{flex-direction:column}#dK.col button{width:100%}

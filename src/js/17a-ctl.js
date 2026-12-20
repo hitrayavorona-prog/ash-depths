@@ -7,9 +7,20 @@
    CTL.x — сдвиг всего блока влево, к середине экрана (проба: середина выглядит ровнее и годится обеим рукам, но зелье дальше от пальца).
    С 2026-12-20 у всех по умолчанию 'one'; 'old' в меню нет. Числа — предположение, подбираем на телефоне. */
 const CTL_PROTO=!!window.__ctlProto,CTL_KEY=CTL_PROTO?'ashdepths_ctl_proto':'ashdepths_ctl';
-const CTL=Object.assign({m:'one',h:0,x:0,r:110,a:1,l:0},(()=>{try{return JSON.parse(localStorage.getItem(CTL_KEY))||{}}catch(e){return{}}})());
+const CTL=Object.assign({m:'one',h:0,x:0,r:110,a:1,l:0,hs:1,k:{}},(()=>{try{return JSON.parse(localStorage.getItem(CTL_KEY))||{}}catch(e){return{}}})());
 /* «Прежняя» убрана из меню (владелец 2026-12-20): по умолчанию «Одной рукой»; у кого была «Прежняя» — переводим. Код раскладки 'old' оставлен — вернуть одной правкой. */
 if(CTL.m==='old')CTL.m='one';
+/* значок смены рук слева от ≡ (ChatGPT + владелец 2026-12-20): одно нажатие — «одной рукой» ↔ «двумя руками», бой не останавливается.
+   На значке — раскладка, НА КОТОРУЮ переключит. У каждой раскладки своя высота и веер (CTL.k). Палец держит поле — смена после отпускания.
+   Скрыть — ≡ → «Управление» (CTL.hs). Долгого нажатия нет: скрытый жест никто не найдёт. */
+const HAND1='<path d="M1 6h2v3H1zM3 2h1v4H3zM5 1h1v5H5zM7 2h1v4H7zM9 3h1v4H9zM3 6h7v4H3zM4 10h5v1H4z"/>';
+function ctlHandDraw(){const b=$('#rHand');if(!b)return;b.hidden=!CTL.hs;const two=CTL.m==='one';
+  b.innerHTML=`<svg viewBox="0 0 ${two?22:12} 12" fill="#e6c06a">${two?`<g transform="translate(22,0) scale(-1,1)">${HAND1}</g><g>${HAND1}</g>`:HAND1}</svg>`;
+  b.setAttribute('aria-label',two?Lx('Двумя руками'):Lx('Одной рукой'))}
+let ctlPend=false;
+function ctlSwitch(){if(padP!==null){ctlPend=true;return}ctlPend=false;CTL.k[CTL.m]={h:CTL.h,r:CTL.r};CTL.m=CTL.m==='two'?'one':'two';const s=CTL.k[CTL.m];if(s){CTL.h=s.h;CTL.r=s.r}
+  ctlSave();ctlPlace();ctlHandDraw();ctlBarDraw();if(typeof rToast==='function')rToast(CTL.m==='two'?Lx('Двумя руками'):Lx('Одной рукой'))}
+function ctlPendGo(){if(ctlPend)setTimeout(ctlSwitch,0)}
 const ctlSave=()=>{try{localStorage.setItem(CTL_KEY,JSON.stringify(CTL))}catch(e){}};
 // «одной рукой»: поле — в ONE.f[0] pt от угла телефона под углом ONE.f[1]° (угол телефона ниже края игры на pv pt — полоска iPhone);
 // зелье и приёмы — тесным веером вокруг поля (радиус CTL.r от его центра, между кнопками 12 pt): зелье слева, приёмы 1–4 вверх и направо.
@@ -67,10 +78,10 @@ const ctlMm=v=>Math.round(v/6.4);
 function ctlInfo(){const e=$('#ctlInf');if(e)e.textContent=padSt.n?(CTL.l?Lt`палец ложится: ${ctlMm(padSt.x/padSt.n)} мм от левого края, ${ctlMm(padSt.y/padSt.n)} мм от низа игры`:Lt`палец ложится: ${ctlMm(padSt.x/padSt.n)} мм от правого края, ${ctlMm(padSt.y/padSt.n)} мм от низа игры`):Lx('походи — здесь появится, куда ложится палец')}
 function ctlBar(){let b=$('#ctlBar');if(!b){b=document.createElement('div');b.id='ctlBar';$('#view').append(b);
     b.addEventListener('click',e=>{const a=e.target.closest('[data-c]');if(!a)return;const c=a.dataset.c;if(c==='x'){b.hidden=true;return}
-      if(c==='one'||c==='old'||c==='two')CTL.m=c;if(c==='up')CTL.h=Math.min(160,CTL.h+10);if(c==='dn')CTL.h=Math.max(0,CTL.h-10);if(c==='lf')CTL.x=Math.min(120,CTL.x+10);if(c==='rt')CTL.x=Math.max(0,CTL.x-10);if(c==='in')CTL.r=Math.max(98,CTL.r-4);if(c==='out')CTL.r=Math.min(130,CTL.r+4);if(c==='al')CTL.a=CTL.a?0:1;if(c==='lh')CTL.l=CTL.l?0:1;if(c==='z'){CTL.h=CTL.x=0;CTL.r=110;padSt.n=padSt.x=padSt.y=0}ctlSave();ctlPlace();ctlBarDraw()})}
+      if(c==='up')CTL.h=Math.min(160,CTL.h+10);if(c==='dn')CTL.h=Math.max(0,CTL.h-10);if(c==='lf')CTL.x=Math.min(120,CTL.x+10);if(c==='rt')CTL.x=Math.max(0,CTL.x-10);if(c==='in')CTL.r=Math.max(98,CTL.r-4);if(c==='out')CTL.r=Math.min(130,CTL.r+4);if(c==='al')CTL.a=CTL.a?0:1;if(c==='lh')CTL.l=CTL.l?0:1;if(c==='hs')CTL.hs=CTL.hs?0:1;if((c==='one'||c==='two')&&c!==CTL.m){CTL.k[CTL.m]={h:CTL.h,r:CTL.r};CTL.m=c;const s=CTL.k[c];if(s){CTL.h=s.h;CTL.r=s.r}}if(c==='z'){CTL.h=CTL.x=0;CTL.r=110;padSt.n=padSt.x=padSt.y=0}ctlSave();ctlPlace();ctlBarDraw();ctlHandDraw()})}
   b.hidden=false;ctlBarDraw()}
 function ctlBarDraw(){const b=$('#ctlBar');if(!b)return;b.innerHTML=`<div><button data-c="one" class="${CTL.m==='one'?'on':''}">${Lx('Одной рукой')}</button><button data-c="two" class="${CTL.m==='two'?'on':''}">${Lx('Двумя руками')}</button><button data-c="x" aria-label="${Lx('Закрыть')}">✕</button></div>
-<div><button data-c="dn">▼ ${Lx('ниже')}</button><b>${Lx('высота')} +${CTL.h}</b><button data-c="up">▲ ${Lx('выше')}</button><button data-c="z">${Lx('сброс')}</button></div>${CTL.m!=='two'?(CTL.l?`<div><button data-c="rt">◄ ${Lx('левее')}</button><b>${Lx('вправо')} +${CTL.x}</b><button data-c="lf">${Lx('правее')} ►</button></div>`:`<div><button data-c="lf">◄ ${Lx('левее')}</button><b>${Lx('влево')} +${CTL.x}</b><button data-c="rt">${Lx('правее')} ►</button></div>`):''}<div><button data-c="lh" class="${CTL.l?'on':''}">${CTL.l?Lx('для левой руки: да'):Lx('для левой руки: нет')}</button></div>${CTL.m!=='old'?`<div><button data-c="in">${Lx('кнопки ближе')}</button><b>${Lx('веер')} ${CTL.r}</b><button data-c="out">${Lx('кнопки дальше')}</button></div>`:''}${CTL.m!=='old'||CTL.h>0?`<div><button data-c="al" class="${CTL.a?'on':''}">${CTL.a?Lx('прозрачные без врагов: да'):Lx('прозрачные без врагов: нет')}</button></div>`:''}<p id="ctlInf"></p>`;ctlInfo()}
+<div><button data-c="dn">▼ ${Lx('ниже')}</button><b>${Lx('высота')} +${CTL.h}</b><button data-c="up">▲ ${Lx('выше')}</button><button data-c="z">${Lx('сброс')}</button></div>${CTL.m!=='two'?(CTL.l?`<div><button data-c="rt">◄ ${Lx('левее')}</button><b>${Lx('вправо')} +${CTL.x}</b><button data-c="lf">${Lx('правее')} ►</button></div>`:`<div><button data-c="lf">◄ ${Lx('левее')}</button><b>${Lx('влево')} +${CTL.x}</b><button data-c="rt">${Lx('правее')} ►</button></div>`):''}<div><button data-c="lh" class="${CTL.l?'on':''}">${CTL.l?Lx('для левой руки: да'):Lx('для левой руки: нет')}</button><button data-c="hs" class="${CTL.hs?'on':''}">${CTL.hs?Lx('значок смены рук: да'):Lx('значок смены рук: нет')}</button></div>${CTL.m!=='old'?`<div><button data-c="in">${Lx('кнопки ближе')}</button><b>${Lx('веер')} ${CTL.r}</b><button data-c="out">${Lx('кнопки дальше')}</button></div>`:''}${CTL.m!=='old'||CTL.h>0?`<div><button data-c="al" class="${CTL.a?'on':''}">${CTL.a?Lx('прозрачные без врагов: да'):Lx('прозрачные без врагов: нет')}</button></div>`:''}<p id="ctlInf"></p>`;ctlInfo()}
 // один раз говорим тестеру, где сменить раскладку (на пробной странице не нужно — там она уже включена)
 function ctlTip(){if(CTL_PROTO||!inRaid()||!S.home||S.home.ctlTip)return;S.home.ctlTip=1;hint(Lx('Пробуем новую раскладку кнопок: меню ≡ → «Управление». Там же высота и сдвиг.'),Lx('новая раскладка: меню ≡ → «Управление»'))}
 // герой для пробы: 14-й уровень, всё владение 30 (четыре приёма у меча со щитом), зелья, 6-й рубеж
@@ -84,4 +95,4 @@ function ctlHero(){const go=()=>{['#load','#dlg'].forEach(s=>$(s).hidden=true);c
 if(CTL_PROTO){const t=setInterval(()=>{if(!S||!S.hero||!S.home||!$('#title').hidden||!$('#load').hidden||!$('#dlg').hidden)return;clearInterval(t);
     let was=false;try{was=!!localStorage.getItem(CTL_KEY+'_hero')}catch(e){}if(was)return;
     dialog('Проба управления','<p>Дать героя с мечом, щитом и четырьмя приёмами и сразу отправить в подземелье?</p>',[['Да, в бой',ctlHero],['Нет, играю сам']])},400)}
-setTimeout(ctlPlace,0);
+setTimeout(()=>{ctlPlace();ctlHandDraw()},0);

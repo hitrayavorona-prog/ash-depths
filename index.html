@@ -578,6 +578,8 @@ body.rd2 header,body.rd2 .hud,body.rd2 #raidBar{display:none}
 .rloc.far{color:#ff8f80}.rloc small{margin-left:5px;color:#ffd65a;font:700 11px 'Alegreya Sans',sans-serif}
 .rbag.full b{color:#ff7a70}
 #rMenu{position:relative;flex:none;width:42px;height:42px;min-height:0;padding:0;display:flex;align-items:center;justify-content:center;background:#241a12;border:2px solid #8a6a2a}
+#rtop .rhr{display:flex;gap:6px;align-items:stretch}#rtop .rhr .rhp{flex:1;min-width:0}
+#rHand{position:relative;flex:none;width:40px;height:24px;min-height:0;padding:0;display:flex;align-items:center;justify-content:center;background:#241a12;border:2px solid #6a5222}#rHand[hidden]{display:none}#rHand svg{width:24px;height:14px;shape-rendering:crispEdges}#rHand:active{background:#3a2a18}
 #rMenu .hb{display:flex;flex-direction:column;gap:4px}#rMenu .hb i{display:block;width:18px;height:3px;background:#e6c06a}
 #rMenu .pend,#rLv .pend{position:absolute;top:-6px;right:-6px;margin:0}
 #dK.col{flex-direction:column}#dK.col button{width:100%}
@@ -832,7 +834,7 @@ body.rd2 header,body.rd2 .hud,body.rd2 #raidBar{display:none}
     <div class="xp"><i id="xpb"></i></div>
     <div class="stats"><span id="foesW"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2.5 1.4-4 2.4-5 .3 1.6 1 2.6 2 3 0-3 .6-5.5.6-8z"/></svg>Факел <b id="foes">0</b></span><span id="arwW" hidden><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3c6 3 6 15 0 18"/><path d="M7 3v18"/><path d="M4 12h14"/><path d="M15 9l3 3-3 3"/></svg>Стрелы <b id="arw">0</b></span><span id="mnW" hidden><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l2.3 5.2 5.7.6-4.3 3.8 1.3 5.6L12 15.3 7 18.2l1.3-5.6L4 8.8l5.7-.6z"/></svg>Заряды <b id="mn">0</b></span><span id="bfs"></span></div>
   </div>
-  <div id="rtop" hidden><button id="rLv" aria-label="Герой"><b id="rLvN">1</b><i><u id="rXp"></u></i></button><div class="rmid"><div class="rhp"><u id="rHpB"></u><span id="rHpT"></span></div><div class="rrw"><span class="rto" id="rTo"></span><span class="rloc" id="rLoc"></span><span class="rg" id="rG"></span><span class="rbag" id="rBag"></span></div></div><button id="rMenu" aria-label="Меню"></button></div>
+  <div id="rtop" hidden><button id="rLv" aria-label="Герой"><b id="rLvN">1</b><i><u id="rXp"></u></i></button><div class="rmid"><div class="rhr"><div class="rhp"><u id="rHpB"></u><span id="rHpT"></span></div><button id="rHand" hidden aria-label="Сменить раскладку"></button></div><div class="rrw"><span class="rto" id="rTo"></span><span class="rloc" id="rLoc"></span><span class="rg" id="rG"></span><span class="rbag" id="rBag"></span></div></div><button id="rMenu" aria-label="Меню"></button></div>
   <div id="view"><button id="mfB" hidden>Бой</button><button id="atkB" hidden aria-label="Поле ходьбы"></button><button id="qpot" hidden aria-label="Выпить зелье"></button><div id="ammo" hidden></div><div id="rmsg" role="status" hidden></div><div id="rthr" role="alert" hidden></div><button id="rq" hidden aria-label="Совет">?</button>
     <div id="joy" hidden><i></i></div><button id="fxbar" hidden aria-label="Действует сейчас"></button><div id="tip" role="status" aria-live="polite" hidden></div><canvas id="cv" aria-label="Карта подземелья"></canvas>
     <div id="fight" class="ov" hidden>
@@ -1119,7 +1121,7 @@ Object.assign(TH_DICT,{"Заработает {0} на {1}-м владении.":
 Object.assign(TH_DICT,{"Нужна кровь: Печать Крови или топор с 5-го владения.":"ต้องมีเลือด: ตราแห่งเลือด หรือขวานตั้งแต่ความชำนาญระดับ 5","Нужен огонь: Печать Огня или «Огненный шар» посоха.":"ต้องมีไฟ: ตราแห่งไฟ หรือ «ลูกไฟ» ของคทา","Нужна действующая Печать Пелены.":"ต้องมีตราแห่งม่านหมอกที่ใช้งานอยู่","Нужны 2 открытых приёма.":"ต้องปลดล็อกท่าไว้ 2 ท่า"});
 Object.assign(TH_DICT,{"Мощный удар":"ฟาดสุดแรง","Мощный":"สุดแรง","только двуручным мечом, топором или булавой: удар ×1,5 и отброс на клетку; кого не сдвинуть (Страж, голем) — сбит замах":"เฉพาะดาบ ขวาน หรือกระบองสองมือ: ฟาด ×1.5 และกระแทกศัตรูถอยไป 1 ช่อง; ศัตรูที่ผลักไม่ได้ (ผู้พิทักษ์ โกเลม) — ขัดจังหวะการง้าง","двуруч.":"สองมือ"});
 Object.assign(TH_DICT,{"Управление": "การควบคุม", "Одной рукой": "มือเดียว", "Прежняя": "แบบเดิม", "ниже": "ต่ำลง", "выше": "สูงขึ้น", "высота": "ความสูง", "сброс": "รีเซ็ต", "левее": "ไปซ้าย", "правее": "ไปขวา", "влево": "ซ้าย", "кнопки ближе": "ปุ่มชิดขึ้น", "кнопки дальше": "ปุ่มห่างขึ้น", "веер": "ระยะปุ่ม", "палец ложится: {0} мм от правого края, {1} мм от низа игры": "นิ้ววางที่: {0} มม. จากขอบขวา, {1} มม. จากขอบล่าง", "походи — здесь появится, куда ложится палец": "ลองเดินดู — ตรงนี้จะแสดงตำแหน่งที่นิ้ววาง", "Пробуем новую раскладку кнопок: меню ≡ → «Управление». Там же высота и сдвиг.": "ลองการจัดวางปุ่มแบบใหม่: เมนู ≡ → «การควบคุม» ปรับความสูงและตำแหน่งได้ที่นั่น", "новая раскладка: меню ≡ → «Управление»": "การจัดวางใหม่: เมนู ≡ → «การควบคุม»"});
-Object.assign(TH_DICT,{"прозрачные без врагов: да": "โปร่งใสเมื่อไม่มีศัตรู: เปิด", "прозрачные без врагов: нет": "โปร่งใสเมื่อไม่มีศัตรู: ปิด", "для левой руки: да": "สำหรับมือซ้าย: เปิด", "Оружие не надето": "ยังไม่ได้ถืออาวุธ", "выбери на складе": "เลือกจากคลัง", "Оружия нет": "ไม่มีอาวุธ", "купи у торговца": "ซื้อจากพ่อค้า", "Идти без оружия?": "ไปโดยไม่มีอาวุธ?", "Без оружия урон слабый.": "ไม่มีอาวุธ ความเสียหายจะต่ำ", "Выбрать оружие": "เลือกอาวุธ", "Идти так": "ไปแบบนี้", "для левой руки: нет": "สำหรับมือซ้าย: ปิด", "вправо": "ขวา", "палец ложится: {0} мм от левого края, {1} мм от низа игры": "นิ้ววางที่: {0} มม. จากขอบซ้าย, {1} มม. จากขอบล่าง"});
+Object.assign(TH_DICT,{"прозрачные без врагов: да": "โปร่งใสเมื่อไม่มีศัตรู: เปิด", "прозрачные без врагов: нет": "โปร่งใสเมื่อไม่มีศัตรู: ปิด", "для левой руки: да": "สำหรับมือซ้าย: เปิด", "Оружие не надето": "ยังไม่ได้ถืออาวุธ", "значок смены рук: да": "ปุ่มสลับมือ: เปิด", "значок смены рук: нет": "ปุ่มสลับมือ: ปิด", "Сменить раскладку": "สลับการจัดวาง", "выбери на складе": "เลือกจากคลัง", "Оружия нет": "ไม่มีอาวุธ", "купи у торговца": "ซื้อจากพ่อค้า", "Идти без оружия?": "ไปโดยไม่มีอาวุธ?", "Без оружия урон слабый.": "ไม่มีอาวุธ ความเสียหายจะต่ำ", "Выбрать оружие": "เลือกอาวุธ", "Идти так": "ไปแบบนี้", "для левой руки: нет": "สำหรับมือซ้าย: ปิด", "вправо": "ขวา", "палец ложится: {0} мм от левого края, {1} мм от низа игры": "นิ้ววางที่: {0} มม. จากขอบซ้าย, {1} มม. จากขอบล่าง"});
 Object.assign(TH_DICT,{"Двумя руками":"สองมือ"});
 </script>
 <script>
@@ -4985,7 +4987,7 @@ function relBtn(root,pick,look,fire,hold,long){let P=null,mT=-1e9;const key=b=>b
   document.addEventListener('touchend',e=>end(e,false));document.addEventListener('touchcancel',e=>end(e,true));
   // мышь и проверки: click (браузер сам не даст click, если отпустили вне кнопки)
   root.addEventListener('click',e=>{if(performance.now()-mT<800)return;const b=pick(e.target);if(b&&!b.disabled)fire(key(b))})}
-tapBtn($('#pot'),()=>potMenu(false));tapBtn($('#rq'),hintOpen);{const q=$('#qpot');relBtn(q,t=>t.closest&&t.closest('#qpot'),()=>q,()=>{potMenu(false);hud()})}tapBtn($('#rMenu'),rMenu);tapBtn($('#rLv'),sheet);$('#rmsg').onclick=journal;tapBtn($('#me'),sheet);
+tapBtn($('#pot'),()=>potMenu(false));tapBtn($('#rq'),hintOpen);{const q=$('#qpot');relBtn(q,t=>t.closest&&t.closest('#qpot'),()=>q,()=>{potMenu(false);hud()})}tapBtn($('#rMenu'),rMenu);tapBtn($('#rHand'),()=>{if(inRaid())ctlSwitch()});tapBtn($('#rLv'),sheet);$('#rmsg').onclick=journal;tapBtn($('#me'),sheet);
 
 /* ---------- бой на карте (прототип) ---------- */
 // Режим боя: 0 — старый бой на отдельном экране; 1 — бой на карте: каждое нажатие по врагу рядом = удар.
@@ -5248,7 +5250,7 @@ function mfAtkUi(now){if(atkB.hidden)return;{const wk=wKind()||'sword';if(atkB._
 function padSet(e){const r=atkB.getBoundingClientRect(),dx=e.clientX-(r.left+r.right)/2,dy=e.clientY-(r.top+r.bottom)/2,l=Math.hypot(dx,dy),kn=atkB.querySelector('.kn');
   if(l<PAD_DZ){mv.x=mv.y=0}else{const k=Math.min(1,.35+(l-PAD_DZ)/(PAD_R-PAD_DZ)*.65)/l;mv.x=dx*k;mv.y=dy*k}
   const c=Math.min(1,22/(l||1));if(kn)kn.style.transform=`translate(${Math.round(dx*c)}px,${Math.round(dy*c)}px)`}
-function padEnd(e){if(e&&e.pointerId!==padP)return;padP=null;mv.x=mv.y=0;mvT=performance.now();atkB.classList.remove('dr');const kn=atkB.querySelector('.kn');if(kn)kn.style.transform='';if(padFl){padFl=false;padHome()}}
+function padEnd(e){if(e&&e.pointerId!==padP)return;padP=null;ctlPendGo();mv.x=mv.y=0;mvT=performance.now();atkB.classList.remove('dr');const kn=atkB.querySelector('.kn');if(kn)kn.style.transform='';if(padFl){padFl=false;padHome()}}
 atkB.addEventListener('touchstart',e=>{if(e.cancelable)e.preventDefault()},{passive:false}); /* страница не прокручивается и не обновляется */
 atkB.addEventListener('pointerdown',e=>{e.preventDefault();if(padP!==null||busy())return;padP=e.pointerId;tpath=null;farGoal=null;atkB.classList.add('dr');try{atkB.setPointerCapture(e.pointerId)}catch(_){}if(CTL.m!=='old')padMove(e);padSet(e)});
 atkB.addEventListener('pointermove',e=>{if(e.pointerId===padP)padSet(e)});
@@ -5273,9 +5275,20 @@ $('#mfB').onclick=()=>{S.home.mf=MF()?0:1;mfBuf=null;mfCombo=0;save();mfBtn();
    CTL.x — сдвиг всего блока влево, к середине экрана (проба: середина выглядит ровнее и годится обеим рукам, но зелье дальше от пальца).
    С 2026-12-20 у всех по умолчанию 'one'; 'old' в меню нет. Числа — предположение, подбираем на телефоне. */
 const CTL_PROTO=!!window.__ctlProto,CTL_KEY=CTL_PROTO?'ashdepths_ctl_proto':'ashdepths_ctl';
-const CTL=Object.assign({m:'one',h:0,x:0,r:110,a:1,l:0},(()=>{try{return JSON.parse(localStorage.getItem(CTL_KEY))||{}}catch(e){return{}}})());
+const CTL=Object.assign({m:'one',h:0,x:0,r:110,a:1,l:0,hs:1,k:{}},(()=>{try{return JSON.parse(localStorage.getItem(CTL_KEY))||{}}catch(e){return{}}})());
 /* «Прежняя» убрана из меню (владелец 2026-12-20): по умолчанию «Одной рукой»; у кого была «Прежняя» — переводим. Код раскладки 'old' оставлен — вернуть одной правкой. */
 if(CTL.m==='old')CTL.m='one';
+/* значок смены рук слева от ≡ (ChatGPT + владелец 2026-12-20): одно нажатие — «одной рукой» ↔ «двумя руками», бой не останавливается.
+   На значке — раскладка, НА КОТОРУЮ переключит. У каждой раскладки своя высота и веер (CTL.k). Палец держит поле — смена после отпускания.
+   Скрыть — ≡ → «Управление» (CTL.hs). Долгого нажатия нет: скрытый жест никто не найдёт. */
+const HAND1='<path d="M1 6h2v3H1zM3 2h1v4H3zM5 1h1v5H5zM7 2h1v4H7zM9 3h1v4H9zM3 6h7v4H3zM4 10h5v1H4z"/>';
+function ctlHandDraw(){const b=$('#rHand');if(!b)return;b.hidden=!CTL.hs;const two=CTL.m==='one';
+  b.innerHTML=`<svg viewBox="0 0 ${two?22:12} 12" fill="#e6c06a">${two?`<g transform="translate(22,0) scale(-1,1)">${HAND1}</g><g>${HAND1}</g>`:HAND1}</svg>`;
+  b.setAttribute('aria-label',two?Lx('Двумя руками'):Lx('Одной рукой'))}
+let ctlPend=false;
+function ctlSwitch(){if(padP!==null){ctlPend=true;return}ctlPend=false;CTL.k[CTL.m]={h:CTL.h,r:CTL.r};CTL.m=CTL.m==='two'?'one':'two';const s=CTL.k[CTL.m];if(s){CTL.h=s.h;CTL.r=s.r}
+  ctlSave();ctlPlace();ctlHandDraw();ctlBarDraw();if(typeof rToast==='function')rToast(CTL.m==='two'?Lx('Двумя руками'):Lx('Одной рукой'))}
+function ctlPendGo(){if(ctlPend)setTimeout(ctlSwitch,0)}
 const ctlSave=()=>{try{localStorage.setItem(CTL_KEY,JSON.stringify(CTL))}catch(e){}};
 // «одной рукой»: поле — в ONE.f[0] pt от угла телефона под углом ONE.f[1]° (угол телефона ниже края игры на pv pt — полоска iPhone);
 // зелье и приёмы — тесным веером вокруг поля (радиус CTL.r от его центра, между кнопками 12 pt): зелье слева, приёмы 1–4 вверх и направо.
@@ -5333,10 +5346,10 @@ const ctlMm=v=>Math.round(v/6.4);
 function ctlInfo(){const e=$('#ctlInf');if(e)e.textContent=padSt.n?(CTL.l?Lt`палец ложится: ${ctlMm(padSt.x/padSt.n)} мм от левого края, ${ctlMm(padSt.y/padSt.n)} мм от низа игры`:Lt`палец ложится: ${ctlMm(padSt.x/padSt.n)} мм от правого края, ${ctlMm(padSt.y/padSt.n)} мм от низа игры`):Lx('походи — здесь появится, куда ложится палец')}
 function ctlBar(){let b=$('#ctlBar');if(!b){b=document.createElement('div');b.id='ctlBar';$('#view').append(b);
     b.addEventListener('click',e=>{const a=e.target.closest('[data-c]');if(!a)return;const c=a.dataset.c;if(c==='x'){b.hidden=true;return}
-      if(c==='one'||c==='old'||c==='two')CTL.m=c;if(c==='up')CTL.h=Math.min(160,CTL.h+10);if(c==='dn')CTL.h=Math.max(0,CTL.h-10);if(c==='lf')CTL.x=Math.min(120,CTL.x+10);if(c==='rt')CTL.x=Math.max(0,CTL.x-10);if(c==='in')CTL.r=Math.max(98,CTL.r-4);if(c==='out')CTL.r=Math.min(130,CTL.r+4);if(c==='al')CTL.a=CTL.a?0:1;if(c==='lh')CTL.l=CTL.l?0:1;if(c==='z'){CTL.h=CTL.x=0;CTL.r=110;padSt.n=padSt.x=padSt.y=0}ctlSave();ctlPlace();ctlBarDraw()})}
+      if(c==='up')CTL.h=Math.min(160,CTL.h+10);if(c==='dn')CTL.h=Math.max(0,CTL.h-10);if(c==='lf')CTL.x=Math.min(120,CTL.x+10);if(c==='rt')CTL.x=Math.max(0,CTL.x-10);if(c==='in')CTL.r=Math.max(98,CTL.r-4);if(c==='out')CTL.r=Math.min(130,CTL.r+4);if(c==='al')CTL.a=CTL.a?0:1;if(c==='lh')CTL.l=CTL.l?0:1;if(c==='hs')CTL.hs=CTL.hs?0:1;if((c==='one'||c==='two')&&c!==CTL.m){CTL.k[CTL.m]={h:CTL.h,r:CTL.r};CTL.m=c;const s=CTL.k[c];if(s){CTL.h=s.h;CTL.r=s.r}}if(c==='z'){CTL.h=CTL.x=0;CTL.r=110;padSt.n=padSt.x=padSt.y=0}ctlSave();ctlPlace();ctlBarDraw();ctlHandDraw()})}
   b.hidden=false;ctlBarDraw()}
 function ctlBarDraw(){const b=$('#ctlBar');if(!b)return;b.innerHTML=`<div><button data-c="one" class="${CTL.m==='one'?'on':''}">${Lx('Одной рукой')}</button><button data-c="two" class="${CTL.m==='two'?'on':''}">${Lx('Двумя руками')}</button><button data-c="x" aria-label="${Lx('Закрыть')}">✕</button></div>
-<div><button data-c="dn">▼ ${Lx('ниже')}</button><b>${Lx('высота')} +${CTL.h}</b><button data-c="up">▲ ${Lx('выше')}</button><button data-c="z">${Lx('сброс')}</button></div>${CTL.m!=='two'?(CTL.l?`<div><button data-c="rt">◄ ${Lx('левее')}</button><b>${Lx('вправо')} +${CTL.x}</b><button data-c="lf">${Lx('правее')} ►</button></div>`:`<div><button data-c="lf">◄ ${Lx('левее')}</button><b>${Lx('влево')} +${CTL.x}</b><button data-c="rt">${Lx('правее')} ►</button></div>`):''}<div><button data-c="lh" class="${CTL.l?'on':''}">${CTL.l?Lx('для левой руки: да'):Lx('для левой руки: нет')}</button></div>${CTL.m!=='old'?`<div><button data-c="in">${Lx('кнопки ближе')}</button><b>${Lx('веер')} ${CTL.r}</b><button data-c="out">${Lx('кнопки дальше')}</button></div>`:''}${CTL.m!=='old'||CTL.h>0?`<div><button data-c="al" class="${CTL.a?'on':''}">${CTL.a?Lx('прозрачные без врагов: да'):Lx('прозрачные без врагов: нет')}</button></div>`:''}<p id="ctlInf"></p>`;ctlInfo()}
+<div><button data-c="dn">▼ ${Lx('ниже')}</button><b>${Lx('высота')} +${CTL.h}</b><button data-c="up">▲ ${Lx('выше')}</button><button data-c="z">${Lx('сброс')}</button></div>${CTL.m!=='two'?(CTL.l?`<div><button data-c="rt">◄ ${Lx('левее')}</button><b>${Lx('вправо')} +${CTL.x}</b><button data-c="lf">${Lx('правее')} ►</button></div>`:`<div><button data-c="lf">◄ ${Lx('левее')}</button><b>${Lx('влево')} +${CTL.x}</b><button data-c="rt">${Lx('правее')} ►</button></div>`):''}<div><button data-c="lh" class="${CTL.l?'on':''}">${CTL.l?Lx('для левой руки: да'):Lx('для левой руки: нет')}</button><button data-c="hs" class="${CTL.hs?'on':''}">${CTL.hs?Lx('значок смены рук: да'):Lx('значок смены рук: нет')}</button></div>${CTL.m!=='old'?`<div><button data-c="in">${Lx('кнопки ближе')}</button><b>${Lx('веер')} ${CTL.r}</b><button data-c="out">${Lx('кнопки дальше')}</button></div>`:''}${CTL.m!=='old'||CTL.h>0?`<div><button data-c="al" class="${CTL.a?'on':''}">${CTL.a?Lx('прозрачные без врагов: да'):Lx('прозрачные без врагов: нет')}</button></div>`:''}<p id="ctlInf"></p>`;ctlInfo()}
 // один раз говорим тестеру, где сменить раскладку (на пробной странице не нужно — там она уже включена)
 function ctlTip(){if(CTL_PROTO||!inRaid()||!S.home||S.home.ctlTip)return;S.home.ctlTip=1;hint(Lx('Пробуем новую раскладку кнопок: меню ≡ → «Управление». Там же высота и сдвиг.'),Lx('новая раскладка: меню ≡ → «Управление»'))}
 // герой для пробы: 14-й уровень, всё владение 30 (четыре приёма у меча со щитом), зелья, 6-й рубеж
@@ -5350,7 +5363,7 @@ function ctlHero(){const go=()=>{['#load','#dlg'].forEach(s=>$(s).hidden=true);c
 if(CTL_PROTO){const t=setInterval(()=>{if(!S||!S.hero||!S.home||!$('#title').hidden||!$('#load').hidden||!$('#dlg').hidden)return;clearInterval(t);
     let was=false;try{was=!!localStorage.getItem(CTL_KEY+'_hero')}catch(e){}if(was)return;
     dialog('Проба управления','<p>Дать героя с мечом, щитом и четырьмя приёмами и сразу отправить в подземелье?</p>',[['Да, в бой',ctlHero],['Нет, играю сам']])},400)}
-setTimeout(ctlPlace,0);
+setTimeout(()=>{ctlPlace();ctlHandDraw()},0);
 /* ---------- рюкзак и доска заказов ---------- */
 // Рюкзак: 8 мест под вещи. Золото, еда, материалы и головы мест не занимают.
 // Больше мест: сумка (пока её продаёт торговец, позже — кожевник) и сила (+1 место за каждые 4 очка сверх 5).

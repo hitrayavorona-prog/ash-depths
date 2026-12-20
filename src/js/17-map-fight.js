@@ -259,7 +259,7 @@ function mfAtkUi(now){if(atkB.hidden)return;{const wk=wKind()||'sword';if(atkB._
 function padSet(e){const r=atkB.getBoundingClientRect(),dx=e.clientX-(r.left+r.right)/2,dy=e.clientY-(r.top+r.bottom)/2,l=Math.hypot(dx,dy),kn=atkB.querySelector('.kn');
   if(l<PAD_DZ){mv.x=mv.y=0}else{const k=Math.min(1,.35+(l-PAD_DZ)/(PAD_R-PAD_DZ)*.65)/l;mv.x=dx*k;mv.y=dy*k}
   const c=Math.min(1,22/(l||1));if(kn)kn.style.transform=`translate(${Math.round(dx*c)}px,${Math.round(dy*c)}px)`}
-function padEnd(e){if(e&&e.pointerId!==padP)return;padP=null;mv.x=mv.y=0;mvT=performance.now();atkB.classList.remove('dr');const kn=atkB.querySelector('.kn');if(kn)kn.style.transform='';if(padFl){padFl=false;padHome()}}
+function padEnd(e){if(e&&e.pointerId!==padP)return;padP=null;ctlPendGo();mv.x=mv.y=0;mvT=performance.now();atkB.classList.remove('dr');const kn=atkB.querySelector('.kn');if(kn)kn.style.transform='';if(padFl){padFl=false;padHome()}}
 atkB.addEventListener('touchstart',e=>{if(e.cancelable)e.preventDefault()},{passive:false}); /* страница не прокручивается и не обновляется */
 atkB.addEventListener('pointerdown',e=>{e.preventDefault();if(padP!==null||busy())return;padP=e.pointerId;tpath=null;farGoal=null;atkB.classList.add('dr');try{atkB.setPointerCapture(e.pointerId)}catch(_){}if(CTL.m!=='old')padMove(e);padSet(e)});
 atkB.addEventListener('pointermove',e=>{if(e.pointerId===padP)padSet(e)});
