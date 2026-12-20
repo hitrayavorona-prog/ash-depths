@@ -46,7 +46,7 @@ function forgeAnim(it,mode,res,done){
     // материалы
     if(mode==='salv'&&t>END+.25){const k=Math.min(1,(t-END-.25)/.45);mats.forEach((m,i)=>{const kk=Math.max(0,Math.min(1,k*1.4-i*.2)),bx=cx+(m.x-cx)*ease(kk),by=iy-10-60*Math.sin(kk*Math.PI)*.6-20*kk,sc=kk<1?.4+.8*kk:1+.05*Math.sin(t*5);
       const gl=g.createRadialGradient(bx,by,4,bx,by,46);gl.addColorStop(0,MATN[m.k][1]+'88');gl.addColorStop(1,MATN[m.k][1]+'00');g.fillStyle=gl;g.fillRect(bx-50,by-50,100,100);
-      g.drawImage(m.c,bx-34*sc,by-34*sc,68*sc,68*sc);if(kk>=1){g.font='800 18px Cinzel,serif';g.textAlign='center';g.fillStyle=MATN[m.k][1];g.fillText('+'+m.n,bx,by+48);g.font='600 12px system-ui,sans-serif';g.fillStyle='#e8dccb';g.fillText(MATN[m.k][0],bx,by+64)}})}
+      g.drawImage(m.c,bx-34*sc,by-34*sc,68*sc,68*sc);if(kk>=1){g.font='800 18px Alegreya,"Noto Serif Thai",serif';g.textAlign='center';g.fillStyle=MATN[m.k][1];g.fillText('+'+m.n,bx,by+48);g.font='600 12px system-ui,sans-serif';g.fillStyle='#e8dccb';g.fillText(MATN[m.k][0],bx,by+64)}})}
     g.restore();
     // молот
     hammer(hammerAng(t),t>END?Math.max(0,1-(t-END)/.4):1);
@@ -55,7 +55,7 @@ function forgeAnim(it,mode,res,done){
       if(q.k==='s'){q.vy+=700*dt;q.x+=q.vx*dt;q.y+=q.vy*dt;g.strokeStyle=q.c;g.globalAlpha=a;g.lineWidth=2;g.beginPath();g.moveTo(q.x,q.y);g.lineTo(q.x-q.vx*.03,q.y-q.vy*.03);g.stroke()}
       else{q.x+=q.vx*dt;q.y+=q.vy*dt;g.globalAlpha=a*.5;g.fillStyle='#6a6470';g.beginPath();g.arc(q.x,q.y,q.r*(1+q.t),0,7);g.fill()}}g.globalAlpha=1;
     if(flash){const fg=g.createRadialGradient(cx,iy-20,4,cx,iy-20,140);fg.addColorStop(0,`rgba(255,240,200,${flash*.6})`);fg.addColorStop(1,'rgba(255,240,200,0)');g.fillStyle=fg;g.fillRect(0,0,W,H)}
-    if(mode!=='salv'&&hitN>=3&&t>END+.1){g.font='800 26px Cinzel,serif';g.textAlign='center';g.fillStyle=res.ok?'#ffd36a':'#ff7a70';g.globalAlpha=Math.min(1,(t-END-.1)/.25);g.fillText(res.ok?'+'+res.after.up:Lx('Неудача'),cx,60);g.globalAlpha=1}
+    if(mode!=='salv'&&hitN>=3&&t>END+.1){g.font='800 26px Alegreya,"Noto Serif Thai",serif';g.textAlign='center';g.fillStyle=res.ok?'#ffd36a':'#ff7a70';g.globalAlpha=Math.min(1,(t-END-.1)/.25);g.fillText(res.ok?'+'+res.after.up:Lx('Неудача'),cx,60);g.globalAlpha=1}
     const endT=mode==='salv'?END+1.0:END+.9;if(t>=endT)finish();
     if(!ov.hidden)raf=requestAnimationFrame(frame)}
   raf=requestAnimationFrame(frame);
@@ -91,7 +91,7 @@ function bestiaryCard(id){const b=MON.find(m=>m.id===id);if(!b)return;const o=S.
 function troIcon(cv,id,lg,small){const c=cv.getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,cv.width,cv.height);c.scale(cv.width/100,cv.height/100);
   if(!small){c.beginPath();c.moveTo(50,6);c.quadraticCurveTo(90,8,92,40);c.quadraticCurveTo(90,80,50,96);c.quadraticCurveTo(10,80,8,40);c.quadraticCurveTo(10,8,50,6);c.fillStyle=grad(c,0,6,0,96,'#6b4a2e','#3a2614');c.fill();const hl=bl('hall');if(hl){c.strokeStyle=['','#b0763a','#c9ced6','#ffd36a'][hl];c.lineWidth=7;c.stroke()}c.strokeStyle=lg?'#ffd36a':'#a3262a';c.lineWidth=3;c.stroke();
     c.strokeStyle='rgba(0,0,0,.25)';c.lineWidth=1.5;for(const y of[30,52,74]){c.beginPath();c.moveTo(16,y);c.lineTo(84,y+2);c.stroke()}}
-  if(id==='?'){c.save();c.filter='brightness(0) opacity(.5)';c.translate(10,8);c.scale(.8,.8);ART.skel(c);c.restore();c.fillStyle='#9a948c';c.font='800 30px Cinzel,serif';c.textAlign='center';c.fillText('?',50,62);return}
+  if(id==='?'){c.save();c.filter='brightness(0) opacity(.5)';c.translate(10,8);c.scale(.8,.8);ART.skel(c);c.restore();c.fillStyle='#9a948c';c.font='800 30px Alegreya,"Noto Serif Thai",serif';c.textAlign='center';c.fillText('?',50,62);return}
   if(!ART[id])return;c.save();if(!small){c.beginPath();c.rect(0,0,100,72);c.clip();c.translate(50,46);c.scale(1.25,1.25);c.translate(-50,-40)}else{c.translate(6,4);c.scale(.88,.88)}ART[id](c);c.restore();
   if(!small&&lg){c.fillStyle='#ffd36a';c.beginPath();c.moveTo(38,18);c.lineTo(38,8);c.lineTo(44,13);c.lineTo(50,4);c.lineTo(56,13);c.lineTo(62,8);c.lineTo(62,18);c.closePath();c.fill();c.strokeStyle='#7a5410';c.lineWidth=1.2;c.stroke()}}
 // блок готовности (главный экран): сначала проблемы (красные), потом возможности (золотые) — до 3 строк, у каждой кнопка прямо туда, где это решается.

@@ -59,7 +59,7 @@ function diceRoll(o,done){
     g.fillStyle='rgba(0,0,0,.4)';g.beginPath();g.ellipse(W/2,232,62*(1-(140-y)/300),10,0,0,7);g.fill();
     if(st==='end'&&crit){g.save();g.translate(W/2,140);g.rotate(now/1600);g.fillStyle='rgba(255,220,120,.16)';for(let k=0;k<10;k++){g.rotate(Math.PI/5);g.beginPath();g.moveTo(0,0);g.lineTo(-14,-150);g.lineTo(14,-150);g.fill()}g.restore()}
     g.save();g.translate(x,y);g.rotate(rot);g.scale(sc,sc);g.imageSmoothingEnabled=false;g.drawImage(img,-72,-72,144,144);
-    g.font="800 40px Cinzel,'Noto Serif Thai',Georgia,serif";g.textAlign='center';g.textBaseline='middle';g.lineWidth=5;g.strokeStyle='rgba(20,12,8,.85)';
+    g.font="800 40px Alegreya,'Noto Serif Thai',Georgia,serif";g.textAlign='center';g.textBaseline='middle';g.lineWidth=5;g.strokeStyle='rgba(20,12,8,.85)';
     g.strokeText(String(num),0,10);g.fillStyle=st==='end'?(crit?'#fff4c0':r.out==='fail'?'#ffd0c8':'#fffaf0'):'#fffaf0';g.fillText(String(num),0,10);g.restore();
     for(const q of parts){q.t+=dt;q.vy+=420*dt;q.x+=q.vx*dt;q.y+=q.vy*dt;const a=1-q.t/q.l;if(a<=0)continue;g.globalAlpha=a;g.fillStyle=q.c;g.fillRect(Math.round(q.x)-2,Math.round(q.y)-2,4,4)}
     g.globalAlpha=1;parts=parts.filter(q=>q.t<q.l);

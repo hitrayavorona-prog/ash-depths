@@ -93,7 +93,7 @@ function itemIcon(cv,it){if(!it)return;const c=cv.getContext('2d');c.setTransfor
     for(const P of[[[3,4],[12,13],[9,21],[17,30]],[[12,13],[22,10]]])
       for(const[w,col]of[[6,'#120806'],[2,'#ff6a3d']])for(let i=0;i<P.length-1;i++){const[x0,y0]=P[i],[x1,y1]=P[i+1],n=Math.ceil(Math.hypot(x1-x0,y1-y0)/2);c.fillStyle=col;
         for(let j=0;j<=n;j++){const x=Math.round((x0+(x1-x0)*j/n)/2)*2,y=Math.round((y0+(y1-y0)*j/n)/2)*2;c.fillRect(x-w/2,y-w/2,w,w)}}}
-  if(it.up){c.font='800 22px Cinzel,serif';c.textAlign='right';c.lineWidth=4;c.strokeStyle='#000';c.strokeText('+'+it.up,95,95);c.fillStyle=it.up>=4?'#ffb347':'#ffe9a8';c.fillText('+'+it.up,95,95)}}
+  if(it.up){c.font='800 22px Alegreya,"Noto Serif Thai",serif';c.textAlign='right';c.lineWidth=4;c.strokeStyle='#000';c.strokeText('+'+it.up,95,95);c.fillStyle=it.up>=4?'#ffb347':'#ffe9a8';c.fillText('+'+it.up,95,95)}}
 // ===== Pixel hero (32x48) =====
 const PXW=32,PXH=48;
 const PXM=[ // metal by tier: base, light, dark, accent
