@@ -100,3 +100,9 @@ if(m==='tg'){const WN={sword:'меч',axe:'топор',mace:'булава'},VN={
  const BN={steel:'Сталь (Наковальня, Бастион)',order:'Орден (Печать, Мастер приёмов)',bers:'Берсерк с Жаждой'},HN={sh:'щит',th:'двуруч',G1:'2р + Мощный удар',G2:'2р + Размах'};
  for(const st of ['e','l']){const rows=[];for(const w of Object.keys(WN))for(const b of Object.keys(BN))for(const h of Object.keys(HN)){const r={оружие:WN[w],сборка:BN[b],рука:HN[h]};for(const sc of ['clear','k5','boss']){const c=cell(D+`tc.${w}.${b}.${h}.${st}.${sc}.json`);if(c)r[{clear:'зачистка',k5:'толпа 5',boss:'Страж'}[sc]]=c.t}rows.push(r)}
   T('Связки со щитом и двуручным, '+STN[st]+': гибель · время боя · зелий',rows)}}
+
+if(m==='ds'){const SC={clear:'зачистка рубежа',k5:'толпа из 5',boss:'Страж'},BN={nov:'новичок',kill:'Убийца',steel:'Сталь'};
+  for(const sc of ['clear','k5','boss']){const rows=[];for(const st of ['e','l'])for(const s of ['s','skill'])for(const b of ['nov','kill','steel']){const r={этап:STN[st],игрок:SN[s],сборка:BN[b]};
+    for(const g of ['2d','sh']){const a=ld(`ds.${g}.${b}.${st}.${sc}.${s}`);if(!a)continue;const G=g==='2d'?'2 кинжала':'кинжал+щит';r[G+': гибель']=P(a.dead);r[G+': бой, с']=f0(a.T);r[G+': зелий']=f1(a.pot);r[G+': урон/с']=f0(sc==='boss'?a.bdps:a.dps)}
+    rows.push(r)}
+    T('Два кинжала против кинжала со щитом — '+SC[sc]+' (гибель · время боя за попытку · выпито зелий · урон героя в секунду)',rows)}}

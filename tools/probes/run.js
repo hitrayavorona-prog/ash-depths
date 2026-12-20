@@ -141,6 +141,11 @@ if(process.env.GROUP==='v3p'){J.length=0;const PP=JSON.parse(fs.readFileSync(pat
  for(const b of ['duel','assn','crush']){const[w,bb]=V3B[b];sc3(`v3p.S.${b}`,w,bb,pS);sc3(`v3p.S.${b}NS`,w,no(bb,'s_step'),pS)}
  {const[w,bb]=V3B.assn;sc3('v3p.S.assnDS',w,bb,Object.assign({TVS:'shstep:2'},pS));sc3('v3p.0.assnDS',w,bb,{TVS:'shstep:2'});sc3('v3p.S.assnDSNS',w,no(bb,'s_step'),Object.assign({TVS:'shstep:2'},pS))}
  {const[w,bb]=V3B.exec;sc3('v3p.V.exec',w,bb,pV);sc3('v3p.V.execNV',w,no(bb,'v_seal','o_seal'),pV);sc3('v3p.V.exec2h',w,bb,Object.assign({BTH:'1'},pV));sc3('v3p.0.exec2h',w,bb,{BTH:'1'})}}
+// 12. Два кинжала против кинжала со щитом (вопрос владельца 2026-12-20: щит с кинжалом надеть можно — это сборка, а её не мерили).
+//   Ранний и поздний этап; простой и умелый игрок; зачистка, толпа 5, Страж; новичок, Убийца (Тень), Сталь. Запуск: GROUP=ds node tools/probes/run.js; сводка: node tools/probes/sum.js ds
+if(process.env.GROUP==='ds'){J.length=0;const STL='t_seal,t_anvil,t_stand,t_leg';
+ for(const sty of STY)for(const g of ['2d','sh'])for(const b of ['nov','kill','steel'])for(const st of ['e','l'])for(const sc of ['clear','k5','boss'])
+  add(`ds.${g}.${b}.${st}.${sc}.${sty}`,'dagger',{STYLE:sty,BENCH:ST[st][0],BFL:sc==='boss'?ST[st][1].boss:sc==='k5'?(st==='e'?'7,11':'52,66'):ST[st][1].clear,BBOSS:sc==='boss'?'1':'',BCROWD:sc==='k5'?'5':'',BUILD:b==='steel'?STL:BLD[b],BDSH:g==='sh'?'1':'',N:sc==='clear'?40:20})}
 const F=process.argv[2]?new RegExp(process.argv[2]):null,todo=J.filter(j=>(!F||F.test(j.nm))&&!fs.existsSync(path.join(O,'res',j.nm+'.json')));
 fs.mkdirSync(path.join(O,'res'),{recursive:true});console.log('прогонов',todo.length,'из',J.length);
 let i=0,run=0,done=0;const t0=Date.now();

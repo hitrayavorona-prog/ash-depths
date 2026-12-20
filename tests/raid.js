@@ -928,6 +928,22 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     ok(r.sp.every(Boolean)&&Math.abs(r.late-2.5)<.3,'кинжалы: враг заметил вплотную — секунда на удар врасплох, потом обычный удар',JSON.stringify(r));
     ok(Math.abs(r.seen-1)<.15,'кинжалы: враг, заметивший заранее, врасплох не застаётся',JSON.stringify(r));await done(p,'кинжалы-1')}
 
+  // 30ds. Кинжал со щитом (вопрос владельца 2026-12-20): сборка разрешена — щит вместо второго кинжала даёт блок и приёмы щита, удар остаётся кинжальным
+  {const p=await fresh({mf:1});const r=await p.evaluate(()=>{const A=__ash,out={};newRun();const S=A.S(),h=S.hero,o=S.home;o.mf=1;
+      const take=f=>o.stash.splice(o.stash.findIndex(f),1)[0],put=x=>o.stash.push(x);
+      wear(take(x=>x.v===5),put);const p1=A.power();wear(take(x=>x.type==='s'),put);
+      out.worn=[h.weapon.v===5,!!h.shield&&h.shield.type==='s',A.hasShield(),A.wKind()==='dagger',A.blk()>0,A.power()===p1,A.pStat()==='agi',Math.abs(A.heroCd()-.6)<.01];
+      out.perr=JSON.stringify(window.__inv());
+      h.mx={dagger:A.mxTot(30),shield:A.mxTot(30)};const ws=techSlots().map(t=>t.w);out.tk=[ws.length===4,ws.includes('dagger'),ws.includes('shield'),ws.every(w=>w==='dagger'||w==='shield')];
+      h.mx={dagger:A.mxTot(5)};out.tk0=techSlots().map(t=>t.id).join();
+      // второй кинжал в левую руку — щит уходит на склад, блока нет, удар сильнее
+      wear(take(x=>x.v===5),put,'shield');out.two=[h.shield.v===5,o.stash.some(x=>x.type==='s'),A.blk()===0,A.hasShield()===false,A.power()>p1];
+      return out});
+    ok(r.worn.every(Boolean),'кинжал со щитом: надевается, блок от щита есть, сила удара и скорость — кинжальные (от ловкости, раз в 0,6 с)',JSON.stringify(r));
+    ok(r.perr==='[]','кинжал со щитом: проверка сохранения не ругается',r.perr);
+    ok(r.tk.every(Boolean)&&r.tk0==='shstep','кинжал со щитом: в слотах приёмы кинжала и щита (не больше 4); без владения щитом — только кинжальные',JSON.stringify(r));
+    ok(r.two.every(Boolean),'кинжал со щитом: второй кинжал в левую руку снимает щит на склад — блока нет, удар сильнее',JSON.stringify(r));await done(p,'кинжал-щит')}
+
   // 30z. Тренировочная комната в админке: комната с манекенами, оружие одной кнопкой, все приёмы, без перезарядки, манекены не ранят
   {const p=await fresh({mf:1});for(let i=0;i<5;i++)await p.click('header .plogo');
     const r=await p.evaluate(async()=>{const A=__ash,S=A.S(),out={},[W,H]=A.WH();const Q=s=>document.querySelector('#adm '+s),cl=(a,k)=>Q('[data-a='+a+']'+(k?'[data-k='+k+']':'')).click(),zz=t=>new Promise(f=>setTimeout(f,t));
