@@ -224,6 +224,14 @@ if(process.env.GROUP==='am6'){J.length=0;const B={AK:'2',AKP:'1.3',AV:'1',PATCH:
  for(const sty of STY)for(const w of ['sword','mace','axe'])for(const[c,o]of [['shr',{SHT:'r'}],['shb',{SHT:'b'}],['shb2',{SHT:'b',BCT:'2'}],['sht',{SHT:'t'}]]){
   add(`am6.${w}.${c}.c.${sty}`,w,Object.assign({STYLE:sty,BENCH:AM_ST[50],BFL:'50',N:100},B,o));
   add(`am6.${w}.${c}.b.${sty}`,w,Object.assign({STYLE:sty,BENCH:AM_ST[50],BFL:'50',BBOSS:'1',N:60},B,o))}}
+// 19. Лук и посох против толпы врагов с бронёй (2026-12-20, после выкладки «Брони и щитов»; игра настоящая, без заплаток).
+//   BMAT — материал шлема/доспеха/обуви, BCROWD=5 — толпа из 5. Сюда же — обязательная перепроверка посоха в ткани (без толпы). GROUP=cr
+if(process.env.GROUP==='cr'){J.length=0;
+ for(const sty of STY)for(const f of [15,30,50]){
+  for(const w of ['bow','staff'])for(const m of ['ccc','lll','ppp']){
+   add(`cr.${w}.${m}.k5.${f}.${sty}`,w,{STYLE:sty,BENCH:AM_ST[f],BFL:String(f),BCROWD:'5',BMAT:m,N:40,BUILD:''});
+   if(f!==15)add(`cr.${w}.${m}.k0.${f}.${sty}`,w,{STYLE:sty,BENCH:AM_ST[f],BFL:String(f),BMAT:m,N:40,BUILD:''})}
+  add(`cr.sword.ppp.k5.${f}.${sty}`,'sword',{STYLE:sty,BENCH:AM_ST[f],BFL:String(f),BCROWD:'5',BMAT:'ppp',BSK:'r',N:40,BUILD:''})}}
 const F=process.argv[2]?new RegExp(process.argv[2]):null,todo=J.filter(j=>(!F||F.test(j.nm))&&!fs.existsSync(path.join(O,'res',j.nm+'.json')));
 fs.mkdirSync(path.join(O,'res'),{recursive:true});console.log('прогонов',todo.length,'из',J.length);
 let i=0,run=0,done=0;const t0=Date.now();
