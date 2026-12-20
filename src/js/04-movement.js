@@ -14,7 +14,9 @@ function danger(m,full){
   // q — честная метка (пункт 2 «экономики уровней», 2026-12-17): время, за которое враг убьёт тебя, против времени, за которое ты убьёшь его.
   // Учтены мастерство, крит, благословения, скорость героя и врага, уворот, блок, а зелья — сколько успеешь выпить за бой (раз в PCD_S с).
   const h=H_(),wk=wKind(),hK=(1+.01*(wk?mLvl(wk):0))*(1+SP('dmg'))*(1+.5*crit())*(buff('mgt')?1.35:1)*(S.bl==='might'?1.2:S.bl==='weak'?.8:1);
-  const hDps=Math.max(.01,pA*hK/heroCd()),mHit=mA*PACE().dmg*(1+.06*.7)*(1-dodge())*(1-blk()/200)*(S.bl==='ward'?.8:1)*(1-SP('dr')),mDps=Math.max(.01,mHit/monCd(m));
+  // удар на карте (аудит 2026-12-20): кинжал ×DAG_K, выстрел лука ×BOW_K (бронированная элита ×BOW_ARM), заряд посоха ×STAFF_K сквозь броню; q0 не трогаем
+  const wM=wk==='dagger'?DAG_K:wk==='bow'?BOW_K*(elOf(m)===0?BOW_ARM:1):wk==='staff'?STAFF_K:1,pQ=wk==='staff'?(atkMin()+atkMax())/2:pA;
+  const hDps=Math.max(.01,pQ*wM*hK/heroCd()),mHit=mA*PACE().dmg*(1+.06*.7)*(1-dodge())*(1-blk()/200)*(S.bl==='ward'?.8:1)*(1-SP('dr')),mDps=Math.max(.01,mHit/monCd(m));
   const tWin=(full?m.max:m.hp)/hDps,np=Math.min(h.potions||0,Math.floor(tWin/PCD_S)),hp=Math.max(1,full?maxHp():h.hp)+np*maxHp()*(has('v_alch')?.6:.4)*intK();
   const q=hp/mDps/tWin;
   const lv=q0>=TRIV?[Lx('Ничтожный — награда за него мала'),'#9a948c']:q>=3?[Lx('Лёгкий противник'),'#9fe0a0']:q>=DQ_HARD?[Lx('По силам'),'#e3d36a']:q>=DQ_DEAD?[Lx('Опасный'),'#ff9a5a']:[Lx('Смертельно опасный'),'#ff5a4f'];

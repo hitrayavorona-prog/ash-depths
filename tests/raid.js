@@ -930,14 +930,14 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       const n=S.obj.findIndex(x=>x&&x.k==='mon'&&x.m.dummy);S.px=(n%W)-1;S.py=(n/W)|0;S.hx=S.px+.5;S.hy=S.py+.5;
       out.cd1=techUse('lunge');await zz(1100);out.cd2=techUse('lunge');await zz(400);mfTap(S.obj.findIndex(x=>x&&x.m&&x.m.dummy));
       const pos0=S.obj.map((x,i)=>x&&x.m&&x.m.dummy?i:-1).filter(i=>i>=0).join();const hp0=h.hp;await zz(1600);const pos1=S.obj.map((x,i)=>x&&x.m&&x.m.dummy?i:-1).filter(i=>i>=0).join();
-      out.still=[pos0===pos1,!A.CH().length,h.hp===hp0,S.obj.every(x=>!x||!x.m||!x.m.dummy||!x.m.wu)];
+      out.still=[pos0===pos1,!A.CH().length,h.hp>=hp0,S.obj.every(x=>!x||!x.m||!x.m.dummy||!x.m.wu)];
       cl('nocd');out.nocdOff=!admNoCdOn;return out});
     ok(r.room[0]==='raid'&&r.room[1]&&r.room[2]>=3&&r.room[3]===30&&r.room[4]===100,'тренировка: из дома — сразу комната с манекенами, владение 30, факел полный',JSON.stringify(r));
     ok(/^0,2\|([5-9]|\d\d)$/.test(r.chests),'тренировка: в углах комнаты два запертых сундука (простой и мастерский), отмычек не меньше 5',r.chests);
     ok(r.L.w0[0]==='sword'&&r.L.w0t[2]&&r.L.w1[0]==='axe'&&r.L.w2[0]==='mace'&&r.L.w3[0]==='bow'&&r.L.w4[0]==='staff'&&r.L.w5[0]==='dagger'&&r.L.w3[1]>=3&&r.L.w4[1]>=3,'тренировка: оружие одной кнопкой, приёмы открыты',JSON.stringify(r));
     ok(r.sh[1],'тренировка: «+ Щит» надевает щит',JSON.stringify(r));
     ok(r.dmg==='{"dodge":1}','тренировка: манекен не ранит',r.dmg);
-    ok(r.still.every(Boolean),'тренировка: манекены стоят на месте, не гонятся и не замахиваются, даже после удара',JSON.stringify(r));
+    ok(r.still.every(Boolean),'тренировка: манекены стоят на месте, не гонятся, не замахиваются и не ранят, даже после удара',JSON.stringify(r));
     ok(r.cd1&&r.cd2&&r.nocdOff,'тренировка: «Без перезарядки» — приём можно жать снова сразу',JSON.stringify(r));await done(p,'тренировка')}
 
   // 30aa. Лук: далёкий враг — первое нажатие выбирает цель, второе ведёт героя; кончились стрелы — крупная надпись и сообщение
@@ -1616,6 +1616,14 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       {clr();await zz(1100);h.perks=['t_leg'];tgBast=0;tgBastCd=0;const bc=free.find(c=>{const b=c+(c-P);return !S.t[b]&&!S.obj[b]})??free[0];out.bcFree=bc!==undefined;const a=put(mk('skel'),bc);tgStand.still=performance.now()-2500;tgStand.px=S.px;tgStand.py=S.py;mfEnemyHit(bc,a);out.bc=tgBast;out.bch=heroCh(performance.now())[0];
         await zz(1300);const h0=a.m.hp;mfHit(a,false);await zz(400);out.bw=[cellM(a.m)!==bc,h0-a.m.hp,tgBast,tgBastCd>performance.now()+7000];
         clr();tgBast=0;tgBastCd=0;const b=put(mk('skel'));tgStand.still=performance.now();mfEnemyHit(free[0],b);out.bNo=tgBast}
+      // аудит 2026-12-20: волна Бастиона печатей не ставит (талант, не приём); урон и отброс те же
+      {clr();h.perks=['t_leg','v_seal'];h.seal='v_seal';tgBast=0;tgBastCd=0;const bc=free.find(c=>{const b=c+(c-P);return !S.t[b]&&!S.obj[b]})??free[0];const a=put(mk('skel'),bc);tgStand.still=performance.now()-2500;tgStand.px=S.px;tgStand.py=S.py;mfEnemyHit(bc,a);
+        await zz(1300);const h0=a.m.hp;mfHit(a,false);await zz(400);out.bSeal=[!!tgBastCd,h0-a.m.hp>0,!a.m.mk];h.seal=null;h.perks=[]}
+      // аудит 2026-12-20: в вылазке снять доспех в рюкзак и надеть снова — здоровье не прибавляется
+      {clr();const ar=A.makeItem('a',3,1,0),old=h.armor;h.armor=null;const m0=A.maxHp();h.hp=Math.round(m0/3);const hp0=h.hp;wear(ar,()=>{});const m1=A.maxHp(),hp1=h.hp;h.armor=null;h.hp=Math.min(h.hp,A.maxHp());wear(ar,()=>{});out.eq=[m1>m0,hp1===hp0,h.hp===hp0];h.armor=old;h.hp=A.maxHp()}
+      // аудит 2026-12-20: метка опасности учитывает удар оружия — заряд посоха сквозь броню, у меча броня врага мешает
+      {const w0=h.weapon;h.weapon=A.makeItem('w',2,1,4);const st=[danger(mk('skel',{hp:300,max:300,def:0}),true).q,danger(mk('skel',{hp:300,max:300,def:30}),true).q];h.weapon=A.makeItem('w',2,1,0);const sw=[danger(mk('skel',{hp:300,max:300,def:0}),true).q,danger(mk('skel',{hp:300,max:300,def:30}),true).q];
+        h.weapon=A.makeItem('w',2,1,5);const dg=danger(mk('skel',{hp:300,max:300}),true);h.weapon=w0;out.dq=[Math.abs(st[0]-st[1])<1e-9,sw[1]<sw[0],dg.q>0]}
       // Второе дыхание: смертельный удар — 1 здоровья и 2 с защиты; раз за вылазку
       {clr();h.perks=['v_leg'];S.rs.v2=0;tgWindT=0;const a=put(mk('skel',{min:9999,mx:9999}));h.hp=5;mfEnemyHit(free[0],a);out.w1=[h.hp,S.rs.v2,tgWindT>performance.now()+1500];mfEnemyHit(free[0],a);out.w2=h.hp;tgWindT=0;const hh={hp:0};out.w3=tgSave(hh);h.hp=A.maxHp()}
       // Мастер приёмов: 2 разных приёма за 6 с — следующий атакующий ×1,5; защитный заряд не тратит
@@ -1629,6 +1637,9 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     ok(r.spl&&r.splNo,'Неутолимый: убийство брызжет кровью на соседей; смерть от кровотечения — нет',JSON.stringify(r));
     ok(r.gh>900&&r.gh<=1000&&r.ghBl&&r.ghW===1&&r.ghCd&&r.ghSafe,'Призрак: увернулся — 1 с враги не видят и не бьют; перезарядка; надпись раз',JSON.stringify(r));
     ok(r.bc===1&&r.bch==='bast'&&r.bw[0]&&r.bw[1]>0&&r.bw[2]===0&&r.bw[3]&&r.bNo===0,'Бастион: простоял 2 с и выдержал удар — волна от автоатаки отбрасывает; без стойки — нет',JSON.stringify(r));
+    ok(r.bSeal&&r.bSeal[0]&&r.bSeal[1]&&r.bSeal[2],'Бастион: волна бьёт, но печать (метку Пелены) не ставит — она от приёмов',JSON.stringify(r.bSeal));
+    ok(r.eq&&r.eq.every(Boolean),'вылазка: снять доспех и надеть снова — максимум растёт, здоровье не прибавляется (было лечение без конца)',JSON.stringify(r.eq));
+    ok(r.dq&&r.dq.every(Boolean),'метка опасности: посох бьёт сквозь броню — броня врага метку не меняет; у меча — меняет',JSON.stringify(r.dq));
     ok(r.w1[0]===1&&r.w1[1]===1&&r.w1[2]&&r.w2===1&&r.w3===false,'Второе дыхание: 1 здоровья и 2 с защиты, раз за вылазку',JSON.stringify(r));
     ok(r.em===1&&r.emKeep===1&&Math.abs(r.emK-1.5)<.08&&r.emOff===0&&r.emCd,'Мастер приёмов: 2 разных приёма — следующий атакующий ×1,5; защитный не тратит',JSON.stringify(r));
     ok(r.o1.join()==='bast,emp'&&r.o2.join()==='stand,slay','заряды над героем: не больше двух, по важности',JSON.stringify(r));await done(p,'легендарные 6д')}
