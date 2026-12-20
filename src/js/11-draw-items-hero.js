@@ -178,14 +178,15 @@ function pxBuild(h,back,icon){
     for(let y=32;y<=bot;y++){if(bw===1)set(gx,y,y===bot?M[1]:M[0]);else{set(gx,y,M[1]);if(y<bot)set(gx+1,y,M[2])}}if(n===2)set(gx+1,bot-1,M[0]);if(M[3]&&(D.t||0)>=4)set(gx,35,M[3])};
   if(Sd&&!back&&Sd.type==='w'){cur='shield';dagger(Sd,9);if(!icon)box(8,29,3,3,SK)}
   // --- shield (left side)
-  if(Sd&&!back&&Sd.type==='s'){cur='shield';const M=pxMat(Sd,'metal'),v=Sd.v||0,n=Sd.nm||0,wood=(Sd.t||0)<=1&&Sd.r<3,face=wood?['#7a5634','#9a7048','#52381f']:M,paint=PXC[Math.floor(pxRnd(Sd,4)*PXC.length)],em=Math.floor(pxRnd(Sd,5)*4);
+  if(Sd&&!back&&Sd.type==='s'){cur='shield';const M=pxMat(Sd,'metal'),n=Sd.nm||0,wood=(Sd.t||0)<=1&&Sd.r<3,face=wood?['#7a5634','#9a7048','#52381f']:M,paint=PXC[Math.floor(pxRnd(Sd,4)*PXC.length)],em=Math.floor(pxRnd(Sd,5)*4);
     const setC=Sd.sf>=12&&Sd.sf<=14?{12:'#5fd38a',13:'#5fb7d3',14:'#d35f5f'}[Sd.sf]:PXGOLD[0];
-    let shape;// spans list from y0
-    if(v===0){if(n===0)shape={y:20,s:[[3,13],[3,13],[3,13],[3,13],[3,13],[3,13],[3,13],[4,12],[4,12],[5,11],[6,10],[7,9],[8,8]]};else if(n===1)shape='r6';else shape={y:18,s:[[4,12],[3,13],[3,13],[3,13],[3,13],[3,13],[4,12],[4,12],[4,12],[5,11],[5,11],[6,10],[6,10],[7,9],[7,9],[8,8]]}}
-    else if(v===1)shape=n===0?'r4':n===1?'r7':'r3';
-    else shape=n===0?{y:17,s:Array.from({length:20},(_,i)=>i===0?[3,12]:[2,13])}:n===1?{y:16,s:Array.from({length:22},(_,i)=>i===0||i===21?[3,12]:[2,13])}:{y:14,s:Array.from({length:26},(_,i)=>i===0?[2,14]:[1,15])};
-    if(typeof shape==='string'){const r=+shape.slice(1),cy=n===2&&v===1?30:27;disc(8,cy,r,wood?face:M);if(r>=6)disc(8,cy,r-2,paint);disc(8,cy,Math.max(1,Math.floor(r/3)),M);if(n===2&&v===1){set(8,cy-4,M[1]);set(8,cy-5,M[1])}}
-    else{const sp=shape.s;shade(shape.y,sp,wood?face:M);const inner=sp.map((s,i)=>i===0||i===sp.length-1||s[1]-s[0]<3?null:[s[0]+1,s[1]-1]);shade(shape.y,inner,wood&&v!==2?face:paint);
+    /* форма = вид щита (утверждено владельцем 2026-12-20), не название, редкость или набор: баклер — маленький круглый, боевой — треугольный средний, башенный — большой прямоугольный */
+    const sk=itSk(Sd);let shape;// spans list from y0
+    if(sk==='b')shape='r'+[4,4,5][n];
+    else if(sk==='t')shape=n===0?{y:17,s:Array.from({length:20},(_,i)=>i===0?[3,12]:[2,13])}:n===1?{y:16,s:Array.from({length:22},(_,i)=>i===0||i===21?[3,12]:[2,13])}:{y:14,s:Array.from({length:26},(_,i)=>i===0?[2,14]:[1,15])};
+    else shape=n===0?{y:20,s:[[3,13],[3,13],[3,13],[3,13],[3,13],[3,13],[3,13],[4,12],[4,12],[5,11],[6,10],[7,9],[8,8]]}:n===1?{y:19,s:[[4,12],[3,13],[3,13],[3,13],[3,13],[4,12],[4,12],[5,11],[5,11],[6,10],[6,10],[7,9],[7,9],[8,8]]}:{y:18,s:[[4,12],[3,13],[3,13],[3,13],[3,13],[3,13],[4,12],[4,12],[4,12],[5,11],[5,11],[6,10],[6,10],[7,9],[7,9],[8,8]]};
+    if(typeof shape==='string'){const r=+shape.slice(1),cy=27;disc(8,cy,r,wood?face:M);if(n===1)disc(8,cy,r-1,paint);disc(8,cy,Math.max(1,Math.floor(r/3)),M);if(n===2){set(8,cy-r+1,M[1]);set(8,cy+r-1,M[2])}}
+    else{const sp=shape.s;shade(shape.y,sp,wood?face:M);const inner=sp.map((s,i)=>i===0||i===sp.length-1||s[1]-s[0]<3?null:[s[0]+1,s[1]-1]);shade(shape.y,inner,wood&&sk!=='t'?face:paint);
       const cy=shape.y+Math.floor(sp.length*.42),cx=8;if(em===0){for(let i=-3;i<=3;i++){set(cx+i,cy,setC);set(cx,cy+i,setC)}}else if(em===1){for(let i=0;i<4;i++){set(cx-i,cy-2+i,setC);set(cx+i,cy-2+i,setC)}}else if(em===2){disc(cx,cy,2,[setC,setC,setC])}else{for(let y=shape.y+1;y<shape.y+sp.length-1;y++)set(cx,y,setC)}}
     if(M[3]&&(Sd.t||0)>=4){set(5,24,M[3]);set(11,30,M[3])}}
   // --- weapon (right side), grip x24

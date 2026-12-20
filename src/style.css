@@ -857,7 +857,6 @@ body.rd2 header,body.rd2 .hud,body.rd2 #raidBar{display:none}
 .mchip{display:inline-block;padding:1px 7px;font:600 12px 'Alegreya Sans','Noto Sans Thai',sans-serif;margin:0 4px 0 0;vertical-align:1px;border:1px solid}
 .m-c{background:#3a2a4e;color:#d9c3ff;border-color:#8f6cc8}.m-l{background:#3d2a18;color:#f0c58e;border-color:#a9733c}.m-p{background:#2a3038;color:#dfe7f0;border-color:#8a98a8}.m-s{background:#2c2418;color:#f0d9a0;border-color:#8a7040}
 .mtag{position:absolute;left:3px;top:3px;z-index:1;min-width:14px;height:14px;padding:0 1px;border:1px solid;font:700 10px/12px 'Alegreya Sans','Noto Sans Thai',sans-serif;font-style:normal;text-align:center;pointer-events:none;box-sizing:border-box}
-.mtag.ms{display:flex;align-items:center;justify-content:center;width:16px;height:16px;background:#2c2418;color:#f0d9a0;border-color:#8a7040}
 .hprop{margin:2px 0 10px;border:1px solid #6e5230;background:linear-gradient(#1f150d,#160f09);padding:8px 10px}
 .hprop h4{margin:0 0 6px;font:700 14px Cinzel,Georgia,serif;color:#e0b45a;text-align:center}
 .hprop .r{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13.5px;padding:3px 0;border-top:1px solid #2c2118;color:#e8dcc8}.hprop .r:first-of-type{border-top:0}

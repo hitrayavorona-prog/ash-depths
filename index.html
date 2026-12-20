@@ -868,7 +868,6 @@ body.rd2 header,body.rd2 .hud,body.rd2 #raidBar{display:none}
 .mchip{display:inline-block;padding:1px 7px;font:600 12px 'Alegreya Sans','Noto Sans Thai',sans-serif;margin:0 4px 0 0;vertical-align:1px;border:1px solid}
 .m-c{background:#3a2a4e;color:#d9c3ff;border-color:#8f6cc8}.m-l{background:#3d2a18;color:#f0c58e;border-color:#a9733c}.m-p{background:#2a3038;color:#dfe7f0;border-color:#8a98a8}.m-s{background:#2c2418;color:#f0d9a0;border-color:#8a7040}
 .mtag{position:absolute;left:3px;top:3px;z-index:1;min-width:14px;height:14px;padding:0 1px;border:1px solid;font:700 10px/12px 'Alegreya Sans','Noto Sans Thai',sans-serif;font-style:normal;text-align:center;pointer-events:none;box-sizing:border-box}
-.mtag.ms{display:flex;align-items:center;justify-content:center;width:16px;height:16px;background:#2c2418;color:#f0d9a0;border-color:#8a7040}
 .hprop{margin:2px 0 10px;border:1px solid #6e5230;background:linear-gradient(#1f150d,#160f09);padding:8px 10px}
 .hprop h4{margin:0 0 6px;font:700 14px Cinzel,Georgia,serif;color:#e0b45a;text-align:center}
 .hprop .r{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13.5px;padding:3px 0;border-top:1px solid #2c2118;color:#e8dcc8}.hprop .r:first-of-type{border-top:0}
@@ -3787,10 +3786,10 @@ function sheet(){
 // оружие другого вида — без «лучше/хуже», с пометкой; закрытие — свайп вниз или тап мимо
 const SPDW=v=>v<.8?Lx('быстро'):v<=1.1?Lx('средне'):Lx('медленно');
 /* блок «Броня и щиты»: названия материалов и видов щита, метка в углу ячейки, строка материала в карточке, «Свойства героя» в Арсенале */
-const MAT_N={c:Lx('Ткань'),l:Lx('Кожа'),p:Lx('Латы')},MAT_L={c:Lx('Т'),l:Lx('К'),p:Lx('Л')},SH_N={b:Lx('Баклер'),r:Lx('Круглый щит'),t:Lx('Башенный щит')};
+const MAT_N={c:Lx('Ткань'),l:Lx('Кожа'),p:Lx('Латы')},MAT_L={c:Lx('Т'),l:Lx('К'),p:Lx('Л')},SH_N={b:Lx('Баклер'),r:Lx('Боевой щит'),t:Lx('Башенный щит')};
 const FR={.25:'¼',.5:'½',.75:'¾',1:'1'},frT=x=>FR[x]||String(Math.round(x*100)/100);
-function matTag(it){const m=itMat(it),k=itSk(it);if(m)return`<i class="mtag m-${m}">${MAT_L[m]}</i>`;
-  if(k){const z={b:7,r:10,t:13}[k];return`<i class="mtag ms s-${k}"><svg width="${z}" height="${z+2}" viewBox="0 0 10 12"><path d="M1 1h8v5c0 3-2 4.5-4 5.5C3 10.5 1 9 1 6z" fill="currentColor"/></svg></i>`}return''}
+function matTag(it){const m=itMat(it);if(m)return`<i class="mtag m-${m}">${MAT_L[m]}</i>`;
+  return''} /* щит меткой не помечаем: его вид виден по форме (баклер — круглый, боевой — треугольный, башенный — прямоугольный) */
 const mChip=it=>{const m=itMat(it),k=itSk(it);return m?`<span class="mchip m-${m}">${MAT_N[m]}</span>`:k?`<span class="mchip m-s">${SH_N[k]}</span>`:''};
 // что даёт сама вещь — её доля свойства (доспех ½, шлем и обувь ¼), целыми процентами
 function matLine(it){const m=itMat(it),k=itSk(it);if(!m&&!k)return'';let t;
@@ -4070,14 +4069,15 @@ function pxBuild(h,back,icon){
     for(let y=32;y<=bot;y++){if(bw===1)set(gx,y,y===bot?M[1]:M[0]);else{set(gx,y,M[1]);if(y<bot)set(gx+1,y,M[2])}}if(n===2)set(gx+1,bot-1,M[0]);if(M[3]&&(D.t||0)>=4)set(gx,35,M[3])};
   if(Sd&&!back&&Sd.type==='w'){cur='shield';dagger(Sd,9);if(!icon)box(8,29,3,3,SK)}
   // --- shield (left side)
-  if(Sd&&!back&&Sd.type==='s'){cur='shield';const M=pxMat(Sd,'metal'),v=Sd.v||0,n=Sd.nm||0,wood=(Sd.t||0)<=1&&Sd.r<3,face=wood?['#7a5634','#9a7048','#52381f']:M,paint=PXC[Math.floor(pxRnd(Sd,4)*PXC.length)],em=Math.floor(pxRnd(Sd,5)*4);
+  if(Sd&&!back&&Sd.type==='s'){cur='shield';const M=pxMat(Sd,'metal'),n=Sd.nm||0,wood=(Sd.t||0)<=1&&Sd.r<3,face=wood?['#7a5634','#9a7048','#52381f']:M,paint=PXC[Math.floor(pxRnd(Sd,4)*PXC.length)],em=Math.floor(pxRnd(Sd,5)*4);
     const setC=Sd.sf>=12&&Sd.sf<=14?{12:'#5fd38a',13:'#5fb7d3',14:'#d35f5f'}[Sd.sf]:PXGOLD[0];
-    let shape;// spans list from y0
-    if(v===0){if(n===0)shape={y:20,s:[[3,13],[3,13],[3,13],[3,13],[3,13],[3,13],[3,13],[4,12],[4,12],[5,11],[6,10],[7,9],[8,8]]};else if(n===1)shape='r6';else shape={y:18,s:[[4,12],[3,13],[3,13],[3,13],[3,13],[3,13],[4,12],[4,12],[4,12],[5,11],[5,11],[6,10],[6,10],[7,9],[7,9],[8,8]]}}
-    else if(v===1)shape=n===0?'r4':n===1?'r7':'r3';
-    else shape=n===0?{y:17,s:Array.from({length:20},(_,i)=>i===0?[3,12]:[2,13])}:n===1?{y:16,s:Array.from({length:22},(_,i)=>i===0||i===21?[3,12]:[2,13])}:{y:14,s:Array.from({length:26},(_,i)=>i===0?[2,14]:[1,15])};
-    if(typeof shape==='string'){const r=+shape.slice(1),cy=n===2&&v===1?30:27;disc(8,cy,r,wood?face:M);if(r>=6)disc(8,cy,r-2,paint);disc(8,cy,Math.max(1,Math.floor(r/3)),M);if(n===2&&v===1){set(8,cy-4,M[1]);set(8,cy-5,M[1])}}
-    else{const sp=shape.s;shade(shape.y,sp,wood?face:M);const inner=sp.map((s,i)=>i===0||i===sp.length-1||s[1]-s[0]<3?null:[s[0]+1,s[1]-1]);shade(shape.y,inner,wood&&v!==2?face:paint);
+    /* форма = вид щита (утверждено владельцем 2026-12-20), не название, редкость или набор: баклер — маленький круглый, боевой — треугольный средний, башенный — большой прямоугольный */
+    const sk=itSk(Sd);let shape;// spans list from y0
+    if(sk==='b')shape='r'+[4,4,5][n];
+    else if(sk==='t')shape=n===0?{y:17,s:Array.from({length:20},(_,i)=>i===0?[3,12]:[2,13])}:n===1?{y:16,s:Array.from({length:22},(_,i)=>i===0||i===21?[3,12]:[2,13])}:{y:14,s:Array.from({length:26},(_,i)=>i===0?[2,14]:[1,15])};
+    else shape=n===0?{y:20,s:[[3,13],[3,13],[3,13],[3,13],[3,13],[3,13],[3,13],[4,12],[4,12],[5,11],[6,10],[7,9],[8,8]]}:n===1?{y:19,s:[[4,12],[3,13],[3,13],[3,13],[3,13],[4,12],[4,12],[5,11],[5,11],[6,10],[6,10],[7,9],[7,9],[8,8]]}:{y:18,s:[[4,12],[3,13],[3,13],[3,13],[3,13],[3,13],[4,12],[4,12],[4,12],[5,11],[5,11],[6,10],[6,10],[7,9],[7,9],[8,8]]};
+    if(typeof shape==='string'){const r=+shape.slice(1),cy=27;disc(8,cy,r,wood?face:M);if(n===1)disc(8,cy,r-1,paint);disc(8,cy,Math.max(1,Math.floor(r/3)),M);if(n===2){set(8,cy-r+1,M[1]);set(8,cy+r-1,M[2])}}
+    else{const sp=shape.s;shade(shape.y,sp,wood?face:M);const inner=sp.map((s,i)=>i===0||i===sp.length-1||s[1]-s[0]<3?null:[s[0]+1,s[1]-1]);shade(shape.y,inner,wood&&sk!=='t'?face:paint);
       const cy=shape.y+Math.floor(sp.length*.42),cx=8;if(em===0){for(let i=-3;i<=3;i++){set(cx+i,cy,setC);set(cx,cy+i,setC)}}else if(em===1){for(let i=0;i<4;i++){set(cx-i,cy-2+i,setC);set(cx+i,cy-2+i,setC)}}else if(em===2){disc(cx,cy,2,[setC,setC,setC])}else{for(let y=shape.y+1;y<shape.y+sp.length-1;y++)set(cx,y,setC)}}
     if(M[3]&&(Sd.t||0)>=4){set(5,24,M[3]);set(11,30,M[3])}}
   // --- weapon (right side), grip x24

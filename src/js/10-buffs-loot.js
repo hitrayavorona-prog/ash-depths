@@ -334,10 +334,10 @@ function sheet(){
 // оружие другого вида — без «лучше/хуже», с пометкой; закрытие — свайп вниз или тап мимо
 const SPDW=v=>v<.8?Lx('быстро'):v<=1.1?Lx('средне'):Lx('медленно');
 /* блок «Броня и щиты»: названия материалов и видов щита, метка в углу ячейки, строка материала в карточке, «Свойства героя» в Арсенале */
-const MAT_N={c:Lx('Ткань'),l:Lx('Кожа'),p:Lx('Латы')},MAT_L={c:Lx('Т'),l:Lx('К'),p:Lx('Л')},SH_N={b:Lx('Баклер'),r:Lx('Круглый щит'),t:Lx('Башенный щит')};
+const MAT_N={c:Lx('Ткань'),l:Lx('Кожа'),p:Lx('Латы')},MAT_L={c:Lx('Т'),l:Lx('К'),p:Lx('Л')},SH_N={b:Lx('Баклер'),r:Lx('Боевой щит'),t:Lx('Башенный щит')};
 const FR={.25:'¼',.5:'½',.75:'¾',1:'1'},frT=x=>FR[x]||String(Math.round(x*100)/100);
-function matTag(it){const m=itMat(it),k=itSk(it);if(m)return`<i class="mtag m-${m}">${MAT_L[m]}</i>`;
-  if(k){const z={b:7,r:10,t:13}[k];return`<i class="mtag ms s-${k}"><svg width="${z}" height="${z+2}" viewBox="0 0 10 12"><path d="M1 1h8v5c0 3-2 4.5-4 5.5C3 10.5 1 9 1 6z" fill="currentColor"/></svg></i>`}return''}
+function matTag(it){const m=itMat(it);if(m)return`<i class="mtag m-${m}">${MAT_L[m]}</i>`;
+  return''} /* щит меткой не помечаем: его вид виден по форме (баклер — круглый, боевой — треугольный, башенный — прямоугольный) */
 const mChip=it=>{const m=itMat(it),k=itSk(it);return m?`<span class="mchip m-${m}">${MAT_N[m]}</span>`:k?`<span class="mchip m-s">${SH_N[k]}</span>`:''};
 // что даёт сама вещь — её доля свойства (доспех ½, шлем и обувь ¼), целыми процентами
 function matLine(it){const m=itMat(it),k=itSk(it);if(!m&&!k)return'';let t;
