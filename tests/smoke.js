@@ -8,7 +8,7 @@ const URL='file://'+path.resolve(__dirname,'..','index.html')+'#test';
 let fails=0;const ok=(c,name)=>{console.log((c?'  ok  ':'  FAIL ')+name);if(!c)fails++};
 (async()=>{
   const b=await chromium.launch();const p=await b.newPage({viewport:{width:390,height:760}});
-  const errs=[];p.on('pageerror',e=>errs.push(e.message));
+  const errs=[];p.on('pageerror',e=>{errs.push(e.message);if(process.env.ERRS)console.log('PAGEERR',e.message,(e.stack||'').split('\n').slice(0,4).join(' | '))});
   await p.goto(URL);await p.waitForTimeout(500);
   ok(await p.isVisible('#title'),'титульный экран');
   ok(await p.evaluate(()=>[...document.querySelectorAll('#tbtn button')].map(x=>x.textContent).join('|'))==='Играть|Как играть','заставка: «Играть» и «Как играть», «Новой игры» нет');
@@ -21,7 +21,7 @@ let fails=0;const ok=(c,name)=>{console.log((c?'  ok  ':'  FAIL ')+name);if(!c)f
   {const r=await p.evaluate(()=>{const S=__ash.S(),o=S.home,h=S.hero;o.food=0;renderHome();const a=[...document.querySelectorAll('.rrow b')].map(x=>x.textContent);
      document.querySelector('[data-rd=quarter]').click();const q=document.getElementById('dT').textContent;document.getElementById('dlg').hidden=true;
      h.weapon={type:'weapon',name:'Меч',atk:5,crk:1,r:0};o.food=2;o.potions=1;renderHome();const b=[...document.querySelectorAll('.rrow b')].map(x=>x.textContent);
-     delete h.weapon;o.stash=[];h.perkPts=0;renderHome();const d=!document.querySelector('.rok')&&[...document.querySelectorAll('.rrow b')].map(x=>x.textContent).includes('Оружия нет');h.weapon={type:'weapon',name:'Меч',atk:5,r:0};renderHome();const c=!!document.querySelector('.rok');return{a,q,b,c,d}});
+     delete h.weapon;o.stash=[];h.perkPts=0;renderHome();const d=!document.querySelector('.rok')&&[...document.querySelectorAll('.rrow b')].map(x=>x.textContent).includes('Оружия нет');h.weapon={type:'weapon',name:'Меч',atk:5,r:0};renderHome();const c=!!document.querySelector('.rok');delete h.weapon;renderHome();return{a,q,b,c,d}});
    ok(r.a.includes('Нет пайков')&&r.q==='Интендант'&&r.b[0]==='Оружие треснуло'&&r.c&&r.d,'лагерь: блок готовности — проблемы с кнопками, иначе «Готов к вылазке»; без оружия «Готов» не пишем',JSON.stringify(r))}
   {const r=await p.evaluate(()=>{const S=__ash.S(),h=S.hero,o=S.home,sv=JSON.stringify([o.gold,o.food,o.potions,o.debt||0,o.mat]),st=()=>[o.gold,o.food,o.potions,o.debt||0,!!h.weapon.crk,((document.querySelector('.rnote')||{}).textContent||'')];o.food=0;o.potions=0;o.debt=0;o.gold=75;o.mat={scale:3,moon:0,soul:0,heart:0};const w0=h.weapon;h.weapon={type:'weapon',name:'Меч',atk:5,crk:1,r:0};renderHome();
      const R={};const c=a=>{const b=document.querySelector(`[data-rd="${a}"]`);if(!b)return null;b.click();return st()};R.price=document.querySelector('[data-rd="do:pot"]').textContent;R.fix=c('do:fix');R.pot=c('do:pot');R.loan=c('do:loan');o.gold=0;o.potions=0;renderHome();R.none=c('do:pot');o.gold=45;R.part=c('do:pot');h.weapon=w0;[o.gold,o.food,o.potions,o.debt,o.mat]=JSON.parse(sv);renderHome();return R});
@@ -29,8 +29,8 @@ let fails=0;const ok=(c,name)=>{console.log((c?'  ok  ':'  FAIL ')+name);if(!c)f
   {const r=await p.evaluate(()=>{const W=21,rel=f=>{const m=gen(f,false),d=bfs(m.t,m.py*W+m.px);let mx=0;for(const v of d)if(v>mx)mx=v;return d[m.ey*W+m.ex]/mx};
      const a=[];for(let i=0;i<120;i++)a.push(rel(2+i%3));return{min:Math.min(...a),near:a.filter(v=>v<.75).length}});
    ok(r.min>=.45&&r.near>=20,'лестница: в одной из дальних комнат, не всегда в самой дальней ('+JSON.stringify(r)+')')}
-  {const r=await p.evaluate(()=>{const S=__ash.S(),o=S.home,h=S.hero,sv=[o.food,o.potions,h.perkPts];o.food=3;o.potions=3;h.perkPts=1;renderHome();const a=[!!document.querySelector('.rok'),[...document.querySelectorAll('.rrow b')].map(x=>x.textContent).join()];
-     o.potions=0;renderHome();const b=!!document.querySelector('.rok');[o.food,o.potions,h.perkPts]=sv;renderHome();return{a,b}});
+  {const r=await p.evaluate(()=>{const S=__ash.S(),o=S.home,h=S.hero,sv=[o.food,o.potions,h.perkPts];o.food=3;o.potions=3;h.perkPts=1;const wf=!h.weapon;if(wf)h.weapon={type:'weapon',name:'Меч',atk:5,r:0};renderHome();const a=[!!document.querySelector('.rok'),[...document.querySelectorAll('.rrow b')].map(x=>x.textContent).join()];
+     o.potions=0;renderHome();const b=!!document.querySelector('.rok');[o.food,o.potions,h.perkPts]=sv;if(wf)delete h.weapon;renderHome();return{a,b}});
    ok(r.a[0]&&/Доступен талант/.test(r.a[1])&&!r.b,'лагерь: «Готов к вылазке» с запасами виден и при подсказках; при помехе (нет зелий) — нет')}
   ok(await p.evaluate(()=>{const A=__ash,st={type:'w',v:4,name:'Посох',atk:5,r:0},sw={type:'w',v:0,name:'Меч',atk:50,r:0},st2={type:'w',v:4,name:'Посох',atk:9,r:0};return A.better(sw,st)===false&&A.better(st2,st)===true&&A.better(sw,null)===true}),'«лучше»: только внутри своего вида оружия (меч не «лучше» посоха)');
   {const r=await p.evaluate(()=>{const S=__ash.S(),h=S.hero,o=S.home,sv=JSON.stringify(o.stash),w0=h.weapon,a0=h.armor;h.weapon={type:'w',v:4,name:'Посох',atk:5,r:0};h.armor=null;o.stash=[{type:'w',v:0,name:'Меч',atk:60,r:0},{type:'a',name:'Куртка',arm:3,r:0}];renderHome();document.querySelector('[data-tab=gear]').click();
