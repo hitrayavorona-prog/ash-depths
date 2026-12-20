@@ -2019,7 +2019,7 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       itemCard('s:0');out.card=document.querySelector('#isheet table.cmp').textContent.replace(/\s+/g,' ');document.getElementById('isheet').remove();
       o.mat={scale:9,moon:0,soul:0,heart:0};document.querySelector('[data-tab=hub]').click();await zz(50);document.querySelector('[data-tab=smith]').click();await zz(100);
       out.smith=[...document.querySelectorAll('.pwt')].map(x=>x.textContent);return out});
-    ok(r.grid[0]==='▲+18'&&r.worn.includes('12'),'мощь: на надетом — число (урон ×3), на складе — «▲+N» к надетому',JSON.stringify(r));
+    ok(r.grid[0]==='Новое'&&r.worn.includes('12')&&/Мощь1230▲\+18/.test(r.card),'мощь: на надетом — число (урон ×3), на складе — метка «Новое» вместо «▲+N», разница — в карточке',JSON.stringify(r));
     ok(/Мощь\s*12\s*30\s*▲\s*\+18/.test(r.card),'мощь: в карточке — мощь героя «сейчас → станет» и разница (+18)',JSON.stringify(r));
     ok(r.smith.some(x=>/^мощь 12 → 1[3-9]$/.test(x))&&r.smith.some(x=>/^мощь 30 → 3[1-9]$/.test(x)),'мощь: в кузнице — «мощь N → M» после улучшения',JSON.stringify(r));await done(p,'мощь вещи')}
 
