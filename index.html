@@ -1119,7 +1119,7 @@ Object.assign(TH_DICT,{"Заработает {0} на {1}-м владении.":
 Object.assign(TH_DICT,{"Нужна кровь: Печать Крови или топор с 5-го владения.":"ต้องมีเลือด: ตราแห่งเลือด หรือขวานตั้งแต่ความชำนาญระดับ 5","Нужен огонь: Печать Огня или «Огненный шар» посоха.":"ต้องมีไฟ: ตราแห่งไฟ หรือ «ลูกไฟ» ของคทา","Нужна действующая Печать Пелены.":"ต้องมีตราแห่งม่านหมอกที่ใช้งานอยู่","Нужны 2 открытых приёма.":"ต้องปลดล็อกท่าไว้ 2 ท่า"});
 Object.assign(TH_DICT,{"Мощный удар":"ฟาดสุดแรง","Мощный":"สุดแรง","только двуручным мечом, топором или булавой: удар ×1,5 и отброс на клетку; кого не сдвинуть (Страж, голем) — сбит замах":"เฉพาะดาบ ขวาน หรือกระบองสองมือ: ฟาด ×1.5 และกระแทกศัตรูถอยไป 1 ช่อง; ศัตรูที่ผลักไม่ได้ (ผู้พิทักษ์ โกเลม) — ขัดจังหวะการง้าง","двуруч.":"สองมือ"});
 Object.assign(TH_DICT,{"Управление": "การควบคุม", "Одной рукой": "มือเดียว", "Прежняя": "แบบเดิม", "ниже": "ต่ำลง", "выше": "สูงขึ้น", "высота": "ความสูง", "сброс": "รีเซ็ต", "левее": "ไปซ้าย", "правее": "ไปขวา", "влево": "ซ้าย", "кнопки ближе": "ปุ่มชิดขึ้น", "кнопки дальше": "ปุ่มห่างขึ้น", "веер": "ระยะปุ่ม", "палец ложится: {0} мм от правого края, {1} мм от низа игры": "นิ้ววางที่: {0} มม. จากขอบขวา, {1} มม. จากขอบล่าง", "походи — здесь появится, куда ложится палец": "ลองเดินดู — ตรงนี้จะแสดงตำแหน่งที่นิ้ววาง", "Пробуем новую раскладку кнопок: меню ≡ → «Управление». Там же высота и сдвиг.": "ลองการจัดวางปุ่มแบบใหม่: เมนู ≡ → «การควบคุม» ปรับความสูงและตำแหน่งได้ที่นั่น", "новая раскладка: меню ≡ → «Управление»": "การจัดวางใหม่: เมนู ≡ → «การควบคุม»"});
-Object.assign(TH_DICT,{"прозрачные без врагов: да": "โปร่งใสเมื่อไม่มีศัตรู: เปิด", "прозрачные без врагов: нет": "โปร่งใสเมื่อไม่มีศัตรู: ปิด", "для левой руки: да": "สำหรับมือซ้าย: เปิด", "для левой руки: нет": "สำหรับมือซ้าย: ปิด", "вправо": "ขวา", "палец ложится: {0} мм от левого края, {1} мм от низа игры": "นิ้ววางที่: {0} มม. จากขอบซ้าย, {1} มม. จากขอบล่าง"});
+Object.assign(TH_DICT,{"прозрачные без врагов: да": "โปร่งใสเมื่อไม่มีศัตรู: เปิด", "прозрачные без врагов: нет": "โปร่งใสเมื่อไม่มีศัตรู: ปิด", "для левой руки: да": "สำหรับมือซ้าย: เปิด", "Оружие не надето": "ยังไม่ได้ถืออาวุธ", "выбери на складе": "เลือกจากคลัง", "Оружия нет": "ไม่มีอาวุธ", "купи у торговца": "ซื้อจากพ่อค้า", "Идти без оружия?": "ไปโดยไม่มีอาวุธ?", "Без оружия урон слабый.": "ไม่มีอาวุธ ความเสียหายจะต่ำ", "Выбрать оружие": "เลือกอาวุธ", "Идти так": "ไปแบบนี้", "для левой руки: нет": "สำหรับมือซ้าย: ปิด", "вправо": "ขวา", "палец ложится: {0} мм от левого края, {1} мм от низа игры": "นิ้ววางที่: {0} มม. จากขอบซ้าย, {1} มม. จากขอบล่าง"});
 Object.assign(TH_DICT,{"Двумя руками":"สองมือ"});
 </script>
 <script>
@@ -1648,11 +1648,12 @@ function genRoad(){setDims(RW,RH);const t=new Array(W*H).fill(1),dec=new Array(W
   t[I(ROAD_X,2)]=0;path(ROAD_X,2);obj[I(ROAD_X,2)]={k:'vgo'}; // указатель в долину — в тумане над развилкой
   return{t,dec,fog:2,sealed:false,mood:0,deepN:0,seen:new Array(W*H).fill(2),obj,surf:1,biome:'meadow',dun:null,chasers:[],ret:[],ex:-1,ey:-1,ox:-1,oy:-1}}
 // at: 'camp' — от лагеря, 'war' — у Распорядителя, 'gate' — у Ворот (подъём с фронта)
-function roadEnter(at){MAPK.forEach(k=>delete S[k]);S.mode='road';Object.assign(S,genRoad());
+let warCamp=0; // пришёл к Распорядителю кнопкой «На фронт» из лагеря — «Закрыть» возвращает в лагерь
+function roadEnter(at){warCamp=0;MAPK.forEach(k=>delete S[k]);S.mode='road';Object.assign(S,genRoad());
   const[x,y]=at==='vale'?[ROAD_X,4]:at==='gate'?[RGATE[0]-1,RGATE[1]]:at==='war'?[RSTOP.war[0]-1,RSTOP.war[1]]:[ROAD_X,RCAMP[1]-1];
   S.px=x;S.py=y;S.hx=x+.5;S.hy=y+.5;setBiome('meadow');ax=x;ay=y;snap=true;stopMove();tab='hub';$('#home').hidden=true;showRaid();hud();save();
   say(Lx('Подойди к любому — откроется его окно.'))}
-function roadHome(){stopMove();MAPK.forEach(k=>delete S[k]);S.mode='home';save();showHome()}
+function roadHome(){warCamp=0;stopMove();MAPK.forEach(k=>delete S[k]);S.mode='home';save();showHome()}
 // подошёл к НПС (тап или упёрся) — сразу его окно
 function roadStop(o){stopMove();if(o.k==='camp')return setTimeout(roadHome,0); /* не посреди кадра: карта исчезает */if(o.k==='vgo')return setTimeout(valeEnter,0);if(o.k==='vexit')return setTimeout(valeLeave,0);if(o.k==='fgate')return say(Lx('Ворота открывает Распорядитель.')); /* Ворота — для вида: спуск только через Распорядителя (слово владельца) */if(o.id==='war')return warMenu();if(o.id==='quarter')return quarterMenu();if(o.id==='vet')return vetMenu();
   roadTab({stash:'gear',shop:'shop',smith:'smith'}[o.id])}
@@ -1680,7 +1681,7 @@ function vetMenu(){const o=S.home,v=vetCool(),m=mats(),deed=v.deed;v.deed=0;
   matIcons($('#dB'));$('#dB').onclick=e=>{const b=e.target.closest('[data-vb]');if(!b||b.disabled)return;const q=b.dataset.vb,p=vetP(q,v[q]);if(o.gold<p)return;o.gold-=p;m[q]=(m[q]||0)+1;v[q]++;save();hud();vetMenu()}}
 // Распорядитель войны — свой экран: 02d-war.js
 // спуск на фронт: сборы и паёк — здесь. Цена та же, что была: паёк за выход, у Врат — ещё их цена (gateCost). force — без вопросов (админка)
-function descend(b,f,force){const o=S.home,gate=f>PF_MAX;
+function descend(b,f,force){warCamp=0;const o=S.home,gate=f>PF_MAX;
   if(o.stash.length>stashCap()&&!force)return dialog(Lx('Склад переполнен'),Lt`<p>На складе ${o.stash.length} ${plural(o.stash.length,Lx('вещь'),Lx('вещи'),Lx('вещей'))}, а места только на ${stashCap()}. Продай, разбери или надень лишнее — или расширь склад в Постройках. Новая добыча иначе не поместится.</p>`,[[Lx('Склад'),()=>roadTab('gear')],[Lx('К торговцу'),()=>roadTab('shop')],[Lx('Отмена')]]);
   if(gate){if(o.food<1+gateCost(f))return;o.food--;startRaid(f)}
   else{if(o.food<1&&!force){const p=foodP(),pc=Math.round(hngK()*100),can=o.gold>=p;if(pc>0)return dialog(Lx('Нет пайка'),Lt`<p>Еды нет. Голодным ты спустишься с −${pc}% к наибольшему здоровью до конца вылазки — зелья этого не вылечат.</p>`+(can?'':Lt`<p>Денег на паёк нет — но Орден даст его в долг. Вернёшь ${loanQ()} золота: Орден сам удержит их, когда принесёшь добычу домой.</p>`),
@@ -1866,7 +1867,7 @@ function warFill(keep){const L=$('#dB .wrl');if(!L)return;const st=keep?L.scroll
   L.querySelectorAll('canvas[data-fa]').forEach(cv=>frontArt(cv,cv.dataset.fa));const OL=S.home.orders||[];L.querySelectorAll('canvas[data-oq]').forEach(cv=>{const q=OL[+cv.dataset.oq];if(q)ordIcon(cv,q)});matIcons(L);L.classList.toggle('ob',warT==='o')}
 function warMenu(tabO){const o=S.home;stopMove();ordTick();if(tabO)warT=tabO;
   dialog(Lx('Распорядитель войны'),`<div class="wr"><div class="wrh"><div class="wrn"><canvas class="lul" width="16" height="28"></canvas><h2>${Lx('Распорядитель войны')}</h2><canvas class="lul r" width="16" height="28"></canvas></div>`
-    +`<div class="wrs"><canvas id="wrSc"></canvas><p class="wrb">${warLine()}</p></div></div><div class="wrtab"></div><div class="wrl"></div><div class="wrf"></div></div>`,[[Lx('Закрыть')]]);
+    +`<div class="wrs"><canvas id="wrSc"></canvas><p class="wrb">${warLine()}</p></div></div><div class="wrtab"></div><div class="wrl"></div><div class="wrf"></div></div>`,[[Lx('Закрыть'),()=>{if(warCamp)roadHome()}]]);
   $('#dT').hidden=true;$('#dlg').classList.add('war');$('#dlg .card').classList.add('war');save();
   $('#dB').querySelectorAll('.lul').forEach(lvLaurel);warFill();warScene($('#wrSc'));
   $('#dB').onclick=e=>{const t=e.target.closest('button');if(!t||t.disabled)return;const d=t.dataset;
@@ -2892,6 +2893,8 @@ function troIcon(cv,id,lg,small){const c=cv.getContext('2d');c.setTransform(1,0,
 const CRKN={weapon:Lx('Оружие треснуло'),shield:Lx('Щит треснул'),helmet:Lx('Шлем треснул'),armor:Lx('Доспех треснул'),boots:Lx('Обувь треснула')};
 let rdMore=false;
 function readyRows(){const o=S.home,h=H_(),R=[],bow=wKind()==='bow';
+  // без оружия «Готов к вылазке» не пишем (отзыв владельца 2026-12-20: новичок ушёл в Крипту с пустыми руками)
+  if(!h.weapon)R.push(o.stash.some(it=>it.type==='w')?['p','gear',Lx('Оружие не надето'),Lx('выбери на складе'),Lx('Выбрать'),'wpn']:['p','shop',Lx('Оружия нет'),Lx('купи у торговца'),Lx('Торговец'),'shop']);
   if(o.stash.length>stashCap())R.push(['p','gear',Lx('Склад переполнен'),Lt`${o.stash.length} из ${stashCap()} — спуск закрыт`,Lx('Арсенал'),'gear']);
   const ck=SLOTS.filter(([k])=>h[k]&&h[k].crk).map(([k])=>k);
   if(ck.length){const c=rdFixCost(ck),mk=MATK.find(k=>c.m[k]);R.push(['p','smith',ck.length>1?Lt`Треснуло вещей: ${ck.length}`:CRKN[ck[0]],Lx('характеристики −30%'),Lx('Починить'),'do:fix','smith',`${c.g} ${Lx('зол.')}`+(mk?` + ${MATN[mk][0].toLowerCase()}`:'')])}
@@ -2904,7 +2907,7 @@ function readyRows(){const o=S.home,h=H_(),R=[],bow=wKind()==='bow';
   if(up)R.push(['o','smith',Lt`Можно улучшить: ${up.name}`,Lx('хватает монет и материалов'),Lx('Кузница'),'smith']);
   {const L=tvNew();if(L.length)R.push(['o','gear',Lx('Можно превратить приём'),L.map(t=>'«'+t.n+'»').join(', '),Lx('Выбрать'),'tvgo'])}
   if(h.perkPts)R.push(['o','arena',Lx('Доступен талант'),Lx('герой станет сильнее'),Lx('Арена'),'arena']);
-  if(o.stash.some(it=>better(it,h[slotOf(it.type)])))R.push(['o','gear',Lx('На складе вещь лучше надетой'),Lx('надень перед вылазкой'),Lx('Арсенал'),'gear']);
+  if(o.stash.some(it=>(it.type!=='w'||h.weapon)&&better(it,h[slotOf(it.type)])))R.push(['o','gear',Lx('На складе вещь лучше надетой'),Lx('надень перед вылазкой'),Lx('Арсенал'),'gear']);
   return R}
 // кнопки готовности, которые делают дело сразу: пополнить зелья и колчан до полного, паёк (или паёк в долг), починить всё треснувшее
 const shP=id=>shopP(SHOP.find(x=>x[0]===id)[3],id);
@@ -2930,6 +2933,10 @@ function rdDo(a){const o=S.home,h=H_();let t,ok=true;
   else if(a==='food'){const k=buy('food',1,()=>o.food++);ok=k>0;t=k?Lx('Паёк куплен'):Lx('Не хватает золота')}
   else if(a==='loan'){const q=orderLoan();t=Lt`Паёк в долг: +${q} к долгу`}
   rdNote=[t,ok,Date.now()];h.hp=maxHp();save();renderHome();hud();drawCamp()}
+// «Выбрать оружие»: Арсенал, вещи, фильтр «Оружие»
+function goWpn(){tab='gear';arsT='items';stF='w';renderHome();$('#home').scrollTop=0}
+// «На фронт» из лагеря: к Распорядителю; «Закрыть» у него вернёт в лагерь (отзыв владельца 2026-12-20)
+function goFront(){roadEnter('war');warCamp=1;warMenu()}
 const rdMax=()=>innerHeight<760?2:3; // строк готовности: на низком экране (iPhone SE) — 2, чтобы лагерь помещался без прокрутки
 function readyBlock(){const o=S.home,h=H_(),R=readyRows(),mx=rdMax(),n=rdMore?R.length:mx,ico=k=>`<canvas class="rdi" width="64" height="64" data-loc="${k}"></canvas>`;
   const bow=wKind()==='bow',rok=`<div class="rok"><b>✓ ${Lx('Готов к вылазке')}</b><span>${I('food')}${o.food}</span><span>${I('potion')}${o.potions}</span><span>${I('key')}${o.picks||0}</span>${bow?`<span>${I('target')}${o.arrows||0}</span>`:''}</div>`;
@@ -3047,9 +3054,9 @@ $('#home').addEventListener('click',e=>{
   const icn=e.target.closest('canvas[data-ic]');if(icn&&S){if(tab==='gear')S.home.arsTip=1;return itemCard(icn.dataset.ic)}
   const t=e.target.closest('button');if(!t||!S)return;const o=S.home,h=H_(),d=t.dataset;
   if(d.rdmore){rdMore=true;renderHome();return}
-  if(d.rd){const a=d.rd;if(a.startsWith('do:'))return rdDo(a.slice(3));if(a.startsWith('claim:')){ordClaim(+a.slice(6));renderHome();hud();return}if(a==='quarter')return quarterMenu();if(a==='tvgo'){const L=tvNew();tab='gear';arsT='tech';if(L[0])tkCur=L[0].id;renderHome();$('#home').scrollTop=0;return}tab=a;renderHome();$('#home').scrollTop=0;return} // строка готовности — сразу туда, где решается
+  if(d.rd){const a=d.rd;if(a.startsWith('do:'))return rdDo(a.slice(3));if(a.startsWith('claim:')){ordClaim(+a.slice(6));renderHome();hud();return}if(a==='quarter')return quarterMenu();if(a==='wpn')return goWpn();if(a==='tvgo'){const L=tvNew();tab='gear';arsT='tech';if(L[0])tkCur=L[0].id;renderHome();$('#home').scrollTop=0;return}tab=a;renderHome();$('#home').scrollTop=0;return} // строка готовности — сразу туда, где решается
   if(t.id==='go')return roadEnter('camp');
-  if(t.id==='front'){roadEnter('war');return warMenu()} // «На фронт»: сразу к Распорядителю войны
+  if(t.id==='front'){if(!h.weapon)return dialog(Lx('Идти без оружия?'),`<p>${Lx('Без оружия урон слабый.')}</p>`,[[Lx('Выбрать оружие'),goWpn],[Lx('Идти так'),goFront]]);return goFront()} // «На фронт»: сразу к Распорядителю войны
   if(d.road)return roadBack();
   if(d.oclaim!==undefined)return ordClaim(+d.oclaim);
   if(d.sack){if(h.sack||o.gold<SACK_G)return;o.gold-=SACK_G;h.sack={cap:2};save();renderHome();hud();return}

@@ -99,6 +99,8 @@ function troIcon(cv,id,lg,small){const c=cv.getContext('2d');c.setTransform(1,0,
 const CRKN={weapon:Lx('Оружие треснуло'),shield:Lx('Щит треснул'),helmet:Lx('Шлем треснул'),armor:Lx('Доспех треснул'),boots:Lx('Обувь треснула')};
 let rdMore=false;
 function readyRows(){const o=S.home,h=H_(),R=[],bow=wKind()==='bow';
+  // без оружия «Готов к вылазке» не пишем (отзыв владельца 2026-12-20: новичок ушёл в Крипту с пустыми руками)
+  if(!h.weapon)R.push(o.stash.some(it=>it.type==='w')?['p','gear',Lx('Оружие не надето'),Lx('выбери на складе'),Lx('Выбрать'),'wpn']:['p','shop',Lx('Оружия нет'),Lx('купи у торговца'),Lx('Торговец'),'shop']);
   if(o.stash.length>stashCap())R.push(['p','gear',Lx('Склад переполнен'),Lt`${o.stash.length} из ${stashCap()} — спуск закрыт`,Lx('Арсенал'),'gear']);
   const ck=SLOTS.filter(([k])=>h[k]&&h[k].crk).map(([k])=>k);
   if(ck.length){const c=rdFixCost(ck),mk=MATK.find(k=>c.m[k]);R.push(['p','smith',ck.length>1?Lt`Треснуло вещей: ${ck.length}`:CRKN[ck[0]],Lx('характеристики −30%'),Lx('Починить'),'do:fix','smith',`${c.g} ${Lx('зол.')}`+(mk?` + ${MATN[mk][0].toLowerCase()}`:'')])}
@@ -111,7 +113,7 @@ function readyRows(){const o=S.home,h=H_(),R=[],bow=wKind()==='bow';
   if(up)R.push(['o','smith',Lt`Можно улучшить: ${up.name}`,Lx('хватает монет и материалов'),Lx('Кузница'),'smith']);
   {const L=tvNew();if(L.length)R.push(['o','gear',Lx('Можно превратить приём'),L.map(t=>'«'+t.n+'»').join(', '),Lx('Выбрать'),'tvgo'])}
   if(h.perkPts)R.push(['o','arena',Lx('Доступен талант'),Lx('герой станет сильнее'),Lx('Арена'),'arena']);
-  if(o.stash.some(it=>better(it,h[slotOf(it.type)])))R.push(['o','gear',Lx('На складе вещь лучше надетой'),Lx('надень перед вылазкой'),Lx('Арсенал'),'gear']);
+  if(o.stash.some(it=>(it.type!=='w'||h.weapon)&&better(it,h[slotOf(it.type)])))R.push(['o','gear',Lx('На складе вещь лучше надетой'),Lx('надень перед вылазкой'),Lx('Арсенал'),'gear']);
   return R}
 // кнопки готовности, которые делают дело сразу: пополнить зелья и колчан до полного, паёк (или паёк в долг), починить всё треснувшее
 const shP=id=>shopP(SHOP.find(x=>x[0]===id)[3],id);
@@ -137,6 +139,10 @@ function rdDo(a){const o=S.home,h=H_();let t,ok=true;
   else if(a==='food'){const k=buy('food',1,()=>o.food++);ok=k>0;t=k?Lx('Паёк куплен'):Lx('Не хватает золота')}
   else if(a==='loan'){const q=orderLoan();t=Lt`Паёк в долг: +${q} к долгу`}
   rdNote=[t,ok,Date.now()];h.hp=maxHp();save();renderHome();hud();drawCamp()}
+// «Выбрать оружие»: Арсенал, вещи, фильтр «Оружие»
+function goWpn(){tab='gear';arsT='items';stF='w';renderHome();$('#home').scrollTop=0}
+// «На фронт» из лагеря: к Распорядителю; «Закрыть» у него вернёт в лагерь (отзыв владельца 2026-12-20)
+function goFront(){roadEnter('war');warCamp=1;warMenu()}
 const rdMax=()=>innerHeight<760?2:3; // строк готовности: на низком экране (iPhone SE) — 2, чтобы лагерь помещался без прокрутки
 function readyBlock(){const o=S.home,h=H_(),R=readyRows(),mx=rdMax(),n=rdMore?R.length:mx,ico=k=>`<canvas class="rdi" width="64" height="64" data-loc="${k}"></canvas>`;
   const bow=wKind()==='bow',rok=`<div class="rok"><b>✓ ${Lx('Готов к вылазке')}</b><span>${I('food')}${o.food}</span><span>${I('potion')}${o.potions}</span><span>${I('key')}${o.picks||0}</span>${bow?`<span>${I('target')}${o.arrows||0}</span>`:''}</div>`;
@@ -254,9 +260,9 @@ $('#home').addEventListener('click',e=>{
   const icn=e.target.closest('canvas[data-ic]');if(icn&&S){if(tab==='gear')S.home.arsTip=1;return itemCard(icn.dataset.ic)}
   const t=e.target.closest('button');if(!t||!S)return;const o=S.home,h=H_(),d=t.dataset;
   if(d.rdmore){rdMore=true;renderHome();return}
-  if(d.rd){const a=d.rd;if(a.startsWith('do:'))return rdDo(a.slice(3));if(a.startsWith('claim:')){ordClaim(+a.slice(6));renderHome();hud();return}if(a==='quarter')return quarterMenu();if(a==='tvgo'){const L=tvNew();tab='gear';arsT='tech';if(L[0])tkCur=L[0].id;renderHome();$('#home').scrollTop=0;return}tab=a;renderHome();$('#home').scrollTop=0;return} // строка готовности — сразу туда, где решается
+  if(d.rd){const a=d.rd;if(a.startsWith('do:'))return rdDo(a.slice(3));if(a.startsWith('claim:')){ordClaim(+a.slice(6));renderHome();hud();return}if(a==='quarter')return quarterMenu();if(a==='wpn')return goWpn();if(a==='tvgo'){const L=tvNew();tab='gear';arsT='tech';if(L[0])tkCur=L[0].id;renderHome();$('#home').scrollTop=0;return}tab=a;renderHome();$('#home').scrollTop=0;return} // строка готовности — сразу туда, где решается
   if(t.id==='go')return roadEnter('camp');
-  if(t.id==='front'){roadEnter('war');return warMenu()} // «На фронт»: сразу к Распорядителю войны
+  if(t.id==='front'){if(!h.weapon)return dialog(Lx('Идти без оружия?'),`<p>${Lx('Без оружия урон слабый.')}</p>`,[[Lx('Выбрать оружие'),goWpn],[Lx('Идти так'),goFront]]);return goFront()} // «На фронт»: сразу к Распорядителю войны
   if(d.road)return roadBack();
   if(d.oclaim!==undefined)return ordClaim(+d.oclaim);
   if(d.sack){if(h.sack||o.gold<SACK_G)return;o.gold-=SACK_G;h.sack={cap:2};save();renderHome();hud();return}

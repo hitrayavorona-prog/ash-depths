@@ -18,11 +18,12 @@ function genRoad(){setDims(RW,RH);const t=new Array(W*H).fill(1),dec=new Array(W
   t[I(ROAD_X,2)]=0;path(ROAD_X,2);obj[I(ROAD_X,2)]={k:'vgo'}; // указатель в долину — в тумане над развилкой
   return{t,dec,fog:2,sealed:false,mood:0,deepN:0,seen:new Array(W*H).fill(2),obj,surf:1,biome:'meadow',dun:null,chasers:[],ret:[],ex:-1,ey:-1,ox:-1,oy:-1}}
 // at: 'camp' — от лагеря, 'war' — у Распорядителя, 'gate' — у Ворот (подъём с фронта)
-function roadEnter(at){MAPK.forEach(k=>delete S[k]);S.mode='road';Object.assign(S,genRoad());
+let warCamp=0; // пришёл к Распорядителю кнопкой «На фронт» из лагеря — «Закрыть» возвращает в лагерь
+function roadEnter(at){warCamp=0;MAPK.forEach(k=>delete S[k]);S.mode='road';Object.assign(S,genRoad());
   const[x,y]=at==='vale'?[ROAD_X,4]:at==='gate'?[RGATE[0]-1,RGATE[1]]:at==='war'?[RSTOP.war[0]-1,RSTOP.war[1]]:[ROAD_X,RCAMP[1]-1];
   S.px=x;S.py=y;S.hx=x+.5;S.hy=y+.5;setBiome('meadow');ax=x;ay=y;snap=true;stopMove();tab='hub';$('#home').hidden=true;showRaid();hud();save();
   say(Lx('Подойди к любому — откроется его окно.'))}
-function roadHome(){stopMove();MAPK.forEach(k=>delete S[k]);S.mode='home';save();showHome()}
+function roadHome(){warCamp=0;stopMove();MAPK.forEach(k=>delete S[k]);S.mode='home';save();showHome()}
 // подошёл к НПС (тап или упёрся) — сразу его окно
 function roadStop(o){stopMove();if(o.k==='camp')return setTimeout(roadHome,0); /* не посреди кадра: карта исчезает */if(o.k==='vgo')return setTimeout(valeEnter,0);if(o.k==='vexit')return setTimeout(valeLeave,0);if(o.k==='fgate')return say(Lx('Ворота открывает Распорядитель.')); /* Ворота — для вида: спуск только через Распорядителя (слово владельца) */if(o.id==='war')return warMenu();if(o.id==='quarter')return quarterMenu();if(o.id==='vet')return vetMenu();
   roadTab({stash:'gear',shop:'shop',smith:'smith'}[o.id])}
@@ -50,7 +51,7 @@ function vetMenu(){const o=S.home,v=vetCool(),m=mats(),deed=v.deed;v.deed=0;
   matIcons($('#dB'));$('#dB').onclick=e=>{const b=e.target.closest('[data-vb]');if(!b||b.disabled)return;const q=b.dataset.vb,p=vetP(q,v[q]);if(o.gold<p)return;o.gold-=p;m[q]=(m[q]||0)+1;v[q]++;save();hud();vetMenu()}}
 // Распорядитель войны — свой экран: 02d-war.js
 // спуск на фронт: сборы и паёк — здесь. Цена та же, что была: паёк за выход, у Врат — ещё их цена (gateCost). force — без вопросов (админка)
-function descend(b,f,force){const o=S.home,gate=f>PF_MAX;
+function descend(b,f,force){warCamp=0;const o=S.home,gate=f>PF_MAX;
   if(o.stash.length>stashCap()&&!force)return dialog(Lx('Склад переполнен'),Lt`<p>На складе ${o.stash.length} ${plural(o.stash.length,Lx('вещь'),Lx('вещи'),Lx('вещей'))}, а места только на ${stashCap()}. Продай, разбери или надень лишнее — или расширь склад в Постройках. Новая добыча иначе не поместится.</p>`,[[Lx('Склад'),()=>roadTab('gear')],[Lx('К торговцу'),()=>roadTab('shop')],[Lx('Отмена')]]);
   if(gate){if(o.food<1+gateCost(f))return;o.food--;startRaid(f)}
   else{if(o.food<1&&!force){const p=foodP(),pc=Math.round(hngK()*100),can=o.gold>=p;if(pc>0)return dialog(Lx('Нет пайка'),Lt`<p>Еды нет. Голодным ты спустишься с −${pc}% к наибольшему здоровью до конца вылазки — зелья этого не вылечат.</p>`+(can?'':Lt`<p>Денег на паёк нет — но Орден даст его в долг. Вернёшь ${loanQ()} золота: Орден сам удержит их, когда принесёшь добычу домой.</p>`),

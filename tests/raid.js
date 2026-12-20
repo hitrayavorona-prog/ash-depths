@@ -350,9 +350,18 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     await p.evaluate(()=>{document.getElementById('lgo').click()});await p.waitForTimeout(200);await p.evaluate(()=>{document.getElementById('dlg').hidden=true;const S=__ash.S();S.px=6;S.py=14;S.hx=6.5;S.hy=14.5});
     await p.keyboard.down('ArrowDown');let r5;for(let i=0;i<30;i++){await p.waitForTimeout(120);r5=await p.evaluate(()=>({mode:__ash.S().mode,home:!document.getElementById('home').hidden,keys:['t','obj','surf'].filter(k=>k in __ash.S())}));if(r5.mode==='home')break}await p.keyboard.up('ArrowDown');
     ok(r5.mode==='home'&&r5.home&&!r5.keys.length,'дорога: дошёл до костра — в лагере',JSON.stringify(r5));
-    await p.evaluate(()=>{document.getElementById('front').click()});await p.waitForTimeout(250);
+    await p.evaluate(()=>{const S=__ash.S();if(!S.hero.weapon){const wi=S.home.stash.findIndex(it=>it.type==='w');S.hero.weapon=wi>=0?S.home.stash.splice(wi,1)[0]:makeItem('w',1,0,0)}document.getElementById('front').click()});await p.waitForTimeout(250);
     const r6=await p.evaluate(()=>({mode:__ash.S().mode,t:document.getElementById('dT').textContent,dlg:!document.getElementById('dlg').hidden,at:[__ash.S().px,__ash.S().py]}));
     ok(r6.mode==='road'&&r6.dlg&&r6.t==='Распорядитель войны'&&r6.at.join()==='7,6','«На фронт»: сразу у Распорядителя, его окно открыто',JSON.stringify(r6));
+    { // отзыв владельца 2026-12-20: «Закрыть» у Распорядителя после «На фронт» — обратно в лагерь, а не на дорогу; без оружия — не «Готов», а «Оружие не надето» и вопрос перед уходом
+      await p.evaluate(()=>{document.querySelector('#dK button').click()});await p.waitForTimeout(250);const c1=await p.evaluate(()=>({mode:__ash.S().mode,home:!document.getElementById('home').hidden}));
+      const w=await p.evaluate(async()=>{const S=__ash.S(),h=S.hero,o=S.home;if(h.weapon){o.stash.push(h.weapon);h.weapon=null}renderHome();const ht=document.getElementById('home').textContent,r={row:ht.includes('Оружие не надето'),rdy:ht.includes('Готов к вылазке')};
+        document.getElementById('front').click();await new Promise(z=>setTimeout(z,150));r.t=document.getElementById('dT').textContent;r.mode=S.mode;r.btn=[...document.querySelectorAll('#dK button')].map(b=>b.textContent);
+        document.querySelector('#dK button').click();await new Promise(z=>setTimeout(z,150));r.gear=!!document.querySelector('#home .sflt');r.mode2=S.mode;
+        document.querySelector('[data-tab=hub]').click();document.getElementById('front').click();await new Promise(z=>setTimeout(z,150));[...document.querySelectorAll('#dK button')].find(b=>b.textContent==='Идти так').click();await new Promise(z=>setTimeout(z,300));
+        r.t2=document.getElementById('dT').textContent;r.mode3=S.mode;r.war=!document.getElementById('dlg').hidden;document.querySelector('#dK button').click();await new Promise(z=>setTimeout(z,250));r.mode4=S.mode;
+        const wi=o.stash.findIndex(it=>it.type==='w');if(wi>=0){h.weapon=o.stash.splice(wi,1)[0]}renderHome();return r});
+      ok(c1.mode==='home'&&c1.home&&w.row&&!w.rdy&&w.t==='Идти без оружия?'&&w.mode==='home'&&w.btn.join()==='Выбрать оружие,Идти так'&&w.gear&&w.mode2==='home'&&w.mode3==='road'&&w.war&&w.mode4==='home','лагерь: «Закрыть» у Распорядителя после «На фронт» — снова в лагере; без оружия — «Оружие не надето» вместо «Готов», «На фронт» спрашивает: «Выбрать оружие» ведёт в Арсенал, «Идти так» — к Распорядителю',JSON.stringify({c1,w}))}
     await p.reload();await p.waitForTimeout(400);const r7=await p.evaluate(()=>({mode:__ash.S().mode,keys:['t','obj'].filter(k=>k in __ash.S())}));
     ok(r7.mode==='home'&&!r7.keys.length,'дорога: после перезагрузки — в лагере',JSON.stringify(r7));
     // старое сохранение в Тихой долине: добыча ложится в лагерь, герой — у Ворот

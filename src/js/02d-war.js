@@ -123,7 +123,7 @@ function warFill(keep){const L=$('#dB .wrl');if(!L)return;const st=keep?L.scroll
   L.querySelectorAll('canvas[data-fa]').forEach(cv=>frontArt(cv,cv.dataset.fa));const OL=S.home.orders||[];L.querySelectorAll('canvas[data-oq]').forEach(cv=>{const q=OL[+cv.dataset.oq];if(q)ordIcon(cv,q)});matIcons(L);L.classList.toggle('ob',warT==='o')}
 function warMenu(tabO){const o=S.home;stopMove();ordTick();if(tabO)warT=tabO;
   dialog(Lx('Распорядитель войны'),`<div class="wr"><div class="wrh"><div class="wrn"><canvas class="lul" width="16" height="28"></canvas><h2>${Lx('Распорядитель войны')}</h2><canvas class="lul r" width="16" height="28"></canvas></div>`
-    +`<div class="wrs"><canvas id="wrSc"></canvas><p class="wrb">${warLine()}</p></div></div><div class="wrtab"></div><div class="wrl"></div><div class="wrf"></div></div>`,[[Lx('Закрыть')]]);
+    +`<div class="wrs"><canvas id="wrSc"></canvas><p class="wrb">${warLine()}</p></div></div><div class="wrtab"></div><div class="wrl"></div><div class="wrf"></div></div>`,[[Lx('Закрыть'),()=>{if(warCamp)roadHome()}]]);
   $('#dT').hidden=true;$('#dlg').classList.add('war');$('#dlg .card').classList.add('war');save();
   $('#dB').querySelectorAll('.lul').forEach(lvLaurel);warFill();warScene($('#wrSc'));
   $('#dB').onclick=e=>{const t=e.target.closest('button');if(!t||t.disabled)return;const d=t.dataset;
