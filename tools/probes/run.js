@@ -157,6 +157,34 @@ if(process.env.GROUP==='ar'){J.length=0;
   if(f>=30)for(const w of ['sword','bow'])add(`ar.b.${w}.${k}.${f}.${sty}`,w,{STYLE:sty,BENCH:AR_ST[f],BFL:String(f),BBOSS:'1',BUILD:'',PATCH:k==='1'?'':ARK(k),N:20});
   if((f===15||f===50)&&(k==='1'||k==='.25'))for(const w of ['bow','staff'])add(`ar.k.${w}.${k}.${f}.${sty}`,w,{STYLE:sty,BENCH:AR_ST[f],BFL:String(f),BCROWD:'5',BUILD:'',PATCH:k==='1'?'':ARK(k),N:20})}
  for(const sty of STY)for(const f of [15,50,100])for(const g of ['sh','nosh','th'])add(`ar.h.${g}.${f}.${sty}`,'sword',{STYLE:sty,BENCH:AR_ST[f],BFL:String(f),BUILD:'',BTH:g==='th'?'1':'',BNOSH:g==='nosh'?'1':'',N:30})}
+// 14. Броня и щиты, шаг 3 — пробные материалы (2026-12-20; игра не меняется, правки только в копии у бота).
+//   AMAT — материалы шлема, доспеха, сапог (c ткань / l кожа / p латы), SHT — щит (b баклер / r круглый / t башенный), AV — вариант (1 доли / 2 только доспех / 13 доли + свой потолок), AK=1 — броня от силы врага.
+//   Пробные числа: ткань броня ×0,6, приёмы −20% ожидания; кожа ×0,8, уворот +12 п.; латы ×1,2, здоровье +10%; баклер блок/броня ×0,7, щитовые приёмы −30%; башенный ×1,3, +30%.
+//   Запуск: GROUP=am node tools/probes/run.js; сводка: node tools/probes/sum.js am
+const AM_P=JSON.stringify([
+ ["const armorPts=()=>Math.round(gsum('arm')*(1+SP('arm')));","const __AMx=()=>{const s=String(window.process_env_AMAT||''),sh=String(window.process_env_SHT||'r'),av=String(window.process_env_AV||'1'),v2=av==='2',W={helmet:v2?0:.25,armor:v2?1:.5,boots:v2?0:.25},o={c:0,l:0,p:0,m:{},v3:av==='13'};['helmet','armor','boots'].forEach((k,i)=>{const t=s[i];if(t&&o[t]!==undefined){o[t]+=W[k];if(W[k])o.m[k]={c:.6,l:.8,p:1.2}[t]}});o.m.shield=hasShield()?({b:.7,r:1,t:1.3}[sh]||1):1;o.sk={b:.7,r:1,t:1.3}[sh]||1;return o};const armorPts=()=>{const h=H_(),X=__AMx();return Math.round(SLOTS.reduce((a,[sl])=>a+(h[sl]&&h[sl].arm||0)*crkK(h[sl])*(X.m[sl]||1),0)*(1+SP('arm')))};"],
+ ["*(1+SP('hp'))*(1-(inRaid()","*(1+SP('hp'))*(1+.1*__AMx().p)*(1-(inRaid()"],
+ ["const dodge=()=>Math.min(.3,.03+stA('agi')*.008);","const dodge=()=>{const X=__AMx(),b=.03+stA('agi')*.008;return X.v3?Math.min(.3,b)+.12*X.l:Math.min(.3,b+.12*X.l)};"],
+ ["const blk=()=>gsum('blk')+","const blk=()=>gsum('blk')*(hasShield()?__AMx().sk:1)+"],
+ ["const tkCdMs=t=>t.cd*1000*(1-SP('cd'))*sealCdK(t.id);","const tkCdMs=t=>{const X=__AMx();return t.cd*1000*(1-SP('cd'))*sealCdK(t.id)*(1-.2*X.c)*(t.w==='shield'?({b:.7,r:1,t:1.3}[String(window.process_env_SHT||'r')]||1):1)};"],
+ ["const red=a=>Math.min(.75,a/(a+25))","let __AM=null;const red=a=>{const X=window.process_env_AMAT||window.process_env_SHT||window.process_env_AK?__AMx():null,K=window.process_env_AK?25*Math.max(1,((__AM&&__AM.f)||S.floor||1)/15):25;return Math.min(.75+(X&&X.v3?.1*X.p:0),a/(a+K))}"],
+ ["const cr=Math.random()<.06;let d=R(m.min,m.mx)","__AM=m;const cr=Math.random()<.06;let d=R(m.min,m.mx)"],
+ ["const d=Math.max(1,Math.round(R(m.min,m.mx)*(1-red(armorPts()))","__AM=m;const d=Math.max(1,Math.round(R(m.min,m.mx)*(1-red(armorPts()))"]]);
+const AM_ST={5:'5,4,2,0,0',15:'14,13,6,1,1',30:'20,15,9,1,2',50:'30,20,16,1,4'};
+//   наборы: имя → [AMAT, SHT, AV, AK]
+const AM_C={ctlA:['','','',''],ctlB:['','','','1'],ccc:['ccc','','1','1'],lll:['lll','','1','1'],ppp:['ppp','','1','1'],cpl:['cpl','','1','1'],pcp:['pcp','','1','1'],clc:['clc','','1','1'],
+ v2c:['ccc','','2','1'],v2l:['lll','','2','1'],v2p:['ppp','','2','1'],v3l:['lll','','13','1'],v3p:['ppp','','13','1'],shb:['','b','1','1'],sht:['','t','1','1']};
+const amE=(c,o)=>{const[x,y,v,k]=AM_C[c];const e=Object.assign({AMAT:x,SHT:y,AV:v,AK:k,PATCH:c==='ctlA'?'':AM_P,BUILD:''},o);return e};
+if(process.env.GROUP==='am'){J.length=0;
+ for(const sty of STY)for(const c of Object.keys(AM_C)){
+  for(const f of [5,15,30,50])add(`am.c.${c}.${f}.${sty}`,'sword',amE(c,{STYLE:sty,BENCH:AM_ST[f],BFL:String(f),N:30}));
+  for(const f of [30,50])add(`am.b.${c}.${f}.${sty}`,'sword',amE(c,{STYLE:sty,BENCH:AM_ST[f],BFL:String(f),BBOSS:'1',N:20}))}
+ for(const sty of STY)for(const c of ['ctlB','lll','ppp','v3l'])for(const f of [15,50])add(`am.k.${c}.${f}.${sty}`,'bow',amE(c,{STYLE:sty,BENCH:AM_ST[f],BFL:String(f),BCROWD:'5',N:20}));
+ // крайние сборки — против своей контрольной (ctlB с тем же оружием)
+ const X=[['mace_cb','mace',['ccc','b'],{}],['dag2_l','dagger',['lll',''],{BUILD:BLD.kill}],['dagt_l','dagger',['lll','t'],{BUILD:BLD.kill,BDSH:'1'}],['axe2_p','axe',['ppp',''],{BTH:'1'}],['staff_c','staff',['ccc',''],{}],['sw_pt','sword',['ppp','t'],{}]];
+ for(const sty of STY)for(const[n,w,[m,sh],o]of X)for(const f of [30,50])for(const sc of ['c','b'])for(const g of ['x','0']){
+  const e=Object.assign({STYLE:sty,BENCH:AM_ST[f],BFL:String(f),BBOSS:sc==='b'?'1':'',N:sc==='b'?20:30,AMAT:g==='x'?m:'',SHT:g==='x'?sh:'',AV:'1',AK:'1',PATCH:AM_P,BUILD:''},o);
+  add(`am.x.${n}.${g}.${sc}.${f}.${sty}`,w,e);if(g==='x'&&m==='lll')add(`am.x.${n}.v3.${sc}.${f}.${sty}`,w,Object.assign({},e,{AV:'13'}))}}
 const F=process.argv[2]?new RegExp(process.argv[2]):null,todo=J.filter(j=>(!F||F.test(j.nm))&&!fs.existsSync(path.join(O,'res',j.nm+'.json')));
 fs.mkdirSync(path.join(O,'res'),{recursive:true});console.log('прогонов',todo.length,'из',J.length);
 let i=0,run=0,done=0;const t0=Date.now();
