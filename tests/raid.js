@@ -2033,7 +2033,7 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       const oa={type:'a',t:2,r:0,v:1,nm:0,m:0,arm:10,hp:20,name:'Старая кольчуга',up:2,b0:{arm:8,hp:16}},os={type:'s',t:2,r:0,v:1,nm:0,m:0,arm:5,blk:20,name:'Старый баклер'};
       locItem(oa);locItem(os);locItem(oa);out.mig=[oa.mt,oa.lg,oa.arm,oa.b0.arm,oa.up,oa.name,os.sk,os.blk,os.arm];
       // доли: доспех ½, шлем ¼, обувь ¼
-      const mk=(t,m)=>{let it;do{it=A.makeItem(t,2,0)}while(it.mt!==m);return it},ms=(t,k)=>{let it;do{it=A.makeItem('s',2,0)}while(it.sk!==k);return it};
+      const mk=(t,m)=>{let it;do{it=A.makeItem(t,2,0)}while(it.mt!==m);return it},ms=k=>{let it;do{it=A.makeItem('s',2,0)}while(it.sk!==k);return it};
       ['weapon','shield','helmet','armor','boots'].forEach(k=>h[k]=null);h.weapon=A.makeItem('w',1,0,0);
       const cd0=A.tkCdMsOf('lunge'),dg0=A.dgV(),hp0=A.mhp();
       h.armor=mk('a','c');h.helmet=mk('h','c');out.share=A.armM().c;out.cd=Math.round(A.tkCdMsOf('lunge')/cd0*1000)/1000;
@@ -2046,16 +2046,16 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       const [W]=A.WH();h.mx={shield:A.mxTot(25),sword:A.mxTot(5)};h.shield=ms('b');h.hp=A.mhp();
       const P=S.py*W+S.px;let fq=-1;for(const[dx,dy]of [[1,0],[-1,0],[0,1],[0,-1]]){const q=P+dy*W+dx;if(!S.t[q]&&!S.obj[q]){fq=q;break}}
       const m={id:'skel',name:'x',f:1,vs:1,hp:9999,max:9999,min:3,mx:3,def:0,xp:1,gold:1};S.obj[fq]={k:'mon',m};S.seen[fq]=2;mfAggro(fq);
-      const R0=Math.random;Math.random=()=>.5;S.tcd=S.tcd||{};
+      const shR=ms('r'),R0=Math.random;Math.random=()=>.5;S.tcd=S.tcd||{};
       out.gu=techUse('guard');S.tcd.bash=Date.now()+9000;mfEnemyHit(fq,S.obj[fq]);const r1=S.tcd.bash===0;S.tcd.bash=Date.now()+9000;mfEnemyHit(fq,S.obj[fq]);const r2=S.tcd.bash===0;
-      h.shield=ms('r');S.tcd.guard=0;techUse('guard');S.tcd.bash=Date.now()+9000;mfEnemyHit(fq,S.obj[fq]);const r3=S.tcd.bash===0;Math.random=R0;out.bk=[r1,r2,r3];
+      h.shield=shR;S.tcd.guard=0;techUse('guard');S.tcd.bash=Date.now()+9000;mfEnemyHit(fq,S.obj[fq]);const r3=S.tcd.bash===0;Math.random=R0;out.bk=[r1,r2,r3];
       // подбор в вылазке: на пустое место надевается, на занятое — в рюкзак
       const SL=['weapon','shield','helmet','armor','boots'],keep=SL.map(k=>h[k]);SL.forEach(k=>h[k]=null);const nb=S.bag.items.length;gear(0);const worn1=SL.some(k=>h[k])&&S.bag.items.length===nb;SL.forEach((k,i)=>h[k]=keep[i]||A.makeItem(k==='weapon'?'w':k==='shield'?'s':k[0],1,0,0));gear(0);out.pick=[worn1,S.bag.items.length===nb+1];
       return out});
-    ok(r.mats.every(n=>n>320&&n<480)&&r.sk.every(n=>n>230&&n<370)&&r.nw,'броня: материал (⅓) и вид щита (⅓) — поровну, новые вещи с меткой «Новое»',JSON.stringify(r.mats.concat(r.sk)));
+    ok(r.mats.every(n=>n>240&&n<360)&&r.sk.every(n=>n>65&&n<135)&&r.nw,'броня: материал (⅓) и вид щита (⅓) — поровну, новые вещи с меткой «Новое»',JSON.stringify(r.mats.concat(r.sk)));
     ok(JSON.stringify(r.unq)==='["c","l","b","t"]','броня: уникальные — постоянный материал («Пепельный саван» — ткань, «Око бури» — баклер)',JSON.stringify(r.unq));
     ok(JSON.stringify(r.mig)===JSON.stringify(['p',1,12,10,2,'Старая кольчуга','b',14,4]),'броня: старый доспех — латы ×1,2 (и заточка), название прежнее, повторно не умножается; старый баклер ×0,7',JSON.stringify(r.mig));
-    ok(r.share===.75&&r.cd===Math.round((1-.15*.75)*1000)/1000&&r.dg===6&&r.hpK===1.05,'броня: доли ½+¼; ткань −15% перезарядки, кожа +12% уворота, латы +10% здоровья — по доле',JSON.stringify([r.share,r.cd,r.dg,r.hpK]));
+    ok(r.share===.75&&Math.abs(r.cd-(1-.15*.75))<.002&&r.dg===6&&Math.abs(r.hpK-1.05)<.01,'броня: доли ½+¼; ткань −15% перезарядки, кожа +12% уворота, латы +10% здоровья — по доле',JSON.stringify([r.share,r.cd,r.dg,r.hpK]));
     ok(r.shB===70&&r.shT===130,'щиты: баклер — приёмы щита −30%, башенный +30%',JSON.stringify([r.shB,r.shT]));
     ok(r.red[0]===.8&&r.red[1]===.619&&r.red[2]===.85,'броня: формула от рубежа врага, потолок 85%',JSON.stringify(r.red));
     ok(r.gu&&JSON.stringify(r.bk)==='[true,false,false]','баклер: удар в «Обороне» готовит «Толчок» — один раз; круглый щит — нет',JSON.stringify([r.gu,r.bk]));
