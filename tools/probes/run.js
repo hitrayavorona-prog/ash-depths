@@ -166,8 +166,8 @@ const AM_P=JSON.stringify([
  ["*(1+SP('hp'))*(1-(inRaid()","*(1+SP('hp'))*(1+.1*__AMx().p)*(1-(inRaid()"],
  ["const dodge=()=>Math.min(.3,.03+stA('agi')*.008);","const dodge=()=>{const X=__AMx(),b=.03+stA('agi')*.008;return X.v3?Math.min(.3,b)+.12*X.l:Math.min(.3,b+.12*X.l)};"],
  ["const blk=()=>gsum('blk')+","const blk=()=>gsum('blk')*(hasShield()?__AMx().sk:1)+"],
- ["const tkCdMs=t=>t.cd*1000*(1-SP('cd'))*sealCdK(t.id);","const tkCdMs=t=>{const X=__AMx();return t.cd*1000*(1-SP('cd'))*sealCdK(t.id)*(1-.2*X.c)*(t.w==='shield'?({b:.7,r:1,t:1.3}[String(window.process_env_SHT||'r')]||1):1)};"],
- ["const red=a=>Math.min(.75,a/(a+25))","let __AM=null;const red=a=>{const X=window.process_env_AMAT||window.process_env_SHT||window.process_env_AK?__AMx():null,__f=(__AM&&__AM.f)||S.floor||1,K=window.process_env_AK==='2'?25*Math.max(1,Math.pow(__f/24,1.4)):window.process_env_AK?25*Math.max(1,__f/15):25;return Math.min((window.process_env_AK==='2'?.85:.75)+(X&&X.v3?.1*X.p:0),a/(a+K))}"],
+ ["const tkCdMs=t=>t.cd*1000*(1-SP('cd'))*sealCdK(t.id);","const tkCdMs=t=>{const X=__AMx();return t.cd*1000*(1-SP('cd'))*sealCdK(t.id)*(1-({A:0,B:.15,V:.35}[String(window.process_env_CL||'')]??.2)*X.c)*(t.w==='shield'?({b:.7,r:1,t:1.3}[String(window.process_env_SHT||'r')]||1):1)};"],
+ ["const red=a=>Math.min(.75,a/(a+25))","let __AM=null;const red=a=>{const X=window.process_env_AMAT||window.process_env_SHT||window.process_env_AK?__AMx():null,__f=(__AM&&__AM.f)||S.floor||1,K=window.process_env_AK==='2'?25*Math.max(1,Math.pow(__f/24,+(window.process_env_AKP||1.4))):window.process_env_AK?25*Math.max(1,__f/15):25;return Math.min((window.process_env_AK==='2'?.85:.75)+(X&&X.v3?.1*X.p:0),a/(a+K))}"],
  ["const cr=Math.random()<.06;let d=R(m.min,m.mx)","__AM=m;const cr=Math.random()<.06;let d=R(m.min,m.mx)"],
  ["const d=Math.max(1,Math.round(R(m.min,m.mx)*(1-red(armorPts()))","__AM=m;const d=Math.max(1,Math.round(R(m.min,m.mx)*(1-red(armorPts()))"]]);
 const AM_ST={5:'5,4,2,0,0',15:'14,13,6,1,1',30:'20,15,9,1,2',50:'30,20,16,1,4'};
@@ -204,6 +204,21 @@ if(process.env.GROUP==='am3'){J.length=0;const E=(c,o)=>{const[x,y,v,k]=AM2_C[c]
   for(const g of ['x','0'])add(`am3.st.${g}.30.${sty}`,'staff',{STYLE:sty,BENCH:AM_ST[30],BFL:'30',N:100,AMAT:g==='x'?'ccc':'',AV:'1',AK:'2',PATCH:AM_P,BUILD:''});
   for(const g of ['x','0'])add(`am3.ax.${g}.30.${sty}`,'axe',{STYLE:sty,BENCH:AM_ST[30],BFL:'30',N:100,AMAT:g==='x'?'ppp':'',AV:'1',AK:'2',PATCH:AM_P,BUILD:'',BTH:'1'});
   for(const g of ['v3','0'])add(`am3.dt.${g}.50.${sty}`,'dagger',{STYLE:sty,BENCH:AM_ST[50],BFL:'50',N:100,AMAT:g==='v3'?'lll':'',SHT:g==='v3'?'t':'',AV:'13',AK:'2',PATCH:AM_P,BUILD:BLD.kill,BDSH:'1'})}}
+// 17. Ткань и баклер (2026-12-20). GROUP=am4: калибровка формулы (AKP — степень), затем GROUP=am5: ткань А/Б/В (CL), баклер с ответным ударом (BCT=1).
+AM_ST[40]='25,18,13,1,3';
+if(process.env.GROUP==='am4'){J.length=0;
+ for(const sty of STY)for(const f of [30,40,50]){add(`am4.ctlA.${f}.${sty}`,'sword',{STYLE:sty,BENCH:AM_ST[f],BFL:String(f),N:100,BUILD:''});
+  for(const p of ['1.4','1.3','1.2'])add(`am4.p${p}.${f}.${sty}`,'sword',{STYLE:sty,BENCH:AM_ST[f],BFL:String(f),N:100,BUILD:'',AK:'2',AKP:p,AV:'1',PATCH:AM_P})}}
+const AKP5=process.env.AKP5||'1.3';
+if(process.env.GROUP==='am5'){J.length=0;const B={AK:'2',AKP:AKP5,AV:'1',PATCH:AM_P,BUILD:''};
+ const cfg={ctl:{},cA:{AMAT:'ccc',CL:'A'},cB:{AMAT:'ccc',CL:'B'},cV:{AMAT:'ccc',CL:'V'},c0:{AMAT:'ccc'},shr:{SHT:'r'},shb:{SHT:'b'},shbC:{SHT:'b',BCT:'1'}};
+ for(const sty of STY){
+  for(const c of ['ctl','cA','cB','cV','c0','shb','shbC'])add(`am5.sw.${c}.50.${sty}`,'sword',Object.assign({STYLE:sty,BENCH:AM_ST[50],BFL:'50',N:100},B,cfg[c]));
+  for(const c of ['ctl','cA','cB','cV'])add(`am5.st.${c}.30.${sty}`,'staff',Object.assign({STYLE:sty,BENCH:AM_ST[30],BFL:'30',N:100},B,cfg[c]));
+  for(const c of ['ctl','cA','cB','cV','shb','shbC'])add(`am5.mc.${c}.50.${sty}`,'mace',Object.assign({STYLE:sty,BENCH:AM_ST[50],BFL:'50',N:100},B,cfg[c]));
+  for(const c of ['ctl','shb','shbC'])add(`am5.swb.${c}.50.${sty}`,'sword',Object.assign({STYLE:sty,BENCH:AM_ST[50],BFL:'50',BBOSS:'1',N:60},B,cfg[c]));
+  add(`am5.swb.cBshbC.50.${sty}`,'sword',Object.assign({STYLE:sty,BENCH:AM_ST[50],BFL:'50',BBOSS:'1',N:60},B,{AMAT:'ccc',CL:'B',SHT:'b',BCT:'1'}));
+  add(`am5.sw.cBshbC.50.${sty}`,'sword',Object.assign({STYLE:sty,BENCH:AM_ST[50],BFL:'50',N:100},B,{AMAT:'ccc',CL:'B',SHT:'b',BCT:'1'}))}}
 const F=process.argv[2]?new RegExp(process.argv[2]):null,todo=J.filter(j=>(!F||F.test(j.nm))&&!fs.existsSync(path.join(O,'res',j.nm+'.json')));
 fs.mkdirSync(path.join(O,'res'),{recursive:true});console.log('прогонов',todo.length,'из',J.length);
 let i=0,run=0,done=0;const t0=Date.now();
