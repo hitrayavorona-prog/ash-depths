@@ -2600,8 +2600,8 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       // прежняя раскладка: то же касание карты поле не трогает
       await p.evaluate(()=>{__ash.ctl().m='old';ctlPlace()});await p.waitForTimeout(60);await T('touchStart',[{x:tx,y:ty,id:1}]);await p.waitForTimeout(40);const g4=await geo();await T('touchEnd',[]);await p.waitForTimeout(60);await p.evaluate(()=>stopMove());
       ok(at(g4,'atkB').x===52&&at(g4,'atkB').y===52,'управление: в прежней раскладке касание карты поле ходьбы не двигает',JSON.stringify(at(g4,'atkB')))}
-    await p.evaluate(()=>{__ash.ctl().h=40;ctlPlace()});await p.waitForTimeout(60);const g5=await geo();await p.evaluate(()=>{__ash.ctl().m='one';ctlPlace()});await p.waitForTimeout(60);const g6=await geo();
-    ok(g5.L.every(e=>e.y===at(g0,e.id).y+40&&e.x===at(g0,e.id).x)&&g6.L.every(e=>e.y===at(g1,e.id).y+40&&e.x===at(g1,e.id).x),'управление: высота поднимает весь блок (поле, зелье, приёмы) в обеих раскладках',JSON.stringify({g5:g5.L,g6:g6.L}));
+    await p.evaluate(()=>{__ash.ctl().h=40;__ash.ctl().x=30;ctlPlace()});await p.waitForTimeout(60);const g5=await geo();await p.evaluate(()=>{__ash.ctl().m='one';ctlPlace()});await p.waitForTimeout(60);const g6=await geo();
+    ok(g5.L.every(e=>e.y===at(g0,e.id).y+40&&e.x===at(g0,e.id).x+30)&&g6.L.every(e=>e.y===at(g1,e.id).y+40&&e.x===at(g1,e.id).x+30),'управление: высота и сдвиг влево двигают весь блок (поле, зелье, приёмы) в обеих раскладках',JSON.stringify({g5:g5.L,g6:g6.L}));
     ok(!p.errs.length,'управление: без ошибок на странице',p.errs.join('; '));await ctx.close()}
 
   // 30pp. Зелье — одно постоянное место (мышечная память): при 0, 2 и 4 приёмах там же; «Вспышки» нет, пока героя не зажали

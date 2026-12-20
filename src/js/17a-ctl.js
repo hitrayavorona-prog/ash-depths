@@ -3,9 +3,10 @@
    'one' — одной рукой: поле лежит там, где палец отдыхает сам (на дуге от угла), и встаёт под палец при касании рядом;
            приёмы и зелье — на внешней дуге по ходу пальца, палец их не закрывает.
    CTL.h — высота: весь блок выше на столько pt (у всех разные руки и телефоны).
+   CTL.x — сдвиг всего блока влево, к середине экрана (проба: середина выглядит ровнее и годится обеим рукам, но зелье дальше от пальца).
    Пока это проба: у тестеров режим 'old' и высота 0, ничего не меняется. Числа — предположение, подбираем на телефоне. */
 const CTL_PROTO=!!window.__ctlProto,CTL_KEY=CTL_PROTO?'ashdepths_ctl_proto':'ashdepths_ctl';
-const CTL=Object.assign({m:CTL_PROTO?'one':'old',h:0,r:110},(()=>{try{return JSON.parse(localStorage.getItem(CTL_KEY))||{}}catch(e){return{}}})());
+const CTL=Object.assign({m:CTL_PROTO?'one':'old',h:0,x:0,r:110},(()=>{try{return JSON.parse(localStorage.getItem(CTL_KEY))||{}}catch(e){return{}}})());
 const ctlSave=()=>{try{localStorage.setItem(CTL_KEY,JSON.stringify(CTL))}catch(e){}};
 // «одной рукой»: поле — в ONE.f[0] pt от угла телефона под углом ONE.f[1]° (угол телефона ниже края игры на pv pt — полоска iPhone);
 // зелье и приёмы — тесным веером вокруг поля (радиус CTL.r от его центра, между кнопками 12 pt): зелье слева, приёмы 1–4 вверх и направо.
@@ -20,7 +21,7 @@ function ctlC(k,i){const one=CTL.m==='one';let c;
   else if(k==='brk'){if(one){const[fx,fy]=ctlPol(ONE.f);c=[fx+CTL.r+53,Math.max(26,fy-67)]}else c=[256,120]}
   else if(one)c=ctlFan(i+1);
   else{const[r,b]=i<3?arcPos(i+1):[218,24];c=[r+28,b+28]}
-  return[Math.round(c[0]),Math.round(c[1]+CTL.h)]}
+  return[Math.round(c[0]+CTL.x),Math.round(c[1]+CTL.h)]}
 // «одной рукой»: блок кнопок стоит выше — картинку поднимаем на клетку, чтобы под кнопками не прятались враги рядом с героем
 const ctlCamY=()=>CTL.m==='one'?CS:0;
 const padHome=()=>{const[r,b]=ctlC('f');atkB.style.right=(r-46)+'px';atkB.style.bottom=(b-46)+'px'};
@@ -39,10 +40,10 @@ const ctlMm=v=>Math.round(v/6.4);
 function ctlInfo(){const e=$('#ctlInf');if(e)e.textContent=padSt.n?`палец ложится: ${ctlMm(padSt.x/padSt.n)} мм от правого края, ${ctlMm(padSt.y/padSt.n)} мм от низа игры (касаний: ${padSt.n})`:'походи — здесь появится, куда ложится палец'}
 function ctlBar(){let b=$('#ctlBar');if(!b){b=document.createElement('div');b.id='ctlBar';$('#view').append(b);
     b.addEventListener('click',e=>{const a=e.target.closest('[data-c]');if(!a)return;const c=a.dataset.c;if(c==='x'){b.hidden=true;return}
-      if(c==='one'||c==='old')CTL.m=c;if(c==='up')CTL.h=Math.min(160,CTL.h+10);if(c==='dn')CTL.h=Math.max(0,CTL.h-10);if(c==='in')CTL.r=Math.max(98,CTL.r-4);if(c==='out')CTL.r=Math.min(130,CTL.r+4);if(c==='z'){padSt.n=padSt.x=padSt.y=0}ctlSave();ctlPlace();ctlBarDraw()})}
+      if(c==='one'||c==='old')CTL.m=c;if(c==='up')CTL.h=Math.min(160,CTL.h+10);if(c==='dn')CTL.h=Math.max(0,CTL.h-10);if(c==='lf')CTL.x=Math.min(120,CTL.x+10);if(c==='rt')CTL.x=Math.max(0,CTL.x-10);if(c==='in')CTL.r=Math.max(98,CTL.r-4);if(c==='out')CTL.r=Math.min(130,CTL.r+4);if(c==='z'){padSt.n=padSt.x=padSt.y=0}ctlSave();ctlPlace();ctlBarDraw()})}
   b.hidden=false;ctlBarDraw()}
 function ctlBarDraw(){const b=$('#ctlBar');if(!b)return;b.innerHTML=`<div><button data-c="one" class="${CTL.m==='one'?'on':''}">Одной рукой</button><button data-c="old" class="${CTL.m==='old'?'on':''}">Прежняя</button><button data-c="x">✕</button></div>
-<div><button data-c="dn">▼ ниже</button><b>высота +${CTL.h}</b><button data-c="up">▲ выше</button><button data-c="z">сброс</button></div>${CTL.m==='one'?`<div><button data-c="in">кнопки ближе</button><b>веер ${CTL.r}</b><button data-c="out">кнопки дальше</button></div>`:''}<p id="ctlInf"></p>`;ctlInfo()}
+<div><button data-c="dn">▼ ниже</button><b>высота +${CTL.h}</b><button data-c="up">▲ выше</button><button data-c="z">сброс</button></div><div><button data-c="lf">◄ левее</button><b>влево +${CTL.x}</b><button data-c="rt">правее ►</button></div>${CTL.m==='one'?`<div><button data-c="in">кнопки ближе</button><b>веер ${CTL.r}</b><button data-c="out">кнопки дальше</button></div>`:''}<p id="ctlInf"></p>`;ctlInfo()}
 // герой для пробы: 14-й уровень, всё владение 30 (четыре приёма у меча со щитом), зелья, 6-й рубеж
 function ctlHero(){const go=()=>{['#load','#dlg'].forEach(s=>$(s).hidden=true);const h=H_(),L=14;
     Object.assign(h,{lvl:L,xp:0,str:5+(L-1)*ST_UP,agi:5+(L-1)*ST_UP,int:5+(L-1)*ST_UP,vit:5+(L-1)*ST_UP,pts:0,perks:[],perkPts:0,offer:[],seal:null});S.home.lvShown=L;
