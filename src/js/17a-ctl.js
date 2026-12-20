@@ -38,6 +38,12 @@ function ctlDimTick(now){if(now<ctlDimN)return;ctlDimN=now+150;let hot=true;
   if(hot)ctlDimT=now+1500;$('#view').classList.toggle('cdim',now>=ctlDimT)}
 /* плавающий джойстик: палец коснулся поля или карты рядом с ним — поле встаёт под палец; кнопки приёмов неподвижны.
    Короткое касание карты в этой зоне без движения остаётся обычным тапом (идти, выбрать врага). */
+/* промах мимо кнопки (видео Мины 2026-12-20): палец толще кнопки — касание у края щита уходило на карту, поле ходьбы прыгало под палец и закрывало щит,
+   герой шагал вместо Отбива. Касание карты в 18 pt от края видимой кнопки (приём, «Вспышка», зелье), если оно ближе к ней, чем к краю поля, — нажатие этой кнопки: срабатывает при отпускании рядом с ней. */
+const NEAR_PAD=18;
+function ctlNear(x,y){if(!inRaid())return null;let best=null,bd=NEAR_PAD;if(!atkB.hidden){const r=atkB.getBoundingClientRect();bd=Math.min(bd,Math.hypot(x-(r.left+r.right)/2,y-(r.top+r.bottom)/2)-atkB.offsetWidth/2)} /* ближе к краю поля ходьбы — касание его */for(const el of[...document.querySelectorAll('#tkB button'),$('#qpot')]){if(!el||el.hidden||el.disabled||!el.offsetWidth)continue;
+  const r=el.getBoundingClientRect(),d=Math.hypot(x-(r.left+r.right)/2,y-(r.top+r.bottom)/2)-el.offsetWidth/2;if(d<bd){bd=d;best=el}}return best}
+function ctlNearFire(el){const root=el.closest('#tkB')||el;if(root._fire)root._fire(el.dataset.t||'1')}
 const PAD_ZONE=105,padSt={n:0,x:0,y:0};let padFl=false;
 function padMove(e){const v=$('#view').getBoundingClientRect(),x=Math.max(v.left+46,Math.min(v.right-46,e.clientX)),y=Math.max(v.top+46,Math.min(v.bottom-46,e.clientY));
   atkB.style.right=Math.round(v.right-x-46)+'px';atkB.style.bottom=Math.round(v.bottom-y-46)+'px';padFl=true;padSt.n++;padSt.x+=v.right-e.clientX;padSt.y+=v.bottom-e.clientY;ctlInfo()}

@@ -127,13 +127,14 @@ function retMove(dt){const R=RT();if(!R.length||busy())return;const P=S.py*W+S.p
 function joyShow(){if(!drag||!drag.moved){joy.hidden=true;return}const r=$('#view').getBoundingClientRect();joy.hidden=false;
   joy.style.left=(drag.x-r.left)+'px';joy.style.top=(drag.y-r.top)+'px';const dx=drag.cx-drag.x,dy=drag.cy-drag.y,l=Math.hypot(dx,dy),k=Math.min(1,34/(l||1));
   joy.firstChild.style.transform=`translate(${dx*k}px,${dy*k}px)`}
-cv.addEventListener('pointerdown',e=>{if(!onMap())return;drag={x:e.clientX,y:e.clientY,cx:e.clientX,cy:e.clientY,moved:false,t0:performance.now()};try{cv.setPointerCapture(e.pointerId)}catch(_){}if(padFloat(e))drag.pad=1});
+cv.addEventListener('pointerdown',e=>{if(!onMap())return;drag={x:e.clientX,y:e.clientY,cx:e.clientX,cy:e.clientY,moved:false,t0:performance.now()};try{cv.setPointerCapture(e.pointerId)}catch(_){}const nb=ctlNear(e.clientX,e.clientY);if(nb){drag.near=nb;nb.classList.add('pr');return}if(padFloat(e))drag.pad=1});
 cv.addEventListener('pointermove',e=>{if(!drag)return;drag.cx=e.clientX;drag.cy=e.clientY;const dx=drag.cx-drag.x,dy=drag.cy-drag.y,l=Math.hypot(dx,dy);
+  if(drag.near){drag.near.classList.toggle('pr',ctlNear(e.clientX,e.clientY)===drag.near);return}
   if(l>10)drag.moved=true;if(drag.pad){if(l>PAD_DZ){tpath=null;farGoal=null}padSet(e);return} /* плавающее поле ходьбы: палец ведёт героя, тап-путь отменён */
   if(l>10)drag.moved=true;if(!drag.moved)return;const k=l<10?0:Math.min(1,l/40)/l;mv.x=dx*k;mv.y=dy*k;joyShow()});
-const dragEnd=()=>{if(drag&&drag.pad)padEnd();mv.x=mv.y=0;drag=null;joy.hidden=true};
+const dragEnd=()=>{if(drag&&drag.near)drag.near.classList.remove('pr');if(drag&&drag.pad)padEnd();mv.x=mv.y=0;drag=null;joy.hidden=true};
 cv.addEventListener('pointercancel',dragEnd);
-cv.addEventListener('pointerup',e=>{const moved=drag&&drag.moved,held=drag?performance.now()-drag.t0:0;dragEnd();if(!onMap()||moved||busy())return;const r=cv.getBoundingClientRect(),wx=(e.clientX-r.left+camX)/CS,wy=(e.clientY-r.top+camY)/CS,X=Math.max(0,Math.min(W-1,Math.floor(wx))),Y=Math.max(0,Math.min(H-1,Math.floor(wy)));farGoal=null;const n=Y*W+X,o=S.obj[n];
+cv.addEventListener('pointerup',e=>{const moved=drag&&drag.moved,held=drag?performance.now()-drag.t0:0,nb=drag&&drag.near;dragEnd();if(nb){if(ctlNear(e.clientX,e.clientY)===nb)ctlNearFire(nb);return}if(!onMap()||moved||busy())return;const r=cv.getBoundingClientRect(),wx=(e.clientX-r.left+camX)/CS,wy=(e.clientY-r.top+camY)/CS,X=Math.max(0,Math.min(W-1,Math.floor(wx))),Y=Math.max(0,Math.min(H-1,Math.floor(wy)));farGoal=null;const n=Y*W+X,o=S.obj[n];
   if(MF()){const m=mfPick(wx,wy);if(m>=0){if(held>450)enemyCard(m);else mfTap(m);return}}
   if(o&&o.k==='mon'&&S.seen[n]===2)enemyCard(n);else if(o&&o.k==='loot'&&S.seen[n]&&(o.L.t==='gear'||held>450))lootCard(n);/* вещь — карточка (сравнить с надетым); мелочь — герой идёт и берёт сам, долгое нажатие — что это */else if(n!==S.py*W+S.px){let pth=tapPath(n);
     if(!pth&&S.t[n]&&(S.seen[n]||D4.some(([dx,dy])=>{const XX=X+dx,YY=Y+dy;return XX>=0&&YY>=0&&XX<W&&YY<H&&S.seen[YY*W+XX]&&!S.t[YY*W+XX]}))){let b=-1,bd=2.3;for(let j=-2;j<=2;j++)for(let i=-2;i<=2;i++){const XX=X+i,YY=Y+j;if(XX<0||YY<0||XX>=W||YY>=H)continue;const m=YY*W+XX;if(S.t[m]||!S.seen[m]||m===S.py*W+S.px)continue;const dd=Math.hypot(XX+.5-wx,YY+.5-wy);if(dd<bd&&tapPath(m)){bd=dd;b=m}}if(b>=0)pth=tapPath(b)}
@@ -159,7 +160,7 @@ function tapBtn(el,fn){let tT=-1e9;el.addEventListener('touchstart',e=>{if(el.di
    увёл палец за край — нажатие отменено. Каждый палец ведётся отдельно (второй палец, пока первый ведёт героя).
    Край кнопки на 6 pt шире видимого: промах мимо кнопки — всё равно нажатие (карта не теряет полос для движения).
    pick(target) — кнопка под пальцем или null; look(k) — живая кнопка по ключу (дугу перерисовывают на ходу); hold(k|null) — подсветка */
-const REL_PAD=6;
+const REL_PAD=18; /* видео Мины 2026-12-20: палец толще кнопки — касание у края засчитывалось кнопке, а отпускание в 6+ pt от края — уже «увёл палец», нажатие пропадало. Запас как у касания рядом с кнопкой (NEAR_PAD) */
 /* long(k,el) — долгое нажатие (0,45 с): показать название; отпускание после него приём не жмёт */
 function relBtn(root,pick,look,fire,hold,long){let P=null,mT=-1e9;const key=b=>b.dataset.t||'1',hl=k=>{if(hold)hold(k);else{const el=look(P?P.k:k);if(el)el.classList.toggle('pr',!!k)}};
   const inR=(el,x,y)=>{if(!el||el.hidden||el.disabled)return false;const r=el.getBoundingClientRect(),cx=(r.left+r.right)/2,cy=(r.top+r.bottom)/2;/* размер без «утопленного» сжатия */return Math.abs(x-cx)<=el.offsetWidth/2+REL_PAD&&Math.abs(y-cy)<=el.offsetHeight/2+REL_PAD};
@@ -169,6 +170,7 @@ function relBtn(root,pick,look,fire,hold,long){let P=null,mT=-1e9;const key=b=>b
   const end=(e,cancel)=>{if(!P)return;for(const t of e.changedTouches)if(t.identifier===P.id){const k=P.k,ok=!cancel&&!P.long&&inR(look(k),t.clientX,t.clientY);clearTimeout(P.tm);hl(null);P=null;mT=performance.now();if(ok)fire(k)}};
   /* кнопка исчезла, пока палец на ней («Вспышка» пропала — героя уже не зажимают): отпускание до неё не дойдёт — снимаем нажатие сами.
      Вызывается каждый кадр (rc()) и при каждом новом касании */
+  root._fire=fire; // касание рядом с кнопкой (ctlNear, 17a-ctl.js) нажимает её тем же путём
   root._rc=()=>{if(P&&!look(P.k)){clearTimeout(P.tm);hl(null);P=null}};
   document.addEventListener('touchstart',e=>{if(P&&![...e.touches].some(t=>t.identifier===P.id)){clearTimeout(P.tm);hl(null);P=null}},{capture:true,passive:true});
   document.addEventListener('touchend',e=>end(e,false));document.addEventListener('touchcancel',e=>end(e,true));

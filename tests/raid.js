@@ -2589,7 +2589,7 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     const R1=await p.evaluate(()=>__ash.ctl().r),g4t=at(g1,'guard');
     ok(g1.L.length===6&&ins&&gap>=10&&rF>170&&rF<210&&g1.L.every(e=>e===f1||Math.abs(Math.hypot(e.x-f1.x,e.y-f1.y)-R1)<=2)&&at(g1,'qpot').x>f1.x&&g4t.x<f1.x&&g4t.y>f1.y,'управление «одной рукой»: поле в ~190 pt от угла; зелье и приёмы — тесным веером вокруг поля (зелье слева, защита щита справа сверху), ничего не налезает и не уходит за край',JSON.stringify({gap:Math.round(gap),rF:Math.round(rF),ins,L:g1.L}));
     { // плавающее поле: касание карты рядом с полем — поле встаёт под палец, палец ведёт героя; отпустил — поле дома, герой стоит
-      const tx=g1.vr-f1.x-66,ty=g1.vb-f1.y-28,el=await p.evaluate(([x,y])=>document.elementFromPoint(x,y).id,[tx,ty]),x0=await p.evaluate(()=>__ash.S().hx);
+      const tx=g1.vr-f1.x-50,ty=g1.vb-f1.y+30, /* под полем: рядом нет кнопок (касание у кнопки — нажатие кнопки) */el=await p.evaluate(([x,y])=>document.elementFromPoint(x,y).id,[tx,ty]),x0=await p.evaluate(()=>__ash.S().hx);
       await T('touchStart',[{x:tx,y:ty,id:1}]);await p.waitForTimeout(40);const g2=await geo(),f2=at(g2,'atkB');for(let i=1;i<=3;i++){await T('touchMove',[{x:tx-i*10,y:ty,id:1}]);await p.waitForTimeout(20)}
       await p.waitForTimeout(300);const went=await p.evaluate(h=>__ash.S().hx<h-.2,x0);await T('touchEnd',[]);await p.waitForTimeout(120);const g3=await geo(),f3=at(g3,'atkB'),x1=await p.evaluate(()=>__ash.S().hx);await p.waitForTimeout(250);const stop=await p.evaluate(h=>Math.abs(__ash.S().hx-h)<.01,x1);
       ok(el==='cv'&&Math.abs(g2.vr-f2.x-tx)<=2&&Math.abs(g2.vb-f2.y-ty)<=2&&went&&f3.x===f1.x&&f3.y===f1.y&&stop,'управление «одной рукой»: коснулся карты рядом с полем — поле встало под палец и ведёт героя; отпустил — поле вернулось, герой стоит',JSON.stringify({el,tx,ty,f2,went,f3,stop}));
@@ -2614,6 +2614,17 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       await p.evaluate(()=>{__ash.S().obj[window.__mn]=null});await p.waitForTimeout(700);const d2=await dim();await p.waitForTimeout(1500);const d3=await dim();
       await p.evaluate(()=>{const c=__ash.ctl();c.m='old';ctlPlace()});await p.waitForTimeout(400);const d4=await dim();
       ok(d0.c&&d0.o<.5&&!d1.c&&d1.o>.95&&!d2.c&&d3.c&&!d4.c&&d4.o>.95,'управление: врагов не видно — кнопки полупрозрачные; враг на виду — яркие и ещё 1,5 с после; в прежней раскладке — всегда яркие',JSON.stringify({d0,d1,d2,d3,d4}))}
+    { // промах мимо кнопки (видео Мины): касание в 10 pt от края щита — не двигает поле и героя; в 10 pt от зелья — пьёт зелье
+      await p.evaluate(()=>{const c=__ash.ctl();c.m='one';c.h=0;c.x=0;c.a=0;ctlPlace();const S=__ash.S();S.hero.hp=Math.round(__ash.maxHp()/3);S.hero.potions=2;hud();mfBtn()});await p.waitForTimeout(200);
+      const pt=await p.evaluate(()=>{const c=e=>{const r=e.getBoundingClientRect();return[(r.left+r.right)/2,(r.top+r.bottom)/2,e.offsetWidth/2]},[fx,fy]=c(document.getElementById('atkB')),[gx,gy,gr]=c(document.querySelector('#tkB button[data-t="guard"]')),[qx,qy,qr]=c(document.getElementById('qpot')),
+        dg=Math.hypot(fx-gx,fy-gy),dq=Math.hypot(fx-qx,fy-qy);return{g:[gx+(fx-gx)/dg*(gr+10),gy+(fy-gy)/dg*(gr+10)],q:[qx-qr-10,qy],f:[fx,fy]}});
+      const s0=await p.evaluate(()=>({hx:__ash.S().hx,hy:__ash.S().hy,pot:__ash.S().hero.potions}));
+      const el=await p.evaluate(([x,y])=>document.elementFromPoint(x,y).id,pt.g);
+      await T('touchStart',[{x:pt.q[0],y:pt.q[1],id:1}]);await p.waitForTimeout(60);await T('touchEnd',[]);await p.waitForTimeout(300);const pot=await p.evaluate(()=>__ash.S().hero.potions);await p.waitForTimeout(1200);
+      await T('touchStart',[{x:pt.g[0],y:pt.g[1],id:1}]);await p.waitForTimeout(60);const fm=await p.evaluate(()=>{const r=document.getElementById('atkB').getBoundingClientRect();return[(r.left+r.right)/2,(r.top+r.bottom)/2]});await T('touchEnd',[]);await p.waitForTimeout(400);
+      const s1=await p.evaluate(()=>({hx:__ash.S().hx,hy:__ash.S().hy}));
+      const gd=await p.evaluate(()=>document.querySelector('#tkB button[data-t="guard"]').classList.contains('cd'));
+      ok(gd&&el==='cv'&&Math.hypot(fm[0]-pt.f[0],fm[1]-pt.f[1])<1&&Math.hypot(s1.hx-s0.hx,s1.hy-s0.hy)<.05&&pot===s0.pot-1,'управление: касание рядом с кнопкой (палец толще кнопки) нажимает её — поле не прыгает под палец, герой не шагает, Отбив сработал; рядом с зельем — пьёт',JSON.stringify({el,fm,pt,s0,s1,pot,gd}))}
     ok(!p.errs.length,'управление: без ошибок на странице',p.errs.join('; '));await ctx.close()}
 
   // 30pp. Зелье — одно постоянное место (мышечная память): при 0, 2 и 4 приёмах там же; «Вспышки» нет, пока героя не зажали
