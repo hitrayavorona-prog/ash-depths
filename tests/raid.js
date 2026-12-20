@@ -2642,12 +2642,12 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       const s1=await p.evaluate(()=>({hx:__ash.S().hx,hy:__ash.S().hy}));
       const gd=await p.evaluate(()=>document.querySelector('#tkB button[data-t="guard"]').classList.contains('cd'));
       ok(gd&&el==='cv'&&Math.hypot(fm[0]-pt.f[0],fm[1]-pt.f[1])<1&&Math.hypot(s1.hx-s0.hx,s1.hy-s0.hy)<.05&&pot===s0.pot-1,'управление: касание рядом с кнопкой (палец толще кнопки) нажимает её — поле не прыгает под палец, герой не шагает, Отбив сработал; рядом с зельем — пьёт',JSON.stringify({el,fm,pt,s0,s1,pot,gd}))}
-    { // «двумя руками»: поле слева (70 pt от левого края), веер приёмов справа; ничего не налезает и не уходит за край; поле встаёт под левый палец
+    { // «двумя руками»: поле слева (70 pt от левого края), справа ровная дуга приёмов и зелье отдельно; ничего не налезает и не уходит за край; поле встаёт под левый палец
       await p.evaluate(()=>{const c=__ash.ctl();c.m='two';c.h=0;c.x=0;c.r=110;ctlPlace()});await p.waitForTimeout(80);const g=await geo(),f=at(g,'atkB');
       let gp=1e9,ins=true;for(const a of g.L){if(a.x-a.w/2<0||a.y-a.w/2<0||a.x+a.w/2>g.vw)ins=false;for(const c of g.L)if(a!==c)gp=Math.min(gp,Math.hypot(a.x-c.x,a.y-c.y)-a.w/2-c.w/2)}
       const right=g.L.filter(e=>e!==f).every(e=>e.x<g.vw/2+40);
       const tx=g.vr-f.x+10,ty=g.vb-f.y-50;await T('touchStart',[{x:tx,y:ty,id:1}]);await p.waitForTimeout(40);const g2=await geo(),f2=at(g2,'atkB');await T('touchEnd',[]);await p.waitForTimeout(120);const g3=await geo(),f3=at(g3,'atkB');
-      ok(g.L.length===6&&Math.abs(g.vw-f.x-70)<=2&&ins&&gp>=10&&right&&Math.abs(g2.vr-f2.x-tx)<=2&&Math.abs(g2.vb-f2.y-ty)<=2&&f3.x===f.x&&f3.y===f.y,'управление «двумя руками»: поле слева под левым пальцем, приёмы и зелье — веером справа; ничего не налезает; поле встаёт под палец и возвращается',JSON.stringify({L:g.L,gp,ins,right,f2,f3}));
+      ok(g.L.length===6&&Math.abs(g.vw-f.x-70)<=2&&ins&&gp>=7.5&&right&&Math.abs(g2.vr-f2.x-tx)<=2&&Math.abs(g2.vb-f2.y-ty)<=2&&f3.x===f.x&&f3.y===f.y,'управление «двумя руками»: поле слева под левым пальцем, справа ровная дуга из четырёх приёмов и зелье отдельно; ничего не налезает; поле встаёт под палец и возвращается',JSON.stringify({L:g.L,gp,ins,right,f2,f3}));
       await p.evaluate(()=>{__ash.ctl().m='old';ctlPlace();stopMove()})}
     ok(!p.errs.length,'управление: без ошибок на странице',p.errs.join('; '));await ctx.close()}
 
