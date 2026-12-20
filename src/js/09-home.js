@@ -113,26 +113,20 @@ function readyRows(){const o=S.home,h=H_(),R=[],bow=wKind()==='bow';
   if(up)R.push(['o','smith',Lt`Можно улучшить: ${up.name}`,Lx('хватает монет и материалов'),Lx('Кузница'),'smith']);
   {const L=tvNew();if(L.length)R.push(['o','gear',Lx('Можно превратить приём'),L.map(t=>'«'+t.n+'»').join(', '),Lx('Выбрать'),'tvgo'])}
   if(h.perkPts)R.push(['o','arena',Lx('Доступен талант'),Lx('герой станет сильнее'),Lx('Арена'),'arena']);
-  if(o.stash.some(it=>(it.type!=='w'||h.weapon)&&better(it,h[slotOf(it.type)])))R.push(['o','gear',Lx('На складе вещь лучше надетой'),Lx('надень перед вылазкой'),Lx('Арсенал'),'gear']);
   return R}
 // кнопки готовности, которые делают дело сразу: пополнить зелья и колчан до полного, паёк (или паёк в долг), починить всё треснувшее
 const shP=id=>shopP(SHOP.find(x=>x[0]===id)[3],id);
 let rdNote=null,stF='all',arsT='items'; // arsT — вкладка Арсенала: вещи или приёмы
 // stF — фильтр склада в Арсенале
-// «Надеть лучшее»: по каждому месту — лучшая вещь склада; оружие своего вида (без оружия вид выбирает игрок)
-function autoEquip(){const o=S.home,h=H_(),got=[];SLOTS.forEach(([k,t])=>{if(k==='weapon'&&!h.weapon)return;let bi=-1;o.stash.forEach((it,i)=>{if(it.type===t&&better(it,bi<0?h[k]:o.stash[bi]))bi=i});if(bi>=0){const it=o.stash.splice(bi,1)[0];wear(it,x=>o.stash.push(x));got.push(it.name)}});return got}
-const betterSlots=()=>{const o=S.home,h=H_();return SLOTS.filter(([k])=>(k!=='weapon'||h.weapon)&&o.stash.some(it=>slotOf(it.type)===k&&better(it,h[k]))).map(([k])=>k)};
-// подсказки Арсенала — строками, как в лагере: без оружия, нашлось лучше, треснуло
-function arsRows(){const o=S.home,h=H_(),R=[],bs=betterSlots();
+// подсказки Арсенала — строками, как в лагере: без оружия, треснуло
+function arsRows(){const o=S.home,h=H_(),R=[];
   if(!h.weapon&&o.stash.some(it=>it.type==='w'))R.push(['p','gear',Lx('Нет оружия'),Lx('выбери на складе — у каждого своё владение'),'','']);
-  if(bs.length)R.push(['o','gear',Lt`Нашлось лучше: ${bs.length}`,bs.map(k=>SLOTS.find(x=>x[0]===k)[2].toLowerCase()).join(', '),Lx('Надеть лучшее'),'do:auto']);
   readyRows().filter(r=>r[5]==='do:fix').forEach(r=>R.push(r));return R}
 const rowsH=R=>R.map(([t,ic,ti,sub,bt,act,,pr])=>`<div class="rrow ${t==='p'?'rp':'ro'}"><canvas class="rdi" width="64" height="64" data-loc="${ic}"></canvas><div><b>${ti}</b><small>${sub}</small></div>${bt?`<button data-rd="${act}">${bt}${pr?`<em>${pr}</em>`:''}</button>`:''}</div>`).join(''); // [текст, удалось, время] — вспышка над блоком готовности
 function rdFixCost(ck){const h=H_(),c={g:0,m:{}};ck.forEach(k=>{const f=fixCost(h[k]);c.g+=f.g;MATK.forEach(q=>{if(f.m[q])c.m[q]=(c.m[q]||0)+f.m[q]})});return c}
 function rdDo(a){const o=S.home,h=H_();let t,ok=true;
   const buy=(id,n,add)=>{const p=shP(id),k=Math.max(0,Math.min(n,Math.floor(o.gold/p)));o.gold-=k*p;if(k)add(k);return k};
-  if(a==='auto'){const got=autoEquip();ok=got.length>0;t=ok?Lt`Надето: ${got.join(', ')}`:Lx('Нечего менять')}
-  else if(a==='fix'){const ck=SLOTS.filter(([k])=>h[k]&&h[k].crk).map(([k])=>k);let n=0;ck.forEach(k=>{if(fixItem('h:'+k))n++});ok=n>0;
+  if(a==='fix'){const ck=SLOTS.filter(([k])=>h[k]&&h[k].crk).map(([k])=>k);let n=0;ck.forEach(k=>{if(fixItem('h:'+k))n++});ok=n>0;
     t=!n?Lx('Не хватает золота или материала'):n<ck.length?Lt`Починено ${n} из ${ck.length} — на остальное не хватает`:Lx('Починено — снова в полную силу')}
   else if(a==='pot'){const n=potMax()-o.potions,k=buy('potion',n,k=>o.potions+=k);ok=k>0;t=!k?Lx('Не хватает золота'):k<n?Lt`Куплено зелий: ${k} — на остальные не хватило`:Lt`Куплено зелий: ${k}`}
   else if(a==='arrows'){const n=Math.ceil((QUIVER-(o.arrows||0))/10),k=buy('arrows',n,k=>o.arrows=(o.arrows||0)+k*10);ok=k>0;t=!k?Lx('Не хватает золота'):k<n?Lt`Стрел: ${o.arrows} — на полный колчан не хватило`:Lt`Колчан полон: ${o.arrows}`}
@@ -171,25 +165,23 @@ function renderHome(){
   const back=t=>onRoad()?`<div class="back"><button data-road="1">${Lx('← Дорога')}</button>`+Lt`<h2>${t}</h2><span style="color:var(--gold);font-weight:700;white-space:nowrap">${o.gold} зол.</span></div>`
     :`<div class="back b1"><button data-tab="hub" class="bk" aria-label="${Lx('Лагерь')}">←</button><h2>${t}</h2><div class="bcoin"><canvas width="9" height="9"></canvas><b>${o.gold}</b></div></div>`;
   const SL=Object.fromEntries(SLOTS.map(x=>[x[0],x]));
-  const slotEl=k=>`<div class="pslot${h[k]?' on':''}" data-slot="${k}"${h[k]?` style="border-color:${RAR[h[k].r||0].c}"`:''}>${h[k]&&h[k].crk?'<i class="sbx r">!</i>':o.stash.some(it=>slotOf(it.type)===k&&better(it,h[k]))?'<i class="sbx g">▲</i>':''}${h[k]?ic(h[k],'h:'+k)+powB(h[k]):`<span class="slot0">${I({weapon:'sword',shield:'shield',helmet:'helm',armor:'armor',boots:'boot'}[k])}</span><small>${k==='shield'&&isDag(h.weapon)?Lx('Левая рука'):SL[k][2]}</small>`}</div>`;
+  const slotEl=k=>`<div class="pslot${h[k]?' on':''}" data-slot="${k}"${h[k]?` style="border-color:${RAR[h[k].r||0].c}"`:''}>${h[k]&&h[k].crk?'<i class="sbx r">!</i>':''}${h[k]?ic(h[k],'h:'+k)+powB(h[k])+matTag(h[k]):`<span class="slot0">${I({weapon:'sword',shield:'shield',helmet:'helm',armor:'armor',boots:'boot'}[k])}</span><small>${k==='shield'&&isDag(h.weapon)?Lx('Левая рука'):SL[k][2]}</small>`}</div>`;
   const doll=()=>`<div class="lvpw">${Lt`Уровень ${h.lvl}`} · ${Lt`Мощь ${heroPow()}`}</div><div class="doll"><div class="dc">${['helmet','armor','boots'].map(k=>slotEl(k)).join('')}</div><div class="dmid"><canvas class="nichecv"></canvas></div><div class="dc">${['weapon','shield'].map(k=>slotEl(k)).join('')}</div></div>`
     +`<div class="dstats"><span>${I('sword')}<b>${atkMin()}–${atkMax()}</b><small>${Lx('урон')}</small></span><span>${I('shield')}<b>${armorPts()}</b><small>${Lx('броня')}</small></span><span>${I('heart')}<b>${maxHp()}</b><small>${Lx('здоровье')}</small></span></div>`
-    +(gsum('blk')||gsum('flee')?`<p class="hint" style="text-align:center;margin:-4px 0 8px">${[gsum('blk')?Lt`блок ${Math.round(gsum('blk')*10)/10}%`:'',gsum('flee')?Lt`побег +${Math.round(gsum('flee')*10)/10}%`:''].filter(Boolean).join(' · ')}</p>`:'');
-  const junkBtn=()=>{const n=junkList().length;return n?`<button class="junk" data-junk="1">${Lx('Разобрать хлам')} · ${n}</button>`:''};
-  // склад: фильтр, улучшения первыми, потом по редкости и мощи; на клетке «▲+N» (насколько лучше надетого своего вида) или «хлам»; заполненные ряды + один пустой
-  const sgrid=()=>{const js=new Set(junkList()),dl=it=>{const k=slotOf(it.type);return better(it,h[k])?Math.max(0,Math.round(score(it)-cmpBase(it,h[k]))):-1},
-      F={all:()=>1,w:it=>it.type==='w',a:it=>it.type!=='w',up:it=>dl(it)>=0},L=o.stash.map((it,i)=>[it,i,dl(it)]).filter(([it])=>F[stF](it)).sort((a,b)=>(b[2]>=0)-(a[2]>=0)||(b[0].r||0)-(a[0].r||0)||score(b[0])-score(a[0])),
+    +heroProps();
+  // склад: фильтр, новые первыми, потом по редкости и мощи; на клетке — метка «Новое» (вещь ещё не открывали) и материал; заполненные ряды + один пустой
+  const sgrid=()=>{const F={all:()=>1,w:it=>it.type==='w',a:it=>it.type!=='w'},L=o.stash.map((it,i)=>[it,i]).filter(([it])=>(F[stF]||F.all)(it)).sort((a,b)=>(b[0].nw?1:0)-(a[0].nw?1:0)||(b[0].r||0)-(a[0].r||0)||score(b[0])-score(a[0])),
       n=L.length,cells=stF==='all'?(n>=stashCap()?n:Math.min(stashCap(),Math.ceil(n/5)*5+5)):Math.ceil(n/5)*5,rs=[...new Set(L.map(([it])=>it.r||0))].sort();
-    if(!n&&stF!=='all')return`<div class="empty">${stF==='up'?Lx('Лучше надетого на складе нет.'):Lx('Пусто.')}</div>`;
-    return`<div class="sgrid" id="prepSt">${Array.from({length:cells},(_,q)=>{const e=L[q];if(!e)return'<div class="sc"></div>';const[it,i,d]=e;return`<div class="sc">${ic(it,'s:'+i)}${d>=0?`<i class="tg up">▲+${d}</i>`:js.has(i)?`<i class="tg jk">${Lx('хлам')}</i>`:''}</div>`}).join('')}</div>`
+    if(!n&&stF!=='all')return`<div class="empty">${Lx('Пусто.')}</div>`;
+    return`<div class="sgrid" id="prepSt">${Array.from({length:cells},(_,q)=>{const e=L[q];if(!e)return'<div class="sc"></div>';const[it,i]=e;return`<div class="sc">${ic(it,'s:'+i)}${matTag(it)}${it.nw?`<i class="tg nw">${Lx('Новое')}</i>`:''}</div>`}).join('')}</div>`
       +(rs.length?`<p class="rleg">${Lx('Редкость:')} ${rs.map(r=>`<span><i style="background:${RAR[r].c}"></i>${RAR[r].n}</span>`).join('')}</p>`:'')};
-  const sflt=()=>`<div class="sflt">${[['all',Lx('Всё')],['w',Lx('Оружие')],['a',Lx('Броня')],['m',Lx('Материалы')],['up',Lx('▲ Лучше')]].map(([k,t])=>`<button data-sf="${k}" class="${stF===k?'on':''}${k==='up'?' upf':''}">${t}</button>`).join('')}</div>`;
+  const sflt=()=>`<div class="sflt">${[['all',Lx('Всё')],['w',Lx('Оружие')],['a',Lx('Броня')],['m',Lx('Материалы')]].map(([k,t])=>`<button data-sf="${k}" class="${stF===k?'on':''}">${t}</button>`).join('')}</div>`;
   const matsH=()=>{const m=mats();return`<div class="mats">${MATK.map(k=>`<div title="${MATN[k][2]}"><canvas class="mi" width="60" height="60" data-mat="${k}"></canvas><span>${MATN[k][0]}</span><b style="color:${MATN[k][1]}">${m[k]||0}</b></div>`).join('')}</div><p class="hint" style="text-align:center">${Lx('Материалы тратятся в Кузнице.')}</p>`};
   let html='';
   if(tab==='hub'){ordTick(); // заказы обновляются, когда лагерь на экране (как считает и быстрый бот)
     const sub={shop:Lt`${o.potions} зелий · ${o.picks||0} отмычек`,gear:Lt`склад ${o.stash.length} / ${stashCap()}`,arena:Lt`уровень ${h.lvl}`,smith:MATK.some(k=>mats()[k])?MATK.filter(k=>mats()[k]).map(k=>({scale:Lx('окалина'),moon:Lx('сталь'),soul:Lx('пепел'),heart:Lx('сердце'),ore:Lx('руда')})[k]+' '+mats()[k]).slice(0,3).join(' · '):Lx('материалов нет'),build:Lt`уровней: ${BLD.reduce((a,b)=>a+bl(b[0]),0)} из ${BLD.length*3}`,trophy:(o.tro||[]).length?Lt`голов: ${(o.tro||[]).length}`:Lx('стены пока пусты'),log:Lt`вылазок ${o.saved}/${o.raids}`};
     const LN=Object.fromEntries(LOCS.map(x=>[x[0],x[1]]));
-    const bd=k=>k==='arena'&&h.perkPts?`<span class="bdg">★</span>`:k==='gear'&&o.stash.some(it=>better(it,h[slotOf(it.type)]))?'<span class="bdg" style="background:#3c8a4a">▲</span>':'';
+    const bd=k=>k==='arena'&&h.perkPts?`<span class="bdg">★</span>`:'';
     const tile=(k,n)=>`<button class="tile" data-tab="${k}"><canvas width="96" height="96" data-loc="${k}"></canvas><b>${n}</b>${bd(k)}</button>`;
     const RA=new Set(readyRows().map(r=>r[6]||r[5])); // плитка с «!», если в её разделе есть проблема или возможность из блока готовности
     const nx=need(h.lvl),lvUp=o.lvSeen!==undefined&&o.lvSeen<h.lvl;o.lvSeen=h.lvl;if(lvUp)campBurst=1; // новый уровень с прошлого раза — табличка вспыхивает, над героем сноп искр
@@ -210,7 +202,7 @@ function renderHome(){
     {const tt=techTab();html=back(Lx('Арсенал'))+arsSeg()+tt} // сначала вкладка: она отмечает приёмы просмотренными, и «!» гаснет
   }else if(tab==='gear'){
     html=back(Lx('Арсенал'))+arsSeg()+doll()+((R=>R.length||rdNote?`<div class="arows">${rowsH(R)}${rdNoteH()}</div>`:'')(arsRows()))
-    +`<div class="sth"><h2>${Lx('Склад')} <span>${o.stash.length} / ${stashCap()}</span></h2>${junkBtn()}</div>`+sflt()+(stF==='m'?matsH():sgrid())
+    +`<div class="sth"><h2>${Lx('Склад')} <span>${o.stash.length} / ${stashCap()}</span></h2></div>`+sflt()+(stF==='m'?matsH():sgrid())
     +(o.arsTip?'':`<p class="hint" style="text-align:center;margin-top:6px">${Lx('Нажми на вещь — сравнить с надетым, надеть, продать или разобрать.')}</p>`);
   }else if(tab==='smith'){o.smV=1;const m=mats(),eq=SLOTS.filter(([k])=>h[k]).map(([k])=>['h:'+k,h[k]]),st=o.stash.map((it,i)=>['s:'+i,it]);
     const urow=([key,it])=>{const u=it.up||0,cap=upCap(it),c=upCost(it),tx=u>=cap?Lx('предел'):u+1>UPOPEN?Lx('нужна руда'):Lt`+${u+1}: ${MATK.filter(k=>c.m[k]).map(k=>c.m[k]+' '+MATN[k][0].toLowerCase()).join(', ')}, ${c.g} зол.`,pw=u>=cap||u+1>UPOPEN?Lt`мощь ${pow(it)}`:Lt`мощь ${pow(it)} → ${powUp(it)}`;
@@ -282,16 +274,14 @@ $('#home').addEventListener('click',e=>{
   if(d.fix){const ok=fixItem(d.fix);renderHome();const t=$('#smithMsg');if(t){t.textContent=ok?Lx('Вещь починена — снова в полную силу.'):Lx('Не хватает золота или материала.');t.classList.remove('flash');void t.offsetWidth;t.classList.add('flash')}return}
   if(d.up)return upDialog(d.up,()=>{});
   if(d.salv!==undefined)return salvageDlg(+d.salv);
-  if(d.junk)return junkDlg();
   if(d.sf){stF=d.sf;renderHome();return}
   if(d.lg){logT=d.lg;renderHome();return}
   if(d.rcopy){rstCopy();return}
   if(d.new)return dialog(Lx('Начать с нуля?'),Lx('<p>Герой, убежище и склад будут стёрты.</p>'),[[Lx('Да, с нуля'),()=>{tab='hub';newRun()}],[Lx('Отмена')]]);
-  else if(d.auto){autoEquip()}
   else if(d.unequip){o.stash.push(h[d.unequip]);h[d.unequip]=null;fixHands()}
   else if(d.eq!==undefined){const it=o.stash[+d.eq];if(it)wkAsk(it,()=>{const j=o.stash.indexOf(it);if(j<0)return;o.stash.splice(j,1);wear(it,x=>o.stash.push(x));save();renderHome();hud()})}
   else if(d.sell!==undefined){const it=o.stash.splice(+d.sell,1)[0];o.gold+=itemVal(it);dLog('sell',{G:itemVal(it)},{sum:'G'});apprXp()}
-  else if(d.mbuy!==undefined){const st=mStock(),it=st[+d.mbuy];if(!it||o.gold<buyVal(it))return;if(o.stash.length>=stashCap())return dialog(Lx('Склад полон'),Lx('<p>Купленную вещь некуда положить. Освободи место на складе или расширь его в Постройках.</p>'),[[Lx('Понятно')]]);o.gold-=buyVal(it);st.splice(+d.mbuy,1);o.stash.push(it)}
+  else if(d.mbuy!==undefined){const st=mStock(),it=st[+d.mbuy];if(!it||o.gold<buyVal(it))return;if(o.stash.length>=stashCap())return dialog(Lx('Склад полон'),Lx('<p>Купленную вещь некуда положить. Освободи место на складе или расширь его в Постройках.</p>'),[[Lx('Понятно')]]);o.gold-=buyVal(it);st.splice(+d.mbuy,1);delete it.nw;o.stash.push(it)}
   else if(d.bld){const lv=bl(d.bld),c=bldCost(d.bld,lv);if(!c||!canPay(c))return;const m=mats();MATK.forEach(k=>m[k]-=(c.m[k]||0));o.gold-=c.g;(o.bld=o.bld||{})[d.bld]=lv+1;const b=BLD.find(x=>x[0]===d.bld);setTimeout(()=>dialog(b[1],Lt`<p>Готово! ${b[1]} — уровень ${lv+1}. ${b[4](lv+1)}.</p>`,[[Lx('Отлично')]]),0)}
   else if(d.buy){const p=shopP(SHOP.find(x=>x[0]===d.buy)[3],d.buy);if(o.gold<p)return;o.gold-=p;if(d.buy==='arrows')o.arrows=(o.arrows||0)+10;else if(d.buy==='potion')o.potions++;else if(d.buy==='oil')o.oil=(o.oil||0)+1;else if(d.buy==='picks')o.picks=(o.picks||0)+1;else if(d.buy==='ps'||d.buy==='pm')o[d.buy]=(o[d.buy]||0)+1;else o.food++}
   h.hp=maxHp();save();renderHome();hud();drawCamp();

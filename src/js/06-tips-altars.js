@@ -103,7 +103,8 @@ function rollItem(force,boost,minB){
 function gear(force){
   const h=H_(),it=rollItem(force),rar=it.r||0;
   const slot=slotOf(it.type),rn=rar?` [${RAR[rar].n}]`:'';
-  if(better(it,h[slot])){wear(it,x=>S.bag.items.push(x));return Lt`Ты надел: ${it.name}${rn} (${itemTxt(it)}).`}
+  /* найденное надевается само только на пустое место (2026-12-20: «лучше» убрано — ткань может быть лучше лат для своей сборки, решает игрок) */
+  if(!h[slot]&&!handOff(it).length){wear(it,x=>S.bag.items.push(x));return Lt`Ты надел: ${it.name}${rn} (${itemTxt(it)}).`}
   S.bag.items.push(it);return Lt`${it.name}${rn} убрано в рюкзак (${itemTxt(it)}).`;
 }
 // привал у лестницы: паёк из рюкзака лечит половину здоровья. Нельзя во время погони. Паёк — выбор: съесть сейчас или донести домой (старт вылазки, врата)

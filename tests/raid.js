@@ -2023,19 +2023,44 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     ok(/Мощь\s*12\s*30\s*▲\s*\+18/.test(r.card),'мощь: в карточке — мощь героя «сейчас → станет» и разница (+18)',JSON.stringify(r));
     ok(r.smith.some(x=>/^мощь 12 → 1[3-9]$/.test(x))&&r.smith.some(x=>/^мощь 30 → 3[1-9]$/.test(x)),'мощь: в кузнице — «мощь N → M» после улучшения',JSON.stringify(r));await done(p,'мощь вещи')}
 
-  // 30br. «Разобрать хлам»: серое и синее слабее надетого — на материалы; остаются фиолетовые, сеты, улучшенные, надломленные, лучшая вещь каждого вида
-  {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const A=__ash,S=A.S(),o=S.home,h=S.hero,out={};const zz=t=>new Promise(f=>setTimeout(f,t));
-      o.stash.length=0;['weapon','shield','helmet','armor','boots'].forEach(k=>h[k]=null);const mk=(t,r,f,o2)=>{const it=A.makeItem(t,1,r,0,1);delete it.two;if(it.r===1)it.sf=0;Object.assign(it,o2||{});return it};
-      const sw=mk('w',0,1,{atk:10,v:0});wear(sw,x=>{});
-      const add=(nm,it)=>{it._t=nm;o.stash.push(it)};
-      add('weakSword',mk('w',0,1,{atk:4,v:0}));add('blueSword',mk('w',1,1,{atk:5,v:0}));add('epic',mk('w',2,1,{atk:3,v:0}));
-      add('bestBow',mk('w',0,1,{atk:6,v:3}));add('weakBow',mk('w',0,1,{atk:2,v:3}));add('upped',mk('w',0,1,{atk:3,v:0,up:1}));add('cracked',mk('w',0,1,{atk:3,v:0,crk:1}));
-      const st=mk('a',1,1);st.sf=13;add('set',st);add('armor',mk('a',0,1,{arm:5,hp:10}));
-      out.setOk=st.r===1&&st.sf===13;out.list=junkList().map(i=>o.stash[i]._t).sort();
-      const sc0=((o.mat||{}).scale||0)+((o.mat||{}).moon||0);junkDlg();out.dlg=document.querySelector('#dT').textContent;document.querySelector('#dK button[data-i="0"]').click();await zz(50);
-      out.left=o.stash.map(x=>x._t).sort();out.gain=((o.mat||{}).scale||0)+((o.mat||{}).moon||0)-sc0;return out});
-    ok(r.setOk&&JSON.stringify(r.list)===JSON.stringify(['blueSword','weakBow','weakSword']),'хлам: в список — только слабее надетого (мечи) и слабый лук; лучший лук, броня (лучшая своего вида), фиолетовая, сет, улучшенная, надломленная — остаются',JSON.stringify(r));
-    ok(r.dlg==='Разобрать хлам?'&&JSON.stringify(r.left)===JSON.stringify(['armor','bestBow','cracked','epic','set','upped'])&&r.gain>=3,'хлам: после подтверждения разобрано три вещи, материалы получены',JSON.stringify(r));await done(p,'разобрать хлам')}
+  // 30br. Броня и щиты (2026-12-20): материалы и виды щитов при выпадении, уникальные с постоянным материалом, перенос старых вещей,
+  //       доли свойств, формула брони от рубежа, баклер готовит «Толчок» раз за «Оборону», «лучше» и «хлам» убраны, метка «Новое», подбор — только на пустое место
+  {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const A=__ash,S=A.S(),o=S.home,h=S.hero,out={},zz=t=>new Promise(f=>setTimeout(f,t));
+      const L=[];for(let i=0;i<300;i++)for(const t of ['a','h','b','s'])L.push(A.makeItem(t,2,0));
+      out.mats=['c','l','p'].map(m=>L.filter(x=>x.mt===m).length);out.sk=['b','r','t'].map(k=>L.filter(x=>x.sk===k).length);out.nw=L.every(x=>x.nw&&x.mv);
+      out.unq=[A.makeItem('a',3,3,1).mt,A.makeItem('a',3,3,0).mt,A.makeItem('s',3,3,2).sk,A.makeItem('s',3,3,0).sk];
+      // перенос: старый доспех — латы (броня ×1,2, название прежнее), старый баклер — блок и броня ×0,7, заточка сохраняется
+      const oa={type:'a',t:2,r:0,v:1,nm:0,m:0,arm:10,hp:20,name:'Старая кольчуга',up:2,b0:{arm:8,hp:16}},os={type:'s',t:2,r:0,v:1,nm:0,m:0,arm:5,blk:20,name:'Старый баклер'};
+      locItem(oa);locItem(os);locItem(oa);out.mig=[oa.mt,oa.lg,oa.arm,oa.b0.arm,oa.up,oa.name,os.sk,os.blk,os.arm];
+      // доли: доспех ½, шлем ¼, обувь ¼
+      const mk=(t,m)=>{let it;do{it=A.makeItem(t,2,0)}while(it.mt!==m);return it},ms=(t,k)=>{let it;do{it=A.makeItem('s',2,0)}while(it.sk!==k);return it};
+      ['weapon','shield','helmet','armor','boots'].forEach(k=>h[k]=null);h.weapon=A.makeItem('w',1,0,0);
+      const cd0=A.tkCdMsOf('lunge'),dg0=A.dgV(),hp0=A.mhp();
+      h.armor=mk('a','c');h.helmet=mk('h','c');out.share=A.armM().c;out.cd=Math.round(A.tkCdMsOf('lunge')/cd0*1000)/1000;
+      h.armor=mk('a','l');h.helmet=null;out.dg=Math.round((A.dgV()-dg0)*100);
+      h.armor=null;out.hpBase=A.mhp();h.armor=mk('a','p');out.hpK=1;const ar=h.armor;h.armor=null;const hpN=A.mhp();h.armor=ar;out.hpK=Math.round(A.mhp()/(hpN+ar.hp)*1000)/1000;h.armor=null;
+      h.shield=ms('b');out.shB=Math.round(A.tkCdMsOf('guard')/(15000)*100);h.shield=ms('t');out.shT=Math.round(A.tkCdMsOf('guard')/15000*100);h.shield=null;
+      out.red=[A.armRed(100,24),A.armRed(100,48),A.armRed(1e5,24)].map(x=>Math.round(x*1000)/1000);
+      // баклер: удар в «Обороне» готовит «Толчок» — раз за одну «Оборону»; с круглым щитом — нет
+      startRaid();S.dun='crypt';A.enterFloor(1);['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);S.obj.forEach((q,i)=>{if(q&&q.k==='mon')S.obj[i]=null});
+      const [W]=A.WH();h.mx={shield:A.mxTot(25),sword:A.mxTot(5)};h.shield=ms('b');h.hp=A.mhp();
+      const P=S.py*W+S.px;let fq=-1;for(const[dx,dy]of [[1,0],[-1,0],[0,1],[0,-1]]){const q=P+dy*W+dx;if(!S.t[q]&&!S.obj[q]){fq=q;break}}
+      const m={id:'skel',name:'x',f:1,vs:1,hp:9999,max:9999,min:3,mx:3,def:0,xp:1,gold:1};S.obj[fq]={k:'mon',m};S.seen[fq]=2;mfAggro(fq);
+      const R0=Math.random;Math.random=()=>.5;S.tcd=S.tcd||{};
+      out.gu=techUse('guard');S.tcd.bash=Date.now()+9000;mfEnemyHit(fq,S.obj[fq]);const r1=S.tcd.bash===0;S.tcd.bash=Date.now()+9000;mfEnemyHit(fq,S.obj[fq]);const r2=S.tcd.bash===0;
+      h.shield=ms('r');S.tcd.guard=0;techUse('guard');S.tcd.bash=Date.now()+9000;mfEnemyHit(fq,S.obj[fq]);const r3=S.tcd.bash===0;Math.random=R0;out.bk=[r1,r2,r3];
+      // подбор в вылазке: на пустое место надевается, на занятое — в рюкзак
+      const SL=['weapon','shield','helmet','armor','boots'],keep=SL.map(k=>h[k]);SL.forEach(k=>h[k]=null);const nb=S.bag.items.length;gear(0);const worn1=SL.some(k=>h[k])&&S.bag.items.length===nb;SL.forEach((k,i)=>h[k]=keep[i]||A.makeItem(k==='weapon'?'w':k==='shield'?'s':k[0],1,0,0));gear(0);out.pick=[worn1,S.bag.items.length===nb+1];
+      return out});
+    ok(r.mats.every(n=>n>320&&n<480)&&r.sk.every(n=>n>230&&n<370)&&r.nw,'броня: материал (⅓) и вид щита (⅓) — поровну, новые вещи с меткой «Новое»',JSON.stringify(r.mats.concat(r.sk)));
+    ok(JSON.stringify(r.unq)==='["c","l","b","t"]','броня: уникальные — постоянный материал («Пепельный саван» — ткань, «Око бури» — баклер)',JSON.stringify(r.unq));
+    ok(JSON.stringify(r.mig)===JSON.stringify(['p',1,12,10,2,'Старая кольчуга','b',14,4]),'броня: старый доспех — латы ×1,2 (и заточка), название прежнее, повторно не умножается; старый баклер ×0,7',JSON.stringify(r.mig));
+    ok(r.share===.75&&r.cd===Math.round((1-.15*.75)*1000)/1000&&r.dg===6&&r.hpK===1.05,'броня: доли ½+¼; ткань −15% перезарядки, кожа +12% уворота, латы +10% здоровья — по доле',JSON.stringify([r.share,r.cd,r.dg,r.hpK]));
+    ok(r.shB===70&&r.shT===130,'щиты: баклер — приёмы щита −30%, башенный +30%',JSON.stringify([r.shB,r.shT]));
+    ok(r.red[0]===.8&&r.red[1]===.619&&r.red[2]===.85,'броня: формула от рубежа врага, потолок 85%',JSON.stringify(r.red));
+    ok(r.gu&&JSON.stringify(r.bk)==='[true,false,false]','баклер: удар в «Обороне» готовит «Толчок» — один раз; круглый щит — нет',JSON.stringify([r.gu,r.bk]));
+    ok(JSON.stringify(r.pick)==='[true,true]','подбор: на пустое место надевается, на занятое — в рюкзак',JSON.stringify(r.pick));
+    await done(p,'броня и щиты')}
 
   // 30bs. Поднятый скелет: в крипте роль «костяной страж» — поднятый скелет (облик, имя), числа те же; в пещерах прежний; гибель — рассыпается костями
   {const p=await fresh({mf:1});const r=await p.evaluate(()=>{const A=__ash,S=A.S(),out={};startRaid();const sk=A.MON().find(x=>x.id==='skel');

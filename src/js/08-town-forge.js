@@ -117,17 +117,6 @@ function upDialog(key,back){const it=itemBy(key);if(!it)return;const o=S.home,m=
   $('#dT').innerHTML=itemName(it);itemIcon($('#icb'),it);matIcons($('#dB'));
 }
 const salvagePreview=it=>{const t=it.t||0,r=it.r||0,o={};if(it.crk)return{[['scale','moon','soul','heart'][Math.min(3,r)]]:'0–1'};if(r===0)o.scale=1+Math.floor(t/2);else if(r===1)o.moon=1+Math.floor(t/3);else if(r===2)o.soul=1+Math.floor(t/3);else{o.heart=1;o.soul='1–2'}if(r>=2&&(it.p||t)>=ORE_SALV_P)o.ore=1;if(it.up)o.scale=(o.scale||0)+it.up;return o};
-// «Разобрать хлам» (владелец 2026-12-15): серые и синие вещи склада слабее надетого. Не трогаем: сеты, улучшенные, надломленные (их чинят)
-// и лучшую вещь каждого вида (оружие — по виду: меч, лук, посох…, двуручное отдельно) — чтобы можно было сменить оружие
-const junkKind=it=>it.type==='w'?'w'+(it.v||0)+(isTH(it)?'2':''):it.type;
-function junkList(){const o=S.home,h=H_(),best={},bs={};SLOTS.forEach(([k])=>{const w=h[k];if(w){const q=junkKind(w);bs[q]=Math.max(bs[q]||0,score(w))}}); // надетое — лучшее своего вида
-  o.stash.forEach((it,i)=>{const k=junkKind(it),v=score(it);if(v>(bs[k]===undefined?-1:bs[k])){bs[k]=v;best[k]=i}});
-  return o.stash.map((it,i)=>i).filter(i=>{const it=o.stash[i];return (it.r||0)<=1&&setOf(it)===null&&!it.up&&!it.crk&&best[junkKind(it)]!==i&&!better(it,h[slotOf(it.type)])})}
-function junkDlg(){const o=S.home,L=junkList();if(!L.length)return;const g=L.filter(i=>!(o.stash[i].r||0)).length;
-  const pv={};L.forEach(i=>{const p=salvagePreview(o.stash[i]);MATK.forEach(k=>{if(typeof p[k]==='number')pv[k]=(pv[k]||0)+p[k]})});
-  dialog(Lx('Разобрать хлам?'),`<div class="jkl">${L.map(i=>`<canvas class="ic" width="88" height="88" data-ic="s:${i}" style="border-color:${RAR[o.stash[i].r||0].c}"></canvas>`).join('')}</div>`+Lt`<p style="text-align:center">Уйдёт вещей: ${L.length} — всё слабее надетого. Получишь: ${matTxt(pv)||Lx('ничего')}.</p>`,
-    [[Lx('Разобрать'),()=>{dLog('salv',{n:L.length},{sum:'n'});const set=new Set(L.map(i=>o.stash[i])),tot={},m=mats(),l0=apprLvl();o.stash=o.stash.filter(it=>{if(!set.has(it))return true;const got=salvage(it);MATK.forEach(k=>{if(got[k]){m[k]+=got[k];tot[k]=(tot[k]||0)+got[k]}});return false});
-      save();renderHome();hud();floatHome(tot);const l1=apprLvl(); /* окно навыка оценки (через 60 мс) не должно закрыть итог — итог позже и с этой строкой */
-      setTimeout(()=>dialog(Lx('Хлам разобран'),`<p style="text-align:center">${Lx('Получено: ')+(matTxt(tot)||Lx('ничего'))}</p>`+(l1>l0?`<p class="hint" style="text-align:center">${apprLine()}</p>`:''),[[Lx('Готово')]]),120)}],[Lx('Отмена')]]);drawDlg()}
+// «Разобрать хлам» убран (2026-12-20): ткань или кожа слабее лат по броне, но не хлам. Разбор — по одной вещи; общий «Разобрать выбранное» — в блоке «Кузница»
 function salvageDlg(i,back){const o=S.home,it=o.stash[i];if(!it)return;const go=()=>{if(o.stash[i]!==it)return;o.stash.splice(i,1);dLog('salv',{n:1},{sum:'n'});const got=salvage(it),m=mats();MATK.forEach(k=>m[k]+=(got[k]||0));save();renderHome();hud();forgeAnim(it,'salv',{got},()=>{floatHome(got);back&&back()})};
   if((it.r||0)>=2||it.up||it.crk)dialog(Lx('Разобрать?'),Lt`<p style="text-align:center">${it.name.startsWith('«')?Lx('Вещь ')+itemName(it):Lx('Вещь «')+itemName(it)+'»'} будет разобрана на материалы. Вернуть её будет нельзя.</p>`+(it.crk?'<p class="hint" style="text-align:center;color:#ff9a8a">'+Lx('Вещь надломлена: с шансом 50% уцелеет один материал, иначе — ничего. Починить её можно у кузнеца.')+'</p>':''),[[Lx('Разобрать'),go],[Lx('Отмена'),back||null]]);else go()}
