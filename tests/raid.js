@@ -2571,6 +2571,39 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     ok(geo.n>=3&&geo.gaps.every(g=>g>=11&&g<=13)&&geo.ov===0,'панель: промежутки дуги ровно ~12 pt, зелье и кнопки не перекрываются',JSON.stringify(geo));
     ok(f1===false&&f2===true,'касания: «Вспышка» сразу после появления не нажимается, через 0,3 с — да',[f1,f2]+'');
     await done(p,'касания боя');await ctx.close()}
+  // 30ct. Раскладка управления: по умолчанию прежняя (ничего не сдвинулось); «одной рукой» — поле на дуге пальца, кнопки не налезают; плавающее поле встаёт под палец; тап в зоне — обычный тап по карте; высота поднимает весь блок
+  {const ctx=await b.newContext({viewport:{width:390,height:780},hasTouch:true,isMobile:true});const p=await ctx.newPage();p.errs=[];p.on('pageerror',e=>p.errs.push(e.message));
+    await p.goto(URL);await p.evaluate(()=>{localStorage.clear();localStorage.setItem('ashdelve_tut','{"qte":1,"lock":1}')});await p.reload();await p.waitForTimeout(300);
+    await p.evaluate(()=>{newRun();const A=__ash,S=A.S(),h=S.hero,o=S.home,[W,H]=A.WH();o.mf=1;window.__noAuto=1;document.getElementById('title').hidden=true;
+      wear(o.stash.splice(o.stash.findIndex(x=>x.type==='w'&&x.v===0&&!x.th),1)[0],x=>o.stash.push(x));wear(makeItem('s',1,1,0,1),x=>o.stash.push(x));h.mx={sword:A.mxTot(30),shield:A.mxTot(30)};startRaid();S.dun='crypt';A.enterFloor(1);['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);
+      for(let y=Math.max(1,S.py-9);y<=Math.min(H-2,S.py+9);y++)for(let x=Math.max(1,S.px-9);x<=Math.min(W-2,S.px+9);x++){const q=y*W+x;S.t[q]=0;S.obj[q]=null;S.seen[q]=2}
+      for(let i=0;i<W*H;i++){if(S.obj[i]&&S.obj[i].k==='mon')S.obj[i]=null}S.tcd={};h.potions=2;hud();mfBtn()});await p.waitForTimeout(400);
+    const cdp=await ctx.newCDPSession(p);const T=(type,tp)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:tp});
+    const geo=()=>p.evaluate(()=>{const V=document.getElementById('view'),bb=parseFloat(getComputedStyle(V).borderBottomWidth)||0,v0=V.getBoundingClientRect(),v={width:v0.width,height:v0.height,right:v0.right,bottom:v0.bottom-bb},c=e=>{const r=e.getBoundingClientRect();return{id:e.dataset.t||e.id,x:Math.round(v.right-(r.left+r.right)/2),y:Math.round(v.bottom-(r.top+r.bottom)/2),w:r.width}};
+      return{m:__ash.ctl().m,h:__ash.ctl().h,vw:v.width,vh:v.height,vr:v.right,vb:v.bottom,L:[...document.querySelectorAll('#atkB,#qpot,#tkB button')].filter(e=>!e.hidden).map(c)}});
+    const g0=await geo(),at=(g,id)=>g.L.find(e=>e.id===id);
+    ok(g0.m==='old'&&g0.h===0&&at(g0,'atkB').x===52&&at(g0,'atkB').y===52&&at(g0,'qpot').x===176&&at(g0,'qpot').y===52&&g0.L.length===6,'управление: по умолчанию прежняя раскладка — поле в углу, зелье и четыре приёма на своих местах',JSON.stringify(g0));
+    await p.evaluate(()=>{__ash.ctl().m='one';ctlPlace()});await p.waitForTimeout(80);const g1=await geo(),f1=at(g1,'atkB');
+    let gap=1e9,ins=true;for(const a of g1.L){if(a.x-a.w/2<0||a.y-a.w/2<0||a.x+a.w/2>g1.vw)ins=false;for(const c of g1.L)if(a!==c)gap=Math.min(gap,Math.hypot(a.x-c.x,a.y-c.y)-a.w/2-c.w/2)}
+    const rF=Math.hypot(f1.x,f1.y+34);
+    const R1=await p.evaluate(()=>__ash.ctl().r),g4t=at(g1,'guard');
+    ok(g1.L.length===6&&ins&&gap>=10&&rF>170&&rF<210&&g1.L.every(e=>e===f1||Math.abs(Math.hypot(e.x-f1.x,e.y-f1.y)-R1)<=2)&&at(g1,'qpot').x>f1.x&&g4t.x<f1.x&&g4t.y>f1.y,'управление «одной рукой»: поле в ~190 pt от угла; зелье и приёмы — тесным веером вокруг поля (зелье слева, защита щита справа сверху), ничего не налезает и не уходит за край',JSON.stringify({gap:Math.round(gap),rF:Math.round(rF),ins,L:g1.L}));
+    { // плавающее поле: касание карты рядом с полем — поле встаёт под палец, палец ведёт героя; отпустил — поле дома, герой стоит
+      const tx=g1.vr-f1.x-66,ty=g1.vb-f1.y-28,el=await p.evaluate(([x,y])=>document.elementFromPoint(x,y).id,[tx,ty]),x0=await p.evaluate(()=>__ash.S().hx);
+      await T('touchStart',[{x:tx,y:ty,id:1}]);await p.waitForTimeout(40);const g2=await geo(),f2=at(g2,'atkB');for(let i=1;i<=3;i++){await T('touchMove',[{x:tx-i*10,y:ty,id:1}]);await p.waitForTimeout(20)}
+      await p.waitForTimeout(300);const went=await p.evaluate(h=>__ash.S().hx<h-.2,x0);await T('touchEnd',[]);await p.waitForTimeout(120);const g3=await geo(),f3=at(g3,'atkB'),x1=await p.evaluate(()=>__ash.S().hx);await p.waitForTimeout(250);const stop=await p.evaluate(h=>Math.abs(__ash.S().hx-h)<.01,x1);
+      ok(el==='cv'&&Math.abs(g2.vr-f2.x-tx)<=2&&Math.abs(g2.vb-f2.y-ty)<=2&&went&&f3.x===f1.x&&f3.y===f1.y&&stop,'управление «одной рукой»: коснулся карты рядом с полем — поле встало под палец и ведёт героя; отпустил — поле вернулось, герой стоит',JSON.stringify({el,tx,ty,f2,went,f3,stop}));
+      // тап в той же зоне без движения — обычный тап по карте: герой идёт к клетке
+      const y0=await p.evaluate(()=>[__ash.S().hx,__ash.S().hy]);await T('touchStart',[{x:tx,y:ty,id:1}]);await p.waitForTimeout(40);await T('touchEnd',[]);await p.waitForTimeout(500);const y1=await p.evaluate(()=>[__ash.S().hx,__ash.S().hy]);
+      ok(Math.hypot(y1[0]-y0[0],y1[1]-y0[1])>.3,'управление «одной рукой»: короткий тап в зоне поля — это тап по карте, герой идёт к клетке',JSON.stringify({y0,y1}));
+      await p.evaluate(()=>stopMove());await p.waitForTimeout(100);
+      // прежняя раскладка: то же касание карты поле не трогает
+      await p.evaluate(()=>{__ash.ctl().m='old';ctlPlace()});await p.waitForTimeout(60);await T('touchStart',[{x:tx,y:ty,id:1}]);await p.waitForTimeout(40);const g4=await geo();await T('touchEnd',[]);await p.waitForTimeout(60);await p.evaluate(()=>stopMove());
+      ok(at(g4,'atkB').x===52&&at(g4,'atkB').y===52,'управление: в прежней раскладке касание карты поле ходьбы не двигает',JSON.stringify(at(g4,'atkB')))}
+    await p.evaluate(()=>{__ash.ctl().h=40;ctlPlace()});await p.waitForTimeout(60);const g5=await geo();await p.evaluate(()=>{__ash.ctl().m='one';ctlPlace()});await p.waitForTimeout(60);const g6=await geo();
+    ok(g5.L.every(e=>e.y===at(g0,e.id).y+40&&e.x===at(g0,e.id).x)&&g6.L.every(e=>e.y===at(g1,e.id).y+40&&e.x===at(g1,e.id).x),'управление: высота поднимает весь блок (поле, зелье, приёмы) в обеих раскладках',JSON.stringify({g5:g5.L,g6:g6.L}));
+    ok(!p.errs.length,'управление: без ошибок на странице',p.errs.join('; '));await ctx.close()}
+
   // 30pp. Зелье — одно постоянное место (мышечная память): при 0, 2 и 4 приёмах там же; «Вспышки» нет, пока героя не зажали
   {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const A=__ash,S=A.S(),h=S.hero,o=S.home,out={};o.mf=1;window.__noAuto=1;
       const zz=t=>new Promise(f=>setTimeout(f,t)),C=e=>{const r=e.getBoundingClientRect();return Math.round(r.left)+','+Math.round(r.top)};

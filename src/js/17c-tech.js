@@ -485,7 +485,7 @@ const ARC_R=124,ARC_A0=0,ARC_ST=32*Math.PI/180; // владелец 2026-12-18: 
 const arcPos=i=>{const th=ARC_A0+i*ARC_ST;return[Math.round(52+ARC_R*Math.cos(th)-28),Math.round(52+ARC_R*Math.sin(th)-28)]};
 /* владелец 2026-12-18: зелье навсегда на первом месте дуги, рядом с «Ударом» (кнопка на крайний случай — ближе всех к пальцу, никогда не двигается).
    Приёмы 1–3 — выше по дуге, 4-й — слева от зелья, в линию с «Ударом». Ни одна кнопка не переезжает. Промежутки: приёмы 12 pt, вокруг зелья и «Вспышки» ≥14 pt (случайное нажатие тратит зелье или огонь). */
-const tkPos=i=>i<3?arcPos(i+1):[218,24]; // 4-й — слева от зелья, центр в линию с центром «Удара», 14 pt от зелья
+const tkPos=i=>{const[r,b]=ctlC('tk',i);return[r-28,b-28]}; // место — по раскладке (17a-ctl.js); в прежней: // 4-й — слева от зелья, центр в линию с центром «Удара», 14 pt от зелья
 // подписей под кнопками в бою нет (владелец 2026-12-18): названия — в Арсенале и в подсказке при открытии приёма; в бою — по долгому нажатию
 function tkName(k,el){const t=TECH.find(x=>x.id===k),nm=k==='brk'?Lx('Вспышка'):t?t.n:'';if(!nm||!el)return;let tip=$('#tkTip');if(!tip){tip=document.createElement('div');tip.id='tkTip';$('#view').append(tip)}
   const v=$('#view').getBoundingClientRect(),r=el.getBoundingClientRect();tip.textContent=nm+(t?' · '+Lt`${t.cd} с`:'');tip.hidden=false;tip.style.right=Math.max(4,Math.round(v.right-(r.left+r.right)/2-tip.offsetWidth/2))+'px';tip.style.bottom=Math.round(v.bottom-r.top+8)+'px'}

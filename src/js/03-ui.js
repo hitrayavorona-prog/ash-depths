@@ -76,7 +76,7 @@ function rtopUi(){const rd=inRaid(),T=$('#rtop');if(!T)return;const on=rd&&!docu
   const A=$('#ammo'),wk=wKind(),am=!atkB.hidden&&(wk==='bow'||wk==='staff');A.hidden=!am;
   if(am){const v=wk==='bow'?(S.arrows||0):Math.floor(h.chg||0),mx=wk==='bow'?QUIVER:maxChg();setH(A,pxI(wk==='bow'?'arrow':'orb')+`<b>${v}/${mx}</b>`);A.classList.toggle('out',v<1)}}
 // меню ≡ в вылазке
-function rMenu(){if(!inRaid()||busy())return;const h=H_();dialog(Lx('Меню'),'',[[Lx('Герой')+(h.perkPts?' !':''),sheet],[Lx('Журнал событий'),journal],[Lx('Как играть'),rulesDlg],[Lx('Закрыть')]]);$('#dK').classList.add('col')}
+function rMenu(){if(!inRaid()||busy())return;const h=H_();dialog(Lx('Меню'),'',[[Lx('Герой')+(h.perkPts?' !':''),sheet],[Lx('Журнал событий'),journal],[Lx('Как играть'),rulesDlg],...(CTL_PROTO?[['Управление (проба)',ctlBar],['Герой для пробы',ctlHero]]:[]),[Lx('Закрыть')]]);$('#dK').classList.add('col')}
 // сообщение в вылазке — короткой плашкой над картой, гаснет само; полный текст — в журнале (меню ≡)
 /* строка над картой — в 03b-lines.js */
 function save(){S.ts=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}

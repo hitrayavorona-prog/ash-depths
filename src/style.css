@@ -800,3 +800,10 @@ body.rd2 header,body.rd2 .hud,body.rd2 #raidBar{display:none}
 .tsum.t2{flex-direction:column;align-items:flex-start;gap:2px}.tsum.t2 span:last-child{color:#b9a888;font-size:13px}
 
 .tdesc .tw{margin-top:4px;color:#e0b060;font-size:13px}
+
+/* проба управления: полоска настройки (только на закрытой пробной странице) */
+#ctlBar{position:absolute;left:6px;right:6px;top:44px;z-index:8;padding:6px;background:rgba(14,10,8,.94);border:1px solid #8a6a2a;border-radius:8px;font:600 13px 'Alegreya Sans',sans-serif;color:#f0e2c4}
+#ctlBar[hidden]{display:none}#ctlBar div{display:flex;gap:6px;align-items:center;margin-bottom:5px}#ctlBar button{flex:1;min-height:36px;padding:0 6px;border:1px solid #6a5230;border-radius:6px;background:#241a12;color:#f0e2c4;font:inherit}
+#ctlBar button.on{background:#6a4a18;border-color:#ffd27a;color:#fff}#ctlBar button[data-c=x],#ctlBar button[data-c=z]{flex:none;min-width:40px}#ctlBar b{flex:none;min-width:86px;text-align:center}#ctlBar p{margin:0;font-weight:400;font-size:12px;color:#c8b894}
+/* «одной рукой»: ручка поля — просто ручка, без оружия (меч читался как кнопка удара) */
+#atkB.nk .kn .tkm{display:none}#atkB.nk .kn{background:radial-gradient(circle at 50% 35%,#8a7458,#3a2a1c)}#atkB.nk .kn::after{content:'';width:14px;height:14px;border-radius:50%;background:rgba(20,12,8,.55);box-shadow:inset 0 1px 2px rgba(0,0,0,.6)}
