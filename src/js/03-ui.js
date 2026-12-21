@@ -17,7 +17,9 @@ function raidSum(ok,d){
   if(d.heads)res.push(`<span>${I('crown')}${Lx('трофейная голова')}${d.heads>1?' ×'+d.heads:''}</span>`);
   const its=d.items.map((it,i)=>`<span style="color:${RAR[it.r||0].c}"><canvas width="48" height="48" data-si="${i}"></canvas>${esc(it.name)}</span>`);
   let html=tiles;
-  if(ok){html+=`<p class="sumh ok">${Lx('Принесено домой')}</p>`+(res.length||its.length||(d.wore&&d.wore.length)?chips(res,'')+chips(its,''):d.br||d.zn?'':Lx('<p>В этот раз — ничего, кроме опыта.</p>'));
+  /* экран «Добыча» (шаг 2, items-system.md §9): вещи крупно, под каждой — откуда она; тап — карточка со сравнением (только смотреть); материалы — одной строкой */
+  const tiles2=d.items.map((it,i)=>`<button class="lootT" data-lv="${i}"><canvas width="96" height="96" data-si="${i}" style="border-color:${RAR[it.r||0].c}"></canvas><span><b style="color:${RAR[it.r||0].c}">${esc(it.name)}</b><small>${it.org?ORGN[it.org.s]||'':''}</small></span></button>`);
+  if(ok){html+=`<p class="sumh ok">${Lx('Принесено домой')}</p>`+(res.length||its.length||(d.wore&&d.wore.length)?chips(res,'')+(tiles2.length?`<div class="lootG">${tiles2.join('')}</div>`+(tiles2.length?'<p class="hint">'+Lx('Нажми на вещь, чтобы рассмотреть. Всё уже на складе.')+'</p>':''):''):d.br||d.zn?'':Lx('<p>В этот раз — ничего, кроме опыта.</p>'));
     if(d.wore&&d.wore.length)html+=`<p class="sumh ok">${Lx('Надето в вылазке')}</p>`+chips(d.wore.map((it,i)=>`<span style="color:${RAR[it.r||0].c}"><canvas width="48" height="48" data-wi="${i}"></canvas>${esc(it.name)}</span>`),'')+'<p class="hint">'+Lx('Эти вещи на герое, а не на складе.')+'</p>';
     if(d.br)html+=`<p class="sumh ok">${Lt`Награда Ордена · Прорыв ${d.br.n}`}</p>`+chips([`<span style="color:${RAR[d.br.it.r||0].c}"><canvas width="48" height="48" data-bi="0"></canvas>${esc(d.br.it.name)}</span>`],'');
     if(d.zn){const o=S.home;html+=`<p class="sumh ok">${Lt`Знаки Ордена: +${d.zn}`}</p><p class="hint">`+(d.medGot?Lx('Получена Медаль Ордена! При гибели за Пеленой она спасёт твоё оружие.'):o.med?Lt`Медаль у тебя. Знаки копятся для следующей: ${o.zn} / ${ZN_MED}.`:Lt`До Медали Ордена: ${o.zn} / ${ZN_MED}.`)+'</p>'}
@@ -39,7 +41,7 @@ function raidSum(ok,d){
     html+=Lx('<p class="hint" style="margin:4px 0 6px">Уровень и навыки остались с тобой.</p>');
     if(d.tip)html+=`<div class="sumtip">${d.tip}</div>`}
   dialog(ok?Lx('Ты вернулся'):d.soft?Lx('Поражение'):Lx('Гибель'),html,[[ok?Lx('В убежище'):Lx('К костру'),()=>ok?lvScreen():lvScreen(()=>quartermaster())]]);
-  const B=$('#dB');matIcons(B);B.querySelectorAll('canvas[data-si]').forEach(c=>{try{itemIcon(c,d.items[+c.dataset.si])}catch(e){}});B.querySelectorAll('canvas[data-bi]').forEach(c=>{try{itemIcon(c,d.br.it)}catch(e){}});B.querySelectorAll('canvas[data-mw]').forEach(c=>{try{itemIcon(c,d.medW)}catch(e){}});B.querySelectorAll('canvas[data-wi]').forEach(c=>{try{itemIcon(c,d.wore[+c.dataset.wi])}catch(e){}});B.querySelectorAll('canvas[data-ci]').forEach(c=>{try{itemIcon(c,d.crk[+c.dataset.ci])}catch(e){}});
+  const B=$('#dB');matIcons(B);if(ok)B.onclick=e=>{const t=e.target.closest('[data-lv]');if(!t)return;const it=d.items[+t.dataset.lv];if(it&&it.id)itemCard('v:'+it.id,()=>raidSum(ok,d))};B.querySelectorAll('canvas[data-si]').forEach(c=>{try{itemIcon(c,d.items[+c.dataset.si])}catch(e){}});B.querySelectorAll('canvas[data-bi]').forEach(c=>{try{itemIcon(c,d.br.it)}catch(e){}});B.querySelectorAll('canvas[data-mw]').forEach(c=>{try{itemIcon(c,d.medW)}catch(e){}});B.querySelectorAll('canvas[data-wi]').forEach(c=>{try{itemIcon(c,d.wore[+c.dataset.wi])}catch(e){}});B.querySelectorAll('canvas[data-ci]').forEach(c=>{try{itemIcon(c,d.crk[+c.dataset.ci])}catch(e){}});
 }
 function deathTip(m,pots,bagN){
   if(pots)return Lx('Совет: в бою можно выпить зелье — у тебя оставались нераспитые.');

@@ -21,17 +21,18 @@ function fightDrink(k){if(!F||F.over)return;let line;
   F.r++;entry(Lx('Раунд ')+F.r,line+enemyHits());after()}
 /* ---------- loot on the floor ---------- */
 const LOOTN={gold:[Lx('Золото'),Lx('монеты в рюкзак')],potion:[Lx('Зелье лечения'),Lx('лечит 40% здоровья')],ps:[Lx('Зелье стремительности'),Lx('15 с, до конца рубежа: шаг в 1,5 раза быстрее, побег +15%')],pm:[Lx('Зелье ярости'),Lx('20 с, до конца рубежа: удары на 35% сильнее')],food:[Lx('Паёк еды'),Lx('пригодится в убежище')],oil:[Lx('Фляга масла'),Lx('факел +25')],picks:[Lx('Отмычка'),Lx('для запертых сундуков')]};
-const lootName=L=>L.t==='gear'?L.it.name:L.t==='gold'?Lt`${L.v} золота`:(L.c>1?`${LOOTN[L.t][0]} ×${L.c}`:LOOTN[L.t][0]);
-const lootCol=L=>L.t==='gear'?RAR[L.it.r||0].c:L.t==='gold'?'#e3b14c':L.t==='ps'?'#6aa8ff':L.t==='pm'?'#ff8a3d':L.t==='potion'?'#ff5a4f':'#d8d0c4';
+const lootName=L=>L.t==='gear'?L.it.name:L.t==='gold'?Lt`${L.v} золота`:L.t==='mat'?`${MATN[L.k][0]} ×${L.c||1}`:(L.c>1?`${LOOTN[L.t][0]} ×${L.c}`:LOOTN[L.t][0]);
+const lootCol=L=>L.t==='gear'?RAR[L.it.r||0].c:L.t==='mat'?MATN[L.k][1]:L.t==='gold'?'#e3b14c':L.t==='ps'?'#6aa8ff':L.t==='pm'?'#ff8a3d':L.t==='potion'?'#ff5a4f':'#d8d0c4';
 const LCV={};
 function lootSpr(L){if(L.t==='gear'){const k=L.it.id;if(!LCV[k]){const cv=document.createElement('canvas');cv.width=cv.height=96;itemIcon(cv,L.it);LCV[k]=cv}return LCV[k]}
+  if(L.t==='mat'){const k='m:'+L.k;if(!LCV[k]){const cv=document.createElement('canvas');cv.width=cv.height=96;matIcon(cv,L.k);LCV[k]=cv}return LCV[k]}
   return L.t==='potion'?sprite('potion',0):L.t==='ps'?sprite('potion',1):L.t==='pm'?sprite('potion',2):sprite(L.t==='picks'?'pick':L.t)}
 /* предел зелий как у колчана: сверх кладовой не унести — остаток лежит на полу; возвращает, сколько не взято */
 function potFull(){if(S.rs){if(S.rs.pf)return;S.rs.pf=1}/* «полно» — один раз, пока не выпил */floatTxt(Lt`Зелий полно: ${potMax()}/${potMax()}`,'#ff8a80');if(!S.home.potCapTip){S.home.potCapTip=1;hint(Lx('Больше зелий не унести. Выпей своё — и найденное можно будет подобрать: оно останется лежать здесь. Предел растёт с Кладовой в лагере.'),Lx('зелий больше не унести'))}}
 function grantLoot(L){const h=H_(),b=S.bag;let left=0;
   if(L.t==='potion'){const c=L.c||1,g=Math.max(0,Math.min(c,potMax()-(h.potions||0)));left=c-g;if(!g){potFull();return left}if(left)L={...L,c:g};h.potions+=g}
   else if(L.t==='gold')b.gold+=L.v;else if(L.t==='ps'||L.t==='pm')h[L.t]=(h[L.t]||0)+(L.c||1);
-  else if(L.t==='food')b.food+=L.c||1;else if(L.t==='oil')S.torch=Math.min(100,S.torch+25);else if(L.t==='picks')S.picks=(S.picks||0)+(L.c||1);else if(L.t==='gear')b.items.push(L.it);
+  else if(L.t==='food')b.food+=L.c||1;else if(L.t==='oil')S.torch=Math.min(100,S.torch+25);else if(L.t==='picks')S.picks=(S.picks||0)+(L.c||1);else if(L.t==='gear')b.items.push(L.it);else if(L.t==='mat'){if(!b.mat)b.mat={};b.mat[L.k]=(b.mat[L.k]||0)+(L.c||1)}
   floatTxt('+ '+lootName(L),lootCol(L));if(left)potFull();hud();save();return left}
 function chestFx(n,s,v){FX.push({k:'copen',n,s,v,t0:performance.now()});try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}}
 function dropNear(n,it){const L={k:'loot',L:{t:'gear',it}};if(!S.obj[n]){S.obj[n]=L;return}for(const[dx,dy]of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1]]){const q=n+dy*W+dx;if(q>=0&&q<W*H&&!S.t[q]&&!S.obj[q]&&q!==S.py*W+S.px){S.obj[q]=L;return}}S.bag.items.push(it)}
@@ -45,15 +46,24 @@ function spill(n0,list){const P=S.py*W+S.px,seen=new Set([n0]),q=[[n0,0]],c=[];
   const now=performance.now();list.forEach((L,i)=>{const t=c.shift();if(t===undefined){grantLoot(L);return}S.obj[t]={k:'loot',L};S.seen[t]=2;FX.push({k:'fly',from:n0,to:t,L,t0:now+120+i*110})});save()}
 // короткие подписи над добычей на карте (в свете факела): длинные «Фляга масла» налезали бы друг на друга после сундука; у вещей подписи нет — у них карточка
 const LSHORT={potion:Lx('Зелье'),ps:Lx('Стремит.'),pm:Lx('Ярость'),food:Lx('Паёк'),oil:Lx('Масло'),picks:Lx('Отмычка')};
-function lootShort(L){return L.t==='gold'?'+'+L.v:L.t==='gear'?'':LSHORT[L.t]||''}
+function lootShort(L){return L.t==='gold'?'+'+L.v:L.t==='gear'?'':L.t==='mat'?'+'+(L.c||1):LSHORT[L.t]||''}
 function lootCard(n){const o=S.obj[n];if(!o||o.k!=='loot')return;const L=o.L,near=Math.hypot(S.hx-(n%W+.5),S.hy-(((n/W)|0)+.5))<=2.6;
   if(L.t==='gear')return itemCard('g:'+n);
-  dialog(lootName(L),`<canvas class="ic" id="icb" width="192" height="192" style="width:96px;height:96px;margin:0 auto 10px;display:block;border-color:${lootCol(L)}"></canvas><p style="text-align:center">${LOOTN[L.t][1]}.</p>${near?'':Lx('<p style="text-align:center;color:var(--dim)">Подойди ближе, чтобы взять.</p>')}`,
+  dialog(lootName(L),`<canvas class="ic" id="icb" width="192" height="192" style="width:96px;height:96px;margin:0 auto 10px;display:block;border-color:${lootCol(L)}"></canvas><p style="text-align:center">${L.t==='mat'?MATN[L.k][2]+Lx(' — материал для кузницы'):LOOTN[L.t][1]}.</p>${near?'':Lx('<p style="text-align:center;color:var(--dim)">Подойди ближе, чтобы взять.</p>')}`,
     near?[[Lx('Взять'),()=>{if(S.obj[n]!==o)return;S.obj[n]=null;const left=grantLoot(L);if(left){L.c=left;S.obj[n]=o}}],[Lx('Оставить')]]:[[Lx('Закрыть')]]);
   const c=$('#icb').getContext('2d');c.drawImage(lootSpr(L),0,0,192,192)}
 let PEND=[];
 const monSrc=m=>!m?'mon':m.boss?'boss':m.legend?'leg':m.id==='mimic'?'mimic':m.deep?'deep':m.elite?'elite':'mon';
-function dropG(force,n){const it=srcDo(monSrc(typeof F!=='undefined'&&F&&F.m),()=>rollItem(force));PEND.push({n,L:{t:'gear',it}});return Lt`«${it.name.replace(/[«»]/g,'')}» [${RAR[it.r||0].n}] — упало на землю.`}
+function dropG(force,n,cut){const it=srcDo(monSrc(typeof F!=='undefined'&&F&&F.m),()=>rollItem(force)),M=cut?gearCut(it):null;
+  if(M){M.forEach(L=>PEND.push({n,L}));return Lt`${M.map(lootName).join(', ')} — упало на землю.`}
+  PEND.push({n,L:{t:'gear',it}});return Lt`«${it.name.replace(/[«»]/g,'')}» [${RAR[it.r||0].n}] — упало на землю.`}
+/* Поток вещей (шаг 2 дорожной карты, 2026-12-21; docs/design/items-system.md §1): элита и запертые сундуки давали 75–85% вещей, 95% из них уходили
+   торговцу, не надетыми. Теперь обычная или редкая вещь отсюда с долей GCUT(рубеж) приходит материалом — тем, что дал бы её разбор.
+   Цель: обычная вылазка 1–3 вещи, глубокая 3–5, удача — больше (потолка нет). Эпические и уникальные не трогаем: их частота — шаги 4 и 7. */
+const GCUT=f=>Math.min(.9,.4+(f||0)*.01);
+function gearCut(it){if(!it||(it.r||0)>1||Math.random()>=GCUT(S.floor))return null;const t=it.t||0,o={};
+  if(!it.r)o.scale=1+Math.floor(t/2);else{o.moon=1+Math.floor(t/3);if(Math.random()<.3)o.scale=R(1,2)}
+  return MATK.filter(k=>o[k]).map(k=>({t:'mat',k,c:o[k]}))}
 function flushPend(){if(!PEND.length||!inRaid())return PEND=[];const g={};PEND.forEach(x=>(g[x.n]=g[x.n]||[]).push(x.L));PEND=[];for(const n in g)spill(+n,g[n])}
 const ptsBox=h=>Lx('<div class="ptsbox off"><b>+1</b><span>Характеристики растут сами: каждый уровень +1 к каждой.</span></div>');
 function perkIcons(root){root.querySelectorAll('canvas[data-pi]').forEach(cv=>ticoDraw(cv,cv.dataset.pi))}

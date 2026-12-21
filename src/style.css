@@ -868,3 +868,9 @@ body.rd2 header,body.rd2 .hud,body.rd2 #raidBar{display:none}
 
 /* единая типографика (2026-12-20, вариант Б): заголовки --fh, текст --fb; цифры везде ровные (шорткат font сбрасывает их, отсюда !important) */
 *{font-variant-numeric:lining-nums tabular-nums!important}
+
+/* экран «Добыча» после вылазки (шаг 2) */
+.lootG{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 6px}
+.lootT{display:flex;align-items:center;gap:8px;background:#121014;border:1px solid var(--line);padding:6px;text-align:left;min-height:64px;color:inherit;font:inherit}
+.lootT canvas{width:48px;height:48px;flex:none;image-rendering:pixelated;border:1px solid;background:#0b0a0c}
+.lootT span{display:flex;flex-direction:column;min-width:0}.lootT b{font-size:13.5px;font-weight:600;line-height:1.2;overflow-wrap:anywhere}.lootT small{font-size:11.5px;color:var(--dim);margin-top:2px}

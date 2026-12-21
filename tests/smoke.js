@@ -89,6 +89,11 @@ let fails=0;const ok=(c,name)=>{console.log((c?'  ok  ':'  FAIL ')+name);if(!c)f
      return{a:a.org,aw:a.ow===o.pid&&!!o.pid,b:b.org.s,c:c.org.s,old:!!old.org,L1,L2,hr,card}});
    ok(r.a.s==='lock'&&r.a.f===7&&r.a.d==='crypt'&&r.aw&&r.b==='raid'&&r.c==='camp'&&!r.old&&/до летописи/.test(r.L1)&&/34-й рубеж/.test(r.L2)&&/21 вылазка · 2 Стража · 1 Легенда/.test(r.L2)&&r.hr===1&&r.card.length===2,
      'летопись вещи: источник, рубеж, подземелье, владелец; старым — «до летописи»; история на герое; строки в карточке',JSON.stringify(r))}
+  {const r=await p.evaluate(()=>{const S=__ash.S(),o=S.home,sv=JSON.stringify(o.stash);const a=makeItem('a',3,1),w=makeItem('w',3,2);o.stash.push(a,w);
+     raidSum(true,{fl:9,k:5,xp:50,lv:0,lvl:3,gold:40,food:0,mat:{scale:2},heads:0,items:[a,w],wore:[],ord:[],br:null,zn:0});const n=document.querySelectorAll('#dB .lootT').length;
+     document.querySelector('#dB [data-lv="1"]').click();const t=document.getElementById('dT').textContent,bt=[...document.querySelectorAll('#dK button')].map(b=>b.textContent);
+     [...document.querySelectorAll('#dK button')].find(b=>b.textContent==='Назад').click();const n2=document.querySelectorAll('#dB .lootT').length;document.getElementById('dlg').hidden=true;o.stash=JSON.parse(sv);return{n,t,bt,n2,wn:w.name}});
+   ok(r.n===2&&r.t===r.wn&&r.bt.join()==='Назад'&&r.n2===2,'экран «Добыча»: вещи крупно, тап — карточка только посмотреть, «Назад» — обратно',JSON.stringify(r))}
   // перезапуск сохраняет прогресс
   const lvl=await p.evaluate(()=>__ash.S().hero.lvl);await p.reload();await p.waitForTimeout(400);
   ok(await p.evaluate(l=>__ash.S().hero.lvl===l,lvl),'сохранение после перезапуска');

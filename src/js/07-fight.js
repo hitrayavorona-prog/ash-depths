@@ -130,7 +130,7 @@ function win(){
   let mup='';{const X=h.mx||(h.mx={}),g=mxGainOf(m,triv),gain=k=>{const l0=mLvl(k);X[k]=(X[k]||0)+g*mxCatch(k);const l1=mLvl(k);if(l1>l0)mup+=mxUpTxt(k,l0,l1)};const wk=wKind();if(g){if(wk)gain(wk);if(hasShield())gain('shield')}if(mup&&MF())setTimeout(()=>say(mup.trim()),0)}
   DEATHQ.push({n:F.n,id:skOf(m),v:monV(m),deep:m.deep,boss:m.boss});S.obj[F.n]=null;
   const q=F.queue.filter(n=>S.obj[n]&&S.obj[n].k==='mon');
-  if(!m.beast)oqKill(m,triv);let drop='',chestDrop=false;if(m.beast){drop+=beastDrop(m);if(m.id==='boar'&&S.rs)S.rs.vb=1}if(m.boss){S.sealed=false;{const gl=((S.home.bg||{})[S.dun||S.biome])||[];dLog('boss',{N:S.floor,O:gl.includes(S.floor+1)?undefined:S.floor+1})}const o=S.home,gf=S.floor+1,bk=S.dun||S.biome;o.bg=o.bg||{};const GL=o.bg[bk]=o.bg[bk]||[],first=!GL.includes(gf);if(first){GL.push(gf);drop+=Lt` Аванпост отбит: теперь вылазку на этот фронт можно начать с ${gf}-го рубежа!`;if(gf===PF_MAX+2)drop+=Lx(' Дальше пройденные рубежи не сохраняются: глубже начать можно только с аванпоста — его держит Страж каждого 5-го рубежа.')}drop=Lx(' Печать с лестницы снята!')+drop+Lx(' Трофей: ')+dropG(first?(S.floor>=10&&Math.random()<.15?3:2):(Math.random()<BOSS_REP_EPIC?2:1),F.n)}else if(m.elite&&Math.random()<ELITE_DROP)drop=Lx(' Трофей: ')+dropG(rollRar(S.floor,2,.35),F.n);if(m.deep)drop+=Lx(' Трофей пришельца из глубин: ')+dropG(Math.random()<.12?2:1,F.n);
+  if(!m.beast)oqKill(m,triv);let drop='',chestDrop=false;if(m.beast){drop+=beastDrop(m);if(m.id==='boar'&&S.rs)S.rs.vb=1}if(m.boss){S.sealed=false;{const gl=((S.home.bg||{})[S.dun||S.biome])||[];dLog('boss',{N:S.floor,O:gl.includes(S.floor+1)?undefined:S.floor+1})}const o=S.home,gf=S.floor+1,bk=S.dun||S.biome;o.bg=o.bg||{};const GL=o.bg[bk]=o.bg[bk]||[],first=!GL.includes(gf);if(first){GL.push(gf);drop+=Lt` Аванпост отбит: теперь вылазку на этот фронт можно начать с ${gf}-го рубежа!`;if(gf===PF_MAX+2)drop+=Lx(' Дальше пройденные рубежи не сохраняются: глубже начать можно только с аванпоста — его держит Страж каждого 5-го рубежа.')}drop=Lx(' Печать с лестницы снята!')+drop+Lx(' Трофей: ')+dropG(first?(S.floor>=10&&Math.random()<.15?3:2):(Math.random()<BOSS_REP_EPIC?2:1),F.n)}else if(m.elite&&Math.random()<ELITE_DROP)drop=Lx(' Трофей: ')+dropG(rollRar(S.floor,2,.35),F.n,1);if(m.deep)drop+=Lx(' Трофей пришельца из глубин: ')+dropG(Math.random()<.12?2:1,F.n);
   if(m.boss&&S.floor>=ORE_BOSS_F&&!S.surf){bagOre(1);drop+=Lx(' Страж охранял жилу: +1 руда.')}
   if(m.legend)drop+=Lx(' Трофей легенды: ')+dropG(Math.random()<.25?3:2,F.n);
   {const K=S.home.kc||(S.home.kc={});K[m.id]=(K[m.id]||0)+1}
@@ -142,7 +142,8 @@ function win(){
     if(hor?Math.random()<.5:r<.1){S.torch=Math.min(100,S.torch+25);drop+=hor?Lx(' Тварь оставила сгусток масла: факел +25.'):Lx(' У врага была фляга масла: факел +25.')}
     else if(r<.14){PEND.push({n:F.n,L:{t:Math.random()<.8?'potion':Math.random()<.5?'ps':'pm'}});drop+=Lx(' На землю упало зелье.')}
     else if(r<.20){PEND.push({n:F.n,L:{t:'picks',c:1}});drop+=Lx(' На землю упала отмычка.')}
-    else if(!m.elite&&r<.26)drop+=Lx(' Добыча: ')+dropG(undefined,F.n);}
+    else if(!m.elite&&r<.26)drop+=Lx(' Добыча: ')+dropG(undefined,F.n);
+    else if(!m.elite&&r<.32){const L={t:'mat',k:S.floor>=20&&Math.random()<.3?'moon':'scale',c:1};PEND.push({n:F.n,L});drop+=Lx(' Добыча: ')+lootName(L)+'.'}}
   if(m.id==='mimic')drop+=Lx(' Из пасти мимика выпало: ')+dropG(S.floor>=3&&Math.random()<.15?2:1,F.n);
   if(chestDrop)S.obj[F.n]={k:'lchest',tier:lockTier(S.floor)};
   else if(!q.length){reveal(F.n%W,(F.n/W)|0)}
