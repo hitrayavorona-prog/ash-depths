@@ -56,16 +56,21 @@ const WKINS={sword:Lx('Владение мечом сохраняется'),axe:
 const WKF={sword:Lx('Меч точен: с владением растёт шанс крита.'),axe:Lx('Топор рубит до крови: с владением — кровотечение.'),mace:Lx('Булава оглушает: с владением растёт шанс оглушить.'),
   bow:Lx('Лук бьёт издали, пока есть стрелы.'),staff:Lx('Посох бьёт издали зарядами сквозь броню.'),dagger:Lx('Кинжал силён ударом врасплох, второй — в левую руку.')};
 /* п.4б — смена вида оружия по выбору игрока: два оружия рядом, под каждым владение; что сохранится и что сменится (макет владельца 2026-12-20) */
+/* вторая рука (ошибка из игры владельца, 2026-12-21): щит поверх двуручного молча снимал оружие, двуручное поверх щита — щит. Теперь спрашиваем */
+function offAsk(it,go,no,off,t,line){dialog(t,`<div class="wkc"><div><small>${Lx('Снимется')}</small><canvas width="96" height="96" data-wk="0"></canvas><b>${esc(off.name)}</b></div><i>→</i><div><small>${Lx('Новое')}</small><canvas width="96" height="96" data-wk="1"></canvas><b>${esc(it.name)}</b></div></div><div class="wkl"><div class="bad">${pxI('noout')}<span>${line}</span></div></div>`,[[Lx('Надеть'),go],[no||Lx('Отмена'),null]]);
+  const cv=document.querySelectorAll('#dB [data-wk]');if(cv[0])itemIcon(cv[0],off);if(cv[1])itemIcon(cv[1],it)}
 function wkAsk(it,go,side,no){const h=H_();
-  if(side==='shield'||slotOf(it.type)!=='weapon'||!h.weapon)return go();
-  const a=wKind(),b=WK[it.v||0];if(!a||a===b)return go();
+  if(it.type==='s'&&isTH(h.weapon))return offAsk(it,go,no,h.weapon,Lx('Надеть щит?'),Lx('Двуручное оружие будет снято — ты останешься без оружия.'));
+  if(side==='shield'||slotOf(it.type)!=='weapon')return go();
+  const a=h.weapon?wKind():null,b=WK[it.v||0];
+  if(!a||a===b){if(h.shield&&handOff(it,side).includes('shield'))return offAsk(it,go,no,h.shield,isTH(it)?Lx('Надеть двуручное?'):Lx('Сменить оружие?'),isDag(h.shield)?Lx('Кинжал из левой руки будет снят.'):Lx('Щит будет снят — оружие двуручное'));return go()}
   const nm=k=>WKI[k]?WKI[k][0]:k,cell=(t,k,i)=>`<div><small>${t}</small><canvas width="96" height="96" data-wk="${i}"></canvas><b>${nm(k)}</b><span>${Lt`Владение: ${mLvl(k)}`}</span></div>`,
-    sh=isTH(it)&&h.shield;
+    sh=isTH(it)&&h.shield&&!isDag(h.shield),dg=isDag(h.shield)&&!isDag(it);
   dialog(Lx('Сменить оружие?'),`<div class="wkc">${cell(Lx('Сейчас'),a,0)}<i>→</i>${cell(Lx('Новое'),b,1)}</div><div class="wkl">`+
     `<div class="ok">${pxI('orb')}<span>${WKINS[a]||Lt`Владение «${nm(a)}» сохраняется`}</span></div>`+
     `<div>${pxI('arrow')}<span>${Lx('Набор приёмов изменится')}</span></div>`+
     `<div>${pxI('heart')}<span>${Lx('Таланты сохранятся')}<small>${Lx('Эффективность некоторых талантов изменится')}</small></span></div>`+
-    (sh?`<div class="bad">${pxI('noout')}<span>${Lx('Щит будет снят — оружие двуручное')}</span></div>`:'')+`</div>`+
+    (sh?`<div class="bad">${pxI('noout')}<span>${Lx('Щит будет снят — оружие двуручное')}</span></div>`:'')+(dg?`<div class="bad">${pxI('noout')}<span>${Lx('Кинжал из левой руки будет снят.')}</span></div>`:'')+`</div>`+
     (WKF[b]?`<p class="wkh">${WKF[b]}</p>`:''),
     [[Lx('Надеть'),go],[no||Lx('Отмена'),null]]);
   const cv=document.querySelectorAll('#dB [data-wk]');if(cv[0])itemIcon(cv[0],h.weapon);if(cv[1])itemIcon(cv[1],it);

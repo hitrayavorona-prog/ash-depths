@@ -99,6 +99,13 @@ let fails=0;const ok=(c,name)=>{console.log((c?'  ok  ':'  FAIL ')+name);if(!c)f
      q(`[data-salt="${o.stash[2].id}"]`).click();q('.salgo').click();const warn=/ценные/.test(document.getElementById('dB').textContent);[...document.querySelectorAll('#dK button')].find(b=>b.textContent==='Разобрать').click();
      const left=o.stash.map(x=>x.r+':'+(x.up||0)),m=Object.assign({},o.mat),wn=!!h.weapon;o.stash=JSON.parse(sv);o.mat=JSON.parse(mv);document.querySelector('[data-tab=hub]').click();return{dis,n1,warn,left,m}});
    ok(r.dis&&r.n1===1&&r.warn&&r.left.join()==='1:0,0:2'&&r.m.scale>=2&&r.m.soul>=1,'«Разобрать выбранное»: без отметок кнопка неактивна, «серые» — без заточенных, ценные названы, разобрано только отмеченное',JSON.stringify(r))}
+  {const r=await p.evaluate(()=>{const S=__ash.S(),o=S.home,h=S.hero,sv=JSON.stringify(o.stash),sw=h.weapon,ss=h.shield,R={};
+     const tap=t=>[...document.querySelectorAll('#dK button')].find(b=>b.textContent===t).click(),T=()=>document.getElementById('dlg').hidden?'':document.getElementById('dT').textContent;
+     h.weapon=twoHand(makeItem('w',3,1,0));h.shield=null;o.stash=[makeItem('s',3,1)];homeCard('s:0');document.querySelector('#isheet .isb1 button').click();R.t1=T();tap('Отмена');R.kept=!!h.weapon&&!h.shield;
+     homeCard('s:0');document.querySelector('#isheet .isb1 button').click();tap('Надеть');R.sw=!h.weapon&&!!h.shield&&o.stash.some(x=>x.th);
+     h.weapon=makeItem('w',3,1,0);h.shield=makeItem('s',3,1);o.stash=[twoHand(makeItem('w',3,1,0))];homeCard('s:0');document.querySelector('#isheet .isb1 button').click();R.t2=T();tap('Отмена');R.kept2=!!h.shield;
+     document.getElementById('dlg').hidden=true;const e=document.getElementById('isheet');if(e)e.remove();h.weapon=sw;h.shield=ss;o.stash=JSON.parse(sv);renderHome();return R});
+   ok(r.t1==='Надеть щит?'&&r.kept&&r.sw&&r.t2==='Надеть двуручное?'&&r.kept2,'щит поверх двуручного и двуручное поверх щита — сначала предупреждение, «Отмена» ничего не меняет',JSON.stringify(r))}
   // перезапуск сохраняет прогресс
   const lvl=await p.evaluate(()=>__ash.S().hero.lvl);await p.reload();await p.waitForTimeout(400);
   ok(await p.evaluate(l=>__ash.S().hero.lvl===l,lvl),'сохранение после перезапуска');
