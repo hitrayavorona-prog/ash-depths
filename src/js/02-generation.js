@@ -125,7 +125,7 @@ const brLuck=()=>inRaid()&&S.rs&&S.rs.br?1+BR_LUCK*Math.min(BR_LUCK_MAX,S.rs.br)
    Медаль при гибели за Пеленой оплачивает охрану оставленной вещи (шаг 3г) и тратится. Прорыв 1–2 вещи не даёт — только знаки; с 3-го — вещь, как было.
    Почему 10 и одна (замер ботом): 5 знаков / две медали спасали оружие в 54–68% гибелей — гибель переставала пугать; 10 / одна — 34–49%. */
 const ZN_MED=10,ZN_HOLD=1;
-function znAdd(n){const o=S.home;o.zn=(o.zn||0)+n;let got=0;while(o.zn>=ZN_MED&&(o.med||0)<ZN_HOLD){o.zn-=ZN_MED;o.med=(o.med||0)+1;got++}if((o.med||0)>=ZN_HOLD)o.zn=Math.min(o.zn,ZN_MED);return got}
+function znAdd(n){const o=S.home;o.zn=(o.zn||0)+n;let got=0;while(o.zn>=ZN_MED&&(o.med||0)<ZN_HOLD){o.zn-=ZN_MED;o.med=(o.med||0)+1;o.medT=(o.medT||0)+1;got++} /* medT — всего получено (для ступеней заслуг, вопрос открыт) */if((o.med||0)>=ZN_HOLD)o.zn=Math.min(o.zn,ZN_MED);return got}
 const brName=n=>n<=4?Lx('фиолетовая вещь'):Lx('фиолетовая вещь, а может, и оранжевая');
 const brHint=n=>n<=2?Lt`Вернёшься живым — +${n} ${znW(n)} Ордена.`:Lt`Вернёшься живым — +${n} ${znW(n)} Ордена и награда: ${brName(n)}.`;
 const znW=n=>{const a=n%10,b=n%100;return a===1&&b!==11?Lx('знак'):a>=2&&a<=4&&(b<12||b>14)?Lx('знака'):Lx('знаков')};

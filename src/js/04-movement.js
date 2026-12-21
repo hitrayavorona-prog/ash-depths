@@ -128,7 +128,7 @@ function step(){
     const t0=performance.now();FX.push({k:'lunge',n,id:'mimic',t0},{k:'flash',t0:t0+150});lock=1;try{navigator.vibrate&&navigator.vibrate(90)}catch(e){}say(Lx('Сундук распахивает пасть — это мимик!'));setTimeout(()=>{lock=0;if(MF())mfAggro(n);else ambush([n],Lx('бросается на тебя!'))},550);save();return}
   if(o&&o.k==='mon'){walking=null;const fresh=S.seen[n]<2;S.seen[n]=2;if(fresh)say(Lt`Из тумана выходит враг «${o.m.name}»!`);heroAttack(n);return}
   const quiet=objQuiet(n); /* в бою (и после закрытого окна, пока не отошёл) ходьба по предмету окон не открывает — см. 16-input.js */
-  S.px=x;S.py=y;reveal(x,y);S.idl=Math.max(0,(S.idl||0)-STEP_T);torchTick(torchKnown(n));arEnter();noAskTick();
+  S.px=x;S.py=y;reveal(x,y);S.idl=Math.max(0,(S.idl||0)-STEP_T);torchTick(torchKnown(n));arEnter();noAskTick();if(S.rsc)rscTick();
   let stop=false;
   if(o&&quiet&&(o.k==='altar'||o.k==='lchest'||o.k==='loot'&&o.L.t==='gear'))o=null;
   if(o){if(o.k==='altar'){objAsked(n);setTimeout(()=>{if(!lock&&!busy())altarMenu(o)},0)}else if(o.k==='relic')relicTake(n);else if(o.k==='brazier'){if(!o.used){S.torch=Math.min(100,S.torch+35);if(S.rst)S.rst.br++;say(Lx('Ты зажёг факел от жаровни: +35 к свету. Жаровня прогорела — осталась зола, через неё можно пройти.'),Lx('Факел ожил от жаровни: +35 света.'))}brazAsh(n)}else if(o.k==='lchest'){objAsked(n);setTimeout(()=>{if(!lock&&!busy()&&S.obj[n]===o)lockMenu(n)},0)}else{if(o.k==='loot'&&o.L.t==='gear')objAsked(n);take(n,o)}stop=true}

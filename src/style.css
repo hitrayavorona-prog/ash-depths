@@ -984,3 +984,10 @@ body.smtab #homeBody{min-height:100%;display:flex;flex-direction:column;box-sizi
 #dB canvas.retcv.sm{height:96px!important;object-fit:cover}
 .rscT small b{display:inline;font:inherit}
 .rscW{margin:6px 0 4px;font:600 12.5px/1.35 var(--fb);color:#ff9a80}
+/* шаг 3г: охрана и отряд Ордена — выбор платы, недоступные способы, отметка «оплачено» */
+.ddo{cursor:pointer}.ddo.off{opacity:.45;cursor:default}.ddo.paid{border-color:#5a8a4a;background:#142014;cursor:default}
+.pchl{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0}
+.pch{display:inline-flex;align-items:center;gap:4px;padding:5px 8px;border:1.5px solid #4a3d2a;font:800 13px var(--fb);color:#f3d27a;white-space:nowrap;cursor:pointer}
+.pch .i{width:14px;height:14px}.pch.on{border-color:#e3b14c;background:#3a2a10;box-shadow:0 0 0 1px #e3b14c66 inset}.pch.off{opacity:.4;cursor:default}
+.rscC .btn2{margin-top:6px;min-height:38px;font:700 13.5px/1.1 var(--fb)}
+.rscG{display:flex;align-items:center;gap:5px;color:#9fd88a!important;font-weight:700!important}.rscG .i{width:14px;height:14px}

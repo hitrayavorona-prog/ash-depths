@@ -66,8 +66,14 @@ function resize(){
   snap=true;
 }
 const roV=new ResizeObserver(resize);roV.observe(view);
+// Мародёр несёт твою вещь: столб света её цвета, как у лежащей вещи, — поверх врагов, чтобы соседи его не закрывали
+function marBeam(ox,oy,ts){const R=S.rsc;if(!R||!R.mar||R.mk)return;let n=-1;for(let i=0;i<W*H;i++){const o=S.obj[i];if(o&&o.k==='mon'&&o.m.mar){n=i;break}}if(n<0||!R.mf&&S.seen[n]<2&&!isChasing(n))return; /* после «пусто» свет виден и в темноте — стрелка у края только для целей за экраном */
+  const r=rscRec(R.id),c=r?RAR[r.it.r||0].c:'#ffffff',rr=r?r.it.r||0:0,[fx,fy]=monPos(n),X=ox+(fx-.5)*CS,Y=oy+(fy-.5)*CS,pl=.75+.25*Math.sin(ts/420),bw=CS*.26,bx=X+CS/2,top=Y-CS*(1.2+.15*rr),bot=Y+CS*.2;
+  ctx.save();const bm=ctx.createLinearGradient(0,top,0,bot);bm.addColorStop(0,c+'00');bm.addColorStop(1,c);ctx.globalAlpha=(.35+.1*Math.min(3,rr))*pl;ctx.fillStyle=bm;ctx.fillRect(bx-bw/2,top,bw,bot-top);
+  ctx.globalAlpha=(.6+.1*Math.min(3,rr))*pl;ctx.fillRect(bx-bw/6,top+CS*.3,bw/3,bot-top-CS*.3);ctx.restore()}
 function aura(m,X,Y){if(m.legend){const t=performance.now()/400,a=.35+.15*Math.sin(t);ctx.beginPath();ctx.ellipse(X+CS/2,Y+CS*.86,CS*.44,CS*.15,0,0,7);ctx.fillStyle=`rgba(255,236,170,${a})`;ctx.fill();ctx.strokeStyle='#fff0b8';ctx.lineWidth=2.5;ctx.stroke();
   const cx=X+CS/2,cy=Y+CS*.02+Math.sin(t)*CS*.02,k=CS*.11;ctx.beginPath();ctx.moveTo(cx-k,cy+k*.6);ctx.lineTo(cx-k,cy-k*.4);ctx.lineTo(cx-k*.5,cy+k*.1);ctx.lineTo(cx,cy-k*.7);ctx.lineTo(cx+k*.5,cy+k*.1);ctx.lineTo(cx+k,cy-k*.4);ctx.lineTo(cx+k,cy+k*.6);ctx.closePath();ctx.fillStyle='#ffd36a';ctx.fill();ctx.strokeStyle='#7a5410';ctx.lineWidth=1.2;ctx.stroke();return}
+  if(m.mar){const r=S.rsc&&rscRec(S.rsc.id),c=r?RAR[r.it.r||0].c:'#ffffff';ctx.save();ctx.globalAlpha=.5;ctx.beginPath();ctx.ellipse(X+CS/2,Y+CS*.86,CS*.42,CS*.14,0,0,7);ctx.fillStyle=c;ctx.fill();ctx.globalAlpha=1;ctx.strokeStyle=c;ctx.lineWidth=2.5;ctx.stroke();ctx.restore();return} /* Мародёр: круг цвета твоей вещи; столб света — поверх (marBeam) */
   if(!m.elite&&!m.boss&&!m.deep)return;ctx.beginPath();ctx.ellipse(X+CS/2,Y+CS*.86,CS*.4,CS*.13,0,0,7);ctx.fillStyle=m.boss?'rgba(226,40,40,.45)':m.deep?'rgba(150,80,255,.45)':'rgba(240,190,80,.4)';ctx.fill();ctx.strokeStyle=m.boss?'#ff4a3d':m.deep?'#a070ff':'#f0c060';ctx.lineWidth=2;ctx.stroke()}
 setInterval(()=>{if(!S||!inRaid()||!S.t)return;bfUi();if(S.pcdT&&Date.now()<S.pcdT+1200)hud();if(F&&!$('#fight').hidden)skUi();
   /* восстановление здоровья — в vitalTick (04-movement.js), по времени игры */},500);
@@ -150,11 +156,11 @@ function frame(ts){
       FIGS.push([Y,()=>{ctx.strokeStyle=`rgba(226,72,63,${pl})`;ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(X+CS/2,Y+CS*.86,CS*.4,CS*.14,0,0,7);ctx.stroke();aura(o.m,X,Y);
       monFig(o.m,X,Y-(RM?0:Math.abs(Math.sin(ts/70+c.n))*CS*.05));badge(o.m,X,Y);chaseBar(c,X,Y,ts)}])}
     FIGS.sort((a,b)=>a[0]-b[0]);for(const f of FIGS)f[1]();
-    arDraw(ox,oy,ts);arDrawCharge(ox,oy,ts);trDraw(ox,oy,ts);mfDraw(ox,oy,ts);
+    arDraw(ox,oy,ts);arDrawCharge(ox,oy,ts);trDraw(ox,oy,ts);mfDraw(ox,oy,ts);if(S.rsc)marBeam(ox,oy,ts);
     // подписи добычи — поверх врагов и эффектов, чтобы враг рядом не закрывал текст
     if(rlab.length){ctx.save();ctx.font=`700 ${Math.round(CS*.22)}px "Alegreya Sans",sans-serif`;ctx.textAlign='center';ctx.textBaseline='bottom';ctx.lineWidth=3;ctx.strokeStyle='rgba(0,0,0,.85)';
       for(const[X,Y,tx,col]of rlab){const hw=ctx.measureText(tx).width/2+3,cx=Math.min(Math.max(X+CS/2,hw),w-hw);ctx.fillStyle=col;ctx.strokeText(tx,cx,Y+CS*.36);ctx.fillText(tx,cx,Y+CS*.36)} /* подпись в своей клетке: не налезает на предмет сверху (скрин владельца 2026-12-18: «Паёк» у основания булавы) */ /* подпись не уходит за край экрана */ctx.restore()}
-    if(!busy()){const tg=[];if(S.ox>=0&&!S.surf)tg.push([S.ox,S.oy,'#f5d48b',1]);if(S.rsc&&S.rsc.n>=0&&S.obj[S.rsc.n]&&S.obj[S.rsc.n].rsc)tg.push([S.rsc.n%W,(S.rsc.n/W)|0,RAR[S.obj[S.rsc.n].L.it.r||0].c,2]); /* спасательная: стрелка к вещи цвета её редкости */ /* выход наверх: стрелка есть и пока он не найден (2026-12-20) */if(S.ex>=0&&!S.surf&&(S.known||S.seen[S.ey*W+S.ex]))tg.push([S.ex,S.ey,'#9fd4ff',2]); /* лестница вниз: голубая стрелка, как только её нашёл (владелец 2026-12-20: отошёл исследовать — видно, куда вернуться); на знакомом рубеже — сразу */
+    if(!busy()){const tg=[];if(S.ox>=0&&!S.surf)tg.push([S.ox,S.oy,'#f5d48b',1]);{const t=S.rsc&&rscTarget();if(t)tg.push([t[0],t[1],t[2],2])} /* спасательная: стрелка к вещи цвета её редкости */ /* выход наверх: стрелка есть и пока он не найден (2026-12-20) */if(S.ex>=0&&!S.surf&&(S.known||S.seen[S.ey*W+S.ex]))tg.push([S.ex,S.ey,'#9fd4ff',2]); /* лестница вниз: голубая стрелка, как только её нашёл (владелец 2026-12-20: отошёл исследовать — видно, куда вернуться); на знакомом рубеже — сразу */
       if(MF()&&mfTgt){const n=mfCellM(mfTgt);if(n>=0&&mfCan(n)&&!onScr(n)){const[fx,fy]=monPos(n);tg.push([fx-.5,fy-.5,'#ff5a4f'])}} // выбранная цель за краем экрана — красная стрелка: туда летят выстрелы
       const aT=58,aB=h-ctlArrowBot(),aM=22; /* стрелки у края: не под шапкой и строкой сообщений, не под полем ходьбы и зельем */
       for(const[TX,TY,col,up]of tg){const X=ox+TX*CS+CS/2,Y=oy+TY*CS+CS/2;if(X<-CS*.2||X>w+CS*.2||Y<-CS*.2||Y>h+CS*.2){const cx3=w/2,cy3=(aT+aB)/2,dx=X-cx3,dy=Y-cy3,k=Math.min((w/2-aM)/Math.abs(dx||1e-6),((aB-aT)/2)/Math.abs(dy||1e-6)),px=cx3+dx*k,py=cy3+dy*k,a=Math.atan2(dy,dx),low=up&&S.torch<30&&!RM,pl=up===1?(low?.65+Math.sin(ts/200)*.35:1):up?.9:.7+Math.sin(ts/300)*.3;

@@ -131,6 +131,7 @@ function warMenu(tabO){const o=S.home;stopMove();ordTick();if(tabO)warT=tabO;
     if(d.fs){const[b,f]=d.fs.split(':');o.fsel=o.fsel||{};o.fsel[b]=+f;save();return warFill(1)}
     if(d.wq){$('#dlg').hidden=true;return quarterMenu(warMenu)}
     if(d.oclaim!==undefined)return ordClaim(+d.oclaim,()=>warMenu('o'));
+    if(d.rso){const r=rscRec(d.rso);if(r)retScr({left:r.it,dun:r.dun,fl:r.fl,war:1},()=>warMenu(),()=>warMenu());return}
     if(d.rsg){$('#dlg').hidden=true;return rscGo(d.rsg)}
     if(d.fr){const[b,f]=d.fr.split(':'),r=(o.res||[])[0];if(r&&!r.wn)return rscAsk(r,b,()=>{$('#dlg').hidden=true;descend(b,+f)});$('#dlg').hidden=true;descend(b,+f)}}}
 // первая обычная вылазка, пока вещь ждёт: один раз — окно с риском; дальше — красная строка на карточке фронта
