@@ -75,7 +75,7 @@ setInterval(()=>{if(!S||!inRaid()||!S.t)return;bfUi();if(S.pcdT&&Date.now()<S.pc
 function trapFrame(X,Y,n,ts){const pl=RM?.7:.6+.3*Math.sin(ts/260+n),lw=Math.max(2,Math.round(CS/20));ctx.strokeStyle=`rgba(255,70,50,${pl})`;ctx.lineWidth=lw;ctx.strokeRect(X+lw,Y+lw,CS-lw*2,CS-lw*2)}
 function frame(ts){
   const raw=ts-last,dt=Math.min(.05,raw/1000||0);last=ts;gapTick();rstTick(dt,raw);vitalTick(raw);
-  if(!onMap()&&S)drawCamp(ts);
+  if(!onMap()&&S)drawCamp(ts);else if(!$('#dlg').hidden)document.querySelectorAll('#dB canvas.retcv').forEach(cv=>drawRet(cv,ts)); /* итоги вылазки открываются уже на дороге сборов: сцену у костра рисуем и там (2026-12-21: была пустой) */
   if(onMap()&&S.t&&view.clientWidth){
     const w=view.clientWidth,h=view.clientHeight;
     if(!(performance.now()<mfStop)){moveHero(dt);chaseMove(dt);retMove(dt);mapFightTick();if(!busy())susTick(performance.now())}trTick(dt);fxBar();chgTick();dangerUi();ctlDimTick(performance.now());if(admNoCdOn&&inRaid()){H_().chg=maxChg();if((S.arrows||0)<20)S.arrows=20}if(admGodOn&&inRaid()&&H_().hp<maxHp())H_().hp=maxHp();ax=S.hx-.5;ay=S.hy-.5;
@@ -154,7 +154,7 @@ function frame(ts){
     // подписи добычи — поверх врагов и эффектов, чтобы враг рядом не закрывал текст
     if(rlab.length){ctx.save();ctx.font=`700 ${Math.round(CS*.22)}px "Alegreya Sans",sans-serif`;ctx.textAlign='center';ctx.textBaseline='bottom';ctx.lineWidth=3;ctx.strokeStyle='rgba(0,0,0,.85)';
       for(const[X,Y,tx,col]of rlab){const hw=ctx.measureText(tx).width/2+3,cx=Math.min(Math.max(X+CS/2,hw),w-hw);ctx.fillStyle=col;ctx.strokeText(tx,cx,Y+CS*.36);ctx.fillText(tx,cx,Y+CS*.36)} /* подпись в своей клетке: не налезает на предмет сверху (скрин владельца 2026-12-18: «Паёк» у основания булавы) */ /* подпись не уходит за край экрана */ctx.restore()}
-    if(!busy()){const tg=[];if(S.ox>=0&&!S.surf)tg.push([S.ox,S.oy,'#f5d48b',1]); /* выход наверх: стрелка есть и пока он не найден (2026-12-20) */if(S.ex>=0&&!S.surf&&(S.known||S.seen[S.ey*W+S.ex]))tg.push([S.ex,S.ey,'#9fd4ff',2]); /* лестница вниз: голубая стрелка, как только её нашёл (владелец 2026-12-20: отошёл исследовать — видно, куда вернуться); на знакомом рубеже — сразу */
+    if(!busy()){const tg=[];if(S.ox>=0&&!S.surf)tg.push([S.ox,S.oy,'#f5d48b',1]);if(S.rsc&&S.rsc.n>=0&&S.obj[S.rsc.n]&&S.obj[S.rsc.n].rsc)tg.push([S.rsc.n%W,(S.rsc.n/W)|0,RAR[S.obj[S.rsc.n].L.it.r||0].c,2]); /* спасательная: стрелка к вещи цвета её редкости */ /* выход наверх: стрелка есть и пока он не найден (2026-12-20) */if(S.ex>=0&&!S.surf&&(S.known||S.seen[S.ey*W+S.ex]))tg.push([S.ex,S.ey,'#9fd4ff',2]); /* лестница вниз: голубая стрелка, как только её нашёл (владелец 2026-12-20: отошёл исследовать — видно, куда вернуться); на знакомом рубеже — сразу */
       if(MF()&&mfTgt){const n=mfCellM(mfTgt);if(n>=0&&mfCan(n)&&!onScr(n)){const[fx,fy]=monPos(n);tg.push([fx-.5,fy-.5,'#ff5a4f'])}} // выбранная цель за краем экрана — красная стрелка: туда летят выстрелы
       const aT=58,aB=h-ctlArrowBot(),aM=22; /* стрелки у края: не под шапкой и строкой сообщений, не под полем ходьбы и зельем */
       for(const[TX,TY,col,up]of tg){const X=ox+TX*CS+CS/2,Y=oy+TY*CS+CS/2;if(X<-CS*.2||X>w+CS*.2||Y<-CS*.2||Y>h+CS*.2){const cx3=w/2,cy3=(aT+aB)/2,dx=X-cx3,dy=Y-cy3,k=Math.min((w/2-aM)/Math.abs(dx||1e-6),((aB-aT)/2)/Math.abs(dy||1e-6)),px=cx3+dx*k,py=cy3+dy*k,a=Math.atan2(dy,dx),low=up&&S.torch<30&&!RM,pl=up===1?(low?.65+Math.sin(ts/200)*.35:1):up?.9:.7+Math.sin(ts/300)*.3;

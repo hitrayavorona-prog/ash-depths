@@ -113,14 +113,14 @@ function warCard(b){const o=S.home,Bb=BIOMES[b],bd=bdOf(b),gd=warGd(b),L=warStar
     +(dz?`<p>${I('skull')}${Lx('Опасность:')} <b style="color:${dz.lv[1]}">${dz.q0>=TRIV?Lx('ничтожно'):dz.q>=3?Lx('легко'):dz.q>=DQ_HARD?Lx('по силам'):dz.q>=DQ_DEAD?Lx('опасно'):Lx('смертельно')}</b></p>`:'')+`</div></div>`
     +`<div class="wfs"><span class="wsl">${Lx('Старт')}</span><div class="wchs">${L.map(chip).join('')}</div>`
     +`<button class="main wgo" data-fr="${b}:${sel.f}"${sel.c>1&&o.food<sel.c?' disabled':''}>${I('swords')}${Lx('В бой')}<small>${sel.c===1&&o.food<1&&hngK()>0?Lx('голодным'):I('food')+sel.c}</small></button></div></div>`}
-function warBody(){return warT==='o'?warBoard():ORDER.map(warCard).join('')}
+function warBody(){return warT==='o'?warBoard():rscCards()+ORDER.map(warCard).join('')}
 function warFoot(){const o=S.home,zero=o.food<1;
   return ''
     +`<button class="wfd${zero?' zero':''}" data-wq="1">${I('food')}<b>${Lt`Пайков: ${o.food}`}</b><span>${Lx('купить у интенданта')} →</span></button>`}
 // перерисовать список и низ (вкладки, выбор старта) — без перезапуска сцены в шапке
 function warFill(keep){const L=$('#dB .wrl');if(!L)return;const st=keep?L.scrollTop:0;L.innerHTML=warBody();$('#dB .wrf').innerHTML=warFoot();L.scrollTop=st;
   const nd=(S.home.orders||[]).filter(q=>q.done).length;$('#dB .wrtab').innerHTML=`<button data-wt="f"${warT==='f'?' class="on"':''}>${I('swords')}${Lx('Фронты')}</button><button data-wt="o"${warT==='o'?' class="on"':''}>${I('scroll')}${Lx('Заказы')}${nd?`<i class="bdg">${nd}</i>`:''}</button>`;
-  L.querySelectorAll('canvas[data-fa]').forEach(cv=>frontArt(cv,cv.dataset.fa));const OL=S.home.orders||[];L.querySelectorAll('canvas[data-oq]').forEach(cv=>{const q=OL[+cv.dataset.oq];if(q)ordIcon(cv,q)});matIcons(L);L.classList.toggle('ob',warT==='o')}
+  L.querySelectorAll('canvas[data-fa]').forEach(cv=>frontArt(cv,cv.dataset.fa));const OL=S.home.orders||[];L.querySelectorAll('canvas[data-oq]').forEach(cv=>{const q=OL[+cv.dataset.oq];if(q)ordIcon(cv,q)});matIcons(L);rscIcons(L);L.classList.toggle('ob',warT==='o')}
 function warMenu(tabO){const o=S.home;stopMove();ordTick();if(tabO)warT=tabO;
   dialog(Lx('Распорядитель войны'),`<div class="wr"><div class="wrh"><div class="wrn"><canvas class="lul" width="16" height="28"></canvas><h2>${Lx('Распорядитель войны')}</h2><canvas class="lul r" width="16" height="28"></canvas></div>`
     +`<div class="wrs"><canvas id="wrSc"></canvas><p class="wrb">${warLine()}</p></div></div><div class="wrtab"></div><div class="wrl"></div><div class="wrf"></div></div>`,[[Lx('Закрыть'),()=>{if(warCamp)roadHome()}]]);
@@ -131,6 +131,7 @@ function warMenu(tabO){const o=S.home;stopMove();ordTick();if(tabO)warT=tabO;
     if(d.fs){const[b,f]=d.fs.split(':');o.fsel=o.fsel||{};o.fsel[b]=+f;save();return warFill(1)}
     if(d.wq){$('#dlg').hidden=true;return quarterMenu(warMenu)}
     if(d.oclaim!==undefined)return ordClaim(+d.oclaim,()=>warMenu('o'));
+    if(d.rsg){$('#dlg').hidden=true;return rscGo(d.rsg)}
     if(d.fr){const[b,f]=d.fr.split(':');$('#dlg').hidden=true;descend(b,+f)}}}
 
 // ---------- вкладка «Заказы»: доска с пергаментами (макет владельца 2026-12-17) ----------

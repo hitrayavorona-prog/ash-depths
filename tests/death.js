@@ -12,7 +12,9 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       window.hide=()=>['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);
       // вылазка в склеп до рубежа f, закреплён bd; надето — что передали; смерть в бою с обычным врагом
       window.raidTo=(f,bd,wear,extra)=>{const A=__ash,S=A.S(),h=S.hero,o=S.home;['weapon','shield','helmet','armor','boots'].forEach(k=>h[k]=null);Object.assign(h,wear);o.bd={crypt:bd};
-        startRaid();hide();S.dun='crypt';A.enterFloor(f);hide();if(extra)extra(S,h,o);const n=S.obj.findIndex(x=>x&&x.k==='mon');A.fight(n);h.hp=0;die()}});return p};
+        startRaid();hide();S.dun='crypt';A.enterFloor(f);hide();if(extra)extra(S,h,o);const n=S.obj.findIndex(x=>x&&x.k==='mon');A.fight(n);h.hp=0;die()};
+      window.deathW=()=>{const A=__ash,S=A.S(),o=S.home;o.best=6;o.food=3;o.potions=2;
+        const w=A.makeItem('w',3,2,1),ar=A.makeItem('a',3,1);window.__w=w;window.__ar=ar;S.dlr={id:w.id,mar:0};raidTo(9,6,{weapon:w,armor:ar});A.F().done();hide();return S.home.res[0]}});return p};
   const done=async(p,name)=>{ok(!p.errs.length,name+': без ошибок JS',p.errs.join(' | '));await p.close()};
 
   // 1. Гибель за Пеленой: одна своя вещь осталась, остальное своё надломлено, найденное и рюкзак пропали, расходники пропали, bd не сдвинулся, рекорд — да
@@ -24,22 +26,22 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       const other=r0.it&&r0.it.id===ar.id?hm:ar,slot=r0.it&&r0.it.id===ar.id?'armor':'helmet';out.slotEmpty=!h[slot];out.otherCrk=other.crk===1;out.otherOn=h.armor===other||h.helmet===other;
       out.boots=!h.boots;out.pot=[h.potions,o.potions];out.picks=o.picks;out.arw=o.arrows;out.bd=o.bd.crypt;out.best=o.best;out.lost=o.lost;out.mar=[0,1].includes(r0.mar);
       const B=document.getElementById('dB').textContent;out.title=document.getElementById('dT').textContent;
-      out.sum=['Потеряно на 9-м рубеже','осталось на рубеже','Надломлено','Пропало','Пелена не сдвинулась','закреплён 6-й рубеж','Рекорд глубины — 9-й','Уровень и навыки остались'].filter(t=>!B.includes(t));
-      out.icon=!!document.querySelector('#dB canvas[data-lf]');out.noOrd=!B.includes('Выдано Орденом');return out});
-    ok(r.mode==='home'&&r.title==='Гибель','гибель за Пеленой: герой в лагере, окно «Гибель»',JSON.stringify(r));
+      out.sum=['Можно вернуть','Пепельная крипта · 9-й рубеж','Одна попытка вернуть','Потеряно безвозвратно','40 золота','найденные вещи ×2','зелья ×2','стрелы ×20','отмычки ×3','Надломлено · 1 вещь','Все свойства этих вещей слабее на 30%','Например,','Сохранилось','Закреплённый рубеж — 6-й','Рекорд глубины — 9-й','Обычная вылазка — с 5-го рубежа','Пелена — до 6-го рубежа','можно позже — у Распорядителя'].filter(t=>!B.includes(t));
+      out.icon=!!document.querySelector('#dB canvas[data-lf]');out.noOrd=!B.includes('Орден выдал');out.btn=document.getElementById('dK').textContent;return out});
+    ok(r.mode==='home'&&r.title==='Ты погиб на 9-м рубеже'&&r.btn.includes('Выбрать способ возврата'),'гибель за Пеленой: герой в лагере, «Ты погиб на 9-м рубеже», кнопка «Выбрать способ возврата»',JSON.stringify(r));
     ok(r.res===1&&r.leftOwn&&r.same&&r.fl===9&&r.dun==='crypt'&&r.mar,'одна своя надетая вещь осталась на 9-м рубеже склепа (та, что выбрана до сохранения)',JSON.stringify(r));
     ok(r.slotEmpty&&r.otherCrk&&r.otherOn,'оставленная снята с героя; другая своя — на герое, надломлена',JSON.stringify(r));
     ok(r.boots,'найденное в вылазке и надетое — пропало',JSON.stringify(r));
     ok(r.pot.join()==='0,0'&&r.picks===0&&r.arw===0,'зелья, отмычки и стрелы (их берут с собой целиком при спуске) пропали',JSON.stringify(r));
     ok(r.bd===6&&r.best===9&&r.lost===1,'закреплённый рубеж не сдвинулся (6), рекорд — 9, гибелей 1',JSON.stringify(r));
-    ok(!r.sum.length&&r.icon&&r.noOrd,'итог: потеряно крупно с иконкой, надломлено, пропало, «Пелена не сдвинулась» с закреплённым и рекордом',JSON.stringify(r.sum));
+    ok(!r.sum.length&&r.icon&&r.noOrd,'экран 1 v3: можно вернуть (фронт, рубеж), потеряно безвозвратно с числами, надломлено с примером, сохранилось, старт, Пелена',JSON.stringify(r.sum));
     await done(p,'гибель')}
 
   // 2. Осталось оружие → оружие Ордена того же вида; не продаётся, не разбирается, не точится, замок не снять
   {const p=await fresh();const r=await p.evaluate(()=>{const A=__ash,S=A.S(),o=S.home,out={};o.best=6;
       const w=A.makeItem('w',3,2,1);raidTo(9,6,{weapon:w});A.F().done();hide();const h=S.hero,ow=h.weapon,r0=(o.res||[])[0]||{};
       out.left=r0.it===w;out.ord=!!ow&&ow.oW===1&&ow.lk===1&&ow.v===w.v&&(ow.r||0)===0&&r0.ow===ow.id;out.orgn=ow&&ow.org&&ow.org.s;out.orgf=ow&&ow.org&&ow.org.f;
-      out.sumOrd=document.getElementById('dB').textContent.includes('Выдано Орденом');
+      out.sumOrd=document.getElementById('dB').textContent.includes('Орден выдал простое оружие того же вида');
       homeCard('h:weapon');const sh=document.getElementById('isheet');out.lkb=!!(sh&&sh.querySelector('.lkb'));out.line=!!sh&&sh.textContent.includes('Оружие Ордена: не продаётся');sh&&sh.remove();
       lkTog(ow);out.stillLk=ow.lk===1;out.ref=A.canRef(ow);
       const m=__ash.S().home;o.gold=99999;o.mat={scale:99,moon:99,soul:99,heart:99,ore:99};const u0=ow.up||0;doUp('h:weapon');hide();out.up=(ow.up||0)===u0;
@@ -51,7 +53,7 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       // вид оружия: лук → лук, двуручное → двуручное
       const bw=ordWeapon({v:3}),th=ordWeapon({v:0,th:1});out.kinds=[bw.v,!!th.th];return out});
     ok(r.left&&r.ord,'оставлено оружие → выдано оружие Ордена того же вида, обычное, под замком, связано с записью',JSON.stringify(r));
-    ok(r.orgn==='order'&&r.orgf===6&&r.sumOrd,'летопись: «выдано Орденом», рубеж вещи — закреплённый (6), не рубеж гибели; в итогах — «Выдано Орденом»',JSON.stringify(r));
+    ok(r.orgn==='order'&&r.orgf===6&&r.sumOrd,'летопись: «выдано Орденом», рубеж вещи — закреплённый (6), не рубеж гибели; в итогах — «Орден выдал простое оружие»',JSON.stringify(r));
     ok(!r.lkb&&r.stillLk&&r.line,'замок не снять (кнопки нет, lkTog не действует), в карточке строка правил',JSON.stringify(r));
     ok(r.ref===false&&r.up&&r.smith,'не перековывается, не точится; в кузнице — пояснение вместо заточки',JSON.stringify(r));
     ok(r.btnOff,'на складе «Продать» и «Разобрать» неактивны',JSON.stringify(r));
@@ -80,5 +82,70 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
   {const p=await fresh();const r=await p.evaluate(()=>{const A=__ash,S=A.S(),o=S.home;o.bd={crypt:6,cave:4};o.best=6;const a=[A.hold(),A.shopP(10,'potion'),A.shopP(10,'arrows')];o.best=30;const b=[A.hold(),A.shopP(10,'potion'),A.shopP(10,'arrows')];
       return{a,b}});
     ok(r.a.join()===r.b.join()&&r.a[0]===6,'рекорд 30 при закреплённом 6 — цены те же, что при рекорде 6',JSON.stringify(r));await done(p,'цены')}
+
+
+  // ---------- 3в: спасательная вылазка ----------
+  // общий шаг: гибель на 9-м с оружием и доспехом, оставлено оружие (выбор принудительно)
+
+  // 7. Экран 2 «Возврат вещи» и обратно; карточка у Распорядителя; спуск: 1 паёк, рубеж без добычи и лестницы вниз, вещь на месте, путь отмечен
+  {const p=await fresh();const r=await p.evaluate(()=>{const A=__ash,S=A.S(),o=S.home,out={};const rec=deathW();
+      [...document.querySelectorAll('#dK button')].find(b=>b.textContent.includes('Выбрать способ возврата')).click();
+      const B2=document.getElementById('dB').textContent;out.t2=document.getElementById('dT').textContent;out.s2=['Самостоятельно','1 паёк','забираешь топор','может забрать Мародёр','потеряна навсегда','Пепельная крипта · 9-й рубеж'].filter(t=>!B2.includes(t));
+      out.pic=!!document.querySelector('#dB canvas[data-pic="hero"]');out.b2=document.getElementById('dK').textContent;
+      document.querySelector('#dB [data-dd="back"]').click();out.back=document.getElementById('dT').textContent;hide();
+      warMenu();const cards=[...document.querySelectorAll('#dB .rscC')];out.cards=cards.length;out.ct=cards[0]&&cards[0].textContent;out.ic=!!document.querySelector('#dB canvas[data-rsi]');
+      const f0=o.food;document.querySelector('#dB [data-rsg]').click();hide();
+      out.mode=S.mode;out.food=f0-o.food;out.rsc=!!S.rsc&&S.rsc.id===rec.id;out.fl=S.floor;out.dun=S.dun;out.st=rec.st;out.oq=S.oq;
+      const ks={};S.obj.forEach(x=>{if(x)ks[x.k]=(ks[x.k]||0)+1});out.ks=ks;out.ex=S.ex;out.ox=S.ox;const n=S.rsc.n,it=S.obj[n];out.item=!!it&&it.rsc===1&&it.L.it.id===rec.it.id;
+      out.path=S.seen[n]>=1;const d=A.bfs?null:null;out.boss=S.obj.some(x=>x&&x.k==='mon'&&x.m.boss);out.red=document.getElementById('rLoc').classList.contains('far');return out});
+    ok(r.t2==='Возврат вещи'&&!r.s2.length&&r.pic&&r.b2.includes('Вернусь сам'),'экран 2 «Возврат вещи»: «Самостоятельно · 1 паёк», риск, картинка, кнопка',JSON.stringify(r));
+    ok(r.back==='Ты погиб на 9-м рубеже','«Назад» — к экрану 1',r.back);
+    ok(r.cards===1&&r.ic&&/Спасательная вылазка/.test(r.ct)&&/9-й рубеж/.test(r.ct)&&/1 паёк/.test(r.ct),'у Распорядителя карточка спасательной вылазки с вещью, рубежом и ценой',r.ct);
+    ok(r.mode==='raid'&&r.food===1&&r.rsc&&r.fl===9&&r.dun==='crypt'&&r.st===1&&r.oq===null,'спуск: 1 паёк, 9-й рубеж склепа, попытка отмечена начатой, заказы не считаются',JSON.stringify(r));
+    ok(!r.ks.chest&&!r.ks.lchest&&!r.ks.gold&&!r.ks.potion&&!r.ks.food&&!r.ks.oil&&!r.ks.relic&&!r.boss,'на рубеже нет сундуков, золота, зелий, пайков, масла, реликвий и Стража',JSON.stringify(r.ks));
+    ok(r.ex<0&&r.ox>=0&&r.item&&r.path,'лестницы вниз нет, выход наверх есть, вещь лежит, путь к ней отмечен',JSON.stringify(r));
+    ok(!r.red,'рубеж не помечен «за Пеленой» (пал здесь — это поражение)',JSON.stringify(r));
+    await done(p,'спасательная: спуск')}
+
+  // 8. Враги ничего не роняют: ни золота, ни вещей, ни сундуков; опыт — да
+  {const p=await fresh();const r=await p.evaluate(()=>{const A=__ash,S=A.S(),o=S.home,out={g:0,xp:0,drop:0};deathW();rscGo(o.res[0].id);hide();const h=S.hero;
+      for(let i=0;i<12;i++){const n=S.obj.findIndex(x=>x&&x.k==='mon');if(n<0)break;const m=S.obj[n].m;m.elite=m.elite||(i%3===0?'x':0);A.fight(n);const x0=h.xp+h.lvl*1e6;win();out.xp+=(h.xp+h.lvl*1e6)>x0?1:0;try{A.F().done()}catch(e){}hide();
+        out.drop+=S.obj.filter(x=>x&&(x.k==='loot'&&!x.rsc||x.k==='lchest')).length+(typeof flushPend==='function'?(flushPend(),S.obj.filter(x=>x&&x.k==='loot'&&!x.rsc).length):0)}
+      out.g=S.bag.gold;out.it=S.bag.items.length;return out});
+    ok(r.g===0&&r.it===0&&r.drop===0&&r.xp>=10,'враги в спасательной: золото 0, добычи 0, опыт идёт',JSON.stringify(r));await done(p,'без добычи')}
+
+  // 9. Взял вещь → Орден выводит к костру: оружие снова на герое, оружие Ордена забрано, закреплённый и рекорд не двигаются
+  {const p=await fresh();await p.evaluate(()=>{const A=__ash,S=A.S(),o=S.home;deathW();o.best=9;rscGo(o.res[0].id);hide();S.maxF=12;rscTake(S.rsc.n);window.__ld=document.getElementById('load').textContent});await p.waitForTimeout(2500);await p.evaluate(()=>{const b=document.getElementById('lgo');b&&b.click()});await p.waitForTimeout(600);
+    const r=await p.evaluate(()=>{const S=__ash.S(),o=S.home,h=S.hero;hide();const all=[...['weapon','shield','helmet','armor','boots'].map(k=>h[k]),...o.stash].filter(Boolean);
+      return{ld:__ld,mode:S.mode,res:(o.res||[]).length,w:h.weapon&&h.weapon.id===__w.id,ord:all.some(x=>x.oW),bd:o.bd.crypt,best:o.best,rsc:S.rsc,t:document.getElementById('dT').textContent,b:document.getElementById('dB').textContent}});
+    ok(r.res===0&&r.w&&!r.ord,'вещь возвращена: меч снова на герое, оружия Ордена нет ни на герое, ни на складе',JSON.stringify(r));
+    ok(r.bd===6&&r.best===9&&r.rsc===undefined,'закреплённый (6) и рекорд (9) не сдвинулись',JSON.stringify(r));
+    ok(r.t==='Ты вернул свой топор!'&&r.b.includes('Топор снова в твоих руках.')&&r.b.includes('Оружие, выданное взамен, возвращено Ордену.')&&!r.b.includes('ничего, кроме опыта'),'итог «Ты вернул свой топор!»: «Топор снова в твоих руках.», «Оружие, выданное взамен, возвращено Ордену.»',r.t+' | '+r.b.slice(0,200));
+    ok(r.ld.includes('Вещь у тебя. Орден выводит тебя наверх.'),'подъём: «Вещь у тебя. Орден выводит тебя наверх.»',r.ld);
+    await done(p,'вещь возвращена')}
+
+  // 10. Ушёл наверх без вещи → потеряна навсегда; оружие Ордена становится обычным
+  {const p=await fresh();await p.evaluate(()=>{const A=__ash,S=A.S(),o=S.home;deathW();rscGo(o.res[0].id);hide();askOut();window.__ao=document.getElementById('dB').textContent;hide();extract();window.__ld=document.getElementById('load').textContent});await p.waitForTimeout(2500);await p.evaluate(()=>{const b=document.getElementById('lgo');b&&b.click()});await p.waitForTimeout(600);
+    const r=await p.evaluate(()=>{const S=__ash.S(),o=S.home,h=S.hero;hide();const ow=h.weapon;return{ld:__ld,ao:__ao,res:(o.res||[]).length,ow:!!ow&&ow.id!==__w.id,free:!!ow&&!ow.oW&&!ow.lk,b:document.getElementById('dB').textContent,stash:o.stash.some(x=>x.id===__w.id)}});
+    ok(r.ao.includes('Уйдёшь наверх без неё — она потеряна навсегда'),'у выхода наверх — предупреждение',r.ao);
+    ok(r.res===0&&r.ow&&r.free&&!r.stash,'ушёл без вещи: записи нет, меча нет, оружие Ордена — обычное (без замка)',JSON.stringify(r));
+    ok(r.b.includes('Потеряно навсегда')&&r.b.includes('Оружие Ордена теперь твоё'),'итог: «Потеряно навсегда» и «Оружие Ордена теперь твоё»',r.b.slice(0,300));
+    ok(r.ld.includes('без вещи. Она потеряна навсегда'),'подъём без вещи: «Она потеряна навсегда»',r.ld);
+    await done(p,'ушёл без вещи')}
+
+  // 11. Пал в спасательной → поражение: вещь потеряна навсегда, надетое надломлено, зелья вернулись, новой вещи на рубеже не осталось
+  {const p=await fresh();const r=await p.evaluate(()=>{const A=__ash,S=A.S(),o=S.home,out={};deathW();__ar.crk=0;o.potions=1;rscGo(o.res[0].id);hide();const h=S.hero;out.pot=h.potions;
+      const n=S.obj.findIndex(x=>x&&x.k==='mon');A.fight(n);h.hp=0;die();A.F().done();
+      out.t=document.getElementById('dT').textContent;out.b=document.getElementById('dB').textContent;out.res=(o.res||[]).length;out.crk=__ar.crk===1;out.potHome=o.potions;out.mode=S.mode;out.bd=o.bd.crypt;return out});
+    ok(r.t==='Поражение'&&r.res===0&&r.crk&&r.potHome>=r.pot&&r.mode==='home'&&r.bd===6,'пал в спасательной: поражение, вещи на рубеже не осталось, доспех надломлен, зелья дома',JSON.stringify(r));
+    ok(r.b.includes('Потеряно навсегда')&&r.b.includes('Орден вынес тебя к костру')&&!r.b.includes('Пелена вытащила'),'итог: «Потеряно навсегда», «Орден вынес тебя к костру»',r.b.slice(0,300));
+    await done(p,'пал в спасательной')}
+
+  // 12. Две ждущие вещи — две карточки; без пайка — окно «Нет пайка» (купить с ценой в золоте / в долг / голодным)
+  {const p=await fresh();const r=await p.evaluate(()=>{const A=__ash,S=A.S(),o=S.home,out={};deathW();delete S.dlr;raidTo(10,6,{helmet:A.makeItem('h',3,1)});A.F().done();hide();
+      out.res=o.res.length;warMenu();out.cards=document.querySelectorAll('#dB .rscC').length;hide();o.food=0;o.gold=500;rscGo(o.res[0].id);out.t=document.getElementById('dT').textContent;out.k=document.getElementById('dK').textContent;out.mode=S.mode;return out});
+    ok(r.res===2&&r.cards===2,'две вещи — две карточки',JSON.stringify(r));
+    ok(r.t==='Нет пайка'&&/Купить паёк · \d+ золота/.test(r.k)&&r.mode==='home','без пайка — окно «Нет пайка», цена с валютой',JSON.stringify(r));
+    await done(p,'две вещи')}
 
   await b.close();console.log(fails?`\n${fails} FAIL`:'\nвсё ok');process.exit(fails?1:0)})();

@@ -54,11 +54,14 @@ function vetMenu(){const o=S.home,v=vetCool(),m=mats(),deed=v.deed;v.deed=0;
 function descend(b,f,force){if(!force&&!tutSeen('ctlpick')&&!(S.home.raids>0))return ctlPick(()=>descend(b,f));warCamp=0;const o=S.home,gate=f>PF_MAX;
   if(o.stash.length>stashCap()&&!force)return dialog(Lx('Склад переполнен'),Lt`<p>На складе ${o.stash.length} ${plural(o.stash.length,Lx('вещь'),Lx('вещи'),Lx('вещей'))}, а места только на ${stashCap()}. Продай, разбери или надень лишнее — или расширь склад в Постройках. Новая добыча иначе не поместится.</p>`,[[Lx('Склад'),()=>roadTab('gear')],[Lx('К торговцу'),()=>roadTab('shop')],[Lx('Отмена')]]);
   if(gate){if(o.food<1+gateCost(f))return;o.food--;startRaid(f)}
-  else{if(o.food<1&&!force){const p=foodP(),pc=Math.round(hngK()*100),can=o.gold>=p;if(pc>0)return dialog(Lx('Нет пайка'),Lt`<p>Еды нет. Голодным ты спустишься с −${pc}% к наибольшему здоровью до конца вылазки — зелья этого не вылечат.</p>`+(can?'':Lt`<p>Денег на паёк нет — но Орден даст его в долг. Вернёшь ${loanQ()} золота: Орден сам удержит их, когда принесёшь добычу домой.</p>`),
-      [can?[Lt`Купить паёк · ${p}`,()=>{o.gold-=p;o.food++;descend(b,f)}]:[Lx('Паёк в долг у Ордена'),()=>{orderLoan();descend(b,f)}],[Lx('Идти голодным'),()=>descend(b,f,1)],[Lx('Отмена'),()=>warMenu()]])}
+  else{if(o.food<1&&!force&&foodAsk(()=>descend(b,f),()=>descend(b,f,1),()=>warMenu()))return;
     startRaid(1)}
   S.dun=b;o.lastF=b;o.fv=o.fv||{};o.fv[b]=o.raids||0;if(S.rs.hng)dLog('hungry',{N:f});else dLog('down',{F:BIOMES[b].name,N:f,P:H_().potions});enterFloor(f,f>1);save();hud();loading(Lt`${B.name} · рубеж ${f}`,{k:'down'});
   say((f>1&&f<=PF_MAX?Lt`${B.name}, рубеж ${f}: знакомая дорога.`:f>1?Lt`Аванпост Ордена: ${B.name}, рубеж ${f}.`:`${B.name}. ${B.text}`)+(S.rs.hng?' '+Lt`Ты спустился голодным: −${Math.round(S.rs.hng*100)}% к наибольшему здоровью до конца вылазки.`:''))}
+// нет пайка перед спуском: купить, взять в долг у Ордена или идти голодным. true — показано окно (спуск подождёт выбора)
+function foodAsk(go,hungry,cancel){const o=S.home,p=foodP(),pc=Math.round(hngK()*100),can=o.gold>=p;if(!(pc>0))return false;
+  dialog(Lx('Нет пайка'),Lt`<p>Еды нет. Голодным ты спустишься с −${pc}% к наибольшему здоровью до конца вылазки — зелья этого не вылечат.</p>`+(can?'':Lt`<p>Денег на паёк нет — но Орден даст его в долг. Вернёшь ${loanQ()} золота: Орден сам удержит их, когда принесёшь добычу домой.</p>`),
+    [can?[Lt`Купить паёк · ${p} золота`,()=>{o.gold-=p;o.food++;go()}]:[Lx('Паёк в долг у Ордена'),()=>{orderLoan();go()}],[Lx('Идти голодным'),hungry],[Lx('Отмена'),cancel]]);return true}
 // Пелена над развилкой: плотный туман сверху и медленные клубы (долина откроется позже)
 function roadFog(ox,oy,w,ts){const y1=oy+4.3*CS,g=ctx.createLinearGradient(0,oy,0,y1);g.addColorStop(0,'rgba(168,174,186,.97)');g.addColorStop(.7,'rgba(168,174,186,.85)');g.addColorStop(1,'rgba(168,174,186,0)');ctx.fillStyle=g;ctx.fillRect(0,oy-CS*10,w,y1-oy+CS*10);
   if(!RM)for(let i=0;i<7;i++){const x=((ts/45+i*131)%(w+CS*4))-CS*2,y=oy+CS*(1.2+(i%3)*.9),q=ctx.createRadialGradient(x,y,0,x,y,CS*1.7);q.addColorStop(0,'rgba(226,230,238,.32)');q.addColorStop(1,'rgba(226,230,238,0)');ctx.fillStyle=q;ctx.fillRect(x-CS*1.7,y-CS*1.7,CS*3.4,CS*3.4)}}

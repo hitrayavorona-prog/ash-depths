@@ -145,7 +145,7 @@ function step(){
 // жаровня отдала огонь — становится золой на полу (узор пола, не предмет): через неё ходят герой и враги, путь тапом идёт насквозь
 const ASH_DEC=99;function brazAsh(n){S.obj[n]=null;if(S.dec)S.dec[n]=ASH_DEC}
 function take(n,o){
-  if(o.k==='loot'){if(o.L.t==='gear'){setTimeout(()=>{if(S.obj[n]===o&&!busy())itemCard('g:'+n)},0);return}S.obj[n]=null;const left=grantLoot(o.L);if(left){o.L.c=left;S.obj[n]=o}return}
+  if(o.k==='loot'){if(o.rsc)return rscTake(n);if(o.L.t==='gear'){setTimeout(()=>{if(S.obj[n]===o&&!busy())itemCard('g:'+n)},0);return}S.obj[n]=null;const left=grantLoot(o.L);if(left){o.L.c=left;S.obj[n]=o}return}
   const b=S.bag,h=H_();S.obj[n]=null;
   // всплывающая надпись над героем, как у добычи из сундука
   const fl=L=>floatTxt('+ '+lootName(L),lootCol(L));

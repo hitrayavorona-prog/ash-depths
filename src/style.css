@@ -957,3 +957,29 @@ body.smtab #homeBody{min-height:100%;display:flex;flex-direction:column;box-sizi
 
 .pinl{margin:8px 0 4px;padding:8px 10px;background:#15121a;border-left:3px solid #8a7aa8;font:600 13.5px var(--fb);color:#cfc4e0;line-height:1.4}
 .pinl b{color:#f3e6c8}
+/* шаг 3в: спасательная вылазка у Распорядителя и экран гибели v3 (макет m7) */
+.rscC{flex:none;padding:8px;border:2px solid var(--c);background:linear-gradient(90deg,color-mix(in srgb,var(--c) 16%,#120e10),#120e10 70%)}
+.rscT{display:flex;gap:10px;align-items:center}.rscT canvas{width:48px;height:48px;border:1.5px solid;image-rendering:pixelated;background:#0b0a0c;flex:none}
+.rscT h3{margin:0;font:800 12.5px var(--fb);letter-spacing:.05em;text-transform:uppercase;color:#f3d27a}.rscT b{display:block;font:800 15px var(--fb)}.rscT small{display:block;font:600 12.5px var(--fb);color:var(--dim)}
+.rscC p{margin:6px 0;font:500 12.5px/1.35 var(--fb);color:#d8ccb4}.rscC button{width:100%;min-height:44px;display:flex;flex-direction:column;align-items:center;justify-content:center;font:700 15px/1.1 var(--fh)}
+.rscC button small{display:flex;align-items:center;gap:3px;font:600 12px var(--fb);opacity:.9}.rscC button small .i{width:12px;height:12px}
+.dsub{margin:0 0 10px;font:500 13.5px/1.4 var(--fb);color:#d8ccb4}
+.ddb{margin:0 0 12px;padding:10px;border:1.5px solid #3a2f36;background:#141116}
+.ddb>h5{margin:0 0 8px;font:800 13px var(--fb);letter-spacing:.05em;text-transform:uppercase;display:flex;align-items:center;gap:6px}.ddb>h5 .i{width:16px;height:16px}
+.ddb.ret{border-color:#c9a25a;background:#1c160f}.ddb.ret>h5{color:#f3d27a}.ddb.lost>h5{color:#ff7a70}.ddb.crk>h5{color:#e39a4c}.ddb.keep>h5{color:#9fe0a0}.ddb.ok>h5{color:#9fe0a0}.ddb.ok{border-color:#5a8a5a;background:#121a12}
+.ddb p{margin:8px 0 0;font:500 12.5px/1.35 var(--fb);color:var(--dim)}.ddb p b{color:#f3e6c8}
+.ritem2{padding:8px 10px;border:1.5px solid;background:#1a1222}.ritem2 .row{display:flex;gap:10px;align-items:center}.ritem2 canvas{width:40px;height:40px;border:1.5px solid;image-rendering:pixelated;background:#0b0a0c;flex:none}
+.ritem2 b{display:block;font:800 15px var(--fb)}.ritem2 small{display:block;font:600 12.5px var(--fb);color:var(--dim)}.ritem2 span{display:block;font:600 13px var(--fb);color:#e8dcc4;margin-top:2px}
+.chipl{display:flex;flex-wrap:wrap;gap:6px}.chipl span{display:inline-flex;align-items:center;gap:5px;background:#100e12;border:1px solid #2e2730;padding:3px 8px 3px 4px;font:600 13px var(--fb)}
+.chipl canvas{width:24px;height:24px;image-rendering:pixelated}.chipl .i{width:16px;height:16px;color:var(--gold)}.ddb.lost .chipl span{opacity:.8}
+.cmpx{margin:8px 0 0;padding:6px 8px;background:#1d1720;font:600 13px var(--fb)}.cmpx div{display:flex;justify-content:space-between;padding:2px 0}.cmpx div:first-child{color:var(--dim);font-weight:500}.cmpx i{font-style:normal;color:#ff9a80}
+.keepl{margin:0;padding:0;list-style:none;font:600 13px/1.5 var(--fb);color:#e8dcc4}.keepl li::before{content:'✓ ';color:#9fe0a0}
+.ddn{margin:6px 0 0;font:500 12.5px/1.35 var(--fb);color:var(--dim)}.ddn b{color:#cfc4e0}
+.btn2{display:block;width:100%;margin:8px 0 0;background:none;border:1.5px solid #6a5a3a;color:#f3e6c8;font:700 15px var(--fb);min-height:44px}
+.after{margin:4px 0 0;font:600 12.5px var(--fb);color:var(--dim);text-align:center}
+.ddo{display:flex;gap:10px;align-items:stretch;width:100%;text-align:left;padding:8px;margin:0 0 6px;background:#17121a;border:1.5px solid #3a2f36;border-radius:0;color:var(--ink);min-height:0;font:inherit}
+.ddo.on{border-color:#e3b14c;background:#2a1f10;box-shadow:0 0 0 1px #e3b14c66 inset}.ddo canvas.pic{width:64px;height:64px;flex:none;image-rendering:pixelated;background:#0d0b10;border:1px solid #2c2430}
+.ddo .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.ddo b{font:800 15px var(--fb);color:#f3e6c8}.ddo .pr{font:800 13.5px var(--fb);color:#f3d27a;display:flex;align-items:center;gap:4px}.ddo .pr .i{width:15px;height:15px}
+.ddo small{font:500 12.5px/1.3 var(--fb);color:var(--dim)}.ddo .rk{color:#ff9a80}
+#dB canvas.retcv.sm{height:96px!important;object-fit:cover}
+.rscT small b{display:inline;font:inherit}

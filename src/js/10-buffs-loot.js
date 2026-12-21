@@ -48,6 +48,7 @@ function spill(n0,list){const P=S.py*W+S.px,seen=new Set([n0]),q=[[n0,0]],c=[];
 const LSHORT={potion:Lx('Зелье'),ps:Lx('Стремит.'),pm:Lx('Ярость'),food:Lx('Паёк'),oil:Lx('Масло'),picks:Lx('Отмычка')};
 function lootShort(L){return L.t==='gold'?'+'+L.v:L.t==='gear'?'':L.t==='mat'?'+'+(L.c||1):LSHORT[L.t]||''}
 function lootCard(n){const o=S.obj[n];if(!o||o.k!=='loot')return;const L=o.L,near=Math.hypot(S.hx-(n%W+.5),S.hy-(((n/W)|0)+.5))<=2.6;
+  if(o.rsc){if(near)rscTake(n);else say(Lx('Подойди к вещи — возьмёшь её, и Орден выведет тебя к костру.'));return} /* спасательная вылазка */
   if(L.t==='gear')return itemCard('g:'+n);
   dialog(lootName(L),`<canvas class="ic" id="icb" width="192" height="192" style="width:96px;height:96px;margin:0 auto 10px;display:block;border-color:${lootCol(L)}"></canvas><p style="text-align:center">${L.t==='mat'?MATN[L.k][2]+Lx(' — материал для кузницы'):LOOTN[L.t][1]}.</p>${near?'':Lx('<p style="text-align:center;color:var(--dim)">Подойди ближе, чтобы взять.</p>')}`,
     near?[[Lx('Взять'),()=>{if(S.obj[n]!==o)return;S.obj[n]=null;const left=grantLoot(L);if(left){L.c=left;S.obj[n]=o}}],[Lx('Оставить')]]:[[Lx('Закрыть')]]);

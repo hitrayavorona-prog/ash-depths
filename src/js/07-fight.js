@@ -126,11 +126,11 @@ function beastDrop(m){const b=S.bag,p=BEAST_DROP[m.id]||{},t=[];
   return t.length?' '+Lx('Охота: ')+t.join(', ')+'.':' '+Lx('Добычи с него нет.')}
 let upPending=false;
 function win(){
-  const h=H_(),m=F.m,triv=!m.boss&&danger(m,true).q0>=TRIV;if(triv){m.xp=Math.max(1,Math.round(m.xp*.2));m.gold=Math.max(1,Math.round(m.gold*.3))}m.gold=gm(m.gold);h.xp+=m.xp;S.bag.gold+=m.gold;h.kills++;if(S.rs){S.rs.k++;S.rs.xp+=m.xp}
+  const h=H_(),m=F.m,triv=!m.boss&&danger(m,true).q0>=TRIV;if(triv){m.xp=Math.max(1,Math.round(m.xp*.2));m.gold=Math.max(1,Math.round(m.gold*.3))}m.gold=S.rsc?0:gm(m.gold); /* спасательная: враги ничего не роняют */h.xp+=m.xp;S.bag.gold+=m.gold;h.kills++;if(S.rs){S.rs.k++;S.rs.xp+=m.xp}
   let mup='';{const X=h.mx||(h.mx={}),g=mxGainOf(m,triv),gain=k=>{const l0=mLvl(k);X[k]=(X[k]||0)+g*mxCatch(k);const l1=mLvl(k);if(l1>l0)mup+=mxUpTxt(k,l0,l1)};const wk=wKind();if(g){if(wk)gain(wk);if(hasShield())gain('shield')}if(mup&&MF())setTimeout(()=>say(mup.trim()),0)}
   DEATHQ.push({n:F.n,id:skOf(m),v:monV(m),deep:m.deep,boss:m.boss});S.obj[F.n]=null;
   const q=F.queue.filter(n=>S.obj[n]&&S.obj[n].k==='mon');
-  if(!m.beast)oqKill(m,triv);let drop='',chestDrop=false;if(m.beast){drop+=beastDrop(m);if(m.id==='boar'&&S.rs)S.rs.vb=1}if(m.boss){S.sealed=false;{const gl=((S.home.bg||{})[S.dun||S.biome])||[];dLog('boss',{N:S.floor,O:gl.includes(S.floor+1)?undefined:S.floor+1})}const o=S.home,gf=S.floor+1,bk=S.dun||S.biome;o.bg=o.bg||{};const GL=o.bg[bk]=o.bg[bk]||[],first=!GL.includes(gf);if(first){GL.push(gf);drop+=Lt` Аванпост отбит: теперь вылазку на этот фронт можно начать с ${gf}-го рубежа!`;if(gf===PF_MAX+2)drop+=Lx(' Дальше пройденные рубежи не сохраняются: глубже начать можно только с аванпоста — его держит Страж каждого 5-го рубежа.')}drop=Lx(' Печать с лестницы снята!')+drop+Lx(' Трофей: ')+dropG(first?(S.floor>=10&&Math.random()<.15?3:2):(Math.random()<BOSS_REP_EPIC?2:1),F.n)}else if(m.elite&&Math.random()<ELITE_DROP)drop=Lx(' Трофей: ')+dropG(rollRar(S.floor,2,.35),F.n,1);if(m.deep)drop+=Lx(' Трофей пришельца из глубин: ')+dropG(Math.random()<.12?2:1,F.n);
+  if(!m.beast)oqKill(m,triv);let drop='',chestDrop=false;if(!S.rsc){if(m.beast){drop+=beastDrop(m);if(m.id==='boar'&&S.rs)S.rs.vb=1}if(m.boss){S.sealed=false;{const gl=((S.home.bg||{})[S.dun||S.biome])||[];dLog('boss',{N:S.floor,O:gl.includes(S.floor+1)?undefined:S.floor+1})}const o=S.home,gf=S.floor+1,bk=S.dun||S.biome;o.bg=o.bg||{};const GL=o.bg[bk]=o.bg[bk]||[],first=!GL.includes(gf);if(first){GL.push(gf);drop+=Lt` Аванпост отбит: теперь вылазку на этот фронт можно начать с ${gf}-го рубежа!`;if(gf===PF_MAX+2)drop+=Lx(' Дальше пройденные рубежи не сохраняются: глубже начать можно только с аванпоста — его держит Страж каждого 5-го рубежа.')}drop=Lx(' Печать с лестницы снята!')+drop+Lx(' Трофей: ')+dropG(first?(S.floor>=10&&Math.random()<.15?3:2):(Math.random()<BOSS_REP_EPIC?2:1),F.n)}else if(m.elite&&Math.random()<ELITE_DROP)drop=Lx(' Трофей: ')+dropG(rollRar(S.floor,2,.35),F.n,1);if(m.deep)drop+=Lx(' Трофей пришельца из глубин: ')+dropG(Math.random()<.12?2:1,F.n);
   if(m.boss&&S.floor>=ORE_BOSS_F&&!S.surf){bagOre(1);drop+=Lx(' Страж охранял жилу: +1 руда.')}
   if(m.legend)drop+=Lx(' Трофей легенды: ')+dropG(Math.random()<.25?3:2,F.n);
   {const K=S.home.kc||(S.home.kc={});K[m.id]=(K[m.id]||0)+1}
@@ -144,20 +144,20 @@ function win(){
     else if(r<.20){PEND.push({n:F.n,L:{t:'picks',c:1}});drop+=Lx(' На землю упала отмычка.')}
     else if(!m.elite&&r<.26)drop+=Lx(' Добыча: ')+dropG(undefined,F.n);
     else if(!m.elite&&r<.32){const L={t:'mat',k:S.floor>=20&&Math.random()<.3?'moon':'scale',c:1};PEND.push({n:F.n,L});drop+=Lx(' Добыча: ')+lootName(L)+'.'}}
-  if(m.id==='mimic')drop+=Lx(' Из пасти мимика выпало: ')+dropG(S.floor>=3&&Math.random()<.15?2:1,F.n);
+  if(m.id==='mimic')drop+=Lx(' Из пасти мимика выпало: ')+dropG(S.floor>=3&&Math.random()<.15?2:1,F.n);}
   if(chestDrop)S.obj[F.n]={k:'lchest',tier:lockTier(S.floor)};
   else if(!q.length){reveal(F.n%W,(F.n/W)|0)}
   let up=false,perkUp=false;while(h.xp>=need(h.lvl)){h.xp-=need(h.lvl);h.lvl++;stUp(h);up=true;dLog('lvl',{L:h.lvl},{once:1});if(PERK_LV.includes(h.lvl)&&(h.perks||[]).length+(h.perkPts||0)<PERK_LV.length){h.perkPts=(h.perkPts||0)+1;perkUp=true}}
   drop+=mup;
   if(up){h.hp=maxHp();upPending=true}
-  entry(Lx('Победа'),Lt`<span class="end">Враг «${m.name}» повержен: +${m.xp} опыта, +${m.gold} золота в рюкзак.${drop}${up?Lt` Новый уровень ${h.lvl}!`:''}</span>`);
+  entry(Lx('Победа'),S.rsc?Lt`<span class="end">Враг «${m.name}» повержен: +${m.xp} опыта.${drop}${up?Lt` Новый уровень ${h.lvl}!`:''}</span>`:Lt`<span class="end">Враг «${m.name}» повержен: +${m.xp} опыта, +${m.gold} золота в рюкзак.${drop}${up?Lt` Новый уровень ${h.lvl}!`:''}</span>`);
   F.over=true;
   const fn=F.n;F.done=q.length?()=>{const log=F.log;closeFight();fight(q[0],q.slice(1),log)}:()=>{closeFight();
     const lvlUp=()=>{upPending=false;lvFlash(h.lvl,perkUp)}; /* в вылазке — только вспышка над героем; полный экран — в лагере (lvScreen) */
     if(m.boss){spot();const gf=S.floor+1;dialog(Lx('Страж повержен'),Lt`<p>Печать с лестницы снята. Аванпост теперь за Орденом: вылазку на этот фронт можно начинать сразу с ${gf}-го рубежа.</p><p>Можно вернуться в убежище прямо сейчас — трофей Стража заберёшь с собой. Или спуститься глубже.</p>${up?Lt`<p style="color:var(--gold)">Новый уровень ${h.lvl}! Подробности — в лагере.</p>`:''}`,
       [[Lx('В убежище'),()=>{upPending=false;flushPend();const bx=fn%W,by=(fn/W)|0;for(let i=0;i<W*H;i++){const o=S.obj[i];if(o&&o.k==='loot'&&Math.max(Math.abs(i%W-bx),Math.abs(((i/W)|0)-by))<=4){grantLoot(o.L);S.obj[i]=null}}extract()}],[Lx('Идти дальше'),()=>{if(upPending)lvlUp();else say(Lx('Лестница вниз открыта.'))}]]);return}
     if(upPending)lvlUp();
-    else say(drop?drop.trim():Lt`Враг «${m.name}» повержен. +${m.xp} опыта, +${m.gold} золота.`);
+    else say(drop?drop.trim():S.rsc?Lt`Враг «${m.name}» повержен. +${m.xp} опыта.`:Lt`Враг «${m.name}» повержен. +${m.xp} опыта, +${m.gold} золота.`);
     spot();
     if(S.px===S.ex&&S.py===S.ey&&$('#dlg').hidden)askExit()};
   $('#hit').textContent=q.length?Lx('Следующий враг'):Lx('Продолжить');
@@ -188,14 +188,15 @@ function defeat(dfl){const fm=F&&F.m; /* для статистики: к F.done 
   F.over=true;F.done=()=>{closeFight();crk.forEach(it=>it.crk=1);fnd.forEach(([k])=>h[k]=null);home.forEach(it=>o.stash.push(it));
     o.potions+=h.potions;o.ps=(o.ps||0)+(h.ps||0);o.pm=(o.pm||0)+(h.pm||0);h.potions=h.ps=h.pm=0;o.picks=(o.picks||0)+(S.picks||0);o.arrows=(o.arrows||0)+(S.arrows||0);
     o.gold+=insRefund(); // залог отменён: уплаченный в старом сохранении — назад
-    o.defeats=(o.defeats||0)+1;o.best=Math.max(o.best,S.floor||0,S.maxF||0);rstEnd('def',fm); /* закреплённый рубеж (bd) — только по возвращении (шаг 3) */MAPK.forEach(k=>delete S[k]);S.mode='home';h.hp=maxHp();save();showHome();raidSum(false,sd)};
+    if(S.rsc)sd.rsc=rscEnd(false);
+    o.defeats=(o.defeats||0)+1;if(!S.rsc)o.best=Math.max(o.best,S.floor||0,S.maxF||0);rstEnd('def',fm); /* закреплённый рубеж (bd) — только по возвращении (шаг 3) */MAPK.forEach(k=>delete S[k]);S.mode='home';h.hp=maxHp();save();showHome();raidSum(false,sd)};
   fui();hud()}
 /* Гибель — вариант В (шаг 3, владелец 2026-12-21, docs/design/step3-death.md). Гибель = поражение, и ещё:
    одна случайная СВОЯ надетая вещь остаётся на рубеже (её можно вернуть одной спасательной вылазкой), зелья, отмычки и стрелы пропадают.
    Закреплённый рубеж (Пелена, старт, цены, товары, заказы) не двигается — только рекорд глубины, он для славы.
    Какая вещь останется и подберёт ли её Мародёр — решено до сохранения: перезагрузка не перебросит. Медаль больше не спасает оружие (оплатит охрану — 3г). */
 const MAR_P=.4; // доля «вещь подобрал Мародёр» (замер ботом 60/40)
-function die(){const fm=F&&F.m,h0=H_(),dfl0=S.surf?0:(S.floor||0),deathP=dfl0>pelenaReach();
+function die(){const fm=F&&F.m,h0=H_(),dfl0=S.surf?0:(S.floor||0),deathP=!S.rsc&&dfl0>pelenaReach(); /* в спасательной вылазке пал — это поражение (вещь потеряна навсегда, 3в) */
   if(deathP&&!S.dlr){const own0=S.rs&&S.rs.own?new Set(S.rs.own):null,c=SLOTS.map(([k])=>h0[k]).filter(it=>it&&!it.oW&&(!own0||own0.has(it.id))),it=c.length?pick(c):null;S.dlr={id:it?it.id:null,mar:Math.random()<MAR_P?1:0}}
   S.dead=F.m;save(); /* гибель записана до анимации и итогов (поиск лазеек, 2026-12-20): перезагрузка её не отменит — при загрузке итог наступит сам */
   if(!deathP)return defeat(dfl0);
@@ -205,7 +206,7 @@ function die(){const fm=F&&F.m,h0=H_(),dfl0=S.surf?0:(S.floor||0),deathP=dfl0>pe
   const fnd=SLOTS.filter(([k])=>h[k]&&!isOwn(h[k])).map(([k])=>[k,h[k]]),bgIt=(bg.items||[]).filter(it=>!(own&&own.has(it.id))),home=own?(bg.items||[]).filter(it=>own.has(it.id)):[];
   const crk=SLOTS.map(([k])=>h[k]).filter(it=>it&&isOwn(it)&&it!==left).concat(home),gone=[];
   if(potCount(h))gone.push(Lx('зелья: ')+potCount(h));if(S.picks)gone.push(Lx('отмычки: ')+S.picks);if(S.arrows)gone.push(Lx('стрелы: ')+S.arrows);
-  const sd={dead:1,fl:dfl,k:rs.k,xp:rs.xp,lv:h.lvl-rs.lv,lvl:h.lvl,gold:bg.gold,food:bg.food,mat:bg.mat,heads:(bg.heads||[]).length,items:bgIt.concat(fnd.map(x=>x[1])),fnd:fnd.length,crk:crk.slice(),gone,left,
+  const sd={dead:1,fl:dfl,k:rs.k,xp:rs.xp,lv:h.lvl-rs.lv,lvl:h.lvl,gold:bg.gold,food:bg.food,mat:bg.mat,heads:(bg.heads||[]).length,items:bgIt.concat(fnd.map(x=>x[1])),fnd:fnd.length,crk:crk.slice(),gone,gc:{pot:potCount(h),picks:S.picks||0,arrows:S.arrows||0},left,dun:S.dun||'',
     hold:bdOf(S.dun),rec:Math.max(o.best||0,dfl,S.maxF||0),ordLost:ordLost(),tip:deathTip(F.m,potCount(h),bg.gold+bg.items.length)};
   entry(Lx('Гибель'),Lt`<span class="end">Ты пал в бою с врагом «${F.m.name}».</span>`);
   F.over=true;F.done=()=>{closeFight();crk.forEach(it=>it.crk=1);fnd.forEach(([k])=>h[k]=null);home.forEach(it=>o.stash.push(it));

@@ -135,19 +135,19 @@ const LOCKS=[{n:Lx('Простой замок'),pins:2,zone:.27,sweep:1150},{n:L
 const ORDER=['crypt','cave','swamp','forge'];
 const biomeFor=f=>S.dun||ORDER[((S.b0||0)+Math.floor((f-1)/3))%4];
 function enterFloor(f,needOut){if(typeof linesReset==="function")linesReset();
-  setDims(DW,DH);S.surf=0;S.maxF=Math.max(S.maxF||0,f);oqDeep(f);pfMark(f);const nb=biomeFor(f),changed=nb!==S.biome;S.biome=nb;setBiome(nb);
+  setDims(DW,DH);S.surf=0;const rsc=!!S.rsc;if(!rsc){S.maxF=Math.max(S.maxF||0,f);oqDeep(f);pfMark(f)} /* спасательная вылазка (3в): ни рекорда, ни пройденных рубежей, ни заказов */const nb=biomeFor(f),changed=nb!==S.biome;S.biome=nb;setBiome(nb);
   /* прогноз выхода: бросок за следующий рубеж делается заранее — у лестницы игрок видит «ниже выхода нет»; двух рубежей без выхода подряд не бывает */
   const pre=S.nxF===f&&S.nxOut!=null?S.nxOut:(!S.surf&&S.floor===f-1&&S.ox<0?1:null);
-  const m=gen(f,needOut,pre);Object.assign(S,m,{floor:f,chasers:[],ret:[],arena:0,arOk:0});S.vis=new Array(W*H).fill(0);S.vis[S.py*W+S.px]=1;S.tq=0;S.nxF=f+1;S.nxOut=(f+1<=3||(f+1)%5===0||S.ox<0||Math.random()<.55)?1:0;S.bf={}; /* зелья — до конца рубежа (блок «Сроки») */ /* стена пепла и ответ «Войти» — только на своём рубеже */
-  S.known=knownFl(f);if(S.known)knownTrail();
-  const brUp=brStep(f);if(S.dun&&!S.surf&&f>1&&f>bdOf(S.dun))dLog('record',{N:f,X:f>PELENA_SAFE?1:undefined},{once:1});
+  const m=gen(f,needOut,pre);Object.assign(S,m,{floor:f,chasers:[],ret:[],arena:0,arOk:0});S.vis=new Array(W*H).fill(0);S.vis[S.py*W+S.px]=1;S.tq=0;S.nxF=f+1;S.nxOut=(f+1<=3||(f+1)%5===0||S.ox<0||Math.random()<.55)?1:0;if(rsc)rscFloor();S.bf={}; /* зелья — до конца рубежа (блок «Сроки») */ /* стена пепла и ответ «Войти» — только на своём рубеже */
+  S.known=!rsc&&knownFl(f);if(S.known)knownTrail();
+  const brUp=!rsc&&brStep(f);if(!rsc&&S.dun&&!S.surf&&f>1&&f>bdOf(S.dun))dLog('record',{N:f,X:f>PELENA_SAFE?1:undefined},{once:1});
   reveal(S.px,S.py);ax=S.px;ay=S.py;snap=true;
   const mt=[S.mood==='lair'?Lx('Здесь логово: врагов больше, среди них чаще элита — зато больше золота.'):S.mood==='calm'?Lx('Здесь непривычно тихо: врагов мало, сундуков больше.'):'',S.deepN?Lx('Чуется что-то чужое — на рубеж забрёл пришелец из глубин. Смотри на метки врагов.'):''].filter(Boolean).join(' ');
   if(mt)setTimeout(()=>{if(inRaid())say(mt)},1600);
   if(brUp){const o=S.home,n=S.rs.br,first=!o.brTip;o.brTip=1;setTimeout(()=>{if(!inRaid())return;floatTxt(Lt`Прорыв ${n}`,'#ffcf6a');say(Lt`Прорыв ${n}!`+' '+brHint(n)+(first?' '+Lx('10 знаков — Медаль Ордена: при гибели ею можно оплатить охрану оставленной вещи. С 3-го прорыва подряд — ещё и вещь. Погибнешь — прорыв сгорит.'):''),Lt`Прорыв ${n}!`)},n===1?(mt?8000:5400):(mt?4000:1800))}
   if(S.known&&S.rs&&!S.rs.kw){S.rs.kw=1;setTimeout(()=>{if(inRaid())say(Lx('Знакомая дорога: разведчики Ордена отметили путь к лестнице.'),Lx('Разведка Ордена отметила путь к лестнице.'))},mt?3400:900)}
   // за рекордом — за пределами Пелены (правило поражения): один раз за вылазку сказать, что гибель здесь отнимет надетое
-  if(f>pelenaReach()&&!S.beyW){S.beyW=1;setTimeout(()=>{if(inRaid())say(Lx('Ты глубже закреплённого рубежа — за пределами Пелены. Погибнешь здесь — одна надетая вещь останется на этом рубеже, остальное надетое надломится, зелья, отмычки и стрелы пропадут. Выше Пелена вытащит тебя к костру.'),Lx('За Пеленой. Гибель здесь оставит на рубеже одну надетую вещь.'))},mt?5200:2600)}
+  if(!rsc&&f>pelenaReach()&&!S.beyW){S.beyW=1;setTimeout(()=>{if(inRaid()&&!S.rsc)say(Lx('Ты глубже закреплённого рубежа — за пределами Пелены. Погибнешь здесь — одна надетая вещь останется на этом рубеже, остальное надетое надломится, зелья, отмычки и стрелы пропадут. Выше Пелена вытащит тебя к костру.'),Lx('За Пеленой. Гибель здесь оставит на рубеже одну надетую вещь.'))},mt?5200:2600)}
   return changed;
 }
 /* пройденные рубежи 1–4 (решение владельца 2026-12-15): спустился с рубежа — он пройден, с него можно начать следующую вылазку в этом подземелье. Глубже — только врата за Стражем */
@@ -163,7 +163,7 @@ function floorDanger(f){const pool=MON.filter(m=>m.from<999&&m.from<=f&&(!m.to||
 // новая игра: на складе простое оружие разных стилей — игрок сам выбирает, с чем идти (классов нет, сменить можно всегда)
 const startKit=()=>srcDo('start',startKit0),startKit0=()=>{const w=makeItem('w',0,0,0),m=makeItem('w',0,0,2);w.atk=m.atk=3;w.nm=m.nm=0;w.nr=w.name=baseNameRu(w);locItem(w);const b=makeBow(0,0,0);b.atk=3;b.nm=0;b.nr=b.name=baseNameRu(b);locItem(b);const st=makeStaff(0,0,0);st.atk=3;st.nm=0;st.nr=st.name=baseNameRu(st);locItem(st);const dg=[0,1].map(()=>{const d=makeDagger(0,0,0);d.atk=2;d.nm=0;d.nr=d.name=baseNameRu(d);return locItem(d)});return [w,makeItem('s',0,0),twoHand(m),b,st,...dg]}; // урон 3 и 4 (двуручное)
 function newRun(){S={mode:'home',hero:newHero(),home:newHome()};S.home.stash=startKit();S.home.arrows=QUIVER;/* полный колчан на старте (было 15: лучник в первых вылазках не мог купить запас, 33% провалов) */S.hero.hp=maxHp();save();showHome()}
-const MAPK=['rs','known','lastBy','ret','bf','mood','deepN','t','dec','fog','biome','b0','torch','sealed','seen','obj','px','py','ex','ey','ox','oy','floor','bag','chasers','picks','cd','bl','relics','pcdT','pcdR','surf','vale','sv','dun','maxF','ins','insD','insW','oq','arrows','arena','arOk','beyW','dmx','dead','dlr','idl','rg','tm','vis','tq','nxF','nxOut','rst'];
+const MAPK=['rs','known','lastBy','ret','bf','mood','deepN','t','dec','fog','biome','b0','torch','sealed','seen','obj','px','py','ex','ey','ox','oy','floor','bag','chasers','picks','cd','bl','relics','pcdT','pcdR','surf','vale','sv','dun','maxF','ins','insD','insW','oq','arrows','arena','arOk','beyW','dmx','dead','dlr','rsc','idl','rg','tm','vis','tq','nxF','nxOut','rst'];
 const info=m=>MON.find(x=>x.id===m.id)||MON[0];
 const spd=m=>info(m).speed+(m.spd||0);
 const fleeChance=m=>m.boss?.3:Math.max(.15,Math.min(.9,.65-(spd(m)-1)*.3+(buff('spd')?.15:0)+stA('agi')*.01+(gsum('flee')+SP('flee'))/100));
@@ -232,16 +232,16 @@ function bagTxt(){const b=S.bag,p=[];if(b.gold)p.push(b.gold+Lx(' золота')
 function gearSig(){const h=H_();return SLOTS.map(([k])=>h[k]?JSON.stringify(Object.assign({},h[k],{kv:0})):'')}
 function extract(){
   const h=H_(),o=S.home,b=S.bag,brIt=brReward(),brN=brIt?S.rs.br:0,zn=(S.rs&&S.rs.br)||0,medGot=zn?znAdd(zn):0;if(brIt)o.stash.push(brIt); /* Награда Ордена за прорыв — сразу в лагерь */
-  b.items.forEach(it=>it.kv=1);apprMark();o.gold+=b.gold;o.food+=b.food;o.stash.push(...b.items);if(b.mat){const m=mats();MATK.forEach(k=>m[k]+=(b.mat[k]||0))}o.potions+=h.potions;h.potions=0;o.ps=(o.ps||0)+(h.ps||0);o.pm=(o.pm||0)+(h.pm||0);h.ps=h.pm=0;o.picks=(o.picks||0)+(S.picks||0);o.arrows=(o.arrows||0)+(S.arrows||0);o.saved++;o.best=Math.max(o.best,S.floor||0,S.maxF||0);bdSave();
+  b.items.forEach(it=>it.kv=1);apprMark();o.gold+=b.gold;o.food+=b.food;o.stash.push(...b.items);if(b.mat){const m=mats();MATK.forEach(k=>m[k]+=(b.mat[k]||0))}o.potions+=h.potions;h.potions=0;o.ps=(o.ps||0)+(h.ps||0);o.pm=(o.pm||0)+(h.pm||0);h.ps=h.pm=0;o.picks=(o.picks||0)+(S.picks||0);o.arrows=(o.arrows||0)+(S.arrows||0);o.saved++;if(!S.rsc){o.best=Math.max(o.best,S.floor||0,S.maxF||0);bdSave()} /* спасательная: рекорд и закреплённый не двигаются */const rscR=S.rsc?rscEnd(!!S.rsc.got):null;
   const hd=b.heads||[];if(hd.length)(o.tro=o.tro||[]).push(...hd);const ref=insRefund();o.gold+=ref;const debt=debtPay(); // залог отменён (2026-12-14): уплаченный в старых сохранениях — назад целиком
-  const ord=ordApply(),rs=S.rs||{k:0,xp:0,lv:h.lvl},sd={ord,fl:Math.max(S.floor||0,S.maxF||0),k:rs.k,xp:rs.xp,lv:h.lvl-rs.lv,lvl:h.lvl,gold:b.gold+0,food:b.food,mat:b.mat,heads:hd.length,items:b.items.slice(),br:brIt?{n:brN,it:brIt}:null,zn,medGot,ref,debt,debtLeft:o.debt||0,wore:rs.g0?SLOTS.map(([k],i)=>h[k]&&gearSig()[i]!==rs.g0[i]?h[k]:null).filter(Boolean):[]};
+  const ord=ordApply(),rs=S.rs||{k:0,xp:0,lv:h.lvl},sd={ord,fl:Math.max(S.floor||0,S.maxF||0),k:rs.k,xp:rs.xp,lv:h.lvl-rs.lv,lvl:h.lvl,gold:b.gold+0,food:b.food,mat:b.mat,heads:hd.length,items:b.items.slice(),br:brIt?{n:brN,it:brIt}:null,zn,medGot,ref,debt,debtLeft:o.debt||0,rsc:rscR,wore:rs.g0?SLOTS.map(([k],i)=>h[k]&&gearSig()[i]!==rs.g0[i]&&!(rscR&&(h[k]===rscR.it||h[k]===rscR.ow))?h[k]:null).filter(Boolean):[]};
   rstEnd('up');diaBack(sd,brIt,brN);
   const sc=hd.length?{k:'upboss',id:hd[hd.length-1].id}:{k:'up'};roadEnter('gate');h.hp=maxHp();save(); // подъём с фронта — к Воротам на дороге сборов: вылазка окончена, добыча в лагере
   sc.done=()=>raidSum(true,sd);
-  loading(Lx('Подъём к свету'),sc,Lx('Ворота фронта'),hd.length?Lx('Ты выбираешься наверх с мешком добычи и головой поверженного врага. Добыча уже в лагере.'):Lx('Ты выбираешься наверх с мешком добычи. Добыча уже в лагере.'),Lx('Дальше'));
+  loading(Lx('Подъём к свету'),sc,Lx('Ворота фронта'),rscR?(rscR.ok?Lx('Вещь у тебя. Орден выводит тебя наверх.'):Lx('Ты выбираешься наверх без вещи. Она потеряна навсегда.')):hd.length?Lx('Ты выбираешься наверх с мешком добычи и головой поверженного врага. Добыча уже в лагере.'):Lx('Ты выбираешься наверх с мешком добычи. Добыча уже в лагере.'),Lx('Дальше'));
 }
 function askOut(){
-  dialog(Lx('Выход на поверхность'),Lt`<p>Отсюда — наверх, к Воротам фронта. В рюкзаке: <span class="bag">${bagTxt()}</span>.</p><p>Если пойдёшь дальше и погибнешь, потеряешь всё, что несёшь.</p>`,
+  dialog(Lx('Выход на поверхность'),rscOn()?Lx('<p>Отсюда — наверх, к Воротам фронта.</p>')+rscOutTxt():Lt`<p>Отсюда — наверх, к Воротам фронта. В рюкзаке: <span class="bag">${bagTxt()}</span>.</p><p>Если пойдёшь дальше и погибнешь, потеряешь всё, что несёшь.</p>`,
     [[Lx('Наверх'),extract],[Lx('Остаться'),()=>say(Lx('Выход отмечен на карте светом.'))]]);
 }
 // обзор в подземелье: на сколько светит факел (полный 3 клетки, слабый 2, погасший 1; «Разведчик» +1). Стены закрывают видимость.
