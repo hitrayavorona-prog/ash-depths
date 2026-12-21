@@ -238,6 +238,11 @@ if(process.env.GROUP==='cr'){J.length=0;
 if(process.env.GROUP==='cg'){J.length=0;
  for(const w of ['bow','staff','dagger','sword','swth'])for(const g of ['slow','fast','even','mix'])for(const geo of ['room1','room4','corr','corner']){
   const W2=w==='swth'?'sword':w;add(`cg.${w}.${g}.${geo}`,W2,Object.assign({STYLE:'skill',BENCH:AM_ST[30],BFL:'30',BCROWD:'5',BMAT:'ppp',BPHYS:'1',BGRP:g,BGEO:geo,N:30,BUILD:''},w==='swth'?{BTH:'1'}:{}))}}
+// 21. Три стиля стрелка (2026-12-21): s — новичок (отходит, когда враг уже рядом, не больше 3 раз, иногда некуда), mid — обычный (держит дистанцию по карте), skill — опытный (+ уход из-под замаха, от медленных отходит на дальность выстрела). GROUP=cs
+if(process.env.GROUP==='cs'){J.length=0;
+ for(const sty of ['s','mid','skill'])for(const w of ['bow','staff'])for(const g of ['slow','even','fast','mix'])for(const geo of ['room1','room4','corr','corner'])
+  add(`cs.${w}.${sty}.${g}.${geo}`,w,{STYLE:sty,BENCH:AM_ST[30],BFL:'30',BCROWD:'5',BMAT:'ppp',BPHYS:'1',BGRP:g,BGEO:geo,N:30,BUILD:''});
+ for(const w of ['sword','dagger'])for(const sty of ['s'])for(const g of ['slow','even','fast','mix'])for(const geo of ['room1','room4','corr','corner'])add(`cs.${w}.${sty}.${g}.${geo}`,w,{STYLE:sty,BENCH:AM_ST[30],BFL:'30',BCROWD:'5',BMAT:'ppp',BPHYS:'1',BGRP:g,BGEO:geo,N:30,BUILD:''})}
 const F=process.argv[2]?new RegExp(process.argv[2]):null,todo=J.filter(j=>(!F||F.test(j.nm))&&!fs.existsSync(path.join(O,'res',j.nm+'.json')));
 fs.mkdirSync(path.join(O,'res'),{recursive:true});console.log('прогонов',todo.length,'из',J.length);
 let i=0,run=0,done=0;const t0=Date.now();

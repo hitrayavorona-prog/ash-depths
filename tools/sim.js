@@ -264,7 +264,7 @@ const CROWD=/1/.test(process_env_CROWD),AMBR=/rule/.test(process_env_AMB);      
      for(const q of Q){if(dd[q]!==G)continue;const X=q%W,Y=(q/W)|0,dm=Math.hypot(X-M%W,Y-((M/W)|0));if(dm<(PHYS?2.5:G))continue; /* BPHYS: отход в любую сторону, лишь бы расстояние выросло (живой игрок шагает вбок, а не только строго назад) */
        const cr=ex.filter(x=>x.m.hp>0&&x.arr<=T&&x.tok&&(()=>{const c=xn(x);return c>=0&&Math.max(Math.abs(c%W-X),Math.abs(((c/W)|0)-Y))<=1})()).length;const sc=cr*10-dm;if(!best||sc<best.sc)best={sc,d:q,dm,mc:prev[q]>=0?prev[q]:H}}
      return best};
-   const SKILL=/skill/.test(process_env_STYLE||''),SKM=+(process_env_SKM||.2),SRD=(process_env_SRD||'.25,.45').split(',').map(Number),KITE=/1/.test(process_env_KITE),KBLK=+(process_env_KBLK||.35),KRD=+(process_env_KRD||.5),KMAX=SKILL?1e9:+(process_env_KMAX||3),KMAXB=+(process_env_KMAXB||0);
+   const SKILL=/skill/.test(process_env_STYLE||''),MID=/mid/.test(process_env_STYLE||''), /* STYLE=mid — «обычный» стрелок (разбор толпы 2026-12-21): держит дистанцию по карте, но без уходов из-под замаха и без длинных отходов */SKM=+(process_env_SKM||.2),SRD=(process_env_SRD||'.25,.45').split(',').map(Number),KITE=/1/.test(process_env_KITE),KBLK=+(process_env_KBLK||.35),KRD=+(process_env_KRD||.5),KMAX=(SKILL||MID)?1e9:+(process_env_KMAX||3),KMAXB=+(process_env_KMAXB||0);
    // удар врага по герою. 'dead' — герой погиб
    const swing=()=>{tm=slowE>T?slowStretch(monCd(m)*1000,(slowE-T)*1000)/1000:monCd(m);if(m.hp<=0)return;
      if(cfMiss(m))return;if(wallE>T){tgBastHit();return}if(wk==='sword'&&rdy('parry')){tgBastHit();const v=TVg('parry');use('parry');hit(v===1?3:v===0?1.2:2,{tk:1});if(v===0)side(1.2);if(v===2)hl(.08);return}
@@ -307,8 +307,8 @@ const CROWD=/1/.test(process_env_CROWD),AMBR=/rule/.test(process_env_AMB);      
        // стрелок отходит: враг медленнее героя (или стоит), есть чем стрелять, есть куда и не исчерпан запас отходов
        if(KITE&&(wk==='bow'||wk==='staff')&&kites<(boss&&KMAXB?KMAXB:KMAX)&&T>=kiteBan&&canShot()&&!(wk==='bow'&&rdy('leap'))){
          const held=pinE>T||stunE>T,v=held?0:v0*(slowE>T?.5:1),vh=HSPD*(buff('spd')?1.5:1);
-         const G=wk==='bow'?3:2,kc=SKILL?kiteCell(G):null;
-         if(vh>v*1.05){if(SKILL?!kc:Math.random()<KBLK){kiteBan=T+2;if(SKILL)st.kBlk=(st.kBlk||0)+1;if(process_env_BDBG&&!st.kbD){let o='';const M0=N();for(let j=-4;j<=4;j++){for(let i=-4;i<=4;i++){const q=(s.py+j)*W+s.px+i;o+=(!i&&!j)?'@':q===M0?'M':s.t[q]?'#':s.obj[q]&&s.obj[q].k==='mon'?'e':'.'}o+='|'}st.kbD=o+' dist'+dist.toFixed(1)}}else{kites++;let rd=KRD;if(tm<rd){adv(tm);rd-=tm;if(swing()==='dead')return false;if(m.hp<=0){win=true;break}}adv(rd);
+         const G=SKILL&&PHYS&&v<vh*.6?(wk==='bow'?Math.max(3,bowR()-1):3):wk==='bow'?3:2,kc=(SKILL||MID)?kiteCell(G):null; /* опытный от медленных отходит дальше — на дальность выстрела */
+         if(vh>v*1.05){if((SKILL||MID)?!kc:Math.random()<KBLK){kiteBan=T+2;if(SKILL||MID)st.kBlk=(st.kBlk||0)+1;if(process_env_BDBG&&!st.kbD){let o='';const M0=N();for(let j=-4;j<=4;j++){for(let i=-4;i<=4;i++){const q=(s.py+j)*W+s.px+i;o+=(!i&&!j)?'@':q===M0?'M':s.t[q]?'#':s.obj[q]&&s.obj[q].k==='mon'?'e':'.'}o+='|'}st.kbD=o+' dist'+dist.toFixed(1)}}else{kites++;let rd=KRD;if(tm<rd){adv(tm);rd-=tm;if(swing()==='dead')return false;if(m.hp<=0){win=true;break}}adv(rd);
            const tkT=PHYS&&kc?G/vh:G/(vh-v);adv(tkT);dist=PHYS&&kc?1+Math.max(.3,kc.dm-1-v*tkT):1+G;tm=99;th=0;st.kite=(st.kite||0)+1;torch(G);st.stp=(st.stp||0)+G;
            if(kc){s.px=kc.d%W;s.py=(kc.d/W)|0;kMove=kc.mc;if(typeof reveal==='function')reveal(s.px,s.py);tgMoveTick(pnow())} /* враг встанет рядом, когда догонит (kArr) */
            tgStand.mv=1;tgStand.rdy=0;tgStand.still=pnow(); /* герой сдвинулся (для Стойки и Бастиона) */
@@ -445,7 +445,7 @@ const CROWD=/1/.test(process_env_CROWD),AMBR=/rule/.test(process_env_AMB);      
        let dead=false;window.__bAll=1;const GW=q=>{if(!(GEO&&st.geoOk))walk(q)}; /* место боя задано (BGEO) — герой не идёт навстречу, враги подходят сами */if(near>=0){GW(near);if(!fightAt(near))dead=true}window.__bAll=0;
        for(let g=0;g<10&&!dead;g++){const q=S.obj.findIndex(z=>z&&z.k==='mon');if(q<0)break;GW(q);if(!fightAt(q))dead=true}
        if(st.hl){if(dead){const e=st.hl[st.hl.length-1][0];st.sud=st.hl.filter(x=>x[0]>=e-3).reduce((a,x)=>a+x[1],0)>=.5*st.hpMax?1:0}delete st.hl}
-       st.dead=dead?1:0;st.T=T;st.potU=st.potIn-(HR().potions||0);st.hpEnd=dead?0:HR().hp/maxHp();st.fl=FL.length-fl0;out.push(st);continue}
+       st.torchU=100-S.torch;st.dead=dead?1:0;st.T=T;st.potU=st.potIn-(HR().potions||0);st.hpEnd=dead?0:HR().hp/maxHp();st.fl=FL.length-fl0;out.push(st);continue}
      if(/1/.test(process_env_BMIM||'')){for(let q=0;q<W*H;q++){const z=S.obj[q];if(z&&z.k==='mon')S.obj[q]=null} /* BMIM=1 — бой с мимиком: он в 2 клетках, герой подходит */
        let mq=-1;for(let q=0;q<W*H&&mq<0;q++){const x=q%W,y=(q/W)|0;if(Math.max(Math.abs(x-S.px),Math.abs(y-S.py))===2&&!S.t[q]&&!S.obj[q]&&los(S.px,S.py,x,y))mq=q}
        let dead=false;if(mq>=0){const mm=mkMon(MON.find(x=>x.id==='mimic'),S.floor);mm.spotted=1;mm.coward=false;S.obj[mq]={k:'mon',m:mm};walk(mq);if(!fightAt(mq))dead=true}
