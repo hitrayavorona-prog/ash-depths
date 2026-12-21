@@ -885,6 +885,12 @@ body.rd2 header,body.rd2 .hud,body.rd2 #raidBar{display:none}
 .lootT{display:flex;align-items:center;gap:8px;background:#121014;border:1px solid var(--line);padding:6px;text-align:left;min-height:64px;color:inherit;font:inherit}
 .lootT canvas{width:48px;height:48px;flex:none;image-rendering:pixelated;border:1px solid;background:#0b0a0c}
 .lootT span{display:flex;flex-direction:column;min-width:0}.lootT b{font-size:13.5px;font-weight:600;line-height:1.2;overflow-wrap:anywhere}.lootT small{font-size:11.5px;color:var(--dim);margin-top:2px}
+
+/* «Разобрать выбранное» */
+.salbar{display:flex;gap:6px;margin:2px 0 6px}.salbar button{flex:1}
+.salgo{width:100%;margin:0 0 4px}.salsum{margin:0 0 8px}
+.row.salon{border-color:var(--gold);background:rgba(214,168,74,.08)}
+.row .chk{min-width:96px}.row .chk.on{color:var(--gold);border-color:var(--gold)}
 </style>
 </head>
 <body>
@@ -1242,6 +1248,9 @@ Object.assign(TH_DICT,{
 });
 Object.assign(TH_DICT,{" — материал для кузницы":" — วัตถุดิบสำหรับโรงตีเหล็ก","{0} — упало на землю.":"{0} — ตกลงบนพื้น"});
 Object.assign(TH_DICT,{"Нажми на вещь, чтобы рассмотреть. Всё уже на складе.":"แตะที่ของเพื่อดูรายละเอียด ทุกอย่างอยู่ในคลังแล้ว"});
+Object.assign(TH_DICT,{"<div class=\"row{0}\">{1}<div><b>{2}</b><small><b class=\"pwt\">{3}</b> · даст: {4} · или продать за {5} зол.</small></div><button data-salt=\"{6}\" class=\"{7}\">{8}</button></div>":"<div class=\"row{0}\">{1}<div><b>{2}</b><small><b class=\"pwt\">{3}</b> · จะได้: {4} · หรือขายได้ {5} ทอง</small></div><button data-salt=\"{6}\" class=\"{7}\">{8}</button></div>",
+"✓ Отмечено":"✓ เลือกแล้ว","Отметить":"เลือก","Отметить серые":"เลือกของสีเทา","Снять отметки":"ยกเลิกที่เลือก","Разобрать отмеченное · {0}":"แยกชิ้นส่วนที่เลือก · {0}","Отметь вещи, чтобы разобрать несколько разом":"เลือกของเพื่อแยกชิ้นส่วนทีละหลายชิ้น","Получишь: ":"จะได้: ",
+"Разобрать отмеченное?":"แยกชิ้นส่วนที่เลือก?","<p style=\"text-align:center\">Вещей: {0}. Вернуть их будет нельзя.</p><p style=\"text-align:center\">Получишь: {1}</p>":"<p style=\"text-align:center\">ของ: {0} ชิ้น เอาคืนไม่ได้แล้ว</p><p style=\"text-align:center\">จะได้: {1}</p>","Среди них ценные: ":"ในนี้มีของมีค่า: "});
 </script>
 <script>
 {
@@ -2979,6 +2988,19 @@ function upDialog(key,back){const it=itemBy(key);if(!it)return;const o=S.home,m=
 }
 const salvagePreview=it=>{const t=it.t||0,r=it.r||0,o={};if(it.crk)return{[['scale','moon','soul','heart'][Math.min(3,r)]]:'0–1'};if(r===0)o.scale=1+Math.floor(t/2);else if(r===1)o.moon=1+Math.floor(t/3);else if(r===2)o.soul=1+Math.floor(t/3);else{o.heart=1;o.soul='1–2'}if(r>=2&&(it.p||t)>=ORE_SALV_P)o.ore=1;if(it.up)o.scale=(o.scale||0)+it.up;return o};
 // «Разобрать хлам» убран (2026-12-20): ткань или кожа слабее лат по броне, но не хлам. Разбор — по одной вещи; общий «Разобрать выбранное» — в блоке «Кузница»
+/* «Разобрать выбранное» (шаг 2, 2026-12-21): игрок сам отмечает вещи на складе — игра ничего не отмечает за него («Отметить серые» — тоже его нажатие).
+   Надетое в список не попадает. Ценные (эпические, уникальные, заточенные, надломленные) перед разбором перечислены по имени. */
+let salSel=new Set();
+const salList=()=>{const o=S.home,L=o.stash.filter(it=>it&&salSel.has(it.id));salSel=new Set(L.map(it=>it.id));return L};
+function salSum(L){const lo={},hi={};L.forEach(it=>{const p=salvagePreview(it);for(const k in p){const v=p[k],[a,b]=typeof v==='string'?v.split('–').map(Number):[v,v];lo[k]=(lo[k]||0)+a;hi[k]=(hi[k]||0)+b}});
+  return MATK.filter(k=>hi[k]).map(k=>`<span style="color:${MATN[k][1]}">${MATN[k][0].toLowerCase()} ${lo[k]===hi[k]?lo[k]:lo[k]+'–'+hi[k]}</span>`).join(', ')}
+function salBar(){const L=salList(),n=L.length;return`<div class="salbar"><button data-salall="1">${Lx('Отметить серые')}</button><button data-salclr="1"${n?'':' disabled'}>${Lx('Снять отметки')}</button></div>`
+  +`<button class="main salgo" data-salgo="1"${n?'':' disabled'}>${n?Lt`Разобрать отмеченное · ${n}`:Lx('Отметь вещи, чтобы разобрать несколько разом')}</button>`+(n?`<p class="hint salsum">${Lx('Получишь: ')}${salSum(L)}</p>`:'')}
+function salvageSel(){const o=S.home,L=salList();if(!L.length)return;const val=L.filter(it=>(it.r||0)>=2||it.up||it.crk);
+  const go=()=>{const got={},m=mats();let n=0;L.forEach(it=>{const i=o.stash.indexOf(it);if(i<0)return;o.stash.splice(i,1);n++;const g=salvage(it);for(const k in g)got[k]=(got[k]||0)+g[k]});
+    MATK.forEach(k=>m[k]+=(got[k]||0));salSel.clear();dLog('salv',{n},{sum:'n'});save();renderHome();hud();forgeAnim(L[0],'salv',{got},()=>floatHome(got))};
+  dialog(Lx('Разобрать отмеченное?'),Lt`<p style="text-align:center">Вещей: ${L.length}. Вернуть их будет нельзя.</p><p style="text-align:center">Получишь: ${salSum(L)}</p>`
+    +(val.length?`<p class="hint" style="text-align:center;color:#ff9a8a">${Lx('Среди них ценные: ')}${val.map(it=>`<b style="color:${RAR[it.r||0].c}">${esc(it.name)}</b>`).join(', ')}</p>`:''),[[Lx('Разобрать'),go],[Lx('Отмена')]])}
 function salvageDlg(i,back){const o=S.home,it=o.stash[i];if(!it)return;const go=()=>{if(o.stash[i]!==it)return;o.stash.splice(i,1);dLog('salv',{n:1},{sum:'n'});const got=salvage(it),m=mats();MATK.forEach(k=>m[k]+=(got[k]||0));save();renderHome();hud();forgeAnim(it,'salv',{got},()=>{floatHome(got);back&&back()})};
   if((it.r||0)>=2||it.up||it.crk)dialog(Lx('Разобрать?'),Lt`<p style="text-align:center">${it.name.startsWith('«')?Lx('Вещь ')+itemName(it):Lx('Вещь «')+itemName(it)+'»'} будет разобрана на материалы. Вернуть её будет нельзя.</p>`+(it.crk?'<p class="hint" style="text-align:center;color:#ff9a8a">'+Lx('Вещь надломлена: с шансом 50% уцелеет один материал, иначе — ничего. Починить её можно у кузнеца.')+'</p>':''),[[Lx('Разобрать'),go],[Lx('Отмена'),back||null]]);else go()}
 // подсказка новичку: без оружия, а на складе есть простое оружие на выбор
@@ -3195,7 +3217,7 @@ function renderHome(){
     <div id="smithMsg" class="smsg"></div>
     ${(fx=>fx.length?'<h2>'+Lx('Починка')+'</h2><p class="hint" style="margin-bottom:4px">'+Lx('Надломленные вещи слабее на 30%. Кузнец чинит за золото и материал их редкости; нет его — возьмёт попроще, но больше.')+'</p>'+fx.map(([key,it])=>{const c=fixCost(it);return `<div class="row">${ic(it,key)}<div><b>${itemName(it)}</b><small>${key[0]==='h'?Lx('надето · '):''}<b class="pwt">${Lt`мощь ${pow(it)}`}</b> · ${costTxt(c,true)}</small></div><button data-fix="${key}"${canPay(c)?' class="can"':''}>${Lx('Починить')}</button></div>`}).join(''):'')([...eq,...st].filter(([,it])=>it.crk))}
     <h2>Улучшение</h2>${[...eq,...st].length?[...eq,...st].map(urow).join(''):Lx('<div class="empty">Пока нечего улучшать.</div>')}
-    <h2>Разбор</h2><p class="hint" style="margin-bottom:4px">Серые вещи дают окалину, синие — лунную сталь, фиолетовые — пепел душ, оранжевые — тлеющее сердце. Разбираются только вещи со склада.</p>${st.length?st.map(([key,it],i)=>{const g=Object.entries(salvagePreview(it)).map(([k,v])=>`<span style="color:${MATN[k][1]}">${v} ${MATN[k][0].toLowerCase()}</span>`).join(', ');return Lt`<div class="row">${ic(it,key)}<div><b>${itemName(it)}</b><small><b class="pwt">${Lt`мощь ${pow(it)}`}</b> · даст: ${g} · или продать за ${itemVal(it)} зол.</small></div><button data-salv="${i}">Разобрать</button></div>`}).join(''):Lx('<div class="empty">Склад пуст.</div>')}`;
+    <h2>Разбор</h2><p class="hint" style="margin-bottom:4px">Серые вещи дают окалину, синие — лунную сталь, фиолетовые — пепел душ, оранжевые — тлеющее сердце. Разбираются только вещи со склада.</p>${st.length?salBar()+st.map(([key,it],i)=>{const g=Object.entries(salvagePreview(it)).map(([k,v])=>`<span style="color:${MATN[k][1]}">${v} ${MATN[k][0].toLowerCase()}</span>`).join(', '),on=salSel.has(it.id);return Lt`<div class="row${on?' salon':''}">${ic(it,key)}<div><b>${itemName(it)}</b><small><b class="pwt">${Lt`мощь ${pow(it)}`}</b> · даст: ${g} · или продать за ${itemVal(it)} зол.</small></div><button data-salt="${it.id}" class="${on?'chk on':'chk'}">${on?Lx('✓ Отмечено'):Lx('Отметить')}</button></div>`}).join(''):Lx('<div class="empty">Склад пуст.</div>')}`;
   }else if(tab==='arena'){
     html=back(Lx('Арена'))+Lt`<p class="hint">Характеристики растут сами с уровнем. Лук и кинжал берут от Ловкости вдвое больше урона.</p>
     ${ptsBox(h)}
@@ -3257,6 +3279,8 @@ $('#home').addEventListener('click',e=>{
   if(d.fix){const ok=fixItem(d.fix);renderHome();const t=$('#smithMsg');if(t){t.textContent=ok?Lx('Вещь починена — снова в полную силу.'):Lx('Не хватает золота или материала.');t.classList.remove('flash');void t.offsetWidth;t.classList.add('flash')}return}
   if(d.up)return upDialog(d.up,()=>{});
   if(d.salv!==undefined)return salvageDlg(+d.salv);
+  if(d.salt||d.salall||d.salclr){const y=$('#home').scrollTop;if(d.salt){salSel.has(d.salt)?salSel.delete(d.salt):salSel.add(d.salt)}if(d.salall)o.stash.forEach(it=>{if(!(it.r||0)&&!it.up&&!it.crk)salSel.add(it.id)});if(d.salclr)salSel.clear();renderHome();$('#home').scrollTop=y;return}
+  if(d.salgo)return salvageSel();
   if(d.sf){stF=d.sf;renderHome();return}
   if(d.lg){logT=d.lg;renderHome();return}
   if(d.rcopy){rstCopy();return}
@@ -3832,7 +3856,7 @@ function sheet(){
   const body=()=>{const t=body0(),k=t.indexOf('</div>')+6;return t.slice(0,k)+`<p class="ctl">${apprLine()}</p>`+medLine()+(inRaid()?`<p class="ctl"${bagFree()<=0?' style="color:#ff7a70"':''}>${bagLine()}</p>`:'')+ordSheet()+t.slice(k)};
   const body0=()=>Lt`<canvas id="shp" width="192" height="192" style="width:96px;height:96px;display:block;margin:0 auto 8px;border-radius:50%;border:1px solid var(--line);background:radial-gradient(circle at 50% 60%,#2e2833,#141116 70%)"></canvas>
   <div class="slots">${SLOTS.map(([k,t,n])=>h[k]?`<button data-it="h:${k}"><canvas class="ic" width="104" height="104" data-ic="h:${k}" style="border-color:${RAR[h[k].r||0].c}"></canvas>${powB(h[k])}${n}</button>`:`<button disabled><span class="ic slot0">${I({weapon:'sword',shield:'shield',helmet:'helm',armor:'armor',boots:'boot'}[k])}</span>${n}</button>`).join('')}</div>
-  ${bag.length?Lt`<p class="ctl">В рюкзаке — нажми, чтобы рассмотреть или надеть:</p><div class="slots">${bag.map((it,i)=>`<button data-it="b:${i}"><canvas class="ic" width="104" height="104" data-ic="b:${i}" style="border-color:${RAR[it.r||0].c}"></canvas>${powB(it)}${better(it,h[slotOf(it.type)])?'<span class="up">▲</span>':''}</button>`).join('')}</div>`:''}${ptsBox(h)}${STATS.map(([k,n,d])=>Lt`<div class="st"><span>${I(k==='vit'?'heart':k)}<b style="font-size:16px;color:var(--ink)">${n}</b> · ${d}</span><b>${h[k]}${RB(k)?`<span style="color:#9fe0a0;font-size:13px"> +${RB(k)}</span>`:''}</b><small class="stu">+1/ур.</small></div>`).join('')}
+  ${bag.length?Lt`<p class="ctl">В рюкзаке — нажми, чтобы рассмотреть или надеть:</p><div class="slots">${bag.map((it,i)=>`<button data-it="b:${i}"><canvas class="ic" width="104" height="104" data-ic="b:${i}" style="border-color:${RAR[it.r||0].c}"></canvas>${powB(it)}</button>`).join('')}</div>`:''}${ptsBox(h)}${STATS.map(([k,n,d])=>Lt`<div class="st"><span>${I(k==='vit'?'heart':k)}<b style="font-size:16px;color:var(--ink)">${n}</b> · ${d}</span><b>${h[k]}${RB(k)?`<span style="color:#9fe0a0;font-size:13px"> +${RB(k)}</span>`:''}</b><small class="stu">+1/ур.</small></div>`).join('')}
   <dl class="sheet"><dt>Уровень</dt><dd>${h.lvl} (опыт ${h.xp} / ${need(h.lvl)})</dd><dt>Здоровье</dt><dd>${h.hp} / ${maxHp()}</dd><dt>Урон</dt><dd>${atkMin()}–${atkMax()}</dd><dt>Крит / уклонение</dt><dd>${Math.round(crit()*100)}% / ${Math.round(dodge()*100)}%</dd><dt>Броня</dt><dd>${armorPts()} (−${Math.round(red(armorPts())*100)}% урона)</dd>${blk()?Lt`<dt>Блок щитом</dt><dd>${blk()}% (−50% урона)</dd>`:''}${gsum('flee')?Lt`<dt>Побег</dt><dd>+${gsum('flee')}%</dd>`:''}${setsActive()}<dt>Приёмы</dt><dd>${SKILLS.filter(k=>h.lvl>=k.lvl).map(k=>k.name).join(', ')||Lx('пока нет')}</dd><dt>Побеждено</dt><dd>${h.kills}</dd>${inRaid()?Lt`<dt>Рюкзак</dt><dd>${bagTxt()}</dd><dt>Отмычки</dt><dd>${S.picks||0}</dd>`:''}</dl>${activeFx()}`;
   dialog(Lx('Герой'),body(),[[Lx('Закрыть')],...(h.perkPts&&!inRaid()?[[Lx('Талант'),perkDialog]]:[])]); // «Новая игра» — на титульном экране и в убежище, здесь лишняя (комментарий автора 2026-12-15)
   $('#dB').onclick=e=>{const it=e.target.closest('[data-it]');if(it)return itemCard(it.dataset.it,sheet);};

@@ -874,3 +874,9 @@ body.rd2 header,body.rd2 .hud,body.rd2 #raidBar{display:none}
 .lootT{display:flex;align-items:center;gap:8px;background:#121014;border:1px solid var(--line);padding:6px;text-align:left;min-height:64px;color:inherit;font:inherit}
 .lootT canvas{width:48px;height:48px;flex:none;image-rendering:pixelated;border:1px solid;background:#0b0a0c}
 .lootT span{display:flex;flex-direction:column;min-width:0}.lootT b{font-size:13.5px;font-weight:600;line-height:1.2;overflow-wrap:anywhere}.lootT small{font-size:11.5px;color:var(--dim);margin-top:2px}
+
+/* «Разобрать выбранное» */
+.salbar{display:flex;gap:6px;margin:2px 0 6px}.salbar button{flex:1}
+.salgo{width:100%;margin:0 0 4px}.salsum{margin:0 0 8px}
+.row.salon{border-color:var(--gold);background:rgba(214,168,74,.08)}
+.row .chk{min-width:96px}.row .chk.on{color:var(--gold);border-color:var(--gold)}

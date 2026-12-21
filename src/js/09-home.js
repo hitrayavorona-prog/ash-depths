@@ -212,7 +212,7 @@ function renderHome(){
     <div id="smithMsg" class="smsg"></div>
     ${(fx=>fx.length?'<h2>'+Lx('Починка')+'</h2><p class="hint" style="margin-bottom:4px">'+Lx('Надломленные вещи слабее на 30%. Кузнец чинит за золото и материал их редкости; нет его — возьмёт попроще, но больше.')+'</p>'+fx.map(([key,it])=>{const c=fixCost(it);return `<div class="row">${ic(it,key)}<div><b>${itemName(it)}</b><small>${key[0]==='h'?Lx('надето · '):''}<b class="pwt">${Lt`мощь ${pow(it)}`}</b> · ${costTxt(c,true)}</small></div><button data-fix="${key}"${canPay(c)?' class="can"':''}>${Lx('Починить')}</button></div>`}).join(''):'')([...eq,...st].filter(([,it])=>it.crk))}
     <h2>Улучшение</h2>${[...eq,...st].length?[...eq,...st].map(urow).join(''):Lx('<div class="empty">Пока нечего улучшать.</div>')}
-    <h2>Разбор</h2><p class="hint" style="margin-bottom:4px">Серые вещи дают окалину, синие — лунную сталь, фиолетовые — пепел душ, оранжевые — тлеющее сердце. Разбираются только вещи со склада.</p>${st.length?st.map(([key,it],i)=>{const g=Object.entries(salvagePreview(it)).map(([k,v])=>`<span style="color:${MATN[k][1]}">${v} ${MATN[k][0].toLowerCase()}</span>`).join(', ');return Lt`<div class="row">${ic(it,key)}<div><b>${itemName(it)}</b><small><b class="pwt">${Lt`мощь ${pow(it)}`}</b> · даст: ${g} · или продать за ${itemVal(it)} зол.</small></div><button data-salv="${i}">Разобрать</button></div>`}).join(''):Lx('<div class="empty">Склад пуст.</div>')}`;
+    <h2>Разбор</h2><p class="hint" style="margin-bottom:4px">Серые вещи дают окалину, синие — лунную сталь, фиолетовые — пепел душ, оранжевые — тлеющее сердце. Разбираются только вещи со склада.</p>${st.length?salBar()+st.map(([key,it],i)=>{const g=Object.entries(salvagePreview(it)).map(([k,v])=>`<span style="color:${MATN[k][1]}">${v} ${MATN[k][0].toLowerCase()}</span>`).join(', '),on=salSel.has(it.id);return Lt`<div class="row${on?' salon':''}">${ic(it,key)}<div><b>${itemName(it)}</b><small><b class="pwt">${Lt`мощь ${pow(it)}`}</b> · даст: ${g} · или продать за ${itemVal(it)} зол.</small></div><button data-salt="${it.id}" class="${on?'chk on':'chk'}">${on?Lx('✓ Отмечено'):Lx('Отметить')}</button></div>`}).join(''):Lx('<div class="empty">Склад пуст.</div>')}`;
   }else if(tab==='arena'){
     html=back(Lx('Арена'))+Lt`<p class="hint">Характеристики растут сами с уровнем. Лук и кинжал берут от Ловкости вдвое больше урона.</p>
     ${ptsBox(h)}
@@ -274,6 +274,8 @@ $('#home').addEventListener('click',e=>{
   if(d.fix){const ok=fixItem(d.fix);renderHome();const t=$('#smithMsg');if(t){t.textContent=ok?Lx('Вещь починена — снова в полную силу.'):Lx('Не хватает золота или материала.');t.classList.remove('flash');void t.offsetWidth;t.classList.add('flash')}return}
   if(d.up)return upDialog(d.up,()=>{});
   if(d.salv!==undefined)return salvageDlg(+d.salv);
+  if(d.salt||d.salall||d.salclr){const y=$('#home').scrollTop;if(d.salt){salSel.has(d.salt)?salSel.delete(d.salt):salSel.add(d.salt)}if(d.salall)o.stash.forEach(it=>{if(!(it.r||0)&&!it.up&&!it.crk)salSel.add(it.id)});if(d.salclr)salSel.clear();renderHome();$('#home').scrollTop=y;return}
+  if(d.salgo)return salvageSel();
   if(d.sf){stF=d.sf;renderHome();return}
   if(d.lg){logT=d.lg;renderHome();return}
   if(d.rcopy){rstCopy();return}

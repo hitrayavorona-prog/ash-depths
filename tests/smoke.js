@@ -94,6 +94,11 @@ let fails=0;const ok=(c,name)=>{console.log((c?'  ok  ':'  FAIL ')+name);if(!c)f
      document.querySelector('#dB [data-lv="1"]').click();const t=document.getElementById('dT').textContent,bt=[...document.querySelectorAll('#dK button')].map(b=>b.textContent);
      [...document.querySelectorAll('#dK button')].find(b=>b.textContent==='Назад').click();const n2=document.querySelectorAll('#dB .lootT').length;document.getElementById('dlg').hidden=true;o.stash=JSON.parse(sv);return{n,t,bt,n2,wn:w.name}});
    ok(r.n===2&&r.t===r.wn&&r.bt.join()==='Назад'&&r.n2===2,'экран «Добыча»: вещи крупно, тап — карточка только посмотреть, «Назад» — обратно',JSON.stringify(r))}
+  {const r=await p.evaluate(()=>{const S=__ash.S(),o=S.home,h=S.hero,sv=JSON.stringify(o.stash),mv=JSON.stringify(o.mat||{});o.stash=[makeItem('w',2,0),makeItem('h',3,1),makeItem('w',4,2),makeItem('b',1,0)];o.stash[3].up=2;o.mat={scale:0,moon:0,soul:0,heart:0,ore:0};
+     renderHome();document.querySelector('[data-tab=smith]').click();const q=s=>document.querySelector(s),dis=q('.salgo').disabled;q('[data-salall]').click();const n1=document.querySelectorAll('.row.salon').length;
+     q(`[data-salt="${o.stash[2].id}"]`).click();q('.salgo').click();const warn=/ценные/.test(document.getElementById('dB').textContent);[...document.querySelectorAll('#dK button')].find(b=>b.textContent==='Разобрать').click();
+     const left=o.stash.map(x=>x.r+':'+(x.up||0)),m=Object.assign({},o.mat),wn=!!h.weapon;o.stash=JSON.parse(sv);o.mat=JSON.parse(mv);document.querySelector('[data-tab=hub]').click();return{dis,n1,warn,left,m}});
+   ok(r.dis&&r.n1===1&&r.warn&&r.left.join()==='1:0,0:2'&&r.m.scale>=2&&r.m.soul>=1,'«Разобрать выбранное»: без отметок кнопка неактивна, «серые» — без заточенных, ценные названы, разобрано только отмеченное',JSON.stringify(r))}
   // перезапуск сохраняет прогресс
   const lvl=await p.evaluate(()=>__ash.S().hero.lvl);await p.reload();await p.waitForTimeout(400);
   ok(await p.evaluate(l=>__ash.S().hero.lvl===l,lvl),'сохранение после перезапуска');
