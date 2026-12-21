@@ -111,7 +111,7 @@ function warCard(b){const o=S.home,Bb=BIOMES[b],bd=bdOf(b),gd=warGd(b),L=warStar
     +`<p>${I('crown')}${bd?Lt`Рекорд: ${bd}-й`:Lx('Рекорд: ещё не был')}<span class="wpe">${Lt`Пелена до ${Math.max(PELENA_SAFE,bd)}-го`}</span></p>`
     +`<p><img class="wsil" src="${warSil(gd.met)}" alt="">${Lt`Страж ${gd.G}-го:`} <b>${gd.met?Lx('Страж глубин'):'???'}</b></p>`
     +(dz?`<p>${I('skull')}${Lx('Опасность:')} <b style="color:${dz.lv[1]}">${dz.q0>=TRIV?Lx('ничтожно'):dz.q>=3?Lx('легко'):dz.q>=DQ_HARD?Lx('по силам'):dz.q>=DQ_DEAD?Lx('опасно'):Lx('смертельно')}</b></p>`:'')+`</div></div>`
-    +`<div class="wfs"><span class="wsl">${Lx('Старт')}</span><div class="wchs">${L.map(chip).join('')}</div>`
+    +((S.home.res||[]).length?`<p class="rscW">${rscWarn(b)}</p>`:'')+`<div class="wfs"><span class="wsl">${Lx('Старт')}</span><div class="wchs">${L.map(chip).join('')}</div>`
     +`<button class="main wgo" data-fr="${b}:${sel.f}"${sel.c>1&&o.food<sel.c?' disabled':''}>${I('swords')}${Lx('В бой')}<small>${sel.c===1&&o.food<1&&hngK()>0?Lx('голодным'):I('food')+sel.c}</small></button></div></div>`}
 function warBody(){return warT==='o'?warBoard():rscCards()+ORDER.map(warCard).join('')}
 function warFoot(){const o=S.home,zero=o.food<1;
@@ -132,7 +132,9 @@ function warMenu(tabO){const o=S.home;stopMove();ordTick();if(tabO)warT=tabO;
     if(d.wq){$('#dlg').hidden=true;return quarterMenu(warMenu)}
     if(d.oclaim!==undefined)return ordClaim(+d.oclaim,()=>warMenu('o'));
     if(d.rsg){$('#dlg').hidden=true;return rscGo(d.rsg)}
-    if(d.fr){const[b,f]=d.fr.split(':');$('#dlg').hidden=true;descend(b,+f)}}}
+    if(d.fr){const[b,f]=d.fr.split(':'),r=(o.res||[])[0];if(r&&!r.wn)return rscAsk(r,b,()=>{$('#dlg').hidden=true;descend(b,+f)});$('#dlg').hidden=true;descend(b,+f)}}}
+// первая обычная вылазка, пока вещь ждёт: один раз — окно с риском; дальше — красная строка на карточке фронта
+function rscAsk(r,b,go){r.wn=1;save();dialog(Lx('Вещь ждёт возвращения'),`<p>${rscWarn(b)}</p>`,[[Lx('Всё равно в бой'),go],[Lx('Идти за вещью'),()=>rscGo(r.id)],[Lx('Отмена'),()=>warMenu()]])}
 
 // ---------- вкладка «Заказы»: доска с пергаментами (макет владельца 2026-12-17) ----------
 // На заказе: иконка типа, задание крупно, полоска прогресса, награда иконками, срок с песочными часами. Выполненный — золотой, печать «Выполнено» и «Забрать».

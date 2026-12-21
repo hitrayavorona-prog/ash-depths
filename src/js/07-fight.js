@@ -211,7 +211,8 @@ function die(){const fm=F&&F.m,h0=H_(),dfl0=S.surf?0:(S.floor||0),deathP=!S.rsc&
   entry(Lx('Гибель'),Lt`<span class="end">Ты пал в бою с врагом «${F.m.name}».</span>`);
   F.over=true;F.done=()=>{closeFight();crk.forEach(it=>it.crk=1);fnd.forEach(([k])=>h[k]=null);home.forEach(it=>o.stash.push(it));
     if(left){h[lk[0]]=null;const r={id:newId(),it:left,dun:S.dun||'',fl:dfl,t:Date.now(),mar:S.dlr.mar,g:0};
-      if(lk[0]==='weapon'){const w=ordWeapon(left);h.weapon=w;r.ow=w.id;sd.ordW=w}(o.res=o.res||[]).push(r);sd.res=r;dLog('left',{N:dfl,I:left.name})}
+      if(lk[0]==='weapon'){const w=ordWeapon(left);h.weapon=w;r.ow=w.id;sd.ordW=w}
+      {const pv=(o.res=o.res||[]).splice(0).map(rscLose);if(pv.length)sd.prev=pv[pv.length-1]} /* ждёт одна вещь: прежняя потеряна навсегда */o.res.push(r);sd.res=r;dLog('left',{N:dfl,I:left.name})}
     h.potions=h.ps=h.pm=0;o.gold+=insRefund();o.lost++;o.best=Math.max(o.best||0,dfl,S.maxF||0); /* рекорд — да; закреплённый (bd) — нет: он двигается только по возвращении */
     rstEnd('dead',fm);MAPK.forEach(k=>delete S[k]);S.mode='home';h.hp=maxHp();save();showHome();raidSum(false,sd)};
   fui();hud();

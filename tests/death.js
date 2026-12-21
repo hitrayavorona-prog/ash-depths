@@ -63,7 +63,7 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
   // 3. Оружие Ордена не может остаться на рубеже: вторая гибель — остаётся своя вещь, не орденская
   {const p=await fresh();const r=await p.evaluate(()=>{const A=__ash,S=A.S(),o=S.home,out={};o.best=6;
       const w=A.makeItem('w',3,1),ar=A.makeItem('a',3,1);raidTo(9,6,{weapon:w});A.F().done();hide();const ow=S.hero.weapon;
-      let all=true;for(let i=0;i<8;i++){delete S.dlr;raidTo(9,6,{weapon:ow,armor:ar});all=all&&S.dlr.id===ar.id;A.F().done();hide();S.hero.armor=ar;delete (o.res.pop()||{}).x}
+      o.res=[]; /* ждущую вещь убираем: иначе новая гибель (правило «одна вещь») сделает это оружие обычным */let all=true;for(let i=0;i<8;i++){delete S.dlr;raidTo(9,6,{weapon:ow,armor:ar});all=all&&S.dlr.id===ar.id;A.F().done();hide();S.hero.armor=ar;delete (o.res.pop()||{}).x}
       out.all=all;return out});
     ok(r.all,'оружие Ордена никогда не выбирается оставленной вещью',JSON.stringify(r));await done(p,'орденское не теряется')}
 
@@ -141,11 +141,34 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     ok(r.b.includes('Потеряно навсегда')&&r.b.includes('Орден вынес тебя к костру')&&!r.b.includes('Пелена вытащила'),'итог: «Потеряно навсегда», «Орден вынес тебя к костру»',r.b.slice(0,300));
     await done(p,'пал в спасательной')}
 
-  // 12. Две ждущие вещи — две карточки; без пайка — окно «Нет пайка» (купить с ценой в золоте / в долг / голодным)
-  {const p=await fresh();const r=await p.evaluate(()=>{const A=__ash,S=A.S(),o=S.home,out={};deathW();delete S.dlr;raidTo(10,6,{helmet:A.makeItem('h',3,1)});A.F().done();hide();
-      out.res=o.res.length;warMenu();out.cards=document.querySelectorAll('#dB .rscC').length;hide();o.food=0;o.gold=500;rscGo(o.res[0].id);out.t=document.getElementById('dT').textContent;out.k=document.getElementById('dK').textContent;out.mode=S.mode;return out});
-    ok(r.res===2&&r.cards===2,'две вещи — две карточки',JSON.stringify(r));
+  // 12. Ждёт одна вещь на героя: новая гибель с новой оставленной вещью — прежняя потеряна навсегда, её оружие Ордена — обычное
+  {const p=await fresh();const r=await p.evaluate(()=>{const A=__ash,S=A.S(),o=S.home,out={};const r1=deathW();const ow1=S.hero.weapon;
+      delete S.dlr;S.dlr={id:__ar.id,mar:0};raidTo(10,6,{weapon:ow1,armor:__ar},(S)=>{S.dun='cave'});A.F().done();
+      out.res=o.res.length;out.now=o.res[0].it.id===__ar.id;out.free=!ow1.oW&&!ow1.lk;const B=document.getElementById('dB').textContent;
+      out.txt=B.includes('Прежняя вещь, ждавшая возвращения, потеряна навсегда')&&B.includes('Оружие Ордена теперь твоё');hide();
+      warMenu();out.cards=document.querySelectorAll('#dB .rscC').length;hide();o.food=0;o.gold=500;rscGo(o.res[0].id);out.t=document.getElementById('dT').textContent;out.k=document.getElementById('dK').textContent;out.mode=S.mode;return out});
+    ok(r.res===1&&r.now&&r.cards===1,'вторая гибель: ждёт только новая вещь, карточка одна',JSON.stringify(r));
+    ok(r.free&&r.txt,'прежняя потеряна навсегда, её оружие Ордена стало обычным; экран гибели об этом говорит',JSON.stringify(r));
     ok(r.t==='Нет пайка'&&/Купить паёк · \d+ золота/.test(r.k)&&r.mode==='home','без пайка — окно «Нет пайка», цена с валютой',JSON.stringify(r));
-    await done(p,'две вещи')}
+    await done(p,'одна вещь')}
+
+  // 13. Без новой потери ждущая вещь остаётся: поражение; гибель, когда надето только оружие Ордена; вылазка с возвращением
+  {const p=await fresh();const r=await p.evaluate(()=>{const A=__ash,S=A.S(),o=S.home,out={};const r1=deathW();const ow=S.hero.weapon;
+      raidTo(5,6,{weapon:ow,armor:__ar});A.F().done();hide();out.def=o.res.length===1&&o.res[0].id===r1.id;
+      delete S.dlr;raidTo(9,6,{weapon:ow});A.F().done();hide();out.dead=o.res.length===1&&o.res[0].id===r1.id&&!!ow.oW;
+      S.hero.weapon=ow;startRaid();hide();S.dun='crypt';A.enterFloor(3);hide();extract();hide();out.back=o.res.length===1&&o.res[0].id===r1.id;return out});
+    ok(r.def&&r.dead&&r.back,'вещь ждёт дальше: после поражения, после гибели с одним оружием Ордена, после возвращения',JSON.stringify(r));await done(p,'ждёт дальше')}
+
+  // 14. Предупреждение: красная строка на каждом фронте с рубежом Пелены; окно — один раз, при первой обычной вылазке
+  {const p=await fresh();const r=await p.evaluate(()=>{const A=__ash,S=A.S(),o=S.home,out={};deathW();o.bd.cave=8;o.food=5;
+      warMenu();const W=[...document.querySelectorAll('#dB .wfc')].map(c=>{const e=c.querySelector('.rscW');return e?e.textContent:''});
+      out.crypt=W[0];out.cave=W[1];out.all=W.every(Boolean);
+      document.querySelector('#dB [data-fr^="crypt"]').click();out.t1=document.getElementById('dT').textContent;out.k1=document.getElementById('dK').textContent;out.b1=document.getElementById('dB').textContent;
+      [...document.querySelectorAll('#dK button')].find(b=>b.textContent.includes('Отмена')).click();
+      document.querySelector('#dB [data-fr^="crypt"]').click();out.mode=S.mode;return out});
+    ok(r.all&&r.crypt.includes('Топор ждёт возвращения. До 6-го рубежа включительно вещи при поражении не теряются. Если погибнешь глубже и оставишь там другую вещь, топор уже не вернуть.')&&r.cave.includes('До 8-го рубежа'),'красная строка на каждом фронте, рубеж — свой у фронта',JSON.stringify(r));
+    ok(r.t1==='Вещь ждёт возвращения'&&/Всё равно в бой/.test(r.k1)&&/Идти за вещью/.test(r.k1)&&r.b1.includes('топор уже не вернуть'),'первая обычная вылазка — окно с риском и выбором',JSON.stringify(r));
+    ok(r.mode==='raid','второй раз окна нет — сразу в бой',r.mode);
+    await done(p,'предупреждение')}
 
   await b.close();console.log(fails?`\n${fails} FAIL`:'\nвсё ok');process.exit(fails?1:0)})();

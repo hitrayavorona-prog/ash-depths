@@ -38,12 +38,19 @@ function rscTake(n){const o=S.obj[n];if(!o||!o.rsc||!rscOn())return;S.obj[n]=nul
 function rscEnd(got){const o=S.home,h=H_(),id=S.rsc&&S.rsc.id,i=(o.res||[]).findIndex(x=>x.id===id);if(i<0)return null;const r=o.res.splice(i,1)[0],ow=r.ow?itFind(r.ow):null,it=r.it;
   if(got){let on=0;if(ow){if(ow.k){h[ow.k]=it;on=1}else o.stash.splice(ow.i,1)} /* оружие Ордена Орден забирает: было надето — на его место встаёт своё */
     if(!on)o.stash.push(it);return{it,ok:1,on,ord:!!ow}}
-  if(ow){delete ow.it.oW;delete ow.it.lk} /* вещь не вернуть — оружие Ордена остаётся у героя обычным */
-  return{it,ok:0,ow:ow?ow.it:null}}
+  return rscLose(r)}
+// вещь потеряна навсегда: оружие Ордена, выданное взамен, остаётся у героя обычным (без метки и замка Ордена)
+function rscLose(r){const ow=r.ow?itFind(r.ow):null;if(ow){delete ow.it.oW;delete ow.it.lk}return{it:r.it,ok:0,ow:ow?ow.it:null}}
+/* ждёт одна вещь на героя (владелец 2026-12-21): новая гибель с новой оставленной вещью — прежняя потеряна навсегда.
+   Старые сохранения с несколькими ждущими — остаётся последняя */
+function rscNorm(){const o=S.home,L=o.res||[];while(L.length>1)rscLose(L.shift())}
+// предупреждение перед обычной вылазкой, пока вещь ждёт: до какого рубежа этого фронта вещь не теряется
+function rscWarn(b){const r=(S.home.res||[])[0];if(!r)return '';const pel=Math.max(PELENA_SAFE,bdOf(b)),k=itKind(r.it),N=itKindN(r.it);
+  return Lt`${N} ждёт возвращения. До ${pel}-го рубежа включительно вещи при поражении не теряются. Если погибнешь глубже и оставишь там другую вещь, ${k} уже не вернуть.`}
 // уходишь наверх без вещи — предупредить
 const rscOutTxt=()=>rscOn()&&!S.rsc.got?Lx('<p style="color:#ff9a80">Вещь ещё не взята. Уйдёшь наверх без неё — она потеряна навсегда.</p>'):'';
 // карточки у Распорядителя: по одной на каждую ждущую вещь
-function rscCards(){const o=S.home,L=o.res||[];if(!L.length)return '';
+function rscCards(){const o=S.home;rscNorm();const L=o.res||[];if(!L.length)return '';
   return L.map(r=>{const it=r.it,c=RAR[it.r||0].c,B=BIOMES[r.dun]||BIOMES.crypt,dz=floorDanger(r.fl);
     return `<div class="rscC" style="--c:${c}"><div class="rscT"><canvas class="ic" width="80" height="80" data-rsi="${r.id}" style="border-color:${c}"></canvas><div><h3>${Lx('Спасательная вылазка')}</h3><b style="color:${c}">${esc(it.name)}</b><small>${Lt`${B.name} · ${r.fl}-й рубеж`}</small>`
       +(dz?`<small>${Lx('Опасность:')} <b style="color:${dz.lv[1]}">${dz.q0>=TRIV?Lx('ничтожно'):dz.q>=3?Lx('легко'):dz.q>=DQ_HARD?Lx('по силам'):dz.q>=DQ_DEAD?Lx('опасно'):Lx('смертельно')}</b></small>`:'')+`</div></div>`
@@ -72,7 +79,8 @@ function deathSum(d,go){const L=d.left,ki=itKind(L),dun=d.dun;
   const ch=[];if(d.gold)ch.push(I('coin')+Lt`${d.gold} золота`);const nI=d.items.length;if(nI)ch.push(Lt`найденные вещи ×${nI}`);if(d.food)ch.push(Lt`пайки ×${d.food}`);
   MATK.forEach(k=>{if(d.mat&&d.mat[k])ch.push(`${MATN[k][0].toLowerCase()} ×${d.mat[k]}`)});if(d.heads)ch.push(Lx('трофейные головы ×')+d.heads);
   const g=d.gc||{};if(g.pot)ch.push(Lt`зелья ×${g.pot}`);if(g.arrows)ch.push(Lt`стрелы ×${g.arrows}`);if(g.picks)ch.push(Lt`отмычки ×${g.picks}`);
-  if(ch.length||d.ordLost)h+=`<div class="ddb lost"><h5>${I('skull')}${Lx('Потеряно безвозвратно')}</h5>`+(ch.length?`<div class="chipl">${ch.map(t=>`<span>${t}</span>`).join('')}</div>`:'')+(d.ordLost?`<p>${Lx('Сделанное для заказов в этой вылазке не засчитано.')}</p>`:'')+`</div>`;
+  const pv=d.prev?`<p>${Lt`Прежняя вещь, ждавшая возвращения, потеряна навсегда: <b>${esc(d.prev.it.name)}</b>.`}</p>`+(d.prev.ow?`<p>${Lt`Оружие Ордена теперь твоё: <b>${esc(d.prev.ow.name)}</b>. Его можно продать, разобрать и улучшить.`}</p>`:''):'';
+  if(ch.length||d.ordLost||pv)h+=`<div class="ddb lost"><h5>${I('skull')}${Lx('Потеряно безвозвратно')}</h5>`+(ch.length?`<div class="chipl">${ch.map(t=>`<span>${t}</span>`).join('')}</div>`:'')+pv+(d.ordLost?`<p>${Lx('Сделанное для заказов в этой вылазке не засчитано.')}</p>`:'')+`</div>`;
   if(d.crk.length){const n=d.crk.length,ex=d.crk.find(it=>it.arm||it.hp||it.atk),f=x=>Math.round(x*CRACK_K);
     h+=`<div class="ddb crk"><h5>${I('burst')}${Lx('Надломлено')} · ${n} ${plural(n,Lx('вещь'),Lx('вещи'),Lx('вещей'))}</h5><div class="chipl">${d.crk.map((it,i)=>`<span style="color:${RAR[it.r||0].c}"><canvas width="48" height="48" data-ci="${i}"></canvas>${esc(it.name)}</span>`).join('')}</div>`
       +`<p>${Lx('Все свойства этих вещей слабее на 30%, пока кузнец не починит.')}</p>`;

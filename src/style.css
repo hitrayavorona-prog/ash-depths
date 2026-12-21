@@ -983,3 +983,4 @@ body.smtab #homeBody{min-height:100%;display:flex;flex-direction:column;box-sizi
 .ddo small{font:500 12.5px/1.3 var(--fb);color:var(--dim)}.ddo .rk{color:#ff9a80}
 #dB canvas.retcv.sm{height:96px!important;object-fit:cover}
 .rscT small b{display:inline;font:inherit}
+.rscW{margin:6px 0 4px;font:600 12.5px/1.35 var(--fb);color:#ff9a80}
