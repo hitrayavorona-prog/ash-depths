@@ -302,7 +302,13 @@ const CROWD=/1/.test(process_env_CROWD),AMBR=/rule/.test(process_env_AMB);      
        heroTurn();if(m.hp<=0){win=true;break}th=heroCd();chStart();
        if(chW&&T+th>=chW){adv(chW-T);th=Math.max(0,th-(chW-T));if(chEnd()==='dead')return false;if(dist<=1){kArr();continue}}
        let mv=chW?0:th-trip;trip=0;if(pinE>T)mv=Math.max(0,mv-(pinE-T));if(stunE>T)mv=Math.max(0,mv-(stunE-T));
-       dist-=Math.max(0,mv)*v0*(slowE>T?.5:1);if(dist<=1){dist=1;kArr();tm=th+firstAt()}continue}
+       dist-=Math.max(0,mv)*v0*(slowE>T?.5:1);
+       /* BPHYS: обычный и опытный стрелок отходят заранее — враг вот-вот подойдёт, а он уже шагает назад (обычный опаздывает в 30% случаев) */
+       if(dist<=1&&PHYS&&KITE&&(SKILL||MID)&&(wk==='bow'||wk==='staff')&&canShot()&&T>=kiteBan&&!(MID&&Math.random()<.3)){const held=pinE>T||stunE>T,v=held?0:v0*(slowE>T?.5:1),vh=HSPD*(buff('spd')?1.5:1);
+         if(vh>v*1.05){const G=SKILL&&v<vh*.6?(wk==='bow'?Math.max(3,bowR()-1):3):wk==='bow'?3:2,kc=kiteCell(G);
+           if(kc){const tkT=G/vh;adv(tkT);if(exDead)return exDie();if(m.hp<=0){win=true;break}s.px=kc.d%W;s.py=(kc.d/W)|0;kMove=kc.mc;if(typeof reveal==='function')reveal(s.px,s.py);tgMoveTick(pnow());tgStand.mv=1;tgStand.rdy=0;tgStand.still=pnow();
+             dist=1+Math.max(.3,kc.dm-1-v*tkT);tm=99;th=0;kites++;st.kite=(st.kite||0)+1;st.kiteP=(st.kiteP||0)+1;torch(G);st.stp=(st.stp||0)+G;back(tkT);continue}else{kiteBan=T+2;st.kBlk=(st.kBlk||0)+1}}}
+       if(dist<=1){dist=1;kArr();tm=th+firstAt()}continue}
      if(th<=tm){adv(th);tm-=th;if(m.hp<=0){win=true;break}
        // стрелок отходит: враг медленнее героя (или стоит), есть чем стрелять, есть куда и не исчерпан запас отходов
        if(KITE&&(wk==='bow'||wk==='staff')&&kites<(boss&&KMAXB?KMAXB:KMAX)&&T>=kiteBan&&canShot()&&!(wk==='bow'&&rdy('leap'))){
@@ -445,7 +451,7 @@ const CROWD=/1/.test(process_env_CROWD),AMBR=/rule/.test(process_env_AMB);      
        let dead=false;window.__bAll=1;const GW=q=>{if(!(GEO&&st.geoOk))walk(q)}; /* место боя задано (BGEO) — герой не идёт навстречу, враги подходят сами */if(near>=0){GW(near);if(!fightAt(near))dead=true}window.__bAll=0;
        for(let g=0;g<10&&!dead;g++){const q=S.obj.findIndex(z=>z&&z.k==='mon');if(q<0)break;GW(q);if(!fightAt(q))dead=true}
        if(st.hl){if(dead){const e=st.hl[st.hl.length-1][0];st.sud=st.hl.filter(x=>x[0]>=e-3).reduce((a,x)=>a+x[1],0)>=.5*st.hpMax?1:0}delete st.hl}
-       st.torchU=100-S.torch;st.dead=dead?1:0;st.T=T;st.potU=st.potIn-(HR().potions||0);st.hpEnd=dead?0:HR().hp/maxHp();st.fl=FL.length-fl0;out.push(st);continue}
+       st.torchU=100-S.torch;st.arwU=(st.arw0||0)-(S.arrows||0);st.arwE=S.arrows||0;st.chgE=HR().chg;st.dead=dead?1:0;st.T=T;st.potU=st.potIn-(HR().potions||0);st.hpEnd=dead?0:HR().hp/maxHp();st.fl=FL.length-fl0;out.push(st);continue}
      if(/1/.test(process_env_BMIM||'')){for(let q=0;q<W*H;q++){const z=S.obj[q];if(z&&z.k==='mon')S.obj[q]=null} /* BMIM=1 — бой с мимиком: он в 2 клетках, герой подходит */
        let mq=-1;for(let q=0;q<W*H&&mq<0;q++){const x=q%W,y=(q/W)|0;if(Math.max(Math.abs(x-S.px),Math.abs(y-S.py))===2&&!S.t[q]&&!S.obj[q]&&los(S.px,S.py,x,y))mq=q}
        let dead=false;if(mq>=0){const mm=mkMon(MON.find(x=>x.id==='mimic'),S.floor);mm.spotted=1;mm.coward=false;S.obj[mq]={k:'mon',m:mm};walk(mq);if(!fightAt(mq))dead=true}
