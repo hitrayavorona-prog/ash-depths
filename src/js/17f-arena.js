@@ -23,7 +23,7 @@ function arStep(n){if(!MF())return true;const P=S.py*W+S.px;
   if(!S.arena&&S.arOk!==S.floor&&!arIn(P)&&arIn(n)&&arBoss()){arAsk(n);return false}
   return true}
 function arAsk(n){dialog(Lx('Круг пепла'),'<p>'+Lx('Внутри — бой со Стражем до конца. Выйти можно только сквозь стену, ценой здоровья.')+'</p>'+(isBow()?'<p>'+Lt`Стрел с собой: ${S.arrows||0}.`+'</p>':''),
-  [[Lx('Войти'),()=>{S.arOk=S.floor;walking=[n];step()}],[Lx('Назад')]])}
+  [[Lx('Войти'),()=>{S.arOk=S.floor;walking=[n];step()}],[Lx('Назад'),()=>{noAsk={ar:1,t:S.t}}]]);noAsk={ar:1,t:S.t} /* окно не повторяется, пока герой не отошёл от круга на 2 клетки (край — как стена); нажатие внутрь круга — снова спросит */}
 function arEnter(){if(!MF()||S.arena||!arHero())return;const b=arBoss();if(!b)return;
   S.arena=1;rstBoss();const m=b.o.m;m.agg=1;m.spotted=1;m.chCd=performance.now()+CHG_FIRST;if(!isChasing(b.n))CH().push({n:b.n,t:0,w:.6});
   const t0=performance.now();FX.push({k:'arise',t0},{k:'shk',a:.5,t0});try{navigator.vibrate&&navigator.vibrate([30,40,60])}catch(e){}

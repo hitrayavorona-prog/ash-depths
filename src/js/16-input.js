@@ -1,13 +1,46 @@
 /* ---------- events ---------- */
 let drag=null,holdDir=null,holdT=0;const joy=$('#joy');
 const HSPD=2.4,HR=.3,KEYD={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0],w:[0,-1],s:[0,1],a:[-1,0],d:[1,0],'ц':[0,-1],'ы':[0,1],'ф':[-1,0],'в':[1,0]},keys={},mv={x:0,y:0};let bumpT=0,dmap=null,dkey=-1,dmapT=0;
-function solidAt(X,Y){if(X<0||Y<0||X>=W||Y>=H)return 2;const n=Y*W+X;if(S.t[n])return 2;if(X===S.px&&Y===S.py)return 0;const o=S.obj[n];return o&&(o.k==='mon'||roadSolid(o))?1:0}
+/* бой и предметы (владелец 2026-12-21, вместе с ChatGPT): в бою ходьба не открывает окон. Сундук, запертый сундук, алтарь, жаровня, лестницы
+   и край круга Стража — преграда и для героя, и для врага (враг сквозь них и раньше не ходил): герой скользит вдоль, как вдоль стены, и не может
+   сквозь сундук в коридоре уйти от погони. Действие — только коротким нажатием на предмет (путь по нажатию ведёт прямо в него).
+   Бой длится ещё 3 с после погони: враг на миг потерял героя — окно под ногами всё равно не откроется. */
+const CMB_TAIL=3000,CMB_FURN={chest:1,lchest:1,altar:1,brazier:1},TAP_MS=350;let cmbT=0,cmbM=null,noAsk=null,hintT=0;
+function inCombat(){if(!S||S.surf||!inRaid())return false;if(fightOn()){cmbT=performance.now();return true}return performance.now()-cmbT<CMB_TAIL}
+function cmbNow(){const t=performance.now();if(!cmbM||t-cmbM.t>30)cmbM={t,c:inCombat()};return cmbM.c}
+const isStairs=n=>S.ex>=0&&n===S.ey*W+S.ex,isExitUp=n=>S.ox>=0&&n===S.oy*W+S.ox;
+// край круга закрыт: в бою и после «Назад» (пока герой не отошёл от круга на 2 клетки). Нажатие внутрь круга (путь с целью в круге) — проходит к окну
+const arNoAsk=()=>!!(noAsk&&noAsk.ar&&noAsk.t===S.t);
+function arNear2(){for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){const X=S.px+dx,Y=S.py+dy;if(X>=0&&Y>=0&&X<W&&Y<H&&arIn(Y*W+X))return true}return false}
+// клетка n — преграда для героя сейчас? goal — цель пути по нажатию (-1 — нет)
+function cmbWall(n,goal){if(!S||S.surf||!inRaid())return false;const c=cmbNow();
+  if((c||arNoAsk())&&!S.arena&&MF()&&arMap()&&arIn(n)&&!arHero()&&!(goal>=0&&arIn(goal)))return true;
+  if(!c||n===goal)return false;
+  if(isStairs(n))return !(S.sealed&&arOn()); /* в зале Стража лестница запечатана и не мешает бою */
+  if(isExitUp(n))return true;const o=S.obj[n];return !!(o&&CMB_FURN[o.k])}
+const tGoal=()=>tpath&&tpath.goal!==undefined?tpath.goal:-1;
+function solidAt(X,Y){if(X<0||Y<0||X>=W||Y>=H)return 2;const n=Y*W+X;if(S.t[n])return 2;if(X===S.px&&Y===S.py)return 0;const o=S.obj[n];return o&&(o.k==='mon'||roadSolid(o))||cmbWall(n,tGoal())?1:0}
+// упёрся в лестницу в бою — короткая подсказка над героем, не окно (не чаще раза в 8 с)
+function cmbHint(n){if(!cmbNow())return;const t=performance.now();if(t<hintT)return;
+  const s=isStairs(n)&&!(S.sealed&&arOn())?Lx('Нажми, чтобы спуститься'):isExitUp(n)?Lx('Нажми, чтобы подняться'):'';if(!s)return;hintT=t+8000;floatTxt(s,'#9fd0ff')}
+// окно предмета под ногами: в бою — только если герой пришёл сюда по нажатию; вне боя — не повторять, пока не отошёл на 2 клетки
+function objQuiet(n){const dl=tGoal()===n;if(dl)return false;if(cmbNow())return true;return !!(noAsk&&!noAsk.ar&&noAsk.n===n&&noAsk.t===S.t)}
+function objAsked(n){noAsk={n,t:S.t}}
+function noAskTick(){if(!noAsk)return;if(noAsk.t!==S.t){noAsk=null;return}if(noAsk.ar){if(!arNear2())noAsk=null;return}
+  const x=noAsk.n%W,y=(noAsk.n/W)|0;if(Math.max(Math.abs(x-S.px),Math.abs(y-S.py))>=2)noAsk=null}
+// нажатие на клетку, где стоишь: окно её предмета (лестница, выход, алтарь, запертый сундук)
+function ownTap(n){const o=S.obj[n];
+  if(isStairs(n)){if(!(S.sealed&&arOn()))askExit();return true}
+  if(isExitUp(n)){askOut();return true}
+  if(o&&o.k==='altar'){altarMenu(o);return true}
+  if(o&&o.k==='lchest'){lockMenu(n);return true}
+  return false}
 function hitAt(x,y){const x0=Math.floor(x-HR),x1=Math.floor(x+HR),y0=Math.floor(y-HR),y1=Math.floor(y+HR);let r=-1;
   for(let Y=y0;Y<=y1;Y++)for(let X=x0;X<=x1;X++){const k=solidAt(X,Y);if(!k)continue;const cx=Math.max(X,Math.min(x,X+1)),cy=Math.max(Y,Math.min(y,Y+1));if((cx-x)**2+(cy-y)**2<HR*HR){if(k===2)return -2;r=Y*W+X}}
   return r}
 let tpath=null,tst=0,tlast=0,farGoal=null,grab0=0,grabSay=0;
 function tapPath(n){const P=S.py*W+S.px;if(n===P||S.t[n]||!S.seen[n])return null;const PASS={food:1,potion:1,gold:1,loot:1};
-  const ok=i=>!S.t[i]&&S.seen[i]&&(i===n||!S.obj[i]||PASS[S.obj[i].k]||S.obj[i].k==='trap'&&!S.obj[i].found),/* скрытая ловушка — не преграда (иначе путь её выдаёт); замеченную обходим */prev=new Int32Array(W*H).fill(-1);prev[P]=P;const q=[P];
+  const ok=i=>!S.t[i]&&S.seen[i]&&(i===n||!S.obj[i]||PASS[S.obj[i].k]||S.obj[i].k==='trap'&&!S.obj[i].found)&&(i===n||!cmbWall(i,n)),/* скрытая ловушка — не преграда (иначе путь её выдаёт); замеченную обходим */prev=new Int32Array(W*H).fill(-1);prev[P]=P;const q=[P];
   for(let k=0;k<q.length;k++){const c=q[k];if(c===n)break;const x=c%W,y=(c/W)|0;for(const[dx,dy]of D4){const X=x+dx,Y=y+dy;if(X<0||Y<0||X>=W||Y>=H)continue;const m=Y*W+X;if(prev[m]>=0||!ok(m))continue;prev[m]=c;q.push(m)}}
   if(prev[n]<0)return null;const path=[];for(let c=n;c!==P;c=prev[c])path.push(c);return path.reverse()}
 // прямой проход от точки до точки: герой (радиус HR) нигде не задевает стену и закрытые клетки — тогда путь можно спрямить
@@ -59,7 +92,7 @@ function moveHero(dt){const was=S.moving;
   const tx=Math.floor(S.hx),ty=Math.floor(S.hy);
   if(tx!==ox||ty!==oy){walking=[ty*W+tx];step();
     if(S.px!==tx||S.py!==ty){S.hx=Math.min(ox+.99,Math.max(ox+.01,S.hx));S.hy=Math.min(oy+.99,Math.max(oy+.01,S.hy));stopMove()}}
-  if(bump>=0&&!busy()&&performance.now()>bumpT){const o=S.obj[bump];if(o&&roadSolid(o)){bumpT=performance.now()+700;return roadStop(o)}if(!o||o.k!=='mon')return;bumpT=performance.now()+700;
+  if(bump>=0&&!busy()&&performance.now()>bumpT){const o=S.obj[bump];if(o&&roadSolid(o)){bumpT=performance.now()+700;return roadStop(o)}if(!o||o.k!=='mon')return cmbHint(bump);bumpT=performance.now()+700;
     if(MF())return mfBump(bump);
     stopMove();
     if(isChasing(bump))return caughtBy([bump]);
@@ -136,7 +169,9 @@ const dragEnd=()=>{if(drag&&drag.near)drag.near.classList.remove('pr');if(drag&&
 cv.addEventListener('pointercancel',dragEnd);
 cv.addEventListener('pointerup',e=>{const moved=drag&&drag.moved,held=drag?performance.now()-drag.t0:0,nb=drag&&drag.near;dragEnd();if(nb){if(ctlNear(e.clientX,e.clientY)===nb)ctlNearFire(nb);return}if(!onMap()||moved||busy())return;const r=cv.getBoundingClientRect(),wx=(e.clientX-r.left+camX)/CS,wy=(e.clientY-r.top+camY)/CS,X=Math.max(0,Math.min(W-1,Math.floor(wx))),Y=Math.max(0,Math.min(H-1,Math.floor(wy)));farGoal=null;const n=Y*W+X,o=S.obj[n];
   if(MF()){const m=mfPick(wx,wy);if(m>=0){if(held>450)enemyCard(m);else mfTap(m);return}}
-  if(o&&o.k==='mon'&&S.seen[n]===2)enemyCard(n);else if(o&&o.k==='loot'&&S.seen[n]&&(o.L.t==='gear'||held>450))lootCard(n);/* вещь — карточка (сравнить с надетым); мелочь — герой идёт и берёт сам, долгое нажатие — что это */else if(n!==S.py*W+S.px){let pth=tapPath(n);
+  const longC=held>TAP_MS&&cmbNow(); /* в бою долгое удержание — не нажатие на предмет и не путь (карточка врага и «что это» у добычи — остаются) */
+  if(!longC&&n===S.py*W+S.px&&ownTap(n))return;
+  if(o&&o.k==='mon'&&S.seen[n]===2)enemyCard(n);else if(o&&o.k==='loot'&&S.seen[n]&&(o.L.t==='gear'||held>450))lootCard(n);/* вещь — карточка (сравнить с надетым); мелочь — герой идёт и берёт сам, долгое нажатие — что это */else if(longC)return;else if(n!==S.py*W+S.px){let pth=tapPath(n);
     if(!pth&&S.t[n]&&(S.seen[n]||D4.some(([dx,dy])=>{const XX=X+dx,YY=Y+dy;return XX>=0&&YY>=0&&XX<W&&YY<H&&S.seen[YY*W+XX]&&!S.t[YY*W+XX]}))){let b=-1,bd=2.3;for(let j=-2;j<=2;j++)for(let i=-2;i<=2;i++){const XX=X+i,YY=Y+j;if(XX<0||YY<0||XX>=W||YY>=H)continue;const m=YY*W+XX;if(S.t[m]||!S.seen[m]||m===S.py*W+S.px)continue;const dd=Math.hypot(XX+.5-wx,YY+.5-wy);if(dd<bd&&tapPath(m)){bd=dd;b=m}}if(b>=0)pth=tapPath(b)}
     if(pth){tpath=pth;tpath.t=0;tpath.goal=pth[pth.length-1]}else{const tried=new Set();if(goToward(n,tried))farGoal={n,mons:seenMons(),tried,legs:0};else say(Lx('Туда не пройти: путь туда ещё не разведан.'))}}});
 addEventListener('keydown',e=>{

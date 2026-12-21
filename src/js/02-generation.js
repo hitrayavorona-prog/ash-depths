@@ -44,7 +44,7 @@ function monster(f,lair){
   if(f>=2&&Math.random()<Math.min(.5,(.06+.02*f)*(lair?2:1))){const a=pick(AFX);a[2](m);m.elite=a[0];m.xp=Math.round(m.xp*2.2);m.gold=Math.round(m.gold*2.2)}
   return m;
 }
-const HALL=7;
+const HALL=7,AR_GAP=3;
 const EXF=.6; // лестница не ближе этой доли пути до самой дальней комнаты
 function gen(f,needOut,pre){
   const t=new Array(W*H).fill(1),rooms=[];
@@ -72,13 +72,20 @@ function gen(f,needOut,pre){
   let hall=null;
   if(f%5===0){const x0=Math.max(1,Math.min(W-1-HALL,ex.cx-(HALL>>1))),y0=Math.max(1,Math.min(H-1-HALL,ex.cy-(HALL>>1))),r={x:x0,y:y0,w:HALL,h:HALL},inR=i=>{const x=i%W,y=(i/W)|0;return x>=r.x&&x<r.x+r.w&&y>=r.y&&y<r.y+r.h};
     if(!inR(s)&&(oc<0||!inR(oc))){hall=r;for(let j=r.y;j<r.y+r.h;j++)for(let i=r.x;i<r.x+r.w;i++)t[j*W+i]=0;hall.inR=inR}}
-  if(f%5===0){const e=ex.cy*W+ex.cx;for(const[dx,dy]of D4){const q=e+dy*W+dx;if(!t[q]&&q!==oc){const m=mkMon(MON.find(x=>x.id==='boss'),f);m.boss=1;m.coward=false;m.post=q;if(hall)m.ar={x:hall.x,y:hall.y,w:hall.w,h:hall.h};obj[q]={k:'mon',m};sealed=true;break}}}
-  for(let i=0;i<W*H;i++)if(!t[i]&&!obj[i]&&d[i]>2&&i!==ex.cy*W+ex.cx&&i!==oc&&!(hall&&hall.inR(i)))free.push(i);
+  let arP=-1;
+  if(f%5===0){const e=ex.cy*W+ex.cx;for(const[dx,dy]of D4){const q=e+dy*W+dx;if(!t[q]&&q!==oc){const m=mkMon(MON.find(x=>x.id==='boss'),f);m.boss=1;m.coward=false;m.post=q;if(hall)m.ar={x:hall.x,y:hall.y,w:hall.w,h:hall.h};obj[q]={k:'mon',m};sealed=true;arP=q;break}}}
+  /* у круга Стража ничего не ставим ближе AR_GAP шагов (владелец 2026-12-21): ни сундуков с мимиками, ни алтарей, ни врагов, ни добычи.
+     Узкий карман между стеной и краем круга — место, где бой с мимиком превращался в борьбу с управлением */
+  let arNear=null;if(arP>=0){const dP=bfs(t,arP),inC=i=>!t[i]&&(hall?hall.inR(i):dP[i]>=0&&dP[i]<=ARENA_R),dd=new Int16Array(W*H).fill(-1),q=[];
+    for(let i=0;i<W*H;i++)if(inC(i)){dd[i]=0;q.push(i)}
+    for(let k=0;k<q.length;k++){const c=q[k];if(dd[c]>=AR_GAP)continue;const x=c%W,y=(c/W)|0;for(const[dx,dy]of D4){const X=x+dx,Y=y+dy;if(X<0||Y<0||X>=W||Y>=H)continue;const m=Y*W+X;if(t[m]||dd[m]>=0)continue;dd[m]=dd[c]+1;q.push(m)}}
+    arNear=i=>dd[i]>=0}
+  for(let i=0;i<W*H;i++)if(!t[i]&&!obj[i]&&d[i]>2&&i!==ex.cy*W+ex.cx&&i!==oc&&!(hall&&hall.inR(i))&&!(arNear&&arNear(i)))free.push(i);
   for(let i=free.length-1;i>0;i--){const j=R(0,i);[free[i],free[j]]=[free[j],free[i]]}
   const put=(n,mk)=>{for(let i=0;i<n&&free.length;i++)obj[free.pop()]=mk()};
   /* мебель (сундук, жаровня, алтарь) не ставится туда, где перекроет проход: рубеж должен остаться связным, иначе враг упирается в неё и стоит за углом */
   const FURN={chest:1,lchest:1,brazier:1,altar:1,trap:1}, /* ловушка — тоже преграда для врагов (поиск лазеек, 2026-12-20): в узком проходе она была стеной, за которой враг стоял под стрелами */nPass=t.reduce((a,v)=>a+(v?0:1),0);
-  const okF=c=>{const g=t.map((v,i)=>v||i===c||(obj[i]&&FURN[obj[i].k])?1:0);if(g[s])return false;const dd=bfs(g,s);let n=0;for(let i=0;i<W*H;i++)if(!g[i]&&dd[i]>=0)n++;return n===nPass-g.reduce((a,v,i)=>a+(v&&!t[i]?1:0),0)};
+  const exN=ex.cy*W+ex.cx,okF=c=>{const g=t.map((v,i)=>v||i===c||i===exN||i===oc||(obj[i]&&FURN[obj[i].k])?1:0); /* лестницы — тоже преграда: враг через них не ходит, герой в бою тоже (2026-12-21) */if(g[s])return false;const dd=bfs(g,s);let n=0;for(let i=0;i<W*H;i++)if(!g[i]&&dd[i]>=0)n++;return n===nPass-g.reduce((a,v,i)=>a+(v&&!t[i]?1:0),0)};
   const putF=(n,mk)=>{for(let i=0;i<n;i++){let k=free.length-1;while(k>=0&&!okF(free[k]))k--;if(k<0)return;const c=free[k];free.splice(k,1);obj[c]=mk()}};
   if(f<=2){const near=free.filter(i=>d[i]<=9);if(near.length){const ok=near.filter(okF),c=pick(ok.length?ok:near);free.splice(free.indexOf(c),1);obj[c]={k:'lchest',tier:0}}}
   const mood=f%5===0?0:(()=>{const r=Math.random();return r<.18?'lair':r<.33?'calm':0})();
@@ -174,7 +181,7 @@ function chaseTick(){
   const P=S.py*W+S.px,d=chaseDist(),caught=[],lost=[];
   for(const c of L.slice()){
     const o=S.obj[c.n];if(!o||o.k!=='mon'){L.splice(L.indexOf(c),1);continue}
-    if(o.m.boss&&arOn())continue; // Страж в своей арене не отстаёт
+    if(arOn())continue; // Страж в своей арене не отстаёт; чужие враги ждут у стены пепла — зайти в круг, чтобы сбросить погоню, нельзя
     c.t++;if(c.left===undefined){c.left=Math.round(chaseLen(o.m)*(.8+Math.random()*.4));c.lm=c.left}if(d[c.n]>2)c.left--;if(c.lm&&!c.pt&&c.left<=c.lm*.35)c.pt=Date.now();
     if(d[c.n]>2&&(c.left<=0||d[c.n]<0||d[c.n]>14)){L.splice(L.indexOf(c),1);o.m.spotted=0;lost.push(o.m.name);if(o.m.hn!==undefined&&o.m.hn!==c.n)RT().push({n:c.n,fx:c.fx,fy:c.fy,w:1.6+Math.random()});continue}
   }

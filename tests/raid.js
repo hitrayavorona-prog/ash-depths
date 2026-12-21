@@ -1444,8 +1444,8 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     await p.reload();await p.waitForTimeout(500);const v=await p.evaluate(()=>{const S=__ash.S();return S.vis?S.vis.filter(Boolean).length:-1});ok(v===9,'пройденные клетки сохраняются после перезагрузки',String(v));await done(p,'выход и свет')}
 
   // 30bc. Мебель (сундук, жаровня, алтарь) не перекрывает проходы: на 120 новых рубежах все свободные клетки связаны (враг не упирается и не стоит за углом)
-  {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const A=__ash,S=A.S();startRaid();S.dun='crypt';let bad=0,furn=0;const F={chest:1,lchest:1,brazier:1,altar:1};
-      for(let k=0;k<120;k++){A.enterFloor(1+k%30);const [W,H]=A.WH();const g=S.t.map((v,i)=>v||(S.obj[i]&&F[S.obj[i].k])?1:0),d=bfs(g,S.py*W+S.px);let un=0;for(let i=0;i<W*H;i++)if(!g[i]&&d[i]<0)un++;if(un)bad++;furn+=S.obj.filter(o=>o&&F[o.k]).length}
+  {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const A=__ash,S=A.S();startRaid();S.dun='crypt';let bad=0,furn=0;const F={chest:1,lchest:1,brazier:1,altar:1},TR={trap:1}; /* ловушка для генератора — тоже мебель: клетка с ловушкой, закрытая мебелью, — не «отрезанный» рубеж (разбор 2026-12-21: все редкие сбои были такими) */
+      for(let k=0;k<120;k++){A.enterFloor(1+k%30);const [W,H]=A.WH();const g=S.t.map((v,i)=>v||(S.obj[i]&&(F[S.obj[i].k]||TR[S.obj[i].k]))?1:0),d=bfs(g,S.py*W+S.px);let un=0;for(let i=0;i<W*H;i++)if(!g[i]&&d[i]<0)un++;if(un)bad++;furn+=S.obj.filter(o=>o&&F[o.k]).length}
       return {bad,furn:furn/120}});
     ok(r.bad===0&&r.furn>4,'мебель не перекрывает проходы: все рубежи связны, мебели столько же',JSON.stringify(r));await done(p,'мебель и проходы')}
 
@@ -1929,7 +1929,7 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
         if(!A.arIn(bi)||!A.arIn(S.ey*W+S.ex))out.bad.push('post');
         // связность: все проходимые клетки достижимы от героя
         const seen=new Uint8Array(W*H),st=[S.py*W+S.px];seen[st[0]]=1;while(st.length){const c=st.pop();for(const d of [1,-1,W,-W]){const q=c+d;if(q>=0&&q<W*H&&!seen[q]&&!S.t[q]&&!(S.obj[q]&&({chest:1,lchest:1,brazier:1,altar:1})[S.obj[q].k])){seen[q]=1;st.push(q)}}}
-        let lost=0;for(let q=0;q<W*H;q++)if(!S.t[q]&&!seen[q]&&!(S.obj[q]&&({chest:1,lchest:1,brazier:1,altar:1})[S.obj[q].k]))lost++;if(lost)out.bad.push('lost'+lost)}
+        let lost=0;for(let q=0;q<W*H;q++)if(!S.t[q]&&!seen[q]&&!(S.obj[q]&&({chest:1,lchest:1,brazier:1,altar:1,trap:1})[S.obj[q].k]))lost++;if(lost)out.bad.push('lost'+lost)}
       return out});
     ok(r.hall>=r.n*.85&&!r.bad.length,'зал Стража: 7×7 почти всегда, круг пепла — ровно зал, без чужих врагов и вещей, рубеж связный',JSON.stringify(r));await done(p,'зал Стража')}
 
