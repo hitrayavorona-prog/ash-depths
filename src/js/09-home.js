@@ -270,7 +270,9 @@ $('#home').addEventListener('click',e=>{
   if(d.fup)return doUp(d.fup);
   if(d.fref)return doRef(d.fref);
   if(d.smf){smF=d.smf;renderHome();return}
-  if(d.salt||d.salall||d.salclr){if(lpDone){lpDone=0;return}const y=$('#home').scrollTop;if(d.salt){const it=o.stash.find(x=>x&&x.id===d.salt);if(it&&it.lk){const m=$('#smithMsg');if(m){m.textContent=Lx('Вещь под замком — сними замок в её карточке, чтобы разобрать.');m.classList.remove('flash');void m.offsetWidth;m.classList.add('flash')}return}salSel.has(d.salt)?salSel.delete(d.salt):salSel.add(d.salt)}if(d.salall)o.stash.forEach(it=>{if(it&&!(it.r||0)&&!it.up&&!it.crk&&!it.lk)salSel.add(it.id)});if(d.salclr)salSel.clear();renderHome();$('#home').scrollTop=y;return}
+  if(d.salt||d.salall||d.salclr){if(lpDone){lpDone=0;return}const y=$('#home').scrollTop;if(d.salt){const it=o.stash.find(x=>x&&x.id===d.salt);if(it&&it.lk){const m=$('#smithMsg');if(m){m.textContent=Lx('Вещь под замком — сними замок в её карточке, чтобы разобрать.');m.classList.remove('flash');void m.offsetWidth;m.classList.add('flash')}return}salSel.has(d.salt)?salSel.delete(d.salt):salSel.add(d.salt)}if(d.salall)o.stash.forEach(it=>{if(it&&!(it.r||0)&&!it.up&&!it.crk&&!it.lk)salSel.add(it.id)});if(d.salclr)salSel.clear();renderHome();$('#home').scrollTop=y;
+    /* «Все обычные» не берёт улучшенные и надломленные (в них вложены материалы) — говорим об этом, а не молчим (тестер 2026-12-21) */
+    if(d.salall){const sk=o.stash.filter(it=>it&&!(it.r||0)&&!it.lk&&(it.up||it.crk)&&!salSel.has(it.id)).length,m=$('#smithMsg');if(sk&&m){m.textContent=Lt`Улучшенные и надломленные вещи кнопка не отмечает — в них вложены материалы. Таких здесь: ${sk}. Отметь их нажатием по одной.`;m.classList.remove('flash');void m.offsetWidth;m.classList.add('flash')}}return}
   if(d.salgo)return salvageSel();
   if(d.sf){stF=d.sf;renderHome();return}
   if(d.lg){logT=d.lg;renderHome();return}

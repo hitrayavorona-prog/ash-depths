@@ -26,10 +26,10 @@ const KEY={1:'ArrowRight','-1':'ArrowLeft'};
   const tap=async(p,n,hold=60)=>{await p.waitForTimeout(350);const[x,y]=await p.evaluate(n=>__ash.cellXY(n),n);await p.mouse.move(x,y);await p.mouse.down();await p.waitForTimeout(hold);await p.mouse.up()};
   const closeDlg=p=>p.evaluate(()=>{const b=[...document.querySelectorAll('#dK button')].pop();if(b)b.click();else document.getElementById('dlg').hidden=true});
 
-  // 1. Лестница вниз в бою: упёрся — окна нет, герой рядом, подсказка; нажатие на лестницу — окно спуска
+  // 1. Лестница вниз в бою (2026-12-21: лестница — пол): прошёл по ней — окна нет, подсказка; нажатие на лестницу — окно спуска
   {const p=await fresh();const s=await setup(p,{kind:'stairs',fight:1});
     if(s.err)ok(0,'лестница: '+s.err);else{await push(p,s.dir);const a=await st(p);
-      ok(!a.dlg&&a.pos!==s.T,'бой у лестницы: ходьба не открывает окна, лестница — преграда',JSON.stringify(a));
+      ok(!a.dlg&&a.pos!==s.h,'бой у лестницы: ходьба не открывает окна, по лестнице можно пройти',JSON.stringify(a));
       ok(a.txt.includes('Нажми, чтобы спуститься'),'бой у лестницы: подсказка «Нажми, чтобы спуститься»',JSON.stringify(a.txt));
       await push(p,-s.dir,250);await push(p,s.dir,600);const a2=await st(p);ok(a2.txt.filter(t=>t==='Нажми, чтобы спуститься').length===1,'подсказка не чаще раза в 8 с',JSON.stringify(a2.txt));
       await tap(p,s.T);await p.waitForTimeout(900);const c=await st(p);ok(c.dlg&&/Спуск/.test(c.dlg)&&c.pos===s.T,'бой: нажатие на лестницу — герой на ней, окно спуска',JSON.stringify(c));
@@ -37,7 +37,7 @@ const KEY={1:'ArrowRight','-1':'ArrowLeft'};
     await done(p,'лестница в бою')}
   // 2. Долгое удержание пальца на лестнице в бою — не нажатие
   {const p=await fresh();const s=await setup(p,{kind:'stairs',fight:1});
-    if(!s.err){await tap(p,s.T,600);await p.waitForTimeout(900);const a=await st(p);ok(!a.dlg&&a.pos!==s.T,'бой: удержание пальца на лестнице — не действие',JSON.stringify(a))}
+    if(!s.err){await tap(p,s.T,600);await p.waitForTimeout(900);const a=await st(p);ok(!a.dlg,'бой: удержание пальца на лестнице — не действие (окна нет)',JSON.stringify(a))}
     await done(p,'удержание')}
   // 3. Запертый сундук в бою: ходьба — преграда, без окна; нажатие — короткая надпись вместо окна
   {const p=await fresh();const s=await setup(p,{kind:'lchest',fight:1});

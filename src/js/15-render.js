@@ -70,11 +70,11 @@ function aura(m,X,Y){if(m.legend){const t=performance.now()/400,a=.35+.15*Math.s
   const cx=X+CS/2,cy=Y+CS*.02+Math.sin(t)*CS*.02,k=CS*.11;ctx.beginPath();ctx.moveTo(cx-k,cy+k*.6);ctx.lineTo(cx-k,cy-k*.4);ctx.lineTo(cx-k*.5,cy+k*.1);ctx.lineTo(cx,cy-k*.7);ctx.lineTo(cx+k*.5,cy+k*.1);ctx.lineTo(cx+k,cy-k*.4);ctx.lineTo(cx+k,cy+k*.6);ctx.closePath();ctx.fillStyle='#ffd36a';ctx.fill();ctx.strokeStyle='#7a5410';ctx.lineWidth=1.2;ctx.stroke();return}
   if(!m.elite&&!m.boss&&!m.deep)return;ctx.beginPath();ctx.ellipse(X+CS/2,Y+CS*.86,CS*.4,CS*.13,0,0,7);ctx.fillStyle=m.boss?'rgba(226,40,40,.45)':m.deep?'rgba(150,80,255,.45)':'rgba(240,190,80,.4)';ctx.fill();ctx.strokeStyle=m.boss?'#ff4a3d':m.deep?'#a070ff':'#f0c060';ctx.lineWidth=2;ctx.stroke()}
 setInterval(()=>{if(!S||!inRaid()||!S.t)return;bfUi();if(S.pcdT&&Date.now()<S.pcdT+1200)hud();if(F&&!$('#fight').hidden)skUi();
-  const h=H_(),mh=maxHp();if(!busy()&&!CH().length&&h.hp<mh&&h.hp>0){S.rg=(S.rg||0)+mh*.0025*(1+SP('reg')+.4*bl('hearth'));if(S.rg>=1){const a=Math.floor(S.rg);S.rg-=a;h.hp=Math.min(mh,h.hp+a);hud()}}},500);
+  /* восстановление здоровья — в vitalTick (04-movement.js), по времени игры */},500);
 // найденная ловушка: мигающая красная рамка (видна и в полутени — герой уже знает, что она там)
 function trapFrame(X,Y,n,ts){const pl=RM?.7:.6+.3*Math.sin(ts/260+n),lw=Math.max(2,Math.round(CS/20));ctx.strokeStyle=`rgba(255,70,50,${pl})`;ctx.lineWidth=lw;ctx.strokeRect(X+lw,Y+lw,CS-lw*2,CS-lw*2)}
 function frame(ts){
-  const raw=ts-last,dt=Math.min(.05,raw/1000||0);last=ts;gapTick();rstTick(dt,raw);
+  const raw=ts-last,dt=Math.min(.05,raw/1000||0);last=ts;gapTick();rstTick(dt,raw);vitalTick(raw);
   if(!onMap()&&S)drawCamp(ts);
   if(onMap()&&S.t&&view.clientWidth){
     const w=view.clientWidth,h=view.clientHeight;

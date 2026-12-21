@@ -16,8 +16,8 @@ function arNear2(){for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){const X=S.
 function cmbWall(n,goal){if(!S||S.surf||!inRaid())return false;const c=cmbNow();
   if((c||arNoAsk())&&!S.arena&&MF()&&arMap()&&arIn(n)&&!arHero()&&!(goal>=0&&arIn(goal)))return true;
   if(!c||n===goal)return false;
-  if(isStairs(n))return !(S.sealed&&arOn()); /* в зале Стража лестница запечатана и не мешает бою */
-  if(isExitUp(n))return true;const o=S.obj[n];return !!(o&&CMB_FURN[o.k])}
+  /* лестница и выход наверх — пол (владелец 2026-12-21): в бою по ним проходят без окна (objQuiet), уйти — нажатием; мешают только сундуки и алтари */
+  const o=S.obj[n];return !!(o&&CMB_FURN[o.k])}
 const tGoal=()=>tpath&&tpath.goal!==undefined?tpath.goal:-1;
 function solidAt(X,Y){if(X<0||Y<0||X>=W||Y>=H)return 2;const n=Y*W+X;if(S.t[n])return 2;if(X===S.px&&Y===S.py)return 0;const o=S.obj[n];return o&&(o.k==='mon'||roadSolid(o))||cmbWall(n,tGoal())?1:0}
 // упёрся в лестницу в бою — короткая подсказка над героем, не окно (не чаще раза в 8 с)
@@ -73,6 +73,12 @@ function farStep(){const g=farGoal;if(busy()){farGoal=null;return}
   const P=S.py*W+S.px,dd=Math.hypot(P%W-g.n%W,((P/W)|0)-((g.n/W)|0));
   if(P===g.n||dd<1.5||(S.seen[g.n]&&S.t[g.n]&&dd<3))return farGoal=null;
   if(++g.legs>8||!goToward(g.n,g.tried)){farGoal=null;say(Lx('Дальше в ту сторону пути не видно — попробуй другой дорогой.'),Lx('Туда пути не видно.'))}}
+/* скольжение по углу (владелец 2026-12-21): упёрся в угол стены, сундука, врага — а по оси, если встать посередине своей клетки, путь свободен:
+   герой сдвигается к середине клетки и проходит мимо угла. Сначала — по оси, куда джойстик отклонён сильнее */
+function cornerSlide(vx,vy,sp){const cx=S.px+.5,cy=S.py+.5,ax=Math.abs(vx)>=Math.abs(vy)?['x','y']:['y','x'];
+  for(const a of ax){if(a==='x'&&Math.abs(vx)>.2){const tx=S.hx+Math.sign(vx)*sp;if(hitAt(tx,cy)!==-1)continue;const d=cy-S.hy,ny=S.hy+Math.sign(d)*Math.min(Math.abs(d),sp);if(hitAt(S.hx,ny)!==-1)continue;S.hy=ny;if(hitAt(tx,ny)===-1)S.hx=tx;return true}
+    if(a==='y'&&Math.abs(vy)>.2){const ty=S.hy+Math.sign(vy)*sp;if(hitAt(cx,ty)!==-1)continue;const d=cx-S.hx,nx=S.hx+Math.sign(d)*Math.min(Math.abs(d),sp);if(hitAt(nx,S.hy)!==-1)continue;S.hx=nx;if(hitAt(nx,ty)===-1)S.hy=ty;return true}}
+  return false}
 function moveHero(dt){const was=S.moving;
   if(S.hx===undefined||Math.floor(S.hx)!==S.px||Math.floor(S.hy)!==S.py){S.hx=S.px+.5;S.hy=S.py+.5}
   let vx=mv.x,vy=mv.y;for(const k in keys){const d=KEYD[k];if(d){vx+=d[0];vy+=d[1]}}
@@ -84,11 +90,12 @@ function moveHero(dt){const was=S.moving;
     if(!tpath.length)tpath=null;else{const q2=tpath[0],dx=q2%W+.5-S.hx,dy=((q2/W)|0)+.5-S.hy,d=Math.hypot(dx,dy);if(d>.001){vx=dx/d;vy=dy/d}
       const now=performance.now();if(Math.hypot(S.hx-tlast,S.hy-tst)>.02){tlast=S.hx;tst=S.hy;tpath.t=now}else if(now-(tpath.t||now)>700)tpath=null;if(tpath&&!tpath.t)tpath.t=now}}
   const l=Math.hypot(vx,vy);S.moving=0;if(l<.12||busy()||lock||trHeld(performance.now()))return; // капкан держит, дротики оглушилиif(Math.abs(vx)>.2)S.face=vx<0?-1:1;if(l>1){vx/=l;vy/=l}
-  const sp=HSPD*(buff('spd')?1.5:1)*grabK(was)*dt,ox=S.px,oy=S.py;S.moving=1;let bump=-1,h;
+  const sp=HSPD*(buff('spd')?1.5:1)*grabK(was)*dt,ox=S.px,oy=S.py,hx0=S.hx,hy0=S.hy;S.moving=1;let bump=-1,h;
   // враг мог догнать и встать вплотную, так что герой уже касается его клетки: шаг ПРОЧЬ от неё разрешён, иначе герой «прилипает» и не может убежать
   const away=(h,nx,ny)=>{const cx=h%W+.5,cy=((h/W)|0)+.5;return (nx-cx)**2+(ny-cy)**2>(S.hx-cx)**2+(S.hy-cy)**2};
   h=hitAt(S.hx+vx*sp,S.hy);if(h===-1||h>=0&&hitAt(S.hx,S.hy)===h&&away(h,S.hx+vx*sp,S.hy))S.hx+=vx*sp;else if(h>=0)bump=h;
   h=hitAt(S.hx,S.hy+vy*sp);if(h===-1||h>=0&&hitAt(S.hx,S.hy)===h&&away(h,S.hx,S.hy+vy*sp))S.hy+=vy*sp;else if(h>=0)bump=h;
+  if(S.hx===hx0&&S.hy===hy0)cornerSlide(vx,vy,sp);
   const tx=Math.floor(S.hx),ty=Math.floor(S.hy);
   if(tx!==ox||ty!==oy){walking=[ty*W+tx];step();
     if(S.px!==tx||S.py!==ty){S.hx=Math.min(ox+.99,Math.max(ox+.01,S.hx));S.hy=Math.min(oy+.99,Math.max(oy+.01,S.hy));stopMove()}}
@@ -122,6 +129,7 @@ function caughtBy(caught){S.chasers=CH().filter(c=>!caught.includes(c.n));const 
   say(caught.length>1?Lx('Тебя догнали!'):Lt`Враг «${S.obj[caught[0]].m.name}» догнал тебя!`);setTimeout(()=>{lock=0;ambush(caught)},550)}
 /* мелочь на полу (зелье, монеты, еда, масло, добыча) — не стена для врага: он проходит, вещь остаётся у него за спиной */
 const chPass=o=>!!o&&(o.k==='potion'||o.k==='gold'||o.k==='food'||o.k==='oil'||o.k==='loot'||o.k==='relic');
+const LEAN_D=.95,LEAN_M=.42; // подшаг: держит героя на 0,95 клетки, не дальше 0,42 от центра своей клетки
 function chaseMove(dt){
   const L=CH();if(!L.length||busy())return;
   const P=S.py*W+S.px,now=performance.now();if(dkey!==P||!dmap||now-dmapT>500){dmap=bfs(S.t.map((v,i)=>v||(i!==P&&((S.obj[i]&&S.obj[i].k!=='mon'&&!chPass(S.obj[i]))||(i%W===S.ex&&((i/W)|0)===S.ey)||(i%W===S.ox&&((i/W)|0)===S.oy)))?1:0),P);dkey=P;dmapT=now}
@@ -133,7 +141,10 @@ function chaseMove(dt){
     const v=HSPD*spd(o.m)*.85*dt*(o.m.slowT>performance.now()?.5:1),x=c.n%W,y=(c.n/W)|0;let tx=x+.5,ty=y+.5;
     const wt=MF()&&atkFull&&!o.m.tok&&!o.m.boss; /* без места в очереди на атаку — ждёт в двух шагах от героя (по диагонали «в шаге» выглядело бы вплотную); подошёл ближе — отступает */
     if(wt&&dmap[c.n]<=2&&Math.hypot(tx-c.fx,ty-c.fy)<.06){for(const[dx,dy]of D4){const X=x+dx,Y=y+dy,q=Y*W+X;if(X<0||Y<0||X>=W||Y>=H||S.t[q]||dmap[q]!==dmap[c.n]+1||S.obj[q]||(X===S.ex&&Y===S.ey)||(X===S.ox&&Y===S.oy)||(arOn()&&arIn(q)!==arIn(c.n)))continue;S.obj[q]=o;S.obj[c.n]=null;c.n=q;tx=X+.5;ty=Y+.5;break}}
-    else if(dmap[c.n]<=1||(wt&&dmap[c.n]<=3)){if(MF()){tx=x+.5;ty=y+.5}else{tx=S.hx;ty=S.hy}}
+    else if(dmap[c.n]<=1||(wt&&dmap[c.n]<=3)){if(MF()){tx=x+.5;ty=y+.5;
+      /* подшаг (2026-12-21, находка тестера): рядом стоящий враг тянется за героем внутри своей клетки, держа дистанцию удара.
+         Без этого герой «качался» у дальнего края своей клетки — враг стоял, его замах сбрасывался, и любой враг бил в пустоту. Уйти можно только сменив клетку — честным отходом */
+      if(dmap[c.n]<=1&&!wt&&!o.m.dummy){const hx=S.hx-tx,hy=S.hy-ty,hd=Math.hypot(hx,hy);if(hd>LEAN_D){const k=(hd-LEAN_D)/hd;tx+=Math.max(-LEAN_M,Math.min(LEAN_M,hx*k));ty+=Math.max(-LEAN_M,Math.min(LEAN_M,hy*k))}}}else{tx=S.hx;ty=S.hy}}
     else if(Math.hypot(tx-c.fx,ty-c.fy)<.06){let best=-1,bd=dmap[c.n],be=1e9; // при равном пути — клетка ближе к герою по прямой (иначе вдоль стены враг бежал параллельно и не сближался)
       for(const[dx,dy]of D4){const X=x+dx,Y=y+dy;if(X<0||Y<0||X>=W||Y>=H)continue;const q=Y*W+X;
         const e=Math.hypot(X+.5-S.hx,Y+.5-S.hy);if(S.t[q]||dmap[q]<0||dmap[q]>bd||dmap[q]>=dmap[c.n]||(dmap[q]===bd&&e>=be))continue;if(o.m.boss?arMap()&&!arIn(q):arOn()&&arIn(q)&&!arIn(c.n))continue;/* Страж не выходит из круга, чужие не входят */if(q!==P&&((S.obj[q]&&!chPass(S.obj[q]))||(X===S.ex&&Y===S.ey)||(X===S.ox&&Y===S.oy)))continue;best=q;bd=dmap[q];be=e}

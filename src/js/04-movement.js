@@ -46,6 +46,18 @@ function enemyCard(n){
 function torchBurn(){if(!(has('f_torch')&&Math.random()<.2)&&!(Math.random()<RB('torch')))S.torch=Math.max(0,S.torch-1)}
 /* знакомая дорога (2026-12-20): шаг по клетке, где герой уже ходил, — ¼ света: огонь тратится на каждый четвёртый такой шаг. Счёт ровный, без случайности. Общее для игры и бота */
 function torchKnown(n){if(S.surf||!S.vis)return 0;const k=S.vis[n];S.vis[n]=1;if(S.rst){if(k)S.rst.sk++;else S.rst.sn++}if(!k)return 0;S.tqT=1;S.tq=((S.tq||0)+1)%4;return S.tq?1:0}
+/* стоя факел горит по времени (владелец 2026-12-21): лечиться стоя на месте больше не бесплатно, а в темноте время идёт и для тварей.
+   Время копится только вне боя и только пока герой лечится (здоровье не полное) или стоит во тьме (факел 0).
+   Думать, смотреть карту и вещи с полным здоровьем при свете — бесплатно; бой — как раньше, факел только за шаги (замер новичков 2026-12-21).
+   Счёт — по активному времени игры (мс между кадрами, а не число кадров): медленный телефон тратит столько же. На паузе (окно, меню, свёрнуто) — ни огня, ни здоровья.
+   Один общий счётчик S.idl: шаг в новую клетку гасит только своё время (STEP_T). Ходьба — без двойной траты;
+   стоять, упираться в стену, водить пальцем внутри клетки, «шаг — стоп — шаг» — время всё равно копится.
+   Восстановление здоровья — тоже здесь (было по таймеру раз в 0,5 с и шло даже в фоне) */
+const IDLE_S=4,STEP_T=.5,REGEN=.005;
+function vitalTick(raw){if(!S||!inRaid()||!S.t||S.surf||busy())return;const rt=raw>1000?0:Math.min(raw,250)/1000;if(!rt)return;
+  if(CH().length)return;const h=H_(),mh=maxHp(),heal=h.hp<mh&&h.hp>0;
+  if(heal){S.rg=(S.rg||0)+mh*REGEN*rt*(1+SP('reg')+.4*bl('hearth'));if(S.rg>=1){const a=Math.floor(S.rg);S.rg-=a;h.hp=Math.min(mh,h.hp+a);hud()}}
+  if(S.vale||!(heal||S.torch<=0))return;S.idl=(S.idl||0)+rt;while(S.idl>=IDLE_S){S.idl-=IDLE_S;torchTick()}}
 function torchTick(skip){if(S.surf)return;
   const before=S.torch;if(!skip)torchBurn();if(S.rst&&S.torch<=0)S.rst.dk++;
   const w=before>30&&S.torch===30?Lx('Факел начинает тускнеть. Осталось 30 шагов света.'):before>10&&S.torch===10?Lx('Факел вот-вот погаснет! Из темноты доносятся звуки.'):before>0&&S.torch===0?Lx('Факел погас. Во тьме просыпаются твари.'):'';
@@ -78,7 +90,10 @@ function notice(n){const o=S.obj[n];if(!o||o.k!=='mon'||o.m.spotted)return'';if(
   if(!isChasing(n))CH().push({n,t:0});FX.push({k:'alert',n,t0:performance.now()},{k:'edge',t0:performance.now()});return Lt`«${o.m.name}» заметил тебя и бросается в атаку!`}
 // каждый кадр: враг в радиусе чуткости и в прямой видимости — над ним «?»; герой не ушёл за PACE().sus — враг заметил его
 function susTick(now){if(S.vale)valeTick();if(S.surf||!S.t||heroHidden())return;if(S.hx===undefined){S.hx=S.px+.5;S.hy=S.py+.5}const msgs=[];
-  for(let n=0;n<W*H;n++){const o=S.obj[n];if(!o||o.k!=='mon')continue;const m=o.m;if(m.spotted||m.boss||m.dummy||isChasing(n)){m.sus=0;continue}
+  for(let n=0;n<W*H;n++){const o=S.obj[n];if(!o||o.k!=='mon')continue;const m=o.m;
+    /* временно до шага 6 (владелец 2026-12-21): трус, к которому герой подошёл вплотную, «загнан в угол» и дерётся — не стоит рядом без дела */
+    if(m.spotted&&m.coward&&!m.boss&&!m.dummy&&m.id!=='deer'&&!isChasing(n)&&MF()&&S.seen[n]===2&&mfNear(n)){m.coward=false;mfAggro(n);msgs.push(Lt`«${m.name}» загнан в угол и бросается на тебя!`);continue}
+    if(m.spotted||m.boss||m.dummy||isChasing(n)){m.sus=0;continue}
     const x=n%W,y=(n/W)|0,d=Math.hypot(x+.5-S.hx,y+.5-S.hy);
     if(d>senseR(m)||!los(S.px,S.py,x,y)){m.sus=0;continue}
     if(!m.sus){m.sus=now;FX.push({k:'sus',n,t0:now});if(S.home&&!S.home.susTip){S.home.susTip=1;hint(Lx('Над врагом «?» — он что-то почуял. Отойди, пока не заметил, или нападай первым. Слабый факел и ловкость помогают красться.'),Lx('над врагом «?» — он тебя почуял'))}}
@@ -113,7 +128,7 @@ function step(){
     const t0=performance.now();FX.push({k:'lunge',n,id:'mimic',t0},{k:'flash',t0:t0+150});lock=1;try{navigator.vibrate&&navigator.vibrate(90)}catch(e){}say(Lx('Сундук распахивает пасть — это мимик!'));setTimeout(()=>{lock=0;if(MF())mfAggro(n);else ambush([n],Lx('бросается на тебя!'))},550);save();return}
   if(o&&o.k==='mon'){walking=null;const fresh=S.seen[n]<2;S.seen[n]=2;if(fresh)say(Lt`Из тумана выходит враг «${o.m.name}»!`);heroAttack(n);return}
   const quiet=objQuiet(n); /* в бою (и после закрытого окна, пока не отошёл) ходьба по предмету окон не открывает — см. 16-input.js */
-  S.px=x;S.py=y;reveal(x,y);torchTick(torchKnown(n));arEnter();noAskTick();
+  S.px=x;S.py=y;reveal(x,y);S.idl=Math.max(0,(S.idl||0)-STEP_T);torchTick(torchKnown(n));arEnter();noAskTick();
   let stop=false;
   if(o&&quiet&&(o.k==='altar'||o.k==='lchest'||o.k==='loot'&&o.L.t==='gear'))o=null;
   if(o){if(o.k==='altar'){objAsked(n);setTimeout(()=>{if(!lock&&!busy())altarMenu(o)},0)}else if(o.k==='relic')relicTake(n);else if(o.k==='brazier'){if(!o.used){S.torch=Math.min(100,S.torch+35);if(S.rst)S.rst.br++;say(Lx('Ты зажёг факел от жаровни: +35 к свету. Жаровня прогорела — осталась зола, через неё можно пройти.'),Lx('Факел ожил от жаровни: +35 света.'))}brazAsh(n)}else if(o.k==='lchest'){objAsked(n);setTimeout(()=>{if(!lock&&!busy()&&S.obj[n]===o)lockMenu(n)},0)}else{if(o.k==='loot'&&o.L.t==='gear')objAsked(n);take(n,o)}stop=true}
@@ -121,8 +136,8 @@ function step(){
   else chaseTick();
   spot();
   if(busy()&&!$('#fight').hidden){walking=null;save();hud();return}
-  if(x===S.ex&&y===S.ey){if(!(S.sealed&&arOn())&&!quiet){stop=true;objAsked(n);askExit()}} /* в бою со Стражем (стена пепла поднята) лестница молчит — герой просто пробегает (комментарий владельца) */
-  else if(x===S.ox&&y===S.oy){if(!quiet){stop=true;objAsked(n);askOut()}}
+  if(x===S.ex&&y===S.ey){if(!(S.sealed&&arOn())&&!quiet){stop=true;objAsked(n);askExit()}else if(quiet)cmbHint(n)} /* в бою со Стражем (стена пепла поднята) лестница молчит — герой просто пробегает (комментарий владельца) */
+  else if(x===S.ox&&y===S.oy){if(!quiet){stop=true;objAsked(n);askOut()}else cmbHint(n)}
   save();hud();tipCheck();
   if(stop||!walking||!walking.length){walking=null;if(!stop&&holdDir&&!holdT)holdT=setTimeout(()=>{holdT=0;holdWalk()},170);return}
   setTimeout(step,115);
