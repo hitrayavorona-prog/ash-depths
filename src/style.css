@@ -954,3 +954,6 @@ body.smtab #homeBody{min-height:100%;display:flex;flex-direction:column;box-sizi
 .lkn.tmp{position:absolute;left:0;right:0;top:calc(100% + 2px);margin:0;z-index:5;box-shadow:0 6px 14px #000c;animation:lkf 3.2s forwards;pointer-events:none}
 @keyframes lkf{0%{opacity:0;transform:translateY(-4px)}8%,80%{opacity:1;transform:none}100%{opacity:0;visibility:hidden}}
 @media (prefers-reduced-motion:reduce){.lkn.tmp{animation:lkf 3.2s steps(1,end) forwards}}
+
+.pinl{margin:8px 0 4px;padding:8px 10px;background:#15121a;border-left:3px solid #8a7aa8;font:600 13.5px var(--fb);color:#cfc4e0;line-height:1.4}
+.pinl b{color:#f3e6c8}

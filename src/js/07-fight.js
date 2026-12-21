@@ -165,10 +165,14 @@ function win(){
 }
 // Поражение и гибель (решение 2026-12-14). Поражение — здоровье кончилось не глубже рекорда (рекорд — на выходе из убежища: o.best меняется
 // только по возвращении), а первые 5 рубежей всегда под Пеленой: Пелена вытаскивает к костру, сумка потеряна, надетое надломлено,
-// зелья, отмычки и стрелы остаются. Гибель — глубже рекорда, «за пределами Пелены»: как раньше, потеряно и всё надетое.
+// зелья, отмычки и стрелы остаются. Гибель — глубже, «за пределами Пелены»: вариант В (шаг 3) — см. die().
 // Граница — своя в каждом подземелье (решение владельца 2026-12-15): самый глубокий рубеж, на котором герой был в ЭТОМ подземелье
-// (S.home.bd, обновляется по возвращении). Слава героя (цены, торговец) — по общему рекорду o.best.
+// (S.home.bd, обновляется ТОЛЬКО по возвращении — закреплённый рубеж). Цены, торговец, заказы — по закреплённому (holdF), рекорд o.best — слава.
 const PELENA_SAFE=5,bdOf=b=>(S.home&&S.home.bd&&S.home.bd[b])||0,pelenaReach=()=>Math.max(PELENA_SAFE,S.dun?bdOf(S.dun):0);
+/* закреплённый рубеж (шаг 3): bd — самый глубокий рубеж подземелья, с которого вернулся живым; holdF — наибольший по всем подземельям.
+   От него — цены, товары торговца, заказы, бестиарий, оружие Ордена (иначе нарочная гибель на глубине открывала бы лучшие товары).
+   Рекорд глубины o.best — только слава: двигается и при гибели */
+const holdF=()=>{const o=S&&S.home;let m=1;if(o)for(const k in o.bd||{})m=Math.max(m,o.bd[k]||0);return m};
 // трофеи (замечание владельца 2026-12-15: цвет обесценился, замер ботом): Страж — эпическая за первую победу, повторно — редкая и 15% эпическая;
 // элита роняет вещь в 40% случаев, с удвоенной удачей (не ниже 35% редкой) — раньше редкая была всегда, а элиты на глубине до половины врагов
 const BOSS_REP_EPIC=.15,ELITE_DROP=.4;
@@ -184,22 +188,35 @@ function defeat(dfl){const fm=F&&F.m; /* для статистики: к F.done 
   F.over=true;F.done=()=>{closeFight();crk.forEach(it=>it.crk=1);fnd.forEach(([k])=>h[k]=null);home.forEach(it=>o.stash.push(it));
     o.potions+=h.potions;o.ps=(o.ps||0)+(h.ps||0);o.pm=(o.pm||0)+(h.pm||0);h.potions=h.ps=h.pm=0;o.picks=(o.picks||0)+(S.picks||0);o.arrows=(o.arrows||0)+(S.arrows||0);
     o.gold+=insRefund(); // залог отменён: уплаченный в старом сохранении — назад
-    o.defeats=(o.defeats||0)+1;o.best=Math.max(o.best,S.floor||0,S.maxF||0);bdSave();rstEnd('def',fm);MAPK.forEach(k=>delete S[k]);S.mode='home';h.hp=maxHp();save();showHome();raidSum(false,sd)};
+    o.defeats=(o.defeats||0)+1;o.best=Math.max(o.best,S.floor||0,S.maxF||0);rstEnd('def',fm); /* закреплённый рубеж (bd) — только по возвращении (шаг 3) */MAPK.forEach(k=>delete S[k]);S.mode='home';h.hp=maxHp();save();showHome();raidSum(false,sd)};
   fui();hud()}
-function die(){const fm=F&&F.m;
+/* Гибель — вариант В (шаг 3, владелец 2026-12-21, docs/design/step3-death.md). Гибель = поражение, и ещё:
+   одна случайная СВОЯ надетая вещь остаётся на рубеже (её можно вернуть одной спасательной вылазкой), зелья, отмычки и стрелы пропадают.
+   Закреплённый рубеж (Пелена, старт, цены, товары, заказы) не двигается — только рекорд глубины, он для славы.
+   Какая вещь останется и подберёт ли её Мародёр — решено до сохранения: перезагрузка не перебросит. Медаль больше не спасает оружие (оплатит охрану — 3г). */
+const MAR_P=.4; // доля «вещь подобрал Мародёр» (замер ботом 60/40)
+function die(){const fm=F&&F.m,h0=H_(),dfl0=S.surf?0:(S.floor||0),deathP=dfl0>pelenaReach();
+  if(deathP&&!S.dlr){const own0=S.rs&&S.rs.own?new Set(S.rs.own):null,c=SLOTS.map(([k])=>h0[k]).filter(it=>it&&!it.oW&&(!own0||own0.has(it.id))),it=c.length?pick(c):null;S.dlr={id:it?it.id:null,mar:Math.random()<MAR_P?1:0}}
   S.dead=F.m;save(); /* гибель записана до анимации и итогов (поиск лазеек, 2026-12-20): перезагрузка её не отменит — при загрузке итог наступит сам */
-  const h=H_(),o=S.home,lost=[],dfl0=S.surf?0:(S.floor||0);
-  if(dfl0<=pelenaReach())return defeat(dfl0);
+  if(!deathP)return defeat(dfl0);
   dLog('death',{N:dfl0||undefined,K:S.lastBy||undefined});
-  const b=bagTxt();if(b!==Lx('пусто'))lost.push(b);
-  const dfl=S.surf?0:(S.floor||0),deep=false,insN=0,medW=(o.med||0)>0&&h.weapon?h.weapon:null,iid=medW?[medW.id]:[],back=[];if(medW){o.med--;o.medU=(o.medU||0)+1;dLog('medu',{I:medW.name})} /* Медаль Ордена спасает оружие (пункт 9) */SLOTS.forEach(([k])=>{if(h[k]&&iid.includes(h[k].id))back.push([k,h[k]])});((S.bag&&S.bag.items)||[]).forEach(it=>{if(iid.includes(it.id))back.push([slotOf(it.type),it])});
-  SLOTS.forEach(([k])=>{if(h[k]&&!iid.includes(h[k].id))lost.push(h[k].name)});if(potCount(h))lost.push(Lx('зелья: ')+potCount(h));if(S.picks)lost.push(Lx('отмычки: ')+S.picks);if(S.arrows)lost.push(Lx('стрелы: ')+S.arrows);
-  const rs=S.rs||{k:0,xp:0,lv:h.lvl},bg=S.bag||{gold:0,food:0,items:[]},extra=[];SLOTS.forEach(([k])=>{if(h[k]&&!iid.includes(h[k].id))extra.push(h[k].name)});if(potCount(h))extra.push(Lx('зелья: ')+potCount(h));if(S.picks)extra.push(Lx('отмычки: ')+S.picks);if(S.arrows)extra.push(Lx('стрелы: ')+S.arrows);
-  const sd={fl:dfl,k:rs.k,xp:rs.xp,lv:h.lvl-rs.lv,lvl:h.lvl,gold:bg.gold,food:bg.food,mat:bg.mat,heads:(bg.heads||[]).length,items:(bg.items||[]).filter(it=>!iid.includes(it.id)),extra,back:back.map(x=>x[1]),medW,deep,insN,reach:pelenaReach(),ordLost:ordLost(),sack:!!h.sack,tip:deathTip(F.m,potCount(h),bg.gold+bg.items.length)};
-  entry(Lx('Поражение'),Lt`<span class="end">Ты пал в бою с врагом «${F.m.name}».</span>`);
-  F.over=true;F.done=()=>{closeFight();
-    SLOTS.forEach(([k])=>h[k]=null);h.sack=null;back.forEach(([k,it])=>{if(!h[k])h[k]=it;else o.stash.push(it)});h.potions=h.ps=h.pm=0;o.gold+=insRefund();o.lost++;o.best=Math.max(o.best,S.floor||0,S.maxF||0);bdSave();
-    rstEnd('dead',fm);const fl=S.floor;MAPK.forEach(k=>delete S[k]);S.mode='home';h.hp=maxHp();save();showHome();
-    raidSum(false,sd)};
+  const h=H_(),o=S.home,dfl=dfl0,rs=S.rs||{k:0,xp:0,lv:h.lvl},bg=S.bag||{gold:0,food:0,items:[]},own=rs.own?new Set(rs.own):null,isOwn=it=>!own||own.has(it.id);
+  const lk=SLOTS.find(([k])=>h[k]&&S.dlr.id&&h[k].id===S.dlr.id),left=lk?h[lk[0]]:null;
+  const fnd=SLOTS.filter(([k])=>h[k]&&!isOwn(h[k])).map(([k])=>[k,h[k]]),bgIt=(bg.items||[]).filter(it=>!(own&&own.has(it.id))),home=own?(bg.items||[]).filter(it=>own.has(it.id)):[];
+  const crk=SLOTS.map(([k])=>h[k]).filter(it=>it&&isOwn(it)&&it!==left).concat(home),gone=[];
+  if(potCount(h))gone.push(Lx('зелья: ')+potCount(h));if(S.picks)gone.push(Lx('отмычки: ')+S.picks);if(S.arrows)gone.push(Lx('стрелы: ')+S.arrows);
+  const sd={dead:1,fl:dfl,k:rs.k,xp:rs.xp,lv:h.lvl-rs.lv,lvl:h.lvl,gold:bg.gold,food:bg.food,mat:bg.mat,heads:(bg.heads||[]).length,items:bgIt.concat(fnd.map(x=>x[1])),fnd:fnd.length,crk:crk.slice(),gone,left,
+    hold:bdOf(S.dun),rec:Math.max(o.best||0,dfl,S.maxF||0),ordLost:ordLost(),tip:deathTip(F.m,potCount(h),bg.gold+bg.items.length)};
+  entry(Lx('Гибель'),Lt`<span class="end">Ты пал в бою с врагом «${F.m.name}».</span>`);
+  F.over=true;F.done=()=>{closeFight();crk.forEach(it=>it.crk=1);fnd.forEach(([k])=>h[k]=null);home.forEach(it=>o.stash.push(it));
+    if(left){h[lk[0]]=null;const r={id:newId(),it:left,dun:S.dun||'',fl:dfl,t:Date.now(),mar:S.dlr.mar,g:0};
+      if(lk[0]==='weapon'){const w=ordWeapon(left);h.weapon=w;r.ow=w.id;sd.ordW=w}(o.res=o.res||[]).push(r);sd.res=r;dLog('left',{N:dfl,I:left.name})}
+    h.potions=h.ps=h.pm=0;o.gold+=insRefund();o.lost++;o.best=Math.max(o.best||0,dfl,S.maxF||0); /* рекорд — да; закреплённый (bd) — нет: он двигается только по возвращении */
+    rstEnd('dead',fm);MAPK.forEach(k=>delete S[k]);S.mode='home';h.hp=maxHp();save();showHome();raidSum(false,sd)};
   fui();hud();
 }
+/* Оружие Ордена — взамен потерянного: того же вида, обычное, по закреплённому рубежу. Не продаётся, не разбирается, не точится (держится под замком).
+   Вернул своё — Орден забирает (спасательная вылазка, 3в). Владение привязано к виду оружия, не к вещи, — не теряется */
+function ordWeapon(lost){const p=itemPow(holdF()),t=Math.min(6,p),v=lost.v||0;
+  const it=srcDo('order',()=>v===3?makeBow(t,0,p):v===4?makeStaff(t,0,p):v===5?makeDagger(t,0,p):makeItem('w',t,0,v,p));
+  if(lost.th&&v<3)twoHand(it);it.oW=1;it.lk=1;delete it.nw;if(it.org)it.org.f=holdF(); /* подпись «N-й рубеж» = сила вещи (закреплённый), а не рубеж гибели */return it}

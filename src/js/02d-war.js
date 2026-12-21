@@ -106,7 +106,7 @@ let warT='f';
 function warCard(b){const o=S.home,Bb=BIOMES[b],bd=bdOf(b),gd=warGd(b),L=warStarts(b),op=L.filter(s=>!s.lk);o.fsel=o.fsel||{};
   const sel=op.find(s=>s.f===o.fsel[b])||op[0],dz=floorDanger(sel.f);
   const chip=s=>s.lk?`<span class="wch lk"><b>${I('lock')}${s.f}</b><small>${s.lk}</small></span>`
-    :`<button class="wch${s===sel?' on':''}${s.c>1&&o.food<s.c?' no':''}" data-fs="${b}:${s.f}"><b>${s.f}</b><small>${s.rec?Lx('рекорд − 1'):`${I('food')}${s.c}`}</small></button>`;
+    :`<button class="wch${s===sel?' on':''}${s.c>1&&o.food<s.c?' no':''}" data-fs="${b}:${s.f}"><b>${s.f}</b><small>${s.rec?Lx('закреплённый − 1'):`${I('food')}${s.c}`}</small></button>`;
   return `<div class="wfc" style="--fc:${Bb.acc}"><div class="wft"><canvas class="wfa" data-fa="${b}"></canvas><div class="wfm"><h3>${Bb.name}</h3>`
     +`<p>${I('crown')}${bd?Lt`Рекорд: ${bd}-й`:Lx('Рекорд: ещё не был')}<span class="wpe">${Lt`Пелена до ${Math.max(PELENA_SAFE,bd)}-го`}</span></p>`
     +`<p><img class="wsil" src="${warSil(gd.met)}" alt="">${Lt`Страж ${gd.G}-го:`} <b>${gd.met?Lx('Страж глубин'):'???'}</b></p>`

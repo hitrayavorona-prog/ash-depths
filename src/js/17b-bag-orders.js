@@ -23,11 +23,11 @@ function bagHud(){const e=$('#bagN');if(!e)return;const rd=inRaid()&&S.bag;e.hid
 // Засчитывается сделанное в вылазке, из которой ты вернулся живым: погиб — сделанное в этой вылазке пропало.
 const ORD_LIFE=4,ordStart=()=>ordTick().forEach(q=>delete q._ping),ORDK=['kill','deep','elite','lchest','nopot'];
 const r5=v=>Math.max(5,Math.round(v/5)*5);
-function ordNew(skip){const o=S.home,b=Math.max(1,o.best||1),gf=GF(b),ks=ORDK.filter(k=>!skip.includes(k)&&(k!=='elite'||b>=2)),k=pick(ks),q={k,prog:0,exp:o.raids+(inRaid()?0:1)+ORD_LIFE-1,rw:{g:0,m:{}}};
+function ordNew(skip){const o=S.home,b=holdF(),gf=GF(b),ks=ORDK.filter(k=>!skip.includes(k)&&(k!=='elite'||b>=2)),k=pick(ks),q={k,prog:0,exp:o.raids+(inRaid()?0:1)+ORD_LIFE-1,rw:{g:0,m:{}}};
   if(k==='kill'){const ms=MON.filter(m=>m.from<999&&m.from<=b&&(!m.to||m.to>=b));const m=pick(ms);q.id=m.id;q.need=R(4,7);q.rw.g=r5(18*q.need*gf)}
   else if(k==='deep'){q.dun=pick(ORDER);q.need=Math.max(2,b+R(0,1));q.rw.g=r5(160*GF(q.need));q.rw.it=Math.random()<.25}
   else if(k==='elite'){q.need=R(1,2);q.rw.g=r5(90*q.need*gf);q.rw.it=Math.random()<.25}
-  else if(k==='lchest'){q.need=R(2,3);q.rw.g=r5(70*q.need*gf);q.min=Math.max(1,Math.ceil(b/2))} /* наименьший рубеж — половина рекорда на момент выдачи, потом не меняется (поиск лазеек, 2026-12-20: заказ закрывался на 1-м рубеже за награду по рекорду) */
+  else if(k==='lchest'){q.need=R(2,3);q.rw.g=r5(70*q.need*gf);q.min=Math.max(1,Math.ceil(b/2))} /* наименьший рубеж — половина закреплённого (holdF) на момент выдачи, потом не меняется (поиск лазеек, 2026-12-20: заказ закрывался на 1-м рубеже за награду по рекорду) */
   else{q.need=R(5,8);q.rw.g=r5(22*q.need*gf)}
   if(k==='deep'||k==='elite')q.rw.m=b>=3?{moon:1}:{scale:3};else q.rw.m={scale:R(2,4)};
   return q}
@@ -52,7 +52,7 @@ function oqPot(){if(S.oq&&!S.oq.pot){S.oq.pot=1;if((S.home.orders||[]).some(q=>q
 function ordApply(){const done=[];for(const q of ordTick()){delete q._ping;if(q.done)continue;q.prog=Math.min(q.need,ordSum(q));if(q.prog>=q.need){q.done=1;done.push(ordTxt(q))}}return done}
 const ordLost=()=>(S.home.orders||[]).some(q=>!q.done&&ordRaid(q)>0);
 function ordClaim(i,back){const o=S.home,q=(o.orders||[])[i];if(!q||!q.done)return;o.gold+=q.rw.g;const m=mats();for(const k in q.rw.m)m[k]=(m[k]||0)+q.rw.m[k];let it=null;
-  if(q.rw.it){const p=itemPow(Math.max(1,o.best||1));it=srcDo('ord',()=>makeItem(pick(['w','w','a','a','h','s','b']),Math.min(6,p),1,R(0,2),p));o.stash.push(it)}
+  if(q.rw.it){const p=itemPow(holdF());it=srcDo('ord',()=>makeItem(pick(['w','w','a','a','h','s','b']),Math.min(6,p),1,R(0,2),p));o.stash.push(it)}
   o.orders.splice(i,1);ordTick();save();renderHome();hud();
   dialog(Lx('Заказ выполнен'),Lt`<p>Награда: ${ordRw(q)}.</p>`+(it?Lt`<p>Вещь ${itemName(it)} — на складе.</p>`:'')+Lx('<p>На доске уже висит новый заказ.</p>'),[[Lx('Отлично'),back]])}
 // заказы в окне «Герой» во время вылазки

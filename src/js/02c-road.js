@@ -47,7 +47,7 @@ const vetP=(q,n)=>Math.round(VET_K*VET_M[q]*shopP(1)*Math.pow(VET_UP,n));
 function vetMenu(){const o=S.home,v=vetCool(),m=mats(),deed=v.deed;v.deed=0;
   const row=q=>{const p=vetP(q,v[q]);return`<div class="vrow"><canvas class="mi" width="48" height="48" data-mat="${q}"></canvas><div><b style="color:${MATN[q][1]}">${MATN[q][0]}</b><small>${Lt`у тебя ${m[q]||0} · следующий ${vetP(q,v[q]+1)} зол.`}</small></div><button data-vb="${q}"${o.gold<p?' disabled':''}>${I('coin')}${p}</button></div>`};
   dialog(Lx('Ветеран Ордена'),`<p class="qtr"><span>${I('coin')}<b>${o.gold}</b></span></p><p class="vq">${deed?Lx('«Слыхал о тебе. Для своих — по прежней цене.»'):Lx('«Сталь — тем, кто воюет. Скупать станешь — подорожает.»')}</p>`+row('scale')+row('moon')
-    +`<p class="hint">${Lx('Для заточки у кузнеца, до +4. Каждая покупка дороже; цена остывает после вылазки, а за новый рекорд или аванпост — сразу прежняя.')}</p>`,[[Lx('Закрыть')]]);
+    +`<p class="hint">${Lx('Для заточки у кузнеца, до +4. Каждая покупка дороже; цена остывает после вылазки, а за новый закреплённый рубеж или аванпост — сразу прежняя.')}</p>`,[[Lx('Закрыть')]]);
   matIcons($('#dB'));$('#dB').onclick=e=>{const b=e.target.closest('[data-vb]');if(!b||b.disabled)return;const q=b.dataset.vb,p=vetP(q,v[q]);if(o.gold<p)return;o.gold-=p;m[q]=(m[q]||0)+1;v[q]++;save();hud();vetMenu()}}
 // Распорядитель войны — свой экран: 02d-war.js
 // спуск на фронт: сборы и паёк — здесь. Цена та же, что была: паёк за выход, у Врат — ещё их цена (gateCost). force — без вопросов (админка)
@@ -80,9 +80,9 @@ function genVale(){setDims(VW,VH);const t=new Array(W*H).fill(0),dec=new Array(W
   for(let y=ey-3;y<=ey;y++)dec[I(ex,y)]=VALE_DEC; // тропа от выхода
   {const d2=bfs(t,I(sx,sy)),free=[];for(let i=0;i<W*H;i++)if(!t[i]&&!obj[i]&&d2[i]>=10)free.push(i);valeBeasts(obj,free)}
   return{t,dec,fog:2,sealed:false,mood:0,deepN:0,seen:new Array(W*H).fill(2),obj,px:sx,py:sy,hx:sx+.5,hy:sy+.5,ex:-1,ey:-1,ox:-1,oy:-1,floor:0,surf:1,vale:1,biome:'meadow',dun:null,chasers:[],ret:[]}}
-// звери долины (v1): олень убегает, кабан сам бросается. Сила — по половине рекорда глубины; каждый заход — новые звери
+// звери долины (v1): олень убегает, кабан сам бросается. Сила — по половине закреплённого рубежа (holdF); каждый заход — новые звери
 const BEAST_N={deer:[4,6],boar:[2,3]};
-function valeBeasts(obj,free){const f=Math.max(1,Math.round((S.home.best||1)*.5));
+function valeBeasts(obj,free){const f=Math.max(1,Math.round(holdF()*.5));
   for(const id in BEAST_N){const b=MON.find(x=>x.id===id),n=R(...BEAST_N[id]);for(let i=0;i<n&&free.length;i++){const q=free.splice(R(0,free.length-1),1)[0],m=mkMon(b,f);m.name=b.name;delete m.sk;m.beast=1;m.coward=id==='deer';m.hn=q;obj[q]={k:'mon',m}}}}
 // олень бежит к клетке подальше от героя (до 7 шагов); загнан в угол — стоит и отбивается
 function deerFlee(n){const o=S.obj[n];if(!o||o.k!=='mon')return false;mfHero();const P=S.py*W+S.px,d=bfs(S.t.map((v,i)=>v||i===P||(i!==n&&S.obj[i]&&!chPass(S.obj[i]))?1:0),n),[x0,y0]=monPos(n),d0=Math.hypot(x0-S.hx,y0-S.hy);

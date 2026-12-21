@@ -53,13 +53,13 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     return errs.slice(0,6)});
     ok(!r.length,'генерация 180 рубежей: всё достижимо, выходы на месте',r.join('; '));await done(p,'генерация')}
 
-  // 4. Гибель (глубже рекорда, без залога): надетое и рюкзак теряются, склад цел
+  // 4. Гибель (глубже закреплённого, шаг 3б): одна надетая вещь остаётся на рубеже (оружие — взамен выдаётся оружие Ордена), рюкзак теряется, склад цел
   {const p=await fresh();const r=await p.evaluate(()=>{const A=__ash,S=A.S(),h=S.hero,o=S.home;o.best=5;h.weapon=A.makeItem('w',2,1);o.stash=[A.makeItem('a',1,0)];startRaid();
     S.dun='crypt';enterFloor(7);S.bag.gold=77;S.bag.items.push(A.makeItem('h',1,0));const n=S.obj.findIndex(x=>x&&x.k==='mon');A.fight(n);h.hp=0;die();A.F().done();
     return {mode:S.mode,weapon:h.weapon,stash:o.stash.length,gold:o.gold,lost:o.lost,hp:h.hp===__ash.maxHp(),keys:['bag','obj','t','chasers'].filter(k=>k in S),dlg:document.getElementById('dB').textContent}});
-    ok(r.mode==='home'&&!r.weapon,'смерть: надетое оружие потеряно');ok(r.stash===1,'смерть: склад не тронут');ok(r.gold===20,'смерть: золото из рюкзака не дошло домой');
+    ok(r.mode==='home'&&r.weapon&&r.weapon.oW===1,'смерть: своё оружие осталось на рубеже, на герое — оружие Ордена');ok(r.stash===1,'смерть: склад не тронут');ok(r.gold===20,'смерть: золото из рюкзака не дошло домой');
     ok(r.lost===1&&r.hp,'смерть: счётчик гибелей, здоровье восстановлено');ok(!r.keys.length,'смерть: данные вылазки очищены',r.keys.join());
-    ok(/7-м рубеже/.test(r.dlg)&&/за пределами Пелены/.test(r.dlg),'смерть: в сообщении верный рубеж и «за пределами Пелены»',r.dlg.slice(0,200));await done(p,'смерть')}
+    ok(/7-м рубеже/.test(r.dlg)&&/Пелена не сдвинулась/.test(r.dlg),'смерть: в сообщении верный рубеж и «Пелена не сдвинулась»',r.dlg.slice(0,200));await done(p,'смерть')}
 
   // 4b. Поражение (не глубже рекорда; первые 5 рубежей — всегда): сумка потеряна, надетое на месте и надломлено (−30%), зелья, отмычки, стрелы — домой
   {const p=await fresh();const r=await p.evaluate(()=>{const A=__ash,S=A.S(),h=S.hero,o=S.home,out={};
@@ -73,7 +73,7 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     out.val=(()=>{const v1=A.itemVal(w);delete w.crk;const v0=A.itemVal(w);w.crk=1;return Math.abs(v1-Math.round(v0*.7))<=2})();
     out.txt=A.itemTxt(w).includes('надломлено');
     // рекорд 8: пал на 8-м — поражение, на 9-м — гибель
-    out.t8=run(8,8);out.w8=!!h.weapon;out.t9=run(8,9);out.w9=!!h.weapon;
+    out.t8=run(8,8);out.w8=!!h.weapon;out.t9=run(8,9);out.w9=(o.res||[]).length;
     // граница своя у каждого подземелья: в крипте дошёл до 8-го, а в топях 7-й — уже гибель, 5-й — поражение (людские земли)
     out.s7=run(8,7,'swamp');out.bd=JSON.stringify(o.bd);out.s5=run(8,5,'swamp');
     return out});
@@ -81,8 +81,8 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     ok(r.d1.gold===20&&r.d1.pot===3&&r.d1.picks===2&&r.d1.arw===12,'поражение: сумка потеряна; зелья, отмычки, стрелы вернулись домой',JSON.stringify(r.d1));
     ok(r.d1.def===1&&r.d1.lost===0&&r.d1.hp&&r.d1.title==='Поражение'&&/Надломлено/.test(r.d1.dlg)&&/Осталось с тобой/.test(r.d1.dlg),'поражение: счётчик поражений (не гибелей), окно «Поражение» с надломом и тем, что осталось',r.d1.dlg.slice(0,300));
     ok(Math.abs(r.pw[0]-r.pw[1])<.01&&r.val&&r.txt,'надлом: урон вещи ×0,7, цена ×0,7, в описании «надломлено»',JSON.stringify(r));
-    ok(r.t8==='Поражение'&&r.w8&&r.t9==='Гибель'&&!r.w9,'граница 8 в крипте: пал на 8-м — поражение, на 9-м — гибель (надетое потеряно)',JSON.stringify(r));
-    ok(r.s7==='Гибель'&&r.s5==='Поражение'&&r.bd==='{"crypt":8,"swamp":7}','граница своя у подземелья: в топях 7-й — гибель, 5-й — поражение; граница топей выросла до 7',JSON.stringify(r));await done(p,'поражение')}
+    ok(r.t8==='Поражение'&&r.w8&&r.t9==='Гибель'&&r.w9===1,'граница 8 в крипте: пал на 8-м — поражение, на 9-м — гибель (одна вещь осталась на рубеже)',JSON.stringify(r));
+    ok(r.s7==='Гибель'&&r.s5==='Поражение'&&r.bd==='{"crypt":8}','граница своя у подземелья: в топях 7-й — гибель, 5-й — поражение; гибель границу топей не сдвинула',JSON.stringify(r));await done(p,'поражение')}
 
   // 4b2. Поражение: своё из убежища остаётся надломленным (даже убранное в сумку), найденное в вылазке пропадает (даже надетое)
   {const p=await fresh();const r=await p.evaluate(()=>{const A=__ash,S=A.S(),h=S.hero,o=S.home,out={};o.best=0;
@@ -396,7 +396,7 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
 
   // 24w. Охота в долине: олень убегает, кабан бросается сам; добыча — масло, окалина, редко паёк; без золота и заказов; масло — в лагерь
   {const p=await fresh();
-    const r=await p.evaluate(()=>{window.__noAuto=1;const S=__ash.S(),o=S.home;o.best=8;valeEnter();document.getElementById('dlg').hidden=true;const[W,H]=__ash.WH();
+    const r=await p.evaluate(()=>{window.__noAuto=1;const S=__ash.S(),o=S.home;o.best=8;o.bd={crypt:8};valeEnter();document.getElementById('dlg').hidden=true;const[W,H]=__ash.WH();
       // оленю есть куда бежать: за 7 шагов есть свободная клетка заметно дальше от героя (иначе он «загнан в угол» и по правилам стоит)
       const esc=(n,P,d0)=>{const hx=P%W+.5,hy=((P/W)|0)+.5,dd=new Int16Array(W*H).fill(-1),Q=[n];dd[n]=0;while(Q.length){const c=Q.shift();if(dd[c]>=7)continue;const x=c%W,y=(c/W)|0;for(const[ex,ey]of[[1,0],[-1,0],[0,1],[0,-1]]){const X=x+ex,Y=y+ey,m=Y*W+X;if(X<0||Y<0||X>=W||Y>=H||dd[m]>=0||S.t[m]||m===P||S.obj[m])continue;dd[m]=dd[c]+1;if(Math.hypot(X+.5-hx,Y+.5-hy)>d0+2)return true;Q.push(m)}}return false};
       const near=id=>{for(let i=0;i<W*H;i++){const q=S.obj[i];if(!q||q.k!=='mon'||q.m.id!==id)continue;const x=i%W,y=(i/W)|0;for(const[dx,dy]of[[3,0],[-3,0],[0,3],[0,-3],[2,2],[-2,2],[2,-2],[-2,-2]]){const X=x+dx,Y=y+dy,c=Y*W+X;if(X<1||Y<1||X>=W-1||Y>=H-1||S.t[c]||S.obj[c]||!los(X,Y,x,y)||(id==='deer'&&!esc(i,c,Math.hypot(dx,dy))))continue;S.px=X;S.py=Y;S.hx=X+.5;S.hy=Y+.5;return{i,m:q.m,d:Math.hypot(dx,dy)}}}return null};
@@ -409,7 +409,7 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     ok(r.a&&r.flee&&r.far>r.d0&&!r.chase0,'охота: олень заметил героя — бежит прочь, не нападает',JSON.stringify(r));
     if(r.cn)ok(r.cn.f===false&&r.cn.same,'охота: олень загнан в угол — бежать некуда, стоит на месте',JSON.stringify(r.cn));
     ok(r.b&&r.chase,'охота: кабан замечает героя и бросается сам',JSON.stringify(r));
-    ok(r.f===4,'охота: сила зверей — по половине рекорда',JSON.stringify(r));
+    ok(r.f===4,'охота: сила зверей — по половине закреплённого рубежа',JSON.stringify(r));
     await p.waitForTimeout(400);
     const k=await p.evaluate(()=>{const S=__ash.S(),[W,H]=__ash.WH(),o=S.home;o.orders=[{k:'kill',id:'boar',need:1,rw:{g:10}}];const i=S.obj.findIndex(x=>x&&x.k==='mon'&&x.m.id==='boar');const g0=S.bag.gold;
       const rnd=Math.random;Math.random=()=>0;try{mfWin(i)}finally{Math.random=rnd}document.getElementById('dlg').hidden=true;
@@ -996,12 +996,12 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
    {const p=await fresh({mf:1});const a=await p.evaluate(()=>{const o=__ash.S().home;o.best=6;save();return mStock().map(i=>i.id+i.name).join('|')});const s1=await sv(p);
     await p.reload();await p.waitForTimeout(400);const b=await p.evaluate(()=>mStock().map(i=>i.id+i.name).join('|'));
     ok(!!s1.home.mstock&&a===b,'лазейки: товар торговца записан при показе — перезагрузка его не меняет',JSON.stringify({a,b}));await done(p,'лазейки-торговец')}
-   // 7. заказ «Открой запертые сундуки»: наименьший рубеж — половина рекорда на момент выдачи
+   // 7. заказ «Открой запертые сундуки»: наименьший рубеж — половина закреплённого рубежа на момент выдачи
    {const p=await fresh({mf:1});const r=await p.evaluate(()=>{const A=__ash,S=A.S(),o=S.home,out={};
-      o.best=1;const q1=ordNew(['kill','deep','elite','nopot']);out.q1=[q1.k,q1.min,ordTxt(q1)];
-      o.best=20;const q=ordNew(['kill','deep','elite','nopot']);out.q=[q.k,q.min,ordTxt(q)];const old={k:'lchest',prog:0,need:2,exp:99,rw:{g:5,m:{}}};o.orders=[q,old];
+      o.best=1;o.bd={crypt:1};const q1=ordNew(['kill','deep','elite','nopot']);out.q1=[q1.k,q1.min,ordTxt(q1)];
+      o.best=20;o.bd={crypt:20};const q=ordNew(['kill','deep','elite','nopot']);out.q=[q.k,q.min,ordTxt(q)];const old={k:'lchest',prog:0,need:2,exp:99,rw:{g:5,m:{}}};o.orders=[q,old];
       o.food=3;startRaid();S.dun='crypt';A.enterFloor(3);oqChest();out.low=[(q.prog+ordRaid(q)),(old.prog+ordRaid(old))];A.enterFloor(10);oqChest();oqChest();out.ok=[(q.prog+ordRaid(q)),(old.prog+ordRaid(old))];
-      o.best=40;out.keep=q.min;return out});
+      o.best=40;o.bd={crypt:40};out.keep=q.min;return out});
     ok(r.q1[0]==='lchest'&&r.q1[1]===1&&!/рубежа/.test(r.q1[2])&&r.q[1]===10&&/с 10-го рубежа/.test(r.q[2]),'лазейки: заказ на сундуки — наименьший рубеж половина рекорда, записан в тексте заказа; у новичка — любой',JSON.stringify(r));
     ok(r.low[0]===0&&r.low[1]===1&&r.ok[0]===2&&r.ok[1]===3&&r.keep===10,'лазейки: сундук на мелком рубеже в новый заказ не идёт, на нужном — идёт; старый заказ и рост рекорда условий не меняют',JSON.stringify(r));await done(p,'лазейки-заказ')}
    // 8. ловушки не перекрывают проход: со всеми ловушками и мебелью рубеж связен (враг всегда дойдёт, герой обойдёт замеченную)
@@ -1517,7 +1517,7 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     ok(r.stash[0]>=1&&r.stash[1]===2&&r.stash[2]===1&&r.sum,'прорыв: при выходе награда в лагере, в итогах — «Награда Ордена · Прорыв 3»',JSON.stringify(r));await done(p,'прорыв')}
 
   // 30bgm. Знаки и медаль Ордена (пункт 9): прорыв N — N знаков при выходе живым; 10 знаков — медаль, держится одна, знаки при ней до 10;
-  //        прорыв 1–2 — без вещи; гибель за Пеленой с медалью — оружие остаётся на герое, медаль тратится; без медали — пропадает; поражение медаль не тратит
+  //        прорыв 1–2 — без вещи; гибель за Пеленой (шаг 3б) — медаль сама не тратится, одна вещь остаётся на рубеже; поражение медаль не тратит
   {const p=await fresh({mf:1});const r=await p.evaluate(()=>{const A=__ash,S=A.S(),h=S.hero,o=S.home,out={};const hide=()=>['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);
       o.zn=0;o.med=0;o.best=0;startRaid();hide();S.rs.br=2;const n0=o.stash.length;extract();hide();out.a=[o.zn,o.med,o.stash.length-n0];
       const B=()=>document.getElementById('dB').textContent;
@@ -1527,13 +1527,12 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       sheet();out.card=B().includes('Медаль Ордена ✓ · знаки 10 / 10');hide();
       const w=A.makeItem('w',3,1),ar=A.makeItem('a',3,1);h.weapon=w;h.armor=ar;o.bd={crypt:2};startRaid();hide();S.dun='crypt';enterFloor(7);hide();
       let n=S.obj.findIndex(x=>x&&x.k==='mon');A.fight(n);h.hp=0;die();A.F().done();
-      out.d=[h.weapon===w,!h.armor,o.med,o.medU];out.sumD=B().includes('Медаль Ордена спасла оружие')&&!!document.querySelector('#dB canvas[data-mw]');hide();
-      o.bd={crypt:2};startRaid();hide();S.dun='crypt';enterFloor(7);hide();n=S.obj.findIndex(x=>x&&x.k==='mon');A.fight(n);h.hp=0;die();A.F().done();out.e=[!h.weapon,o.med];hide();
+      out.d=[o.med,(o.res||[]).length];hide(); /* шаг 3б: медаль при гибели сама не тратится (оплатит охрану — 3г); одна вещь осталась на рубеже */
       o.med=1;const w2=A.makeItem('w',3,1);h.weapon=w2;o.bd={crypt:9};startRaid();hide();S.dun='crypt';enterFloor(3);hide();n=S.obj.findIndex(x=>x&&x.k==='mon');A.fight(n);h.hp=0;die();A.F().done();out.f=[h.weapon===w2,o.med];
       return out});
     ok(r.a.join()==='2,0,0'&&r.sumA,'знаки: прорыв 2 — +2 знака, вещи нет; в итогах «Знаки Ордена: +2 · до медали 2 / 10»',JSON.stringify(r));
     ok(r.b.join()==='1,1'&&r.sumB&&r.c.join()==='10,1'&&r.card,'медаль: 8+3 — медаль и 1 знак; при медали знаки копятся только до 10; в карточке героя «Медаль Ордена ✓ · знаки 10 / 10»',JSON.stringify(r));
-    ok(r.d.join()==='true,true,0,1'&&r.sumD&&r.e.join()==='true,0','гибель с медалью: оружие осталось, доспех потерян, медаль потрачена, в итогах — «Медаль Ордена спасла оружие»; без медали — оружие пропало',JSON.stringify(r));
+    ok(r.d.join()==='1,1','гибель (шаг 3б): медаль сама не тратится, одна надетая вещь осталась на рубеже',JSON.stringify(r));
     ok(r.f.join()==='true,1','поражение (под Пеленой) медаль не тратит',JSON.stringify(r));await done(p,'медаль')}
 
   // 30bg4. Дневник героя: записи из событий (спуск, рекорд — одна на вылазку, выход с добычей и находкой, голодный спуск, гибель с убийцей, продажа — суммой),
@@ -1590,7 +1589,7 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
   {const p=await fresh({mf:1});const r=await p.evaluate(()=>{const A=__ash,S=A.S(),o=S.home,out={};S.mode='home';o.food=20;o.bg={crypt:[6],swamp:[15]};o.bd={crypt:12,cave:30,swamp:16,forge:4};o.pf={crypt:3};
       o.fsel={};warMenu();out.fr=[...document.querySelectorAll('#dB [data-fs]')].map(b=>b.dataset.fs).join('|');
       const dzT=b=>{document.querySelector(`#dB [data-fs="${b}"]`).click();return document.querySelectorAll('#dB .wfc')[b.startsWith('crypt')?0:1].querySelector('.wfm p:last-child b').textContent};
-      out.mk=[dzT('crypt:11'),dzT('cave:29')];out.q=[11,29].map(f=>{const d=floorDanger(f);return d.q<.5?'смертельно':d.q<1?'опасно':'ok'});out.txt=/рекорд − 1/.test(document.querySelectorAll('#dB .wfc')[1].textContent);
+      out.mk=[dzT('crypt:11'),dzT('cave:29')];out.q=[11,29].map(f=>{const d=floorDanger(f);return d.q<.5?'смертельно':d.q<1?'опасно':'ok'});out.txt=/закреплённый − 1/.test(document.querySelectorAll('#dB .wfc')[1].textContent);
       const f0=o.food;document.querySelector('#dB [data-fr="cave:29"]').click();['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);
       out.go=[S.dun,S.floor,f0-o.food,S.ox>=0];return out});
     ok(r.fr==='crypt:1|crypt:3|crypt:6|crypt:11|cave:1|cave:29|swamp:1|swamp:15|forge:1','рекорд − 1: кнопка есть, если глубже аванпостов и 1–4 (топи 16 при аванпосте 15 и недра 4 — нет)',r.fr);
@@ -2373,7 +2372,7 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
   {const p=await fresh();const r=await p.evaluate(()=>{const S=__ash.S(),o=S.home;startRaid();S.dun='crypt';const fl={};
       for(const f of [1,3,8]){let piles=0,np=0,mon=0,N=40;for(let k=0;k<N;k++){enterFloor(f);for(const x of S.obj){if(!x)continue;if(x.k==='gold'){piles+=x.v;np++}if(x.k==='mon')mon+=x.m.gold}}
         fl[f]={np:np/N,pile:piles/np,tot:(piles+mon)/N}}
-      const sh={};for(const best of [1,3,8]){o.best=best;let nonC=0,maxNon=0,blue=0,cP=0,bP=0,cN=0,bN=0;for(let k=0;k<200;k++){o.raids=5000+k+best*1000;const st=mStock();const nc=st.filter(i=>i.r>0).length;maxNon=Math.max(maxNon,nc);nonC+=nc;
+      const sh={};for(const best of [1,3,8]){o.best=best;o.bd={crypt:best};let nonC=0,maxNon=0,blue=0,cP=0,bP=0,cN=0,bN=0;for(let k=0;k<200;k++){o.raids=5000+k+best*1000;const st=mStock();const nc=st.filter(i=>i.r>0).length;maxNon=Math.max(maxNon,nc);nonC+=nc;
           for(const it of st){if(it.r===0){cP+=__ash.buyVal(it);cN++}if(it.r===1){blue++;bP+=__ash.buyVal(it);bN++}}}
         sh[best]={maxNon,blue:blue/200,c:cP/cN,b:bN?bP/bN:0}}
       return {fl,sh,gf1:__ash.GF(1),gf3:__ash.GF(3)}});
@@ -2384,9 +2383,9 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     ok(sh[3].b>=sh[3].c*2.5&&sh[8].c>sh[1].c,'торговец: синие заметно дороже, товар растёт с рекордом');await done(p,'экономика')}
 
   // 33b. Цены припасов растут с рекордом глубины; покупка списывает новую цену
-  {const p=await fresh();const r=await p.evaluate(()=>{const S=__ash.S(),o=S.home;o.gold=1000;o.best=0;showHome();document.querySelector('[data-tab=shop]').click();
+  {const p=await fresh();const r=await p.evaluate(()=>{const S=__ash.S(),o=S.home;o.gold=1000;o.best=0;o.bd={};showHome();document.querySelector('[data-tab=shop]').click();
     const btn=()=>document.querySelector('[data-buy=potion]').textContent,b0=btn(),hint0=/Цены на припасы растут/.test(document.getElementById("home").innerText);
-    o.best=10;showHome();document.querySelector('[data-tab=shop]').click();const b10=btn(),g=o.gold;document.querySelector('[data-buy=potion]').click();
+    o.best=10;o.bd={crypt:10};showHome();document.querySelector('[data-tab=shop]').click();const b10=btn(),g=o.gold;document.querySelector('[data-buy=potion]').click();
     return {b0,b10,paid:g-o.gold,pot:o.potions,hint:/Цены на припасы растут/.test(document.getElementById("home").innerText),hint0}});
     ok(/20$/.test(r.b0)&&!r.hint0,'цены: при рекорде 0–1 зелье 20, без подсказки',r.b0);ok(/155$/.test(r.b10)&&r.hint,'цены: при рекорде 10 зелье 155 и подсказка',r.b10);
     ok(r.paid===155,'цены: списано 155',r.paid);await done(p,'цены припасов')}

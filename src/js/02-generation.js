@@ -122,7 +122,7 @@ function brStep(f){const r=S.rs;if(!r||S.surf||!S.dun||f<=pelenaReach()||(r.brF|
 const brLuck=()=>inRaid()&&S.rs&&S.rs.br?1+BR_LUCK*Math.min(BR_LUCK_MAX,S.rs.br):1;
 /* Знаки и медаль Ордена (пункт 9 блока экономики, решение владельца 2026-12-17): за каждый прорыв — знак, когда вернёшься живым
    (прорыв N — N знаков). 10 знаков — Медаль Ордена; держать можно одну, знаки при ней копятся до 10 и ждут.
-   Медаль при гибели за Пеленой спасает надетое оружие и тратится. Прорыв 1–2 вещи не даёт — только знаки; с 3-го — вещь, как было.
+   Медаль при гибели за Пеленой оплачивает охрану оставленной вещи (шаг 3г) и тратится. Прорыв 1–2 вещи не даёт — только знаки; с 3-го — вещь, как было.
    Почему 10 и одна (замер ботом): 5 знаков / две медали спасали оружие в 54–68% гибелей — гибель переставала пугать; 10 / одна — 34–49%. */
 const ZN_MED=10,ZN_HOLD=1;
 function znAdd(n){const o=S.home;o.zn=(o.zn||0)+n;let got=0;while(o.zn>=ZN_MED&&(o.med||0)<ZN_HOLD){o.zn-=ZN_MED;o.med=(o.med||0)+1;got++}if((o.med||0)>=ZN_HOLD)o.zn=Math.min(o.zn,ZN_MED);return got}
@@ -144,10 +144,10 @@ function enterFloor(f,needOut){if(typeof linesReset==="function")linesReset();
   reveal(S.px,S.py);ax=S.px;ay=S.py;snap=true;
   const mt=[S.mood==='lair'?Lx('Здесь логово: врагов больше, среди них чаще элита — зато больше золота.'):S.mood==='calm'?Lx('Здесь непривычно тихо: врагов мало, сундуков больше.'):'',S.deepN?Lx('Чуется что-то чужое — на рубеж забрёл пришелец из глубин. Смотри на метки врагов.'):''].filter(Boolean).join(' ');
   if(mt)setTimeout(()=>{if(inRaid())say(mt)},1600);
-  if(brUp){const o=S.home,n=S.rs.br,first=!o.brTip;o.brTip=1;setTimeout(()=>{if(!inRaid())return;floatTxt(Lt`Прорыв ${n}`,'#ffcf6a');say(Lt`Прорыв ${n}!`+' '+brHint(n)+(first?' '+Lx('10 знаков — Медаль Ордена: при гибели она спасёт оружие. С 3-го прорыва подряд — ещё и вещь. Погибнешь — прорыв сгорит.'):''),Lt`Прорыв ${n}!`)},n===1?(mt?8000:5400):(mt?4000:1800))}
+  if(brUp){const o=S.home,n=S.rs.br,first=!o.brTip;o.brTip=1;setTimeout(()=>{if(!inRaid())return;floatTxt(Lt`Прорыв ${n}`,'#ffcf6a');say(Lt`Прорыв ${n}!`+' '+brHint(n)+(first?' '+Lx('10 знаков — Медаль Ордена: при гибели ею можно оплатить охрану оставленной вещи. С 3-го прорыва подряд — ещё и вещь. Погибнешь — прорыв сгорит.'):''),Lt`Прорыв ${n}!`)},n===1?(mt?8000:5400):(mt?4000:1800))}
   if(S.known&&S.rs&&!S.rs.kw){S.rs.kw=1;setTimeout(()=>{if(inRaid())say(Lx('Знакомая дорога: разведчики Ордена отметили путь к лестнице.'),Lx('Разведка Ордена отметила путь к лестнице.'))},mt?3400:900)}
   // за рекордом — за пределами Пелены (правило поражения): один раз за вылазку сказать, что гибель здесь отнимет надетое
-  if(f>pelenaReach()&&!S.beyW){S.beyW=1;setTimeout(()=>{if(inRaid())say(Lx('Ты глубже, чем заходил в этом подземелье, — за пределами Пелены. Погибнешь здесь — потеряешь всё надетое. Выше Пелена вытащит тебя к костру.'),Lx('За Пеленой. Здесь смерть заберёт всё надетое.'))},mt?5200:2600)}
+  if(f>pelenaReach()&&!S.beyW){S.beyW=1;setTimeout(()=>{if(inRaid())say(Lx('Ты глубже закреплённого рубежа — за пределами Пелены. Погибнешь здесь — одна надетая вещь останется на этом рубеже, остальное надетое надломится, зелья, отмычки и стрелы пропадут. Выше Пелена вытащит тебя к костру.'),Lx('За Пеленой. Гибель здесь оставит на рубеже одну надетую вещь.'))},mt?5200:2600)}
   return changed;
 }
 /* пройденные рубежи 1–4 (решение владельца 2026-12-15): спустился с рубежа — он пройден, с него можно начать следующую вылазку в этом подземелье. Глубже — только врата за Стражем */
@@ -163,7 +163,7 @@ function floorDanger(f){const pool=MON.filter(m=>m.from<999&&m.from<=f&&(!m.to||
 // новая игра: на складе простое оружие разных стилей — игрок сам выбирает, с чем идти (классов нет, сменить можно всегда)
 const startKit=()=>srcDo('start',startKit0),startKit0=()=>{const w=makeItem('w',0,0,0),m=makeItem('w',0,0,2);w.atk=m.atk=3;w.nm=m.nm=0;w.nr=w.name=baseNameRu(w);locItem(w);const b=makeBow(0,0,0);b.atk=3;b.nm=0;b.nr=b.name=baseNameRu(b);locItem(b);const st=makeStaff(0,0,0);st.atk=3;st.nm=0;st.nr=st.name=baseNameRu(st);locItem(st);const dg=[0,1].map(()=>{const d=makeDagger(0,0,0);d.atk=2;d.nm=0;d.nr=d.name=baseNameRu(d);return locItem(d)});return [w,makeItem('s',0,0),twoHand(m),b,st,...dg]}; // урон 3 и 4 (двуручное)
 function newRun(){S={mode:'home',hero:newHero(),home:newHome()};S.home.stash=startKit();S.home.arrows=QUIVER;/* полный колчан на старте (было 15: лучник в первых вылазках не мог купить запас, 33% провалов) */S.hero.hp=maxHp();save();showHome()}
-const MAPK=['rs','known','lastBy','ret','bf','mood','deepN','t','dec','fog','biome','b0','torch','sealed','seen','obj','px','py','ex','ey','ox','oy','floor','bag','chasers','picks','cd','bl','relics','pcdT','pcdR','surf','vale','sv','dun','maxF','ins','insD','insW','oq','arrows','arena','arOk','beyW','dmx','dead','tm','vis','tq','nxF','nxOut','rst'];
+const MAPK=['rs','known','lastBy','ret','bf','mood','deepN','t','dec','fog','biome','b0','torch','sealed','seen','obj','px','py','ex','ey','ox','oy','floor','bag','chasers','picks','cd','bl','relics','pcdT','pcdR','surf','vale','sv','dun','maxF','ins','insD','insW','oq','arrows','arena','arOk','beyW','dmx','dead','dlr','tm','vis','tq','nxF','nxOut','rst'];
 const info=m=>MON.find(x=>x.id===m.id)||MON[0];
 const spd=m=>info(m).speed+(m.spd||0);
 const fleeChance=m=>m.boss?.3:Math.max(.15,Math.min(.9,.65-(spd(m)-1)*.3+(buff('spd')?.15:0)+stA('agi')*.01+(gsum('flee')+SP('flee'))/100));

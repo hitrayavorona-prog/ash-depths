@@ -3,13 +3,13 @@ function showHome(){tab='hub';rdMore=false;$('#home').hidden=false;$('#view').hi
 const SHOP=[['arrows',Lx('Стрелы ×10'),Lx('для лука; в колчане 80 стрел, лишние ждут дома'),6],['potion',Lx('Зелье лечения'),Lx('лечит 40% здоровья'),20],['food',Lx('Паёк еды'),Lx('нужен для сытой вылазки'),12],['oil',Lx('Фляга масла'),Lx('+20 к факелу, берётся до 2 на вылазку'),10],['picks',Lx('Отмычка'),Lx('для запертых сундуков, берётся до 5 на вылазку'),8],['ps',Lx('Зелье стремительности'),Lx('15 с, до конца рубежа: шаг в 1,5 раза быстрее, побег +15%. До 2 на вылазку'),20],['pm',Lx('Зелье ярости'),Lx('20 с, до конца рубежа: удары на 35% сильнее. До 2 на вылазку'),25]];
 // цена припасов растёт с рекордом: × (множитель рекордного рубежа ÷ множитель 1-го); стрелы — «корнем» (GFR), чтобы лук не застревал
 // еда — главная трата поздней игры (Врата): её не удешевлять (decisions.md)
-const shopP=(p,k)=>{const b=Math.max(1,(S&&S.home&&S.home.best)||1);return Math.round(p*(k==='arrows'?GFR(b):GF(b))/GF(1))};
+const shopP=(p,k)=>{const b=holdF(); /* цены — по закреплённому рубежу (шаг 3) */return Math.round(p*(k==='arrows'?GFR(b):GF(b))/GF(1))};
 const bl=k=>((S&&S.home&&S.home.bld)||{})[k]||0,hngK=()=>Math.max(0,.2-.05*bl('hearth')),potMax=()=>3+bl('pantry'),stashCap=()=>30+15*bl('store');
 const BLD=[['pantry',Lx('Кладовая'),'potion',1,n=>Lt`носить до ${3+n} зелий — и в вылазку, и найденных`],['hearth',Lx('Очаг'),'flame',1.3,n=>Lt`лечение вне боя +${40*n}%, голодным — −${20-5*n}% к здоровью, а не −20%`],['forge',Lx('Горн кузницы'),'burst',1.6,n=>Lt`шанс неудачи улучшения −${5*n}%`],['store',Lx('Склад'),'chest',.7,n=>Lt`мест на складе: ${30+15*n}`],['hall',Lx('Убранство зала'),'crown',1,n=>[Lx('простые деревянные рамки'),Lx('бронзовые рамки для голов'),Lx('серебряные рамки'),Lx('золотые рамки')][n]]];
 const bldCost=(k,n)=>{const b=BLD.find(x=>x[0]===k),base=[300,900,2500][n];return n>2?null:{g:Math.round(base*b[3]/50)*50,m:[{},{scale:6},{moon:3}][n]}};
 // товар торговца: по рекорду глубины, но чуть слабее того, что лежит на рекордном рубеже; лучшие вещи — из подземелья.
 // 3 обычные вещи и одна «особая»: редкая с шансом 45% (с рекорда 2+), эпическая 12% (с рекорда 4+).
-function mStock(){const o=S.home;if(o.mstock&&o.mraid===o.raids)return o.mstock;const f=Math.max(1,o.best||1),ty=()=>pick(['w','w','a','a','h','s','b']),
+function mStock(){const o=S.home;if(o.mstock&&o.mraid===o.raids)return o.mstock;const f=holdF(),ty=()=>pick(['w','w','a','a','h','s','b']),
     mk=r=>{const p=Math.max(0,Math.floor((f-2)/2)+R(0,1));return srcDo('shop',()=>makeItem(ty(),Math.min(6,p),r,0,p))},x=Math.random(),sr=f>=4&&x<.12?2:f>=2&&x<.45?1:0;
   o.mstock=[mk(0),mk(0),mk(0),mk(sr)];o.mraid=o.raids;save(); /* товар записан сразу: перезагрузка его не меняет (поиск лазеек, 2026-12-20) */return o.mstock}
 // цена покупки: обычная ×4 к цене продажи, редкая ×8, эпическая ×12 — хорошая вещь стоит пары удачных вылазок
@@ -84,7 +84,7 @@ function salvage(it){apprXp();if(it.crk){const k=['scale','moon','soul','heart']
   if(r>=2&&(it.p||t)>=ORE_SALV_P)add('ore',1);
   add('scale',it.up||0);return o}
 const REF_G=50;
-const canReforge=it=>it&&(it.r===1||it.r===2)&&!setOf(it)&&SUF[it.sf]&&SUF[it.sf][1];
+const canReforge=it=>it&&!it.oW&&(it.r===1||it.r===2)&&!setOf(it)&&SUF[it.sf]&&SUF[it.sf][1];
 function reforge(it){const old=SUF[it.sf][1],mul=[0,1,1.6,2][it.r],base=it.b0||it;
   base[old]=Math.max(0,(base[old]||0)-SUFV(old,it.p??it.t??0,mul));if(!base[old])delete base[old];
   let i;do{i=R(0,SUF.length-1)}while(!sufOk(it.type,i)||!SUF[i][1]||i===it.sf);it.sf=i;const k=SUF[i][1];
@@ -130,12 +130,13 @@ function smithUp(){const o=S.home,h=H_(),eq=SLOTS.filter(([k])=>h[k]).map(([k])=
   const sel=`<div class="fsel"><canvas class="ic${rq(it)}" width="128" height="128" data-fi="${key}" style="border-color:${r.c}"></canvas><div><b style="color:${r.c}">${itemName(it)}</b><small>${worn?Lx('надето · '):''}${f?Lt`${f}-й рубеж`+' · ':''}${Lt`заточка +${u} из ${cap}`}</small><div class="pips">${Array.from({length:cap},(_,q)=>`<i${q<u?' class="f"':''}></i>`).join('')}</div></div></div>`;
   let A='';
   if(it.crk){const fc=fixCost(it);A+=fArt(Lx('Починка'),`<p>${Lx('Вещь надломлена: свойства −30%, пока кузнец не починит.')}</p>`,costH(fc),`<button class="main" data-fix="${key}"${canPay(fc)?'':' disabled'}>${Lx('Починить')}</button>`)}
-  if(u>=cap)A+=fArt(Lt`Заточка +${cap} — предел`,`<p>${Lx('Сильнее эту вещь заточкой не сделать.')}</p>`);
+  if(it.oW)A+=fArt(Lx('Оружие Ордена'),`<p>${Lx('Орден выдал его взамен потерянного. Точить и перековывать нельзя — только чинить.')}</p>`);
+  else if(u>=cap)A+=fArt(Lt`Заточка +${cap} — предел`,`<p>${Lx('Сильнее эту вещь заточкой не сделать.')}</p>`);
   else{const nx=JSON.parse(JSON.stringify(it));nx.up=u+1;applyUp(nx);const N=UPN(),ch=UPK.filter(k=>it[k]).map(k=>`${N[k]} <b>${Math.round(it[k]*crkK(it))} → ${Math.round(nx[k]*crkK(it))}</b>`).join(' · '),fp=upF(c);
     A+=fArt(Lt`Заточка +${u} → +${u+1}`,`<p>${ch}</p><p class="${fp?'frisk':'fsafe'}">${fp?Lt`Шанс неудачи ${Math.round(fp*100)}%: материалы и золото пропадут, вещь останется целой.`:Lx('Без риска.')}</p>`,costH(c),`<button class="main" data-fup="${key}"${canPay(c)?'':' disabled'}>${Lx('Заточить')}</button>`)}
   if(canReforge(it)){const m=mats(),okR=(m.soul||0)>=1&&o.gold>=REF_G;A+=fArt(Lx('Перековать свойство'),`<p>${Lt`Свойство «${SUF[it.sf][0]}» сменится на случайное другое.`}</p>`,costH({m:{soul:1},g:REF_G}),`<button data-fref="${key}"${okR?'':' disabled'}>${Lx('Перековать')}</button>`)}
   return strip+sel+`<div id="smithMsg" class="smsg"></div>`+A}
-function doUp(key){const it=itemBy(key);if(!it)return;const o=S.home,m=mats(),u=it.up||0,c=upCost(it);if(!c||u>=upCap(it)||!canPay(c))return;
+function doUp(key){const it=itemBy(key);if(!it||it.oW)return;const o=S.home,m=mats(),u=it.up||0,c=upCost(it);if(!c||u>=upCap(it)||!canPay(c))return;
   MATK.forEach(k=>m[k]-=(c.m[k]||0));o.gold-=c.g;const ok=Math.random()>=upF(c),old=JSON.parse(JSON.stringify(it));
   if(ok){it.up=u+1;applyUp(it);dLog('forge',{I:it.name,k:it.up,G:c.g})}const h=H_();h.hp=maxHp();save();renderHome();hud();
   forgeAnim(old,'up',{ok,after:it},()=>{dialog(ok?Lx('Успех!'):Lx('Неудача'),`<canvas class="ic" id="icb" width="192" height="192" style="width:96px;height:96px;margin:0 auto 10px;${ok?'box-shadow:0 0 28px #ffb34799;border-color:#ffb347':'filter:grayscale(.6)'}"></canvas><p style="text-align:center">${ok?Lt`${pick(SMITH_SAY)}<br>Теперь это <b>${itemName(it)}</b>.`:pick(SMITH_FAIL)}</p>`,[[Lx('Готово')]]);itemIcon($('#icb'),it);if(ok)smithFx()})}
