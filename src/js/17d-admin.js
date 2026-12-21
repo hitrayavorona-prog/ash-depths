@@ -62,6 +62,7 @@ function admDraw(){const h=H_(),o=S.home,rd=inRaid(),sl=admSlots(),num=(id,v,mx)
   <p class="hint">${(p=>Lt`Сейчас: замах ${(p.wu/1000).toFixed(2)} с, «?» ${(p.sus/1000).toFixed(1)} с, удар мыши раз в ${(p.cdB/Math.pow(1.6,p.cdP)).toFixed(2)} с, скелета — раз в ${(p.cdB/Math.pow(.65,p.cdP)).toFixed(2)} с, урон врагов ×${p.dmg}.`)(PACE())}</p>
   <h3>${Lx('Сохранения')}</h3><p class="hint">${Lx('Твоя настоящая игра сохранена при первом открытии панели. Крути что угодно — потом верни как было.')}</p>
   <button class="main" data-a="restore"${admHasSnap()?'':' disabled'}>${Lx('Вернуть мою игру')}</button>
+  ${(()=>{let v='';try{v=localStorage.getItem(KEY+'_bak')?localStorage.getItem(KEY+'_bakv')||'?':''}catch(x){}return v?`<button data-a="bak">${v==='?'?Lx('Вернуть сохранение до обновления'):Lt`Вернуть сохранение до обновления (${v})`}</button>`:''})()}
   <div class="arow"><input id="aSlot" type="text" maxlength="30" placeholder="${Lx('название, например «лук 30»')}"><button data-a="slotSave">${Lx('Сохранить состояние')}</button></div>
   ${Object.keys(sl).map(k=>`<div class="arow"><span class="aname">${esc(k)}</span><button data-a="slotLoad" data-k="${esc(k)}">${Lx('Загрузить')}</button><button data-a="slotDel" data-k="${esc(k)}">✕</button></div>`).join('')}
   <h3>${Lx('Герой')}</h3>
@@ -91,6 +92,7 @@ function admDraw(){const h=H_(),o=S.home,rd=inRaid(),sl=admSlots(),num=(id,v,mx)
   <div class="arow wrap"><button data-a="hp10"${rd?'':' disabled'}>${Lx('Герою 10% здоровья')}</button><button data-a="boss10"${rd&&arBoss()?'':' disabled'}>${Lx('Стражу 10% здоровья')}</button></div></div>`}
 admEl.addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b)return;const a=b.dataset.a,h=H_(),o=S.home,v=id=>Math.max(0,Math.floor(+admEl.querySelector('#'+id).value||0)),done=t=>{save();hud();if(!inRaid())renderHome();admDraw();admMsg(t)};
   if(a==='close'){admEl.hidden=true;return}
+  if(a==='bak'){let st=null;try{st=JSON.parse(localStorage.getItem(KEY+'_bak'))}catch(x){}if(!st||!st.hero)return;return admLoad(st)} /* копия, сделанная при первом запуске новой версии; сама копия остаётся */
   if(a==='restore'){let st=null;try{st=JSON.parse(localStorage.getItem(ADM_SNAP))}catch(x){}if(!st)return;localStorage.removeItem(ADM_SNAP);return admLoad(st)}
   if(a==='slotSave'){const n=(admEl.querySelector('#aSlot').value||'').trim()||new Date().toLocaleTimeString();const L=admSlots();L[n]=JSON.parse(JSON.stringify(S));try{localStorage.setItem(ADM_SLOTS,JSON.stringify(L))}catch(x){return admMsg(Lx('Не хватило места для сохранения.'))}admDraw();return admMsg(Lx('Сохранено: ')+n)}
   if(a==='slotLoad'){const st=admSlots()[b.dataset.k];if(st)admLoad(JSON.parse(JSON.stringify(st)));return}
