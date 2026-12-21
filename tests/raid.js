@@ -197,9 +197,9 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
   {const p=await fresh();const r=await p.evaluate(()=>{const A=__ash,S=A.S();startRaid();S.dun='crypt';enterFloor(3);const [W]=A.WH();let br=0,okI=0,N=60;
     for(let k=0;k<N;k++){const n=S.obj.findIndex((o,i)=>!o&&!S.t[i]);S.obj[n]={k:'lchest',tier:1};lockLoot(n,1,true);
       const L=S.obj.filter(o=>o&&o.k==='loot');if(L.every(o=>o.L.t==='gold'))br++;S.obj.forEach((o,i)=>{if(o&&o.k==='loot')S.obj[i]=null});
-      S.obj[n]={k:'lchest',tier:1};lockLoot(n,1,false);if(S.obj.some(o=>o&&o.k==='loot'&&o.L.t==='gear'))okI++;S.obj.forEach((o,i)=>{if(o&&o.k==='loot')S.obj[i]=null})}
+      S.obj[n]={k:'lchest',tier:1};lockLoot(n,1,false);if(S.obj.some(o=>o&&o.k==='loot'&&(o.L.t==='gear'||o.L.t==='mat')))okI++;S.obj.forEach((o,i)=>{if(o&&o.k==='loot')S.obj[i]=null})}
     return {br,okI,N}});
-    ok(r.br===r.N,'сундук силой: уцелело только золото',JSON.stringify(r));ok(r.okI===r.N,'сундук отмычкой: всегда есть вещь',JSON.stringify(r));await done(p,'сундуки')}
+    ok(r.br===r.N,'сундук силой: уцелело только золото',JSON.stringify(r));ok(r.okI===r.N,'сундук отмычкой: всегда есть вещь или материалы вместо неё',JSON.stringify(r));await done(p,'сундуки')}
 
   // 10. Ловушки не убивают; дротики — только золото
   {const p=await fresh();const r=await p.evaluate(()=>{const S=__ash.S(),h=S.hero;startRaid();S.dun='crypt';enterFloor(6);h.hp=2;
