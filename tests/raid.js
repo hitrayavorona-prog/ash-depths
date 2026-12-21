@@ -1380,7 +1380,7 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     ok(r2.same&&r2.log0===0,'статистика: перезагрузка продолжает ту же запись',JSON.stringify(r2).slice(0,300));
     ok(r2.log1===1&&a.r==='up'&&a.sn===6&&a.sk===6&&a.pot===1&&a.f0===1&&a.f===2&&a.gb===40&&a.t0===80&&a.ms>=125000&&a.g1!=null,'статистика: вылазка «наверх» — шаги, зелье, свет, золото, время',JSON.stringify(a));
     ok(r2.log2===2&&bb.r==='def'&&bb.by&&r2.rstGone,'статистика: поражение записано один раз, с врагом',JSON.stringify(bb));
-    ok(r2.rows===2&&r2.btn&&/ORCDELVE/.test(r2.rep)&&r2.rep.split('\n').length===5,'статистика: «Цифры» — 2 строки и кнопка; отчёт',JSON.stringify({rows:r2.rows,btn:r2.btn,n:r2.rep.split("\n").length}));
+    ok(r2.rows===2&&r2.btn&&/ORCDELVE/.test(r2.rep)&&/ГЕРОЙ/.test(r2.rep)&&r2.rep.split('\n').length>=5,'статистика: «Цифры» — 2 строки и кнопка; отчёт с блоком «Герой»',JSON.stringify({rows:r2.rows,btn:r2.btn,n:r2.rep.split("\n").length}));
     await done(p,'статистика вылазок')}
 
   // 30lf. Первая вылазка (2026-12-20): прогноз у лестницы, зелье-обучение (пауза, пропуск, один раз), Интендант без накопления, выбор раскладки, окно смены оружия, оружие в пустую руку в бою, совет по приёму
@@ -2001,15 +2001,15 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
 
   // 30bp. Трофеи: Страж — эпическая за первую победу, повторно — редкая (эпическая ~15%); элита роняет вещь ~40% случаев
   {const p=await fresh({mf:1});const r=await p.evaluate(()=>{const A=__ash,S=A.S(),[W,H]=A.WH(),out={};startRaid();S.dun='crypt';A.enterFloor(5);['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);
-      const got=()=>{flushPend();const L=S.bag.items.splice(0).map(it=>it.r||0);for(let i=0;i<W*H;i++){const o=S.obj[i];if(o&&o.k==='loot'&&o.L&&o.L.t==='gear'){L.push(o.L.it.r||0);S.obj[i]=null}}return L};got();
+      const got=()=>{flushPend();const L=S.bag.items.splice(0).map(it=>it.r||0);if(S.bag.mat&&Object.values(S.bag.mat).some(v=>v>0)){L.push('m');S.bag.mat={}}for(let i=0;i<W*H;i++){const o=S.obj[i];if(o&&o.k==='loot'&&o.L&&(o.L.t==='gear'||o.L.t==='mat')){L.push(o.L.t==='mat'?'m':o.L.it.r||0);S.obj[i]=null}}return L};got();
       const kill=(id,el)=>{let n=-1;for(let i=0;i<W*H;i++)if(!S.t[i]&&Math.abs(i%W-S.px)+Math.abs(((i/W)|0)-S.py)===1){n=i;break}
         const m=mkMon(A.MON().find(x=>x.id===id),S.floor);if(id==='boss')m.boss=1;else{delete m.elite;if(el){A.AFX()[0][2](m);m.elite=A.AFX()[0][0]}}m.legend=0;m.deep=0;S.obj[n]={k:'mon',m};mfWin(n);const g=got();if(S.obj[n]&&S.obj[n].k!=='loot')S.obj[n]=null;document.querySelector('#dlg').hidden=true;return g};
       S.home.bg={};out.first=kill('boss');const rep=[];for(let i=0;i<200;i++)rep.push(...kill('boss'));out.rep=[rep.length,rep.filter(x=>x===2).length,rep.filter(x=>x!==1&&x!==2).length];
-      A.enterFloor(8);['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);let el=0;for(let i=0;i<400;i++)el+=kill('skel',1).length;out.el=el/400;
+      A.enterFloor(8);['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);let el=0,elm=0;for(let i=0;i<400;i++){const g=kill('skel',1);if(g.length)el++;if(g.includes('m'))elm++}out.el=el/400;out.elm=elm/400;
       return out});
     ok(r.first.length===1&&r.first[0]===2,'трофей Стража: первая победа — эпическая вещь',JSON.stringify(r));
     ok(r.rep[0]===200&&r.rep[2]===0&&r.rep[1]>=12&&r.rep[1]<=50,'трофей Стража: повторные победы — редкая, эпическая примерно в 15% случаев',JSON.stringify(r));
-    ok(r.el>=.3&&r.el<=.5,'трофей элиты: вещь падает примерно в 40% случаев',JSON.stringify(r));await done(p,'трофеи')}
+    ok(r.el>=.3&&r.el<=.5&&r.elm>.05,'трофей элиты: вещь или материалы вместо неё — примерно в 40% случаев (шаг 2)',JSON.stringify(r));await done(p,'трофеи')}
 
   // 30bq. Мощь вещи: число на вещах склада и надетых, в карточке — мощь и разница с надетым, в кузнице — «мощь N → M»
   {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const A=__ash,S=A.S(),o=S.home,h=S.hero,out={};const zz=t=>new Promise(f=>setTimeout(f,t));
