@@ -243,6 +243,10 @@ if(process.env.GROUP==='cs'){J.length=0;
  for(const sty of ['s','mid','skill'])for(const w of ['bow','staff'])for(const g of ['slow','even','fast','mix'])for(const geo of ['room1','room4','corr','corner'])
   add(`cs.${w}.${sty}.${g}.${geo}`,w,{STYLE:sty,BENCH:AM_ST[30],BFL:'30',BCROWD:'5',BMAT:'ppp',BPHYS:'1',BGRP:g,BGEO:geo,N:30,BUILD:''});
  for(const w of ['sword','dagger'])for(const sty of ['s'])for(const g of ['slow','even','fast','mix'])for(const geo of ['room1','room4','corr','corner'])add(`cs.${w}.${sty}.${g}.${geo}`,w,{STYLE:sty,BENCH:AM_ST[30],BFL:'30',BCROWD:'5',BMAT:'ppp',BPHYS:'1',BGRP:g,BGEO:geo,N:30,BUILD:''})}
+// 22. Почему бронированные (2026-12-21): один и пятеро — големы, рыцари, упыри; все оружия; комната. GROUP=ca
+if(process.env.GROUP==='ca'){J.length=0;
+ for(const w of ['bow','staff','sword','mace','dagger','axe'])for(const sty of ['s','skill'])for(const g of ['golem','knight','ghoul'])for(const k of ['1','5'])
+  add(`ca.${w}.${sty}.${g}.k${k}`,w,{STYLE:sty,BENCH:AM_ST[30],BFL:'30',BCROWD:k,BMAT:'ppp',BPHYS:'1',BGRP:g,BGEO:'room1',N:30,BUILD:''})}
 const F=process.argv[2]?new RegExp(process.argv[2]):null,todo=J.filter(j=>(!F||F.test(j.nm))&&!fs.existsSync(path.join(O,'res',j.nm+'.json')));
 fs.mkdirSync(path.join(O,'res'),{recursive:true});console.log('прогонов',todo.length,'из',J.length);
 let i=0,run=0,done=0;const t0=Date.now();

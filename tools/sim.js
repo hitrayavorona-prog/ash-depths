@@ -427,7 +427,8 @@ const CROWD=/1/.test(process_env_CROWD),AMBR=/rule/.test(process_env_AMB);      
      // BCROWD=k — толпа: k врагов этого рубежа (кроме Стража) ставятся в 2–4 клетках от героя, на виду; бой с ближайшим — остальные сбегаются, как в игре
      if(BC){let P=S.py*W+S.px;const mons=[];for(let q=0;q<W*H;q++){const z=S.obj[q];if(z&&z.k==='mon'){if(!z.m.boss)mons.push(z);S.obj[q]=null}}
        /* BGRP — состав толпы: slow (големы и рыцари), fast (Тени), even (упыри), mix (смесь); BGEO — место боя: room1 (комната, враги с одной стороны), room4 (окружение), corr (коридор), dead (тупик). Разбор толпы 2026-12-20 */
-       const GRP={slow:['golem','dknight'],fast:['shade'],even:['ghoul'],mix:['ghoul','shade','dknight','golem','ghoul']}[process_env_BGRP||''];
+       const GRP={golem:['golem'],knight:['dknight'],ghoul:['ghoul'],slow:['golem','dknight'],fast:['shade'],even:['ghoul'],mix:['ghoul','shade','dknight','golem','ghoul']}[process_env_BGRP||''];
+       if(!st.armI){st.armI={pw:power(),pen:ARM_PEN};for(const id of ['golem','dknight','ghoul','shade']){const mm=mkMon(MON.find(x=>x.id===id),S.floor);st.armI[id]={hp:mm.max,def:mm.def,cut:+redM(mm.def*4).toFixed(3),hit:[mm.min,mm.mx],cd:+monCd(mm).toFixed(2),stand:STAND[id]||0}}}
        if(GRP){mons.length=0;for(let i=0;i<BC;i++){const mm=mkMon(MON.find(x=>x.id===GRP[i%GRP.length]),S.floor);mons.push({k:'mon',m:mm})}}
        const GEO=process_env_BGEO||'',fr=q=>{const x=q%W,y=(q/W)|0;return x>=1&&y>=1&&x<W-1&&y<H-1&&!S.t[q]&&!(x===S.ex&&y===S.ey)&&!(x===S.ox&&y===S.oy)};
        let th0=null,first=null;
