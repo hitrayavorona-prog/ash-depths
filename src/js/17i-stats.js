@@ -13,7 +13,7 @@ function rstBoss(){if(!rstOn())return;S.rst.boss=1;const o=S.home;if(!o.fb)o.fb=
 /* найденное в этой вылазке: в рюкзаке и надетое, кроме взятого из убежища (S.rs.own) — по редкости */
 function rstFound(){const own=new Set((S.rs&&S.rs.own)||[]),h=H_(),L=((S.bag&&S.bag.items)||[]).filter(it=>!own.has(it.id)).concat(SLOTS.map(([k])=>h[k]).filter(it=>it&&!own.has(it.id))),c=[0,0,0,0,0];
   L.forEach(it=>c[Math.min(4,it.r||0)]++);return c}
-function rstEnd(res,m){const r=S.rst;if(!r)return;S.rst=null;const o=S.home,h=H_(),fc=rstFound(),n=fc.reduce((a,b)=>a+b,0);
+function rstEnd(res,m){hsWorn(x=>x.r=(x.r||0)+1);const r=S.rst;if(!r)return;S.rst=null;const o=S.home,h=H_(),fc=rstFound(),n=fc.reduce((a,b)=>a+b,0);
   Object.assign(r,{r:res,f:Math.max(S.floor||0,S.maxF||0),lv1:h.lvl,t1:Math.round(S.torch||0),gb:(S.bag&&S.bag.gold)||0,g1:o.gold,it:fc,itOut:res==='up'?n:0,itLost:res==='up'?0:n,ms:Math.round(r.ms)});
   if(m){r.by=m.id==='horror'?'horror':m.boss?'boss':m.id;r.byN=m.name}
   o.tms=(o.tms||0)+r.ms;o.rlog=(o.rlog||[]).concat([r]).slice(-RLOG_MAX)}

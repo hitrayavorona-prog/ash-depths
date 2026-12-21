@@ -134,6 +134,7 @@ function win(){
   if(m.boss&&S.floor>=ORE_BOSS_F&&!S.surf){bagOre(1);drop+=Lx(' Страж охранял жилу: +1 руда.')}
   if(m.legend)drop+=Lx(' Трофей легенды: ')+dropG(Math.random()<.25?3:2,F.n);
   {const K=S.home.kc||(S.home.kc={});K[m.id]=(K[m.id]||0)+1}
+  if(m.boss||m.legend)hsWorn(x=>{if(m.boss)x.g=(x.g||0)+1;else x.l=(x.l||0)+1});
   if(m.boss||m.legend){(S.bag.heads=S.bag.heads||[]).push({id:skOf(m),lg:m.legend||0,f:S.floor,bio:S.dun||S.biome,r:F.r,hp:Math.min(100,Math.max(1,Math.round(h.hp/maxHp()*100))),ts:Date.now()});drop+=Lx(' Голова врага теперь в рюкзаке. Донеси её до убежища — и она займёт место в Зале трофеев.')}
   if(triv&&!m.beast)drop+=Lx(' Враг слишком слаб для тебя: награда мала. Спускайся глубже.');
   if(!m.boss&&!triv&&!m.beast){const r=Math.random(),hor=m.id==='horror';

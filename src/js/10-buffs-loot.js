@@ -52,7 +52,8 @@ function lootCard(n){const o=S.obj[n];if(!o||o.k!=='loot')return;const L=o.L,nea
     near?[[Lx('Взять'),()=>{if(S.obj[n]!==o)return;S.obj[n]=null;const left=grantLoot(L);if(left){L.c=left;S.obj[n]=o}}],[Lx('Оставить')]]:[[Lx('Закрыть')]]);
   const c=$('#icb').getContext('2d');c.drawImage(lootSpr(L),0,0,192,192)}
 let PEND=[];
-function dropG(force,n){const it=rollItem(force);PEND.push({n,L:{t:'gear',it}});return Lt`«${it.name.replace(/[«»]/g,'')}» [${RAR[it.r||0].n}] — упало на землю.`}
+const monSrc=m=>!m?'mon':m.boss?'boss':m.legend?'leg':m.id==='mimic'?'mimic':m.deep?'deep':m.elite?'elite':'mon';
+function dropG(force,n){const it=srcDo(monSrc(typeof F!=='undefined'&&F&&F.m),()=>rollItem(force));PEND.push({n,L:{t:'gear',it}});return Lt`«${it.name.replace(/[«»]/g,'')}» [${RAR[it.r||0].n}] — упало на землю.`}
 function flushPend(){if(!PEND.length||!inRaid())return PEND=[];const g={};PEND.forEach(x=>(g[x.n]=g[x.n]||[]).push(x.L));PEND=[];for(const n in g)spill(+n,g[n])}
 const ptsBox=h=>Lx('<div class="ptsbox off"><b>+1</b><span>Характеристики растут сами: каждый уровень +1 к каждой.</span></div>');
 function perkIcons(root){root.querySelectorAll('canvas[data-pi]').forEach(cv=>ticoDraw(cv,cv.dataset.pi))}
@@ -282,6 +283,14 @@ function perkPage(sel){const h=H_(),own=h.perks||[],nx=PERK_LV.find(l=>l>h.lvl);
 function setBlock(it){const sf=setOf(it);if(sf===null)return '';const st=SETS[sf],c=setCnt(sf);
   return Lt`<div class="setb"><div class="seth">Сет «${st.n}» · надето ${c} из 5</div>${st.b.map(([n,,t])=>Lt`<div class="${c>=n?'on':''}">${n} вещи: ${t}</div>`).join('')}</div>`}
 function setsActive(){return Object.keys(SETS).map(Number).map(sf=>[sf,setCnt(sf)]).filter(([,c])=>c>=2).map(([sf,c])=>Lt`<dt>Сет</dt><dd>«${SETS[sf].n}» ${c}/5: ${SETS[sf].b.filter(([n])=>c>=n).map(x=>x[2]).join('; ')}</dd>`).join('')}
+// летопись вещи в карточке (шаг 2): откуда вещь и что прошла с героем. Старые вещи — «до летописи», без выдуманной истории
+const ORGN={mon:Lx('с врага'),elite:Lx('с элиты'),boss:Lx('трофей Стража'),leg:Lx('трофей Легенды'),mimic:Lx('из пасти мимика'),deep:Lx('с пришельца из глубин'),chest:Lx('из сундука'),lock:Lx('из запертого сундука'),br:Lx('награда Ордена за прорыв'),shop:Lx('куплено у торговца'),start:Lx('снаряжение новичка'),ord:Lx('награда за заказ'),adm:Lx('из пульта'),raid:Lx('найдено в вылазке'),camp:Lx('из лагеря')};
+const pl3=(n,a,b,c)=>{const d=n%10,e=n%100;return d===1&&e!==11?a:d>=2&&d<=4&&(e<12||e>14)?b:c};
+function orgLine(it){if(!it)return'';const g=it.org,x=it.hs||{},P=[];
+  if(!g)P.push(Lx('до летописи — вещь старше записей'));
+  else{P.push(ORGN[g.s]||ORGN.raid);if(g.f)P.push(Lt`${g.f}-й рубеж`);const B=BIOMES[g.d];if(B)P.push(B.short)}
+  const H=[];if(x.r)H.push(pl3(x.r,Lt`${x.r} вылазка`,Lt`${x.r} вылазки`,Lt`${x.r} вылазок`));if(x.g)H.push(pl3(x.g,Lt`${x.g} Страж`,Lt`${x.g} Стража`,Lt`${x.g} Стражей`));if(x.l)H.push(pl3(x.l,Lt`${x.l} Легенда`,Lt`${x.l} Легенды`,Lt`${x.l} Легенд`));
+  return`<p class="orgl">${Lx('Откуда: ')}${P.join(' · ')}</p>`+(H.length?`<p class="orgl">${Lx('С героем: ')}${H.join(' · ')}</p>`:'')}
 function itemCard(key,back){
   if(!back&&(key[0]==='s'||key[0]==='h')&&!inRaid())return homeCard(key); // в лагере — панель снизу со сравнением
   const it=itemBy(key);if(!it)return;if(it.nw&&key[0]!=='m'){delete it.nw;save()}const h=H_(),worn=key[0]==='h',sl=worn?key.slice(2):slotOf(it.type),cur=worn?null:h[sl],two=!worn&&canOff(it); // two — кинжал: можно в правую или левую руку
@@ -292,7 +301,7 @@ function itemCard(key,back){
   const body=Lt`<canvas class="ic" id="icb" width="192" height="192" style="width:96px;height:96px;margin:0 auto 10px;border-color:${r.c};box-shadow:0 0 18px ${r.c}55"></canvas>
   <p style="text-align:center;margin-bottom:10px"><span style="color:${r.c}">${r.n}</span>${setOf(it)?Lt` · <span style="color:${SETS[it.sf].c}">сет</span>`:''} · ${slotName.toLowerCase()}${it.r>=2?' · '+baseName(it).toLowerCase():''}</p>${it.r===3?`<p class="lore">${UL[it.type][it.v||0]}</p>`:it.r===2&&it.lore!==undefined?`<p class="lore">${EL[it.lore]}</p>`:''}
   <dl class="sheet"><dt>${Lx('Мощь')}</dt><dd><b class="pwt">${pow(it)}</b>${!worn&&cur?(d=>d?` <span style="color:${d>0?'#9fe0a0':'#ff7a70'}">(${d>0?'+':''}${d})</span>`:'')(Math.round(score(it)-cmpBase(it,cur))):''}</dd>${ST.map(([n,k,u])=>`<dt>${n}</dt><dd>${it[k]?(it.crk?'<b style="color:#ff7a70">':'')+(k==='atk'||k==='hp'||k==='flee'?'+':'')+ev(it,k)+u+(it.crk?`</b> <s style="opacity:.55">${it[k]}${u}</s>`:''):'—'}${df(k)}</dd>`).join('')}${it.type==='w'||it.type==='s'?(()=>{const mk=it.type==='s'?'shield':WK[it.v||0],d=MAST.find(x=>x[0]===mk);return Lt`<dt>Владение</dt><dd>${d[1]}: уровень ${mLvl(mk)} из 30</dd>`+(isTH(it)?Lx('<dt>Хват</dt><dd>двуручное: щит не надеть, урон выше</dd>'):'')})():''}${key[0]==='m'?Lt`<dt>Цена покупки</dt><dd>${buyVal(it)} золота</dd>`:priceRow(it)}</dl>
-  ${it.crk?'<p style="color:#ff7a70;font-size:13px;text-align:center;margin:4px 0 8px">'+Lx('надломлено')+'</p>':''}${matLine(it)}${setBlock(it)}${cur?Lt`<p>Сейчас надето: ${itemName(cur)}. В скобках — разница с ним.</p>`+(two?`<p>${Lx('В левой руке')}: ${h.shield?itemName(h.shield):Lx('пусто')}</p>`:''):worn?Lx('<p>Надето на герое.</p>'):''}<p style="font-size:12px;opacity:.6;margin:0 0 10px">Метка вещи: #${it.id||'—'}</p>`;
+  ${it.crk?'<p style="color:#ff7a70;font-size:13px;text-align:center;margin:4px 0 8px">'+Lx('надломлено')+'</p>':''}${matLine(it)}${setBlock(it)}${cur?Lt`<p>Сейчас надето: ${itemName(cur)}. В скобках — разница с ним.</p>`+(two?`<p>${Lx('В левой руке')}: ${h.shield?itemName(h.shield):Lx('пусто')}</p>`:''):worn?Lx('<p>Надето на герое.</p>'):''}<p style="font-size:12px;opacity:.6;margin:0 0 10px">Метка вещи: #${it.id||'—'}</p>`+orgLine(it);
   const fe=fightOn()&&slotOf(it.type)==='weapon'&&!h.weapon&&!handOff(it).length, /* первая вылазка, п.5: рука пустая — оружие можно взять и в бою; менять — нельзя */
     fBlk=side=>fightOn()&&!(fe&&side!=='shield'),btn=[],fl=fightOn()&&!fe,flP=fl?`<p style="color:#ff7a70;text-align:center">${Lx('Сначала выйди из боя — в бою вещи не меняются.')}</p>`:''; /* поиск лазеек, 2026-12-20: окно вещи ставит бой на паузу — щит, лук и двуручное менялись по очереди ради всех приёмов */
   // кинжал: главная (первая) кнопка — свободная левая рука; если левая занята — правая. Чтобы не надеть дважды в ту же руку
@@ -380,7 +389,7 @@ function homeCard(key){const it=itemBy(key);if(!it)return;const o=S.home,h=H_(),
   const old=$('#isheet');if(old)old.remove();const el=document.createElement('div');el.id='isheet';
   el.innerHTML=`<div class="isbg"></div><div class="isp"><i class="ishd"></i><div class="ist"><canvas class="ic" width="176" height="176" style="border-color:${r.c};box-shadow:0 0 14px ${r.c}55"></canvas><div><h3>${itemName(it,1)}</h3><small style="color:${r.c}">${r.n} · ${kn.toLowerCase()}${isTH(it)?' · '+Lx('двуручное'):''}</small>${badge}</div></div>`
     +(T?`<table class="cmp">${B?`<tr class="chd"><th>${Lx('Сравнение с надетым')}</th><th>${cur?Lx('сейчас'):'—'}</th><th>${Lx('станет')}</th><th></th></tr>`:''}${T}</table>`:'')
-    +matLine(it)+setBlock(it)+(it.r===3?`<p class="lore">${UL[it.type][it.v||0]}</p>`:it.r===2&&it.lore!==undefined?`<p class="lore">${EL[it.lore]}</p>`:'')
+    +matLine(it)+setBlock(it)+(it.r===3?`<p class="lore">${UL[it.type][it.v||0]}</p>`:it.r===2&&it.lore!==undefined?`<p class="lore">${EL[it.lore]}</p>`:'')+orgLine(it)
     +(B1.length?`<div class="isb1">${B1.map(([t,f,c],q)=>`<button data-b1="${q}" class="${c||''}">${t}</button>`).join('')}</div>`:'')+`<div class="isb2">${B2.map(([t],q)=>`<button data-b2="${q}">${t}</button>`).join('')}</div><p class="ishint">${Lx('свайп вниз — закрыть')}</p></div>`;
   document.body.appendChild(el);itemIcon(el.querySelector('canvas'),it);
   if(it.nw){delete it.nw;save();const c=document.querySelector(`#homeBody [data-ic="${key}"]`),g=c&&c.parentElement.querySelector('.tg.nw');if(g)g.remove()} /* открыли — уже не «Новое» */

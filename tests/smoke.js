@@ -79,6 +79,16 @@ let fails=0;const ok=(c,name)=>{console.log((c?'  ok  ':'  FAIL ')+name);if(!c)f
   ok(await p.evaluate(()=>{const it=__ash.makeItem('w',3,3,1);return it.name&&it.atk>0&&it.id}),'создание уникальной вещи');
   ok(await p.evaluate(()=>{for(let i=0;i<40;i++){const t=['w','a','h','s','b'][i%5],r=__ash.makeItem(t,i%7,1),e=__ash.makeItem(t,i%7,2);if(!/ [а-яё]+/.test(r.name)||!e.name.startsWith('«')||/undefined/.test(r.name+e.name))return false}return true}),'названия редких и эпических вещей');
   ok(await p.evaluate(()=>{const A=__ash,o=A.S().home;o.mat={scale:0,moon:0,soul:0,heart:0};const g=A.salvage(A.makeItem('w',4,0));const it=A.makeItem('w',4,2,0),a0=it.atk;it.up=3;A.applyUp(it);const b=A.makeItem('a',2,1);let ok=true;for(let i=0;i<5&&A.canReforge(b);i++){const sf=b.sf;A.reforge(b);ok=ok&&b.sf!==sf&&!/undefined/.test(b.name)}return g.scale===3&&it.atk>a0&&it.b0.atk===a0&&ok}),'кузница: разбор, улучшение, перековка');
+  {const r=await p.evaluate(()=>{const S=__ash.S(),o=S.home,h=S.hero,m0=S.mode,f0=S.floor,d0=S.dun,w0=h.weapon,sv=JSON.stringify(o.stash);
+     S.mode='raid';S.floor=7;S.dun='crypt';const a=srcDo('lock',()=>rollItem()),b=rollItem();S.mode='home';const c=makeItem('w',1,0);
+     const old={type:'w',v:0,name:'Меч',atk:5,r:0};migItem(old);renItem(old);
+     const L1=orgLine(old),hx=makeItem('w',1,0);hx.hs={r:21,g:2,l:1};hx.org.s='lock';hx.org.f=34;hx.org.d='forge';const L2=orgLine(hx);
+     h.weapon=c;hsWorn(x=>x.r=(x.r||0)+1);const hr=c.hs&&c.hs.r;
+     o.stash=[hx];renderHome();document.querySelector('[data-tab=gear]').click();homeCard('s:0');const card=[...document.querySelectorAll('#isheet .orgl')].map(e=>e.textContent);document.querySelector('#isheet').remove();
+     h.weapon=w0;o.stash=JSON.parse(sv);S.mode=m0;S.floor=f0;S.dun=d0;document.querySelector('[data-tab=hub]').click();
+     return{a:a.org,aw:a.ow===o.pid&&!!o.pid,b:b.org.s,c:c.org.s,old:!!old.org,L1,L2,hr,card}});
+   ok(r.a.s==='lock'&&r.a.f===7&&r.a.d==='crypt'&&r.aw&&r.b==='raid'&&r.c==='camp'&&!r.old&&/до летописи/.test(r.L1)&&/34-й рубеж/.test(r.L2)&&/21 вылазка · 2 Стража · 1 Легенда/.test(r.L2)&&r.hr===1&&r.card.length===2,
+     'летопись вещи: источник, рубеж, подземелье, владелец; старым — «до летописи»; история на герое; строки в карточке',JSON.stringify(r))}
   // перезапуск сохраняет прогресс
   const lvl=await p.evaluate(()=>__ash.S().hero.lvl);await p.reload();await p.waitForTimeout(400);
   ok(await p.evaluate(l=>__ash.S().hero.lvl===l,lvl),'сохранение после перезапуска');

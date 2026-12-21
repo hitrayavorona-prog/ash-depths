@@ -231,6 +231,7 @@ button .i{margin-right:6px;vertical-align:-.22em}.skills button .i{display:block
 .perkc b{display:block;font-size:17px}.perkc small{display:block;opacity:.75;margin-top:2px}
 .prow{display:flex;gap:12px;align-items:center}
 .card .lore{text-align:center;font-style:italic;font-size:13px;opacity:.75;margin:-4px 0 10px}
+.orgl{text-align:center;font-size:12px;color:var(--dim);margin:0 0 6px}
 .card .pts{color:var(--gold);font-weight:700;margin:0 0 10px}
 #dlg{position:fixed;z-index:50}
 #atkB{position:absolute;right:6px;bottom:6px;z-index:3;width:92px;height:92px;min-height:0;padding:0;border:none;border-radius:50%;background:conic-gradient(rgba(255,226,154,.75) var(--p,100%),rgba(255,226,154,.12) 0);display:block;touch-action:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;box-shadow:0 2px 10px rgba(0,0,0,.6)}
@@ -1222,6 +1223,17 @@ Object.assign(TH_DICT,{
 'Эффективность некоторых талантов изменится':'ประสิทธิภาพของพรสวรรค์บางอย่างจะเปลี่ยนไป'
 });
 Object.assign(TH_DICT,{"<canvas class=\"ic\" id=\"icb\" width=\"192\" height=\"192\" style=\"width:96px;height:96px;margin:0 auto 10px;border-color:{0};box-shadow:0 0 18px {1}55\"></canvas>\n  <p style=\"text-align:center;margin-bottom:10px\"><span style=\"color:{2}\">{3}</span>{4} · {5}{6}</p>{7}\n  <dl class=\"sheet\"><dt>{8}</dt><dd><b class=\"pwt\">{9}</b>{10}</dd>{11}{12}{13}</dl>\n  {14}{15}{16}{17}<p style=\"font-size:12px;opacity:.6;margin:0 0 10px\">Метка вещи: #{18}</p>": "<canvas class=\"ic\" id=\"icb\" width=\"192\" height=\"192\" style=\"width:96px;height:96px;margin:0 auto 10px;border-color:{0};box-shadow:0 0 18px {1}55\"></canvas>\n  <p style=\"text-align:center;margin-bottom:10px\"><span style=\"color:{2}\">{3}</span>{4} · {5}{6}</p>{7}\n  <dl class=\"sheet\"><dt>{8}</dt><dd><b class=\"pwt\">{9}</b>{10}</dd>{11}{12}{13}</dl>\n  {14}{15}{16}{17}<p style=\"font-size:12px;opacity:.6;margin:0 0 10px\">รหัสไอเท็ม: #{18}</p>", "Ткань": "ผ้า", "Кожа": "หนัง", "Латы": "เกราะเหล็ก", "Т": "ผ", "К": "ห", "Л": "ก", "Баклер": "โล่บัคเลอร์", "Круглый щит": "โล่กลม", "Башенный щит": "โล่หอคอย", "{0} свойства: ": "{0} ของคุณสมบัติ: ", "урон приёмов +{0}%, перезарядка −{1}%": "ท่าโจมตีแรงขึ้น +{0}%, ฟื้นตัวเร็วขึ้น −{1}%", "уворот +{0}% сверх предела": "หลบ +{0}% เกินขีดจำกัด", "здоровье +{0}%": "พลังชีวิต +{0}%", "приёмы щита на 30% быстрее": "ท่าโล่ฟื้นตัวเร็วขึ้น 30%", "приёмы щита на 30% медленнее": "ท่าโล่ฟื้นตัวช้าลง 30%", "без особенностей": "ไม่มีคุณสมบัติพิเศษ", "Ответная защита": "ป้องกันสวนกลับ", "Удар, принятый в «Обороне», сразу готовит «Толчок» — раз за одну «Оборону».": "การโจมตีที่รับไว้ระหว่าง «ตั้งรับ» ทำให้ «กระแทก» พร้อมใช้ทันที — ได้ครั้งเดียวต่อการ «ตั้งรับ» หนึ่งครั้ง", "урон +{0}% · перезарядка −{1}%": "ความแรง +{0}% · ฟื้นตัว −{1}%", "Уворот": "หลบ", "приёмы щита −30% · «Толчок» после «Обороны»": "ท่าโล่ −30% · «กระแทก» หลัง «ตั้งรับ»", "приёмы щита +30% к перезарядке": "ท่าโล่ฟื้นตัวช้าลง +30%", "Свойства героя": "คุณสมบัติของฮีโร่", "Урон приёмов": "ความแรงท่าโจมตี", "Перезарядка": "เวลาฟื้นตัวท่า", "Перезарядка щита": "เวลาฟื้นตัวท่าโล่", "Толчок готов": "กระแทก พร้อมแล้ว"}); /* блок «Броня и щиты» */
+// летопись вещи (шаг 2, 2026-12-21)
+Object.assign(TH_DICT,{
+"с врага":"จากศัตรู","с элиты":"จากตัวเก่ง","трофей Стража":"ถ้วยรางวัลจากผู้พิทักษ์","трофей Легенды":"ถ้วยรางวัลจากตำนาน","из пасти мимика":"จากปากมิมิก","с пришельца из глубин":"จากผู้มาเยือนจากห้วงลึก",
+"из сундука":"จากหีบ","из запертого сундука":"จากหีบที่ล็อกไว้","награда Ордена за прорыв":"รางวัลภาคีจากการบุกทะลวง","куплено у торговца":"ซื้อจากพ่อค้า","снаряжение новичка":"อุปกรณ์มือใหม่",
+"награда за заказ":"รางวัลจากภารกิจ","из пульта":"จากแผงควบคุม","найдено в вылазке":"พบระหว่างออกสำรวจ","из лагеря":"จากค่าย",
+"до летописи — вещь старше записей":"ก่อนมีบันทึก — ของชิ้นนี้เก่ากว่าบันทึก","{0}-й рубеж":"แนวที่ {0}",
+"{0} вылазка":"ออกสำรวจ {0} ครั้ง","{0} вылазки":"ออกสำรวจ {0} ครั้ง","{0} вылазок":"ออกสำรวจ {0} ครั้ง",
+"{0} Страж":"ผู้พิทักษ์ {0} ตน","{0} Стража":"ผู้พิทักษ์ {0} ตน","{0} Стражей":"ผู้พิทักษ์ {0} ตน",
+"{0} Легенда":"ตำนาน {0} ตน","{0} Легенды":"ตำนาน {0} ตน","{0} Легенд":"ตำนาน {0} ตน",
+"Откуда: ":"ที่มา: ","С героем: ":"อยู่กับฮีโร่: "
+});
 </script>
 <script>
 {
@@ -1358,8 +1370,18 @@ function makeItem(type,t,r,v=R(0,2),p=t){
   if(type==='s'){it.sk=(r===3?UNQ_S:SHV)[v]||'r';const k=SHK[it.sk];it.arm=Math.max(1,Math.round(it.arm*k));it.blk=Math.max(1,Math.min(Math.round(50*k),Math.round(it.blk*k)))}
   else if(type!=='w'){it.mt=r===3?UNQ_M[type][v]:'clp'[R(0,2)];it.arm=Math.max(1,Math.round(it.arm*ARMK[it.mt]))}
   it.mv=1;it.nw=1; /* nw — «Новое»: вещь ещё не открывали */
-  it.name=r===3?UNQ[type][v]:r===2?epicName(it):r===1?baseNameRu(it)+' '+SUF[it.sf][0]:baseNameRu(it);it.nr=it.name;it.nv=1;it.id=newId();return locItem(it);
+  it.name=r===3?UNQ[type][v]:r===2?epicName(it):r===1?baseNameRu(it)+' '+SUF[it.sf][0]:baseNameRu(it);it.nr=it.name;it.nv=1;it.id=newId();itOrigin(it);return locItem(it);
 }
+/* Летопись вещи (шаг 2 дорожной карты, 2026-12-21; данные под будущий сервер и торговлю):
+   org — происхождение: s источник, f рубеж, d подземелье, t время, n номер вылазки; ow — владелец (номер игрока pid, пока без сервера);
+   hs — история: r вылазок на герое, g Стражей и l Легенд побеждено с вещью. У старых вещей org нет — «до летописи», ничего не выдумываем.
+   Источник задаёт место создания через srcDo('lock',()=>…); иначе — «найдено в вылазке» / «из лагеря». */
+let ITSRC=null;
+function srcDo(k,f){const s0=ITSRC;ITSRC=k;try{return f()}finally{ITSRC=s0}}
+function itOrigin(it){try{const o=S&&S.home;if(!o)return;const raid=S.mode==='raid';if(!o.pid)o.pid=newId()+newId();
+  it.org={s:ITSRC||(raid?'raid':'camp'),f:raid?S.floor||0:0,d:raid?S.dun||S.biome||'':'',t:Date.now(),n:o.raids||0};it.ow=o.pid}catch(e){}}
+// история вещей на герое: конец вылазки (любой исход) и победа над Стражем или Легендой
+function hsWorn(f){try{const h=S.hero;SLOTS.forEach(([k])=>{const it=h&&h[k];if(it&&typeof it==='object'){const x=it.hs||(it.hs={});f(x)}})}catch(e){}}
 // сделать оружие двуручным: урон ×1,5 (шаг 7, 2026-12-19; было ×1,35), своё название (уникальные остаются одноручными)
 const TH_K=1.5;
 // лук (v=3): двуручный, урон как у обычного оружия (его сила — дальность), уникальным не бывает
@@ -1638,7 +1660,7 @@ function znAdd(n){const o=S.home;o.zn=(o.zn||0)+n;let got=0;while(o.zn>=ZN_MED&&
 const brName=n=>n<=4?Lx('фиолетовая вещь'):Lx('фиолетовая вещь, а может, и оранжевая');
 const brHint=n=>n<=2?Lt`Вернёшься живым — +${n} ${znW(n)} Ордена.`:Lt`Вернёшься живым — +${n} ${znW(n)} Ордена и награда: ${brName(n)}.`;
 const znW=n=>{const a=n%10,b=n%100;return a===1&&b!==11?Lx('знак'):a>=2&&a<=4&&(b<12||b>14)?Lx('знака'):Lx('знаков')};
-function brReward(){const n=S.rs&&S.rs.br;if(!n||n<=2)return null;const it=rollItem(n<=2?1:n<=4?2:(Math.random()<BR_ORANGE?3:2));it.kv=1;return it}
+function brReward(){const n=S.rs&&S.rs.br;if(!n||n<=2)return null;const it=srcDo('br',()=>rollItem(n<=2?1:n<=4?2:(Math.random()<BR_ORANGE?3:2)));it.kv=1;return it}
 const lockTier=f=>{const r=Math.random();return r<Math.min(.35,.04*f)?2:r<Math.min(.75,.25+.06*f)?1:0};
 const LOCKS=[{n:Lx('Простой замок'),pins:2,zone:.27,sweep:1150},{n:Lx('Прочный замок'),pins:3,zone:.21,sweep:1000},{n:Lx('Мастерский замок'),pins:4,zone:.16,sweep:900}];
 const ORDER=['crypt','cave','swamp','forge'];
@@ -1670,7 +1692,7 @@ const lastOf=b=>{const f=bdOf(b)-1;return f>PF_MAX&&f>Math.max(0,...gatesOf(b))?
 function floorDanger(f){const pool=MON.filter(m=>m.from<999&&m.from<=f&&(!m.to||f<=m.to)&&!m.beast);if(!pool.length)return null;
   const z=pool.map(b=>danger(mkMon(b,f),true)).sort((x,y)=>x.q-y.q);return z[z.length>>1]}
 // новая игра: на складе простое оружие разных стилей — игрок сам выбирает, с чем идти (классов нет, сменить можно всегда)
-const startKit=()=>{const w=makeItem('w',0,0,0),m=makeItem('w',0,0,2);w.atk=m.atk=3;w.nm=m.nm=0;w.nr=w.name=baseNameRu(w);locItem(w);const b=makeBow(0,0,0);b.atk=3;b.nm=0;b.nr=b.name=baseNameRu(b);locItem(b);const st=makeStaff(0,0,0);st.atk=3;st.nm=0;st.nr=st.name=baseNameRu(st);locItem(st);const dg=[0,1].map(()=>{const d=makeDagger(0,0,0);d.atk=2;d.nm=0;d.nr=d.name=baseNameRu(d);return locItem(d)});return [w,makeItem('s',0,0),twoHand(m),b,st,...dg]}; // урон 3 и 4 (двуручное)
+const startKit=()=>srcDo('start',startKit0),startKit0=()=>{const w=makeItem('w',0,0,0),m=makeItem('w',0,0,2);w.atk=m.atk=3;w.nm=m.nm=0;w.nr=w.name=baseNameRu(w);locItem(w);const b=makeBow(0,0,0);b.atk=3;b.nm=0;b.nr=b.name=baseNameRu(b);locItem(b);const st=makeStaff(0,0,0);st.atk=3;st.nm=0;st.nr=st.name=baseNameRu(st);locItem(st);const dg=[0,1].map(()=>{const d=makeDagger(0,0,0);d.atk=2;d.nm=0;d.nr=d.name=baseNameRu(d);return locItem(d)});return [w,makeItem('s',0,0),twoHand(m),b,st,...dg]}; // урон 3 и 4 (двуручное)
 function newRun(){S={mode:'home',hero:newHero(),home:newHome()};S.home.stash=startKit();S.home.arrows=QUIVER;/* полный колчан на старте (было 15: лучник в первых вылазках не мог купить запас, 33% провалов) */S.hero.hp=maxHp();save();showHome()}
 const MAPK=['rs','known','lastBy','ret','bf','mood','deepN','t','dec','fog','biome','b0','torch','sealed','seen','obj','px','py','ex','ey','ox','oy','floor','bag','chasers','picks','cd','bl','relics','pcdT','pcdR','surf','vale','sv','dun','maxF','ins','insD','insW','oq','arrows','arena','arOk','beyW','dmx','dead','tm','vis','tq','nxF','nxOut','rst'];
 const info=m=>MON.find(x=>x.id===m.id)||MON[0];
@@ -2298,7 +2320,7 @@ function take(n,o){
     else if(r<.6)L.push({t:'food',c:R(1,2)});
     else if(r<.72)L.push({t:'oil'});
     else if(r<.8)L.push({t:'picks',c:R(1,2)});
-    else L.push({t:'gear',it:rollItem()});
+    else L.push({t:'gear',it:srcDo('chest',()=>rollItem())});
     if(Math.random()<.4)L.push({t:'gold',v:gm(R(5,12)*GF(S.floor))});
     if(S.floor>=ORE_CHEST_F&&Math.random()<ORE_CHEST_P)bagOre(1);
     chestFx(n,'chest',0);spill(n,L);say(Lt`Сундук открыт! Добыча высыпалась рядом: ${L.map(lootName).join(', ')}. Нажми на предмет, чтобы рассмотреть.`);
@@ -2315,7 +2337,7 @@ function lockMenu(n){
 function lockLoot(n,tier,broken){
   const o=S.obj[n],b=S.bag,h=H_();S.obj[n]=null;oqChest();
   const L=[{t:'gold',v:gm(R(20,36)*GF(S.floor)*(1+tier*.5))}];
-  if(!broken)L.push({t:'gear',it:rollItem(undefined,2+tier*.5,.25)});
+  if(!broken)L.push({t:'gear',it:srcDo('lock',()=>rollItem(undefined,2+tier*.5,.25))});
   if(!broken&&Math.random()<.35)L.push({t:Math.random()<.5?'potion':'oil'});
   if(!broken&&Math.random()<.25)L.push({t:Math.random()<.5?'ps':'pm'});
   if(!broken&&S.floor>=ORE_CHEST_F&&Math.random()<ORE_LCHEST_P)bagOre(1);
@@ -2758,6 +2780,7 @@ function win(){
   if(m.boss&&S.floor>=ORE_BOSS_F&&!S.surf){bagOre(1);drop+=Lx(' Страж охранял жилу: +1 руда.')}
   if(m.legend)drop+=Lx(' Трофей легенды: ')+dropG(Math.random()<.25?3:2,F.n);
   {const K=S.home.kc||(S.home.kc={});K[m.id]=(K[m.id]||0)+1}
+  if(m.boss||m.legend)hsWorn(x=>{if(m.boss)x.g=(x.g||0)+1;else x.l=(x.l||0)+1});
   if(m.boss||m.legend){(S.bag.heads=S.bag.heads||[]).push({id:skOf(m),lg:m.legend||0,f:S.floor,bio:S.dun||S.biome,r:F.r,hp:Math.min(100,Math.max(1,Math.round(h.hp/maxHp()*100))),ts:Date.now()});drop+=Lx(' Голова врага теперь в рюкзаке. Донеси её до убежища — и она займёт место в Зале трофеев.')}
   if(triv&&!m.beast)drop+=Lx(' Враг слишком слаб для тебя: награда мала. Спускайся глубже.');
   if(!m.boss&&!triv&&!m.beast){const r=Math.random(),hor=m.id==='horror';
@@ -2837,7 +2860,7 @@ const bldCost=(k,n)=>{const b=BLD.find(x=>x[0]===k),base=[300,900,2500][n];retur
 // товар торговца: по рекорду глубины, но чуть слабее того, что лежит на рекордном рубеже; лучшие вещи — из подземелья.
 // 3 обычные вещи и одна «особая»: редкая с шансом 45% (с рекорда 2+), эпическая 12% (с рекорда 4+).
 function mStock(){const o=S.home;if(o.mstock&&o.mraid===o.raids)return o.mstock;const f=Math.max(1,o.best||1),ty=()=>pick(['w','w','a','a','h','s','b']),
-    mk=r=>{const p=Math.max(0,Math.floor((f-2)/2)+R(0,1));return makeItem(ty(),Math.min(6,p),r,0,p)},x=Math.random(),sr=f>=4&&x<.12?2:f>=2&&x<.45?1:0;
+    mk=r=>{const p=Math.max(0,Math.floor((f-2)/2)+R(0,1));return srcDo('shop',()=>makeItem(ty(),Math.min(6,p),r,0,p))},x=Math.random(),sr=f>=4&&x<.12?2:f>=2&&x<.45?1:0;
   o.mstock=[mk(0),mk(0),mk(0),mk(sr)];o.mraid=o.raids;save(); /* товар записан сразу: перезагрузка его не меняет (поиск лазеек, 2026-12-20) */return o.mstock}
 // цена покупки: обычная ×4 к цене продажи, редкая ×8, эпическая ×12 — хорошая вещь стоит пары удачных вылазок
 const buyVal=it=>itemVal(it)*[4,8,12,12][it.r||0];
@@ -3507,7 +3530,8 @@ function lootCard(n){const o=S.obj[n];if(!o||o.k!=='loot')return;const L=o.L,nea
     near?[[Lx('Взять'),()=>{if(S.obj[n]!==o)return;S.obj[n]=null;const left=grantLoot(L);if(left){L.c=left;S.obj[n]=o}}],[Lx('Оставить')]]:[[Lx('Закрыть')]]);
   const c=$('#icb').getContext('2d');c.drawImage(lootSpr(L),0,0,192,192)}
 let PEND=[];
-function dropG(force,n){const it=rollItem(force);PEND.push({n,L:{t:'gear',it}});return Lt`«${it.name.replace(/[«»]/g,'')}» [${RAR[it.r||0].n}] — упало на землю.`}
+const monSrc=m=>!m?'mon':m.boss?'boss':m.legend?'leg':m.id==='mimic'?'mimic':m.deep?'deep':m.elite?'elite':'mon';
+function dropG(force,n){const it=srcDo(monSrc(typeof F!=='undefined'&&F&&F.m),()=>rollItem(force));PEND.push({n,L:{t:'gear',it}});return Lt`«${it.name.replace(/[«»]/g,'')}» [${RAR[it.r||0].n}] — упало на землю.`}
 function flushPend(){if(!PEND.length||!inRaid())return PEND=[];const g={};PEND.forEach(x=>(g[x.n]=g[x.n]||[]).push(x.L));PEND=[];for(const n in g)spill(+n,g[n])}
 const ptsBox=h=>Lx('<div class="ptsbox off"><b>+1</b><span>Характеристики растут сами: каждый уровень +1 к каждой.</span></div>');
 function perkIcons(root){root.querySelectorAll('canvas[data-pi]').forEach(cv=>ticoDraw(cv,cv.dataset.pi))}
@@ -3737,6 +3761,14 @@ function perkPage(sel){const h=H_(),own=h.perks||[],nx=PERK_LV.find(l=>l>h.lvl);
 function setBlock(it){const sf=setOf(it);if(sf===null)return '';const st=SETS[sf],c=setCnt(sf);
   return Lt`<div class="setb"><div class="seth">Сет «${st.n}» · надето ${c} из 5</div>${st.b.map(([n,,t])=>Lt`<div class="${c>=n?'on':''}">${n} вещи: ${t}</div>`).join('')}</div>`}
 function setsActive(){return Object.keys(SETS).map(Number).map(sf=>[sf,setCnt(sf)]).filter(([,c])=>c>=2).map(([sf,c])=>Lt`<dt>Сет</dt><dd>«${SETS[sf].n}» ${c}/5: ${SETS[sf].b.filter(([n])=>c>=n).map(x=>x[2]).join('; ')}</dd>`).join('')}
+// летопись вещи в карточке (шаг 2): откуда вещь и что прошла с героем. Старые вещи — «до летописи», без выдуманной истории
+const ORGN={mon:Lx('с врага'),elite:Lx('с элиты'),boss:Lx('трофей Стража'),leg:Lx('трофей Легенды'),mimic:Lx('из пасти мимика'),deep:Lx('с пришельца из глубин'),chest:Lx('из сундука'),lock:Lx('из запертого сундука'),br:Lx('награда Ордена за прорыв'),shop:Lx('куплено у торговца'),start:Lx('снаряжение новичка'),ord:Lx('награда за заказ'),adm:Lx('из пульта'),raid:Lx('найдено в вылазке'),camp:Lx('из лагеря')};
+const pl3=(n,a,b,c)=>{const d=n%10,e=n%100;return d===1&&e!==11?a:d>=2&&d<=4&&(e<12||e>14)?b:c};
+function orgLine(it){if(!it)return'';const g=it.org,x=it.hs||{},P=[];
+  if(!g)P.push(Lx('до летописи — вещь старше записей'));
+  else{P.push(ORGN[g.s]||ORGN.raid);if(g.f)P.push(Lt`${g.f}-й рубеж`);const B=BIOMES[g.d];if(B)P.push(B.short)}
+  const H=[];if(x.r)H.push(pl3(x.r,Lt`${x.r} вылазка`,Lt`${x.r} вылазки`,Lt`${x.r} вылазок`));if(x.g)H.push(pl3(x.g,Lt`${x.g} Страж`,Lt`${x.g} Стража`,Lt`${x.g} Стражей`));if(x.l)H.push(pl3(x.l,Lt`${x.l} Легенда`,Lt`${x.l} Легенды`,Lt`${x.l} Легенд`));
+  return`<p class="orgl">${Lx('Откуда: ')}${P.join(' · ')}</p>`+(H.length?`<p class="orgl">${Lx('С героем: ')}${H.join(' · ')}</p>`:'')}
 function itemCard(key,back){
   if(!back&&(key[0]==='s'||key[0]==='h')&&!inRaid())return homeCard(key); // в лагере — панель снизу со сравнением
   const it=itemBy(key);if(!it)return;if(it.nw&&key[0]!=='m'){delete it.nw;save()}const h=H_(),worn=key[0]==='h',sl=worn?key.slice(2):slotOf(it.type),cur=worn?null:h[sl],two=!worn&&canOff(it); // two — кинжал: можно в правую или левую руку
@@ -3747,7 +3779,7 @@ function itemCard(key,back){
   const body=Lt`<canvas class="ic" id="icb" width="192" height="192" style="width:96px;height:96px;margin:0 auto 10px;border-color:${r.c};box-shadow:0 0 18px ${r.c}55"></canvas>
   <p style="text-align:center;margin-bottom:10px"><span style="color:${r.c}">${r.n}</span>${setOf(it)?Lt` · <span style="color:${SETS[it.sf].c}">сет</span>`:''} · ${slotName.toLowerCase()}${it.r>=2?' · '+baseName(it).toLowerCase():''}</p>${it.r===3?`<p class="lore">${UL[it.type][it.v||0]}</p>`:it.r===2&&it.lore!==undefined?`<p class="lore">${EL[it.lore]}</p>`:''}
   <dl class="sheet"><dt>${Lx('Мощь')}</dt><dd><b class="pwt">${pow(it)}</b>${!worn&&cur?(d=>d?` <span style="color:${d>0?'#9fe0a0':'#ff7a70'}">(${d>0?'+':''}${d})</span>`:'')(Math.round(score(it)-cmpBase(it,cur))):''}</dd>${ST.map(([n,k,u])=>`<dt>${n}</dt><dd>${it[k]?(it.crk?'<b style="color:#ff7a70">':'')+(k==='atk'||k==='hp'||k==='flee'?'+':'')+ev(it,k)+u+(it.crk?`</b> <s style="opacity:.55">${it[k]}${u}</s>`:''):'—'}${df(k)}</dd>`).join('')}${it.type==='w'||it.type==='s'?(()=>{const mk=it.type==='s'?'shield':WK[it.v||0],d=MAST.find(x=>x[0]===mk);return Lt`<dt>Владение</dt><dd>${d[1]}: уровень ${mLvl(mk)} из 30</dd>`+(isTH(it)?Lx('<dt>Хват</dt><dd>двуручное: щит не надеть, урон выше</dd>'):'')})():''}${key[0]==='m'?Lt`<dt>Цена покупки</dt><dd>${buyVal(it)} золота</dd>`:priceRow(it)}</dl>
-  ${it.crk?'<p style="color:#ff7a70;font-size:13px;text-align:center;margin:4px 0 8px">'+Lx('надломлено')+'</p>':''}${matLine(it)}${setBlock(it)}${cur?Lt`<p>Сейчас надето: ${itemName(cur)}. В скобках — разница с ним.</p>`+(two?`<p>${Lx('В левой руке')}: ${h.shield?itemName(h.shield):Lx('пусто')}</p>`:''):worn?Lx('<p>Надето на герое.</p>'):''}<p style="font-size:12px;opacity:.6;margin:0 0 10px">Метка вещи: #${it.id||'—'}</p>`;
+  ${it.crk?'<p style="color:#ff7a70;font-size:13px;text-align:center;margin:4px 0 8px">'+Lx('надломлено')+'</p>':''}${matLine(it)}${setBlock(it)}${cur?Lt`<p>Сейчас надето: ${itemName(cur)}. В скобках — разница с ним.</p>`+(two?`<p>${Lx('В левой руке')}: ${h.shield?itemName(h.shield):Lx('пусто')}</p>`:''):worn?Lx('<p>Надето на герое.</p>'):''}<p style="font-size:12px;opacity:.6;margin:0 0 10px">Метка вещи: #${it.id||'—'}</p>`+orgLine(it);
   const fe=fightOn()&&slotOf(it.type)==='weapon'&&!h.weapon&&!handOff(it).length, /* первая вылазка, п.5: рука пустая — оружие можно взять и в бою; менять — нельзя */
     fBlk=side=>fightOn()&&!(fe&&side!=='shield'),btn=[],fl=fightOn()&&!fe,flP=fl?`<p style="color:#ff7a70;text-align:center">${Lx('Сначала выйди из боя — в бою вещи не меняются.')}</p>`:''; /* поиск лазеек, 2026-12-20: окно вещи ставит бой на паузу — щит, лук и двуручное менялись по очереди ради всех приёмов */
   // кинжал: главная (первая) кнопка — свободная левая рука; если левая занята — правая. Чтобы не надеть дважды в ту же руку
@@ -3835,7 +3867,7 @@ function homeCard(key){const it=itemBy(key);if(!it)return;const o=S.home,h=H_(),
   const old=$('#isheet');if(old)old.remove();const el=document.createElement('div');el.id='isheet';
   el.innerHTML=`<div class="isbg"></div><div class="isp"><i class="ishd"></i><div class="ist"><canvas class="ic" width="176" height="176" style="border-color:${r.c};box-shadow:0 0 14px ${r.c}55"></canvas><div><h3>${itemName(it,1)}</h3><small style="color:${r.c}">${r.n} · ${kn.toLowerCase()}${isTH(it)?' · '+Lx('двуручное'):''}</small>${badge}</div></div>`
     +(T?`<table class="cmp">${B?`<tr class="chd"><th>${Lx('Сравнение с надетым')}</th><th>${cur?Lx('сейчас'):'—'}</th><th>${Lx('станет')}</th><th></th></tr>`:''}${T}</table>`:'')
-    +matLine(it)+setBlock(it)+(it.r===3?`<p class="lore">${UL[it.type][it.v||0]}</p>`:it.r===2&&it.lore!==undefined?`<p class="lore">${EL[it.lore]}</p>`:'')
+    +matLine(it)+setBlock(it)+(it.r===3?`<p class="lore">${UL[it.type][it.v||0]}</p>`:it.r===2&&it.lore!==undefined?`<p class="lore">${EL[it.lore]}</p>`:'')+orgLine(it)
     +(B1.length?`<div class="isb1">${B1.map(([t,f,c],q)=>`<button data-b1="${q}" class="${c||''}">${t}</button>`).join('')}</div>`:'')+`<div class="isb2">${B2.map(([t],q)=>`<button data-b2="${q}">${t}</button>`).join('')}</div><p class="ishint">${Lx('свайп вниз — закрыть')}</p></div>`;
   document.body.appendChild(el);itemIcon(el.querySelector('canvas'),it);
   if(it.nw){delete it.nw;save();const c=document.querySelector(`#homeBody [data-ic="${key}"]`),g=c&&c.parentElement.querySelector('.tg.nw');if(g)g.remove()} /* открыли — уже не «Новое» */
@@ -5613,7 +5645,7 @@ function oqPot(){if(S.oq&&!S.oq.pot){S.oq.pot=1;if((S.home.orders||[]).some(q=>q
 function ordApply(){const done=[];for(const q of ordTick()){delete q._ping;if(q.done)continue;q.prog=Math.min(q.need,ordSum(q));if(q.prog>=q.need){q.done=1;done.push(ordTxt(q))}}return done}
 const ordLost=()=>(S.home.orders||[]).some(q=>!q.done&&ordRaid(q)>0);
 function ordClaim(i,back){const o=S.home,q=(o.orders||[])[i];if(!q||!q.done)return;o.gold+=q.rw.g;const m=mats();for(const k in q.rw.m)m[k]=(m[k]||0)+q.rw.m[k];let it=null;
-  if(q.rw.it){const p=itemPow(Math.max(1,o.best||1));it=makeItem(pick(['w','w','a','a','h','s','b']),Math.min(6,p),1,R(0,2),p);o.stash.push(it)}
+  if(q.rw.it){const p=itemPow(Math.max(1,o.best||1));it=srcDo('ord',()=>makeItem(pick(['w','w','a','a','h','s','b']),Math.min(6,p),1,R(0,2),p));o.stash.push(it)}
   o.orders.splice(i,1);ordTick();save();renderHome();hud();
   dialog(Lx('Заказ выполнен'),Lt`<p>Награда: ${ordRw(q)}.</p>`+(it?Lt`<p>Вещь ${itemName(it)} — на складе.</p>`:'')+Lx('<p>На доске уже висит новый заказ.</p>'),[[Lx('Отлично'),back]])}
 // заказы в окне «Герой» во время вылазки
@@ -6929,7 +6961,7 @@ function rstBoss(){if(!rstOn())return;S.rst.boss=1;const o=S.home;if(!o.fb)o.fb=
 /* найденное в этой вылазке: в рюкзаке и надетое, кроме взятого из убежища (S.rs.own) — по редкости */
 function rstFound(){const own=new Set((S.rs&&S.rs.own)||[]),h=H_(),L=((S.bag&&S.bag.items)||[]).filter(it=>!own.has(it.id)).concat(SLOTS.map(([k])=>h[k]).filter(it=>it&&!own.has(it.id))),c=[0,0,0,0,0];
   L.forEach(it=>c[Math.min(4,it.r||0)]++);return c}
-function rstEnd(res,m){const r=S.rst;if(!r)return;S.rst=null;const o=S.home,h=H_(),fc=rstFound(),n=fc.reduce((a,b)=>a+b,0);
+function rstEnd(res,m){hsWorn(x=>x.r=(x.r||0)+1);const r=S.rst;if(!r)return;S.rst=null;const o=S.home,h=H_(),fc=rstFound(),n=fc.reduce((a,b)=>a+b,0);
   Object.assign(r,{r:res,f:Math.max(S.floor||0,S.maxF||0),lv1:h.lvl,t1:Math.round(S.torch||0),gb:(S.bag&&S.bag.gold)||0,g1:o.gold,it:fc,itOut:res==='up'?n:0,itLost:res==='up'?0:n,ms:Math.round(r.ms)});
   if(m){r.by=m.id==='horror'?'horror':m.boss?'boss':m.id;r.byN=m.name}
   o.tms=(o.tms||0)+r.ms;o.rlog=(o.rlog||[]).concat([r]).slice(-RLOG_MAX)}
@@ -7054,7 +7086,8 @@ function admMsg(t){const e=admEl.querySelector('.amsg');if(e){e.textContent=t;e.
 const ADM_W=[['w0',Lx('Меч')],['w1',Lx('Топор')],['w2',Lx('Булава')],['w3',Lx('Лук')],['w4',Lx('Посох')],['w5',Lx('Кинжал')],['s',Lx('Щит')],['h',Lx('Шлем')],['a',Lx('Доспех')],['b',Lx('Обувь')]];
 // тренировка: оружие одной кнопкой (старое уходит в рюкзак)
 const ADM_GYM=[['w0',Lx('Меч')],['w0t',Lx('Двуручный меч')],['w1',Lx('Топор')],['w2',Lx('Булава')],['w3',Lx('Лук')],['w4',Lx('Посох')],['w5',Lx('Два кинжала')],['s',Lx('+ Щит')]];
-function admArm(k){const h=H_(),t=Math.min(6,Math.max(1,Math.ceil((S.floor||1)/2))),put=x=>S.bag.items.push(x),mk=v=>v===3?makeBow(t,1,t):v===4?makeStaff(t,1,t):v===5?makeDagger(t,1,t):makeItem('w',t,1,v,t);
+function admArm(k){return srcDo('adm',()=>admArm0(k))} // вещи из пульта помечены «из пульта»
+function admArm0(k){const h=H_(),t=Math.min(6,Math.max(1,Math.ceil((S.floor||1)/2))),put=x=>S.bag.items.push(x),mk=v=>v===3?makeBow(t,1,t):v===4?makeStaff(t,1,t):v===5?makeDagger(t,1,t):makeItem('w',t,1,v,t);
   if(k==='s'){if(isTH(h.weapon))wear(makeItem('w',t,1,0,t),put);wear(makeItem('s',t,1,R(0,2),t),put);return}
   const v=+k[1];wear(k==='w0t'?twoHand(mk(0)):mk(v),put);if(v===5)wear(mk(5),put,'shield');if(v===3)S.arrows=Math.max(S.arrows||0,30);if(v===4)h.chg=maxChg()}
 // манекены: двое рядом, один чуть дальше, один далеко (для лука и посоха)
@@ -7143,7 +7176,7 @@ admEl.addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if
   if(a==='mats'){const m=mats();MATK.forEach(k=>m[k]+=10);return done('+10')}
   if(a==='food'){if(inRaid())S.bag.food+=10;else o.food+=10;return done('+10')}
   if(a==='item'){const k=admEl.querySelector('#aIt').value,t=+admEl.querySelector('#aTier').value,r=+admEl.querySelector('#aRar').value,th=admEl.querySelector('#aTh').checked;
-    let it=k[0]==='w'?(k==='w3'?makeBow(t,r,t):k==='w4'?makeStaff(t,r,t):k==='w5'?makeDagger(t,r,t):makeItem('w',t,r,+k[1],t)):makeItem(k,t,r,R(0,2),t);if(th&&k[0]==='w'&&+k[1]<3)it=twoHand(it);
+    let it=srcDo('adm',()=>k[0]==='w'?(k==='w3'?makeBow(t,r,t):k==='w4'?makeStaff(t,r,t):k==='w5'?makeDagger(t,r,t):makeItem('w',t,r,+k[1],t)):makeItem(k,t,r,R(0,2),t));if(th&&k[0]==='w'&&+k[1]<3)it=twoHand(it);
     if(inRaid())S.bag.items.push(it);else o.stash.push(it);return done(Lx('Выдано: ')+it.name)}
   if(a==='go'){const d=admEl.querySelector('#aDun').value,f=Math.max(1,Math.min(99,v('aFl')));admEl.hidden=true;return admGo(d,f)}
   if(a==='bossOut'||a==='bossIn')return admBoss(a==='bossIn'?'in':'out');

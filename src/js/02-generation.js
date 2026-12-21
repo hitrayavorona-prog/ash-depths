@@ -122,7 +122,7 @@ function znAdd(n){const o=S.home;o.zn=(o.zn||0)+n;let got=0;while(o.zn>=ZN_MED&&
 const brName=n=>n<=4?Lx('фиолетовая вещь'):Lx('фиолетовая вещь, а может, и оранжевая');
 const brHint=n=>n<=2?Lt`Вернёшься живым — +${n} ${znW(n)} Ордена.`:Lt`Вернёшься живым — +${n} ${znW(n)} Ордена и награда: ${brName(n)}.`;
 const znW=n=>{const a=n%10,b=n%100;return a===1&&b!==11?Lx('знак'):a>=2&&a<=4&&(b<12||b>14)?Lx('знака'):Lx('знаков')};
-function brReward(){const n=S.rs&&S.rs.br;if(!n||n<=2)return null;const it=rollItem(n<=2?1:n<=4?2:(Math.random()<BR_ORANGE?3:2));it.kv=1;return it}
+function brReward(){const n=S.rs&&S.rs.br;if(!n||n<=2)return null;const it=srcDo('br',()=>rollItem(n<=2?1:n<=4?2:(Math.random()<BR_ORANGE?3:2)));it.kv=1;return it}
 const lockTier=f=>{const r=Math.random();return r<Math.min(.35,.04*f)?2:r<Math.min(.75,.25+.06*f)?1:0};
 const LOCKS=[{n:Lx('Простой замок'),pins:2,zone:.27,sweep:1150},{n:Lx('Прочный замок'),pins:3,zone:.21,sweep:1000},{n:Lx('Мастерский замок'),pins:4,zone:.16,sweep:900}];
 const ORDER=['crypt','cave','swamp','forge'];
@@ -154,7 +154,7 @@ const lastOf=b=>{const f=bdOf(b)-1;return f>PF_MAX&&f>Math.max(0,...gatesOf(b))?
 function floorDanger(f){const pool=MON.filter(m=>m.from<999&&m.from<=f&&(!m.to||f<=m.to)&&!m.beast);if(!pool.length)return null;
   const z=pool.map(b=>danger(mkMon(b,f),true)).sort((x,y)=>x.q-y.q);return z[z.length>>1]}
 // новая игра: на складе простое оружие разных стилей — игрок сам выбирает, с чем идти (классов нет, сменить можно всегда)
-const startKit=()=>{const w=makeItem('w',0,0,0),m=makeItem('w',0,0,2);w.atk=m.atk=3;w.nm=m.nm=0;w.nr=w.name=baseNameRu(w);locItem(w);const b=makeBow(0,0,0);b.atk=3;b.nm=0;b.nr=b.name=baseNameRu(b);locItem(b);const st=makeStaff(0,0,0);st.atk=3;st.nm=0;st.nr=st.name=baseNameRu(st);locItem(st);const dg=[0,1].map(()=>{const d=makeDagger(0,0,0);d.atk=2;d.nm=0;d.nr=d.name=baseNameRu(d);return locItem(d)});return [w,makeItem('s',0,0),twoHand(m),b,st,...dg]}; // урон 3 и 4 (двуручное)
+const startKit=()=>srcDo('start',startKit0),startKit0=()=>{const w=makeItem('w',0,0,0),m=makeItem('w',0,0,2);w.atk=m.atk=3;w.nm=m.nm=0;w.nr=w.name=baseNameRu(w);locItem(w);const b=makeBow(0,0,0);b.atk=3;b.nm=0;b.nr=b.name=baseNameRu(b);locItem(b);const st=makeStaff(0,0,0);st.atk=3;st.nm=0;st.nr=st.name=baseNameRu(st);locItem(st);const dg=[0,1].map(()=>{const d=makeDagger(0,0,0);d.atk=2;d.nm=0;d.nr=d.name=baseNameRu(d);return locItem(d)});return [w,makeItem('s',0,0),twoHand(m),b,st,...dg]}; // урон 3 и 4 (двуручное)
 function newRun(){S={mode:'home',hero:newHero(),home:newHome()};S.home.stash=startKit();S.home.arrows=QUIVER;/* полный колчан на старте (было 15: лучник в первых вылазках не мог купить запас, 33% провалов) */S.hero.hp=maxHp();save();showHome()}
 const MAPK=['rs','known','lastBy','ret','bf','mood','deepN','t','dec','fog','biome','b0','torch','sealed','seen','obj','px','py','ex','ey','ox','oy','floor','bag','chasers','picks','cd','bl','relics','pcdT','pcdR','surf','vale','sv','dun','maxF','ins','insD','insW','oq','arrows','arena','arOk','beyW','dmx','dead','tm','vis','tq','nxF','nxOut','rst'];
 const info=m=>MON.find(x=>x.id===m.id)||MON[0];

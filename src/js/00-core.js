@@ -131,8 +131,18 @@ function makeItem(type,t,r,v=R(0,2),p=t){
   if(type==='s'){it.sk=(r===3?UNQ_S:SHV)[v]||'r';const k=SHK[it.sk];it.arm=Math.max(1,Math.round(it.arm*k));it.blk=Math.max(1,Math.min(Math.round(50*k),Math.round(it.blk*k)))}
   else if(type!=='w'){it.mt=r===3?UNQ_M[type][v]:'clp'[R(0,2)];it.arm=Math.max(1,Math.round(it.arm*ARMK[it.mt]))}
   it.mv=1;it.nw=1; /* nw — «Новое»: вещь ещё не открывали */
-  it.name=r===3?UNQ[type][v]:r===2?epicName(it):r===1?baseNameRu(it)+' '+SUF[it.sf][0]:baseNameRu(it);it.nr=it.name;it.nv=1;it.id=newId();return locItem(it);
+  it.name=r===3?UNQ[type][v]:r===2?epicName(it):r===1?baseNameRu(it)+' '+SUF[it.sf][0]:baseNameRu(it);it.nr=it.name;it.nv=1;it.id=newId();itOrigin(it);return locItem(it);
 }
+/* Летопись вещи (шаг 2 дорожной карты, 2026-12-21; данные под будущий сервер и торговлю):
+   org — происхождение: s источник, f рубеж, d подземелье, t время, n номер вылазки; ow — владелец (номер игрока pid, пока без сервера);
+   hs — история: r вылазок на герое, g Стражей и l Легенд побеждено с вещью. У старых вещей org нет — «до летописи», ничего не выдумываем.
+   Источник задаёт место создания через srcDo('lock',()=>…); иначе — «найдено в вылазке» / «из лагеря». */
+let ITSRC=null;
+function srcDo(k,f){const s0=ITSRC;ITSRC=k;try{return f()}finally{ITSRC=s0}}
+function itOrigin(it){try{const o=S&&S.home;if(!o)return;const raid=S.mode==='raid';if(!o.pid)o.pid=newId()+newId();
+  it.org={s:ITSRC||(raid?'raid':'camp'),f:raid?S.floor||0:0,d:raid?S.dun||S.biome||'':'',t:Date.now(),n:o.raids||0};it.ow=o.pid}catch(e){}}
+// история вещей на герое: конец вылазки (любой исход) и победа над Стражем или Легендой
+function hsWorn(f){try{const h=S.hero;SLOTS.forEach(([k])=>{const it=h&&h[k];if(it&&typeof it==='object'){const x=it.hs||(it.hs={});f(x)}})}catch(e){}}
 // сделать оружие двуручным: урон ×1,5 (шаг 7, 2026-12-19; было ×1,35), своё название (уникальные остаются одноручными)
 const TH_K=1.5;
 // лук (v=3): двуручный, урон как у обычного оружия (его сила — дальность), уникальным не бывает

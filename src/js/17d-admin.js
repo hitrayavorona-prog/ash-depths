@@ -17,7 +17,8 @@ function admMsg(t){const e=admEl.querySelector('.amsg');if(e){e.textContent=t;e.
 const ADM_W=[['w0',Lx('Меч')],['w1',Lx('Топор')],['w2',Lx('Булава')],['w3',Lx('Лук')],['w4',Lx('Посох')],['w5',Lx('Кинжал')],['s',Lx('Щит')],['h',Lx('Шлем')],['a',Lx('Доспех')],['b',Lx('Обувь')]];
 // тренировка: оружие одной кнопкой (старое уходит в рюкзак)
 const ADM_GYM=[['w0',Lx('Меч')],['w0t',Lx('Двуручный меч')],['w1',Lx('Топор')],['w2',Lx('Булава')],['w3',Lx('Лук')],['w4',Lx('Посох')],['w5',Lx('Два кинжала')],['s',Lx('+ Щит')]];
-function admArm(k){const h=H_(),t=Math.min(6,Math.max(1,Math.ceil((S.floor||1)/2))),put=x=>S.bag.items.push(x),mk=v=>v===3?makeBow(t,1,t):v===4?makeStaff(t,1,t):v===5?makeDagger(t,1,t):makeItem('w',t,1,v,t);
+function admArm(k){return srcDo('adm',()=>admArm0(k))} // вещи из пульта помечены «из пульта»
+function admArm0(k){const h=H_(),t=Math.min(6,Math.max(1,Math.ceil((S.floor||1)/2))),put=x=>S.bag.items.push(x),mk=v=>v===3?makeBow(t,1,t):v===4?makeStaff(t,1,t):v===5?makeDagger(t,1,t):makeItem('w',t,1,v,t);
   if(k==='s'){if(isTH(h.weapon))wear(makeItem('w',t,1,0,t),put);wear(makeItem('s',t,1,R(0,2),t),put);return}
   const v=+k[1];wear(k==='w0t'?twoHand(mk(0)):mk(v),put);if(v===5)wear(mk(5),put,'shield');if(v===3)S.arrows=Math.max(S.arrows||0,30);if(v===4)h.chg=maxChg()}
 // манекены: двое рядом, один чуть дальше, один далеко (для лука и посоха)
@@ -106,7 +107,7 @@ admEl.addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if
   if(a==='mats'){const m=mats();MATK.forEach(k=>m[k]+=10);return done('+10')}
   if(a==='food'){if(inRaid())S.bag.food+=10;else o.food+=10;return done('+10')}
   if(a==='item'){const k=admEl.querySelector('#aIt').value,t=+admEl.querySelector('#aTier').value,r=+admEl.querySelector('#aRar').value,th=admEl.querySelector('#aTh').checked;
-    let it=k[0]==='w'?(k==='w3'?makeBow(t,r,t):k==='w4'?makeStaff(t,r,t):k==='w5'?makeDagger(t,r,t):makeItem('w',t,r,+k[1],t)):makeItem(k,t,r,R(0,2),t);if(th&&k[0]==='w'&&+k[1]<3)it=twoHand(it);
+    let it=srcDo('adm',()=>k[0]==='w'?(k==='w3'?makeBow(t,r,t):k==='w4'?makeStaff(t,r,t):k==='w5'?makeDagger(t,r,t):makeItem('w',t,r,+k[1],t)):makeItem(k,t,r,R(0,2),t));if(th&&k[0]==='w'&&+k[1]<3)it=twoHand(it);
     if(inRaid())S.bag.items.push(it);else o.stash.push(it);return done(Lx('Выдано: ')+it.name)}
   if(a==='go'){const d=admEl.querySelector('#aDun').value,f=Math.max(1,Math.min(99,v('aFl')));admEl.hidden=true;return admGo(d,f)}
   if(a==='bossOut'||a==='bossIn')return admBoss(a==='bossIn'?'in':'out');

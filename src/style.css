@@ -220,6 +220,7 @@ button .i{margin-right:6px;vertical-align:-.22em}.skills button .i{display:block
 .perkc b{display:block;font-size:17px}.perkc small{display:block;opacity:.75;margin-top:2px}
 .prow{display:flex;gap:12px;align-items:center}
 .card .lore{text-align:center;font-style:italic;font-size:13px;opacity:.75;margin:-4px 0 10px}
+.orgl{text-align:center;font-size:12px;color:var(--dim);margin:0 0 6px}
 .card .pts{color:var(--gold);font-weight:700;margin:0 0 10px}
 #dlg{position:fixed;z-index:50}
 #atkB{position:absolute;right:6px;bottom:6px;z-index:3;width:92px;height:92px;min-height:0;padding:0;border:none;border-radius:50%;background:conic-gradient(rgba(255,226,154,.75) var(--p,100%),rgba(255,226,154,.12) 0);display:block;touch-action:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;box-shadow:0 2px 10px rgba(0,0,0,.6)}

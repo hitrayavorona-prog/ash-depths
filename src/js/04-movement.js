@@ -145,7 +145,7 @@ function take(n,o){
     else if(r<.6)L.push({t:'food',c:R(1,2)});
     else if(r<.72)L.push({t:'oil'});
     else if(r<.8)L.push({t:'picks',c:R(1,2)});
-    else L.push({t:'gear',it:rollItem()});
+    else L.push({t:'gear',it:srcDo('chest',()=>rollItem())});
     if(Math.random()<.4)L.push({t:'gold',v:gm(R(5,12)*GF(S.floor))});
     if(S.floor>=ORE_CHEST_F&&Math.random()<ORE_CHEST_P)bagOre(1);
     chestFx(n,'chest',0);spill(n,L);say(Lt`Сундук открыт! Добыча высыпалась рядом: ${L.map(lootName).join(', ')}. Нажми на предмет, чтобы рассмотреть.`);
@@ -162,7 +162,7 @@ function lockMenu(n){
 function lockLoot(n,tier,broken){
   const o=S.obj[n],b=S.bag,h=H_();S.obj[n]=null;oqChest();
   const L=[{t:'gold',v:gm(R(20,36)*GF(S.floor)*(1+tier*.5))}];
-  if(!broken)L.push({t:'gear',it:rollItem(undefined,2+tier*.5,.25)});
+  if(!broken)L.push({t:'gear',it:srcDo('lock',()=>rollItem(undefined,2+tier*.5,.25))});
   if(!broken&&Math.random()<.35)L.push({t:Math.random()<.5?'potion':'oil'});
   if(!broken&&Math.random()<.25)L.push({t:Math.random()<.5?'ps':'pm'});
   if(!broken&&S.floor>=ORE_CHEST_F&&Math.random()<ORE_LCHEST_P)bagOre(1);
