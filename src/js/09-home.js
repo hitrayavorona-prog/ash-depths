@@ -342,25 +342,40 @@ function drawCampPx(c,ts){const cw=c.clientWidth,ch=c.clientHeight;if(!cw||!ch)r
   const ft=c.parentNode&&c.parentNode.querySelector('.ftip');if(ft){const L=Math.round(c._fire[0]-ft.offsetWidth/2)+'px',T=Math.round(c._fire[1]+10)+'px';if(ft.style.left!==L)ft.style.left=L;if(ft.style.top!==T)ft.style.top=T}} // где костёр и макушка героя (в CSS-пикселях): для табличек и тапов
 // «Ты вернулся» (общий дизайн шага 2): герой у костра и добыча; поражение — костёр погас, тлеют угли
 let rcv=null;
+/* «Ты вернулся»: победа — герой у костра с сундуком; поражение — сидит у тлеющих углей, голова опущена (силуэт, лицом к огню) */
+let rpc=null; /* поражение: поза «сидит, голова опущена» собирается из спрайта героя */
 function drawRet(c,ts){const cw=c.clientWidth,ch=c.clientHeight;if(!cw||!ch)return;const ok=c.dataset.ok==='1';
   const dp=Math.max(1,devicePixelRatio||1),Wd=Math.round(cw*dp),Hd=Math.round(ch*dp);if(c.width!==Wd||c.height!==Hd){c.width=Wd;c.height=Hd}
-  const k=Math.max(1,Math.round(Wd/130)),LW=Math.ceil(Wd/k),LH=Math.ceil(Hd/k);
+  const k=Math.max(1,Math.round(Wd/96)),LW=Math.ceil(Wd/k),LH=Math.ceil(Hd/k);
   if(!rcv||rcv.width!==LW||rcv.height!==LH){rcv=document.createElement('canvas');rcv.width=LW;rcv.height=LH}
   const g=rcv.getContext('2d'),t=(ts||0)/1000,F=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))},P=(x,y,col)=>F(x,y,1,1,col);
-  const gy=Math.round(LH*.72),fl=1+.05*Math.sin(t*7.3)+.04*Math.sin(t*12.1);
+  const gy=Math.round(LH*.64),fl=1+.05*Math.sin(t*7.3)+.04*Math.sin(t*12.1);
   ['#08070b','#0b090e','#0e0b11','#120e14','#16111a'].forEach((col,i,A)=>F(0,Math.floor(gy*i/A.length),LW,Math.ceil(gy/A.length)+1,col));
-  for(let x=0;x<LW;x++){const hh=LH*.22*(1-Math.sin(x/LW*Math.PI))+LH*.05*(.5+.5*Math.sin(x*.31+1));F(x,0,1,hh,'#050407')} // свод пещеры
+  for(let x=0;x<LW;x++){const hh=LH*.2*(1-Math.sin(x/LW*Math.PI))+LH*.05*(.5+.5*Math.sin(x*.31+1));F(x,0,1,hh,'#050407')} // свод пещеры
   for(let x=0;x<LW;x++){const hh=LH*.08*(.5+.5*Math.sin(x*.13+2)),y0=Math.round(gy-hh);F(x,y0,1,gy-y0,'#1a141c')}
   F(0,gy,LW,LH-gy,'#15100d');for(let i=0;i<LW*(LH-gy)*.08;i++)P(Math.floor(tHash(i*3+5)*LW),gy+Math.floor(tHash(i*3+6)*(LH-gy)),tHash(i*3+7)<.5?'#1e1712':'#0c0907');
-  const fx=Math.round(LW*.44),fy=Math.round(gy+(LH-gy)*.45);
-  if(ok){g.globalCompositeOperation='lighter';[[44,.05],[28,.07],[16,.1]].forEach(([r,a])=>{const rr=r*fl,ry=Math.round(rr*.5);g.fillStyle=`rgba(255,130,40,${a})`;for(let y=-ry;y<=ry;y++){const w=rr*Math.sqrt(Math.max(0,1-(y/(rr*.5))**2));g.fillRect(Math.round(fx-w),fy+y-3,Math.round(w*2),1)}});g.globalCompositeOperation='source-over'}
-  F(fx-6,fy,12,2,'#4a2a16');F(fx-5,fy-1,10,1,'#5e361c');
-  if(ok){const fr=Math.floor(t*9)%3;[9,8,8,7,6,5,4,3,2,1].forEach((w,i)=>{const sx=fr===1&&i>1?1:fr===2&&i>1?-1:0;F(Math.round(fx-w/2)+sx,fy-2-i,w,1,i<2?'#e2483f':i<5?'#ff9a3a':i<8?'#ffd36a':'#fff6d0')});
-    for(let i=0;i<5;i++){const a=(t*.7+i*.21)%1;P(fx+Math.sin(t*1.3+i*2)*3*a+(i-2),fy-8-a*20,a<.5?'#ffd36a':'#e2683a')}}
-  else{F(fx-5,fy-2,10,1,'#3a3036');F(fx-3,fy-3,6,1,'#4a4044');for(let i=0;i<4;i++)if(Math.sin(t*2+i*1.7)>.2)P(fx-3+i*2,fy-2,'#c2410c')}
+  const fx=Math.round(LW*(ok?.42:.4)),fy=Math.round(gy+(LH-gy)*.5);
+  /* тёплый свет: на победе — широкий, до стен и свода; на поражении — тусклое красное пятно у углей */
+  g.globalCompositeOperation='lighter';
+  (ok?[[70,.045],[48,.06],[30,.08],[16,.1]]:[[20,.05],[10,.08]]).forEach(([r,a])=>{const rr=r*fl,ry=Math.round(rr*.62);g.fillStyle=ok?`rgba(255,128,40,${a})`:`rgba(200,50,20,${a})`;for(let y=-ry;y<=ry;y++){const w=rr*Math.sqrt(Math.max(0,1-(y/ry)**2));g.fillRect(Math.round(fx-w),fy+y-6,Math.round(w*2),1)}});
+  g.globalCompositeOperation='source-over';
+  F(fx-8,fy,16,2,'#4a2a16');F(fx-7,fy-1,14,1,'#5e361c');F(fx-9,fy+1,3,1,'#3a2010');F(fx+6,fy+1,3,1,'#3a2010'); // поленья
+  if(ok){const fr=Math.floor(t*9)%3;[13,12,12,11,10,9,8,7,5,4,3,2,1].forEach((w,i)=>{const sx=fr===1&&i>2?1:fr===2&&i>2?-1:0;F(Math.round(fx-w/2)+sx,fy-2-i,w,1,i<3?'#e2483f':i<7?'#ff9a3a':i<10?'#ffd36a':'#fff6d0')});
+    for(let i=0;i<7;i++){const a=(t*.7+i*.15)%1;P(fx+Math.sin(t*1.3+i*2)*4*a+(i-3),fy-12-a*24,a<.5?'#ffd36a':'#e2683a')}}
+  else{F(fx-6,fy-2,12,1,'#3a3036');F(fx-4,fy-3,8,1,'#4a4044');F(fx-2,fy-4,4,1,'#3a3036');for(let i=0;i<6;i++)if(Math.sin(t*2+i*1.7)>.1)P(fx-5+i*2,fy-2-(i%2),i%3?'#c2410c':'#ff6a2a');
+    for(let i=0;i<3;i++){const a=(t*.25+i*.33)%1;g.globalAlpha=.5*(1-a);P(fx+Math.sin(t*.8+i*2)*2*a,fy-6-a*16,'#6a6068');g.globalAlpha=1}} // тонкий дым
   const o=c.getContext('2d');o.imageSmoothingEnabled=false;o.drawImage(rcv,0,0,LW*k,LH*k);
-  const hs=Math.round(LH*.44),hx=fx+5,hy=fy+3-hs*.92;if(!ok){o.globalAlpha=.7;o.filter='brightness(.6)'}o.drawImage(sprite('hero',0,hs*k/dp),Math.round(hx*k),Math.round(hy*k),hs*k,hs*k);o.globalAlpha=1;o.filter='none';
-  if(ok){const bs=Math.round(LH*.26);o.drawImage(sprite('chest',0,bs*k/dp),Math.round((fx-7-bs)*k),Math.round((fy+3-bs)*k),bs*k,bs*k)}}
+  if(ok){const hs=Math.round(LH*.6),hx=fx+6,hy=fy+3-hs*.92;o.drawImage(sprite('hero',0,hs*k/dp),Math.round(hx*k),Math.round(hy*k),hs*k,hs*k);
+    const bs=Math.round(LH*.3);o.drawImage(sprite('chest',0,bs*k/dp),Math.round((fx-9-bs)*k),Math.round((fy+3-bs)*k),bs*k,bs*k)}
+  else{const hD=Math.round(LH*.78*k),sp=sprite('hero',0,hD/dp),sw=sp.width,gY=Math.round((fy+3)*k),x0=Math.round((fx+3)*k);
+    if(!rpc||rpc.width!==hD){rpc=document.createElement('canvas');rpc.width=rpc.height=hD}const q=rpc.getContext('2d');q.setTransform(1,0,0,1,0,0);q.clearRect(0,0,hD,hD);q.imageSmoothingEnabled=false;
+    const nk=.22,tb=.6,dy=Math.round(hD*.24),sx=.62,R=(a,b)=>Math.round(a*b); /* сидит: туловище ниже, ноги поджаты (сжаты), голова склонена к огню; меч стоит рядом */
+    q.drawImage(sp,R(.08,sw),R(tb,sw),R(.84,sw),R(1-tb,sw),R(.02,hD),R(tb,hD)+dy-R(.02,hD),R(.84,hD),R(.18,hD)); // колени — сжатые ноги, чуть к огню
+    q.drawImage(sp,0,R(nk,sw),sw,R(tb-nk,sw),0,R(nk,hD)+dy,hD,R(tb-nk,hD));
+    q.drawImage(sp,R(sx,sw),0,sw-R(sx,sw),R(nk,sw),R(sx,hD),dy+R(.04,hD),hD-R(sx,hD),R(nk,hD)); // верх меча — не наклоняется
+    const px=hD*.45,py=nk*hD+dy+hD*.02;q.save();q.translate(px,py);q.rotate(-.3);q.drawImage(sp,0,0,R(sx,sw),R(nk,sw),-px,-nk*hD+hD*.06,R(sx,hD),R(nk,hD));q.restore();
+    q.globalCompositeOperation='source-atop';const gr=q.createLinearGradient(0,0,hD,0);gr.addColorStop(0,'rgba(255,110,40,.3)');gr.addColorStop(.45,'rgba(14,8,14,.42)');gr.addColorStop(1,'rgba(8,5,10,.7)');q.fillStyle=gr;q.fillRect(0,0,hD,hD);q.globalCompositeOperation='source-over';
+    const bot=Math.round(hD*(tb+.16))+dy;o.drawImage(rpc,x0,gY-bot)}}
 function drawCamp(ts){
   document.querySelectorAll('#dB canvas.retcv').forEach(cv=>drawRet(cv,ts));
   const c=$('#camp');if($('#home').hidden)return;

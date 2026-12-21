@@ -939,7 +939,7 @@ body.smtab #homeBody{min-height:100%;display:flex;flex-direction:column;box-sizi
 .fsl{display:flex;gap:10px;justify-content:space-between}.fsl>span{display:flex;flex-direction:column;font-size:14px}.fsl>span:nth-child(2){align-items:center}.fsl small{font-size:11.5px;color:var(--dim)}.fsl b{font:800 15px var(--fb)}
 .fsb .salgo{width:100%;min-height:48px;border-radius:0}
 /* «Ты вернулся» */
-.retcv{display:block;width:100%;height:136px;margin:0 0 10px;border:1px solid #3a2a1a;image-rendering:pixelated}
+.retcv{display:block;width:100%;height:150px;margin:0 0 10px;border:1px solid #3a2a1a;image-rendering:pixelated}
 .lootL{display:flex;flex-direction:column;gap:6px;margin:0 0 6px}
 .lootR{display:flex;align-items:center;gap:10px;background:#121014;border:1px solid var(--line);padding:6px 8px;text-align:left;min-height:54px;color:inherit;font:inherit;border-radius:0}
 .lootR canvas{width:42px;height:42px;flex:none;image-rendering:pixelated;border:1.5px solid;background:#0b0a0c}
@@ -949,3 +949,8 @@ body.smtab #homeBody{min-height:100%;display:flex;flex-direction:column;box-sizi
 #isheet .lore,#dlg.isd .lore{text-align:center;font-style:italic;font-size:14px;color:var(--dim);margin:0 0 10px;opacity:1}
 #dlg.isd #dX{display:none}
 .mic{vertical-align:middle}
+
+/* замок: подсказка всплывает на 3 с после нажатия и не сдвигает карточку */
+.lkn.tmp{position:absolute;left:0;right:0;top:calc(100% + 2px);margin:0;z-index:5;box-shadow:0 6px 14px #000c;animation:lkf 3.2s forwards;pointer-events:none}
+@keyframes lkf{0%{opacity:0;transform:translateY(-4px)}8%,80%{opacity:1;transform:none}100%{opacity:0;visibility:hidden}}
+@media (prefers-reduced-motion:reduce){.lkn.tmp{animation:lkf 3.2s steps(1,end) forwards}}

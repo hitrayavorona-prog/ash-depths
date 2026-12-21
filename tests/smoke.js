@@ -121,6 +121,13 @@ let fails=0;const ok=(c,name)=>{console.log((c?'  ok  ':'  FAIL ')+name);if(!c)f
      const noPow=!/Мощь/.test(document.getElementById('homeBody').textContent);const up0=o.stash[0].up||0;
      o.stash=JSON.parse(sv);o.mat=JSON.parse(m0);o.gold-=5000;document.querySelector('[data-tab=hub]').click();return{has,noPow,up0}});
    ok(r.has&&r.noPow,'кузница: вкладка «Улучшить» — полоса вещей, заточка с честным шансом, без «Мощи»',JSON.stringify(r))}
+  {const r=await p.evaluate(()=>{const S=__ash.S(),o=S.home,h=S.hero,sv=JSON.stringify(o.stash),sa=h.armor,R={};
+     h.armor=null;let it=null;for(let i=0;i<400&&!it;i++){const x=makeItem('a',2,1);o.stash=[x];renderHome();homeCard('s:0');const row=[...document.querySelectorAll('#isheet table.cmp tr')].find(tr=>/^Перезарядка/.test(tr.textContent));if(row){it=x;R.cd=row.lastElementChild.textContent.trim();R.cls=row.lastElementChild.querySelector('b').className}document.querySelector('#isheet').remove()}
+     o.stash=[makeItem('w',1,0)];homeCard('s:0');R.no=!document.querySelector('#isheet .lkn');document.querySelector('#isheet [data-lk]').click();R.tmp=!!document.querySelector('#isheet .lkn.tmp');
+     homeCard('s:0');R.gone=!document.querySelector('#isheet .lkn');document.querySelector('#isheet').remove();
+     R.pw=document.querySelectorAll('.pwb').length;h.armor=sa;o.stash=JSON.parse(sv);renderHome();return R});
+   ok(/^▼?\s*−\d+%$/.test(r.cd||'')||/−\d+%/.test(r.cd||''),'сравнение: перезарядка короче — «−N%», не «+N%»',JSON.stringify(r));
+   ok(r.cls==='gu'&&r.no&&r.tmp&&r.gone&&r.pw===0,'карточка: подсказка о замке — только после нажатия; чисел мощи на вещах нет',JSON.stringify(r))}
   // перезапуск сохраняет прогресс
   const lvl=await p.evaluate(()=>__ash.S().hero.lvl);await p.reload();await p.waitForTimeout(400);
   ok(await p.evaluate(l=>__ash.S().hero.lvl===l,lvl),'сохранение после перезапуска');

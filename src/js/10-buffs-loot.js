@@ -319,17 +319,18 @@ function cardCore(it,key){const h=H_(),worn=key[0]==='h',sl=worn?key.slice(2):sl
   let T='';if(it.type==='w'||(B&&(A.dmg[0]!==B.dmg[0]||A.dmg[1]!==B.dmg[1]))){const a=(A.dmg[0]+A.dmg[1])/2,b=B?(B.dmg[0]+B.dmg[1])/2:a,d=Math.round(b-a);T+=row(Lx('Урон'),A.dmg.join('–'),B?B.dmg.join('–'):'',d?`${dir(a,b,true)}<b class="${d>0?'gu':'gd'}">${d>0?'+':''}${d}</b>`:'')}
   T+=num(Lx('Броня'),'arm')+num(Lx('Здоровье'),'hp')+num(Lx('Блок'),'blk','%')+num(Lx('Побег'),'flee','%');
   /* материалы: строки в той же таблице — целые проценты; перезарядка: меньше — лучше */
-  const pc=(n,k,f,up)=>{const a=A[k],b=B?B[k]:a;if(!B||a===b)return'';return row(n,f(a),f(b),`${dir(a,b,up)}<b class="${(b>a)===up?'gu':'gd'}">${b>a?'+':'−'}${Math.abs(b-a)}%</b>`)};
-  T+=pc(Lx('Урон приёмов'),'tkD',v=>v?'+'+v+'%':'0',true)+pc(Lx('Перезарядка'),'tkC',v=>v?'−'+v+'%':'0',true)+pc(Lx('Уворот'),'dg',v=>v+'%',true)+pc(Lx('Перезарядка щита'),'shC',v=>v>0?'+'+v+'%':v<0?'−'+(-v)+'%':'0',false);
+  const pc=(n,k,f,up,inv)=>{const a=A[k],b=B?B[k]:a;if(!B||a===b)return'';return row(n,f(a),f(b),`${dir(a,b,up)}<b class="${(b>a)===up?'gu':'gd'}">${(b>a)!==!!inv?'+':'−'}${Math.abs(b-a)}%</b>`)}; /* inv: в таблице хранится «на сколько короче» — рост показываем как «−N%» (время меньше) */
+  T+=pc(Lx('Урон приёмов'),'tkD',v=>v?'+'+v+'%':'0',true)+pc(Lx('Перезарядка'),'tkC',v=>v?'−'+v+'%':'0',true,1)+pc(Lx('Уворот'),'dg',v=>v+'%',true)+pc(Lx('Перезарядка щита'),'shC',v=>v>0?'+'+v+'%':v<0?'−'+(-v)+'%':'0',false);
   if(it.type==='w'&&B&&A.spd!==null){if(SPDW(A.spd)!==SPDW(B.spd))T+=row(Lx('Скорость удара'),SPDW(A.spd),SPDW(B.spd),dir(A.spd,B.spd,false));if(A.rng!==B.rng)T+=row(Lx('Дальность'),A.rng?Lx('дальний'):Lx('ближний'),B.rng?Lx('дальний'):Lx('ближний'),'<i class="cn">≠</i>')}
   if(worn){const ev=k=>Math.round((it[k]||0)*crkK(it));T=[[Lx('Урон'),'atk','+',''],[Lx('Броня'),'arm','',''],[Lx('Здоровье'),'hp','+',''],[Lx('Блок'),'blk','','%'],[Lx('Побег'),'flee','+','%']].filter(([,k])=>it[k]).map(([n,k,pf,u])=>row(n,it.crk?`<span style="color:#ff7a70">${pf+ev(k)+u}</span> <s style="opacity:.55">${it[k]}${u}</s>`:pf+ev(k)+u)).join('')}
   const badge=it.crk?`<span class="bdg2 r">${Lx('надломлено −30%')}</span>`:worn?`<span class="bdg2 n">${Lx('надето')}</span>`:ok2?`<span class="bdg2 n">${Lt`другое оружие · владение ${mLvl(WK[it.v||0])}`}</span>`:!cur?`<span class="bdg2 g">${Lx('▲ место пустое')}</span>`:''; /* «сильнее/слабее надетого» убрано (2026-12-20): ткань слабее лат по броне, но может быть лучше для сборки */
   const f=it.org&&it.org.f,lkOk='sbhv'.includes(key[0]);
   return`<div class="ist"><canvas class="ic${rq(it)}" width="176" height="176" data-cic="1" style="border-color:${r.c}"></canvas><div><h3>${itemName(it,1)}</h3><small style="color:${r.c}">${r.n} · ${kn.toLowerCase()}${isTH(it)?' · '+Lx('двуручное'):''}${f?' · '+Lt`${f}-й рубеж`:''}</small>${badge}</div>`
-    +(lkOk?`<button class="lkb${it.lk?' on':''}" data-lk="1" aria-label="${Lx('Замок')}">${I('lock')}</button>`:'')+`</div>`+(it.lk?`<p class="lkn">${LKN()}</p>`:'')
+    +(lkOk?`<button class="lkb${it.lk?' on':''}" data-lk="1" aria-label="${Lx('Замок')}">${I('lock')}</button>`:'')+(lkJust?`<p class="lkn tmp">${lkJust>0?LKN():Lx('Замок снят.')}</p>`:'')+`</div>`
     +(T?`<table class="cmp">${B?`<tr class="chd"><th>${Lx('Сравнение с надетым')}</th><th>${cur?Lx('сейчас'):'—'}</th><th>${Lx('станет')}</th><th></th></tr>`:''}${T}</table>`:'')
     +matLine(it)+setBlock(it)+(it.r===3?`<p class="lore">${UL[it.type][it.v||0]}</p>`:it.r===2&&it.lore!==undefined?`<p class="lore">${EL[it.lore]}</p>`:'')+orgLine(it)}
-function lkTog(it){if(it.lk)delete it.lk;else it.lk=1;save()}
+let lkJust=0; /* подсказка о замке — только сразу после нажатия, 3 с, место в карточке не занимает */
+function lkTog(it){if(it.lk)delete it.lk;else it.lk=1;lkJust=it.lk?1:-1;save()}
 // карточка в вылазке (и для торговца, и для «Добычи»): тот же вид — панель снизу, кнопки свои. Окно (#dlg) — бой на паузе, как раньше
 function itemCard(key,back){
   if(!back&&(key[0]==='s'||key[0]==='h')&&!inRaid())return homeCard(key); // в лагере — панель снизу со сравнением
@@ -357,7 +358,7 @@ function itemCard(key,back){
 }
 // окно в виде панели снизу (как в лагере): заголовок — в самой карточке, иконка, значки материалов, замок
 function sheetMode(it,key,back){const D=$('#dlg');D.classList.add('isd');$('#dT').hidden=true;const B=$('#dB'),cv=B.querySelector('canvas[data-cic]');if(cv)itemIcon(cv,it);matIcons(B);
-  const lb=B.querySelector('[data-lk]');if(lb)lb.onclick=e=>{e.stopPropagation();lkTog(it);itemCard(key,back)}}
+  const lb=B.querySelector('[data-lk]');if(lb)lb.onclick=e=>{e.stopPropagation();lkTog(it);itemCard(key,back);lkJust=0}}
 // медаль и знаки Ордена (пункт 9): строка в карточке героя — появляется после первого прорыва
 function medLine(){const o=S.home;if(!o.brTip&&!o.zn&&!o.med&&!o.medU)return'';return`<p class="ctl" style="color:#e8c46a">`+(o.med?Lt`Медаль Ордена ✓ · знаки ${o.zn||0} / ${ZN_MED}`:Lt`Знаки Ордена: ${o.zn||0} / ${ZN_MED} — до медали`)+'</p>'}
 function sheet(){
@@ -414,7 +415,7 @@ function homeCard(key){const it=itemBy(key);if(!it)return;const o=S.home,h=H_(),
   document.body.appendChild(el);itemIcon(el.querySelector('canvas[data-cic]'),it);matIcons(el);
   if(it.nw){delete it.nw;save();const c=document.querySelector(`#homeBody [data-ic="${key}"]`),g=c&&c.parentElement.querySelector('.tg.nw');if(g)g.remove()} /* открыли — уже не «Новое» */
   el.querySelector('.isbg').onclick=close;[[B1,1],[B2,2],[B3,3]].forEach(([L,n])=>el.querySelectorAll(`[data-b${n}]`).forEach(b=>b.onclick=L[+b.dataset['b'+n]][1]));
-  const lb=el.querySelector('[data-lk]');if(lb)lb.onclick=()=>{lkTog(it);const y=el.querySelector('.isp').scrollTop;homeCard(key);const p=$('#isheet .isp');if(p){p.style.animation='none';p.scrollTop=y}const bg=$('#isheet .isbg');if(bg)bg.style.animation='none';renderHome()};
+  const lb=el.querySelector('[data-lk]');if(lb)lb.onclick=()=>{lkTog(it);const y=el.querySelector('.isp').scrollTop;homeCard(key);lkJust=0;const p=$('#isheet .isp');if(p){p.style.animation='none';p.scrollTop=y}const bg=$('#isheet .isbg');if(bg)bg.style.animation='none';renderHome()};
   const P=el.querySelector('.isp');let y0=null,dy=0;P.addEventListener('touchstart',e=>{if(P.scrollTop>0)return;y0=e.touches[0].clientY;dy=0;P.style.transition='none'},{passive:true});
   P.addEventListener('touchmove',e=>{if(y0===null)return;dy=Math.max(0,e.touches[0].clientY-y0);P.style.transform=`translateY(${dy}px)`},{passive:true});
   P.addEventListener('touchend',()=>{if(y0===null)return;y0=null;P.style.transition='';if(dy>80)close();else P.style.transform=''})}

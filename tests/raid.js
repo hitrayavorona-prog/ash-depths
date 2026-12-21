@@ -2019,7 +2019,7 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       itemCard('s:0');out.card=document.querySelector('#isheet table.cmp').textContent.replace(/\s+/g,' ');document.getElementById('isheet').remove();
       o.mat={scale:9,moon:0,soul:0,heart:0};document.querySelector('[data-tab=hub]').click();await zz(50);document.querySelector('[data-tab=smith]').click();await zz(100);
       out.smith=/мощь/i.test(document.getElementById('homeBody').textContent);return out});
-    ok(r.grid[0]==='Новое'&&r.worn.includes('12'),'мощь: на надетом — число, на складе — метка «Новое»',JSON.stringify(r));
+    ok(r.grid[0]==='Новое'&&!r.worn.length,'мощь: на надетом числа нет (шаг 2), на складе — метка «Новое»',JSON.stringify(r));
     ok(!/Мощь/.test(r.card)&&/Урон/.test(r.card),'карточка: сравнение по урону, без строки «Мощь»',JSON.stringify(r));
     ok(!r.smith,'кузница: без «мощь N → M»',JSON.stringify(r));await done(p,'мощь вещи')}
 
@@ -2176,7 +2176,7 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     out.crit=await ui(20);out.fail=await ui(1);out.mid=await ui(14);/* Сила 5, простой замок: откроется с 13, цела с 17 → 14 — впритык — впритык: только золото */
     return out});
   ok(!r.bad.length,'кубик: шансы «силой» прежние (открыть и «цела»), 1 — всегда провал, 20 — всегда чисто',JSON.stringify(r.bad));
-  ok(/Крит/.test(r.crit.txt)&&r.crit.gone&&!r.crit.lock&&r.crit.hidden&&/gear/.test(r.crit.loot)&&r.crit.fx===''&&r.crit.fast,'кубик: 20 — крит, сундук открыт, вещь цела; сразу на карте, без сцены',JSON.stringify(r.crit));
+  ok(/Крит/.test(r.crit.txt)&&r.crit.gone&&!r.crit.lock&&r.crit.hidden&&/gear|mat/.test(r.crit.loot)&&r.crit.fx===''&&r.crit.fast,'кубик: 20 — крит, сундук открыт, вещь цела (или материал — шаг 2б); сразу на карте, без сцены',JSON.stringify(r.crit));
   ok(/Провал/.test(r.fail.txt)&&/Выпало 1 · нужно 13\+, добыча цела — с 17\+/.test(r.fail.txt)&&r.fail.gone&&r.fail.loot===''&&!r.fail.lock&&/big/.test(r.fail.fx)&&r.fail.fast,'кубик: 1 — провал, сундук разлетается щепками прямо на карте, ничего',JSON.stringify(r.fail));
   ok(/Впритык/.test(r.mid.txt)&&r.mid.loot==='gold'&&!r.mid.lock&&/small/.test(r.mid.fx)&&r.mid.fast,'кубик: впритык — только золото, щепки на карте',JSON.stringify(r.mid));
   ok(r.nz===true,'кубик: взлом шумит — враг рядом просыпается',JSON.stringify([r.nz,r.nzR]));
