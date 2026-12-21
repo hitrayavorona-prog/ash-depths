@@ -16,10 +16,10 @@ function raidSum(ok,d){
   MATK.forEach(k=>{if(d.mat&&d.mat[k])res.push(`<span><canvas width="48" height="48" data-mat="${k}"></canvas>${MATN[k][0]} ×${d.mat[k]}</span>`)});
   if(d.heads)res.push(`<span>${I('crown')}${Lx('трофейная голова')}${d.heads>1?' ×'+d.heads:''}</span>`);
   const its=d.items.map((it,i)=>`<span style="color:${RAR[it.r||0].c}"><canvas width="48" height="48" data-si="${i}"></canvas>${esc(it.name)}</span>`);
-  let html=tiles;
+  let html=`<canvas class="retcv" data-ok="${ok?1:0}"></canvas>`+tiles;
   /* экран «Добыча» (шаг 2, items-system.md §9): вещи крупно, под каждой — откуда она; тап — карточка со сравнением (только смотреть); материалы — одной строкой */
-  const tiles2=d.items.map((it,i)=>`<button class="lootT" data-lv="${i}"><canvas width="96" height="96" data-si="${i}" style="border-color:${RAR[it.r||0].c}"></canvas><span><b style="color:${RAR[it.r||0].c}">${esc(it.name)}</b><small>${it.org?ORGN[it.org.s]||'':''}</small></span></button>`);
-  if(ok){html+=`<p class="sumh ok">${Lx('Принесено домой')}</p>`+(res.length||its.length||(d.wore&&d.wore.length)?chips(res,'')+(tiles2.length?`<div class="lootG">${tiles2.join('')}</div>`+(tiles2.length?'<p class="hint">'+Lx('Нажми на вещь, чтобы рассмотреть. Всё уже на складе.')+'</p>':''):''):d.br||d.zn?'':Lx('<p>В этот раз — ничего, кроме опыта.</p>'));
+  const tiles2=d.items.map((it,i)=>[it,i]).sort((a,b)=>(b[0].r||0)-(a[0].r||0)).map(([it,i])=>{const c=RAR[it.r||0].c;return`<button class="lootR${(it.r||0)>=2?' big':''}" data-lv="${i}" style="--c:${c}"><canvas class="ic${rq(it)}" width="104" height="104" data-si="${i}" style="border-color:${c}"></canvas><span><b style="color:${c}">${esc(it.name)}</b><small>${it.org?ORGN[it.org.s]||'':''}</small></span></button>`});
+  if(ok){html+=`<p class="sumh ok">${Lx('Принесено домой')}</p>`+(res.length||its.length||(d.wore&&d.wore.length)?chips(res,'')+(tiles2.length?`<div class="lootL">${tiles2.join('')}</div>`+'<p class="hint">'+Lx('Нажми на вещь, чтобы рассмотреть. Всё уже на складе.')+'</p>':''):d.br||d.zn?'':Lx('<p>В этот раз — ничего, кроме опыта.</p>'));
     if(d.wore&&d.wore.length)html+=`<p class="sumh ok">${Lx('Надето в вылазке')}</p>`+chips(d.wore.map((it,i)=>`<span style="color:${RAR[it.r||0].c}"><canvas width="48" height="48" data-wi="${i}"></canvas>${esc(it.name)}</span>`),'')+'<p class="hint">'+Lx('Эти вещи на герое, а не на складе.')+'</p>';
     if(d.br)html+=`<p class="sumh ok">${Lt`Награда Ордена · Прорыв ${d.br.n}`}</p>`+chips([`<span style="color:${RAR[d.br.it.r||0].c}"><canvas width="48" height="48" data-bi="0"></canvas>${esc(d.br.it.name)}</span>`],'');
     if(d.zn){const o=S.home;html+=`<p class="sumh ok">${Lt`Знаки Ордена: +${d.zn}`}</p><p class="hint">`+(d.medGot?Lx('Получена Медаль Ордена! При гибели за Пеленой она спасёт твоё оружие.'):o.med?Lt`Медаль у тебя. Знаки копятся для следующей: ${o.zn} / ${ZN_MED}.`:Lt`До Медали Ордена: ${o.zn} / ${ZN_MED}.`)+'</p>'}
@@ -40,7 +40,7 @@ function raidSum(ok,d){
     if(d.sack)html+=Lx('<p style="color:#ff7a70">Сумка потеряна вместе со снаряжением.</p>');if(d.ordLost)html+=Lx('<p style="color:#ff7a70">Сделанное для заказов в этой вылазке не засчитано.</p>');
     html+=Lx('<p class="hint" style="margin:4px 0 6px">Уровень и навыки остались с тобой.</p>');
     if(d.tip)html+=`<div class="sumtip">${d.tip}</div>`}
-  dialog(ok?Lx('Ты вернулся'):d.soft?Lx('Поражение'):Lx('Гибель'),html,[[ok?Lx('В убежище'):Lx('К костру'),()=>ok?lvScreen():lvScreen(()=>quartermaster())]]);
+  dialog(ok?Lx('Ты вернулся'):d.soft?Lx('Поражение'):Lx('Гибель'),html,[[ok?Lx('В лагерь'):Lx('К костру'),()=>ok?lvScreen():lvScreen(()=>quartermaster())]]);
   const B=$('#dB');matIcons(B);if(ok)B.onclick=e=>{const t=e.target.closest('[data-lv]');if(!t)return;const it=d.items[+t.dataset.lv];if(it&&it.id)itemCard('v:'+it.id,()=>raidSum(ok,d))};B.querySelectorAll('canvas[data-si]').forEach(c=>{try{itemIcon(c,d.items[+c.dataset.si])}catch(e){}});B.querySelectorAll('canvas[data-bi]').forEach(c=>{try{itemIcon(c,d.br.it)}catch(e){}});B.querySelectorAll('canvas[data-mw]').forEach(c=>{try{itemIcon(c,d.medW)}catch(e){}});B.querySelectorAll('canvas[data-wi]').forEach(c=>{try{itemIcon(c,d.wore[+c.dataset.wi])}catch(e){}});B.querySelectorAll('canvas[data-ci]').forEach(c=>{try{itemIcon(c,d.crk[+c.dataset.ci])}catch(e){}});
 }
 function deathTip(m,pots,bagN){
@@ -83,7 +83,7 @@ function rMenu(){if(!inRaid()||busy())return;const h=H_();dialog(Lx('Меню'),
 /* строка над картой — в 03b-lines.js */
 function save(){S.ts=Date.now();tmKeep();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function dialog(title,body,btns){
-  $('#dlg').classList.remove('low');$('#dK').classList.remove('col');$('#dT').hidden=false;$('#dlg .card').classList.remove('lvc','war');$('#dlg').classList.remove('war');$('#dT').textContent=title;$('#dT').style.textAlign='center';$('#dB').innerHTML=body;$('#dB').onclick=null;
+  $('#dlg').classList.remove('low','isd');$('#dK').classList.remove('col');$('#dT').hidden=false;$('#dlg .card').classList.remove('lvc','war');$('#dlg').classList.remove('war');$('#dT').textContent=title;$('#dT').style.textAlign='center';$('#dB').innerHTML=body;$('#dB').onclick=null;
   $('#dK').innerHTML=btns.map((b,i)=>`<button data-i="${i}" class="${i===0?'main':''}"${b[2]?' disabled':''}>${b[0]}</button>`).join('');
   $('#dK').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('#dlg').hidden=true;btns[+b.dataset.i][1]&&btns[+b.dataset.i][1]()};
   // крестик сверху справа — то же, что «Закрыть»/«Назад» внизу (длинные окна не надо листать)

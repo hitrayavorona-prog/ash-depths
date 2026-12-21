@@ -160,7 +160,7 @@ function tkLinkH(id){const L=tkLinks(id,(H_().tv||{})[id]),chip=(k,t)=>`<span cl
   return `<div class="tklk">${L.mk.length?`<p><small>${Lx('Создаёт:')}</small>${L.mk.map(k=>chip(k,STV[k].n)).join('')}</p>`:''}${L.by.length?`<p><small>${Lx('Сильнее по:')}</small>${L.by.map(k=>chip(k,STBY[k])).join('')}</p>`:''}</div>`}
 function renderHome(){
   const o=S.home,h=H_(),B_=$('#homeBody');
-  const ic=(it,key)=>`<canvas class="ic${it.crk?' crk':''}" width="88" height="88" data-ic="${key}" style="border-color:${RAR[it.r||0].c}"></canvas>`;
+  const ic=(it,key)=>`<canvas class="ic${rq(it)}${it.crk?' crk':''}" width="88" height="88" data-ic="${key}" style="border-color:${RAR[it.r||0].c}"></canvas>`;
   // шапка раздела — одна строка: назад, название, монеты (общая шапка лагеря в разделах скрыта); на дороге — как раньше
   const back=t=>onRoad()?`<div class="back"><button data-road="1">${Lx('← Дорога')}</button>`+Lt`<h2>${t}</h2><span style="color:var(--gold);font-weight:700;white-space:nowrap">${o.gold} зол.</span></div>`
     :`<div class="back b1"><button data-tab="hub" class="bk" aria-label="${Lx('Лагерь')}">←</button><h2>${t}</h2><div class="bcoin"><canvas width="9" height="9"></canvas><b>${o.gold}</b></div></div>`;
@@ -173,7 +173,7 @@ function renderHome(){
   const sgrid=()=>{const F={all:()=>1,w:it=>it.type==='w',a:it=>it.type!=='w'},L=o.stash.map((it,i)=>[it,i]).filter(([it])=>(F[stF]||F.all)(it)).sort((a,b)=>(b[0].nw?1:0)-(a[0].nw?1:0)||(b[0].r||0)-(a[0].r||0)||score(b[0])-score(a[0])),
       n=L.length,cells=stF==='all'?(n>=stashCap()?n:Math.min(stashCap(),Math.ceil(n/5)*5+5)):Math.ceil(n/5)*5,rs=[...new Set(L.map(([it])=>it.r||0))].sort();
     if(!n&&stF!=='all')return`<div class="empty">${Lx('Пусто.')}</div>`;
-    return`<div class="sgrid" id="prepSt">${Array.from({length:cells},(_,q)=>{const e=L[q];if(!e)return'<div class="sc"></div>';const[it,i]=e;return`<div class="sc">${ic(it,'s:'+i)}${matTag(it)}${it.nw?`<i class="tg nw">${Lx('Новое')}</i>`:''}</div>`}).join('')}</div>`
+    return`<div class="sgrid" id="prepSt">${Array.from({length:cells},(_,q)=>{const e=L[q];if(!e)return'<div class="sc"></div>';const[it,i]=e;return`<div class="sc">${ic(it,'s:'+i)}${matTag(it)}${it.lk?`<i class="tlk">${I('lock')}</i>`:''}${it.nw?`<i class="tg nw">${Lx('Новое')}</i>`:''}</div>`}).join('')}</div>`
       +(rs.length?`<p class="rleg">${Lx('Редкость:')} ${rs.map(r=>`<span><i style="background:${RAR[r].c}"></i>${RAR[r].n}</span>`).join('')}</p>`:'')};
   const sflt=()=>`<div class="sflt">${[['all',Lx('Всё')],['w',Lx('Оружие')],['a',Lx('Броня')],['m',Lx('Материалы')]].map(([k,t])=>`<button data-sf="${k}" class="${stF===k?'on':''}">${t}</button>`).join('')}</div>`;
   const matsH=()=>{const m=mats();return`<div class="mats">${MATK.map(k=>`<div title="${MATN[k][2]}"><canvas class="mi" width="60" height="60" data-mat="${k}"></canvas><span>${MATN[k][0]}</span><b style="color:${MATN[k][1]}">${m[k]||0}</b></div>`).join('')}</div><p class="hint" style="text-align:center">${Lx('Материалы тратятся в Кузнице.')}</p>`};
@@ -204,15 +204,7 @@ function renderHome(){
     html=back(Lx('Арсенал'))+arsSeg()+doll()+((R=>R.length||rdNote?`<div class="arows">${rowsH(R)}${rdNoteH()}</div>`:'')(arsRows()))
     +`<div class="sth"><h2>${Lx('Склад')} <span>${o.stash.length} / ${stashCap()}</span></h2></div>`+sflt()+(stF==='m'?matsH():sgrid())
     +(o.arsTip?'':`<p class="hint" style="text-align:center;margin-top:6px">${Lx('Нажми на вещь — сравнить с надетым, надеть, продать или разобрать.')}</p>`);
-  }else if(tab==='smith'){o.smV=1;const m=mats(),eq=SLOTS.filter(([k])=>h[k]).map(([k])=>['h:'+k,h[k]]),st=o.stash.map((it,i)=>['s:'+i,it]);
-    const urow=([key,it])=>{const u=it.up||0,cap=upCap(it),c=upCost(it),tx=u>=cap?Lx('предел'):u+1>UPOPEN?Lx('нужна руда'):Lt`+${u+1}: ${MATK.filter(k=>c.m[k]).map(k=>c.m[k]+' '+MATN[k][0].toLowerCase()).join(', ')}, ${c.g} зол.`,pw=u>=cap||u+1>UPOPEN?Lt`мощь ${pow(it)}`:Lt`мощь ${pow(it)} → ${powUp(it)}`;
-      return Lt`<div class="row">${ic(it,key)}<div><b>${itemName(it)}</b><small>${key[0]==='h'?Lx('надето · '):''}<b class="pwt">${pw}</b> · ${tx}</small></div><button data-up="${key}"${u>=cap||u+1>UPOPEN?' disabled':canPay(c)?' class="can"':''}>${I('burst')}Улучшить</button></div>`};
-    html=back(Lx('Кузница'))+Lt`<p class="hint">«Принеси, что не нужно, — разберу на материал. Принеси материал — сделаю твою вещь крепче». Неудача при улучшении сжигает материалы, но не вещь.</p>
-    <div class="mats">${MATK.map(k=>`<div title="${MATN[k][2]}"><canvas class="mi" width="60" height="60" data-mat="${k}"></canvas><span>${MATN[k][0]}</span><b style="color:${MATN[k][1]}">${m[k]||0}</b></div>`).join('')}</div>
-    <div id="smithMsg" class="smsg"></div>
-    ${(fx=>fx.length?'<h2>'+Lx('Починка')+'</h2><p class="hint" style="margin-bottom:4px">'+Lx('Надломленные вещи слабее на 30%. Кузнец чинит за золото и материал их редкости; нет его — возьмёт попроще, но больше.')+'</p>'+fx.map(([key,it])=>{const c=fixCost(it);return `<div class="row">${ic(it,key)}<div><b>${itemName(it)}</b><small>${key[0]==='h'?Lx('надето · '):''}<b class="pwt">${Lt`мощь ${pow(it)}`}</b> · ${costTxt(c,true)}</small></div><button data-fix="${key}"${canPay(c)?' class="can"':''}>${Lx('Починить')}</button></div>`}).join(''):'')([...eq,...st].filter(([,it])=>it.crk))}
-    <h2>Улучшение</h2>${[...eq,...st].length?[...eq,...st].map(urow).join(''):Lx('<div class="empty">Пока нечего улучшать.</div>')}
-    <h2>Разбор</h2><p class="hint" style="margin-bottom:4px">Серые вещи дают окалину, синие — лунную сталь, фиолетовые — пепел душ, оранжевые — тлеющее сердце. Разбираются только вещи со склада.</p>${st.length?salBar()+st.map(([key,it],i)=>{const g=Object.entries(salvagePreview(it)).map(([k,v])=>`<span style="color:${MATN[k][1]}">${v} ${MATN[k][0].toLowerCase()}</span>`).join(', '),on=salSel.has(it.id);return Lt`<div class="row${on?' salon':''}">${ic(it,key)}<div><b>${itemName(it)}</b><small><b class="pwt">${Lt`мощь ${pow(it)}`}</b> · даст: ${g} · или продать за ${itemVal(it)} зол.</small></div><button data-salt="${it.id}" class="${on?'chk on':'chk'}">${on?Lx('✓ Отмечено'):Lx('Отметить')}</button></div>`}).join(''):Lx('<div class="empty">Склад пуст.</div>')}`;
+  }else if(tab==='smith'){o.smV=1;html=back(Lx('Кузница'))+smithHtml();
   }else if(tab==='arena'){
     html=back(Lx('Арена'))+Lt`<p class="hint">Характеристики растут сами с уровнем. Лук и кинжал берут от Ловкости вдвое больше урона.</p>
     ${ptsBox(h)}
@@ -237,11 +229,11 @@ function renderHome(){
     <p class="hint">Здесь будут записаны твои подвиги. Когда появятся другие игроки, летопись станет таблицей лучших.</p>
     <button data-new="1" style="width:100%">Начать игру заново</button>`);if(!(dv&&logT==='d'))html=html.replace('</dl>','</dl>'+statsHtml());
   }
-  if(!onRoad())html+=bnav(); // нижняя панель — только в лагере (на дороге окна НПС открываются без неё)
-  document.body.classList.toggle('hubtab',tab==='hub');
+  if(!onRoad())html+=tab==='smith'?smithNav():bnav(); /* в Кузнице внизу — её вкладки (выход — «←» в шапке) */ // нижняя панель — только в лагере (на дороге окна НПС открываются без неё)
+  document.body.classList.toggle('hubtab',tab==='hub');document.body.classList.toggle('smtab',tab==='smith'&&!onRoad());
   B_.innerHTML=html;B_.querySelectorAll('.bcoin canvas').forEach(c=>coinPx(c));
   perkIcons(B_);decor(B_);matIcons(B_);B_.querySelectorAll('canvas[data-ic]').forEach(cv=>{const[a,b]=cv.dataset.ic.split(':');itemIcon(cv,a==='h'?h[b]:a==='m'?(o.mstock||[])[+b]:o.stash[+b])});
-  B_.querySelectorAll('canvas[data-loc]').forEach(cv=>locIcon(cv,cv.dataset.loc));fitTiles();
+  B_.querySelectorAll('canvas[data-loc]').forEach(cv=>locIcon(cv,cv.dataset.loc));B_.querySelectorAll('[data-sell]').forEach(b=>{if((o.stash[+b.dataset.sell]||{}).lk){b.disabled=true;b.textContent=Lx('Под замком')}});B_.querySelectorAll('canvas[data-fi]').forEach(cv=>itemIcon(cv,itemBy(cv.dataset.fi)));fitTiles();
   B_.querySelectorAll('canvas[data-tro]').forEach(cv=>{const t=o.tro[+cv.dataset.tro];troIcon(cv,t.id,t.lg)});B_.querySelectorAll('canvas[data-mon]').forEach(cv=>troIcon(cv,cv.dataset.mon,0,1));
   const sp=$('#shp');if(sp)portrait(sp,'hero');
 }
@@ -272,9 +264,13 @@ $('#home').addEventListener('click',e=>{
   if(d.perk)return perkDialog();
   if(d.tpage)return perkPage();
   if(d.fix){const ok=fixItem(d.fix);renderHome();const t=$('#smithMsg');if(t){t.textContent=ok?Lx('Вещь починена — снова в полную силу.'):Lx('Не хватает золота или материала.');t.classList.remove('flash');void t.offsetWidth;t.classList.add('flash')}return}
-  if(d.up)return upDialog(d.up,()=>{});
   if(d.salv!==undefined)return salvageDlg(+d.salv);
-  if(d.salt||d.salall||d.salclr){const y=$('#home').scrollTop;if(d.salt){salSel.has(d.salt)?salSel.delete(d.salt):salSel.add(d.salt)}if(d.salall)o.stash.forEach(it=>{if(!(it.r||0)&&!it.up&&!it.crk)salSel.add(it.id)});if(d.salclr)salSel.clear();renderHome();$('#home').scrollTop=y;return}
+  if(d.smt){smT=d.smt;renderHome();$('#home').scrollTop=0;return}
+  if(d.fsel){smId=d.fsel;const y=$('#home').scrollTop,sx=(t.parentElement||{}).scrollLeft;renderHome();$('#home').scrollTop=y;const f=$('#homeBody .fstrip');if(f)f.scrollLeft=sx;return}
+  if(d.fup)return doUp(d.fup);
+  if(d.fref)return doRef(d.fref);
+  if(d.smf){smF=d.smf;renderHome();return}
+  if(d.salt||d.salall||d.salclr){if(lpDone){lpDone=0;return}const y=$('#home').scrollTop;if(d.salt){const it=o.stash.find(x=>x&&x.id===d.salt);if(it&&it.lk){const m=$('#smithMsg');if(m){m.textContent=Lx('Вещь под замком — сними замок в её карточке, чтобы разобрать.');m.classList.remove('flash');void m.offsetWidth;m.classList.add('flash')}return}salSel.has(d.salt)?salSel.delete(d.salt):salSel.add(d.salt)}if(d.salall)o.stash.forEach(it=>{if(it&&!(it.r||0)&&!it.up&&!it.crk&&!it.lk)salSel.add(it.id)});if(d.salclr)salSel.clear();renderHome();$('#home').scrollTop=y;return}
   if(d.salgo)return salvageSel();
   if(d.sf){stF=d.sf;renderHome();return}
   if(d.lg){logT=d.lg;renderHome();return}
@@ -282,12 +278,16 @@ $('#home').addEventListener('click',e=>{
   if(d.new)return dialog(Lx('Начать с нуля?'),Lx('<p>Герой, убежище и склад будут стёрты.</p>'),[[Lx('Да, с нуля'),()=>{tab='hub';newRun()}],[Lx('Отмена')]]);
   else if(d.unequip){o.stash.push(h[d.unequip]);h[d.unequip]=null;fixHands()}
   else if(d.eq!==undefined){const it=o.stash[+d.eq];if(it)wkAsk(it,()=>{const j=o.stash.indexOf(it);if(j<0)return;o.stash.splice(j,1);wear(it,x=>o.stash.push(x));save();renderHome();hud()})}
-  else if(d.sell!==undefined){const it=o.stash.splice(+d.sell,1)[0];o.gold+=itemVal(it);dLog('sell',{G:itemVal(it)},{sum:'G'});apprXp()}
+  else if(d.sell!==undefined){if((o.stash[+d.sell]||{}).lk)return;const it=o.stash.splice(+d.sell,1)[0];o.gold+=itemVal(it);dLog('sell',{G:itemVal(it)},{sum:'G'});apprXp()}
   else if(d.mbuy!==undefined){const st=mStock(),it=st[+d.mbuy];if(!it||o.gold<buyVal(it))return;if(o.stash.length>=stashCap())return dialog(Lx('Склад полон'),Lx('<p>Купленную вещь некуда положить. Освободи место на складе или расширь его в Постройках.</p>'),[[Lx('Понятно')]]);o.gold-=buyVal(it);st.splice(+d.mbuy,1);delete it.nw;o.stash.push(it)}
   else if(d.bld){const lv=bl(d.bld),c=bldCost(d.bld,lv);if(!c||!canPay(c))return;const m=mats();MATK.forEach(k=>m[k]-=(c.m[k]||0));o.gold-=c.g;(o.bld=o.bld||{})[d.bld]=lv+1;const b=BLD.find(x=>x[0]===d.bld);setTimeout(()=>dialog(b[1],Lt`<p>Готово! ${b[1]} — уровень ${lv+1}. ${b[4](lv+1)}.</p>`,[[Lx('Отлично')]]),0)}
   else if(d.buy){const p=shopP(SHOP.find(x=>x[0]===d.buy)[3],d.buy);if(o.gold<p)return;o.gold-=p;if(d.buy==='arrows')o.arrows=(o.arrows||0)+10;else if(d.buy==='potion')o.potions++;else if(d.buy==='oil')o.oil=(o.oil||0)+1;else if(d.buy==='picks')o.picks=(o.picks||0)+1;else if(d.buy==='ps'||d.buy==='pm')o[d.buy]=(o[d.buy]||0)+1;else o.food++}
   h.hp=maxHp();save();renderHome();hud();drawCamp();
 });
+// Кузница · Разобрать: долгое нажатие на плитку — карточка вещи (короткое — отметка)
+let lpT=0,lpDone=0;
+$('#home').addEventListener('pointerdown',e=>{const b=e.target.closest('.ftl');clearTimeout(lpT);if(!b)return;lpT=setTimeout(()=>{lpDone=1;homeCard('s:'+b.dataset.si)},480)});
+['pointerup','pointercancel','pointerleave','scroll'].forEach(ev=>$('#home').addEventListener(ev,()=>clearTimeout(lpT),true));
 // герой в Арсенале: тёмный фон, тёплый свет снизу, искры, тень под ногами (витраж убран 2026-12-16)
 function drawNiche(cv,ts){const w=cv.clientWidth,hh=cv.clientHeight;if(!w||!hh)return;const r=Math.min(2,devicePixelRatio||1);
   if(cv.width!==Math.round(w*r)||cv.height!==Math.round(hh*r)){cv.width=Math.round(w*r);cv.height=Math.round(hh*r)}
@@ -340,7 +340,29 @@ function drawCampPx(c,ts){const cw=c.clientWidth,ch=c.clientHeight;if(!cw||!ch)r
   c._fire=[fx*k/dp,fy*k/dp];c._hero=[(hx+hs/2)*k/dp,hy*k/dp];
   const pl=c.parentNode&&c.parentNode.querySelector('.lvp');if(pl){const L=Math.round(Math.max(4,Math.min(cw-pl.offsetWidth-4,c._hero[0]-pl.offsetWidth/2)))+'px',T=Math.round(Math.max(4,c._hero[1]-pl.offsetHeight-6))+'px';if(pl.style.left!==L)pl.style.left=L;if(pl.style.top!==T)pl.style.top=T}
   const ft=c.parentNode&&c.parentNode.querySelector('.ftip');if(ft){const L=Math.round(c._fire[0]-ft.offsetWidth/2)+'px',T=Math.round(c._fire[1]+10)+'px';if(ft.style.left!==L)ft.style.left=L;if(ft.style.top!==T)ft.style.top=T}} // где костёр и макушка героя (в CSS-пикселях): для табличек и тапов
+// «Ты вернулся» (общий дизайн шага 2): герой у костра и добыча; поражение — костёр погас, тлеют угли
+let rcv=null;
+function drawRet(c,ts){const cw=c.clientWidth,ch=c.clientHeight;if(!cw||!ch)return;const ok=c.dataset.ok==='1';
+  const dp=Math.max(1,devicePixelRatio||1),Wd=Math.round(cw*dp),Hd=Math.round(ch*dp);if(c.width!==Wd||c.height!==Hd){c.width=Wd;c.height=Hd}
+  const k=Math.max(1,Math.round(Wd/130)),LW=Math.ceil(Wd/k),LH=Math.ceil(Hd/k);
+  if(!rcv||rcv.width!==LW||rcv.height!==LH){rcv=document.createElement('canvas');rcv.width=LW;rcv.height=LH}
+  const g=rcv.getContext('2d'),t=(ts||0)/1000,F=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))},P=(x,y,col)=>F(x,y,1,1,col);
+  const gy=Math.round(LH*.72),fl=1+.05*Math.sin(t*7.3)+.04*Math.sin(t*12.1);
+  ['#08070b','#0b090e','#0e0b11','#120e14','#16111a'].forEach((col,i,A)=>F(0,Math.floor(gy*i/A.length),LW,Math.ceil(gy/A.length)+1,col));
+  for(let x=0;x<LW;x++){const hh=LH*.22*(1-Math.sin(x/LW*Math.PI))+LH*.05*(.5+.5*Math.sin(x*.31+1));F(x,0,1,hh,'#050407')} // свод пещеры
+  for(let x=0;x<LW;x++){const hh=LH*.08*(.5+.5*Math.sin(x*.13+2)),y0=Math.round(gy-hh);F(x,y0,1,gy-y0,'#1a141c')}
+  F(0,gy,LW,LH-gy,'#15100d');for(let i=0;i<LW*(LH-gy)*.08;i++)P(Math.floor(tHash(i*3+5)*LW),gy+Math.floor(tHash(i*3+6)*(LH-gy)),tHash(i*3+7)<.5?'#1e1712':'#0c0907');
+  const fx=Math.round(LW*.44),fy=Math.round(gy+(LH-gy)*.45);
+  if(ok){g.globalCompositeOperation='lighter';[[44,.05],[28,.07],[16,.1]].forEach(([r,a])=>{const rr=r*fl,ry=Math.round(rr*.5);g.fillStyle=`rgba(255,130,40,${a})`;for(let y=-ry;y<=ry;y++){const w=rr*Math.sqrt(Math.max(0,1-(y/(rr*.5))**2));g.fillRect(Math.round(fx-w),fy+y-3,Math.round(w*2),1)}});g.globalCompositeOperation='source-over'}
+  F(fx-6,fy,12,2,'#4a2a16');F(fx-5,fy-1,10,1,'#5e361c');
+  if(ok){const fr=Math.floor(t*9)%3;[9,8,8,7,6,5,4,3,2,1].forEach((w,i)=>{const sx=fr===1&&i>1?1:fr===2&&i>1?-1:0;F(Math.round(fx-w/2)+sx,fy-2-i,w,1,i<2?'#e2483f':i<5?'#ff9a3a':i<8?'#ffd36a':'#fff6d0')});
+    for(let i=0;i<5;i++){const a=(t*.7+i*.21)%1;P(fx+Math.sin(t*1.3+i*2)*3*a+(i-2),fy-8-a*20,a<.5?'#ffd36a':'#e2683a')}}
+  else{F(fx-5,fy-2,10,1,'#3a3036');F(fx-3,fy-3,6,1,'#4a4044');for(let i=0;i<4;i++)if(Math.sin(t*2+i*1.7)>.2)P(fx-3+i*2,fy-2,'#c2410c')}
+  const o=c.getContext('2d');o.imageSmoothingEnabled=false;o.drawImage(rcv,0,0,LW*k,LH*k);
+  const hs=Math.round(LH*.44),hx=fx+5,hy=fy+3-hs*.92;if(!ok){o.globalAlpha=.7;o.filter='brightness(.6)'}o.drawImage(sprite('hero',0,hs*k/dp),Math.round(hx*k),Math.round(hy*k),hs*k,hs*k);o.globalAlpha=1;o.filter='none';
+  if(ok){const bs=Math.round(LH*.26);o.drawImage(sprite('chest',0,bs*k/dp),Math.round((fx-7-bs)*k),Math.round((fy+3-bs)*k),bs*k,bs*k)}}
 function drawCamp(ts){
+  document.querySelectorAll('#dB canvas.retcv').forEach(cv=>drawRet(cv,ts));
   const c=$('#camp');if($('#home').hidden)return;
   {const cc=$('#campc');if(cc)drawCampPx(cc,ts)}
   document.querySelectorAll('#homeBody canvas.nichecv').forEach(cv=>drawNiche(cv,ts));if(!c.offsetWidth)return;

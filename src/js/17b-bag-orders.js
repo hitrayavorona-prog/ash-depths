@@ -13,10 +13,10 @@ function bagSwap(n,i){const o=S.obj[n];if(!o||o.k!=='loot'||o.L.t!=='gear')retur
   S.bag.items[i]=o.L.it;S.obj[n]={k:'loot',L:{t:'gear',it:old}};floatTxt('+ '+o.L.it.name,RAR[o.L.it.r||0].c);say(Lt`Ты взял: ${o.L.it.name}. На земле осталось: ${old.name}.`);hud();save()}
 function swapDlg(n){const o=S.obj[n];if(!o||o.k!=='loot')return;
   dialog(Lx('Что выбросить?'),'<p>'+bagFullTxt()+'</p>'+Lx('<p>Выбери вещь: она останется лежать здесь, а новая ляжет в рюкзак. Под вещью — твоя оценка цены у торговца.</p>')
-    +`<div class="slots">${S.bag.items.map((it,i)=>`<button data-sw="${i}"><canvas class="ic" width="104" height="104" data-ic="b:${i}" style="border-color:${RAR[it.r||0].c}"></canvas><small>${priceShort(it)}</small></button>`).join('')}</div>`,[[Lx('Отмена')]]);
-  drawDlg();$('#dB').onclick=e=>{const b=e.target.closest('[data-sw]');if(!b)return;$('#dlg').hidden=true;bagSwap(n,+b.dataset.sw)}}
+    +`<div class="slots">${S.bag.items.map((it,i)=>`<button data-sw="${i}"${it.lk?' disabled':''}><canvas class="ic" width="104" height="104" data-ic="b:${i}" style="border-color:${RAR[it.r||0].c}"></canvas><small>${priceShort(it)}</small></button>`).join('')}</div>`,[[Lx('Отмена')]]);
+  drawDlg();$('#dB').onclick=e=>{const b=e.target.closest('[data-sw]');if(!b||b.disabled)return;$('#dlg').hidden=true;bagSwap(n,+b.dataset.sw)}}
 // выбросить вещь из рюкзака рядом с героем (её можно поднять снова)
-function bagDrop(i){const it=S.bag.items[i];if(!it)return;S.bag.items.splice(i,1);spill(S.py*W+S.px,[{t:'gear',it}]);say(Lt`Ты выбросил: ${it.name}.`);hud();save()}
+function bagDrop(i){const it=S.bag.items[i];if(!it||it.lk)return;S.bag.items.splice(i,1);spill(S.py*W+S.px,[{t:'gear',it}]);say(Lt`Ты выбросил: ${it.name}.`);hud();save()}
 function bagHud(){const e=$('#bagN');if(!e)return;const rd=inRaid()&&S.bag;e.hidden=!rd;if(!rd)return;const f=bagFree()<=0;e.innerHTML=`${I('chest')}<b>${bagN()}/${bagCap()}</b>`;e.classList.toggle('full',f);e.title=bagLine()}
 
 // Доска заказов: 3 заказа в убежище, каждый висит несколько вылазок.
