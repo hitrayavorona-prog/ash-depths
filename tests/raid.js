@@ -104,10 +104,10 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
   {const p=await fresh();const r=await p.evaluate(async()=>{const A=__ash,S=A.S(),h=S.hero,o=S.home,out={};const zz=t=>new Promise(f=>setTimeout(f,t));
     h.weapon=A.makeItem('w',3,1);h.weapon.crk=1;const w=Object.assign({},h.weapon);delete w.crk;const g=Math.max(5,Math.round(A.itemVal(w)/4/5)*5);
     o.gold=g-1;o.mat={scale:0,moon:1,soul:0,heart:0};document.getElementById('title').hidden=true;showHome();document.querySelector('[data-tab="smith"]').click();await zz(50);
-    const btn=()=>document.querySelector('button[data-fix="h:weapon"]');out.row=!!btn()&&!btn().classList.contains('can');btn().click();await zz(50);out.poor=[h.weapon.crk===1,o.gold===g-1,o.mat.moon===1,/Не хватает/.test(document.getElementById('smithMsg').textContent)];
-    o.gold=g+10;showHome();document.querySelector('[data-tab="smith"]').click();await zz(50);out.can=btn().classList.contains('can');btn().click();await zz(50);
+    const btn=()=>document.querySelector('button[data-fix="h:weapon"]');out.row=!!btn()&&btn().disabled;btn().click();await zz(50);out.poor=[h.weapon.crk===1,o.gold===g-1,o.mat.moon===1,!!btn()];
+    o.gold=g+10;showHome();document.querySelector('[data-tab="smith"]').click();await zz(50);out.can=!btn().disabled;btn().click();await zz(50);
     out.fixed=[!h.weapon.crk,o.gold===10,o.mat.moon===0,!btn(),/починена/.test(document.getElementById('smithMsg').textContent)];return out});
-    ok(r.row&&r.poor.every(Boolean),'починка: строка у кузнеца; не хватает золота — вещь надломлена, ничего не списано',JSON.stringify(r));
+    ok(r.row&&r.poor.every(Boolean),'починка: карточка у кузнеца; не хватает золота — кнопка неактивна, ничего не списано',JSON.stringify(r));
     ok(r.can&&r.fixed.every(Boolean),'починка: ¼ цены целой вещи и 1 лунная сталь (редкая) — надлом снят',JSON.stringify(r));await done(p,'починка')}
 
   // 4c2. Починка простым материалом: нет нужного — ступень ниже ×2, двумя ×5, тремя ×15; дороже материал не берётся
