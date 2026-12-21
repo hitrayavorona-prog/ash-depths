@@ -90,7 +90,7 @@ function mfHit(o,perfect,tk){if(performance.now()<trStun)return false; // огл
     c.fx=Math.max(cx-.38,Math.min(cx+.38,c.fx+dx/dl*k));c.fy=Math.max(cy-.38,Math.min(cy+.38,c.fy+dy/dl*k));c.w=Math.max(c.w||0,s.cr?.22:.12)}
   if(!s.miss&&!RM)mfStop=now+(s.cr?90:55);
   if(!shot&&!(tk&&tk.noArc))FX.push({k:'hsw',dx:dx/dl,dy:dy/dl,t0:now},{k:'arc',dx:dx/dl,dy:dy/dl,t0:now,cr:!!s.cr});FX.push({k:'mhit',o,t0:tf,miss:!!s.miss,cr:!!s.cr},
-    {k:'mtxt',o,t:s.miss?Lx('уклон'):s.pop[0]+(s.cr?'!':''),col:s.miss?'#c8d8f0':s.st?STV[s.st].c:s.cr?'#ffd36a':'#fff0e0',big:!!s.cr||!!s.st||mfCombo>=3,t0:tf});if(s.st&&!s.miss)stHitFx(o,s.st,tf);
+    {k:'mtxt',o,t:s.miss?(dgTip(0),Lx('уклон')):s.pop[0]+(s.cr?'!':''),col:s.miss?'#c8d8f0':s.st?STV[s.st].c:s.cr?'#ffd36a':'#fff0e0',big:!!s.cr||!!s.st||mfCombo>=3,t0:tf});if(s.st&&!s.miss)stHitFx(o,s.st,tf);
   if(!s.miss){FX.push({k:'shk',a:s.cr?.7:.35,t0:tf});const P=[];for(let i=0;i<(s.cr?10:6);i++)P.push({vx:dx/dl*(.6+Math.random())+(Math.random()-.5)*1.4,vy:dy/dl*(.6+Math.random())-Math.random()*1.2,c:['#fff4e0','#d8463a','#8a1a1a','#e8dcc4'][i%4]});FX.push({k:'deb',x,y,P,t0:tf})}
   try{navigator.vibrate&&navigator.vibrate(s.cr?45:15)}catch(e){}
   if(o.m.hp<=0){mfWin(n);return true}
@@ -118,7 +118,7 @@ function mfEnemyHit(n,o){const m=o.m;
   {if(cfMiss(m)){mfHero();const[x,y]=monPos(n);FX.push({k:'mlg',o,dx:S.hx-x,dy:S.hy-y,t0:performance.now()},{k:'htxt',dx:htxtDx(),t:Lx('мимо'),col:'#c8a0ff',t0:htxtAt()});return}}
   if(techDef(n,o)){tgBastHit();return}if(!m.beast)S.lastBy=m.name;const z=dmgHero(m,techGuard()),now=htxtAt();mfHero();const[x,y]=monPos(n);
   FX.push({k:'mlg',o,dx:S.hx-x,dy:S.hy-y,t0:performance.now()});
-  if(z.dodge){FX.push({k:'htxt',dx:htxtDx(),t:Lx('уклон'),col:'#c8d8f0',t0:now});if(!m.dummy){tgCritSet();tgGhost()}return}tgHurt(z);
+  if(z.dodge){FX.push({k:'htxt',dx:htxtDx(),t:Lx('уклон'),col:'#c8d8f0',t0:now});dgTip(1);if(!m.dummy){tgCritSet();tgGhost()}return}tgHurt(z);
   if(techGuard())fxBlock(n,'#ffd23a',0);else if(z.bk)fxBlock(n,'#9cc2f0',0);
   /* баклер: удар, принятый в «Обороне», сразу готовит «Толчок» — не чаще раза за одну «Оборону» (бесконечного оглушения нет) */
   if(techGuard()&&!tkBkU&&shKind()==='b'&&S.tcd&&S.tcd.bash>Date.now()){tkBkU=1;S.tcd.bash=0;FX.push({k:'htxt',dx:htxtDx(),t:Lx('Толчок готов'),col:'#ffe29a',t0:now+300})}
@@ -297,3 +297,8 @@ function mfAuto(now){if(window.__noAuto)return; /* выключатель тол
 function mfBtn(){const b=$('#mfB');if(b){b.hidden=true;b.textContent=MFN()[MF()]}atkB.hidden=!inRaid()||!MF();if(typeof techUi==='function'&&S.obj){techUi();if(!atkB.hidden)ctlTip()}} /* до спуска (карты ещё нет) — приёмов не считать */
 $('#mfB').onclick=()=>{S.home.mf=MF()?0:1;mfBuf=null;mfCombo=0;save();mfBtn();
   say([Lx('Старый бой: при встрече открывается отдельный экран боя.'),Lx('Бой на карте: веди пальцем по полю внизу справа — герой идёт; отпустил — стоит и бьёт сам. Нажми на врага — ударит его или подойдёт. Долгое нажатие на врага — оценить его.')][MF()])};
+
+/* «уклон» над героем и над врагом — одно слово для двух событий; Мина (2026-12-21): «пишет หลบ, а какой уклон — непонятно».
+   Первый раз каждое объясняется строкой внизу: уклон сам по себе, делать ничего не нужно */
+function dgTip(me){const o=S.home,k=me?'dgTipH':'dgTipE';if(!o||o[k])return;o[k]=1;
+  say(me?Lt`Уклон: удар врага прошёл мимо сам — шанс ${Math.round(dodge()*100)}% от Ловкости. Делать ничего не нужно.`:Lx('Уклон врага: твой удар прошёл мимо — враг увернулся сам. Чем ловчее враг, тем чаще.'),me?Lt`Уклон — сам: шанс ${Math.round(dodge()*100)}%.`:Lx('Враг увернулся сам.'))}

@@ -1331,6 +1331,7 @@ Object.assign(TH_DICT,{"Замок снят.":"ปลดล็อกแล้ว
 Object.assign(TH_DICT,{"Вернуть сохранение до обновления ({0})":"คืนเซฟก่อนอัปเดต ({0})"});
 Object.assign(TH_DICT,{"Вернуть сохранение до обновления":"คืนเซฟก่อนอัปเดต"});
 Object.assign(TH_DICT,{"Нажми, чтобы спуститься":"แตะเพื่อลงบันได","Нажми, чтобы подняться":"แตะเพื่อขึ้นบันได","Сначала оторвись от погони":"สลัดผู้ไล่ล่าให้หลุดก่อน"});
+Object.assign(TH_DICT,{"Уклон: удар врага прошёл мимо сам — шанс {0}% от Ловкости. Делать ничего не нужно.":"หลบ: การโจมตีของศัตรูพลาดไปเอง — โอกาส {0}% มาจากความว่องไว ไม่ต้องทำอะไร","Уклон врага: твой удар прошёл мимо — враг увернулся сам. Чем ловчее враг, тем чаще.":"ศัตรูหลบ: การโจมตีของเจ้าพลาด — ศัตรูหลบไปเอง ยิ่งศัตรูว่องไว ยิ่งหลบบ่อย","Уклон — сам: шанс {0}%.":"หลบเอง: โอกาส {0}%","Враг увернулся сам.":"ศัตรูหลบไปเอง"});
 </script>
 <script>
 {
@@ -5103,7 +5104,7 @@ setInterval(()=>{if(!S||!inRaid()||!S.t)return;bfUi();if(S.pcdT&&Date.now()<S.pc
 // найденная ловушка: мигающая красная рамка (видна и в полутени — герой уже знает, что она там)
 function trapFrame(X,Y,n,ts){const pl=RM?.7:.6+.3*Math.sin(ts/260+n),lw=Math.max(2,Math.round(CS/20));ctx.strokeStyle=`rgba(255,70,50,${pl})`;ctx.lineWidth=lw;ctx.strokeRect(X+lw,Y+lw,CS-lw*2,CS-lw*2)}
 function frame(ts){
-  const dt=Math.min(.05,(ts-last)/1000||0);last=ts;gapTick();rstTick(dt);
+  const raw=ts-last,dt=Math.min(.05,raw/1000||0);last=ts;gapTick();rstTick(dt,raw);
   if(!onMap()&&S)drawCamp(ts);
   if(onMap()&&S.t&&view.clientWidth){
     const w=view.clientWidth,h=view.clientHeight;
@@ -5529,7 +5530,7 @@ function mfHit(o,perfect,tk){if(performance.now()<trStun)return false; // огл
     c.fx=Math.max(cx-.38,Math.min(cx+.38,c.fx+dx/dl*k));c.fy=Math.max(cy-.38,Math.min(cy+.38,c.fy+dy/dl*k));c.w=Math.max(c.w||0,s.cr?.22:.12)}
   if(!s.miss&&!RM)mfStop=now+(s.cr?90:55);
   if(!shot&&!(tk&&tk.noArc))FX.push({k:'hsw',dx:dx/dl,dy:dy/dl,t0:now},{k:'arc',dx:dx/dl,dy:dy/dl,t0:now,cr:!!s.cr});FX.push({k:'mhit',o,t0:tf,miss:!!s.miss,cr:!!s.cr},
-    {k:'mtxt',o,t:s.miss?Lx('уклон'):s.pop[0]+(s.cr?'!':''),col:s.miss?'#c8d8f0':s.st?STV[s.st].c:s.cr?'#ffd36a':'#fff0e0',big:!!s.cr||!!s.st||mfCombo>=3,t0:tf});if(s.st&&!s.miss)stHitFx(o,s.st,tf);
+    {k:'mtxt',o,t:s.miss?(dgTip(0),Lx('уклон')):s.pop[0]+(s.cr?'!':''),col:s.miss?'#c8d8f0':s.st?STV[s.st].c:s.cr?'#ffd36a':'#fff0e0',big:!!s.cr||!!s.st||mfCombo>=3,t0:tf});if(s.st&&!s.miss)stHitFx(o,s.st,tf);
   if(!s.miss){FX.push({k:'shk',a:s.cr?.7:.35,t0:tf});const P=[];for(let i=0;i<(s.cr?10:6);i++)P.push({vx:dx/dl*(.6+Math.random())+(Math.random()-.5)*1.4,vy:dy/dl*(.6+Math.random())-Math.random()*1.2,c:['#fff4e0','#d8463a','#8a1a1a','#e8dcc4'][i%4]});FX.push({k:'deb',x,y,P,t0:tf})}
   try{navigator.vibrate&&navigator.vibrate(s.cr?45:15)}catch(e){}
   if(o.m.hp<=0){mfWin(n);return true}
@@ -5557,7 +5558,7 @@ function mfEnemyHit(n,o){const m=o.m;
   {if(cfMiss(m)){mfHero();const[x,y]=monPos(n);FX.push({k:'mlg',o,dx:S.hx-x,dy:S.hy-y,t0:performance.now()},{k:'htxt',dx:htxtDx(),t:Lx('мимо'),col:'#c8a0ff',t0:htxtAt()});return}}
   if(techDef(n,o)){tgBastHit();return}if(!m.beast)S.lastBy=m.name;const z=dmgHero(m,techGuard()),now=htxtAt();mfHero();const[x,y]=monPos(n);
   FX.push({k:'mlg',o,dx:S.hx-x,dy:S.hy-y,t0:performance.now()});
-  if(z.dodge){FX.push({k:'htxt',dx:htxtDx(),t:Lx('уклон'),col:'#c8d8f0',t0:now});if(!m.dummy){tgCritSet();tgGhost()}return}tgHurt(z);
+  if(z.dodge){FX.push({k:'htxt',dx:htxtDx(),t:Lx('уклон'),col:'#c8d8f0',t0:now});dgTip(1);if(!m.dummy){tgCritSet();tgGhost()}return}tgHurt(z);
   if(techGuard())fxBlock(n,'#ffd23a',0);else if(z.bk)fxBlock(n,'#9cc2f0',0);
   /* баклер: удар, принятый в «Обороне», сразу готовит «Толчок» — не чаще раза за одну «Оборону» (бесконечного оглушения нет) */
   if(techGuard()&&!tkBkU&&shKind()==='b'&&S.tcd&&S.tcd.bash>Date.now()){tkBkU=1;S.tcd.bash=0;FX.push({k:'htxt',dx:htxtDx(),t:Lx('Толчок готов'),col:'#ffe29a',t0:now+300})}
@@ -5736,6 +5737,11 @@ function mfAuto(now){if(window.__noAuto)return; /* выключатель тол
 function mfBtn(){const b=$('#mfB');if(b){b.hidden=true;b.textContent=MFN()[MF()]}atkB.hidden=!inRaid()||!MF();if(typeof techUi==='function'&&S.obj){techUi();if(!atkB.hidden)ctlTip()}} /* до спуска (карты ещё нет) — приёмов не считать */
 $('#mfB').onclick=()=>{S.home.mf=MF()?0:1;mfBuf=null;mfCombo=0;save();mfBtn();
   say([Lx('Старый бой: при встрече открывается отдельный экран боя.'),Lx('Бой на карте: веди пальцем по полю внизу справа — герой идёт; отпустил — стоит и бьёт сам. Нажми на врага — ударит его или подойдёт. Долгое нажатие на врага — оценить его.')][MF()])};
+
+/* «уклон» над героем и над врагом — одно слово для двух событий; Мина (2026-12-21): «пишет หลบ, а какой уклон — непонятно».
+   Первый раз каждое объясняется строкой внизу: уклон сам по себе, делать ничего не нужно */
+function dgTip(me){const o=S.home,k=me?'dgTipH':'dgTipE';if(!o||o[k])return;o[k]=1;
+  say(me?Lt`Уклон: удар врага прошёл мимо сам — шанс ${Math.round(dodge()*100)}% от Ловкости. Делать ничего не нужно.`:Lx('Уклон врага: твой удар прошёл мимо — враг увернулся сам. Чем ловчее враг, тем чаще.'),me?Lt`Уклон — сам: шанс ${Math.round(dodge()*100)}%.`:Lx('Враг увернулся сам.'))}
 /* ---------- раскладка управления (блок «Управление», 2026-12-20) ----------
    'old' — прежняя: поле ходьбы в углу, приёмы дугой вокруг него.
    'one' — одной рукой: поле лежит там, где палец отдыхает сам (на дуге от угла), и встаёт под палец при касании рядом;
@@ -7201,7 +7207,10 @@ function rstStart(f0){const h=H_(),o=S.home,wk=wKind();
   S.rst={n:o.raids,v:GVER,d:new Date().toISOString().slice(0,10),w:wk||'-',wm:wk?mLvl(wk):0,lv:h.lvl,c:CTL.m+(CTL.l?'-L':''),f0:f0||1,g0:o.gold,t0:S.torch,
     sn:0,sk:0,dk:0,pot:0,oil:0,br:0,sw:0,ms:0,boss:0,tal:(h.perks||[]).slice()}}
 const rstOn=()=>S&&S.rst&&inRaid();
-function rstTick(dt){if(rstOn()&&!busy()&&!S.surf)S.rst.ms+=dt*1000} // активное время: кадры идут только на открытом экране; окна и пауза не считаются
+function rstTick(dt,raw){if(rstOn()&&!busy()&&!S.surf){const r=S.rst;r.ms+=dt*1000;
+  /* плавность (владелец 2026-12-21): кадры в бою и доля долгих — техническая плавность на телефоне тестера, не оценка ощущений от боя.
+     >34 мс — меньше 30 кадров в секунду (заметный рывок), >67 мс — меньше 15 (явная запинка) */
+  if(raw>0&&raw<1000&&cmbNow()){r.fc=(r.fc||0)+1;if(raw>34)r.fs=(r.fs||0)+1;if(raw>67)r.fb=(r.fb||0)+1}}} // активное время: кадры идут только на открытом экране; окна и пауза не считаются
 function rstBoss(){if(!rstOn())return;S.rst.boss=1;const o=S.home;if(!o.fb)o.fb={n:S.rst.n,min:Math.round(((o.tms||0)+S.rst.ms)/60000)}}
 /* найденное в этой вылазке: в рюкзаке и надетое, кроме взятого из убежища (S.rs.own) — по редкости */
 function rstFound(){const own=new Set((S.rs&&S.rs.own)||[]),h=H_(),L=((S.bag&&S.bag.items)||[]).filter(it=>!own.has(it.id)).concat(SLOTS.map(([k])=>h[k]).filter(it=>it&&!own.has(it.id))),c=[0,0,0,0,0];
@@ -7220,8 +7229,8 @@ function statsHtml(){const o=S.home,L=(o.rlog||[]).slice(-10).reverse();
 /* отчёт для разработчика: только числа, оружие, враги и таланты — без имени героя и без сохранения целиком */
 function rstReport(){const o=S.home,h=H_(),L=o.rlog||[];
   const head=`ORCDELVE ${GVER} · ${LANG} · ${innerWidth}x${innerHeight} · ${CTL.m}${CTL.l?'-L':''}\nвылазок ${o.raids} · вернулся ${o.saved} · поражений ${o.defeats||0} · гибелей ${o.lost} · рекорд ${o.best||0} · ур ${h.lvl} · золото ${o.gold} · минут ${Math.round((o.tms||0)/60000)}${o.fb?` · 1-й Страж: вылазка ${o.fb.n}, ${o.fb.min} мин`:''}`;
-  const cols='n|ver|date|res|f0>f|weapon(m)|lv|ctl|by|boss|min|torch0>1|dark|new/known|pot|oil|braz|items r0-4|out|lost|gold0>1 bag|swaps|talents';
-  const line=r=>[r.n,r.v,r.d,r.r,r.f0+'>'+r.f,r.w+'('+r.wm+')',r.lv+(r.lv1>r.lv?'>'+r.lv1:''),r.c,r.by||'-',r.boss?1:0,(r.ms/60000).toFixed(1),r.t0+'>'+r.t1,r.dk,r.sn+'/'+r.sk,r.pot,r.oil,r.br,(r.it||[]).join(','),r.itOut,r.itLost,r.g0+'>'+(r.g1==null?'?':r.g1)+' '+r.gb,r.sw,(r.tal||[]).join(',')].join('|');
+  const cols='n|ver|date|res|f0>f|weapon(m)|lv|ctl|by|boss|min|torch0>1|dark|new/known|pot|oil|braz|items r0-4|out|lost|gold0>1 bag|swaps|talents|jank';
+  const line=r=>[r.n,r.v,r.d,r.r,r.f0+'>'+r.f,r.w+'('+r.wm+')',r.lv+(r.lv1>r.lv?'>'+r.lv1:''),r.c,r.by||'-',r.boss?1:0,(r.ms/60000).toFixed(1),r.t0+'>'+r.t1,r.dk,r.sn+'/'+r.sk,r.pot,r.oil,r.br,(r.it||[]).join(','),r.itOut,r.itLost,r.g0+'>'+(r.g1==null?'?':r.g1)+' '+r.gb,r.sw,(r.tal||[]).join(','),r.fc?r.fc+':'+Math.round(100*(r.fs||0)/r.fc)+'%/'+Math.round(100*(r.fb||0)/r.fc)+'%':'-'].join('|');
   return head+'\n'+rstHero()+'\n'+cols+'\n'+L.map(line).join('\n')}
 /* блок «Герой» (владелец 2026-12-21): сила героя и снаряжение числами — чтобы разбор шёл по настоящему герою, а не по догадкам. Без имени героя.
    «пульт» — открывали ли пульт тестера (5 касаний по логотипу) и включены ли бессмертие / приёмы без перезарядки: иначе разбор силы героя ничего не значит. */

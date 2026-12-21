@@ -8,7 +8,10 @@ function rstStart(f0){const h=H_(),o=S.home,wk=wKind();
   S.rst={n:o.raids,v:GVER,d:new Date().toISOString().slice(0,10),w:wk||'-',wm:wk?mLvl(wk):0,lv:h.lvl,c:CTL.m+(CTL.l?'-L':''),f0:f0||1,g0:o.gold,t0:S.torch,
     sn:0,sk:0,dk:0,pot:0,oil:0,br:0,sw:0,ms:0,boss:0,tal:(h.perks||[]).slice()}}
 const rstOn=()=>S&&S.rst&&inRaid();
-function rstTick(dt){if(rstOn()&&!busy()&&!S.surf)S.rst.ms+=dt*1000} // активное время: кадры идут только на открытом экране; окна и пауза не считаются
+function rstTick(dt,raw){if(rstOn()&&!busy()&&!S.surf){const r=S.rst;r.ms+=dt*1000;
+  /* плавность (владелец 2026-12-21): кадры в бою и доля долгих — техническая плавность на телефоне тестера, не оценка ощущений от боя.
+     >34 мс — меньше 30 кадров в секунду (заметный рывок), >67 мс — меньше 15 (явная запинка) */
+  if(raw>0&&raw<1000&&cmbNow()){r.fc=(r.fc||0)+1;if(raw>34)r.fs=(r.fs||0)+1;if(raw>67)r.fb=(r.fb||0)+1}}} // активное время: кадры идут только на открытом экране; окна и пауза не считаются
 function rstBoss(){if(!rstOn())return;S.rst.boss=1;const o=S.home;if(!o.fb)o.fb={n:S.rst.n,min:Math.round(((o.tms||0)+S.rst.ms)/60000)}}
 /* найденное в этой вылазке: в рюкзаке и надетое, кроме взятого из убежища (S.rs.own) — по редкости */
 function rstFound(){const own=new Set((S.rs&&S.rs.own)||[]),h=H_(),L=((S.bag&&S.bag.items)||[]).filter(it=>!own.has(it.id)).concat(SLOTS.map(([k])=>h[k]).filter(it=>it&&!own.has(it.id))),c=[0,0,0,0,0];
@@ -27,8 +30,8 @@ function statsHtml(){const o=S.home,L=(o.rlog||[]).slice(-10).reverse();
 /* отчёт для разработчика: только числа, оружие, враги и таланты — без имени героя и без сохранения целиком */
 function rstReport(){const o=S.home,h=H_(),L=o.rlog||[];
   const head=`ORCDELVE ${GVER} · ${LANG} · ${innerWidth}x${innerHeight} · ${CTL.m}${CTL.l?'-L':''}\nвылазок ${o.raids} · вернулся ${o.saved} · поражений ${o.defeats||0} · гибелей ${o.lost} · рекорд ${o.best||0} · ур ${h.lvl} · золото ${o.gold} · минут ${Math.round((o.tms||0)/60000)}${o.fb?` · 1-й Страж: вылазка ${o.fb.n}, ${o.fb.min} мин`:''}`;
-  const cols='n|ver|date|res|f0>f|weapon(m)|lv|ctl|by|boss|min|torch0>1|dark|new/known|pot|oil|braz|items r0-4|out|lost|gold0>1 bag|swaps|talents';
-  const line=r=>[r.n,r.v,r.d,r.r,r.f0+'>'+r.f,r.w+'('+r.wm+')',r.lv+(r.lv1>r.lv?'>'+r.lv1:''),r.c,r.by||'-',r.boss?1:0,(r.ms/60000).toFixed(1),r.t0+'>'+r.t1,r.dk,r.sn+'/'+r.sk,r.pot,r.oil,r.br,(r.it||[]).join(','),r.itOut,r.itLost,r.g0+'>'+(r.g1==null?'?':r.g1)+' '+r.gb,r.sw,(r.tal||[]).join(',')].join('|');
+  const cols='n|ver|date|res|f0>f|weapon(m)|lv|ctl|by|boss|min|torch0>1|dark|new/known|pot|oil|braz|items r0-4|out|lost|gold0>1 bag|swaps|talents|jank';
+  const line=r=>[r.n,r.v,r.d,r.r,r.f0+'>'+r.f,r.w+'('+r.wm+')',r.lv+(r.lv1>r.lv?'>'+r.lv1:''),r.c,r.by||'-',r.boss?1:0,(r.ms/60000).toFixed(1),r.t0+'>'+r.t1,r.dk,r.sn+'/'+r.sk,r.pot,r.oil,r.br,(r.it||[]).join(','),r.itOut,r.itLost,r.g0+'>'+(r.g1==null?'?':r.g1)+' '+r.gb,r.sw,(r.tal||[]).join(','),r.fc?r.fc+':'+Math.round(100*(r.fs||0)/r.fc)+'%/'+Math.round(100*(r.fb||0)/r.fc)+'%':'-'].join('|');
   return head+'\n'+rstHero()+'\n'+cols+'\n'+L.map(line).join('\n')}
 /* блок «Герой» (владелец 2026-12-21): сила героя и снаряжение числами — чтобы разбор шёл по настоящему герою, а не по догадкам. Без имени героя.
    «пульт» — открывали ли пульт тестера (5 касаний по логотипу) и включены ли бессмертие / приёмы без перезарядки: иначе разбор силы героя ничего не значит. */
