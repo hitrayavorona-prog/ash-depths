@@ -2,7 +2,7 @@
    S.rst — запись идущей вылазки (живёт в сохранении: перезагрузка продолжает ту же запись, двойных нет);
    в журнал o.rlog (последние RLOG_MAX) она попадает один раз — когда вылазка закончилась (наверх, поражение, гибель).
    Общие итоги (o.raids, o.saved, o.defeats, o.lost, o.tms, o.fb) не зависят от лимита. На игру не влияет. */
-const GVER='2026-12-20f',RLOG_MAX=60;
+const GVER='2026-12-21a',RLOG_MAX=60;
 const WKNAME={sword:Lx('меч'),axe:Lx('топор'),mace:Lx('булава'),bow:Lx('лук'),staff:Lx('посох'),dagger:Lx('кинжал')};
 function rstStart(f0){const h=H_(),o=S.home,wk=wKind();
   S.rst={n:o.raids,v:GVER,d:new Date().toISOString().slice(0,10),w:wk||'-',wm:wk?mLvl(wk):0,lv:h.lvl,c:CTL.m+(CTL.l?'-L':''),f0:f0||1,g0:o.gold,t0:S.torch,
@@ -29,7 +29,21 @@ function rstReport(){const o=S.home,h=H_(),L=o.rlog||[];
   const head=`ORCDELVE ${GVER} · ${LANG} · ${innerWidth}x${innerHeight} · ${CTL.m}${CTL.l?'-L':''}\nвылазок ${o.raids} · вернулся ${o.saved} · поражений ${o.defeats||0} · гибелей ${o.lost} · рекорд ${o.best||0} · ур ${h.lvl} · золото ${o.gold} · минут ${Math.round((o.tms||0)/60000)}${o.fb?` · 1-й Страж: вылазка ${o.fb.n}, ${o.fb.min} мин`:''}`;
   const cols='n|ver|date|res|f0>f|weapon(m)|lv|ctl|by|boss|min|torch0>1|dark|new/known|pot|oil|braz|items r0-4|out|lost|gold0>1 bag|swaps|talents';
   const line=r=>[r.n,r.v,r.d,r.r,r.f0+'>'+r.f,r.w+'('+r.wm+')',r.lv+(r.lv1>r.lv?'>'+r.lv1:''),r.c,r.by||'-',r.boss?1:0,(r.ms/60000).toFixed(1),r.t0+'>'+r.t1,r.dk,r.sn+'/'+r.sk,r.pot,r.oil,r.br,(r.it||[]).join(','),r.itOut,r.itLost,r.g0+'>'+(r.g1==null?'?':r.g1)+' '+r.gb,r.sw,(r.tal||[]).join(',')].join('|');
-  return head+'\n'+cols+'\n'+L.map(line).join('\n')}
+  return head+'\n'+rstHero()+'\n'+cols+'\n'+L.map(line).join('\n')}
+/* блок «Герой» (владелец 2026-12-21): сила героя и снаряжение числами — чтобы разбор шёл по настоящему герою, а не по догадкам. Без имени героя.
+   «пульт» — открывали ли пульт тестера (5 касаний по логотипу) и включены ли бессмертие / приёмы без перезарядки: иначе разбор силы героя ничего не значит. */
+function rstHero(){const o=S.home,h=H_(),pc=v=>Math.round(v*100)+'%',ms=matSh(),K=['str','agi','vit','int'];
+  const it=(k,x)=>{if(!x)return k+': —';const st=['atk','arm','hp','blk','flee'].filter(q=>x[q]).map(q=>q+' '+x[q]).join(' ');
+    return k+': '+[x.name,'r'+(x.r||0),'p'+(x.p??x.t??0),itMat(x)||'',x.th?'2h':'',x.up?'+'+x.up:'',st,setOf(x)!=null?'комплект':'',x.crk?'трещина':''].filter(Boolean).join(' · ')};
+  const bd=Object.entries(o.bd||{}).map(([b,v])=>b+' '+v).join(', ')||'—',mx=Object.keys(WKNAME).concat(['shield']).map(k=>[k,mLvl(k)]).filter(x=>x[1]).map(x=>x[0]+' '+x[1]).join(', ')||'—';
+  let snap=false;try{snap=!!localStorage.getItem(ADM_SNAP)}catch(e){}
+  return ['ГЕРОЙ · ур '+h.lvl+' · '+K.map(k=>k+' '+h[k]+(stA(k)!==h[k]?'('+stA(k)+')':'')).join(' ')+' · очков '+(h.pts||0),
+    'здоровье '+maxHp()+' · броня '+armorPts()+' · сила удара '+Math.round(power())+' (оружие '+wAtk()+') · крит '+pc(crit())+' · уклон '+pc(dodge())+' · ткань/кожа/латы '+[ms.c,ms.l,ms.p].map(v=>pc(v||0)).join('/'),
+    ...SLOTS.map(([k])=>it(k,h[k])),
+    'таланты: '+((h.perks||[]).join(',')||'—')+' · печать '+(h.seal||'—')+' · очков талантов '+(h.perkPts||0),
+    'владение: '+mx,
+    'рекорд '+(o.best||0)+' · по фронтам '+bd+' · медали '+(o.med||0)+' · знаки '+(o.zn||0)+' · зелий в запасе '+(o.potions||0),
+    'пульт: '+(snap?'открывали':'не открывали')+' · бессмертие '+(admGod()?'ВКЛ':'выкл')+' · без перезарядки '+(admNoCdOn?'ВКЛ':'выкл')].join('\n')}
 function rstCopy(){const t=rstReport(),ok=()=>say(Lx('Отчёт скопирован — вставь его в сообщение разработчику.')),
   fb=()=>dialog(Lx('Отчёт'),`<p class="hint">${Lx('Выдели текст и скопируй его вручную.')}</p><textarea readonly style="width:100%;height:220px;font-size:11px">${t.replace(/</g,'&lt;')}</textarea>`,[[Lx('Закрыть')]]);
   try{navigator.clipboard.writeText(t).then(ok,fb)}catch(e){fb()}}
