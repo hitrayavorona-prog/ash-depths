@@ -90,12 +90,12 @@ let fails=0;const ok=(c,name)=>{console.log((c?'  ok  ':'  FAIL ')+name);if(!c)f
    ok(r.a.s==='lock'&&r.a.f===7&&r.a.d==='crypt'&&r.aw&&r.b==='raid'&&r.c==='camp'&&!r.old&&/до летописи/.test(r.L1)&&/34-й рубеж/.test(r.L2)&&/21 вылазка · 2 Стража · 1 Легенда/.test(r.L2)&&r.hr===1&&r.card.length===2,
      'летопись вещи: источник, рубеж, подземелье, владелец; старым — «до летописи»; история на герое; строки в карточке',JSON.stringify(r))}
   {const r=await p.evaluate(()=>{const S=__ash.S(),o=S.home,sv=JSON.stringify(o.stash);const a=makeItem('a',3,1),w=makeItem('w',3,2);o.stash.push(a,w);
-     raidSum(true,{fl:9,k:5,xp:50,lv:0,lvl:3,gold:40,food:0,mat:{scale:2},heads:0,items:[a,w],wore:[],ord:[],br:null,zn:0});const n=document.querySelectorAll('#dB .lootT').length;
+     raidSum(true,{fl:9,k:5,xp:50,lv:0,lvl:3,gold:40,food:0,mat:{scale:2},heads:0,items:[a,w],wore:[],ord:[],br:null,zn:0});const n=document.querySelectorAll('#dB .lootR').length;
      document.querySelector('#dB [data-lv="1"]').click();const t=document.getElementById('dT').textContent,bt=[...document.querySelectorAll('#dK button')].map(b=>b.textContent);
-     [...document.querySelectorAll('#dK button')].find(b=>b.textContent==='Назад').click();const n2=document.querySelectorAll('#dB .lootT').length;document.getElementById('dlg').hidden=true;o.stash=JSON.parse(sv);return{n,t,bt,n2,wn:w.name}});
+     [...document.querySelectorAll('#dK button')].find(b=>b.textContent==='Назад').click();const n2=document.querySelectorAll('#dB .lootR').length;document.getElementById('dlg').hidden=true;o.stash=JSON.parse(sv);return{n,t,bt,n2,wn:w.name}});
    ok(r.n===2&&r.t===r.wn&&r.bt.join()==='Назад'&&r.n2===2,'экран «Добыча»: вещи крупно, тап — карточка только посмотреть, «Назад» — обратно',JSON.stringify(r))}
   {const r=await p.evaluate(()=>{const S=__ash.S(),o=S.home,h=S.hero,sv=JSON.stringify(o.stash),mv=JSON.stringify(o.mat||{});o.stash=[makeItem('w',2,0),makeItem('h',3,1),makeItem('w',4,2),makeItem('b',1,0)];o.stash[3].up=2;o.mat={scale:0,moon:0,soul:0,heart:0,ore:0};
-     renderHome();document.querySelector('[data-tab=smith]').click();const q=s=>document.querySelector(s),dis=q('.salgo').disabled;q('[data-salall]').click();const n1=document.querySelectorAll('.row.salon').length;
+     renderHome();document.querySelector('[data-tab=smith]').click();const q=s=>document.querySelector(s);q('[data-smt=s]').click();const dis=q('.salgo').disabled;q('[data-salall]').click();const n1=document.querySelectorAll('.ftl.on').length;
      q(`[data-salt="${o.stash[2].id}"]`).click();q('.salgo').click();const warn=/ценные/.test(document.getElementById('dB').textContent);[...document.querySelectorAll('#dK button')].find(b=>b.textContent==='Разобрать').click();
      const left=o.stash.map(x=>x.r+':'+(x.up||0)),m=Object.assign({},o.mat),wn=!!h.weapon;o.stash=JSON.parse(sv);o.mat=JSON.parse(mv);document.querySelector('[data-tab=hub]').click();return{dis,n1,warn,left,m}});
    ok(r.dis&&r.n1===1&&r.warn&&r.left.join()==='1:0,0:2'&&r.m.scale>=2&&r.m.soul>=1,'«Разобрать выбранное»: без отметок кнопка неактивна, «серые» — без заточенных, ценные названы, разобрано только отмеченное',JSON.stringify(r))}
@@ -106,6 +106,21 @@ let fails=0;const ok=(c,name)=>{console.log((c?'  ok  ':'  FAIL ')+name);if(!c)f
      h.weapon=makeItem('w',3,1,0);h.shield=makeItem('s',3,1);o.stash=[twoHand(makeItem('w',3,1,0))];homeCard('s:0');document.querySelector('#isheet .isb1 button').click();R.t2=T();tap('Отмена');R.kept2=!!h.shield;
      document.getElementById('dlg').hidden=true;const e=document.getElementById('isheet');if(e)e.remove();h.weapon=sw;h.shield=ss;o.stash=JSON.parse(sv);renderHome();return R});
    ok(r.t1==='Надеть щит?'&&r.kept&&r.sw&&r.t2==='Надеть двуручное?'&&r.kept2,'щит поверх двуручного и двуручное поверх щита — сначала предупреждение, «Отмена» ничего не меняет',JSON.stringify(r))}
+  {const r=await p.evaluate(()=>{const S=__ash.S(),o=S.home,sv=JSON.stringify(o.stash),g0=o.gold,R={},C=q=>{const e=document.querySelector(q);if(!e)throw new Error('нет '+q+' tab='+document.body.className);e.click()};
+     o.stash=[makeItem('w',1,0),makeItem('w',1,0)];o.stash[0].lk=1;const a=o.stash[0],b=o.stash[1];renderHome();document.querySelector('[data-tab=gear]').click();
+     homeCard('s:0');const bs=[...document.querySelectorAll('#isheet .isb2 button')];R.dis=bs.length===2&&bs.every(x=>x.disabled);R.lkb=!!document.querySelector('#isheet [data-lk]');document.querySelector('#isheet').remove();
+     __ash.salvageDlg(0);R.noDlg=document.getElementById('dlg').hidden;
+     C('[data-tab=hub]');C('[data-tab=smith]');C('[data-smt=s]');C('[data-salall]');R.sel=[...document.querySelectorAll('.ftl.on')].map(e=>e.dataset.salt);
+     document.querySelector(`[data-salt="${a.id}"]`).click();R.msg=/под замком/.test(document.getElementById('smithMsg').textContent);
+     document.querySelector('[data-salclr]')&&document.querySelector('[data-salclr]').click();
+     homeCard('s:0');document.querySelector('#isheet [data-lk]').click();R.un=!a.lk&&![...document.querySelectorAll('#isheet .isb2 button')].some(x=>x.disabled);document.querySelector('#isheet').remove();
+     R.left=o.stash.length===2&&o.gold===g0;o.stash=JSON.parse(sv);document.querySelector('[data-tab=hub]').click();return Object.assign(R,{bid:b.id})});
+   ok(r.dis&&r.lkb&&r.noDlg&&r.sel.length===1&&r.sel[0]===r.bid&&r.msg&&r.un&&r.left,'замок: продать и разобрать нельзя, «Все обычные» пропускает, тап в кузнице — подсказка, снятие замка возвращает кнопки',JSON.stringify(r))}
+  {const r=await p.evaluate(()=>{const S=__ash.S(),o=S.home,sv=JSON.stringify(o.stash),m0=JSON.stringify(o.mat||{});o.stash=[makeItem('w',2,1)];o.mat=Object.assign({},o.mat,{scale:50,moon:50,soul:50,heart:50,ore:50});o.gold+=5000;
+     renderHome();document.querySelector('[data-tab=smith]').click();document.querySelector('[data-smt=u]').click();const has=!!document.querySelector('.fstrip')&&!!document.querySelector('[data-fup]');
+     const noPow=!/Мощь/.test(document.getElementById('homeBody').textContent);const up0=o.stash[0].up||0;
+     o.stash=JSON.parse(sv);o.mat=JSON.parse(m0);o.gold-=5000;document.querySelector('[data-tab=hub]').click();return{has,noPow,up0}});
+   ok(r.has&&r.noPow,'кузница: вкладка «Улучшить» — полоса вещей, заточка с честным шансом, без «Мощи»',JSON.stringify(r))}
   // перезапуск сохраняет прогресс
   const lvl=await p.evaluate(()=>__ash.S().hero.lvl);await p.reload();await p.waitForTimeout(400);
   ok(await p.evaluate(l=>__ash.S().hero.lvl===l,lvl),'сохранение после перезапуска');

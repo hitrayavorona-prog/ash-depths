@@ -286,7 +286,7 @@ $('#home').addEventListener('click',e=>{
 });
 // Кузница · Разобрать: долгое нажатие на плитку — карточка вещи (короткое — отметка)
 let lpT=0,lpDone=0;
-$('#home').addEventListener('pointerdown',e=>{const b=e.target.closest('.ftl');clearTimeout(lpT);if(!b)return;lpT=setTimeout(()=>{lpDone=1;homeCard('s:'+b.dataset.si)},480)});
+$('#home').addEventListener('pointerdown',e=>{const b=e.target.closest('.ftl');clearTimeout(lpT);lpDone=0;if(!b)return;lpT=setTimeout(()=>{lpDone=1;homeCard('s:'+b.dataset.si)},480)});
 ['pointerup','pointercancel','pointerleave','scroll'].forEach(ev=>$('#home').addEventListener(ev,()=>clearTimeout(lpT),true));
 // герой в Арсенале: тёмный фон, тёплый свет снизу, искры, тень под ногами (витраж убран 2026-12-16)
 function drawNiche(cv,ts){const w=cv.clientWidth,hh=cv.clientHeight;if(!w||!hh)return;const r=Math.min(2,devicePixelRatio||1);

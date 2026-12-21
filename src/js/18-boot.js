@@ -93,7 +93,7 @@ if(LANG==='th'){document.documentElement.lang='th';document.title='Orcdelve';
   document.querySelectorAll('[aria-label],[title]').forEach(e=>['aria-label','title'].forEach(a=>{const v=e.getAttribute(a);if(v&&TH_STATIC[v]!=null)e.setAttribute(a,TH_STATIC[v])}))}
 function start(data){
   let s=data&&data.hero&&data.home?data:null,ls=null;
-  try{ls=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+  try{const raw=localStorage.getItem(KEY);ls=JSON.parse(raw);if(ls&&ls.hero&&ls.gv!==GVER){localStorage.setItem(KEY+'_bak',raw);localStorage.setItem(KEY+'_bakv',ls.gv||'?')}}catch(e){} /* первая загрузка новой версии — копия сохранения как было (одна, последняя) */
   if(ls&&ls.hero&&ls.home&&(!s||(ls.ts||0)>=(s.ts||0)))s=ls;
   if(!s){try{const v=JSON.parse(localStorage.getItem(OLD));if(v&&v.hero){const h=migrate(v.hero);const home=newHome();home.gold+=h.gold||0;home.potions+=h.potions||0;h.potions=0;delete h.gold;s={mode:'home',hero:h,home}}}catch(e){}}
   if(s&&s.hero&&s.home){S=s;migrate(S.hero);

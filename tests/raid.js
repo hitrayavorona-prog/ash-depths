@@ -2011,17 +2011,17 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     ok(r.rep[0]===200&&r.rep[2]===0&&r.rep[1]>=12&&r.rep[1]<=50,'трофей Стража: повторные победы — редкая, эпическая примерно в 15% случаев',JSON.stringify(r));
     ok(r.el>=.3&&r.el<=.5&&r.elm>.05,'трофей элиты: вещь или материалы вместо неё — примерно в 40% случаев (шаг 2)',JSON.stringify(r));await done(p,'трофеи')}
 
-  // 30bq. Мощь вещи: число на вещах склада и надетых, в карточке — мощь и разница с надетым, в кузнице — «мощь N → M»
+  // 30bq. Мощь вещи: число на надетых, на складе «Новое»; в карточке и в кузнице «Мощи» нет (шаг 2 — убрана из сравнения)
   {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const A=__ash,S=A.S(),o=S.home,h=S.hero,out={};const zz=t=>new Promise(f=>setTimeout(f,t));
       o.stash.length=0;const w1=A.makeItem('w',1,0,0,1);w1.atk=4;wear(w1,x=>o.stash.push(x));const w2=A.makeItem('w',3,0,0,3);w2.atk=10;delete w2.two;o.stash.push(w2);
       renderHome();document.querySelector('[data-tab=gear]').click();await zz(100);
       out.grid=[...document.querySelectorAll('.sgrid .sc .tg')].map(x=>x.textContent);out.worn=[...document.querySelectorAll('.pslot .pwb')].map(x=>x.textContent);
       itemCard('s:0');out.card=document.querySelector('#isheet table.cmp').textContent.replace(/\s+/g,' ');document.getElementById('isheet').remove();
       o.mat={scale:9,moon:0,soul:0,heart:0};document.querySelector('[data-tab=hub]').click();await zz(50);document.querySelector('[data-tab=smith]').click();await zz(100);
-      out.smith=[...document.querySelectorAll('.pwt')].map(x=>x.textContent);return out});
-    ok(r.grid[0]==='Новое'&&r.worn.includes('12')&&/Мощь1230▲\+18/.test(r.card),'мощь: на надетом — число (урон ×3), на складе — метка «Новое» вместо «▲+N», разница — в карточке',JSON.stringify(r));
-    ok(/Мощь\s*12\s*30\s*▲\s*\+18/.test(r.card),'мощь: в карточке — мощь героя «сейчас → станет» и разница (+18)',JSON.stringify(r));
-    ok(r.smith.some(x=>/^мощь 12 → 1[3-9]$/.test(x))&&r.smith.some(x=>/^мощь 30 → 3[1-9]$/.test(x)),'мощь: в кузнице — «мощь N → M» после улучшения',JSON.stringify(r));await done(p,'мощь вещи')}
+      out.smith=/мощь/i.test(document.getElementById('homeBody').textContent);return out});
+    ok(r.grid[0]==='Новое'&&r.worn.includes('12'),'мощь: на надетом — число, на складе — метка «Новое»',JSON.stringify(r));
+    ok(!/Мощь/.test(r.card)&&/Урон/.test(r.card),'карточка: сравнение по урону, без строки «Мощь»',JSON.stringify(r));
+    ok(!r.smith,'кузница: без «мощь N → M»',JSON.stringify(r));await done(p,'мощь вещи')}
 
   // 30br. Броня и щиты (2026-12-20): материалы и виды щитов при выпадении, уникальные с постоянным материалом, перенос старых вещей,
   //       доли свойств, формула брони от рубежа, баклер готовит «Толчок» раз за «Оборону», «лучше» и «хлам» убраны, метка «Новое», подбор — только на пустое место

@@ -2229,7 +2229,7 @@ function rtopUi(){const rd=inRaid(),T=$('#rtop');if(!T)return;const on=rd&&!docu
 function rMenu(){if(!inRaid()||busy())return;const h=H_();dialog(Lx('Меню'),'',[[Lx('Герой')+(h.perkPts?' !':''),sheet],[Lx('Журнал событий'),journal],[Lx('Как играть'),rulesDlg],[Lx('Управление'),ctlBar],...(CTL_PROTO?[['Герой для пробы',ctlHero]]:[]),[Lx('Закрыть')]]);$('#dK').classList.add('col')}
 // сообщение в вылазке — короткой плашкой над картой, гаснет само; полный текст — в журнале (меню ≡)
 /* строка над картой — в 03b-lines.js */
-function save(){S.ts=Date.now();tmKeep();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function save(){S.ts=Date.now();S.gv=GVER;tmKeep();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function dialog(title,body,btns){
   $('#dlg').classList.remove('low','isd');$('#dK').classList.remove('col');$('#dT').hidden=false;$('#dlg .card').classList.remove('lvc','war');$('#dlg').classList.remove('war');$('#dT').textContent=title;$('#dT').style.textAlign='center';$('#dB').innerHTML=body;$('#dB').onclick=null;
   $('#dK').innerHTML=btns.map((b,i)=>`<button data-i="${i}" class="${i===0?'main':''}"${b[2]?' disabled':''}>${b[0]}</button>`).join('');
@@ -3387,7 +3387,7 @@ $('#home').addEventListener('click',e=>{
 });
 // Кузница · Разобрать: долгое нажатие на плитку — карточка вещи (короткое — отметка)
 let lpT=0,lpDone=0;
-$('#home').addEventListener('pointerdown',e=>{const b=e.target.closest('.ftl');clearTimeout(lpT);if(!b)return;lpT=setTimeout(()=>{lpDone=1;homeCard('s:'+b.dataset.si)},480)});
+$('#home').addEventListener('pointerdown',e=>{const b=e.target.closest('.ftl');clearTimeout(lpT);lpDone=0;if(!b)return;lpT=setTimeout(()=>{lpDone=1;homeCard('s:'+b.dataset.si)},480)});
 ['pointerup','pointercancel','pointerleave','scroll'].forEach(ev=>$('#home').addEventListener(ev,()=>clearTimeout(lpT),true));
 // герой в Арсенале: тёмный фон, тёплый свет снизу, искры, тень под ногами (витраж убран 2026-12-16)
 function drawNiche(cv,ts){const w=cv.clientWidth,hh=cv.clientHeight;if(!w||!hh)return;const r=Math.min(2,devicePixelRatio||1);
@@ -7475,7 +7475,7 @@ if(LANG==='th'){document.documentElement.lang='th';document.title='Orcdelve';
   document.querySelectorAll('[aria-label],[title]').forEach(e=>['aria-label','title'].forEach(a=>{const v=e.getAttribute(a);if(v&&TH_STATIC[v]!=null)e.setAttribute(a,TH_STATIC[v])}))}
 function start(data){
   let s=data&&data.hero&&data.home?data:null,ls=null;
-  try{ls=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+  try{const raw=localStorage.getItem(KEY);ls=JSON.parse(raw);if(ls&&ls.hero&&ls.gv!==GVER){localStorage.setItem(KEY+'_bak',raw);localStorage.setItem(KEY+'_bakv',ls.gv||'?')}}catch(e){} /* первая загрузка новой версии — копия сохранения как было (одна, последняя) */
   if(ls&&ls.hero&&ls.home&&(!s||(ls.ts||0)>=(s.ts||0)))s=ls;
   if(!s){try{const v=JSON.parse(localStorage.getItem(OLD));if(v&&v.hero){const h=migrate(v.hero);const home=newHome();home.gold+=h.gold||0;home.potions+=h.potions||0;h.potions=0;delete h.gold;s={mode:'home',hero:h,home}}}catch(e){}}
   if(s&&s.hero&&s.home){S=s;migrate(S.hero);
