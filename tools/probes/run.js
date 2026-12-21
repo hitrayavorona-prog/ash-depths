@@ -252,6 +252,10 @@ if(process.env.GROUP==='cm'){J.length=0;
  for(const w of ['bow','staff','sword','swth','axe','mace','dagger'])for(const m of ['ccc','lll','ppp','pcp','cpc','plp','clp'])for(const sty of (w==='bow'||w==='staff'?['s','mid','skill']:['s','skill']))for(const sit of ['fl','cr']){
   const W2=w==='swth'?'sword':w;add(`cm.${w}.${m}.${sty}.${sit}`,W2,Object.assign({STYLE:sty,BENCH:AM_ST[30],BFL:'30',BMAT:m,BPHYS:'1',N:30,BUILD:''},sit==='cr'?{BCROWD:'5',BGRP:'mix',BGEO:'room1'}:{},w==='swth'?{BTH:'1'}:{}))}
  for(const w of ['sword','bow'])for(const sty of ['s','skill'])for(const f of [30,40,50])add(`cm.freq.${w}.${sty}.${f}`,w,{STYLE:sty,BENCH:AM_ST[f]||AM_ST[30],BFL:String(f),BMAT:'ppp',BPHYS:'1',N:30,BUILD:''})}
+// 24. Спасательная вылазка на стенде (разбор гибели, вариант В, 2026-12-21). GROUP=rs
+if(process.env.GROUP==='rs'){J.length=0;
+ for(const f of [30,50])for(const w of ['sword','staff','bow','dagger'])for(const sty of ['s','skill'])for(const sc of ['s','m','e'])
+  add(`rs.${w}.${f}.${sty}.${sc}`,w,{STYLE:sty,BENCH:AM_ST[f],BFL:String(f),BMAT:'ppp',BPHYS:'1',BRES:sc,N:40,BUILD:''})}
 const F=process.argv[2]?new RegExp(process.argv[2]):null,todo=J.filter(j=>(!F||F.test(j.nm))&&!fs.existsSync(path.join(O,'res',j.nm+'.json')));
 fs.mkdirSync(path.join(O,'res'),{recursive:true});console.log('прогонов',todo.length,'из',J.length);
 let i=0,run=0,done=0;const t0=Date.now();
