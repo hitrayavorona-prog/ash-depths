@@ -1024,6 +1024,20 @@ body.smtab #homeBody{min-height:100%;display:flex;flex-direction:column;box-sizi
 .kkeep{margin:0 0 8px;font-size:13.5px;line-height:1.35;color:var(--dim)}
 .kuse{display:flex;gap:10px;align-items:center;border:1.5px dashed #8a5a4a;padding:8px;margin:0 0 8px}.kuse canvas{width:44px;height:44px;border:2px solid;flex:none;image-rendering:pixelated;background:#0c0b0e}
 .kuse span{display:flex;flex-direction:column;font-size:14px;min-width:0;flex:1}.kuse small{font-size:12.5px;color:var(--dim)}.kuse small.warn{color:#ff9a7a;font-weight:500}.kuse button{flex:none;min-height:40px;padding:0 10px;font-size:13.5px}
+/* шаг 4в: Книга кузнеца, перековка на выбранное свойство, «Как у надетой», подсказка в карточке */
+.back .kbkb{display:flex;align-items:center;gap:6px;min-height:40px;padding:0 10px;border-radius:0;background:#141012;border:1.5px solid var(--line);color:#f3d27a;font:800 14px var(--fb)}.back .kbkb svg{width:18px;height:18px}
+.back .kbkb{flex:none}.back:has(.kbkb) h2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}@media(max-width:379px){.back .kbkb span{display:none}.back .kbkb{width:40px;justify-content:center;padding:0}.back:has(.kbkb){gap:8px}.back:has(.kbkb) h2{font-size:17px!important}}
+.kleg{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}.kleg span{display:inline-flex;align-items:center;gap:4px;min-height:32px;padding:0 10px;border:1.5px solid var(--line);font:700 13.5px var(--fb);color:var(--ink)}.kleg .ok{border-color:#3f8a4a;color:#8fd18f}.kleg .no{border-style:dashed;color:var(--dim)}.kleg svg{width:15px;height:15px}
+.kbk{background:#18141a;border:1px solid var(--line);padding:12px;margin-bottom:8px}.kbk h4{margin:0 0 2px;font:800 18px var(--fh);color:var(--ink)}.kbk>small{display:block;color:var(--dim);font-size:13.5px;margin-bottom:10px}.kbk p{margin:10px 0 0;font-size:13.5px;line-height:1.4;color:var(--dim)}
+.kchips{display:flex;flex-wrap:wrap;gap:6px}.kchips span{display:inline-flex;align-items:center;gap:5px;min-height:36px;padding:3px 10px;border:1.5px solid var(--line);color:var(--ink)}.kchips span b{font:700 14px var(--fb)}.kchips span small{font-size:12px;color:var(--dim)}.kchips .ok{border-color:#3f8a4a}.kchips .ok b,.kchips .ok svg{color:#8fd18f}.kchips svg{width:15px;height:15px}.kchips .no{border-style:dashed;color:var(--dim);min-width:36px;justify-content:center}
+.kopt{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.kopt button{display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-height:44px;padding:4px 10px;border-radius:0;background:#141012;border:1.5px solid var(--line);color:var(--ink);text-align:left}.kopt button b{font:700 14px var(--fb)}.kopt button small{font-size:12px;color:var(--dim)}.kopt button.on{border-color:#e3b14c;background:#231b10}.kopt button.on b{color:#f3d27a}
+.kres em.dn{color:#ff8a78}
+.flearn{display:flex;flex-direction:column;gap:2px;margin:6px 0 0}.flearn small{color:var(--dim);font-size:12.5px}.flearn b{color:#8fd18f;font:700 14px var(--fb)}
+.kprop{margin:6px 0 0;font-size:13px;color:var(--dim)}.kprop em{font-style:normal;color:#e8c46a}.kprop em.ok{color:#8fd18f}
+.kpot{display:flex;align-items:center;gap:10px;width:100%;margin:8px 0 2px;padding:9px 12px;background:#2a2114;border:1px solid #6b5326;border-radius:6px;color:#e8c46a;text-align:left;font:inherit}.kpot>svg{flex:none;width:20px;height:20px}
+.kpot>span{flex:1;display:flex;flex-direction:column;gap:3px;min-width:0}.kpot>span>b{font:700 14px var(--fb);color:#f0cf7a}.kpot em{font-style:normal;font-size:13.5px;color:#efe6d2}
+.kpot small{display:flex;align-items:center;flex-wrap:wrap;gap:6px;font-size:12px;color:#a99f8c}.kpot small .mic{margin:0;font-size:12px;color:#d9cfbd;gap:3px}.kpot small .mic canvas{width:15px;height:15px}.kpot>i{font-style:normal;font-size:20px;color:#a08a55}
+
 </style>
 </head>
 <body>
@@ -1446,6 +1460,8 @@ Object.assign(TH_DICT,{
 Object.assign(TH_DICT,{"Стена пепла преградила выход. Прорыв отнимет здоровье.":"กำแพงเถ้าขวางทางออก ฝ่าออกไปจะเสียพลังชีวิต","Прорыв сквозь пепел ранит.":"ฝ่ากำแพงเถ้าจะเสียพลังชีวิต"});
 /* шаг 4б: усиление */
 Object.assign(TH_DICT,{"Усилить?": "ยกระดับไหม?", "Усилить": "ยกระดับ", "Заточка, особые свойства, имя и летопись сохранятся.": "เสริมพลัง คุณสมบัติพิเศษ ชื่อ และประวัติ จะคงเดิม", "Усиление": "ยกระดับ", "Рубеж": "แนว", "Расходуется:": "จะใช้ไป:", "Эта вещь будет уничтожена.": "ของชิ้นนี้จะถูกทำลาย", "Другая": "ชิ้นอื่น", "Кузнец израсходует эту вещь, а твоя получит её силу.": "ช่างตีเหล็กจะใช้ของชิ้นนั้นไป แล้วของของเจ้าจะได้พลังของมัน", "<p style=\"text-align:center\"><b style=\"color:{0}\">{1}</b> — ценная вещь. Она будет уничтожена.</p>": "<p style=\"text-align:center\"><b style=\"color:{0}\">{1}</b> — ของมีค่า มันจะถูกทำลาย</p>", "Усиление: {0}-й рубеж": "ยกระดับ: แนว {0}", "Рубеж {0} → {1}": "แนว {0} → {1}", "Принеси {0} с рубежа глубже {1}-го": "นำ{0}จากแนวที่ลึกกว่าแนว {1} มา", "{0} — с {1}-го рубежа. Усилить до него можно, когда вернёшься оттуда живым.": "{0} — มาจากแนว {1} จะยกระดับถึงแนวนั้นได้เมื่อเจ้ากลับจากที่นั่นอย่างปลอดภัย", "{0} — не сильнее этой вещи, не подойдёт.": "{0} — ไม่แข็งแกร่งกว่าของชิ้นนี้ ใช้ไม่ได้", "усилено до {0}-го рубежа": "ยกระดับถึงแนว {0}"});
+/* шаг 4в: Книга кузнеца, перековка, «Как у надетой», подсказка в карточке */
+Object.assign(TH_DICT,{"Книга кузнеца": "ตำราช่างตีเหล็ก", "Книга": "ตำรา", "Освоил": "เชี่ยวชาญแล้ว", "Встречал": "เคยพบ", "Не встречал": "ยังไม่เคยพบ", "Свойства": "คุณสมบัติ", "Освоишь": "จะเชี่ยวชาญ", "Освоено: ": "เชี่ยวชาญแล้ว: ", "Теперь кузнец может дать его другой вещи при перековке.": "ตอนนี้ช่างตีเหล็กใส่คุณสมบัตินี้ให้ของชิ้นอื่นได้เมื่อตีคุณสมบัติใหม่", "Можно улучшить в кузнице": "ปรับปรุงได้ที่โรงตีเหล็ก", "Нет освоенных свойств для этой вещи": "ยังไม่มีคุณสมบัติที่เชี่ยวชาญสำหรับของชิ้นนี้", "Кузнец может дать вещи свойство, которое ты освоил. Чтобы освоить свойство, разбери вещь с ним.": "ช่างตีเหล็กใส่คุณสมบัติที่เจ้าเชี่ยวชาญแล้วให้ของได้ อยากเชี่ยวชาญคุณสมบัติใด ให้แยกชิ้นส่วนของที่มีคุณสมบัตินั้น", "Как у надетой": "เหมือนชิ้นที่สวมอยู่", "Повторить": "ทำซ้ำ", "Освоенные свойства доступны при перековке. Встреченное освоишь, разобрав вещь с ним.": "คุณสมบัติที่เชี่ยวชาญแล้วใช้ตีคุณสมบัติใหม่ได้ ที่เคยพบ — แยกชิ้นส่วนของที่มีคุณสมบัตินั้นเพื่อเชี่ยวชาญ", "Если надеть": "ถ้าสวม", "освоено": "เชี่ยวชาญแล้ว", "освоишь при разборе": "แยกชิ้นส่วนแล้วจะเชี่ยวชาญ", "свойство «{0}»": "คุณสมบัติ «{0}»", "Со свойством «{0}» и заточкой до +{1}": "ใส่คุณสมบัติ «{0}» และเสริมพลังถึง +{1}", "Со свойством «{0}»": "ใส่คุณสมบัติ «{0}»", "При заточке до +{0}": "เสริมพลังถึง +{0}", "Стоимость: {0} золота": "ราคา: {0} ทอง", "Выбрать новое свойство вместо «{0}»": "เลือกคุณสมบัติใหม่แทน «{0}»", "заточка +{0}": "เสริมพลัง +{0}", "Кузнец сделает то же, что сделано на надетой вещи: {0}.": "ช่างตีเหล็กจะทำเหมือนที่ทำกับชิ้นที่สวมอยู่: {0}", "Освоено {0} из {1} свойств": "เชี่ยวชาญแล้ว {0} จาก {1} คุณสมบัติ", "Свойство «{0}»": "คุณสมบัติ «{0}»"});
 </script>
 <script>
 {
@@ -3385,15 +3401,50 @@ function salvOut(it){const t=it.t||0,r=it.r||0,o={};const add=(k,n)=>{if(n>0)o[k
   if(r===0)add('scale',1+Math.floor(t/2));else if(r===1)add('moon',1+Math.floor(t/3));else if(r===2)add('soul',1+Math.floor(t/3));else{add('heart',1);add('soul',2)}
   if(r>=2&&(it.p0??it.p??t)>=ORE_SALV_P)add('ore',1); /* руда — по силе, с которой вещь найдена: усиление её не добавляет (иначе мелкая эпическая + глубокая серая = руда) */add('scale',it.up||0);
   if(it.crk)for(const k in o){o[k]=Math.floor(o[k]/2);if(!o[k])delete o[k]}return o}
-function salvage(it){apprXp();return salvOut(it)}
+function salvage(it){apprXp();bkLearn(it);return salvOut(it)}
+/* ---------- Книга кузнеца (шаг 4в, концепция v3: «вещь — на время, знание — навсегда») ----------
+   o.book.sf[i]: 1 — встречал (вещь со свойством была у героя), 2 — освоил (разобрал такую вещь; надломленную — тоже).
+   Освоенное свойство кузнец даёт другой вещи при перековке. Свойства комплектов и уникальных вещей Книга не знает — их можно только найти. */
+const BK_SF=SUF.map((_,i)=>i).filter(i=>SUF[i][1]);
+const bookOf=()=>{const o=S.home;if(!o.book)o.book={};if(!o.book.sf)o.book.sf={};return o.book};
+const itProp=it=>it&&(it.r===1||it.r===2)&&!setOf(it)&&it.sf!=null&&SUF[it.sf]&&SUF[it.sf][1]?it.sf:null;
+const bkSt=i=>bookOf().sf[i]||0,sufN=i=>LANG==='th'?TH_SUF[i].trim():SUF[i][0];
+function bkScan(){const b=bookOf(),h=H_(),see=it=>{const i=itProp(it);if(i!=null&&!b.sf[i])b.sf[i]=1};SLOTS.forEach(([k])=>see(h[k]));S.home.stash.forEach(see);if(S.bag&&S.bag.items)S.bag.items.forEach(see)}
+let bkJust=[]; // только что освоенное — для сообщения после разбора
+function bkLearn(it){const i=itProp(it);if(i==null)return null;const b=bookOf();if(b.sf[i]===2)return null;b.sf[i]=2;bkJust.push(i);return i}
+const bkNew=L=>[...new Set(L.map(itProp).filter(i=>i!=null&&bkSt(i)<2))]; // что освоишь, разобрав эти вещи
+const bkNewTxt=L=>bkNew(L).map(i=>Lt`свойство «${sufN(i)}»`).join(' · ');
+function bkTell(){if(!bkJust.length)return;const L=bkJust;bkJust=[];save();dialog(Lx('Книга кузнеца'),`<p style="text-align:center">${Lx('Освоено: ')}<b style="color:#8fd18f">${L.map(i=>Lt`свойство «${sufN(i)}»`).join(', ')}</b></p><p style="text-align:center">${Lx('Теперь кузнец может дать его другой вещи при перековке.')}</p>`,[[Lx('Хорошо')]])}
 const REF_G=50,refG=()=>smG(REF_G);
-const canReforge=it=>it&&!it.oW&&(it.r===1||it.r===2)&&!setOf(it)&&SUF[it.sf]&&SUF[it.sf][1];
-function reforge(it){const old=SUF[it.sf][1],mul=[0,1,1.6,2][it.r],base=it.b0||it;
+const canReforge=it=>!!it&&!it.oW&&itProp(it)!=null;
+const sfK=i=>SUF[i][1]; // что свойство даёт. Имён 12, действий 5: «волка», «мясника» и «палача» дают одно и то же — урон
+const refOpts=it=>canReforge(it)?BK_SF.filter(i=>bkSt(i)===2&&sufOk(it.type,i)&&sfK(i)!==sfK(it.sf)):[]; // на что можно перековать: освоенное, подходящее вещи и дающее другое (смена «волка» на «мясника» ничего не меняет — её не предлагаем)
+// перековка: свойство вещи меняется на i (без i — случайное, как было до Книги; игра так уже не делает)
+function reforge(it,i){const old=SUF[it.sf][1],mul=[0,1,1.6,2][it.r],base=it.b0||it;
   base[old]=Math.max(0,(base[old]||0)-SUFV(old,it.p??it.t??0,mul));if(!base[old])delete base[old];
-  let i;do{i=R(0,SUF.length-1)}while(!sufOk(it.type,i)||!SUF[i][1]||i===it.sf);it.sf=i;const k=SUF[i][1];
+  if(i==null)do{i=R(0,SUF.length-1)}while(!sufOk(it.type,i)||!SUF[i][1]||i===it.sf);it.sf=i;const k=SUF[i][1];
   base[k]=(base[k]||0)+SUFV(k,it.p??it.t??0,mul);if(k==='blk'||k==='flee')base[k]=Math.min(45,base[k]);
   if(it.b0){UPK.forEach(k=>{if(!it.b0[k])delete it[k]});applyUp(it)}
-  if(it.r===1){it.name=baseNameRu(it)+' '+SUF[i][0];it.nr=it.name;locItem(it)}return LANG==='th'?TH_SUF[i].trim():SUF[i][0]}
+  if(it.r===1){it.name=baseNameRu(it)+' '+SUF[i][0];it.nr=it.name;locItem(it)}return sufN(i)}
+const refOut=(it,i)=>{const c=JSON.parse(JSON.stringify(it));reforge(c,i);return c};
+/* «Как у надетой» (концепция v3 §6): что кузнец может повторить на вещи из сделанного на надетой вещи того же места и вида.
+   Одна функция считает подсказку в карточке, блок в кузнице и саму работу (правило 17). Ничего не делается само.
+   Считается только освоенное и подходящее: свойство — если оно в Книге, заточка — не выше предела редкости. */
+const POT_K=1.2; // подсказка в карточке — если после работы вещь сильнее надетой на 20%: рабочая гипотеза до баланса (шаг 7), не мерило качества находки
+function repPlan(it){const h=H_();if(!it||it.oW)return null;const w=h[slotOf(it.type)];if(!w||w===it||w.oW||otherKind(it,w)||it.type!==w.type)return null;
+  const c=JSON.parse(JSON.stringify(it)),cost={g:0,m:{}},steps={},add=x=>{cost.g+=x.g;for(const k in x.m)cost.m[k]=(cost.m[k]||0)+x.m[k]};
+  const wp=itProp(w);if(wp!=null&&canReforge(c)&&sfK(c.sf)!==sfK(wp)){const i=bkSt(wp)===2?wp:refOpts(c).find(q=>sfK(q)===sfK(wp));if(i!=null&&refOpts(c).includes(i)){reforge(c,i);add({g:refG(),m:{soul:1}});steps.sf=i}}
+  const tu=Math.min(w.up||0,upCap(c));while((c.up||0)<tu){const x=upCost(c);if(!x)break;add(x);c.up=(c.up||0)+1;applyUp(c);steps.up=c.up}
+  return steps.sf==null&&!steps.up?null:{after:c,cost,steps,worn:w}}
+const repTxt=P=>P.steps.sf!=null&&P.steps.up?Lt`Со свойством «${sufN(P.steps.sf)}» и заточкой до +${P.steps.up}`:P.steps.sf!=null?Lt`Со свойством «${sufN(P.steps.sf)}»`:Lt`При заточке до +${P.steps.up}`;
+// главная характеристика героя с этой вещью — та же строка, что в таблице сравнения
+function repStat(it,P){const two=canOff(it)&&!H_().shield?'shield':undefined,A=heroWith(it,two),B=heroWith(P.after,two);if(it.type==='w')return[Lx('Урон'),A.dmg.join('–'),B.dmg.join('–')];
+  const N={arm:Lx('Броня'),hp:Lx('Здоровье'),blk:Lx('Блок'),flee:Lx('Побег')},k=['arm','blk','hp','flee'].find(q=>A[q]!==B[q]);return k?[N[k],A[k]+(k==='blk'||k==='flee'?'%':''),B[k]+(k==='blk'||k==='flee'?'%':'')]:null}
+function potHint(it,key){if(!key||'sbg'.indexOf(key[0])<0)return'';const P=repPlan(it);if(!P||score(P.after)<score(P.worn)*POT_K)return'';const st=repStat(it,P);if(!st)return'';const camp=key[0]==='s'&&!inRaid();
+  return`<${camp?'button data-pot="1"':'div'} class="kpot">${I('burst')}<span><b>${Lx('Можно улучшить в кузнице')}</b><em>${repTxt(P)}: ${st[0].toLowerCase()} ${st[2]}</em><small>${Lt`Стоимость: ${P.cost.g} золота`}${MATK.filter(k=>P.cost.m[k]).map(k=>matIc(k,P.cost.m[k])).join('')}</small></span>${camp?'<i>›</i>':''}</${camp?'button':'div'}>`}
+function doRep(key){const it=itemBy(key),P=it&&repPlan(it);if(!P||!canPay(P.cost))return;const o=S.home,m=mats(),old=JSON.parse(JSON.stringify(it));MATK.forEach(k=>m[k]-=(P.cost.m[k]||0));o.gold-=P.cost.g;
+  Object.keys(it).forEach(k=>{if(!(k in P.after))delete it[k]});Object.assign(it,P.after);dLog('forge',{I:it.name,k:it.up||0,G:P.cost.g});save();renderHome();hud();
+  forgeAnim(old,'up',{ok:true,after:it},()=>{dialog(Lx('Готово'),`<canvas class="ic" id="icb" width="192" height="192" style="width:96px;height:96px;margin:0 auto 10px;box-shadow:0 0 28px #ffb34799;border-color:#ffb347"></canvas><p style="text-align:center">${Lt`${pick(SMITH_SAY)}<br>Теперь это <b>${itemName(it)}</b>.`}</p>`,[[Lx('Готово')]]);itemIcon($('#icb'),it);smithFx()})}
 const SMITH_SAY=[Lx('Молот опускается, металл поёт.'),Lx('Искры гаснут на наковальне.'),Lx('Кузнец довольно хмыкает.')];
 // починка надломленной вещи (правило поражения, 2026-12-14): ¼ цены целой вещи золотом (кратно 5, не меньше 5) + 1 материал её редкости
 const REPM=['scale','moon','soul','heart'];
@@ -3408,7 +3459,8 @@ const salvagePreview=salvOut;
    редкости любимой вещи. Заточка, особые свойства, имя и летопись сохраняются. Обычные вещи не усиливаются. Не выше закреплённого рубежа
    (после сервера — чужая глубокая вещь). Список, цена, итог до нажатия и сам результат считаются одними функциями (правило 17). Числа пробные — до шага 7 */
 const bstF=it=>itFl(it)||Math.max(1,itP(it)*2-1);          // у вещей без рубежа (куплены, «до летописи») — самый мелкий рубеж, где встречается такая сила
-const canBoost=it=>!!it&&!it.oW&&(it.r||0)>=1;
+let BOOST_ON=false; // концепция v3 (владелец 2026-12-22): усиление выключено — оно вытесняло находки (forge-audit.md). Код сохранён; вернуться при проектировании поздней игры
+const canBoost=it=>BOOST_ON&&!!it&&!it.oW&&(it.r||0)>=1;
 const bstKind=(a,b)=>a.type===b.type&&(a.type!=='w'||(a.v||0)===(b.v||0)); // вид: меч к мечу (одно- или двуручный), доспех к доспеху, шлем к шлему…
 // вещи со склада: ok — подходят (лучшая первой: сильнее, затем дешевле), weak — с рубежа глубже, но не сильнее, deep — глубже закреплённого рубежа
 function bstSrc(it){const ok=[],weak=[],deep=[],hf=holdF();
@@ -3439,16 +3491,16 @@ const CRK_HALF=()=>Lx('Надломленная вещь при разборе �
 function salSum(L){const o=salTot(L);return MATK.filter(k=>o[k]).map(k=>`<span style="color:${MATN[k][1]}">${MATN[k][0].toLowerCase()} ${o[k]}</span>`).join(', ')||Lx('ничего')}
 function salvageSel(){const o=S.home,L=salList();if(!L.length)return;const val=L.filter(it=>(it.r||0)>=2||it.up||it.crk);
   const go=()=>{const got={},m=mats();let n=0;L.forEach(it=>{const i=o.stash.indexOf(it);if(i<0)return;o.stash.splice(i,1);n++;const g=salvage(it);for(const k in g)got[k]=(got[k]||0)+g[k]});
-    MATK.forEach(k=>m[k]+=(got[k]||0));salSel.clear();dLog('salv',{n},{sum:'n'});save();renderHome();hud();forgeAnim(L[0],'salv',{got},()=>floatHome(got))};
+    MATK.forEach(k=>m[k]+=(got[k]||0));salSel.clear();dLog('salv',{n},{sum:'n'});save();renderHome();hud();forgeAnim(L[0],'salv',{got},()=>{floatHome(got);bkTell()})};
   dialog(Lx('Разобрать отмеченное?'),Lt`<p style="text-align:center">Вещей: ${L.length}. Вернуть их будет нельзя.</p><p style="text-align:center">Получишь: ${salSum(L)}</p>`
-    +(L.some(it=>it.crk)?`<p class="hint" style="text-align:center;color:#ff9a8a">${CRK_HALF()}</p>`:'')
+    +(bkNew(L).length?`<p style="text-align:center">${Lx('Освоишь')}: <b style="color:#8fd18f">${bkNewTxt(L)}</b></p>`:'')+(L.some(it=>it.crk)?`<p class="hint" style="text-align:center;color:#ff9a8a">${CRK_HALF()}</p>`:'')
     +(val.length?`<p class="hint" style="text-align:center;color:#ff9a8a">${Lx('Среди них ценные: ')}${val.map(it=>`<b style="color:${RAR[it.r||0].c}">${esc(it.name)}</b>`).join(', ')}</p>`:''),[[Lx('Разобрать'),go],[Lx('Отмена')]])}
 /* Кузница (общий дизайн шага 2, владелец 2026-12-21 «Делай»): две вкладки внизу — «Улучшить» и «Разобрать» — вместо длинного списка.
    Шаг 4а (2026-12-22): заточка и разбор без бросков, операции «Улучшить» — раскрывающимися блоками (виден итог каждой), кузнец с репликой (08b-smith.js).
    «Ковать», Книга кузнеца, усиление и осознанная перековка — части 4б–4е */
-let smT='u',smId=null,smF='all',smOpen=null,smOpId=null,smBs=null; // smBs — выбранная расходуемая вещь для усиления // smOpen: раскрытый блок («»— все свёрнуты, null — выбрать самому)
+let smT='u',smId=null,smF='all',smOpen=null,smOpId=null,smBs=null,smRf=null; // smRf — выбранное свойство для перековки; // smBs — выбранная расходуемая вещь для усиления // smOpen: раскрытый блок («»— все свёрнуты, null — выбрать самому)
 const smKey=id=>{const o=S.home,h=H_();const k=SLOTS.find(([q])=>h[q]&&h[q].id===id);if(k)return'h:'+k[0];const i=o.stash.findIndex(it=>it&&it.id===id);return i<0?null:'s:'+i};
-function goSmith(key){const it=itemBy(key);tab='smith';smT='u';smId=it?it.id:null;const e=$('#isheet');if(e)e.remove();renderHome();$('#home').scrollTop=0}
+function goSmith(key,blk){const it=itemBy(key);tab='smith';smIn||smithEnter();smT='u';smId=it?it.id:null;if(blk){smOpId=smId;smOpen=blk}const e=$('#isheet');if(e)e.remove();renderHome();$('#home').scrollTop=0}
 const costH=c=>{const m=mats();return MATK.filter(k=>c.m[k]).map(k=>`<span data-mt="${k}" class="${(m[k]||0)>=c.m[k]?'':'no'}">${matIc(k,c.m[k])}</span>`).join('')+`<span class="${S.home.gold>=c.g?'':'no'}"><span class="mic">${I('coin')}${c.g}</span></span>`};
 const UPN=()=>({atk:Lx('Урон'),arm:Lx('Броня'),hp:Lx('Здоровье'),blk:Lx('Блок щитом'),flee:Lx('Побег')});
 const fArt=(t,txt,cost,btn)=>`<div class="fact"><h4>${t}</h4>${txt}${cost||btn?`<div class="frow"><div class="fcost">${cost||''}</div>${btn||''}</div>`:''}</div>`;
@@ -3473,7 +3525,13 @@ function smithUp(){const o=S.home,h=H_(),eq=SLOTS.filter(([k])=>h[k]).map(([k])=
   else if(u>=cap)A+=fArt(Lt`Заточка +${cap} — предел`,`<p>${Lx('Сильнее эту вещь заточкой не сделать.')}</p>`);
   else{const nx=JSON.parse(JSON.stringify(it));nx.up=u+1;applyUp(nx);const N=UPN(),ch=UPK.filter(k=>it[k]).map(k=>`${N[k]} <b>${Math.round(it[k]*crkK(it))} → ${Math.round(nx[k]*crkK(it))}</b>`).join(' · '),lk=lackTxt(c),ore=c.m.ore&&(mats().ore||0)<c.m.ore;
     B.push(['up',Lt`Заточка +${u} → +${u+1}`,lk||ch,lk,`<p>${ch}</p>`+(ore?`<p>${Lt`Для +${u+1} нужна руда. Её добывают у Стражей с ${ORE_BOSS_F}-го рубежа.`}</p>`:'')+lackP(lk)+row(c,`<button class="main" data-fup="${key}"${lk?' disabled':''}>${Lx('Заточить')}</button>`)])}
-  if(canReforge(it)){const rc={m:{soul:1},g:refG()},lk=lackTxt(rc),tx=Lt`Свойство «${LANG==='th'?TH_SUF[it.sf].trim():SUF[it.sf][0]}» сменится на случайное другое.`;B.push(['ref',Lx('Перековка'),lk||tx,lk,`<p>${tx}</p>`+lackP(lk)+row(rc,`<button data-fref="${key}"${lk?' disabled':''}>${Lx('Перековать')}</button>`)])}
+  if(canReforge(it)){const rc={m:{soul:1},g:refG()},O=refOpts(it),N=UPN(),cur=sufN(it.sf);
+    if(O.length){if(!O.includes(smRf))smRf=O[0];const nx=refOut(it,smRf),lk=lackTxt(rc),ks=UPK.filter(k=>(it[k]||0)!==(nx[k]||0)),sv=(q,k)=>Math.round((q[k]||0)*crkK(it)),tx=Lt`Выбрать новое свойство вместо «${cur}»`;
+      B.push(['ref',Lx('Перековка'),lk||tx,lk,`<p>${tx}</p><div class="kopt">${O.map(i=>`<button data-fropt="${i}" class="${i===smRf?'on':''}"><b>«${sufN(i)}»</b><small>${N[SUF[i][1]].toLowerCase()}</small></button>`).join('')}</div>`
+        +`<div class="kres">${ks.map(k=>`<p><span>${N[k]}</span><b>${sv(it,k)} → <em${sv(nx,k)<sv(it,k)?' class="dn"':''}>${sv(nx,k)}</em></b></p>`).join('')}</div>`+lackP(lk)+row(rc,`<button class="main" data-fref="${key}" data-i="${smRf}"${lk?' disabled':''}>${Lx('Перековать')}</button>`)])}
+    else{const tx=Lx('Нет освоенных свойств для этой вещи');B.push(['ref',Lx('Перековка'),tx,tx,`<p>${Lx('Кузнец может дать вещи свойство, которое ты освоил. Чтобы освоить свойство, разбери вещь с ним.')}</p><div class="frow"><div class="fcost"></div><button data-smt="b">${Lx('Книга')}</button></div>`])}}
+  if(!worn){const P=repPlan(it);if(P){const st=repStat(it,P),lk=lackTxt(P.cost),one=[P.steps.sf!=null?Lt`свойство «${sufN(P.steps.sf)}»`:'',P.steps.up?Lt`заточка +${P.steps.up}`:''].filter(Boolean).join(' · ');
+    B.splice(B.findIndex(b=>b[0]==='fix')+1,0,['rep',Lx('Как у надетой'),lk||one,lk,`<p>${Lt`Кузнец сделает то же, что сделано на надетой вещи: ${one}.`}</p>`+(st?`<div class="kres"><p><span>${st[0]}</span><b>${st[1]} → <em>${st[2]}</em></b></p></div>`:'')+lackP(lk)+row(P.cost,`<button class="main" data-frep="${key}"${lk?' disabled':''}>${Lx('Повторить')}</button>`)])}}
   if(smOpId!==it.id||smOpen===null||(smOpen&&!B.some(b=>b[0]===smOpen))){smOpId=it.id;smOpen=B.length?(B.find(b=>b[0]==='fix')||B.find(b=>!b[3])||B[0])[0]:''} // открыт самый нужный: починка, иначе первый доступный
   const acc=B.map(([id,t,sub,lk,body])=>{const on=smOpen===id;return`<div class="kacc${on?' open':''}"><button class="kh" data-facc="${id}"><span><b>${t}</b>${on?'':`<small${lk?' class="warn"':''}>${sub}</small>`}</span><i class="chv"></i></button>${on?`<div class="kb">${body}</div>`:''}</div>`}).join('');
   return strip+sel+`<div id="smithMsg" class="smsg"></div>`+acc+A}
@@ -3489,7 +3547,7 @@ function doUp(key){const it=itemBy(key);if(!it||it.oW)return;const o=S.home,m=ma
   MATK.forEach(k=>m[k]-=(c.m[k]||0));o.gold-=c.g;const old=JSON.parse(JSON.stringify(it));
   it.up=u+1;applyUp(it);dLog('forge',{I:it.name,k:it.up,G:c.g});const h=H_();h.hp=maxHp();save();renderHome();hud();
   forgeAnim(old,'up',{ok:true,after:it},()=>{dialog(Lt`Заточка +${it.up}`,`<canvas class="ic" id="icb" width="192" height="192" style="width:96px;height:96px;margin:0 auto 10px;box-shadow:0 0 28px #ffb34799;border-color:#ffb347"></canvas><p style="text-align:center">${Lt`${pick(SMITH_SAY)}<br>Теперь это <b>${itemName(it)}</b>.`}</p>`,[[Lx('Готово')]]);itemIcon($('#icb'),it);smithFx()})}
-function doRef(key){const it=itemBy(key),o=S.home,m=mats(),g=refG();if(!it||!canReforge(it)||(m.soul||0)<1||o.gold<g)return;m.soul--;o.gold-=g;const nm=reforge(it);save();renderHome();hud();dialog(Lx('Перековка'),Lt`<p style="text-align:center">Новое свойство — «${nm}». ${itemTxt(it)}.</p>`,[[Lx('Хорошо')]])}
+function doRef(key,i){i=+i;const it=itemBy(key),o=S.home,m=mats(),g=refG();if(!it||!refOpts(it).includes(i)||(m.soul||0)<1||o.gold<g)return;m.soul--;o.gold-=g;const nm=reforge(it,i);save();renderHome();hud();dialog(Lx('Перековка'),Lt`<p style="text-align:center">Новое свойство — «${nm}». ${itemTxt(it)}.</p>`,[[Lx('Хорошо')]])}
 // «Разобрать»: плитки по 4 в ряд, отметка — нажатием, «подержи» — карточка; итог и кнопка — внизу, над вкладками
 const SMF=[['all',Lx('Все')],['0',Lx('Обычные')],['1',Lx('Редкие')],['2',Lx('Эпич.')],['3',Lx('Уник.')]];
 function smithSal(){const o=S.home,all=o.stash.map((it,i)=>[it,i]).filter(([it])=>it),cnt=r=>all.filter(([it])=>String(it.r||0)===r).length;
@@ -3501,12 +3559,16 @@ function smithSal(){const o=S.home,all=o.stash.map((it,i)=>[it,i]).filter(([it])
     +`<div class="fgrid">${L.map(([it,i])=>{const on=salSel.has(it.id),f=itFl(it),hr=(it.hs||{}).r;return`<button class="ftl${on?' on':''}${it.lk?' lk':''}" data-salt="${it.id}" data-si="${i}"><canvas class="ic${rq(it)}${it.crk?' crk':''}" width="128" height="128" data-fi="s:${i}" style="border-color:${RAR[it.r||0].c}"></canvas>${on?'<i class="ck">✓</i>':''}${it.lk?`<i class="tlk">${I('lock')}</i>`:''}${hr>=5?`<i class="ths">${Lt`${hr} выл.`}</i>`:''}<small>${f?Lt`Р. ${f}`:'&nbsp;'}</small></button>`}).join('')}</div>`
     +`<p class="hint fhint">${Lx('Нажми — отметить. Подержи — рассмотреть. Вещи под замком не отмечаются.')}</p><div id="smithMsg" class="smsg"></div>`}
 function smithBar(){const L=salList(),n=L.length,g=L.reduce((a,it)=>a+itemVal(it),0);
-  return`<div class="fsb">${L.some(it=>it.crk)?`<p class="fwarn">${CRK_HALF()}</p>`:''}<div class="fsl"><span><small>${Lx('Отмечено')}</small><b>${n}</b></span><span><small>${Lx('Получишь')}</small><b>${n?salSumI(L):'—'}</b></span><span><small>${Lx('Продажа')}</small><b>${n?Lt`${g} зол.`:'—'}</b></span></div><button class="main salgo" data-salgo="1"${n?'':' disabled'}>${n?Lt`Разобрать ${n}`:Lx('Отметь вещи для разбора')}</button></div>`}
+  return`<div class="fsb">${L.some(it=>it.crk)?`<p class="fwarn">${CRK_HALF()}</p>`:''}<div class="fsl"><span><small>${Lx('Отмечено')}</small><b>${n}</b></span><span><small>${Lx('Получишь')}</small><b>${n?salSumI(L):'—'}</b></span><span><small>${Lx('Продажа')}</small><b>${n?Lt`${g} зол.`:'—'}</b></span></div>${bkNew(L).length?`<p class="flearn"><small>${Lx('Освоишь')}</small><b>${bkNewTxt(L)}</b></p>`:''}<button class="main salgo" data-salgo="1"${n?'':' disabled'}>${n?Lt`Разобрать ${n}`:Lx('Отметь вещи для разбора')}</button></div>`}
 function salSumI(L){const o=salTot(L);return MATK.filter(k=>o[k]).map(k=>matIc(k,'×'+o[k])).join('')||Lx('ничего')}
-function smithHtml(){const m=mats();return(smT==='u'?smithHead():'')+`<div class="fmats">${MATK.map(k=>`<span data-mt="${k}" title="${MATN[k][0]}">${matIc(k,`<b style="color:${MATN[k][1]}">${m[k]||0}</b>`)}</span>`).join('')}</div><div id="matTip" class="ktip" hidden></div>`+(smT==='s'?smithSal():smithUp())}
+function smithBook(){const B=BK_SF,n=B.filter(i=>bkSt(i)===2).length;
+  return`<div class="kleg"><span class="ok">${I('check')}${Lx('Освоил')}</span><span>${Lx('Встречал')}</span><span class="no">${Lx('Не встречал')}</span></div>`
+    +`<div class="kbk"><h4>${Lx('Свойства')}</h4><small>${Lt`Освоено ${n} из ${B.length} свойств`}</small><div class="kchips">${B.slice().sort((x,y)=>bkSt(y)-bkSt(x)).map(i=>{const st=bkSt(i);return st?`<span class="${st===2?'ok':''}">${st===2?I('check'):''}<b>«${sufN(i)}»</b><small>${UPN()[SUF[i][1]].toLowerCase()}</small></span>`:'<span class="no">?</span>'}).join('')}</div>`
+    +`<p>${Lx('Освоенные свойства доступны при перековке. Встреченное освоишь, разобрав вещь с ним.')}</p></div>`}
+function smithHtml(){if(smT==='b')return smithBook();const m=mats();return(smT==='u'?smithHead():'')+`<div class="fmats">${MATK.map(k=>`<span data-mt="${k}" title="${MATN[k][0]}">${matIc(k,`<b style="color:${MATN[k][1]}">${m[k]||0}</b>`)}</span>`).join('')}</div><div id="matTip" class="ktip" hidden></div>`+(smT==='s'?smithSal():smithUp())}
 function smithNav(){return`<div class="fbot">${smT==='s'&&S.home.stash.length?smithBar():''}<nav class="bnav ftabs">${[['u',Lx('Улучшить'),'burst'],['s',Lx('Разобрать'),'gem']].map(([k,n,i])=>`<button data-smt="${k}" class="${smT===k?'on':''}">${I(i)}<span>${n}</span></button>`).join('')}</nav></div>`}
-function salvageDlg(i,back){const o=S.home,it=o.stash[i];if(!it||it.lk)return;const go=()=>{if(o.stash[i]!==it)return;o.stash.splice(i,1);dLog('salv',{n:1},{sum:'n'});const got=salvage(it),m=mats();MATK.forEach(k=>m[k]+=(got[k]||0));save();renderHome();hud();forgeAnim(it,'salv',{got},()=>{floatHome(got);back&&back()})};
-  if((it.r||0)>=2||it.up||it.crk)dialog(Lx('Разобрать?'),Lt`<p style="text-align:center">${it.name.startsWith('«')?Lx('Вещь ')+itemName(it):Lx('Вещь «')+itemName(it)+'»'} будет разобрана на материалы. Вернуть её будет нельзя.</p>`+`<p style="text-align:center">${Lx('Получишь: ')}${salSum([it])}</p>`+(it.crk?'<p class="hint" style="text-align:center;color:#ff9a8a">'+CRK_HALF()+'</p>':''),[[Lx('Разобрать'),go],[Lx('Отмена'),back||null]]);else go()}
+function salvageDlg(i,back){const o=S.home,it=o.stash[i];if(!it||it.lk)return;const go=()=>{if(o.stash[i]!==it)return;o.stash.splice(i,1);dLog('salv',{n:1},{sum:'n'});const got=salvage(it),m=mats();MATK.forEach(k=>m[k]+=(got[k]||0));save();renderHome();hud();forgeAnim(it,'salv',{got},()=>{floatHome(got);back&&back();bkTell()})};
+  if((it.r||0)>=2||it.up||it.crk)dialog(Lx('Разобрать?'),Lt`<p style="text-align:center">${it.name.startsWith('«')?Lx('Вещь ')+itemName(it):Lx('Вещь «')+itemName(it)+'»'} будет разобрана на материалы. Вернуть её будет нельзя.</p>`+`<p style="text-align:center">${Lx('Получишь: ')}${salSum([it])}</p>`+(bkNew([it]).length?`<p style="text-align:center">${Lx('Освоишь')}: <b style="color:#8fd18f">${bkNewTxt([it])}</b></p>`:'')+(it.crk?'<p class="hint" style="text-align:center;color:#ff9a8a">'+CRK_HALF()+'</p>':''),[[Lx('Разобрать'),go],[Lx('Отмена'),back||null]]);else go()}
 /* ---------- Кузнец — живой персонаж (шаг 4а, владелец 2026-12-22) ----------
    При входе в кузницу (вкладка «Улучшить») — пиксельная сцена «кузнец у горна» с репликой, по образцу Распорядителя войны.
    На узком экране вместо сцены — компактный портрет: удобство важнее картинки. Графика простая, финальная — на этапе художественного дизайна.
@@ -3728,6 +3790,7 @@ const STBY={help:Lx('беззащитному'),pin:Lx('пригвождённо
 function tkLinkH(id){const L=tkLinks(id,(H_().tv||{})[id]),chip=(k,t)=>`<span class="tkl" style="--c:${STV[k].c}">${STV[k].ic?`<img src="${stIcon(k)}" alt="">`:''}${t}</span>`;if(!L.mk.length&&!L.by.length)return'';
   return `<div class="tklk">${L.mk.length?`<p><small>${Lx('Создаёт:')}</small>${L.mk.map(k=>chip(k,STV[k].n)).join('')}</p>`:''}${L.by.length?`<p><small>${Lx('Сильнее по:')}</small>${L.by.map(k=>chip(k,STBY[k])).join('')}</p>`:''}</div>`}
 function renderHome(){
+  if(S&&S.home&&S.hero)bkScan(); // Книга кузнеца: свойства вещей героя — «встречал»
   const o=S.home,h=H_(),B_=$('#homeBody');
   const ic=(it,key)=>`<canvas class="ic${rq(it)}${it.crk?' crk':''}" width="88" height="88" data-ic="${key}" style="border-color:${RAR[it.r||0].c}"></canvas>`;
   // шапка раздела — одна строка: назад, название, монеты (общая шапка лагеря в разделах скрыта); на дороге — как раньше
@@ -3773,7 +3836,7 @@ function renderHome(){
     html=back(Lx('Арсенал'))+arsSeg()+doll()+((R=>R.length||rdNote?`<div class="arows">${rowsH(R)}${rdNoteH()}</div>`:'')(arsRows()))
     +`<div class="sth"><h2>${Lx('Склад')} <span>${o.stash.length} / ${stashCap()}</span></h2></div>`+sflt()+(stF==='m'?matsH():sgrid())
     +(o.arsTip?'':`<p class="hint" style="text-align:center;margin-top:6px">${Lx('Нажми на вещь — сравнить с надетым, надеть, продать или разобрать.')}</p>`);
-  }else if(tab==='smith'){o.smV=1;smithEnter();html=back(Lx('Кузница'))+smithHtml();
+  }else if(tab==='smith'){o.smV=1;smithEnter();html=(smT==='b'?back(Lx('Книга кузнеца')).replace('data-tab="hub"','data-smt="u"'):back(Lx('Кузница')).replace('<div class="bcoin">',`<button class="kbkb" data-smt="b" aria-label="${Lx('Книга кузнеца')}">${I('book')}<span>${Lx('Книга')}</span></button><div class="bcoin">`))+smithHtml();
   }else if(tab==='arena'){
     html=back(Lx('Арена'))+Lt`<p class="hint">Характеристики растут сами с уровнем. Лук и кинжал берут от Ловкости вдвое больше урона.</p>
     ${ptsBox(h)}
@@ -3842,7 +3905,9 @@ $('#home').addEventListener('click',e=>{
   if(d.fup)return doUp(d.fup);
   if(d.fbst)return doBoost(d.fbst,d.src);
   if(d.fbsn){const it=itemBy(smKey(smId)),L=it?bstSrc(it).ok:[],i=L.findIndex(x=>x.id===d.fbsn);smBs=L.length?L[(i+1)%L.length].id:null;const y=$('#home').scrollTop;renderHome();$('#home').scrollTop=y;return}
-  if(d.fref)return doRef(d.fref);
+  if(d.fref)return doRef(d.fref,d.i);
+  if(d.fropt){smRf=+d.fropt;const y=$('#home').scrollTop;renderHome();$('#home').scrollTop=y;return}
+  if(d.frep)return doRep(d.frep);
   if(d.smf){smF=d.smf;renderHome();return}
   if(d.salt||d.salall||d.salclr){if(lpDone){lpDone=0;return}const y=$('#home').scrollTop;if(d.salt){const it=o.stash.find(x=>x&&x.id===d.salt);if(it&&it.lk){const m=$('#smithMsg');if(m){m.textContent=it.oW?Lx('Оружие Ордена не разбирается.'):Lx('Вещь под замком — сними замок в её карточке, чтобы разобрать.');m.classList.remove('flash');void m.offsetWidth;m.classList.add('flash')}return}salSel.has(d.salt)?salSel.delete(d.salt):salSel.add(d.salt)}if(d.salall)o.stash.forEach(it=>{if(it&&!(it.r||0)&&!it.up&&!it.crk&&!it.lk)salSel.add(it.id)});if(d.salclr)salSel.clear();renderHome();$('#home').scrollTop=y;
     /* «Все обычные» не берёт улучшенные и надломленные (в них вложены материалы) — говорим об этом, а не молчим (тестер 2026-12-21) */
@@ -4071,6 +4136,7 @@ dagger:'<path d="M14 4l6-1-1 6-8 8-3-3z"/><path d="M7 13l4 4M5 19l3-3"/>',
  map:'<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/>',
  crown:'<path d="M3.5 8l4.5 4 4-7 4 7 4.5-4-1.5 11h-14z"/>',
  lock:'<rect x="5" y="11" width="14" height="9" rx="1.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+ book:'<path d="M6 4h11a1 1 0 0 1 1 1v15H7a1.5 1.5 0 0 1-1.5-1.5V5A1 1 0 0 1 6 4z"/><path d="M9 9h6M9 13h6"/>',check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
  gem:'<path d="M6 4h12l3.5 5L12 20.5 2.5 9z"/><path d="M2.5 9h19M9 4l3 16.5L15 4"/>',
  dot:'<path d="M12 7l5 5-5 5-5-5z"/>'};
 const I=(n,c='')=>`<svg class="i ${c}" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${IC[n]||IC.dot}</svg>`;
@@ -4449,8 +4515,10 @@ function cardCore(it,key){const h=H_(),worn=key[0]==='h',sl=worn?key.slice(2):sl
   const f=itFl(it),lkOk='sbhv'.includes(key[0])&&!it.oW;
   return`<div class="ist"><canvas class="ic${rq(it)}" width="176" height="176" data-cic="1" style="border-color:${r.c}"></canvas><div><h3>${itemName(it,1)}</h3><small style="color:${r.c}">${r.n} · ${kn.toLowerCase()}${isTH(it)?' · '+Lx('двуручное'):''}${f?' · '+Lt`${f}-й рубеж`:''}</small>${badge}</div>`
     +(lkOk?`<button class="lkb${it.lk?' on':''}" data-lk="1" aria-label="${Lx('Замок')}">${I('lock')}</button>`:'')+(lkJust?`<p class="lkn tmp">${lkJust>0?LKN():Lx('Замок снят.')}</p>`:'')+`</div>`
-    +(T?`<table class="cmp">${B?`<tr class="chd"><th>${Lx('Сравнение с надетым')}</th><th>${cur?Lx('сейчас'):'—'}</th><th>${Lx('станет')}</th><th></th></tr>`:''}${T}</table>`:'')
+    +(T?`<table class="cmp">${B?`<tr class="chd"><th>${Lx('Если надеть')}</th><th>${cur?Lx('сейчас'):'—'}</th><th>${Lx('станет')}</th><th></th></tr>`:''}${T}</table>`:'')+potHint(it,key)+propLine(it)
     +(it.oW?`<p class="pinl">${Lx('Оружие Ордена: не продаётся, не разбирается, не точится. Орден заберёт его, когда вернёшь своё.')}</p>`:'')+matLine(it)+setBlock(it)+(it.r===3?`<p class="lore">${UL[it.type][it.v||0]}</p>`:it.r===2&&it.lore!==undefined?`<p class="lore">${EL[it.lore]}</p>`:'')+orgLine(it)}
+// свойство вещи и что о нём знает Книга: без этой строки у эпической вещи свойства не видно вовсе
+function propLine(it){const i=itProp(it);if(i==null)return'';const st=bkSt(i);return`<p class="kprop">${Lt`Свойство «${sufN(i)}»`} · ${UPN()[SUF[i][1]].toLowerCase()} · <em class="${st===2?'ok':''}">${st===2?Lx('освоено'):Lx('освоишь при разборе')}</em></p>`}
 let lkJust=0; /* подсказка о замке — только сразу после нажатия, 3 с, место в карточке не занимает */
 function lkTog(it){if(it.oW)return;if(it.lk)delete it.lk;else it.lk=1;lkJust=it.lk?1:-1;save()}
 // карточка в вылазке (и для торговца, и для «Добычи»): тот же вид — панель снизу, кнопки свои. Окно (#dlg) — бой на паузе, как раньше
@@ -4536,7 +4604,7 @@ function homeCard(key){const it=itemBy(key);if(!it)return;const o=S.home,h=H_(),
   el.innerHTML=`<div class="isbg"></div><div class="isp"><i class="ishd"></i>`+cardCore(it,key)+bt(B1,1)+bt(B2,2)+bt(B3,3)+`<p class="ishint">${Lx('свайп вниз — закрыть')}</p></div>`;
   document.body.appendChild(el);itemIcon(el.querySelector('canvas[data-cic]'),it);matIcons(el);
   if(it.nw){delete it.nw;save();const c=document.querySelector(`#homeBody [data-ic="${key}"]`),g=c&&c.parentElement.querySelector('.tg.nw');if(g)g.remove()} /* открыли — уже не «Новое» */
-  el.querySelector('.isbg').onclick=close;[[B1,1],[B2,2],[B3,3]].forEach(([L,n])=>el.querySelectorAll(`[data-b${n}]`).forEach(b=>b.onclick=L[+b.dataset['b'+n]][1]));
+  el.querySelector('.isbg').onclick=close;const pb=el.querySelector('[data-pot]');if(pb)pb.onclick=act(()=>goSmith(key,'rep'));[[B1,1],[B2,2],[B3,3]].forEach(([L,n])=>el.querySelectorAll(`[data-b${n}]`).forEach(b=>b.onclick=L[+b.dataset['b'+n]][1]));
   const lb=el.querySelector('[data-lk]');if(lb)lb.onclick=()=>{lkTog(it);const y=el.querySelector('.isp').scrollTop;homeCard(key);lkJust=0;const p=$('#isheet .isp');if(p){p.style.animation='none';p.scrollTop=y}const bg=$('#isheet .isbg');if(bg)bg.style.animation='none';renderHome()};
   const P=el.querySelector('.isp');let y0=null,dy=0;P.addEventListener('touchstart',e=>{if(P.scrollTop>0)return;y0=e.touches[0].clientY;dy=0;P.style.transition='none'},{passive:true});
   P.addEventListener('touchmove',e=>{if(y0===null)return;dy=Math.max(0,e.touches[0].clientY-y0);P.style.transform=`translateY(${dy}px)`},{passive:true});
@@ -8073,7 +8141,7 @@ if(location.hash==="#test")window.__inv=function(){const E=[],h=S.hero,o=S.home,
   for(const sel of ['.hud','#msg','#homeBody','#dB','#flog']){const el=$(sel);if(el&&!el.closest('[hidden]')&&/undefined|NaN|\[object/.test(el.textContent))E.push(Lx('текст ')+sel+': '+el.textContent.match(/.{0,40}(undefined|NaN|\[object).{0,20}/)[0])}
   try{JSON.parse(JSON.stringify(S))}catch(e){E.push('save '+e.message)}
   return E};
-if(location.hash==="#test")window.__ash={sm4b:{src:it=>bstSrc(it),cost:(a,b)=>bstCost(a,b),out:(a,b)=>bstOut(a,b),can:it=>canBoost(it),F:it=>bstF(it),go:(k,id,sure)=>doBoost(k,id,sure),hold:()=>holdF(),val:it=>itemVal(it),sel:id=>{smId=id;smOpen=null;renderHome()}},sm4a:{refG:()=>refG(),prev:it=>salvagePreview(it),SML:()=>SML,enter:()=>{smIn=0;tab='smith';renderHome()},leave:()=>{tab='hub';renderHome()}},FX:()=>FX,mfn:()=>mfNext,wh:()=>[W,H],hold:()=>holdF(),shopP:(p,k)=>shopP(p,k),canRef:it=>canReforge(it),cellXY:n=>{const r=cv.getBoundingClientRect();return[r.left+(n%W+.5)*CS-camX,r.top+(((n/W)|0)+.5)*CS-camY]},cmb:()=>inCombat(),tp:()=>tpath&&tpath.goal,ctl:()=>CTL,armM:()=>matSh(),armRed:(a,f)=>red(a,f),tkCdMsOf:id=>tkCdMs(TECH.find(t=>t.id===id)),dgV:()=>dodge(),mhp:()=>maxHp(),AFX:()=>AFX,PERKS:()=>PERKS,mats:()=>mats(),upCost:it=>upCost(it),canPay:c=>canPay(c),deepK:f=>deepK(f),need:l=>need(l),perkLv:()=>PERK_LV,diary:()=>DIARY,brLuck:()=>brLuck(),itemVal:it=>itemVal(it),itemTxt:it=>itemTxt(it),fixCost:it=>fixCost(it),bowNear:()=>BOW_NEAR,stfKb:()=>STAFF_KB,power:()=>power(),stunMs:(m,a)=>stunMs(m,a),dodgeCh:m=>dodgeCh(m),monCd:m=>monCd(m),wuMs:m=>wuMs(m),pace:()=>paceK,fx:()=>FX,tpath:()=>tpath,tgt:()=>mfTgt,clrPath:()=>{tpath=null;stopMove()},mfReset:()=>{mfNext=0;tkQ=null},setTgt:m=>{mfTgt=m},blk:()=>blk(),hasShield:()=>hasShield(),pStat:()=>pStat(),heroCd:()=>heroCd(),maxChg:()=>maxChg(),mfCan:n=>mfCan(n),arIn:q=>arIn(q),arOn:()=>arOn(),better:(a,b)=>better(a,b),wKind:()=>wKind(),thBase:it=>thBase(it),mxTot:l=>mxTot(l),mLvl:k=>mLvl(k),mRank:k=>mRank(k),mxGainOf:(m,t)=>mxGainOf(m,t),techList:()=>techList().map(t=>t.id),techAll:()=>TECH.filter(techOpen).map(t=>t.id),techCd:id=>techCd(id),techGuard:()=>techGuard(),MON:()=>MON,FX:()=>FX,buyVal:it=>buyVal(it),GF:f=>GF(f),lock:()=>lock,W:()=>W,walk:q=>{walking=[q];step()},busy:()=>busy(),trz:()=>({TZ,trRoot,trStun,held:trHeld(performance.now()),same:tzObj===S.obj}),TRAPS:()=>TRAPS,bagCap:()=>bagCap(),lightR:()=>lightR(),ordLost:()=>ordLost(),apprRange:it=>apprRange(it),apprLvl:()=>apprLvl(),priceShort:it=>priceShort(it),itemVal:it=>itemVal(it),tipGap:()=>{tipLast=-1e9},WH:()=>[W,H],potMax,stA,CH:()=>CH(),RT:()=>RT(),fleeNow,cam:()=>({CS,camX,camY}),tp:()=>tpath,portrait,S:()=>S,salvage,applyUp,doUp,goSmith,salvageDlg,reforge,canReforge,maxHp,armorPts,blk,SP,baseName,SUF,makeItem,fight,win,ambush,showHome,gear,enterFloor,go,perkDialog,P:()=>P,F:()=>F};
+if(location.hash==="#test")window.__ash={sm4c:{book:()=>bookOf(),st:i=>bkSt(i),plan:it=>repPlan(it),opts:it=>refOpts(it),out:(it,i)=>refOut(it,i),ref:(k,i)=>doRef(k,i),rep:k=>doRep(k),prop:it=>itProp(it),scan:()=>bkScan(),hint:(it,k)=>potHint(it,k),sal:it=>salvage(it),K:()=>POT_K,score:it=>score(it)},sm4b:{on:v=>{BOOST_ON=!!v},src:it=>bstSrc(it),cost:(a,b)=>bstCost(a,b),out:(a,b)=>bstOut(a,b),can:it=>canBoost(it),F:it=>bstF(it),go:(k,id,sure)=>doBoost(k,id,sure),hold:()=>holdF(),val:it=>itemVal(it),sel:id=>{smId=id;smOpen=null;renderHome()}},sm4a:{refG:()=>refG(),prev:it=>salvagePreview(it),SML:()=>SML,enter:()=>{smIn=0;tab='smith';renderHome()},leave:()=>{tab='hub';renderHome()}},FX:()=>FX,mfn:()=>mfNext,wh:()=>[W,H],hold:()=>holdF(),shopP:(p,k)=>shopP(p,k),canRef:it=>canReforge(it),cellXY:n=>{const r=cv.getBoundingClientRect();return[r.left+(n%W+.5)*CS-camX,r.top+(((n/W)|0)+.5)*CS-camY]},cmb:()=>inCombat(),tp:()=>tpath&&tpath.goal,ctl:()=>CTL,armM:()=>matSh(),armRed:(a,f)=>red(a,f),tkCdMsOf:id=>tkCdMs(TECH.find(t=>t.id===id)),dgV:()=>dodge(),mhp:()=>maxHp(),AFX:()=>AFX,PERKS:()=>PERKS,mats:()=>mats(),upCost:it=>upCost(it),canPay:c=>canPay(c),deepK:f=>deepK(f),need:l=>need(l),perkLv:()=>PERK_LV,diary:()=>DIARY,brLuck:()=>brLuck(),itemVal:it=>itemVal(it),itemTxt:it=>itemTxt(it),fixCost:it=>fixCost(it),bowNear:()=>BOW_NEAR,stfKb:()=>STAFF_KB,power:()=>power(),stunMs:(m,a)=>stunMs(m,a),dodgeCh:m=>dodgeCh(m),monCd:m=>monCd(m),wuMs:m=>wuMs(m),pace:()=>paceK,fx:()=>FX,tpath:()=>tpath,tgt:()=>mfTgt,clrPath:()=>{tpath=null;stopMove()},mfReset:()=>{mfNext=0;tkQ=null},setTgt:m=>{mfTgt=m},blk:()=>blk(),hasShield:()=>hasShield(),pStat:()=>pStat(),heroCd:()=>heroCd(),maxChg:()=>maxChg(),mfCan:n=>mfCan(n),arIn:q=>arIn(q),arOn:()=>arOn(),better:(a,b)=>better(a,b),wKind:()=>wKind(),thBase:it=>thBase(it),mxTot:l=>mxTot(l),mLvl:k=>mLvl(k),mRank:k=>mRank(k),mxGainOf:(m,t)=>mxGainOf(m,t),techList:()=>techList().map(t=>t.id),techAll:()=>TECH.filter(techOpen).map(t=>t.id),techCd:id=>techCd(id),techGuard:()=>techGuard(),MON:()=>MON,FX:()=>FX,buyVal:it=>buyVal(it),GF:f=>GF(f),lock:()=>lock,W:()=>W,walk:q=>{walking=[q];step()},busy:()=>busy(),trz:()=>({TZ,trRoot,trStun,held:trHeld(performance.now()),same:tzObj===S.obj}),TRAPS:()=>TRAPS,bagCap:()=>bagCap(),lightR:()=>lightR(),ordLost:()=>ordLost(),apprRange:it=>apprRange(it),apprLvl:()=>apprLvl(),priceShort:it=>priceShort(it),itemVal:it=>itemVal(it),tipGap:()=>{tipLast=-1e9},WH:()=>[W,H],potMax,stA,CH:()=>CH(),RT:()=>RT(),fleeNow,cam:()=>({CS,camX,camY}),tp:()=>tpath,portrait,S:()=>S,salvage,applyUp,doUp,goSmith,salvageDlg,reforge,canReforge,maxHp,armorPts,blk,SP,baseName,SUF,makeItem,fight,win,ambush,showHome,gear,enterFloor,go,perkDialog,P:()=>P,F:()=>F};
 window.claude?.hot?.snapshot?.(()=>S);
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }

@@ -159,6 +159,7 @@ const STBY={help:Lx('беззащитному'),pin:Lx('пригвождённо
 function tkLinkH(id){const L=tkLinks(id,(H_().tv||{})[id]),chip=(k,t)=>`<span class="tkl" style="--c:${STV[k].c}">${STV[k].ic?`<img src="${stIcon(k)}" alt="">`:''}${t}</span>`;if(!L.mk.length&&!L.by.length)return'';
   return `<div class="tklk">${L.mk.length?`<p><small>${Lx('Создаёт:')}</small>${L.mk.map(k=>chip(k,STV[k].n)).join('')}</p>`:''}${L.by.length?`<p><small>${Lx('Сильнее по:')}</small>${L.by.map(k=>chip(k,STBY[k])).join('')}</p>`:''}</div>`}
 function renderHome(){
+  if(S&&S.home&&S.hero)bkScan(); // Книга кузнеца: свойства вещей героя — «встречал»
   const o=S.home,h=H_(),B_=$('#homeBody');
   const ic=(it,key)=>`<canvas class="ic${rq(it)}${it.crk?' crk':''}" width="88" height="88" data-ic="${key}" style="border-color:${RAR[it.r||0].c}"></canvas>`;
   // шапка раздела — одна строка: назад, название, монеты (общая шапка лагеря в разделах скрыта); на дороге — как раньше
@@ -204,7 +205,7 @@ function renderHome(){
     html=back(Lx('Арсенал'))+arsSeg()+doll()+((R=>R.length||rdNote?`<div class="arows">${rowsH(R)}${rdNoteH()}</div>`:'')(arsRows()))
     +`<div class="sth"><h2>${Lx('Склад')} <span>${o.stash.length} / ${stashCap()}</span></h2></div>`+sflt()+(stF==='m'?matsH():sgrid())
     +(o.arsTip?'':`<p class="hint" style="text-align:center;margin-top:6px">${Lx('Нажми на вещь — сравнить с надетым, надеть, продать или разобрать.')}</p>`);
-  }else if(tab==='smith'){o.smV=1;smithEnter();html=back(Lx('Кузница'))+smithHtml();
+  }else if(tab==='smith'){o.smV=1;smithEnter();html=(smT==='b'?back(Lx('Книга кузнеца')).replace('data-tab="hub"','data-smt="u"'):back(Lx('Кузница')).replace('<div class="bcoin">',`<button class="kbkb" data-smt="b" aria-label="${Lx('Книга кузнеца')}">${I('book')}<span>${Lx('Книга')}</span></button><div class="bcoin">`))+smithHtml();
   }else if(tab==='arena'){
     html=back(Lx('Арена'))+Lt`<p class="hint">Характеристики растут сами с уровнем. Лук и кинжал берут от Ловкости вдвое больше урона.</p>
     ${ptsBox(h)}
@@ -273,7 +274,9 @@ $('#home').addEventListener('click',e=>{
   if(d.fup)return doUp(d.fup);
   if(d.fbst)return doBoost(d.fbst,d.src);
   if(d.fbsn){const it=itemBy(smKey(smId)),L=it?bstSrc(it).ok:[],i=L.findIndex(x=>x.id===d.fbsn);smBs=L.length?L[(i+1)%L.length].id:null;const y=$('#home').scrollTop;renderHome();$('#home').scrollTop=y;return}
-  if(d.fref)return doRef(d.fref);
+  if(d.fref)return doRef(d.fref,d.i);
+  if(d.fropt){smRf=+d.fropt;const y=$('#home').scrollTop;renderHome();$('#home').scrollTop=y;return}
+  if(d.frep)return doRep(d.frep);
   if(d.smf){smF=d.smf;renderHome();return}
   if(d.salt||d.salall||d.salclr){if(lpDone){lpDone=0;return}const y=$('#home').scrollTop;if(d.salt){const it=o.stash.find(x=>x&&x.id===d.salt);if(it&&it.lk){const m=$('#smithMsg');if(m){m.textContent=it.oW?Lx('Оружие Ордена не разбирается.'):Lx('Вещь под замком — сними замок в её карточке, чтобы разобрать.');m.classList.remove('flash');void m.offsetWidth;m.classList.add('flash')}return}salSel.has(d.salt)?salSel.delete(d.salt):salSel.add(d.salt)}if(d.salall)o.stash.forEach(it=>{if(it&&!(it.r||0)&&!it.up&&!it.crk&&!it.lk)salSel.add(it.id)});if(d.salclr)salSel.clear();renderHome();$('#home').scrollTop=y;
     /* «Все обычные» не берёт улучшенные и надломленные (в них вложены материалы) — говорим об этом, а не молчим (тестер 2026-12-21) */
@@ -502,6 +505,7 @@ dagger:'<path d="M14 4l6-1-1 6-8 8-3-3z"/><path d="M7 13l4 4M5 19l3-3"/>',
  map:'<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/>',
  crown:'<path d="M3.5 8l4.5 4 4-7 4 7 4.5-4-1.5 11h-14z"/>',
  lock:'<rect x="5" y="11" width="14" height="9" rx="1.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+ book:'<path d="M6 4h11a1 1 0 0 1 1 1v15H7a1.5 1.5 0 0 1-1.5-1.5V5A1 1 0 0 1 6 4z"/><path d="M9 9h6M9 13h6"/>',check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
  gem:'<path d="M6 4h12l3.5 5L12 20.5 2.5 9z"/><path d="M2.5 9h19M9 4l3 16.5L15 4"/>',
  dot:'<path d="M12 7l5 5-5 5-5-5z"/>'};
 const I=(n,c='')=>`<svg class="i ${c}" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${IC[n]||IC.dot}</svg>`;
