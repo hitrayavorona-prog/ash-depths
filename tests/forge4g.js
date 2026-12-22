@@ -93,8 +93,9 @@ const {chromium}=require('playwright');const OUT=(process.env.OUT||require('os')
    {const cdOf=async tr=>{arm(0,tr);h.mx={sword:A.mxTot?A.mxTot(30):0};room();const e=mon(8*W+9,{dummy:0,agg:1,min:1,mx:1});await zz(1100);techUse('parry');const c0=(S.tcd.parry-Date.now())/1000;mfEnemyHit(8*W+9,e);return[c0,(S.tcd.parry-Date.now())/1000]};out.otv=[await cdOf(null),await cdOf('otv')]}
    return out});
   const av=a=>a.reduce((x,y)=>x+y,0)/a.length;
+  {const K=r.per[1].map((d,i)=>d>0&&r.per[0][i]>0?i:-1).filter(i=>i>=0);r.per=[K.map(i=>r.per[0][i]),K.map(i=>r.per[1][i])]} // уклон врага (0 урона) в сравнение не идёт
   ok(av(r.per[0])/av(r.per[1])>1.25&&av(r.per[0])/av(r.per[1])<1.6,'«Первый удар»: первый удар по врагу — крит, один раз на врага',r.per);
-  ok(r.per[0].filter((d,i)=>d>r.per[1][i]).length>=7,'«Первый удар»: второй удар по тому же врагу — обычный',r.per);
+  ok(r.per[0].filter((d,i)=>d>r.per[1][i]).length>=r.per[0].length-3,'«Первый удар»: второй удар по тому же врагу — обычный',r.per);
   {const D=r.zar[0],lo=Math.max(D[0],D[1],D[2],D[4],D[5],D[6]);ok((D[3]+D[7])/2>av([D[0],D[1],D[2],D[4],D[5],D[6]])*1.5,'«Зарубка»: каждый четвёртый удар подряд проходит сквозь броню',r.zar);
    ok(r.zar[1][3]<D[3]*.85&&r.zar[1][3]<D[7]*.85,'«Зарубка»: сменил цель — счёт начался заново',r.zar)}
   ok(r.mya[0]===0&&r.mya[1]>0&&r.mya[1]<r.mya[2]&&r.mya[3]===0,'«Мясник»: удар по кровоточащему задевает соседа врага (вполсилы), без крови и дальше клетки — нет',r.mya);
