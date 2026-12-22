@@ -59,7 +59,7 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     return {mode:S.mode,weapon:h.weapon,stash:o.stash.length,gold:o.gold,lost:o.lost,hp:h.hp===__ash.maxHp(),keys:['bag','obj','t','chasers'].filter(k=>k in S),dlg:document.getElementById('dB').textContent}});
     ok(r.mode==='home'&&r.weapon&&r.weapon.oW===1,'смерть: своё оружие осталось на рубеже, на герое — оружие Ордена');ok(r.stash===1,'смерть: склад не тронут');ok(r.gold===20,'смерть: золото из рюкзака не дошло домой');
     ok(r.lost===1&&r.hp,'смерть: счётчик гибелей, здоровье восстановлено');ok(!r.keys.length,'смерть: данные вылазки очищены',r.keys.join());
-    ok(/7-й рубеж/.test(r.dlg)&&/Пелена — до \d+-го рубежа/.test(r.dlg),'смерть: в сообщении верный рубеж и где кончается Пелена',r.dlg.slice(0,200));await done(p,'смерть')}
+    ok(/7-й рубеж/.test(r.dlg)&&/Защита Пелены\s*рубежи 1–\d+/.test(r.dlg),'смерть: в сообщении верный рубеж и где кончается Пелена',r.dlg.slice(0,200));await done(p,'смерть')}
 
   // 4b. Поражение (не глубже рекорда; первые 5 рубежей — всегда): сумка потеряна, надетое на месте и надломлено (−30%), зелья, отмычки, стрелы — домой
   {const p=await fresh();const r=await p.evaluate(()=>{const A=__ash,S=A.S(),h=S.hero,o=S.home,out={};
@@ -1521,8 +1521,8 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
   {const p=await fresh({mf:1});const r=await p.evaluate(()=>{const A=__ash,S=A.S(),h=S.hero,o=S.home,out={};const hide=()=>['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);
       o.zn=0;o.med=0;o.best=0;startRaid();hide();S.rs.br=2;const n0=o.stash.length;extract();hide();out.a=[o.zn,o.med,o.stash.length-n0];
       const B=()=>document.getElementById('dB').textContent;
-      raidSum(true,{fl:8,k:0,xp:0,lv:0,lvl:1,gold:0,food:0,items:[],br:null,zn:2,wore:[],ord:[]});out.sumA=B().includes('Знаки Ордена: +2')&&B().includes('До Медали Ордена: 2 / 10')&&!B().includes('ничего, кроме опыта');hide();
-      o.zn=8;startRaid();hide();S.rs.br=3;extract();hide();out.b=[o.zn,o.med];raidSum(true,{fl:8,k:0,xp:0,lv:0,lvl:1,gold:0,food:0,items:[],br:null,zn:3,medGot:1,wore:[],ord:[]});out.sumB=B().includes('Получена Медаль Ордена');hide();
+      raidSum(true,{fl:8,k:0,xp:0,lv:0,lvl:1,gold:0,food:0,items:[],br:null,zn:2,wore:[],ord:[]});out.sumA=B().includes('Знаки Ордена: +2')&&B().includes('До медали Ордена: 2 / 10')&&!B().includes('ничего, кроме опыта');hide();
+      o.zn=8;startRaid();hide();S.rs.br=3;extract();hide();out.b=[o.zn,o.med];raidSum(true,{fl:8,k:0,xp:0,lv:0,lvl:1,gold:0,food:0,items:[],br:null,zn:3,medGot:1,wore:[],ord:[]});out.sumB=B().includes('Ты получил медаль Ордена');hide();
       o.zn=0;startRaid();hide();S.rs.br=30;extract();hide();out.c=[o.zn,o.med];
       sheet();out.card=B().includes('Медаль Ордена ✓ · знаки 10 / 10');hide();
       const w=A.makeItem('w',3,1),ar=A.makeItem('a',3,1);h.weapon=w;h.armor=ar;o.bd={crypt:2};startRaid();hide();S.dun='crypt';enterFloor(7);hide();

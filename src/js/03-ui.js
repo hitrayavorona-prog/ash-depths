@@ -39,7 +39,7 @@ function raidSum(ok,d){
   const B=$('#dB');matIcons(B);if(ok)B.onclick=e=>{const t=e.target.closest('[data-lv]');if(!t)return;const it=d.items[+t.dataset.lv];if(it&&it.id)itemCard('v:'+it.id,()=>raidSum(ok,d))};B.querySelectorAll('canvas[data-si]').forEach(c=>{try{itemIcon(c,d.items[+c.dataset.si])}catch(e){}});B.querySelectorAll('canvas[data-bi]').forEach(c=>{try{itemIcon(c,d.br.it)}catch(e){}});dIcons(B,d);B.querySelectorAll('canvas[data-ow]').forEach(c=>{try{itemIcon(c,d.ordW)}catch(e){}});B.querySelectorAll('canvas[data-wi]').forEach(c=>{try{itemIcon(c,d.wore[+c.dataset.wi])}catch(e){}});B.querySelectorAll('canvas[data-ci]').forEach(c=>{try{itemIcon(c,d.crk[+c.dataset.ci])}catch(e){}});
 }
 function deathTip(m,pots,bagN){
-  if(pots)return Lx('У тебя оставались лечебные зелья. В следующий раз используй их в бою, чтобы восстановить здоровье.');
+  if(pots)return Lx('У тебя оставались зелья. Их можно использовать прямо в бою.');
   if(m&&!m.boss&&danger(m,true).q<DQ_HARD)return Lx('Совет: нажми на врага до боя — карточка покажет, насколько он опасен. Опасных можно обойти.');
   if(bagN)return Lx('Совет: чем полнее рюкзак, тем раньше стоит искать выход — добыча твоя, только когда донесёшь её.');
   return Lx('Совет: улучшай снаряжение в Кузнице. Глубже закреплённого рубежа ты за Пеленой: гибель там оставит на рубеже одну надетую вещь.')}

@@ -123,16 +123,17 @@ function deathSum(d,go){const L=d.left,ki=itKind(L),dun=d.dun;
   if(ch.length||d.ordLost||pv)h+=`<div class="ddb lost"><h5>${I('skull')}${Lx('Потеряно навсегда')}</h5>`+(ch.length?`<div class="chipl">${ch.map(t=>`<span>${t}</span>`).join('')}</div>`:'')+pv+(d.ordLost?`<p>${Lx('Прогресс заказов за эту вылазку не засчитан.')}</p>`:'')+`</div>`;
   if(d.crk.length){const n=d.crk.length,ex=d.crk.find(it=>it.arm||it.hp||it.atk),f=x=>Math.round(x*CRACK_K);
     h+=`<div class="ddb crk"><h5>${I('burst')}${Lx('Надломлено')} · ${n} ${plural(n,Lx('вещь'),Lx('вещи'),Lx('вещей'))}</h5><div class="chipl">${d.crk.map((it,i)=>`<span style="color:${RAR[it.r||0].c}"><canvas width="48" height="48" data-ci="${i}"></canvas>${esc(it.name)}</span>`).join('')}</div>`
-      +`<p>${Lx('Числовые свойства этих вещей ослаблены на 30%. Кузнец восстановит их при починке.')}</p>`;
+      +`<p>${Lx('Характеристики вещей снижены на 30% до починки.')}</p>`;
     if(ex){const R=[];if(ex.atk)R.push([Lx('Урон'),`+${ex.atk} → +${f(ex.atk)}`]);if(ex.arm)R.push([Lx('Броня'),`${ex.arm} → ${f(ex.arm)}`]);if(ex.hp)R.push([Lx('Здоровье'),`+${ex.hp} → +${f(ex.hp)}`]);
-      h+=`<div class="cmpx"><div>${`${esc(ex.name)} · ${Lx('было → стало')}`}</div>${R.slice(0,2).map(([a,b])=>`<div>${a}<i>${b}</i></div>`).join('')}</div>`}
+      h+=`<details class="ddx"><summary>${Lx('Пример')}</summary><div class="cmpx"><div>${esc(ex.name)} · ${Lx('было → стало')}</div>${R.slice(0,2).map(([a,b])=>`<div>${a}<i>${b}</i></div>`).join('')}</div></details>`}
     h+=`</div>`}
   const pel=Math.max(PELENA_SAFE,d.hold||0);
   h+=`<div class="ddb keep"><h5>${I('shield')}${Lx('Сохранилось')}</h5><ul class="keepl"><li>${Lt`Уровень ${d.lvl} и все навыки`}</li><li>${Lx('Всё, что было в лагере')}</li>`
-    +`<li>${d.hold?Lt`Закреплённый рубеж: ${d.hold}-й`:Lx('Закреплённый рубеж: пока нет')}</li><li>${Lt`Рекорд глубины: ${d.rec}-й рубеж`}</li></ul>`
-    +`<p class="ddn">${Lt`Следующую обычную вылазку можно начать с ${startOf(dun)}-го рубежа.`}</p><p class="ddn">${Lt`<b>Пелена защищает до ${pel}-го рубежа включительно.</b> При поражении ты сохраняешь надетые вещи из лагеря, но их придётся починить. Сумка и вся добыча пропадают — даже вещи, которые ты успел надеть. Зелья, стрелы и отмычки сохраняются.`}</p></div>`;
+    +`<li>${d.hold?Lt`Закреплённый рубеж — ${d.hold}-й`:Lx('Закреплённый рубеж — пока нет')}</li><li>${Lt`Рекорд глубины — ${d.rec}-й`}</li></ul>`
+    +`<div class="dnx"><h6>${Lx('Следующая вылазка')}</h6><p><span>${Lx('Доступный старт')}</span><b>${Lt`${startOf(dun)}-й рубеж`}</b></p><p><span>${Lx('Защита Пелены')}</span><b class="ok">${Lt`рубежи 1–${pel}`}</b></p>`
+    +`<details class="ddx"><summary>${Lx('Что даёт защита Пелены?')}</summary><p>${Lx('Если здоровье закончится в пределах защиты, это поражение: надетые вещи из лагеря останутся у тебя, но их придётся починить. Сумка и вся добыча пропадут — даже вещи, которые ты успел надеть. Зелья, стрелы и отмычки сохранятся.')}</p></details></div></div>`;
   if(d.tip)h+=`<div class="sumtip">${d.tip}</div>`;
-  if(L)h+=`<button class="btn2" data-dd="camp">${Lx('В лагерь')}</button><p class="after">${Lx('Решить, как вернуть вещь, можно позже у Распорядителя.')}</p>`;
+  if(L)h+=`<button class="btn2" data-dd="camp">${Lx('В лагерь')}</button><p class="after">${Lx('Вернуть вещь можно позже у Распорядителя.')}</p>`;
   dialog(d.fl?Lt`Ты погиб на ${d.fl}-м рубеже`:Lx('Гибель'),h,L?[[Lx('Выбрать способ возврата'),()=>retScr(d,go)]]:[[Lx('В лагерь'),go]]);
   const B=$('#dB');dIcons(B,d);B.onclick=e=>{const t=e.target.closest('[data-dd]');if(t&&t.dataset.dd==='camp'){$('#dlg').hidden=true;go()}}}
 // экран 2 «Возврат вещи» (макет m7_return): самостоятельно · охрана Ордена · отряд Ордена. Открывается с экрана гибели и с карточки у Распорядителя.
