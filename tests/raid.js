@@ -1918,6 +1918,19 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     ok(r.c5.includes('"ore":3')&&!r.pay2&&r.pay3,'руда: ступень +5 стоит 3 руды, без неё — нельзя',JSON.stringify(r));
     ok(r.bi>=0&&r.bag===1&&r.bag20===1&&r.home===1,'руда: Страж 25-го — +1 в рюкзак, Страж 20-го — нет; при выходе руда в лагере',JSON.stringify(r));await done(p,'руда')}
 
+  // 30bh0. Стена пепла нарисована там же, где действует правило (ошибка с записи владельца 2026-12-22: правило — зал, рисунок — ромб в 5 шагов)
+  {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const A=__ash,S=A.S(),zz=ms=>new Promise(r=>setTimeout(r,ms));startRaid();
+      let seed=12345;const R0=Math.random;Math.random=()=>{seed=(seed*1664525+1013904223)%4294967296;return seed/4294967296};
+      let ok=false;for(let k=0;k<40&&!ok;k++){S.dun='crypt';A.enterFloor(5);const bi=S.obj.findIndex(x=>x&&x.k==='mon'&&x.m.boss);ok=bi>=0&&!!S.obj[bi].m.ar}Math.random=R0;if(!ok)return{nohall:1};
+      const [W,H]=A.WH(),bi=S.obj.findIndex(x=>x&&x.k==='mon'&&x.m.boss),m=S.obj[bi].m,d=bfs(S.t,m.post),D4=[[1,0],[-1,0],[0,1],[0,-1]];
+      const sides=f=>{let c=0;for(let q=0;q<W*H;q++){if(!f(q))continue;const x=q%W,y=(q/W)|0;for(const[dx,dy]of D4){const X=x+dx,Y=y+dy;if(X<0||Y<0||X>=W||Y>=H)continue;const n=Y*W+X;if(!S.t[n]&&!f(n))c++}}return c};
+      const rule=sides(q=>A.arIn(q)),rhomb=sides(q=>d[q]>=0&&d[q]<=5);
+      let best=-1,bd=-1;for(let q=0;q<W*H;q++){S.seen[q]=2;if(A.arIn(q)&&!S.obj[q]&&d[q]>bd){bd=d[q];best=q}}
+      S.px=best%W;S.py=(best/W)|0;S.hx=S.px+.5;S.hy=S.py+.5;S.arOk=S.floor;arEnter();await zz(1800);
+      const seen=new Set(),P=CanvasRenderingContext2D.prototype,f0=P.fillRect;P.fillRect=function(x,y,w,h){if(String(this.fillStyle).startsWith('rgba(240, 90, 40'))seen.add([x,y,w,h].map(v=>Math.round(v)).join(','));return f0.call(this,x,y,w,h)};
+      await zz(400);P.fillRect=f0;return{rule,rhomb,drawn:seen.size,far:bd}});
+    ok(!r.nohall&&r.rule!==r.rhomb&&r.far>5,'стена пепла: проверка на зале, где правило и ромб расходятся',JSON.stringify(r));
+    ok(r.drawn===r.rule,'стена пепла: нарисована ровно по границе зала, где действует правило',JSON.stringify(r));await done(p,'рисунок стены пепла')}
   // 30bh. Зал Стража: на рубеже Стража комната с лестницей — зал 7×7, круг пепла — сам зал (не коридоры); в зале нет других врагов и вещей; рубеж связный
   {const p=await fresh({mf:1});const r=await p.evaluate(()=>{const A=__ash,S=A.S(),out={n:0,hall:0,bad:[]};startRaid();
       for(let k=0;k<160;k++){S.dun=['crypt','cave','swamp','forge'][k%4];const f=[5,10,15,20][k%4];A.enterFloor(f);const [W,H]=A.WH();out.n++;

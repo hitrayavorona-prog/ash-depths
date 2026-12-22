@@ -8,7 +8,11 @@ let arD=null,arK='',arT=null;
 // живой Страж рубежа: {n,o} или null. Пост — клетка, где он стоит с начала рубежа (для старых сохранений — где стоит сейчас)
 function arBoss(){if(!S||!S.obj||S.surf||!S.t)return null;for(let i=0;i<W*H;i++){const o=S.obj[i];if(o&&o.k==='mon'&&o.m.boss&&o.m.hp>0){if(o.m.post===undefined)o.m.post=i;return{n:i,o}}}return null}
 function arMap(){const b=arBoss();if(!b)return null;const k=(S.dun||'')+':'+S.floor+':'+b.o.m.post;if(k!==arK||!arD||arT!==S.t){arD=bfs(S.t,b.o.m.post);arK=k;arT=S.t} /* S.t — новая карта рубежа (тот же рубеж заново) */return arD}
-const arIn=q=>{const d=arMap();if(!d||q<0)return false;const r=arBoss().o.m.ar;if(r){const x=q%W,y=(q/W)|0;return x>=r.x&&x<r.x+r.w&&y>=r.y&&y<r.y+r.h&&!S.t[q]} /* зал Стража */return d[q]>=0&&d[q]<=ARENA_R};
+/* одно правило «клетка в круге» — и для боя, и для рисунка стены (ошибка 2026-12-22, запись владельца: правило считало зал Стража, а рисунок —
+   ромб в ARENA_R шагов; герой стоял «за стеной», а окно «Прорваться» появлялось в другом месте) */
+function arRule(){const d=arMap();if(!d)return null;const r=arBoss().o.m.ar;
+  return r?q=>{const x=q%W,y=(q/W)|0;return x>=r.x&&x<r.x+r.w&&y>=r.y&&y<r.y+r.h&&!S.t[q]} /* зал Стража */:q=>d[q]>=0&&d[q]<=ARENA_R}
+const arIn=q=>{if(q<0)return false;const f=arRule();return !!f&&f(q)};
 const arOn=()=>!!(S&&S.arena&&MF()&&arBoss());            // стена поднята
 const arHero=()=>arIn(S.py*W+S.px);
 // Страж снаружи круга недосягаем; изнутри — как обычно
@@ -27,7 +31,7 @@ function arAsk(n){dialog(Lx('Круг пепла'),'<p>'+Lx('Внутри — б
 function arEnter(){if(!MF()||S.arena||!arHero())return;const b=arBoss();if(!b)return;
   S.arena=1;rstBoss();const m=b.o.m;m.agg=1;m.spotted=1;m.chCd=performance.now()+CHG_FIRST;if(!isChasing(b.n))CH().push({n:b.n,t:0,w:.6});
   const t0=performance.now();FX.push({k:'arise',t0},{k:'shk',a:.5,t0});try{navigator.vibrate&&navigator.vibrate([30,40,60])}catch(e){}
-  say(Lx('Пепел поднимается стеной: бой со Стражем до конца. Прорваться наружу можно, но дорого.'),Lx('Пепел встал стеной: бой до конца.'))}
+  say(Lx('Пепел поднимается стеной. Выйти можно только сквозь неё, ценой здоровья.'),Lx('Пепел встал стеной. Выйти — только ценой здоровья.'))}
 function arEscape(n){const h=H_(),loss=Math.min(Math.max(0,h.hp-1),Math.round(maxHp()*ARENA_ESC));
   dialog(Lx('Стена пепла'),Lt`<p>Прорваться сквозь пепел? Потеряешь ${loss} здоровья, а Страж за это время залечит раны и вернётся на пост.</p>`,
     [[Lx('Прорваться'),()=>{const b=arBoss();h.hp=Math.max(1,h.hp-loss);S.arena=0;
@@ -37,8 +41,8 @@ function arEscape(n){const h=H_(),loss=Math.min(Math.max(0,h.hp-1),Math.round(ma
       walking=[n];step()}],[Lx('Остаться')]])}
 // рисунок (пиксели, как вся игра). До боя: пол круга чуть припорошен пеплом, по границе — кучки пепла с тлеющими угольками.
 // В бою: граница — завеса пепла: тёмная полоса, багровое свечение снизу, хлопья летят вверх; пол круга едва краснеет.
-function arDraw(ox,oy,ts){const d=arMap();if(!d)return;const on=arOn(),u=Math.max(2,Math.round(CS/22)),fa=(FX.find(f=>f.k==='arise')||{}).t0,rise=on?(fa?Math.min(1,(performance.now()-fa)/600):1):0;
-  const inA=q=>d[q]>=0&&d[q]<=ARENA_R,R=Math.round,pl=.5+Math.sin(ts/380)*.5;
+function arDraw(ox,oy,ts){const inA=arRule();if(!inA)return;const on=arOn(),u=Math.max(2,Math.round(CS/22)),fa=(FX.find(f=>f.k==='arise')||{}).t0,rise=on?(fa?Math.min(1,(performance.now()-fa)/600):1):0;
+  const R=Math.round,pl=.5+Math.sin(ts/380)*.5;
   ctx.save();
   for(let q=0;q<W*H;q++){if(!inA(q)||!S.seen[q])continue;const x=q%W,y=(q/W)|0,X=ox+x*CS,Y=oy+y*CS;
     ctx.fillStyle=on?`rgba(120,30,20,${.10+.05*pl})`:'rgba(150,140,130,.08)';ctx.fillRect(X,Y,CS,CS);
