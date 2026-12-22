@@ -58,7 +58,7 @@ const KEY={1:'ArrowRight','-1':'ArrowLeft'};
   // 5б. Жаровня в бою: окна нет — ходьба зажигает факел (владелец 2026-12-22)
   {const p=await fresh();const s=await setup(p,{kind:'brazier',fight:1});await p.evaluate(()=>{__ash.S().torch=20});await push(p,s.dir);
     const r=await p.evaluate(T=>({o:__ash.S().obj[T],t:__ash.S().torch}),s.T),a=await st(p);
-    ok(!a.dlg&&r.t>=50&&(!r.o||r.o.used),'бой: жаровня — ходьба зажигает факел, окна нет',JSON.stringify(r)+' '+JSON.stringify(a));
+    ok(!a.dlg&&r.t>=50&&!(r.o&&r.o.k==='brazier'&&!r.o.used),'бой: жаровня — ходьба зажигает факел, окна нет',JSON.stringify(r)+' '+JSON.stringify(a));
     await done(p,'жаровня в бою')}
   // 6. «Хвост» боя: враг отстал — 3 с окна под ногами всё равно нет; потом — как обычно
   {const p=await fresh();const s=await setup(p,{kind:'lchest',fight:1});await push(p,s.dir,300);
