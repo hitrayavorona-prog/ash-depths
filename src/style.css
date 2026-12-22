@@ -401,24 +401,21 @@ body.camp #floor,body.camp .hud{display:none}
 body.camp #coinP{display:flex;align-items:center;gap:8px;padding:5px 14px 5px 9px;background:#120d0b;border:2px solid #c9a25a;box-shadow:inset 0 0 0 2px #2a1d10}
 #coinI{width:27px;height:27px;image-rendering:pixelated}
 #coinN{font:800 22px var(--fh);color:#f3d27a;min-width:3ch;text-align:right}
-.campsc{position:relative;margin:-14px -16px 0}
-#campc{display:block;width:100%;height:clamp(118px,21vh,200px);image-rendering:pixelated;border-bottom:2px solid #3a2a1a}
-/* табличка уровня над героем: щит с цифрой, «Уровень N», полоска опыта; тап — карточка героя */
-.lvp{position:absolute;left:-999px;top:0;display:flex;align-items:center;gap:8px;min-height:0;padding:4px 10px 4px 5px;background:#120d0b;border:2px solid #c9a25a;box-shadow:inset 0 0 0 2px #2a1d10;border-radius:0;color:var(--ink);cursor:pointer}
-.lvp::after{content:'';position:absolute;left:50%;bottom:-8px;margin-left:-6px;border:6px solid transparent;border-top-color:#c9a25a;border-bottom:0}
-.lvs{width:30px;height:34px;display:grid;place-items:center;font:800 17px var(--fh);color:#f3e6c8;background:#2a1d14;clip-path:polygon(0 0,100% 0,100% 62%,50% 100%,0 62%);box-shadow:inset 0 0 0 2px #c9a25a;padding-bottom:6px}
-.lvt{display:flex;flex-direction:column;gap:3px;align-items:flex-start}
-.lvt b{font:800 15px var(--fh);color:#f3e6c8;white-space:nowrap}
-.lvt i{position:relative;display:block;width:112px;height:14px;background:#1b1622;border:1px solid #3a2e40}
-.lvt u{position:absolute;left:0;top:0;bottom:0;background:#4a7ad8;text-decoration:none}
-.lvt em{position:absolute;inset:0;text-align:center;font:700 11px/14px var(--fb);font-style:normal;color:#fff;text-shadow:0 1px 0 #000}
+.campsc{position:relative;margin:-14px -16px 0;flex:1 1 auto;min-height:clamp(112px,19vh,170px);max-height:340px}
+#campc{position:absolute;inset:0;display:block;width:100%;height:100%;box-sizing:border-box;image-rendering:pixelated;border-bottom:2px solid #3a2a1a}
+/* полоса уровня под сценой (лагерь v2): «Ур. N» и опыт; тап — карточка героя */
+.lvp{display:flex;align-items:stretch;width:100%;min-height:0;margin:10px 0 0;padding:0;border:2px solid #6a5334;background:#120d0b;box-shadow:inset 0 0 0 1px #2a1d10;border-radius:0;color:var(--ink);cursor:pointer}
+.lvp b{display:flex;align-items:center;padding:0 16px 0 12px;font:800 18px var(--fh);color:#efe4cf;background:#2a1e14;clip-path:polygon(0 0,calc(100% - 9px) 0,100% 50%,calc(100% - 9px) 100%,0 100%);white-space:nowrap}
+.lvp i{position:relative;flex:1;margin:7px 9px 7px 6px;height:18px;background:#16121c;border:1px solid #3a2e40}
+.lvp u{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(#5f8cf0,#3a63d2);text-decoration:none}
+.lvp em{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:700 13px var(--fb);font-style:normal;color:#fff;text-shadow:0 1px 0 #000}
 .lvup{animation:lvup 1.6s ease-out 2}
-@keyframes lvup{0%{box-shadow:inset 0 0 0 2px #2a1d10,0 0 0 0 rgba(255,210,90,.9);border-color:#fff0a0}60%{box-shadow:inset 0 0 0 2px #2a1d10,0 0 0 14px rgba(255,210,90,0)}100%{border-color:#c9a25a}}
+@keyframes lvup{0%{border-color:#fff0a0;background:#4a3a14}100%{border-color:#6a5334;background:#120d0b}}
 .ftip{position:absolute;left:-999px;pointer-events:none;font:700 12px var(--fb);color:#ffd9a0;background:rgba(20,12,8,.8);border:1px solid #8a5a2a;padding:1px 7px;animation:ftip 1.8s ease-in-out infinite}
 @keyframes ftip{50%{opacity:.45}}
 /* строка цели под сценой */
-.goal{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 -16px 10px;padding:8px 16px;background:#141012;border-bottom:1px solid #2a2024;font:700 15px var(--fb);color:#efe4cf;white-space:nowrap}
-.goal .gb{color:#ff7a5c}
+.goal{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:8px 0 10px;padding:9px 2px;border-top:1px solid #3a2e22;border-bottom:1px solid #3a2e22;font:700 15px var(--fb);color:#efe4cf;white-space:nowrap}
+.goal .gb{min-width:0;background:none;border:0;border-left:1px solid #5a4630;padding:0 0 0 14px;font-size:inherit;line-height:inherit;color:#f0a040}
 @media(max-width:350px){.goal{font-size:13.5px;gap:6px}}
 /* блок готовности */
 .ready{position:relative;display:flex;flex-direction:column;gap:7px;margin-bottom:12px;height:163px}.ready.r2{height:111px}.ready.all{height:auto;overflow:visible}
@@ -463,9 +460,12 @@ body.camp #coinP{display:flex;align-items:center;gap:8px;padding:5px 14px 5px 9p
 .bnav button{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:52px;padding:2px 0;background:none;border:0;border-radius:0;color:#8a8078;font:700 11.5px var(--fb)}
 .bnav canvas{width:30px;height:30px;image-rendering:pixelated;opacity:.7}
 .bnav button.on{color:#f3d27a;box-shadow:inset 0 -3px 0 #e0a830}.bnav button.on canvas{opacity:1}
-body.hubtab #homeBody{padding-top:14px;padding-bottom:0}
+body.hubtab #homeBody{padding-top:14px;padding-bottom:0;min-height:100%;display:flex;flex-direction:column;box-sizing:border-box}body.hubtab #homeBody>*{flex:none}body.hubtab #homeBody>.campsc{flex:1 1 auto}body.hubtab .ready,body.hubtab .ready.r2{height:auto}body.hubtab #homeBody>.bnav{margin-bottom:0;margin-top:auto}
+/* лагерь v2: заказ одной строкой с полосой; скошенные углы */
+.rord{grid-template-columns:1fr auto;padding:8px 12px 10px}.rord small{display:none}.rord b{grid-column:1}.rord em{grid-column:2;grid-row:1}.rord i{grid-column:1/-1;height:8px}
+.lvp,.rok,.rord,.gofront,.goout{clip-path:polygon(4px 0,calc(100% - 4px) 0,100% 4px,100% calc(100% - 4px),calc(100% - 4px) 100%,4px 100%,0 calc(100% - 4px),0 4px)}
 .rord{flex:none}
-@media(max-height:760px){#campc{height:clamp(104px,16.5vh,150px)}.gofront{min-height:56px;font-size:26px;margin-bottom:8px}.goout{min-height:46px;margin-bottom:10px}.tile2{min-height:44px}.goal{padding:6px 16px;margin-bottom:8px}}
+@media(max-height:760px){.campsc{min-height:96px}.lvp{margin-top:6px}.lvp i{margin:5px 8px 5px 6px;height:16px}.gofront{min-height:56px;font-size:26px;margin-bottom:8px}.goout{min-height:46px;margin-bottom:10px}.tile2{min-height:44px}.goal{padding:6px 2px;margin:6px 0 8px}}
 .rord b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ready.r2 .rord{padding:6px 12px}.ready.r2 .rord small{display:none}
 
 /* Арсенал (2026-12-16): шапка раздела в одну строку, мощь, метки слотов */

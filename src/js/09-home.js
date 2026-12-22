@@ -153,7 +153,7 @@ function bnav(){const o=S.home,h=H_(),bnew=BLD.some(([k])=>{const c=bldCost(k,bl
   return`<nav class="bnav">`+N.map(([k,ic,n,b])=>`<button data-tab="${k}" class="${tab===k?'on':''}"><canvas width="64" height="64" data-loc="${ic}"></canvas><span>${n}</span>${b?'<i class="bx g">!</i>':''}</button>`).join('')+`</nav>`}
 // строка цели: фронт, где был последним (у старых сохранений — самый глубокий), его рекорд и ближайший неотбитый аванпост со Стражем
 function goalLine(){const o=S.home,bd=o.bd||{},f=o.lastF&&BIOMES[o.lastF]?o.lastF:ORDER.reduce((a,b)=>(bd[b]||0)>(bd[a]||0)?b:a,ORDER[0]),B0=BIOMES[f],r=bd[f]||0,g=gatesOf(f),next=(g.length?g[g.length-1]-1:0)+5;
-  return`<div class="goal"><span>${r?Lt`${B0.short} · ${r}-й рубеж`:Lt`${B0.short} · первый спуск`}</span><span class="gb">${Lt`Страж ждёт на ${next}-м`} ☠</span></div>`}
+  return`<div class="goal"><span>${r?Lt`${B0.short} · ${r}-й рубеж`:Lt`${B0.short} · первый спуск`}</span><span class="gb">${Lt`Страж · ${next}-й`}</span></div>`}
 // строки связей приёма в Арсенале: «Создаёт: оглушён» · «Сильнее по: беззащитному» — цветными значками состояний
 const STBY={help:Lx('беззащитному'),pin:Lx('пригвождённому'),sund:Lx('расколотой броне'),bl:Lx('раненому'),stun:Lx('оглушённому'),slow:Lx('замедленному'),blind:Lx('не видящему тебя')};
 function tkLinkH(id){const L=tkLinks(id,(H_().tv||{})[id]),chip=(k,t)=>`<span class="tkl" style="--c:${STV[k].c}">${STV[k].ic?`<img src="${stIcon(k)}" alt="">`:''}${t}</span>`;if(!L.mk.length&&!L.by.length)return'';
@@ -186,8 +186,8 @@ function renderHome(){
     const RA=new Set(readyRows().map(r=>r[6]||r[5])); // плитка с «!», если в её разделе есть проблема или возможность из блока готовности
     const nx=need(h.lvl),lvUp=o.lvSeen!==undefined&&o.lvSeen<h.lvl;o.lvSeen=h.lvl;if(lvUp)campBurst=1; // новый уровень с прошлого раза — табличка вспыхивает, над героем сноп искр
     html=`<div class="campsc"><canvas id="campc" aria-label="${Lx('Лагерь у костра')}"></canvas>`
-      +`<button class="lvp${lvUp?' lvup':''}" data-hero="1" aria-label="${Lx('Герой')}"><span class="lvs">${h.lvl}</span><span class="lvt"><b>${Lt`Уровень ${h.lvl}`}</b><i><u style="width:${Math.min(100,h.xp/nx*100).toFixed(1)}%"></u><em>${h.xp} / ${nx}</em></i></span></button>`
       +(o.fireTip?'':`<span class="ftip">${Lx('отдых')}</span>`)+`</div>`
+      +`<button class="lvp${lvUp?' lvup':''}" data-hero="1" aria-label="${Lx('Герой')}"><b>${Lt`Ур. ${h.lvl}`}</b><i><u style="width:${Math.min(100,h.xp/nx*100).toFixed(1)}%"></u><em>${h.xp} / ${nx}</em></i></button>`
       +goalLine()
       +readyBlock()
       +`<button id="front" class="gofront">${Lx('На фронт')}</button>`+`<button id="go" class="goout"><canvas width="64" height="64" data-loc="go"></canvas><span><b>${Lx('Выйти из лагеря')}</b><small>${Lx('дорога · Тихая долина')}</small></span></button>`
@@ -317,42 +317,62 @@ function drawNiche(cv,ts){const w=cv.clientWidth,hh=cv.clientHeight;if(!w||!hh)r
 let ccv=null,cLast=0,campBurst=0;const CSP=[];
 // своя случайность для искр костра: анимация не должна тратить игровой Math.random (иначе бот и игра расходятся)
 let crS=12345;const crr=()=>(crS=(Math.imul(crS,1103515245)+12345)>>>0)/4294967296;
+/* сцена лагеря v2 (макет владельца 2026-12-22): знамя и палатка Ордена, костёр в камнях, красная палатка, кузня с наковальней.
+   Неподвижное рисуется один раз в cbg; каждый кадр — звёзды, знамя, огни, искры и герой */
+let cbg=null;
+function campBg(LW,LH,gy,fx,fy){const b=document.createElement('canvas');b.width=LW;b.height=LH;const g=b.getContext('2d');
+  const F=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))},P=(x,y,col)=>F(x,y,1,1,col),X=f=>Math.round(LW*f),rn=tHash,RH=Math.min(LH,112);
+  ['#0a0a18','#0c0c1c','#0f0e21','#131126','#17142b','#1c1830','#221c34'].forEach((col,i,A)=>F(0,Math.floor(gy*i/A.length),LW,Math.ceil(gy/A.length)+1,col));
+  for(let x=0;x<LW;x++){const hh=RH*.2+RH*.09*(Math.sin(x*.045+1)*.6+Math.sin(x*.11+2)*.4),y0=Math.round(gy-hh);F(x,y0,1,gy-y0,'#1c1a34')} // дальняя гряда
+  for(let i=0;i<26;i++){const x=Math.round(i*LW/25+rn(i+40)*4-2),h=Math.round(LH*(.12+rn(i+60)*.1));for(let j=0;j<h;j++){const w=Math.max(1,Math.round((j/h)*5));F(x-w,gy-h+j,w*2,1,i%2?'#0f1622':'#131c2a')}} // ели
+  for(let y=gy;y<LH;y++)for(let x=0;x<LW;x++){const d=Math.hypot((x-fx)/1.9,(y-fy)*1.15),n=rn(x*7+y*131);let col=d<14?'#6a4424':d<24?'#523620':d<36?'#3e2a1a':d<52?'#2e2015':'#1e1710';if(n<.13)col=d<24?'#7a5230':d<52?'#3a2a1c':'#17120c';else if(n>.9)col=d<36?'#3a2616':'#120e0a';P(x,y,col)}
+  for(let i=0;i<70;i++){const x=Math.floor(rn(i+300)*LW),y=gy+1+Math.floor(rn(i+400)*(LH-gy-2));if(Math.hypot((x-fx)/1.9,(y-fy)*1.15)<26)continue;P(x,y,'#2c3a1c');P(x,y-1,i%2?'#3a4a22':'#24301a');if(i%3===0)P(x+1,y,'#1c2614')}
+  const rock=(x,y,w)=>{F(x,y-2,w,3,'#4a4650');F(x+1,y-3,w-2,1,'#625e6a');F(x,y,w,1,'#2a2830');P(x+1,y-2,'#7a7684')};
+  rock(X(.07),LH-5,8);rock(X(.22),LH-3,6);rock(X(.63),LH-4,9);rock(X(.92),LH-6,7);rock(X(.52),gy+5,4);
+  {const px=X(.075),top=gy-Math.round(RH*.36);F(px,top,2,gy-top+7,'#5a4028');F(px,top,1,gy-top+7,'#7a5a38');F(px-1,top-2,4,2,'#c9a25a')} // древко знамени
+  {const tx=X(.225),w=58,h=Math.round(RH*.3),top=gy+4-h; // палатка Ордена
+    for(let j=0;j<h;j++){const hw=Math.round(8+(w/2-8)*j/h);F(tx-hw,top+j,hw,1,'#b79a70');F(tx,top+j,hw,1,'#8f7652');P(tx-hw,top+j,'#d6bc8e');P(tx+hw-1,top+j,'#5e4c34')}
+    F(tx-8,top-1,16,2,'#d6bc8e');F(tx-1,top-4,2,4,'#5a4028');
+    for(let j=0;j<h*.6;j++){const hw=Math.round(2+5*j/(h*.6));F(tx+10-hw,gy+4-Math.round(h*.6)+j,hw*2,1,j>h*.3?'#c8641c':'#3a2414')}
+    F(tx-15,top+Math.round(h*.38),2,9,'#6e2a22');F(tx-18,top+Math.round(h*.38)+3,8,2,'#6e2a22');
+    const box=(x,y,s)=>{F(x,y-s,s,s,'#6a4a2a');F(x,y-s,s,1,'#8a6438');F(x,y-1,s,1,'#3a2814');F(x+Math.floor(s/2),y-s,1,s,'#4a3420')};box(tx-34,gy+7,9);box(tx-25,gy+8,7);box(tx-31,gy-2,7)}
+  {const tx=X(.69),w=40,h=Math.round(RH*.2),top=gy+1-h;for(let j=0;j<h;j++){const hw=Math.round(3+(w/2-3)*j/h);F(tx-hw,top+j,hw,1,'#93352b');F(tx,top+j,hw,1,'#6c231d');P(tx-hw,top+j,'#b84a3c')} // красная палатка
+    for(let j=0;j<h*.5;j++){const hw=Math.round(1+3*j/(h*.5));F(tx-3-hw,gy+1-Math.round(h*.5)+j,hw*2,1,j>h*.25?'#b8581a':'#2a1410')}F(tx-1,top-3,2,3,'#5a4028')}
+  {const qx=X(.885),bw=28,bh=Math.round(RH*.2),top=gy+3-bh,ch=Math.round(RH*.16); // кузня: горн, труба, навес, наковальня
+    F(qx-bw/2,top,bw,bh,'#5a5258');for(let j=0;j<bh;j+=4)for(let i=0;i<bw;i+=6){F(qx-bw/2+i+(j%8?3:0),top+j,5,3,'#6c646a');P(qx-bw/2+i+(j%8?3:0),top+j,'#8a8288')}
+    F(qx-bw/2-1,top-2,bw+2,2,'#7a7278');F(qx+3,top-ch,9,ch,'#5a5258');F(qx+2,top-ch-2,11,2,'#7a7278');for(let j=2;j<ch;j+=4)F(qx+4+(j%8?3:0),top-ch+j,4,2,'#6c646a');
+    const ow=14,oh=Math.round(bh*.55),oy=gy+3-oh;F(qx-ow/2,oy,ow,oh,'#2a0e08');F(qx-ow/2+1,oy-1,ow-2,1,'#2a0e08');
+    const ax=qx-bw/2-22;F(ax,top-1,24,2,'#6a4a2a');F(ax,top-1,24,1,'#8a6438');F(ax+2,top+1,2,gy+4-top,'#5a4028');F(ax+12,top+1,1,6,'#3a2a1a');F(ax+11,top+7,3,3,'#8a8288');
+    const nx=ax+13,ny=gy+7;F(nx-5,ny-7,11,3,'#4a4852');F(nx-7,ny-7,3,2,'#5c5a66');F(nx-5,ny-7,11,1,'#8a8896');F(nx-2,ny-4,5,2,'#3a3840');F(nx-4,ny-2,9,2,'#4a4852')}
+  for(let i=0;i<9;i++){const a=i/9*Math.PI*2,x=fx+Math.cos(a)*11,y=fy+Math.sin(a)*3.5;F(x-2,y-1,4,3,'#4a4650');F(x-2,y-1,4,1,'#76727e')} // камни костра
+  F(fx-7,fy-1,14,2,'#4a2a16');F(fx-5,fy-2,10,1,'#6e3e1c');return b}
 function drawCampPx(c,ts){const cw=c.clientWidth,ch=c.clientHeight;if(!cw||!ch)return;
   const dp=Math.max(1,devicePixelRatio||1),Wd=Math.round(cw*dp),Hd=Math.round(ch*dp);if(c.width!==Wd||c.height!==Hd){c.width=Wd;c.height=Hd}
-  const k=Math.max(1,Math.round(Wd/150)),LW=Math.ceil(Wd/k),LH=Math.ceil(Hd/k);
-  if(!ccv||ccv.width!==LW||ccv.height!==LH){ccv=document.createElement('canvas');ccv.width=LW;ccv.height=LH}
-  const g=ccv.getContext('2d'),t=(ts||0)/1000,dt=Math.min(.05,Math.max(0,((ts||0)-cLast)/1000));cLast=ts||0;
-  const F=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))},P=(x,y,col)=>F(x,y,1,1,col);
-  const gy=Math.round(LH*.66),fl=1+.05*Math.sin(t*7.3)+.04*Math.sin(t*12.1);
-  ['#07060c','#09080f','#0c0a13','#0f0d17','#13101b','#17131f'].forEach((col,i,A)=>F(0,Math.floor(gy*i/A.length),LW,Math.ceil(gy/A.length)+1,col));
-  for(let i=0;i<34;i++){const x=Math.floor(tHash(i+77)*LW),y=Math.floor(tHash(i+577)*gy*.55);if(Math.sin(t*(.6+tHash(i+19))+i*5)>-.25)P(x,y,i%5?'#2c2840':'#6a6488')}
-  for(let x=0;x<LW;x++){const hh=LH*.1+LH*.05*(Math.sin(x*.07+2)*.6+Math.sin(x*.19+1)*.3+.5),y0=Math.round(gy-hh);F(x,y0,1,gy-y0,'#1a151d')} // дальняя гряда
-  F(0,gy,LW,LH-gy,'#14100d');for(let i=0;i<LW*(LH-gy)*.06;i++){const x=Math.floor(tHash(i*3+11)*LW),y=gy+Math.floor(tHash(i*3+12)*(LH-gy));P(x,y,tHash(i*3+13)<.5?'#1d1612':'#0d0a08')}
-  // ворота фронта вдали справа: каменная рамка, проём с огнём полосами
-  {const gx=Math.round(LW*.84),gw=8,gh=Math.round(LH*.2),top=gy-gh,BAND=['#5a1608','#8a240d','#c4400f','#e8661c','#f8922e'];
-    F(gx-gw-3,top-3,(gw+3)*2,gh+3,'#3a3438');F(gx-gw-3,top-3,(gw+3)*2,1,'#5a5256');
-    for(let y=top;y<gy;y++){const b=Math.min(BAND.length-1,Math.floor((y-top)/gh*BAND.length*fl));F(gx-gw,y,gw*2,1,BAND[b])}
-    g.globalCompositeOperation='lighter';for(let y=gy;y<gy+6;y++){g.fillStyle=`rgba(255,110,30,${(.12*(1-(y-gy)/6)).toFixed(2)})`;const w=gw+(y-gy)*1.5;g.fillRect(Math.round(gx-w),y,Math.round(w*2),1)}g.globalCompositeOperation='source-over'}
-  // палатки: слева светлая, справа красная
-  const tent=(x,w,hgt,c0,c1,c2)=>{for(let i=0;i<hgt;i++){const hw=Math.round(w/2*i/hgt);F(x-hw,gy-hgt+i,hw,1,c1);F(x,gy-hgt+i,hw,1,c0)}F(x-1,gy-Math.round(hgt*.55),2,Math.round(hgt*.55),c2);P(x,gy-hgt-1,c2)};
-  tent(Math.round(LW*.17),30,Math.round(LH*.2),'#8a7354','#6e5a42','#2a2018');tent(Math.round(LW*.66),24,Math.round(LH*.16),'#7a2a22','#5e1e19','#241010');
-  // знамя Ордена (цвета Ордена: синий и золото): древко и полотнище с золотой каймой, колышется
-  {const px=Math.round(LW*.56),top=gy-Math.round(LH*.36);F(px,top,1,gy-top,'#5a4632');P(px,top-1,'#c9a25a');
-    for(let i=0;i<9;i++){const wv=Math.round(Math.sin(t*2.4-i*.6)*.8);F(px+1+i,top+1+wv,1,6,i===8?'#16224f':'#1e2f6e');P(px+1+i,top+1+wv,'#c9a25a')}}
-  // костёр: свет кольцами, поленья, языки пламени
-  const fx=Math.round(LW*.4),fy=Math.round(gy+(LH-gy)*.42);
-  g.globalCompositeOperation='lighter';[[34,.05],[22,.07],[13,.09]].forEach(([r,a])=>{const rr=r*fl,ry=Math.round(rr*.5);g.fillStyle=`rgba(255,130,40,${a})`;for(let y=-ry;y<=ry;y++){const w=rr*Math.sqrt(Math.max(0,1-(y/(rr*.5))**2));g.fillRect(Math.round(fx-w),fy+y,Math.round(w*2),1)}});g.globalCompositeOperation='source-over';
-  F(fx-6,fy,12,2,'#4a2a16');F(fx-5,fy-1,10,1,'#5e361c');
-  const fr=Math.floor(t*9)%3;[9,8,8,7,6,5,4,3,2,1].forEach((w,i)=>{const sx=(fr===1&&i>1?1:fr===2&&i>1?-1:0);F(Math.round(fx-w/2)+sx,fy-2-i,w,1,i<2?'#e2483f':i<5?'#ff9a3a':i<8?'#ffd36a':'#fff6d0')});
-  if(!RM&&crr()<dt*12)CSP.push({x:fx+(crr()-.5)*4,y:fy-6,vx:(crr()-.5)*4,vy:-9-crr()*7,l:1+crr()*1.4,a:0});
-  if(campBurst){campBurst=0;const bx=fx+5+LH*.18,by=fy+3-LH*.33;for(let i=0;i<36;i++){const a=crr()*Math.PI*2,v=8+crr()*16;CSP.push({x:bx,y:by,vx:Math.cos(a)*v,vy:Math.sin(a)*v-8,l:.8+crr()*1.2,a:0})}}
+  const k=Math.max(1,Math.round(Wd/200)),LW=Math.ceil(Wd/k),LH=Math.ceil(Hd/k);
+  if(!ccv||ccv.width!==LW||ccv.height!==LH){ccv=document.createElement('canvas');ccv.width=LW;ccv.height=LH;cbg=null}
+  const g=ccv.getContext('2d'),t=RM?0:(ts||0)/1000,dt=Math.min(.05,Math.max(0,((ts||0)-cLast)/1000));cLast=ts||0;
+  const F=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))},P=(x,y,col)=>F(x,y,1,1,col),X=f=>Math.round(LW*f);
+  const RH=Math.min(LH,112),gy=LH-Math.round(RH*.42),fl=1+.05*Math.sin(t*7.3)+.04*Math.sin(t*12.1),fx=X(.385),fy=Math.round(gy+(LH-gy)*.52);
+  if(!cbg)cbg=campBg(LW,LH,gy,fx,fy);g.drawImage(cbg,0,0);
+  for(let i=0;i<60;i++){const x=Math.floor(tHash(i)*LW),y=Math.floor(tHash(i+200)*gy*.7);if(y<gy-RH*.3&&Math.sin(t*(.6+tHash(i+19))+i*5)>-.4)P(x,y,i%7===0?'#cfd3f0':i%3?'#3a3a5c':'#7a7ca8')}
+  {const px=X(.075),top=gy-Math.round(RH*.36); // полотнище знамени колышется
+    for(let i=0;i<11;i++){const wv=Math.round(Math.sin(t*2.2-i*.55)*(i/11)*1.4),len=i<3||i>7?14:17;F(px+2+i,top+2+wv,1,len,i===10?'#5e1a18':i===0?'#b23a30':'#8e2a24');
+      if(i===4||i===5)F(px+2+i,top+5+wv,1,8,'#e0c070');if(i>=2&&i<=7)F(px+2+i,top+7+wv,1,2,'#e0c070')}}
+  {const qx=X(.885),bh=Math.round(RH*.2),ow=14,oh=Math.round(bh*.55),oy=gy+3-oh,s=Math.ceil((oh-2)/4); // жар горна
+    ['#f8a030','#f07a1c','#d8500f','#a8300a'].forEach((col,i)=>F(qx-ow/2+1,oy+1+i*s,ow-2,Math.min(s,oh-1-i*s),col));for(let i=0;i<4;i++)if(Math.sin(t*5+i*2)>-.5)F(qx-ow/2+2+i*3,gy+1,2,2,'#ffd36a');
+    g.globalCompositeOperation='lighter';for(let r=22;r>4;r-=6){g.fillStyle=`rgba(255,120,30,${(.05*fl).toFixed(3)})`;g.fillRect(qx-r,gy-2,r*2,10)}g.globalCompositeOperation='source-over'}
+  g.globalCompositeOperation='lighter';[[46,.04],[32,.05],[20,.07]].forEach(([r,a])=>{const rr=r*fl;g.fillStyle=`rgba(255,140,40,${a})`;for(let y=-Math.round(rr*.6);y<=rr*.6;y++){const w=rr*Math.sqrt(Math.max(0,1-(y/(rr*.6))**2));g.fillRect(Math.round(fx-w),Math.round(fy-8+y),Math.round(w*2),1)}});g.globalCompositeOperation='source-over';
+  const fr=Math.floor(t*9)%3;[15,14,14,13,12,12,11,10,9,8,7,6,5,5,4,3,3,2,2,1,1].forEach((w,i)=>{const sx=Math.round(Math.sin(i*.9+fr*2.1)*(i>2?1.3:0));F(Math.round(fx-w/2)+sx,fy-3-i,w,1,i<3?'#e2483f':i<8?'#ff8a2a':i<14?'#ffb83a':'#ffe27a');if(w>6)F(Math.round(fx-w/4)+sx,fy-3-i,Math.round(w/2),1,i<4?'#ff9a3a':i<10?'#ffd36a':'#fff6d0')});
+  const hs=Math.round(RH*.56),hx=X(.565)-hs/2,hy=fy+5-hs*.92;
+  if(!RM&&crr()<dt*12)CSP.push({x:fx+(crr()-.5)*6,y:fy-14,vx:(crr()-.5)*5,vy:-10-crr()*8,l:1+crr()*1.4,a:0});
+  if(campBurst){campBurst=0;const bx=hx+hs/2,by=hy+hs*.1;for(let i=0;i<36;i++){const a=crr()*Math.PI*2,v=8+crr()*16;CSP.push({x:bx,y:by,vx:Math.cos(a)*v,vy:Math.sin(a)*v-8,l:.8+crr()*1.2,a:0})}}
   for(let i=CSP.length-1;i>=0;i--){const q=CSP[i];q.a+=dt;q.x+=q.vx*dt+Math.sin(t*3+i)*dt*3;q.y+=q.vy*dt;if(q.a>q.l||q.y<0){CSP.splice(i,1);continue}P(q.x,q.y,q.a/q.l<.5?'#ffd36a':'#e2683a')}
   const o=c.getContext('2d');o.imageSmoothingEnabled=false;o.drawImage(ccv,0,0,LW*k,LH*k);
   // герой — своим спрайтом (в надетом), справа от костра, в его свете
-  const hs=Math.round(LH*.36),hx=fx+5,hy=fy+3-hs*.92;o.drawImage(sprite('hero',0,hs*k/dp),Math.round(hx*k),Math.round(hy*k),hs*k,hs*k);
-  c._fire=[fx*k/dp,fy*k/dp];c._hero=[(hx+hs/2)*k/dp,hy*k/dp];
-  const pl=c.parentNode&&c.parentNode.querySelector('.lvp');if(pl){const L=Math.round(Math.max(4,Math.min(cw-pl.offsetWidth-4,c._hero[0]-pl.offsetWidth/2)))+'px',T=Math.round(Math.max(4,c._hero[1]-pl.offsetHeight-6))+'px';if(pl.style.left!==L)pl.style.left=L;if(pl.style.top!==T)pl.style.top=T}
-  const ft=c.parentNode&&c.parentNode.querySelector('.ftip');if(ft){const L=Math.round(c._fire[0]-ft.offsetWidth/2)+'px',T=Math.round(c._fire[1]+10)+'px';if(ft.style.left!==L)ft.style.left=L;if(ft.style.top!==T)ft.style.top=T}} // где костёр и макушка героя (в CSS-пикселях): для табличек и тапов
+  o.fillStyle='rgba(0,0,0,.35)';o.fillRect(Math.round((hx+hs*.28)*k),Math.round((fy+3)*k),Math.round(hs*.44*k),2*k);
+  o.drawImage(sprite('hero',0,hs*k/dp),Math.round(hx*k),Math.round(hy*k),hs*k,hs*k);
+  c._fire=[fx*k/dp,(fy-6)*k/dp];c._hero=[(hx+hs/2)*k/dp,hy*k/dp];
+  const ft=c.parentNode&&c.parentNode.querySelector('.ftip');if(ft){const L=Math.round(c._fire[0]-ft.offsetWidth/2)+'px',T=Math.round(c._fire[1]+18)+'px';if(ft.style.left!==L)ft.style.left=L;if(ft.style.top!==T)ft.style.top=T}} // где костёр и макушка героя (в CSS-пикселях): для тапов и подписи
 // «Ты вернулся» (общий дизайн шага 2): герой у костра и добыча; поражение — костёр погас, тлеют угли
 let rcv=null;
 /* «Ты вернулся»: победа — герой у костра с сундуком; поражение — сидит у тлеющих углей, голова опущена (силуэт, лицом к огню) */
