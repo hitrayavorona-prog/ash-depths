@@ -335,6 +335,7 @@ button.row>div{flex:1}.row .chev{font-size:26px;color:#8a7350;padding:0 4px}
 .slots{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:0 0 12px}
 .slots button{padding:4px 2px 2px;min-height:0;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;font-weight:500;color:var(--dim);background:none;border:0}
 .slots .ic{width:52px;height:52px}
+.slots.swp button.on .ic{outline:3px solid #e8c46a;outline-offset:1px}.slots.swp button.on small{color:#f0cf7a;font-weight:700}.slots.swp button.lk{opacity:.4}
 .ctl{font-size:14px;color:var(--dim);margin:0 0 6px}
 canvas.ic[data-ic]{cursor:pointer}
 .sheet{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0 0 14px}
@@ -913,7 +914,7 @@ canvas.ic.rq3{border-color:#ffb347!important;animation:rqe 2.4s ease-in-out infi
 .fst.on canvas{outline:3px solid #e3b14c;outline-offset:2px}
 .fst em{position:absolute;left:2px;top:2px;font:800 9px var(--fb);font-style:normal;background:#2f6a3a;color:#dfffe0;padding:0 3px;pointer-events:none}
 .fst small,.ftl small{font:700 11.5px var(--fb);color:#c8b89c}.fst small b,.ftl small b{color:#7fdc84}
-.fsel{display:flex;gap:12px;align-items:center;background:#1a1519;border:1px solid var(--line);padding:10px;margin-bottom:8px}
+.fsel{display:flex;gap:12px;align-items:center;width:100%;background:#1a1519;border:1px solid var(--line);border-radius:0;padding:10px;margin-bottom:8px;color:inherit;font:inherit;text-align:left}.fsel>div{flex:1;min-width:0}.fsel .fgo{flex:none;font-style:normal;font-size:24px;color:#a08a55;padding:0 4px}
 .fsel canvas{width:64px;height:64px;border:2px solid;flex:none;background:#0c0b0e;image-rendering:pixelated}
 .fsel b{font:800 18px var(--fh);display:block}.fsel small{color:var(--dim);font-size:13.5px}
 .pips{display:flex;gap:4px;margin-top:5px}.pips i{width:16px;height:8px;background:#2c2630;border:1px solid #4a4050}.pips i.f{background:#e3b14c;border-color:#e3b14c}

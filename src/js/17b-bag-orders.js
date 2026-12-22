@@ -11,10 +11,15 @@ const bagLine=()=>{const h=H_(),s=(h.sack||{}).cap||0,k=strSlots();return Lt`Р�
 // новая вещь с земли — в рюкзак, а выбранная вещь из рюкзака ложится на её место
 function bagSwap(n,i){const o=S.obj[n];if(!o||o.k!=='loot'||o.L.t!=='gear')return;const old=S.bag.items[i];if(!old)return;
   S.bag.items[i]=o.L.it;S.obj[n]={k:'loot',L:{t:'gear',it:old}};floatTxt('+ '+o.L.it.name,RAR[o.L.it.r||0].c);say(Lt`Ты взял: ${o.L.it.name}. На земле осталось: ${old.name}.`);hud();save()}
-function swapDlg(n){const o=S.obj[n];if(!o||o.k!=='loot')return;
-  dialog(Lx('Что выбросить?'),'<p>'+bagFullTxt()+'</p>'+Lx('<p>Выбери вещь: она останется лежать здесь, а новая ляжет в рюкзак. Под вещью — цена у торговца.</p>')
-    +`<div class="slots">${S.bag.items.map((it,i)=>`<button data-sw="${i}"${it.lk?' disabled':''}><canvas class="ic" width="104" height="104" data-ic="b:${i}" style="border-color:${RAR[it.r||0].c}"></canvas><small>${priceShort(it)}</small></button>`).join('')}</div>`,[[Lx('Отмена')]]);
-  drawDlg();$('#dB').onclick=e=>{const b=e.target.closest('[data-sw]');if(!b||b.disabled)return;$('#dlg').hidden=true;bagSwap(n,+b.dataset.sw)}}
+// Окно «Что выбросить?» (владелец 2026-12-22): нажатие выбирает, долгое нажатие показывает карточку, вещь уходит только кнопкой «Выбросить»
+function swapDlg(n,sel=-1){const o=S.obj[n];if(!o||o.k!=='loot')return;if(!S.bag.items[sel]||S.bag.items[sel].lk)sel=-1;
+  dialog(Lx('Что выбросить?'),'<p>'+bagFullTxt()+'</p>'+Lx('<p>Выбери вещь: она останется лежать здесь, а новая ляжет в рюкзак. Подержи — рассмотреть. Под вещью — цена у торговца.</p>')
+    +`<div class="slots swp">${S.bag.items.map((it,i)=>`<button data-sw="${i}" class="${i===sel?'on':''}${it.lk?' lk':''}"><canvas class="ic" width="104" height="104" data-ic="b:${i}" style="border-color:${RAR[it.r||0].c}"></canvas><small>${priceShort(it)}</small></button>`).join('')}</div>`,
+    [[Lx('Выбросить'),()=>{if(S.obj[n]===o&&S.bag.items[sel]&&!S.bag.items[sel].lk)bagSwap(n,sel)},sel<0],[Lx('Отмена')]]);
+  drawDlg();const B=$('#dB');let lp=0,T=0;const stop=()=>clearTimeout(T);
+  B.onpointerdown=e=>{const b=e.target.closest('[data-sw]');stop();lp=0;if(!b)return;T=setTimeout(()=>{lp=1;itemCard('b:'+b.dataset.sw,()=>swapDlg(n,sel),1)},480)};
+  B.onpointerup=B.onpointercancel=B.onpointerleave=stop;
+  B.onclick=e=>{const b=e.target.closest('[data-sw]');if(lp){lp=0;return}if(!b||b.classList.contains('lk'))return;swapDlg(n,+b.dataset.sw)}}
 // выбросить вещь из рюкзака рядом с героем (её можно поднять снова)
 function bagDrop(i){const it=S.bag.items[i];if(!it||it.lk)return;S.bag.items.splice(i,1);spill(S.py*W+S.px,[{t:'gear',it}]);say(Lt`Ты выбросил: ${it.name}.`);hud();save()}
 function bagHud(){const e=$('#bagN');if(!e)return;const rd=inRaid()&&S.bag;e.hidden=!rd;if(!rd)return;const f=bagFree()<=0;e.innerHTML=`${I('chest')}<b>${bagN()}/${bagCap()}</b>`;e.classList.toggle('full',f);e.title=bagLine()}

@@ -269,7 +269,8 @@ $('#home').addEventListener('click',e=>{
   if(d.salv!==undefined)return salvageDlg(+d.salv);
   if(d.smt){smT=d.smt;renderHome();$('#home').scrollTop=0;return}
   if(d.facc){smOpen=smOpen===d.facc?'':d.facc;const y=$('#home').scrollTop;renderHome();$('#home').scrollTop=y;return}
-  if(d.fsel){smId=d.fsel;const y=$('#home').scrollTop,sx=(t.parentElement||{}).scrollLeft;renderHome();$('#home').scrollTop=y;const f=$('#homeBody .fstrip');if(f)f.scrollLeft=sx;return}
+  if(d.fcard)return homeCard(d.fcard);
+  if(d.fsel){if(lpDone){lpDone=0;return}smId=d.fsel;const y=$('#home').scrollTop,sx=(t.parentElement||{}).scrollLeft;renderHome();$('#home').scrollTop=y;const f=$('#homeBody .fstrip');if(f)f.scrollLeft=sx;return}
   if(d.fup)return doUp(d.fup);
   if(d.fbst)return doBoost(d.fbst,d.src);
   if(d.fbsn){const it=itemBy(smKey(smId)),L=it?bstSrc(it).ok:[],i=L.findIndex(x=>x.id===d.fbsn);smBs=L.length?L[(i+1)%L.length].id:null;const y=$('#home').scrollTop;renderHome();$('#home').scrollTop=y;return}
@@ -293,9 +294,9 @@ $('#home').addEventListener('click',e=>{
   else if(d.buy){const p=shopP(SHOP.find(x=>x[0]===d.buy)[3],d.buy);if(o.gold<p)return;o.gold-=p;if(d.buy==='arrows')o.arrows=(o.arrows||0)+10;else if(d.buy==='potion')o.potions++;else if(d.buy==='oil')o.oil=(o.oil||0)+1;else if(d.buy==='picks')o.picks=(o.picks||0)+1;else if(d.buy==='ps'||d.buy==='pm')o[d.buy]=(o[d.buy]||0)+1;else o.food++}
   h.hp=maxHp();save();renderHome();hud();drawCamp();
 });
-// Кузница · Разобрать: долгое нажатие на плитку — карточка вещи (короткое — отметка)
+// Кузница: долгое нажатие на значок вещи — карточка (короткое — отметка в «Разобрать», выбор в «Улучшить»)
 let lpT=0,lpDone=0;
-$('#home').addEventListener('pointerdown',e=>{const b=e.target.closest('.ftl');clearTimeout(lpT);lpDone=0;if(!b)return;lpT=setTimeout(()=>{lpDone=1;homeCard('s:'+b.dataset.si)},480)});
+$('#home').addEventListener('pointerdown',e=>{const b=e.target.closest('.ftl,.fst');clearTimeout(lpT);lpDone=0;if(!b)return;lpT=setTimeout(()=>{const k=b.dataset.fsel?smKey(b.dataset.fsel):'s:'+b.dataset.si;if(!k)return;lpDone=1;homeCard(k)},480)});
 ['pointerup','pointercancel','pointerleave','scroll'].forEach(ev=>$('#home').addEventListener(ev,()=>clearTimeout(lpT),true));
 // герой в Арсенале: тёмный фон, тёплый свет снизу, искры, тень под ногами (витраж убран 2026-12-16)
 function drawNiche(cv,ts){const w=cv.clientWidth,hh=cv.clientHeight;if(!w||!hh)return;const r=Math.min(2,devicePixelRatio||1);

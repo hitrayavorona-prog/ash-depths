@@ -346,6 +346,7 @@ button.row>div{flex:1}.row .chev{font-size:26px;color:#8a7350;padding:0 4px}
 .slots{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:0 0 12px}
 .slots button{padding:4px 2px 2px;min-height:0;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;font-weight:500;color:var(--dim);background:none;border:0}
 .slots .ic{width:52px;height:52px}
+.slots.swp button.on .ic{outline:3px solid #e8c46a;outline-offset:1px}.slots.swp button.on small{color:#f0cf7a;font-weight:700}.slots.swp button.lk{opacity:.4}
 .ctl{font-size:14px;color:var(--dim);margin:0 0 6px}
 canvas.ic[data-ic]{cursor:pointer}
 .sheet{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0 0 14px}
@@ -924,7 +925,7 @@ canvas.ic.rq3{border-color:#ffb347!important;animation:rqe 2.4s ease-in-out infi
 .fst.on canvas{outline:3px solid #e3b14c;outline-offset:2px}
 .fst em{position:absolute;left:2px;top:2px;font:800 9px var(--fb);font-style:normal;background:#2f6a3a;color:#dfffe0;padding:0 3px;pointer-events:none}
 .fst small,.ftl small{font:700 11.5px var(--fb);color:#c8b89c}.fst small b,.ftl small b{color:#7fdc84}
-.fsel{display:flex;gap:12px;align-items:center;background:#1a1519;border:1px solid var(--line);padding:10px;margin-bottom:8px}
+.fsel{display:flex;gap:12px;align-items:center;width:100%;background:#1a1519;border:1px solid var(--line);border-radius:0;padding:10px;margin-bottom:8px;color:inherit;font:inherit;text-align:left}.fsel>div{flex:1;min-width:0}.fsel .fgo{flex:none;font-style:normal;font-size:24px;color:#a08a55;padding:0 4px}
 .fsel canvas{width:64px;height:64px;border:2px solid;flex:none;background:#0c0b0e;image-rendering:pixelated}
 .fsel b{font:800 18px var(--fh);display:block}.fsel small{color:var(--dim);font-size:13.5px}
 .pips{display:flex;gap:4px;margin-top:5px}.pips i{width:16px;height:8px;background:#2c2630;border:1px solid #4a4050}.pips i.f{background:#e3b14c;border-color:#e3b14c}
@@ -1469,6 +1470,8 @@ Object.assign(TH_DICT,{"Книга кузнеца": "ตำราช่างต
 Object.assign(TH_DICT,{"Уклонение": "หลบหลีก", "уклонение +30%": "หลบหลีก +30%", "после удара шаг назад и 1,5 с уклонение +30%": "หลังโจมตีถอย 1 ก้าว หลบหลีก +30% 1.5 วิ", "уклонение +{0}% сверх предела": "หลบหลีก +{0}% เกินขีดจำกัด", "Свойство «{0}» и заточка до +{1}": "คุณสมบัติ «{0}» และเสริมพลังถึง +{1}", "Сейчас свойство «{0}». Выбери новое:": "ตอนนี้มีคุณสมบัติ «{0}» เลือกอันใหม่:", "Сменить свойство «{0}»": "เปลี่ยนคุณสมบัติ «{0}»", "Освоено {0} из {1}": "เชี่ยวชาญแล้ว {0} จาก {1}", "Освоено": "เชี่ยวชาญแล้ว", "Не освоено": "ยังไม่เชี่ยวชาญ", "Разбери щит с этим свойством": "แยกชิ้นส่วนโล่ที่มีคุณสมบัตินี้", "Разбери вещь с этим свойством": "แยกชิ้นส่วนของที่มีคุณสมบัตินี้", "Освоенное свойство кузнец даёт другой вещи при перековке.": "คุณสมบัติที่เชี่ยวชาญแล้ว ช่างตีเหล็กใส่ให้ของชิ้นอื่นได้เมื่อตีคุณสมบัติใหม่"});
 /* навык оценки убран (владелец 2026-12-22): цена находки точная */
 Object.assign(TH_DICT,{"<p>Выбери вещь: она останется лежать здесь, а новая ляжет в рюкзак. Под вещью — цена у торговца.</p>": "<p>เลือกของหนึ่งชิ้น: มันจะวางอยู่ตรงนี้ และของใหม่จะเข้าเป้ ใต้ของคือราคาที่พ่อค้าจะให้</p>"});
+/* кузница: карточка из «Улучшить»; окно «Что выбросить?» — выбор и кнопка */
+Object.assign(TH_DICT,{"Характеристики": "คุณสมบัติของไอเทม", "<p>Выбери вещь: она останется лежать здесь, а новая ляжет в рюкзак. Подержи — рассмотреть. Под вещью — цена у торговца.</p>": "<p>เลือกของหนึ่งชิ้น: มันจะวางอยู่ตรงนี้ และของใหม่จะเข้าเป้ แตะค้าง — ดูรายละเอียด ใต้ของคือราคาที่พ่อค้าจะให้</p>"});
 </script>
 <script>
 {
@@ -3519,10 +3522,10 @@ function smithUp(){const o=S.home,h=H_(),eq=SLOTS.filter(([k])=>h[k]).map(([k])=
   if(!L.length)return`<div class="empty">${Lx('Пока нечего улучшать.')}</div>`;
   if(!smId||!smKey(smId))smId=L[0].id;const key=smKey(smId),it=itemBy(key),worn=key[0]==='h',u=it.up||0,cap=upCap(it),c=upCost(it),r=RAR[it.r||0],f=itFl(it);
   const strip=`<div class="fstrip">${L.map(x=>{const k=smKey(x.id),xf=itFl(x);return`<button class="fst${x.id===smId?' on':''}" data-fsel="${x.id}"><canvas class="ic${rq(x)}${x.crk?' crk':''}" width="104" height="104" data-fi="${k}" style="border-color:${RAR[x.r||0].c}"></canvas>${k[0]==='h'?`<em>${Lx('надето')}</em>`:''}${x.lk?`<i class="tlk">${I('lock')}</i>`:''}<small>${xf?Lt`Р. ${xf}`:'&nbsp;'}</small></button>`}).join('')}</div>`;
-  const sel=`<div class="fsel"><canvas class="ic${rq(it)}" width="128" height="128" data-fi="${key}" style="border-color:${r.c}"></canvas><div><b style="color:${r.c}">${itemName(it)}</b><small>${worn?Lx('надето · '):''}${f?Lt`${f}-й рубеж`+' · ':''}${Lt`заточка +${u} · максимум +${cap}`}</small><div class="pips">${Array.from({length:cap},(_,q)=>`<i${q<u?' class="f"':''}></i>`).join('')}</div></div></div>`;
+  const sel=`<button class="fsel" data-fcard="${key}" aria-label="${Lx('Характеристики')}"><canvas class="ic${rq(it)}" width="128" height="128" data-fi="${key}" style="border-color:${r.c}"></canvas><div><b style="color:${r.c}">${itemName(it)}</b><small>${worn?Lx('надето · '):''}${f?Lt`${f}-й рубеж`+' · ':''}${Lt`заточка +${u} · максимум +${cap}`}</small><div class="pips">${Array.from({length:cap},(_,q)=>`<i${q<u?' class="f"':''}></i>`).join('')}</div></div><i class="fgo">›</i></button>`;
   // блоки: [ключ, заголовок, итог одной строкой, нехватка?, содержимое]
   const B=[],row=(c,btn)=>`<div class="frow"><div class="fcost">${costH(c)}</div>${btn}</div>`,lackP=lk=>lk?`<p class="warn">${lk}</p>`:'';let A='';
-  if(it.crk){const fc=fixCost(it),lk=lackTxt(fc);B.push(['fix',Lx('Починка'),lk||Lx('Вернёт полные характеристики'),lk,`<p>${Lx('Характеристики надломленной вещи снижены на 30%. Починка восстановит их.')}</p>`+lackP(lk)+row(fc,`<button class="main" data-fix="${key}"${lk?' disabled':''}>${Lx('Починить')}</button>`)])}
+  if(it.crk){const fc=fixCost(it),lk=lackTxt(fc);B.push(['fix',Lx('Починка'),lk||Lx('Вернёт полные характеристики'),lk,`<p>${Lx('Характеристики надломленной вещи снижены на 30%. Починка восстановит их.')}</p><div class="kres">${UPK.filter(k=>it[k]).map(k=>`<p><span>${UPN()[k]}</span><b>${Math.round(it[k]*crkK(it))} → <em>${it[k]}</em></b></p>`).join('')}</div>`+lackP(lk)+row(fc,`<button class="main" data-fix="${key}"${lk?' disabled':''}>${Lx('Починить')}</button>`)])}
   if(canBoost(it)){const Q=bstSrc(it),N=UPN(),f0=bstF(it),keep=`<p class="kkeep">${Lx('Заточка, особые свойства, имя и летопись сохранятся.')}</p>`;
     if(Q.ok.length){const src=Q.ok.find(x=>x.id===smBs)||Q.ok[0],bc=bstCost(it,src),nx=bstOut(it,src),lk=lackTxt(bc),ks=UPK.filter(k=>it[k]&&nx[k]!==it[k]),sv=(o,k)=>Math.round(o[k]*crkK(it));
       const one=Lt`Рубеж ${f0} → ${nx.pf}`+(ks[0]?` · ${N[ks[0]]} ${sv(it,ks[0])} → ${sv(nx,ks[0])}`:'');
@@ -3910,7 +3913,8 @@ $('#home').addEventListener('click',e=>{
   if(d.salv!==undefined)return salvageDlg(+d.salv);
   if(d.smt){smT=d.smt;renderHome();$('#home').scrollTop=0;return}
   if(d.facc){smOpen=smOpen===d.facc?'':d.facc;const y=$('#home').scrollTop;renderHome();$('#home').scrollTop=y;return}
-  if(d.fsel){smId=d.fsel;const y=$('#home').scrollTop,sx=(t.parentElement||{}).scrollLeft;renderHome();$('#home').scrollTop=y;const f=$('#homeBody .fstrip');if(f)f.scrollLeft=sx;return}
+  if(d.fcard)return homeCard(d.fcard);
+  if(d.fsel){if(lpDone){lpDone=0;return}smId=d.fsel;const y=$('#home').scrollTop,sx=(t.parentElement||{}).scrollLeft;renderHome();$('#home').scrollTop=y;const f=$('#homeBody .fstrip');if(f)f.scrollLeft=sx;return}
   if(d.fup)return doUp(d.fup);
   if(d.fbst)return doBoost(d.fbst,d.src);
   if(d.fbsn){const it=itemBy(smKey(smId)),L=it?bstSrc(it).ok:[],i=L.findIndex(x=>x.id===d.fbsn);smBs=L.length?L[(i+1)%L.length].id:null;const y=$('#home').scrollTop;renderHome();$('#home').scrollTop=y;return}
@@ -3934,9 +3938,9 @@ $('#home').addEventListener('click',e=>{
   else if(d.buy){const p=shopP(SHOP.find(x=>x[0]===d.buy)[3],d.buy);if(o.gold<p)return;o.gold-=p;if(d.buy==='arrows')o.arrows=(o.arrows||0)+10;else if(d.buy==='potion')o.potions++;else if(d.buy==='oil')o.oil=(o.oil||0)+1;else if(d.buy==='picks')o.picks=(o.picks||0)+1;else if(d.buy==='ps'||d.buy==='pm')o[d.buy]=(o[d.buy]||0)+1;else o.food++}
   h.hp=maxHp();save();renderHome();hud();drawCamp();
 });
-// Кузница · Разобрать: долгое нажатие на плитку — карточка вещи (короткое — отметка)
+// Кузница: долгое нажатие на значок вещи — карточка (короткое — отметка в «Разобрать», выбор в «Улучшить»)
 let lpT=0,lpDone=0;
-$('#home').addEventListener('pointerdown',e=>{const b=e.target.closest('.ftl');clearTimeout(lpT);lpDone=0;if(!b)return;lpT=setTimeout(()=>{lpDone=1;homeCard('s:'+b.dataset.si)},480)});
+$('#home').addEventListener('pointerdown',e=>{const b=e.target.closest('.ftl,.fst');clearTimeout(lpT);lpDone=0;if(!b)return;lpT=setTimeout(()=>{const k=b.dataset.fsel?smKey(b.dataset.fsel):'s:'+b.dataset.si;if(!k)return;lpDone=1;homeCard(k)},480)});
 ['pointerup','pointercancel','pointerleave','scroll'].forEach(ev=>$('#home').addEventListener(ev,()=>clearTimeout(lpT),true));
 // герой в Арсенале: тёмный фон, тёплый свет снизу, искры, тень под ногами (витраж убран 2026-12-16)
 function drawNiche(cv,ts){const w=cv.clientWidth,hh=cv.clientHeight;if(!w||!hh)return;const r=Math.min(2,devicePixelRatio||1);
@@ -4531,7 +4535,7 @@ function propLine(it){const k=itPK(it);if(!k)return'';return`<p class="kprop">${
 let lkJust=0; /* подсказка о замке — только сразу после нажатия, 3 с, место в карточке не занимает */
 function lkTog(it){if(it.oW)return;if(it.lk)delete it.lk;else it.lk=1;lkJust=it.lk?1:-1;save()}
 // карточка в вылазке (и для торговца, и для «Добычи»): тот же вид — панель снизу, кнопки свои. Окно (#dlg) — бой на паузе, как раньше
-function itemCard(key,back){
+function itemCard(key,back,ro){ // ro — только посмотреть (из окна «Что выбросить?»): без кнопок «Надеть» и «Выбросить»
   if(!back&&(key[0]==='s'||key[0]==='h')&&!inRaid())return homeCard(key); // в лагере — панель снизу со сравнением
   const it=itemBy(key);if(!it)return;if(it.nw&&key[0]!=='m'){delete it.nw;save()}const h=H_(),worn=key[0]==='h',sl=worn?key.slice(2):slotOf(it.type),two=!worn&&canOff(it); // two — кинжал: можно в правую или левую руку
   let body=cardCore(it,key);
@@ -4544,7 +4548,7 @@ function itemCard(key,back){
   const hands=f=>(h.shield?[[Lx('В правую руку'),f()],[Lx('В левую руку'),f('shield'),1]]:[[Lx('В левую руку'),f('shield'),1],[Lx('В правую руку'),f()]]).map(x=>[x[0],x[1],fl||(!!x[2]&&fightOn())]);
   const bw=side=>()=>{const i=+key.split(':')[1];if(S.bag.items[i]!==it||fBlk(side))return;if(handOff(it,side).length>bagFree()+1){say(Lx('Рюкзак полон — некуда убрать вторую руку. Освободи место.'),Lx('Рюкзак полон — освободи место.'));return}wkAsk(it,()=>{if(S.bag.items[i]!==it||fBlk(side)||handOff(it,side).length>bagFree()+1)return;S.bag.items.splice(i,1);wear(it,x=>S.bag.items.push(x),side);save();hud();say(Lt`Ты надел: ${it.name}.`);back&&back()},side,Lx('В рюкзак'))};
   const show=(b,t)=>{dialog(it.name,b,btn);sheetMode(it,key,back)};
-  if(key[0]==='b')btn.push(...(two?hands(bw):[[Lx('Надеть'),bw(),fl]]),[it.oW?Lx('Выбросить · Орденское'):it.lk?Lx('Выбросить · под замком'):Lx('Выбросить'),()=>{const i=+key.split(':')[1];if(S.bag.items[i]!==it||it.lk)return;bagDrop(i);back&&back()},!!it.lk]);
+  if(key[0]==='b'&&!ro)btn.push(...(two?hands(bw):[[Lx('Надеть'),bw(),fl]]),[it.oW?Lx('Выбросить · Орденское'):it.lk?Lx('Выбросить · под замком'):Lx('Выбросить'),()=>{const i=+key.split(':')[1];if(S.bag.items[i]!==it||it.lk)return;bagDrop(i);back&&back()},!!it.lk]);
   if(key[0]==='g'){const n=+key.split(':')[1],o=S.obj[n],near=Math.hypot(S.hx-(n%W+.5),S.hy-(((n/W)|0)+.5))<=2.6;
     const full=bagFree()<=0;
     if(near){const gw=side=>()=>{if(S.obj[n]!==o||fBlk(side))return;wkAsk(it,()=>{if(S.obj[n]!==o||fBlk(side))return;S.obj[n]=null;wear(it,was=>{if(bagFree()>0)S.bag.items.push(was);else{dropNear(n,was);say(Lt`Рюкзак полон — ${was.name} осталось лежать на земле.`)}},side);floatTxt(Lx('Надето: ')+it.name,RAR[it.r||0].c);save();hud()},side)};btn.push(...(two?hands(gw):[[Lx('Надеть'),gw(),fl]]),full?[Lx('Поменять…'),()=>swapDlg(n)]:[Lx('В рюкзак'),()=>{if(S.obj[n]!==o)return;if(bagFree()<=0)return swapDlg(n);S.obj[n]=null;grantLoot(o.L)}],[Lx('Оставить')]);return show(body+flP+(full?`<p style="color:#ff7a70;text-align:center">${bagFullTxt()}</p>`:`<p class="hint" style="text-align:center">${bagLine()}</p>`))}
@@ -4601,13 +4605,13 @@ function heroWith(it,side){const h=H_(),keep=SLOTS.map(([k])=>h[k]),sl=side||slo
 function homeCard(key){const it=itemBy(key);if(!it)return;const o=S.home,h=H_(),worn=key[0]==='h',sl=worn?key.slice(2):slotOf(it.type),ok=()=>itemBy(key)===it,two=!worn&&canOff(it);
   const B1=[],B2=[],B3=[];const close=()=>{const e=$('#isheet');if(e){e.classList.add('out');setTimeout(()=>e.remove(),180)}},act=f=>()=>{f();close()};
   const fixB=()=>{const c=fixCost(it),mk=MATK.find(k=>c.m[k]);return[Lt`Починить · ${c.g} зол.`+(mk?` + ${MATN[mk][0].toLowerCase()}`:''),act(()=>{if(!ok())return;const ok3=fixItem(key);rdNote=[ok3?Lx('Починено — снова в полную силу'):Lx('Не хватает золота или материала'),ok3,Date.now()];save();renderHome();hud()}),'main']};
-  if(worn){if(it.crk)B1.push(fixB());B2.push([Lx('Снять'),act(()=>{if(h[sl]!==it)return;o.stash.push(it);h[sl]=null;fixHands();h.hp=maxHp();save();renderHome();hud()})],[Lx('В кузницу →'),act(()=>goSmith(key))])}
+  if(worn){if(it.crk)B1.push(fixB());B2.push([Lx('Снять'),act(()=>{if(h[sl]!==it)return;o.stash.push(it);h[sl]=null;fixHands();h.hp=maxHp();save();renderHome();hud()})]);if(tab!=='smith')B2.push([Lx('В кузницу →'),act(()=>goSmith(key))])}
   else{const i=+key.split(':')[1],sw=side=>act(()=>{if(!ok())return;wkAsk(it,()=>{if(!ok())return;o.stash.splice(i,1);wear(it,x=>o.stash.push(x),side);h.hp=maxHp();save();renderHome();hud()},side)});
     if(two)(h.shield?[[Lx('В правую руку'),sw()],[Lx('В левую руку'),sw('shield')]]:[[Lx('В левую руку'),sw('shield')],[Lx('В правую руку'),sw()]]).forEach((b,q)=>B1.push([b[0],b[1],q?'':'main']));else B1.push([Lx('Надеть'),sw(),'main']);
     const sv=salIcons(it);
     B2.push([Lt`Продать · ${itemVal(it)}`,act(()=>{if(!ok()||it.lk)return;o.stash.splice(i,1);o.gold+=itemVal(it);dLog('sell',{G:itemVal(it)},{sum:'G'});save();renderHome();hud()}),'',!!it.lk],[sv?Lx('Разобрать: ')+sv:Lx('Разобрать: ничего'),act(()=>{if(!it.lk)salvageDlg(i)}),'',!!it.lk]);
     if(it.crk)B3.push(fixB().slice(0,2));
-    B3.push([Lx('В кузницу →'),act(()=>goSmith(key))])}
+    if(tab!=='smith')B3.push([Lx('В кузницу →'),act(()=>goSmith(key))])} /* в самой кузнице кнопка лишняя */
   const old=$('#isheet');if(old)old.remove();const el=document.createElement('div');el.id='isheet';
   const bt=(L,n)=>L.length?`<div class="isb${n}">${L.map(([t,f,c,d],q)=>`<button data-b${n}="${q}" class="${c||''}"${d?' disabled':''}>${t}</button>`).join('')}</div>`:'';
   el.innerHTML=`<div class="isbg"></div><div class="isp"><i class="ishd"></i>`+cardCore(it,key)+bt(B1,1)+bt(B2,2)+bt(B3,3)+`<p class="ishint">${Lx('свайп вниз — закрыть')}</p></div>`;
@@ -6406,10 +6410,15 @@ const bagLine=()=>{const h=H_(),s=(h.sack||{}).cap||0,k=strSlots();return Lt`Р�
 // новая вещь с земли — в рюкзак, а выбранная вещь из рюкзака ложится на её место
 function bagSwap(n,i){const o=S.obj[n];if(!o||o.k!=='loot'||o.L.t!=='gear')return;const old=S.bag.items[i];if(!old)return;
   S.bag.items[i]=o.L.it;S.obj[n]={k:'loot',L:{t:'gear',it:old}};floatTxt('+ '+o.L.it.name,RAR[o.L.it.r||0].c);say(Lt`Ты взял: ${o.L.it.name}. На земле осталось: ${old.name}.`);hud();save()}
-function swapDlg(n){const o=S.obj[n];if(!o||o.k!=='loot')return;
-  dialog(Lx('Что выбросить?'),'<p>'+bagFullTxt()+'</p>'+Lx('<p>Выбери вещь: она останется лежать здесь, а новая ляжет в рюкзак. Под вещью — цена у торговца.</p>')
-    +`<div class="slots">${S.bag.items.map((it,i)=>`<button data-sw="${i}"${it.lk?' disabled':''}><canvas class="ic" width="104" height="104" data-ic="b:${i}" style="border-color:${RAR[it.r||0].c}"></canvas><small>${priceShort(it)}</small></button>`).join('')}</div>`,[[Lx('Отмена')]]);
-  drawDlg();$('#dB').onclick=e=>{const b=e.target.closest('[data-sw]');if(!b||b.disabled)return;$('#dlg').hidden=true;bagSwap(n,+b.dataset.sw)}}
+// Окно «Что выбросить?» (владелец 2026-12-22): нажатие выбирает, долгое нажатие показывает карточку, вещь уходит только кнопкой «Выбросить»
+function swapDlg(n,sel=-1){const o=S.obj[n];if(!o||o.k!=='loot')return;if(!S.bag.items[sel]||S.bag.items[sel].lk)sel=-1;
+  dialog(Lx('Что выбросить?'),'<p>'+bagFullTxt()+'</p>'+Lx('<p>Выбери вещь: она останется лежать здесь, а новая ляжет в рюкзак. Подержи — рассмотреть. Под вещью — цена у торговца.</p>')
+    +`<div class="slots swp">${S.bag.items.map((it,i)=>`<button data-sw="${i}" class="${i===sel?'on':''}${it.lk?' lk':''}"><canvas class="ic" width="104" height="104" data-ic="b:${i}" style="border-color:${RAR[it.r||0].c}"></canvas><small>${priceShort(it)}</small></button>`).join('')}</div>`,
+    [[Lx('Выбросить'),()=>{if(S.obj[n]===o&&S.bag.items[sel]&&!S.bag.items[sel].lk)bagSwap(n,sel)},sel<0],[Lx('Отмена')]]);
+  drawDlg();const B=$('#dB');let lp=0,T=0;const stop=()=>clearTimeout(T);
+  B.onpointerdown=e=>{const b=e.target.closest('[data-sw]');stop();lp=0;if(!b)return;T=setTimeout(()=>{lp=1;itemCard('b:'+b.dataset.sw,()=>swapDlg(n,sel),1)},480)};
+  B.onpointerup=B.onpointercancel=B.onpointerleave=stop;
+  B.onclick=e=>{const b=e.target.closest('[data-sw]');if(lp){lp=0;return}if(!b||b.classList.contains('lk'))return;swapDlg(n,+b.dataset.sw)}}
 // выбросить вещь из рюкзака рядом с героем (её можно поднять снова)
 function bagDrop(i){const it=S.bag.items[i];if(!it||it.lk)return;S.bag.items.splice(i,1);spill(S.py*W+S.px,[{t:'gear',it}]);say(Lt`Ты выбросил: ${it.name}.`);hud();save()}
 function bagHud(){const e=$('#bagN');if(!e)return;const rd=inRaid()&&S.bag;e.hidden=!rd;if(!rd)return;const f=bagFree()<=0;e.innerHTML=`${I('chest')}<b>${bagN()}/${bagCap()}</b>`;e.classList.toggle('full',f);e.title=bagLine()}
