@@ -183,7 +183,7 @@ function defeat(dfl){const fm=F&&F.m; /* для статистики: к F.done 
   const own=rs.own?new Set(rs.own):null,isOwn=it=>!own||own.has(it.id),fnd=SLOTS.filter(([k])=>h[k]&&!isOwn(h[k])).map(([k])=>[k,h[k]]);
   const bgIt=(bg.items||[]).filter(it=>!(own&&own.has(it.id))),home=own?(bg.items||[]).filter(it=>own.has(it.id)):[];
   const crk=SLOTS.map(([k])=>h[k]).filter(it=>it&&isOwn(it)).concat(home),kept=[];if(potCount(h))kept.push(Lx('зелья: ')+potCount(h));if(S.picks)kept.push(Lx('отмычки: ')+S.picks);if(S.arrows)kept.push(Lx('стрелы: ')+S.arrows);
-  const sd={soft:1,fl:dfl,k:rs.k,xp:rs.xp,lv:h.lvl-rs.lv,lvl:h.lvl,gold:bg.gold,food:bg.food,mat:bg.mat,heads:(bg.heads||[]).length,items:bgIt.concat(fnd.map(x=>x[1])),fnd:fnd.length,crk:crk.slice(),kept,extra:[],back:[],ordLost:ordLost(),tip:deathTip(F.m,potCount(h),bg.gold+bg.items.length)};
+  const sd={soft:1,fl:dfl,k:rs.k,xp:rs.xp,lv:h.lvl-rs.lv,lvl:h.lvl,gold:bg.gold,food:bg.food,mat:bg.mat,heads:(bg.heads||[]).length,items:bgIt.concat(fnd.map(x=>x[1])),fnd:fnd.length,crk:crk.slice(),kept,extra:[],back:[],ordLost:ordLost(),gc:{pot:potCount(h),picks:S.picks||0,arrows:S.arrows||0},dun:S.vale?'':S.dun||'',hold:bdOf(S.dun),rec:Math.max(o.best||0,dfl||0,S.maxF||0),tip:deathTip(F.m,potCount(h),bg.gold+bg.items.length)};
   entry(Lx('Поражение'),Lt`<span class="end">Ты пал в бою с врагом «${F.m.name}».</span>`);
   F.over=true;F.done=()=>{closeFight();crk.forEach(it=>it.crk=1);fnd.forEach(([k])=>h[k]=null);home.forEach(it=>o.stash.push(it));
     o.potions+=h.potions;o.ps=(o.ps||0)+(h.ps||0);o.pm=(o.pm||0)+(h.pm||0);h.potions=h.ps=h.pm=0;o.picks=(o.picks||0)+(S.picks||0);o.arrows=(o.arrows||0)+(S.arrows||0);

@@ -77,12 +77,12 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     // граница своя у каждого подземелья: в крипте дошёл до 8-го, а в топях 7-й — уже гибель, 5-й — поражение (людские земли)
     out.s7=run(8,7,'swamp');out.bd=JSON.stringify(o.bd);out.s5=run(8,5,'swamp');
     return out});
-    ok(r.t1==='Поражение'&&r.d1.mode==='home'&&r.d1.w&&r.d1.a,'поражение: на 2-м рубеже без рекорда (первые 5 — всегда под Пеленой) — надетое на месте, надломлено',JSON.stringify(r));
+    ok(/^Поражение/.test(r.t1)&&r.d1.mode==='home'&&r.d1.w&&r.d1.a,'поражение: на 2-м рубеже без рекорда (первые 5 — всегда под Пеленой) — надетое на месте, надломлено',JSON.stringify(r));
     ok(r.d1.gold===20&&r.d1.pot===3&&r.d1.picks===2&&r.d1.arw===12,'поражение: сумка потеряна; зелья, отмычки, стрелы вернулись домой',JSON.stringify(r.d1));
-    ok(r.d1.def===1&&r.d1.lost===0&&r.d1.hp&&r.d1.title==='Поражение'&&/Надломлено/.test(r.d1.dlg)&&/Осталось с тобой/.test(r.d1.dlg),'поражение: счётчик поражений (не гибелей), окно «Поражение» с надломом и тем, что осталось',r.d1.dlg.slice(0,300));
+    ok(r.d1.def===1&&r.d1.lost===0&&r.d1.hp&&/^Поражение/.test(r.d1.title)&&/Надломлено/.test(r.d1.dlg)&&/Сохранилось/.test(r.d1.dlg),'поражение: счётчик поражений (не гибелей), окно «Поражение» с надломом и тем, что осталось',r.d1.dlg.slice(0,300));
     ok(Math.abs(r.pw[0]-r.pw[1])<.01&&r.val&&r.txt,'надлом: урон вещи ×0,7, цена ×0,7, в описании «надломлено»',JSON.stringify(r));
-    ok(r.t8==='Поражение'&&r.w8&&r.t9==='Ты погиб на 9-м рубеже'&&r.w9===1,'граница 8 в крипте: пал на 8-м — поражение, на 9-м — гибель (одна вещь осталась на рубеже)',JSON.stringify(r));
-    ok(r.s7==='Ты погиб на 7-м рубеже'&&r.s5==='Поражение'&&r.bd==='{"crypt":8}','граница своя у подземелья: в топях 7-й — гибель, 5-й — поражение; гибель границу топей не сдвинула',JSON.stringify(r));await done(p,'поражение')}
+    ok(/^Поражение/.test(r.t8)&&r.w8&&r.t9==='Ты погиб на 9-м рубеже'&&r.w9===1,'граница 8 в крипте: пал на 8-м — поражение, на 9-м — гибель (одна вещь осталась на рубеже)',JSON.stringify(r));
+    ok(r.s7==='Ты погиб на 7-м рубеже'&&/^Поражение/.test(r.s5)&&r.bd==='{"crypt":8}','граница своя у подземелья: в топях 7-й — гибель, 5-й — поражение; гибель границу топей не сдвинула',JSON.stringify(r));await done(p,'поражение')}
 
   // 4b2. Поражение: своё из убежища остаётся надломленным (даже убранное в сумку), найденное в вылазке пропадает (даже надетое)
   {const p=await fresh();const r=await p.evaluate(()=>{const A=__ash,S=A.S(),h=S.hero,o=S.home,out={};o.best=0;
@@ -92,7 +92,7 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
     const inStash=it=>o.stash.includes(it);
     out.own=[h.weapon===sw&&sw.crk===1,inStash(hm)&&hm.crk===1,inStash(ar0)&&ar0.crk===1];
     out.found=[!h.armor,!h.boots,!inStash(fa),!inStash(fb)];
-    const B=document.getElementById('dB').textContent;out.sum=[/Найденное в вылазке пропало/.test(B),B.includes(fa.name),B.includes(fb.name)];
+    const B=document.getElementById('dB').textContent;out.sum=[/вещи из вылазки ×\d/.test(B)];
     // старое сохранение посреди вылазки (без списка своего) — всё надетое считается своим
     const w2=A.makeItem('w',3,1);h.weapon=w2;startRaid();S.dun='crypt';enterFloor(2);delete S.rs.own;const n2=S.obj.findIndex(x=>x&&x.k==='mon');A.fight(n2);h.hp=0;die();A.F().done();out.old=h.weapon===w2&&w2.crk===1;
     return out});

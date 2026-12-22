@@ -76,7 +76,7 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
   // 5. Поражение (не глубже закреплённого): ничего не остаётся на рубеже, расходники с тобой, bd не двигается
   {const p=await fresh();const r=await p.evaluate(()=>{const A=__ash,S=A.S(),o=S.home,out={};o.best=8;o.potions=0;
       raidTo(7,8,{weapon:A.makeItem('w',3,1)},(S,h)=>{h.potions=2});A.F().done();out.title=document.getElementById('dT').textContent;out.res=(o.res||[]).length;out.pot=o.potions;out.bd=o.bd.crypt;out.w=!!S.hero.weapon;return out});
-    ok(r.title==='Поражение'&&r.res===0&&r.pot===2&&r.bd===8&&r.w,'поражение: ничего не оставлено, зелья вернулись, закреплённый не сдвинулся',JSON.stringify(r));await done(p,'поражение')}
+    ok(/^Поражение/.test(r.title)&&r.res===0&&r.pot===2&&r.bd===8&&r.w,'поражение: ничего не оставлено, зелья вернулись, закреплённый не сдвинулся',JSON.stringify(r));await done(p,'поражение')}
 
   // 6. Цены, товар, заказы — по закреплённому рубежу, не по рекорду
   {const p=await fresh();const r=await p.evaluate(()=>{const A=__ash,S=A.S(),o=S.home;o.bd={crypt:6,cave:4};o.best=6;const a=[A.hold(),A.shopP(10,'potion'),A.shopP(10,'arrows')];o.best=30;const b=[A.hold(),A.shopP(10,'potion'),A.shopP(10,'arrows')];
@@ -137,8 +137,8 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
   {const p=await fresh();const r=await p.evaluate(()=>{const A=__ash,S=A.S(),o=S.home,out={};deathW();__ar.crk=0;o.potions=1;rscGo(o.res[0].id);hide();const h=S.hero;out.pot=h.potions;
       const n=S.obj.findIndex(x=>x&&x.k==='mon');A.fight(n);h.hp=0;die();A.F().done();
       out.t=document.getElementById('dT').textContent;out.b=document.getElementById('dB').textContent;out.res=(o.res||[]).length;out.crk=__ar.crk===1;out.potHome=o.potions;out.mode=S.mode;out.bd=o.bd.crypt;return out});
-    ok(r.t==='Поражение'&&r.res===0&&r.crk&&r.potHome>=r.pot&&r.mode==='home'&&r.bd===6,'пал в спасательной: поражение, вещи на рубеже не осталось, доспех надломлен, зелья дома',JSON.stringify(r));
-    ok(r.b.includes('Потеряно навсегда')&&r.b.includes('Орден вернул тебя к костру, но оставленную вещь уже не вернуть')&&!r.b.includes('Пелена вытащила'),'итог: «Потеряно навсегда», «Орден вернул тебя к костру…»',r.b.slice(0,300));
+    ok(/^Поражение/.test(r.t)&&r.res===0&&r.crk&&r.potHome>=r.pot&&r.mode==='home'&&r.bd===6,'пал в спасательной: поражение, вещи на рубеже не осталось, доспех надломлен, зелья дома',JSON.stringify(r));
+    ok(r.b.includes('Потеряно навсегда')&&r.b.includes('Ты пал в спасательной вылазке. Орден вернул тебя в лагерь.')&&r.b.includes('Спасательная вылазка не удалась.')&&!r.b.includes('Пелена вытащила'),'итог: «Потеряно навсегда», «Ты пал в спасательной вылазке…», «Спасательная вылазка не удалась»',r.b.slice(0,300));
     await done(p,'пал в спасательной')}
 
   // 12. Ждёт одна вещь на героя: новая гибель с новой оставленной вещью — прежняя потеряна навсегда, её оружие Ордена — обычное

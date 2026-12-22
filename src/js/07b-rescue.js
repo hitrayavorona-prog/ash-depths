@@ -111,31 +111,47 @@ function rItem(it,dun,fl,line){const c=RAR[it.r||0].c,B=BIOMES[dun];return `<div
   +(B&&fl?`<small>${Lt`${B.name} · ${fl}-й рубеж`}</small>`:'')+(line?`<span>${line}</span>`:'')+`</div></div></div>`}
 // самый глубокий открытый старт обычной вылазки на этом фронте
 const startOf=b=>b&&BIOMES[b]?Math.max(1,...warStarts(b).filter(s=>!s.lk).map(s=>s.f)):1;
-function deathSum(d,go){const L=d.left,ki=itKind(L),dun=d.dun;
+/* ---------- общие блоки итоговых экранов (владелец 2026-12-22): поражение и гибель — одни формулировки и одна структура ---------- */
+// «Потеряно навсегда»: всё из сумки и найденное (даже надетое); при гибели — и зелья, стрелы, отмычки. top — строка сверху (вещь спасательной вылазки)
+function sumLost(d,top){const ch=[];if(d.gold)ch.push(I('coin')+Lt`${d.gold} золота`);const nI=d.items.length;if(nI)ch.push(Lt`вещи из вылазки ×${nI}`);if(d.food)ch.push(Lt`пайки ×${d.food}`);
+  MATK.forEach(k=>{if(d.mat&&d.mat[k])ch.push(`${MATN[k][0].toLowerCase()} ×${d.mat[k]}`)});if(d.heads)ch.push(Lx('трофейные головы ×')+d.heads);
+  if(d.dead){const g=d.gc||{};if(g.pot)ch.push(Lt`зелья ×${g.pot}`);if(g.arrows)ch.push(Lt`стрелы ×${g.arrows}`);if(g.picks)ch.push(Lt`отмычки ×${g.picks}`)}
+  const pv=d.prev?`<p>${Lt`Ты оставил на рубеже другую вещь, поэтому прежнюю уже не вернуть: <b>${esc(d.prev.it.name)}</b>.`}${d.prev.g?' '+Lx('Плату за охрану прежней вещи не вернут.'):''}</p>`+(d.prev.ow?`<p>${Lt`Орден оставляет тебе выданное оружие: <b>${esc(d.prev.ow.name)}</b>. Теперь его можно продать, разобрать или улучшить.`}</p>`:''):'';
+  if(!(top||ch.length||d.ordLost||pv))return '';
+  return `<div class="ddb lost"><h5>${I('skull')}${Lx('Потеряно навсегда')}</h5>`+(top||'')+(ch.length?`<div class="chipl">${ch.map(t=>`<span>${t}</span>`).join('')}</div>`:'')+pv+(d.ordLost?`<p>${Lx('Прогресс заказов за эту вылазку не засчитан.')}</p>`:'')+`</div>`}
+function sumCrk(d){if(!d.crk.length)return '';const n=d.crk.length,ex=d.crk.find(it=>it.arm||it.hp||it.atk),f=x=>Math.round(x*CRACK_K);
+  let h=`<div class="ddb crk"><h5>${I('burst')}${Lx('Надломлено')} · ${n} ${plural(n,Lx('вещь'),Lx('вещи'),Lx('вещей'))}</h5><div class="chipl">${d.crk.map((it,i)=>`<span style="color:${RAR[it.r||0].c}"><canvas width="48" height="48" data-ci="${i}"></canvas>${esc(it.name)}</span>`).join('')}</div>`
+    +`<p>${Lx('Характеристики вещей снижены на 30% до починки.')}</p>`;
+  if(ex){const R=[];if(ex.atk)R.push([Lx('Урон'),`+${ex.atk} → +${f(ex.atk)}`]);if(ex.arm)R.push([Lx('Броня'),`${ex.arm} → ${f(ex.arm)}`]);if(ex.hp)R.push([Lx('Здоровье'),`+${ex.hp} → +${f(ex.hp)}`]);
+    h+=`<details class="ddx"><summary>${Lx('Пример')}</summary><div class="cmpx"><div>${esc(ex.name)} · ${Lx('было → стало')}</div>${R.slice(0,2).map(([a,b])=>`<div>${a}<i>${b}</i></div>`).join('')}</div></details>`}
+  return h+`</div>`}
+// «Сохранилось» + «Следующая вылазка». При поражении зелья, стрелы и отмычки остаются — отдельной строкой
+function sumKeep(d){const dun=d.dun,pel=Math.max(PELENA_SAFE,d.hold||0),g=d.gc||{},cs=[];
+  if(!d.dead){if(g.pot)cs.push(Lt`зелья ×${g.pot}`);if(g.arrows)cs.push(Lt`стрелы ×${g.arrows}`);if(g.picks)cs.push(Lt`отмычки ×${g.picks}`)}
+  return `<div class="ddb keep"><h5>${I('shield')}${Lx('Сохранилось')}</h5><ul class="keepl"><li>${Lt`Уровень ${d.lvl} и все навыки`}${d.xp?` · ${Lt`+${d.xp} опыта`}`:''}</li><li>${Lx('Всё, что было в лагере')}</li>`
+    +(cs.length?`<li>${ucf(cs.join(', '))}</li>`:'')
+    +(dun?`<li>${d.hold?Lt`Закреплённый рубеж — ${d.hold}-й`:Lx('Закреплённый рубеж — пока нет')}</li><li>${Lt`Рекорд глубины — ${d.rec}-й`}</li>`:'')+`</ul>`
+    +(dun?`<div class="dnx"><h6>${Lx('Следующая вылазка')}</h6><p><span>${Lx('Доступный старт')}</span><b>${Lt`${startOf(dun)}-й рубеж`}</b></p><p><span>${Lx('Защита Пелены')}</span><b class="ok">${Lt`рубежи 1–${pel}`}</b></p>`
+    +`<details class="ddx"><summary>${Lx('Что даёт защита Пелены?')}</summary><p>${Lx('Если здоровье закончится в пределах защиты, это поражение: надетые вещи из лагеря останутся у тебя, но их придётся починить. Сумка и вся добыча пропадут — даже вещи, которые ты успел надеть. Зелья, стрелы и отмычки сохранятся.')}</p></details></div>`:'')+`</div>`}
+function deathSum(d,go){const L=d.left,dun=d.dun;
   const sub=L?(d.crk.length?Lx('На этом рубеже Пелена уже не действует. Одна из твоих надетых вещей осталась там, остальные надломлены.'):Lx('На этом рубеже Пелена уже не действует. Твоя вещь осталась там.')):Lx('На этом рубеже Пелена уже не действует. Нет вещей, которые можно вернуть.');
   let h=`<canvas class="retcv sm" data-ok="0"></canvas><p class="dsub">${sub}</p>`;
   if(L)h+=`<div class="ddb ret"><h5>${I('chest')}${Lx('Можно вернуть')}</h5>`+rItem(L,dun,d.fl,Lx('Одна попытка забрать вещь самому.'))
     +(d.ordW?`<p>${Lt`Взамен Орден выдал оружие того же вида: <b>${esc(d.ordW.name)}</b>. Его нельзя продать, разобрать или улучшить.`}</p>`:'')+`</div>`;
-  const ch=[];if(d.gold)ch.push(I('coin')+Lt`${d.gold} золота`);const nI=d.items.length;if(nI)ch.push(Lt`вещи из вылазки ×${nI}`);if(d.food)ch.push(Lt`пайки ×${d.food}`);
-  MATK.forEach(k=>{if(d.mat&&d.mat[k])ch.push(`${MATN[k][0].toLowerCase()} ×${d.mat[k]}`)});if(d.heads)ch.push(Lx('трофейные головы ×')+d.heads);
-  const g=d.gc||{};if(g.pot)ch.push(Lt`зелья ×${g.pot}`);if(g.arrows)ch.push(Lt`стрелы ×${g.arrows}`);if(g.picks)ch.push(Lt`отмычки ×${g.picks}`);
-  const pv=d.prev?`<p>${Lt`Ты оставил на рубеже другую вещь, поэтому прежнюю уже не вернуть: <b>${esc(d.prev.it.name)}</b>.`}${d.prev.g?' '+Lx('Плату за охрану прежней вещи не вернут.'):''}</p>`+(d.prev.ow?`<p>${Lt`Орден оставляет тебе выданное оружие: <b>${esc(d.prev.ow.name)}</b>. Теперь его можно продать, разобрать или улучшить.`}</p>`:''):'';
-  if(ch.length||d.ordLost||pv)h+=`<div class="ddb lost"><h5>${I('skull')}${Lx('Потеряно навсегда')}</h5>`+(ch.length?`<div class="chipl">${ch.map(t=>`<span>${t}</span>`).join('')}</div>`:'')+pv+(d.ordLost?`<p>${Lx('Прогресс заказов за эту вылазку не засчитан.')}</p>`:'')+`</div>`;
-  if(d.crk.length){const n=d.crk.length,ex=d.crk.find(it=>it.arm||it.hp||it.atk),f=x=>Math.round(x*CRACK_K);
-    h+=`<div class="ddb crk"><h5>${I('burst')}${Lx('Надломлено')} · ${n} ${plural(n,Lx('вещь'),Lx('вещи'),Lx('вещей'))}</h5><div class="chipl">${d.crk.map((it,i)=>`<span style="color:${RAR[it.r||0].c}"><canvas width="48" height="48" data-ci="${i}"></canvas>${esc(it.name)}</span>`).join('')}</div>`
-      +`<p>${Lx('Характеристики вещей снижены на 30% до починки.')}</p>`;
-    if(ex){const R=[];if(ex.atk)R.push([Lx('Урон'),`+${ex.atk} → +${f(ex.atk)}`]);if(ex.arm)R.push([Lx('Броня'),`${ex.arm} → ${f(ex.arm)}`]);if(ex.hp)R.push([Lx('Здоровье'),`+${ex.hp} → +${f(ex.hp)}`]);
-      h+=`<details class="ddx"><summary>${Lx('Пример')}</summary><div class="cmpx"><div>${esc(ex.name)} · ${Lx('было → стало')}</div>${R.slice(0,2).map(([a,b])=>`<div>${a}<i>${b}</i></div>`).join('')}</div></details>`}
-    h+=`</div>`}
-  const pel=Math.max(PELENA_SAFE,d.hold||0);
-  h+=`<div class="ddb keep"><h5>${I('shield')}${Lx('Сохранилось')}</h5><ul class="keepl"><li>${Lt`Уровень ${d.lvl} и все навыки`}</li><li>${Lx('Всё, что было в лагере')}</li>`
-    +`<li>${d.hold?Lt`Закреплённый рубеж — ${d.hold}-й`:Lx('Закреплённый рубеж — пока нет')}</li><li>${Lt`Рекорд глубины — ${d.rec}-й`}</li></ul>`
-    +`<div class="dnx"><h6>${Lx('Следующая вылазка')}</h6><p><span>${Lx('Доступный старт')}</span><b>${Lt`${startOf(dun)}-й рубеж`}</b></p><p><span>${Lx('Защита Пелены')}</span><b class="ok">${Lt`рубежи 1–${pel}`}</b></p>`
-    +`<details class="ddx"><summary>${Lx('Что даёт защита Пелены?')}</summary><p>${Lx('Если здоровье закончится в пределах защиты, это поражение: надетые вещи из лагеря останутся у тебя, но их придётся починить. Сумка и вся добыча пропадут — даже вещи, которые ты успел надеть. Зелья, стрелы и отмычки сохранятся.')}</p></details></div></div>`;
+  h+=sumLost(d)+sumCrk(d)+sumKeep(d);
   if(d.tip)h+=`<div class="sumtip">${d.tip}</div>`;
   if(L)h+=`<button class="btn2" data-dd="camp">${Lx('В лагерь')}</button><p class="after">${Lx('Вернуть вещь можно позже у Распорядителя.')}</p>`;
   dialog(d.fl?Lt`Ты погиб на ${d.fl}-м рубеже`:Lx('Гибель'),h,L?[[Lx('Выбрать способ возврата'),()=>retScr(d,go)]]:[[Lx('В лагерь'),go]]);
   const B=$('#dB');dIcons(B,d);B.onclick=e=>{const t=e.target.closest('[data-dd]');if(t&&t.dataset.dd==='camp'){$('#dlg').hidden=true;go()}}}
+// поражение — тот же экран, что гибель, без «Можно вернуть»; пал в спасательной вылазке — её вещь первой строкой в «Потеряно навсегда»
+function defSum(d,go){const r=d.rsc&&!d.rsc.ok?d.rsc:null;
+  const sub=r?Lx('Ты пал в спасательной вылазке. Орден вернул тебя в лагерь.'):d.crk.length?Lx('Пелена защищает этот рубеж и вернула тебя в лагерь. Надетые вещи из лагеря надломлены.'):Lx('Пелена защищает этот рубеж и вернула тебя в лагерь.');
+  let h=`<canvas class="retcv sm" data-ok="0"></canvas><p class="dsub">${sub}</p>`+(d.rsc&&d.rsc.ok?rscSum(d):'');
+  const top=r?rItem(r.it,'',0,Lx('Спасательная вылазка не удалась.'))+(r.ow?`<p>${Lt`Орден оставляет тебе выданное оружие: <b>${esc(r.ow.name)}</b>. Теперь его можно продать, разобрать или улучшить.`}</p>`:''):'';
+  h+=sumLost(d,top)+sumCrk(d)+sumKeep(d);
+  if(d.tip)h+=`<div class="sumtip">${d.tip}</div>`;
+  dialog(d.fl?Lt`Поражение на ${d.fl}-м рубеже`:Lx('Поражение'),h,[[Lx('В лагерь'),go]]);
+  const B=$('#dB');dIcons(B,d)}
 // экран 2 «Возврат вещи» (макет m7_return): самостоятельно · охрана Ордена · отряд Ордена. Открывается с экрана гибели и с карточки у Распорядителя.
 // st: {sel:'self'|'guard'|'squad', pay:'med'|'gold'}; back — «Назад», go — «Вернусь сам» (с экрана гибели — в лагерь, у Распорядителя — в вылазку)
 function retScr(d,go,back,st){const L=d.left,ki=itKind(L),o=S.home,r=(o.res||[]).find(x=>x.it===L||x.it.id===L.id);if(!r)return go();
@@ -173,6 +189,6 @@ const lostW=it=>!it?Lx('потеряна'):(it.type==='w'&&(it.v||0)===2)||it.ty
 function dIcons(B,d){B.querySelectorAll('canvas[data-lf]').forEach(c=>{try{itemIcon(c,d.left||(d.rsc&&d.rsc.it))}catch(e){}});B.querySelectorAll('canvas[data-ci]').forEach(c=>{try{itemIcon(c,d.crk[+c.dataset.ci])}catch(e){}})}
 // итог спасательной вылазки — блок в «Ты вернулся» / «Поражение»
 function rscSum(d){const r=d.rsc;if(!r)return '';
-  if(r.ok){const N=itKindN(r.it);return `<div class="ddb ok">`+rItem(r.it,'',0,r.on?Lt`${N} снова в твоих руках.`:Lt`${N} ждёт тебя на складе.`)+(r.ord?`<p>${Lx('Выданное оружие возвращено Ордену.')}</p>`:'')+`</div>`}
+  if(r.ok){const N=itKindN(r.it);return `<div class="ddb ok"><h5>${I('chest')}${Lx('Возвращено')}</h5>`+rItem(r.it,'',0,r.on?Lt`${N} снова в твоих руках.`:Lt`${N} ждёт тебя на складе.`)+(r.ord?`<p>${Lx('Выданное оружие возвращено Ордену.')}</p>`:'')+`</div>`}
   return `<div class="ddb lost"><h5>${I('skull')}${Lx('Потеряно навсегда')}</h5>`+rItem(r.it,'',0,Lx('Спасательная вылазка не удалась.'))
     +(r.ow?`<p>${Lt`Орден оставляет тебе выданное оружие: <b>${esc(r.ow.name)}</b>. Теперь его можно продать, разобрать или улучшить.`}</p>`:'')+`</div>`}
