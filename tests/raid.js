@@ -2156,7 +2156,7 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       const[W]=A.WH();S.obj.forEach((o,i)=>{if(o&&o.k==='mon')S.obj[i]=null});const P=S.py*W+S.px;S.obj[P+2]={k:'loot',L:{t:'oil'}};S.obj[P-2]={k:'loot',L:{t:'gear',it:rollItem()}};S.obj[P+2*W]={k:'loot',L:{t:'food'}};S.torch=50;
       await new Promise(r=>setTimeout(r,400));return{P,W}});
     const dlg=()=>p.evaluate(()=>!document.getElementById('dlg').hidden);
-    let q=await at(setup.P+2);await p.mouse.click(q.x,q.y);await p.waitForTimeout(80);const d1=await dlg();for(let t=0;t<25&&!(await p.evaluate(P=>!__ash.S().obj[P+2],setup.P));t++)await p.waitForTimeout(100); // ждём, пока дойдёт (до 2,5 с): путь бывает длиннее
+    let q=await at(setup.P+2);await p.mouse.click(q.x,q.y);await p.waitForTimeout(80);const d1=await dlg();for(let t=0;t<50&&!(await p.evaluate(P=>!__ash.S().obj[P+2],setup.P));t++)await p.waitForTimeout(100); // ждём, пока дойдёт (до 5 с): путь бывает длиннее, а в полном прогоне страница под нагрузкой (сбой 2026-12-22)
     const took=await p.evaluate(P=>({gone:!__ash.S().obj[P+2],torch:__ash.S().torch}),setup.P);
     q=await at(setup.P-2);await p.mouse.click(q.x,q.y);await p.waitForTimeout(120);const d2=await dlg();await p.evaluate(()=>document.getElementById('dlg').hidden=true);
     const P2=await p.evaluate(()=>{const S=__ash.S(),[W]=__ash.WH();return S.py*W+S.px});q=await at(setup.P+2*setup.W);
