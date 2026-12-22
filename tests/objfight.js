@@ -15,7 +15,7 @@ const KEY={1:'ArrowRight','-1':'ArrowLeft'};
     const free=i=>i>=0&&i<S.t.length&&!S.t[i]&&!S.obj[i]&&i!==S.ey*W+S.ex&&i!==S.oy*W+S.ox;let T=-1,h=-1,m=-1;
     const tryT=c=>{for(const d of[-1,1]){const q=c+d,q2=c+2*d,q3=c+3*d;if(!free(q)||!free(q2)||!free(q3))continue;for(const mm of[q-W,q+W])if(free(mm)){T=c;h=q;m=mm;return true}}return false};
     if(o.kind==='stairs'){tryT(S.ey*W+S.ex)}else if(o.kind==='exit'){tryT(S.oy*W+S.ox)}
-    else{for(let c=W*2;c<S.t.length-W*2&&T<0;c++){if(!free(c)||!free(c-W)||!free(c+W))continue;if(tryT(c))S.obj[T]=o.kind==='lchest'?{k:'lchest',tier:1}:o.kind==='altar'?{k:'altar'}:o.kind==='mimic'?{k:'chest',mimic:true}:{k:'chest'}}}
+    else{for(let c=W*2;c<S.t.length-W*2&&T<0;c++){if(!free(c)||!free(c-W)||!free(c+W))continue;if(tryT(c))S.obj[T]=o.kind==='lchest'?{k:'lchest',tier:1}:o.kind==='altar'?{k:'altar'}:o.kind==='mimic'?{k:'chest',mimic:true}:o.kind==='brazier'?{k:'brazier'}:{k:'chest'}}}
     if(T<0)continue;
     S.px=h%W;S.py=(h/W)|0;S.hx=S.px+.5;S.hy=S.py+.5;for(const c of[T,h,m,h+(h-T),h+2*(h-T)]){S.seen[c]=2}reveal(S.px,S.py);S.seen[T]=2;
     if(o.fight){const e=mkMon(__ash.MON().find(x=>x.id==='skel'),1);e.min=e.max=1;S.obj[m]={k:'mon',m:e};S.seen[m]=2;mfAggro(m)}
@@ -49,12 +49,17 @@ const KEY={1:'ArrowRight','-1':'ArrowLeft'};
     await push(p,s.dir);const a=await st(p);ok(!a.dlg&&a.pos!==s.T,'бой: алтарь — преграда, окна нет',JSON.stringify(a));
     await tap(p,s.T);await p.waitForTimeout(900);const c=await st(p);ok(c.dlg&&/алтарь/i.test(c.dlg),'бой: нажатие на алтарь — окно алтаря',JSON.stringify(c));
     await done(p,'алтарь в бою')}
-  // 5. Мимик и сундук в бою: ходьба их не трогает (мимик не просыпается, сундук не открыт, вид не меняется)
+  // 5. Сундук в бою (владелец 2026-12-22): окна нет — ходьба открывает его, мимик просыпается
   for(const kind of['mimic','chest']){const p=await fresh();const s=await setup(p,{kind,fight:1});
     const before=await p.evaluate(T=>JSON.stringify(__ash.S().obj[T]),s.T);await push(p,s.dir);
     const r=await p.evaluate(T=>JSON.stringify(__ash.S().obj[T]),s.T),a=await st(p);
-    ok(r===before&&a.pos!==s.T&&!a.dlg,`бой: ${kind==='mimic'?'мимик не просыпается':'сундук не открывается'} от ходьбы, клетка не изменилась`,r+' '+JSON.stringify(a));
+    const ro=JSON.parse(r||'null');ok(!a.dlg&&r!==before&&(kind==='mimic'?ro&&ro.k==='mon':!ro||ro.k!=='chest'),`бой: обычный сундук без окна — ходьба открывает его (${kind==='mimic'?'мимик просыпается':'сундук открыт'}), окна нет`,r+' '+JSON.stringify(a));
     await done(p,kind)}
+  // 5б. Жаровня в бою: окна нет — ходьба зажигает факел (владелец 2026-12-22)
+  {const p=await fresh();const s=await setup(p,{kind:'brazier',fight:1});await p.evaluate(()=>{__ash.S().torch=20});await push(p,s.dir);
+    const r=await p.evaluate(T=>({o:__ash.S().obj[T],t:__ash.S().torch}),s.T),a=await st(p);
+    ok(!a.dlg&&r.t>=50&&(!r.o||r.o.used),'бой: жаровня — ходьба зажигает факел, окна нет',JSON.stringify(r)+' '+JSON.stringify(a));
+    await done(p,'жаровня в бою')}
   // 6. «Хвост» боя: враг отстал — 3 с окна под ногами всё равно нет; потом — как обычно
   {const p=await fresh();const s=await setup(p,{kind:'lchest',fight:1});await push(p,s.dir,300);
     await p.evaluate(m=>{const S=__ash.S();S.obj[m]=null;S.chasers=[]},s.m);await push(p,s.dir,500);const a=await st(p);

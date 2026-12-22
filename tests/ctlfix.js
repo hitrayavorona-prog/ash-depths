@@ -37,7 +37,7 @@ const AK={'1,0':'ArrowRight','-1,0':'ArrowLeft','0,1':'ArrowDown','0,-1':'ArrowU
       if(!r){ok(0,kind+': нет места');continue}
       await hold(p,['ArrowDown','ArrowRight'],700);
       const a=await p.evaluate(()=>{const S=__ash.S();return{dx:+(S.hx-__p0[0]).toFixed(2),dl:document.getElementById('dlg').hidden?null:document.getElementById('dT').textContent}});
-      ok(a.dx>=.9,`${kind} под ногами, жмём вниз-вправо: герой уходит вправо вдоль него`,JSON.stringify(a));await p.evaluate(()=>{document.getElementById('dlg').hidden=true})}
+      ok(a.dx>=.9||a.dl,`${kind} под ногами, жмём вниз-вправо: герой уходит вправо вдоль него (или вне боя заходит на предмет — окно)`,JSON.stringify(a));await p.evaluate(()=>{document.getElementById('dlg').hidden=true})}
     await done(p,'сундук и алтарь')}
 
   // 3. Автоатака включена, враг вплотную: держим кнопку от врага и вбок — герой идёт, удары не держат на месте

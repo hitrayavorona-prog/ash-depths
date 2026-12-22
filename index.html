@@ -5504,7 +5504,7 @@ const HSPD=2.4,HR=.3,KEYD={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],Arrow
    и край круга Стража — преграда и для героя, и для врага (враг сквозь них и раньше не ходил): герой скользит вдоль, как вдоль стены, и не может
    сквозь сундук в коридоре уйти от погони. Действие — только коротким нажатием на предмет (путь по нажатию ведёт прямо в него).
    Бой длится ещё 3 с после погони: враг на миг потерял героя — окно под ногами всё равно не откроется. */
-const CMB_TAIL=3000,CMB_FURN={chest:1,lchest:1,altar:1,brazier:1},TAP_MS=350;let cmbT=0,cmbM=null,noAsk=null,hintT=0;
+const CMB_TAIL=3000,CMB_FURN={lchest:1,altar:1} /* в бою преграда — только предметы с окном; сундук, жаровня, добыча — берутся ходьбой (владелец 2026-12-22) */,TAP_MS=350;let cmbT=0,cmbM=null,noAsk=null,hintT=0;
 function inCombat(){if(!S||S.surf||!inRaid())return false;if(fightOn()){cmbT=performance.now();return true}return performance.now()-cmbT<CMB_TAIL&&cmbNear()}
 /* хвост боя — только если рядом видимый враг, который может вступить в бой; вокруг пусто — бой кончился сразу (владелец 2026-12-22, жалоба Тимура «лагает») */
 function cmbNear(){if(!S.seen||!S.obj||!(S.px>=0))return false;const R=5;for(let dy=-R;dy<=R;dy++)for(let dx=-R;dx<=R;dx++){const X=S.px+dx,Y=S.py+dy;if(X<0||Y<0||X>=W||Y>=H)continue;const n=Y*W+X,o=S.obj[n];if(o&&o.k==='mon'&&S.seen[n]===2&&!o.m.dummy&&!o.m.boss&&o.m.id!=='deer')return true}return false}
