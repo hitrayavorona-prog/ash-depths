@@ -27,11 +27,22 @@ const {chromium}=require('playwright');const OUT=(process.env.OUT||require('os')
     document.querySelector('[data-smt="s"]').click();document.querySelector('[data-salt="'+swC.id+'"]').click();out.learnBar=T('.flearn');document.querySelector('[data-salt="'+swC.id+'"]').click();
     C.sal(swC);o.stash=[swB,axe,leg];out.st1=G.st('otv');
     // 6. установка на обычный меч: выбор, места, цена, кнопка «Установить»
-    document.querySelector('[data-smt="u"]').click();A.sm4b.sel(swB.id);acc('tr');out.chips=[...document.querySelectorAll('.kacc.open .kopt button')].map(e=>[e.textContent,e.disabled]);
+    document.querySelector('[data-smt="u"]').click();A.sm4b.sel(swB.id);acc('tr');out.chips=[...document.querySelectorAll('.kacc.open .ktr2')].map(e=>[e.textContent,e.tagName!=='BUTTON']);
     out.body=T('.kacc.open .kb');out.btn=T('[data-ftr]');out.cap=[G.cap(swB),G.used(swB),G.fits(swB)];const c=G.cost();out.cost=[c.g,c.m.soul];
     const g0=o.gold,s0=o.mat.soul;document.querySelector('[data-ftr]').click();await zz(80);hide();out.set=[swB.tr,swB.trI,g0-o.gold,s0-o.mat.soul,G.used(swB)];
     // 7. замена врождённой неосвоенной: предупреждение, «Заменить»
-    A.sm4b.sel(swA.id);acc('tr');out.repBody=T('.kacc.open .kb');out.repBtn=T('[data-ftr]');out.repChips=[...document.querySelectorAll('.kacc.open .kopt button')].map(e=>e.disabled);
+    A.sm4b.sel(swA.id);acc('tr');out.repBody=T('.kacc.open .kb');out.repBtn=T('[data-ftr]');out.repChips=1;
+    // 7а. подсказки: нажатие на название открывает описание и ничего не выбирает и не покупает; нажатие на строку выбирает и подсказку не открывает
+    {C.book().tr.per=2;const swD=mk('w',0,0);o.stash.push(swD);A.sm4b.sel(swD.id);acc('tr');const tip=()=>document.getElementById('matTip'),hb=document.getElementById('homeBody'),sel=()=>(document.querySelector('.ktr2.on')||{dataset:{}}).dataset.ftopt,g0=o.gold,tr0=swD.tr,h0=hb.scrollHeight;
+     const rows=[...document.querySelectorAll('.kacc.open button.ktr2')].map(e=>e.dataset.ftopt),other=rows.find(x=>x!==sel()),s0=sel();
+     document.querySelector('.ktr2[data-ftopt="'+other+'"] .tlk').click();out.tipA=[!tip().hidden,tip().textContent,sel()===s0,o.gold===g0,swD.tr===tr0,hb.scrollHeight===h0,getComputedStyle(tip()).position];
+     document.querySelector('.kacc.open .kpl').click();out.tipOff=tip().hidden;
+     document.querySelector('.ktr2.on .tlk').click();const on1=!tip().hidden;tip().querySelector('.tipx').click();out.tipX=[on1,tip().hidden,sel()===s0];
+     document.querySelector('.ktr2[data-ftopt="'+other+'"] .rd').click();out.pick=[sel()===other,tip().hidden,o.gold===g0,swD.tr===tr0];
+     const r1=document.querySelector('.ktr2.on .tlk').getBoundingClientRect(),r2=document.querySelector('.ktr2.on').getBoundingClientRect();out.zones=[r1.height>=30,r2.width-r1.width>=60,r2.height>=44,r2.right<=innerWidth];
+     o.stash.pop();A.sm4b.sel(swA.id);acc('tr');document.querySelector('.ktc .tlk').click();out.tipCur=[!tip().hidden,tip().textContent];tip().querySelector('.tipx').click();
+     document.querySelector('.tlk.w').click();out.tipW=[!tip().hidden,tip().classList.contains('w'),tip().textContent];tip().querySelector('.tipx').click();
+     document.querySelector('.fmats [data-mt="soul"]').click();out.tipM=[!tip().hidden,tip().textContent];document.querySelector('.kacc.open .kpl').click();C.book().tr.per=1;A.sm4b.sel(swA.id);acc('tr');out.repBody=T('.kacc.open .kb')}
     // 8. нет золота — кнопка выключена, причина видна
     o.gold=0;renderHome();out.poor=[document.querySelector('[data-ftr]').disabled,[...document.querySelectorAll('.kacc.open .kb .warn')].map(e=>e.textContent).join('|')];o.gold=5000;renderHome();
     // 9. нельзя: легендарная, чужой вид, неосвоенная, та же самая
@@ -48,21 +59,27 @@ const {chromium}=require('playwright');const OUT=(process.env.OUT||require('os')
    ok(r.old[0]&&r.old[1]&&r.old[2]===1&&r.old[3]===1,'старая эпическая вещь получает черту один раз, и она не меняется',r.old);
    ok(r.tellOnce===0,'кузнец говорит о чертах один раз',r.tellOnce);
    ok(r.st0.join()==='1,1,1,0,0','Книга: вещь побывала у героя — черта «встречена», не освоена',r.st0);
-   ok(/Черта «Ответный клинок»/.test(r.card)&&/освоишь при разборе/.test(r.card)&&/Отбив снова готов/.test(r.card),'карточка: имя черты, «освоишь при разборе» и её действие',r.card);
-   ok(/Нет освоенных черт для меча/.test(r.noBody)&&r.noBtn&&r.noSet===undefined,'нет освоенных черт: установить нельзя, есть путь в Книгу',r);
+   ok(/Черта «Ответный клинок»/.test(r.card)&&/изучишь при разборе/.test(r.card)&&/Отбив снова готов/.test(r.card),'карточка: имя черты, «освоишь при разборе» и её действие',r.card);
+   ok(/Нет изученных черт для меча/.test(r.noBody)&&r.noBtn&&r.noSet===undefined,'нет освоенных черт: установить нельзя, есть путь в Книгу',r);
    ok(/черта «Ответный клинок»/.test(r.learnBar)&&r.st1===2,'разбор: «Освоишь: черта…», после разбора черта освоена',r);
    ok(r.chips.length===2&&r.chips.find(c=>/Ответный клинок/.test(c[0]))[1]===false&&r.chips.find(c=>/Первый удар/.test(c[0]))[1]===true,'выбор: освоенная доступна, встреченная неосвоенная видна и не выбирается',r.chips);
-   ok(/займёт 3 из 4/.test(r.body)&&/останется: 1/.test(r.body)&&r.btn==='Установить'&&r.cap.join()==='4,0,true'&&r.cost.join()==='150,3','места в основе, цена и кнопка «Установить»',r);
+   ok(/Места для доработок0\/4 → 3\/4/.test(r.body)&&/Текущая чертанет/.test(r.body)&&r.btn==='Установить'&&r.cap.join()==='4,0,true'&&r.cost.join()==='150,3','места в основе, цена и кнопка «Установить»',r);
    ok(r.set[0]==='otv'&&r.set[1]==null&&r.set[2]===150&&r.set[3]===3&&r.set[4]===3,'установка: черта на вещи, списаны 150 золота и 3 пепла душ, заняты 3 места',r.set);
-   ok(/врождённая и мест не занимает/.test(r.repBody)&&/пропадёт навсегда/.test(r.repBody)&&/ещё не освоил/.test(r.repBody)&&r.repBtn==='Заменить','замена врождённой неосвоенной: предупреждение и кнопка «Заменить»',r.repBody);
+   ok(/Родная · 0 мест/.test(r.repBody)&&/Замена черты/.test(r.repBody)&&/«Первый удар» исчезнет с этой вещи. Кузнец её ещё не изучил/.test(r.repBody)&&/0\/9 → 3\/9/.test(r.repBody)&&!/Отбив снова готов/.test(r.repBody)&&r.repBtn==='Заменить','замена врождённой неосвоенной: предупреждение и кнопка «Заменить»',r.repBody);
+   ok(r.tipA[0]&&/Первый удар|Ответный клинок/.test(r.tipA[1])&&r.tipA.slice(2,6).every(Boolean)&&r.tipA[6]==='fixed','подсказка: нажатие на название открывает описание поверх экрана, ничего не выбирает, не покупает и не сдвигает',r.tipA);
+   ok(r.tipOff&&r.tipX[0]&&r.tipX[1]&&r.tipX[2],'подсказка закрывается нажатием мимо и крестиком',[r.tipOff,r.tipX]);
+   ok(r.pick.every(Boolean),'нажатие на строку выбирает черту и подсказку не открывает',r.pick);
+   ok(r.tipCur[0]&&/Первый удар|Ответный клинок/.test(r.tipCur[1])&&r.tipW[0]&&r.tipW[1]&&/только одна черта/.test(r.tipW[2])&&r.tipM[0]&&/Где взять/.test(r.tipM[1]),'подсказки у текущей черты, у предупреждения и у материала — один компонент',[r.tipCur,r.tipW,r.tipM]);
+   ok(r.zones.every(Boolean),'зоны нажатия: название и остальная строка различимы пальцем',r.zones);
    ok(r.poor[0]&&/золот/.test(r.poor[1]),'нет золота: кнопка выключена, причина названа',r.poor);
    ok(r.cant[0]===false&&r.cant[1]===0&&r.wrong==='mya'&&r.unm==='otv','нельзя: легендарная, чужой вид, неосвоенная',[r.cant,r.wrong,r.unm]);
    ok(r.dup[0]==='shield'&&r.dup[1]===null&&r.dup[2]&&!r.dup[3],'одинаковая черта на другой надетой вещи находится',r.dup);
    ok(r.plan&&r.plan[0]==='otv'&&r.plan[1]==='otv'&&!r.plan[2]&&r.plan[3]&&r.planKeep===undefined,'«Как у надетой» ставит освоенную черту на вещь без черты и не трогает чужую',r);
-   ok(r.bk0.length===2&&/Освоено 1 из 6/.test(r.bk0[1])&&/Не встречал/.test(r.bk)&&/Разбери топор с этой чертой/.test(r.bk)&&r.bkIc===3,'Книга: два раздела, черты по видам со значками, счёт освоенных',r)}
-  else ok(!/[а-яё]/i.test(r.body+r.repBody+r.bk+r.noBody+r.learnBar),'тайский: в блоке «Черта» и в Книге нет русских слов',[r.body,r.repBody,r.bk,r.noBody,r.learnBar].join('|').match(/[а-яё][^|]{0,30}/i));
+   ok(r.bk0.length===2&&/Изучено 1 из 6/.test(r.bk0[1])&&/Отбив снова готов/.test(r.bk)&&/Не встречал/.test(r.bk)&&/Разбери топор с этой чертой/.test(r.bk)&&r.bkIc===3,'Книга: два раздела, черты по видам со значками, счёт освоенных',r)}
+  else{ok(r.zones.every(Boolean)&&r.tipA[0]&&r.pick.every(Boolean),'тайский, узкий экран: подсказка и выбор не мешают друг другу',[r.zones,r.tipA,r.pick]);ok(!/[а-яё]/i.test(r.tipA[1]+r.tipW[2]+r.tipM[1]),'тайский: в подсказках нет русских слов',[r.tipA[1],r.tipW[2],r.tipM[1]]);ok(!/[а-яё]/i.test(r.body+r.repBody+r.bk+r.noBody+r.learnBar),'тайский: в блоке «Черта» и в Книге нет русских слов',[r.body,r.repBody,r.bk,r.noBody,r.learnBar].join('|').match(/[а-яё][^|]{0,30}/i))}
   await p.screenshot({path:OUT+'/'+tag+'-5-book.png'});
   await p.evaluate(()=>{document.querySelector('[data-smt="u"]').click()});await p.evaluate(()=>{const e=document.querySelector('.kacc.open .kb');e&&e.scrollIntoView({block:'center'})});await p.screenshot({path:OUT+'/'+tag+'-3-trait.png'});
+  await p.evaluate(()=>{const e=document.querySelector('.ktc .tlk');e&&e.click()});await p.waitForTimeout(80);await p.screenshot({path:OUT+'/'+tag+'-4-tip.png'});await p.evaluate(()=>{const e=document.querySelector('#matTip .tipx');e&&e.click()});
   await p.evaluate(()=>{itemCard('h:weapon')});await p.waitForTimeout(150);await p.screenshot({path:OUT+'/'+tag+'-1-card.png'});
   ok(p.errs.length===0,tag+': без ошибок JS',p.errs);await p.close()}
  // ---------- Б. бой: шесть черт ----------

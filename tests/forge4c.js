@@ -59,8 +59,8 @@ const {chromium}=require('playwright');const OUT=(process.env.OUT||require('os')
     return out})()`));
    ok(r.empty==='{}'&&r.st0.join()==='0,0,0,0,0','Книга: у нового героя пусто, свойств пять',[r.empty,r.st0]);
    ok(r.props[0]===null&&r.props[1]===null&&r.props[2]==='atk'&&r.props[3]==='hp','обычная вещь и вещь комплекта свойства не несут; у редкой и эпической — действие',r.props);
-   ok(r.noOpts===0&&r.noRefBtn&&r.stillOld==='hp'&&/Чтобы освоить свойство, разбери вещь с ним/.test(r.noOptTxt),'перековка без освоенного свойства невозможна, блок говорит, что делать',[r.noOpts,r.noRefBtn,r.stillOld,r.noOptTxt]);
-   ok(/Освоишь/.test(r.learnBar)&&(r.learnBar.match(/Здоровье/g)||[]).length===1,'разбор: «Освоишь — свойство «Здоровье»», две вещи с одним действием — одна строка',r.learnBar);
+   ok(r.noOpts===0&&r.noRefBtn&&r.stillOld==='hp'&&/Чтобы изучить свойство, разбери вещь с ним/.test(r.noOptTxt),'перековка без освоенного свойства невозможна, блок говорит, что делать',[r.noOpts,r.noRefBtn,r.stillOld,r.noOptTxt]);
+   ok(/Изучишь/.test(r.learnBar)&&(r.learnBar.match(/Здоровье/g)||[]).length===1,'разбор: «Освоишь — свойство «Здоровье»», две вещи с одним действием — одна строка',r.learnBar);
    ok(r.afterCrk===2&&r.atk===2&&!r.againNew,'разбор учит свойство; надломленная вещь — тоже; освоенное заново не обещаем',[r.afterCrk,r.atk,r.againNew]);
    ok(!/"12"/.test(r.setNo)&&r.setNo==='{"hp":2,"atk":2}','вещь комплекта в Книгу не попадает',r.setNo);
    ok(r.opts.join()==='atk'&&r.chips.length===1&&/Урон/.test(r.chips[0])&&r.optSame.join()==='hp','перековка: на выбор — только освоенное, подходящее и не то, что уже есть',[r.opts,r.chips,r.optSame]);
@@ -76,9 +76,9 @@ const {chromium}=require('playwright');const OUT=(process.env.OUT||require('os')
    ok(/Можно улучшить в кузнице/.test(r.hintDeep)&&/При заточке до \+4: урон \d+–\d+/.test(r.hintDeep)&&/Стоимость: 290 золота/.test(r.hintDeep),'подсказка: три строки — что, чем и сколько стоит',r.hintDeep);
    ok(r.hintWeak===''&&r.hintBow===''&&r.hintWorn==='','подсказки нет: слабая вещь, другой вид оружия, надетая вещь',[r.hintWeak,r.hintBow,r.hintWorn]);
    ok(r.thr[0]>=r.thr[1],'подсказка появляется по тому же расчёту, что и работа кузнеца',r.thr);
-   ok(r.hd==='Если надеть'&&/Свойство «Урон»/.test(r.propTxt)&&/освоено/.test(r.propTxt),'карточка: заголовок «Если надеть», строка свойства с отметкой Книги',[r.hd,r.propTxt]);
+   ok(r.hd==='Если надеть'&&/Свойство «Урон»/.test(r.propTxt)&&/изучено/.test(r.propTxt),'карточка: заголовок «Если надеть», строка свойства с отметкой Книги',[r.hd,r.propTxt]);
    ok(r.goes,'нажатие на подсказку ведёт в кузницу, блок «Как у надетой» открыт');
-   ok(/Освоено 3 из 5/.test(r.bookTxt)&&r.bookOk===3&&r.bookAll===5&&/Не освоено/.test(r.bookTxt)&&/Разбери вещь с этим свойством/.test(r.bookTxt)&&r.back,'Книга: пять свойств, два состояния, у неосвоенного — как освоить; «←» возвращает в кузницу',[r.bookTxt,r.bookOk,r.bookAll,r.back]);
+   ok(/Изучено 3 из 5/.test(r.bookTxt)&&r.bookOk===3&&r.bookAll===5&&/Не изучено/.test(r.bookTxt)&&/Разбери вещь с этим свойством/.test(r.bookTxt)&&r.back,'Книга: пять свойств, два состояния, у неосвоенного — как освоить; «←» возвращает в кузницу',[r.bookTxt,r.bookOk,r.bookAll,r.back]);
    ok(r.sold[0]===false&&r.sold[1]===0,'продажа не учит',r.sold);
    ok(r.unq[0]===null&&r.unq[1]===r.unq[2],'уникальная вещь: её механика в Книгу не попадает',r.unq);
    ok(r.saved===2&&r.heroKey,'знание хранится в лагере, а не на герое, и попадает в сохранение — гибель героя его не трогает',[r.saved,r.heroKey]);

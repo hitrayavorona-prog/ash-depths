@@ -243,7 +243,7 @@ $('#home').addEventListener('click',e=>{
     if(f&&Math.hypot(x-f[0],y-f[1])<48){S.home.fireTip=1;tab='rest';renderHome();$('#home').scrollTop=0;return}
     if(hh&&Math.abs(x-hh[0])<34&&y>hh[1]-10&&y<f[1]+16)return sheet();return}
   const icn=e.target.closest('canvas[data-ic]');if(icn&&S){if(tab==='gear')S.home.arsTip=1;return itemCard(icn.dataset.ic)}
-  {const mt=!e.target.closest('button')&&e.target.closest('[data-mt]');if(mt&&S)return matTip(mt.dataset.mt);matTipOff()} // значок материала: название и где взять
+  {const tp=e.target.closest('[data-tip]');if(tp&&S)return tipShow(tp.dataset.tip);if(e.target.closest('#matTip')&&!e.target.closest('.tipx'))return; /* подсказка: нажатие на название не выбирает и не покупает */const mt=!e.target.closest('button')&&e.target.closest('[data-mt]');if(mt&&S)return matTip(mt.dataset.mt);matTipOff()} // значок материала: название и где взять
   const t=e.target.closest('button');if(!t||!S)return;const o=S.home,h=H_(),d=t.dataset;
   if(d.rdmore){rdMore=true;renderHome();return}
   if(d.rd){const a=d.rd;if(a.startsWith('do:'))return rdDo(a.slice(3));if(a.startsWith('claim:')){ordClaim(+a.slice(6));renderHome();hud();return}if(a==='quarter')return quarterMenu();if(a==='wpn')return goWpn();if(a==='tvgo'){const L=tvNew();tab='gear';arsT='tech';if(L[0])tkCur=L[0].id;renderHome();$('#home').scrollTop=0;return}tab=a;renderHome();$('#home').scrollTop=0;return} // строка готовности — сразу туда, где решается
@@ -510,7 +510,7 @@ dagger:'<path d="M14 4l6-1-1 6-8 8-3-3z"/><path d="M7 13l4 4M5 19l3-3"/>',
  lock:'<rect x="5" y="11" width="14" height="9" rx="1.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
  book:'<path d="M6 4h11a1 1 0 0 1 1 1v15H7a1.5 1.5 0 0 1-1.5-1.5V5A1 1 0 0 1 6 4z"/><path d="M9 9h6M9 13h6"/>',check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
  gem:'<path d="M6 4h12l3.5 5L12 20.5 2.5 9z"/><path d="M2.5 9h19M9 4l3 16.5L15 4"/>',
- dot:'<path d="M12 7l5 5-5 5-5-5z"/>'};
+ dot:'<path d="M12 7l5 5-5 5-5-5z"/>',warn:'<path d="M12 3 2 20h20L12 3z"/><path d="M12 10v5"/><path d="M12 17.4v.2"/>'};
 const I=(n,c='')=>`<svg class="i ${c}" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${IC[n]||IC.dot}</svg>`;
 $('#msgW').querySelector('.lgi').innerHTML=I('scroll');
 const DTI=[[Lx('Уровень'),'star'],[Lx('Урон'),'sword'],[Lx('Крит'),'target'],[Lx('Здоровье'),'heart'],[Lx('Броня'),'armor'],[Lx('Блок'),'shield'],[Lx('Побег'),'boot'],[Lx('Приёмы'),'scroll'],[Lx('Побеждено'),'skull'],[Lx('Рюкзак'),'chest'],[Lx('Отмычки'),'key'],[Lx('Алтарь'),'flame'],[Lx('Мастерство'),'swords'],[Lx('Цена'),'coin'],[Lx('Нрав'),'eye'],[Lx('Удар'),'sword'],[Lx('Скорость'),'wind'],[Lx('Прогноз'),'swords'],[Lx('Пришелец'),'star'],[Lx('Босс'),'crown'],[Lx('Элита'),'crown'],[Lx('Вылаз'),'map'],[Lx('Вернул'),'map'],[Lx('Погиб'),'skull'],[Lx('Глубже'),'star'],[Lx('Лучш'),'star'],[Lx('Золот'),'coin'],[Lx('Вещ'),'chest']];

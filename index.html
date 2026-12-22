@@ -1052,6 +1052,15 @@ body.smtab #homeBody{min-height:100%;display:flex;flex-direction:column;box-sizi
 .kbl p.un b{color:var(--dim);font-weight:500}.kbl p .tx{grid-column:1/-1;font-size:13.5px;line-height:1.4;color:#efe6d2}
 .kbs>.kb .kbl+p,.kbs>.kb>p{margin-top:12px}
 .kopt button{justify-content:center}
+/* единый компонент подсказок */
+.tlk{color:#f3d27a;text-decoration:underline dashed 1px;text-underline-offset:4px;cursor:pointer;padding:6px 0}
+.tlk.w{color:#ff9a6a;display:inline-flex;align-items:center;gap:6px;font-weight:700}.tlk.w svg{width:16px;height:16px}
+.ktip{padding:10px 34px 10px 12px;gap:4px}.ktip.w{border-color:#ff9a6a}.ktip .tipx{position:absolute;right:0;top:0;width:36px;height:36px;display:grid;place-items:center;font:400 22px var(--fb);color:#c9bda6;font-style:normal;cursor:pointer}
+.ktc{margin:0 0 10px}.ktc>small{display:block;font-size:12.5px;color:var(--dim);margin-bottom:4px}.ktc>p{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:0!important;font-size:16px}.ktc>p em,.ktr2 em{font-style:normal;font-size:13px;color:var(--dim);white-space:nowrap}
+.ktr2{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;margin:0 0 6px;padding:6px 12px;border-radius:0;background:#141012;border:1.5px solid var(--line);color:var(--ink);text-align:left;font-size:16px}
+.ktr2 .tlk{flex:0 1 auto}.ktr2 em{margin-left:auto}.ktr2 .rd{flex:none;width:16px;height:16px;border-radius:50%;border:2px solid #6a6070}
+.ktr2.on{border-color:#e3b14c;background:#231b10}.ktr2.on .rd{border-color:#e3b14c;background:radial-gradient(#e3b14c 45%,transparent 50%)}
+.ktr2.no{border-style:dashed;background:none}.ktr2.no .rd{visibility:hidden}.ktr2.no .tlk{color:#b9ad96}
 </style>
 </head>
 <body>
@@ -1560,6 +1569,49 @@ Object.assign(TH_DICT,{
 "Разбери посох с этой чертой": "แยกชิ้นส่วนไม้เท้าที่มีลักษณะเด่นนี้",
 "Разбери щит с этой чертой": "แยกชิ้นส่วนโล่ที่มีลักษณะเด่นนี้",
 "Разбери броню с этой чертой": "แยกชิ้นส่วนเกราะที่มีลักษณะเด่นนี้"
+});
+/* простые слова (владелец 2026-12-22): «изучено», «родная черта», «места для доработок»; единый компонент подсказок */
+Object.assign(TH_DICT,{
+"Изучено: ": "เรียนรู้แล้ว: ",
+"Изучишь": "จะได้เรียนรู้",
+"Изучено": "เรียนรู้แล้ว",
+"Не изучено": "ยังไม่ได้เรียนรู้",
+"Изучена": "เรียนรู้แล้ว",
+"Не изучена": "ยังไม่ได้เรียนรู้",
+"Не изучена.": "ยังไม่ได้เรียนรู้",
+"изучена": "เรียนรู้แล้ว",
+"изучено": "เรียนรู้แล้ว",
+"изучишь при разборе": "แยกชิ้นส่วนแล้วจะได้เรียนรู้",
+"Изучено {0} из {1}": "เรียนรู้แล้ว {0} จาก {1}",
+"Нет изученных свойств для этой вещи": "ยังไม่มีคุณสมบัติที่เรียนรู้แล้วสำหรับของชิ้นนี้",
+"Кузнец даёт вещи свойство, которое он изучил. Чтобы изучить свойство, разбери вещь с ним.": "ช่างตีเหล็กใส่คุณสมบัติที่เขาเรียนรู้แล้วให้ของได้ อยากให้เขาเรียนรู้คุณสมบัติ ให้แยกชิ้นส่วนของที่มีคุณสมบัตินั้น",
+"Изученное свойство кузнец даёт другой вещи при перековке.": "คุณสมบัติที่เรียนรู้แล้ว ช่างตีเหล็กใส่ให้ของชิ้นอื่นได้ตอนตีใหม่",
+"Изученную черту кузнец ставит на вещь того же вида. На вещи — одна черта.": "ลักษณะเด่นที่เรียนรู้แล้ว ช่างตีเหล็กใส่ให้ของชนิดเดียวกันได้ ของหนึ่งชิ้นมีได้หนึ่งลักษณะเด่น",
+"родная": "ของเดิม",
+"Родная": "ของเดิม",
+"Текущая черта": "ลักษณะเด่นตอนนี้",
+"Новая черта": "ลักษณะเด่นใหม่",
+"Места для доработок": "ช่องสำหรับปรับแต่ง",
+"Замена черты": "เปลี่ยนลักษณะเด่น",
+"Кузнец её ещё не изучил.": "ช่างตีเหล็กยังไม่ได้เรียนรู้มัน",
+"Чтобы изучить черту, разбери предмет с ней.": "อยากเรียนรู้ลักษณะเด่น ให้แยกชิ้นส่วนของที่มีมัน",
+"Изучена: кузнец ставит её на вещи того же вида.": "เรียนรู้แล้ว: ช่างตีเหล็กใส่ให้ของชนิดเดียวกันได้",
+"На вещи может быть только одна черта. Новая встанет на место старой.": "ของหนึ่งชิ้นมีได้ลักษณะเด่นเดียว อันใหม่จะแทนที่อันเก่า",
+"{0} место": "{0} ช่อง",
+"{0} места": "{0} ช่อง",
+"{0} мест": "{0} ช่อง",
+"«{0}» исчезнет с этой вещи.": "«{0}» จะหายไปจากของชิ้นนี้",
+"«{0}» уже есть на другой надетой вещи. Одинаковые черты не складываются.": "«{0}» มีอยู่แล้วบนของอีกชิ้นที่สวมอยู่ ลักษณะเด่นเดียวกันไม่ทบกัน",
+"«{0}» кузнец уже изучил и сможет поставить снова — за плату, она займёт {1} места.": "ช่างตีเหล็กเรียนรู้ «{0}» แล้ว และใส่ให้ใหม่ได้ — ต้องจ่าย และจะใช้ {1} ช่อง",
+"«{0}» кузнец ещё не изучил и вернуть её не сможет. Чтобы изучить черту, разбери предмет с ней.": "ช่างตีเหล็กยังไม่ได้เรียนรู้ «{0}» จึงใส่คืนไม่ได้ อยากเรียนรู้ลักษณะเด่น ให้แยกชิ้นส่วนของที่มีมัน",
+"Нет изученных черт для меча": "ยังไม่มีลักษณะเด่นที่เรียนรู้แล้วสำหรับดาบ",
+"Нет изученных черт для топора": "ยังไม่มีลักษณะเด่นที่เรียนรู้แล้วสำหรับขวาน",
+"Нет изученных черт для булавы": "ยังไม่มีลักษณะเด่นที่เรียนรู้แล้วสำหรับกระบอง",
+"Нет изученных черт для кинжала": "ยังไม่มีลักษณะเด่นที่เรียนรู้แล้วสำหรับมีดสั้น",
+"Нет изученных черт для лука": "ยังไม่มีลักษณะเด่นที่เรียนรู้แล้วสำหรับธนู",
+"Нет изученных черт для посоха": "ยังไม่มีลักษณะเด่นที่เรียนรู้แล้วสำหรับไม้เท้า",
+"Нет изученных черт для щита": "ยังไม่มีลักษณะเด่นที่เรียนรู้แล้วสำหรับโล่",
+"Нет изученных черт для брони": "ยังไม่มีลักษณะเด่นที่เรียนรู้แล้วสำหรับเกราะ"
 });
 </script>
 <script>
@@ -3518,7 +3570,7 @@ function bkLearn(it){const t=itTr(it);if(t&&trSt(t)<2){bookOf().tr[t]=2;bkJust.p
 const bkNew=L=>[...new Set([...L.map(itTr).filter(t=>t&&trSt(t)<2).map(t=>'t:'+t),...L.map(itPK).filter(k=>k&&!bkSt(k))])]; // что освоишь, разобрав эти вещи: сначала черты, потом свойства
 const bkOne=k=>k[1]===':'?Lt`черта «${trN(k.slice(2))}»`:Lt`свойство «${pkN(k)}»`;
 const bkNewTxt=L=>bkNew(L).map(bkOne).join(' · ');
-function bkTell(){if(!bkJust.length)return;const L=bkJust;bkJust=[];save();dialog(Lx('Книга кузнеца'),`<p style="text-align:center">${Lx('Освоено: ')}<b style="color:#8fd18f">${L.map(bkOne).join(', ')}</b></p>${L.some(k=>k[1]===':')?`<p style="text-align:center">${Lx('Черту кузнец может поставить на другую вещь того же вида.')}</p>`:''}${L.some(k=>k[1]!==':')?`<p style="text-align:center">${Lx('Теперь кузнец может дать его другой вещи при перековке.')}</p>`:''}`,[[Lx('Хорошо')]])}
+function bkTell(){if(!bkJust.length)return;const L=bkJust;bkJust=[];save();dialog(Lx('Книга кузнеца'),`<p style="text-align:center">${Lx('Изучено: ')}<b style="color:#8fd18f">${L.map(bkOne).join(', ')}</b></p>${L.some(k=>k[1]===':')?`<p style="text-align:center">${Lx('Черту кузнец может поставить на другую вещь того же вида.')}</p>`:''}${L.some(k=>k[1]!==':')?`<p style="text-align:center">${Lx('Теперь кузнец может дать его другой вещи при перековке.')}</p>`:''}`,[[Lx('Хорошо')]])}
 /* ---------- Черты эпических вещей (шаг 4г, макеты v2 утверждены владельцем 2026-12-22) ----------
    Черта меняет, что и когда ты делаешь в бою. Найденная эпическая вещь несёт врождённую черту своего вида (it.tr, it.trI=1) — она мест не занимает.
    Разобрал вещь с чертой — освоил её (o.book.tr[id]=2); 1 — встречал (вещь побывала у героя). Освоенную черту кузнец ставит на любую вещь того же вида:
@@ -3544,7 +3596,7 @@ const TRAITS={
   shg:['armor',Lx('Тихий шаг'),Lx('Враги замечают тебя на клетку позже.')]};
 const TR_LIVE=new Set(['otv','per','mya','zar','tya','kol']); // 4г-1: меч, топор, булава. Пополняется по мере того, как действие черты появляется в бою
 const TR_KINDS=()=>[['sword',Lx('Меч'),'w',0],['axe',Lx('Топор'),'w',1],['mace',Lx('Булава'),'w',2],['dagger',Lx('Кинжал'),'w',5],['bow',Lx('Лук'),'w',3],['staff',Lx('Посох'),'w',4],['shield',Lx('Щит'),'s',0],['armor',Lx('Доспех, шлем, обувь'),'a',0]];
-const TR_NONE={sword:Lx('Нет освоенных черт для меча'),axe:Lx('Нет освоенных черт для топора'),mace:Lx('Нет освоенных черт для булавы'),dagger:Lx('Нет освоенных черт для кинжала'),bow:Lx('Нет освоенных черт для лука'),staff:Lx('Нет освоенных черт для посоха'),shield:Lx('Нет освоенных черт для щита'),armor:Lx('Нет освоенных черт для брони')};
+const TR_NONE={sword:Lx('Нет изученных черт для меча'),axe:Lx('Нет изученных черт для топора'),mace:Lx('Нет изученных черт для булавы'),dagger:Lx('Нет изученных черт для кинжала'),bow:Lx('Нет изученных черт для лука'),staff:Lx('Нет изученных черт для посоха'),shield:Lx('Нет изученных черт для щита'),armor:Lx('Нет изученных черт для брони')};
 const TR_SALV={sword:Lx('Разбери меч с этой чертой'),axe:Lx('Разбери топор с этой чертой'),mace:Lx('Разбери булаву с этой чертой'),dagger:Lx('Разбери кинжал с этой чертой'),bow:Lx('Разбери лук с этой чертой'),staff:Lx('Разбери посох с этой чертой'),shield:Lx('Разбери щит с этой чертой'),armor:Lx('Разбери броню с этой чертой')};
 const TR_PL=3,PL_CAP=[4,6,9],TR_G=150,TR_SOUL=3; // места и цена — пробные до шага 7
 const trKind=it=>!it?null:it.type==='w'?WK[it.v||0]:it.type==='s'?'shield':'armor';
@@ -3666,7 +3718,7 @@ function salvageSel(){const o=S.home,L=salList();if(!L.length)return;const val=L
   const go=()=>{const got={},m=mats();let n=0;L.forEach(it=>{const i=o.stash.indexOf(it);if(i<0)return;o.stash.splice(i,1);n++;const g=salvage(it);for(const k in g)got[k]=(got[k]||0)+g[k]});
     MATK.forEach(k=>m[k]+=(got[k]||0));salSel.clear();dLog('salv',{n},{sum:'n'});save();renderHome();hud();forgeAnim(L[0],'salv',{got},()=>{floatHome(got);bkTell()})};
   dialog(Lx('Разобрать отмеченное?'),Lt`<p style="text-align:center">Вещей: ${L.length}. Вернуть их будет нельзя.</p><p style="text-align:center">Получишь: ${salSum(L)}</p>`
-    +(bkNew(L).length?`<p style="text-align:center">${Lx('Освоишь')}: <b style="color:#8fd18f">${bkNewTxt(L)}</b></p>`:'')+(L.some(it=>it.crk)?`<p class="hint" style="text-align:center;color:#ff9a8a">${CRK_HALF()}</p>`:'')
+    +(bkNew(L).length?`<p style="text-align:center">${Lx('Изучишь')}: <b style="color:#8fd18f">${bkNewTxt(L)}</b></p>`:'')+(L.some(it=>it.crk)?`<p class="hint" style="text-align:center;color:#ff9a8a">${CRK_HALF()}</p>`:'')
     +(val.length?`<p class="hint" style="text-align:center;color:#ff9a8a">${Lx('Среди них ценные: ')}${val.map(it=>`<b style="color:${RAR[it.r||0].c}">${esc(it.name)}</b>`).join(', ')}</p>`:''),[[Lx('Разобрать'),go],[Lx('Отмена')]])}
 /* Кузница (общий дизайн шага 2, владелец 2026-12-21 «Делай»): две вкладки внизу — «Улучшить» и «Разобрать» — вместо длинного списка.
    Шаг 4а (2026-12-22): заточка и разбор без бросков, операции «Улучшить» — раскрывающимися блоками (виден итог каждой), кузнец с репликой (08b-smith.js).
@@ -3702,15 +3754,16 @@ function smithUp(){const o=S.home,h=H_(),eq=SLOTS.filter(([k])=>h[k]).map(([k])=
     if(O.length){if(!O.includes(smRf))smRf=O[0];const nx=refOut(it,smRf),lk=lackTxt(rc),ks=UPK.filter(k=>(it[k]||0)!==(nx[k]||0)),sv=(q,k)=>Math.round((q[k]||0)*crkK(it)),tx=Lt`Сейчас свойство «${cur}». Выбери новое:`;
       B.push(['ref',Lx('Перековка'),lk||Lt`Сменить свойство «${cur}»`,lk,`<p>${tx}</p><div class="kopt">${O.map(k=>`<button data-fropt="${k}" class="${k===smRf?'on':''}"><b>${N[k]}</b></button>`).join('')}</div>`
         +`<div class="kres">${ks.map(k=>`<p><span>${N[k]}</span><b>${sv(it,k)} → <em${sv(nx,k)<sv(it,k)?' class="dn"':''}>${sv(nx,k)}</em></b></p>`).join('')}</div>`+lackP(lk)+row(rc,`<button class="main" data-fref="${key}" data-i="${smRf}"${lk?' disabled':''}>${Lx('Перековать')}</button>`)])}
-    else{const tx=Lx('Нет освоенных свойств для этой вещи');B.push(['ref',Lx('Перековка'),tx,tx,`<p>${Lx('Кузнец может дать вещи свойство, которое ты освоил. Чтобы освоить свойство, разбери вещь с ним.')}</p><div class="frow"><div class="fcost"></div><button data-smt="b">${Lx('Книга')}</button></div>`])}}
-  if(canTrait(it)&&(trSee(),itTr(it)||trOpts(it).length)){const cur=itTr(it),O=trOpts(it),ok=O.filter(id=>trSt(id)===2),tc=trCost(),sub=cur?Lt`«${trN(cur)}»`+(it.trI?' · '+Lx('врождённая'):''):Lx('нет');
-    if(ok.length&&trFits(it)){if(!ok.includes(smTr))smTr=ok[0];const lk=lackTxt(tc),cap=plCap(it),left=cap-TR_PL,dup=trDup(it,smTr);
-      const tx=!cur?Lx('У этой вещи нет черты. Выбери:'):it.trI?Lt`Сейчас черта «${trN(cur)}». Она врождённая и мест не занимает. Выбери новую:`:Lt`Сейчас черта «${trN(cur)}». Выбери новую:`;
-      B.push(['tr',Lx('Черта'),lk||sub,lk,`<p>${tx}</p><div class="kopt">${O.map(id=>trSt(id)===2?`<button data-ftopt="${id}" class="${id===smTr?'on':''}"><b>${trN(id)}</b></button>`:`<button disabled><b>${trN(id)}</b><small>${Lx('не освоено')}</small></button>`).join('')}</div><p class="ktx">${trT(smTr)}</p>`
-        +`<div class="kpl"><p><span>${Lx('Места в основе')}</span><b>${Lt`займёт ${TR_PL} из ${cap}`}</b></p><div>${Array.from({length:cap},(_,q)=>`<i${q<TR_PL?' class="t"':''}></i>`).join('')}</div><small>${Lt`После установки свободных мест останется: ${left}.`}</small></div>`
-        +(cur?`<p class="warn">${Lt`Черта «${trN(cur)}» пропадёт навсегда.`}${trSt(cur)<2?' '+Lx('Ты её ещё не освоил.'):''}</p>`:'')+(dup?`<p class="note">${Lt`Черта «${trN(smTr)}» уже есть на другой надетой вещи. Одинаковые черты не складываются.`}</p>`:'')
+    else{const tx=Lx('Нет изученных свойств для этой вещи');B.push(['ref',Lx('Перековка'),tx,tx,`<p>${Lx('Кузнец даёт вещи свойство, которое он изучил. Чтобы изучить свойство, разбери вещь с ним.')}</p><div class="frow"><div class="fcost"></div><button data-smt="b">${Lx('Книга')}</button></div>`])}}
+  if(canTrait(it)&&(trSee(),itTr(it)||trOpts(it).length)){const cur=itTr(it),O=trOpts(it),ok=O.filter(id=>trSt(id)===2),tc=trCost(),cap=plCap(it),
+      plTx=n=>n===1?Lt`${n} место`:n>=2&&n<=4?Lt`${n} места`:Lt`${n} мест`,sub=cur?Lt`«${trN(cur)}»`+(it.trI?' · '+Lx('родная'):''):Lx('нет'),
+      curH=`<div class="ktc"><small>${Lx('Текущая черта')}</small><p>${cur?tlk('tr:'+cur,trN(cur))+`<em>${it.trI?Lx('Родная')+' · ':''}${plTx(plUsed(it))}</em>`:`<span>${Lx('нет')}</span>`}</p></div>`;
+    if(ok.length&&trFits(it)){if(!ok.includes(smTr))smTr=ok[0];const lk=lackTxt(tc),u0=plUsed(it),dup=trDup(it,smTr);
+      B.push(['tr',Lx('Черта'),lk||sub,lk,curH+`<div class="ktc"><small>${Lx('Новая черта')}</small>${O.map(id=>trSt(id)===2?`<button class="ktr2${id===smTr?' on':''}" data-ftopt="${id}"><i class="rd"></i>${tlk('tr:'+id,trN(id))}<em>${plTx(TR_PL)}</em></button>`:`<div class="ktr2 no"><i class="rd"></i>${tlk('tr:'+id,trN(id))}<em>${Lx('Не изучена')}</em></div>`).join('')}</div>`
+        +`<div class="kpl"><p><span>${Lx('Места для доработок')}</span><b>${u0}/${cap} → ${TR_PL}/${cap}</b></p><div>${Array.from({length:cap},(_,q)=>`<i${q<TR_PL?' class="t"':''}></i>`).join('')}</div></div>`
+        +(cur?`<p class="warn">${tlk('w:swap:'+cur,I('warn')+Lx('Замена черты'),'w')}</p><p class="warn">${Lt`«${trN(cur)}» исчезнет с этой вещи.`}${trSt(cur)<2?' '+Lx('Кузнец её ещё не изучил.'):''}</p>`+(trSt(cur)<2?`<p>${Lx('Чтобы изучить черту, разбери предмет с ней.')}</p>`:''):'')+(dup?`<p class="note">${Lt`«${trN(smTr)}» уже есть на другой надетой вещи. Одинаковые черты не складываются.`}</p>`:'')
         +lackP(lk)+row(tc,`<button class="main" data-ftr="${key}" data-i="${smTr}"${lk?' disabled':''}>${cur?Lx('Заменить'):Lx('Установить')}</button>`)])}
-    else{const tx=TR_NONE[trKind(it)];B.push(['tr',Lx('Черта'),cur?sub:tx,cur?'':tx,(cur?`<p>${Lt`Сейчас черта «${trN(cur)}».`} ${trT(cur)}</p>`:'')+`<p><b>${tx}</b></p><p>${Lx('Черту осваивают разбором эпической вещи с этой чертой.')}</p><div class="frow"><div class="fcost"></div><button data-smt="b">${Lx('Книга')}</button></div>`,1])}}
+    else{const tx=TR_NONE[trKind(it)];B.push(['tr',Lx('Черта'),cur?sub:tx,cur?'':tx,curH+`<p><b>${tx}</b></p><p>${Lx('Чтобы изучить черту, разбери предмет с ней.')}</p><div class="frow"><div class="fcost"></div><button data-smt="b">${Lx('Книга')}</button></div>`,1])}}
   if(!worn){const P=repPlan(it);if(P){const st=repStat(it,P),lk=lackTxt(P.cost),one=[P.steps.tr?Lt`черта «${trN(P.steps.tr)}»`:'',P.steps.sf?Lt`свойство «${pkN(P.steps.sf)}»`:'',P.steps.up?Lt`заточка +${P.steps.up}`:''].filter(Boolean).join(' · ');
     B.splice(B.findIndex(b=>b[0]==='fix')+1,0,['rep',Lx('Как у надетой'),lk||one,lk,`<p>${Lt`Кузнец сделает то же, что сделано на надетой вещи: ${one}.`}</p>`+(st?`<div class="kres"><p><span>${st[0]}</span><b>${st[1]} → <em>${st[2]}</em></b></p></div>`:'')+lackP(lk)+row(P.cost,`<button class="main" data-frep="${key}"${lk?' disabled':''}>${Lx('Повторить')}</button>`)])}}
   if(smOpId!==it.id||smOpen===null||(smOpen&&!B.some(b=>b[0]===smOpen))){smOpId=it.id;smOpen=B.length?(B.find(b=>b[0]==='fix')||B.find(b=>!b[3]&&!b[5])||B[0])[0]:''} // открыт самый нужный: починка, иначе первый доступный
@@ -3721,9 +3774,19 @@ const MATG={scale:Lx('Не хватает окалины'),moon:Lx('Не хва�
 function lackTxt(c){const m=mats(),L=MATK.filter(k=>(m[k]||0)<(c.m[k]||0));if(S.home.gold<c.g)L.push('gold');return!L.length?'':L.length===1?MATG[L[0]]:Lx('Не хватает: ')+L.map(k=>k==='gold'?Lx('золото'):MATN[k][0].toLowerCase()).join(', ')}
 /* нажатие на значок материала — название и где его взять (шаг 4а: новичок ещё не знает значков) */
 const MATW={scale:Lx('разбор обычных вещей; иногда — с врагов и из ловушек.'),moon:Lx('разбор редких вещей; с 20-го рубежа иногда падает с врагов.'),soul:Lx('разбор эпических вещей.'),heart:Lx('разбор уникальных вещей.'),ore:Lx('Стражи с 25-го рубежа; иногда — сундуки глубже 30-го и разбор эпических вещей с глубины.')};
-function matTip(k){const e=$('#matTip');if(!e||!MATN[k])return;if(!e.hidden&&e.dataset.k===k)return matTipOff();e.dataset.k=k;e.hidden=false;const d=MATN[k][2];
-  setH(e,`<b>${matIc(k,'')}${MATN[k][0]}</b><span>${d[0].toUpperCase()+d.slice(1)}.</span><span>${Lx('Где взять: ')}${MATW[k]}</span>`);matIcons(e)}
-function matTipOff(){const e=$('#matTip');if(e&&!e.hidden){e.hidden=true;e.dataset.k=''}}
+/* Единый компонент подсказок (владелец 2026-12-22). Название механики — золотой текст с пунктиром: <span class="tlk" data-tip="вид:ключ">.
+   Нажатие открывает карточку поверх экрана: ничего не сдвигает, ничего не выбирает и не покупает; закрывается нажатием мимо или крестиком.
+   Тексты берутся из данных игры (правило 17): tr — TRAITS, mt — MATN/MATW, w — предупреждения. Новые виды добавляются сюда же. */
+function tipData(key){const[t,id,x]=key.split(':');
+  if(t==='mt'&&MATN[id]){const d=MATN[id][2];return{h:matIc(id,'')+MATN[id][0],L:[d[0].toUpperCase()+d.slice(1)+'.',Lx('Где взять: ')+MATW[id]]}}
+  if(t==='tr'&&TRAITS[id])return{h:trN(id),L:[trT(id),trSt(id)===2?Lx('Изучена: кузнец ставит её на вещи того же вида.'):Lx('Не изучена.')+' '+TR_SALV[TRAITS[id][0]]+'.']};
+  if(t==='w'&&id==='swap'&&TRAITS[x])return{h:Lx('Замена черты'),w:1,L:[Lx('На вещи может быть только одна черта. Новая встанет на место старой.'),trSt(x)===2?Lt`«${trN(x)}» кузнец уже изучил и сможет поставить снова — за плату, она займёт ${TR_PL} места.`:Lt`«${trN(x)}» кузнец ещё не изучил и вернуть её не сможет. Чтобы изучить черту, разбери предмет с ней.`]};
+  return null}
+function tipShow(key){const e=$('#matTip'),d=e&&tipData(key);if(!d)return;if(!e.hidden&&e.dataset.k===key)return tipOff();e.dataset.k=key;e.hidden=false;e.classList.toggle('w',!!d.w);
+  setH(e,`<i class="tipx" aria-label="${Lx('Закрыть')}">×</i><b>${d.h}</b>${d.L.map(x=>`<span>${x}</span>`).join('')}`);matIcons(e)}
+function tipOff(){const e=$('#matTip');if(e&&!e.hidden){e.hidden=true;e.dataset.k=''}}
+const tlk=(key,txt,cls)=>`<span class="tlk${cls?' '+cls:''}" data-tip="${key}" role="button">${txt}</span>`;
+const matTip=k=>tipShow('mt:'+k),matTipOff=tipOff;
 function doUp(key){const it=itemBy(key);if(!it||it.oW)return;const o=S.home,m=mats(),u=it.up||0,c=upCost(it);if(!c||u>=upCap(it)||!canPay(c))return;
   MATK.forEach(k=>m[k]-=(c.m[k]||0));o.gold-=c.g;const old=JSON.parse(JSON.stringify(it));
   it.up=u+1;applyUp(it);dLog('forge',{I:it.name,k:it.up,G:c.g});const h=H_();h.hp=maxHp();save();renderHome();hud();
@@ -3740,20 +3803,20 @@ function smithSal(){const o=S.home,all=o.stash.map((it,i)=>[it,i]).filter(([it])
     +`<div class="fgrid">${L.map(([it,i])=>{const on=salSel.has(it.id),f=itFl(it),hr=(it.hs||{}).r;return`<button class="ftl${on?' on':''}${it.lk?' lk':''}" data-salt="${it.id}" data-si="${i}"><canvas class="ic${rq(it)}${it.crk?' crk':''}" width="128" height="128" data-fi="s:${i}" style="border-color:${RAR[it.r||0].c}"></canvas>${on?'<i class="ck">✓</i>':''}${it.lk?`<i class="tlk">${I('lock')}</i>`:''}${hr>=5?`<i class="ths">${Lt`${hr} выл.`}</i>`:''}<small>${f?Lt`Р. ${f}`:'&nbsp;'}</small></button>`}).join('')}</div>`
     +`<p class="hint fhint">${Lx('Нажми — отметить. Подержи — рассмотреть. Вещи под замком не отмечаются.')}</p><div id="smithMsg" class="smsg"></div>`}
 function smithBar(){const L=salList(),n=L.length,g=L.reduce((a,it)=>a+itemVal(it),0);
-  return`<div class="fsb">${L.some(it=>it.crk)?`<p class="fwarn">${CRK_HALF()}</p>`:''}<div class="fsl"><span><small>${Lx('Отмечено')}</small><b>${n}</b></span><span><small>${Lx('Получишь')}</small><b>${n?salSumI(L):'—'}</b></span><span><small>${Lx('Продажа')}</small><b>${n?Lt`${g} зол.`:'—'}</b></span></div>${bkNew(L).length?`<p class="flearn"><small>${Lx('Освоишь')}</small><b>${bkNewTxt(L)}</b></p>`:''}<button class="main salgo" data-salgo="1"${n?'':' disabled'}>${n?Lt`Разобрать ${n}`:Lx('Отметь вещи для разбора')}</button></div>`}
+  return`<div class="fsb">${L.some(it=>it.crk)?`<p class="fwarn">${CRK_HALF()}</p>`:''}<div class="fsl"><span><small>${Lx('Отмечено')}</small><b>${n}</b></span><span><small>${Lx('Получишь')}</small><b>${n?salSumI(L):'—'}</b></span><span><small>${Lx('Продажа')}</small><b>${n?Lt`${g} зол.`:'—'}</b></span></div>${bkNew(L).length?`<p class="flearn"><small>${Lx('Изучишь')}</small><b>${bkNewTxt(L)}</b></p>`:''}<button class="main salgo" data-salgo="1"${n?'':' disabled'}>${n?Lt`Разобрать ${n}`:Lx('Отметь вещи для разбора')}</button></div>`}
 function salSumI(L){const o=salTot(L);return MATK.filter(k=>o[k]).map(k=>matIc(k,'×'+o[k])).join('')||Lx('ничего')}
 function smithBook(){trSee();const n=BK_K.filter(bkSt).length,K=TR_KINDS().filter(k=>trList(k[0]).length),all=K.flatMap(k=>trList(k[0])),tn=all.filter(id=>trSt(id)===2).length;
   if(bkOp===null)bkOp='sf';
-  const sf=`<div class="kbl">${BK_K.map(k=>bkSt(k)?`<p class="ok"><b>${pkN(k)}</b><em>${I('check')}${Lx('Освоено')}</em></p>`:`<p><b>${pkN(k)}</b><em>${Lx('Не освоено')}</em><small>${k==='blk'?Lx('Разбери щит с этим свойством'):Lx('Разбери вещь с этим свойством')}</small></p>`).join('')}</div><p>${Lx('Освоенное свойство кузнец даёт другой вещи при перековке.')}</p>`;
+  const sf=`<div class="kbl">${BK_K.map(k=>bkSt(k)?`<p class="ok"><b>${pkN(k)}</b><em>${I('check')}${Lx('Изучено')}</em></p>`:`<p><b>${pkN(k)}</b><em>${Lx('Не изучено')}</em><small>${k==='blk'?Lx('Разбери щит с этим свойством'):Lx('Разбери вещь с этим свойством')}</small></p>`).join('')}</div><p>${Lx('Изученное свойство кузнец даёт другой вещи при перековке.')}</p>`;
   const tr=K.map(([kind,name,ty,v],gi)=>{const L=trList(kind),seen=L.filter(id=>trSt(id)>0),un=L.length-seen.length;
-    return`<h5 class="kbg"><canvas width="88" height="88" data-bkg="${ty}:${v}"></canvas>${name}</h5><div class="kbl">${seen.map(id=>trSt(id)===2?`<p class="ok"><b>${trN(id)}</b><em>${I('check')}${Lx('Освоено')}</em><span class="tx">${trT(id)}</span></p>`:`<p><b>${trN(id)}</b><em>${Lx('Не освоено')}</em><span class="tx">${trT(id)}</span><small>${TR_SALV[kind]}</small></p>`).join('')}${un?`<p class="un"><b>${Lt`Не встречал: ${un}`}</b></p>`:''}</div>`}).join('')+`<p>${Lx('Освоенную черту кузнец ставит на вещь того же вида. На вещи — одна черта.')}</p>`;
+    return`<h5 class="kbg"><canvas width="88" height="88" data-bkg="${ty}:${v}"></canvas>${name}</h5><div class="kbl">${seen.map(id=>trSt(id)===2?`<p class="ok"><b>${trN(id)}</b><em>${I('check')}${Lx('Изучена')}</em><span class="tx">${trT(id)}</span></p>`:`<p><b>${trN(id)}</b><em>${Lx('Не изучена')}</em><span class="tx">${trT(id)}</span><small>${TR_SALV[kind]}</small></p>`).join('')}${un?`<p class="un"><b>${Lt`Не встречал: ${un}`}</b></p>`:''}</div>`}).join('')+`<p>${Lx('Изученную черту кузнец ставит на вещь того же вида. На вещи — одна черта.')}</p>`;
   const sec=(id,t,sub,body)=>`<div class="kacc kbs${bkOp===id?' open':''}"><button class="kh" data-bkop="${id}"><span><b>${t}</b><small>${sub}</small></span><i class="chv"></i></button>${bkOp===id?`<div class="kb">${body}</div>`:''}</div>`;
-  if(!K.length)return`<div class="kbk"><h4>${Lx('Свойства')}</h4><small>${Lt`Освоено ${n} из ${BK_K.length}`}</small>${sf}</div>`; // пока в игре нет ни одной черты — прежняя страница
-  return sec('sf',Lx('Свойства'),Lt`Освоено ${n} из ${BK_K.length}`,sf)+sec('tr',Lx('Черты'),Lt`Освоено ${tn} из ${all.length}`,tr)}
-function smithHtml(){if(smT==='b')return smithBook();const m=mats();return(smT==='u'?smithHead():'')+`<div class="fmats">${MATK.map(k=>`<span data-mt="${k}" title="${MATN[k][0]}">${matIc(k,`<b style="color:${MATN[k][1]}">${m[k]||0}</b>`)}</span>`).join('')}</div><div id="matTip" class="ktip" hidden></div>`+(smT==='s'?smithSal():smithUp())}
+  if(!K.length)return`<div class="kbk"><h4>${Lx('Свойства')}</h4><small>${Lt`Изучено ${n} из ${BK_K.length}`}</small>${sf}</div>`; // пока в игре нет ни одной черты — прежняя страница
+  return sec('sf',Lx('Свойства'),Lt`Изучено ${n} из ${BK_K.length}`,sf)+sec('tr',Lx('Черты'),Lt`Изучено ${tn} из ${all.length}`,tr)}
+function smithHtml(){if(smT==='b')return smithBook()+`<div id="matTip" class="ktip" hidden></div>`;const m=mats();return(smT==='u'?smithHead():'')+`<div class="fmats">${MATK.map(k=>`<span data-mt="${k}" title="${MATN[k][0]}">${matIc(k,`<b style="color:${MATN[k][1]}">${m[k]||0}</b>`)}</span>`).join('')}</div><div id="matTip" class="ktip" hidden></div>`+(smT==='s'?smithSal():smithUp())}
 function smithNav(){return`<div class="fbot">${smT==='s'&&S.home.stash.length?smithBar():''}<nav class="bnav ftabs">${[['u',Lx('Улучшить'),'burst'],['s',Lx('Разобрать'),'gem']].map(([k,n,i])=>`<button data-smt="${k}" class="${smT===k?'on':''}">${I(i)}<span>${n}</span></button>`).join('')}</nav></div>`}
 function salvageDlg(i,back){const o=S.home,it=o.stash[i];if(!it||it.lk)return;const go=()=>{if(o.stash[i]!==it)return;o.stash.splice(i,1);dLog('salv',{n:1},{sum:'n'});const got=salvage(it),m=mats();MATK.forEach(k=>m[k]+=(got[k]||0));save();renderHome();hud();forgeAnim(it,'salv',{got},()=>{floatHome(got);back&&back();bkTell()})};
-  if((it.r||0)>=2||it.up||it.crk)dialog(Lx('Разобрать?'),Lt`<p style="text-align:center">${it.name.startsWith('«')?Lx('Вещь ')+itemName(it):Lx('Вещь «')+itemName(it)+'»'} будет разобрана на материалы. Вернуть её будет нельзя.</p>`+`<p style="text-align:center">${Lx('Получишь: ')}${salSum([it])}</p>`+(bkNew([it]).length?`<p style="text-align:center">${Lx('Освоишь')}: <b style="color:#8fd18f">${bkNewTxt([it])}</b></p>`:'')+(it.crk?'<p class="hint" style="text-align:center;color:#ff9a8a">'+CRK_HALF()+'</p>':''),[[Lx('Разобрать'),go],[Lx('Отмена'),back||null]]);else go()}
+  if((it.r||0)>=2||it.up||it.crk)dialog(Lx('Разобрать?'),Lt`<p style="text-align:center">${it.name.startsWith('«')?Lx('Вещь ')+itemName(it):Lx('Вещь «')+itemName(it)+'»'} будет разобрана на материалы. Вернуть её будет нельзя.</p>`+`<p style="text-align:center">${Lx('Получишь: ')}${salSum([it])}</p>`+(bkNew([it]).length?`<p style="text-align:center">${Lx('Изучишь')}: <b style="color:#8fd18f">${bkNewTxt([it])}</b></p>`:'')+(it.crk?'<p class="hint" style="text-align:center;color:#ff9a8a">'+CRK_HALF()+'</p>':''),[[Lx('Разобрать'),go],[Lx('Отмена'),back||null]]);else go()}
 /* ---------- Кузнец — живой персонаж (шаг 4а, владелец 2026-12-22) ----------
    При входе в кузницу (вкладка «Улучшить») — пиксельная сцена «кузнец у горна» с репликой, по образцу Распорядителя войны.
    На узком экране вместо сцены — компактный портрет: удобство важнее картинки. Графика простая, финальная — на этапе художественного дизайна.
@@ -4059,7 +4122,7 @@ $('#home').addEventListener('click',e=>{
     if(f&&Math.hypot(x-f[0],y-f[1])<48){S.home.fireTip=1;tab='rest';renderHome();$('#home').scrollTop=0;return}
     if(hh&&Math.abs(x-hh[0])<34&&y>hh[1]-10&&y<f[1]+16)return sheet();return}
   const icn=e.target.closest('canvas[data-ic]');if(icn&&S){if(tab==='gear')S.home.arsTip=1;return itemCard(icn.dataset.ic)}
-  {const mt=!e.target.closest('button')&&e.target.closest('[data-mt]');if(mt&&S)return matTip(mt.dataset.mt);matTipOff()} // значок материала: название и где взять
+  {const tp=e.target.closest('[data-tip]');if(tp&&S)return tipShow(tp.dataset.tip);if(e.target.closest('#matTip')&&!e.target.closest('.tipx'))return; /* подсказка: нажатие на название не выбирает и не покупает */const mt=!e.target.closest('button')&&e.target.closest('[data-mt]');if(mt&&S)return matTip(mt.dataset.mt);matTipOff()} // значок материала: название и где взять
   const t=e.target.closest('button');if(!t||!S)return;const o=S.home,h=H_(),d=t.dataset;
   if(d.rdmore){rdMore=true;renderHome();return}
   if(d.rd){const a=d.rd;if(a.startsWith('do:'))return rdDo(a.slice(3));if(a.startsWith('claim:')){ordClaim(+a.slice(6));renderHome();hud();return}if(a==='quarter')return quarterMenu();if(a==='wpn')return goWpn();if(a==='tvgo'){const L=tvNew();tab='gear';arsT='tech';if(L[0])tkCur=L[0].id;renderHome();$('#home').scrollTop=0;return}tab=a;renderHome();$('#home').scrollTop=0;return} // строка готовности — сразу туда, где решается
@@ -4326,7 +4389,7 @@ dagger:'<path d="M14 4l6-1-1 6-8 8-3-3z"/><path d="M7 13l4 4M5 19l3-3"/>',
  lock:'<rect x="5" y="11" width="14" height="9" rx="1.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
  book:'<path d="M6 4h11a1 1 0 0 1 1 1v15H7a1.5 1.5 0 0 1-1.5-1.5V5A1 1 0 0 1 6 4z"/><path d="M9 9h6M9 13h6"/>',check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
  gem:'<path d="M6 4h12l3.5 5L12 20.5 2.5 9z"/><path d="M2.5 9h19M9 4l3 16.5L15 4"/>',
- dot:'<path d="M12 7l5 5-5 5-5-5z"/>'};
+ dot:'<path d="M12 7l5 5-5 5-5-5z"/>',warn:'<path d="M12 3 2 20h20L12 3z"/><path d="M12 10v5"/><path d="M12 17.4v.2"/>'};
 const I=(n,c='')=>`<svg class="i ${c}" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${IC[n]||IC.dot}</svg>`;
 $('#msgW').querySelector('.lgi').innerHTML=I('scroll');
 const DTI=[[Lx('Уровень'),'star'],[Lx('Урон'),'sword'],[Lx('Крит'),'target'],[Lx('Здоровье'),'heart'],[Lx('Броня'),'armor'],[Lx('Блок'),'shield'],[Lx('Побег'),'boot'],[Lx('Приёмы'),'scroll'],[Lx('Побеждено'),'skull'],[Lx('Рюкзак'),'chest'],[Lx('Отмычки'),'key'],[Lx('Алтарь'),'flame'],[Lx('Мастерство'),'swords'],[Lx('Цена'),'coin'],[Lx('Нрав'),'eye'],[Lx('Удар'),'sword'],[Lx('Скорость'),'wind'],[Lx('Прогноз'),'swords'],[Lx('Пришелец'),'star'],[Lx('Босс'),'crown'],[Lx('Элита'),'crown'],[Lx('Вылаз'),'map'],[Lx('Вернул'),'map'],[Lx('Погиб'),'skull'],[Lx('Глубже'),'star'],[Lx('Лучш'),'star'],[Lx('Золот'),'coin'],[Lx('Вещ'),'chest']];
@@ -4706,8 +4769,8 @@ function cardCore(it,key){const h=H_(),worn=key[0]==='h',sl=worn?key.slice(2):sl
     +(T?`<table class="cmp">${B?`<tr class="chd"><th>${Lx('Если надеть')}</th><th>${cur?Lx('сейчас'):'—'}</th><th>${Lx('станет')}</th><th></th></tr>`:''}${T}</table>`:'')+potHint(it,key)+propLine(it)+traitLine(it)
     +(it.oW?`<p class="pinl">${Lx('Оружие Ордена: не продаётся, не разбирается, не точится. Орден заберёт его, когда вернёшь своё.')}</p>`:'')+matLine(it)+setBlock(it)+(it.r===3?`<p class="lore">${UL[it.type][it.v||0]}</p>`:it.r===2&&it.lore!==undefined?`<p class="lore">${EL[it.lore]}</p>`:'')+orgLine(it)}
 // свойство вещи и что о нём знает Книга: без этой строки у эпической вещи свойства не видно вовсе
-function traitLine(it){const id=itTr(it);if(!id)return'';const st=trSt(id);return`<p class="kprop">${Lt`Черта «${trN(id)}»`}${it.trI?'':' · '+Lx('поставлена кузнецом')} · <em class="${st===2?'ok':''}">${st===2?Lx('освоено'):Lx('освоишь при разборе')}</em></p><p class="ktr">${trT(id)}</p>`}
-function propLine(it){const k=itPK(it);if(!k)return'';return`<p class="kprop">${Lt`Свойство «${pkN(k)}»`} · <em class="${bkSt(k)?'ok':''}">${bkSt(k)?Lx('освоено'):Lx('освоишь при разборе')}</em></p>`}
+function traitLine(it){const id=itTr(it);if(!id)return'';const st=trSt(id);return`<p class="kprop">${Lt`Черта «${trN(id)}»`}${it.trI?' · '+Lx('родная'):' · '+Lx('поставлена кузнецом')} · <em class="${st===2?'ok':''}">${st===2?Lx('изучена'):Lx('изучишь при разборе')}</em></p><p class="ktr">${trT(id)}</p>`}
+function propLine(it){const k=itPK(it);if(!k)return'';return`<p class="kprop">${Lt`Свойство «${pkN(k)}»`} · <em class="${bkSt(k)?'ok':''}">${bkSt(k)?Lx('изучено'):Lx('изучишь при разборе')}</em></p>`}
 let lkJust=0; /* подсказка о замке — только сразу после нажатия, 3 с, место в карточке не занимает */
 function lkTog(it){if(it.oW)return;if(it.lk)delete it.lk;else it.lk=1;lkJust=it.lk?1:-1;save()}
 // карточка в вылазке (и для торговца, и для «Добычи»): тот же вид — панель снизу, кнопки свои. Окно (#dlg) — бой на паузе, как раньше
