@@ -135,7 +135,7 @@ function warMenu(tabO){const o=S.home;stopMove();ordTick();if(tabO)warT=tabO;
     if(d.rsg){$('#dlg').hidden=true;return rscGo(d.rsg)}
     if(d.fr){const[b,f]=d.fr.split(':'),r=(o.res||[])[0];if(r&&!r.wn)return rscAsk(r,b,()=>{$('#dlg').hidden=true;descend(b,+f)});$('#dlg').hidden=true;descend(b,+f)}}}
 // первая обычная вылазка, пока вещь ждёт: один раз — окно с риском; дальше — красная строка на карточке фронта
-function rscAsk(r,b,go){r.wn=1;save();dialog(Lx('Вещь ждёт возвращения'),`<p>${rscWarn(b)}</p>`,[[Lx('Всё равно в бой'),go],[Lx('Идти за вещью'),()=>rscGo(r.id)],[Lx('Отмена'),()=>warMenu()]])}
+function rscAsk(r,b,go){r.wn=1;save();dialog(Lx('Ты ещё не вернул вещь'),`<p>${Lt`На рубеже тебя всё ещё ждёт вещь: <b>${esc(r.it.name)}</b>.`} ${rscRisk(r)} ${Lt`На этом фронте Пелена защищает до ${Math.max(PELENA_SAFE,bdOf(b))}-го рубежа включительно.`}</p>`,[[Lx('На фронт'),go],[Lx('Идти за вещью'),()=>rscGo(r.id)],[Lx('Отмена'),()=>warMenu()]])}
 
 // ---------- вкладка «Заказы»: доска с пергаментами (макет владельца 2026-12-17) ----------
 // На заказе: иконка типа, задание крупно, полоска прогресса, награда иконками, срок с песочными часами. Выполненный — золотой, печать «Выполнено» и «Забрать».

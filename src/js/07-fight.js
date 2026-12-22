@@ -157,7 +157,7 @@ function win(){
     if(m.boss){spot();const gf=S.floor+1;dialog(Lx('Страж повержен'),Lt`<p>Печать с лестницы снята. Аванпост теперь за Орденом: вылазку на этот фронт можно начинать сразу с ${gf}-го рубежа.</p><p>Можно вернуться в убежище прямо сейчас — трофей Стража заберёшь с собой. Или спуститься глубже.</p>${up?Lt`<p style="color:var(--gold)">Новый уровень ${h.lvl}! Подробности — в лагере.</p>`:''}`,
       [[Lx('В убежище'),()=>{upPending=false;flushPend();const bx=fn%W,by=(fn/W)|0;for(let i=0;i<W*H;i++){const o=S.obj[i];if(o&&o.k==='loot'&&Math.max(Math.abs(i%W-bx),Math.abs(((i/W)|0)-by))<=4){grantLoot(o.L);S.obj[i]=null}}extract()}],[Lx('Идти дальше'),()=>{if(upPending)lvlUp();else say(Lx('Лестница вниз открыта.'))}]]);return}
     if(upPending)lvlUp();
-    else say(drop?drop.trim():S.rsc?Lt`Враг «${m.name}» повержен. +${m.xp} опыта.`:Lt`Враг «${m.name}» повержен. +${m.xp} опыта, +${m.gold} золота.`);
+    else say(m.mar&&S.rsc?Lt`Мародёр повержен: +${m.xp} опыта.`+drop:drop?drop.trim():S.rsc?Lt`Враг «${m.name}» повержен. +${m.xp} опыта.`:Lt`Враг «${m.name}» повержен. +${m.xp} опыта, +${m.gold} золота.`);
     spot();
     if(S.px===S.ex&&S.py===S.ey&&$('#dlg').hidden)askExit()};
   $('#hit').textContent=q.length?Lx('Следующий враг'):Lx('Продолжить');

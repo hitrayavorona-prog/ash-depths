@@ -32,7 +32,7 @@ function rscGo(id,force){const o=S.home,r=rscRec(id);if(!r)return;warCamp=0;
   r.st=1; /* начата: оплатить охрану после старта нельзя (3г) */
   startRaid(1);S.oq=null; /* заказы не засчитываются */S.rsc={id:r.id};S.dun=r.dun;
   enterFloor(r.fl,true);save();hud();const B=BIOMES[r.dun]||BIOMES.crypt;loading(Lt`${B.name} · рубеж ${r.fl}`,{k:'down'});
-  say(Lt`Спасательная вылазка: ${r.it.name}. Путь к месту гибели отмечен. Добычи здесь нет, лестницы вниз нет. Попытка одна: погибнешь или уйдёшь наверх без вещи — она потеряна навсегда.`,Lx('Спасательная вылазка: путь к вещи отмечен.'))}
+  say(Lt`Цель вылазки: вернуть ${r.it.name}. Иди по стрелке. Здесь нет добычи и перехода на следующий рубеж. Погибнешь или вернёшься без вещи — потеряешь её навсегда.`,Lx('Иди по стрелке за вещью.'))}
 // взял вещь — Орден сразу выводит к костру
 function rscTake(n){const o=S.obj[n];if(!o||!o.rsc||!rscOn())return;S.obj[n]=null;S.rsc.got=1;save();floatTxt(o.L.it.name,RAR[o.L.it.r||0].c);extract()}
 // конец спасательной вылазки (вызывается из extract и defeat, после того как своё из рюкзака легло на склад). got — вещь взята
@@ -46,20 +46,21 @@ function rscLose(r){const ow=r.ow?itFind(r.ow):null;if(ow){delete ow.it.oW;delet
 /* ждёт одна вещь на героя (владелец 2026-12-21): новая гибель с новой оставленной вещью — прежняя потеряна навсегда.
    Старые сохранения с несколькими ждущими — остаётся последняя */
 function rscNorm(){const o=S.home,L=o.res||[];while(L.length>1)rscLose(L.shift())}
-// предупреждение перед обычной вылазкой, пока вещь ждёт: до какого рубежа этого фронта вещь не теряется
-function rscWarn(b){const r=(S.home.res||[])[0];if(!r)return '';const pel=Math.max(PELENA_SAFE,bdOf(b)),k=itKind(r.it),N=itKindN(r.it);
-  return Lt`${N} ждёт возвращения. До ${pel}-го рубежа включительно вещи при поражении не теряются. Если погибнешь глубже и оставишь там другую вещь, ${k} уже не вернуть.`+(r.g?' '+Lx('Оплаченная охрана тоже пропадёт.'):'')}
+// короткая строка на карточке фронта, пока вещь ждёт: до какого рубежа этого фронта она в безопасности (редактура 2026-12-22)
+function rscWarn(b){return (S.home.res||[]).length?Lt`До ${Math.max(PELENA_SAFE,bdOf(b))}-го рубежа включительно оставленная вещь в безопасности.`:''}
+// общее предупреждение — один раз: на карточке спасательной и в окне перед первой обычной вылазкой
+function rscRisk(r){return Lx('При новой гибели на любом фронте, если там останется другая вещь, прежнюю уже не вернуть.')+(r&&r.g?' '+Lx('Плату за охрану этой вещи тоже не вернут.'):'')}
 // уходишь наверх без вещи — предупредить
-const rscOutTxt=()=>rscOn()&&!S.rsc.got?Lx('<p style="color:#ff9a80">Вещь ещё не взята. Уйдёшь наверх без неё — она потеряна навсегда.</p>'):'';
+const rscOutTxt=()=>rscOn()&&!S.rsc.got?Lx('<p style="color:#ff9a80">Ты ещё не забрал вещь. Если выйдешь к Воротам фронта сейчас, потеряешь её навсегда.</p>'):'';
 // карточки у Распорядителя: по одной на каждую ждущую вещь
 function rscCards(){const o=S.home;rscNorm();const L=o.res||[];if(!L.length)return '';
   return L.map(r=>{const it=r.it,c=RAR[it.r||0].c,B=BIOMES[r.dun]||BIOMES.crypt,dz=floorDanger(r.fl);
     return `<div class="rscC" style="--c:${c}"><div class="rscT"><canvas class="ic" width="80" height="80" data-rsi="${r.id}" style="border-color:${c}"></canvas><div><h3>${Lx('Спасательная вылазка')}</h3><b style="color:${c}">${esc(it.name)}</b><small>${Lt`${B.name} · ${r.fl}-й рубеж`}</small>`
       +(dz?`<small>${Lx('Опасность:')} <b style="color:${dz.lv[1]}">${dz.q0>=TRIV?Lx('ничтожно'):dz.q>=3?Lx('легко'):dz.q>=DQ_HARD?Lx('по силам'):dz.q>=DQ_DEAD?Lx('опасно'):Lx('смертельно')}</b></small>`:'')+`</div></div>`
-      +`<p>${Lx('Добычи нет, вниз нельзя. Попытка одна: погибнешь или уйдёшь без вещи — она потеряна навсегда.')}</p>`
-      +(r.g?`<p class="rscG">${I('shield')}${Lx('Под охраной Ордена: Мародёра не будет.')}</p>`:'')
+      +`<p>${Lx('В этой вылазке нет добычи. Заказы не засчитываются, но за победы ты получаешь опыт. На следующий рубеж пройти нельзя. Погибнешь или уйдёшь без вещи — потеряешь её навсегда.')}</p><p class="rscW">${rscRisk(r)}</p>`
+      +(r.g?`<p class="rscG">${I('shield')}${Lx('Вещь под охраной Ордена. Мародёра не будет.')}</p>`:'')
       +`<button class="main" data-rsg="${r.id}">${Lx('Идти за вещью')}<small>${I('food')}${Lx('1 паёк')}</small></button>`
-      +`<button class="btn2" data-rso="${r.id}">${r.g?Lx('Отряд Ордена'):Lx('Охрана или отряд Ордена')}</button></div>`}).join('')}
+      +`<button class="btn2" data-rso="${r.id}">${r.g?Lx('Отряд Ордена'):Lx('Охрана или отряд')}</button></div>`}).join('')}
 function rscIcons(B){B.querySelectorAll('canvas[data-rsi]').forEach(cv=>{const r=rscRec(cv.dataset.rsi);if(r)try{itemIcon(cv,r.it)}catch(e){}})}
 /* ---------- шаг 3г: Мародёр, охрана Ордена, отряд Ордена (step3-death.md §3–4) ----------
    Мародёр: решено при гибели (r.mar, 40%), игрок не знает. На месте гибели пусто; Мародёр — обычный враг рубежа (не элита) рядом,
@@ -76,13 +77,13 @@ function marPut(n){const f=S.floor,d=bfs(S.t,n),dp=bfs(S.t,S.py*W+S.px),free=q=>
   m.mar=1;m.coward=false;m.hn=q;m.name=Lx('Мародёр')+' · '+m.name;S.obj[q]={k:'mon',m}}
 // дошёл до места гибели, а там пусто
 function rscTick(){const R=S.rsc;if(!R||!R.mar||R.mf||R.got)return;const x=R.n%W,y=(R.n/W)|0;if(Math.max(Math.abs(S.px-x),Math.abs(S.py-y))>2)return;
-  R.mf=1;save();FX.push({k:'alert',n:R.n,t0:performance.now()});say(Lx('Пусто: вещь подобрал Мародёр. Он где-то рядом — иди по стрелке.'))}
+  R.mf=1;save();FX.push({k:'alert',n:R.n,t0:performance.now()});say(Lx('Мародёр забрал твою вещь. Иди по стрелке, чтобы найти его.'))}
 // куда указывает стрелка спасательной: к месту гибели, к Мародёру (когда пусто) или к упавшей вещи
 function rscTarget(){const R=S.rsc;if(!R||R.got)return null;const r=rscRec(R.id);if(!r)return null;const c=RAR[r.it.r||0].c;
   if(R.mar&&R.mf&&!R.mk)for(let i=0;i<W*H;i++){const o=S.obj[i];if(o&&o.k==='mon'&&o.m.mar)return[i%W,(i/W)|0,c]}
   const o=S.obj[R.n];return(R.mar&&!R.mf)||(o&&o.rsc)?[R.n%W,(R.n/W)|0,c]:null}
 // Мародёр повержен: вещь падает на его клетку
-function rscMarDrop(n){const R=S.rsc,r=R&&rscRec(R.id);if(!r)return '';S.obj[n]={k:'loot',L:{t:'gear',it:r.it},rsc:1};R.n=n;R.mk=R.mf=1;S.seen[n]=2;save();return ' '+Lx('Мародёр выронил твою вещь — подбери её.')}
+function rscMarDrop(n){const R=S.rsc,r=R&&rscRec(R.id);if(!r)return '';S.obj[n]={k:'loot',L:{t:'gear',it:r.it},rsc:1};R.n=n;R.mk=R.mf=1;S.seen[n]=2;save();return ' '+Lx('Подбери свою вещь.')}
 // оплатить охрану (до начала спасательной); медаль — следующая из накопленных знаков, если их уже 10
 function rscGuard(r,pay){const o=S.home;if(!r||r.st||r.g)return false;const g=guardGold(r.it);
   if(pay==='med'){if(!(o.med>0))return false;o.med--;znAdd(0)}else{if(o.gold<g)return false;o.gold-=g}
@@ -91,10 +92,10 @@ function rscGuard(r,pay){const o=S.home;if(!r||r.st||r.g)return false;const g=gu
 function rscSquad(r){const o=S.home,g=squadGold(r.it),i=(o.res||[]).indexOf(r);if(i<0||!(o.med>0)||o.gold<g)return null;
   o.med--;o.gold-=g;znAdd(0);o.res.splice(i,1);const x=rscBack(r);dLog('medu',{I:r.it.name});save();return x}
 function guardDone(d,go,back){const ki=itKind(d.left),war=!!d.war;hud&&hud();
-  dialog(Lx('Охрана оплачена'),`<p>${Lt`Бойцы Ордена стерегут ${ki}: Мародёра не будет. Спасательная вылазка — у Распорядителя, 1 паёк.`}</p>`,
+  dialog(Lx('Охрана нанята'),`<p>${war?Lx('Бойцы Ордена охраняют твою вещь от Мародёра. За ней отправишься сам. Понадобится 1 паёк.'):Lx('Бойцы Ордена охраняют твою вещь от Мародёра. За ней отправишься сам: выбери спасательную вылазку у Распорядителя. Понадобится 1 паёк.')}</p>`,
     war?[[Lx('Идти за вещью · 1 паёк'),()=>{const r=(S.home.res||[]).find(x=>x.it===d.left);if(r)rscGo(r.id)}],[Lx('Позже'),back]]:[[Lx('В лагерь'),go]])}
 function squadDone(x,go){if(!x)return go();const N=itKindN(x.it);
-  dialog(Lx('Отряд Ордена вернул вещь'),`<div class="ddb ok">`+rItem(x.it,'',0,x.on?Lt`${N} снова в твоих руках.`:Lt`${N} ждёт тебя на складе.`)+(x.ord?`<p>${Lx('Оружие, выданное взамен, возвращено Ордену.')}</p>`:'')+`</div>`,[[Lx('В лагерь'),go]]);
+  dialog(Lx('Отряд Ордена вернул твою вещь!'),`<div class="ddb ok">`+rItem(x.it,'',0,x.on?Lt`${N} снова в твоих руках.`:Lt`${N} ждёт тебя на складе.`)+(x.ord?`<p>${Lx('Выданное оружие возвращено Ордену.')}</p>`:'')+`</div>`,[[Lx('В лагерь'),go]]);
   const B=$('#dB');B.querySelectorAll('canvas[data-lf]').forEach(c=>{try{itemIcon(c,x.it)}catch(e){}})}
 /* ---------- Экран гибели v3 (макет m7, владелец 2026-12-21 «обсуждение закрыто») ----------
    Экран 1 «Ты погиб на N-м рубеже»: можно вернуть · потеряно безвозвратно · надломлено · сохранилось. Кнопки «Выбрать способ возврата», «В лагерь».
@@ -111,27 +112,27 @@ function rItem(it,dun,fl,line){const c=RAR[it.r||0].c,B=BIOMES[dun];return `<div
 // самый глубокий открытый старт обычной вылазки на этом фронте
 const startOf=b=>b&&BIOMES[b]?Math.max(1,...warStarts(b).filter(s=>!s.lk).map(s=>s.f)):1;
 function deathSum(d,go){const L=d.left,ki=itKind(L),dun=d.dun;
-  const sub=L?(d.crk.length?Lx('Ты зашёл дальше, чем защищает Пелена. Одна вещь осталась на рубеже, остальное надетое надломлено.'):Lx('Ты зашёл дальше, чем защищает Пелена. Надетая вещь осталась на рубеже.')):Lx('Ты зашёл дальше, чем защищает Пелена. Надетого не было — на рубеже ничего не осталось.');
+  const sub=L?(d.crk.length?Lx('На этом рубеже Пелена уже не действует. Одна из твоих надетых вещей осталась там, остальные надломлены.'):Lx('На этом рубеже Пелена уже не действует. Твоя вещь осталась там.')):Lx('На этом рубеже Пелена уже не действует. Нет вещей, которые можно вернуть.');
   let h=`<canvas class="retcv sm" data-ok="0"></canvas><p class="dsub">${sub}</p>`;
-  if(L)h+=`<div class="ddb ret"><h5>${I('chest')}${Lx('Можно вернуть')}</h5>`+rItem(L,dun,d.fl,Lt`Одна попытка вернуть ${ki}.`)
-    +(d.ordW?`<p>${Lt`Пока не вернёшь ${ki}, Орден выдал простое оружие того же вида: <b>${esc(d.ordW.name)}</b>. Его нельзя продать, разобрать и улучшить.`}</p>`:'')+`</div>`;
-  const ch=[];if(d.gold)ch.push(I('coin')+Lt`${d.gold} золота`);const nI=d.items.length;if(nI)ch.push(Lt`найденные вещи ×${nI}`);if(d.food)ch.push(Lt`пайки ×${d.food}`);
+  if(L)h+=`<div class="ddb ret"><h5>${I('chest')}${Lx('Можно вернуть')}</h5>`+rItem(L,dun,d.fl,Lx('Одна попытка забрать вещь самому.'))
+    +(d.ordW?`<p>${Lt`Взамен Орден выдал оружие того же вида: <b>${esc(d.ordW.name)}</b>. Его нельзя продать, разобрать или улучшить.`}</p>`:'')+`</div>`;
+  const ch=[];if(d.gold)ch.push(I('coin')+Lt`${d.gold} золота`);const nI=d.items.length;if(nI)ch.push(Lt`вещи из вылазки ×${nI}`);if(d.food)ch.push(Lt`пайки ×${d.food}`);
   MATK.forEach(k=>{if(d.mat&&d.mat[k])ch.push(`${MATN[k][0].toLowerCase()} ×${d.mat[k]}`)});if(d.heads)ch.push(Lx('трофейные головы ×')+d.heads);
   const g=d.gc||{};if(g.pot)ch.push(Lt`зелья ×${g.pot}`);if(g.arrows)ch.push(Lt`стрелы ×${g.arrows}`);if(g.picks)ch.push(Lt`отмычки ×${g.picks}`);
-  const pv=d.prev?`<p>${Lt`Прежняя вещь, ждавшая возвращения, потеряна навсегда: <b>${esc(d.prev.it.name)}</b>.`}${d.prev.g?' '+Lx('Оплаченная охрана пропала.'):''}</p>`+(d.prev.ow?`<p>${Lt`Оружие Ордена теперь твоё: <b>${esc(d.prev.ow.name)}</b>. Его можно продать, разобрать и улучшить.`}</p>`:''):'';
-  if(ch.length||d.ordLost||pv)h+=`<div class="ddb lost"><h5>${I('skull')}${Lx('Потеряно безвозвратно')}</h5>`+(ch.length?`<div class="chipl">${ch.map(t=>`<span>${t}</span>`).join('')}</div>`:'')+pv+(d.ordLost?`<p>${Lx('Сделанное для заказов в этой вылазке не засчитано.')}</p>`:'')+`</div>`;
+  const pv=d.prev?`<p>${Lt`Ты оставил на рубеже другую вещь, поэтому прежнюю уже не вернуть: <b>${esc(d.prev.it.name)}</b>.`}${d.prev.g?' '+Lx('Плату за охрану прежней вещи не вернут.'):''}</p>`+(d.prev.ow?`<p>${Lt`Орден оставляет тебе выданное оружие: <b>${esc(d.prev.ow.name)}</b>. Теперь его можно продать, разобрать или улучшить.`}</p>`:''):'';
+  if(ch.length||d.ordLost||pv)h+=`<div class="ddb lost"><h5>${I('skull')}${Lx('Потеряно навсегда')}</h5>`+(ch.length?`<div class="chipl">${ch.map(t=>`<span>${t}</span>`).join('')}</div>`:'')+pv+(d.ordLost?`<p>${Lx('Прогресс заказов за эту вылазку не засчитан.')}</p>`:'')+`</div>`;
   if(d.crk.length){const n=d.crk.length,ex=d.crk.find(it=>it.arm||it.hp||it.atk),f=x=>Math.round(x*CRACK_K);
     h+=`<div class="ddb crk"><h5>${I('burst')}${Lx('Надломлено')} · ${n} ${plural(n,Lx('вещь'),Lx('вещи'),Lx('вещей'))}</h5><div class="chipl">${d.crk.map((it,i)=>`<span style="color:${RAR[it.r||0].c}"><canvas width="48" height="48" data-ci="${i}"></canvas>${esc(it.name)}</span>`).join('')}</div>`
-      +`<p>${Lx('Все свойства этих вещей слабее на 30%, пока кузнец не починит.')}</p>`;
+      +`<p>${Lx('Числовые свойства этих вещей ослаблены на 30%. Кузнец восстановит их при починке.')}</p>`;
     if(ex){const R=[];if(ex.atk)R.push([Lx('Урон'),`+${ex.atk} → +${f(ex.atk)}`]);if(ex.arm)R.push([Lx('Броня'),`${ex.arm} → ${f(ex.arm)}`]);if(ex.hp)R.push([Lx('Здоровье'),`+${ex.hp} → +${f(ex.hp)}`]);
-      h+=`<div class="cmpx"><div>${Lt`Например, ${esc(ex.name)}:`}</div>${R.slice(0,2).map(([a,b])=>`<div>${a}<i>${b}</i></div>`).join('')}</div>`}
+      h+=`<div class="cmpx"><div>${`${esc(ex.name)} · ${Lx('было → стало')}`}</div>${R.slice(0,2).map(([a,b])=>`<div>${a}<i>${b}</i></div>`).join('')}</div>`}
     h+=`</div>`}
   const pel=Math.max(PELENA_SAFE,d.hold||0);
-  h+=`<div class="ddb keep"><h5>${I('shield')}${Lx('Сохранилось')}</h5><ul class="keepl"><li>${Lt`Уровень ${d.lvl} и все навыки`}</li><li>${Lx('Склад и всё в лагере')}</li>`
-    +`<li>${d.hold?Lt`Закреплённый рубеж — ${d.hold}-й`:Lx('Закреплённого рубежа на этом фронте пока нет')}</li><li>${Lt`Рекорд глубины — ${d.rec}-й`}</li></ul>`
-    +`<p class="ddn">${Lt`Обычная вылазка — с ${startOf(dun)}-го рубежа.`}</p><p class="ddn">${Lt`<b>Пелена — до ${pel}-го рубежа.</b> Там при поражении вещи не остаются внизу, но сумка пропадает, а надетое надламывается.`}</p></div>`;
+  h+=`<div class="ddb keep"><h5>${I('shield')}${Lx('Сохранилось')}</h5><ul class="keepl"><li>${Lt`Уровень ${d.lvl} и все навыки`}</li><li>${Lx('Всё, что было в лагере')}</li>`
+    +`<li>${d.hold?Lt`Закреплённый рубеж: ${d.hold}-й`:Lx('Закреплённый рубеж: пока нет')}</li><li>${Lt`Рекорд глубины: ${d.rec}-й рубеж`}</li></ul>`
+    +`<p class="ddn">${Lt`Следующую обычную вылазку можно начать с ${startOf(dun)}-го рубежа.`}</p><p class="ddn">${Lt`<b>Пелена защищает до ${pel}-го рубежа включительно.</b> При поражении ты сохраняешь надетые вещи из лагеря, но их придётся починить. Сумка и вся добыча пропадают — даже вещи, которые ты успел надеть. Зелья, стрелы и отмычки сохраняются.`}</p></div>`;
   if(d.tip)h+=`<div class="sumtip">${d.tip}</div>`;
-  if(L)h+=`<button class="btn2" data-dd="camp">${Lx('В лагерь')}</button><p class="after">${Lt`Вернуть ${ki} можно позже — у Распорядителя.`}</p>`;
+  if(L)h+=`<button class="btn2" data-dd="camp">${Lx('В лагерь')}</button><p class="after">${Lx('Решить, как вернуть вещь, можно позже у Распорядителя.')}</p>`;
   dialog(d.fl?Lt`Ты погиб на ${d.fl}-м рубеже`:Lx('Гибель'),h,L?[[Lx('Выбрать способ возврата'),()=>retScr(d,go)]]:[[Lx('В лагерь'),go]]);
   const B=$('#dB');dIcons(B,d);B.onclick=e=>{const t=e.target.closest('[data-dd]');if(t&&t.dataset.dd==='camp'){$('#dlg').hidden=true;go()}}}
 // экран 2 «Возврат вещи» (макет m7_return): самостоятельно · охрана Ордена · отряд Ордена. Открывается с экрана гибели и с карточки у Распорядителя.
@@ -140,25 +141,25 @@ function retScr(d,go,back,st){const L=d.left,ki=itKind(L),o=S.home,r=(o.res||[])
   back=back||(()=>deathSum(d,go));const war=!!d.war,med=(o.med||0)>0,gg=guardGold(L),sg=squadGold(L),gOk=o.gold>=gg,qOk=med&&o.gold>=sg;
   st=st||{sel:'self',pay:gOk?'gold':'med'};if(st.pay==='gold'&&!gOk&&med)st.pay='med';if(st.pay==='med'&&!med&&gOk)st.pay='gold';
   const canG=!r.st&&(med||gOk);if(st.sel==='guard'&&!canG||st.sel==='squad'&&!qOk)st.sel='self';
-  const rk=Lt`Провалишь вылазку — ${ki} ${lostW(L)} навсегда.`;
+  const rk=Lx('Погибнешь или уйдёшь без вещи — потеряешь её навсегда.');
   let h=`<div style="margin-bottom:10px">${rItem(L,d.dun,d.fl)}</div>`
-    +`<div class="ddo${st.sel==='self'?' on':''}" data-ro="self" role="button"><canvas class="pic" width="16" height="16" data-pic="hero"></canvas><span class="tx"><b>${Lx('Самостоятельно')}</b><span class="pr">${I('food')}${Lx('1 паёк')}</span>`
-    +`<small>${Lt`Спасательная вылазка: идёшь на рубеж сам и забираешь ${ki}.`}</small><small class="rk">${r.g?rk:ucf(Lt`${ki} может забрать Мародёр — придётся его победить.`)+' '+rk}</small></span></div>`;
-  if(r.g)h+=`<div class="ddo paid"><canvas class="pic" width="16" height="16" data-pic="guard"></canvas><span class="tx"><b>${Lx('Охрана Ордена')} ✓</b><small>${Lt`Оплачено. Бойцы стерегут ${ki} — Мародёра не будет. Забрать — тебе, вылазка стоит 1 паёк.`}</small></span></div>`;
+    +`<div class="ddo${st.sel==='self'?' on':''}" data-ro="self" role="button"><canvas class="pic" width="16" height="16" data-pic="hero"></canvas><span class="tx"><b>${Lx('Забрать самому')}</b><span class="pr">${I('food')}${Lx('1 паёк')}</span>`
+    +`<small>${Lx('Отправишься на рубеж гибели за своей вещью.')}</small><small class="rk">${r.g?rk:Lx('Мародёр мог забрать вещь. Если это случилось, придётся его победить.')+' '+rk}</small></span></div>`;
+  if(r.g)h+=`<div class="ddo paid"><canvas class="pic" width="16" height="16" data-pic="guard"></canvas><span class="tx"><b>${Lx('Охрана Ордена')} ✓</b><small>${Lx('Оплачено. Бойцы охраняют вещь от Мародёра, но за ней идёшь ты сам. Вылазка стоит 1 паёк.')}</small></span></div>`;
   else h+=`<div class="ddo${st.sel==='guard'?' on':''}${canG?'':' off'}" data-ro="guard" role="button"><canvas class="pic" width="16" height="16" data-pic="guard"></canvas><span class="tx"><b>${Lx('Охрана Ордена')}</b>`
-    +`<span class="pchl"><span class="pch${st.pay==='med'?' on':''}${med?'':' off'}" data-pay="med">${I('crown')}${Lx('1 медаль')}</span><span class="pch${st.pay==='gold'?' on':''}${gOk?'':' off'}" data-pay="gold">${I('coin')}${Lt`${gg} золота`}</span></span>`
-    +`<small>${Lt`Бойцы стерегут ${ki} — Мародёра не будет. Забрать — тебе, вылазка стоит 1 паёк.`}</small><small class="rk">${rk}</small>`
-    +`<small class="rk">${Lt`Если до этого погибнешь в другой вылазке и оставишь там другую вещь, пропадут и ${ki}, и плата.`}</small>`
-    +(r.st?`<small class="rk">${Lx('Вылазка уже начата — охрану не оплатить.')}</small>`:!canG?`<small class="rk">${Lt`Нужна медаль или ${gg} золота.`}</small>`:'')+`</span></div>`;
+    +`<span class="pchl"><span class="pch${st.pay==='med'?' on':''}${med?'':' off'}" data-pay="med">${I('crown')}${Lx('1 медаль')}</span><span class="por">${Lx('или')}</span><span class="pch${st.pay==='gold'?' on':''}${gOk?'':' off'}" data-pay="gold">${I('coin')}${Lt`${gg} золота`}</span></span>`
+    +`<small>${Lx('Бойцы охраняют вещь от Мародёра, но за ней идёшь ты сам. Вылазка стоит 1 паёк.')}</small><small class="rk">${rk}</small>`
+    +`<small class="rk">${Lx('Если после оплаты погибнешь в обычной вылазке и оставишь другую вещь, прежнюю уже не вернуть. Плату за охрану не вернут.')}</small>`
+    +(r.st?`<small class="rk">${Lx('Вылазка уже началась. Нанять охрану нельзя.')}</small>`:!canG?`<small class="rk">${Lt`Для охраны нужна 1 медаль или ${gg} золота.`}</small>`:'')+`</span></div>`;
   h+=`<div class="ddo${st.sel==='squad'?' on':''}${qOk?'':' off'}" data-ro="squad" role="button"><canvas class="pic" width="16" height="16" data-pic="squad"></canvas><span class="tx"><b>${Lx('Отряд Ордена')}</b><span class="pr">${I('crown')}${Lt`1 медаль и ${sg} золота`}</span>`
-    +`<small>${Lt`Бойцы доставят ${ki} на склад. Выходить на фронт не нужно.`}</small>`
-    +(!med?`<small class="rk">${Lx('Нет медали — отряд не пойдёт.')}</small>`:!qOk?`<small class="rk">${Lt`Не хватает золота: нужно ${sg}.`}</small>`:'')+`</span></div>`;
-  h+=`<button class="btn2" data-dd="back">${Lx('Назад')}</button>`;
+    +`<small>${Lx('Бойцы сразу вернут вещь в лагерь. Тебе не придётся идти на фронт.')}</small>`
+    +(!med?`<small class="rk">${Lx('Не хватает медали Ордена.')}</small>`:'')+(o.gold<sg?`<small class="rk">${Lt`Для вызова отряда нужно ${sg} золота.`}</small>`:'')+`</span></div>`;
+  h+=(!war&&st.sel==='self'?`<p class="after">${Lx('За вещью отправишься позже у Распорядителя.')}</p>`:'')+`<button class="btn2" data-dd="back">${Lx('Назад')}</button>`;
   const payTxt=st.pay==='med'?Lx('1 медаль'):Lt`${gg} золота`;
   const btn=st.sel==='guard'?[Lt`Оплатить охрану · ${payTxt}`,()=>{rscGuard(r,st.pay);guardDone(d,go,back)}]
     :st.sel==='squad'?[Lt`Вызвать отряд · 1 медаль и ${sg} золота`,()=>squadDone(rscSquad(r),go)]
-    :[war?Lx('Идти за вещью · 1 паёк'):Lx('Вернусь сам · спасательная вылазка у Распорядителя'),war?()=>rscGo(r.id):go];
-  const sc=dlgScroll();dialog(Lx('Возврат вещи'),h,[btn]);dlgScroll(sc);
+    :[war?Lx('Идти за вещью · 1 паёк'):Lx('В лагерь'),war?()=>rscGo(r.id):go];
+  const sc=dlgScroll();dialog(Lx('Как вернуть вещь?'),h,[btn]);dlgScroll(sc);
   const B=$('#dB');dIcons(B,d);B.querySelectorAll('canvas[data-pic]').forEach(retPic);
   B.onclick=e=>{const t=e.target.closest('[data-dd],[data-pay],[data-ro]');if(!t)return;
     if(t.dataset.dd==='back')return back();
@@ -171,6 +172,6 @@ const lostW=it=>!it?Lx('потеряна'):(it.type==='w'&&(it.v||0)===2)||it.ty
 function dIcons(B,d){B.querySelectorAll('canvas[data-lf]').forEach(c=>{try{itemIcon(c,d.left||(d.rsc&&d.rsc.it))}catch(e){}});B.querySelectorAll('canvas[data-ci]').forEach(c=>{try{itemIcon(c,d.crk[+c.dataset.ci])}catch(e){}})}
 // итог спасательной вылазки — блок в «Ты вернулся» / «Поражение»
 function rscSum(d){const r=d.rsc;if(!r)return '';
-  if(r.ok){const N=itKindN(r.it);return `<div class="ddb ok">`+rItem(r.it,'',0,r.on?Lt`${N} снова в твоих руках.`:Lt`${N} ждёт тебя на складе.`)+(r.ord?`<p>${Lx('Оружие, выданное взамен, возвращено Ордену.')}</p>`:'')+`</div>`}
-  return `<div class="ddb lost"><h5>${I('skull')}${Lx('Потеряно навсегда')}</h5>`+rItem(r.it,'',0,Lx('Попытка была одна — вещь не вернуть.'))
-    +(r.ow?`<p>${Lt`Оружие Ордена теперь твоё: <b>${esc(r.ow.name)}</b>. Его можно продать, разобрать и улучшить.`}</p>`:'')+`</div>`}
+  if(r.ok){const N=itKindN(r.it);return `<div class="ddb ok">`+rItem(r.it,'',0,r.on?Lt`${N} снова в твоих руках.`:Lt`${N} ждёт тебя на складе.`)+(r.ord?`<p>${Lx('Выданное оружие возвращено Ордену.')}</p>`:'')+`</div>`}
+  return `<div class="ddb lost"><h5>${I('skull')}${Lx('Потеряно навсегда')}</h5>`+rItem(r.it,'',0,Lx('Спасательная вылазка не удалась.'))
+    +(r.ow?`<p>${Lt`Орден оставляет тебе выданное оружие: <b>${esc(r.ow.name)}</b>. Теперь его можно продать, разобрать или улучшить.`}</p>`:'')+`</div>`}

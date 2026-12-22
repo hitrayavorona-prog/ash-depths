@@ -26,7 +26,7 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       const other=r0.it&&r0.it.id===ar.id?hm:ar,slot=r0.it&&r0.it.id===ar.id?'armor':'helmet';out.slotEmpty=!h[slot];out.otherCrk=other.crk===1;out.otherOn=h.armor===other||h.helmet===other;
       out.boots=!h.boots;out.pot=[h.potions,o.potions];out.picks=o.picks;out.arw=o.arrows;out.bd=o.bd.crypt;out.best=o.best;out.lost=o.lost;out.mar=[0,1].includes(r0.mar);
       const B=document.getElementById('dB').textContent;out.title=document.getElementById('dT').textContent;
-      out.sum=['Можно вернуть','Пепельная крипта · 9-й рубеж','Одна попытка вернуть','Потеряно безвозвратно','40 золота','найденные вещи ×2','зелья ×2','стрелы ×20','отмычки ×3','Надломлено · 1 вещь','Все свойства этих вещей слабее на 30%','Например,','Сохранилось','Закреплённый рубеж — 6-й','Рекорд глубины — 9-й','Обычная вылазка — с 5-го рубежа','Пелена — до 6-го рубежа','можно позже — у Распорядителя'].filter(t=>!B.includes(t));
+      out.sum=['Можно вернуть','Пепельная крипта · 9-й рубеж','Одна попытка забрать вещь самому','Потеряно навсегда','40 золота','вещи из вылазки ×2','зелья ×2','стрелы ×20','отмычки ×3','Надломлено · 1 вещь','Числовые свойства этих вещей ослаблены на 30%','было → стало','Сохранилось','Закреплённый рубеж: 6-й','Рекорд глубины: 9-й рубеж','Следующую обычную вылазку можно начать с 5-го рубежа','Пелена защищает до 6-го рубежа включительно','можно позже у Распорядителя'].filter(t=>!B.includes(t));
       out.icon=!!document.querySelector('#dB canvas[data-lf]');out.noOrd=!B.includes('Орден выдал');out.btn=document.getElementById('dK').textContent;return out});
     ok(r.mode==='home'&&r.title==='Ты погиб на 9-м рубеже'&&r.btn.includes('Выбрать способ возврата'),'гибель за Пеленой: герой в лагере, «Ты погиб на 9-м рубеже», кнопка «Выбрать способ возврата»',JSON.stringify(r));
     ok(r.res===1&&r.leftOwn&&r.same&&r.fl===9&&r.dun==='crypt'&&r.mar,'одна своя надетая вещь осталась на 9-м рубеже склепа (та, что выбрана до сохранения)',JSON.stringify(r));
@@ -41,7 +41,7 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
   {const p=await fresh();const r=await p.evaluate(()=>{const A=__ash,S=A.S(),o=S.home,out={};o.best=6;
       const w=A.makeItem('w',3,2,1);raidTo(9,6,{weapon:w});A.F().done();hide();const h=S.hero,ow=h.weapon,r0=(o.res||[])[0]||{};
       out.left=r0.it===w;out.ord=!!ow&&ow.oW===1&&ow.lk===1&&ow.v===w.v&&(ow.r||0)===0&&r0.ow===ow.id;out.orgn=ow&&ow.org&&ow.org.s;out.orgf=ow&&ow.org&&ow.org.f;
-      out.sumOrd=document.getElementById('dB').textContent.includes('Орден выдал простое оружие того же вида');
+      out.sumOrd=document.getElementById('dB').textContent.includes('Взамен Орден выдал оружие того же вида');
       homeCard('h:weapon');const sh=document.getElementById('isheet');out.lkb=!!(sh&&sh.querySelector('.lkb'));out.line=!!sh&&sh.textContent.includes('Оружие Ордена: не продаётся');sh&&sh.remove();
       lkTog(ow);out.stillLk=ow.lk===1;out.ref=A.canRef(ow);
       const m=__ash.S().home;o.gold=99999;o.mat={scale:99,moon:99,soul:99,heart:99,ore:99};const u0=ow.up||0;doUp('h:weapon');hide();out.up=(ow.up||0)===u0;
@@ -53,7 +53,7 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       // вид оружия: лук → лук, двуручное → двуручное
       const bw=ordWeapon({v:3}),th=ordWeapon({v:0,th:1});out.kinds=[bw.v,!!th.th];return out});
     ok(r.left&&r.ord,'оставлено оружие → выдано оружие Ордена того же вида, обычное, под замком, связано с записью',JSON.stringify(r));
-    ok(r.orgn==='order'&&r.orgf===6&&r.sumOrd,'летопись: «выдано Орденом», рубеж вещи — закреплённый (6), не рубеж гибели; в итогах — «Орден выдал простое оружие»',JSON.stringify(r));
+    ok(r.orgn==='order'&&r.orgf===6&&r.sumOrd,'летопись: «выдано Орденом», рубеж вещи — закреплённый (6), не рубеж гибели; в итогах — «Взамен Орден выдал оружие»',JSON.stringify(r));
     ok(!r.lkb&&r.stillLk&&r.line,'замок не снять (кнопки нет, lkTog не действует), в карточке строка правил',JSON.stringify(r));
     ok(r.ref===false&&r.up&&r.smith,'не перековывается, не точится; в кузнице — пояснение вместо заточки',JSON.stringify(r));
     ok(r.btnOff,'на складе «Продать» и «Разобрать» неактивны',JSON.stringify(r));
@@ -90,7 +90,7 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
   // 7. Экран 2 «Возврат вещи» и обратно; карточка у Распорядителя; спуск: 1 паёк, рубеж без добычи и лестницы вниз, вещь на месте, путь отмечен
   {const p=await fresh();const r=await p.evaluate(()=>{const A=__ash,S=A.S(),o=S.home,out={};const rec=deathW();
       [...document.querySelectorAll('#dK button')].find(b=>b.textContent.includes('Выбрать способ возврата')).click();
-      const B2=document.getElementById('dB').textContent;out.t2=document.getElementById('dT').textContent;out.s2=['Самостоятельно','1 паёк','забираешь топор','может забрать Мародёр','топор потерян навсегда','Пепельная крипта · 9-й рубеж'].filter(t=>!B2.includes(t));
+      const B2=document.getElementById('dB').textContent;out.t2=document.getElementById('dT').textContent;out.s2=['Забрать самому','1 паёк','за своей вещью','Мародёр мог забрать вещь','потеряешь её навсегда','Пепельная крипта · 9-й рубеж'].filter(t=>!B2.includes(t));
       out.pic=!!document.querySelector('#dB canvas[data-pic="hero"]');out.b2=document.getElementById('dK').textContent;
       document.querySelector('#dB [data-dd="back"]').click();out.back=document.getElementById('dT').textContent;hide();
       warMenu();const cards=[...document.querySelectorAll('#dB .rscC')];out.cards=cards.length;out.ct=cards[0]&&cards[0].textContent;out.ic=!!document.querySelector('#dB canvas[data-rsi]');
@@ -98,7 +98,7 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       out.mode=S.mode;out.food=f0-o.food;out.rsc=!!S.rsc&&S.rsc.id===rec.id;out.fl=S.floor;out.dun=S.dun;out.st=rec.st;out.oq=S.oq;
       const ks={};S.obj.forEach(x=>{if(x)ks[x.k]=(ks[x.k]||0)+1});out.ks=ks;out.ex=S.ex;out.ox=S.ox;const n=S.rsc.n,it=S.obj[n];out.item=!!it&&it.rsc===1&&it.L.it.id===rec.it.id;
       out.path=S.seen[n]>=1;const d=A.bfs?null:null;out.boss=S.obj.some(x=>x&&x.k==='mon'&&x.m.boss);out.red=document.getElementById('rLoc').classList.contains('far');return out});
-    ok(r.t2==='Возврат вещи'&&!r.s2.length&&r.pic&&r.b2.includes('Вернусь сам'),'экран 2 «Возврат вещи»: «Самостоятельно · 1 паёк», риск, картинка, кнопка',JSON.stringify(r));
+    ok(r.t2==='Как вернуть вещь?'&&!r.s2.length&&r.pic&&r.b2.includes('В лагерь'),'экран 2 «Как вернуть вещь?»: «Забрать самому · 1 паёк», риск, картинка, кнопка',JSON.stringify(r));
     ok(r.back==='Ты погиб на 9-м рубеже','«Назад» — к экрану 1',r.back);
     ok(r.cards===1&&r.ic&&/Спасательная вылазка/.test(r.ct)&&/9-й рубеж/.test(r.ct)&&/1 паёк/.test(r.ct),'у Распорядителя карточка спасательной вылазки с вещью, рубежом и ценой',r.ct);
     ok(r.mode==='raid'&&r.food===1&&r.rsc&&r.fl===9&&r.dun==='crypt'&&r.st===1&&r.oq===null,'спуск: 1 паёк, 9-й рубеж склепа, попытка отмечена начатой, заказы не считаются',JSON.stringify(r));
@@ -120,17 +120,17 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       return{ld:__ld,mode:S.mode,res:(o.res||[]).length,w:h.weapon&&h.weapon.id===__w.id,ord:all.some(x=>x.oW),bd:o.bd.crypt,best:o.best,rsc:S.rsc,t:document.getElementById('dT').textContent,b:document.getElementById('dB').textContent}});
     ok(r.res===0&&r.w&&!r.ord,'вещь возвращена: меч снова на герое, оружия Ордена нет ни на герое, ни на складе',JSON.stringify(r));
     ok(r.bd===6&&r.best===9&&r.rsc===undefined,'закреплённый (6) и рекорд (9) не сдвинулись',JSON.stringify(r));
-    ok(r.t==='Ты вернул свой топор!'&&r.b.includes('Топор снова в твоих руках.')&&r.b.includes('Оружие, выданное взамен, возвращено Ордену.')&&!r.b.includes('ничего, кроме опыта'),'итог «Ты вернул свой топор!»: «Топор снова в твоих руках.», «Оружие, выданное взамен, возвращено Ордену.»',r.t+' | '+r.b.slice(0,200));
-    ok(r.ld.includes('Вещь у тебя. Орден выводит тебя наверх.'),'подъём: «Вещь у тебя. Орден выводит тебя наверх.»',r.ld);
+    ok(r.t==='Ты вернул свой топор!'&&r.b.includes('Топор снова в твоих руках.')&&r.b.includes('Выданное оружие возвращено Ордену.')&&!r.b.includes('ничего, кроме опыта'),'итог «Ты вернул свой топор!»: «Топор снова в твоих руках.», «Выданное оружие возвращено Ордену.»',r.t+' | '+r.b.slice(0,200));
+    ok(r.ld.includes('Вещь найдена! Ты возвращаешься к Воротам фронта.'),'подъём: «Вещь найдена! Ты возвращаешься к Воротам фронта.»',r.ld);
     await done(p,'вещь возвращена')}
 
   // 10. Ушёл наверх без вещи → потеряна навсегда; оружие Ордена становится обычным
-  {const p=await fresh();await p.evaluate(()=>{const A=__ash,S=A.S(),o=S.home;deathW();rscGo(o.res[0].id);hide();askOut();window.__ao=document.getElementById('dB').textContent;hide();extract();window.__ld=document.getElementById('load').textContent});await p.waitForTimeout(2500);await p.evaluate(()=>{const b=document.getElementById('lgo');b&&b.click()});await p.waitForTimeout(600);
+  {const p=await fresh();await p.evaluate(()=>{const A=__ash,S=A.S(),o=S.home;deathW();rscGo(o.res[0].id);hide();askOut();window.__ao=document.getElementById('dB').textContent+' '+document.getElementById('dK').textContent;hide();extract();window.__ld=document.getElementById('load').textContent});await p.waitForTimeout(2500);await p.evaluate(()=>{const b=document.getElementById('lgo');b&&b.click()});await p.waitForTimeout(600);
     const r=await p.evaluate(()=>{const S=__ash.S(),o=S.home,h=S.hero;hide();const ow=h.weapon;return{ld:__ld,ao:__ao,res:(o.res||[]).length,ow:!!ow&&ow.id!==__w.id,free:!!ow&&!ow.oW&&!ow.lk,b:document.getElementById('dB').textContent,stash:o.stash.some(x=>x.id===__w.id)}});
-    ok(r.ao.includes('Уйдёшь наверх без неё — она потеряна навсегда'),'у выхода наверх — предупреждение',r.ao);
+    ok(r.ao.includes('Ты ещё не забрал вещь. Если выйдешь к Воротам фронта сейчас, потеряешь её навсегда.')&&r.ao.includes('Уйти без вещи'),'у выхода наверх — предупреждение',r.ao);
     ok(r.res===0&&r.ow&&r.free&&!r.stash,'ушёл без вещи: записи нет, меча нет, оружие Ордена — обычное (без замка)',JSON.stringify(r));
-    ok(r.b.includes('Потеряно навсегда')&&r.b.includes('Оружие Ордена теперь твоё'),'итог: «Потеряно навсегда» и «Оружие Ордена теперь твоё»',r.b.slice(0,300));
-    ok(r.ld.includes('без вещи. Она потеряна навсегда'),'подъём без вещи: «Она потеряна навсегда»',r.ld);
+    ok(r.b.includes('Потеряно навсегда')&&r.b.includes('Орден оставляет тебе выданное оружие'),'итог: «Потеряно навсегда» и «Орден оставляет тебе выданное оружие»',r.b.slice(0,300));
+    ok(r.ld.includes('Ты возвращаешься без вещи. Её больше не вернуть.'),'подъём без вещи: «Её больше не вернуть»',r.ld);
     await done(p,'ушёл без вещи')}
 
   // 11. Пал в спасательной → поражение: вещь потеряна навсегда, надетое надломлено, зелья вернулись, новой вещи на рубеже не осталось
@@ -138,14 +138,14 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       const n=S.obj.findIndex(x=>x&&x.k==='mon');A.fight(n);h.hp=0;die();A.F().done();
       out.t=document.getElementById('dT').textContent;out.b=document.getElementById('dB').textContent;out.res=(o.res||[]).length;out.crk=__ar.crk===1;out.potHome=o.potions;out.mode=S.mode;out.bd=o.bd.crypt;return out});
     ok(r.t==='Поражение'&&r.res===0&&r.crk&&r.potHome>=r.pot&&r.mode==='home'&&r.bd===6,'пал в спасательной: поражение, вещи на рубеже не осталось, доспех надломлен, зелья дома',JSON.stringify(r));
-    ok(r.b.includes('Потеряно навсегда')&&r.b.includes('Орден вынес тебя к костру')&&!r.b.includes('Пелена вытащила'),'итог: «Потеряно навсегда», «Орден вынес тебя к костру»',r.b.slice(0,300));
+    ok(r.b.includes('Потеряно навсегда')&&r.b.includes('Орден вернул тебя к костру, но оставленную вещь уже не вернуть')&&!r.b.includes('Пелена вытащила'),'итог: «Потеряно навсегда», «Орден вернул тебя к костру…»',r.b.slice(0,300));
     await done(p,'пал в спасательной')}
 
   // 12. Ждёт одна вещь на героя: новая гибель с новой оставленной вещью — прежняя потеряна навсегда, её оружие Ордена — обычное
   {const p=await fresh();const r=await p.evaluate(()=>{const A=__ash,S=A.S(),o=S.home,out={};const r1=deathW();const ow1=S.hero.weapon;
       delete S.dlr;S.dlr={id:__ar.id,mar:0};raidTo(10,6,{weapon:ow1,armor:__ar},(S)=>{S.dun='cave'});A.F().done();
       out.res=o.res.length;out.now=o.res[0].it.id===__ar.id;out.free=!ow1.oW&&!ow1.lk;const B=document.getElementById('dB').textContent;
-      out.txt=B.includes('Прежняя вещь, ждавшая возвращения, потеряна навсегда')&&B.includes('Оружие Ордена теперь твоё');hide();
+      out.txt=B.includes('Ты оставил на рубеже другую вещь, поэтому прежнюю уже не вернуть')&&B.includes('Орден оставляет тебе выданное оружие');hide();
       warMenu();out.cards=document.querySelectorAll('#dB .rscC').length;hide();o.food=0;o.gold=500;rscGo(o.res[0].id);out.t=document.getElementById('dT').textContent;out.k=document.getElementById('dK').textContent;out.mode=S.mode;return out});
     ok(r.res===1&&r.now&&r.cards===1,'вторая гибель: ждёт только новая вещь, карточка одна',JSON.stringify(r));
     ok(r.free&&r.txt,'прежняя потеряна навсегда, её оружие Ордена стало обычным; экран гибели об этом говорит',JSON.stringify(r));
@@ -166,8 +166,8 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       document.querySelector('#dB [data-fr^="crypt"]').click();out.t1=document.getElementById('dT').textContent;out.k1=document.getElementById('dK').textContent;out.b1=document.getElementById('dB').textContent;
       [...document.querySelectorAll('#dK button')].find(b=>b.textContent.includes('Отмена')).click();
       document.querySelector('#dB [data-fr^="crypt"]').click();out.mode=S.mode;return out});
-    ok(r.all&&r.crypt.includes('Топор ждёт возвращения. До 6-го рубежа включительно вещи при поражении не теряются. Если погибнешь глубже и оставишь там другую вещь, топор уже не вернуть.')&&r.cave.includes('До 8-го рубежа'),'красная строка на каждом фронте, рубеж — свой у фронта',JSON.stringify(r));
-    ok(r.t1==='Вещь ждёт возвращения'&&/Всё равно в бой/.test(r.k1)&&/Идти за вещью/.test(r.k1)&&r.b1.includes('топор уже не вернуть'),'первая обычная вылазка — окно с риском и выбором',JSON.stringify(r));
+    ok(r.all&&r.crypt==='До 6-го рубежа включительно оставленная вещь в безопасности.'&&r.cave.includes('До 8-го рубежа'),'красная строка на каждом фронте, рубеж — свой у фронта',JSON.stringify(r));
+    ok(r.t1==='Ты ещё не вернул вещь'&&/На фронт/.test(r.k1)&&/Идти за вещью/.test(r.k1)&&r.b1.includes('прежнюю уже не вернуть')&&r.b1.includes('Пелена защищает до 6-го рубежа включительно'),'первая обычная вылазка — окно с риском и выбором',JSON.stringify(r));
     ok(r.mode==='raid','второй раз окна нет — сразу в бой',r.mode);
     await done(p,'предупреждение')}
 
@@ -179,7 +179,7 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       out.plain=!!m&&!m.elite&&!m.boss&&!m.legend&&!m.deep;out.nm=m&&m.name;out.hn=m&&m.hn===mi;const d=bfs(S.t,n);out.dist=d[mi];
       const t0=rscTarget();out.t0=!!t0&&t0[0]===n%W&&t0[1]===((n/W)|0);
       const x=n%W,y=(n/W)|0;for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1]]){const q=(y+dy)*W+x+dx;if(!S.t[q]&&!S.obj[q]){S.px=x+dx;S.py=y+dy;break}}
-      rscTick();out.mf=S.rsc.mf===1;out.msg=document.body.innerText.includes('вещь подобрал Мародёр');const t1=rscTarget();out.t1=!!t1&&t1[0]===mi%W&&t1[1]===((mi/W)|0);
+      rscTick();out.mf=S.rsc.mf===1;out.msg=document.body.innerText.includes('Мародёр забрал твою вещь. Иди по стрелке, чтобы найти его.');const t1=rscTarget();out.t1=!!t1&&t1[0]===mi%W&&t1[1]===((mi/W)|0);
       A.fight(mi);win();A.F().done();hide();const it=S.obj[mi];out.drop=!!it&&it.rsc===1&&it.L.it.id===rec.it.id;const t2=rscTarget();out.t2=!!t2&&t2[0]===mi%W;
       rscTake(mi);return out});
     await p.waitForTimeout(2500);await p.evaluate(()=>{const b=document.getElementById('lgo');if(b)b.click()});await p.waitForTimeout(400);
@@ -194,25 +194,25 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
   {const p=await fresh();const r=await p.evaluate(()=>{const A=__ash,S=A.S(),o=S.home,out={};const rec=deathW();rec.mar=1;o.gold=5000;o.med=0;const g=guardGold(rec.it);out.g=g;
       [...document.querySelectorAll('#dK button')].find(b=>b.textContent.includes('Выбрать способ возврата')).click();
       const B=document.getElementById('dB');out.n=B.querySelectorAll('.ddo').length;out.pics=['hero','guard','squad'].every(k=>B.querySelector(`canvas[data-pic="${k}"]`));
-      const sq=B.querySelector('[data-ro="squad"]');out.sqOff=sq.classList.contains('off')&&sq.textContent.includes('Нет медали — отряд не пойдёт.');
-      out.medOff=B.querySelector('[data-pay="med"]').classList.contains('off');out.warn=B.textContent.includes('пропадут и топор, и плата');
+      const sq=B.querySelector('[data-ro="squad"]');out.sqOff=sq.classList.contains('off')&&sq.textContent.includes('Не хватает медали Ордена.');
+      out.medOff=B.querySelector('[data-pay="med"]').classList.contains('off');out.warn=B.textContent.includes('Плату за охрану не вернут.')&&B.querySelector('.por');
       B.querySelector('[data-ro="squad"]').click();out.stillSelf=document.querySelector('#dB [data-ro="self"]').classList.contains('on');
       document.querySelector('#dB [data-ro="guard"]').click();out.btn=document.getElementById('dK').textContent;
       document.querySelector('#dK button').click();out.t=document.getElementById('dT').textContent;out.gold=5000-o.gold;out.rg=rec.g===1&&rec.gp.gold===g;hide();
       warMenu();out.card=document.querySelector('#dB .rscC').textContent;hide();rscGo(rec.id);hide();
       out.noMar=!S.obj.some(x=>x&&x.k==='mon'&&x.m.mar);const it=S.obj[S.rsc.n];out.item=!!it&&it.rsc===1;out.late=rscGuard(rec,'gold')===false;return out});
-    ok(r.n===3&&r.pics&&r.sqOff&&r.medOff&&r.warn,'экран 2: три способа с картинками; без медали отряд серый («Нет медали — отряд не пойдёт.»), медаль не выбрать; предупреждение о новой гибели',JSON.stringify(r));
+    ok(r.n===3&&r.pics&&r.sqOff&&r.medOff&&r.warn,'экран 2: три способа с картинками; без медали отряд серый («Не хватает медали Ордена.»), медаль не выбрать; предупреждение о новой гибели',JSON.stringify(r));
     ok(r.stillSelf&&r.btn===`Оплатить охрану · ${r.g} золота`,'серый отряд не выбирается; кнопка с валютой: «Оплатить охрану · N золота» (цена вещи, не меньше 100)',JSON.stringify(r));
-    ok(r.t==='Охрана оплачена'&&r.gold===r.g&&r.rg&&r.card.includes('Под охраной Ордена'),'оплачено: золото списано, на карточке «Под охраной Ордена»',JSON.stringify(r));
+    ok(r.t==='Охрана нанята'&&r.gold===r.g&&r.rg&&r.card.includes('Вещь под охраной Ордена. Мародёра не будет.'),'оплачено: золото списано, на карточке «Вещь под охраной Ордена»',JSON.stringify(r));
     ok(r.noMar&&r.item&&r.late,'спасательная с охраной: Мародёра нет, вещь лежит; после начала оплатить нельзя',JSON.stringify(r));
     await done(p,'охрана за золото')}
 
   // 17. Охрана за медаль: следующая медаль — из накопленных знаков; без медали и золота — охрану не оплатить
   {const p=await fresh();const r=await p.evaluate(()=>{const A=__ash,S=A.S(),o=S.home,out={};const rec=deathW();o.gold=0;o.med=0;o.zn=0;
       [...document.querySelectorAll('#dK button')].find(b=>b.textContent.includes('Выбрать способ возврата')).click();
-      const gd=document.querySelector('#dB [data-ro="guard"]');out.off=gd.classList.contains('off')&&/Нужна медаль или \d+ золота\./.test(gd.textContent);hide();
+      const gd=document.querySelector('#dB [data-ro="guard"]');out.off=gd.classList.contains('off')&&/Для охраны нужна 1 медаль или \d+ золота\./.test(gd.textContent);hide();
       o.med=1;o.zn=10;o.gold=50;out.ok=rscGuard(rec,'med');out.med=o.med;out.zn=o.zn;out.gold=o.gold;out.gp=rec.gp&&rec.gp.med===1;return out});
-    ok(r.off,'нет ни медали, ни золота — охрана серая, «Нужна медаль или N золота.»',JSON.stringify(r));
+    ok(r.off,'нет ни медали, ни золота — охрана серая, «Для охраны нужна 1 медаль или N золота.»',JSON.stringify(r));
     ok(r.ok&&r.gp&&r.gold===50&&r.med===1&&r.zn===0,'медаль потрачена, золото нет; 10 ждавших знаков сразу дали новую медаль',JSON.stringify(r));
     await done(p,'охрана за медаль')}
 
@@ -222,8 +222,8 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       document.querySelector('#dB [data-ro="squad"]').click();out.btn=document.getElementById('dK').textContent;out.g=g;
       document.querySelector('#dK button').click();out.t=document.getElementById('dT').textContent;out.b=document.getElementById('dB').textContent;
       out.res=o.res.length;out.on=S.hero.weapon&&S.hero.weapon.id===rec.it.id;out.ord=[S.hero.weapon,...o.stash].some(x=>x&&x.oW);out.med=o.med;out.gold=9000-o.gold;out.mode=S.mode;return out});
-    ok(r.bt==='Охрана или отряд Ордена'&&r.t2==='Возврат вещи'&&r.btn===`Вызвать отряд · 1 медаль и ${r.g} золота`,'у Распорядителя «Охрана или отряд Ордена» → экран «Возврат вещи»; кнопка с ценой и валютой',JSON.stringify(r));
-    ok(r.t==='Отряд Ордена вернул вещь'&&r.b.includes('Топор снова в твоих руках.')&&r.b.includes('Оружие, выданное взамен, возвращено Ордену.'),'итог: «Отряд Ордена вернул вещь», топор в руках, оружие Ордена возвращено',JSON.stringify(r));
+    ok(r.bt==='Охрана или отряд'&&r.t2==='Как вернуть вещь?'&&r.btn===`Вызвать отряд · 1 медаль и ${r.g} золота`,'у Распорядителя «Охрана или отряд» → экран «Как вернуть вещь?»; кнопка с ценой и валютой',JSON.stringify(r));
+    ok(r.t==='Отряд Ордена вернул твою вещь!'&&r.b.includes('Топор снова в твоих руках.')&&r.b.includes('Выданное оружие возвращено Ордену.'),'итог: «Отряд Ордена вернул твою вещь!», топор в руках, оружие Ордена возвращено',JSON.stringify(r));
     ok(r.res===0&&r.on&&!r.ord&&r.med===0&&r.gold===r.g&&r.mode!=='raid','записи нет, топор на герое, оружия Ордена нет; списано 1 медаль и золото ×3',JSON.stringify(r));
     await done(p,'отряд Ордена')}
 
@@ -232,8 +232,8 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       warMenu();out.w=document.querySelector('#dB .rscW').textContent;hide();
       delete S.dlr;S.dlr={id:__ar.id,mar:0};raidTo(10,6,{weapon:ow1,armor:__ar},(S)=>{S.dun='cave'});A.F().done();
       out.b=document.getElementById('dB').textContent;out.res=o.res.length;out.g=!o.res[0].g;return out});
-    ok(r.w.includes('Оплаченная охрана тоже пропадёт.'),'на карточке фронта: «Оплаченная охрана тоже пропадёт.»',r.w);
-    ok(r.b.includes('Прежняя вещь, ждавшая возвращения, потеряна навсегда')&&r.b.includes('Оплаченная охрана пропала.')&&r.res===1&&r.g,'новая гибель: прежняя вещь и охрана пропали, новая вещь ждёт без охраны',JSON.stringify(r));
+    ok(r.w.includes('Плату за охрану этой вещи тоже не вернут.'),'на карточке спасательной: «Плату за охрану этой вещи тоже не вернут.»',r.w);
+    ok(r.b.includes('поэтому прежнюю уже не вернуть')&&r.b.includes('Плату за охрану прежней вещи не вернут.')&&r.res===1&&r.g,'новая гибель: прежняя вещь и охрана пропали, новая вещь ждёт без охраны',JSON.stringify(r));
     await done(p,'охрана и новая гибель')}
 
   await b.close();console.log(fails?`\n${fails} FAIL`:'\nвсё ok');process.exit(fails?1:0)})();

@@ -23,13 +23,13 @@ function raidSum(ok,d){
   if(ok){if(!(d.rsc&&!res.length&&!its.length&&!(d.wore&&d.wore.length)))html+=`<p class="sumh ok">${Lx('Принесено домой')}</p>`+(res.length||its.length||(d.wore&&d.wore.length)?chips(res,'')+(tiles2.length?`<div class="lootL">${tiles2.join('')}</div>`+'<p class="hint">'+Lx('Нажми на вещь, чтобы рассмотреть. Всё уже на складе.')+'</p>':''):d.br||d.zn||d.rsc?'':Lx('<p>В этот раз — ничего, кроме опыта.</p>'));
     if(d.wore&&d.wore.length)html+=`<p class="sumh ok">${Lx('Надето в вылазке')}</p>`+chips(d.wore.map((it,i)=>`<span style="color:${RAR[it.r||0].c}"><canvas width="48" height="48" data-wi="${i}"></canvas>${esc(it.name)}</span>`),'')+'<p class="hint">'+Lx('Эти вещи на герое, а не на складе.')+'</p>';
     if(d.br)html+=`<p class="sumh ok">${Lt`Награда Ордена · Прорыв ${d.br.n}`}</p>`+chips([`<span style="color:${RAR[d.br.it.r||0].c}"><canvas width="48" height="48" data-bi="0"></canvas>${esc(d.br.it.name)}</span>`],'');
-    if(d.zn){const o=S.home;html+=`<p class="sumh ok">${Lt`Знаки Ордена: +${d.zn}`}</p><p class="hint">`+(d.medGot?Lx('Получена Медаль Ордена! Если погибнешь за Пеленой, ею можно оплатить охрану или отряд Ордена для оставленной вещи.'):o.med?Lt`Медаль у тебя. Знаки копятся для следующей: ${o.zn} / ${ZN_MED}.`:Lt`До Медали Ордена: ${o.zn} / ${ZN_MED}.`)+'</p>'}
+    if(d.zn){const o=S.home;html+=`<p class="sumh ok">${Lt`Знаки Ордена: +${d.zn}`}</p><p class="hint">`+(d.medGot?Lx('Ты получил медаль Ордена! Если при гибели оставишь вещь на рубеже, медалью можно оплатить её охрану. Для возврата вещи отрядом понадобятся медаль и золото.'):o.med?Lt`Медаль у тебя. Знаки копятся для следующей: ${o.zn} / ${ZN_MED}.`:Lt`До медали Ордена: ${o.zn} / ${ZN_MED}.`)+'</p>'}
     if(d.ref)html+=Lt`<p>Залога у Пелены больше нет — уплаченное возвращено: +${d.ref} зол.</p>`;
     if(d.debt)html+=Lt`<p>Орден удержал ${d.debt} золота за паёк.`+(d.debtLeft?Lt` Осталось долга: ${d.debtLeft}.`:Lx(' Свободен!'))+'</p>';
     if(d.ord&&d.ord.length)html+=`<p class="sumh ok">${Lx('Заказы выполнены')}</p>`+chips(d.ord.map(t=>`<span>${esc(t)}</span>`),'')+Lx('<p class="hint">Награду забери на доске заказов.</p>');}
   else if(d.soft){if(!(d.rsc&&!res.length&&!its.length))html+=`<p class="sumh bad">${d.fl?Lt`Сумка потеряна на ${d.fl}-м рубеже`:Lx('Сумка потеряна в долине')}</p>`+(res.length||its.length?chips(res,'bad')+chips(its,'bad'):Lx('<p>Ничего — рюкзак был пуст.</p>'));
     if(d.fnd)html+='<p class="hint">'+Lx('Найденное в вылазке пропало, даже надетое.')+'</p>';
-    html+=d.rsc?Lx('<p>Орден вынес тебя к костру. Спасательная вылазка провалена.</p>'):Lx('<p>Пелена вытащила тебя к костру: здесь, не глубже, чем ты заходил в этом подземелье, её рука дотягивается.</p>');
+    html+=d.rsc?Lx('<p>Ты пал в бою. Орден вернул тебя к костру, но оставленную вещь уже не вернуть.</p>'):Lx('<p>Пелена вытащила тебя к костру: здесь, не глубже, чем ты заходил в этом подземелье, её рука дотягивается.</p>');
     if(d.crk.length)html+=`<p class="sumh bad">${Lx('Надломлено')}</p>`+chips(d.crk.map((it,i)=>`<span style="color:${RAR[it.r||0].c}"><canvas width="48" height="48" data-ci="${i}"></canvas>${esc(it.name)}</span>`),'')+'<p class="hint">'+Lx('Надломленные вещи слабее на 30%, пока кузнец не починит.')+'</p>';
     if(d.kept.length)html+=`<p class="sumh ok">${Lx('Осталось с тобой')}</p>`+chips(d.kept.map(t=>`<span>${esc(t)}</span>`),'');
     if(d.ordLost)html+=Lx('<p style="color:#ff7a70">Сделанное для заказов в этой вылазке не засчитано.</p>');
@@ -39,7 +39,7 @@ function raidSum(ok,d){
   const B=$('#dB');matIcons(B);if(ok)B.onclick=e=>{const t=e.target.closest('[data-lv]');if(!t)return;const it=d.items[+t.dataset.lv];if(it&&it.id)itemCard('v:'+it.id,()=>raidSum(ok,d))};B.querySelectorAll('canvas[data-si]').forEach(c=>{try{itemIcon(c,d.items[+c.dataset.si])}catch(e){}});B.querySelectorAll('canvas[data-bi]').forEach(c=>{try{itemIcon(c,d.br.it)}catch(e){}});dIcons(B,d);B.querySelectorAll('canvas[data-ow]').forEach(c=>{try{itemIcon(c,d.ordW)}catch(e){}});B.querySelectorAll('canvas[data-wi]').forEach(c=>{try{itemIcon(c,d.wore[+c.dataset.wi])}catch(e){}});B.querySelectorAll('canvas[data-ci]').forEach(c=>{try{itemIcon(c,d.crk[+c.dataset.ci])}catch(e){}});
 }
 function deathTip(m,pots,bagN){
-  if(pots)return Lx('Совет: в бою можно выпить зелье — у тебя оставались нераспитые.');
+  if(pots)return Lx('У тебя оставались лечебные зелья. В следующий раз используй их в бою, чтобы восстановить здоровье.');
   if(m&&!m.boss&&danger(m,true).q<DQ_HARD)return Lx('Совет: нажми на врага до боя — карточка покажет, насколько он опасен. Опасных можно обойти.');
   if(bagN)return Lx('Совет: чем полнее рюкзак, тем раньше стоит искать выход — добыча твоя, только когда донесёшь её.');
   return Lx('Совет: улучшай снаряжение в Кузнице. Глубже закреплённого рубежа ты за Пеленой: гибель там оставит на рубеже одну надетую вещь.')}

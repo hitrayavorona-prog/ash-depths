@@ -293,7 +293,7 @@ button .i{margin-right:6px;vertical-align:-.22em}.skills button .i{display:block
 .tt .tb button{min-height:50px;border-radius:0;border:3px solid #5a5258;background:#17141a;color:#e9ddd0;font-weight:800;box-shadow:inset 0 -3px 0 rgba(0,0,0,.35)}
 .tt .tb button.main{min-height:64px;font-size:24px;letter-spacing:.02em;background:#a8261c;border-color:#f08a3a;color:#fff3e0;box-shadow:inset 0 3px 0 #c8402c,inset 0 -4px 0 #6e140e,0 0 0 3px #1a0806}
 .tt .tm{margin-top:14px;font-size:13px;color:var(--dim)}
-.rules{margin:0 0 14px;padding-left:18px;color:var(--dim);font-size:15px}.rules li{margin-bottom:6px}.rules b{color:var(--ink)}
+.rules{margin:0 0 14px;padding-left:18px;color:var(--dim);font-size:15px}.rules li{margin-bottom:6px}.rules li p{margin:5px 0 0}.rules b{color:var(--ink)}
 #load{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;background:#000}
 #lc{flex:1;width:100%;min-height:0;display:block}
 .lt{padding:0 20px max(28px,env(safe-area-inset-bottom));text-align:center;margin-top:-90px;position:relative}
@@ -988,6 +988,6 @@ body.smtab #homeBody{min-height:100%;display:flex;flex-direction:column;box-sizi
 .ddo{cursor:pointer}.ddo.off{opacity:.45;cursor:default}.ddo.paid{border-color:#5a8a4a;background:#142014;cursor:default}
 .pchl{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0}
 .pch{display:inline-flex;align-items:center;gap:4px;padding:5px 8px;border:1.5px solid #4a3d2a;font:800 13px var(--fb);color:#f3d27a;white-space:nowrap;cursor:pointer}
-.pch .i{width:14px;height:14px}.pch.on{border-color:#e3b14c;background:#3a2a10;box-shadow:0 0 0 1px #e3b14c66 inset}.pch.off{opacity:.4;cursor:default}
+.por{align-self:center;font:600 12.5px var(--fb);color:var(--dim)}.pch .i{width:14px;height:14px}.pch.on{border-color:#e3b14c;background:#3a2a10;box-shadow:0 0 0 1px #e3b14c66 inset}.pch.off{opacity:.4;cursor:default}
 .rscC .btn2{margin-top:6px;min-height:38px;font:700 13.5px/1.1 var(--fb)}
 .rscG{display:flex;align-items:center;gap:5px;color:#9fd88a!important;font-weight:700!important}.rscG .i{width:14px;height:14px}
