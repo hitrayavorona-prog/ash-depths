@@ -609,7 +609,7 @@ const idle=sec=>{if(!IDLE||!(sec>0))return;st.idleT=(st.idleT||0)+sec;idA+=sec;l
    if(plan.wear){const kv=new Set(o.stash.filter(x=>x.kv));SLOTS.forEach(([k,t])=>{if(k==='weapon'&&!h.weapon)return;let bi=-1;o.stash.forEach((it,i)=>{if(it.type===t&&better(it,bi<0?h[k]:o.stash[bi]))bi=i});if(bi>=0){const it=o.stash.splice(bi,1)[0];wear(it,x=>o.stash.push(x))}}); /* «Надеть лучшее» убрано из игры (2026-12-20) — у бота своё */const got=SLOTS.filter(([k])=>h[k]&&kv.has(h[k])).length;if(got)st.newGear=got}
    /* MKEEP=1 — игрок держит запасной комплект: лучшая непродаваемая вещь на каждое место брони и щит */
    const keep=new Set();if(/1/.test(process_env_MKEEP||''))for(const t of ['h','a','b','s']){let bi=null;for(const it of o.stash)if(it.type===t&&(!bi||better(it,bi)))bi=it;if(bi)keep.add(bi)}
-   if(plan.sell)for(let i=o.stash.length-1;i>=0;i--){const it=o.stash[i];if(!it.kv||keep.has(it))continue;o.stash.splice(i,1);o.gold+=itemVal(it);st.sold+=itemVal(it);apprXp();if(ILT&&LT[it.id]&&!LT[it.id].x){LT[it.id].x='sold';LT[it.id].xr=r;LT[it.id].xg=itemVal(it)}}
+   if(plan.sell)for(let i=o.stash.length-1;i>=0;i--){const it=o.stash[i];if(!it.kv||keep.has(it))continue;o.stash.splice(i,1);o.gold+=itemVal(it);st.sold+=itemVal(it);if(ILT&&LT[it.id]&&!LT[it.id].x){LT[it.id].x='sold';LT[it.id].xr=r;LT[it.id].xg=itemVal(it)}}
    const buy=(k,n)=>{for(let j=0;j<n;j++){if(o.gold<pr(k))return;o.gold-=pr(k);st.buy+=pr(k);if(k==='potion')o.potions++;else o[k]=(o[k]||0)+1}};
    st.unfix=0;for(const[k,n]of plan.want){if(k==='fix'){const it=h[n];if(it&&it.crk&&canPay(fixCost(it))){const g=o.gold;fixItem('h:'+n);st.fix=(st.fix||0)+g-o.gold}continue}buy(k,n)}
    st.unfix=SLOTS.filter(([k])=>h[k]&&h[k].crk).length;
