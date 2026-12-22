@@ -1464,13 +1464,13 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       out.a=run(46).join(',');S.torch=40;torchTick();S.hzGap=0;out.b=run(14).join(',');Math.random=R0;return out});
     ok(r.a==='1,13,25,34,40,46'&&r.b==='1,13','тьма сгущается: 12/12/9/6 шагов, свет сбрасывает отсчёт',JSON.stringify(r));await done(p,'передышка во тьме')}
 
-  // 30bf. Надломленная вещь при разборке: 50% — один основной материал по редкости, иначе ничего; перед разборкой — вопрос с пометкой
+  // 30bf. Надломленная вещь при разборке (шаг 4а): без бросков, половина каждого материала с округлением вниз; перед разборкой — вопрос с пометкой и итогом
   {const p=await fresh({mf:1});const r=await p.evaluate(async()=>{const A=__ash,out={};const R0=Math.random;
       const mk=(r,up)=>{const it=A.makeItem('w',4,r);it.crk=1;it.up=up||0;return it};
-      Math.random=()=>0;out.y=[0,1,2,3].map(r=>JSON.stringify(A.salvage(mk(r,3))));Math.random=()=>.9;out.n=JSON.stringify(A.salvage(mk(1,2)));Math.random=R0;
-      const S=A.S(),o=S.home,it=mk(0);o.stash.push(it);A.salvageDlg(o.stash.length-1);const d=document.querySelector('#dlg');out.ask=!d.hidden&&d.textContent.includes('надломлена');d.hidden=true;
+      const L=[0,1,2,3].map(r=>mk(r,3)),L1=mk(1,2);Math.random=()=>0;out.y=L.map(it=>JSON.stringify(A.salvage(it)));out.n0=JSON.stringify(A.salvage(L1));Math.random=()=>.9;out.y9=L.map(it=>JSON.stringify(A.salvage(it)));out.n=JSON.stringify(A.salvage(L1));Math.random=R0;
+      const S=A.S(),o=S.home,it=mk(0);o.stash.push(it);A.salvageDlg(o.stash.length-1);const d=document.querySelector('#dlg');out.ask=!d.hidden&&d.textContent.includes('вдвое меньше')&&d.textContent.includes('Получишь');d.hidden=true;
       return out});
-    ok(r.y.join('|')==='{"scale":1}|{"moon":1}|{"soul":1}|{"heart":1}'&&r.n==='{}','надлом при разборке: один материал по редкости или ничего, заточка не возвращается',JSON.stringify(r));
+    ok(r.y.join('|')==='{"scale":3}|{"moon":1,"scale":1}|{"soul":1,"scale":1}|{"soul":1,"scale":1}'&&r.y9.join('|')===r.y.join('|')&&r.n==='{"moon":1,"scale":1}'&&r.n0===r.n,'надлом при разборке: половина каждого материала, округление вниз, от случая не зависит',JSON.stringify(r));
     ok(r.ask,'надлом при разборке: перед разборкой — вопрос с пометкой',JSON.stringify(r));await done(p,'разборка надлома')}
 
   // 30bg. Пройденные рубежи 1–4: спустился с рубежа — с него можно начать в этом подземелье (у входа, без лишней еды); глубже 4-го не сохраняется; после первого Стража — предупреждение; старым сохранениям — по рекорду

@@ -991,3 +991,20 @@ body.smtab #homeBody{min-height:100%;display:flex;flex-direction:column;box-sizi
 .por{align-self:center;font:600 12.5px var(--fb);color:var(--dim)}.pch .i{width:14px;height:14px}.pch.on{border-color:#e3b14c;background:#3a2a10;box-shadow:0 0 0 1px #e3b14c66 inset}.pch.off{opacity:.4;cursor:default}
 .rscC .btn2{margin-top:6px;min-height:38px;font:700 13.5px/1.1 var(--fb)}
 .rscG{display:flex;align-items:center;gap:5px;color:#9fd88a!important;font-weight:700!important}.rscG .i{width:14px;height:14px}
+
+/* ---------- Кузница, шаг 4а: раскрывающиеся блоки, кузнец, подсказка по материалу ---------- */
+.kacc{background:#18141a;border:1px solid var(--line);margin-bottom:8px}.kacc.open{border-color:#8a6a2a}
+.kacc>.kh{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;min-height:50px;padding:9px 12px;background:none;border:0;border-radius:0;color:inherit;text-align:left;font:inherit}
+.kacc>.kh b{display:block;font:800 17px var(--fh);color:var(--ink)}.kacc>.kh small{display:block;font-size:13.5px;line-height:1.3;color:var(--dim)}.kacc>.kh small b{display:inline;font:700 13.5px var(--fb)}.kacc>.kh small.warn{color:#ff9a7a}
+.kacc .chv{flex:none;width:9px;height:9px;margin:0 6px 4px;border-right:2px solid var(--dim);border-bottom:2px solid var(--dim);transform:rotate(45deg)}.kacc.open .chv{transform:rotate(-135deg);margin-bottom:-4px}
+.kacc>.kb{padding:8px 12px 10px;border-top:1px solid #2c2630}.kacc>.kb p{margin:0 0 6px;font-size:14px;color:var(--dim);line-height:1.35}.kacc>.kb p b{color:var(--ink)}.kacc>.kb p.warn{color:#ff9a7a}
+.ksc{position:relative;min-height:108px;border:2px solid #4a3418;background:#17110f;margin:0 0 8px;overflow:hidden;padding:7px 6px 7px 42%;box-sizing:border-box}
+.ksc .kscv{position:absolute;left:0;bottom:0;height:108px;width:372px;max-width:none;image-rendering:pixelated}.ksc .kscf{display:none}
+.ksb{position:relative;margin:0;padding:6px 9px;background:#1c1510ee;border:2px solid #c9a25a;color:#f1e6cf;font:500 13.5px/1.3 var(--fb);font-style:italic}
+.ksb b{display:block;font:800 12px var(--fb);font-style:normal;color:#e3c27a;letter-spacing:.3px;margin-bottom:2px}
+.ksb:before{content:'';position:absolute;left:-9px;top:14px;border:7px solid transparent;border-right-color:#c9a25a;border-left:0}
+@media(max-width:359px){.ksc{min-height:0;padding:6px;display:flex;gap:9px;align-items:center;border-width:1px}.ksc .kscv{display:none}.ksc .kscf{display:block;flex:none;width:48px;height:48px;image-rendering:pixelated;border:2px solid #8a6a2a}.ksb{flex:1;border:0;background:none;padding:0}.ksb:before{display:none}}
+.fmats>span,.fcost>span[data-mt]{cursor:pointer}
+.ktip{position:fixed;left:16px;right:16px;bottom:calc(86px + env(safe-area-inset-bottom,0px));z-index:30;background:#241c12;border:1.5px solid #e3b14c;padding:8px 10px;display:flex;flex-direction:column;gap:2px;font-size:13.5px;line-height:1.35;color:#e8dcc4;box-shadow:0 6px 18px #000a}.ktip[hidden]{display:none}
+.ktip b{font:800 15px var(--fb);display:flex;align-items:center;gap:4px}.ktip .mic{margin:0}.ktip .mic canvas{width:22px;height:22px}
+.fsb .fwarn{margin:0 0 6px;font-size:13px;line-height:1.3;color:#ff9a7a}

@@ -62,8 +62,7 @@ function dropG(force,n,cut){const it=srcDo(monSrc(typeof F!=='undefined'&&F&&F.m
    торговцу, не надетыми. Теперь обычная или редкая вещь отсюда с долей GCUT(рубеж) приходит материалом — тем, что дал бы её разбор.
    Цель: обычная вылазка 1–3 вещи, глубокая 3–5, удача — больше (потолка нет). Эпические и уникальные не трогаем: их частота — шаги 4 и 7. */
 const GCUT=f=>Math.min(.9,.4+(f||0)*.01);
-function gearCut(it){if(!it||(it.r||0)>1||Math.random()>=GCUT(S.floor))return null;const t=it.t||0,o={};
-  if(!it.r)o.scale=1+Math.floor(t/2);else{o.moon=1+Math.floor(t/3);if(Math.random()<.3)o.scale=R(1,2)}
+function gearCut(it){if(!it||(it.r||0)>1||Math.random()>=GCUT(S.floor))return null;const o=salvOut(it); /* ровно то, что дал бы разбор (без бросков с шага 4а) */
   return MATK.filter(k=>o[k]).map(k=>({t:'mat',k,c:o[k]}))}
 function flushPend(){if(!PEND.length||!inRaid())return PEND=[];const g={};PEND.forEach(x=>(g[x.n]=g[x.n]||[]).push(x.L));PEND=[];for(const n in g)spill(+n,g[n])}
 const ptsBox=h=>Lx('<div class="ptsbox off"><b>+1</b><span>Характеристики растут сами: каждый уровень +1 к каждой.</span></div>');
@@ -337,7 +336,7 @@ function itemCard(key,back){
   if(!back&&(key[0]==='s'||key[0]==='h')&&!inRaid())return homeCard(key); // в лагере — панель снизу со сравнением
   const it=itemBy(key);if(!it)return;if(it.nw&&key[0]!=='m'){delete it.nw;save()}const h=H_(),worn=key[0]==='h',sl=worn?key.slice(2):slotOf(it.type),two=!worn&&canOff(it); // two — кинжал: можно в правую или левую руку
   let body=cardCore(it,key);
-  if(key[0]==='b'||key[0]==='g')body+=`<p class="cmini">${Lx('В лагере: ')}${apprKnown(it)?Lt`продашь за ${itemVal(it)}`:apprBlind(it)?Lx('цена неизвестна'):Lt`продашь за ≈ ${priceShort(it)}`} · ${Lx('разберёшь на')} ${salIcons(it)}</p>`;
+  if(key[0]==='b'||key[0]==='g')body+=`<p class="cmini">${Lx('В лагере: ')}${apprKnown(it)?Lt`продашь за ${itemVal(it)}`:apprBlind(it)?Lx('цена неизвестна'):Lt`продашь за ≈ ${priceShort(it)}`} · ${salIcons(it)?Lx('разберёшь на')+' '+salIcons(it):Lx('разбор ничего не даст')}</p>`;
   if(two)body+=`<p class="cmini">${Lx('В левой руке')}: ${h.shield?itemName(h.shield):Lx('пусто')}</p>`;
   if(key[0]==='m')body+=Lt`<p class="cmini">Цена покупки: ${buyVal(it)} золота</p>`;
   const fe=fightOn()&&slotOf(it.type)==='weapon'&&!h.weapon&&!handOff(it).length, /* первая вылазка, п.5: рука пустая — оружие можно взять и в бою; менять — нельзя */
@@ -407,7 +406,7 @@ function homeCard(key){const it=itemBy(key);if(!it)return;const o=S.home,h=H_(),
   else{const i=+key.split(':')[1],sw=side=>act(()=>{if(!ok())return;wkAsk(it,()=>{if(!ok())return;o.stash.splice(i,1);wear(it,x=>o.stash.push(x),side);h.hp=maxHp();save();renderHome();hud()},side)});
     if(two)(h.shield?[[Lx('В правую руку'),sw()],[Lx('В левую руку'),sw('shield')]]:[[Lx('В левую руку'),sw('shield')],[Lx('В правую руку'),sw()]]).forEach((b,q)=>B1.push([b[0],b[1],q?'':'main']));else B1.push([Lx('Надеть'),sw(),'main']);
     const sv=salIcons(it);
-    B2.push([Lt`Продать · ${itemVal(it)}`,act(()=>{if(!ok()||it.lk)return;o.stash.splice(i,1);o.gold+=itemVal(it);dLog('sell',{G:itemVal(it)},{sum:'G'});apprXp();save();renderHome();hud()}),'',!!it.lk],[sv?Lx('Разобрать: ')+sv:Lx('Разобрать'),act(()=>{if(!it.lk)salvageDlg(i)}),'',!!it.lk]);
+    B2.push([Lt`Продать · ${itemVal(it)}`,act(()=>{if(!ok()||it.lk)return;o.stash.splice(i,1);o.gold+=itemVal(it);dLog('sell',{G:itemVal(it)},{sum:'G'});apprXp();save();renderHome();hud()}),'',!!it.lk],[sv?Lx('Разобрать: ')+sv:Lx('Разобрать: ничего'),act(()=>{if(!it.lk)salvageDlg(i)}),'',!!it.lk]);
     if(it.crk)B3.push(fixB().slice(0,2));
     B3.push([Lx('В кузницу →'),act(()=>goSmith(key))])}
   const old=$('#isheet');if(old)old.remove();const el=document.createElement('div');el.id='isheet';
