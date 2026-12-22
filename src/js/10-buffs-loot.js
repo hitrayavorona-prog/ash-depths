@@ -327,9 +327,10 @@ function cardCore(it,key){const h=H_(),worn=key[0]==='h',sl=worn?key.slice(2):sl
   const f=itFl(it),lkOk='sbhv'.includes(key[0])&&!it.oW;
   return`<div class="ist"><canvas class="ic${rq(it)}" width="176" height="176" data-cic="1" style="border-color:${r.c}"></canvas><div><h3>${itemName(it,1)}</h3><small style="color:${r.c}">${r.n} · ${kn.toLowerCase()}${isTH(it)?' · '+Lx('двуручное'):''}${f?' · '+Lt`${f}-й рубеж`:''}</small>${badge}</div>`
     +(lkOk?`<button class="lkb${it.lk?' on':''}" data-lk="1" aria-label="${Lx('Замок')}">${I('lock')}</button>`:'')+(lkJust?`<p class="lkn tmp">${lkJust>0?LKN():Lx('Замок снят.')}</p>`:'')+`</div>`
-    +(T?`<table class="cmp">${B?`<tr class="chd"><th>${Lx('Если надеть')}</th><th>${cur?Lx('сейчас'):'—'}</th><th>${Lx('станет')}</th><th></th></tr>`:''}${T}</table>`:'')+potHint(it,key)+propLine(it)
+    +(T?`<table class="cmp">${B?`<tr class="chd"><th>${Lx('Если надеть')}</th><th>${cur?Lx('сейчас'):'—'}</th><th>${Lx('станет')}</th><th></th></tr>`:''}${T}</table>`:'')+potHint(it,key)+propLine(it)+traitLine(it)
     +(it.oW?`<p class="pinl">${Lx('Оружие Ордена: не продаётся, не разбирается, не точится. Орден заберёт его, когда вернёшь своё.')}</p>`:'')+matLine(it)+setBlock(it)+(it.r===3?`<p class="lore">${UL[it.type][it.v||0]}</p>`:it.r===2&&it.lore!==undefined?`<p class="lore">${EL[it.lore]}</p>`:'')+orgLine(it)}
 // свойство вещи и что о нём знает Книга: без этой строки у эпической вещи свойства не видно вовсе
+function traitLine(it){const id=itTr(it);if(!id)return'';const st=trSt(id);return`<p class="kprop">${Lt`Черта «${trN(id)}»`}${it.trI?'':' · '+Lx('поставлена кузнецом')} · <em class="${st===2?'ok':''}">${st===2?Lx('освоено'):Lx('освоишь при разборе')}</em></p><p class="ktr">${trT(id)}</p>`}
 function propLine(it){const k=itPK(it);if(!k)return'';return`<p class="kprop">${Lt`Свойство «${pkN(k)}»`} · <em class="${bkSt(k)?'ok':''}">${bkSt(k)?Lx('освоено'):Lx('освоишь при разборе')}</em></p>`}
 let lkJust=0; /* подсказка о замке — только сразу после нажатия, 3 с, место в карточке не занимает */
 function lkTog(it){if(it.oW)return;if(it.lk)delete it.lk;else it.lk=1;lkJust=it.lk?1:-1;save()}

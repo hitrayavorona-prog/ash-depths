@@ -45,7 +45,7 @@ function ammoOut(bow){const now=performance.now();FX.push({k:'tban',t:bow?Lx('С
   if(bow){mfSayT=now+3000;say(Lx('Стрелы кончились! Вплотную бьёшь ножом. Стрелы можно подобрать после боя или купить у торговца.'),Lx('Стрелы кончились — в ход идёт нож.'))}}
 let mfNext=0,mfBuf=null,mfCombo=0,mfStop=0,mfEng=false; // готовность удара, запомненный тап, серия, стоп-кадр, враг рядом
 let mfTgt=null,mfSayT=0;                // выбранная цель (сам монстр, а не клетка: враг двигается)
-const heroCd=()=>(WSPD[wKind()]||.9)/(buff('spd')?1.25:1)/(typeof tgSlayT!=='undefined'&&performance.now()<tgSlayT?1+.1*tgSlayN:1); // Резня — +10% за накопление
+const heroCd=()=>(WSPD[wKind()]||.9)*(heroTr('tya')?TR_K.tya:1)/(buff('spd')?1.25:1)/(typeof tgSlayT!=='undefined'&&performance.now()<tgSlayT?1+.1*tgSlayN:1); // Резня — +10% за накопление
 const monCd=m=>PACE().cdB/Math.pow(Math.max(.6,spd(m)),PACE().cdP);
 // замах врага (мс): по темпу, но не дольше 60% паузы между его ударами
 const wuMs=m=>Math.min(PACE().wu,monCd(m)*600);
@@ -73,7 +73,8 @@ function mfHit(o,perfect,tk){if(performance.now()<trStun)return false; // огл
   const tf=now+(tk&&tk.dl!==undefined?tk.dl:shot?140:0);
   if(shot){if(bow){S.arrows--;if(!(tk&&tk.noArw))FX.push({k:'arw',x0:S.hx,y0:S.hy,x1:x,y1:y,t0:now});if(S.arrows<=0)ammoOut(true)}else{H_().chg-=1;if(H_().chg<1)ammoOut(false);if(!(tk&&tk.noArw))FX.push({k:'bolt',x0:S.hx,y0:S.hy,x1:x,y1:y,t0:now})}hud()}
   const bm=shot?(bow?(elOf(o.m)===0?BOW_ARM:1)*BOW_K:STAFF_K):rng?BOW_NEAR:isDagW()?DAG_K*(amb?surpK():1):1,lb=tk?tk.l:shot?(bow?Lx('Выстрел'):Lx('Заряд')):bow?Lx('Нож'):stf?Lx('Удар посохом'):Lx('Ты бьёшь');
-  if((tk&&tk.pierce)||(shot&&stf))o.m.crush=1;/* магия посоха бьёт сквозь броню */if(bow&&!shot&&!tk&&!S.home.knifeTip){S.home.knifeTip=1;setTimeout(()=>{if(inRaid())say(Lx('Враг вплотную — лучник бьёт ножом.'))},3000)} /* позже обучающих подсказок первого боя, чтобы не затёрлась */const lk=tk?1:linkK(now); /* 6г: Связка — с «следующим ударом ×N» не складывается */const s=strike((tk?1:1+.08*mfCombo)*(tk?tk.k*empK()*clothK():1)*bm*lk,lb,o.m,tk&&tk.st);if(!tk&&tgBast)setTimeout(tgWave,40); /* 6д: Мастер приёмов ×1,5; Бастион — волна от автоатаки */
+  const trSt0=o.m.stunT>now,trWu0=!!o.m.wu,trZ=!tk&&!shot&&trZarOn(o.m),trH=!tk&&!shot&&heroTr('tya')?TR_K.tya:1;if(trZ)o.m.crush=1;
+  if((tk&&tk.pierce)||(shot&&stf))o.m.crush=1;/* магия посоха бьёт сквозь броню */if(bow&&!shot&&!tk&&!S.home.knifeTip){S.home.knifeTip=1;setTimeout(()=>{if(inRaid())say(Lx('Враг вплотную — лучник бьёт ножом.'))},3000)} /* позже обучающих подсказок первого боя, чтобы не затёрлась */const lk=tk?1:linkK(now); /* 6г: Связка — с «следующим ударом ×N» не складывается */const s=strike((tk?1:1+.08*mfCombo)*(tk?tk.k*empK()*clothK():1)*bm*lk*trH,lb,o.m,tk&&tk.st);if(!tk&&!shot){trZarHit(o.m,s);if(trZ&&!s.miss){s.tr='zar';trTip('zar')}}if(!tk&&tgBast)setTimeout(tgWave,40); /* 6д: Мастер приёмов ×1,5; Бастион — волна от автоатаки */
   if(shot&&bow&&!s.miss&&Math.random()<BOW_PICK)o.m.arw=(o.m.arw||0)+1; // ¾ попавших стрел можно подобрать после победы
   // выстрел в погоне: стрела сбивает бегущего к тебе врага с шага (Стража не сбить)
   if(shot&&bow&&!s.miss&&o.m.hp>0&&!o.m.boss&&!(o.m.tripT>now)){const c=CH().find(c=>c.n===n);if(c){o.m.tripT=now+BOW_TRIP_CD*1000;c.w=Math.max(c.w||0,BOW_TRIP);FX.push({k:'mtxt',o,t:Lx('сбит с шага'),col:'#9fd0ff',t0:now+80,up:.45});
@@ -82,6 +83,7 @@ function mfHit(o,perfect,tk){if(performance.now()<trStun)return false; // огл
   if(s.miss){const c=CH().find(c=>c.n===n);if(c&&!RM){if(c.fx===undefined){c.fx=n%W+.5;c.fy=((n/W)|0)+.5}const sd=Math.random()<.5?1:-1;c.fx+=-dy/dl*.3*sd;c.fy+=dx/dl*.3*sd;c.w=Math.max(c.w||0,.15)}}
   if(tk&&!s.miss)sealHit(o,0); // 6в: печать — от удара приёма
   if(!tk&&!s.miss&&tkStepSeal===o.m){tkStepSeal=null;sealHit(o,0)} // после Теневого шага: обычный удар по цели ставит печать
+  if(!tk&&!shot&&!s.miss){const t=trAfter(n,o,trSt0,trWu0);if(t)s.tr=s.tr||t}
   if(tk&&tk.after)tk.after(o,s);mxPassive(o,s);
   if(stf&&!shot&&!tk&&!s.miss&&o.m.hp>0&&!o.m.boss&&(STAND[o.m.id]||0)<.5&&now>=stfKbT){stfKbT=now+STAFF_KB;setTimeout(()=>{const c=mfCellM(o.m);if(c>=0&&inRaid()&&knockMon(c,o,0,1)&&!S.home.stfKbTip){S.home.stfKbTip=1;hint(Lx('Удар посохом отбросил врага — отойди и колдуй. Отбрасывает раз в 6 с; крепких и Стража не сдвинуть.'),Lx('посох отбросил врага — отойди и колдуй'))}},60)}
   if(amb){FX.push({k:'mtxt',o,t:Lx('врасплох!'),col:'#c79dff',t0:now+40,up:.7,big:true});if(!S.home.surpTip){S.home.surpTip=1;hint(Lx('Врасплох! Враг тебя не заметил — первый удар кинжалом в 2,5 раза сильнее. Подкрадись и ударь первым: нажатием на врага или приёмом.'),Lx('врасплох — первый удар ×2,5'))}}
@@ -90,7 +92,7 @@ function mfHit(o,perfect,tk){if(performance.now()<trStun)return false; // огл
     c.fx=Math.max(cx-.38,Math.min(cx+.38,c.fx+dx/dl*k));c.fy=Math.max(cy-.38,Math.min(cy+.38,c.fy+dy/dl*k));c.w=Math.max(c.w||0,s.cr?.22:.12)}
   if(!s.miss&&!RM)mfStop=now+(s.cr?90:55);
   if(!shot&&!(tk&&tk.noArc))FX.push({k:'hsw',dx:dx/dl,dy:dy/dl,t0:now},{k:'arc',dx:dx/dl,dy:dy/dl,t0:now,cr:!!s.cr});FX.push({k:'mhit',o,t0:tf,miss:!!s.miss,cr:!!s.cr},
-    {k:'mtxt',o,t:s.miss?(dgTip(0),Lx('уклон')):s.pop[0]+(s.cr?'!':''),col:s.miss?'#c8d8f0':s.st?STV[s.st].c:s.cr?'#ffd36a':'#fff0e0',big:!!s.cr||!!s.st||mfCombo>=3,t0:tf});if(s.st&&!s.miss)stHitFx(o,s.st,tf);
+    {k:'mtxt',o,t:s.miss?(dgTip(0),Lx('уклон')):s.pop[0]+(s.cr?'!':''),col:s.miss?'#c8d8f0':s.tr?TR_COL:s.st?STV[s.st].c:s.cr?'#ffd36a':'#fff0e0',big:!!s.cr||!!s.st||!!s.tr||mfCombo>=3,t0:tf});if(s.st&&!s.miss)stHitFx(o,s.st,tf);
   if(!s.miss){FX.push({k:'shk',a:s.cr?.7:.35,t0:tf});const P=[];for(let i=0;i<(s.cr?10:6);i++)P.push({vx:dx/dl*(.6+Math.random())+(Math.random()-.5)*1.4,vy:dy/dl*(.6+Math.random())-Math.random()*1.2,c:['#fff4e0','#d8463a','#8a1a1a','#e8dcc4'][i%4]});FX.push({k:'deb',x,y,P,t0:tf})}
   try{navigator.vibrate&&navigator.vibrate(s.cr?45:15)}catch(e){}
   if(o.m.hp<=0){mfWin(n);return true}

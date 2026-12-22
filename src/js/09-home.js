@@ -234,7 +234,7 @@ function renderHome(){
   B_.innerHTML=html;B_.querySelectorAll('.bcoin canvas').forEach(c=>coinPx(c));
   perkIcons(B_);decor(B_);matIcons(B_);B_.querySelectorAll('canvas[data-ic]').forEach(cv=>{const[a,b]=cv.dataset.ic.split(':');itemIcon(cv,a==='h'?h[b]:a==='m'?(o.mstock||[])[+b]:o.stash[+b])});
   if(tab!=='smith')smIn=0;else{smScene(B_.querySelector('.kscv'));smFace(B_.querySelector('.kscf'))}
-  B_.querySelectorAll('canvas[data-loc]').forEach(cv=>locIcon(cv,cv.dataset.loc));B_.querySelectorAll('[data-sell]').forEach(b=>{if((o.stash[+b.dataset.sell]||{}).lk){b.disabled=true;b.textContent=Lx('Под замком')}});B_.querySelectorAll('canvas[data-fi]').forEach(cv=>itemIcon(cv,itemBy(cv.dataset.fi)));fitTiles();
+  B_.querySelectorAll('canvas[data-loc]').forEach(cv=>locIcon(cv,cv.dataset.loc));B_.querySelectorAll('[data-sell]').forEach(b=>{if((o.stash[+b.dataset.sell]||{}).lk){b.disabled=true;b.textContent=Lx('Под замком')}});B_.querySelectorAll('canvas[data-fi]').forEach(cv=>itemIcon(cv,itemBy(cv.dataset.fi)));B_.querySelectorAll('canvas[data-bkg]').forEach(cv=>{const[ty,v]=cv.dataset.bkg.split(':');if(!cv._it)cv._it=(()=>{const r0=Math.random;let q=7;Math.random=()=>{q=(q*16807)%2147483647;return q/2147483647};const it=makeItem(ty,3,0,+v,3);Math.random=r0;return it})();itemIcon(cv,cv._it)});trTell();fitTiles();
   B_.querySelectorAll('canvas[data-tro]').forEach(cv=>{const t=o.tro[+cv.dataset.tro];troIcon(cv,t.id,t.lg)});B_.querySelectorAll('canvas[data-mon]').forEach(cv=>troIcon(cv,cv.dataset.mon,0,1));
   const sp=$('#shp');if(sp)portrait(sp,'hero');
 }
@@ -275,6 +275,9 @@ $('#home').addEventListener('click',e=>{
   if(d.fbst)return doBoost(d.fbst,d.src);
   if(d.fbsn){const it=itemBy(smKey(smId)),L=it?bstSrc(it).ok:[],i=L.findIndex(x=>x.id===d.fbsn);smBs=L.length?L[(i+1)%L.length].id:null;const y=$('#home').scrollTop;renderHome();$('#home').scrollTop=y;return}
   if(d.fref)return doRef(d.fref,d.i);
+  if(d.ftopt){smTr=d.ftopt;const y=$('#home').scrollTop;renderHome();$('#home').scrollTop=y;return}
+  if(d.ftr)return doTrait(d.ftr,d.i);
+  if(d.bkop){bkOp=bkOp===d.bkop?'':d.bkop;const y=$('#home').scrollTop;renderHome();$('#home').scrollTop=y;return}
   if(d.fropt){smRf=d.fropt;const y=$('#home').scrollTop;renderHome();$('#home').scrollTop=y;return}
   if(d.frep)return doRep(d.frep);
   if(d.smf){smF=d.smf;renderHome();return}

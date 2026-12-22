@@ -59,9 +59,9 @@ function strike(mult,label,m=F.m,stk){let st=stk||null;
   if(F==null){if(m.brn&&has('f_fan')){mult*=1.25;st=st||'burn'} /* 6г: Раздуть пламя */if(has('s_dag')&&helpless(m))mult*=1.15} /* 6г: Беспощадность */ // 6в, Печать Пелены: метка — следующий удар сильнее (Жатва растит её до ×3)
   {const now=performance.now();if(m.pinX&&m.pinT>now){mult*=1.3;st=st||'pin'} /* «Мишень» */if(typeof tkNxT!=='undefined'&&now<tkNxT&&F==null){tkNxT=0;mult*=tkNxK} /* «Прицельный отскок»: следующий удар ×2 */}
   if(buff('mgt'))mult*=1.35;{const wk=wKind();if(wk)mult*=1+.01*mLvl(wk)}mult*=1+SP('dmg');if(S.bl==='might')mult*=1.2;else if(S.bl==='weak')mult*=.8;
-  let cr=Math.random()<crit();if(tgCrit&&F==null){cr=true;tgCrit--} /* 6г: Шаг в сторону */let d=R(atkMin(),atkMax())*mult*(1-redM((m.crush?0:m.sund&&m.sund>performance.now()?m.def*(m.sundK||.5):m.def)*4)); /* «Раскол брони» — броня вдвое слабее */if(cr)d*=1.5;d=Math.max(1,Math.round(d));if(!st&&!m.crush&&m.sund>performance.now()&&m.def>0)st='sund';
+  let cr=Math.random()<crit(),trc=null;if(F==null&&trFirst(m)){cr=true;trc='per'}if(tgCrit&&F==null){cr=true;tgCrit--} /* 6г: Шаг в сторону */let d=R(atkMin(),atkMax())*mult*(1-redM((m.crush?0:m.sund&&m.sund>performance.now()?m.def*(m.sundK||.5):m.def)*4)); /* «Раскол брони» — броня вдвое слабее */if(cr)d*=1.5;d=Math.max(1,Math.round(d));if(!st&&!m.crush&&m.sund>performance.now()&&m.def>0)st='sund';
   m.hp-=d;if(mkL&&m.hp<=0)m.reap=mkL; /* 6г: Жатва — убил удар метки */const ls=SP('ls'),hl=ls?Math.max(1,Math.round(d*ls)):0;if(hl)H_().hp=Math.min(maxHp(),H_().hp+hl);
-  return{t:Lt`<span class="hit">${label}: −${d} врагу${cr?Lx(', критический удар'):''}${hl?Lt`, +${hl} тебе`:''}.</span>`,pop:['−'+d,cr?'c':''],d,cr,st};
+  return{t:Lt`<span class="hit">${label}: −${d} врагу${cr?Lx(', критический удар'):''}${hl?Lt`, +${hl} тебе`:''}.</span>`,pop:['−'+d,cr?'c':''],d,cr,st,tr:trc};
 }
 // ---------- эффекты боя: вспышка портрета, выпад, пиксельные росчерки поверх ----------
 let fLock=0;const fTap=fn=>{if(performance.now()<fLock)return;fn()};

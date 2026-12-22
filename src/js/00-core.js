@@ -115,7 +115,7 @@ function epicParts(it){if(it.ep)return it.ep;const n=String(it.nr||it.name||'').
   if(EB.includes(a)&&EG.includes(b))return it.ep=['b',EB.indexOf(a),EG.indexOf(b)];const ea=EA.findIndex(f=>f.includes(a)),en=EN.findIndex(e=>e[0]===b);if(ea>=0&&en>=0)return it.ep=['a',ea,en];return null}
 function thName(it){if(it.r===3)return (TH_UNQ[it.type]||[])[it.v||0];if(it.r===2){const e=epicParts(it);if(!e)return null;return e[0]==='b'?`«${TH_EB[e[1]]}แห่ง${TH_EG[e[2]]}»`:`«${TH_EN[e[2]]}${TH_EA[e[1]]}»`}
   return thBase(it)+(it.r===1&&TH_SUF[it.sf]!=null?TH_SUF[it.sf]:'')}
-function locItem(it){if(!it||typeof it!=='object'||!it.type)return it;matMig(it);if(it.nr===undefined)it.nr=it.name;it.name=LANG==='th'?(thName(it)||it.nr):it.nr;return it}
+function locItem(it){if(!it||typeof it!=='object'||!it.type)return it;matMig(it);trBorn(it,1);if(it.nr===undefined)it.nr=it.name;it.name=LANG==='th'?(thName(it)||it.nr):it.nr;return it}
 const baseName=it=>LANG==='th'?thBase(it):baseNameRu(it);
 // t — ступень материала и вида (0..6, задаёт название и рисунок); p — сила вещи, растёт с глубиной без потолка (по умолчанию = t)
 /* основа характеристик по силе p: [постоянная, за единицу силы]. Один источник и для создания вещи, и для усиления у кузнеца (правило 17) */
@@ -130,7 +130,7 @@ function makeItem(type,t,r,v=R(0,2),p=t){
   else if(type==='h'){it.arm=q(itb('h','arm',t)+R(0,1)*.5);it.hp=q(itb('h','hp',t))}
   else if(type==='s'){it.arm=q(itb('s','arm',t));it.blk=Math.min(40,q(itb('s','blk',t)))}
   else{it.arm=q(itb('b','arm',t));it.flee=Math.min(40,q(itb('b','flee',t)))}
-  it.nm=R(0,2);it.m=R(0,2);it.s=R(0,9999);
+  it.nm=R(0,2);it.m=R(0,2);it.s=R(0,9999);trBorn(it);
   if(r>=1){let i;do{i=R(0,SUF.length-1)}while(!sufOk(type,i)||(r>=2&&!SUF[i][1]));it.sf=i;const k=SUF[i][1];if(k){it[k]=(it[k]||0)+SUFV(k,t,[0,1,1.6,2][r]);if(k==='blk'||k==='flee')it[k]=Math.min(45,it[k])}}
   if(r===2){it.lore=R(0,EL.length-1)}
   if(type==='s'){it.sk=(r===3?UNQ_S:SHV)[v]||'r';const k=SHK[it.sk];it.arm=Math.max(1,Math.round(it.arm*k));it.blk=Math.max(1,Math.min(Math.round(50*k),Math.round(it.blk*k)))}
