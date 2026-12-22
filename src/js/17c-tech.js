@@ -28,7 +28,7 @@ const TECH=[
    (толпа / сильный враг / выживание). Выбор — в лагере (Арсенал → Приёмы), смена — там же за золото. Числа черновые, их подбирает бот. h.tv[id] = 0|1|2 */
 const TVR=[[Lx('толпа'),'#ffb45a'],[Lx('сильный враг'),'#ff7a6a'],[Lx('выживание'),'#8ec8ff']];
 const TV={
-  lunge:{lv:10,v:[[Lx('Сквозной выпад'),Lx('задевает и врага за целью (×0,8)')],[Lx('Укол'),Lx('урон ×2,6 вместо ×1,8, без отброса')],[Lx('Выпад с отходом'),Lx('после удара шаг назад и 1,5 с уворот +30%')]]},
+  lunge:{lv:10,v:[[Lx('Сквозной выпад'),Lx('задевает и врага за целью (×0,8)')],[Lx('Укол'),Lx('урон ×2,6 вместо ×1,8, без отброса')],[Lx('Выпад с отходом'),Lx('после удара шаг назад и 1,5 с уклонение +30%')]]},
   parry:{lv:20,v:[[Lx('Круговой отбив'),Lx('ответный удар — по всем врагам вплотную (×1,2)')],[Lx('Тяжёлый ответ'),Lx('ответный удар ×3 вместо ×2')],[Lx('Глухая защита'),Lx('окно отбива 1,6 с; удачный отбив лечит 8% здоровья')]]},
   whirl:{lv:30,v:[[Lx('Широкий вихрь'),Lx('бьёт всех в 2 клетках, а не только рядом')],[Lx('Разящий оборот'),Lx('один удар ×2,4 по цели, без задетых')],[Lx('Вихрь-заслон'),Lx('после вихря 2 с урон по тебе −40%')]]},
   leap:{lv:10,v:[[Lx('Сбивающий отскок'),Lx('сбиты с ног все враги в 2 клетках, а не только вплотную')],[Lx('Прицельный отскок'),Lx('следующий удар или выстрел за 5 с — ×2')],[Lx('Дальний отскок'),Lx('отпрыгиваешь на 3 клетки вместо 2')]]},
@@ -331,7 +331,7 @@ function techUse(id){const t=TECH.find(x=>x.id===id);if(!t||!inRaid()||!MF()||bu
     const[x1,y1]=monPos(n);FX.push({k:'thr',x0:S.hx,y0:S.hy,x1,y1,t0:now+(lungeTo>=0?120:0)});
     const v=tv('lunge'),dl0=lungeTo>=0?120:0;
     mfHit(o,false,{k:v===1?2.6:1.8,l:t.n,dl:dl0,after:(q,s)=>{const c=mfCell(q);if(v!==1&&!s.miss&&c>=0&&q.m.hp>0&&!q.m.boss)setTimeout(()=>{const c2=mfCellM(q.m);if(c2>=0&&inRaid())knockMon(c2,q,0,1)},lungeTo>=0?150:40);
-      if(v===2&&inRaid()&&H_().hp>0)setTimeout(()=>{const c2=mfCellM(q.m),b=c2>=0?leapCell1(c2):-1;tkDodgeT=performance.now()+1500;techSay(Lx('уворот +30%'),'#8ec8ff');if(b>=0){const fx=S.px,fy=S.py;stopMove();tpath=null;S.px=b%W;S.py=(b/W)|0;S.hx=S.px+.5;S.hy=S.py+.5;reveal(S.px,S.py);fxJump(fx,fy,200,.2)}},dl0+60)}});
+      if(v===2&&inRaid()&&H_().hp>0)setTimeout(()=>{const c2=mfCellM(q.m),b=c2>=0?leapCell1(c2):-1;tkDodgeT=performance.now()+1500;techSay(Lx('уклонение +30%'),'#8ec8ff');if(b>=0){const fx=S.px,fy=S.py;stopMove();tpath=null;S.px=b%W;S.py=(b/W)|0;S.hx=S.px+.5;S.hy=S.py+.5;reveal(S.px,S.py);fxJump(fx,fy,200,.2)}},dl0+60)}});
     if(v===0&&bh>=0){const q=S.obj[bh];const s2=techSide(bh,.8,t.n,dl0+60);if(s2){if(q.m.hp<=0)mfWin(bh);else mfAggro(bh)}}}
   else if(id==='frost'){mfHero();const v=tv('frost'),FL=v===2?6400:4000,[x,y]=monPos(n),fl=flyMs(x,y);FX.push({k:'ishot',x0:S.hx,y0:S.hy,x1:x,y1:y,t0:now,dur:fl});
     // «Ледяная волна»: враги на линии за целью (до 3 клеток) — ×0,6 и замедлены

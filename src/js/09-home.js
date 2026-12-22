@@ -159,7 +159,6 @@ const STBY={help:Lx('беззащитному'),pin:Lx('пригвождённо
 function tkLinkH(id){const L=tkLinks(id,(H_().tv||{})[id]),chip=(k,t)=>`<span class="tkl" style="--c:${STV[k].c}">${STV[k].ic?`<img src="${stIcon(k)}" alt="">`:''}${t}</span>`;if(!L.mk.length&&!L.by.length)return'';
   return `<div class="tklk">${L.mk.length?`<p><small>${Lx('Создаёт:')}</small>${L.mk.map(k=>chip(k,STV[k].n)).join('')}</p>`:''}${L.by.length?`<p><small>${Lx('Сильнее по:')}</small>${L.by.map(k=>chip(k,STBY[k])).join('')}</p>`:''}</div>`}
 function renderHome(){
-  if(S&&S.home&&S.hero)bkScan(); // Книга кузнеца: свойства вещей героя — «встречал»
   const o=S.home,h=H_(),B_=$('#homeBody');
   const ic=(it,key)=>`<canvas class="ic${rq(it)}${it.crk?' crk':''}" width="88" height="88" data-ic="${key}" style="border-color:${RAR[it.r||0].c}"></canvas>`;
   // шапка раздела — одна строка: назад, название, монеты (общая шапка лагеря в разделах скрыта); на дороге — как раньше
@@ -275,7 +274,7 @@ $('#home').addEventListener('click',e=>{
   if(d.fbst)return doBoost(d.fbst,d.src);
   if(d.fbsn){const it=itemBy(smKey(smId)),L=it?bstSrc(it).ok:[],i=L.findIndex(x=>x.id===d.fbsn);smBs=L.length?L[(i+1)%L.length].id:null;const y=$('#home').scrollTop;renderHome();$('#home').scrollTop=y;return}
   if(d.fref)return doRef(d.fref,d.i);
-  if(d.fropt){smRf=+d.fropt;const y=$('#home').scrollTop;renderHome();$('#home').scrollTop=y;return}
+  if(d.fropt){smRf=d.fropt;const y=$('#home').scrollTop;renderHome();$('#home').scrollTop=y;return}
   if(d.frep)return doRep(d.frep);
   if(d.smf){smF=d.smf;renderHome();return}
   if(d.salt||d.salall||d.salclr){if(lpDone){lpDone=0;return}const y=$('#home').scrollTop;if(d.salt){const it=o.stash.find(x=>x&&x.id===d.salt);if(it&&it.lk){const m=$('#smithMsg');if(m){m.textContent=it.oW?Lx('Оружие Ордена не разбирается.'):Lx('Вещь под замком — сними замок в её карточке, чтобы разобрать.');m.classList.remove('flash');void m.offsetWidth;m.classList.add('flash')}return}salSel.has(d.salt)?salSel.delete(d.salt):salSel.add(d.salt)}if(d.salall)o.stash.forEach(it=>{if(it&&!(it.r||0)&&!it.up&&!it.crk&&!it.lk)salSel.add(it.id)});if(d.salclr)salSel.clear();renderHome();$('#home').scrollTop=y;

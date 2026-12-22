@@ -320,7 +320,7 @@ function cardCore(it,key){const h=H_(),worn=key[0]==='h',sl=worn?key.slice(2):sl
   T+=num(Lx('Броня'),'arm')+num(Lx('Здоровье'),'hp')+num(Lx('Блок'),'blk','%')+num(Lx('Побег'),'flee','%');
   /* материалы: строки в той же таблице — целые проценты; перезарядка: меньше — лучше */
   const pc=(n,k,f,up,inv)=>{const a=A[k],b=B?B[k]:a;if(!B||a===b)return'';return row(n,f(a),f(b),`${dir(a,b,up)}<b class="${(b>a)===up?'gu':'gd'}">${(b>a)!==!!inv?'+':'−'}${Math.abs(b-a)}%</b>`)}; /* inv: в таблице хранится «на сколько короче» — рост показываем как «−N%» (время меньше) */
-  T+=pc(Lx('Урон приёмов'),'tkD',v=>v?'+'+v+'%':'0',true)+pc(Lx('Перезарядка'),'tkC',v=>v?'−'+v+'%':'0',true,1)+pc(Lx('Уворот'),'dg',v=>v+'%',true)+pc(Lx('Перезарядка щита'),'shC',v=>v>0?'+'+v+'%':v<0?'−'+(-v)+'%':'0',false);
+  T+=pc(Lx('Урон приёмов'),'tkD',v=>v?'+'+v+'%':'0',true)+pc(Lx('Перезарядка'),'tkC',v=>v?'−'+v+'%':'0',true,1)+pc(Lx('Уклонение'),'dg',v=>v+'%',true)+pc(Lx('Перезарядка щита'),'shC',v=>v>0?'+'+v+'%':v<0?'−'+(-v)+'%':'0',false);
   if(it.type==='w'&&B&&A.spd!==null){if(SPDW(A.spd)!==SPDW(B.spd))T+=row(Lx('Скорость удара'),SPDW(A.spd),SPDW(B.spd),dir(A.spd,B.spd,false));if(A.rng!==B.rng)T+=row(Lx('Дальность'),A.rng?Lx('дальний'):Lx('ближний'),B.rng?Lx('дальний'):Lx('ближний'),'<i class="cn">≠</i>')}
   if(worn){const ev=k=>Math.round((it[k]||0)*crkK(it));T=[[Lx('Урон'),'atk','+',''],[Lx('Броня'),'arm','',''],[Lx('Здоровье'),'hp','+',''],[Lx('Блок'),'blk','','%'],[Lx('Побег'),'flee','+','%']].filter(([,k])=>it[k]).map(([n,k,pf,u])=>row(n,it.crk?`<span style="color:#ff7a70">${pf+ev(k)+u}</span> <s style="opacity:.55">${it[k]}${u}</s>`:pf+ev(k)+u)).join('')}
   const badge=it.crk?`<span class="bdg2 r">${Lx('надломлено −30%')}</span>`:worn?`<span class="bdg2 n">${Lx('надето')}</span>`:ok2?`<span class="bdg2 n">${Lt`другое оружие · владение ${mLvl(WK[it.v||0])}`}</span>`:!cur?`<span class="bdg2 g">${Lx('▲ место пустое')}</span>`:''; /* «сильнее/слабее надетого» убрано (2026-12-20): ткань слабее лат по броне, но может быть лучше для сборки */
@@ -330,7 +330,7 @@ function cardCore(it,key){const h=H_(),worn=key[0]==='h',sl=worn?key.slice(2):sl
     +(T?`<table class="cmp">${B?`<tr class="chd"><th>${Lx('Если надеть')}</th><th>${cur?Lx('сейчас'):'—'}</th><th>${Lx('станет')}</th><th></th></tr>`:''}${T}</table>`:'')+potHint(it,key)+propLine(it)
     +(it.oW?`<p class="pinl">${Lx('Оружие Ордена: не продаётся, не разбирается, не точится. Орден заберёт его, когда вернёшь своё.')}</p>`:'')+matLine(it)+setBlock(it)+(it.r===3?`<p class="lore">${UL[it.type][it.v||0]}</p>`:it.r===2&&it.lore!==undefined?`<p class="lore">${EL[it.lore]}</p>`:'')+orgLine(it)}
 // свойство вещи и что о нём знает Книга: без этой строки у эпической вещи свойства не видно вовсе
-function propLine(it){const i=itProp(it);if(i==null)return'';const st=bkSt(i);return`<p class="kprop">${Lt`Свойство «${sufN(i)}»`} · ${UPN()[SUF[i][1]].toLowerCase()} · <em class="${st===2?'ok':''}">${st===2?Lx('освоено'):Lx('освоишь при разборе')}</em></p>`}
+function propLine(it){const k=itPK(it);if(!k)return'';return`<p class="kprop">${Lt`Свойство «${pkN(k)}»`} · <em class="${bkSt(k)?'ok':''}">${bkSt(k)?Lx('освоено'):Lx('освоишь при разборе')}</em></p>`}
 let lkJust=0; /* подсказка о замке — только сразу после нажатия, 3 с, место в карточке не занимает */
 function lkTog(it){if(it.oW)return;if(it.lk)delete it.lk;else it.lk=1;lkJust=it.lk?1:-1;save()}
 // карточка в вылазке (и для торговца, и для «Добычи»): тот же вид — панель снизу, кнопки свои. Окно (#dlg) — бой на паузе, как раньше
@@ -386,13 +386,13 @@ function matTag(it){const m=itMat(it);if(m)return`<i class="mtag m-${m}">${MAT_L
 const mChip=it=>{const m=itMat(it),k=itSk(it);return m?`<span class="mchip m-${m}">${MAT_N[m]}</span>`:k?`<span class="mchip m-s">${SH_N[k]}</span>`:''};
 // что даёт сама вещь — её доля свойства (доспех ½, шлем и обувь ¼), целыми процентами
 function matLine(it){const m=itMat(it),k=itSk(it);if(!m&&!k)return'';let t;
-  if(m){const s=MSH[slotOf(it.type)]||0,q=x=>Math.round(x*s);t=Lt`${frT(s)} свойства: `+(m==='c'?Lt`урон приёмов +${q(20)}%, перезарядка −${q(15)}%`:m==='l'?Lt`уворот +${q(12)}% сверх предела`:Lt`здоровье +${q(10)}%`)}
+  if(m){const s=MSH[slotOf(it.type)]||0,q=x=>Math.round(x*s);t=Lt`${frT(s)} свойства: `+(m==='c'?Lt`урон приёмов +${q(20)}%, перезарядка −${q(15)}%`:m==='l'?Lt`уклонение +${q(12)}% сверх предела`:Lt`здоровье +${q(10)}%`)}
   else t=k==='b'?Lx('приёмы щита на 30% быстрее'):k==='t'?Lx('приёмы щита на 30% медленнее'):Lx('без особенностей');
   return`<p class="mline">${mChip(it)} ${t}</p>`+(k==='b'?`<div class="msec"><h5>${Lx('Ответная защита')}</h5><p>${Lx('Удар, принятый в «Обороне», сразу готовит «Толчок» — раз за одну «Оборону».')}</p></div>`:'')}
 function heroProps(){const S0=matSh(),k=shKind(),R=[],ms=['c','l','p'].filter(m=>S0[m]);
   if(ms.length)R.push([Lx('Материалы'),ms.map(m=>`<span class="mchip m-${m}">${MAT_N[m]} ${frT(S0[m])}</span>`).join('')]);
   if(S0.c)R.push([Lx('Приёмы'),Lt`урон +${Math.round(20*S0.c)}% · перезарядка −${Math.round(15*S0.c)}%`]);
-  if(S0.l)R.push([Lx('Уворот'),`${Math.round(dodge()*100)}%`]);
+  if(S0.l)R.push([Lx('Уклонение'),`${Math.round(dodge()*100)}%`]);
   if(S0.p)R.push([Lx('Здоровье'),`+${Math.round(10*S0.p)}%`]);
   if(k==='b')R.push([SH_N.b,Lx('приёмы щита −30% · «Толчок» после «Обороны»')]);else if(k==='t')R.push([SH_N.t,Lx('приёмы щита +30% к перезарядке')]);
   const b=gsum('blk'),f=gsum('flee');if(b||f)R.push([[b?Lx('Блок'):'',f?Lx('Побег'):''].filter(Boolean).join(' · '),[b?Math.round(b*10)/10+'%':'',f?'+'+Math.round(f*10)/10+'%':''].filter(Boolean).join(' · ')]);
