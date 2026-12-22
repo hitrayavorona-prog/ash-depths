@@ -58,9 +58,15 @@ const KEY={1:'ArrowRight','-1':'ArrowLeft'};
   // 6. «Хвост» боя: враг отстал — 3 с окна под ногами всё равно нет; потом — как обычно
   {const p=await fresh();const s=await setup(p,{kind:'lchest',fight:1});await push(p,s.dir,300);
     await p.evaluate(m=>{const S=__ash.S();S.obj[m]=null;S.chasers=[]},s.m);await push(p,s.dir,500);const a=await st(p);
-    ok(!a.dlg&&a.cmb,'бой кончился только что: окно не открывается (хвост 3 с)',JSON.stringify(a));
-    await p.waitForTimeout(3200);await push(p,s.dir,600);const c=await st(p);ok(c.dlg==='Запертый сундук'&&!c.cmb,'через 3 с после боя — окно как обычно',JSON.stringify(c));
+    ok(a.dlg==='Запертый сундук'&&!a.cmb,'бой кончился, рядом врагов нет: окно сундука сразу, без 3 с',JSON.stringify(a));
     await done(p,'хвост боя')}
+  // 6б. Хвост боя остаётся, если рядом виден другой враг
+  {const p=await fresh();const s=await setup(p,{kind:'lchest',fight:1});await push(p,s.dir,300);
+    const far=await p.evaluate(m=>{const S=__ash.S(),[W]=__ash.wh(),o=S.obj[m];let f=-1;for(let d=-4;d<=4&&f<0;d++)for(let e=-4;e<=4&&f<0;e++){const X=S.px+d,Y=S.py+e,n=Y*W+X;if(Math.max(Math.abs(d),Math.abs(e))>=3&&!S.t[n]&&!S.obj[n]){f=n}}if(f>=0){S.obj[f]=o;S.seen[f]=2}S.obj[m]=null;S.chasers=[];return f},s.m);
+    await push(p,s.dir,500);const a=await st(p);
+    ok(far>=0&&!a.dlg&&a.cmb,'бой кончился, но рядом виден враг: окно не открывается (хвост 3 с)',JSON.stringify(a)+' far='+far);
+    await p.waitForTimeout(3200);await push(p,s.dir,600);const c=await st(p);ok(c.dlg==='Запертый сундук'&&!c.cmb,'через 3 с — окно как обычно',JSON.stringify(c));
+    await done(p,'хвост боя рядом с врагом')}
   // 7. Вне боя: окно не повторяется, пока не отошёл на 2 клетки
   {const p=await fresh();const s=await setup(p,{kind:'lchest'});await p.waitForTimeout(3200);await push(p,s.dir,600);const a=await st(p);ok(a.dlg==='Запертый сундук','вне боя: запертый сундук — окно, как раньше',JSON.stringify(a));
     await closeDlg(p);await push(p,-s.dir,350);await push(p,s.dir,500);const c=await st(p);ok(!c.dlg,'вне боя: сошёл на клетку и вернулся — окно не повторяется',JSON.stringify(c));

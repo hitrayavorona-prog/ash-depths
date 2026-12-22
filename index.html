@@ -5505,7 +5505,9 @@ const HSPD=2.4,HR=.3,KEYD={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],Arrow
    сквозь сундук в коридоре уйти от погони. Действие — только коротким нажатием на предмет (путь по нажатию ведёт прямо в него).
    Бой длится ещё 3 с после погони: враг на миг потерял героя — окно под ногами всё равно не откроется. */
 const CMB_TAIL=3000,CMB_FURN={chest:1,lchest:1,altar:1,brazier:1},TAP_MS=350;let cmbT=0,cmbM=null,noAsk=null,hintT=0;
-function inCombat(){if(!S||S.surf||!inRaid())return false;if(fightOn()){cmbT=performance.now();return true}return performance.now()-cmbT<CMB_TAIL}
+function inCombat(){if(!S||S.surf||!inRaid())return false;if(fightOn()){cmbT=performance.now();return true}return performance.now()-cmbT<CMB_TAIL&&cmbNear()}
+/* хвост боя — только если рядом видимый враг, который может вступить в бой; вокруг пусто — бой кончился сразу (владелец 2026-12-22, жалоба Тимура «лагает») */
+function cmbNear(){if(!S.seen||!S.obj||!(S.px>=0))return false;const R=5;for(let dy=-R;dy<=R;dy++)for(let dx=-R;dx<=R;dx++){const X=S.px+dx,Y=S.py+dy;if(X<0||Y<0||X>=W||Y>=H)continue;const n=Y*W+X,o=S.obj[n];if(o&&o.k==='mon'&&S.seen[n]===2&&!o.m.dummy&&!o.m.boss&&o.m.id!=='deer')return true}return false}
 function cmbNow(){const t=performance.now();if(!cmbM||t-cmbM.t>30)cmbM={t,c:inCombat()};return cmbM.c}
 const isStairs=n=>S.ex>=0&&n===S.ey*W+S.ex,isExitUp=n=>S.ox>=0&&n===S.oy*W+S.ox;
 // край круга закрыт: в бою и после «Назад» (пока герой не отошёл от круга на 2 клетки). Нажатие внутрь круга (путь с целью в круге) — проходит к окну
@@ -5679,7 +5681,7 @@ const dragEnd=()=>{if(drag&&drag.near)drag.near.classList.remove('pr');if(drag&&
 cv.addEventListener('pointercancel',dragEnd);
 cv.addEventListener('pointerup',e=>{const moved=drag&&drag.moved,held=drag?performance.now()-drag.t0:0,nb=drag&&drag.near;dragEnd();if(nb){if(ctlNear(e.clientX,e.clientY)===nb)ctlNearFire(nb);return}if(!onMap()||moved||busy())return;const r=cv.getBoundingClientRect(),wx=(e.clientX-r.left+camX)/CS,wy=(e.clientY-r.top+camY)/CS,X=Math.max(0,Math.min(W-1,Math.floor(wx))),Y=Math.max(0,Math.min(H-1,Math.floor(wy)));farGoal=null;const n=Y*W+X,o=S.obj[n];
   if(MF()){const m=mfPick(wx,wy);if(m>=0){if(held>450)enemyCard(m);else mfTap(m);return}}
-  const longC=held>TAP_MS&&cmbNow(); /* в бою долгое удержание — не нажатие на предмет и не путь (карточка врага и «что это» у добычи — остаются) */
+  const longC=held>TAP_MS&&fightOn(); /* после боя долгое нажатие — как обычное (владелец 2026-12-22) */ /* в бою долгое удержание — не нажатие на предмет и не путь (карточка врага и «что это» у добычи — остаются) */
   if(!longC&&n===S.py*W+S.px&&ownTap(n))return;
   if(o&&o.k==='mon'&&S.seen[n]===2)enemyCard(n);else if(o&&o.k==='loot'&&S.seen[n]&&(o.L.t==='gear'||held>450))lootCard(n);/* вещь — карточка (сравнить с надетым); мелочь — герой идёт и берёт сам, долгое нажатие — что это */else if(longC)return;else if(n!==S.py*W+S.px){let pth=tapPath(n);
     if(!pth&&S.t[n]&&(S.seen[n]||D4.some(([dx,dy])=>{const XX=X+dx,YY=Y+dy;return XX>=0&&YY>=0&&XX<W&&YY<H&&S.seen[YY*W+XX]&&!S.t[YY*W+XX]}))){let b=-1,bd=2.3;for(let j=-2;j<=2;j++)for(let i=-2;i<=2;i++){const XX=X+i,YY=Y+j;if(XX<0||YY<0||XX>=W||YY>=H)continue;const m=YY*W+XX;if(S.t[m]||!S.seen[m]||m===S.py*W+S.px)continue;const dd=Math.hypot(XX+.5-wx,YY+.5-wy);if(dd<bd&&tapPath(m)){bd=dd;b=m}}if(b>=0)pth=tapPath(b)}
