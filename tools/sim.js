@@ -585,7 +585,7 @@ const idle=sec=>{if(!IDLE||!(sec>0))return;st.idleT=(st.idleT||0)+sec;idA+=sec;l
      Без RSC вещь просто ждёт (игрок не ходит за ней). Ходьба — руками бота (go/eye/fight), «пусто» — rscTick, взять — rscTake (сам выводит к костру). */
   const RSC=String(process_env_RSC||'');
   const rscRaid=(rec)=>{const o=O(),h=HR(),gg=guardGold(rec.it),sq=squadGold(rec.it),kc=fullKit();
-    st.rsc=1;st.rscF=rec.fl;st.rscBd=((o.bd||{})[rec.dun])||0;st.rscBest=o.best||0;st.rscV=itemVal(rec.it);st.rscK=rec.it.type;st.rscR=rec.it.r||0;st.rscGold=o.gold;st.rscMed=o.med||0;st.rscGG=gg;st.rscSQ=sq;
+    st.rsc=1;st.rscF=rec.fl;st.rscCrk=SLOTS.map(([k])=>h[k]).filter(x=>x&&x.crk).length;st.rscLvl=h.lvl;st.rscOrdW=rec.ow?1:0;st.rscBd=((o.bd||{})[rec.dun])||0;st.rscBest=o.best||0;st.rscV=itemVal(rec.it);st.rscK=rec.it.type;st.rscR=rec.it.r||0;st.rscGold=o.gold;st.rscMed=o.med||0;st.rscGG=gg;st.rscSQ=sq;
     if(RSC==='squad'&&o.med>0&&o.gold>=sq){const g0=o.gold;if(rscSquad(rec)){st.rscM='squad';st.rscPay=g0-o.gold;st.rscRes='ok';return 'squad'}}
     if((RSC==='guard'||RSC==='squad')&&!rec.g){if(o.gold>=gg+kc&&rscGuard(rec,'gold'))st.rscPay=gg;else if(o.med>0&&rscGuard(rec,'med'))st.rscPayM=1}
     st.rscM=rec.g?'guard':'self';st.rscMar=rec.mar&&!rec.g?1:0;
