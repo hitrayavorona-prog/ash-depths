@@ -173,7 +173,7 @@ const idle=sec=>{if(!IDLE||!(sec>0))return;st.idleT=(st.idleT||0)+sec;idA+=sec;l
      if(op.shot&&wk==='bow'&&!r.miss&&Math.random()<(typeof BOW_PICK!=='undefined'?BOW_PICK:.5))m.arw=(m.arw||0)+1;
      if(op.tk&&!r.miss)sealHit(o,0); // печать — от удара приёма (игра)
      if(sNext&&!op.tk&&!op.side&&!r.miss){sNext=0;const u=m.sealU;sealHit(o,0);if(m.sealU!==u)st.dgSeal=(st.dgSeal||0)+1} // проба dgs: удар после Теневого шага ставит печать
-     if(trP){const c0=N(),ty0=m.tyaT||0,h1=Math.max(0,m.hp);if(c0>=0)trPost(c0,o,r,trP,q=>{const x=ex.find(x=>x.m.hp>0&&x.arr<=T&&xn(x)===q);if(!x)return;const hb=Math.max(0,x.m.hp);strike(TR_K.mya,'',x.m);st.dTr=(st.dTr||0)+hb-Math.max(0,x.m.hp);st.nMya=(st.nMya||0)+1;if(x.m.hp<=0)fin(xn(x),x.m)});
+     if(trP){const c0=N(),ty0=m.tyaT||0,h1=Math.max(0,m.hp);if(c0>=0)trPost(c0,o,r,trP,q=>{const x=ex.find(x=>x.m.hp>0&&xn(x)===q),mm=x?x.m:(s.obj[q]&&s.obj[q].k==='mon'?s.obj[q].m:null);if(!mm||mm.hp<=0)return; /* сосед может ещё не быть в бою — в игре удар достаёт и его */const hb=Math.max(0,mm.hp);strike(TR_K.mya,'',mm);st.dTr=(st.dTr||0)+hb-Math.max(0,mm.hp);st.nMya=(st.nMya||0)+1;if(mm.hp<=0)fin(q,mm)});
        if(r.tr){st.trN=st.trN||{};st.trN[r.tr]=(st.trN[r.tr]||0)+1}st.dTr=(st.dTr||0)+h1-Math.max(0,m.hp);
        if((m.tyaT||0)!==ty0&&!(stunE>T)){tm=monCd(m);st.nTya=(st.nTya||0)+1}
        const c1=cellOf(m);if(c0>=0&&c1>=0&&m.hp>0&&c1!==c0){tm=.4+1/(v0*(slowE>T?.5:1))+firstAt();if(MEL)nearE=T+.4+1/(v0*(slowE>T?.5:1));st.nKol=(st.nKol||0)+1}}
