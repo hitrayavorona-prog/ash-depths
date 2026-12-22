@@ -1,6 +1,25 @@
 const {chromium}=require('playwright');
 const OUT=__dirname,W=+process.env.W||402,H0=714;
 const TH={
+'Ты изменишь выбранную вещь, а не создашь новую.':'เจ้าจะเปลี่ยนของชิ้นที่เลือก ไม่ได้สร้างชิ้นใหม่',
+'— Страж оставил Пепельный воск. Из него выйдет первая закалка. Загляни во вкладку «Ковать».':'— ผู้พิทักษ์ทิ้งขี้ผึ้งเถ้าถ่านไว้ ใช้ชุบของได้เป็นครั้งแรก ลองเปิดแท็บ «ตีเหล็ก» ดู',
+'Пепельный воск':'ขี้ผึ้งเถ้าถ่าน','Материал для Пепельной закалки.':'วัตถุดิบสำหรับการชุบเถ้าถ่าน','Где взять: Крипта — Страж или рубежи с 10-го.':'หาได้ที่: สุสานใต้ดิน — ผู้พิทักษ์ หรือแนว 10 ลงไป',
+'— Выбери вещь и закалку. Что получится — видно сразу.':'— เลือกของและการชุบ จะได้อะไรออกมา ดูได้ทันที',
+'Пепельный клинок':'ดาบเถ้าถ่าน','Пепельная закалка':'การชุบเถ้าถ่าน',
+'Каждый третий удар поджигает врага на 2 с. Прямой урон оружия ниже на 10%.':'โจมตีทุกครั้งที่สามจะจุดไฟเผาศัตรู 2 วิ แต่ความเสียหายโดยตรงของอาวุธลดลง 10%',
+'Каждый третий удар замедляет врага на 2 с и гасит на нём огонь.':'โจมตีทุกครั้งที่สามทำให้ศัตรูช้าลง 2 วิ และดับไฟบนตัวมัน',
+'Крит пускает врагу кровь. Зелья лечат тебя на четверть слабее.':'คริติคอลทำให้ศัตรูเลือดไหล แต่ยาฟื้นพลังให้เจ้าน้อยลงหนึ่งในสี่',
+'Нет материала. Слеза глубин — Пещеры: Страж или рубежи с 10-го.':'ไม่มีวัตถุดิบ หยาดน้ำตาห้วงลึก — ถ้ำ: ผู้พิทักษ์ หรือแนว 10 ลงไป',
+'Нет материала. Гнилой янтарь — Топи: Страж или рубежи с 10-го.':'ไม่มีวัตถุดิบ อำพันเน่า — บึง: ผู้พิทักษ์ หรือแนว 10 ลงไป',
+'Нет материала. Базальт — Недра: Страж или рубежи с 10-го.':'ไม่มีวัตถุดิบ หินบะซอลต์ — ใต้พิภพ: ผู้พิทักษ์ หรือแนว 10 ลงไป',
+'Нет материалов. Их добывают на фронтах с 10-го рубежа и у Легенд.':'ไม่มีวัตถุดิบ หาได้ในแนวรบตั้งแต่แนว 10 ลงไป และจากตำนาน',
+' · 5-й рубеж':' · แนว 5','заточка +0 из 3':'เสริมพลัง +0 จาก 3',
+'Заточка, особые свойства, имя и летопись сохранятся.':'เสริมพลัง คุณสมบัติพิเศษ ชื่อ และประวัติ จะคงเดิม','Эта вещь будет уничтожена.':'ของชิ้นนี้จะถูกทำลาย',
+'Не хватает руды':'แร่ไม่พอ','Перековка':'ตีคุณสมบัติใหม่','Заменить свойство «вепря»':'เปลี่ยนคุณสมบัติ «แห่งหมูป่า»','Рубеж 9 → 13 · Урон 34 → 55':'แนว 9 → 13 · ความเสียหาย 34 → 55',
+'Освоил':'เชี่ยวชาญแล้ว','Встречал':'เคยพบ','Не встречал':'ยังไม่เคยพบ','Открыто':'ค้นพบแล้ว','Не открыто':'ยังไม่ค้นพบ',
+'Освоил — можно использовать. Встречал — освоишь, разобрав вещь с этим свойством.':'เชี่ยวชาญแล้ว — ใช้ได้ เคยพบ — แยกชิ้นส่วนของที่มีคุณสมบัตินี้เพื่อเชี่ยวชาญ',
+'Откроет эту сборку во вкладке «Ковать». Материалы не тратятся, пока не нажмёшь «Ковать».':'จะเปิดสูตรนี้ในแท็บ «ตีเหล็ก» วัตถุดิบยังไม่ถูกใช้จนกว่าจะกด «ตีเหล็ก»',
+'Пепельный клинок · Пепельная закалка':'ดาบเถ้าถ่าน · การชุบเถ้าถ่าน',
 'Книга':'ตำรา','Ковать':'ตีเหล็ก','Усиление':'ยกระดับ','Усилить':'ยกระดับ','Кузнец:':'ช่างตีเหล็ก:','Улучшить':'ปรับปรุง',
 '— Чиню надломленное, точу острое. Ковать свои вещи научу, когда одолеешь первого Стража.':'— ของร้าวข้าซ่อมให้ ของทื่อข้าเสริมพลังให้ ส่วนการตีของขึ้นเอง ข้าจะสอนเมื่อเจ้าโค่นผู้พิทักษ์ตนแรกได้',
 'Вещь надломлена: характеристики снижены на 30% до починки.':'ของร้าว: ค่าพลังลดลง 30% จนกว่าจะซ่อม',
@@ -51,10 +70,11 @@ basalt:['..........','..kk..kk..','.kKKkkKKk.','.kKKkkKKk.','.kKKkkKKk.','.kKKkK
 bone:['.ww.......','wWWw......','.wWWw.....','..wWw.....','...wWw....','....wWw...','.....wWw..','.....wWWw.','......wWWw','.......ww.',{w:'#9a917e',W:'#efe6d0'}],
 silt:['..........','..........','...ssss...','..sSSSSs..','.sSSbSSSs.','.sSSSSbSs.','sSSSSSSSSs','sSSbSSSSSs','.ssssssss.','..........',{s:'#4a3a2a',S:'#7a6248',b:'#6aa8c8'}],
 spore:['..g....g..','.gGg..gGg.','..g....g..','.....g....','....gGg...','..g..g....','.gGg...g..','..g...gGg.','.......g..','..........',{g:'#3f7a3a',G:'#a8e07a'}],
+amber:['...aaaa...','..aAAAAa..','.aAAyAAAa.','.aAyAAgAa.','.aAAAAgAa.','.aAAgAAAa.','.aAAAAAAa.','..aAAAAa..','...aaaa...','..........',{a:'#8a5a1a',A:'#e0a030',y:'#ffe08a',g:'#6a8a3a'}],
 king:['..y.y.y...','..yyyyy...','..........','..mmmmmm..','.mMMMMMMm.','mMMWMMMMMm','mMMMMMMMMm','mmmmmmmmmm','.mmmmmmmm.','..........',{y:'#e3b14c',m:'#6a4a3a',M:'#c9825a',W:'#ffd8b0'}]};
 const BODY=({scn,lang,TH,PIX,W})=>{
  newRun();const A=__ash,S=A.S(),h=S.hero,o=S.home,th=lang==='th',MISS=[];
- const t0=s=>{if(!th)return s;if(TH[s]!==undefined)return TH[s];const x=Lx(s);if(x===s&&/[а-яё]/i.test(s))MISS.push(s);return x},t=s=>t0(s).replace(/(\d) (с|วิ)(?![а-яёก-๙])/g,'$1\u00a0$2');
+ const USED=[];const t0=s=>{if(!th)return s;let x=TH[s];let old=0;if(x===undefined){x=Lx(s);old=1;if(x===s&&/[а-яё]/i.test(s))MISS.push(s)}USED.push([s,x,old]);return x},t=s=>t0(s).replace(/(\d) (с|วิ)(?![а-яёก-๙])/g,'$1\u00a0$2');
  const mk=(type,tr,r,v,p,f,fix)=>{let it,n=0;do{it=A.makeItem(type,tr,r,v,p)}while(fix&&!fix(it)&&++n<400);it.org={s:'raid',f,d:'crypt',t:Date.now(),n:5};delete it.nw;return it};
  document.getElementById('title').hidden=true;o.mf=1;['weapon','shield','helmet','armor','boots'].forEach(k=>h[k]=null);o.stash.length=0;
  const pix=k=>{const g=PIX[k],pal=g[10],c=document.createElement('canvas');c.width=c.height=10;const x=c.getContext('2d');for(let y=0;y<10;y++)for(let i=0;i<10;i++){const ch=g[y][i];if(pal[ch]){x.fillStyle=pal[ch];x.fillRect(i,y,1,1)}}return`<img class="pmi" src="${c.toDataURL()}">`};
@@ -75,46 +95,48 @@ const BODY=({scn,lang,TH,PIX,W})=>{
  const M=(k,n,no)=>`<span class="${no?'no':''}"><span class="mic">${mimg[k]||pix(k)}${n}</span></span>`,G=(n,no)=>`<span class="${no?'no':''}"><span class="mic">${coin}${n}</span></span>`;
  const head=HB.querySelector('.back');const bk=document.createElement('button');bk.className='kbook';bk.innerHTML=book+`<span>${t('Книга')}</span>`;head.insertBefore(bk,head.querySelector('.bcoin'));
  const fm=`<div class="fmats">${['scale','moon','soul','heart','ore'].map((k,i)=>`<span><span class="mic">${mimg[k]}<b style="color:${['#b8b2a8','#7fb4ff','#c77dff','#ffa23d','#5fd0b0'][i]}">${o.mat[k]||0}</b></span></span>`).join('')}</div>`;
- const nav=(on,lk)=>`<nav class="bnav ftabs k3">${[['u','Улучшить',tabsv[0]],['s','Разобрать',tabsv[1]],['k','Ковать',anvil]].map(([k,n,i])=>`<button class="${on===k?'on':''}${k==='k'&&lk?' klk':''}">${i}<span>${t(n)}${k==='k'&&lk?' '+lock:''}</span></button>`).join('')}</nav>`;
+ const nav=(on,lk,dot)=>`<nav class="bnav ftabs k3">${[['u','Улучшить',tabsv[0]],['s','Разобрать',tabsv[1]],['k','Ковать',anvil]].map(([k,n,i])=>`<button class="${on===k?'on':''}${k==='k'&&lk?' klk':''}">${i}<span>${t(n)}${k==='k'&&lk?' '+lock:''}</span>${k==='k'&&dot?'<i class="kdot"></i>':''}</button>`).join('')}</nav>`;
  const say=x=>`<div class="ksay"><span><b>${t('Кузнец:')}</b> ${t(x)}</span></div>`;
  const fact=(ttl,body,cost,btn)=>`<div class="fact"><h4>${ttl}</h4>${body}${cost||btn?`<div class="frow"><div class="fcost">${cost||''}</div>${btn||''}</div>`:''}</div>`;
  const rn=r=>t(['обычное','редкое','эпическое','уникальное'][r]),rc=r=>['#d8d0c4','#6aa8ff','#c77dff','#ffb347'][r];
  const strip=L=>`<div class="fstrip">${L.map((x,i)=>`<button class="fst${i?'':' on'}">${ic(x,x.crk?'crk':'')}${x.worn?`<em>${t('надето')}</em>`:''}<small>${x.org&&x.org.f?(th?'แนว '+x.org.f:'Р. '+x.org.f):'&nbsp;'}</small></button>`).join('')}</div>`;
  const worn=['weapon','armor','helmet','boots','shield'].map(k=>h[k]).filter(Boolean);worn.forEach(x=>x.worn=1);
- let html='',foot='',tab='u',lk=false;
- if(scn==='N1'){lk=true;const w=h.weapon;
-  html=say('— Чиню надломленное, точу острое. Ковать свои вещи научу, когда одолеешь первого Стража.')+fm+strip(worn)
-   +`<div class="fsel">${ic(w,'crk')}<div><b style="color:${rc(0)}">${w.name}</b><small>${t('надето · ')}${t('заточка +0 из 3 · надломлена')}</small><div class="pips"><i></i><i></i><i></i></div></div></div>`
-   +fact(t('Починка'),`<p>${t('Вещь надломлена: характеристики снижены на 30% до починки.')}</p>`,M('scale',1)+G(15),`<button class="main">${t('Починить')}</button>`)
+ let html='',foot='',tab='u',lk=false,dot=false;
+ if(scn==='N1'||scn==='N0'){lk=scn==='N1';const w=h.weapon,n0=scn==='N0';if(n0){delete w.crk;dot=true}
+  html=say(n0?'— Страж оставил Пепельный воск. Из него выйдет первая закалка. Загляни во вкладку «Ковать».':'— Чиню надломленное, точу острое. Ковать свои вещи научу, когда одолеешь первого Стража.')+fm+strip(worn)
+   +`<div class="fsel">${ic(w,n0?'':'crk')}<div><b style="color:${rc(0)}">${w.name}</b><small>${t('надето · ')}${t(n0?'заточка +0 из 3':'заточка +0 из 3 · надломлена')}</small><div class="pips"><i></i><i></i><i></i></div></div></div>`
+   +(n0?'':fact(t('Починка'),`<p>${t('Вещь надломлена: характеристики снижены на 30% до починки.')}</p>`,M('scale',1)+G(15),`<button class="main">${t('Починить')}</button>`))
    +fact(t('Заточка +0 → +1'),`<p>${t('Урон')} <b>2 → 3</b></p>`,M('scale',3)+G(20),`<button>${t('Заточить')}</button>`)}
  if(scn==='E1'){const w=h.weapon,src=o.stash[1];
   html=fm+strip([...worn,...o.stash.slice(0,3)])
    +`<div class="fsel">${ic(w)}<div><b style="color:${rc(2)}">${w.name}</b><small>${t('надето · ')}${t('9-й рубеж · заточка +4 из 5')}</small><div class="pips"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i></div></div></div>`
-   +fact(t('Усиление'),`<div class="kres"><p><span>${t('Рубеж')}</span><b>9 → 13</b></p><p><span>${t('Урон')}</span><b>34 → 55</b></p><p><span>${t('Заточка')}</span><b class="ok">${t('+4, сохранится')}</b></p><p><span>${t('Особые свойства')}</span><b class="ok">${t('сохранятся')}</b></p><p><span>${t('Имя и летопись')}</span><b class="ok">${t('сохранятся')}</b></p></div>`
-     +`<div class="kuse">${ic(src)}<span><small>${t('Расходуется:')}</small><b>${src.name}${t(' · 13-й рубеж')}</b><small>${t('Эта вещь исчезнет.')}</small></span></div>`,M('soul',1)+G(180),`<button class="main">${t('Усилить')}</button>`)
-   +fact(t('Заточка +4 → +5'),`<p>${t('Урон')} <b>34 → 37</b></p><p class="frisk">${t('Для +5 нужна руда. Её добывают у Стражей с 25-го рубежа.')}</p>`,M('soul',3)+M('ore',3,1)+G(300),`<button disabled>${t('Заточить')}</button>`)
-   +fact(t('Перековать свойство'),`<p>${t('Сейчас:')} <b>«${t('вепря')}» · ${t('Здоровье')} +32</b>. ${t('Выбери освоенное свойство:')}</p><div class="kcond"><span class="on">«${t('волка')}» · ${t('Урон')} +9</span><span>«${t('стража')}» · ${t('Броня')} +11</span><span>«${t('медведя')}» · ${t('Здоровье')} +34</span><span class="un">«${t('черепахи')}» — ${t('не освоено')}</span></div>`,M('soul',1)+G(50),`<button>${t('Перековать')}</button>`)}
+   +`<div class="kacc open"><div class="kh"><span><b>${t('Усиление')}</b></span><span class="chv up">${sv('<path d="M6 9l6 6 6-6"/>')}</span></div><div class="kb"><div class="kres"><p><span>${t('Рубеж')}</span><b>9 → <em>13</em></b></p><p><span>${t('Урон')}</span><b>34 → <em>55</em></b></p></div><p class="kkeep">${t('Заточка, особые свойства, имя и летопись сохранятся.')}</p>`
+     +`<div class="kuse">${ic(src)}<span><small>${t('Расходуется:')}</small><b>${src.name}${t(' · 13-й рубеж')}</b><small class="warn">${t('Эта вещь будет уничтожена.')}</small></span></div><div class="frow"><div class="fcost">${M('soul',1)+G(180)}</div><button class="main">${t('Усилить')}</button></div></div></div>`
+   +`<div class="kacc"><div class="kh"><span><b>${t('Заточка +4 → +5')}</b><small class="warn">${t('Не хватает руды')}</small></span><span class="chv">${sv('<path d="M6 9l6 6 6-6"/>')}</span></div></div>`
+   +`<div class="kacc"><div class="kh"><span><b>${t('Перековка')}</b><small>${t('Заменить свойство «вепря»')}</small></span><span class="chv">${sv('<path d="M6 9l6 6 6-6"/>')}</span></div></div>`}
  if(scn==='N2'||scn==='E3'||scn==='E4'){tab='k';const nov=scn==='N2',pl=scn!=='E4';
-  const base=nov?h.boots:o.stash[0],cap=nov?4:6;
+  const base=o.stash[0],cap=nov?4:6;
   const cells=(a,b)=>`<div class="kcells">${Array.from({length:cap},(_,i)=>`<i class="${i<a?'a':i<a+b?'b':''}"></i>`).join('')}</div>`;
   const cost=n=>pl?`<span class="kc">${t(n+' места')}</span>`:'';
   const opt=(cls,ico,nm,cnt,c,txt,extra)=>`<div class="kopt ${cls}"><div class="h">${ico}<span>${t(nm)} <em>×${cnt}</em></span>${c}</div><p>${txt}</p>${extra||''}</div>`;
   const cond=(a,b,on)=>`<div class="kcond"><small>${t('Когда срабатывает:')}</small><span class="${on===0?'on':''}">${t(a)}</span><span class="${on===1?'on':''}">${t(b)}</span></div>`;
   const step=(n,nm,val,sub,done,body,btn)=>`<div class="kstep${done?' done':''}"><div class="kh"><span class="n">${done?'✓':n}</span><span><b>${t(nm)}${val?': '+val:''}</b>${sub?`<small>${sub}</small>`:''}</span>${btn?`<button class="chg">${t(btn)}</button>`:''}</div>${body?`<div class="kopts">${body}</div>`:''}</div>`;
-  if(nov){
-   html=say('— Выбери основу и добавь к ней одно свойство. Что получится — видно сразу.')
-    +`<div class="kprev">${ic(base)}<div><small class="kl">${t('Что получится')}</small><b class="nm" style="color:${rc(0)}">${t('Сапоги дозорного')}</b><small>${base.name} · ${rn(0)}${t(' · 6-й рубеж')}</small><p><i style="color:#efe6d0">${t('Кость часового')}:</i> ${t('Видишь врагов в темноте на клетку дальше.')}</p></div></div>`
-    +`<div class="kpl"><h6><span>${t('Места в основе')}: ${cap}</span></h6>${cells(0,2)}<p><span>${t('Занято')}: 2</span><b>${t('Свободно')}: 2</b></p></div>`
-    +step(1,'Основа',base.name,'',1,'','Сменить')
-    +step(2,'Закалка',t('Не выбрана'),t('Нет материалов. Пепельный воск — Крипта, с 10-го рубежа.'),0,'','')
-    +step(3,'Вставка',t('Кость часового'),'',1,
-      opt('on',pix('bone'),'Кость часового',1,cost(2),t('Видишь врагов в темноте на клетку дальше.'),cond('всегда вне боя','первые 3 с боя',0))
-      +opt('off',pix('silt'),'Донный ил',0,cost(2),t('Замедляет врага на 2 с.')+` <span class="warn">${t('Нет материала. Пещеры, с 10-го рубежа.')}</span>`),'')
+  if(nov){const bw=h.weapon;delete bw.crk;
+   html=say('— Выбери вещь и закалку. Что получится — видно сразу.')
+    +`<div class="kprev">${ic(bw)}<div><small class="kl">${t('Что получится')}</small><b class="nm" style="color:${rc(0)}">${t('Пепельный клинок')}</b><small>${bw.name} · ${rn(0)}${t(' · 5-й рубеж')}</small><p><i style="color:#ff9a5a">${t('Пепельная закалка')}:</i> ${t('Каждый третий удар поджигает врага на 2 с. Прямой урон оружия ниже на 10%.')}</p><p class="knote2">${t('Ты изменишь выбранную вещь, а не создашь новую.')}</p></div></div>`
+    +`<div class="kpl"><h6><span>${t('Места в основе')}: ${cap}</span></h6>${cells(3,0)}<p><span>${t('Занято')}: 3</span><b>${t('Свободно')}: 1</b></p></div>`
+    +step(1,'Основа',bw.name,'',1,'','Сменить')
+    +step(2,'Закалка',t('Пепельная'),'',1,
+      opt('on',pix('wax'),'Пепельная',1,cost(3),t('Каждый третий удар поджигает врага на 2 с. Прямой урон оружия ниже на 10%.'))
+      +opt('off',pix('tear'),'Лунная',0,cost(3),`<span class="warn">${t('Нет материала. Слеза глубин — Пещеры: Страж или рубежи с 10-го.')}</span>`)
+      +opt('off',pix('amber'),'Кровавая',0,cost(3),`<span class="warn">${t('Нет материала. Гнилой янтарь — Топи: Страж или рубежи с 10-го.')}</span>`)
+      +opt('off',pix('basalt'),'Каменная',0,cost(3),`<span class="warn">${t('Нет материала. Базальт — Недра: Страж или рубежи с 10-го.')}</span>`),'')
+    +step(3,'Вставка',t('Не выбрана'),t('Нет материалов. Их добывают на фронтах с 10-го рубежа и у Легенд.'),0,'','')
     +`<details class="kdet"><summary>${t('Что такое места в основе?')}</summary></details>`;
-   foot=`<div class="fsb"><div class="fcost">${M('bone',1)+M('scale',4)+G(60)}</div><button class="main salgo">${t('Ковать')}</button></div>`}
+   foot=`<div class="ktip"><b>${pix('wax')}${t('Пепельный воск')}</b><span>${t('Материал для Пепельной закалки.')}</span><span>${t('Где взять: Крипта — Страж или рубежи с 10-го.')}</span></div><div class="fsb"><div class="fcost">${'<span class="ktap">'+M('wax',1)+'</span>'+M('scale',4)+G(60)}</div><button class="main salgo">${t('Ковать')}</button></div>`}
   else{const two=scn==='E4';
    html=say(two?'— Камень и королевская сталь… Не знаю, как они поведут себя вместе. Узнаем после ковки.':'— Камень и ил… Не знаю, как они поведут себя вместе. Узнаем после ковки.')
-    +`<div class="kprev">${ic(base)}<div><small class="kl">${t('Что получится')}</small><b class="nm" style="color:${rc(1)}">${t(two?'Каменная корона':'Каменный омут')}</b><small>${base.name} · ${rn(1)}${t(' · 13-й рубеж')}</small><p><i style="color:#c9a25a">${t('Каменная закалка')}:</i> ${t('Пока стоишь на месте, урон по тебе ниже на 15%. Удары на 10% реже.')}</p><p>${two?`<i style="color:#e0a070">${t('Сталь Короля Праха')}:</i> ${t('Отбив поджигает врага на 2 с.')}`:`<i style="color:#8fb0e8">${t('Донный ил')}:</i> ${t('Приём с отбросом замедляет врага на 2 с.')}`}</p></div></div>`
+    +`<div class="kprev">${ic(base)}<div><small class="kl">${t('Что получится')}</small><b class="nm" style="color:${rc(1)}">${t(two?'Каменная корона':'Каменный омут')}</b><small>${base.name} · ${rn(1)}${t(' · 13-й рубеж')}</small><p><i style="color:#c9a25a">${t('Каменная закалка')}:</i> ${t('Пока стоишь на месте, урон по тебе ниже на 15%. Удары на 10% реже.')}</p><p>${two?`<i style="color:#e0a070">${t('Сталь Короля Праха')}:</i> ${t('Отбив поджигает врага на 2 с.')}`:`<i style="color:#8fb0e8">${t('Донный ил')}:</i> ${t('Приём с отбросом замедляет врага на 2 с.')}`}</p><p class="knote2">${t('Ты изменишь выбранную вещь, а не создашь новую.')}</p></div></div>`
     +(pl?`<div class="kpl"><h6><span>${t('Места в основе')}: ${cap}</span></h6>${cells(3,2)}<p><span>${t('Занято')}: 5</span><b>${t('Свободно')}: 1</b></p></div>`:'')
     +step(1,'Основа',base.name,'',1,'','Сменить')
     +step(2,'Закалка',`${t('Каменная')}${pl?' · '+t('3 места'):''}`,'',1,'','Сменить')
@@ -129,21 +151,21 @@ const BODY=({scn,lang,TH,PIX,W})=>{
  if(scn==='E5'){const ch=(c,x)=>`<span class="kch ${c}">${x}</span>`,row=(c,nm,st,tx)=>`<div class="kopt ${c}"><div class="h"><span>${nm}</span><span class="kc">${st}</span></div>${tx?`<p>${tx}</p>`:''}</div>`;
   head.querySelector('h2').textContent=t('Книга кузнеца');bk.remove();
   html=`<div class="fsel kbkh"><div><b>${t('Звание: Кузнец')}</b><small>${t('До звания «Мастер»: открыто сочетаний 7 из 12')}</small><div class="pips">${Array.from({length:12},(_,i)=>`<i${i<7?' class="f"':''}></i>`).join('')}</div></div></div>`
-   +`<div class="fact"><h4>${t('Свойства')}</h4><p>${t('Освоено 5 из 12 · для перековки')}</p><div>${['волка','медведя','стража','бастиона','ветра'].map(x=>ch('ok','✓ «'+t(x)+'»')).join('')}${['лиса','палача'].map(x=>ch('seen','«'+t(x)+'»')).join('')}${ch('un','?')}${ch('un','?')}</div><p class="knote">${t('Видел — освоишь, разобрав вещь с этим свойством.')}</p></div>`
-   +`<div class="fact"><h4>${t('Черты эпических вещей')}</h4><p>${t('Освоено 2 · для своих вещей')}</p><div class="kopts k0">${row('ok','✓ '+t('Ответный клинок'),t('освоена'),t('Отбил удар — Отбив снова готов через 3 с, а не через 10.'))}${row('ok','✓ '+t('Твёрдая рука'),t('освоена'),t('Стоишь на месте — каждый следующий выстрел на 10% быстрее, до 30%.'))}${row('',t('Мясник'),t('видел'),t('Удар по кровоточащему врагу задевает врагов рядом с ним.'))}${row('un','???',t('Ещё не встречал'),'')}</div></div>`
-   +`<div class="fact"><h4>${t('Сочетания')}</h4><div class="kopts k0">${row('ok',t('Каменная')+' + '+t('Донный ил'),'✓',t('Эффекты не мешают друг другу.'))}${row('ok',t('Пепельная')+' + '+t('Сталь Короля Праха'),'✓',t('Огонь от вставки горит на 1 с дольше.'))}${row('un',t('Лунная')+' + '+t('Огненная жила'),'?',t('Ещё не ковал.'))}</div></div>`
-   +`<div class="fact"><h4>${t('Мои вещи')}</h4><div class="frow"><div class="fcost"><span>${t('Сапоги дозорного')}</span></div><button>${t('Повторить')}</button></div></div>`}
+   +`<div class="klegend">${ch('ok','✓ '+t('Освоил'))}${ch('seen',t('Встречал'))}${ch('un',t('Не встречал'))}</div><div class="fact"><h4>${t('Свойства')}</h4><p>${t('Освоено 5 из 12 · для перековки')}</p><div>${['волка','медведя','стража','бастиона','ветра'].map(x=>ch('ok','✓ «'+t(x)+'»')).join('')}${['лиса','палача'].map(x=>ch('seen','«'+t(x)+'»')).join('')}${ch('un','?')}${ch('un','?')}</div><p class="knote">${t('Освоил — можно использовать. Встречал — освоишь, разобрав вещь с этим свойством.')}</p></div>`
+   +`<div class="fact"><h4>${t('Черты эпических вещей')}</h4><p>${t('Освоено 2 · для своих вещей')}</p><div class="kopts k0">${row('ok','✓ '+t('Ответный клинок'),t('Освоил'),t('Отбил удар — Отбив снова готов через 3 с, а не через 10.'))}${row('ok','✓ '+t('Твёрдая рука'),t('Освоил'),t('Стоишь на месте — каждый следующий выстрел на 10% быстрее, до 30%.'))}${row('',t('Мясник'),t('Встречал'),t('Удар по кровоточащему врагу задевает врагов рядом с ним.'))}${row('un','???',t('Не встречал'),'')}</div></div>`
+   +`<div class="fact"><h4>${t('Сочетания')}</h4><div class="kopts k0">${row('ok',t('Каменная')+' + '+t('Донный ил'),t('Открыто'),t('Эффекты не мешают друг другу.'))}${row('ok',t('Пепельная')+' + '+t('Сталь Короля Праха'),t('Открыто'),t('Огонь от вставки горит на 1 с дольше.'))}${row('un',t('Лунная')+' + '+t('Огненная жила'),t('Не открыто'),'')}</div></div>`
+   +`<div class="fact"><h4>${t('Мои вещи')}</h4><div class="frow"><div class="fcost"><span>${t('Пепельный клинок · Пепельная закалка')}</span></div><button>${t('Повторить')}</button></div><p class="knote">${t('Откроет эту сборку во вкладке «Ковать». Материалы не тратятся, пока не нажмёшь «Ковать».')}</p></div>`}
  if(scn==='E2'){ // настоящий экран «Разобрать» + новые строки
   HB.querySelector('[data-smt="s"]').click();const HB2=document.getElementById('homeBody');
   [1,2,4].forEach(i=>{const e=document.querySelectorAll('#homeBody .ftl')[i];if(e&&!e.classList.contains('lk'))e.click()});
   const H3=document.getElementById('homeBody'),bar=H3.querySelector('.fsb'),hd=H3.querySelector('.back');
   const b2=document.createElement('button');b2.className='kbook';b2.innerHTML=book+`<span>${t('Книга')}</span>`;hd.insertBefore(b2,hd.querySelector('.bcoin'));
   const add=document.createElement('div');add.className='klearn';add.innerHTML=`<p><small>${t('Освоишь')}</small><b>${t('свойство')} «${t('стража')}» · ${t('черту')} «${t('Мясник')}»</b></p><p class="warn">${t('Среди отмеченных — надломленная вещь: материалов из неё вдвое меньше.')}</p>`;bar.insertBefore(add,bar.querySelector('.salgo'));
-  H3.querySelector('.ftabs').outerHTML=nav('s',false);return{MISS}}
+  H3.querySelector('.ftabs').outerHTML=nav('s',false);return{MISS,USED}}
  // собрать
- [...HB.children].forEach(c=>{if(c!==head)c.remove()});HB.insertAdjacentHTML('beforeend',html+`<div class="fbot">${foot}${nav(scn==='E5'?'':tab,lk)}</div>`);
+ [...HB.children].forEach(c=>{if(c!==head)c.remove()});HB.insertAdjacentHTML('beforeend',html+`<div class="fbot">${foot}${nav(scn==='E5'?'':tab,lk,dot)}</div>`);
  HB.querySelectorAll('canvas[data-mi]').forEach(cv=>itemIcon(cv,items[+cv.dataset.mi]));
- return{MISS}};
+ return{MISS,USED}};
 const CSS=`.pmi{width:20px;height:20px;image-rendering:pixelated;vertical-align:-5px;margin-right:3px}.fmats .pmi{width:24px;height:24px}
 .ksay{background:#1d1613;border-left:3px solid #8a6a2a;padding:8px 10px;margin:0 0 10px;font:500 14px/1.4 var(--fb);color:#e8dcc4}.ksay b{color:#e3c27a}
 .kbook{margin-left:auto;margin-right:8px;min-height:40px;padding:0 10px;border:1.5px solid var(--line);background:#141012;color:#f3d27a;font:700 13.5px var(--fb);display:flex;gap:6px;align-items:center;border-radius:0}.kbook svg{width:18px;height:18px}
@@ -167,19 +189,26 @@ const CSS=`.pmi{width:20px;height:20px;image-rendering:pixelated;vertical-align:
 .kopt{border:1.5px solid var(--line);background:#141012;padding:8px 10px}.kopt.on{border-color:#e3b14c;background:#231b10}.kopt.off{opacity:.6}.kopt.ok{border-color:#2f6a3a}.kopt.un{border-style:dashed;opacity:.6}
 .kopt .h{display:flex;align-items:center;gap:4px;font:800 15px var(--fb)}.kopt .h em{font-style:normal;color:var(--dim);font-weight:700}.kopt .h .kc{margin-left:auto;font:700 12.5px var(--fb);color:#e3c27a;white-space:nowrap}
 .kopt p{margin:4px 0 0;font-size:13.5px;line-height:1.35;color:var(--dim)}.warn{color:#ff9a7a;font-weight:700}.kopt .kcond{margin:6px 0 0}
+.kacc{background:#18141a;border:1px solid var(--line);margin-bottom:8px}.kacc.open{border-color:#8a6a2a}.kacc>.kh{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:11px 12px;min-height:48px}
+.kacc>.kh b{font:800 17px var(--fh);display:block}.kacc>.kh small{font-size:13px;color:var(--dim)}.kacc>.kh small.warn{color:#ff9a7a}.kacc .chv svg{width:22px;height:22px;color:var(--dim)}.kacc .chv.up svg{transform:rotate(180deg)}
+.kacc>.kb{padding:0 12px 10px;border-top:1px solid #2c2630}.kacc .kres{margin-top:8px}.kres p b em{font-style:normal;color:#9fe0a0}.kkeep{margin:0 0 8px;font-size:13.5px;line-height:1.35;color:var(--dim)}.kuse small.warn{color:#ff9a7a;font-weight:500}
+.knote2{font-size:12.5px!important;color:var(--dim)!important;border-top:1px solid #2c2630;padding-top:5px}
+.ftabs button{position:relative}.kdot{position:absolute;top:6px;right:26%;width:11px;height:11px;border-radius:50%;background:#ff8a3a;border:2px solid #0c0b0e}
+.ktip{margin:0 16px 6px;background:#241c12;border:1.5px solid #e3b14c;padding:8px 10px;display:flex;flex-direction:column;gap:2px;font-size:13px;color:#e8dcc4}.ktip b{font:800 14px var(--fb)}.ktap{outline:2px solid #e3b14c;outline-offset:2px}
+.klegend{margin:0 0 4px}
 .kdet{margin:0 0 8px;font-size:13.5px;color:var(--dim)}.kdet summary{color:#e3c27a;font-weight:700;padding:4px 0}
 .kch{display:inline-block;border:1.5px solid var(--line);padding:4px 8px;margin:0 6px 6px 0;font:700 13px var(--fb);color:var(--dim)}.kch.ok{border-color:#2f6a3a;color:#9fe0a0}.kch.un{border-style:dashed;opacity:.6}
 .knote{font-size:12.5px!important}.kbkh b{font:800 18px var(--fh)}.kbkh>div{flex:1}.kbkh .pips i{flex:1;width:auto}
 .klearn p{margin:0 0 4px;display:flex;flex-direction:column;font-size:14px}.klearn small{font-size:11.5px;color:var(--dim)}.klearn b{font:800 14px var(--fb);color:#9fe0a0}.klearn .warn{font-size:12.5px}
 .fsb .fcost{justify-content:center}.kline{position:fixed;left:0;right:0;top:${H0}px;border-top:2px dashed #ff5a4a;z-index:99;pointer-events:none}`;
 (async()=>{const b=await chromium.launch();const miss=new Set();
- for(const lang of (process.env.L||'ru,th').split(','))for(const scn of (process.env.S||'N1,N2,E1,E2,E3,E4,E5').split(',')){
+ for(const lang of (process.env.L||'ru,th').split(','))for(const scn of (process.env.S||'N1,N0,N2,E1,E2,E3,E5').split(',')){
   const p=await b.newPage({viewport:{width:W,height:H0},deviceScaleFactor:2});const errs=[];p.on('pageerror',e=>errs.push(e.message));
   await p.goto('file:///home/user/ash-depths/index.html#test');await p.evaluate(l=>{localStorage.clear();localStorage.setItem('ashdelve_tut','{"qte":1,"lock":1,"potcoach":1,"tktip":1,"ctlpick":1}');localStorage.setItem('ashdepths_lang',l)},lang);await p.reload();await p.waitForTimeout(400);
   await p.addStyleTag({content:CSS});
-  const r=await p.evaluate(BODY,{scn,lang,TH,PIX,W});r.MISS.forEach(x=>miss.add(x));await p.waitForTimeout(300);
+  const r=await p.evaluate(BODY,{scn,lang,TH,PIX,W});r.MISS.forEach(x=>miss.add(x));if(lang==='th'&&W===402)require('fs').writeFileSync(`${OUT}/used_${scn}.json`,JSON.stringify(r.USED||[]));await p.waitForTimeout(300);
   const sh=await p.evaluate(()=>{const h=document.getElementById('home');return Math.max(h.scrollHeight,document.getElementById('homeBody').scrollHeight+40)});
   const ov=await p.evaluate(()=>{const w=innerWidth;return [...document.querySelectorAll('#homeBody *')].filter(e=>{const r=e.getBoundingClientRect();return r.width>0&&r.right>w+1&&!e.closest('.fstrip')&&!e.closest('.fchips')}).length});
   if(sh>H0+4){await p.setViewportSize({width:W,height:sh});await p.evaluate(()=>{const d=document.createElement('div');d.className='kline';document.body.appendChild(d)});await p.waitForTimeout(200)}
   await p.screenshot({path:`${OUT}/${scn}_${lang}_${W}.png`});console.log(lang,scn,'h='+sh,'overflow='+ov,errs.join(' | ')||'ok');await p.close()}
- console.log('MISS',[...miss]);await b.close()})();
+ console.log('MISS',[...miss]);require('fs').writeFileSync(OUT+'/th.json',JSON.stringify(TH));await b.close()})();
