@@ -1,5 +1,5 @@
 const {chromium}=require('playwright');
-const OUT=__dirname,W=+process.env.W||402,H0=714;
+const OUT=process.env.OUT||__dirname,W=+process.env.W||402,H0=714;
 const TH={
 'Ты изменишь выбранную вещь, а не создашь новую.':'เจ้าจะเปลี่ยนของชิ้นที่เลือก ไม่ได้สร้างชิ้นใหม่',
 '— Живой, стало быть. И воск добыл. Ну, показывай, что будем калить.':'— ผู้พิทักษ์ทิ้งขี้ผึ้งเถ้าถ่านไว้ ใช้ชุบของได้เป็นครั้งแรก ลองเปิดแท็บ «ตีเหล็ก» ดู',
@@ -64,6 +64,7 @@ const TH={
 'волка':'แห่งหมาป่า','медведя':'แห่งหมี','стража':'แห่งยามเฝ้า','бастиона':'แห่งป้อมปราการ','ветра':'แห่งสายลม','лиса':'แห่งจิ้งจอก','палача':'แห่งเพชฌฆาต','вепря':'แห่งหมูป่า','черепахи':'แห่งเต่า',
 '«Тень королей»':'«เงาแห่งราชันย์»'};
 Object.assign(TH,{"заточка +0 · максимум +3 · надломлена": "เสริมพลัง +0 · สูงสุด +3 · ร้าว", "заточка +0 · максимум +3": "เสริมพลัง +0 · สูงสุด +3", "9-й рубеж · заточка +4 · максимум +5": "แนว 9 · เสริมพลัง +4 · สูงสุด +5", "Характеристики надломленной вещи снижены на 30%. Починка восстановит их.": "ค่าพลังของของที่ร้าวลดลง 30% ซ่อมแล้วจะกลับมาเท่าเดิม", "Нужна Слеза глубин. Пещеры: первая победа над Стражем или рубежи с 10-го.": "ต้องใช้หยาดน้ำตาห้วงลึก ถ้ำ: ชนะผู้พิทักษ์ครั้งแรก หรือแนว 10 ลงไป", "Нужен Гнилой янтарь. Топи: первая победа над Стражем или рубежи с 10-го.": "ต้องใช้อำพันเน่า บึง: ชนะผู้พิทักษ์ครั้งแรก หรือแนว 10 ลงไป", "Нужен Базальт. Недра: первая победа над Стражем или рубежи с 10-го.": "ต้องใช้หินบะซอลต์ ใต้พิภพ: ชนะผู้พิทักษ์ครั้งแรก หรือแนว 10 ลงไป", "Материалы для вставок добываются на фронтах с 10-го рубежа, а также у Легенд.": "วัตถุดิบสำหรับของฝังหาได้ในแนวรบตั้งแต่แนว 10 ลงไป และจากตำนาน", "Где взять: Крипта — первая победа над Стражем или рубежи с 10-го.": "หาได้ที่: สุสานใต้ดิน — ชนะผู้พิทักษ์ครั้งแรก หรือแนว 10 ลงไป", "Выбрать новое свойство вместо «вепря»": "เลือกคุณสมบัติใหม่แทน «แห่งหมูป่า»", "Надломленная вещь при разборе даст вдвое меньше материалов.": "ของที่ร้าว เมื่อแยกชิ้นส่วนจะได้วัตถุดิบเพียงครึ่งเดียว", "Каждый третий удар поджигает врага на 2 с. Урон от попаданий этим оружием снижен на 10%.": "โจมตีทุกครั้งที่สามจะจุดไฟเผาศัตรู 2 วิ ความเสียหายจากการโจมตีโดนด้วยอาวุธนี้ลดลง 10%", "Пока стоишь на месте, получаешь на 15% меньше урона. Атакуешь на 10% реже.": "ขณะยืนอยู่กับที่ เจ้าได้รับความเสียหายน้อยลง 15% แต่โจมตีช้าลง 10%", "Враг растерян 2 с: первый удар мимо, дальше — через раз.": "ศัตรูสับสน 2 วิ: โจมตีครั้งแรกพลาด จากนั้นพลาดครั้งเว้นครั้ง", "После успешного Отбива приём снова доступен через 3 с вместо 10.": "หลังปัดสำเร็จ ท่าปัดจะพร้อมใช้อีกครั้งใน 3 วิ แทน 10 วิ", "Пока стоишь на месте, каждый следующий выстрел на 10% быстрее, до 30%. Движение сбрасывает эффект.": "ขณะยืนอยู่กับที่ ยิงครั้งถัดไปเร็วขึ้นทีละ 10% สูงสุด 30% ขยับตัวแล้วผลจะหายไป", "До звания «Мастер» — 7 из 12 сочетаний": "สู่ยศ «ช่างเอก» — การผสม 7 จาก 12", "Освоено 5 из 12 свойств": "เชี่ยวชาญแล้ว 5 จาก 12 คุณสมบัติ", "Освоенные свойства доступны при перековке. Встреченное освоишь, разобрав вещь с ним.": "คุณสมบัติที่เชี่ยวชาญแล้วใช้ตีคุณสมบัติใหม่ได้ ที่เคยพบ — แยกชิ้นส่วนของที่มีคุณสมบัตินั้นเพื่อเชี่ยวชาญ", "Освоено 2 черты для своих вещей": "เชี่ยวชาญแล้ว 2 ลักษณะเด่น สำหรับของที่ตีเอง", "Оба эффекта действуют без изменений.": "ผลทั้งสองทำงานตามปกติ", "Мои работы": "ผลงานของข้า", "— Чинить есть что? Давай сюда. А особую работу заказывай, когда первого Стража одолеешь.": "— มีอะไรให้ซ่อมไหม? เอามานี่ ส่วนงานพิเศษ ค่อยมาสั่งตอนล้มผู้พิทักษ์ตนแรกได้", "— Живой, стало быть. И воск добыл. Ну, показывай, что будем калить.": "— ยังรอดอยู่สินะ แถมได้ขี้ผึ้งมาด้วย เอ้า ไหนดูซิ จะชุบอะไร", "— Выбирай вещь и закалку. Спешить некуда: что выйдет, увидишь заранее.": "— เลือกของกับการชุบ ไม่ต้องรีบ จะได้อะไรออกมา เจ้าเห็นก่อนอยู่แล้ว", "— Камень и ил… Любопытно. Вместе я их ещё не пробовал. Посмотрим, что выйдет.": "— หินกับโคลน… น่าสนใจ ข้ายังไม่เคยลองใช้คู่กัน มาดูกันว่าจะออกมาเป็นอย่างไร", "Открыта ковка": "ปลดล็อกการตีเหล็กแล้ว", "Ковка откроется после первой победы над Стражем.": "การตีเหล็กจะเปิดเมื่อชนะผู้พิทักษ์ครั้งแรก", "Чем выше редкость вещи, тем больше в ней мест: обычная — 4, редкая — 6, эпическая — 9. Закалка и вставка занимают места.": "ยิ่งของหายาก ยิ่งมีที่มาก: ธรรมดา 4 หายาก 6 มหากาพย์ 9 การชุบและของฝังใช้ที่"});
+Object.assign(TH,{'— Ну, показывай, что принёс.':'— เอ้า ไหนดูซิ เอาอะไรมา','Кузнец':'ช่างตีเหล็ก'});
 const PIX={ // значки новых материалов 10×10
 wax:['....o.....','...oYo....','....o.....','...www....','..wwwww...','..wWwww...','..wWwww...','..wwwww...','.gwwwwwg..','.ggggggg..',{o:'#ff8a3a',Y:'#ffe08a',w:'#cfc6b4',W:'#f2ecdc',g:'#5a5560'}],
 tear:['....b.....','....b.....','...bBb....','...bBb....','..bBBBb...','..bBWBb...','.bBBWBBb..','.bBBBBBb..','..bBBBb...','...bbb....',{b:'#2f5fa8',B:'#6aa8ff',W:'#dff0ff'}],
@@ -73,7 +74,7 @@ silt:['..........','..........','...ssss...','..sSSSSs..','.sSSbSSSs.','.sSSSSbS
 spore:['..g....g..','.gGg..gGg.','..g....g..','.....g....','....gGg...','..g..g....','.gGg...g..','..g...gGg.','.......g..','..........',{g:'#3f7a3a',G:'#a8e07a'}],
 amber:['...aaaa...','..aAAAAa..','.aAAyAAAa.','.aAyAAgAa.','.aAAAAgAa.','.aAAgAAAa.','.aAAAAAAa.','..aAAAAa..','...aaaa...','..........',{a:'#8a5a1a',A:'#e0a030',y:'#ffe08a',g:'#6a8a3a'}],
 king:['..y.y.y...','..yyyyy...','..........','..mmmmmm..','.mMMMMMMm.','mMMWMMMMMm','mMMMMMMMMm','mmmmmmmmmm','.mmmmmmmm.','..........',{y:'#e3b14c',m:'#6a4a3a',M:'#c9825a',W:'#ffd8b0'}]};
-const BODY=({scn,lang,TH,PIX,W})=>{
+const BODY=({scn,lang,TH,PIX,W,SM})=>{
  newRun();const A=__ash,S=A.S(),h=S.hero,o=S.home,th=lang==='th',MISS=[];
  const USED=[];const t0=s=>{if(!th)return s;let x=TH[s];let old=0;if(x===undefined){x=Lx(s);old=1;if(x===s&&/[а-яё]/i.test(s))MISS.push(s)}USED.push([s,x,old]);return x},t=s=>t0(s).replace(/(\d) (с|วิ)(?![а-яёก-๙])/g,'$1\u00a0$2');
  const mk=(type,tr,r,v,p,f,fix)=>{let it,n=0;do{it=A.makeItem(type,tr,r,v,p)}while(fix&&!fix(it)&&++n<400);it.org={s:'raid',f,d:'crypt',t:Date.now(),n:5};delete it.nw;return it};
@@ -97,7 +98,42 @@ const BODY=({scn,lang,TH,PIX,W})=>{
  const head=HB.querySelector('.back');const bk=document.createElement('button');bk.className='kbook';bk.innerHTML=book+`<span>${t('Книга')}</span>`;head.insertBefore(bk,head.querySelector('.bcoin'));
  const fm=`<div class="fmats">${['scale','moon','soul','heart','ore'].map((k,i)=>`<span><span class="mic">${mimg[k]}<b style="color:${['#b8b2a8','#7fb4ff','#c77dff','#ffa23d','#5fd0b0'][i]}">${o.mat[k]||0}</b></span></span>`).join('')}</div>`;
  const nav=(on,lk,dot)=>`<nav class="bnav ftabs k3">${[['u','Улучшить',tabsv[0]],['s','Разобрать',tabsv[1]],['k','Ковать',anvil]].map(([k,n,i])=>`<button class="${on===k?'on':''}${k==='k'&&lk?' klk':''}">${i}<span>${t(n)}${k==='k'&&lk?' '+lock:''}</span>${k==='k'&&dot?'<i class="kdot"></i>':''}</button>`).join('')}</nav>`;
- const say=x=>`<div class="ksay"><span><b>${t('Кузнец:')}</b> ${t(x)}</span></div>`;
+
+ const smScene=()=>{const Wd=124,Hd=36,c=document.createElement('canvas');c.width=Wd;c.height=Hd;const g=c.getContext('2d'),R=(x,y,w,h,k)=>{g.fillStyle=k;g.fillRect(x,y,w,h)};
+  R(0,0,Wd,Hd,'#17110f');for(let y=0;y<30;y+=5)for(let x=(y%10?0:4);x<Wd;x+=8){R(x,y,7,4,'#1d1613')}
+  R(0,30,Wd,6,'#2a1f18');R(0,30,Wd,1,'#3a2c20');for(let x=3;x<Wd;x+=11)R(x,32,5,1,'#1f1611');
+  const gr=g.createRadialGradient(12,22,1,12,22,34);gr.addColorStop(0,'rgba(255,150,60,.55)');gr.addColorStop(.5,'rgba(255,110,40,.18)');gr.addColorStop(1,'rgba(255,110,40,0)');g.fillStyle=gr;g.fillRect(0,0,60,Hd);
+  R(1,12,20,18,'#3a3330');R(1,12,20,1,'#544a44');R(2,8,18,4,'#2e2826');R(6,2,10,6,'#262120');R(6,2,10,1,'#3a3330');
+  R(4,17,14,10,'#120c0a');R(5,23,12,4,'#b8401a');R(6,22,10,3,'#ff7a2a');R(8,22,6,2,'#ffb347');R(10,21,3,2,'#ffe08a');R(7,20,1,1,'#ff9a3a');R(14,19,1,1,'#ffd070');R(11,17,1,1,'#ff7a2a');
+  const T='#3a2c22',Tm='#4e4a4e';R(60,6,50,1,'#2c221a');
+  R(64,7,1,9,T);R(62,15,5,3,Tm);R(72,7,1,5,T);R(71,12,1,7,Tm);R(73,12,1,7,Tm);R(80,7,1,11,T);R(79,17,3,2,Tm);
+  R(88,7,1,4,T);R(86,11,5,6,'#2f2a2c');R(87,12,3,4,Tm);R(98,7,1,8,T);R(96,14,5,4,Tm);R(108,7,1,6,T);R(107,13,3,5,Tm);
+  R(112,21,10,9,'#3a2a1c');R(112,23,10,1,'#55555e');R(112,27,10,1,'#55555e');R(113,21,8,1,'#2a4a5a');
+  R(42,21,15,3,'#5a5a64');R(42,21,15,1,'#8e8e9a');R(38,22,4,2,'#5a5a64');R(46,24,7,3,'#44444c');R(44,27,11,3,'#4a4a54');R(44,27,11,1,'#666670');
+  R(40,20,13,1,'#ffb060');R(44,20,6,1,'#ffe6a0');R(53,20,3,1,'#b8b8c4');
+  R(47,17,1,1,'#ffd070');R(51,15,1,1,'#ffb347');R(44,16,1,1,'#ff9a3a');R(55,18,1,1,'#ffe08a');
+  const SK='#c9966c',SKd='#a67850',AP='#6b4a2c',APd='#4f3620',TU='#4a4038',HR='#4e4a48',GR='#aaa59c';
+  R(27,27,4,3,'#241a14');R(33,27,4,3,'#241a14');R(27,22,4,5,'#3a302a');R(33,22,4,5,'#3a302a');
+  R(25,12,14,11,TU);R(27,13,10,13,AP);R(27,13,10,1,'#86603a');R(28,18,8,1,APd);R(31,13,2,13,APd);R(29,11,2,2,APd);R(33,11,2,2,APd);
+  R(22,12,3,7,SK);R(22,12,3,2,TU);R(21,18,4,2,SKd);
+  R(39,9,3,4,TU);R(40,5,3,5,SK);R(40,4,3,2,SKd);
+  R(41,1,1,5,'#7a5a3a');R(39,0,6,3,'#7c7c88');R(39,0,6,1,'#a8a8b6');
+  R(28,4,8,7,SK);R(28,3,8,2,HR);R(27,4,1,4,HR);R(36,4,1,3,HR);R(29,3,2,1,GR);R(34,3,1,1,GR);
+  R(30,6,1,1,'#1a1210');R(33,6,1,1,'#1a1210');R(29,5,2,1,HR);R(33,5,2,1,HR);
+  R(28,8,8,4,HR);R(29,9,2,2,GR);R(33,10,2,2,GR);R(31,8,2,1,SKd);R(30,12,4,1,HR);
+  R(36,7,1,2,'#ff9a5a');
+  return c.toDataURL()};
+ const smFace=()=>{const c=document.createElement('canvas');c.width=c.height=16;const g=c.getContext('2d'),R=(x,y,w,h,k)=>{g.fillStyle=k;g.fillRect(x,y,w,h)};
+  const SK='#c9966c',SKd='#a67850',HR='#4e4a48',GR='#aaa59c';R(0,0,16,16,'#1d1512');const gr=g.createRadialGradient(1,13,1,1,13,13);gr.addColorStop(0,'rgba(255,140,50,.6)');gr.addColorStop(1,'rgba(255,120,40,0)');g.fillStyle=gr;g.fillRect(0,0,16,16);
+  R(2,13,12,3,'#4a4038');R(5,13,6,3,'#6b4a2c');R(4,3,8,8,SK);R(4,2,8,2,HR);R(3,3,1,5,HR);R(12,3,1,4,HR);R(5,2,2,1,GR);R(10,2,1,1,GR);
+  R(5,5,2,1,HR);R(9,5,2,1,HR);R(6,6,1,1,'#1a1210');R(9,6,1,1,'#1a1210');R(7,7,2,1,SKd);
+  R(4,8,8,5,HR);R(5,9,2,2,GR);R(9,10,2,2,GR);R(7,9,2,1,'#7a4a3a');R(5,13,6,1,HR);R(3,6,1,3,'#ff9a5a');
+  return c.toDataURL()};
+ const sayScene=x=>`<div class="ksc"><img src="${smScene()}"><p class="ksb"><b>${t('Кузнец')}</b>${t(x)}</p></div>`;
+ const sayFace=x=>`<div class="ksay kface"><img src="${smFace()}"><span>${t(x)}</span></div>`;
+ const LAND=scn==='N1'||scn==='N0'||scn==='E1';
+ const say=x=>!SM?`<div class="ksay"><span><b>${t('Кузнец:')}</b> ${t(x)}</span></div>`:LAND?sayScene(x):sayFace(x);
+
  const fact=(ttl,body,cost,btn)=>`<div class="fact"><h4>${ttl}</h4>${body}${cost||btn?`<div class="frow"><div class="fcost">${cost||''}</div>${btn||''}</div>`:''}</div>`;
  const rn=r=>t(['обычное','редкое','эпическое','уникальное'][r]),rc=r=>['#d8d0c4','#6aa8ff','#c77dff','#ffb347'][r];
  const strip=L=>`<div class="fstrip">${L.map((x,i)=>`<button class="fst${i?'':' on'}">${ic(x,x.crk?'crk':'')}${x.worn?`<em>${t('надето')}</em>`:''}<small>${x.org&&x.org.f?(th?'แนว '+x.org.f:'Р. '+x.org.f):'&nbsp;'}</small></button>`).join('')}</div>`;
@@ -109,7 +145,7 @@ const BODY=({scn,lang,TH,PIX,W})=>{
    +(n0?'':fact(t('Починка'),`<p>${t('Характеристики надломленной вещи снижены на 30%. Починка восстановит их.')}</p>`,M('scale',1)+G(15),`<button class="main">${t('Починить')}</button>`))
    +fact(t('Заточка +0 → +1'),`<p>${t('Урон')} <b>2 → 3</b></p>`,M('scale',3)+G(20),`<button>${t('Заточить')}</button>`)}
  if(scn==='E1'){const w=h.weapon,src=o.stash[1];
-  html=fm+strip([...worn,...o.stash.slice(0,3)])
+  html=(SM?say('— Ну, показывай, что принёс.'):'')+fm+strip([...worn,...o.stash.slice(0,3)])
    +`<div class="fsel">${ic(w)}<div><b style="color:${rc(2)}">${w.name}</b><small>${t('надето · ')}${t('9-й рубеж · заточка +4 · максимум +5')}</small><div class="pips"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i></div></div></div>`
    +`<div class="kacc open"><div class="kh"><span><b>${t('Усиление')}</b></span><span class="chv up">${sv('<path d="M6 9l6 6 6-6"/>')}</span></div><div class="kb"><div class="kres"><p><span>${t('Рубеж')}</span><b>9 → <em>13</em></b></p><p><span>${t('Урон')}</span><b>34 → <em>55</em></b></p></div><p class="kkeep">${t('Заточка, особые свойства, имя и летопись сохранятся.')}</p>`
      +`<div class="kuse">${ic(src)}<span><small>${t('Расходуется:')}</small><b>${src.name}${t(' · 13-й рубеж')}</b><small class="warn">${t('Эта вещь будет уничтожена.')}</small></span></div><div class="frow"><div class="fcost">${M('soul',1)+G(180)}</div><button class="main">${t('Усилить')}</button></div></div></div>`
@@ -197,6 +233,10 @@ const CSS=`.pmi{width:20px;height:20px;image-rendering:pixelated;vertical-align:
 .ftabs button{position:relative}.kdot{position:absolute;top:6px;right:26%;width:11px;height:11px;border-radius:50%;background:#ff8a3a;border:2px solid #0c0b0e}
 .ktip{margin:0 16px 6px;background:#241c12;border:1.5px solid #e3b14c;padding:8px 10px;display:flex;flex-direction:column;gap:2px;font-size:13px;color:#e8dcc4}.ktip b{font:800 14px var(--fb)}.ktap{outline:2px solid #e3b14c;outline-offset:2px}
 .khint{margin:-2px 0 8px;font-size:13px;color:var(--dim);display:flex;align-items:center;gap:6px}.khint svg{width:15px;height:15px;flex:none}.khint.ok{color:#ffb060;font-weight:700}.kdet p{margin:4px 0 0 14px;font-size:13px;line-height:1.4;color:var(--dim)}
+.ksc{position:relative;height:108px;border:2px solid #4a3418;background:#17110f;margin:0 0 8px;overflow:hidden}.ksc img{display:block;width:100%;height:100%;image-rendering:pixelated;object-fit:cover;object-position:left center}
+.ksb{position:absolute;left:42%;right:6px;top:7px;margin:0;padding:6px 9px;background:#1c1510ee;border:2px solid #c9a25a;color:#f1e6cf;font:500 13.5px/1.3 var(--fb);font-style:italic}.ksb b{display:block;font:800 12px var(--fb);font-style:normal;color:#e3c27a;letter-spacing:.3px;margin-bottom:2px}
+.ksb:before{content:'';position:absolute;left:-9px;top:14px;border:7px solid transparent;border-right-color:#c9a25a;border-left:0}
+.ksay.kface{display:flex;gap:10px;align-items:center;border-left:0;padding:6px 10px 6px 6px}.ksay.kface img{width:48px;height:48px;flex:none;image-rendering:pixelated;border:2px solid #8a6a2a}.ksay.kface span{font-style:italic}
 .klegend{margin:0 0 4px}
 .kdet{margin:0 0 8px;font-size:13.5px;color:var(--dim)}.kdet summary{color:#e3c27a;font-weight:700;padding:4px 0}
 .kch{display:inline-block;border:1.5px solid var(--line);padding:4px 8px;margin:0 6px 6px 0;font:700 13px var(--fb);color:var(--dim)}.kch.ok{border-color:#2f6a3a;color:#9fe0a0}.kch.un{border-style:dashed;opacity:.6}
@@ -208,7 +248,7 @@ const CSS=`.pmi{width:20px;height:20px;image-rendering:pixelated;vertical-align:
   const p=await b.newPage({viewport:{width:W,height:H0},deviceScaleFactor:2});const errs=[];p.on('pageerror',e=>errs.push(e.message));
   await p.goto('file:///home/user/ash-depths/index.html#test');await p.evaluate(l=>{localStorage.clear();localStorage.setItem('ashdelve_tut','{"qte":1,"lock":1,"potcoach":1,"tktip":1,"ctlpick":1}');localStorage.setItem('ashdepths_lang',l)},lang);await p.reload();await p.waitForTimeout(400);
   await p.addStyleTag({content:CSS});
-  const r=await p.evaluate(BODY,{scn,lang,TH,PIX,W});r.MISS.forEach(x=>miss.add(x));if(lang==='th'&&W===402)require('fs').writeFileSync(`${OUT}/used_${scn}.json`,JSON.stringify(r.USED||[]));await p.waitForTimeout(300);
+  const r=await p.evaluate(BODY,{scn,lang,TH,PIX,W,SM:+process.env.SM||0});r.MISS.forEach(x=>miss.add(x));if(lang==='th'&&W===402)require('fs').writeFileSync(`${OUT}/used_${scn}.json`,JSON.stringify(r.USED||[]));await p.waitForTimeout(300);
   const sh=await p.evaluate(()=>{const h=document.getElementById('home');return Math.max(h.scrollHeight,document.getElementById('homeBody').scrollHeight+40)});
   const ov=await p.evaluate(()=>{const w=innerWidth;return [...document.querySelectorAll('#homeBody *')].filter(e=>{const r=e.getBoundingClientRect();return r.width>0&&r.right>w+1&&!e.closest('.fstrip')&&!e.closest('.fchips')}).length});
   if(sh>H0+4){await p.setViewportSize({width:W,height:sh});await p.evaluate(()=>{const d=document.createElement('div');d.className='kline';document.body.appendChild(d)});await p.waitForTimeout(200)}
