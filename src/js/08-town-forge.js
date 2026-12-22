@@ -159,12 +159,15 @@ function trZarHit(m,s){if(!s.miss&&trZar.m===m)trZar.n++}
 function trSide(i,k,id){const o=S.obj[i];if(!o||o.k!=='mon'||o.m.hp<=0||arShield(i))return;const s=strike(k,trN(id),o.m),t0=performance.now()+70;
   FX.push({k:'mhit',o,t0,miss:!!s.miss,cr:!!s.cr},{k:'mtxt',o,t:s.miss?Lx('уклон'):s.pop[0],col:TR_COL,t0});if(o.m.hp<=0)mfWin(i);else mfAggro(i)}
 // после обычного попавшего удара: «Мясник», «Тяжёлая рука», «Колокол». wasSt — был ли враг оглушён до удара; возвращает id сработавшей черты
-function trAfter(n,o,wasSt,wasWu){const m=o.m,now=performance.now();let hit=null;if(m.hp<=0)return hit;
-  if(m.bl&&heroTr('mya')){const X=n%W,Y=(n/W)|0;let any=0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;const q=(Y+dy)*W+X+dx,p=S.obj[q];if(X+dx<0||X+dx>=W||!p||p.k!=='mon'||S.seen[q]!==2)continue;trSide(q,TR_K.mya,'mya');any=1}if(any){hit='mya';trTip('mya')}}
+function trAfter(n,o,wasSt,wasWu,sideFn){const m=o.m,now=performance.now();let hit=null;if(m.hp<=0)return hit;
+  if(m.bl&&heroTr('mya')){const X=n%W,Y=(n/W)|0;let any=0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;const q=(Y+dy)*W+X+dx,p=S.obj[q];if(X+dx<0||X+dx>=W||!p||p.k!=='mon'||S.seen[q]!==2)continue;(sideFn||trSide)(q,TR_K.mya,'mya');any=1}if(any){hit='mya';trTip('mya')}}
   if(wasWu&&heroTr('tya')&&!(m.tyaT>now)){m.tyaT=now+TR_K.tyaCd;m.wu=0;m.at=now+monCd(m)*1000;FX.push({k:'sburst',o,s:'steel',t0:now+40,R:Math.random()});hit='tya';trTip('tya')}
   if(wasSt&&heroTr('kol')&&!(m.kolT>now)&&!m.boss&&(STAND[m.id]||0)<.5){m.kolT=now+TR_K.kolCd;const moved=knockMon(n,o,1,1);hit='kol';trTip('kol');
     if(!moved&&knWall){const s=strike(1,trN('kol'),m),t0=now+120;FX.push({k:'mhit',o,t0,miss:!!s.miss,cr:!!s.cr},{k:'mtxt',o,t:s.miss?Lx('уклон'):s.pop[0],col:TR_COL,big:true,t0,up:.5})}}
   return hit}
+// обычный удар оружием: до и после strike. Одни и те же две функции зовут бой на карте и бот (правило 17). sideFn — как бить соседа («Мясник»); по умолчанию — как в игре
+function trPre(m){const z=trZarOn(m);if(z)m.crush=1;return{z,k:heroTr('tya')?TR_K.tya:1,st:m.stunT>performance.now(),wu:!!m.wu}}
+function trPost(n,o,s,pre,sideFn){trZarHit(o.m,s);if(pre.z&&!s.miss){s.tr='zar';trTip('zar')}if(!s.miss){const t=trAfter(n,o,pre.st,pre.wu,sideFn);if(t)s.tr=s.tr||t}return s.tr||null}
 function trTell(){if(!trTold||S.mode!=='home'||!$('#dlg').hidden)return;trTold=0;save();dialog(Lx('Кузнец'),`<p style="text-align:center">${Lx('«Присмотрелся я к твоим эпическим вещам. У каждой — своя черта. Загляни в карточку вещи».')}</p>`,[[Lx('Хорошо')]])}
 function doTrait(key,id){const it=itemBy(key);if(!it||!canTrait(it)||!TRAITS[id]||TRAITS[id][0]!==trKind(it)||!TR_LIVE.has(id)||trSt(id)!==2||itTr(it)===id||!trFits(it))return;const c=trCost();if(!canPay(c))return;const o=S.home,m=mats(),old=JSON.parse(JSON.stringify(it));
   MATK.forEach(k=>m[k]-=(c.m[k]||0));o.gold-=c.g;setTrait(it,id);dLog('forge',{I:it.name,k:it.up||0,G:c.g});save();renderHome();hud();
