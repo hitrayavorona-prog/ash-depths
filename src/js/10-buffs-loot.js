@@ -300,7 +300,7 @@ const agoTxt=t=>{if(!t)return'';const d=Math.floor((Date.now()-t)/864e5);return 
 function orgParts(it){const g=it.org,x=it.hs||{},P=[],H=[];
   if(!g)P.push(Lx('до летописи — вещь старше записей'));
   else{P.push(ORGN[g.s]||ORGN.raid);if(g.f)P.push(Lt`${g.f}-й рубеж`);const B=BIOMES[g.d];if(B)P.push(B.name);const a=agoTxt(g.t);if(a)P.push(a)}
-  if(x.r)H.push(pl3(x.r,Lt`${x.r} вылазка`,Lt`${x.r} вылазки`,Lt`${x.r} вылазок`));if(x.g)H.push(pl3(x.g,Lt`${x.g} Страж`,Lt`${x.g} Стража`,Lt`${x.g} Стражей`));if(x.l)H.push(pl3(x.l,Lt`${x.l} Легенда`,Lt`${x.l} Легенды`,Lt`${x.l} Легенд`));
+  if(x.r)H.push(pl3(x.r,Lt`${x.r} вылазка`,Lt`${x.r} вылазки`,Lt`${x.r} вылазок`));if(x.g)H.push(pl3(x.g,Lt`${x.g} Страж`,Lt`${x.g} Стража`,Lt`${x.g} Стражей`));if(x.l)H.push(pl3(x.l,Lt`${x.l} Легенда`,Lt`${x.l} Легенды`,Lt`${x.l} Легенд`));if(it.pf)H.push(Lt`усилено до ${it.pf}-го рубежа`);
   return[P,H]}
 function orgLine(it){if(!it)return'';const[P,H]=orgParts(it);
   return`<div class="ltb"><h5>${I('scroll')}${Lx('Летопись вещи')}</h5><p class="orgl"><span>${Lx('Откуда')}</span><span>${P.join(' · ')}</span></p>`+(H.length?`<p class="orgl"><span>${Lx('С героем')}</span><span>${H.join(' · ')}</span></p>`:'')+`</div>`}
@@ -324,7 +324,7 @@ function cardCore(it,key){const h=H_(),worn=key[0]==='h',sl=worn?key.slice(2):sl
   if(it.type==='w'&&B&&A.spd!==null){if(SPDW(A.spd)!==SPDW(B.spd))T+=row(Lx('Скорость удара'),SPDW(A.spd),SPDW(B.spd),dir(A.spd,B.spd,false));if(A.rng!==B.rng)T+=row(Lx('Дальность'),A.rng?Lx('дальний'):Lx('ближний'),B.rng?Lx('дальний'):Lx('ближний'),'<i class="cn">≠</i>')}
   if(worn){const ev=k=>Math.round((it[k]||0)*crkK(it));T=[[Lx('Урон'),'atk','+',''],[Lx('Броня'),'arm','',''],[Lx('Здоровье'),'hp','+',''],[Lx('Блок'),'blk','','%'],[Lx('Побег'),'flee','+','%']].filter(([,k])=>it[k]).map(([n,k,pf,u])=>row(n,it.crk?`<span style="color:#ff7a70">${pf+ev(k)+u}</span> <s style="opacity:.55">${it[k]}${u}</s>`:pf+ev(k)+u)).join('')}
   const badge=it.crk?`<span class="bdg2 r">${Lx('надломлено −30%')}</span>`:worn?`<span class="bdg2 n">${Lx('надето')}</span>`:ok2?`<span class="bdg2 n">${Lt`другое оружие · владение ${mLvl(WK[it.v||0])}`}</span>`:!cur?`<span class="bdg2 g">${Lx('▲ место пустое')}</span>`:''; /* «сильнее/слабее надетого» убрано (2026-12-20): ткань слабее лат по броне, но может быть лучше для сборки */
-  const f=it.org&&it.org.f,lkOk='sbhv'.includes(key[0])&&!it.oW;
+  const f=itFl(it),lkOk='sbhv'.includes(key[0])&&!it.oW;
   return`<div class="ist"><canvas class="ic${rq(it)}" width="176" height="176" data-cic="1" style="border-color:${r.c}"></canvas><div><h3>${itemName(it,1)}</h3><small style="color:${r.c}">${r.n} · ${kn.toLowerCase()}${isTH(it)?' · '+Lx('двуручное'):''}${f?' · '+Lt`${f}-й рубеж`:''}</small>${badge}</div>`
     +(lkOk?`<button class="lkb${it.lk?' on':''}" data-lk="1" aria-label="${Lx('Замок')}">${I('lock')}</button>`:'')+(lkJust?`<p class="lkn tmp">${lkJust>0?LKN():Lx('Замок снят.')}</p>`:'')+`</div>`
     +(T?`<table class="cmp">${B?`<tr class="chd"><th>${Lx('Сравнение с надетым')}</th><th>${cur?Lx('сейчас'):'—'}</th><th>${Lx('станет')}</th><th></th></tr>`:''}${T}</table>`:'')

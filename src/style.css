@@ -1008,3 +1008,8 @@ body.smtab #homeBody{min-height:100%;display:flex;flex-direction:column;box-sizi
 .ktip{position:fixed;left:16px;right:16px;bottom:calc(86px + env(safe-area-inset-bottom,0px));z-index:30;background:#241c12;border:1.5px solid #e3b14c;padding:8px 10px;display:flex;flex-direction:column;gap:2px;font-size:13.5px;line-height:1.35;color:#e8dcc4;box-shadow:0 6px 18px #000a}.ktip[hidden]{display:none}
 .ktip b{font:800 15px var(--fb);display:flex;align-items:center;gap:4px}.ktip .mic{margin:0}.ktip .mic canvas{width:22px;height:22px}
 .fsb .fwarn{margin:0 0 6px;font-size:13px;line-height:1.3;color:#ff9a7a}
+/* шаг 4б: блок «Усиление» (по макету docs/design/forge-mockups) */
+.kres{margin:8px 0}.kres p{display:flex;justify-content:space-between;gap:8px;margin:3px 0;font:500 14px/1.35 var(--fb);color:var(--dim)}.kres p b{color:var(--ink);white-space:nowrap}.kres p b em{font-style:normal;color:#9fe0a0}
+.kkeep{margin:0 0 8px;font-size:13.5px;line-height:1.35;color:var(--dim)}
+.kuse{display:flex;gap:10px;align-items:center;border:1.5px dashed #8a5a4a;padding:8px;margin:0 0 8px}.kuse canvas{width:44px;height:44px;border:2px solid;flex:none;image-rendering:pixelated;background:#0c0b0e}
+.kuse span{display:flex;flex-direction:column;font-size:14px;min-width:0;flex:1}.kuse small{font-size:12.5px;color:var(--dim)}.kuse small.warn{color:#ff9a7a;font-weight:500}.kuse button{flex:none;min-height:40px;padding:0 10px;font-size:13.5px}

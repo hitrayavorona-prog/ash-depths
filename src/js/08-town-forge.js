@@ -80,7 +80,7 @@ function applyUp(it){if(!it.b0){it.b0={};UPK.forEach(k=>{if(it[k])it.b0[k]=it[k]
    Надломленная вещь даёт половину каждого материала, округление вниз (чинить перед разбором почти всегда убыточно — совета «сначала почини» нет) */
 function salvOut(it){const t=it.t||0,r=it.r||0,o={};const add=(k,n)=>{if(n>0)o[k]=(o[k]||0)+n};
   if(r===0)add('scale',1+Math.floor(t/2));else if(r===1)add('moon',1+Math.floor(t/3));else if(r===2)add('soul',1+Math.floor(t/3));else{add('heart',1);add('soul',2)}
-  if(r>=2&&(it.p||t)>=ORE_SALV_P)add('ore',1);add('scale',it.up||0);
+  if(r>=2&&(it.p0??it.p??t)>=ORE_SALV_P)add('ore',1); /* руда — по силе, с которой вещь найдена: усиление её не добавляет (иначе мелкая эпическая + глубокая серая = руда) */add('scale',it.up||0);
   if(it.crk)for(const k in o){o[k]=Math.floor(o[k]/2);if(!o[k])delete o[k]}return o}
 function salvage(it){apprXp();return salvOut(it)}
 const REF_G=50,refG=()=>smG(REF_G);
@@ -101,6 +101,31 @@ const fixOpts=it=>{const t=Math.min(3,it.r||0);return FIXX.slice(0,t+1).map((n,d
 const fixCost=it=>{const w=Object.assign({},it);delete w.crk;const g=smG(Math.max(5,Math.round(itemVal(w)/4/5)*5)),m=mats(),op=fixOpts(it),[k,n]=op.find(([q,c])=>(m[q]||0)>=c)||op[0];return{g,m:{[k]:n}}};
 function fixItem(key){const it=itemBy(key);if(!it||!it.crk)return false;const c=fixCost(it);if(!canPay(c))return false;S.home.gold-=c.g;const m=mats();MATK.forEach(k=>m[k]-=(c.m[k]||0));delete it.crk;dLog('fix',{G:c.g});save();return true}
 const salvagePreview=salvOut;
+/* Усиление (шаг 4б, владелец 2026-12-22): любимая вещь получает силу вещи того же вида с более глубокого рубежа; та расходуется вместе с материалом
+   редкости любимой вещи. Заточка, особые свойства, имя и летопись сохраняются. Обычные вещи не усиливаются. Не выше закреплённого рубежа
+   (после сервера — чужая глубокая вещь). Список, цена, итог до нажатия и сам результат считаются одними функциями (правило 17). Числа пробные — до шага 7 */
+const bstF=it=>itFl(it)||Math.max(1,itP(it)*2-1);          // у вещей без рубежа (куплены, «до летописи») — самый мелкий рубеж, где встречается такая сила
+const canBoost=it=>!!it&&!it.oW&&(it.r||0)>=1;
+const bstKind=(a,b)=>a.type===b.type&&(a.type!=='w'||(a.v||0)===(b.v||0)); // вид: меч к мечу (одно- или двуручный), доспех к доспеху, шлем к шлему…
+// вещи со склада: ok — подходят (лучшая первой: сильнее, затем дешевле), weak — с рубежа глубже, но не сильнее, deep — глубже закреплённого рубежа
+function bstSrc(it){const ok=[],weak=[],deep=[],hf=holdF();
+  S.home.stash.forEach(x=>{if(!x||x.id===it.id||x.lk||x.oW||!bstKind(it,x)||bstF(x)<=bstF(it))return;
+    if(itP(x)<=itP(it))weak.push(x);else if(bstF(x)>hf)deep.push(x);else ok.push(x)});
+  ok.sort((a,b)=>itP(b)-itP(a)||(a.r||0)-(b.r||0)||(a.up||0)-(b.up||0)||itemVal(a)-itemVal(b));return{ok,weak,deep}}
+// вещь после усиления (копия): основа каждой характеристики растёт так же, как росла бы у новой вещи той же редкости и с тем же свойством
+function bstOut(it,src){const c=JSON.parse(JSON.stringify(it)),p1=itP(it),p2=itP(src),K=RAR[it.r||0].k,mul=[0,1,1.6,2][it.r||0],sk=it.sf!=null&&SUF[it.sf]?SUF[it.sf][1]:null,T=ITB[it.type]||{},base=c.b0||c;
+  UPK.forEach(k=>{const v=base[k];if(!v)return;const g=q=>(T[k]?K*itb(it.type,k,q):0)+(sk===k?SUFV(k,q,mul):0),a=g(p1),b=g(p2);if(!a||b<=a)return;
+    let n=Math.round(v*b/a);if(k==='blk'||k==='flee')n=Math.min(k==='blk'&&it.type==='s'?Math.round(50*SHK[itSk(it)]):45,n);base[k]=Math.max(v,n)});
+  if(c.p0===undefined)c.p0=p1;c.p=p2;c.pf=bstF(src);if(c.b0)applyUp(c);return c}
+// цена: материал редкости любимой вещи ×1 и золото — прирост цены вещи у торговца ×BST_K (кратно 5, не меньше 20).
+// BST_K=1,25: даже с лучшим Горном (−15%) усилить и продать — в убыток
+const BST_K=1.25;
+function bstCost(it,src){const v=x=>{const w=Object.assign({},x);delete w.crk;return itemVal(w)};return{m:{[REPM[Math.min(3,it.r||0)]]:1},g:smG(Math.max(20,Math.round((v(bstOut(it,src))-v(it))*BST_K/5)*5))}}
+function doBoost(key,sid,sure){const it=itemBy(key),o=S.home;if(!canBoost(it))return;const src=bstSrc(it).ok.find(x=>x.id===sid);if(!src)return;const c=bstCost(it,src);if(!canPay(c))return;
+  if(!sure&&((src.r||0)>=2||src.up))return dialog(Lx('Усилить?'),Lt`<p style="text-align:center"><b style="color:${RAR[src.r||0].c}">${esc(src.name)}</b> — ценная вещь. Она будет уничтожена.</p>`,[[Lx('Усилить'),()=>doBoost(key,sid,1)],[Lx('Отмена')]]);
+  const m=mats(),old=JSON.parse(JSON.stringify(it));MATK.forEach(k=>m[k]-=(c.m[k]||0));o.gold-=c.g;o.stash.splice(o.stash.indexOf(src),1);Object.assign(it,bstOut(it,src));
+  const h=H_();h.hp=maxHp();save();renderHome();hud();
+  forgeAnim(old,'up',{ok:true,after:it},()=>{dialog(Lt`Усиление: ${it.pf}-й рубеж`,`<canvas class="ic" id="icb" width="192" height="192" style="width:96px;height:96px;margin:0 auto 10px;box-shadow:0 0 28px #ffb34799;border-color:#ffb347"></canvas><p style="text-align:center">${Lt`${pick(SMITH_SAY)}<br>Теперь это <b>${itemName(it)}</b>.`}</p>`,[[Lx('Готово')]]);itemIcon($('#icb'),it);smithFx()})}
 // «Разобрать хлам» убран (2026-12-20): ткань или кожа слабее лат по броне, но не хлам. Разбор — по одной вещи; общий «Разобрать выбранное» — в блоке «Кузница»
 /* «Разобрать выбранное» (шаг 2, 2026-12-21): игрок сам отмечает вещи на складе — игра ничего не отмечает за него («Отметить серые» — тоже его нажатие).
    Надетое в список не попадает. Ценные (эпические, уникальные, заточенные, надломленные) перед разбором перечислены по имени. */
@@ -118,20 +143,29 @@ function salvageSel(){const o=S.home,L=salList();if(!L.length)return;const val=L
 /* Кузница (общий дизайн шага 2, владелец 2026-12-21 «Делай»): две вкладки внизу — «Улучшить» и «Разобрать» — вместо длинного списка.
    Шаг 4а (2026-12-22): заточка и разбор без бросков, операции «Улучшить» — раскрывающимися блоками (виден итог каждой), кузнец с репликой (08b-smith.js).
    «Ковать», Книга кузнеца, усиление и осознанная перековка — части 4б–4е */
-let smT='u',smId=null,smF='all',smOpen=null,smOpId=null; // smOpen: раскрытый блок («»— все свёрнуты, null — выбрать самому)
+let smT='u',smId=null,smF='all',smOpen=null,smOpId=null,smBs=null; // smBs — выбранная расходуемая вещь для усиления // smOpen: раскрытый блок («»— все свёрнуты, null — выбрать самому)
 const smKey=id=>{const o=S.home,h=H_();const k=SLOTS.find(([q])=>h[q]&&h[q].id===id);if(k)return'h:'+k[0];const i=o.stash.findIndex(it=>it&&it.id===id);return i<0?null:'s:'+i};
 function goSmith(key){const it=itemBy(key);tab='smith';smT='u';smId=it?it.id:null;const e=$('#isheet');if(e)e.remove();renderHome();$('#home').scrollTop=0}
 const costH=c=>{const m=mats();return MATK.filter(k=>c.m[k]).map(k=>`<span data-mt="${k}" class="${(m[k]||0)>=c.m[k]?'':'no'}">${matIc(k,c.m[k])}</span>`).join('')+`<span class="${S.home.gold>=c.g?'':'no'}"><span class="mic">${I('coin')}${c.g}</span></span>`};
 const UPN=()=>({atk:Lx('Урон'),arm:Lx('Броня'),hp:Lx('Здоровье'),blk:Lx('Блок щитом'),flee:Lx('Побег')});
 const fArt=(t,txt,cost,btn)=>`<div class="fact"><h4>${t}</h4>${txt}${cost||btn?`<div class="frow"><div class="fcost">${cost||''}</div>${btn||''}</div>`:''}</div>`;
-function smithUp(){const o=S.home,h=H_(),eq=SLOTS.filter(([k])=>h[k]).map(([k])=>h[k]),st=o.stash.filter(Boolean).slice().sort((a,b)=>(b.r||0)-(a.r||0)||((b.org&&b.org.f)||0)-((a.org&&a.org.f)||0)),L=[...eq,...st];
+function smithUp(){const o=S.home,h=H_(),eq=SLOTS.filter(([k])=>h[k]).map(([k])=>h[k]),st=o.stash.filter(Boolean).slice().sort((a,b)=>(b.r||0)-(a.r||0)||itFl(b)-itFl(a)),L=[...eq,...st];
   if(!L.length)return`<div class="empty">${Lx('Пока нечего улучшать.')}</div>`;
-  if(!smId||!smKey(smId))smId=L[0].id;const key=smKey(smId),it=itemBy(key),worn=key[0]==='h',u=it.up||0,cap=upCap(it),c=upCost(it),r=RAR[it.r||0],f=it.org&&it.org.f;
-  const strip=`<div class="fstrip">${L.map(x=>{const k=smKey(x.id),xf=x.org&&x.org.f;return`<button class="fst${x.id===smId?' on':''}" data-fsel="${x.id}"><canvas class="ic${rq(x)}${x.crk?' crk':''}" width="104" height="104" data-fi="${k}" style="border-color:${RAR[x.r||0].c}"></canvas>${k[0]==='h'?`<em>${Lx('надето')}</em>`:''}${x.lk?`<i class="tlk">${I('lock')}</i>`:''}<small>${xf?Lt`Р. ${xf}`:'&nbsp;'}</small></button>`}).join('')}</div>`;
+  if(!smId||!smKey(smId))smId=L[0].id;const key=smKey(smId),it=itemBy(key),worn=key[0]==='h',u=it.up||0,cap=upCap(it),c=upCost(it),r=RAR[it.r||0],f=itFl(it);
+  const strip=`<div class="fstrip">${L.map(x=>{const k=smKey(x.id),xf=itFl(x);return`<button class="fst${x.id===smId?' on':''}" data-fsel="${x.id}"><canvas class="ic${rq(x)}${x.crk?' crk':''}" width="104" height="104" data-fi="${k}" style="border-color:${RAR[x.r||0].c}"></canvas>${k[0]==='h'?`<em>${Lx('надето')}</em>`:''}${x.lk?`<i class="tlk">${I('lock')}</i>`:''}<small>${xf?Lt`Р. ${xf}`:'&nbsp;'}</small></button>`}).join('')}</div>`;
   const sel=`<div class="fsel"><canvas class="ic${rq(it)}" width="128" height="128" data-fi="${key}" style="border-color:${r.c}"></canvas><div><b style="color:${r.c}">${itemName(it)}</b><small>${worn?Lx('надето · '):''}${f?Lt`${f}-й рубеж`+' · ':''}${Lt`заточка +${u} · максимум +${cap}`}</small><div class="pips">${Array.from({length:cap},(_,q)=>`<i${q<u?' class="f"':''}></i>`).join('')}</div></div></div>`;
   // блоки: [ключ, заголовок, итог одной строкой, нехватка?, содержимое]
   const B=[],row=(c,btn)=>`<div class="frow"><div class="fcost">${costH(c)}</div>${btn}</div>`,lackP=lk=>lk?`<p class="warn">${lk}</p>`:'';let A='';
   if(it.crk){const fc=fixCost(it),lk=lackTxt(fc);B.push(['fix',Lx('Починка'),lk||Lx('Вернёт полные характеристики'),lk,`<p>${Lx('Характеристики надломленной вещи снижены на 30%. Починка восстановит их.')}</p>`+lackP(lk)+row(fc,`<button class="main" data-fix="${key}"${lk?' disabled':''}>${Lx('Починить')}</button>`)])}
+  if(canBoost(it)){const Q=bstSrc(it),N=UPN(),f0=bstF(it),keep=`<p class="kkeep">${Lx('Заточка, особые свойства, имя и летопись сохранятся.')}</p>`;
+    if(Q.ok.length){const src=Q.ok.find(x=>x.id===smBs)||Q.ok[0],bc=bstCost(it,src),nx=bstOut(it,src),lk=lackTxt(bc),ks=UPK.filter(k=>it[k]&&nx[k]!==it[k]),sv=(o,k)=>Math.round(o[k]*crkK(it));
+      const one=Lt`Рубеж ${f0} → ${nx.pf}`+(ks[0]?` · ${N[ks[0]]} ${sv(it,ks[0])} → ${sv(nx,ks[0])}`:'');
+      B.push(['bst',Lx('Усиление'),lk||one,lk,`<div class="kres"><p><span>${Lx('Рубеж')}</span><b>${f0} → <em>${nx.pf}</em></b></p>${ks.map(k=>`<p><span>${N[k]}</span><b>${sv(it,k)} → <em>${sv(nx,k)}</em></b></p>`).join('')}</div>`+keep
+        +`<div class="kuse"><canvas class="ic${rq(src)}${src.crk?' crk':''}" width="104" height="104" data-fi="${smKey(src.id)}" style="border-color:${RAR[src.r||0].c}"></canvas><span><small>${Lx('Расходуется:')}</small><b style="color:${RAR[src.r||0].c}">${itemName(src)}</b><small>${Lt`${bstF(src)}-й рубеж`}</small><small class="warn">${Lx('Эта вещь будет уничтожена.')}</small></span>${Q.ok.length>1?`<button data-fbsn="${src.id}">${Lx('Другая')}</button>`:''}</div>`
+        +lackP(lk)+row(bc,`<button class="main" data-fbst="${key}" data-src="${src.id}"${lk?' disabled':''}>${Lx('Усилить')}</button>`)])}
+    else{const need=Lt`Принеси ${itKind(it)} с рубежа глубже ${f0}-го`,d=Q.deep[0],w=Q.weak[0];
+      B.push(['bst',Lx('Усиление'),need,need,`<p>${need}${LANG==='th'?' ':'. '}${Lx('Кузнец израсходует эту вещь, а твоя получит её силу.')}</p>`+keep
+        +(d?`<p class="warn">${Lt`${itemName(d)} — с ${bstF(d)}-го рубежа. Усилить до него можно, когда вернёшься оттуда живым.`}</p>`:w?`<p class="warn">${Lt`${itemName(w)} — не сильнее этой вещи, не подойдёт.`}</p>`:'')])}}
   if(it.oW)A+=fArt(Lx('Оружие Ордена'),`<p>${Lx('Орден выдал его взамен потерянного. Точить и перековывать нельзя — только чинить.')}</p>`);
   else if(u>=cap)A+=fArt(Lt`Заточка +${cap} — предел`,`<p>${Lx('Сильнее эту вещь заточкой не сделать.')}</p>`);
   else{const nx=JSON.parse(JSON.stringify(it));nx.up=u+1;applyUp(nx);const N=UPN(),ch=UPK.filter(k=>it[k]).map(k=>`${N[k]} <b>${Math.round(it[k]*crkK(it))} → ${Math.round(nx[k]*crkK(it))}</b>`).join(' · '),lk=lackTxt(c),ore=c.m.ore&&(mats().ore||0)<c.m.ore;
@@ -161,7 +195,7 @@ function smithSal(){const o=S.home,all=o.stash.map((it,i)=>[it,i]).filter(([it])
   const L=all.filter(([it])=>smF==='all'||String(it.r||0)===smF).sort((a,b)=>(b[0].r||0)-(a[0].r||0)||((b[0].org&&b[0].org.f)||0)-((a[0].org&&a[0].org.f)||0));
   return`<div class="fchips">${SMF.filter(([k])=>k==='all'||cnt(k)).map(([k,n])=>`<button data-smf="${k}" class="${smF===k?'on':''}">${n} ${k==='all'?all.length:cnt(k)}</button>`).join('')}</div>`
     +`<div class="salbar"><button data-salall="1">${Lx('Все обычные')}</button><button data-salclr="1"${salList().length?'':' disabled'}>${Lx('Снять отметки')}</button></div>`
-    +`<div class="fgrid">${L.map(([it,i])=>{const on=salSel.has(it.id),f=it.org&&it.org.f,hr=(it.hs||{}).r;return`<button class="ftl${on?' on':''}${it.lk?' lk':''}" data-salt="${it.id}" data-si="${i}"><canvas class="ic${rq(it)}${it.crk?' crk':''}" width="128" height="128" data-fi="s:${i}" style="border-color:${RAR[it.r||0].c}"></canvas>${on?'<i class="ck">✓</i>':''}${it.lk?`<i class="tlk">${I('lock')}</i>`:''}${hr>=5?`<i class="ths">${Lt`${hr} выл.`}</i>`:''}<small>${f?Lt`Р. ${f}`:'&nbsp;'}</small></button>`}).join('')}</div>`
+    +`<div class="fgrid">${L.map(([it,i])=>{const on=salSel.has(it.id),f=itFl(it),hr=(it.hs||{}).r;return`<button class="ftl${on?' on':''}${it.lk?' lk':''}" data-salt="${it.id}" data-si="${i}"><canvas class="ic${rq(it)}${it.crk?' crk':''}" width="128" height="128" data-fi="s:${i}" style="border-color:${RAR[it.r||0].c}"></canvas>${on?'<i class="ck">✓</i>':''}${it.lk?`<i class="tlk">${I('lock')}</i>`:''}${hr>=5?`<i class="ths">${Lt`${hr} выл.`}</i>`:''}<small>${f?Lt`Р. ${f}`:'&nbsp;'}</small></button>`}).join('')}</div>`
     +`<p class="hint fhint">${Lx('Нажми — отметить. Подержи — рассмотреть. Вещи под замком не отмечаются.')}</p><div id="smithMsg" class="smsg"></div>`}
 function smithBar(){const L=salList(),n=L.length,g=L.reduce((a,it)=>a+itemVal(it),0);
   return`<div class="fsb">${L.some(it=>it.crk)?`<p class="fwarn">${CRK_HALF()}</p>`:''}<div class="fsl"><span><small>${Lx('Отмечено')}</small><b>${n}</b></span><span><small>${Lx('Получишь')}</small><b>${n?salSumI(L):'—'}</b></span><span><small>${Lx('Продажа')}</small><b>${n?Lt`${g} зол.`:'—'}</b></span></div><button class="main salgo" data-salgo="1"${n?'':' disabled'}>${n?Lt`Разобрать ${n}`:Lx('Отметь вещи для разбора')}</button></div>`}

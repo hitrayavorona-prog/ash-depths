@@ -118,13 +118,18 @@ function thName(it){if(it.r===3)return (TH_UNQ[it.type]||[])[it.v||0];if(it.r===
 function locItem(it){if(!it||typeof it!=='object'||!it.type)return it;matMig(it);if(it.nr===undefined)it.nr=it.name;it.name=LANG==='th'?(thName(it)||it.nr):it.nr;return it}
 const baseName=it=>LANG==='th'?thBase(it):baseNameRu(it);
 // t — ступень материала и вида (0..6, задаёт название и рисунок); p — сила вещи, растёт с глубиной без потолка (по умолчанию = t)
+/* основа характеристик по силе p: [постоянная, за единицу силы]. Один источник и для создания вещи, и для усиления у кузнеца (правило 17) */
+const ITB={w:{atk:[2,2]},a:{arm:[2,2.5],hp:[6,6]},h:{arm:[1,1],hp:[3,3]},s:{arm:[1,1.5],blk:[6,2]},b:{arm:[1,.7],flee:[4,2]}};
+const itb=(type,k,p)=>ITB[type][k][0]+ITB[type][k][1]*p;
+const itP=it=>it.p??it.t??0;                              // сила вещи
+const itFl=it=>it?it.pf||(it.org&&it.org.f)||0:0;         // подпись «N-й рубеж»: после усиления — рубеж израсходованной вещи (pf), иначе где найдена
 function makeItem(type,t,r,v=R(0,2),p=t){
   const k=RAR[r].k,it={type,t,r,v},q=x=>Math.max(1,Math.round(x*k));if(p>t)it.p=p;t=p;
-  if(type==='w')it.atk=q(2+t*2+R(0,2));
-  else if(type==='a'){it.arm=q(2+t*2.5+R(0,1));it.hp=q(6+t*6)}
-  else if(type==='h'){it.arm=q(1+t+R(0,1)*.5);it.hp=q(3+t*3)}
-  else if(type==='s'){it.arm=q(1+t*1.5);it.blk=Math.min(40,q(6+t*2))}
-  else{it.arm=q(1+t*.7);it.flee=Math.min(40,q(4+t*2))}
+  if(type==='w')it.atk=q(itb('w','atk',t)+R(0,2));
+  else if(type==='a'){it.arm=q(itb('a','arm',t)+R(0,1));it.hp=q(itb('a','hp',t))}
+  else if(type==='h'){it.arm=q(itb('h','arm',t)+R(0,1)*.5);it.hp=q(itb('h','hp',t))}
+  else if(type==='s'){it.arm=q(itb('s','arm',t));it.blk=Math.min(40,q(itb('s','blk',t)))}
+  else{it.arm=q(itb('b','arm',t));it.flee=Math.min(40,q(itb('b','flee',t)))}
   it.nm=R(0,2);it.m=R(0,2);it.s=R(0,9999);
   if(r>=1){let i;do{i=R(0,SUF.length-1)}while(!sufOk(type,i)||(r>=2&&!SUF[i][1]));it.sf=i;const k=SUF[i][1];if(k){it[k]=(it[k]||0)+SUFV(k,t,[0,1,1.6,2][r]);if(k==='blk'||k==='flee')it[k]=Math.min(45,it[k])}}
   if(r===2){it.lore=R(0,EL.length-1)}

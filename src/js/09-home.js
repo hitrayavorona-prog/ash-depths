@@ -271,6 +271,8 @@ $('#home').addEventListener('click',e=>{
   if(d.facc){smOpen=smOpen===d.facc?'':d.facc;const y=$('#home').scrollTop;renderHome();$('#home').scrollTop=y;return}
   if(d.fsel){smId=d.fsel;const y=$('#home').scrollTop,sx=(t.parentElement||{}).scrollLeft;renderHome();$('#home').scrollTop=y;const f=$('#homeBody .fstrip');if(f)f.scrollLeft=sx;return}
   if(d.fup)return doUp(d.fup);
+  if(d.fbst)return doBoost(d.fbst,d.src);
+  if(d.fbsn){const it=itemBy(smKey(smId)),L=it?bstSrc(it).ok:[],i=L.findIndex(x=>x.id===d.fbsn);smBs=L.length?L[(i+1)%L.length].id:null;const y=$('#home').scrollTop;renderHome();$('#home').scrollTop=y;return}
   if(d.fref)return doRef(d.fref);
   if(d.smf){smF=d.smf;renderHome();return}
   if(d.salt||d.salall||d.salclr){if(lpDone){lpDone=0;return}const y=$('#home').scrollTop;if(d.salt){const it=o.stash.find(x=>x&&x.id===d.salt);if(it&&it.lk){const m=$('#smithMsg');if(m){m.textContent=it.oW?Lx('Оружие Ордена не разбирается.'):Lx('Вещь под замком — сними замок в её карточке, чтобы разобрать.');m.classList.remove('flash');void m.offsetWidth;m.classList.add('flash')}return}salSel.has(d.salt)?salSel.delete(d.salt):salSel.add(d.salt)}if(d.salall)o.stash.forEach(it=>{if(it&&!(it.r||0)&&!it.up&&!it.crk&&!it.lk)salSel.add(it.id)});if(d.salclr)salSel.clear();renderHome();$('#home').scrollTop=y;
