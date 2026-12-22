@@ -106,7 +106,7 @@ function valeEnter(){const h=H_(),o=S.home;stopMove();MAPK.forEach(k=>delete S[k
   $('#home').hidden=true;save();showRaid();hud();say(Lx('Тихая долина. Пайки здесь не тратятся, выход — внизу.'),Lx('Тихая долина: пайки целы, выход внизу.'))}
 // выход к дороге: найденное и неистраченное — в лагерь, герой — у края тумана над развилкой
 function valeLeave(){const h=H_(),o=S.home,b=S.bag||{gold:0,food:0,items:[]};
-  (b.items||[]).forEach(it=>it.kv=1);o.gold+=b.gold||0;o.food+=b.food||0;o.stash.push(...(b.items||[]));if(b.mat){const m=mats();MATK.forEach(k=>m[k]+=(b.mat[k]||0))}if(b.oil)o.oil=(o.oil||0)+b.oil;
+  o.gold+=b.gold||0;o.food+=b.food||0;o.stash.push(...(b.items||[]));if(b.mat){const m=mats();MATK.forEach(k=>m[k]+=(b.mat[k]||0))}if(b.oil)o.oil=(o.oil||0)+b.oil;
   o.potions+=h.potions;h.potions=0;o.ps=(o.ps||0)+(h.ps||0);o.pm=(o.pm||0)+(h.pm||0);h.ps=h.pm=0;o.arrows=(o.arrows||0)+(S.arrows||0);
   const txt=bagTxt();roadEnter('vale');h.hp=maxHp();save();if(txt!==Lx('пусто'))say(Lt`Из долины в лагерь: ${txt}.`);if(lvPending())setTimeout(()=>lvScreen(),400)}
 // туман Пелены по краям долины — ступенчатыми полосами, с медленными клочьями

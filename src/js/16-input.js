@@ -52,10 +52,10 @@ function clearLine(x0,y0,x1,y1,goal){const PASS={food:1,potion:1,gold:1,loot:1},
 function stopMove(){if(drag&&drag.pad)padEnd();tpath=null;farGoal=null;mv.x=mv.y=0;drag=null; /* видео Мины 2026-12-20: без padEnd поле ходьбы «заедало» — палец числился на поле, новые касания не принимались */joy.hidden=true;for(const k in keys)delete keys[k]}
 // «захват»: враг рядом бьёт тебя — сорваться с места тяжелее. Чем опаснее враг, тем сильнее держит.
 // Тяжелее всего — первые 0,7 с рывка; дальше держит слабо, чтобы убежать было можно. Свойство «побег» (ботинки) и талант «Беглец» ослабляют захват.
-function grabK(was){if(!MF())return 1;let q=99;for(let n=0;n<W*H;n++){const o=S.obj[n];if(!o||o.k!=='mon')continue;if((o.m.agg||isChasing(n))&&mfNear(n))q=Math.min(q,danger(o.m).q0)}
+function grabK(was){if(!MF())return 1;let q=99;for(let n=0;n<W*H;n++){const o=S.obj[n];if(!o||o.k!=='mon')continue;if((o.m.agg||isChasing(n))&&mfNear(n)&&!(o.m.stunT>performance.now()||o.m.pinT>performance.now()))q=Math.min(q,danger(o.m).q0)} // оглушённый и пригвождённый не держит
   if(q>=3){grab0=0;return 1}const now=performance.now();if(!was)grab0=now;
   const st=grab0&&now-grab0<700;let k=q>=1.6?(st?.85:1):q>=1?(st?.65:.92):(st?.45:.85);
-  const free=Math.min(.7,gsum('flee')/100*1.5);k=1-(1-k)*(1-free);
+  const free=Math.min(.7,(gsum('flee')+SP('flee'))/100*1.5);k=1-(1-k)*(1-free); /* бонусы комплекта и реликвии «к побегу» тоже считаются */
   if(k<.8&&now>grabSay){grabSay=now+2500;FX.push({k:'htxt',dx:0,t:Lx('Тебя держат!'),col:'#ff9a5a',t0:now})}
   return k}
 // тап в туман или по стене: герой идёт к ближайшей знакомой клетке в ту сторону и разведывает путь дальше сам

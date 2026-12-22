@@ -338,7 +338,7 @@ function itemCard(key,back){
   if(!back&&(key[0]==='s'||key[0]==='h')&&!inRaid())return homeCard(key); // в лагере — панель снизу со сравнением
   const it=itemBy(key);if(!it)return;if(it.nw&&key[0]!=='m'){delete it.nw;save()}const h=H_(),worn=key[0]==='h',sl=worn?key.slice(2):slotOf(it.type),two=!worn&&canOff(it); // two — кинжал: можно в правую или левую руку
   let body=cardCore(it,key);
-  if(key[0]==='b'||key[0]==='g')body+=`<p class="cmini">${Lx('В лагере: ')}${apprKnown(it)?Lt`продашь за ${itemVal(it)}`:apprBlind(it)?Lx('цена неизвестна'):Lt`продашь за ≈ ${priceShort(it)}`} · ${salIcons(it)?Lx('разберёшь на')+' '+salIcons(it):Lx('разбор ничего не даст')}</p>`;
+  if(key[0]==='b'||key[0]==='g')body+=`<p class="cmini">${Lx('В лагере: ')}${Lt`продашь за ${itemVal(it)}`} · ${salIcons(it)?Lx('разберёшь на')+' '+salIcons(it):Lx('разбор ничего не даст')}</p>`;
   if(two)body+=`<p class="cmini">${Lx('В левой руке')}: ${h.shield?itemName(h.shield):Lx('пусто')}</p>`;
   if(key[0]==='m')body+=Lt`<p class="cmini">Цена покупки: ${buyVal(it)} золота</p>`;
   const fe=fightOn()&&slotOf(it.type)==='weapon'&&!h.weapon&&!handOff(it).length, /* первая вылазка, п.5: рука пустая — оружие можно взять и в бою; менять — нельзя */
@@ -367,7 +367,7 @@ function sheet(){
   const h=H_();
   const bag=inRaid()?S.bag.items:[];
   // строка рюкзака и заказы вставляются после слотов снаружи переводимого текста (чтобы не менять ключ перевода)
-  const body=()=>{const t=body0(),k=t.indexOf('</div>')+6;return t.slice(0,k)+`<p class="ctl">${apprLine()}</p>`+medLine()+(inRaid()?`<p class="ctl"${bagFree()<=0?' style="color:#ff7a70"':''}>${bagLine()}</p>`:'')+ordSheet()+t.slice(k)};
+  const body=()=>{const t=body0(),k=t.indexOf('</div>')+6;return t.slice(0,k)+medLine()+(inRaid()?`<p class="ctl"${bagFree()<=0?' style="color:#ff7a70"':''}>${bagLine()}</p>`:'')+ordSheet()+t.slice(k)};
   const body0=()=>Lt`<canvas id="shp" width="192" height="192" style="width:96px;height:96px;display:block;margin:0 auto 8px;border-radius:50%;border:1px solid var(--line);background:radial-gradient(circle at 50% 60%,#2e2833,#141116 70%)"></canvas>
   <div class="slots">${SLOTS.map(([k,t,n])=>h[k]?`<button data-it="h:${k}"><canvas class="ic" width="104" height="104" data-ic="h:${k}" style="border-color:${RAR[h[k].r||0].c}"></canvas>${powB(h[k])}${n}</button>`:`<button disabled><span class="ic slot0">${I({weapon:'sword',shield:'shield',helmet:'helm',armor:'armor',boots:'boot'}[k])}</span>${n}</button>`).join('')}</div>
   ${bag.length?Lt`<p class="ctl">В рюкзаке — нажми, чтобы рассмотреть или надеть:</p><div class="slots">${bag.map((it,i)=>`<button data-it="b:${i}"><canvas class="ic" width="104" height="104" data-ic="b:${i}" style="border-color:${RAR[it.r||0].c}"></canvas>${powB(it)}</button>`).join('')}</div>`:''}${ptsBox(h)}${STATS.map(([k,n,d])=>Lt`<div class="st"><span>${I(k==='vit'?'heart':k)}<b style="font-size:16px;color:var(--ink)">${n}</b> · ${d}</span><b>${h[k]}${RB(k)?`<span style="color:#9fe0a0;font-size:13px"> +${RB(k)}</span>`:''}</b><small class="stu">+1/ур.</small></div>`).join('')}
@@ -408,7 +408,7 @@ function homeCard(key){const it=itemBy(key);if(!it)return;const o=S.home,h=H_(),
   else{const i=+key.split(':')[1],sw=side=>act(()=>{if(!ok())return;wkAsk(it,()=>{if(!ok())return;o.stash.splice(i,1);wear(it,x=>o.stash.push(x),side);h.hp=maxHp();save();renderHome();hud()},side)});
     if(two)(h.shield?[[Lx('В правую руку'),sw()],[Lx('В левую руку'),sw('shield')]]:[[Lx('В левую руку'),sw('shield')],[Lx('В правую руку'),sw()]]).forEach((b,q)=>B1.push([b[0],b[1],q?'':'main']));else B1.push([Lx('Надеть'),sw(),'main']);
     const sv=salIcons(it);
-    B2.push([Lt`Продать · ${itemVal(it)}`,act(()=>{if(!ok()||it.lk)return;o.stash.splice(i,1);o.gold+=itemVal(it);dLog('sell',{G:itemVal(it)},{sum:'G'});apprXp();save();renderHome();hud()}),'',!!it.lk],[sv?Lx('Разобрать: ')+sv:Lx('Разобрать: ничего'),act(()=>{if(!it.lk)salvageDlg(i)}),'',!!it.lk]);
+    B2.push([Lt`Продать · ${itemVal(it)}`,act(()=>{if(!ok()||it.lk)return;o.stash.splice(i,1);o.gold+=itemVal(it);dLog('sell',{G:itemVal(it)},{sum:'G'});save();renderHome();hud()}),'',!!it.lk],[sv?Lx('Разобрать: ')+sv:Lx('Разобрать: ничего'),act(()=>{if(!it.lk)salvageDlg(i)}),'',!!it.lk]);
     if(it.crk)B3.push(fixB().slice(0,2));
     B3.push([Lx('В кузницу →'),act(()=>goSmith(key))])}
   const old=$('#isheet');if(old)old.remove();const el=document.createElement('div');el.id='isheet';

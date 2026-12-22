@@ -12,7 +12,7 @@ const bagLine=()=>{const h=H_(),s=(h.sack||{}).cap||0,k=strSlots();return Lt`Р�
 function bagSwap(n,i){const o=S.obj[n];if(!o||o.k!=='loot'||o.L.t!=='gear')return;const old=S.bag.items[i];if(!old)return;
   S.bag.items[i]=o.L.it;S.obj[n]={k:'loot',L:{t:'gear',it:old}};floatTxt('+ '+o.L.it.name,RAR[o.L.it.r||0].c);say(Lt`Ты взял: ${o.L.it.name}. На земле осталось: ${old.name}.`);hud();save()}
 function swapDlg(n){const o=S.obj[n];if(!o||o.k!=='loot')return;
-  dialog(Lx('Что выбросить?'),'<p>'+bagFullTxt()+'</p>'+Lx('<p>Выбери вещь: она останется лежать здесь, а новая ляжет в рюкзак. Под вещью — твоя оценка цены у торговца.</p>')
+  dialog(Lx('Что выбросить?'),'<p>'+bagFullTxt()+'</p>'+Lx('<p>Выбери вещь: она останется лежать здесь, а новая ляжет в рюкзак. Под вещью — цена у торговца.</p>')
     +`<div class="slots">${S.bag.items.map((it,i)=>`<button data-sw="${i}"${it.lk?' disabled':''}><canvas class="ic" width="104" height="104" data-ic="b:${i}" style="border-color:${RAR[it.r||0].c}"></canvas><small>${priceShort(it)}</small></button>`).join('')}</div>`,[[Lx('Отмена')]]);
   drawDlg();$('#dB').onclick=e=>{const b=e.target.closest('[data-sw]');if(!b||b.disabled)return;$('#dlg').hidden=true;bagSwap(n,+b.dataset.sw)}}
 // выбросить вещь из рюкзака рядом с героем (её можно поднять снова)
@@ -62,22 +62,7 @@ function ordSheet(){if(!inRaid()||!S.home.orders)return '';const L=S.home.orders
 function sackHtml(){const h=H_(),o=S.home;return `<div class="row"><span class="rowi">${I('chest')}</span><div style="flex:1"><b>${Lx('Простая сумка')}</b><small>${Lx('+2 места в рюкзаке. Надевается сразу. При гибели теряется, как снаряжение.')}</small></div>`
   +(h.sack?`<span style="color:var(--dim)">${Lx('надета')}</span>`:`<button data-sack="1"${o.gold<SACK_G?' disabled':''}>${Lt`Купить · ${SACK_G}`}</button>`)+`</div>`}
 
-// Оценка цены (идея автора): в подземелье цена найденной вещи — вилка «≈ 20–35», правда всегда внутри.
-// Точную цену называет торговец в убежище; вещи, побывавшие дома (it.kv), герой знает точно.
-// Навык растёт практикой: каждая вещь, проданная или разобранная дома. 5 уровней: вилка ±30% → ±5%, редкие шире, уникальную без 3-го уровня не оценить.
-const APPR_XP=[0,4,12,28,55,95];
-const apprLvl=()=>{const x=(S.home&&S.home.appr)||0;let l=0;while(l<5&&x>=APPR_XP[l+1])l++;return l};
-const apprW=it=>(.30-.05*apprLvl())*[1,1.25,1.5,1.5][it.r||0];
-const apprKnown=it=>!inRaid()||!!it.kv;
-const hsh=s=>{let h=2166136261;for(const c of String(s))h=Math.imul(h^c.charCodeAt(0),16777619);return (h>>>0)/4294967296};
-// вилка постоянна для вещи и уровня навыка — пересматривать карточку бесполезно
-function apprRange(it){const v=itemVal(it),w=apprW(it),a=hsh((it.id||it.name)+':'+apprLvl());return[Math.max(0,Math.floor(v*(1-2*w*a)/5)*5),Math.ceil(v*(1+2*w*(1-a))/5)*5]}
-const apprBlind=it=>(it.r||0)===3&&apprLvl()<3;
-function priceRow(it){if(apprKnown(it))return Lt`<dt>Цена у торговца</dt><dd>${itemVal(it)} золота</dd>`;
-  if(apprBlind(it))return Lt`<dt>Оценка цены</dt><dd>неизвестна (нужна оценка 3-го уровня)</dd>`;const[lo,hi]=apprRange(it);return Lt`<dt>Оценка цены</dt><dd>≈ ${lo}–${hi} золота</dd>`}
-const priceShort=it=>apprKnown(it)?String(itemVal(it)):apprBlind(it)?'?':apprRange(it).join('–');
-function apprXp(){const o=S.home,l0=apprLvl();o.appr=(o.appr||0)+1;const l=apprLvl();if(l>l0)setTimeout(()=>dialog(Lx('Навык оценки вырос'),Lt`<p>Оценка вещей: уровень ${l} из 5. В подземелье ты точнее угадываешь цену находок (вилка ±${Math.round(apprW({r:0})*100)}%).</p>`+(l===3?Lx('<p>Теперь ты можешь оценить и уникальные вещи.</p>'):''),[[Lx('Хорошо')]]),60)}
-const apprLine=()=>{const l=apprLvl();return Lt`Оценка вещей: уровень ${l} из 5 — вилка цены в подземелье ±${Math.round(apprW({r:0})*100)}%`};
-function apprHome(){const o=S.home,l=apprLvl();return `<p class="hint">${apprLine()}. `+(l<5?Lt`До следующего уровня: ${APPR_XP[l+1]-(o.appr||0)}.`:'')+' '+Lx('Каждая проданная или разобранная вещь учит точнее оценивать находки.')+`</p>`}
-// вещи, побывавшие дома, герой знает точно
-function apprMark(){const h=H_();SLOTS.forEach(([k])=>{if(h[k])h[k].kv=1})}
+// Цена находки (владелец 2026-12-22: навык «оценки» убран как лишняя механика): в подземелье видна та же цена, что даст торговец.
+// Формула цены одна — itemVal; вилок, уровней навыка и «неизвестной цены» уникальных вещей больше нет.
+function priceRow(it){return Lt`<dt>Цена у торговца</dt><dd>${itemVal(it)} золота</dd>`}
+const priceShort=it=>String(itemVal(it));

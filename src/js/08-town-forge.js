@@ -82,7 +82,7 @@ function salvOut(it){const t=it.t||0,r=it.r||0,o={};const add=(k,n)=>{if(n>0)o[k
   if(r===0)add('scale',1+Math.floor(t/2));else if(r===1)add('moon',1+Math.floor(t/3));else if(r===2)add('soul',1+Math.floor(t/3));else{add('heart',1);add('soul',2)}
   if(r>=2&&(it.p0??it.p??t)>=ORE_SALV_P)add('ore',1); /* руда — по силе, с которой вещь найдена: усиление её не добавляет (иначе мелкая эпическая + глубокая серая = руда) */add('scale',it.up||0);
   if(it.crk)for(const k in o){o[k]=Math.floor(o[k]/2);if(!o[k])delete o[k]}return o}
-function salvage(it){apprXp();bkLearn(it);return salvOut(it)}
+function salvage(it){bkLearn(it);return salvOut(it)}
 /* ---------- Книга кузнеца (шаг 4в, концепция v3: «вещь — на время, знание — навсегда») ----------
    Свойств в Книге пять — по действию: урон, здоровье, броня, блок щитом, побег (владелец 2026-12-22). Двенадцать имён («волка», «вепря»…)
    остаются в названиях вещей: «мясника», «палача» и «волка» дают одно и то же, отдельных знаний из них не делаем.
