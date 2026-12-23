@@ -47,7 +47,8 @@ function rscThin(n,mar){const P=rscPath(n),M=[];
 // готовность к спасательной (карточка у Распорядителя): надлом и зелья — то, с чем герой выйдет
 function rscReady(){const h=H_(),o=S.home,ck=SLOTS.filter(([k])=>h[k]&&h[k].crk).length,pt=o.potions||0;
   return `<div class="rscR"><b>${Lx('Готовность')}</b><span class="${ck?'bad':''}">${ck?Lt`Надлом: ${ck}`:Lx('Вещи целы')}</span><span class="${pt?'':'bad'}">${Lt`Зелья: ${pt}`}</span></div>`
-    +(ck?`<p class="rscW">${Lx('Надломленные вещи слабее на 30%. Почини их у кузнеца перед выходом.')}</p>`:'')+(!pt?`<p class="rscW">${Lx('Зелий нет. Купи их у торговца перед выходом.')}</p>`:'')}
+    +(ck?`<p class="rscW">${Lx('Надломленные вещи слабее на 30%. Почини их у кузнеца перед выходом.')}</p>`:'')+(!pt?`<p class="rscW">${Lx('Зелий нет. Купи их у торговца перед выходом.')}</p>`:'')
+    +`<p class="rscN">${Lx('Попытка тратится, только когда выйдешь. Можно закрыть и подготовиться.')}</p>`}
 // начать спасательную вылазку (карточка у Распорядителя): 1 паёк — нет пайка: купить, в долг или голодным, как обычный спуск
 function rscGo(id,force){const o=S.home,r=rscRec(id);if(!r)return;warCamp=0;
   if(o.food<1&&!force&&foodAsk(()=>rscGo(id),()=>rscGo(id,1),()=>warMenu()))return;

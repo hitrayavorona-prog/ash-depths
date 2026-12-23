@@ -1053,3 +1053,4 @@ body.smtab #homeBody{min-height:100%;display:flex;flex-direction:column;box-sizi
 
 /* готовность к спасательной вылазке (2026-12-23) */
 .rscR{display:flex;align-items:center;gap:12px;margin:6px 0 2px;padding:6px 8px;border:1px solid #3a2e22;background:#141012;font:700 13px var(--fb);color:#9fd88a}.rscR b{color:#c9a25a;margin-right:auto}.rscR .bad{color:#ff9a80}
+.rscC .rscN{margin:4px 0 6px;color:#cdb68a;font-weight:600}
