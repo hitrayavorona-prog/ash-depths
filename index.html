@@ -1061,6 +1061,9 @@ body.smtab #homeBody{min-height:100%;display:flex;flex-direction:column;box-sizi
 .ktr2 .tlk{flex:0 1 auto}.ktr2 em{margin-left:auto}.ktr2 .rd{flex:none;width:16px;height:16px;border-radius:50%;border:2px solid #6a6070}
 .ktr2.on{border-color:#e3b14c;background:#231b10}.ktr2.on .rd{border-color:#e3b14c;background:radial-gradient(#e3b14c 45%,transparent 50%)}
 .ktr2.no{border-style:dashed;background:none}.ktr2.no .rd{visibility:hidden}.ktr2.no .tlk{color:#b9ad96}
+
+/* готовность к спасательной вылазке (2026-12-23) */
+.rscR{display:flex;align-items:center;gap:12px;margin:6px 0 2px;padding:6px 8px;border:1px solid #3a2e22;background:#141012;font:700 13px var(--fb);color:#9fd88a}.rscR b{color:#c9a25a;margin-right:auto}.rscR .bad{color:#ff9a80}
 </style>
 </head>
 <body>
@@ -1614,6 +1617,7 @@ Object.assign(TH_DICT,{
 "Нет изученных черт для брони": "ยังไม่มีลักษณะเด่นที่เรียนรู้แล้วสำหรับเกราะ"
 });
 Object.assign(TH_DICT,{"Страж · {0}-й":"ผู้พิทักษ์ · แนว {0}"});
+Object.assign(TH_DICT,{"Готовность":"ความพร้อม","Надлом: {0}":"ร้าว: {0}","Вещи целы":"ของไม่เสียหาย","Зелья: {0}":"ยา: {0}","Надломленные вещи слабее на 30%. Почини их у кузнеца перед выходом.":"ของที่ร้าวอ่อนลง 30% ซ่อมกับช่างตีเหล็กก่อนออกเดินทาง","Зелий нет. Купи их у торговца перед выходом.":"ไม่มียา ซื้อจากพ่อค้าก่อนออกเดินทาง"});
 </script>
 <script>
 {
@@ -3297,12 +3301,34 @@ function itFind(id){const h=H_(),o=S.home;for(const[k]of SLOTS)if(h[k]&&h[k].id=
 // рубеж спасательной вылазки: после gen() — убрать добычу, Стража (аванпост так не открыть) и лестницу вниз; вещь — на месте лестницы, тропа к ней
 function rscFloor(){const r=rscRec(S.rsc.id);
   for(let i=0;i<W*H;i++){const o=S.obj[i];if(o&&(RSC_NO[o.k]||(o.k==='mon'&&o.m.boss)))S.obj[i]=null}
-  S.sealed=false;S.mood=0;const n=S.ey*W+S.ex;S.ex=S.ey=-1;S.rsc.n=n;
+  S.sealed=false;S.mood=0;const n=rscSpot(S.ey*W+S.ex);S.ex=S.ey=-1;S.rsc.n=n;rscThin(n,r&&r.mar&&!r.g?1:0);
   if(r&&r.mar&&!r.g){S.rsc.mar=1;marPut(n)} /* 3г: вещь подобрал Мародёр (решено при гибели); охрана — Мародёра нет */
   else if(r)S.obj[n]={k:'loot',L:{t:'gear',it:r.it},rsc:1};
   const d=bfs(S.t,n);let c=S.py*W+S.px;if(d[c]<0)return;
   const mark=q=>{const x=q%W,y=(q/W)|0;for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){const X=x+i,Y=y+j;if(X<0||Y<0||X>=W||Y>=H)continue;const m=Y*W+X;if(!S.seen[m])S.seen[m]=1}};
   for(let k=0;k<W*H&&d[c]>0;k++){mark(c);const x=c%W,y=(c/W)|0;let nx=-1;for(const[dx,dy]of D4){const X=x+dx,Y=y+dy;if(X<0||Y<0||X>=W||Y>=H)continue;const q=Y*W+X;if(d[q]>=0&&d[q]<d[c]){nx=q;break}}if(nx<0)break;c=nx}mark(c)}
+/* Правка владельца 2026-12-23 (числа пробные, итог — шаг 7): спасательная — короткая операция, а не весь рубеж заново.
+   RSC_LEN — путь от входа до вещи: не ближе 12 и не дальше 30 шагов (вещь лежит на рубеже гибели, а не в точке гибели: рубеж строится заново).
+   RSC_MON — на рубеже остаётся до 5 обычных врагов (без элиты): не больше RSC_NEAR таких, что почуют идущего по тропе; остальные — в стороне, их можно обойти. */
+const RSC_LEN=[12,30],RSC_MON=5,RSC_NEAR=2;
+function rscPath(n){const d=bfs(S.t,n),P=[];let c=S.py*W+S.px;if(d[c]<0)return P;for(let k=0;k<W*H;k++){P.push(c);if(d[c]<=0)break;const x=c%W,y=(c/W)|0;let nx=-1;for(const[dx,dy]of D4){const X=x+dx,Y=y+dy;if(X<0||Y<0||X>=W||Y>=H)continue;const q=Y*W+X;if(d[q]>=0&&d[q]<d[c]){nx=q;break}}if(nx<0)break;c=nx}return P}
+// где лежит вещь: там, где была лестница вниз, если до неё 12–30 шагов; дальше — на той же тропе в 30 шагах; ближе — свободная клетка в 12–30 шагах
+function rscSpot(n0){const st=S.py*W+S.px,ds=bfs(S.t,st),ok=q=>!S.t[q]&&q!==st&&(!S.obj[q]||q===n0);
+  if(ds[n0]>=RSC_LEN[0]&&ds[n0]<=RSC_LEN[1])return n0;
+  if(ds[n0]>RSC_LEN[1]){const P=rscPath(n0);for(let i=Math.min(P.length-1,RSC_LEN[1]);i>=RSC_LEN[0];i--)if(ok(P[i]))return P[i];return n0}
+  const L=[];for(let q=0;q<W*H;q++)if(ds[q]>=RSC_LEN[0]+2&&ds[q]<=RSC_LEN[1]-6&&ok(q))L.push(q);if(L.length)return pick(L);
+  let b=n0;for(let q=0;q<W*H;q++)if(ds[q]>ds[b]&&ds[q]<=RSC_LEN[1]&&ok(q))b=q;return b}
+// враги рубежа: элиту убрать; оставить до RSC_NEAR у тропы (почуют идущего) и остальных — подальше, в обход
+function rscThin(n,mar){const P=rscPath(n),M=[];
+  for(let q=0;q<W*H;q++){const o=S.obj[q];if(!o||o.k!=='mon')continue;if(o.m.elite||o.m.legend){S.obj[q]=null;continue}
+    let d=99;const x=q%W,y=(q/W)|0;for(const c of P){const v=Math.hypot(c%W-x,((c/W)|0)-y);if(v<d)d=v}M.push({q,d,near:d<=senseBase(o.m)+.5})}
+  const sh=a=>{for(let i=a.length-1;i>0;i--){const j=R(0,i);[a[i],a[j]]=[a[j],a[i]]}return a},N=sh(M.filter(m=>m.near)),F=sh(M.filter(m=>!m.near&&m.d<=9)),X=sh(M.filter(m=>!m.near&&m.d>9));
+  const keep=new Set(N.slice(0,RSC_NEAR).map(m=>m.q));for(const m of F.concat(X)){if(keep.size>=RSC_MON-(mar?1:0))break;keep.add(m.q)}
+  for(const m of M)if(!keep.has(m.q))S.obj[m.q]=null}
+// готовность к спасательной (карточка у Распорядителя): надлом и зелья — то, с чем герой выйдет
+function rscReady(){const h=H_(),o=S.home,ck=SLOTS.filter(([k])=>h[k]&&h[k].crk).length,pt=o.potions||0;
+  return `<div class="rscR"><b>${Lx('Готовность')}</b><span class="${ck?'bad':''}">${ck?Lt`Надлом: ${ck}`:Lx('Вещи целы')}</span><span class="${pt?'':'bad'}">${Lt`Зелья: ${pt}`}</span></div>`
+    +(ck?`<p class="rscW">${Lx('Надломленные вещи слабее на 30%. Почини их у кузнеца перед выходом.')}</p>`:'')+(!pt?`<p class="rscW">${Lx('Зелий нет. Купи их у торговца перед выходом.')}</p>`:'')}
 // начать спасательную вылазку (карточка у Распорядителя): 1 паёк — нет пайка: купить, в долг или голодным, как обычный спуск
 function rscGo(id,force){const o=S.home,r=rscRec(id);if(!r)return;warCamp=0;
   if(o.food<1&&!force&&foodAsk(()=>rscGo(id),()=>rscGo(id,1),()=>warMenu()))return;
@@ -3336,6 +3362,7 @@ function rscCards(){const o=S.home;rscNorm();const L=o.res||[];if(!L.length)retu
       +(dz?`<small>${Lx('Опасность:')} <b style="color:${dz.lv[1]}">${dz.q0>=TRIV?Lx('ничтожно'):dz.q>=3?Lx('легко'):dz.q>=DQ_HARD?Lx('по силам'):dz.q>=DQ_DEAD?Lx('опасно'):Lx('смертельно')}</b></small>`:'')+`</div></div>`
       +`<p>${Lx('В этой вылазке нет добычи. Заказы не засчитываются, но за победы ты получаешь опыт. На следующий рубеж пройти нельзя. Погибнешь или уйдёшь без вещи — потеряешь её навсегда.')}</p><p class="rscW">${rscRisk(r)}</p>`
       +(r.g?`<p class="rscG">${I('shield')}${Lx('Вещь под охраной Ордена. Мародёра не будет.')}</p>`:'')
+      +rscReady()
       +`<button class="main" data-rsg="${r.id}">${Lx('Идти за вещью')}<small>${I('food')}${Lx('1 паёк')}</small></button>`
       +`<button class="btn2" data-rso="${r.id}">${r.g?Lx('Отряд Ордена'):Lx('Охрана или отряд')}</button></div>`}).join('')}
 function rscIcons(B){B.querySelectorAll('canvas[data-rsi]').forEach(cv=>{const r=rscRec(cv.dataset.rsi);if(r)try{itemIcon(cv,r.it)}catch(e){}})}

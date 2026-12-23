@@ -112,7 +112,14 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       for(let i=0;i<12;i++){const n=S.obj.findIndex(x=>x&&x.k==='mon');if(n<0)break;const m=S.obj[n].m;m.elite=m.elite||(i%3===0?'x':0);A.fight(n);const x0=h.xp+h.lvl*1e6;win();out.xp+=(h.xp+h.lvl*1e6)>x0?1:0;try{A.F().done()}catch(e){}hide();
         out.drop+=S.obj.filter(x=>x&&(x.k==='loot'&&!x.rsc||x.k==='lchest')).length+(typeof flushPend==='function'?(flushPend(),S.obj.filter(x=>x&&x.k==='loot'&&!x.rsc).length):0)}
       out.g=S.bag.gold;out.it=S.bag.items.length;return out});
-    ok(r.g===0&&r.it===0&&r.drop===0&&r.xp>=10,'враги в спасательной: золото 0, добычи 0, опыт идёт',JSON.stringify(r));await done(p,'без добычи')}
+    ok(r.g===0&&r.it===0&&r.drop===0&&r.xp>=3,'враги в спасательной: золото 0, добычи 0, опыт идёт',JSON.stringify(r));await done(p,'без добычи')}
+  // 8а. Правка 2026-12-23: путь 12–30 шагов, до 5 обычных врагов без элиты, у тропы — не больше двух (Мародёр — сверх двух, но в общем счёте)
+  {const p=await fresh();const r=await p.evaluate(()=>{const A=__ash,bad=[];
+      for(let i=0;i<30;i++){newRun();deathW();const o=A.S().home,r0=o.res[0];r0.mar=i%2;r0.g=0;o.food=3;rscGo(r0.id,true);const S2=A.S(),[W,H]=A.WH(),st=S2.py*W+S2.px,d=bfs(S2.t,S2.rsc.n);
+        let mons=0,el=0;for(let q=0;q<W*H;q++){const ob=S2.obj[q];if(ob&&ob.k==='mon'){mons++;if(ob.m.elite||ob.m.boss)el++}}
+        if(d[st]<12||d[st]>30||mons>5||el)bad.push([d[st],mons,el])}
+      return bad});
+    ok(r.length===0,'спасательная: путь 12–30, врагов до 5, без элиты (30 карт)',JSON.stringify(r).slice(0,200));await done(p,'короткий рубеж')}
 
   // 9. Взял вещь → Орден выводит к костру: оружие снова на герое, оружие Ордена забрано, закреплённый и рекорд не двигаются
   {const p=await fresh();await p.evaluate(()=>{const A=__ash,S=A.S(),o=S.home;deathW();o.best=9;rscGo(o.res[0].id);hide();S.maxF=12;rscTake(S.rsc.n);window.__ld=document.getElementById('load').textContent});await p.waitForTimeout(2500);await p.evaluate(()=>{const b=document.getElementById('lgo');b&&b.click()});await p.waitForTimeout(600);

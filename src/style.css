@@ -1050,3 +1050,6 @@ body.smtab #homeBody{min-height:100%;display:flex;flex-direction:column;box-sizi
 .ktr2 .tlk{flex:0 1 auto}.ktr2 em{margin-left:auto}.ktr2 .rd{flex:none;width:16px;height:16px;border-radius:50%;border:2px solid #6a6070}
 .ktr2.on{border-color:#e3b14c;background:#231b10}.ktr2.on .rd{border-color:#e3b14c;background:radial-gradient(#e3b14c 45%,transparent 50%)}
 .ktr2.no{border-style:dashed;background:none}.ktr2.no .rd{visibility:hidden}.ktr2.no .tlk{color:#b9ad96}
+
+/* готовность к спасательной вылазке (2026-12-23) */
+.rscR{display:flex;align-items:center;gap:12px;margin:6px 0 2px;padding:6px 8px;border:1px solid #3a2e22;background:#141012;font:700 13px var(--fb);color:#9fd88a}.rscR b{color:#c9a25a;margin-right:auto}.rscR .bad{color:#ff9a80}
