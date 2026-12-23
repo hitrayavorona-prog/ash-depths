@@ -89,8 +89,8 @@ const {chromium}=require('playwright');const OUT=(process.env.OUT||require('os')
    arm(0);h.lvl=30;startRaid();S.dun='crypt';A.enterFloor(1);['#load','#dlg','#title'].forEach(s=>document.querySelector(s).hidden=true);
    const room=()=>{for(let i=0;i<W*H;i++){S.t[i]=(i%W===0||i%W===W-1||i<W||i>=W*(H-1))?1:0;S.obj[i]=null;S.seen[i]=2}S.px=8;S.py=8;S.hx=8.5;S.hy=8.5;S.torch=100;S.chasers=[];S.ret=[];S.tcd={};S.ex=S.ey=S.ox=S.oy=-5;h.hp=A.maxHp()};
    const mon=(n,x)=>{S.obj[n]={k:'mon',m:Object.assign({id:'skel',name:'x',f:1,vs:1,hp:99999,max:99999,min:0,mx:0,def:0,xp:1,gold:1,dummy:1},x||{})};return S.obj[n]};
-   const cell=m=>S.obj.findIndex(x=>x&&x.m===m),hit=async e=>{const h0=e.m.hp;let n=0;while(!mfHit(e,false)&&n++<60)await zz(50);return h0-e.m.hp};
    let seed=5;const R0=Math.random,lcg=()=>{Math.random=()=>{seed=(seed*1664525+1013904223)%4294967296;return seed/4294967296}};
+   const cell=m=>S.obj.findIndex(x=>x&&x.m===m),hit=async e=>{const h0=e.m.hp,Rs=Math.random;Math.random=R0;while(performance.now()<A.mfn()+5)await zz(20);Math.random=Rs;let n=0;while(!mfHit(e,false)&&n++<60)await zz(50);return h0-e.m.hp};
    // «Первый удар»: первый удар по каждому врагу — крит (×1,5), второй — как обычно; учебное чучело не считается
    arm(0,'per');room();{const F1=[],F2=[];for(let i=0;i<10;i++){const e=mon(8*W+9,{dummy:0,agg:1});seed=100+i;lcg();const a=await hit(e);Math.random=R0;seed=100+i;lcg();const b2=await hit(e);Math.random=R0;F1.push(a);F2.push(b2);S.obj[8*W+9]=null}out.per=[F1,F2]}
    // «Зарубка»: каждый четвёртый подряд удар по одной цели идёт сквозь броню; смена цели обнуляет счёт
