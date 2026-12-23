@@ -319,7 +319,7 @@ function techUse(id){const t=TECH.find(x=>x.id===id);if(!t||!inRaid()||!MF()||bu
     FX.push({k:'hsw',dx:dx/dl,dy:dy/dl,t0:now},{k:'sbash',x:S.hx+dx/dl*.55,y:S.hy+dy/dl*.55,t0:now+40},{k:'shk',a:.55,t0:now+40});if(!RM)mfStop=Math.max(mfStop,now+60);
     const v=tv('bash'),nap=heroTr('nap')?1:0,more=(v===2?2:0)+nap,push=(q,k)=>{const c=mfCellM(q.m);if(c<0||!inRaid()||q.m.hp<=0)return;const ok=knockMon(c,q,k>0);
         // «Напор»: враг улетает на клетку дальше, а герой шагает на его прежнее место (только за главной целью, один раз)
-        if(ok&&nap&&q===o&&k===0&&!S.obj[c]&&!S.t[c]&&H_().hp>0){const fx=S.px,fy=S.py;stopMove();tpath=null;S.px=c%W;S.py=(c/W)|0;S.hx=S.px+.5;S.hy=S.py+.5;reveal(S.px,S.py);fxJump(fx,fy,150,.08);fxDust(fx+.5,fy+.85,6);trTip('nap')}
+        if(ok&&nap&&q===o&&k===0&&!S.obj[c]&&!S.t[c]&&H_().hp>0){const fx=S.px,fy=S.py;stopMove();tpath=null;S.px=c%W;S.py=(c/W)|0;S.hx=S.px+.5;S.hy=S.py+.5;reveal(S.px,S.py);torchTick(torchKnown(c));arEnter();if(S.rsc)rscTick(); /* шаг «Напора» — обычный шаг: факел, круг Стража, спасательная вылазка */fxJump(fx,fy,150,.08);fxDust(fx+.5,fy+.85,6);trTip('nap')}
         // «О стену»: врезался — оглушён на 1 с (Стражу — только сбитый замах)
         if(!ok&&knWall&&v===1&&!q.m.boss&&!(q.m.anvT>performance.now()-50)){const c2=mfCellM(q.m);if(c2>=0)stunMon(c2,q,Math.round(1000*standK(q.m)),Lx('о стену!'))}
         // «Мощный толчок»: ещё 2 клетки
