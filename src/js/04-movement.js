@@ -166,6 +166,7 @@ function take(n,o){
     else L.push({t:'gear',it:srcDo('chest',()=>rollItem())});
     if(Math.random()<.4)L.push({t:'gold',v:gm(R(5,12)*GF(S.floor))});
     if(S.floor>=ORE_CHEST_F&&Math.random()<ORE_CHEST_P)bagOre(1);
+    if(S.floor>=FM_F&&fmHere()&&Math.random()<FM_CHEST_P)bagFm(1);
     chestFx(n,'chest',0);spill(n,L);say(Lt`Сундук открыт! Добыча высыпалась рядом: ${L.map(lootName).join(', ')}. Нажми на предмет, чтобы рассмотреть.`);
   }
 }
@@ -185,6 +186,7 @@ function lockLoot(n,tier,broken){
   if(!broken&&Math.random()<.35)L.push({t:Math.random()<.5?'potion':'oil'});
   if(!broken&&Math.random()<.25)L.push({t:Math.random()<.5?'ps':'pm'});
   if(!broken&&S.floor>=ORE_CHEST_F&&Math.random()<ORE_LCHEST_P)bagOre(1);
+  if(!broken&&S.floor>=FM_F&&fmHere()&&Math.random()<FM_LCHEST_P)bagFm(1);
   chestFx(n,'lchest',tier);spill(n,L);hud();save();
   return Lt`Сундук открыт! Добыча высыпалась рядом: ${L.map(lootName).join(', ')}.`+(broken?Lx(' От удара разбилось всё хрупкое: вещь и склянки внутри. Уцелело только золото.'):'')+Lx(' Нажми на предмет, чтобы рассмотреть.');
 }

@@ -130,8 +130,9 @@ function win(){
   let mup='';{const X=h.mx||(h.mx={}),g=mxGainOf(m,triv),gain=k=>{const l0=mLvl(k);X[k]=(X[k]||0)+g*mxCatch(k);const l1=mLvl(k);if(l1>l0)mup+=mxUpTxt(k,l0,l1)};const wk=wKind();if(g){if(wk)gain(wk);if(hasShield())gain('shield')}if(mup&&MF())setTimeout(()=>say(mup.trim()),0)}
   DEATHQ.push({n:F.n,id:skOf(m),v:monV(m),deep:m.deep,boss:m.boss});S.obj[F.n]=null;const marD=m.mar&&S.rsc?rscMarDrop(F.n):''; /* 3г: Мародёр роняет вещь */
   const q=F.queue.filter(n=>S.obj[n]&&S.obj[n].k==='mon');
-  if(!m.beast)oqKill(m,triv);let drop='',chestDrop=false;if(!S.rsc){if(m.beast){drop+=beastDrop(m);if(m.id==='boar'&&S.rs)S.rs.vb=1}if(m.boss){S.sealed=false;{const gl=((S.home.bg||{})[S.dun||S.biome])||[];dLog('boss',{N:S.floor,O:gl.includes(S.floor+1)?undefined:S.floor+1})}const o=S.home,gf=S.floor+1,bk=S.dun||S.biome;o.bg=o.bg||{};const GL=o.bg[bk]=o.bg[bk]||[],first=!GL.includes(gf);if(first){GL.push(gf);drop+=Lt` Аванпост отбит: теперь вылазку на этот фронт можно начать с ${gf}-го рубежа!`;if(gf===PF_MAX+2)drop+=Lx(' Дальше пройденные рубежи не сохраняются: глубже начать можно только с аванпоста — его держит Страж каждого 5-го рубежа.')}drop=Lx(' Печать с лестницы снята!')+drop+Lx(' Трофей: ')+dropG(first?(S.floor>=10&&Math.random()<.15?3:2):(Math.random()<BOSS_REP_EPIC?2:1),F.n)}else if(m.elite&&Math.random()<ELITE_DROP)drop=Lx(' Трофей: ')+dropG(rollRar(S.floor,2,.35),F.n,1);if(m.deep)drop+=Lx(' Трофей пришельца из глубин: ')+dropG(Math.random()<.12?2:1,F.n);
+  if(!m.beast)oqKill(m,triv);let drop='',chestDrop=false,fmGot='';if(!S.rsc){if(m.beast){drop+=beastDrop(m);if(m.id==='boar'&&S.rs)S.rs.vb=1}if(m.boss){S.sealed=false;{const gl=((S.home.bg||{})[S.dun||S.biome])||[];dLog('boss',{N:S.floor,O:gl.includes(S.floor+1)?undefined:S.floor+1})}const o=S.home,gf=S.floor+1,bk=S.dun||S.biome;o.bg=o.bg||{};const GL=o.bg[bk]=o.bg[bk]||[],first=!GL.includes(gf);if(first){GL.push(gf);drop+=Lt` Аванпост отбит: теперь вылазку на этот фронт можно начать с ${gf}-го рубежа!`;if(gf===PF_MAX+2)drop+=Lx(' Дальше пройденные рубежи не сохраняются: глубже начать можно только с аванпоста — его держит Страж каждого 5-го рубежа.')}drop=Lx(' Печать с лестницы снята!')+drop+Lx(' Трофей: ')+dropG(first?(S.floor>=10&&Math.random()<.15?3:2):(Math.random()<BOSS_REP_EPIC?2:1),F.n)}else if(m.elite&&Math.random()<ELITE_DROP)drop=Lx(' Трофей: ')+dropG(rollRar(S.floor,2,.35),F.n,1);if(m.deep)drop+=Lx(' Трофей пришельца из глубин: ')+dropG(Math.random()<.12?2:1,F.n);
   if(m.boss&&S.floor>=ORE_BOSS_F&&!S.surf){bagOre(1);drop+=Lx(' Страж охранял жилу: +1 руда.')}
+  if(m.boss){fmGot=fmBoss();if(fmGot)drop+=' '+fmTxt(fmGot)} /* 4д: материал фронта — раз с каждого Стража, сразу в лагерь */
   if(m.legend)drop+=Lx(' Трофей легенды: ')+dropG(Math.random()<.25?3:2,F.n);
   {const K=S.home.kc||(S.home.kc={});K[m.id]=(K[m.id]||0)+1}
   if(m.boss||m.legend)hsWorn(x=>{if(m.boss)x.g=(x.g||0)+1;else x.l=(x.l||0)+1});
@@ -139,6 +140,7 @@ function win(){
   if(triv&&!m.beast)drop+=Lx(' Враг слишком слаб для тебя: награда мала. Спускайся глубже.');
   if(!m.boss&&!triv&&!m.beast){const r=Math.random(),hor=m.id==='horror';
     if(Math.random()<(m.elite?.35:.06)){chestDrop=true;drop+=Lx(' Враг охранял запертый сундук!')}
+    if(m.elite&&S.floor>=FM_F&&fmHere()&&Math.random()<FM_ELITE_P){const fk=bagFm(1);drop+=Lx(' Добыча: ')+MATN[fk][0]+'.'}
     if(hor?Math.random()<.5:r<.1){S.torch=Math.min(100,S.torch+25);drop+=hor?Lx(' Тварь оставила сгусток масла: факел +25.'):Lx(' У врага была фляга масла: факел +25.')}
     else if(r<.14){PEND.push({n:F.n,L:{t:Math.random()<.8?'potion':Math.random()<.5?'ps':'pm'}});drop+=Lx(' На землю упало зелье.')}
     else if(r<.20){PEND.push({n:F.n,L:{t:'picks',c:1}});drop+=Lx(' На землю упала отмычка.')}
@@ -154,7 +156,7 @@ function win(){
   F.over=true;
   const fn=F.n;F.done=q.length?()=>{const log=F.log;closeFight();fight(q[0],q.slice(1),log)}:()=>{closeFight();
     const lvlUp=()=>{upPending=false;lvFlash(h.lvl,perkUp)}; /* в вылазке — только вспышка над героем; полный экран — в лагере (lvScreen) */
-    if(m.boss){spot();const gf=S.floor+1;dialog(Lx('Страж повержен'),Lt`<p>Печать с лестницы снята. Аванпост теперь за Орденом: вылазку на этот фронт можно начинать сразу с ${gf}-го рубежа.</p><p>Можно вернуться в убежище прямо сейчас — трофей Стража заберёшь с собой. Или спуститься глубже.</p>${up?Lt`<p style="color:var(--gold)">Новый уровень ${h.lvl}! Подробности — в лагере.</p>`:''}`,
+    if(m.boss){spot();const gf=S.floor+1;dialog(Lx('Страж повержен'),Lt`<p>Печать с лестницы снята. Аванпост теперь за Орденом: вылазку на этот фронт можно начинать сразу с ${gf}-го рубежа.</p><p>Можно вернуться в убежище прямо сейчас — трофей Стража заберёшь с собой. Или спуститься глубже.</p>${(fmGot?`<p style="color:${MATN[fmGot][1]}">${fmTxt(fmGot)}</p>`:'')+(up?Lt`<p style="color:var(--gold)">Новый уровень ${h.lvl}! Подробности — в лагере.</p>`:'')}`,
       [[Lx('В убежище'),()=>{upPending=false;flushPend();const bx=fn%W,by=(fn/W)|0;for(let i=0;i<W*H;i++){const o=S.obj[i];if(o&&o.k==='loot'&&Math.max(Math.abs(i%W-bx),Math.abs(((i/W)|0)-by))<=4){grantLoot(o.L);S.obj[i]=null}}extract()}],[Lx('Идти дальше'),()=>{if(upPending)lvlUp();else say(Lx('Лестница вниз открыта.'))}]]);return}
     if(upPending)lvlUp();
     else say(m.mar&&S.rsc?Lt`Мародёр повержен: +${m.xp} опыта.`+drop:drop?drop.trim():S.rsc?Lt`Враг «${m.name}» повержен. +${m.xp} опыта.`:Lt`Враг «${m.name}» повержен. +${m.xp} опыта, +${m.gold} золота.`);

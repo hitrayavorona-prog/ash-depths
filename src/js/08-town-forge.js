@@ -57,8 +57,20 @@ function locIcon(cv,k){const c=cv.getContext('2d');c.setTransform(1,0,0,1,0,0);c
     c.strokeStyle='#6b5a3a';c.lineWidth=2;for(let y=32;y<76;y+=9){c.beginPath();c.moveTo(33,y);c.lineTo(67-(y%18?8:0),y);c.stroke()}ell(c,62,74,6,6,'#a3262a')}
 }
 /* ---------- кузница ---------- */
-const MATN={scale:[Lx('Окалина'),'#b8b2a8',Lx('чешуйки металла, осыпавшиеся при ковке')],moon:[Lx('Лунная сталь'),'#7fb4ff',Lx('сталь, закалённая в холодной воде глубин')],soul:[Lx('Пепел душ'),'#c77dff',Lx('память прежних хозяев эпических вещей')],heart:[Lx('Тлеющее сердце'),'#ffa23d',Lx('уголь, что не гаснет никогда')],ore:[Lx('Руда'),'#5fd0b0',Lx('глубинная руда — для ступеней +5 и +6')]};
-const MATK=['scale','moon','soul','heart','ore'];
+const MATN={scale:[Lx('Окалина'),'#b8b2a8',Lx('чешуйки металла, осыпавшиеся при ковке')],moon:[Lx('Лунная сталь'),'#7fb4ff',Lx('сталь, закалённая в холодной воде глубин')],soul:[Lx('Пепел душ'),'#c77dff',Lx('память прежних хозяев эпических вещей')],heart:[Lx('Тлеющее сердце'),'#ffa23d',Lx('уголь, что не гаснет никогда')],ore:[Lx('Руда'),'#5fd0b0',Lx('глубинная руда — для ступеней +5 и +6')],
+  wax:[Lx('Пепельный воск'),'#e9d9b0',Lx('воск погребальных свечей, смешанный с пеплом')],tear:[Lx('Слеза глубин'),'#8fe3ff',Lx('капля, застывшая в холодной воде пещер')],
+  amber:[Lx('Гнилой янтарь'),'#c4d24a',Lx('смола мёртвых деревьев с болотной гнилью внутри')],basalt:[Lx('Базальт'),'#d0604a',Lx('камень, остывший у огня недр')]};
+/* Материалы фронтов (часть 4д, владелец 2026-12-23): нужны для закалок. У каждого фронта свой (FM_OF).
+   Источники: каждый Страж фронта — один раз (отметка o.gm, отдельная от аванпостов o.bg), сразу в лагерь; повторяемо — сундуки и сильные враги
+   этого фронта с 10-го рубежа, в рюкзак, как руда. Числа пробные до шага 7. В общих строках материалов показываются только уже встреченные (o.fms). */
+const MATB=['scale','moon','soul','heart','ore'],MATF=['wax','tear','amber','basalt'],MATK=[...MATB,...MATF];
+const FM_OF={crypt:'wax',cave:'tear',swamp:'amber',forge:'basalt'},FM_F=10,FM_CHEST_P=.08,FM_LCHEST_P=.2,FM_ELITE_P=.15;
+const fmHere=()=>S.dun&&!S.surf&&!S.rsc?FM_OF[S.dun]||null:null;
+const fmSee=k=>{const o=S.home;(o.fms=o.fms||{})[k]=1},fmSeen=k=>{const o=S.home;return!!((o.fms&&o.fms[k])||(o.mat&&o.mat[k]))};
+const matShown=()=>MATK.filter(k=>MATB.includes(k)||fmSeen(k));
+function bagFm(n){const k=fmHere(),b=S.bag;if(!k||!b||!n)return'';if(!b.mat)b.mat={};b.mat[k]=(b.mat[k]||0)+n;fmSee(k);floatTxt('+'+n+' '+MATN[k][0].toLowerCase(),MATN[k][1]);return k}
+const fmTxt=k=>Lt`Страж оставил материал: ${MATN[k][0]}. Уже в лагере.`;
+function fmBoss(){const bk=S.dun,k=fmHere();if(!k)return'';const o=S.home,G=o.gm=o.gm||{},L=G[bk]=G[bk]||[];if(L.includes(S.floor))return'';L.push(S.floor);mats()[k]++;fmSee(k);if(S.rs)(S.rs.gm=S.rs.gm||[]).push(k);return k}
 // руда (темп, шаг 2в, 2026-12-17): Страж с 25-го рубежа — 1; сундук глубже 30-го — иногда 1; разбор фиолетовой/оранжевой вещи с глубины (сила ≥12, ~25-й рубеж) — 1.
 // Малые числа нарочно: основным источником позже станет добыча в жилах (горное дело), а это — дополнение.
 const ORE_BOSS_F=25,ORE_CHEST_F=30,ORE_CHEST_P=.1,ORE_LCHEST_P=.2,ORE_SALV_P=12;
@@ -341,6 +353,7 @@ const MATG={scale:Lx('Не хватает окалины'),moon:Lx('Не хва�
 function lackTxt(c){const m=mats(),L=MATK.filter(k=>(m[k]||0)<(c.m[k]||0));if(S.home.gold<c.g)L.push('gold');return!L.length?'':L.length===1?MATG[L[0]]:Lx('Не хватает: ')+L.map(k=>k==='gold'?Lx('золото'):MATN[k][0].toLowerCase()).join(', ')}
 /* нажатие на значок материала — название и где его взять (шаг 4а: новичок ещё не знает значков) */
 const MATW={scale:Lx('разбор обычных вещей; иногда — с врагов и из ловушек.'),moon:Lx('разбор редких вещей; с 20-го рубежа иногда падает с врагов.'),soul:Lx('разбор эпических вещей.'),heart:Lx('разбор уникальных вещей.'),ore:Lx('Стражи с 25-го рубежа; иногда — сундуки глубже 30-го и разбор эпических вещей с глубины.')};
+Object.keys(FM_OF).forEach(b=>Object.defineProperty(MATW,FM_OF[b],{get:()=>Lt`Стражи фронта «${BIOMES[b].name}» — один раз с каждого; сундуки и сильные враги там же с ${FM_F}-го рубежа.`}));
 /* Единый компонент подсказок (владелец 2026-12-22). Название механики — золотой текст с пунктиром: <span class="tlk" data-tip="вид:ключ">.
    Нажатие открывает карточку поверх экрана: ничего не сдвигает, ничего не выбирает и не покупает; закрывается нажатием мимо или крестиком.
    Тексты берутся из данных игры (правило 17): tr — TRAITS, mt — MATN/MATW, w — предупреждения. Новые виды добавляются сюда же. */
@@ -380,7 +393,7 @@ function smithBook(){trSee();const n=BK_K.filter(bkSt).length,K=TR_KINDS().filte
   const sec=(id,t,sub,body)=>`<div class="kacc kbs${bkOp===id?' open':''}"><button class="kh" data-bkop="${id}"><span><b>${t}</b><small>${sub}</small></span><i class="chv"></i></button>${bkOp===id?`<div class="kb">${body}</div>`:''}</div>`;
   if(!K.length)return`<div class="kbk"><h4>${Lx('Свойства')}</h4><small>${Lt`Изучено ${n} из ${BK_K.length}`}</small>${sf}</div>`; // пока в игре нет ни одной черты — прежняя страница
   return sec('sf',Lx('Свойства'),Lt`Изучено ${n} из ${BK_K.length}`,sf)+sec('tr',Lx('Черты'),Lt`Изучено ${tn} из ${all.length}`,tr)}
-function smithHtml(){if(smT==='b')return smithBook()+`<div id="matTip" class="ktip" hidden></div>`;const m=mats();return(smT==='u'?smithHead():'')+`<div class="fmats">${MATK.map(k=>`<span data-mt="${k}" title="${MATN[k][0]}">${matIc(k,`<b style="color:${MATN[k][1]}">${m[k]||0}</b>`)}</span>`).join('')}</div><div id="matTip" class="ktip" hidden></div>`+(smT==='s'?smithSal():smithUp())}
+function smithHtml(){if(smT==='b')return smithBook()+`<div id="matTip" class="ktip" hidden></div>`;const m=mats();return(smT==='u'?smithHead():'')+`<div class="fmats">${matShown().map(k=>`<span data-mt="${k}" title="${MATN[k][0]}">${matIc(k,`<b style="color:${MATN[k][1]}">${m[k]||0}</b>`)}</span>`).join('')}</div><div id="matTip" class="ktip" hidden></div>`+(smT==='s'?smithSal():smithUp())}
 function smithNav(){return`<div class="fbot">${smT==='s'&&S.home.stash.length?smithBar():''}<nav class="bnav ftabs">${[['u',Lx('Улучшить'),'burst'],['s',Lx('Разобрать'),'gem']].map(([k,n,i])=>`<button data-smt="${k}" class="${smT===k?'on':''}">${I(i)}<span>${n}</span></button>`).join('')}</nav></div>`}
 function salvageDlg(i,back){const o=S.home,it=o.stash[i];if(!it||it.lk)return;const go=()=>{if(o.stash[i]!==it)return;o.stash.splice(i,1);dLog('salv',{n:1},{sum:'n'});const got=salvage(it),m=mats();MATK.forEach(k=>m[k]+=(got[k]||0));save();renderHome();hud();forgeAnim(it,'salv',{got},()=>{floatHome(got);back&&back();bkTell()})};
   if((it.r||0)>=2||it.up||it.crk)dialog(Lx('Разобрать?'),Lt`<p style="text-align:center">${it.name.startsWith('«')?Lx('Вещь ')+itemName(it):Lx('Вещь «')+itemName(it)+'»'} будет разобрана на материалы. Вернуть её будет нельзя.</p>`+`<p style="text-align:center">${Lx('Получишь: ')}${salSum([it])}</p>`+(bkNew([it]).length?`<p style="text-align:center">${Lx('Изучишь')}: <b style="color:#8fd18f">${bkNewTxt([it])}</b></p>`:'')+(it.crk?'<p class="hint" style="text-align:center;color:#ff9a8a">'+CRK_HALF()+'</p>':''),[[Lx('Разобрать'),go],[Lx('Отмена'),back||null]]);else go()}

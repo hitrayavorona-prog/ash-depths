@@ -14,6 +14,7 @@ function raidSum(ok,d){
   const chips=(L,cls)=>L.length?`<div class="suml ${cls}">${L.join('')}</div>`:'';
   const res=[];if(d.gold)res.push(`<span>${I('coin')}${d.gold}</span>`);if(d.food)res.push(`<span>${I('food')}${d.food}</span>`);
   MATK.forEach(k=>{if(d.mat&&d.mat[k])res.push(`<span><canvas width="48" height="48" data-mat="${k}"></canvas>${MATN[k][0]} ×${d.mat[k]}</span>`)});
+  (d.gm||[]).forEach(k=>res.push(`<span><canvas width="48" height="48" data-mat="${k}"></canvas>${MATN[k][0]} · ${Lx('уже в лагере')}</span>`)); /* 4д: материал Стража ушёл в лагерь сразу */
   if(d.heads)res.push(`<span>${I('crown')}${Lx('трофейная голова')}${d.heads>1?' ×'+d.heads:''}</span>`);
   const its=d.items.map((it,i)=>`<span style="color:${RAR[it.r||0].c}"><canvas width="48" height="48" data-si="${i}"></canvas>${esc(it.name)}</span>`);
   const go=()=>ok?lvScreen():lvScreen(()=>quartermaster());if(!ok)return d.soft?defSum(d,go):deathSum(d,go); /* поражение и гибель — общие блоки (07b-rescue.js) */
