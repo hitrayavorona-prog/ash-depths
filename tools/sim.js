@@ -690,7 +690,7 @@ const idle=sec=>{if(!IDLE||!(sec>0))return;st.idleT=(st.idleT||0)+sec;idA+=sec;l
    const nextB=()=>{let best=null;for(const[k]of BLD){const c=bldCost(k,bl(k));if(c&&(!best||c.g<best.c.g))best={k,c}}return best};
    for(let i=o.stash.length-1;i>=0;i--){const it=o.stash[i],nb=nextB(),m=mats();
      const upNeed=FORGE?SLOTS.map(([k])=>h[k]).filter(x=>x&&(x.up||0)<Math.min(upCap(x),UPOPEN)).map(x=>upCost(x)).filter(Boolean).flatMap(c=>Object.keys(c.m).map(q=>[q,c.m[q]])):[],fixNeed=typeof fixCost==='function'?SLOTS.map(([k])=>h[k]).filter(x=>x&&x.crk).map(x=>Object.keys(fixCost(x).m)[0]):[],sp=salvagePreview(it); // нужен материал для починки — разобрать, а не продать
-     if(upNeed.some(([q,n])=>sp[q]&&(m[q]||0)<upNeed.filter(x=>x[0]===q).reduce((a,x)=>a+x[1],0))||fixNeed.some(k=>sp[k]&&(m[k]||0)<fixNeed.filter(q=>q===k).length)||nb&&nb.c.m.scale&&(m.scale||0)<nb.c.m.scale&&(it.r||0)===0||nb&&nb.c.m.moon&&(m.moon||0)<nb.c.m.moon&&it.r===1){const g=salvage(it);MATK.forEach(k=>m[k]+=(g[k]||0));st.salv++;st.matS=(st.matS||0)+MATK.reduce((a,k)=>a+(g[k]||0)*{scale:1,moon:4,soul:15,heart:60}[k],0)}
+     if(upNeed.some(([q,n])=>sp[q]&&(m[q]||0)<upNeed.filter(x=>x[0]===q).reduce((a,x)=>a+x[1],0))||fixNeed.some(k=>sp[k]&&(m[k]||0)<fixNeed.filter(q=>q===k).length)||nb&&nb.c.m.scale&&(m.scale||0)<nb.c.m.scale&&(it.r||0)===0||nb&&nb.c.m.moon&&(m.moon||0)<nb.c.m.moon&&it.r===1){const g=salvage(it);MATK.forEach(k=>m[k]+=(g[k]||0));st.salv++;st.matS=(st.matS||0)+MATK.reduce((a,k)=>a+(g[k]||0)*({scale:1,moon:4,soul:15,heart:60}[k]||0),0)}
      else{o.gold+=itemVal(it);st.sold+=itemVal(it);apprXp()}o.stash.splice(i,1)}
    o.stash.push(...spare);
    // надломленное (правило поражения) — починить у кузнеца, если хватает золота и материала (так сделал бы игрок)
@@ -735,7 +735,7 @@ const idle=sec=>{if(!IDLE||!(sec>0))return;st.idleT=(st.idleT||0)+sec;idA+=sec;l
      walk(s.ey*W+s.ex);f++}
    st.med=O().med||0;st.medU=O().medU||0;st.zn=O().zn||0;st.fFound=st.eat+(bagR.food||0);st.fHome=dead?0:(bagR.food||0); // еда: найдено за вылазку (съедено на привалах + донесено), донесено домой
    st.dead=dead;st.soft=dead&&(O().defeats||0)>def0;st.lvl=h.lvl;st.ml=wKind()?mLvl(wKind()):0;st.mlb=Math.max(...['sword','axe','mace'].map(k=>mLvl(k)));st.wk=wKind()||'-';
-   if(!dead){st.bagG=s.bag.gold;st.matB=MATK.reduce((a,k)=>a+((s.bag.mat||{})[k]||0)*{scale:1,moon:4,soul:15,heart:60}[k],0);st.items=s.bag.items.reduce((a,it)=>a+itemVal(it),0);st.potLeft=h.potions;extract();ordTick()} /* подъём — к Воротам у Распорядителя: заказы видны в его окне (раньше — в лагере) */
+   if(!dead){st.bagG=s.bag.gold;st.matB=MATK.reduce((a,k)=>a+((s.bag.mat||{})[k]||0)*({scale:1,moon:4,soul:15,heart:60}[k]||0),0);st.items=s.bag.items.reduce((a,it)=>a+itemVal(it),0);st.potLeft=h.potions;extract();ordTick()} /* подъём — к Воротам у Распорядителя: заказы видны в его окне (раньше — в лагере) */
    else{st.bagG=0;st.items=0;st.potLeft=0}
    st.T=T;st.gold=O().gold;st.bld=Object.values(O().bld||{}).reduce((a,x)=>a+x,0);raids.push(st);A.FX().length=0}
  return {FL,raids,tc:TC,blog:O().blog||[],perks:HR().perks,stats:['str','agi','vit'].map(k=>HR()[k]),gear:SLOTS.map(([k])=>HR()[k]?HR()[k].t+':'+(HR()[k].r||0):'-')}};
