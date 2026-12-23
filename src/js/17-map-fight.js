@@ -45,7 +45,7 @@ function ammoOut(bow){const now=performance.now();FX.push({k:'tban',t:bow?Lx('С
   if(bow){mfSayT=now+3000;say(Lx('Стрелы кончились! Вплотную бьёшь ножом. Стрелы можно подобрать после боя или купить у торговца.'),Lx('Стрелы кончились — в ход идёт нож.'))}}
 let mfNext=0,mfBuf=null,mfCombo=0,mfStop=0,mfEng=false; // готовность удара, запомненный тап, серия, стоп-кадр, враг рядом
 let mfTgt=null,mfSayT=0;                // выбранная цель (сам монстр, а не клетка: враг двигается)
-const heroCd=()=>(WSPD[wKind()]||.9)*(heroTr('tya')?TR_K.tya:1)*trTvrK()/(buff('spd')?1.25:1)/(typeof tgSlayT!=='undefined'&&performance.now()<tgSlayT?1+.1*tgSlayN:1); // Резня — +10% за накопление
+const heroCd=()=>(WSPD[wKind()]||.9)*(heroTr('tya')?TR_K.tya:1)*trTvrK()*tmCdK()/(buff('spd')?1.25:1)/(typeof tgSlayT!=='undefined'&&performance.now()<tgSlayT?1+.1*tgSlayN:1); // Резня — +10% за накопление
 const monCd=m=>PACE().cdB/Math.pow(Math.max(.6,spd(m)),PACE().cdP);
 // замах врага (мс): по темпу, но не дольше 60% паузы между его ударами
 const wuMs=m=>Math.min(PACE().wu,monCd(m)*600);
@@ -85,6 +85,7 @@ function mfHit(o,perfect,tk){if(performance.now()<trStun)return false; // огл
   if(tk&&!s.miss)sealHit(o,0); // 6в: печать — от удара приёма
   if(!tk&&!s.miss&&tkStepSeal===o.m){tkStepSeal=null;sealHit(o,0)} // после Теневого шага: обычный удар по цели ставит печать
   if(trP)trPost(n,o,s,trP);
+  if(!tk)tmHit(o,s); // закалка оружия (4д): только обычная атака
   if(tr2)trPost2(n,o,s,tr2);
   if(tk&&tk.after)tk.after(o,s);mxPassive(o,s);
   if(stf&&!shot&&!tk&&!s.miss&&o.m.hp>0&&!o.m.boss&&(STAND[o.m.id]||0)<.5&&now>=stfKbT){stfKbT=now+STAFF_KB;setTimeout(()=>{const c=mfCellM(o.m);if(c>=0&&inRaid()&&knockMon(c,o,0,1)&&!S.home.stfKbTip){S.home.stfKbTip=1;hint(Lx('Удар посохом отбросил врага — отойди и колдуй. Отбрасывает раз в 6 с; крепких и Стража не сдвинуть.'),Lx('посох отбросил врага — отойди и колдуй'))}},60)}

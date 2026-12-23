@@ -146,7 +146,7 @@ function drink(inFight){
   const h=H_();if(!h.potions)return false;
   if(!potReady()){say(Lt`Зелье ещё не улеглось. Следующее — через ${potWait()}.`);floatTxt(Lt`Зелье через ${potWait()}`,'#ffb0a8');return false}
   const mh=maxHp();if(h.hp>=mh&&!inFight){say(Lx('Ты и так полон сил.'));return false}
-  const v=Math.round(mh*(has('v_alch')?.6:.4)*intK());h.potions--;if(S.rst)S.rst.pot++;if(S.rs)S.rs.pf=0;oqPot();S.pcdT=Date.now()+PCD_S*1000;S.pcdR=S.fr||0;h.hp=Math.min(mh,h.hp+v);
+  const v=Math.round(mh*(has('v_alch')?.6:.4)*intK()*tmPotK()); /* «Кровавая закалка»: зелья слабее */h.potions--;if(S.rst)S.rst.pot++;if(S.rs)S.rs.pf=0;oqPot();S.pcdT=Date.now()+PCD_S*1000;S.pcdR=S.fr||0;h.hp=Math.min(mh,h.hp+v);
   if(!inFight)say(Lt`Ты выпил зелье: +${v} здоровья.`);hud();save();return v;
 }
 

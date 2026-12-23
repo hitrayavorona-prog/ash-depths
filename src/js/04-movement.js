@@ -17,7 +17,7 @@ function danger(m,full){
   // удар на карте (аудит 2026-12-20): кинжал ×DAG_K, выстрел лука ×BOW_K (бронированная элита ×BOW_ARM), заряд посоха ×STAFF_K сквозь броню; q0 не трогаем
   const wM=wk==='dagger'?DAG_K:wk==='bow'?BOW_K*(elOf(m)===0?BOW_ARM:1):wk==='staff'?STAFF_K:1,pQ=wk==='staff'?(atkMin()+atkMax())/2:pA;
   const hDps=Math.max(.01,pQ*wM*hK/heroCd()),mHit=mA*PACE().dmg*(1+.06*.7)*(1-dodge())*(1-blk()/200)*(S.bl==='ward'?.8:1)*(1-SP('dr')),mDps=Math.max(.01,mHit/monCd(m));
-  const tWin=(full?m.max:m.hp)/hDps,np=Math.min(h.potions||0,Math.floor(tWin/PCD_S)),hp=Math.max(1,full?maxHp():h.hp)+np*maxHp()*(has('v_alch')?.6:.4)*intK();
+  const tWin=(full?m.max:m.hp)/hDps,np=Math.min(h.potions||0,Math.floor(tWin/PCD_S)),hp=Math.max(1,full?maxHp():h.hp)+np*maxHp()*(has('v_alch')?.6:.4)*intK()*tmPotK();
   const q=hp/mDps/tWin;
   const lv=q0>=TRIV?[Lx('Ничтожный — награда за него мала'),'#9a948c']:q>=3?[Lx('Лёгкий противник'),'#9fe0a0']:q>=DQ_HARD?[Lx('По силам'),'#e3d36a']:q>=DQ_DEAD?[Lx('Опасный'),'#ff9a5a']:[Lx('Смертельно опасный'),'#ff5a4f'];
   return{k,d,lv,q,q0};

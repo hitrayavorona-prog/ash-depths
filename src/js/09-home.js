@@ -120,6 +120,7 @@ function readyRows(){const o=S.home,h=H_(),R=[],bow=wKind()==='bow';
   (o.orders||[]).forEach((q,i)=>{if(q.done)R.push(['o','log',Lx('Заказ выполнен'),ordRw(q),Lx('Забрать'),'claim:'+i])});
   const up=SLOTS.map(([k])=>h[k]).find(it=>it&&!it.crk&&(it.up||0)<upCap(it)&&(it.up||0)+1<=UPOPEN&&upCost(it)&&canPay(upCost(it)));
   if(up)R.push(['o','smith',Lt`Можно улучшить: ${up.name}`,Lx('хватает монет и материалов'),Lx('Кузница'),'smith']);
+  if(o.tmNew&&h.weapon&&canTemper(h.weapon))R.push(['o','smith',Lx('У кузнеца новая закалка'),Lx('есть материал фронта'),Lx('Кузница'),'smith']);
   {const L=tvNew();if(L.length)R.push(['o','gear',Lx('Можно превратить приём'),L.map(t=>'«'+t.n+'»').join(', '),Lx('Выбрать'),'tvgo'])}
   if(h.perkPts)R.push(['o','arena',Lx('Доступен талант'),Lx('герой станет сильнее'),Lx('Арена'),'arena']);
   return R}
@@ -286,6 +287,9 @@ $('#home').addEventListener('click',e=>{
   if(d.fref)return doRef(d.fref,d.i);
   if(d.ftopt){smTr=d.ftopt;const y=$('#home').scrollTop;renderHome();$('#home').scrollTop=y;return}
   if(d.ftr)return doTrait(d.ftr,d.i);
+  if(d.ftmopt){smTm=d.ftmopt;const y=$('#home').scrollTop;renderHome();$('#home').scrollTop=y;return}
+  if(d.ftm)return doTemper(d.ftm,d.i);
+  if(d.ftmoff)return tmOff(d.ftmoff);
   if(d.bkop){bkOp=bkOp===d.bkop?'':d.bkop;const y=$('#home').scrollTop;renderHome();$('#home').scrollTop=y;return}
   if(d.fropt){smRf=d.fropt;const y=$('#home').scrollTop;renderHome();$('#home').scrollTop=y;return}
   if(d.frep)return doRep(d.frep);

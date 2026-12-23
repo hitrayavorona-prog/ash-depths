@@ -36,7 +36,7 @@ function dmgHero(m,guard){
   if(admGodOn||m.dummy)return{dodge:1}; // админ-панель: бессмертие; манекен тренировки не ранит
   if(Math.random()<dodge()+(typeof tkDodgeT!=='undefined'&&performance.now()<tkDodgeT?.3:0))return{dodge:1}; // «Выпад с отходом»: +30% уворота на 1,5 с
   const cr=Math.random()<.06;let d=R(m.min,m.mx)*PACE().dmg*(1-red(armorPts()+(typeof tkArmT!=='undefined'&&F==null&&performance.now()<tkArmT?tkArmV:0),m.f)); /* «Трофейная броня» */if(cr)d*=1.7;if(m._k)d*=m._k; // _k — множитель особого удара (рывок Стража)
-  if(S.bl==='ward')d*=.8;d*=1-SP('dr');d*=trRubK(); // «Последний рубеж»
+  if(S.bl==='ward')d*=.8;d*=1-SP('dr');d*=trRubK();d*=tmStoneK(); // «Последний рубеж»; «Каменная закалка»
   let note='';const bk=blk();if(bk&&Math.random()<bk/100){d*=.5;note=Lx(', щит принял удар')}if(guard){d*=.3;note+=Lx(', оборона поглотила большую часть');}if(typeof tkDrT!=='undefined'&&performance.now()<tkDrT)d*=.6; // «Вихрь-заслон»
   if(typeof tkInK!=='undefined'&&F==null)d*=tkInK(m); // 5в: «Изнуряющая рана», «Бережливый выплеск»
   return{d:Math.max(1,Math.round(d)),cr,note,bk:!!note,otp:!!note&&trBlock()}; // «Ответ» — блок готовит крит
