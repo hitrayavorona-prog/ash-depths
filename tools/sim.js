@@ -162,9 +162,11 @@ const idle=sec=>{if(!IDLE||!(sec>0))return;st.idleT=(st.idleT||0)+sec;idA+=sec;l
    const sk=()=>1-(STAND[m.id]||0);
    let dist=wk==='bow'?bowR():wk==='staff'?Math.min(STAFF_R,lightR()):1,tm=99; // посох — только в свете факела, как в игре
    const firstAt=()=>Math.max(PACE().first,wuMs(m)+60)/1000;if(dist<=1)tm=firstAt(); // как в игре: подошёл — короткая пауза перед первым ударом
+   let trSh=0;
    const hit=(k,op={})=>{const P=pnow();if(stunE>T)m.stunT=Math.max(m.stunT||0,msT(stunE));if(slowE>T)m.slowT=Math.max(m.slowT||0,msT(slowE));if(pinE>T)m.pinT=Math.max(m.pinT||0,msT(pinE));if(sundE>T)m.sund=Math.max(m.sund||0,msT(sundE));
      let bm=1;if(op.shot)bm=wk==='bow'?(elOf(m)===0?BOW_ARM:1)*(typeof BOW_K==='number'?BOW_K:1):STAFF_K;else if(wk==='bow'||wk==='staff')bm=BOW_NEAR;else if(wk==='dagger'&&!op.side)bm=DAG_K*(op.amb?surpK():1);else if(wk==='dagger')bm=DAG_K;
      if(op.pierce||(op.shot&&wk==='staff'))m.crush=1;
+     /* черты 4г-2: те же правила, что в игре. «Не заметил» — первый выстрел боя, который начал герой (не Страж) */const tr2=!op.side&&typeof trPre2==='function'?trPre2(m,N(),op.amb?'amb':op.shot&&!op.tk?(wk==='bow'?'bow':'stf'):'',op.shot?!trSh&&!pre&&!boss:undefined):null;if(op.shot)trSh++;
      if(op.shot&&wk==='bow'){S.arrows--}else if(op.shot&&wk==='staff'&&!op.free){h.chg-=1}
      /* блок «Броня»: ткань — урон приёмов (CL=A/B), баклер — ответный удар ×2 на одну автоатаку (BCT=1) */if(op.tk&&process_env_CL&&typeof __AMx==='function'){k*=1+({A:.3,B:.2}[process_env_CL]||0)*__AMx().c}else if(op.tk&&typeof clothK==='function')k*=clothK();if(!op.tk&&!op.side&&!op.shot&&ctrE>T){k*=2;ctrE=0;st.ctr=(st.ctr||0)+1}
      const trP=!op.tk&&!op.side&&!op.shot&&typeof trPre==='function'?trPre(m):null;if(trP)trP.wu=tm<=wuMs(m)/1000; /* черты (4г): те же правила, что в игре; замах врага — по часам бота */
@@ -173,6 +175,7 @@ const idle=sec=>{if(!IDLE||!(sec>0))return;st.idleT=(st.idleT||0)+sec;idA+=sec;l
      if(op.shot&&wk==='bow'&&!r.miss&&Math.random()<(typeof BOW_PICK!=='undefined'?BOW_PICK:.5))m.arw=(m.arw||0)+1;
      if(op.tk&&!r.miss)sealHit(o,0); // печать — от удара приёма (игра)
      if(sNext&&!op.tk&&!op.side&&!r.miss){sNext=0;const u=m.sealU;sealHit(o,0);if(m.sealU!==u)st.dgSeal=(st.dgSeal||0)+1} // проба dgs: удар после Теневого шага ставит печать
+     if(tr2){const t=trPost2(N(),o,r,tr2);if(t){st.trN=st.trN||{};st.trN[t]=(st.trN[t]||0)+1;if(t==='zas')pinE=Math.max(pinE,T+TR_K.zasMs/1000);if(t==='isk'){if(slowE<=T)tm=slowStretch(tm*1000,TR_K.iskMs*sk())/1000;slowE=Math.max(slowE,T+TR_K.iskMs/1000*sk())}}}
      if(trP){const c0=N(),ty0=m.tyaT||0,h1=Math.max(0,m.hp);if(c0>=0)trPost(c0,o,r,trP,q=>{const x=ex.find(x=>x.m.hp>0&&xn(x)===q),mm=x?x.m:(s.obj[q]&&s.obj[q].k==='mon'?s.obj[q].m:null);if(!mm||mm.hp<=0)return; /* сосед может ещё не быть в бою — в игре удар достаёт и его */const hb=Math.max(0,mm.hp);strike(TR_K.mya,'',mm);st.dTr=(st.dTr||0)+hb-Math.max(0,mm.hp);st.nMya=(st.nMya||0)+1;if(mm.hp<=0)fin(q,mm)});
        if(r.tr){st.trN=st.trN||{};st.trN[r.tr]=(st.trN[r.tr]||0)+1}st.dTr=(st.dTr||0)+h1-Math.max(0,m.hp);
        if((m.tyaT||0)!==ty0&&!(stunE>T)){tm=monCd(m);st.nTya=(st.nTya||0)+1}
@@ -321,7 +324,7 @@ const idle=sec=>{if(!IDLE||!(sec>0))return;st.idleT=(st.idleT||0)+sec;idA+=sec;l
        /* BPHYS: обычный и опытный стрелок отходят заранее — враг вот-вот подойдёт, а он уже шагает назад (обычный опаздывает в 30% случаев) */
        if(dist<=1&&PHYS&&KITE&&(SKILL||MID)&&(wk==='bow'||wk==='staff')&&canShot()&&T>=kiteBan&&!(MID&&Math.random()<.3)){const held=pinE>T||stunE>T,v=held?0:v0*(slowE>T?.5:1),vh=HSPD*(buff('spd')?1.5:1);
          if(vh>v*1.05){const G=SKILL&&v<vh*.6?(wk==='bow'?Math.max(3,bowR()-1):3):wk==='bow'?3:2,kc=kiteCell(G);
-           if(kc){const tkT=G/vh;adv(tkT);if(exDead)return exDie();if(m.hp<=0){win=true;break}s.px=kc.d%W;s.py=(kc.d/W)|0;kMove=kc.mc;if(typeof reveal==='function')reveal(s.px,s.py);tgMoveTick(pnow());tgStand.mv=1;tgStand.rdy=0;tgStand.still=pnow();
+           if(kc){const tkT=G/vh;adv(tkT);if(exDead)return exDie();if(m.hp<=0){win=true;break}s.px=kc.d%W;s.py=(kc.d/W)|0;kMove=kc.mc;if(typeof reveal==='function')reveal(s.px,s.py);tgMoveTick(pnow());tgStand.mv=1;tgStand.rdy=0;tgStand.still=pnow();if(typeof trTvr!=='undefined')trTvr.n=0;
              dist=1+Math.max(.3,kc.dm-1-v*tkT);tm=99;th=0;kites++;st.kite=(st.kite||0)+1;st.kiteP=(st.kiteP||0)+1;torch(G);st.stp=(st.stp||0)+G;back(tkT);continue}else{kiteBan=T+2;st.kBlk=(st.kBlk||0)+1}}}
        if(dist<=1){dist=1;kArr();tm=th+firstAt()}continue}
      if(th<=tm){adv(th);tm-=th;if(m.hp<=0){win=true;break}
@@ -332,7 +335,7 @@ const idle=sec=>{if(!IDLE||!(sec>0))return;st.idleT=(st.idleT||0)+sec;idA+=sec;l
          if(vh>v*1.05){if((SKILL||MID)?!kc:Math.random()<KBLK){kiteBan=T+2;if(SKILL||MID)st.kBlk=(st.kBlk||0)+1;if(process_env_BDBG&&!st.kbD){let o='';const M0=N();for(let j=-4;j<=4;j++){for(let i=-4;i<=4;i++){const q=(s.py+j)*W+s.px+i;o+=(!i&&!j)?'@':q===M0?'M':s.t[q]?'#':s.obj[q]&&s.obj[q].k==='mon'?'e':'.'}o+='|'}st.kbD=o+' dist'+dist.toFixed(1)}}else{kites++;let rd=KRD;if(tm<rd){adv(tm);rd-=tm;if(swing()==='dead')return false;if(m.hp<=0){win=true;break}}adv(rd);
            const tkT=PHYS&&kc?G/vh:G/(vh-v);adv(tkT);dist=PHYS&&kc?1+Math.max(.3,kc.dm-1-v*tkT):1+G;tm=99;th=0;st.kite=(st.kite||0)+1;torch(G);st.stp=(st.stp||0)+G;
            if(kc){s.px=kc.d%W;s.py=(kc.d/W)|0;kMove=kc.mc;if(typeof reveal==='function')reveal(s.px,s.py);tgMoveTick(pnow())} /* враг встанет рядом, когда догонит (kArr) */
-           tgStand.mv=1;tgStand.rdy=0;tgStand.still=pnow(); /* герой сдвинулся (для Стойки и Бастиона) */
+           tgStand.mv=1;tgStand.rdy=0;tgStand.still=pnow();if(typeof trTvr!=='undefined')trTvr.n=0; /* герой сдвинулся (для Стойки и Бастиона) */
            if(has('f_leg')&&!S.surf&&Math.max(0,Math.max(pinE,stunE)-T)+1/Math.max(.01,v0*(slowE>T?.5:1))<2){ashTouch(o,pnow());for(const x of ex)if(x.arr<=T&&x.m.hp>0)ashTouch(s.obj[xn(x)],pnow())} /* Пепельный след: враг идёт за отступившим по свежему пеплу */
            if(PHYS&&kc){back(tkT);escOk()}else for(const x of ex)if(x.arr<=T)x.next=Math.max(x.next,T+Math.max(PACE().first,wuMs(x.m)+60)/1000);continue}}}
        const r=heroTurn();if(m.hp<=0){win=true;break}th=Math.max(r==='free'?0:heroCd(),nearE-T);if(dist>1)continue}

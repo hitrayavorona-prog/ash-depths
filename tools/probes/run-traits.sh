@@ -2,7 +2,7 @@
 # замер черт 4г-1: стенд равных условий, одна переменная — черта
 cd "$(dirname "$0")/../.."; mkdir -p ${TMPDIR:-/tmp}/b4g; export NODE_PATH=$(npm root -g); D=${TMPDIR:-/tmp}/b4g
 N=${N:-40}
-for cfg in "sword:-:otv:per" "axe:-:mya:zar" "mace:-:tya:kol"; do IFS=: read w a b c <<< "$cfg"
+for cfg in ${CFG:-"sword:-:otv:per" "axe:-:mya:zar" "mace:-:tya:kol"}; do IFS=: read w a b c <<< "$cfg"
  for t in $a $b $c; do for mode in f20 f26 boss; do
   case $mode in f20) FL=20; BB=;; f26) FL=26; BB=;; boss) FL=20,25; BB=1;; esac
   TR=$t; [ "$t" = "-" ] && TR=
@@ -10,6 +10,6 @@ for cfg in "sword:-:otv:per" "axe:-:mya:zar" "mace:-:tya:kol"; do IFS=: read w a
  done; done; done
 node -e '
 const fs=require("fs"),D="${TMPDIR:-/tmp}/b4g/";const av=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
-for(const w of ["sword","axe","mace"])for(const m of ["f20","f26","boss"]){for(const t of {sword:["-","otv","per"],axe:["-","mya","zar"],mace:["-","tya","kol"]}[w]){let a;try{a=JSON.parse(fs.readFileSync(D+w+"-"+t+"-"+m+".json"))}catch(e){continue}
+for(const w of ["sword","axe","mace","dagger","bow","staff"])for(const m of ["f20","f26","boss"]){for(const t of {sword:["-","otv","per"],axe:["-","mya","zar"],mace:["-","tya","kol"],dagger:["-","kro","tih"],bow:["-","zas","tvr"],staff:["-","pch","isk"]}[w]){let a;try{a=JSON.parse(fs.readFileSync(D+w+"-"+t+"-"+m+".json"))}catch(e){continue}
  const R=a.flatMap(x=>x.raids),n=R.length,tr={};R.forEach(r=>{for(const k in r.trN||{})tr[k]=(tr[k]||0)+r.trN[k]});
- console.log([w,m,t,"n="+n,"гибель "+Math.round(100*R.filter(r=>r.dead).length/n)+"%","урон по герою "+Math.round(av(R.map(r=>r.dIn||0))),"время боя "+av(R.map(r=>r.fT||0)).toFixed(1),"боёв "+av(R.map(r=>r.fights||0)).toFixed(1),"обычных ударов "+Math.round(av(R.map(r=>r.nA||0))),"срабатываний "+JSON.stringify(tr),"мясник "+Math.round(av(R.map(r=>r.nMya||0))),"сбито "+av(R.map(r=>r.nTya||0)).toFixed(1),"колокол "+av(R.map(r=>r.nKol||0)).toFixed(1)].join(" | "))}console.log("")}'
+ console.log([w,m,t,"n="+n,"гибель "+Math.round(100*R.filter(r=>r.dead).length/n)+"%","урон по герою "+Math.round(av(R.map(r=>r.dIn||0))),"время боя "+av(R.map(r=>r.fT||0)).toFixed(1),"боёв "+av(R.map(r=>r.fights||0)).toFixed(1),"обычных ударов "+Math.round(av(R.map(r=>r.nA||0))),"врасплох "+av(R.map(r=>r.amb||0)).toFixed(1)+"/"+av(R.map(r=>r.ambN||0)).toFixed(1),"отходов "+av(R.map(r=>r.kite||0)).toFixed(1),"срабатываний "+JSON.stringify(tr),"мясник "+Math.round(av(R.map(r=>r.nMya||0))),"сбито "+av(R.map(r=>r.nTya||0)).toFixed(1),"колокол "+av(R.map(r=>r.nKol||0)).toFixed(1)].join(" | "))}console.log("")}'
