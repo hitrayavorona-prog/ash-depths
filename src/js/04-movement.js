@@ -43,7 +43,7 @@ function enemyCard(n){
   const ec=$('#ecv');if(ec)portrait(ec,skOf(m),monV(m));
 }
 // шаг факела: −1 огня (Живое пламя и благословение — иногда без траты); общее для игры и бота
-function torchBurn(){if(!(has('f_torch')&&Math.random()<.2)&&!(Math.random()<RB('torch')))S.torch=Math.max(0,S.torch-1)}
+function torchBurn(){if(!(has('f_torch')&&Math.random()<.2)&&!(Math.random()<RB('torch'))&&!trPutT())S.torch=Math.max(0,S.torch-1)}
 /* знакомая дорога (2026-12-20): шаг по клетке, где герой уже ходил, — ¼ света: огонь тратится на каждый четвёртый такой шаг. Счёт ровный, без случайности. Общее для игры и бота */
 function torchKnown(n){if(S.surf||!S.vis)return 0;const k=S.vis[n];S.vis[n]=1;if(S.rst){if(k)S.rst.sk++;else S.rst.sn++}if(!k)return 0;S.tqT=1;S.tq=((S.tq||0)+1)%4;return S.tq?1:0}
 /* стоя факел горит по времени (владелец 2026-12-21): лечиться стоя на месте больше не бесплатно, а в темноте время идёт и для тварей.
@@ -77,7 +77,7 @@ function spawnHorror(){S.hzN=S.hzN||0;S.hzGap=HZ_GAPS[Math.min(S.hzN,HZ_GAPS.len
 // чуткость: на каком расстоянии вид врага замечает героя (клетки). Яркий факел выдаёт тебя раньше, слабый — позже; ловкость и «Разведчик» помогают красться.
 const SENSE={bat:3.5,shade:3,spider:2.5,ghoul:2,dknight:2,skel:1.5,golem:1.5,horror:4};
 const senseBase=m=>SENSE[m.id]||2;
-function senseR(m){let r=senseBase(m)+(S.torch>60?.5:S.torch>30?0:S.torch>0?-.5:-1)-Math.max(0,stA('agi')-5)*.05;return Math.max(1.2,r)}
+function senseR(m){let r=senseBase(m)+(S.torch>60?.5:S.torch>30?0:S.torch>0?-.5:-1)-Math.max(0,stA('agi')-5)*.05-(heroTr('shg')?TR_K.shg:0);return Math.max(1.2,r)} // «Тихий шаг» — на клетку позже
 const senseTxt=m=>{const b=senseBase(m);return b>=3?Lx('замечает издалека'):b<=1.6?Lx('замечает только вблизи'):Lx('замечает на среднем расстоянии')};
 const senseRow=m=>m.boss?'':'<dt>'+Lx('Чутьё')+'</dt><dd>'+senseTxt(m)+'</dd>';
 // враг заметил героя: трус держится в стороне, остальные бросаются в погоню. Возвращает строку для сообщения.

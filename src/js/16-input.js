@@ -92,7 +92,7 @@ function moveHero(dt){const was=S.moving;
     if(!tpath.length)tpath=null;else{const q2=tpath[0],dx=q2%W+.5-S.hx,dy=((q2/W)|0)+.5-S.hy,d=Math.hypot(dx,dy);if(d>.001){vx=dx/d;vy=dy/d}
       const now=performance.now();if(Math.hypot(S.hx-tlast,S.hy-tst)>.02){tlast=S.hx;tst=S.hy;tpath.t=now}else if(now-(tpath.t||now)>700)tpath=null;if(tpath&&!tpath.t)tpath.t=now}}
   const l=Math.hypot(vx,vy);S.moving=0;if(l<.12||busy()||lock||trHeld(performance.now()))return; // капкан держит, дротики оглушилиif(Math.abs(vx)>.2)S.face=vx<0?-1:1;if(l>1){vx/=l;vy/=l}
-  const sp=HSPD*(buff('spd')?1.5:1)*grabK(was)*dt,ox=S.px,oy=S.py,hx0=S.hx,hy0=S.hy;S.moving=1;let bump=-1,h;
+  const sp=HSPD*(buff('spd')?1.5:1)*trPutV()*grabK(was)*dt,ox=S.px,oy=S.py,hx0=S.hx,hy0=S.hy;S.moving=1;let bump=-1,h;
   // враг мог догнать и встать вплотную, так что герой уже касается его клетки: шаг ПРОЧЬ от неё разрешён, иначе герой «прилипает» и не может убежать
   const away=(h,nx,ny)=>{const cx=h%W+.5,cy=((h/W)|0)+.5;return (nx-cx)**2+(ny-cy)**2>(S.hx-cx)**2+(S.hy-cy)**2};
   h=hitAt(S.hx+vx*sp,S.hy);if(h===-1||h>=0&&hitAt(S.hx,S.hy)===h&&away(h,S.hx+vx*sp,S.hy))S.hx+=vx*sp;else if(h>=0)bump=h;

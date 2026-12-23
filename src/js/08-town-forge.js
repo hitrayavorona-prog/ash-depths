@@ -124,7 +124,7 @@ const TRAITS={
   put:['armor',Lx('Путник'),Lx('Вне боя ты ходишь быстрее, а факел гаснет медленнее.')],
   rub:['armor',Lx('Последний рубеж'),Lx('Здоровье упало ниже трети — 4 сек. урон по тебе вдвое меньше. Один раз на рубеже.')],
   shg:['armor',Lx('Тихий шаг'),Lx('Враги замечают тебя на клетку позже.')]};
-const TR_LIVE=new Set(['otv','per','mya','zar','tya','kol','kro','tih','zas','tvr','pch','isk']); // 4г-1: меч, топор, булава; 4г-2: кинжал, лук, посох. Пополняется по мере того, как действие черты появляется в бою
+const TR_LIVE=new Set(['otv','per','mya','zar','tya','kol','kro','tih','zas','tvr','pch','isk','otp','nap','put','rub','shg']); // 4г-1: меч, топор, булава; 4г-2: кинжал, лук, посох; 4г-3: щит и броня — все 17. Пополняется по мере того, как действие черты появляется в бою
 const TR_KINDS=()=>[['sword',Lx('Меч'),'w',0],['axe',Lx('Топор'),'w',1],['mace',Lx('Булава'),'w',2],['dagger',Lx('Кинжал'),'w',5],['bow',Lx('Лук'),'w',3],['staff',Lx('Посох'),'w',4],['shield',Lx('Щит'),'s',0],['armor',Lx('Доспех, шлем, обувь'),'a',0]];
 const TR_NONE={sword:Lx('Нет изученных черт для меча'),axe:Lx('Нет изученных черт для топора'),mace:Lx('Нет изученных черт для булавы'),dagger:Lx('Нет изученных черт для кинжала'),bow:Lx('Нет изученных черт для лука'),staff:Lx('Нет изученных черт для посоха'),shield:Lx('Нет изученных черт для щита'),armor:Lx('Нет изученных черт для брони')};
 const TR_SALV={sword:Lx('Разбери меч с этой чертой'),axe:Lx('Разбери топор с этой чертой'),mace:Lx('Разбери булаву с этой чертой'),dagger:Lx('Разбери кинжал с этой чертой'),bow:Lx('Разбери лук с этой чертой'),staff:Lx('Разбери посох с этой чертой'),shield:Lx('Разбери щит с этой чертой'),armor:Lx('Разбери броню с этой чертой')};
@@ -148,7 +148,7 @@ function trSee(){const b=bookOf(),h=H_();if(!h)return;[...SLOTS.map(([k])=>h[k])
 let trTold=0;
 function trBorn(it,old){if(!it||it.r!==2||it.tr||it.oW)return;const L=trList(trKind(it));if(!L.length)return;it.tr=L[(it.s||0)%L.length];it.trI=1;if(old)trTold=1}
 /* ----- черты в бою (4г-1). Знак срабатывания — без слов: число урона цветом черты (правило 1 из forge-v2 §7); слова — один раз подсказкой ----- */
-const TR_COL='#d9a6ff',TR_K={mya:.5,tya:4/3,tyaCd:5000,kolCd:6000,otvCd:3000,kro:.3,tihMs:3000,zasMs:2000,tvr:.1,tvrN:3,pch:3,iskMs:3000}; // числа пробные до шага 7
+const TR_COL='#d9a6ff',TR_K={mya:.5,tya:4/3,tyaCd:5000,kolCd:6000,otvCd:3000,kro:.3,tihMs:3000,zasMs:2000,tvr:.1,tvrN:3,pch:3,iskMs:3000,otpCd:4000,putV:1.15,putT:.25,rubMs:4000,rubK:.5,rubHp:1/3,shg:1}; // числа пробные до шага 7
 let trZar={m:null,n:0};
 function trTip(id){const o=S.home;if(!o)return;o.trTip=o.trTip||{};if(o.trTip[id])return;o.trTip[id]=1;hint(Lt`Сработала черта «${trN(id)}». ${trT(id)}`,Lt`черта «${trN(id)}»`)}
 // «Первый удар»: первый попавший удар по врагу — крит, один раз на врага
@@ -173,7 +173,7 @@ function trPost(n,o,s,pre,sideFn){trZarHit(o.m,s);if(pre.z&&!s.miss){s.tr='zar';
 let trTvr={c:-1,n:0},trQuietT=0;
 // «Твёрдая рука»: во сколько раз короче пауза между выстрелами, пока герой стоит на той же клетке
 const trTvrK=()=>trTvr.n&&trTvr.c===S.py*W+S.px&&isBow()&&heroTr('tvr')?1-TR_K.tvr*trTvr.n:1;
-function trTvrTick(){if(trTvr.n&&trTvr.c!==S.py*W+S.px)trTvr.n=0} // шагнул — разгон пропал
+function trTvrTick(){trRubTick();if(trTvr.n&&trTvr.c!==S.py*W+S.px)trTvr.n=0} // шагнул — разгон пропал
 function trPre2(m,n,kind,unw){if(!kind)return null;const p={kind};
   if(kind==='bow'){p.unw=unw!==undefined?unw:!m.agg&&!m.spotted&&!isChasing(n);if(heroTr('tvr')){const c=S.py*W+S.px,was=trTvr.c===c?trTvr.n:0;p.fast=was>0;trTvr={c,n:Math.min(TR_K.tvrN,was+1)}}}
   if(kind==='stf'){const c=H_().chg||0;p.full=c>=maxChg()-1e-6;p.last=c<2}
@@ -191,6 +191,17 @@ function trPost2(n,o,s,p){if(!p||s.miss)return null;const m=o.m,now=performance.
     if(p.full&&m.hp>0&&heroTr('pch')){burnMon(o,TR_K.pch,1);hit='pch'}
     if(p.last&&m.hp>0&&heroTr('isk')){slowMon(m,TR_K.iskMs);hit='isk'}}
   if(hit){s.tr=s.tr||hit;trTip(hit)}return hit}
+/* ----- 4г-3: щит и броня. Общие для боя на карте и бота: блок считает dmgHero, крит — strike, чуткость — senseR ----- */
+let trOtp=0,trOtpCd=0,trRubT=0;
+// «Ответ»: удачный блок щитом (или удар, принятый в «Обороне») готовит крит следующему удару; не чаще раза в 4 сек.
+function trBlock(){if(!heroTr('otp'))return false;const now=performance.now();if(now<trOtpCd)return false;trOtpCd=now+TR_K.otpCd;trOtp=1;return true}
+function trOtpCrit(){if(!trOtp)return false;trOtp=0;trTip('otp');return true}
+// «Путник»: вне боя — шаг быстрее, факел гаснет медленнее
+const trPutV=()=>heroTr('put')&&!cmbNow()?TR_K.putV:1,trPutT=()=>heroTr('put')&&!cmbNow()&&Math.random()<TR_K.putT;
+// «Последний рубеж»: здоровье ниже трети — 4 сек. урон по герою вдвое меньше; один раз на рубеже (S.rubU снимает enterFloor)
+const trRubK=()=>performance.now()<trRubT?TR_K.rubK:1;
+function trRubTick(){if(S.rubU||!inRaid()||S.surf)return;const h=H_();if(h.hp<=0||h.hp>=maxHp()*TR_K.rubHp||!heroTr('rub'))return;S.rubU=1;trRubT=performance.now()+TR_K.rubMs;
+  FX.push({k:'tban',t:trN('rub'),col:TR_COL,t0:performance.now()},{k:'edge',t0:performance.now()});trTip('rub')}
 function trTell(){if(!trTold||S.mode!=='home'||!$('#dlg').hidden)return;trTold=0;save();dialog(Lx('Кузнец'),`<p style="text-align:center">${Lx('«Присмотрелся я к твоим эпическим вещам. У каждой — своя черта. Загляни в карточку вещи».')}</p>`,[[Lx('Хорошо')]])}
 function doTrait(key,id){const it=itemBy(key);if(!it||!canTrait(it)||!TRAITS[id]||TRAITS[id][0]!==trKind(it)||!TR_LIVE.has(id)||trSt(id)!==2||itTr(it)===id||!trFits(it))return;const c=trCost();if(!canPay(c))return;const o=S.home,m=mats(),old=JSON.parse(JSON.stringify(it));
   MATK.forEach(k=>m[k]-=(c.m[k]||0));o.gold-=c.g;setTrait(it,id);dLog('forge',{I:it.name,k:it.up||0,G:c.g});save();renderHome();hud();

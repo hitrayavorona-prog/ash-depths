@@ -123,7 +123,7 @@ function mfEnemyHit(n,o){const m=o.m;
   if(techDef(n,o)){tgBastHit();return}if(!m.beast)S.lastBy=m.name;const z=dmgHero(m,techGuard()),now=htxtAt();mfHero();const[x,y]=monPos(n);
   FX.push({k:'mlg',o,dx:S.hx-x,dy:S.hy-y,t0:performance.now()});
   if(z.dodge){FX.push({k:'htxt',dx:htxtDx(),t:Lx('уклон'),col:'#c8d8f0',t0:now});dgTip(1);if(!m.dummy){tgCritSet();tgGhost()}return}tgHurt(z);
-  if(techGuard())fxBlock(n,'#ffd23a',0);else if(z.bk)fxBlock(n,'#9cc2f0',0);
+  if(z.otp)fxBlock(n,TR_COL,0);else if(techGuard())fxBlock(n,'#ffd23a',0);else if(z.bk)fxBlock(n,'#9cc2f0',0); /* «Ответ»: блок цветом черты — следующий удар будет критом */
   /* баклер: удар, принятый в «Обороне», сразу готовит «Толчок» — не чаще раза за одну «Оборону» (бесконечного оглушения нет) */
   if(techGuard()&&!tkBkU&&shKind()==='b'&&S.tcd&&S.tcd.bash>Date.now()){tkBkU=1;S.tcd.bash=0;FX.push({k:'htxt',dx:htxtDx(),t:Lx('Толчок готов'),col:'#ffe29a',t0:now+300})}
   if(techGuard()){const v=tv('guard');if(v===1){tkGdN++;nxSet(1+.15*Math.min(4,tkGdN),5000);FX.push({k:'htxt',dx:htxtDx(),t:'+'+Math.min(60,15*tkGdN)+'%',col:'#ffe29a',t0:now+150})}
@@ -170,7 +170,7 @@ function worldPause(){if(worldPaused()){if(!wpP){wpP=performance.now();wpD=Date.
 const TM_MK=['at','wu','stunT','slowT','pinT','sund','blindT','helpT','tripT','chCd','drT','sus','cfT','wkT','surp','ashT','anvT','_stT'];
 function shiftTimes(dt,dd){const MK=TM_MK;
   for(const o of S.obj||[]){if(!o||o.k!=='mon')continue;const m=o.m;for(const k of MK)if(m[k])m[k]+=dt;if(m.bl&&m.bl.next)m.bl.next+=dt;if(m.brn&&m.brn.next)m.brn.next+=dt;if(m.ch){m.ch.t0+=dt;m.ch.end+=dt}}
-  const sh=x=>x?x+dt:x;tkDodgeT=sh(tkDodgeT);tkDrT=sh(tkDrT);tkNxT=sh(tkNxT);tkSgT=sh(tkSgT);tkArmT=sh(tkArmT);tkExR=sh(tkExR);tkGuard=sh(tkGuard);tkParry=sh(tkParry);tkWall=sh(tkWall);tkAmbT=sh(tkAmbT);trQuietT=sh(trQuietT);tkHide=sh(tkHide);tkS2=sh(tkS2);mfNext=sh(mfNext);chgT=sh(chgT);tgSlayT=sh(tgSlayT);tgGhostT=sh(tgGhostT);tgGhostCd=sh(tgGhostCd);tgBastCd=sh(tgBastCd);tgWindT=sh(tgWindT);tgMsCd=sh(tgMsCd);tgAsh.forEach(a=>a.t+=dt);tgMsU.forEach(u=>u.t+=dt);tgLinkT=sh(tgLinkT);tgFirstT=sh(tgFirstT);tgFightOff=sh(tgFightOff);tgStand.still=sh(tgStand.still);tgStand.cd=sh(tgStand.cd);stfKbT=sh(stfKbT);brkT=sh(brkT);
+  const sh=x=>x?x+dt:x;tkDodgeT=sh(tkDodgeT);tkDrT=sh(tkDrT);tkNxT=sh(tkNxT);tkSgT=sh(tkSgT);tkArmT=sh(tkArmT);tkExR=sh(tkExR);tkGuard=sh(tkGuard);tkParry=sh(tkParry);tkWall=sh(tkWall);tkAmbT=sh(tkAmbT);trQuietT=sh(trQuietT);trOtpCd=sh(trOtpCd);trRubT=sh(trRubT);tkHide=sh(tkHide);tkS2=sh(tkS2);mfNext=sh(mfNext);chgT=sh(chgT);tgSlayT=sh(tgSlayT);tgGhostT=sh(tgGhostT);tgGhostCd=sh(tgGhostCd);tgBastCd=sh(tgBastCd);tgWindT=sh(tgWindT);tgMsCd=sh(tgMsCd);tgAsh.forEach(a=>a.t+=dt);tgMsU.forEach(u=>u.t+=dt);tgLinkT=sh(tgLinkT);tgFirstT=sh(tgFirstT);tgFightOff=sh(tgFightOff);tgStand.still=sh(tgStand.still);tgStand.cd=sh(tgStand.cd);stfKbT=sh(stfKbT);brkT=sh(brkT);
   for(const B of [S.bf,S.tcd])if(B)for(const k in B)if(B[k]>0)B[k]+=dd;if(S.pcdT)S.pcdT+=dd}
 /* Время и сохранение (поиск лазеек, 2026-12-20): перезагрузка и сворачивание игры — пауза, а не подарок.
    В сохранение пишутся «сейчас» по часам страницы и таймеры героя; при загрузке всё сдвигается на разницу часов:

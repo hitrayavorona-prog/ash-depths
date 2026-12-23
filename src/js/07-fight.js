@@ -36,10 +36,10 @@ function dmgHero(m,guard){
   if(admGodOn||m.dummy)return{dodge:1}; // админ-панель: бессмертие; манекен тренировки не ранит
   if(Math.random()<dodge()+(typeof tkDodgeT!=='undefined'&&performance.now()<tkDodgeT?.3:0))return{dodge:1}; // «Выпад с отходом»: +30% уворота на 1,5 с
   const cr=Math.random()<.06;let d=R(m.min,m.mx)*PACE().dmg*(1-red(armorPts()+(typeof tkArmT!=='undefined'&&F==null&&performance.now()<tkArmT?tkArmV:0),m.f)); /* «Трофейная броня» */if(cr)d*=1.7;if(m._k)d*=m._k; // _k — множитель особого удара (рывок Стража)
-  if(S.bl==='ward')d*=.8;d*=1-SP('dr');
+  if(S.bl==='ward')d*=.8;d*=1-SP('dr');d*=trRubK(); // «Последний рубеж»
   let note='';const bk=blk();if(bk&&Math.random()<bk/100){d*=.5;note=Lx(', щит принял удар')}if(guard){d*=.3;note+=Lx(', оборона поглотила большую часть');}if(typeof tkDrT!=='undefined'&&performance.now()<tkDrT)d*=.6; // «Вихрь-заслон»
   if(typeof tkInK!=='undefined'&&F==null)d*=tkInK(m); // 5в: «Изнуряющая рана», «Бережливый выплеск»
-  return{d:Math.max(1,Math.round(d)),cr,note,bk:!!note};
+  return{d:Math.max(1,Math.round(d)),cr,note,bk:!!note,otp:!!note&&trBlock()}; // «Ответ» — блок готовит крит
 }
 function sideHits(){
   let t='';for(const q of F.queue){const o=S.obj[q];if(!o||o.k!=='mon'||Math.random()>.35)continue;const m=o.m;
@@ -59,7 +59,7 @@ function strike(mult,label,m=F.m,stk){let st=stk||null;
   if(F==null){if(m.brn&&has('f_fan')){mult*=1.25;st=st||'burn'} /* 6г: Раздуть пламя */if(has('s_dag')&&helpless(m))mult*=1.15} /* 6г: Беспощадность */ // 6в, Печать Пелены: метка — следующий удар сильнее (Жатва растит её до ×3)
   {const now=performance.now();if(m.pinX&&m.pinT>now){mult*=1.3;st=st||'pin'} /* «Мишень» */if(typeof tkNxT!=='undefined'&&now<tkNxT&&F==null){tkNxT=0;mult*=tkNxK} /* «Прицельный отскок»: следующий удар ×2 */}
   if(buff('mgt'))mult*=1.35;{const wk=wKind();if(wk)mult*=1+.01*mLvl(wk)}mult*=1+SP('dmg');if(S.bl==='might')mult*=1.2;else if(S.bl==='weak')mult*=.8;
-  let cr=Math.random()<crit(),trc=null;if(F==null&&trFirst(m)){cr=true;trc='per'}if(tgCrit&&F==null){cr=true;tgCrit--} /* 6г: Шаг в сторону */let d=R(atkMin(),atkMax())*mult*(1-redM((m.crush?0:m.sund&&m.sund>performance.now()?m.def*(m.sundK||.5):m.def)*4)); /* «Раскол брони» — броня вдвое слабее */if(cr)d*=1.5;d=Math.max(1,Math.round(d));if(!st&&!m.crush&&m.sund>performance.now()&&m.def>0)st='sund';
+  let cr=Math.random()<crit(),trc=null;if(F==null&&trFirst(m)){cr=true;trc='per'}if(F==null&&!m.dummy&&trOtpCrit()){cr=true;trc=trc||'otp'}if(tgCrit&&F==null){cr=true;tgCrit--} /* 6г: Шаг в сторону */let d=R(atkMin(),atkMax())*mult*(1-redM((m.crush?0:m.sund&&m.sund>performance.now()?m.def*(m.sundK||.5):m.def)*4)); /* «Раскол брони» — броня вдвое слабее */if(cr)d*=1.5;d=Math.max(1,Math.round(d));if(!st&&!m.crush&&m.sund>performance.now()&&m.def>0)st='sund';
   m.hp-=d;if(mkL&&m.hp<=0)m.reap=mkL; /* 6г: Жатва — убил удар метки */const ls=SP('ls'),hl=ls?Math.max(1,Math.round(d*ls)):0;if(hl)H_().hp=Math.min(maxHp(),H_().hp+hl);
   return{t:Lt`<span class="hit">${label}: −${d} врагу${cr?Lx(', критический удар'):''}${hl?Lt`, +${hl} тебе`:''}.</span>`,pop:['−'+d,cr?'c':''],d,cr,st,tr:trc};
 }

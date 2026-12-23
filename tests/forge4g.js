@@ -12,7 +12,7 @@ const {chromium}=require('playwright');const OUT=(process.env.OUT||require('os')
   const r=await p.evaluate(new Function('return (async()=>{'+setup+`const out={};
     // 1. находка: эпическая вещь живого вида рождается с чертой своего вида; редкая, легендарная и лук (его черты ещё не в игре) — без
     const L=[];for(let i=0;i<40;i++)L.push(mk('w',2,i%3));out.born=L.every(it=>it.tr&&it.trI&&G.kind(it)===['sword','axe','mace'][it.v]&&({sword:['otv','per'],axe:['mya','zar'],mace:['tya','kol']})[G.kind(it)].includes(it.tr));
-    out.both=new Set(L.map(it=>it.tr)).size;out.none=[mk('w',1,0).tr,mk('w',3,0).tr,mk('a',2,0).tr,mk('w',0,0).tr].every(x=>x===undefined)&&['zas','tvr'].includes(mk('w',2,3).tr);
+    out.both=new Set(L.map(it=>it.tr)).size;out.none=[mk('w',1,0).tr,mk('w',3,0).tr,mk('a',1,0).tr,mk('w',0,0).tr].every(x=>x===undefined)&&['zas','tvr'].includes(mk('w',2,3).tr)&&['put','rub','shg'].includes(mk('a',2,0).tr);
     // 2. старая эпическая вещь без черты: получает её один раз и навсегда
     const old=mk('w',2,0,null);locItem(old);const t1=old.tr;delete old.tr;delete old.trI;locItem(old);out.old=[!!t1,t1===old.tr,old.trI,G.told()];
     // 3. склад и Книга
@@ -55,7 +55,7 @@ const {chromium}=require('playwright');const OUT=(process.env.OUT||require('os')
     document.querySelector('[data-smt="b"]').click();out.bk0=[...document.querySelectorAll('.kbs .kh')].map(e=>e.textContent);document.querySelector('[data-bkop="tr"]').click();out.bk=T('.kbs.open .kb');out.bkIc=document.querySelectorAll('.kbg canvas').length;
     return out})()`));
   if(ru){
-   ok(r.born&&r.both===6&&r.none,'находка: эпическое оружие рождается с чертой своего вида; не эпическое и доспех — без',r);
+   ok(r.born&&r.both===6&&r.none,'находка: эпическая вещь рождается с чертой своего вида; не эпическая — без',r);
    ok(r.old[0]&&r.old[1]&&r.old[2]===1&&r.old[3]===1,'старая эпическая вещь получает черту один раз, и она не меняется',r.old);
    ok(r.tellOnce===0,'кузнец говорит о чертах один раз',r.tellOnce);
    ok(r.st0.join()==='1,1,1,0,0','Книга: вещь побывала у героя — черта «встречена», не освоена',r.st0);
@@ -75,7 +75,7 @@ const {chromium}=require('playwright');const OUT=(process.env.OUT||require('os')
    ok(r.cant[0]===false&&r.cant[1]===0&&r.wrong==='mya'&&r.unm==='otv','нельзя: легендарная, чужой вид, неосвоенная',[r.cant,r.wrong,r.unm]);
    ok(r.dup[0]==='shield'&&r.dup[1]===null&&r.dup[2]&&!r.dup[3],'одинаковая черта на другой надетой вещи находится',r.dup);
    ok(r.plan&&r.plan[0]==='otv'&&r.plan[1]==='otv'&&!r.plan[2]&&r.plan[3]&&r.planKeep===undefined,'«Как у надетой» ставит освоенную черту на вещь без черты и не трогает чужую',r);
-   ok(r.bk0.length===2&&/Изучено 1 из 12/.test(r.bk0[1])&&/Отбив снова готов/.test(r.bk)&&/Не встречал/.test(r.bk)&&/Разбери топор с этой чертой/.test(r.bk)&&r.bkIc===6,'Книга: два раздела, черты по видам со значками, счёт освоенных',r)}
+   ok(r.bk0.length===2&&/Изучено 1 из 17/.test(r.bk0[1])&&/Отбив снова готов/.test(r.bk)&&/Не встречал/.test(r.bk)&&/Разбери топор с этой чертой/.test(r.bk)&&r.bkIc===8,'Книга: два раздела, черты по видам со значками, счёт освоенных',r)}
   else{ok(r.zones.every(Boolean)&&r.tipA[0]&&r.pick.every(Boolean),'тайский, узкий экран: подсказка и выбор не мешают друг другу',[r.zones,r.tipA,r.pick]);ok(!/[а-яё]/i.test(r.tipA[1]+r.tipW[2]+r.tipM[1]),'тайский: в подсказках нет русских слов',[r.tipA[1],r.tipW[2],r.tipM[1]]);ok(!/[а-яё]/i.test(r.body+r.repBody+r.bk+r.noBody+r.learnBar),'тайский: в блоке «Черта» и в Книге нет русских слов',[r.body,r.repBody,r.bk,r.noBody,r.learnBar].join('|').match(/[а-яё][^|]{0,30}/i))}
   await p.screenshot({path:OUT+'/'+tag+'-5-book.png'});
   await p.evaluate(()=>{document.querySelector('[data-smt="u"]').click()});await p.evaluate(()=>{const e=document.querySelector('.kacc.open .kb');e&&e.scrollIntoView({block:'center'})});await p.screenshot({path:OUT+'/'+tag+'-3-trait.png'});

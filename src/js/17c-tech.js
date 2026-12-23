@@ -317,11 +317,13 @@ function techUse(id){const t=TECH.find(x=>x.id===id);if(!t||!inRaid()||!MF()||bu
   else if(id==='bash'){mfAggro(n);mfHero();const[x,y]=monPos(n),dx=x-S.hx,dy=y-S.hy,dl=Math.hypot(dx,dy)||1;S.face=dx<0?-1:1;
     // рывок щитом вперёд, глухой удар: синяя вспышка-щит в точке удара, тряска
     FX.push({k:'hsw',dx:dx/dl,dy:dy/dl,t0:now},{k:'sbash',x:S.hx+dx/dl*.55,y:S.hy+dy/dl*.55,t0:now+40},{k:'shk',a:.55,t0:now+40});if(!RM)mfStop=Math.max(mfStop,now+60);
-    const v=tv('bash'),push=(q,k)=>{const c=mfCellM(q.m);if(c<0||!inRaid()||q.m.hp<=0)return;const ok=knockMon(c,q,k>0);
+    const v=tv('bash'),nap=heroTr('nap')?1:0,more=(v===2?2:0)+nap,push=(q,k)=>{const c=mfCellM(q.m);if(c<0||!inRaid()||q.m.hp<=0)return;const ok=knockMon(c,q,k>0);
+        // «Напор»: враг улетает на клетку дальше, а герой шагает на его прежнее место (только за главной целью, один раз)
+        if(ok&&nap&&q===o&&k===0&&!S.obj[c]&&!S.t[c]&&H_().hp>0){const fx=S.px,fy=S.py;stopMove();tpath=null;S.px=c%W;S.py=(c/W)|0;S.hx=S.px+.5;S.hy=S.py+.5;reveal(S.px,S.py);fxJump(fx,fy,150,.08);fxDust(fx+.5,fy+.85,6);trTip('nap')}
         // «О стену»: врезался — оглушён на 1 с (Стражу — только сбитый замах)
         if(!ok&&knWall&&v===1&&!q.m.boss&&!(q.m.anvT>performance.now()-50)){const c2=mfCellM(q.m);if(c2>=0)stunMon(c2,q,Math.round(1000*standK(q.m)),Lx('о стену!'))}
         // «Мощный толчок»: ещё 2 клетки
-        if(ok&&v===2&&k<2)setTimeout(()=>push(q,k+1),90)};
+        if(ok&&k<more)setTimeout(()=>push(q,k+1),90)};
     setTimeout(()=>push(o,0),60);
     // «Таран»: толкает всех вплотную
     if(v===0)for(const i of near()){const q=S.obj[i];mfAggro(i);setTimeout(()=>push(q,0),90)}

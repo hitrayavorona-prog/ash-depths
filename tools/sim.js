@@ -98,7 +98,7 @@ const idle=sec=>{if(!IDLE||!(sec>0))return;st.idleT=(st.idleT||0)+sec;idA+=sec;l
      if((NB?NB.drink(h.hp/mh(),h.potions):h.hp<mh()*(+(process_env_DRINK||.35)))&&h.potions>0&&(T-lastPot>=PCD_S)){s.pcdT=0;drink(true);lastPot=T;hits=0;st.pot++}
      if(th<=tm){T+=th;tm-=th;th=heroCd();hits++;strike(1.08,'',m);
        if(m.hp<=0){mfWin(n);spend();return true}}
-     else{T+=tm;th-=tm;tm=monCd(m);const z=dmgHero(m,false);if(!z.dodge)h.hp-=z.d;
+     else{T+=tm;th-=tm;tm=monCd(m);const z=dmgHero(m,false);if(!z.dodge)h.hp-=z.d;if(typeof trRubTick==='function'){const u=S.rubU;trRubTick();if(!u&&S.rubU)st.nRub=(st.nRub||0)+1}if(z.otp)st.nOtp=(st.nOtp||0)+1;
        if(h.hp<=0){A.fight(n);h.hp=0;die();A.F().done();return false}}}
    return true};
  // ---- бой оружием WPN с приёмами (сим-время T, секунды). Числа — из игры: strike, dmgHero, monCd, stunMs, TECH, стойкость
@@ -150,7 +150,7 @@ const idle=sec=>{if(!IDLE||!(sec>0))return;st.idleT=(st.idleT||0)+sec;idA+=sec;l
    // Призрак: враги (кроме Стража) теряют героя на 1 с
    const ghostGo=()=>{if(!ghostOn())return;const ge=secOf(tgGhostT);if(!boss)tm=Math.max(tm,ge-T+wuMs(m)/1000+.06);for(const x of ex)if(!x.m.boss)x.next=Math.max(x.next,ge+wuMs(x.m)/1000+.06)};
    // удар по герою, как в игре (mfEnemyHit): уворот → Шаг в сторону, Призрак; Стойка; Второе дыхание; Бастион. Ответ — урон
-   const hurt=(mm,z)=>{tgMoveTick(pnow());if(z.dodge){st.nDodge=(st.nDodge||0)+1;if(!mm.dummy){tgCritSet();tgGhost();ghostGo()}return 0}tgHurt(z);h.hp-=z.d;st.dIn=(st.dIn||0)+z.d;(st.hl||(st.hl=[])).push([T,z.d]);st.nIn=(st.nIn||0)+1;if(mm.boss)st.bIn=(st.bIn||0)+z.d;tgSave(h);tgBastHit();return z.d};
+   const hurt=(mm,z)=>{tgMoveTick(pnow());if(z.dodge){st.nDodge=(st.nDodge||0)+1;if(!mm.dummy){tgCritSet();tgGhost();ghostGo()}return 0}tgHurt(z);h.hp-=z.d;if(typeof trRubTick==='function'){const u=S.rubU;trRubTick();if(!u&&S.rubU)st.nRub=(st.nRub||0)+1}if(z.otp)st.nOtp=(st.nOtp||0)+1;st.dIn=(st.dIn||0)+z.d;(st.hl||(st.hl=[])).push([T,z.d]);st.nIn=(st.nIn||0)+1;if(mm.boss)st.bIn=(st.bIn||0)+z.d;tgSave(h);tgBastHit();return z.d};
    // Бастион: волна от обычного удара (tgWave игры) — соседи получают ×0,6 и отлетают
    const wave=()=>{if(!tgBast)return;const c0=N(),was=ex.map(x=>xn(x));tgWave();ex.forEach((x,i)=>{if(x.m.hp<=0||x.arr>T)return;const c=xn(x);if(c!==was[i]){const v=HSPD*Math.max(.3,spd(x.m))*.85;x.next=T+.4+1/v+Math.max(PACE().first,wuMs(x.m)+60)/1000}else if(near1(c))x.next=T+monCd(x.m);xPull(x)});
      const c1=cellOf(m);if(c1>=0&&m.hp>0){if(c1!==c0)tm=.4+1/(v0*(slowE>T?.5:1))+firstAt();else if(!(stunE>T))tm=monCd(m)}pull()};
@@ -431,7 +431,7 @@ const idle=sec=>{if(!IDLE||!(sec>0))return;st.idleT=(st.idleT||0)+sec;idA+=sec;l
     if(BS2&&SHK[BS2]&&shd.sk!==BS2){const x=SHK[BS2]/SHK[shd.sk||'r'];for(const o of [shd,shd.b0]){re(o,'arm',x);re(o,'blk',x)}shd.sk=BS2}}
    rs(0,2);const mkW=()=>WPN==='bow'?makeBow(tt,BRr,BP):WPN==='staff'?makeStaff(tt,BRr,BP):WPN==='dagger'?makeDagger(tt,BRr,BP):makeItem('w',tt,BRr,WV,BP);
    const BTH=/1/.test(process_env_BTH||''),w1=up(BTH?twoHand(mkW()):mkW()),BDSH=/1/.test(process_env_BDSH||''),w2=WPN==='dagger'&&!BDSH?up(mkW()):null;for(const k of ['weapon','shield','helmet','armor','boots'])h[k]=null;
-   /* TRT=per|otv|mya|zar|tya|kol — черта на оружии стенда; без TRT — без черты (и у эпического) */[w1,w2,shd,...arm].forEach(it=>{if(it){delete it.tr;delete it.trI}});if(process_env_TRT&&typeof TRAITS!=='undefined'&&TRAITS[process_env_TRT]){w1.tr=process_env_TRT;w1.trI=1;o.trTip={};Object.keys(TRAITS).forEach(k=>o.trTip[k]=1)}
+   /* TRT=per|otv|mya|zar|tya|kol — черта на оружии стенда; без TRT — без черты (и у эпического) */[w1,w2,shd,...arm].forEach(it=>{if(it){delete it.tr;delete it.trI}});if(process_env_TRT&&typeof TRAITS!=='undefined'&&TRAITS[process_env_TRT]){const tk0=TRAITS[process_env_TRT][0],ti=tk0==='shield'?shd:tk0==='armor'?arm.find(Boolean):w1; /* щит и броня — черта на своей вещи (4г-3) */if(ti){ti.tr=process_env_TRT;ti.trI=1}o.trTip={};Object.keys(TRAITS).forEach(k=>o.trTip[k]=1)}
    wear(w1,put);arm.forEach(it=>wear(it,put));if(w2)wear(w2,put,'shield');else if((['sword','axe','mace'].includes(WPN)||BDSH)&&!BTH&&!/1/.test(process_env_BNOSH||''))wear(shd,put); // BDSH=1 — кинжал со щитом вместо второго кинжала; BNOSH=1 — одноручное без щита
    for(let l=h.lvl;l<BL;l++){h.lvl++;stUp(h);if(PERK_LV.includes(h.lvl))h.perkPts=(h.perkPts||0)+1}h.xp=0;
    h.mx=h.mx||{};const K=wKind();h.mx[K]=mxTot(BM);if(hasShield())h.mx.shield=mxTot(BM);RI=1;spendPerks();

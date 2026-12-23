@@ -134,7 +134,7 @@ const lockTier=f=>{const r=Math.random();return r<Math.min(.35,.04*f)?2:r<Math.m
 const LOCKS=[{n:Lx('Простой замок'),pins:2,zone:.27,sweep:1150},{n:Lx('Прочный замок'),pins:3,zone:.21,sweep:1000},{n:Lx('Мастерский замок'),pins:4,zone:.16,sweep:900}];
 const ORDER=['crypt','cave','swamp','forge'];
 const biomeFor=f=>S.dun||ORDER[((S.b0||0)+Math.floor((f-1)/3))%4];
-function enterFloor(f,needOut){if(typeof linesReset==="function")linesReset();
+function enterFloor(f,needOut){if(typeof linesReset==="function")linesReset();delete S.rubU; /* «Последний рубеж» — раз на рубеже */
   setDims(DW,DH);S.surf=0;const rsc=!!S.rsc;if(!rsc){S.maxF=Math.max(S.maxF||0,f);oqDeep(f);pfMark(f)} /* спасательная вылазка (3в): ни рекорда, ни пройденных рубежей, ни заказов */const nb=biomeFor(f),changed=nb!==S.biome;S.biome=nb;setBiome(nb);
   /* прогноз выхода: бросок за следующий рубеж делается заранее — у лестницы игрок видит «ниже выхода нет»; двух рубежей без выхода подряд не бывает */
   const pre=S.nxF===f&&S.nxOut!=null?S.nxOut:(!S.surf&&S.floor===f-1&&S.ox<0?1:null);
