@@ -34,6 +34,12 @@ function admChests(){let c=0;for(const[dx,dy]of[[-4,-3],[-4,3],[4,-3],[4,3],[-3,
   S.picks=Math.max(S.picks||0,5)}
 // Страж и круг пепла (тест арены и рывка): перенос к кругу или в круг, сброс круга.
 // Рубеж — из поля «рубеж», округлённый вверх до кратного 5 (там стоит Страж). Если Страж уже жив на этом рубеже — без перехода.
+/* спасательная вылазка из пульта (владелец 2026-12-23): одна надетая вещь «остаётся» на рубеже f, как после гибели (оружие — взамен простое от Ордена),
+   и сразу выход за ней. mar — вещь у Мародёра. «Слабый герой» — всё надетое надломлено, зелий нет. Паёк не тратится */
+let admRscWeak=false;
+function admRsc(d,f,mar){const h=H_(),o=S.home,c=SLOTS.filter(([k])=>h[k]&&!h[k].oW);if(!c.length)return false;const k=pick(c)[0],it=h[k];if(!it.id)it.id=newId();h[k]=null;
+  (o.res||[]).splice(0).forEach(rscLose);const r={id:newId(),it,dun:d,fl:f,t:Date.now(),mar:mar?1:0,g:0};if(k==='weapon'){const w=ordWeapon(it);h.weapon=w;r.ow=w.id}o.res=[r];
+  if(admRscWeak){SLOTS.forEach(([q])=>{if(h[q])h[q].crk=1});o.potions=0;o.ps=o.pm=0}o.food=Math.max(1,o.food||0)+1;$('#dlg').hidden=true;rscGo(r.id,true);return true}
 function admGo(d,f){if(!inRaid()){$('#dlg').hidden=true;startRaid()}
   S.dun=d;S.chasers=[];S.ret=[];enterFloor(f,f>1);save();hud();loading(Lt`${BIOMES[d].name} · рубеж ${f}`,{k:'down'})}
 // круг открыт, Страж на посту с полным здоровьем, ничего не помнит
@@ -80,6 +86,7 @@ function admDraw(){const h=H_(),o=S.home,rd=inRaid(),sl=admSlots(),num=(id,v,mx)
   <p class="hint">${rd?Lx('Вещь ляжет в рюкзак.'):Lx('Вещь ляжет на склад.')}</p>
   <h3>${Lx('Вылазка')}</h3>
   <div class="arow wrap"><select id="aDun">${opt(ORDER.map(k=>[k,BIOMES[k].name]),S.dun||'crypt')}</select><span class="aname">${Lx('рубеж')}</span>${num('aFl',S.floor||1,99)}<button data-a="go">${Lx('Перейти')}</button></div>
+  <div class="arow wrap"><span class="aname">${Lx('Спасательная вылазка (фронт и рубеж — выше)')}</span><button data-a="rsc" data-k="0"${rd?' disabled':''}>${Lx('Вещь лежит')}</button><button data-a="rsc" data-k="1"${rd?' disabled':''}>${Lx('С Мародёром')}</button><button data-a="rscW" class="${admRscWeak?'on':''}">${admRscWeak?Lx('Слабый герой: вкл'):Lx('Слабый герой: выкл')}</button></div>
   <div class="arow"><button data-a="quick"${rd?' disabled':''}>${Lx('Сразу в подземелье (с обычными сборами)')}</button></div>
   <div class="arow wrap"><button data-a="map"${rd?'':' disabled'}>${Lx('Открыть карту')}</button><button data-a="torch"${rd?'':' disabled'}>${Lx('Факел 100')}</button>
   <button data-a="god" class="${admGod()?'on':''}">${admGod()?Lx('Бессмертие: вкл'):Lx('Бессмертие: выкл')}</button></div>
@@ -111,6 +118,8 @@ admEl.addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if
   if(a==='item'){const k=admEl.querySelector('#aIt').value,t=+admEl.querySelector('#aTier').value,r=+admEl.querySelector('#aRar').value,th=admEl.querySelector('#aTh').checked;
     let it=srcDo('adm',()=>k[0]==='w'?(k==='w3'?makeBow(t,r,t):k==='w4'?makeStaff(t,r,t):k==='w5'?makeDagger(t,r,t):makeItem('w',t,r,+k[1],t)):makeItem(k,t,r,R(0,2),t));if(th&&k[0]==='w'&&+k[1]<3)it=twoHand(it);
     if(inRaid())S.bag.items.push(it);else o.stash.push(it);return done(Lx('Выдано: ')+it.name)}
+  if(a==='rscW'){admRscWeak=!admRscWeak;const d0=admEl.querySelector('#aDun').value,f0=admEl.querySelector('#aFl').value;done(admRscWeak?Lx('Слабый герой: всё надломлено, зелий нет.'):Lx('Слабый герой выключен.'));admEl.querySelector('#aDun').value=d0;admEl.querySelector('#aFl').value=f0;return} /* выбранные фронт и рубеж не сбрасываются */
+  if(a==='rsc'){const d=admEl.querySelector('#aDun').value,f=Math.max(1,Math.min(99,v('aFl')));if(inRaid())return done(Lx('Сначала вернись в лагерь.'));if(!admRsc(d,f,b.dataset.k==='1'))return done(Lx('Нечего терять: надень хоть одну вещь.'));admEl.hidden=true;return}
   if(a==='go'){const d=admEl.querySelector('#aDun').value,f=Math.max(1,Math.min(99,v('aFl')));admEl.hidden=true;return admGo(d,f)}
   if(a==='bossOut'||a==='bossIn')return admBoss(a==='bossIn'?'in':'out');
   if(a==='bossReset'){admArReset();save();admEl.hidden=true;return say(Lx('Круг открыт, Страж на посту и здоров.'))}
