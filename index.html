@@ -2652,7 +2652,7 @@ function senseR(m){let r=senseBase(m)+(S.torch>60?.5:S.torch>30?0:S.torch>0?-.5:
 const senseTxt=m=>{const b=senseBase(m);return b>=3?Lx('замечает издалека'):b<=1.6?Lx('замечает только вблизи'):Lx('замечает на среднем расстоянии')};
 const senseRow=m=>m.boss?'':'<dt>'+Lx('Чутьё')+'</dt><dd>'+senseTxt(m)+'</dd>';
 // враг заметил героя: трус держится в стороне, остальные бросаются в погоню. Возвращает строку для сообщения.
-function notice(n){const o=S.obj[n];if(!o||o.k!=='mon'||o.m.spotted)return'';if(o.m.dummy)return'';if(heroHidden()&&!o.m.boss)return''; // герой скрыт в тени («Скрыться») // манекен тренировки: стоит на месте и никого не замечает
+function notice(n){const o=S.obj[n];if(!o||o.k!=='mon'||o.m.spotted)return'';if(o.m.dummy)return'';if((heroHidden()||performance.now()<trQuietT)&&!o.m.boss)return''; // герой скрыт в тени («Скрыться») или только что убил без шума («Тихая смерть») // манекен тренировки: стоит на месте и никого не замечает
   o.m.spotted=1;o.m.sus=0;
   if(o.m.coward===undefined)o.m.coward=Math.random()<info(o.m).coward;
   if(o.m.id==='deer'){deerFlee(n);return Lx('Олень заметил тебя и бросился прочь.')}
@@ -2665,6 +2665,7 @@ function susTick(now){if(S.vale)valeTick();if(S.surf||!S.t||heroHidden())return;
     /* временно до шага 6 (владелец 2026-12-21): трус, к которому герой подошёл вплотную, «загнан в угол» и дерётся — не стоит рядом без дела */
     if(m.spotted&&m.coward&&!m.boss&&!m.dummy&&m.id!=='deer'&&!isChasing(n)&&MF()&&S.seen[n]===2&&mfNear(n)){m.coward=false;mfAggro(n);msgs.push(Lt`«${m.name}» загнан в угол и бросается на тебя!`);continue}
     if(m.spotted||m.boss||m.dummy||isChasing(n)){m.sus=0;continue}
+    if(now<trQuietT){m.sus=0;continue} // «Тихая смерть»: остальные тебя не заметили
     const x=n%W,y=(n/W)|0,d=Math.hypot(x+.5-S.hx,y+.5-S.hy);
     if(d>senseR(m)||!los(S.px,S.py,x,y)){m.sus=0;continue}
     if(!m.sus){m.sus=now;FX.push({k:'sus',n,t0:now});if(S.home&&!S.home.susTip){S.home.susTip=1;hint(Lx('Над врагом «?» — он что-то почуял. Отойди, пока не заметил, или нападай первым. Слабый факел и ловкость помогают красться.'),Lx('над врагом «?» — он тебя почуял'))}}
@@ -3626,7 +3627,7 @@ const TRAITS={
   put:['armor',Lx('Путник'),Lx('Вне боя ты ходишь быстрее, а факел гаснет медленнее.')],
   rub:['armor',Lx('Последний рубеж'),Lx('Здоровье упало ниже трети — 4 с урон по тебе вдвое меньше. Один раз на рубеже.')],
   shg:['armor',Lx('Тихий шаг'),Lx('Враги замечают тебя на клетку позже.')]};
-const TR_LIVE=new Set(['otv','per','mya','zar','tya','kol']); // 4г-1: меч, топор, булава. Пополняется по мере того, как действие черты появляется в бою
+const TR_LIVE=new Set(['otv','per','mya','zar','tya','kol','kro','tih','zas','tvr','pch','isk']); // 4г-1: меч, топор, булава; 4г-2: кинжал, лук, посох. Пополняется по мере того, как действие черты появляется в бою
 const TR_KINDS=()=>[['sword',Lx('Меч'),'w',0],['axe',Lx('Топор'),'w',1],['mace',Lx('Булава'),'w',2],['dagger',Lx('Кинжал'),'w',5],['bow',Lx('Лук'),'w',3],['staff',Lx('Посох'),'w',4],['shield',Lx('Щит'),'s',0],['armor',Lx('Доспех, шлем, обувь'),'a',0]];
 const TR_NONE={sword:Lx('Нет изученных черт для меча'),axe:Lx('Нет изученных черт для топора'),mace:Lx('Нет изученных черт для булавы'),dagger:Lx('Нет изученных черт для кинжала'),bow:Lx('Нет изученных черт для лука'),staff:Lx('Нет изученных черт для посоха'),shield:Lx('Нет изученных черт для щита'),armor:Lx('Нет изученных черт для брони')};
 const TR_SALV={sword:Lx('Разбери меч с этой чертой'),axe:Lx('Разбери топор с этой чертой'),mace:Lx('Разбери булаву с этой чертой'),dagger:Lx('Разбери кинжал с этой чертой'),bow:Lx('Разбери лук с этой чертой'),staff:Lx('Разбери посох с этой чертой'),shield:Lx('Разбери щит с этой чертой'),armor:Lx('Разбери броню с этой чертой')};
@@ -3650,7 +3651,7 @@ function trSee(){const b=bookOf(),h=H_();if(!h)return;[...SLOTS.map(([k])=>h[k])
 let trTold=0;
 function trBorn(it,old){if(!it||it.r!==2||it.tr||it.oW)return;const L=trList(trKind(it));if(!L.length)return;it.tr=L[(it.s||0)%L.length];it.trI=1;if(old)trTold=1}
 /* ----- черты в бою (4г-1). Знак срабатывания — без слов: число урона цветом черты (правило 1 из forge-v2 §7); слова — один раз подсказкой ----- */
-const TR_COL='#d9a6ff',TR_K={mya:.5,tya:4/3,tyaCd:5000,kolCd:6000,otvCd:3000}; // числа пробные до шага 7
+const TR_COL='#d9a6ff',TR_K={mya:.5,tya:4/3,tyaCd:5000,kolCd:6000,otvCd:3000,kro:.3,tihMs:3000,zasMs:2000,tvr:.1,tvrN:3,pch:3,iskMs:3000}; // числа пробные до шага 7
 let trZar={m:null,n:0};
 function trTip(id){const o=S.home;if(!o)return;o.trTip=o.trTip||{};if(o.trTip[id])return;o.trTip[id]=1;hint(Lt`Сработала черта «${trN(id)}». ${trT(id)}`,Lt`черта «${trN(id)}»`)}
 // «Первый удар»: первый попавший удар по врагу — крит, один раз на врага
@@ -3670,6 +3671,29 @@ function trAfter(n,o,wasSt,wasWu,sideFn){const m=o.m,now=performance.now();let h
 // обычный удар оружием: до и после strike. Одни и те же две функции зовут бой на карте и бот (правило 17). sideFn — как бить соседа («Мясник»); по умолчанию — как в игре
 function trPre(m){const z=trZarOn(m);if(z)m.crush=1;return{z,k:heroTr('tya')?TR_K.tya:1,st:m.stunT>performance.now(),wu:!!m.wu}}
 function trPost(n,o,s,pre,sideFn){trZarHit(o.m,s);if(pre.z&&!s.miss){s.tr='zar';trTip('zar')}if(!s.miss){const t=trAfter(n,o,pre.st,pre.wu,sideFn);if(t)s.tr=s.tr||t}return s.tr||null}
+/* ----- 4г-2: кинжал, лук, посох. Те же две функции зовут бой на карте и бот (правило 17) -----
+   kind: 'amb' — удар кинжалом «врасплох»; 'bow' — обычный выстрел из лука; 'stf' — обычный выстрел посохом. unw — бот сам говорит, заметил ли враг героя */
+let trTvr={c:-1,n:0},trQuietT=0;
+// «Твёрдая рука»: во сколько раз короче пауза между выстрелами, пока герой стоит на той же клетке
+const trTvrK=()=>trTvr.n&&trTvr.c===S.py*W+S.px&&isBow()&&heroTr('tvr')?1-TR_K.tvr*trTvr.n:1;
+function trTvrTick(){if(trTvr.n&&trTvr.c!==S.py*W+S.px)trTvr.n=0} // шагнул — разгон пропал
+function trPre2(m,n,kind,unw){if(!kind)return null;const p={kind};
+  if(kind==='bow'){p.unw=unw!==undefined?unw:!m.agg&&!m.spotted&&!isChasing(n);if(heroTr('tvr')){const c=S.py*W+S.px,was=trTvr.c===c?trTvr.n:0;p.fast=was>0;trTvr={c,n:Math.min(TR_K.tvrN,was+1)}}}
+  if(kind==='stf'){const c=H_().chg||0;p.full=c>=maxChg()-1e-6;p.last=c<2}
+  return p}
+function trSlow(o){slowMon(o.m,TR_K.iskMs);trTip('isk')}
+function trPost2(n,o,s,p){if(!p||s.miss)return null;const m=o.m,now=performance.now();let hit=null;
+  if(p.kind==='amb'){
+    if(m.hp>0&&heroTr('kro')){const d=Math.max(2,Math.round(power()*TR_K.kro));if(m.bl){m.bl.left=Math.max(m.bl.left,3);m.bl.d=Math.max(m.bl.d,d)}else m.bl={left:3,d,next:now+1000};hit='kro'}
+    if(m.hp<=0&&heroTr('tih')&&!m.boss&&!m.elite&&!m.legend){trQuietT=now+TR_K.tihMs;for(let i=0;i<W*H;i++){const q=S.obj[i];if(q&&q.k==='mon'&&!q.m.spotted)q.m.sus=0}
+      FX.push({k:'tban',t:trN('tih'),col:TR_COL,t0:now+120});hit='tih'}}
+  if(p.kind==='bow'){
+    if(p.unw&&m.hp>0&&!m.boss&&heroTr('zas')){m.pinT=Math.max(m.pinT||0,now+TR_K.zasMs);const ch=CH().find(x=>x.n===n);if(ch)ch.w=Math.max(ch.w||0,TR_K.zasMs/1000);hit='zas'}
+    else if(p.fast)hit='tvr'}
+  if(p.kind==='stf'){
+    if(p.full&&m.hp>0&&heroTr('pch')){burnMon(o,TR_K.pch,1);hit='pch'}
+    if(p.last&&m.hp>0&&heroTr('isk')){slowMon(m,TR_K.iskMs);hit='isk'}}
+  if(hit){s.tr=s.tr||hit;trTip(hit)}return hit}
 function trTell(){if(!trTold||S.mode!=='home'||!$('#dlg').hidden)return;trTold=0;save();dialog(Lx('Кузнец'),`<p style="text-align:center">${Lx('«Присмотрелся я к твоим эпическим вещам. У каждой — своя черта. Загляни в карточку вещи».')}</p>`,[[Lx('Хорошо')]])}
 function doTrait(key,id){const it=itemBy(key);if(!it||!canTrait(it)||!TRAITS[id]||TRAITS[id][0]!==trKind(it)||!TR_LIVE.has(id)||trSt(id)!==2||itTr(it)===id||!trFits(it))return;const c=trCost();if(!canPay(c))return;const o=S.home,m=mats(),old=JSON.parse(JSON.stringify(it));
   MATK.forEach(k=>m[k]-=(c.m[k]||0));o.gold-=c.g;setTrait(it,id);dLog('forge',{I:it.name,k:it.up||0,G:c.g});save();renderHome();hud();
@@ -6326,7 +6350,7 @@ const canShoot=n=>arShield(n)?false:isBow()?(S.arrows||0)>0&&bowSee(n):isStaff()
 // достаёт ли герой врага: вплотную — всегда; луком или посохом — и издалека
 const mfCan=n=>mfNear(n)||canShoot(n);
 // заряды посоха копятся в вылазке каждый кадр; счётчик наверху обновляется, когда набран целый заряд
-let chgT=0;function chgTick(){const now=performance.now(),dt=Math.min(1,Math.max(0,(now-chgT)/1000));chgT=now;if(!inRaid())return;const h=H_(),mx=maxChg();if(h.chg===undefined)h.chg=mx;if(h.chg>=mx){h.chg=mx;return}
+let chgT=0;function chgTick(){trTvrTick();const now=performance.now(),dt=Math.min(1,Math.max(0,(now-chgT)/1000));chgT=now;if(!inRaid())return;const h=H_(),mx=maxChg();if(h.chg===undefined)h.chg=mx;if(h.chg>=mx){h.chg=mx;return}
   const a=Math.floor(h.chg);h.chg=Math.min(mx,h.chg+dt*CHG_REG);if(Math.floor(h.chg)!==a&&wKind()==='staff')chgHud()}
 function chgHud(){const e=$('#mn');if(!e)return;const h=H_(),v=Math.floor(h.chg||0);e.textContent=v+'/'+maxChg();e.style.color=v<1?'#ff5a4f':''}
 // стрелы или заряды кончились: крупная надпись над героем и сообщение (заряды — только надпись: они копятся сами)
@@ -6334,7 +6358,7 @@ function ammoOut(bow){const now=performance.now();FX.push({k:'tban',t:bow?Lx('С
   if(bow){mfSayT=now+3000;say(Lx('Стрелы кончились! Вплотную бьёшь ножом. Стрелы можно подобрать после боя или купить у торговца.'),Lx('Стрелы кончились — в ход идёт нож.'))}}
 let mfNext=0,mfBuf=null,mfCombo=0,mfStop=0,mfEng=false; // готовность удара, запомненный тап, серия, стоп-кадр, враг рядом
 let mfTgt=null,mfSayT=0;                // выбранная цель (сам монстр, а не клетка: враг двигается)
-const heroCd=()=>(WSPD[wKind()]||.9)*(heroTr('tya')?TR_K.tya:1)/(buff('spd')?1.25:1)/(typeof tgSlayT!=='undefined'&&performance.now()<tgSlayT?1+.1*tgSlayN:1); // Резня — +10% за накопление
+const heroCd=()=>(WSPD[wKind()]||.9)*(heroTr('tya')?TR_K.tya:1)*trTvrK()/(buff('spd')?1.25:1)/(typeof tgSlayT!=='undefined'&&performance.now()<tgSlayT?1+.1*tgSlayN:1); // Резня — +10% за накопление
 const monCd=m=>PACE().cdB/Math.pow(Math.max(.6,spd(m)),PACE().cdP);
 // замах врага (мс): по темпу, но не дольше 60% паузы между его ударами
 const wuMs=m=>Math.min(PACE().wu,monCd(m)*600);
@@ -6355,6 +6379,7 @@ function mfHit(o,perfect,tk){if(performance.now()<trStun)return false; // огл
   const n=mfCell(o),now=performance.now();if(n<0||busy()||now<mfNext)return false;
   const bow=isBow(),stf=isStaff(),rng=bow||stf,shot=rng&&(!mfNear(n)||!!(tk&&tk.shot));if(shot&&!canShoot(n))return false;
   const amb=!shot&&isDagW()&&!o.m.boss&&((!o.m.agg&&((!o.m.spotted&&!isChasing(n))||(o.m.surp&&now-o.m.surp<SURP_MS)))||now<tkAmbT||now<tkHide);o.m.surp=0;if(!shot&&isDagW()){tkAmbT=0}if(now<tkHide){tkHide=0;FX.push({k:'smoke',x:S.hx,y:S.hy,t0:now,P:fxPuff(8)});if(tkHideV>=0)setTimeout(()=>{if(inRaid())hideExit(performance.now())},60)}
+  const tr2=trPre2(o.m,n,amb?'amb':shot&&!tk?(bow?'bow':'stf'):''); // черты 4г-2: до того, как враг узнал о герое, а заряд потрачен
   if(shot&&heroMoving())stopMove(); // выстрел на ходу останавливает героя: стрельбы на бегу нет (решение владельца 2026-12-16); ближний удар не останавливает — иначе не уйти от врага вплотную
   mfNext=now+heroCd()*1000;mfAggro(n);mfHero();const[x,y]=monPos(n),dx=x-S.hx,dy=y-S.hy,dl=Math.hypot(dx,dy)||1;S.face=dx<0?-1:1;
   mfCombo=0; // серии «точно» больше нет
@@ -6373,6 +6398,7 @@ function mfHit(o,perfect,tk){if(performance.now()<trStun)return false; // огл
   if(tk&&!s.miss)sealHit(o,0); // 6в: печать — от удара приёма
   if(!tk&&!s.miss&&tkStepSeal===o.m){tkStepSeal=null;sealHit(o,0)} // после Теневого шага: обычный удар по цели ставит печать
   if(trP)trPost(n,o,s,trP);
+  if(tr2)trPost2(n,o,s,tr2);
   if(tk&&tk.after)tk.after(o,s);mxPassive(o,s);
   if(stf&&!shot&&!tk&&!s.miss&&o.m.hp>0&&!o.m.boss&&(STAND[o.m.id]||0)<.5&&now>=stfKbT){stfKbT=now+STAFF_KB;setTimeout(()=>{const c=mfCellM(o.m);if(c>=0&&inRaid()&&knockMon(c,o,0,1)&&!S.home.stfKbTip){S.home.stfKbTip=1;hint(Lx('Удар посохом отбросил врага — отойди и колдуй. Отбрасывает раз в 6 с; крепких и Стража не сдвинуть.'),Lx('посох отбросил врага — отойди и колдуй'))}},60)}
   if(amb){FX.push({k:'mtxt',o,t:Lx('врасплох!'),col:'#c79dff',t0:now+40,up:.7,big:true});if(!S.home.surpTip){S.home.surpTip=1;hint(Lx('Врасплох! Враг тебя не заметил — первый удар кинжалом в 2,5 раза сильнее. Подкрадись и ударь первым: нажатием на врага или приёмом.'),Lx('врасплох — первый удар ×2,5'))}}
@@ -6457,7 +6483,7 @@ function worldPause(){if(worldPaused()){if(!wpP){wpP=performance.now();wpD=Date.
 const TM_MK=['at','wu','stunT','slowT','pinT','sund','blindT','helpT','tripT','chCd','drT','sus','cfT','wkT','surp','ashT','anvT','_stT'];
 function shiftTimes(dt,dd){const MK=TM_MK;
   for(const o of S.obj||[]){if(!o||o.k!=='mon')continue;const m=o.m;for(const k of MK)if(m[k])m[k]+=dt;if(m.bl&&m.bl.next)m.bl.next+=dt;if(m.brn&&m.brn.next)m.brn.next+=dt;if(m.ch){m.ch.t0+=dt;m.ch.end+=dt}}
-  const sh=x=>x?x+dt:x;tkDodgeT=sh(tkDodgeT);tkDrT=sh(tkDrT);tkNxT=sh(tkNxT);tkSgT=sh(tkSgT);tkArmT=sh(tkArmT);tkExR=sh(tkExR);tkGuard=sh(tkGuard);tkParry=sh(tkParry);tkWall=sh(tkWall);tkAmbT=sh(tkAmbT);tkHide=sh(tkHide);tkS2=sh(tkS2);mfNext=sh(mfNext);chgT=sh(chgT);tgSlayT=sh(tgSlayT);tgGhostT=sh(tgGhostT);tgGhostCd=sh(tgGhostCd);tgBastCd=sh(tgBastCd);tgWindT=sh(tgWindT);tgMsCd=sh(tgMsCd);tgAsh.forEach(a=>a.t+=dt);tgMsU.forEach(u=>u.t+=dt);tgLinkT=sh(tgLinkT);tgFirstT=sh(tgFirstT);tgFightOff=sh(tgFightOff);tgStand.still=sh(tgStand.still);tgStand.cd=sh(tgStand.cd);stfKbT=sh(stfKbT);brkT=sh(brkT);
+  const sh=x=>x?x+dt:x;tkDodgeT=sh(tkDodgeT);tkDrT=sh(tkDrT);tkNxT=sh(tkNxT);tkSgT=sh(tkSgT);tkArmT=sh(tkArmT);tkExR=sh(tkExR);tkGuard=sh(tkGuard);tkParry=sh(tkParry);tkWall=sh(tkWall);tkAmbT=sh(tkAmbT);trQuietT=sh(trQuietT);tkHide=sh(tkHide);tkS2=sh(tkS2);mfNext=sh(mfNext);chgT=sh(chgT);tgSlayT=sh(tgSlayT);tgGhostT=sh(tgGhostT);tgGhostCd=sh(tgGhostCd);tgBastCd=sh(tgBastCd);tgWindT=sh(tgWindT);tgMsCd=sh(tgMsCd);tgAsh.forEach(a=>a.t+=dt);tgMsU.forEach(u=>u.t+=dt);tgLinkT=sh(tgLinkT);tgFirstT=sh(tgFirstT);tgFightOff=sh(tgFightOff);tgStand.still=sh(tgStand.still);tgStand.cd=sh(tgStand.cd);stfKbT=sh(stfKbT);brkT=sh(brkT);
   for(const B of [S.bf,S.tcd])if(B)for(const k in B)if(B[k]>0)B[k]+=dd;if(S.pcdT)S.pcdT+=dd}
 /* Время и сохранение (поиск лазеек, 2026-12-20): перезагрузка и сворачивание игры — пауза, а не подарок.
    В сохранение пишутся «сейчас» по часам страницы и таймеры героя; при загрузке всё сдвигается на разницу часов:
@@ -7122,7 +7148,7 @@ function techUse(id){const t=TECH.find(x=>x.id===id);if(!t||!inRaid()||!MF()||bu
   else if(id==='surge'){const c=Math.floor(H_().chg),v=tv('surge'),per=v===1?1:.8;mfHero();const[x,y]=monPos(n);
     // «Россыпь»: по одному заряду в разных врагов в 3 клетках (ближние первыми), остальные — в цель
     const oth=v===0?(()=>{const L=[];for(let i=0;i<W*H;i++){const q=S.obj[i];if(i===n||!q||q.k!=='mon'||S.seen[i]!==2||q.m.hp<=0)continue;const[qx,qy]=monPos(i),d=Math.hypot(qx-S.hx,qy-S.hy);if(d<=3.2&&los(S.px,S.py,i%W,(i/W)|0))L.push([d,i])}return L.sort((a,b)=>a[0]-b[0]).slice(0,c-1).map(a=>a[1])})():[],ct=c-oth.length;
-    if(mfHit(o,false,{k:per*ct,l:t.n,shot:1,noArw:1,dl:70})){H_().chg=Math.max(0,H_().chg-(c-1)+(v===2?1:0));techSay(Lt`выплеск ×${c}`,'#c79dff');FX.push({k:'beam',x0:S.hx,y0:S.hy,x1:x,y1:y,t0:now,w:ct},{k:'shk',a:Math.min(1,.3+.12*c),t0:now+70});if(!RM)mfStop=Math.max(mfStop,now+70+30*c);
+    if(mfHit(o,false,{k:per*ct,l:t.n,shot:1,noArw:1,dl:70})){H_().chg=Math.max(0,H_().chg-(c-1)+(v===2?1:0));techSay(Lt`выплеск ×${c}`,'#c79dff');if(v!==2&&o.m.hp>0&&heroTr('isk'))trSlow(o); /* «Последняя искра»: Выплеск тратит все заряды */FX.push({k:'beam',x0:S.hx,y0:S.hy,x1:x,y1:y,t0:now,w:ct},{k:'shk',a:Math.min(1,.3+.12*c),t0:now+70});if(!RM)mfStop=Math.max(mfStop,now+70+30*c);
       if(v===2){tkSgT=now+1000;techSay(Lx('заряд вернулся'),'#c79dff')}
       for(const i of oth){const q=S.obj[i],[qx,qy]=monPos(i);FX.push({k:'beam',x0:S.hx,y0:S.hy,x1:qx,y1:qy,t0:now+40,w:1});const s=techSide(i,per,t.n,110,'mag');if(!s)continue;if(q.m.hp<=0){mfWin(i);continue}mfAggro(i)}}}
   else if(id==='leap'){const v=tv('leap'),q=v===2?leapCell3(n):leapCell(n);if(v===1)setTimeout(()=>{tkNxT=performance.now()+5000;techSay(Lx('следующий ×2'),'#ff7a6a')},80);mfHit(o,false,{k:1,l:t.n,shot:1,dl:60,after:(m,s)=>{const c=mfCell(m);if(!s.miss&&c>=0&&m.m.hp>0&&!m.m.boss)stunMon(c,m,Math.round(1000*standK(m.m)),Lx('сбит с ног'))}});
@@ -8449,7 +8475,7 @@ if(location.hash==="#test")window.__inv=function(){const E=[],h=S.hero,o=S.home,
   for(const sel of ['.hud','#msg','#homeBody','#dB','#flog']){const el=$(sel);if(el&&!el.closest('[hidden]')&&/undefined|NaN|\[object/.test(el.textContent))E.push(Lx('текст ')+sel+': '+el.textContent.match(/.{0,40}(undefined|NaN|\[object).{0,20}/)[0])}
   try{JSON.parse(JSON.stringify(S))}catch(e){E.push('save '+e.message)}
   return E};
-if(location.hash==="#test")window.__ash={sm4g:{live:L=>{TR_LIVE.clear();(L||Object.keys(TRAITS)).forEach(x=>TR_LIVE.add(x))},ids:()=>Object.keys(TRAITS),kind:it=>trKind(it),of:it=>itTr(it),st:id=>trSt(id),opts:it=>trOpts(it),can:it=>canTrait(it),fits:it=>trFits(it),cap:it=>plCap(it),used:it=>plUsed(it),cost:()=>trCost(),go:(k,id)=>doTrait(k,id),set:(it,id,inn)=>{it.tr=id;if(inn)it.trI=1;else delete it.trI},dup:(it,id)=>trDup(it,id),hero:id=>heroTr(id),born:(it,old)=>trBorn(it,old),see:()=>trSee(),told:()=>trTold},sm4c:{book:()=>bookOf(),st:k=>bkSt(k),plan:it=>repPlan(it),opts:it=>refOpts(it),out:(it,k)=>refOut(it,k),ref:(key,k)=>doRef(key,k),rep:k=>doRep(k),prop:it=>itPK(it),hint:(it,k)=>potHint(it,k),sal:it=>salvage(it),K:()=>POT_K,score:it=>score(it)},sm4b:{on:v=>{BOOST_ON=!!v},src:it=>bstSrc(it),cost:(a,b)=>bstCost(a,b),out:(a,b)=>bstOut(a,b),can:it=>canBoost(it),F:it=>bstF(it),go:(k,id,sure)=>doBoost(k,id,sure),hold:()=>holdF(),val:it=>itemVal(it),sel:id=>{smId=id;smOpen=null;renderHome()}},sm4a:{refG:()=>refG(),prev:it=>salvagePreview(it),SML:()=>SML,enter:()=>{smIn=0;tab='smith';renderHome()},leave:()=>{tab='hub';renderHome()}},FX:()=>FX,mfn:()=>mfNext,wh:()=>[W,H],hold:()=>holdF(),shopP:(p,k)=>shopP(p,k),canRef:it=>canReforge(it),cellXY:n=>{const r=cv.getBoundingClientRect();return[r.left+(n%W+.5)*CS-camX,r.top+(((n/W)|0)+.5)*CS-camY]},cmb:()=>inCombat(),tp:()=>tpath&&tpath.goal,ctl:()=>CTL,armM:()=>matSh(),armRed:(a,f)=>red(a,f),tkCdMsOf:id=>tkCdMs(TECH.find(t=>t.id===id)),dgV:()=>dodge(),mhp:()=>maxHp(),AFX:()=>AFX,PERKS:()=>PERKS,mats:()=>mats(),upCost:it=>upCost(it),canPay:c=>canPay(c),deepK:f=>deepK(f),need:l=>need(l),perkLv:()=>PERK_LV,diary:()=>DIARY,brLuck:()=>brLuck(),itemVal:it=>itemVal(it),itemTxt:it=>itemTxt(it),fixCost:it=>fixCost(it),bowNear:()=>BOW_NEAR,stfKb:()=>STAFF_KB,power:()=>power(),stunMs:(m,a)=>stunMs(m,a),dodgeCh:m=>dodgeCh(m),monCd:m=>monCd(m),wuMs:m=>wuMs(m),pace:()=>paceK,fx:()=>FX,tpath:()=>tpath,tgt:()=>mfTgt,clrPath:()=>{tpath=null;stopMove()},mfReset:()=>{mfNext=0;tkQ=null},setTgt:m=>{mfTgt=m},blk:()=>blk(),hasShield:()=>hasShield(),pStat:()=>pStat(),heroCd:()=>heroCd(),maxChg:()=>maxChg(),mfCan:n=>mfCan(n),arIn:q=>arIn(q),arOn:()=>arOn(),better:(a,b)=>better(a,b),wKind:()=>wKind(),thBase:it=>thBase(it),mxTot:l=>mxTot(l),mLvl:k=>mLvl(k),mRank:k=>mRank(k),mxGainOf:(m,t)=>mxGainOf(m,t),techList:()=>techList().map(t=>t.id),techAll:()=>TECH.filter(techOpen).map(t=>t.id),techCd:id=>techCd(id),techGuard:()=>techGuard(),MON:()=>MON,FX:()=>FX,buyVal:it=>buyVal(it),GF:f=>GF(f),lock:()=>lock,W:()=>W,walk:q=>{walking=[q];step()},busy:()=>busy(),trz:()=>({TZ,trRoot,trStun,held:trHeld(performance.now()),same:tzObj===S.obj}),TRAPS:()=>TRAPS,bagCap:()=>bagCap(),lightR:()=>lightR(),ordLost:()=>ordLost(),priceShort:it=>priceShort(it),itemVal:it=>itemVal(it),tipGap:()=>{tipLast=-1e9},WH:()=>[W,H],potMax,stA,CH:()=>CH(),RT:()=>RT(),fleeNow,cam:()=>({CS,camX,camY}),tp:()=>tpath,portrait,S:()=>S,salvage,applyUp,doUp,goSmith,salvageDlg,reforge,canReforge,maxHp,armorPts,blk,SP,baseName,SUF,makeItem,fight,win,ambush,showHome,gear,enterFloor,go,perkDialog,P:()=>P,F:()=>F};
+if(location.hash==="#test")window.__ash={sm4g:{live:L=>{TR_LIVE.clear();(L||Object.keys(TRAITS)).forEach(x=>TR_LIVE.add(x))},ids:()=>Object.keys(TRAITS),kind:it=>trKind(it),of:it=>itTr(it),st:id=>trSt(id),opts:it=>trOpts(it),can:it=>canTrait(it),fits:it=>trFits(it),cap:it=>plCap(it),used:it=>plUsed(it),cost:()=>trCost(),go:(k,id)=>doTrait(k,id),set:(it,id,inn)=>{it.tr=id;if(inn)it.trI=1;else delete it.trI},dup:(it,id)=>trDup(it,id),hero:id=>heroTr(id),born:(it,old)=>trBorn(it,old),see:()=>trSee(),told:()=>trTold,tvr:()=>[trTvr.c,trTvr.n,S.py*W+S.px,trTvrK()],quiet:()=>trQuietT-performance.now()},sm4c:{book:()=>bookOf(),st:k=>bkSt(k),plan:it=>repPlan(it),opts:it=>refOpts(it),out:(it,k)=>refOut(it,k),ref:(key,k)=>doRef(key,k),rep:k=>doRep(k),prop:it=>itPK(it),hint:(it,k)=>potHint(it,k),sal:it=>salvage(it),K:()=>POT_K,score:it=>score(it)},sm4b:{on:v=>{BOOST_ON=!!v},src:it=>bstSrc(it),cost:(a,b)=>bstCost(a,b),out:(a,b)=>bstOut(a,b),can:it=>canBoost(it),F:it=>bstF(it),go:(k,id,sure)=>doBoost(k,id,sure),hold:()=>holdF(),val:it=>itemVal(it),sel:id=>{smId=id;smOpen=null;renderHome()}},sm4a:{refG:()=>refG(),prev:it=>salvagePreview(it),SML:()=>SML,enter:()=>{smIn=0;tab='smith';renderHome()},leave:()=>{tab='hub';renderHome()}},FX:()=>FX,mfn:()=>mfNext,wh:()=>[W,H],hold:()=>holdF(),shopP:(p,k)=>shopP(p,k),canRef:it=>canReforge(it),cellXY:n=>{const r=cv.getBoundingClientRect();return[r.left+(n%W+.5)*CS-camX,r.top+(((n/W)|0)+.5)*CS-camY]},cmb:()=>inCombat(),tp:()=>tpath&&tpath.goal,ctl:()=>CTL,armM:()=>matSh(),armRed:(a,f)=>red(a,f),tkCdMsOf:id=>tkCdMs(TECH.find(t=>t.id===id)),dgV:()=>dodge(),mhp:()=>maxHp(),AFX:()=>AFX,PERKS:()=>PERKS,mats:()=>mats(),upCost:it=>upCost(it),canPay:c=>canPay(c),deepK:f=>deepK(f),need:l=>need(l),perkLv:()=>PERK_LV,diary:()=>DIARY,brLuck:()=>brLuck(),itemVal:it=>itemVal(it),itemTxt:it=>itemTxt(it),fixCost:it=>fixCost(it),bowNear:()=>BOW_NEAR,stfKb:()=>STAFF_KB,power:()=>power(),stunMs:(m,a)=>stunMs(m,a),dodgeCh:m=>dodgeCh(m),monCd:m=>monCd(m),wuMs:m=>wuMs(m),pace:()=>paceK,fx:()=>FX,tpath:()=>tpath,tgt:()=>mfTgt,clrPath:()=>{tpath=null;stopMove()},mfReset:()=>{mfNext=0;tkQ=null},setTgt:m=>{mfTgt=m},blk:()=>blk(),hasShield:()=>hasShield(),pStat:()=>pStat(),heroCd:()=>heroCd(),maxChg:()=>maxChg(),mfCan:n=>mfCan(n),arIn:q=>arIn(q),arOn:()=>arOn(),better:(a,b)=>better(a,b),wKind:()=>wKind(),thBase:it=>thBase(it),mxTot:l=>mxTot(l),mLvl:k=>mLvl(k),mRank:k=>mRank(k),mxGainOf:(m,t)=>mxGainOf(m,t),techList:()=>techList().map(t=>t.id),techAll:()=>TECH.filter(techOpen).map(t=>t.id),techCd:id=>techCd(id),techGuard:()=>techGuard(),MON:()=>MON,FX:()=>FX,buyVal:it=>buyVal(it),GF:f=>GF(f),lock:()=>lock,W:()=>W,walk:q=>{walking=[q];step()},busy:()=>busy(),trz:()=>({TZ,trRoot,trStun,held:trHeld(performance.now()),same:tzObj===S.obj}),TRAPS:()=>TRAPS,bagCap:()=>bagCap(),lightR:()=>lightR(),ordLost:()=>ordLost(),priceShort:it=>priceShort(it),itemVal:it=>itemVal(it),tipGap:()=>{tipLast=-1e9},WH:()=>[W,H],potMax,stA,CH:()=>CH(),RT:()=>RT(),fleeNow,cam:()=>({CS,camX,camY}),tp:()=>tpath,portrait,S:()=>S,salvage,applyUp,doUp,goSmith,salvageDlg,reforge,canReforge,maxHp,armorPts,blk,SP,baseName,SUF,makeItem,fight,win,ambush,showHome,gear,enterFloor,go,perkDialog,P:()=>P,F:()=>F};
 window.claude?.hot?.snapshot?.(()=>S);
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }

@@ -124,7 +124,7 @@ const TRAITS={
   put:['armor',Lx('Путник'),Lx('Вне боя ты ходишь быстрее, а факел гаснет медленнее.')],
   rub:['armor',Lx('Последний рубеж'),Lx('Здоровье упало ниже трети — 4 с урон по тебе вдвое меньше. Один раз на рубеже.')],
   shg:['armor',Lx('Тихий шаг'),Lx('Враги замечают тебя на клетку позже.')]};
-const TR_LIVE=new Set(['otv','per','mya','zar','tya','kol']); // 4г-1: меч, топор, булава. Пополняется по мере того, как действие черты появляется в бою
+const TR_LIVE=new Set(['otv','per','mya','zar','tya','kol','kro','tih','zas','tvr','pch','isk']); // 4г-1: меч, топор, булава; 4г-2: кинжал, лук, посох. Пополняется по мере того, как действие черты появляется в бою
 const TR_KINDS=()=>[['sword',Lx('Меч'),'w',0],['axe',Lx('Топор'),'w',1],['mace',Lx('Булава'),'w',2],['dagger',Lx('Кинжал'),'w',5],['bow',Lx('Лук'),'w',3],['staff',Lx('Посох'),'w',4],['shield',Lx('Щит'),'s',0],['armor',Lx('Доспех, шлем, обувь'),'a',0]];
 const TR_NONE={sword:Lx('Нет изученных черт для меча'),axe:Lx('Нет изученных черт для топора'),mace:Lx('Нет изученных черт для булавы'),dagger:Lx('Нет изученных черт для кинжала'),bow:Lx('Нет изученных черт для лука'),staff:Lx('Нет изученных черт для посоха'),shield:Lx('Нет изученных черт для щита'),armor:Lx('Нет изученных черт для брони')};
 const TR_SALV={sword:Lx('Разбери меч с этой чертой'),axe:Lx('Разбери топор с этой чертой'),mace:Lx('Разбери булаву с этой чертой'),dagger:Lx('Разбери кинжал с этой чертой'),bow:Lx('Разбери лук с этой чертой'),staff:Lx('Разбери посох с этой чертой'),shield:Lx('Разбери щит с этой чертой'),armor:Lx('Разбери броню с этой чертой')};
@@ -148,7 +148,7 @@ function trSee(){const b=bookOf(),h=H_();if(!h)return;[...SLOTS.map(([k])=>h[k])
 let trTold=0;
 function trBorn(it,old){if(!it||it.r!==2||it.tr||it.oW)return;const L=trList(trKind(it));if(!L.length)return;it.tr=L[(it.s||0)%L.length];it.trI=1;if(old)trTold=1}
 /* ----- черты в бою (4г-1). Знак срабатывания — без слов: число урона цветом черты (правило 1 из forge-v2 §7); слова — один раз подсказкой ----- */
-const TR_COL='#d9a6ff',TR_K={mya:.5,tya:4/3,tyaCd:5000,kolCd:6000,otvCd:3000}; // числа пробные до шага 7
+const TR_COL='#d9a6ff',TR_K={mya:.5,tya:4/3,tyaCd:5000,kolCd:6000,otvCd:3000,kro:.3,tihMs:3000,zasMs:2000,tvr:.1,tvrN:3,pch:3,iskMs:3000}; // числа пробные до шага 7
 let trZar={m:null,n:0};
 function trTip(id){const o=S.home;if(!o)return;o.trTip=o.trTip||{};if(o.trTip[id])return;o.trTip[id]=1;hint(Lt`Сработала черта «${trN(id)}». ${trT(id)}`,Lt`черта «${trN(id)}»`)}
 // «Первый удар»: первый попавший удар по врагу — крит, один раз на врага
@@ -168,6 +168,29 @@ function trAfter(n,o,wasSt,wasWu,sideFn){const m=o.m,now=performance.now();let h
 // обычный удар оружием: до и после strike. Одни и те же две функции зовут бой на карте и бот (правило 17). sideFn — как бить соседа («Мясник»); по умолчанию — как в игре
 function trPre(m){const z=trZarOn(m);if(z)m.crush=1;return{z,k:heroTr('tya')?TR_K.tya:1,st:m.stunT>performance.now(),wu:!!m.wu}}
 function trPost(n,o,s,pre,sideFn){trZarHit(o.m,s);if(pre.z&&!s.miss){s.tr='zar';trTip('zar')}if(!s.miss){const t=trAfter(n,o,pre.st,pre.wu,sideFn);if(t)s.tr=s.tr||t}return s.tr||null}
+/* ----- 4г-2: кинжал, лук, посох. Те же две функции зовут бой на карте и бот (правило 17) -----
+   kind: 'amb' — удар кинжалом «врасплох»; 'bow' — обычный выстрел из лука; 'stf' — обычный выстрел посохом. unw — бот сам говорит, заметил ли враг героя */
+let trTvr={c:-1,n:0},trQuietT=0;
+// «Твёрдая рука»: во сколько раз короче пауза между выстрелами, пока герой стоит на той же клетке
+const trTvrK=()=>trTvr.n&&trTvr.c===S.py*W+S.px&&isBow()&&heroTr('tvr')?1-TR_K.tvr*trTvr.n:1;
+function trTvrTick(){if(trTvr.n&&trTvr.c!==S.py*W+S.px)trTvr.n=0} // шагнул — разгон пропал
+function trPre2(m,n,kind,unw){if(!kind)return null;const p={kind};
+  if(kind==='bow'){p.unw=unw!==undefined?unw:!m.agg&&!m.spotted&&!isChasing(n);if(heroTr('tvr')){const c=S.py*W+S.px,was=trTvr.c===c?trTvr.n:0;p.fast=was>0;trTvr={c,n:Math.min(TR_K.tvrN,was+1)}}}
+  if(kind==='stf'){const c=H_().chg||0;p.full=c>=maxChg()-1e-6;p.last=c<2}
+  return p}
+function trSlow(o){slowMon(o.m,TR_K.iskMs);trTip('isk')}
+function trPost2(n,o,s,p){if(!p||s.miss)return null;const m=o.m,now=performance.now();let hit=null;
+  if(p.kind==='amb'){
+    if(m.hp>0&&heroTr('kro')){const d=Math.max(2,Math.round(power()*TR_K.kro));if(m.bl){m.bl.left=Math.max(m.bl.left,3);m.bl.d=Math.max(m.bl.d,d)}else m.bl={left:3,d,next:now+1000};hit='kro'}
+    if(m.hp<=0&&heroTr('tih')&&!m.boss&&!m.elite&&!m.legend){trQuietT=now+TR_K.tihMs;for(let i=0;i<W*H;i++){const q=S.obj[i];if(q&&q.k==='mon'&&!q.m.spotted)q.m.sus=0}
+      FX.push({k:'tban',t:trN('tih'),col:TR_COL,t0:now+120});hit='tih'}}
+  if(p.kind==='bow'){
+    if(p.unw&&m.hp>0&&!m.boss&&heroTr('zas')){m.pinT=Math.max(m.pinT||0,now+TR_K.zasMs);const ch=CH().find(x=>x.n===n);if(ch)ch.w=Math.max(ch.w||0,TR_K.zasMs/1000);hit='zas'}
+    else if(p.fast)hit='tvr'}
+  if(p.kind==='stf'){
+    if(p.full&&m.hp>0&&heroTr('pch')){burnMon(o,TR_K.pch,1);hit='pch'}
+    if(p.last&&m.hp>0&&heroTr('isk')){slowMon(m,TR_K.iskMs);hit='isk'}}
+  if(hit){s.tr=s.tr||hit;trTip(hit)}return hit}
 function trTell(){if(!trTold||S.mode!=='home'||!$('#dlg').hidden)return;trTold=0;save();dialog(Lx('Кузнец'),`<p style="text-align:center">${Lx('«Присмотрелся я к твоим эпическим вещам. У каждой — своя черта. Загляни в карточку вещи».')}</p>`,[[Lx('Хорошо')]])}
 function doTrait(key,id){const it=itemBy(key);if(!it||!canTrait(it)||!TRAITS[id]||TRAITS[id][0]!==trKind(it)||!TR_LIVE.has(id)||trSt(id)!==2||itTr(it)===id||!trFits(it))return;const c=trCost();if(!canPay(c))return;const o=S.home,m=mats(),old=JSON.parse(JSON.stringify(it));
   MATK.forEach(k=>m[k]-=(c.m[k]||0));o.gold-=c.g;setTrait(it,id);dLog('forge',{I:it.name,k:it.up||0,G:c.g});save();renderHome();hud();

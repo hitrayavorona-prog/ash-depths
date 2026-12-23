@@ -81,7 +81,7 @@ function senseR(m){let r=senseBase(m)+(S.torch>60?.5:S.torch>30?0:S.torch>0?-.5:
 const senseTxt=m=>{const b=senseBase(m);return b>=3?Lx('замечает издалека'):b<=1.6?Lx('замечает только вблизи'):Lx('замечает на среднем расстоянии')};
 const senseRow=m=>m.boss?'':'<dt>'+Lx('Чутьё')+'</dt><dd>'+senseTxt(m)+'</dd>';
 // враг заметил героя: трус держится в стороне, остальные бросаются в погоню. Возвращает строку для сообщения.
-function notice(n){const o=S.obj[n];if(!o||o.k!=='mon'||o.m.spotted)return'';if(o.m.dummy)return'';if(heroHidden()&&!o.m.boss)return''; // герой скрыт в тени («Скрыться») // манекен тренировки: стоит на месте и никого не замечает
+function notice(n){const o=S.obj[n];if(!o||o.k!=='mon'||o.m.spotted)return'';if(o.m.dummy)return'';if((heroHidden()||performance.now()<trQuietT)&&!o.m.boss)return''; // герой скрыт в тени («Скрыться») или только что убил без шума («Тихая смерть») // манекен тренировки: стоит на месте и никого не замечает
   o.m.spotted=1;o.m.sus=0;
   if(o.m.coward===undefined)o.m.coward=Math.random()<info(o.m).coward;
   if(o.m.id==='deer'){deerFlee(n);return Lx('Олень заметил тебя и бросился прочь.')}
@@ -94,6 +94,7 @@ function susTick(now){if(S.vale)valeTick();if(S.surf||!S.t||heroHidden())return;
     /* временно до шага 6 (владелец 2026-12-21): трус, к которому герой подошёл вплотную, «загнан в угол» и дерётся — не стоит рядом без дела */
     if(m.spotted&&m.coward&&!m.boss&&!m.dummy&&m.id!=='deer'&&!isChasing(n)&&MF()&&S.seen[n]===2&&mfNear(n)){m.coward=false;mfAggro(n);msgs.push(Lt`«${m.name}» загнан в угол и бросается на тебя!`);continue}
     if(m.spotted||m.boss||m.dummy||isChasing(n)){m.sus=0;continue}
+    if(now<trQuietT){m.sus=0;continue} // «Тихая смерть»: остальные тебя не заметили
     const x=n%W,y=(n/W)|0,d=Math.hypot(x+.5-S.hx,y+.5-S.hy);
     if(d>senseR(m)||!los(S.px,S.py,x,y)){m.sus=0;continue}
     if(!m.sus){m.sus=now;FX.push({k:'sus',n,t0:now});if(S.home&&!S.home.susTip){S.home.susTip=1;hint(Lx('Над врагом «?» — он что-то почуял. Отойди, пока не заметил, или нападай первым. Слабый факел и ловкость помогают красться.'),Lx('над врагом «?» — он тебя почуял'))}}
