@@ -140,14 +140,14 @@ const TR_LIVE=new Set(['otv','per','mya','zar','tya','kol','kro','tih','zas','tv
 /* ===== Закалки (4д, владелец 2026-12-23). Вещь на время: закалка стоит на вещи и уходит вместе с ней.
    Плюс и минус известны до оплаты. Одинаковый плюс работает один раз, минус платит каждая вещь. Замена и снятие — без возврата материала.
    «Каждый третий удар»: попадание обычной атакой (удар или выстрел); промах не в счёт; приёмы не считаются и закалку не запускают; счётчик общий на героя (S.tmN). Числа пробные до шага 7. */
-const TM_K={ashK:.9,ashS:2,moonMs:2000,blS:3,blD:.3,potK:.75,stK:.85,stCd:.9,n:3};
+const TM_K={ashK:.9,ashS:2,ashCd:5000,moonMs:2000,blS:3,blD:.3,potK:.75,killHp:.03,stK:.85,stCd:.9,n:3};
 const TEMPERS={
-  ash:{n:Lx('Пепельная закалка'),mat:'wax',st:'burn',w:[Lx('Каждый третий удар поджигает врага на 2\u00a0сек.'),Lx('Урон оружия −10%.')]},
+  ash:{n:Lx('Пепельная закалка'),mat:'wax',st:'burn',w:[Lx('Каждый третий удар поджигает врага на 2\u00a0сек.'),Lx('Урон оружия −10%.')],a:[Lx('Враг, ударивший тебя вплотную, загорается на 2\u00a0сек. Не чаще раза в 5\u00a0сек.'),Lx('Броня вещи −10%.')]},
   moon:{n:Lx('Лунная закалка'),mat:'tear',st:'slow',w:[Lx('Каждый третий удар замедляет врага на 2\u00a0сек.'),Lx('Этот же удар гасит на враге огонь.')]},
-  blood:{n:Lx('Кровавая закалка'),mat:'amber',st:'bl',w:[Lx('Критический удар пускает врагу кровь на 3\u00a0сек.'),Lx('Зелья лечат на четверть слабее.')]},
+  blood:{n:Lx('Кровавая закалка'),mat:'amber',st:'bl',w:[Lx('Критический удар пускает врагу кровь на 3\u00a0сек.'),Lx('Зелья лечат на четверть слабее.')],a:[Lx('Убил врага — здоровье +3%.'),Lx('Зелья лечат на четверть слабее.')]},
   stone:{n:Lx('Каменная закалка'),mat:'basalt',w:[Lx('Пока стоишь на месте, урон от врагов −15%.'),Lx('Удары на 10% реже.')]}};
 const TM_T=()=>LANG==='th'?'การชุบ':'Закалка'; // в словаре «Закалка» — талант школы Стали (другое слово по-тайски); название блока кузницы переводим здесь
-const TM_PL=3,TM_G=120,TM_ARM=new Set(); // места и цена — пробные; закалки брони и щита включает TM_ARM (кусок 3)
+const TM_PL=3,TM_G=120,TM_ARM=new Set(['ash','blood']); // места и цена — пробные; на броне и щите — Пепельная и Кровавая, Лунная и Каменная — шаг 6
 const itTm=it=>it&&it.tm&&TEMPERS[it.tm]?it.tm:null,tmSide=it=>it.type==='w'?'w':'a',tmUsed=it=>itTm(it)?TM_PL:0;
 const tmN=id=>TEMPERS[id].n,tmTx=(id,side)=>TEMPERS[id][side||'w']||TEMPERS[id].w;
 const tmList=it=>Object.keys(TEMPERS).filter(id=>it.type==='w'||(TEMPERS[id].a&&TM_ARM.has(id)));
@@ -160,7 +160,14 @@ const heroTmAny=id=>heroTmN(id,'w')+heroTmN(id,'a');
 const tmPotK=n=>Math.pow(TM_K.potK,n===undefined?heroTmAny('blood'):n); // «Кровавая»: каждая вещь платит свой минус
 const tmCdK=()=>heroTmN('stone','w')?1/TM_K.stCd:1; // «Каменная»: удары на 10% реже
 const tmStoneK=()=>heroTmN('stone','w')&&inRaid()&&!heroMoving()?(tmTip('stone'),TM_K.stK):1;
-function tmTip(id){const o=S.home;if(!o)return;o.tmTip=o.tmTip||{};if(o.tmTip[id])return;o.tmTip[id]=1;hint(Lt`Сработала ${tmN(id).toLowerCase()}. ${tmTx(id)[0]}`,tmN(id).toLowerCase())}
+function tmTip(id,side){const o=S.home,k=id+(side==='a'?'A':'');if(!o)return;o.tmTip=o.tmTip||{};if(o.tmTip[k])return;o.tmTip[k]=1;hint(Lt`Сработала ${tmN(id).toLowerCase()}. ${tmTx(id,side)[0]}`,tmN(id).toLowerCase())}
+// такая же закалка уже на другой надетой вещи той же стороны (броня и щит): плюс один, минус — у каждой; вещь из того же места её заменит — дубля не будет
+const tmOther=(it,f)=>{const h=H_(),own=SLOTS.find(([k])=>h[k]===it),my=own?own[0]:slotOf(it.type);return SLOTS.filter(([k])=>k!==my&&h[k]&&h[k]!==it&&f(h[k])).length};
+const tmDup=(it,id)=>tmOther(it,x=>itTm(x)===id&&tmSide(x)===tmSide(it))>0;
+// броня и щит: «Пепельная» — ударивший вплотную враг загорается; «Кровавая» — победа лечит
+let tmAshT=0;
+function tmArmHit(o){if(!o||!o.m||o.m.hp<=0||!heroTmN('ash','a'))return;const now=performance.now();if(now<tmAshT)return;tmAshT=now+TM_K.ashCd;burnMon(o,TM_K.ashS);FX.push({k:'mtxt',o,t:STV.burn.w,col:STV.burn.c,t0:now+120,up:.5});tmTip('ash','a')}
+function tmKill(){if(!heroTmN('blood','a'))return;const h=H_(),mh=maxHp();if(h.hp<=0||h.hp>=mh)return;const v=Math.min(mh-h.hp,Math.max(1,Math.round(mh*TM_K.killHp)));h.hp+=v;FX.push({k:'htxt',dx:0,t:'+'+v,col:'#7ee07a',t0:performance.now()+60});tmTip('blood','a')}
 function setTemper(it,id){if(id)it.tm=id;else delete it.tm;applyUp(it)}
 // попадание обычной атакой: счётчик третьего удара и крит «Кровавой»
 function tmHit(o,s){const h=H_(),id=itTm(h.weapon);if(!id||s.miss||!o||!o.m)return;const m=o.m,now=performance.now(),fx=k=>{FX.push({k:'mtxt',o,t:STV[k].w,col:STV[k].c,t0:now+120,up:.5});tmTip(id)};
@@ -382,7 +389,7 @@ function smithUp(){const o=S.home,h=H_(),eq=SLOTS.filter(([k])=>h[k]).map(([k])=
     const pm=id=>`<div class="ktm"><p class="pl"><i>+</i>${tmTx(id,sd)[0]}</p><p class="mn"><i>−</i>${tmTx(id,sd)[1]}</p></div>`,off=cur?`<button data-ftmoff="${key}">${Lx('Снять закалку')}</button>`:'';
     const curH=`<div class="ktc"><small>${Lx('Текущая закалка')}</small><p>${cur?tlk('tm:'+cur+':'+sd,tmN(cur))+`<em>${plN(TM_PL)}</em>`:`<span>${Lx('нет')}</span>`}</p></div>`+(cur?pm(cur):'');
     if(!tmFits(it)){const tx=Lx('Не хватает мест');B.push(['tm',TM_T(),tx,tx,curH+`<p><b>${Lt`Закалке нужно ${plN(TM_PL)}, а черта занимает ${TR_PL} из ${cap}.`}</b></p>`,1])}
-    else if(ok.length){if(!ok.includes(smTm))smTm=ok[0];const tc=tmCost(smTm),lk=lackTxt(tc),nx=JSON.parse(JSON.stringify(it));setTemper(nx,smTm);const ks=UPK.filter(k=>(it[k]||0)!==(nx[k]||0)),sv=(q,k)=>Math.round((q[k]||0)*crkK(it)),dupN=heroTmN(smTm,sd)-(SLOTS.some(([k])=>H_()[k]===it)&&cur===smTm?1:0),pn=heroTmAny('blood')-(cur==='blood'&&SLOTS.some(([k])=>H_()[k]===it)?1:0);
+    else if(ok.length){if(!ok.includes(smTm))smTm=ok[0];const tc=tmCost(smTm),lk=lackTxt(tc),nx=JSON.parse(JSON.stringify(it));setTemper(nx,smTm);const ks=UPK.filter(k=>(it[k]||0)!==(nx[k]||0)),sv=(q,k)=>Math.round((q[k]||0)*crkK(it)),dupN=tmDup(it,smTm)?1:0,pn=tmOther(it,x=>itTm(x)==='blood');
       B.push(['tm',TM_T(),lk||(cur?tmN(cur):Lx('нет')),lk,curH+`<div class="ktc"><small>${cur?Lx('Новая закалка'):Lx('Выбери закалку')}</small>${L.map(id=>ok.includes(id)?`<button class="ktr2${id===smTm?' on':''}" data-ftmopt="${id}"><i class="rd"></i>${tlk('tm:'+id+':'+sd,tmN(id))}<em data-mt="${TEMPERS[id].mat}">${matIc(TEMPERS[id].mat,mats()[TEMPERS[id].mat]||0)}</em></button>`:`<div class="ktr2 no"><i class="rd"></i>${tlk('tm:'+id+':'+sd,tmN(id))}<em>${Lx('Материал не найден')}</em></div>`).join('')}</div>`
         +pm(smTm)+(ks.length?`<div class="kres">${ks.map(k=>`<p><span>${N[k]}</span><b>${sv(it,k)} → <em${sv(nx,k)<sv(it,k)?' class="dn"':''}>${sv(nx,k)}</em></b></p>`).join('')}</div>`:'')
         +plBar(u0,trUsed(it)+TM_PL,cap)
@@ -410,7 +417,7 @@ Object.keys(FM_OF).forEach(b=>Object.defineProperty(MATW,FM_OF[b],{get:()=>Lt`С
    Тексты берутся из данных игры (правило 17): tr — TRAITS, mt — MATN/MATW, w — предупреждения. Новые виды добавляются сюда же. */
 function tipData(key){const[t,id,x]=key.split(':');
   if(t==='mt'&&MATN[id]){const d=MATN[id][2];return{h:matIc(id,'')+MATN[id][0],L:[d[0].toUpperCase()+d.slice(1)+'.',Lx('Где взять: ')+MATW[id]]}}
-  if(t==='tm'&&TEMPERS[id]){const T=tmTx(id,x),k=TEMPERS[id].mat;return{h:tmN(id),L:['+ '+T[0],'− '+T[1],...(id==='ash'||id==='moon'?[Lx('Считаются попадания обычной атакой. Промахи и приёмы не в счёт.')]:id==='blood'&&x!=='a'?[Lx('Считаются криты обычной атаки, не приёмов.')]:[]),Lt`Материал: ${MATN[k][0]}.`+' '+Lx('Где взять: ')+MATW[k]]}}
+  if(t==='tm'&&TEMPERS[id]){const T=tmTx(id,x),k=TEMPERS[id].mat;return{h:tmN(id),L:['+ '+T[0],'− '+T[1],...((id==='ash'||id==='moon')&&x!=='a'?[Lx('Считаются попадания обычной атакой. Промахи и приёмы не в счёт.')]:id==='blood'&&x!=='a'?[Lx('Считаются криты обычной атаки, не приёмов.')]:[]),Lt`Материал: ${MATN[k][0]}.`+' '+Lx('Где взять: ')+MATW[k]]}}
   if(t==='tr'&&TRAITS[id])return{h:trN(id),L:[trT(id),trSt(id)===2?Lx('Изучена: кузнец ставит её на вещи того же вида.'):Lx('Не изучена.')+' '+TR_SALV[TRAITS[id][0]]+'.']};
   if(t==='w'&&id==='swap'&&TRAITS[x])return{h:Lx('Замена черты'),w:1,L:[Lx('На вещи может быть только одна черта. Новая встанет на место старой.'),trSt(x)===2?Lt`«${trN(x)}» кузнец уже изучил и сможет поставить снова — за плату, она займёт ${TR_PL} места.`:Lt`«${trN(x)}» кузнец ещё не изучил и вернуть её не сможет. Чтобы изучить черту, разбери предмет с ней.`]};
   return null}

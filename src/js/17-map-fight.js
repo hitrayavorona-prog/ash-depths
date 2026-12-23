@@ -105,7 +105,7 @@ function mfTryTap(o){const now=performance.now(),left=mfNext-now;
   if(left<=0){const perfect=mfEng&&-left<=MF_POST&&mfNext>0;return mfHit(o,perfect)}
   if(left<=MF_EARLY){mfBuf={o,perfect:left<=MF_PRE};return true}
   mfCombo=0;FX.push({k:'mcd',t0:now});return false}
-function mfWin(n){const o=S.obj[n];if(mfBuf&&mfBuf.o===o)mfBuf=null;if(o&&o.k==='mon')tgKill(o,n);
+function mfWin(n){const o=S.obj[n];if(mfBuf&&mfBuf.o===o)mfBuf=null;if(o&&o.k==='mon'){tgKill(o,n);if(!o.m.dummy&&!o.m.beast)tmKill()}
   if(o&&o.m.arw){const g=Math.max(0,Math.min(o.m.arw,QUIVER-(S.arrows||0)));S.arrows=(S.arrows||0)+g;floatTxt(g?Lx('Стрелы подобраны: ')+g:Lx('Колчан полон'),'#e3d3a8');delete o.m.arw}
   S.chasers=CH().filter(c=>c.n!==n);S.ret=RT().filter(r=>r.n!==n);
   F={n,m:o.m,log:[],r:1,over:false,cd:S.cd||(S.cd={}),guard:false,bleed:null,queue:[]};
@@ -123,7 +123,8 @@ function mfEnemyHit(n,o){const m=o.m;
   {if(cfMiss(m)){mfHero();const[x,y]=monPos(n);FX.push({k:'mlg',o,dx:S.hx-x,dy:S.hy-y,t0:performance.now()},{k:'htxt',dx:htxtDx(),t:Lx('мимо'),col:'#c8a0ff',t0:htxtAt()});return}}
   if(techDef(n,o)){tgBastHit();return}if(!m.beast)S.lastBy=m.name;const z=dmgHero(m,techGuard()),now=htxtAt();mfHero();const[x,y]=monPos(n);
   FX.push({k:'mlg',o,dx:S.hx-x,dy:S.hy-y,t0:performance.now()});
-  if(z.dodge){FX.push({k:'htxt',dx:htxtDx(),t:Lx('уклон'),col:'#c8d8f0',t0:now});dgTip(1);if(!m.dummy){tgCritSet();tgGhost()}return}tgHurt(z);
+  if(z.dodge){FX.push({k:'htxt',dx:htxtDx(),t:Lx('уклон'),col:'#c8d8f0',t0:now});dgTip(1);if(!m.dummy){tgCritSet();tgGhost()}return}tgHurt(z);if(!m.dummy)tmArmHit(o); // «Пепельная закалка» брони: ударивший вплотную загорается
+ 
   if(z.otp)fxBlock(n,TR_COL,0);else if(techGuard())fxBlock(n,'#ffd23a',0);else if(z.bk)fxBlock(n,'#9cc2f0',0); /* «Ответ»: блок цветом черты — следующий удар будет критом */
   /* баклер: удар, принятый в «Обороне», сразу готовит «Толчок» — не чаще раза за одну «Оборону» (бесконечного оглушения нет) */
   if(techGuard()&&!tkBkU&&shKind()==='b'&&S.tcd&&S.tcd.bash>Date.now()){tkBkU=1;S.tcd.bash=0;FX.push({k:'htxt',dx:htxtDx(),t:Lx('Толчок готов'),col:'#ffe29a',t0:now+300})}

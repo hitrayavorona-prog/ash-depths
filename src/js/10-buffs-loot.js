@@ -82,8 +82,8 @@ function sealWorks(id,k){const p=perkOf(id);if(!p||p[4]!=='seal')return true;con
 const TK_NEED=['o_link','o_first','o_leg'];
 // таланты, которым нужен эффект от другого источника: без него в советы не идут, в описании — что нужно
 const sealLive=id=>{const h=H_();return !!h&&h.seal===id&&has(id)&&tkReady(id)};
-const bleedSrc=()=>sealLive('b_seal')||has('b_leg')||wKind()==='axe'&&(techOpen(TECH.find(t=>t.id==='rend'))||mRank('axe')>0);
-const fireSrc=()=>sealLive('f_seal')||has('f_leg')||techOpen(TECH.find(t=>t.id==='fireball'));
+const bleedSrc=()=>sealLive('b_seal')||has('b_leg')||wKind()==='axe'&&(techOpen(TECH.find(t=>t.id==='rend'))||mRank('axe')>0)||heroTmN('blood','w')>0;
+const fireSrc=()=>sealLive('f_seal')||has('f_leg')||techOpen(TECH.find(t=>t.id==='fireball'))||heroTmAny('ash')>0;
 const TK_SRC={b_cup:[bleedSrc,Lx('Нужна кровь: Печать Крови или топор с 5-го владения.')],f_fan:[fireSrc,Lx('Нужен огонь: Печать Огня или «Огненный шар» посоха.')],
   f_coal:[fireSrc,Lx('Нужен огонь: Печать Огня или «Огненный шар» посоха.')],v_reap:[()=>sealLive('v_seal'),Lx('Нужна действующая Печать Пелены.')],
   o_leg:[()=>TECH.filter(t=>techOpen(t)).length>=2,Lx('Нужны 2 открытых приёма.')]};
