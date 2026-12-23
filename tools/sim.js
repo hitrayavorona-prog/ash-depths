@@ -691,7 +691,7 @@ const idle=sec=>{if(!IDLE||!(sec>0))return;st.idleT=(st.idleT||0)+sec;idA+=sec;l
    for(let i=o.stash.length-1;i>=0;i--){const it=o.stash[i],nb=nextB(),m=mats();
      const upNeed=FORGE?SLOTS.map(([k])=>h[k]).filter(x=>x&&(x.up||0)<Math.min(upCap(x),UPOPEN)).map(x=>upCost(x)).filter(Boolean).flatMap(c=>Object.keys(c.m).map(q=>[q,c.m[q]])):[],fixNeed=typeof fixCost==='function'?SLOTS.map(([k])=>h[k]).filter(x=>x&&x.crk).map(x=>Object.keys(fixCost(x).m)[0]):[],sp=salvagePreview(it); // нужен материал для починки — разобрать, а не продать
      if(upNeed.some(([q,n])=>sp[q]&&(m[q]||0)<upNeed.filter(x=>x[0]===q).reduce((a,x)=>a+x[1],0))||fixNeed.some(k=>sp[k]&&(m[k]||0)<fixNeed.filter(q=>q===k).length)||nb&&nb.c.m.scale&&(m.scale||0)<nb.c.m.scale&&(it.r||0)===0||nb&&nb.c.m.moon&&(m.moon||0)<nb.c.m.moon&&it.r===1){const g=salvage(it);MATK.forEach(k=>m[k]+=(g[k]||0));st.salv++;st.matS=(st.matS||0)+MATK.reduce((a,k)=>a+(g[k]||0)*({scale:1,moon:4,soul:15,heart:60}[k]||0),0)}
-     else{o.gold+=itemVal(it);st.sold+=itemVal(it);apprXp()}o.stash.splice(i,1)}
+     else{o.gold+=itemVal(it);st.sold+=itemVal(it)}o.stash.splice(i,1)}
    o.stash.push(...spare);
    // надломленное (правило поражения) — починить у кузнеца, если хватает золота и материала (так сделал бы игрок)
    if(typeof fixItem==='function')for(const[k]of SLOTS){const it=h[k];if(!it||!it.crk)continue;const c=fixCost(it);if(canPay(c)){fixItem('h:'+k);st.fix=(st.fix||0)+c.g;st.fixN=(st.fixN||0)+1}else st.unfix=(st.unfix||0)+1}
