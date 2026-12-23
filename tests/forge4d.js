@@ -31,7 +31,12 @@ const {chromium}=require('playwright');
   // подсказка «где взять» и итоги вылазки
   out.w=[D.w('wax'),D.w('basalt')];
   S.rs.gm=['wax'];raidSum(true,{fl:10,k:1,xp:1,lv:0,lvl:30,gold:0,food:0,mat:{tear:1},gm:['wax'],heads:0,items:[]});await zz(100);out.sum=document.body.textContent.includes('уже в лагере')&&document.body.textContent.includes('Слеза глубин');
-  return out});
+  go('crypt',5);save();return out});
+ // сохранение: после перезагрузки отметки на месте, повторной выдачи нет, фронты независимы
+ await p.reload();await p.waitForTimeout(1500);
+ r.re=await p.evaluate(()=>{const A=__ash,S=A.S(),o=S.home,[W]=A.WH();['#load','#dlg','#title'].forEach(s=>document.querySelector(s).hidden=true);
+  const kill=()=>{const n=S.py*W+S.px+1;S.t[n]=0;S.obj[n]={k:'mon',m:{id:'skel',name:'x',f:S.floor,vs:1,hp:0,max:99999,min:900,mx:900,def:0,xp:1,gold:1,boss:1}};mfWin(n);document.querySelector('#dlg').hidden=true;S.obj[n]=null};
+  const g0=JSON.stringify(o.gm),w0=o.mat.wax,t0=o.mat.tear;kill();return[g0,S.dun,S.floor,w0,o.mat.wax,t0,o.mat.tear,JSON.stringify(o.fms)]});
  const K=JSON.stringify;if(process.env.DBG)console.log(K(r));
  ok(r.shown0==='scale,moon,soul,heart,ore','до первой находки материалы фронтов не показаны',r.shown0);
  ok(r.b1[0]===1&&r.b1[1]===0&&r.b1[2]==='{"crypt":[5]}'&&r.b1[3]==='wax'&&r.b1[4],'Страж крипты: воск сразу в лагерь, отметка, строка в окне',r.b1);
@@ -44,5 +49,6 @@ const {chromium}=require('playwright');
  ok(r.c9===0&&r.c10===1&&r.c10miss===0,'сундук: только с 10-го рубежа, по шансу',[r.c9,r.c10,r.c10miss]);
  ok(/Пепельная крипта/.test(r.w[0])&&/Огненные недра/.test(r.w[1])&&/10/.test(r.w[0]),'подсказка «где взять» называет фронт и рубеж',r.w);
  ok(r.sum,'итоги вылазки: материал Стража «уже в лагере», из рюкзака — как обычно');
+ ok(r.re[0]==='{"crypt":[5,10],"cave":[5],"swamp":[5],"forge":[5]}'&&r.re[1]==='crypt'&&r.re[2]===5&&r.re[3]===r.re[4]&&r.re[5]===r.re[6]&&/wax/.test(r.re[7]),'после перезагрузки: отметки сохранены, повторной выдачи нет',r.re);
  ok(!errs.length,'без ошибок JS',errs.slice(0,3));
  console.log(bad?'ЕСТЬ ОШИБКИ: '+bad:'часть 4д (материалы): всё ok');await b.close();process.exit(bad?1:0)})();
