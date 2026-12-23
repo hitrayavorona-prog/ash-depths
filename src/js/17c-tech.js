@@ -16,7 +16,7 @@ const TECH=[
   {id:'pierce',w:'bow',lv:15,cd:10,hit:1,far:1,ic:'bow',n:Lx('Пронзающая стрела'),s:Lx('Пронзить'),d:Lx('стрела летит по прямой и ранит всех врагов на линии')},
   {id:'pin',w:'bow',lv:25,cd:14,hit:1,far:1,ic:'bow',n:Lx('Пригвоздить'),d:Lx('стрела пригвождает врага к полу: 3 с он не может сойти с места')},
   {id:'frost',w:'staff',lv:5,cd:10,hit:1,far:1,chg:1,ic:'staff',n:Lx('Стужа'),d:Lx('враг 4 с ходит и бьёт вдвое медленнее (крепкие — меньше); враги вплотную к тебе — тоже')},
-  {id:'fireball',w:'staff',lv:15,cd:12,hit:1,far:1,chg:2,ic:'staff',n:Lx('Огненный шар'),s:Lx('Шар'),d:Lx('взрыв: цель и все враги вплотную к ней')},
+  {id:'fireball',w:'staff',lv:15,cd:12,hit:1,far:1,chg:2,ic:'staff',n:Lx('Огненный шар'),s:Lx('Шар'),d:Lx('взрыв: цель и все враги вплотную к ней; задетые горят 2\u00a0сек.')},
   {id:'surge',w:'staff',lv:25,cd:20,hit:1,far:1,chg:'all',ic:'staff',n:Lx('Выплеск'),d:Lx('тратит все заряды: урон ×0,8 за каждый (нужно минимум 2)')},
   {id:'shstep',w:'dagger',lv:5,cd:6,hot:()=>shHot(),ic:'dagger',n:Lx('Теневой шаг'),s:Lx('Шаг'),d:Lx('появляешься за спиной врага (до 3 клеток); следующий удар — «врасплох» и ставит печать. Шагни во время замаха — удар пройдёт мимо')},
   {id:'hide',w:'dagger',lv:15,cd:20,ic:'dagger',n:Lx('Скрыться'),d:Lx('3 с тебя не видят: враги теряют след; первый удар из тени — «врасплох». Стража не обмануть')},
@@ -449,7 +449,7 @@ function techUse(id){const t=TECH.find(x=>x.id===id);if(!t||!inRaid()||!MF()||bu
   return true}
 // враг бьёт героя: «Стена» гасит удар, «Парирование» отбивает и бьёт в ответ. true — удар не прошёл
 function techDef(n,o){const now=performance.now();
-  if(now<tkWall){techSay(Lx('стена'),'#9cc2f0');fxBlock(n,'#9cc2f0',1);return true}
+  if(now<tkWall){techSay(Lx('стена'),'#9cc2f0');const otp=!o.m.dummy&&trBlock();fxBlock(n,otp?TR_COL:'#9cc2f0',1);if(!o.m.dummy)insBlk(o);return true} /* «Стена» — блок щита: запускает вставку «отбил удар щитом» и черту «Ответ» (её предел — раз в 4 сек.) */
   if(now<tkParry){tkParry=0;mfHero();const[x,y]=monPos(n),dx=x-S.hx,dy=y-S.hy,dl=Math.hypot(dx,dy)||1;
     FX.push({k:'clang',x:S.hx+dx/dl*.5,y:S.hy+dy/dl*.5,t0:now},{k:'shk',a:.6,t0:now},{k:'tban',t:Lx('Парировал!'),col:heroTr('otv')?TR_COL:'#ffe066',t0:now});if(!RM)mfStop=Math.max(mfStop,now+140);if(heroTr('otv')&&S.tcd&&S.tcd.parry){S.tcd.parry=Math.min(S.tcd.parry,Date.now()+TR_K.otvCd);trTip('otv')}
     const v=tv('parry'),s=strike((v===1?3:v===0?1.2:2)*clothK(),Lx('Ответный удар'),o.m);if(!s.miss)sealHit(o,0);FX.push({k:'hsw',dx:dx/dl,dy:dy/dl,t0:now+140},{k:'thr',x0:S.hx,y0:S.hy,x1:x,y1:y,col:'#ffe066',t0:now+150},{k:'mhit',o,t0:now+160,miss:!!s.miss,cr:!!s.cr},{k:'mtxt',o,t:s.miss?Lx('уклон'):s.pop[0],col:'#ffd36a',big:true,t0:now+170});

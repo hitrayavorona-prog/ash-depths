@@ -7,11 +7,16 @@ function forgeAnim(it,mode,res,done){
   const cx=W/2,iy=158,isz=84,P={x:cx+128,y:182},L=142,aHit=Math.atan2(128-P.y,cx+8-P.x),aUp=aHit+0.95;
   const mkIc=x=>{const c=document.createElement('canvas');c.width=c.height=168;itemIcon(c,x);return c};
   const ic0=mkIc(it),ic1=res.after?mkIc(res.after):null;
-  const HITS=RM?[0.1,0.2,0.3]:[0.5,0.95,1.4],END=HITS[2];
+  /* отклик по виду работы (res.fx): ref — перековка, сиреневые искры; tr — черта, золотое кольцо садится на вещь; tm — закалка, вещь раскаляется цветом материала и уходит в пар;
+     ins — вставка, один удар и камень садится; fix — починка, трещины сходятся. Длительность не больше прежней, нажатие пропускает. */
+  const fx=res.fx||'',FXC=res.col||(fx==='ref'?'#c9a2ff':fx==='fix'?'#e8f0f6':'#ffd36a'),SPC=fx==='ref'?['#e6d0ff','#9a6cf0']:fx==='tm'||fx==='ins'?[FXC,'#fff1e0']:['#ffd36a','#ff8a2a'];
+  const HITS=RM?[0.1,0.2,0.3]:fx==='ins'?[0.7,0.7,0.7]:[0.5,0.95,1.4],END=HITS[2];
+  const icT=fx==='tm'?(()=>{const c=document.createElement('canvas');c.width=c.height=168;const q=c.getContext('2d');q.drawImage(ic0,0,0);q.globalCompositeOperation='source-atop';q.fillStyle=FXC;q.globalAlpha=.6;q.fillRect(0,0,168,168);return c})():null;
   const parts=[],shards=[],rnd=(a,b)=>a+Math.random()*(b-a);let shake=0,flash=0,hitN=0,last=0,t0=performance.now(),skipped=false,fin=false;
   const cracks=[0,1,2].map(k=>{const pts=[[cx+rnd(-10,10),iy+rnd(-8,8)]];for(let j=0;j<4;j++){const p=pts[pts.length-1],a=k*2.1+rnd(-.5,.5);pts.push([p[0]+Math.cos(a)*rnd(8,14),p[1]+Math.sin(a)*rnd(8,14)])}return pts});
   const mats=mode==='salv'?Object.entries(res.got).map(([k,n],i,a)=>{const c=document.createElement('canvas');c.width=c.height=120;matIcon(c,k);return{k,n,c,x:cx+(i-(a.length-1)/2)*96}}):[];
-  const spark=(x,y,n,col)=>{for(let i=0;i<n;i++){const a=rnd(-Math.PI*.95,-Math.PI*.05),v=rnd(120,340);parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:rnd(.35,.7),t:0,c:col||(Math.random()<.5?'#ffd36a':'#ff8a2a'),k:'s'})}};
+  const spark=(x,y,n,col)=>{for(let i=0;i<n;i++){const a=rnd(-Math.PI*.95,-Math.PI*.05),v=rnd(120,340);parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:rnd(.35,.7),t:0,c:col||SPC[Math.random()<.5?0:1],k:'s'})}};
+  const steam=()=>{for(let i=0;i<18;i++)parts.push({x:cx+rnd(-34,34),y:iy+rnd(-16,24),vx:rnd(-16,16),vy:rnd(-90,-40),l:rnd(.6,1.1),t:0,r:rnd(7,14),k:'m',c:'#e8f0f6'})};
   const smoke=()=>{for(let i=0;i<14;i++)parts.push({x:cx+rnd(-30,30),y:iy+rnd(-10,20),vx:rnd(-20,20),vy:rnd(-60,-25),l:rnd(.9,1.5),t:0,r:rnd(8,16),k:'m'})};
   const shatter=()=>{const n=3,q=168/n;for(let a=0;a<n;a++)for(let b=0;b<n;b++){const dx=(a-1)*rnd(.8,1.2),dy=(b-1.4);shards.push({sx:a*q,sy:b*q,q,x:cx+(a-1)*isz/3,y:iy+(b-1)*isz/3,vx:dx*rnd(90,170),vy:dy*rnd(80,150)-rnd(60,140),r:0,vr:rnd(-7,7),t:0})}};
   const ease=x=>1-Math.pow(1-x,3);
@@ -28,7 +33,7 @@ function forgeAnim(it,mode,res,done){
   let raf;
   function frame(now){const t=(now-t0)/1000,dt=Math.min(.05,last?(now-last)/1000:0);last=now;
     while(hitN<3&&t>=HITS[hitN]){hitN++;shake=hitN===3?10:6;flash=1;if(!skipped)spark(cx+4,iy-30,hitN===3?34:18);
-      if(hitN===3){if(mode==='salv')shatter();else if(res.ok){for(let i=0;i<3;i++)spark(cx,iy,16,'#fff1b0')}else smoke()}}
+      if(hitN===3){if(mode==='salv')shatter();else if(res.ok){if(fx==='tm')steam();else for(let i=0;i<3;i++)spark(cx,iy,16,fx==='ref'?'#e6d0ff':fx==='ins'?FXC:'#fff1b0')}else smoke()}}
     shake=Math.max(0,shake-dt*40);flash=Math.max(0,flash-dt*6);
     g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);
     const bg=g.createRadialGradient(cx,210,10,cx,210,230);bg.addColorStop(0,`rgba(255,120,40,${.28+flash*.25})`);bg.addColorStop(1,'rgba(20,12,10,0)');g.fillStyle=bg;g.fillRect(0,0,W,H);
@@ -36,11 +41,14 @@ function forgeAnim(it,mode,res,done){
     // предмет
     if(mode==='salv'){if(hitN<3){const j=hitN&&t-HITS[hitN-1]<.12?-4:0;g.save();g.translate(0,j);itemAt(t,ic0,1);g.restore()}}
     else{const won=hitN>=3&&res.ok,k=won?Math.min(1,(t-END)/.4):0;
-      if(won){const r=40+k*120;g.save();g.globalAlpha=1-k;g.strokeStyle='#ffd36a';g.lineWidth=6*(1-k)+1;g.beginPath();g.arc(cx,iy,r,0,7);g.stroke();g.translate(cx,iy);for(let i=0;i<12;i++){g.rotate(Math.PI/6);g.fillStyle='rgba(255,220,120,.5)';g.beginPath();g.moveTo(-3,0);g.lineTo(0,-r*1.2);g.lineTo(3,0);g.fill()}g.restore()}
+      if(won&&fx==='tr'){const r=150-ease(k)*96;g.save();g.globalAlpha=Math.min(1,k*2);g.strokeStyle='#ffd36a';g.shadowColor='#ffb347';g.shadowBlur=14;g.lineWidth=2+3*k;g.beginPath();g.arc(cx,iy,r,0,7);g.stroke();g.restore()}
+      else if(won&&fx==='ins'){const q=Math.min(1,(t-END)/.28),s=22-12*ease(q),y=iy-76*(1-ease(q));g.save();g.globalAlpha=q<1?1:Math.max(0,1-(t-END-.28)/.45);g.translate(cx,y);g.rotate(Math.PI/4);g.fillStyle=FXC;g.strokeStyle='#fff';g.lineWidth=1.5;g.shadowColor=FXC;g.shadowBlur=16;g.fillRect(-s/2,-s/2,s,s);g.strokeRect(-s/2,-s/2,s,s);g.restore();
+        if(q>=1){const k2=Math.min(1,(t-END-.28)/.4);g.save();g.globalAlpha=1-k2;g.strokeStyle=FXC;g.lineWidth=4*(1-k2)+1;g.beginPath();g.arc(cx,iy,18+k2*70,0,7);g.stroke();g.restore()}}
+      else if(won&&fx!=='tm'){const r=40+k*120;g.save();g.globalAlpha=1-k;g.strokeStyle=FXC;g.lineWidth=6*(1-k)+1;g.beginPath();g.arc(cx,iy,r,0,7);g.stroke();if(fx!=='fix'){g.translate(cx,iy);for(let i=0;i<12;i++){g.rotate(Math.PI/6);g.fillStyle=fx==='ref'?'rgba(201,162,255,.5)':'rgba(255,220,120,.5)';g.beginPath();g.moveTo(-3,0);g.lineTo(0,-r*1.2);g.lineTo(3,0);g.fill()}}g.restore()}
       const img=won?ic1:ic0,sc=won?1+.18*Math.sin(Math.min(1,k)*Math.PI):1;
-      if(won){g.save();g.shadowColor='#ffb347';g.shadowBlur=30;itemAt(t,img,1,sc);g.restore()}else{g.save();if(hitN>=3&&!res.ok)g.filter='grayscale(.7) brightness(.8)';itemAt(t,img,1);g.restore()}}
+      if(won){g.save();g.shadowColor=fx?FXC:'#ffb347';g.shadowBlur=30;itemAt(t,img,1,sc);g.restore();if(icT&&k<1)itemAt(t,icT,1-k,sc)}else{g.save();if(hitN>=3&&!res.ok)g.filter='grayscale(.7) brightness(.8)';itemAt(t,img,1);g.restore();if(icT)itemAt(t,icT,Math.min(1,t/END))}}
     // трещины
-    if(mode==='salv'?hitN<3:!(hitN>=3&&res.ok)){g.save();g.lineCap='round';for(let k=0;k<Math.min(hitN,3);k++){const c=cracks[k];g.strokeStyle='#120a06';g.lineWidth=3;g.beginPath();c.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.stroke();g.strokeStyle='rgba(255,170,80,.8)';g.lineWidth=1;g.stroke()}g.restore()}
+    if(mode==='salv'?hitN<3:!(hitN>=3&&res.ok)){g.save();g.lineCap='round';for(let k=fx==='fix'?hitN:0;k<(fx==='fix'?3:fx?0:Math.min(hitN,3));k++){ /* починка: трещины есть с начала и сходятся с каждым ударом; у работ с вещью (черта, закалка, вставка, перековка) трещин нет */const c=cracks[k];g.strokeStyle='#120a06';g.lineWidth=3;g.beginPath();c.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.stroke();g.strokeStyle='rgba(255,170,80,.8)';g.lineWidth=1;g.stroke()}g.restore()}
     // осколки
     for(const q of shards){q.t+=dt;q.vy+=520*dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.r+=q.vr*dt;const al=Math.max(0,1-q.t/.9);if(!al)continue;g.save();g.globalAlpha=al;g.translate(q.x,q.y);g.rotate(q.r);const s3=isz/3;g.drawImage(ic0,q.sx,q.sy,q.q,q.q,-s3/2,-s3/2,s3,s3);g.restore()}
     // материалы
@@ -53,9 +61,9 @@ function forgeAnim(it,mode,res,done){
     // искры и дым
     for(let i=parts.length-1;i>=0;i--){const q=parts[i];q.t+=dt;if(q.t>q.l){parts.splice(i,1);continue}const a=1-q.t/q.l;
       if(q.k==='s'){q.vy+=700*dt;q.x+=q.vx*dt;q.y+=q.vy*dt;g.strokeStyle=q.c;g.globalAlpha=a;g.lineWidth=2;g.beginPath();g.moveTo(q.x,q.y);g.lineTo(q.x-q.vx*.03,q.y-q.vy*.03);g.stroke()}
-      else{q.x+=q.vx*dt;q.y+=q.vy*dt;g.globalAlpha=a*.5;g.fillStyle='#6a6470';g.beginPath();g.arc(q.x,q.y,q.r*(1+q.t),0,7);g.fill()}}g.globalAlpha=1;
+      else{q.x+=q.vx*dt;q.y+=q.vy*dt;g.globalAlpha=a*.5;g.fillStyle=q.c||'#6a6470';g.beginPath();g.arc(q.x,q.y,q.r*(1+q.t),0,7);g.fill()}}g.globalAlpha=1;
     if(flash){const fg=g.createRadialGradient(cx,iy-20,4,cx,iy-20,140);fg.addColorStop(0,`rgba(255,240,200,${flash*.6})`);fg.addColorStop(1,'rgba(255,240,200,0)');g.fillStyle=fg;g.fillRect(0,0,W,H)}
-    if(mode!=='salv'&&hitN>=3&&t>END+.1){g.font='800 26px Alegreya,"Noto Serif Thai",serif';g.textAlign='center';g.fillStyle=res.ok?'#ffd36a':'#ff7a70';g.globalAlpha=Math.min(1,(t-END-.1)/.25);g.fillText(res.ok?'+'+res.after.up:Lx('Неудача'),cx,60);g.globalAlpha=1}
+    if(mode!=='salv'&&hitN>=3&&t>END+.1){g.font=(res.txt?'800 21px':'800 26px')+' Alegreya,"Noto Serif Thai",serif';g.textAlign='center';g.fillStyle=res.ok?(fx?FXC:'#ffd36a'):'#ff7a70';g.globalAlpha=Math.min(1,(t-END-.1)/.25);g.fillText(res.ok?(res.txt||'+'+res.after.up):Lx('Неудача'),cx,60,W-16);g.globalAlpha=1}
     const endT=mode==='salv'?END+1.0:END+.9;if(t>=endT)finish();
     if(!ov.hidden)raf=requestAnimationFrame(frame)}
   raf=requestAnimationFrame(frame);
@@ -275,7 +283,7 @@ $('#home').addEventListener('click',e=>{
   if(d.tab){tab=d.tab;renderHome();$('#home').scrollTop=tab==='hub'?0:$('#camp').offsetHeight;return}
   if(d.perk)return perkDialog();
   if(d.tpage)return perkPage();
-  if(d.fix){const ok=fixItem(d.fix);renderHome();const t=$('#smithMsg');if(t){t.textContent=ok?Lx('Вещь починена — снова в полную силу.'):Lx('Не хватает золота или материала.');t.classList.remove('flash');void t.offsetWidth;t.classList.add('flash')}return}
+  if(d.fix){const ok=fixAnim(d.fix);renderHome();const t=$('#smithMsg');if(t){t.textContent=ok?Lx('Вещь починена — снова в полную силу.'):Lx('Не хватает золота или материала.');t.classList.remove('flash');void t.offsetWidth;t.classList.add('flash')}return}
   if(d.salv!==undefined)return salvageDlg(+d.salv);
   if(d.smt){smT=d.smt;renderHome();$('#home').scrollTop=0;return}
   if(d.facc){smOpen=smOpen===d.facc?'':d.facc;const y=$('#home').scrollTop;renderHome();$('#home').scrollTop=y;return}
@@ -290,6 +298,7 @@ $('#home').addEventListener('click',e=>{
   if(d.ftmopt){smTm=d.ftmopt;const y=$('#home').scrollTop;renderHome();$('#home').scrollTop=y;return}
   if(d.ftm)return doTemper(d.ftm,d.i);
   if(d.ftmoff)return tmOff(d.ftmoff);
+  if(d.ftroff)return trOff(d.ftroff);
   if(d.finsopt||d.finsc){if(d.finsopt){smIns=d.finsopt;smInsC=0}else smInsC=+d.finsc;const y=$('#home').scrollTop;renderHome();$('#home').scrollTop=y;return}
   if(d.fins)return doInsert(d.fins,d.i,d.c);
   if(d.finsoff)return insOff(d.finsoff);
@@ -297,7 +306,7 @@ $('#home').addEventListener('click',e=>{
   if(d.fropt){smRf=d.fropt;const y=$('#home').scrollTop;renderHome();$('#home').scrollTop=y;return}
   if(d.frep)return doRep(d.frep);
   if(d.smf){smF=d.smf;renderHome();return}
-  if(d.salt||d.salall||d.salclr){if(lpDone){lpDone=0;return}const y=$('#home').scrollTop;if(d.salt){const it=o.stash.find(x=>x&&x.id===d.salt);if(it&&it.lk){const m=$('#smithMsg');if(m){m.textContent=it.oW?Lx('Оружие Ордена не разбирается.'):Lx('Вещь под замком — сними замок в её карточке, чтобы разобрать.');m.classList.remove('flash');void m.offsetWidth;m.classList.add('flash')}return}salSel.has(d.salt)?salSel.delete(d.salt):salSel.add(d.salt)}if(d.salall)o.stash.forEach(it=>{if(it&&!(it.r||0)&&!it.up&&!it.crk&&!it.lk)salSel.add(it.id)});if(d.salclr)salSel.clear();renderHome();$('#home').scrollTop=y;
+  if(d.salt||d.salall||d.salclr){if(lpDone){lpDone=0;return}const y=$('#home').scrollTop;if(d.salt){const it=o.stash.find(x=>x&&x.id===d.salt);if(it&&it.lk){const m=$('#smithMsg');if(m){m.textContent=it.oW?Lx('Оружие Ордена не разбирается.'):Lx('Вещь под замком — сними замок в её карточке, чтобы разобрать.');m.classList.remove('flash');void m.offsetWidth;m.classList.add('flash')}return}salSel.has(d.salt)?salSel.delete(d.salt):salSel.add(d.salt)}if(d.salall)o.stash.forEach(it=>{if(it&&!(it.r||0)&&!it.up&&!it.crk&&!it.lk&&!itWorked(it))salSel.add(it.id)});if(d.salclr)salSel.clear();renderHome();$('#home').scrollTop=y;
     /* «Все обычные» не берёт улучшенные и надломленные (в них вложены материалы) — говорим об этом, а не молчим (тестер 2026-12-21) */
     if(d.salall){const sk=o.stash.filter(it=>it&&!(it.r||0)&&!it.lk&&(it.up||it.crk)&&!salSel.has(it.id)).length,m=$('#smithMsg');if(sk&&m){m.textContent=Lt`Улучшенные и надломленные вещи кнопка не отмечает — в них вложены материалы. Таких здесь: ${sk}. Отметь их нажатием по одной.`;m.classList.remove('flash');void m.offsetWidth;m.classList.add('flash')}}return}
   if(d.salgo)return salvageSel();
@@ -307,7 +316,8 @@ $('#home').addEventListener('click',e=>{
   if(d.new)return dialog(Lx('Начать с нуля?'),Lx('<p>Герой, убежище и склад будут стёрты.</p>'),[[Lx('Да, с нуля'),()=>{tab='hub';newRun()}],[Lx('Отмена')]]);
   else if(d.unequip){o.stash.push(h[d.unequip]);h[d.unequip]=null;fixHands()}
   else if(d.eq!==undefined){const it=o.stash[+d.eq];if(it)wkAsk(it,()=>{const j=o.stash.indexOf(it);if(j<0)return;o.stash.splice(j,1);wear(it,x=>o.stash.push(x));save();renderHome();hud()})}
-  else if(d.sell!==undefined){if((o.stash[+d.sell]||{}).lk)return;const it=o.stash.splice(+d.sell,1)[0];o.gold+=itemVal(it);dLog('sell',{G:itemVal(it)},{sum:'G'})}
+  else if(d.sell!==undefined){const it=o.stash[+d.sell];if(!it||it.lk)return;const go=()=>{const i=o.stash.indexOf(it);if(i<0)return;o.stash.splice(i,1);o.gold+=itemVal(it);dLog('sell',{G:itemVal(it)},{sum:'G'})};
+    return sellAsk(it,()=>{go();h.hp=maxHp();save();renderHome();hud();drawCamp()})}
   else if(d.mbuy!==undefined){const st=mStock(),it=st[+d.mbuy];if(!it||o.gold<buyVal(it))return;if(o.stash.length>=stashCap())return dialog(Lx('Склад полон'),Lx('<p>Купленную вещь некуда положить. Освободи место на складе или расширь его в Постройках.</p>'),[[Lx('Понятно')]]);o.gold-=buyVal(it);st.splice(+d.mbuy,1);delete it.nw;o.stash.push(it)}
   else if(d.bld){const lv=bl(d.bld),c=bldCost(d.bld,lv);if(!c||!canPay(c))return;const m=mats();MATK.forEach(k=>m[k]-=(c.m[k]||0));o.gold-=c.g;(o.bld=o.bld||{})[d.bld]=lv+1;const b=BLD.find(x=>x[0]===d.bld);setTimeout(()=>dialog(b[1],Lt`<p>Готово! ${b[1]} — уровень ${lv+1}. ${b[4](lv+1)}.</p>`,[[Lx('Отлично')]]),0)}
   else if(d.buy){const p=shopP(SHOP.find(x=>x[0]===d.buy)[3],d.buy);if(o.gold<p)return;o.gold-=p;if(d.buy==='arrows')o.arrows=(o.arrows||0)+10;else if(d.buy==='potion')o.potions++;else if(d.buy==='oil')o.oil=(o.oil||0)+1;else if(d.buy==='picks')o.picks=(o.picks||0)+1;else if(d.buy==='ps'||d.buy==='pm')o[d.buy]=(o[d.buy]||0)+1;else o.food++}

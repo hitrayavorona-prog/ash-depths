@@ -22,7 +22,7 @@ const {chromium}=require('playwright');
   D.go('s:0','ash');await fin();out.ash=[D.of(it),it.atk,Math.max(1,Math.round(a0*.9)),a0,o.mat.wax,1000-o.gold===cost.g,cost.m.wax];
   D.go('s:0','ash');out.same=[o.mat.wax,1000-o.gold===cost.g];
   const g1=o.gold;it.up=1;A.applyUp(it);const up1=it.atk;const cl=mk('w',1);Object.keys(it).forEach(k=>{if(k!=='tm')cl[k]=JSON.parse(JSON.stringify(it[k]))});delete cl.tm;A.applyUp(cl);out.up=[up1,Math.max(1,Math.round(cl.atk*.9)),cl.atk];
-  D.go('s:0','moon');await fin();out.moon=[D.of(it),it.atk===cl.atk,o.mat.tear,o.mat.wax];
+  D.go('s:0','moon');await fin();out.moon=[D.of(it),it.atk===Math.max(1,Math.round(cl.atk*.9)),o.mat.tear,o.mat.wax];
   D.off('s:0');out.offAsk=!document.querySelector('#dlg').hidden&&D.of(it)==='moon';[...document.querySelectorAll('#dlg button')].find(x=>/Снять/.test(x.textContent)).click();await zz(80);out.off=[D.of(it),it.atk===cl.atk,o.mat.tear,o.mat.wax];hide();
   // бой
   h.weapon=mk('w',2);h.shield=h.armor=h.helmet=h.boots=null;h.lvl=30;h.mx={sword:A.mxTot(30)};startRaid();S.dun='crypt';A.enterFloor(2);hide();
@@ -36,7 +36,7 @@ const {chromium}=require('playwright');
   const e2b=mon(8*W+7);await hits(e2b,1);out.a3=[S.tmN,!!e2b.m.brn,e2b.m.brn&&e2b.m.brn.left,!!e.m.brn];
   // промах не в счёт
   room();e=mon(8*W+9);D.hit(e,{miss:1});D.hit(e,{miss:1});D.hit(e,{miss:1});out.miss=[S.tmN,!!e.m.brn];
-  // «Лунная»: третье попадание замедляет и гасит огонь
+  // «Лунная»: третье попадание замедляет; огонь на враге не гасит (с 2026-12-23f минус Лунной — урон оружия −10%)
   room();D.set(h.weapon,'moon');e=mon(8*W+9,{id:'bat'});e.m.brn={left:5,d:1,next:performance.now()+9e5};await hits(e,2);out.m2=[!!e.m.brn,e.m.slowT>performance.now()];await hits(e,1);out.m3=[!!e.m.brn,e.m.slowT>performance.now(),Math.round((e.m.slowT-performance.now())/500)/2];
   // «Кровавая»: крит пускает кровь, обычный удар — нет; зелья слабее на четверть
   room();D.set(h.weapon,'blood');e=mon(8*W+9);D.hit(e,{});out.b0=!!e.m.bl;D.hit(e,{cr:1});out.b1=[!!e.m.bl,e.m.bl&&e.m.bl.left,S.tmN];
@@ -65,12 +65,12 @@ const {chromium}=require('playwright');
  ok(r.ash[0]==='ash'&&r.ash[1]===r.ash[2]&&r.ash[1]<r.ash[3]&&r.ash[4]===1&&r.ash[5]&&r.ash[6]===1,'«Пепельная»: воск и золото списаны, урон оружия −10%',r.ash);
  ok(r.same[0]===1&&r.same[1],'та же закалка второй раз не ставится и не списывает',r.same);
  ok(r.up[0]===r.up[1]&&r.up[0]<r.up[2],'заточка закалённой вещи: −10% остаётся',r.up);
- ok(r.moon[0]==='moon'&&r.moon[1]&&r.moon[2]===0&&r.moon[3]===1,'замена: урон вернулся, слеза списана, воск не возвращён',r.moon);
+ ok(r.moon[0]==='moon'&&r.moon[1]&&r.moon[2]===0&&r.moon[3]===1,'замена на Лунную: минус тот же (урон −10%), слеза списана, воск не возвращён',r.moon);
  ok(r.offAsk&&r.off[0]===null&&r.off[1]&&r.off[2]===0&&r.off[3]===1,'снятие: с подтверждением, материал не возвращается',[r.offAsk,r.off]);
  ok(K(r.a2)==='[2,false]'&&K(r.aTk)==='[2,false]','«Пепельная»: два попадания — огня нет; приём не в счёт и не запускает',[r.a2,r.aTk]);
  ok(r.a3[0]===0&&r.a3[1]&&r.a3[2]>=2&&!r.a3[3],'третье попадание поджигает на 2 сек.; счётчик общий — горит тот, по кому пришёлся третий',r.a3);
  ok(K(r.miss)==='[0,false]','промах не в счёт',r.miss);
- ok(K(r.m2)==='[true,false]'&&r.m3[0]===false&&r.m3[1]&&r.m3[2]===2,'«Лунная»: третье попадание замедляет на 2 сек. и гасит огонь',[r.m2,r.m3]);
+ ok(K(r.m2)==='[true,false]'&&r.m3[0]===true&&r.m3[1]&&r.m3[2]===2,'«Лунная»: третье попадание замедляет на 2 сек., огонь не гасит',[r.m2,r.m3]);
  ok(r.b0===false&&r.b1[0]&&r.b1[1]===3&&r.b1[2]===0,'«Кровавая»: кровь только от крита, счётчик третьего удара не нужен',[r.b0,r.b1]);
  ok(r.pot[0]===r.pot[2]&&r.pot[0]<r.pot[1]&&r.pot[3]===1,'«Кровавая»: зелье лечит на четверть слабее; без закалки — как раньше',r.pot);
  ok(r.st[0][0]===1&&r.st[0][1]===1&&Math.abs(r.st[1]-1/.9)<1e-9&&r.st[2]===.85,'«Каменная»: стоя урон ×0,85, удары на 10% реже',r.st);

@@ -115,7 +115,7 @@ function epicParts(it){if(it.ep)return it.ep;const n=String(it.nr||it.name||'').
   if(EB.includes(a)&&EG.includes(b))return it.ep=['b',EB.indexOf(a),EG.indexOf(b)];const ea=EA.findIndex(f=>f.includes(a)),en=EN.findIndex(e=>e[0]===b);if(ea>=0&&en>=0)return it.ep=['a',ea,en];return null}
 function thName(it){if(it.r===3)return (TH_UNQ[it.type]||[])[it.v||0];if(it.r===2){const e=epicParts(it);if(!e)return null;return e[0]==='b'?`«${TH_EB[e[1]]}แห่ง${TH_EG[e[2]]}»`:`«${TH_EN[e[2]]}${TH_EA[e[1]]}»`}
   return thBase(it)+(it.r===1&&TH_SUF[it.sf]!=null?TH_SUF[it.sf]:'')}
-function locItem(it){if(!it||typeof it!=='object'||!it.type)return it;matMig(it);trBorn(it,1);if(it.nr===undefined)it.nr=it.name;it.name=LANG==='th'?(thName(it)||it.nr):it.nr;return it}
+function locItem(it){if(!it||typeof it!=='object'||!it.type)return it;matMig(it);trBorn(it,1);if(it.tm==='moon'&&it.type==='w'&&!it.tmM){it.tmM=1;applyUp(it)} /* Лунная: с 2026-12-23f минус — урон оружия −10% (старые вещи пересчитываются один раз) */if(it.nr===undefined)it.nr=it.name;it.name=LANG==='th'?(thName(it)||it.nr):it.nr;return it}
 const baseName=it=>LANG==='th'?thBase(it):baseNameRu(it);
 // t — ступень материала и вида (0..6, задаёт название и рисунок); p — сила вещи, растёт с глубиной без потолка (по умолчанию = t)
 /* основа характеристик по силе p: [постоянная, за единицу силы]. Один источник и для создания вещи, и для усиления у кузнеца (правило 17) */
