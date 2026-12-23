@@ -12,7 +12,8 @@ const {chromium}=require('playwright');
   const cell=m=>S.obj.findIndex(x=>x&&x.m===m),M=()=>({id:'skel',name:'x',f:1,vs:1,hp:99999,max:99999,min:100,mx:100,def:0});
   const blockHit=()=>{for(let i=0;i<40;i++){const z=dmgHero(M(),true);if(!z.dodge)return z}return{}};
   // «Ответ»: блок готовит крит следующему удару; повторно — не раньше чем через 4 сек.; без черты — ничего
-  room();gear('otp',1);await zz(50);{const z=blockHit(),a=G.st3()[0],s1=strike(1,'',M()),b2=G.st3()[0],z2=blockHit(),c=G.st3()[0],cd=G.st3()[1];gear(1,1);const z3=blockHit();out.otp=[!!z.otp,a,!!s1.cr,s1.tr,b2,!!z2.otp,c,Math.round(cd),!!z3.otp,G.st3()[0]]}
+  room();gear('otp',1);await zz(50);{const hitM=()=>{let q;for(let i=0;i<40;i++){q=strike(1,'',M());if(!q.miss)break}return q}; /* враг может увернуться (обычное правило боя): такой удар крит не тратит — для проверки берём первый попавший. Раньше тест изредка падал именно на уклоне */
+   const z=blockHit(),a=G.st3()[0],s1=hitM(),b2=G.st3()[0],z2=blockHit(),c=G.st3()[0],cd=G.st3()[1];gear(1,1);const z3=blockHit();out.otp=[!!z.otp,a,!!s1.cr,s1.tr,b2,!!z2.otp,c,Math.round(cd),!!z3.otp,G.st3()[0]]}
   // «Напор»: враг улетает на 2 клетки, герой встаёт на его место; без черты — 1 клетка, герой на месте
   const nap=async tr=>{room();gear(tr,1);const e=mon(8*W+9,{agg:1,spotted:1,dummy:1});await zz(80);const u=techUse('bash');await zz(700);return[u,cell(e.m)%W,S.px]};
   out.nap=await nap('nap');out.nap0=await nap(1);

@@ -29,6 +29,8 @@ const {chromium}=require('playwright');
   const eb=mk('w',2,0),bornIt=mk('w',2,0);G.set(eb,tr0,0);G.set(bornIt,tr0,1);o.stash=[eb,bornIt];o.gold=5000;o.mat={scale:99,moon:99,soul:99,heart:9,ore:9,wax:9,tear:9,amber:9,basalt:9};
   goSmith('s:0','tr');await zz(60);out.offBtn=!!$('#home [data-ftroff]');await click('#home [data-ftroff]');out.offAsk=[dlgOn(),G.of(eb)===tr0];await click(btn(/Оставить/));out.offKeep=G.of(eb)===tr0;
   await click('#home [data-ftroff]');await click(btn(/^Снять$/));out.offDone=[G.of(eb)||null,G.used(eb)];hide();
+  /* снятая черта не возвращается после перезагрузки: перенос старых сохранений не выдаёт родную заново; новая черта ставится как обычно */
+  locItem(eb);G.born(eb,1);out.offStay=[G.of(eb)||null,JSON.parse(JSON.stringify(eb)).trX];const fresh=mk('w',2,0);G.born(fresh,1);out.bornOk=!!G.of(fresh);
   goSmith('s:1','tr');await zz(60);out.offBorn=!!$('#home [data-ftroff]');
   // 3. Лунная: урон оружия −10%, огонь не гасит; старая вещь с Лунной пересчитывается при загрузке один раз
   const mw=mk('w',1,0),a0=mw.atk;D.set(mw,'moon');out.moonAtk=[mw.atk,Math.max(1,Math.round(a0*.9)),a0];D.set(mw,null);out.moonOff=mw.atk===a0;
@@ -57,6 +59,7 @@ const {chromium}=require('playwright');
  ok(r.cardAsk[0]&&r.cardAsk[1]&&r.cardAsk[2]===2&&!r.cardPlain[0]&&r.cardPlain[1]===1,'карточка вещи: доработанная продаётся с окном, простая — сразу',[r.cardAsk,r.cardPlain]);
  ok(r.offBtn&&r.offAsk[0]&&r.offAsk[1]&&r.offKeep,'«Снять черту»: с подтверждением; «Оставить» — черта на месте',[r.offBtn,r.offAsk,r.offKeep]);
  ok(r.offDone[0]===null&&r.offDone[1]===0,'«Снять черту»: черта снята, места свободны',r.offDone);
+ ok(r.offStay[0]===null&&r.offStay[1]===1&&r.bornOk,'снятая черта после перезагрузки не возвращается; старый эпический предмет без отметки родную получает',[r.offStay,r.bornOk]);
  ok(r.offBorn===false,'родная черта: кнопки «Снять» нет',r.offBorn);
  ok(r.moonAtk[0]===r.moonAtk[1]&&r.moonAtk[0]<r.moonAtk[2]&&r.moonOff,'Лунная: урон оружия −10%; сняли — урон вернулся',[r.moonAtk,r.moonOff]);
  ok(r.moonMig[1]===r.moonMig[3]&&r.moonMig[2]===r.moonMig[1]&&r.moonMig[1]<r.moonMig[0],'старая вещь с Лунной: пересчёт при загрузке, один раз',r.moonMig);

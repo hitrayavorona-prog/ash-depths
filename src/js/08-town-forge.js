@@ -178,7 +178,7 @@ function tmHit(o,s){const h=H_(),id=itTm(h.weapon);if(!id||s.miss||!o||!o.m)retu
 function doTemper(key,id){const it=itemBy(key);if(!it||!canTemper(it)||!TEMPERS[id]||!tmList(it).includes(id)||itTm(it)===id||!tmFits(it))return;const c=tmCost(id);if(!canPay(c))return;const o=S.home,m=mats(),old=JSON.parse(JSON.stringify(it));
   MATK.forEach(k=>m[k]-=(c.m[k]||0));o.gold-=c.g;setTemper(it,id);dLog('forge',{I:it.name,k:it.up||0,G:c.g});const h=H_();h.hp=Math.min(h.hp,maxHp());save();renderHome();hud();
   forgeAnim(old,'up',{ok:true,after:it,fx:'tm',col:MATN[TEMPERS[id].mat][1],txt:tmN(id)},()=>{dialog(Lx('Готово'),`<canvas class="ic" id="icb" width="192" height="192" style="width:96px;height:96px;margin:0 auto 10px;box-shadow:0 0 28px #ffb34799;border-color:#ffb347"></canvas><p style="text-align:center">${Lt`${pick(SMITH_SAY)}<br>${tmN(id)} теперь на вещи <b>${itemName(it)}</b>.`}</p>`,[[Lx('Готово')]]);itemIcon($('#icb'),it);smithFx()})}
-function trOff(key){const it=itemBy(key),id=itTr(it);if(!id||it.trI)return;dialog(Lx('Снять черту?'),`<p>${Lt`«${trN(id)}» исчезнет с вещи <b>${itemName(it)}</b>. Кузнец её изучил и сможет поставить снова — за плату.`}</p>`,[[Lx('Снять'),()=>{delete it.tr;const h=H_();h.hp=Math.min(h.hp,maxHp());save();renderHome();hud()}],[Lx('Оставить')]])}
+function trOff(key){const it=itemBy(key),id=itTr(it);if(!id||it.trI)return;dialog(Lx('Снять черту?'),`<p>${Lt`«${trN(id)}» исчезнет с вещи <b>${itemName(it)}</b>. Кузнец её изучил и сможет поставить снова — за плату.`}</p>`,[[Lx('Снять'),()=>{delete it.tr;it.trX=1;const h=H_();h.hp=Math.min(h.hp,maxHp());save();renderHome();hud()}],[Lx('Оставить')]])}
 function tmOff(key){const it=itemBy(key),id=itTm(it);if(!id)return;dialog(Lx('Снять закалку?'),`<p>${Lt`${tmN(id)} исчезнет с вещи <b>${itemName(it)}</b>. Материал не вернётся.`}</p>`,[[Lx('Снять'),()=>{setTemper(it,null);const h=H_();h.hp=Math.min(h.hp,maxHp());save();renderHome();hud()}],[Lx('Оставить')]])}
 // 4е: вставки. Одна на вещь: материал фронта (общий с закалкой) + одно из двух «когда». Числа пробные (шаг 7). Трофейные вставки Легенд — шаги 5–6.
 const INS_K={slowMs:2000,cfMs:2000,cfAmb:4000,brnS:3,keen:1,keenF:2,startMs:3000,calmMs:4000};
@@ -244,12 +244,12 @@ const trFits=it=>plCap(it)-tmUsed(it)-insUsed(it)>=TR_PL; // хватает ли
 // такая же черта уже на другой надетой вещи — эффекты не складываются, игрок должен знать до оплаты
 const trDup=(it,id)=>{const h=H_(),own=SLOTS.find(([k])=>h[k]===it),my=own?own[0]:slotOf(it.type),s=SLOTS.find(([k])=>k!==my&&h[k]&&h[k]!==it&&itTr(h[k])===id);return s?h[s[0]]:null}; // вещь из того же места её заменит — дубля не будет
 const heroTr=id=>{const h=H_();return SLOTS.some(([k])=>itTr(h[k])===id)}; // действует ли черта на героя сейчас (одна или несколько вещей — одинаково)
-function setTrait(it,id){it.tr=id;delete it.trI}
+function setTrait(it,id){it.tr=id;delete it.trI;delete it.trX}
 // встречал: вещь с чертой побывала у героя (на нём, на складе, в рюкзаке)
 function trSee(){const b=bookOf(),h=H_();if(!h)return;[...SLOTS.map(([k])=>h[k]),...(S.home.stash||[]),...((S.bag&&S.bag.items)||[])].forEach(it=>{const id=itTr(it);if(id&&!b.tr[id])b.tr[id]=1})}
 // черта при находке и перенос старых вещей: эпическая вещь без черты получает черту своего вида — одну и навсегда (по зерну вещи, не случайно при каждом входе)
 let trTold=0;
-function trBorn(it,old){if(!it||it.r!==2||it.tr||it.oW)return;const L=trList(trKind(it));if(!L.length)return;it.tr=L[(it.s||0)%L.length];it.trI=1;if(old)trTold=1}
+function trBorn(it,old){if(!it||it.r!==2||it.tr||it.oW||it.trX)return; /* trX — черту сняли намеренно («Снять черту»): родная при загрузке не возвращается */const L=trList(trKind(it));if(!L.length)return;it.tr=L[(it.s||0)%L.length];it.trI=1;if(old)trTold=1}
 /* ----- черты в бою (4г-1). Знак срабатывания — без слов: число урона цветом черты (правило 1 из forge-v2 §7); слова — один раз подсказкой ----- */
 const TR_COL='#d9a6ff',TR_K={mya:.5,tya:4/3,tyaCd:5000,kolCd:6000,otvCd:3000,kro:.3,tihMs:3000,zasMs:2000,tvr:.1,tvrN:3,pch:3,iskMs:3000,otpCd:4000,putV:1.15,putT:.25,rubMs:4000,rubK:.5,rubHp:1/3,shg:1}; // числа пробные до шага 7
 let trZar={m:null,n:0};
