@@ -35,7 +35,12 @@ const {chromium}=require('playwright');
   room();E.set(h.weapon,'basalt',0);let e=mon(8*W+9);E.hit(e,{miss:1});const f0=!!e.m.brn;E.hit(e,{});const f1=e.m.brn&&e.m.brn.left;delete e.m.brn;E.hit(e,{});out.first=[f0,f1,!!e.m.brn];
   // «Базальт · убил»: соседние загораются; огонь от вставки дальше сам не перекидывается
   room();E.set(h.weapon,'basalt',1);e=mon(8*W+9,{hp:0});const n1=mon(8*W+10),n2=mon(7*W+9),far=mon(8*W+12);E.kill(8*W+9,e);out.kill=[n1.m.brn&&n1.m.brn.left,!!n2.m.brn,!!far.m.brn];
-  const n3=mon(8*W+11);delete n3.m.brn;n1.m.hp=0;E.kill(8*W+10,n1);out.chain=!!n3.m.brn;
+  const n3=mon(8*W+11);delete n3.m.brn;n1.m.hp=0;n1.m.byBurn=1;E.kill(8*W+10,n1);out.chain=!!n3.m.brn;
+  // подожжённого вставкой добили ударом (не огнём) — вставка срабатывает снова
+  delete n1.m.byBurn;E.kill(8*W+10,n1);out.chainHit=!!n3.m.brn;
+  // длительности: короткое замедление не укорачивает длинное; Печать Тени не укорачивает растерянность от вставки
+  room();e=mon(8*W+9);slowMon(e.m,4000);slowMon(e.m,1000);out.slowMax=sec(e.m.slowT);slowMon(e.m,6000);out.slowUp=sec(e.m.slowT);
+  e=mon(8*W+7);e.m.cfT=now()+4000;e.m.cfN=1;const pk=h.perks,sl=h.seal;h.perks=['s_seal'];h.seal='s_seal';sealHit(e,0);out.confMax=[sec(e.m.cfT),e.m.cfN];h.perks=pk;h.seal=sl;
   E.set(h.weapon,'basalt',0);e=mon(4*W+4,{hp:0});const n4=mon(4*W+5);E.kill(4*W+4,e);out.killNo=!!n4.m.brn;
   // «Янтарь · крит»: крит обычной атакой — растерян 2 сек.; приём и обычный удар — нет; Страж — вдвое короче
   room();E.set(h.weapon,'amber',0);e=mon(8*W+9);E.hit(e,{});const a0=e.m.cfT>now();E.hit(e,{cr:1},{k:1,l:'т'});const a1=e.m.cfT>now();E.hit(e,{cr:1});out.crit=[a0,a1,sec(e.m.cfT)];
@@ -72,6 +77,9 @@ const {chromium}=require('playwright');
  ok(r.swap[0]==='{"id":"basalt","c":1}'&&r.swap[1]===1&&r.line,'замена «когда» — новая работа и материал; строка вставки в карточке вещи',[r.swap,r.line]);
  ok(r.offAsk&&r.off[0]===null&&r.off[1]===1&&r.off[2]===0,'снятие: с подтверждением, материал не возвращается, места свободны',[r.offAsk,r.off]);
  ok(r.first[0]===false&&r.first[1]>=3&&r.first[2]===false,'«первый удар»: поджигает на 3 сек. один раз; промах не считается',r.first);
+ ok(r.chainHit===true,'подожжённого вставкой добили ударом — соседние загораются',r.chainHit);
+ ok(r.slowMax===4&&r.slowUp===6,'замедление: короткое не укорачивает длинное, длинное продлевает',[r.slowMax,r.slowUp]);
+ ok(r.confMax[0]===4&&r.confMax[1]===1,'растерянность: Печать Тени не укорачивает прежнюю и не сбивает счёт',r.confMax);
  ok(r.kill[0]>=3&&r.kill[1]===true&&r.kill[2]===false&&r.chain===false&&r.killNo===false,'«убил»: соседние горят, дальние нет; дальше огонь сам не идёт; с другим «когда» не работает',[r.kill,r.chain,r.killNo]);
  ok(r.crit[0]===false&&r.crit[1]===false&&r.crit[2]===2&&r.critB===1,'«крит»: растерян 2 сек. от крита обычной атаки; приём не в счёт; Страж — 1 сек.',[r.crit,r.critB]);
  ok(r.amb[0]===false&&r.amb[1]===4,'«врасплох»: растерян 4 сек.; обычный крит эту вставку не запускает',r.amb);

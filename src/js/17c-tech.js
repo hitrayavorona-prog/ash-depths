@@ -117,7 +117,7 @@ function burnMon(o,sec,k){if(has('f_fan'))sec+=1;const m=o.m,now=performance.now
 function sealHit(o,side){const h=H_(),id=h&&h.seal;if(!id||!SEAL_SCH[id]||!has(id)||!o||!o.m||o.m.hp<=0)return;const m=o.m,now=performance.now();if(m.sealU===tkUseN)return;m.sealU=tkUseN;
   if(id==='f_seal')burnMon(o,3,side?.6:1);
   else if(id==='b_seal'){const d=Math.max(2,Math.round(power()*.3));if(m.bl){m.bl.left=Math.max(m.bl.left,3);m.bl.d=Math.max(m.bl.d,d)}else m.bl={left:3,d,next:now+1000}}
-  else if(id==='s_seal'){m.cfT=now+(m.boss?1000:2000);m.cfN=0}
+  else if(id==='s_seal'){if(!(m.cfT>now))m.cfN=0;m.cfT=Math.max(m.cfT||0,now+(m.boss?1000:2000))} /* новая растерянность не укорачивает прежнюю и не сбивает счёт промахов */
   else if(id==='t_seal'){if(m.sund>now)m.sund=Math.min(now+9000,m.sund+3000);else{m.sund=now+3000;m.sundK=.5}}
   else if(id==='v_seal'){if(!m.mk)m.mkJ=0;m.mk=Math.max(m.mk||0,1)}
   FX.push({k:'sburst',o,s:SEAL_SCH[id],t0:now+60,R:Math.random()})}
@@ -266,7 +266,7 @@ function stunHit(n,o,att,quiet){const m=o.m,now=performance.now();let ms=stunMs(
 function flyMs(x,y){return Math.max(90,Math.hypot(x-S.hx,y-S.hy)/14*1000)}
 // замедление: время врага течёт вдвое медленнее, пока действует, — и для уже начатого удара. r — сколько осталось до удара, L — сколько ещё длится замедление
 const slowStretch=(r,L)=>r*2<=L?r*2:L+(r-L/2);
-function slowMon(m,ms){const now=performance.now(),was=m.slowT>now;m.slowT=now+ms;if(!was&&m.at&&m.at>now)m.at=now+slowStretch(m.at-now,ms)}
+function slowMon(m,ms){const now=performance.now(),was=m.slowT>now;m.slowT=Math.max(was?m.slowT:0,now+ms); /* короткое замедление не укорачивает длинное: берётся большее */if(!was&&m.at&&m.at>now)m.at=now+slowStretch(m.at-now,ms)}
 // часы удара врага стоят, пока он оглушён; после — полный замах, без внезапного удара
 function stunMon(n,o,ms,lb){const now=performance.now();const left=o.m.at&&o.m.at>now&&!(o.m.stunT>now)?o.m.at-now:0;o.m.stunT=Math.max(o.m.stunT>now?o.m.stunT:0,now+ms);o.m.wu=0;if(o.m.at)o.m.at=Math.max(o.m.stunT+left,o.m.stunT+wuMs(o.m)+100);const c=CH().find(c=>c.n===n);if(c)c.w=Math.max(c.w||0,ms/1000);
   if(lb!==0)FX.push({k:'mtxt',o,t:lb||Lx('оглушён'),col:'#ffe066',t0:now+120,up:.35})}

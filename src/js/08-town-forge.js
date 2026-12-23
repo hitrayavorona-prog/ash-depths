@@ -220,7 +220,7 @@ function insHit(o,s,tk,amb){if(!o||!o.m||s.miss)return;const m=o.m,first=!m.insF
 function insKb(o){if(o&&o.m&&heroIns('tear','kb')){insSlow(o);insTip('tear','kb')}}
 function insBlk(o){if(o&&o.m&&o.m.hp>0&&heroIns('tear','blk')){insSlow(o);insTip('tear','blk')}}
 // огонь от этой вставки дальше сам не перекидывается (m.insB): без цепной реакции по толпе
-function insKill(n,o){if(!o||!o.m||o.m.dummy||o.m.beast||o.m.insB||!heroIns('basalt','kill'))return;let hit=0;const x=n%W,y=(n/W)|0;
+function insKill(n,o){if(!o||!o.m||o.m.dummy||o.m.beast||(o.m.insB&&o.m.byBurn)||!heroIns('basalt','kill'))return; /* цепь рвём только у сгоревшего от этого огня; убитый ударом — считается */let hit=0;const x=n%W,y=(n/W)|0;
   for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){if(!i&&!j)continue;const X=x+i,Y=y+j;if(X<0||Y<0||X>=W||Y>=H)continue;const q=S.obj[Y*W+X];if(!q||q.k!=='mon'||q.m.hp<=0||q.m.dummy)continue;burnMon(q,INS_K.brnS);q.m.insB=1;insFx(q,'burn');hit++}
   if(hit)insTip('basalt','kill')}
 function doInsert(key,id,c){c=+c;const it=itemBy(key),cur=itIns(it);if(!it||!canInsert(it)||!INSERTS[id]||!INSERTS[id][c]||!insFitC(it,id,c)||(cur&&cur.id===id&&cur.c===c)||!insFits(it))return;const cst=insCost(id);if(!canPay(cst))return;const o=S.home,m=mats(),old=JSON.parse(JSON.stringify(it));
