@@ -55,8 +55,11 @@ const {chromium}=require('playwright');
   dark();E.set(h.boots,'wax',1);m4=mon(8*W+12);m5=mon(8*W+13);reveal(8,8);const q0=S.seen[8*W+13];E.touch();reveal(8,8);out.k2=[q0,S.seen[8*W+12],S.seen[8*W+13]];
   // такая же вставка на другой надетой вещи — предупреждение; другое «когда» — не повтор
   h.helmet=mk('h',1);out.dup=[E.dup(h.helmet,'wax',1),E.dup(h.helmet,'wax',0),E.hero('wax','start'),E.hero('wax','out')];
+  // подсказки к словам состояний и название вещи в предупреждении о повторе
+  out.tips=['slow','conf','burn'].map(k=>{const d=tipData('st:'+k);return!!d&&d.L.length>0});out.tipNo=tipData('st:zzz');
   return out});
  const K=JSON.stringify;if(process.env.DBG)console.log(K(r));
+ ok(K(r.tips)==='[true,true,true]'&&r.tipNo===null,'подсказки: «замедлен», «растерян», «горит» объяснены',r.tips);
  ok(K(r.list)==='["wax,tear,amber,basalt","wax,tear,amber,basalt","wax,tear","wax","wax","wax"]','кому что подходит: оружию — всё, щиту — воск и слеза, броне — воск',r.list);
  ok(K(r.fit)==='[true,false,true,true,false,true,true,true,false]','«когда» по основе: «врасплох» — только кинжал, «блок» — только щит',r.fit);
  ok(K(r.can)==='[true,true,true,true,false,false]','вставка: любая вещь до эпической; уникальное и оружие Ордена — нет',r.can);
