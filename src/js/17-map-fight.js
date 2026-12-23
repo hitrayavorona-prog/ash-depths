@@ -58,10 +58,10 @@ const mfNear=n=>{mfHero();const[x,y]=monPos(n);return Math.hypot(x-S.hx,y-S.hy)<
 function mfPick(wx,wy){let best=-1,bd=.85;for(let n=0;n<W*H;n++){const o=S.obj[n];if(!o||o.k!=='mon'||S.seen[n]!==2)continue;const[x,y]=monPos(n),d=Math.hypot(x-wx,y-wy);if(d<bd){bd=d;best=n}}return best}
 // ближайший видимый враг на расстоянии удара
 function mfNearest(far){mfHero();let best=-1,bd=1e9;for(let n=0;n<W*H;n++){const o=S.obj[n];if(!o||o.k!=='mon'||S.seen[n]!==2)continue;const[x,y]=monPos(n),d=Math.hypot(x-S.hx,y-S.hy);if((d<=MF_REACH||far&&mfCan(n)&&onScr(n))&&d<bd){bd=d;best=n}}return best}
-function mfAggro(n){const o=S.obj[n];if(!o||o.k!=='mon')return;o.m.agg=1;if(S.seen[n]<2)S.seen[n]=2;if(o.m.id==='deer'){o.m.spotted=1;deerFlee(n);return} /* раненый олень не нападает — убегает; загнан в угол — отбивается */if(!o.m.boss&&!o.m.dummy&&!isChasing(n))CH().push({n,t:0,w:.15})}
+function mfAggro(n){const o=S.obj[n];if(!o||o.k!=='mon')return;o.m.agg=1;insTouch();if(S.seen[n]<2)S.seen[n]=2;if(o.m.id==='deer'){o.m.spotted=1;deerFlee(n);return} /* раненый олень не нападает — убегает; загнан в угол — отбивается */if(!o.m.boss&&!o.m.dummy&&!isChasing(n))CH().push({n,t:0,w:.15})}
 // сам удар: perfect — тап попал в ритм
 let stfKbT=0; // когда древко посоха снова отбросит врага
-function mfHit(o,perfect,tk){if(performance.now()<trStun)return false; // оглушён дротиками
+function mfHit(o,perfect,tk){if(performance.now()<trStun)return false;insTouch(); // оглушён дротиками
 
   const n=mfCell(o),now=performance.now();if(n<0||busy()||now<mfNext)return false;
   const bow=isBow(),stf=isStaff(),rng=bow||stf,shot=rng&&(!mfNear(n)||!!(tk&&tk.shot));if(shot&&!canShoot(n))return false;
@@ -86,6 +86,7 @@ function mfHit(o,perfect,tk){if(performance.now()<trStun)return false; // огл
   if(!tk&&!s.miss&&tkStepSeal===o.m){tkStepSeal=null;sealHit(o,0)} // после Теневого шага: обычный удар по цели ставит печать
   if(trP)trPost(n,o,s,trP);
   if(!tk)tmHit(o,s); // закалка оружия (4д): только обычная атака
+  insHit(o,s,tk,amb); // вставки (4е)
   if(tr2)trPost2(n,o,s,tr2);
   if(tk&&tk.after)tk.after(o,s);mxPassive(o,s);
   if(stf&&!shot&&!tk&&!s.miss&&o.m.hp>0&&!o.m.boss&&(STAND[o.m.id]||0)<.5&&now>=stfKbT){stfKbT=now+STAFF_KB;setTimeout(()=>{const c=mfCellM(o.m);if(c>=0&&inRaid()&&knockMon(c,o,0,1)&&!S.home.stfKbTip){S.home.stfKbTip=1;hint(Lx('Удар посохом отбросил врага — отойди и колдуй. Отбрасывает раз в 6 с; крепких и Стража не сдвинуть.'),Lx('посох отбросил врага — отойди и колдуй'))}},60)}
@@ -105,7 +106,7 @@ function mfTryTap(o){const now=performance.now(),left=mfNext-now;
   if(left<=0){const perfect=mfEng&&-left<=MF_POST&&mfNext>0;return mfHit(o,perfect)}
   if(left<=MF_EARLY){mfBuf={o,perfect:left<=MF_PRE};return true}
   mfCombo=0;FX.push({k:'mcd',t0:now});return false}
-function mfWin(n){const o=S.obj[n];if(mfBuf&&mfBuf.o===o)mfBuf=null;if(o&&o.k==='mon'){tgKill(o,n);if(!o.m.dummy&&!o.m.beast)tmKill()}
+function mfWin(n){const o=S.obj[n];if(mfBuf&&mfBuf.o===o)mfBuf=null;if(o&&o.k==='mon'){tgKill(o,n);if(!o.m.dummy&&!o.m.beast)tmKill();insKill(n,o)}
   if(o&&o.m.arw){const g=Math.max(0,Math.min(o.m.arw,QUIVER-(S.arrows||0)));S.arrows=(S.arrows||0)+g;floatTxt(g?Lx('Стрелы подобраны: ')+g:Lx('Колчан полон'),'#e3d3a8');delete o.m.arw}
   S.chasers=CH().filter(c=>c.n!==n);S.ret=RT().filter(r=>r.n!==n);
   F={n,m:o.m,log:[],r:1,over:false,cd:S.cd||(S.cd={}),guard:false,bleed:null,queue:[]};
@@ -119,11 +120,11 @@ let htxtN=0;const htxtAt=()=>{const now=performance.now();return now+Math.min(2,
 function linkK(now){if(!(now<tgLinkT))return 1;tgLinkT=0;if(now<tkNxT){if(tkNxK<1.3)tkNxK=1.3;return 1}return 1.3}
 // 6в, Печать Тени: растерянный бьёт мимо через раз (первый удар — мимо). Это не уворот героя
 function cfMiss(m){if(!(m.cfT>performance.now()))return false;m.cfN=(m.cfN||0)+1;return m.cfN%2===1}
-function mfEnemyHit(n,o){const m=o.m;
+function mfEnemyHit(n,o){const m=o.m;insTouch();
   {if(cfMiss(m)){mfHero();const[x,y]=monPos(n);FX.push({k:'mlg',o,dx:S.hx-x,dy:S.hy-y,t0:performance.now()},{k:'htxt',dx:htxtDx(),t:Lx('мимо'),col:'#c8a0ff',t0:htxtAt()});return}}
   if(techDef(n,o)){tgBastHit();return}if(!m.beast)S.lastBy=m.name;const z=dmgHero(m,techGuard()),now=htxtAt();mfHero();const[x,y]=monPos(n);
   FX.push({k:'mlg',o,dx:S.hx-x,dy:S.hy-y,t0:performance.now()});
-  if(z.dodge){FX.push({k:'htxt',dx:htxtDx(),t:Lx('уклон'),col:'#c8d8f0',t0:now});dgTip(1);if(!m.dummy){tgCritSet();tgGhost()}return}tgHurt(z);if(!m.dummy)tmArmHit(o); // «Пепельная закалка» брони: ударивший вплотную загорается
+  if(z.dodge){FX.push({k:'htxt',dx:htxtDx(),t:Lx('уклон'),col:'#c8d8f0',t0:now});dgTip(1);if(!m.dummy){tgCritSet();tgGhost()}return}tgHurt(z);if(!m.dummy){tmArmHit(o);if(z.bk)insBlk(o)} // «Пепельная закалка» брони: ударивший вплотную загорается
  
   if(z.otp)fxBlock(n,TR_COL,0);else if(techGuard())fxBlock(n,'#ffd23a',0);else if(z.bk)fxBlock(n,'#9cc2f0',0); /* «Ответ»: блок цветом черты — следующий удар будет критом */
   /* баклер: удар, принятый в «Обороне», сразу готовит «Толчок» — не чаще раза за одну «Оборону» (бесконечного оглушения нет) */

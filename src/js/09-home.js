@@ -290,6 +290,9 @@ $('#home').addEventListener('click',e=>{
   if(d.ftmopt){smTm=d.ftmopt;const y=$('#home').scrollTop;renderHome();$('#home').scrollTop=y;return}
   if(d.ftm)return doTemper(d.ftm,d.i);
   if(d.ftmoff)return tmOff(d.ftmoff);
+  if(d.finsopt||d.finsc){if(d.finsopt){smIns=d.finsopt;smInsC=0}else smInsC=+d.finsc;const y=$('#home').scrollTop;renderHome();$('#home').scrollTop=y;return}
+  if(d.fins)return doInsert(d.fins,d.i,d.c);
+  if(d.finsoff)return insOff(d.finsoff);
   if(d.bkop){bkOp=bkOp===d.bkop?'':d.bkop;const y=$('#home').scrollTop;renderHome();$('#home').scrollTop=y;return}
   if(d.fropt){smRf=d.fropt;const y=$('#home').scrollTop;renderHome();$('#home').scrollTop=y;return}
   if(d.frep)return doRep(d.frep);

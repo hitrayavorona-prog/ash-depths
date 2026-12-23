@@ -83,7 +83,7 @@ const TK_NEED=['o_link','o_first','o_leg'];
 // таланты, которым нужен эффект от другого источника: без него в советы не идут, в описании — что нужно
 const sealLive=id=>{const h=H_();return !!h&&h.seal===id&&has(id)&&tkReady(id)};
 const bleedSrc=()=>sealLive('b_seal')||has('b_leg')||wKind()==='axe'&&(techOpen(TECH.find(t=>t.id==='rend'))||mRank('axe')>0)||heroTmN('blood','w')>0;
-const fireSrc=()=>sealLive('f_seal')||has('f_leg')||techOpen(TECH.find(t=>t.id==='fireball'))||heroTmAny('ash')>0;
+const fireSrc=()=>sealLive('f_seal')||has('f_leg')||techOpen(TECH.find(t=>t.id==='fireball'))||heroTmAny('ash')>0||heroIns('basalt','first')||heroIns('basalt','kill');
 const TK_SRC={b_cup:[bleedSrc,Lx('Нужна кровь: Печать Крови или топор с 5-го владения.')],f_fan:[fireSrc,Lx('Нужен огонь: Печать Огня или «Огненный шар» посоха.')],
   f_coal:[fireSrc,Lx('Нужен огонь: Печать Огня или «Огненный шар» посоха.')],v_reap:[()=>sealLive('v_seal'),Lx('Нужна действующая Печать Пелены.')],
   o_leg:[()=>TECH.filter(t=>techOpen(t)).length>=2,Lx('Нужны 2 открытых приёма.')]};
@@ -327,10 +327,11 @@ function cardCore(it,key){const h=H_(),worn=key[0]==='h',sl=worn?key.slice(2):sl
   const f=itFl(it),lkOk='sbhv'.includes(key[0])&&!it.oW;
   return`<div class="ist"><canvas class="ic${rq(it)}" width="176" height="176" data-cic="1" style="border-color:${r.c}"></canvas><div><h3>${itemName(it,1)}</h3><small style="color:${r.c}">${r.n} · ${kn.toLowerCase()}${isTH(it)?' · '+Lx('двуручное'):''}${f?' · '+Lt`${f}-й рубеж`:''}</small>${badge}</div>`
     +(lkOk?`<button class="lkb${it.lk?' on':''}" data-lk="1" aria-label="${Lx('Замок')}">${I('lock')}</button>`:'')+(lkJust?`<p class="lkn tmp">${lkJust>0?LKN():Lx('Замок снят.')}</p>`:'')+`</div>`
-    +(T?`<table class="cmp">${B?`<tr class="chd"><th>${Lx('Если надеть')}</th><th>${cur?Lx('сейчас'):'—'}</th><th>${Lx('станет')}</th><th></th></tr>`:''}${T}</table>`:'')+potHint(it,key)+propLine(it)+traitLine(it)+temperLine(it)
+    +(T?`<table class="cmp">${B?`<tr class="chd"><th>${Lx('Если надеть')}</th><th>${cur?Lx('сейчас'):'—'}</th><th>${Lx('станет')}</th><th></th></tr>`:''}${T}</table>`:'')+potHint(it,key)+propLine(it)+traitLine(it)+temperLine(it)+insertLine(it)
     +(it.oW?`<p class="pinl">${Lx('Оружие Ордена: не продаётся, не разбирается, не точится. Орден заберёт его, когда вернёшь своё.')}</p>`:'')+matLine(it)+setBlock(it)+(it.r===3?`<p class="lore">${UL[it.type][it.v||0]}</p>`:it.r===2&&it.lore!==undefined?`<p class="lore">${EL[it.lore]}</p>`:'')+orgLine(it)}
 // свойство вещи и что о нём знает Книга: без этой строки у эпической вещи свойства не видно вовсе
 function traitLine(it){const id=itTr(it);if(!id)return'';const st=trSt(id);return`<p class="kprop">${Lt`Черта «${trN(id)}»`}${it.trI?' · '+Lx('родная'):' · '+Lx('поставлена кузнецом')} · <em class="${st===2?'ok':''}">${st===2?Lx('изучена'):Lx('изучишь при разборе')}</em></p><p class="ktr">${trT(id)}</p>`}
+function insertLine(it){const q=itIns(it);return q?`<p class="kprop">${Lx('Вставка')}: ${insN(q.id).toLowerCase()}</p><p class="ktr">+ ${insTx(q.id,q.c)}</p>`:''}
 function temperLine(it){const id=itTm(it);if(!id)return'';const T=tmTx(id,tmSide(it));return`<p class="kprop">${tmN(id)}</p><p class="ktr">+ ${T[0]}<br>− ${T[1]}</p>`}
 function propLine(it){const k=itPK(it);if(!k)return'';return`<p class="kprop">${Lt`Свойство «${pkN(k)}»`} · <em class="${bkSt(k)?'ok':''}">${bkSt(k)?Lx('изучено'):Lx('изучишь при разборе')}</em></p>`}
 let lkJust=0; /* подсказка о замке — только сразу после нажатия, 3 с, место в карточке не занимает */

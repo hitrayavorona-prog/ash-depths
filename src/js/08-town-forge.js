@@ -152,7 +152,7 @@ const itTm=it=>it&&it.tm&&TEMPERS[it.tm]?it.tm:null,tmSide=it=>it.type==='w'?'w'
 const tmN=id=>TEMPERS[id].n,tmTx=(id,side)=>TEMPERS[id][side||'w']||TEMPERS[id].w;
 const tmList=it=>Object.keys(TEMPERS).filter(id=>it.type==='w'||(TEMPERS[id].a&&TM_ARM.has(id)));
 const canTemper=it=>!!it&&!it.oW&&plCap(it)>=TM_PL&&tmList(it).length>0;
-const tmFits=it=>plCap(it)-trUsed(it)>=TM_PL; // своя закалка освобождает свои места
+const tmFits=it=>plCap(it)-trUsed(it)-insUsed(it)>=TM_PL; // своя закалка освобождает свои места
 const tmCost=id=>({g:smG(TM_G),m:{[TEMPERS[id].mat]:1}});
 const tmStatK=(it,k)=>itTm(it)==='ash'&&k===(it.type==='w'?'atk':'arm')?TM_K.ashK:1; // «Пепельная»: урон оружия или броня вещи −10%
 const heroTmN=(id,side)=>{const h=H_();return h?SLOTS.filter(([k])=>h[k]&&itTm(h[k])===id&&tmSide(h[k])===side).length:0}; // сколько надетых вещей с такой закалкой
@@ -178,6 +178,50 @@ function doTemper(key,id){const it=itemBy(key);if(!it||!canTemper(it)||!TEMPERS[
   MATK.forEach(k=>m[k]-=(c.m[k]||0));o.gold-=c.g;setTemper(it,id);dLog('forge',{I:it.name,k:it.up||0,G:c.g});const h=H_();h.hp=Math.min(h.hp,maxHp());save();renderHome();hud();
   forgeAnim(old,'up',{ok:true,after:it},()=>{dialog(Lx('Готово'),`<canvas class="ic" id="icb" width="192" height="192" style="width:96px;height:96px;margin:0 auto 10px;box-shadow:0 0 28px #ffb34799;border-color:#ffb347"></canvas><p style="text-align:center">${Lt`${pick(SMITH_SAY)}<br>${tmN(id)} теперь на вещи <b>${itemName(it)}</b>.`}</p>`,[[Lx('Готово')]]);itemIcon($('#icb'),it);smithFx()})}
 function tmOff(key){const it=itemBy(key),id=itTm(it);if(!id)return;dialog(Lx('Снять закалку?'),`<p>${Lt`${tmN(id)} исчезнет с вещи <b>${itemName(it)}</b>. Материал не вернётся.`}</p>`,[[Lx('Снять'),()=>{setTemper(it,null);const h=H_();h.hp=Math.min(h.hp,maxHp());save();renderHome();hud()}],[Lx('Оставить')]])}
+// 4е: вставки. Одна на вещь: материал фронта (общий с закалкой) + одно из двух «когда». Числа пробные (шаг 7). Трофейные вставки Легенд — шаги 5–6.
+const INS_K={slowMs:2000,cfMs:2000,cfAmb:4000,brnS:3,keen:1,keenF:2,startMs:3000,calmMs:4000};
+const INSERTS={
+  wax:[['out',Lx('Вне боя видишь врагов в темноте на клетку дальше.')],['start',Lx('Первые 3\u00a0сек. боя видишь врагов в темноте на 2 клетки дальше.')]],
+  tear:[['kb',Lx('Отбросил врага — он замедлен на 2\u00a0сек.')],['blk',Lx('Отбил удар щитом — враг замедлен на 2\u00a0сек.')]],
+  amber:[['crit',Lx('Критический удар обычной атакой — враг растерян на 2\u00a0сек.')],['amb',Lx('Удар врасплох — враг растерян на 4\u00a0сек.')]],
+  basalt:[['first',Lx('Первый удар по врагу поджигает его на 3\u00a0сек.')],['kill',Lx('Убил врага — соседние враги горят 3\u00a0сек.')]]};
+const INS_PL=2,INS_G=80; // места и цена — пробные
+const INS_FIT={out:()=>true,start:()=>true,kb:it=>it.type==='w'||it.type==='s',blk:it=>it.type==='s',crit:it=>it.type==='w',amb:it=>isDag(it),first:it=>it.type==='w',kill:it=>it.type==='w'};
+const INS_NEED={kb:Lx('нужно оружие или щит'),blk:Lx('нужен щит'),crit:Lx('нужно оружие'),amb:Lx('нужен кинжал'),first:Lx('нужно оружие'),kill:Lx('нужно оружие')};
+const itIns=it=>it&&it.ins&&INSERTS[it.ins.id]&&INSERTS[it.ins.id][it.ins.c]?it.ins:null,insUsed=it=>itIns(it)?INS_PL:0;
+const insN=id=>MATN[id][0],insTx=(id,c)=>INSERTS[id][c][1],insCk=(id,c)=>INSERTS[id][c][0];
+const insFitC=(it,id,c)=>!!INS_FIT[insCk(id,c)](it);
+const insList=it=>Object.keys(INSERTS).filter(id=>insFitC(it,id,0)||insFitC(it,id,1));
+const canInsert=it=>!!it&&!it.oW&&plCap(it)>=INS_PL&&insList(it).length>0;
+const insFits=it=>plCap(it)-trUsed(it)-tmUsed(it)>=INS_PL; // своя вставка освобождает свои места
+const insCost=id=>({g:smG(INS_G),m:{[id]:1}});
+const heroIns=(id,ck)=>{const h=H_();return!!h&&SLOTS.some(([k])=>{const q=itIns(h[k]);return!!q&&q.id===id&&insCk(id,q.c)===ck})}; // надета ли вещь с такой вставкой и таким «когда»
+const insDup=(it,id,c)=>tmOther(it,x=>{const q=itIns(x);return!!q&&q.id===id&&q.c===c})>0;
+function setInsert(it,id,c){if(id)it.ins={id,c:c|0};else delete it.ins}
+function insTip(id,ck){const o=S.home,k=id+ck;if(!o)return;o.insTip=o.insTip||{};if(o.insTip[k])return;o.insTip[k]=1;hint(Lt`Сработала вставка: ${insN(id).toLowerCase()}. ${insTx(id,INSERTS[id].findIndex(x=>x[0]===ck))}`,Lx('сработала вставка'))}
+let insLast=-1e9,insF0=-1e9; // когда герой последний раз бил или был замечен; когда начался бой
+function insTouch(){const now=performance.now();if(now-insLast>INS_K.calmMs){insF0=now;if(heroIns('wax','start'))setTimeout(()=>{if(inRaid())insKeen(S.px,S.py)},0)}insLast=now}
+// «Пепельный воск»: клетка врага в темноте открывается дальше света (как «Зоркий глаз» лука, но на 1–2 клетки)
+function insKeen(x,y){if(S.surf)return;const now=performance.now(),st=now-insF0<INS_K.startMs&&heroIns('wax','start'),out=!st&&now-insLast>INS_K.calmMs&&!CH().length&&heroIns('wax','out');if(!st&&!out)return;
+  const r=lightR()+(st?INS_K.keenF:INS_K.keen),L=lightR()+.3;let far=false;
+  for(let j=-r-1;j<=r+1;j++)for(let i=-r-1;i<=r+1;i++){const X=x+i,Y=y+j;if(X<1||Y<1||X>=W-1||Y>=H-1)continue;const n=Y*W+X,o=S.obj[n],d=Math.hypot(i,j);if(!o||o.k!=='mon'||S.seen[n]===2||d>r+.3||!los(x,y,X,Y))continue;S.seen[n]=2;if(d>L)far=true}
+  if(far)insTip('wax',st?'start':'out')}
+const insFx=(o,k)=>FX.push({k:'mtxt',o,t:STV[k].w||STV[k].n,col:STV[k].c,t0:performance.now()+160,up:.5});
+function insConf(o,ms){const m=o.m,now=performance.now();if(!(m.cfT>now))m.cfN=0;m.cfT=Math.max(m.cfT||0,now+(m.boss?ms/2:ms));insFx(o,'conf')}
+function insSlow(o){const m=o.m;if(m.hp<=0)return;slowMon(m,Math.round(INS_K.slowMs*standK(m)));insFx(o,'slow')}
+function insHit(o,s,tk,amb){if(!o||!o.m||s.miss)return;const m=o.m,first=!m.insF;m.insF=1;if(m.hp<=0)return;
+  if(amb&&heroIns('amber','amb')){insConf(o,INS_K.cfAmb);insTip('amber','amb')}else if(!tk&&s.cr&&heroIns('amber','crit')){insConf(o,INS_K.cfMs);insTip('amber','crit')}
+  if(first&&heroIns('basalt','first')){burnMon(o,INS_K.brnS);insFx(o,'burn');insTip('basalt','first')}}
+function insKb(o){if(o&&o.m&&heroIns('tear','kb')){insSlow(o);insTip('tear','kb')}}
+function insBlk(o){if(o&&o.m&&o.m.hp>0&&heroIns('tear','blk')){insSlow(o);insTip('tear','blk')}}
+// огонь от этой вставки дальше сам не перекидывается (m.insB): без цепной реакции по толпе
+function insKill(n,o){if(!o||!o.m||o.m.dummy||o.m.beast||o.m.insB||!heroIns('basalt','kill'))return;let hit=0;const x=n%W,y=(n/W)|0;
+  for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){if(!i&&!j)continue;const X=x+i,Y=y+j;if(X<0||Y<0||X>=W||Y>=H)continue;const q=S.obj[Y*W+X];if(!q||q.k!=='mon'||q.m.hp<=0||q.m.dummy)continue;burnMon(q,INS_K.brnS);q.m.insB=1;insFx(q,'burn');hit++}
+  if(hit)insTip('basalt','kill')}
+function doInsert(key,id,c){c=+c;const it=itemBy(key),cur=itIns(it);if(!it||!canInsert(it)||!INSERTS[id]||!INSERTS[id][c]||!insFitC(it,id,c)||(cur&&cur.id===id&&cur.c===c)||!insFits(it))return;const cst=insCost(id);if(!canPay(cst))return;const o=S.home,m=mats(),old=JSON.parse(JSON.stringify(it));
+  MATK.forEach(k=>m[k]-=(cst.m[k]||0));o.gold-=cst.g;setInsert(it,id,c);dLog('forge',{I:it.name,k:it.up||0,G:cst.g});save();renderHome();hud();
+  forgeAnim(old,'up',{ok:true,after:it},()=>{dialog(Lx('Готово'),`<canvas class="ic" id="icb" width="192" height="192" style="width:96px;height:96px;margin:0 auto 10px;box-shadow:0 0 28px #ffb34799;border-color:#ffb347"></canvas><p style="text-align:center">${Lt`${pick(SMITH_SAY)}<br>Вставка теперь на вещи <b>${itemName(it)}</b>.`}</p>`,[[Lx('Готово')]]);itemIcon($('#icb'),it);smithFx()})}
+function insOff(key){const it=itemBy(key);if(!itIns(it))return;dialog(Lx('Снять вставку?'),`<p>${Lt`Вставка исчезнет с вещи <b>${itemName(it)}</b>. Материал не вернётся.`}</p>`,[[Lx('Снять'),()=>{setInsert(it,null);save();renderHome();hud()}],[Lx('Оставить')]])}
 const TR_KINDS=()=>[['sword',Lx('Меч'),'w',0],['axe',Lx('Топор'),'w',1],['mace',Lx('Булава'),'w',2],['dagger',Lx('Кинжал'),'w',5],['bow',Lx('Лук'),'w',3],['staff',Lx('Посох'),'w',4],['shield',Lx('Щит'),'s',0],['armor',Lx('Доспех, шлем, обувь'),'a',0]];
 const TR_NONE={sword:Lx('Нет изученных черт для меча'),axe:Lx('Нет изученных черт для топора'),mace:Lx('Нет изученных черт для булавы'),dagger:Lx('Нет изученных черт для кинжала'),bow:Lx('Нет изученных черт для лука'),staff:Lx('Нет изученных черт для посоха'),shield:Lx('Нет изученных черт для щита'),armor:Lx('Нет изученных черт для брони')};
 const TR_SALV={sword:Lx('Разбери меч с этой чертой'),axe:Lx('Разбери топор с этой чертой'),mace:Lx('Разбери булаву с этой чертой'),dagger:Lx('Разбери кинжал с этой чертой'),bow:Lx('Разбери лук с этой чертой'),staff:Lx('Разбери посох с этой чертой'),shield:Lx('Разбери щит с этой чертой'),armor:Lx('Разбери броню с этой чертой')};
@@ -186,11 +230,11 @@ const trKind=it=>!it?null:it.type==='w'?WK[it.v||0]:it.type==='s'?'shield':'armo
 const trList=kind=>Object.keys(TRAITS).filter(id=>TRAITS[id][0]===kind&&TR_LIVE.has(id));
 const itTr=it=>it&&it.tr&&TRAITS[it.tr]?it.tr:null,trN=id=>TRAITS[id][1],trT=id=>TRAITS[id][2];
 const trSt=id=>bookOf().tr[id]||0; // 0 — не встречал, 1 — встречал, 2 — освоено
-const plCap=it=>(it.r||0)>2?0:PL_CAP[it.r||0],trUsed=it=>itTr(it)&&!it.trI?TR_PL:0,plUsed=it=>trUsed(it)+tmUsed(it); // врождённая черта мест не занимает; закалка — 3 места
+const plCap=it=>(it.r||0)>2?0:PL_CAP[it.r||0],trUsed=it=>itTr(it)&&!it.trI?TR_PL:0,plUsed=it=>trUsed(it)+tmUsed(it)+insUsed(it); // врождённая черта мест не занимает; закалка — 3 места
 const canTrait=it=>!!it&&!it.oW&&(it.r||0)<=2&&trList(trKind(it)).length>0;
 const trOpts=it=>canTrait(it)?trList(trKind(it)).filter(id=>id!==itTr(it)&&trSt(id)>0):[]; // встреченные черты вида, кроме той, что уже стоит; поставить можно только освоенную
 const trCost=()=>({g:smG(TR_G),m:{soul:TR_SOUL}});
-const trFits=it=>plCap(it)-tmUsed(it)>=TR_PL; // хватает ли мест: своя поставленная черта освобождает свои 3 места, закалка — занимает
+const trFits=it=>plCap(it)-tmUsed(it)-insUsed(it)>=TR_PL; // хватает ли мест: своя поставленная черта освобождает свои 3 места, закалка — занимает
 // такая же черта уже на другой надетой вещи — эффекты не складываются, игрок должен знать до оплаты
 const trDup=(it,id)=>{const h=H_(),own=SLOTS.find(([k])=>h[k]===it),my=own?own[0]:slotOf(it.type),s=SLOTS.find(([k])=>k!==my&&h[k]&&h[k]!==it&&itTr(h[k])===id);return s?s[0]:null}; // вещь из того же места её заменит — дубля не будет
 const heroTr=id=>{const h=H_();return SLOTS.some(([k])=>itTr(h[k])===id)}; // действует ли черта на героя сейчас (одна или несколько вещей — одинаково)
@@ -343,7 +387,7 @@ function salvageSel(){const o=S.home,L=salList();if(!L.length)return;const val=L
 /* Кузница (общий дизайн шага 2, владелец 2026-12-21 «Делай»): две вкладки внизу — «Улучшить» и «Разобрать» — вместо длинного списка.
    Шаг 4а (2026-12-22): заточка и разбор без бросков, операции «Улучшить» — раскрывающимися блоками (виден итог каждой), кузнец с репликой (08b-smith.js).
    «Ковать», Книга кузнеца, усиление и осознанная перековка — части 4б–4е */
-let smT='u',smId=null,smF='all',smOpen=null,smOpId=null,smBs=null,smRf=null,smTr=null,smTm=null,bkOp=null; // smRf — выбранное свойство для перековки; // smBs — выбранная расходуемая вещь для усиления // smOpen: раскрытый блок («»— все свёрнуты, null — выбрать самому)
+let smT='u',smId=null,smF='all',smOpen=null,smOpId=null,smBs=null,smRf=null,smTr=null,smTm=null,smIns=null,smInsC=0,bkOp=null; // smRf — выбранное свойство для перековки; // smBs — выбранная расходуемая вещь для усиления // smOpen: раскрытый блок («»— все свёрнуты, null — выбрать самому)
 const smKey=id=>{const o=S.home,h=H_();const k=SLOTS.find(([q])=>h[q]&&h[q].id===id);if(k)return'h:'+k[0];const i=o.stash.findIndex(it=>it&&it.id===id);return i<0?null:'s:'+i};
 function goSmith(key,blk){const it=itemBy(key);tab='smith';smIn||smithEnter();smT='u';smId=it?it.id:null;if(blk){smOpId=smId;smOpen=blk}const e=$('#isheet');if(e)e.remove();renderHome();$('#home').scrollTop=0}
 const costH=c=>{const m=mats();return MATK.filter(k=>c.m[k]).map(k=>`<span data-mt="${k}" class="${(m[k]||0)>=c.m[k]?'':'no'}">${matIc(k,c.m[k])}</span>`).join('')+`<span class="${S.home.gold>=c.g?'':'no'}"><span class="mic">${I('coin')}${c.g}</span></span>`};
@@ -380,24 +424,40 @@ function smithUp(){const o=S.home,h=H_(),eq=SLOTS.filter(([k])=>h[k]).map(([k])=
       curH=`<div class="ktc"><small>${Lx('Текущая черта')}</small><p>${cur?tlk('tr:'+cur,trN(cur))+`<em>${it.trI?Lx('Родная')+' · ':''}${plTx(plUsed(it))}</em>`:`<span>${Lx('нет')}</span>`}</p></div>`;
     if(ok.length&&trFits(it)){if(!ok.includes(smTr))smTr=ok[0];const lk=lackTxt(tc),u0=plUsed(it),dup=trDup(it,smTr);
       B.push(['tr',Lx('Черта'),lk||sub,lk,curH+`<div class="ktc"><small>${Lx('Новая черта')}</small>${O.map(id=>trSt(id)===2?`<button class="ktr2${id===smTr?' on':''}" data-ftopt="${id}"><i class="rd"></i>${tlk('tr:'+id,trN(id))}<em>${plTx(TR_PL)}</em></button>`:`<div class="ktr2 no"><i class="rd"></i>${tlk('tr:'+id,trN(id))}<em>${Lx('Не изучена')}</em></div>`).join('')}</div>`
-        +plBar(u0,tmUsed(it)+TR_PL,cap)
+        +plBar(u0,tmUsed(it)+insUsed(it)+TR_PL,cap)
         +(cur?`<p class="warn">${tlk('w:swap:'+cur,I('warn')+Lx('Замена черты'),'w')}</p><p class="warn">${Lt`«${trN(cur)}» исчезнет с этой вещи.`}${trSt(cur)<2?' '+Lx('Кузнец её ещё не изучил.'):''}</p>`+(trSt(cur)<2?`<p>${Lx('Чтобы изучить черту, разбери предмет с ней.')}</p>`:''):'')+(dup?`<p class="note">${Lt`«${trN(smTr)}» уже есть на другой надетой вещи. Одинаковые черты не складываются.`}</p>`:'')
         +lackP(lk)+row(tc,`<button class="main" data-ftr="${key}" data-i="${smTr}"${lk?' disabled':''}>${cur?Lx('Заменить'):Lx('Установить')}</button>`)])}
-    else if(ok.length){const tx=Lx('Не хватает мест');B.push(['tr',Lx('Черта'),tx,tx,curH+`<p><b>${Lt`Черте нужно ${plTx(TR_PL)}, а закалка занимает ${TM_PL} из ${cap}.`}</b></p><p>${Lx('Сними закалку — и место освободится.')}</p>`,1])}
+    else if(ok.length){const tx=Lx('Не хватает мест');B.push(['tr',Lx('Черта'),tx,tx,curH+`<p><b>${Lt`Черте нужно ${plTx(TR_PL)}, свободно ${cap-tmUsed(it)-insUsed(it)} из ${cap}.`}</b></p><p>${Lx('Сними закалку или вставку — и место освободится.')}</p>`,1])}
     else{const tx=TR_NONE[trKind(it)];B.push(['tr',Lx('Черта'),cur?sub:tx,cur?'':tx,curH+`<p><b>${tx}</b></p><p>${Lx('Чтобы изучить черту, разбери предмет с ней.')}</p><div class="frow"><div class="fcost"></div><button data-smt="b">${Lx('Книга')}</button></div>`,1])}}
   if(canTemper(it)&&(itTm(it)||MATF.some(fmSeen))){const cur=itTm(it),sd=tmSide(it),L=tmList(it).filter(id=>id!==cur),ok=L.filter(id=>fmSeen(TEMPERS[id].mat)),cap=plCap(it),u0=plUsed(it),N=UPN();
     const pm=id=>`<div class="ktm"><p class="pl"><i>+</i>${tmTx(id,sd)[0]}</p><p class="mn"><i>−</i>${tmTx(id,sd)[1]}</p></div>`,off=cur?`<button data-ftmoff="${key}">${Lx('Снять закалку')}</button>`:'';
     const curH=`<div class="ktc"><small>${Lx('Текущая закалка')}</small><p>${cur?tlk('tm:'+cur+':'+sd,tmN(cur))+`<em>${plN(TM_PL)}</em>`:`<span>${Lx('нет')}</span>`}</p></div>`+(cur?pm(cur):'');
-    if(!tmFits(it)){const tx=Lx('Не хватает мест');B.push(['tm',TM_T(),tx,tx,curH+`<p><b>${Lt`Закалке нужно ${plN(TM_PL)}, а черта занимает ${TR_PL} из ${cap}.`}</b></p>`,1])}
+    if(!tmFits(it)){const tx=Lx('Не хватает мест');B.push(['tm',TM_T(),tx,tx,curH+`<p><b>${Lt`Закалке нужно ${plN(TM_PL)}, свободно ${cap-trUsed(it)-insUsed(it)} из ${cap}.`}</b></p><p>${Lx('Сними черту или вставку — и место освободится.')}</p>`,1])}
     else if(ok.length){if(!ok.includes(smTm))smTm=ok[0];const tc=tmCost(smTm),lk=lackTxt(tc),nx=JSON.parse(JSON.stringify(it));setTemper(nx,smTm);const ks=UPK.filter(k=>(it[k]||0)!==(nx[k]||0)),sv=(q,k)=>Math.round((q[k]||0)*crkK(it)),dupN=tmDup(it,smTm)?1:0,pn=tmOther(it,x=>itTm(x)==='blood');
       B.push(['tm',TM_T(),lk||(cur?tmN(cur):Lx('нет')),lk,curH+`<div class="ktc"><small>${cur?Lx('Новая закалка'):Lx('Выбери закалку')}</small>${L.map(id=>ok.includes(id)?`<button class="ktr2${id===smTm?' on':''}" data-ftmopt="${id}"><i class="rd"></i>${tlk('tm:'+id+':'+sd,tmN(id))}<em data-mt="${TEMPERS[id].mat}">${matIc(TEMPERS[id].mat,mats()[TEMPERS[id].mat]||0)}</em></button>`:`<div class="ktr2 no"><i class="rd"></i>${tlk('tm:'+id+':'+sd,tmN(id))}<em>${Lx('Материал не найден')}</em></div>`).join('')}</div>`
         +pm(smTm)+(ks.length?`<div class="kres">${ks.map(k=>`<p><span>${N[k]}</span><b>${sv(it,k)} → <em${sv(nx,k)<sv(it,k)?' class="dn"':''}>${sv(nx,k)}</em></b></p>`).join('')}</div>`:'')
-        +plBar(u0,trUsed(it)+TM_PL,cap)
+        +plBar(u0,trUsed(it)+insUsed(it)+TM_PL,cap)
         +(cur?`<p class="warn">${Lt`${tmN(cur)} исчезнет с этой вещи. Материал не вернётся.`}</p>`:'')
         +(dupN>0?`<p class="note">${Lx('Такая закалка уже есть на другой надетой вещи. Плюс не сложится, а минус добавится.')}</p>`:'')
-        +(smTm==='blood'&&pn>0?`<p class="note">${Lt`Вместе с другими вещами зелья будут лечить на ${Math.round((1-tmPotK(pn+1))*100)}% слабее.`}</p>`:'')
+        +(smTm==='moon'&&itIns(it)&&itIns(it).id==='basalt'?`<p class="note">${Lx('На этой вещи вставка с огнём. Лунная закалка будет его гасить.')}</p>`:'')+(smTm==='blood'&&pn>0?`<p class="note">${Lt`Вместе с другими вещами зелья будут лечить на ${Math.round((1-tmPotK(pn+1))*100)}% слабее.`}</p>`:'')
         +lackP(lk)+row(tc,`<button class="main" data-ftm="${key}" data-i="${smTm}"${lk?' disabled':''}>${cur?Lx('Заменить'):Lx('Закалить')}</button>`)+(off?`<div class="frow"><div class="fcost"></div>${off}</div>`:'')])}
     else B.push(['tm',TM_T(),cur?tmN(cur):Lx('нет'),'',curH+(L.length?`<div class="ktc"><small>${Lx('Другие закалки')}</small>${L.map(id=>`<div class="ktr2 no"><i class="rd"></i>${tlk('tm:'+id+':'+sd,tmN(id))}<em>${Lx('Материал не найден')}</em></div>`).join('')}</div>`:'')+(off?`<div class="frow"><div class="fcost"></div>${off}</div>`:''),1])}
+  if(canInsert(it)&&(itIns(it)||MATF.some(fmSeen))){const cur=itIns(it),L=insList(it),ok=L.filter(fmSeen),cap=plCap(it),u0=plUsed(it),free=cap-trUsed(it)-tmUsed(it);
+    const one=(id,c)=>`<div class="ktm"><p class="pl"><i>+</i>${insTx(id,c)}</p></div>`,offRow=cur?`<div class="frow"><div class="fcost"></div><button data-finsoff="${key}">${Lx('Снять вставку')}</button></div>`:'';
+    const curH=`<div class="ktc"><small>${Lx('Текущая вставка')}</small><p>${cur?tlk('mt:'+cur.id,insN(cur.id))+`<em>${plN(INS_PL)}</em>`:`<span>${Lx('нет')}</span>`}</p></div>`+(cur?one(cur.id,cur.c):'');
+    const noMat=id=>`<div class="ktr2 no"><i class="rd"></i>${tlk('mt:'+id,insN(id))}<em>${Lx('Материал не найден')}</em></div>`;
+    if(!insFits(it)){const tx=Lx('Не хватает мест');B.push(['ins',Lx('Вставка'),tx,tx,curH+`<p><b>${Lt`Вставке нужно ${plN(INS_PL)}, свободно ${free} из ${cap}.`}</b></p><p>${Lx('Сними черту или закалку — и место освободится.')}</p>`,1])}
+    else if(ok.length){if(!ok.includes(smIns))smIns=ok[0];const same=c=>!!cur&&cur.id===smIns&&cur.c===c,can=c=>insFitC(it,smIns,c)&&!same(c);if(!can(smInsC))smInsC=can(0)?0:can(1)?1:-1;
+      const sel=smInsC>=0,tc=insCost(smIns),lk=sel?lackTxt(tc):'',dup=sel&&insDup(it,smIns,smInsC),clash=smIns==='basalt'&&itTm(it)==='moon';
+      B.push(['ins',Lx('Вставка'),lk||(cur?insN(cur.id):Lx('нет')),lk,curH
+        +`<div class="ktc"><small>${cur?Lx('Новая вставка'):Lx('Выбери материал')}</small>${L.map(id=>ok.includes(id)?`<button class="ktr2${id===smIns?' on':''}" data-finsopt="${id}"><i class="rd"></i>${tlk('mt:'+id,insN(id))}<em data-mt="${id}">${matIc(id,mats()[id]||0)}</em></button>`:noMat(id)).join('')}</div>`
+        +`<div class="ktc"><small>${Lx('Когда срабатывает')}</small>${[0,1].map(c=>can(c)?`<button class="ktr2 kic${c===smInsC?' on':''}" data-finsc="${c}"><i class="rd"></i><span>${insTx(smIns,c)}</span></button>`:`<div class="ktr2 kic no"><span>${insTx(smIns,c)}<small>${same(c)?Lx('Уже стоит на этой вещи'):Lt`Не подходит: ${INS_NEED[insCk(smIns,c)]}`}</small></span></div>`).join('')}</div>`
+        +plBar(u0,trUsed(it)+tmUsed(it)+INS_PL,cap)
+        +(cur?`<p class="warn">${Lx('Прежняя вставка исчезнет с этой вещи. Материал не вернётся.')}</p>`:'')
+        +(dup?`<p class="note">${Lx('Такая вставка уже есть на другой надетой вещи. Эффект не сложится.')}</p>`:'')
+        +(clash?`<p class="note">${Lx('На этой вещи Лунная закалка: она гасит огонь от вставки.')}</p>`:'')
+        +lackP(lk)+row(tc,`<button class="main" data-fins="${key}" data-i="${smIns}" data-c="${smInsC}"${lk||!sel?' disabled':''}>${cur?Lx('Заменить'):Lx('Вставить')}</button>`)+offRow])}
+    else B.push(['ins',Lx('Вставка'),cur?insN(cur.id):Lx('нет'),'',curH+`<div class="ktc"><small>${Lx('Материалы для вставки')}</small>${L.map(noMat).join('')}</div>`+offRow,1])}
   if(!worn){const P=repPlan(it);if(P){const st=repStat(it,P),lk=lackTxt(P.cost),one=[P.steps.tr?Lt`черта «${trN(P.steps.tr)}»`:'',P.steps.sf?Lt`свойство «${pkN(P.steps.sf)}»`:'',P.steps.up?Lt`заточка +${P.steps.up}`:''].filter(Boolean).join(' · ');
     B.splice(B.findIndex(b=>b[0]==='fix')+1,0,['rep',Lx('Как у надетой'),lk||one,lk,`<p>${Lt`Кузнец сделает то же, что сделано на надетой вещи: ${one}.`}</p>`+(st?`<div class="kres"><p><span>${st[0]}</span><b>${st[1]} → <em>${st[2]}</em></b></p></div>`:'')+lackP(lk)+row(P.cost,`<button class="main" data-frep="${key}"${lk?' disabled':''}>${Lx('Повторить')}</button>`)])}}
   if(smOpId!==it.id||smOpen===null||(smOpen&&!B.some(b=>b[0]===smOpen))){smOpId=it.id;smOpen=B.length?(B.find(b=>b[0]==='fix')||B.find(b=>!b[3]&&!b[5])||B[0])[0]:''} // открыт самый нужный: починка, иначе первый доступный
