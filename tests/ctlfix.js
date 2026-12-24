@@ -15,7 +15,7 @@ const AK={'1,0':'ArrowRight','-1,0':'ArrowLeft','0,1':'ArrowDown','0,-1':'ArrowU
 
   // 1. Угол: преграда по диагонали (стена, сундук, алтарь), соседние клетки свободны; жмём по диагонали — герой не застревает на углу
   {const p=await fresh();
-    for(const kind of['wall','chest','altar'])for(const fight of[0,1])for(const[dx,dy]of[[1,1],[-1,1],[1,-1],[-1,-1]]){
+    for(const kind of['wall','chest','altar'])for(const fight of[0,1])for(const[dx,dy]of[[1,1],[-1,1],[1,-1],[-1,-1]])for(let rep=0,go=1;go;){go=0;
       const r=await p.evaluate(([kind,fight,dx,dy])=>{for(let tr=0;tr<40;tr++){const S=__ash.S(),[W]=__ash.WH();S.dun='crypt';enterFloor(4);S.obj.forEach((x,i)=>{if(x&&x.k==='mon')S.obj[i]=null});S.chasers=[];
         const E=S.ey*W+S.ex,X=S.ox>=0?S.oy*W+S.ox:-1,fr=i=>i>W&&i<S.t.length-W&&!S.t[i]&&!S.obj[i]&&i!==E&&i!==X;let h=-1;
         for(let c=W*3+3;c<S.t.length-W*3-3;c++){const D=c+dx+dy*W;const ne=i=>!S.obj[i]&&i!==E&&i!==X; /* рядом с дорожкой нет чужих предметов и лестниц: их окно — не ошибка угла */
@@ -27,6 +27,7 @@ const AK={'1,0':'ArrowRight','-1,0':'ArrowLeft','0,1':'ArrowDown','0,-1':'ArrowU
       if(!r){ok(0,`угол ${kind}: нет места`);continue}
       await hold(p,[AK[dx+',0'],AK['0,'+dy]],700);
       const a=await p.evaluate(()=>{const S=__ash.S();const d=Math.hypot(S.hx-__p0[0],S.hy-__p0[1]);const dl=document.getElementById('dlg').hidden?null:document.getElementById('dT').textContent;document.getElementById('dlg').hidden=true;return{d:+d.toFixed(2),dl,cmb:__ash.cmb()}});
+      if(fight&&!a.cmb&&++rep<6){go=1;continue} /* враг ушёл в темноту, бой кончился — это уже не «угол в бою»: ставим сцену заново */
       const ent=!fight&&kind!=='wall'&&a.dl;ok(a.d>=.9&&!a.dl||ent,`угол ${kind}${fight?' в бою':''} (${dx},${dy}): ${fight||kind==='wall'?'герой скользит дальше, окна нет':'скользит дальше или заходит на предмет (окно — обычное действие вне боя)'}`,JSON.stringify(a))}
     await done(p,'углы')}
 
@@ -98,7 +99,7 @@ const AK={'1,0':'ArrowRight','-1,0':'ArrowLeft','0,1':'ArrowDown','0,-1':'ArrowU
 
   // 6. «Качание» у дальнего края своей клетки (тестер 2026-12-21): враг подшагивает внутри своей клетки — уйти из досягаемости, не сменив клетку, нельзя
   {const p=await fresh();
-    for(const id of['skel','golem']){const r=await p.evaluate(id=>new Promise(res=>{const S=__ash.S(),[W]=__ash.WH();S.dun='crypt';enterFloor(7);S.obj.forEach((x,i)=>{if(x&&x.k==='mon')S.obj[i]=null});S.chasers=[];
+    for(const id of['skel','golem']){let r;for(let k=0;k<3&&!(r&&r.tk>0);k++)/* герой мог честно уклониться от всех ударов подряд */r=await p.evaluate(id=>new Promise(res=>{const S=__ash.S(),[W]=__ash.WH();S.dun='crypt';enterFloor(7);S.obj.forEach((x,i)=>{if(x&&x.k==='mon')S.obj[i]=null});S.chasers=[];
       const fr=i=>!S.t[i]&&!S.obj[i];let h=-1;for(let c=W*3+3;c<S.t.length-W*3;c++)if(fr(c)&&fr(c-1)&&fr(c+1)){h=c;break}
       const e=mkMon(__ash.MON().find(x=>x.id===id),7);e.hp=e.maxHp=99999;e.coward=false;S.obj[h-1]={k:'mon',m:e};S.seen[h-1]=2;
       S.px=h%W;S.py=(h/W)|0;S.hx=S.px+.5;S.hy=S.py+.5;reveal(S.px,S.py);mfAggro(h-1);const H=S.hero;H.hp=__ash.maxHp();let tk=0,last=H.hp,t0=performance.now(),dmax=0;

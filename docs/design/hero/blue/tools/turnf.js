@@ -1,0 +1,11 @@
+// повороты в игре: круг, под прямым углом, разворот. Пишем сторону, кадр, фазу и картинку
+const {chromium}=require('playwright'),fs=require('fs');const FILE=process.argv[2],OUT=process.argv[3];(async()=>{fs.mkdirSync(OUT,{recursive:true});const b=await chromium.launch();const p=await(await b.newContext({viewport:{width:430,height:760},deviceScaleFactor:3})).newPage();
+await p.goto('file://'+FILE+'#test');await p.waitForTimeout(300);
+await p.evaluate(()=>{newRun();document.getElementById('title').hidden=true;['load','dlg'].forEach(i=>document.getElementById(i).hidden=true);admOpen()});await p.click('#adm [data-a=trial]');await p.waitForTimeout(500);
+await p.evaluate(async()=>{window.T=performance.now();window.requestAnimationFrame=()=>0;await new Promise(r=>setTimeout(r,60));performance.now=()=>window.T});
+await p.click('#fpB [data-k=g][data-v=wide]');await p.click('#fpB [data-k=v][data-v="2"]');
+for(const nm of ['krug','ugol','nazad']){const r=await p.evaluate(nm=>{const S=__ash.S(),cv=document.querySelector('#view canvas'),ctx=cv.getContext('2d'),R=[],LG=[],c=document.createElement('canvas');c.width=270;c.height=250;const q=c.getContext('2d'),CS=__ash.cam().CS,h=CS/2;S.hx=10;S.hy=10;T+=1000;fpHeroDraw(0,0);
+ const dir=t=>nm==='krug'?(t-.5)*Math.PI*2/4:nm==='ugol'?Math.floor(t/.75)*Math.PI/2:Math.floor(t/.8)*Math.PI+Math.floor(t/1.6)*Math.PI/4;
+ for(let i=0;i<300;i++){T+=1000/60;const a=dir(i/60);S.hx+=Math.cos(a)*2/60;S.hy+=Math.sin(a)*2/60;ctx.setTransform(3,0,0,3,0,0);ctx.fillStyle='#5b4636';ctx.fillRect(0,0,430,300);ctx.fillStyle='#7d6550';for(let x=-1;x<9;x++)for(let y=-1;y<9;y++)ctx.fillRect(x*h-((S.hx*CS)%h+h)%h,y*h-((S.hy*CS)%h+h)%h,2,2);fpHeroDraw(60,60);const z=fpDbg();LG.push([z.d,z.f,+(z.ph||0).toFixed(3),z.g]);
+  if(i%2===0){q.drawImage(cv,115,125,270,220,0,30,270,220);q.fillStyle='#17120e';q.fillRect(0,0,270,30);q.fillStyle='#f0e2c4';q.font='bold 17px sans-serif';q.fillText({krug:'По кругу',ugol:'Под прямым углом',nazad:'Развороты'}[nm],6,21);R.push(c.toDataURL('image/jpeg',.93))}}return[R,LG]},nm);
+ r[0].forEach((u,i)=>fs.writeFileSync(`${OUT}/${nm}-${i}.jpg`,Buffer.from(u.split(',')[1],'base64')));fs.writeFileSync(`${OUT}/${nm}.json`,JSON.stringify(r[1]))}await b.close()})()
