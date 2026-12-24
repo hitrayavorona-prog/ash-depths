@@ -114,21 +114,47 @@ LAY={}
 V={'right':(25.6,12.8),'se':(20.1,20.1),'front':(20.1,20.1),'left':(-24.9,8.3)} # один неизменный клинок на весь цикл; наклоны ровные — 1:2, 1:1, 1:1, 1:3, без рваных ступеней; лицом — наискось перед собой: вдоль предплечья читался как выкидной нож (владелец)
 # вверх-влево: локоть по кадрам; предплечье и пустой кулак продолжают его (владелец: «кулак отрывается»)
 NWE=[(36,47),(34,47),(33,47),(34,47),(35,46),(37,47),(39,48),(39,50),(38,50),(37,49),(36,47),(34,46),(34,47)]
+# «Вверх-влево»: рука от наплечника до кулака одна на весь шаг и идёт за наплечником (владелец 2026-12-24: «предплечье от плеча отрывается»). x = середина наплечника − 8 + столбец, y = середина + 4 + строка
+NWARM='''
+...KDLLMMEK
+...KMLRLDEK
+...KKKKKKKK
+..KMLLLMDEK
+..KLRRLMDEK
+..KMLLzMEK.
+..KKKKKKKK.
+.KMLRLMDEK.
+.KLRRLMDEK.
+.KLRLLMDK..
+.KMLLLMEK..
+.KMLzMDEK..
+.KKKKKKKK..
+'''.strip().split()
+NWC=(39,37)
 def nwarm(im,i,e=(0,0)):
-    p=im.load();ex,ey=NWE[i];ex+=e[0];ey+=e[1];h=(ex-1,ey+10);C=sw3v.C;y0=ey+2
-    for y in range(y0,h[1]+7):
-        for x in range(24,ex-2 if y<h[1]+4 else h[0]+4):
-            if y<h[1]+4 or i not in(5,6,7,8,9):p[x,y]=T
-    for y in range(y0,h[1]-2):
-        cx=round(ex+(h[0]-ex)*(y-ey)/10);band=y==h[1]-6
-        for k,c in zip(range(-3,5),(None,'M','L','L','M','D','E',None)):
-            p[cx+k,y]=K if c is None else C['E'] if band else C[c]
-        if y in(y0+1,y0+2):p[cx+(1 if y==y0+1 else 0),y]=(125,84,53,255) # ржавчина, как на остальных пластинах
-    for (x,y),c in pd.fist(h).items():p[x,y]=c
-    wrist(im,h,(-2,-1,0,1))
-    for y in range(y0,h[1]): # просвет между рукой и плащом
-        for x in range(ex+3,ex+8):
-            if not OP(p[x,y]):p[x,y]=K
+    p=im.load();ex,ey=NWE[i];ex+=e[0];ey+=e[1];h0=(ex-1,ey+10);C=sw3v.C
+    for y in range(ey+2,h0[1]+7): # прежнее предплечье и кулак
+        for x in range(24,ex-2 if y<h0[1]+4 else h0[0]+4):
+            if y<h0[1]+4 or i not in(5,6,7,8,9):p[x,y]=T
+    c=(NWC[0]+1,NWC[1]-1) if i==0 else (NWC[0]+rhythm.TO['nw'][0][i-1],NWC[1]+rhythm.TO['nw'][1][i-1]);h=(c[0]-4,c[1]+20);A={}
+    for j,row in enumerate(NWARM):
+        for k,q in enumerate(row):
+            if q!='.':A[c[0]-8+k,c[1]+4+j]=K if q=='K' else (125,84,53,255) if q=='z' else C[q]
+    A.update(pd.fist(h))
+    cp=lambda q:OP(q) and q[1]>=q[0]+5 and 25<q[2]<118 and q[2]>q[0]+12
+    for y in range(c[1]+4,h[1]+4):
+        r=[x for x in range(20,60) if (x,y) in A]
+        if not r:continue
+        for x in range(18,min(r)):p[x,y]=T
+        for x in range(max(r)+1,max(r)+9): # между рукой и плащом — тень, без обрывков прежней руки
+            if cp(p[x,y]):break
+            if y<h[1]-2 or not OP(p[x,y]):p[x,y]=K if y<h[1]+1 else p[x,y]
+    if i in(0,1,2,3,4,10,11,12): # ноги под кулаком нет: обрывки прежней руки убрать, край плаща обвести
+        for y in range(h[1]+3,h[1]+12):
+            e=min((x for x in range(28,60) if cp(p[x,y]) and cp(p[x+1,y])),default=None)
+            if e:
+                for x in range(18,e):p[x,y]=K if x==e-1 else T
+    for q,v in A.items():p[q]=v
 # Кисть, предплечье и меч — одно целое: идут вместе с телом (качание шлема), шаг не больше точки. Нельзя сглаживать кисть отдельно от руки: она «отделяется» при ходьбе (владелец 2026-12-24)
 PATH={'se':(rhythm.A3,[0,0,0,-1,-1,0,1,1,0,-1,-1,0]),'right':(rhythm.A4,[0,0,-1,-2,-2,-1,0,0,-1,-2,-2,-1]),
  'front':([0,0,0,-1,-1,-1,-1,0,0,0,0,0],[0,0,0,-1,-1,0,1,1,0,-1,-1,0]),'left':([-1-v for v in rhythm.A4],[-1,-1,-2,-3,-3,-2,-1,-1,-2,-3,-3,-2])}
