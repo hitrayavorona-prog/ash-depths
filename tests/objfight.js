@@ -37,6 +37,16 @@ const KEY={1:'ArrowRight','-1':'ArrowLeft'};
       await tap(p,s.T);await p.waitForTimeout(900);const c=await st(p);ok(c.dlg&&/Спуск/.test(c.dlg)&&c.pos===s.T,'бой: нажатие на лестницу — герой на ней, окно спуска',JSON.stringify(c));
       await closeDlg(p);await p.waitForTimeout(200);await tap(p,s.T);await p.waitForTimeout(300);const d=await st(p);ok(d.dlg&&/Спуск/.test(d.dlg),'стоишь на лестнице: нажатие на неё — снова окно',JSON.stringify(d))}
     await done(p,'лестница в бою')}
+  // 1б. Враг стоит в единственном проходе: надпись честная — «Враг загораживает путь», а не «путь не разведан» (владелец 2026-12-24)
+  for(const foe of[1,0]){const p=await fresh();const s=await setup(p,{kind:'chest'});
+    if(s.err)ok(0,'проход: '+s.err);else{const n=await p.evaluate(([s,foe])=>{const S=__ash.S(),[W]=__ash.WH(),d=s.h-s.T,L=[s.h,s.h+d,s.h+2*d];
+        for(const c of L)for(const y of[-W,0,W])for(const x of[-1,0,1]){const q=c+x+y;if(!L.includes(q)){S.t[q]=1;S.obj[q]=null}S.seen[q]=2}
+        S.obj.forEach((o,i)=>{if(o&&(o.k==='trap'||o.k==='mon'))S.obj[i]=null});for(const c of L)S.obj[c]=null;
+        if(foe){const e=mkMon(__ash.MON().find(x=>x.id==='skel'),1);e.min=e.max=1;S.obj[s.h+d]={k:'mon',m:e};window.__hold=setInterval(()=>{for(const c of[...(S.chasers||[]),...(S.ret||[])])c.w=1e3},8)}
+        document.getElementById('msg').textContent='';return s.h+2*d},[s,foe]);
+      await tap(p,n);await p.waitForTimeout(foe?150:900);const m=await p.evaluate(()=>document.getElementById('msg').textContent),a=await st(p);
+      ok(foe?/Враг загораживает путь/.test(m)&&a.pos!==n:a.pos===n&&!/загораживает/.test(m),foe?'враг в единственном проходе: надпись «Враг загораживает путь»':'тот же проход без врага: герой дошёл, надписи нет',m+' '+JSON.stringify(a))}
+    await done(p,foe?'враг в проходе':'пустой проход')}
   // 2. Долгое удержание пальца на лестнице в бою — не нажатие
   {const p=await fresh();const s=await setup(p,{kind:'stairs',fight:1});
     if(!s.err){await tap(p,s.T,600);await p.waitForTimeout(900);const a=await st(p);ok(!a.dlg,'бой: удержание пальца на лестнице — не действие (окна нет)',JSON.stringify(a))}
