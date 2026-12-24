@@ -4,36 +4,66 @@ from PIL import Image
 import hold,pauld,arms2,pose8draw as pd
 from arms import grid
 K=(0,0,0,255);T=(0,0,0,0);OP=pauld.OP;C=arms2.C
-LY=[0,0,0,0,1,2,3,3,2,1,0,-1];RY=[0,0,-1,-2,-2,-3,-3,-2,-2,-2,-1,-1];HY=[0,0,0,-1,-1,0,0,0,0,-1,-1,-1]
+LY=[0,0,0,0,1,1,2,2,1,1,0,0];RY=[0,0,-1,-1,-2,-2,-2,-2,-2,-1,-1,0];HY=[0,0,0,-1,-1,0,0,0,0,-1,-1,-1]
 LC,RC=(35,36),(60,37)
 pauld.P['back']=[(LC,(4.6,5),[0]*12,LY),(RC,(4.6,5),[0]*12,RY)]
 cape=lambda c:OP(c) and c[1]>=c[0]+5 and 25<c[2]<118 and c[2]>c[0]+12
+# рука висит ровно: плечо, предплечье, кулак прямо под ним (правая; левая — зеркально). b и c — навершие: меч смотрит от зрителя, поэтому навершие — на нас, у верхнего края кулака
+ARM='''
+.KEMLLDK.
+.KDLRLDK.
+.KKKKKKK.
+.KEMLLMDK
+.KDLRRLDK
+.KEMzLMDK
+..KKKKKKK
+..KDLRLDK
+..KDLRLDK
+..KEMLLDK
+..KEMLMEK
+..KEDzDEK
+...KbcKK.
+..KMLLMDK
+..KLRRLDK
+..KMLLDDK
+..KEMDDEK
+...KKKKK.
+'''.strip().split()
 def arm(im,c,m,keep): # c — середина наплечника; m — зеркально (левая рука)
-    p=im.load();s=-1 if m else 1;X=lambda x:c[0]+s*(x-c[0])
-    h=(c[0]+s*4,c[1]+17)
-    for y in range(c[1]+3,c[1]+25): # прежняя рука
-        for x in range(c[0]-5,c[0]+16):
+    p=im.load();s=-1 if m else 1;X=lambda x:c[0]+s*(x-c[0]);Y0=c[1]+2;Y1=Y0+len(ARM)
+    for y in range(c[1]+3,c[1]+29): # прежняя рука и меч
+        for x in range(c[0]-4,c[0]+17):
             k=(X(x),y);q=p[k]
-            if k in keep or not OP(q) or cape(q):continue
-            if y>c[1]+19 and x<c[0]+1:continue
-            out=x>c[0]+(y-c[1])//7-1
-            p[k]=T if out else K
-    for y in range(c[1]+25,c[1]+29): # хвост прежнего клинка сбоку от плаща
-        for x in range(c[0]+3,c[0]+16):
+            if k in keep or not OP(q) or cape(q) or y>=64:continue
+            near=any(cape(p[k[0]+a,k[1]+b]) for a in(-1,0,1) for b in(-1,0,1))
+            if y>=Y1-2 and near and sum(q[:3])<75:continue # край плаща ниже кулака остаётся
+            if y<c[1]+7 and x<c[0]-1 and sum(q[:3])<75:continue # шов капюшона
+            p[k]=T
+    A={(X(c[0]-3+i),Y0+j):(K if q=='K' else (125,84,53,255) if q=='z' else hold.Z1 if q=='b' and not m else hold.Z2 if q=='c' and not m else K if q in 'bc' else C[q]) for j,row in enumerate(ARM) for i,q in enumerate(row) if q!='.'}
+    for y in range(Y0,Y1): # между плащом и рукой — ткань, без чёрных полос и просветов
+        L=[x for x in range(c[0]-9,c[0]+12) if (X(x),y) in A]
+        if not L:continue
+        last=None
+        for x in range(c[0]-9,min(L)):
             k=(X(x),y)
-            if OP(p[k]) and not cape(p[k]) and not any(cape(p[k[0]+a,k[1]+b]) for a in(-1,0,1) for b in(-1,0,1)):p[k]=T
-    for y in range(c[1]+3,c[1]+25): # край плаща обведён
-        for x in range(c[0]-6,c[0]+8):
+            if cape(p[k]):last=p[k]
+            elif k not in keep and last and not OP(p[k]):p[k]=last
+    for k,q in A.items():
+        if k not in keep:p[k]=q
+    E={};YE=64
+    for y in range(c[1]+5,YE):
+        a=[x for x in range(c[0]-9,c[0]+17) if (X(x),y) in A];e=[x for x in range(c[0]-9,c[0]+17) if cape(p[X(x),y]) and (X(x),y) not in A]
+        if a and y<Y1-1:
+            for x in range(max(a)+1,c[0]+17):p[X(x),y]=T
+        elif e:E[y]=max([x for x in e if not a or x<=max(a)] or [0])
+    for y,o in list(E.items()): # край плаща ниже кулака: без дыр и зубцов, обведён одной линией, за ним пусто
+        u,v=E.get(y-1,o),E.get(y+1,o);o=max(min(o,max(u,v)),min(u,v));last=None
+        for x in range(c[0]-9,o+1):
             k=(X(x),y)
-            if cape(p[k]) and not OP(p[k[0]+s,y]):p[k]=K
-    for j,row in enumerate(arms2.NEARM):
-        for i,q in enumerate(row):
-            k=(X(c[0]-3+i),c[1]+2+j)
-            if q!='.' and k not in keep:p[k]=K if q=='K' else (125,84,53,255) if q=='z' else C[q]
-    F=pd.fist((0,0))
-    for (x,y),q in F.items():p[h[0]+s*x,h[1]+y]=q
-    if not m: # меч закрыт телом (владелец 2026-12-24: «когда не видно меча со спины — лучше»): у кулака видно только навершие
-        for (x,y),q in {(4,-1):hold.Z1,(5,-1):hold.Z1,(4,0):hold.Z2,(5,0):hold.Z2,(4,-2):K,(5,-2):K,(6,-1):K,(6,0):K,(4,1):K,(5,1):K}.items():p[h[0]+x,h[1]+y]=q
+            if cape(p[k]):last=p[k]
+            elif last and k not in A and k not in keep:p[k]=last
+        for x in range(o+1,c[0]+17):
+            if (X(x),y) not in A:p[X(x),y]=K if x==o+1 else T
 def stamp(c,r,im,o):return {(x+o[0],y+o[1]) for (x,y),q in pauld.cut(im,c,r,o).items() if y<c[1]+3 or (sum(q[:3])>110 and y<c[1]+5)}
 def main():
     F=[Image.open('gen/nv41/%02d.png'%i).convert('RGBA') for i in range(1,13)];I=Image.open('refn_n.png').convert('RGBA')
