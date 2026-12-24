@@ -1069,6 +1069,9 @@ body.smtab #homeBody{min-height:100%;display:flex;flex-direction:column;box-sizi
 .ktm{margin:0 0 10px;padding:8px 10px;background:#141012;border-left:3px solid #6a6070}.ktm p{display:flex;gap:8px;margin:0!important;font-size:14.5px;line-height:1.4;color:#efe6d2!important}.ktm p+p{margin-top:4px!important}.ktm i{flex:none;width:14px;font-style:normal;font-weight:800;text-align:center}.ktm .pl i{color:#8fd18f}.ktm .mn i{color:#ff8f7a}.ktr2 em[data-mt]{display:inline-flex;align-items:center}
 .ktr2.kic{font-size:14.5px;line-height:1.35;font-weight:400}.ktr2.kic.no{padding-left:38px}.ktr2.kic small{display:block;margin-top:2px;font-size:13px;color:#ff8f7a}
 .knw{margin-left:8px;padding:1px 7px;font-style:normal;font-size:11.5px;font-weight:700;background:#c9a25a;color:#1a1208;vertical-align:middle}
+#fpB{position:absolute;left:50%;top:8px;transform:translateX(-50%);z-index:4;display:flex;gap:10px;align-items:center;padding:4px 4px 4px 12px;border-radius:10px;background:rgba(18,12,9,.86);box-shadow:0 0 0 1px #c9a46a;color:#f0dcb0;font-size:15px;white-space:nowrap}
+#fpB button{min-height:44px;padding:0 14px;font-size:15px}
+#fpB[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -1695,10 +1698,12 @@ Object.assign(TH_DICT,{
 "черта «{0}»":"ลักษณะเด่น «{0}»","вставка «{0}»":"ของฝัง «{0}»",
 "Пропадёт: {0}. Материал не вернётся.":"จะหายไป: {0} วัสดุจะไม่ได้คืน",
 "<b style=\"color:{0}\">{1}</b> уйдёт торговцу за {2} золота. Выкупить её будет нельзя.":"<b style=\"color:{0}\">{1}</b> จะขายให้พ่อค้าในราคา {2} ทอง ซื้อคืนไม่ได้"});
+Object.assign(TH_DICT,{"Проба боя":"ทดลองต่อสู้","Выйти":"ออก","Комната с манекеном, герой всегда один и тот же. Твоя игра не меняется.":"ห้องที่มีหุ่นซ้อม ฮีโร่เหมือนเดิมทุกครั้ง เกมของเจ้าไม่เปลี่ยนแปลง"});
 </script>
 <script>
 {
 let errN=0;
+var fpOn=false; // идёт «Проба боя» (17k-trial.js): сохранение, обучение и советы выключены
 const showErr=(msg,line)=>{if(errN++>2)return;const d=document.createElement('div');d.id='err';d.innerHTML=Lx('<b>Упс, в игре ошибка.</b> Сделай скриншот и пришли его — я починю.<code></code><button aria-label="Закрыть">×</button>');d.querySelector('code').textContent=msg+(line?Lx(' · строка ')+line:'');d.querySelector('button').onclick=()=>d.remove();document.body.appendChild(d)};
 addEventListener('error',e=>showErr(e.message||Lx('неизвестная ошибка'),e.lineno));
 addEventListener('unhandledrejection',e=>showErr(String(e.reason&&e.reason.message||e.reason)));
@@ -2541,7 +2546,7 @@ function warBoard(){const o=S.home,L=ordTick(),sm=!o.smV;
 /* ---------- ui ---------- */
 let LOG=[];
 /* sh — короткая версия для строки над картой (смысл тот же); целиком — в нижней строке и в журнале */
-function say(t,sh){const m=$('#msg');m.textContent=t;m.scrollTop=0;if(t&&inRaid())rToast(sh||t);if(t&&LOG[0]!==t){LOG.unshift(t);if(LOG.length>30)LOG.length=30}}
+function say(t,sh){if(fpOn)return;const m=$('#msg');m.textContent=t;m.scrollTop=0;if(t&&inRaid())rToast(sh||t);if(t&&LOG[0]!==t){LOG.unshift(t);if(LOG.length>30)LOG.length=30}}
 $('#msgW').onclick=journal;$('#msgW').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();journal()}};
 // запись в журнал с цветом (без строки внизу экрана): заказы и другие всплывающие события
 function logNote(t,c){LOG.unshift({t,c});if(LOG.length>30)LOG.length=30}
@@ -2610,7 +2615,7 @@ function rtopUi(){const rd=inRaid(),T=$('#rtop');if(!T)return;const on=rd&&!docu
 function rMenu(){if(!inRaid()||busy())return;const h=H_();dialog(Lx('Меню'),'',[[Lx('Герой')+(h.perkPts?' !':''),sheet],[Lx('Журнал событий'),journal],[Lx('Как играть'),rulesDlg],[Lx('Управление'),ctlBar],...(CTL_PROTO?[['Герой для пробы',ctlHero]]:[]),[Lx('Закрыть')]]);$('#dK').classList.add('col')}
 // сообщение в вылазке — короткой плашкой над картой, гаснет само; полный текст — в журнале (меню ≡)
 /* строка над картой — в 03b-lines.js */
-function save(){S.ts=Date.now();S.gv=GVER;tmKeep();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function save(){if(fpOn)return; /* проба боя: настоящее сохранение не трогаем */S.ts=Date.now();S.gv=GVER;tmKeep();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function dialog(title,body,btns){
   $('#dlg').classList.remove('low','isd');$('#dK').classList.remove('col');$('#dT').hidden=false;$('#dlg .card').classList.remove('lvc','war');$('#dlg').classList.remove('war');$('#dT').textContent=title;$('#dT').style.textAlign='center';$('#dB').innerHTML=body;$('#dB').onclick=null;
   $('#dK').innerHTML=btns.map((b,i)=>`<button data-i="${i}" class="${i===0?'main':''}"${b[2]?' disabled':''}>${b[0]}</button>`).join('');
@@ -2635,7 +2640,7 @@ function rToast(t,c,ms){const e=$('#rmsg');if(!e||!inRaid()||!t)return;e.textCon
 function threat(t){const e=$('#rthr');if(!e)return;t=inRaid()&&t||'';if(t===thrTx)return;thrTx=t;$('#rmsg').classList.toggle('low',!!t);if(!t){e.hidden=true;return}e.textContent=t;if(e.hidden){e.hidden=false;e.classList.remove('in');void e.offsetWidth;e.classList.add('in')}}
 setInterval(()=>{if(thrTx&&(!inRaid()||!(S.chasers||[]).length))threat('')},400);
 // обучающий совет: короткая строка, потом «?»; полный текст — по тапу и в журнале
-function hint(full,short){if(!full)return;if(!inRaid()){say(full);return}if(LOG[0]!==full){LOG.unshift(full);if(LOG.length>30)LOG.length=30}
+function hint(full,short){if(!full||fpOn)return;if(!inRaid()){say(full);return}if(LOG[0]!==full){LOG.unshift(full);if(LOG.length>30)LOG.length=30}
   if(!inRaid())return;hintFull=full;tipLast=performance.now();const q=$('#rq');q.hidden=false;q.classList.remove('new');void q.offsetWidth;q.classList.add('new');
   rToast(Lx('Совет')+': '+(short||full),'hint',5500)}
 function hintOpen(){if(!hintFull)return;const e=$('#tip');e.innerHTML=`<div><b>${Lx('Совет')}</b>${hintFull}</div><span class="x" aria-hidden="true">×</span>`;e.classList.toggle('fx',!$('#fxbar').hidden);e.classList.remove('out');e.hidden=false;
@@ -2689,7 +2694,7 @@ function enemyCard(n){
   const ec=$('#ecv');if(ec)portrait(ec,skOf(m),monV(m));
 }
 // шаг факела: −1 огня (Живое пламя и благословение — иногда без траты); общее для игры и бота
-function torchBurn(){if(!(has('f_torch')&&Math.random()<.2)&&!(Math.random()<RB('torch'))&&!trPutT())S.torch=Math.max(0,S.torch-1)}
+function torchBurn(){if(fpOn)return;if(!(has('f_torch')&&Math.random()<.2)&&!(Math.random()<RB('torch'))&&!trPutT())S.torch=Math.max(0,S.torch-1)}
 /* знакомая дорога (2026-12-20): шаг по клетке, где герой уже ходил, — ¼ света: огонь тратится на каждый четвёртый такой шаг. Счёт ровный, без случайности. Общее для игры и бота */
 function torchKnown(n){if(S.surf||!S.vis)return 0;const k=S.vis[n];S.vis[n]=1;if(S.rst){if(k)S.rst.sk++;else S.rst.sn++}if(!k)return 0;S.tqT=1;S.tq=((S.tq||0)+1)%4;return S.tq?1:0}
 /* стоя факел горит по времени (владелец 2026-12-21): лечиться стоя на месте больше не бесплатно, а в темноте время идёт и для тварей.
@@ -2980,8 +2985,8 @@ function diceRoll(o,done){
 }
 /* ---------- обучение при первой встрече (было в файле мини-игр ловушек) ---------- */
 const TUTK='ashdelve_tut';
-function tutSeen(k){try{return!!JSON.parse(localStorage.getItem(TUTK)||'{}')[k]}catch(e){return false}}
-function tutMark(k){try{const o=JSON.parse(localStorage.getItem(TUTK)||'{}');o[k]=1;localStorage.setItem(TUTK,JSON.stringify(o))}catch(e){}}
+function tutSeen(k){if(fpOn)return true;try{return!!JSON.parse(localStorage.getItem(TUTK)||'{}')[k]}catch(e){return false}}
+function tutMark(k){if(fpOn)return;try{const o=JSON.parse(localStorage.getItem(TUTK)||'{}');o[k]=1;localStorage.setItem(TUTK,JSON.stringify(o))}catch(e){}}
 // обучение при первой встрече: объяснение и кнопка «Начать»; игра стоит, пока игрок не готов
 function teach(k,title,body,go){dialog(title,body,[[Lx('Понятно, начать'),()=>{tutMark(k);go()}]])}
 /* ---------- советы: короткие, ненавязчивые, каждый — один раз и только в нужный момент ---------- */
@@ -3581,7 +3586,7 @@ function rscSum(d){const r=d.rsc;if(!r)return '';
   return `<div class="ddb lost"><h5>${I('skull')}${Lx('Потеряно навсегда')}</h5>`+rItem(r.it,'',0,Lx('Спасательная вылазка не удалась.'))
     +(r.ow?`<p>${Lt`Орден оставляет тебе выданное оружие: <b>${esc(r.ow.name)}</b>. Теперь его можно продать, разобрать или улучшить.`}</p>`:'')+`</div>`}
 function showRaid(){$('#home').hidden=true;$('#view').hidden=false;$('#raidBar').hidden=false;resize()}
-function showHome(){tab='hub';rdMore=false;$('#home').hidden=false;$('#view').hidden=true;$('#raidBar').hidden=true;renderHome();hud();drawCamp()}
+function showHome(){if(fpOn)return fpExit();tab='hub';rdMore=false;$('#home').hidden=false;$('#view').hidden=true;$('#raidBar').hidden=true;renderHome();hud();drawCamp()}
 const SHOP=[['arrows',Lx('Стрелы ×10'),Lx('для лука; в колчане 80 стрел, лишние ждут дома'),6],['potion',Lx('Зелье лечения'),Lx('лечит 40% здоровья'),20],['food',Lx('Паёк еды'),Lx('нужен для сытой вылазки'),12],['oil',Lx('Фляга масла'),Lx('+20 к факелу, берётся до 2 на вылазку'),10],['picks',Lx('Отмычка'),Lx('для запертых сундуков, берётся до 5 на вылазку'),8],['ps',Lx('Зелье стремительности'),Lx('15 с, до конца рубежа: шаг в 1,5 раза быстрее, побег +15%. До 2 на вылазку'),20],['pm',Lx('Зелье ярости'),Lx('20 с, до конца рубежа: удары на 35% сильнее. До 2 на вылазку'),25]];
 // цена припасов растёт с рекордом: × (множитель рекордного рубежа ÷ множитель 1-го); стрелы — «корнем» (GFR), чтобы лук не застревал
 // еда — главная трата поздней игры (Врата): её не удешевлять (decisions.md)
@@ -5881,7 +5886,16 @@ function M_boar(G,v){const g=G(50,50),s=v.s||0;
   leg(16);leg(22);leg(34);leg(39);
   return g}
 function BOAR_PAL(v){return{f:['#2e2420','#4e3e34','#6e5a4a'],F:'#2a1f1a',m:['#1a1412','#2c221e','#463a32'],p:['#7a4a42','#a8665c','#c88a7e'],w:'#f2ead8',E:'#d03a2a',k:'#140e0c'}}
-const PXMON={deer:[M_deer,DEER_PAL],boar:[M_boar,BOAR_PAL],gob:[M_gob,GOB_PAL],cut:[M_cut,CUT_PAL],rsk:[M_rsk,RSK_PAL],skel:[M_skel,SKEL_PAL],bat:[M_bat,BAT_PAL],spider:[M_spider,SPIDER_PAL],ghoul:[M_ghoul,GHOUL_PAL],shade:[M_shade,SHADE_PAL],dknight:[M_dknight,DKNIGHT_PAL],golem:[M_golem,GOLEM_PAL],horror:[M_horror,HORROR_PAL],mimic:[M_mimic,MIMIC_PAL],boss:[M_boss,BOSS_PAL]},pxMonC={},PXFUR={gob:1,cut:1,bat:1,spider:1,ghoul:1,shade:1,golem:1,horror:1};
+// соломенный манекен для «Пробы боя»: столб, перекладина, мешок с соломой, старый шлем
+function M_tdum(G){const g=G(50,50);
+  g.r(24,30,3,17,'w');g.r(17,46,17,2,'w');g.l(18,46,24,40,'w',2);g.l(32,46,26,40,'w',2);
+  g.r(10,19,31,3,'w');g.r(8,18,4,5,'s');g.r(39,18,4,5,'s');
+  g.e(25,26,8,9,'c');g.r(18,20,15,3,'c');g.r(17,25,17,2,'r');g.r(18,32,15,1,'r');
+  g.l(29,18,22,34,'d');g.p(20,29,'s');g.p(21,30,'s');g.p(30,23,'s');g.p(31,24,'s');g.p(22,36,'s');g.p(28,36,'s');
+  g.e(25,11,6,6,'c');g.e(25,8,7,4,'h');g.r(18,9,15,2,'h');g.r(22,13,2,1,'k');g.r(27,13,2,1,'k');g.r(23,17,5,2,'r');
+  return g}
+function TDUM_PAL(){return{w:['#4a3322','#6e4d32','#946b46'],c:['#7a6440','#a88a58','#cdb07a'],s:['#a8842e','#d8b44a','#f3da84'],r:['#4e3826','#6e5238','#8a6a4a'],h:['#4a4f58','#747b86','#a4acb8'],d:'#6a5433',k:'#2a1c12'}}
+const PXMON={tdum:[M_tdum,TDUM_PAL],deer:[M_deer,DEER_PAL],boar:[M_boar,BOAR_PAL],gob:[M_gob,GOB_PAL],cut:[M_cut,CUT_PAL],rsk:[M_rsk,RSK_PAL],skel:[M_skel,SKEL_PAL],bat:[M_bat,BAT_PAL],spider:[M_spider,SPIDER_PAL],ghoul:[M_ghoul,GHOUL_PAL],shade:[M_shade,SHADE_PAL],dknight:[M_dknight,DKNIGHT_PAL],golem:[M_golem,GOLEM_PAL],horror:[M_horror,HORROR_PAL],mimic:[M_mimic,MIMIC_PAL],boss:[M_boss,BOSS_PAL]},pxMonC={},PXFUR={gob:1,cut:1,bat:1,spider:1,ghoul:1,shade:1,golem:1,horror:1};
 // облик конкретного монстра: ступень глубины (металл), косметика по зерну, элита (рога + цвет глаз), легенда (корона), пришелец (фиолетовые глаза)
 const pxTier=f=>f<=3?0:f<=6?1:f<=9?2:3;
 /* существа кланов (решение владельца 2026-12-15): облик по зонам — 6 ступеней по 5 рубежей (1–5 … 26–30), после 30-го — пепельные круги:
@@ -6204,7 +6218,7 @@ const lowHp=()=>inRaid()&&!!S.t&&H_().hp>0&&H_().hp<=maxHp()*LOWHP;
 let lowWas=false;
 function dangerUi(){const lo=lowHp(),b=$('#qpot');if(!b)return;
   if(lo&&!lowWas){try{const T=window.Telegram&&Telegram.WebApp&&Telegram.WebApp.HapticFeedback;if(T)T.notificationOccurred('warning');else if(navigator.vibrate)navigator.vibrate([60,80,60])}catch(e){}}
-  lowWas=lo;const h=H_(),show=inRaid()&&(coachOn||!busy())&&!$('#atkB').hidden,warn=show&&lo&&(h.potions||0)>0;if(warn&&!coachOn)potCoach(); /* зелье — всегда круглой кнопкой слева внизу; мало здоровья — пульсирует */
+  lowWas=lo;const h=H_(),show=!fpOn&&inRaid()&&(coachOn||!busy())&&!$('#atkB').hidden,warn=show&&lo&&(h.potions||0)>0;if(warn&&!coachOn)potCoach(); /* зелье — всегда круглой кнопкой слева внизу; мало здоровья — пульсирует */
   if(b.hidden===show)b.hidden=!show;if(b.classList.contains('fly')!==warn){if(warn){b.classList.remove('fly');void b.offsetWidth}b.classList.toggle('fly',warn)}
   if(show){const n=potCount(h),cd=!potReady()&&h.potions>0,t=cd?potWait(true):'',sig=n+'|'+t;b.disabled=!n;if(b._s!==sig){b._s=sig;b.innerHTML=tkImgP()+`<b>${n}</b>`+(cd?`<i>${t}</i>`:'');b.classList.toggle('cd',cd)}}}
 function resize(){
@@ -6272,7 +6286,7 @@ function frame(ts){
     let hx=ox+ax*CS,hy=oy+ay*CS;{const[mx,my]=mfHeroOff();hx+=mx;hy+=my}{const L=FX.find(f=>f.k==='hl');if(L){const q=Math.min(1,(performance.now()-L.t0)/600),dx=(L.n%W)-ax,dy=((L.n/W)|0)-ay;let e,j=0;if(q<.25)e=-.15*Math.sin(q/.25*Math.PI/2);else if(q<.5){const u=(q-.25)/.25;e=-.15+.85*u*u;j=Math.sin(u*Math.PI)*.35}else{const u=(q-.5)/.5;e=.7*(1-u*u*(3-2*u))}hx+=dx*e*CS;hy+=dy*e*CS-j*CS}}
     if(tpath&&tpath.goal>=0){const gx=ox+(tpath.goal%W+.5)*CS,gy=oy+(((tpath.goal/W)|0)+.8)*CS,pu=1+Math.sin(ts/150)*.12;ctx.strokeStyle='rgba(255,230,160,.85)';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(gx,gy,CS*.3*pu,CS*.11*pu,0,0,7);ctx.stroke()}
     // герой рисуется вместе с врагами, по порядку сверху вниз (шаг 5: фигуры крупнее клетки — нижний должен закрывать верхнего)
-    const heroDraw=()=>{const[gx,gy,HS]=figBox('hero',0,hx,hy,FIG_KH),sp=sprite('hero',0,Math.round(HS)),SW=sp.width,SH=sp.height,mvg=S.moving,ph=Math.sin(ts/105),by=gy-(mvg?Math.abs(ph)*HS*.05:0),fl=heroFlip();ctx.save();if(heroHidden()||ghostOn()){ctx.globalAlpha=heroHidden()?.38+.08*Math.sin(ts/120):.5;ctx.filter='saturate(.3) brightness(.7) hue-rotate(220deg)'}if(fl){ctx.translate(hx*2+CS,0);ctx.scale(-1,1)}
+    const heroDraw=()=>{if(fpOn&&fpHeroDraw(hx,hy))return;const[gx,gy,HS]=figBox('hero',0,hx,hy,FIG_KH),sp=sprite('hero',0,Math.round(HS)),SW=sp.width,SH=sp.height,mvg=S.moving,ph=Math.sin(ts/105),by=gy-(mvg?Math.abs(ph)*HS*.05:0),fl=heroFlip();ctx.save();if(heroHidden()||ghostOn()){ctx.globalAlpha=heroHidden()?.38+.08*Math.sin(ts/120):.5;ctx.filter='saturate(.3) brightness(.7) hue-rotate(220deg)'}if(fl){ctx.translate(hx*2+CS,0);ctx.scale(-1,1)}
       if(!mvg)ctx.drawImage(sp,gx,by,HS,HS);else{// шаг: двигаются только голени и сапоги (ниже щита и руки с оружием); ноги рисуются ПОД телом и щитом
         const cut=.8,lL=Math.max(0,ph)*HS*.06,lR=Math.max(0,-ph)*HS*.06;ctx.fillStyle='rgba(0,0,0,.28)';ctx.beginPath();ctx.ellipse(hx+CS/2,hy+CS*.9,CS*.26,CS*.06,0,0,7);ctx.fill();
         ctx.drawImage(sp,0,SH*cut,SW/2,SH*(1-cut),gx,by+HS*cut-lL,HS/2,HS*(1-cut));ctx.drawImage(sp,SW/2,SH*cut,SW/2,SH*(1-cut),gx+HS/2,by+HS*cut-lR,HS/2,HS*(1-cut));
@@ -6814,7 +6828,7 @@ function mfDraw(ox,oy,ts){
     // бой, шаг 4 (2026-12-18): метки крупнее — полоска ~4 pt (была 2), череп — значок ~18 pt: белый череп в цветном круге (оранжевый «опасный», красный мигающий «смертельный»), слева от полоски по центру
     {const bh=mkBarH(),[bx,by,bw]=mkBar(m,X,Y),k=Math.max(0,m.hp/m.max),[hbx,hby,hbs]=figBox('hero',0,HX-CS/2,HY-CS/2,FIG_KH),onHero=bx<hbx+hbs*.7&&bx+bw>hbx+hbs*.3&&by<hby+hbs*.95&&by+bh>hby;ctx.save();if(onHero)ctx.globalAlpha=.45; // враг под героем: полоска не закрывает героя
 
-      {const z=danger(m,true);if(z.q0<TRIV&&z.q<DQ_HARD&&m!==execMark(now)){const dd=z.q<DQ_DEAD,us=Math.max(2,Math.round(CS/20)),on=!dd||(now/300|0)%2,
+      {const z=danger(m,true);if(!fpOn&&z.q0<TRIV&&z.q<DQ_HARD&&m!==execMark(now)){const dd=z.q<DQ_DEAD,us=Math.max(2,Math.round(CS/20)),on=!dd||(now/300|0)%2,
         P={k:'#120a0c',c:dd?(on?'#ff3a2a':'#8a1410'):'#ff9a3a',w:'#f4ecdc',d:'#1a0707'};
         pxStamp(ctx,STA_SKULL,P,Math.round(bx-us*9-2),Math.round(by+bh/2-us*4.5),us)}}
       ctx.fillStyle='#120a0c';ctx.fillRect(bx-1,by-1,bw+2,bh+2);ctx.fillStyle='#3a1414';ctx.fillRect(bx,by,bw,bh);ctx.fillStyle='#e0483a';ctx.fillRect(bx,by,Math.round(bw*k),bh);
@@ -8482,7 +8496,7 @@ function admLoad(st){S=st;save();location.reload()}
 let admTaps=[];
 document.querySelector('header .plogo').addEventListener('click',()=>{const now=Date.now();admTaps=admTaps.filter(t=>now-t<2000);admTaps.push(now);if(admTaps.length>=5){admTaps=[];admOpen()}});
 const admEl=document.createElement('div');admEl.id='adm';admEl.hidden=true;document.body.append(admEl);
-function admOpen(){if(!S)return;if(!admHasSnap()){try{localStorage.setItem(ADM_SNAP,JSON.stringify(S))}catch(e){}}admEl.hidden=false;admDraw()}
+function admOpen(){if(!S||fpOn)return;if(!admHasSnap()){try{localStorage.setItem(ADM_SNAP,JSON.stringify(S))}catch(e){}}admEl.hidden=false;admDraw()}
 function admMsg(t){const e=admEl.querySelector('.amsg');if(e){e.textContent=t;e.classList.remove('go');void e.offsetWidth;e.classList.add('go')}}
 const ADM_W=[['w0',Lx('Меч')],['w1',Lx('Топор')],['w2',Lx('Булава')],['w3',Lx('Лук')],['w4',Lx('Посох')],['w5',Lx('Кинжал')],['s',Lx('Щит')],['h',Lx('Шлем')],['a',Lx('Доспех')],['b',Lx('Обувь')]];
 // тренировка: оружие одной кнопкой (старое уходит в рюкзак)
@@ -8529,6 +8543,8 @@ function admBoss(k){const d=admEl.querySelector('#aDun').value,f=Math.max(5,Math
 function admDraw(){const h=H_(),o=S.home,rd=inRaid(),sl=admSlots(),num=(id,v,mx)=>`<input id="${id}" type="number" min="0" max="${mx}" value="${v}" inputmode="numeric">`;
   const opt=(L,sel)=>L.map(([v,n])=>`<option value="${v}"${v==sel?' selected':''}>${n}</option>`).join('');
   admEl.innerHTML=`<div class="acard"><div class="ahd"><b>${Lx('Админ-панель')}</b><button data-a="close">✕</button></div><div class="amsg"></div>
+  <h3>${Lx('Проба боя')}</h3><p class="hint">${Lx('Комната с манекеном, герой всегда один и тот же. Твоя игра не меняется.')}</p>
+  <button class="main" data-a="trial">${Lx('Проба боя')}</button>
   <h3>${Lx('Тренировка приёмов')}</h3><p class="hint">${Lx('Открытая комната с манекенами: они стоят на месте и не бьют. Всё владение — 30, все приёмы открыты.')}</p>
   <button class="main" data-a="gym">${Lx('Тренировочная комната')}</button>
   <div class="arow wrap">${ADM_GYM.map(([k,n])=>`<button data-a="arm" data-k="${k}"${rd&&!S.surf?'':' disabled'}>${n}</button>`).join('')}</div>
@@ -8569,6 +8585,7 @@ function admDraw(){const h=H_(),o=S.home,rd=inRaid(),sl=admSlots(),num=(id,v,mx)
   <div class="arow wrap"><button data-a="hp10"${rd?'':' disabled'}>${Lx('Герою 10% здоровья')}</button><button data-a="boss10"${rd&&arBoss()?'':' disabled'}>${Lx('Стражу 10% здоровья')}</button></div></div>`}
 admEl.addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b)return;const a=b.dataset.a,h=H_(),o=S.home,v=id=>Math.max(0,Math.floor(+admEl.querySelector('#'+id).value||0)),done=t=>{save();hud();if(!inRaid())renderHome();admDraw();admMsg(t)};
   if(a==='close'){admEl.hidden=true;return}
+  if(a==='trial'){admEl.hidden=true;return fpStart()}
   if(a==='bak'){let st=null;try{st=JSON.parse(localStorage.getItem(KEY+'_bak'))}catch(x){}if(!st||!st.hero)return;return admLoad(st)} /* копия, сделанная при первом запуске новой версии; сама копия остаётся */
   if(a==='restore'){let st=null;try{st=JSON.parse(localStorage.getItem(ADM_SNAP))}catch(x){}if(!st)return;localStorage.removeItem(ADM_SNAP);return admLoad(st)}
   if(a==='slotSave'){const n=(admEl.querySelector('#aSlot').value||'').trim()||new Date().toLocaleTimeString();const L=admSlots();L[n]=JSON.parse(JSON.stringify(S));try{localStorage.setItem(ADM_SLOTS,JSON.stringify(L))}catch(x){return admMsg(Lx('Не хватило места для сохранения.'))}admDraw();return admMsg(Lx('Сохранено: ')+n)}
@@ -8612,6 +8629,32 @@ admEl.addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if
     const P=S.py*W+S.px;let best=-1;for(const[dx,dy]of[[2,0],[-2,0],[0,2],[0,-2],[2,1],[-2,1],[1,2],[1,-2],[1,0],[-1,0],[0,1],[0,-1]]){const X=S.px+dx,Y=S.py+dy,q=Y*W+X;if(X>0&&Y>0&&X<W-1&&Y<H-1&&!S.t[q]&&!S.obj[q]){best=q;break}}
     if(best<0)return admMsg(Lx('Рядом нет свободного места.'));S.obj[best]={k:'mon',m};S.seen[best]=2;return done(Lx('Враг поставлен: ')+m.name)}
 });
+/* ---------- «Проба боя» (6а, решение владельца 2026-12-24): комната, герой с мечом, манекен ---------- */
+// Настоящая игра не меняется: перед пробой она сохраняется, во время пробы save() молчит, а выход перезагружает страницу — игра поднимается из сохранения.
+// Герой, снаряжение и комната всегда одинаковые, чтобы сравнивать только ощущение боя.
+const FP_X0=6,FP_X1=14,FP_Y0=6,FP_Y1=16,FP_COL=[[8,11],[12,11]];let fpT=0;
+function fpHero(){const h=H_(),L=10,mk=(ty,v)=>{const it=makeItem(ty,3,0,v,3);if(ty!=='w')it.mt='p';it.s=7;return it};
+  Object.assign(h,{lvl:L,str:5+(L-1)*ST_UP,agi:5+(L-1)*ST_UP,int:5+(L-1)*ST_UP,vit:5+(L-1)*ST_UP});S.home.lvShown=L;
+  h.weapon=mk('w',0);h.armor=mk('a',0);h.helmet=mk('h',0);h.boots=mk('b',2);h.shield=null}
+function fpRoom(){for(let i=0;i<W*H;i++){const x=i%W,y=(i/W)|0;S.t[i]=x>=FP_X0&&x<=FP_X1&&y>=FP_Y0&&y<=FP_Y1?0:1;S.obj[i]=null;S.seen[i]=2;if(S.dec)S.dec[i]=0}
+  FP_COL.forEach(([x,y])=>S.t[y*W+x]=1);
+  walking=null;stopMove();S.px=10;S.py=13;S.hx=10.5;S.hy=13.5;S.face=1;S.ex=S.ey=S.ox=S.oy=-5;S.mood=0;S.known=0;S.torch=100;S.chasers=[];S.ret=[];
+  const m=mkMon(MON.find(q=>q.id==='dknight'),1);Object.assign(m,{sk:'tdum',name:Lx('Манекен'),dummy:1,coward:false,xp:0,gold:0,elite:null,deep:0,max:9999,hp:9999});S.obj[10*W+10]={k:'mon',m};ax=S.px;ay=S.py;snap=true}
+function fpStart(){if(!S||fpOn)return;save();fpOn=true;
+  S={mode:'home',hero:newHero(),home:newHome()};fpHero();startRaid();S.dun='crypt';enterFloor(1);fpRoom();H_().hp=maxHp();H_().potions=0;
+  ['#load','#dlg','#title'].forEach(s=>{const e=$(s);if(e)e.hidden=true});LOG=[];$('#msg').textContent='';hud();mfBtn();fpUi();clearInterval(fpT);
+  fpT=setInterval(()=>{if(!fpOn)return;S.torch=100;const o=S.obj.find(o=>o&&o.k==='mon'&&o.m.dummy);if(o&&o.m.hp<o.m.max/2)o.m.hp=o.m.max},500)}
+function fpExit(){location.reload()}
+function fpUi(){let b=$('#fpB');if(!b){b=document.createElement('div');b.id='fpB';b.innerHTML=`<b>${Lx('Проба боя')}</b><button>${Lx('Выйти')}</button>`;b.querySelector('button').onclick=fpExit;$('#view').append(b)}b.hidden=false}
+// облик героя пробы — готовые картинки по сторонам (s вниз, n вверх, e вправо, w влево). Пока картинок нет, рисуется обычный герой.
+// Один пиксель рисунка — целое число пикселей экрана: без размытия и дрожания.
+let fpPic=null,fpDir='s',fpLx=0,fpLy=0;
+function fpLook(map){fpPic=null;const P={},L=Object.entries(map||{});let k=L.length;L.forEach(([d,u])=>{const i=new Image();i.onload=()=>{P[d]=i;if(!--k)fpPic=P};i.src=u})}
+const fpSide=(dx,dy)=>Math.abs(dx)>Math.abs(dy)?(dx<0?'w':'e'):(dy<0?'n':'s');
+function fpHeroDraw(X,Y){if(!fpPic)return false;const dx=S.hx-fpLx,dy=S.hy-fpLy,a=FX.find(f=>f.k==='hsw');fpLx=S.hx;fpLy=S.hy;
+  if(a)fpDir=fpSide(a.dx,a.dy);else if(Math.hypot(dx,dy)>.004&&Math.hypot(dx,dy)<1)fpDir=fpSide(dx,dy);
+  const im=fpPic[fpDir]||fpPic.s,u=Math.max(1,Math.round(CS*.0213*dpr))/dpr,w=im.width*u,h=im.height*u,cx=X+CS/2,by=Y+CS*.96,q=v=>Math.round(v*dpr)/dpr;
+  ctx.save();ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(cx,by-u,CS*.3,CS*.08,0,0,7);ctx.fill();ctx.imageSmoothingEnabled=false;ctx.drawImage(im,q(cx-w/2),q(by-h+u*2),w,h);ctx.restore();return true}
 /* ---------- boot ---------- */
 function rulesDlg(){dialog(Lx('Как играть'),Lt`<ul class="rules"><li><b>Дорога.</b> «Выйти из лагеря» — на тропу: Склад, Торговец, Кузница, Интендант (пайки) и Распорядитель войны. Подойди к любому — откроется его окно. «На фронт» — сразу к Распорядителю. После 20-го рубежа у лагеря встаёт Ветеран Ордена: продаёт окалину и лунную сталь, каждая покупка дороже; цена остывает после вылазки, а за новый закреплённый рубеж или аванпост — сразу прежняя.</li><li><b>Фронты.</b> Все входы в подземелья — у Распорядителя: склеп, пещеры, топи, недра. Спуск стоит 1 паёк (с аванпоста — дороже); без еды спустишься голодным — с −20% к наибольшему здоровью до конца вылазки. Зелья, стрелы, масло и отмычки герой берёт с собой в момент спуска.</li><li><b>Тихая долина.</b> С дороги прямо вверх, сквозь туман. Пайки там не тратятся; всё найденное ложится в лагерь, когда выходишь через указатель внизу.</li><li><b>Движение.</b> Коснись места на карте — герой сам дойдёт туда по разведанным тропам. Или положи палец и веди в любую сторону — герой идёт, пока палец на экране (на компьютере — стрелки или WASD). Туман рассеивается по мере пути.</li><li><b>Факел.</b> Каждый шаг сжигает масло. Вне боя здоровье понемногу возвращается (с нуля до полного — около 3 минут), и пока оно возвращается, факел горит и стоя: 1 огня за 4 секунды. С полным здоровьем стоять и думать можно сколько угодно; в открытом окне или меню игра на паузе. Когда свет гаснет, из тьмы выходят твари — и стоящего на месте они тоже находят.</li><li><b>Монстры.</b> Заметив тебя, трусливые держатся в стороне (загнанный вплотную трус нападает), а агрессивные бросаются в погоню. Тапни по врагу, чтобы оценить его. Иногда на рубеж забредает <b>пришелец из глубин</b> (фиолетовый круг): он намного сильнее остальных — беги или рискни ради хорошей вещи.</li><li><b>Сундуки.</b> Запертые открываются отмычкой или силой — внутри редкие вещи. Сундуки видно даже в полутени тумана.</li><li><b>Лестница вниз</b> ведёт на следующий, более опасный рубеж. Она в самой дальней части рубежа, а её голубой свет пробивается сквозь туман.</li><li><b>Ловушки</b> спрятаны в полу. Ловкий герой замечает ловушку и останавливается — она остаётся видна, а с механизма он снимает золото и материалы. Не заметил — она срабатывает прямо на карте: от дротиков и обвала можно увернуться, капкан держит на месте. Ловушка не убивает, но ранит.</li><li><b>Мимики</b> притворяются сундуками. Присмотрись: у них видны зубы.</li><li><b>Алтари</b> дают благословение за кровь или наудачу за молитву.</li><li><b>Находки</b> — грибы, перья, клыки, монеты и другие диковины. Каждая даёт бонус до конца вылазки, бонусы складываются. Всё, что действует на героя сейчас, видно в окне «Герой».</li><li><b>Жаровни.</b> Их свет виден издалека. Шагни к жаровне, чтобы подлить огня в факел (+35), — каждая горит один раз.</li><li><b>Арсенал.</b> Оружие, щит, шлем, доспех и обувь видны прямо на герое. Редкость: обычное, редкое, эпическое и уникальное.</li><li><b>Кузница.</b> Ненужные вещи со склада можно разобрать на материалы: серые дают окалину, синие — лунную сталь, фиолетовые — пепел душ, оранжевые — тлеющее сердце. Из материалов кузнец улучшает вещи до +4, а с рудой — до +6. Руда — с глубины: её охраняют Стражи с 25-го рубежа, она бывает в сундуках глубже 30-го и в фиолетовых и оранжевых вещах с глубины (при разборе). Чем выше ступень, тем больше шанс неудачи — тогда сгорают материалы, но не вещь.</li><li><b>Сеты.</b> Редкие вещи «забытого легиона», «из глубин» и «павшего рыцаря» (их имена зелёные) собираются в комплекты. Чем больше вещей одного сета надето — от 2 до 5, — тем сильнее бонус. Сами по себе они слабее обычных редких вещей.</li><li><b>Выход.</b> Добыча твоя, только если донесёшь её до выхода наверх: подъём выводит к Воротам фронта, и всё несённое сразу ложится в лагерь.</li><li><b>Поражение и гибель.</b> Пелена защищает тебя на первых пяти рубежах фронта. Если закреплённый рубеж дальше пятого, защита действует до него включительно. Закреплённый рубеж — самый дальний рубеж этого фронта, с которого ты вернулся живым; у каждого фронта он свой.<p><b>Поражение под защитой Пелены.</b> Если здоровье закончится в пределах её защиты, ты вернёшься к костру. Сумка и добыча этой вылазки пропадут — даже если ты успел надеть найденную вещь. Надетые вещи, взятые из лагеря, останутся у тебя, но надломятся: их числовые свойства ослабнут на 30% до починки у кузнеца. Зелья, стрелы и отмычки сохранятся.</p><p><b>Гибель за пределами защиты.</b> Если здоровье закончится за границей Пелены, действуют те же потери, но одна из твоих надетых вещей останется на рубеже, а зелья, стрелы и отмычки пропадут. Гибель не сдвигает закреплённый рубеж: от него — Пелена, старт, товары и награды. Уровень и навыки сохраняются всегда.</p><p><b>Как вернуть оставленную вещь.</b> Обратись к Распорядителю. Есть три способа:</p><p>· <b>Забрать самому:</b> одна спасательная вылазка за 1 паёк. Мародёр мог забрать вещь — тогда придётся его победить.</p><p>· <b>Охрана Ордена:</b> 1 медаль или указанная сумма золота. Бойцы охраняют вещь от Мародёра. Отправиться за ней нужно самому; для вылазки потребуется 1 паёк.</p><p>· <b>Отряд Ордена:</b> 1 медаль и указанная сумма золота. Бойцы вернут вещь в лагерь без твоего участия.</p><p>В спасательной вылазке нет добычи и перехода на следующий рубеж; за победы над врагами начисляется опыт, заказы не засчитываются. Если погибнешь или уйдёшь без вещи, потеряешь её навсегда.</p><p><b>Срок возврата.</b> Вещь ждёт без ограничения по времени. Можно отправляться в обычные вылазки. Но вернуть можно только одну оставленную вещь на героя: если при новой гибели на любом фронте останется другая вещь, прежнюю уже не вернуть. Если её охрана была оплачена, плату не вернут.</p></li><li><b>Рост героя.</b> С каждым уровнем все четыре характеристики растут на 1 сами. Таланты на выбор — на 3, 6, 9, 12, 15, 20, 26, 33 и 40-м уровнях; выбирают их в лагере, бой новый уровень не прерывает. Победы оружием одного вида растят мастерство и открывают его особое свойство. Всё это смотри на Арене.</li><li><b>Глубина.</b> Чем ниже рубеж, тем сильнее враги и богаче добыча. Каждый 5-й рубеж охраняет Страж глубин. Вокруг него круг пепла: войдёшь — стена пепла запрёт вас обоих до конца боя, а прорваться наружу можно только ценой здоровья (Страж тогда залечит раны). Снаружи круга Стража не достать. Если держишься на расстоянии, он бросается рывком: уйди с красной полосы — и он промахнётся. Победа над ним отбивает аванпост: у Распорядителя войны можно сразу начать вылазку с него. На рубеже Стража всегда есть выход наверх: можно отступить, подготовиться к осаде аванпоста и вернуться.</li><li><b>Прорыв.</b> Каждый новый рубеж глубже закреплённого (и глубже 5-го) — прорыв. Вернёшься живым — знаки Ордена: прорыв N — N знаков; с 3-го прорыва подряд — ещё и вещь. 10 знаков — медаль Ордена: при гибели за Пеленой ею можно оплатить охрану оставленной вещи. Медаль держится одна, знаки при ней ждут.</li><li><b>Метка на враге</b> показывает его силу относительно тебя: серая — ничтожный (награды почти нет), зелёная — лёгкий, жёлтая — по силам, оранжевая — опасный, красная с черепом — смертельно опасный.</li></ul>`,[[Lx('Понятно')]]);}
 const PLG={O:['.###.','#...#','#...#','#...#','#...#','#...#','.###.'],R:['####.','#...#','#...#','####.','#.#..','#..#.','#...#'],C:['.####','#....','#....','#....','#....','#....','.####'],A:['.###.','#...#','#...#','#####','#...#','#...#','#...#'],S:['.####','#....','#....','.###.','....#','....#','####.'],H:['#...#','#...#','#...#','#####','#...#','#...#','#...#'],D:['####.','#...#','#...#','#...#','#...#','#...#','####.'],E:['#####','#....','#....','####.','#....','#....','#####'],L:['#....','#....','#....','#....','#....','#....','#####'],V:['#...#','#...#','#...#','#...#','#...#','.#.#.','..#..']};

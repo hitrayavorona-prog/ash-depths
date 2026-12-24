@@ -1058,3 +1058,6 @@ body.smtab #homeBody{min-height:100%;display:flex;flex-direction:column;box-sizi
 .ktm{margin:0 0 10px;padding:8px 10px;background:#141012;border-left:3px solid #6a6070}.ktm p{display:flex;gap:8px;margin:0!important;font-size:14.5px;line-height:1.4;color:#efe6d2!important}.ktm p+p{margin-top:4px!important}.ktm i{flex:none;width:14px;font-style:normal;font-weight:800;text-align:center}.ktm .pl i{color:#8fd18f}.ktm .mn i{color:#ff8f7a}.ktr2 em[data-mt]{display:inline-flex;align-items:center}
 .ktr2.kic{font-size:14.5px;line-height:1.35;font-weight:400}.ktr2.kic.no{padding-left:38px}.ktr2.kic small{display:block;margin-top:2px;font-size:13px;color:#ff8f7a}
 .knw{margin-left:8px;padding:1px 7px;font-style:normal;font-size:11.5px;font-weight:700;background:#c9a25a;color:#1a1208;vertical-align:middle}
+#fpB{position:absolute;left:50%;top:8px;transform:translateX(-50%);z-index:4;display:flex;gap:10px;align-items:center;padding:4px 4px 4px 12px;border-radius:10px;background:rgba(18,12,9,.86);box-shadow:0 0 0 1px #c9a46a;color:#f0dcb0;font-size:15px;white-space:nowrap}
+#fpB button{min-height:44px;padding:0 14px;font-size:15px}
+#fpB[hidden]{display:none}

@@ -398,7 +398,16 @@ function M_boar(G,v){const g=G(50,50),s=v.s||0;
   leg(16);leg(22);leg(34);leg(39);
   return g}
 function BOAR_PAL(v){return{f:['#2e2420','#4e3e34','#6e5a4a'],F:'#2a1f1a',m:['#1a1412','#2c221e','#463a32'],p:['#7a4a42','#a8665c','#c88a7e'],w:'#f2ead8',E:'#d03a2a',k:'#140e0c'}}
-const PXMON={deer:[M_deer,DEER_PAL],boar:[M_boar,BOAR_PAL],gob:[M_gob,GOB_PAL],cut:[M_cut,CUT_PAL],rsk:[M_rsk,RSK_PAL],skel:[M_skel,SKEL_PAL],bat:[M_bat,BAT_PAL],spider:[M_spider,SPIDER_PAL],ghoul:[M_ghoul,GHOUL_PAL],shade:[M_shade,SHADE_PAL],dknight:[M_dknight,DKNIGHT_PAL],golem:[M_golem,GOLEM_PAL],horror:[M_horror,HORROR_PAL],mimic:[M_mimic,MIMIC_PAL],boss:[M_boss,BOSS_PAL]},pxMonC={},PXFUR={gob:1,cut:1,bat:1,spider:1,ghoul:1,shade:1,golem:1,horror:1};
+// соломенный манекен для «Пробы боя»: столб, перекладина, мешок с соломой, старый шлем
+function M_tdum(G){const g=G(50,50);
+  g.r(24,30,3,17,'w');g.r(17,46,17,2,'w');g.l(18,46,24,40,'w',2);g.l(32,46,26,40,'w',2);
+  g.r(10,19,31,3,'w');g.r(8,18,4,5,'s');g.r(39,18,4,5,'s');
+  g.e(25,26,8,9,'c');g.r(18,20,15,3,'c');g.r(17,25,17,2,'r');g.r(18,32,15,1,'r');
+  g.l(29,18,22,34,'d');g.p(20,29,'s');g.p(21,30,'s');g.p(30,23,'s');g.p(31,24,'s');g.p(22,36,'s');g.p(28,36,'s');
+  g.e(25,11,6,6,'c');g.e(25,8,7,4,'h');g.r(18,9,15,2,'h');g.r(22,13,2,1,'k');g.r(27,13,2,1,'k');g.r(23,17,5,2,'r');
+  return g}
+function TDUM_PAL(){return{w:['#4a3322','#6e4d32','#946b46'],c:['#7a6440','#a88a58','#cdb07a'],s:['#a8842e','#d8b44a','#f3da84'],r:['#4e3826','#6e5238','#8a6a4a'],h:['#4a4f58','#747b86','#a4acb8'],d:'#6a5433',k:'#2a1c12'}}
+const PXMON={tdum:[M_tdum,TDUM_PAL],deer:[M_deer,DEER_PAL],boar:[M_boar,BOAR_PAL],gob:[M_gob,GOB_PAL],cut:[M_cut,CUT_PAL],rsk:[M_rsk,RSK_PAL],skel:[M_skel,SKEL_PAL],bat:[M_bat,BAT_PAL],spider:[M_spider,SPIDER_PAL],ghoul:[M_ghoul,GHOUL_PAL],shade:[M_shade,SHADE_PAL],dknight:[M_dknight,DKNIGHT_PAL],golem:[M_golem,GOLEM_PAL],horror:[M_horror,HORROR_PAL],mimic:[M_mimic,MIMIC_PAL],boss:[M_boss,BOSS_PAL]},pxMonC={},PXFUR={gob:1,cut:1,bat:1,spider:1,ghoul:1,shade:1,golem:1,horror:1};
 // облик конкретного монстра: ступень глубины (металл), косметика по зерну, элита (рога + цвет глаз), легенда (корона), пришелец (фиолетовые глаза)
 const pxTier=f=>f<=3?0:f<=6?1:f<=9?2:3;
 /* существа кланов (решение владельца 2026-12-15): облик по зонам — 6 ступеней по 5 рубежей (1–5 … 26–30), после 30-го — пепельные круги:

@@ -235,7 +235,7 @@ function mfDraw(ox,oy,ts){
     // бой, шаг 4 (2026-12-18): метки крупнее — полоска ~4 pt (была 2), череп — значок ~18 pt: белый череп в цветном круге (оранжевый «опасный», красный мигающий «смертельный»), слева от полоски по центру
     {const bh=mkBarH(),[bx,by,bw]=mkBar(m,X,Y),k=Math.max(0,m.hp/m.max),[hbx,hby,hbs]=figBox('hero',0,HX-CS/2,HY-CS/2,FIG_KH),onHero=bx<hbx+hbs*.7&&bx+bw>hbx+hbs*.3&&by<hby+hbs*.95&&by+bh>hby;ctx.save();if(onHero)ctx.globalAlpha=.45; // враг под героем: полоска не закрывает героя
 
-      {const z=danger(m,true);if(z.q0<TRIV&&z.q<DQ_HARD&&m!==execMark(now)){const dd=z.q<DQ_DEAD,us=Math.max(2,Math.round(CS/20)),on=!dd||(now/300|0)%2,
+      {const z=danger(m,true);if(!fpOn&&z.q0<TRIV&&z.q<DQ_HARD&&m!==execMark(now)){const dd=z.q<DQ_DEAD,us=Math.max(2,Math.round(CS/20)),on=!dd||(now/300|0)%2,
         P={k:'#120a0c',c:dd?(on?'#ff3a2a':'#8a1410'):'#ff9a3a',w:'#f4ecdc',d:'#1a0707'};
         pxStamp(ctx,STA_SKULL,P,Math.round(bx-us*9-2),Math.round(by+bh/2-us*4.5),us)}}
       ctx.fillStyle='#120a0c';ctx.fillRect(bx-1,by-1,bw+2,bh+2);ctx.fillStyle='#3a1414';ctx.fillRect(bx,by,bw,bh);ctx.fillStyle='#e0483a';ctx.fillRect(bx,by,Math.round(bw*k),bh);

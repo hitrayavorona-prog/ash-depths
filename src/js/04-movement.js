@@ -43,7 +43,7 @@ function enemyCard(n){
   const ec=$('#ecv');if(ec)portrait(ec,skOf(m),monV(m));
 }
 // шаг факела: −1 огня (Живое пламя и благословение — иногда без траты); общее для игры и бота
-function torchBurn(){if(!(has('f_torch')&&Math.random()<.2)&&!(Math.random()<RB('torch'))&&!trPutT())S.torch=Math.max(0,S.torch-1)}
+function torchBurn(){if(fpOn)return;if(!(has('f_torch')&&Math.random()<.2)&&!(Math.random()<RB('torch'))&&!trPutT())S.torch=Math.max(0,S.torch-1)}
 /* знакомая дорога (2026-12-20): шаг по клетке, где герой уже ходил, — ¼ света: огонь тратится на каждый четвёртый такой шаг. Счёт ровный, без случайности. Общее для игры и бота */
 function torchKnown(n){if(S.surf||!S.vis)return 0;const k=S.vis[n];S.vis[n]=1;if(S.rst){if(k)S.rst.sk++;else S.rst.sn++}if(!k)return 0;S.tqT=1;S.tq=((S.tq||0)+1)%4;return S.tq?1:0}
 /* стоя факел горит по времени (владелец 2026-12-21): лечиться стоя на месте больше не бесплатно, а в темноте время идёт и для тварей.

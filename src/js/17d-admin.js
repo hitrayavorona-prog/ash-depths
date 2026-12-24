@@ -12,7 +12,7 @@ function admLoad(st){S=st;save();location.reload()}
 let admTaps=[];
 document.querySelector('header .plogo').addEventListener('click',()=>{const now=Date.now();admTaps=admTaps.filter(t=>now-t<2000);admTaps.push(now);if(admTaps.length>=5){admTaps=[];admOpen()}});
 const admEl=document.createElement('div');admEl.id='adm';admEl.hidden=true;document.body.append(admEl);
-function admOpen(){if(!S)return;if(!admHasSnap()){try{localStorage.setItem(ADM_SNAP,JSON.stringify(S))}catch(e){}}admEl.hidden=false;admDraw()}
+function admOpen(){if(!S||fpOn)return;if(!admHasSnap()){try{localStorage.setItem(ADM_SNAP,JSON.stringify(S))}catch(e){}}admEl.hidden=false;admDraw()}
 function admMsg(t){const e=admEl.querySelector('.amsg');if(e){e.textContent=t;e.classList.remove('go');void e.offsetWidth;e.classList.add('go')}}
 const ADM_W=[['w0',Lx('Меч')],['w1',Lx('Топор')],['w2',Lx('Булава')],['w3',Lx('Лук')],['w4',Lx('Посох')],['w5',Lx('Кинжал')],['s',Lx('Щит')],['h',Lx('Шлем')],['a',Lx('Доспех')],['b',Lx('Обувь')]];
 // тренировка: оружие одной кнопкой (старое уходит в рюкзак)
@@ -59,6 +59,8 @@ function admBoss(k){const d=admEl.querySelector('#aDun').value,f=Math.max(5,Math
 function admDraw(){const h=H_(),o=S.home,rd=inRaid(),sl=admSlots(),num=(id,v,mx)=>`<input id="${id}" type="number" min="0" max="${mx}" value="${v}" inputmode="numeric">`;
   const opt=(L,sel)=>L.map(([v,n])=>`<option value="${v}"${v==sel?' selected':''}>${n}</option>`).join('');
   admEl.innerHTML=`<div class="acard"><div class="ahd"><b>${Lx('Админ-панель')}</b><button data-a="close">✕</button></div><div class="amsg"></div>
+  <h3>${Lx('Проба боя')}</h3><p class="hint">${Lx('Комната с манекеном, герой всегда один и тот же. Твоя игра не меняется.')}</p>
+  <button class="main" data-a="trial">${Lx('Проба боя')}</button>
   <h3>${Lx('Тренировка приёмов')}</h3><p class="hint">${Lx('Открытая комната с манекенами: они стоят на месте и не бьют. Всё владение — 30, все приёмы открыты.')}</p>
   <button class="main" data-a="gym">${Lx('Тренировочная комната')}</button>
   <div class="arow wrap">${ADM_GYM.map(([k,n])=>`<button data-a="arm" data-k="${k}"${rd&&!S.surf?'':' disabled'}>${n}</button>`).join('')}</div>
@@ -99,6 +101,7 @@ function admDraw(){const h=H_(),o=S.home,rd=inRaid(),sl=admSlots(),num=(id,v,mx)
   <div class="arow wrap"><button data-a="hp10"${rd?'':' disabled'}>${Lx('Герою 10% здоровья')}</button><button data-a="boss10"${rd&&arBoss()?'':' disabled'}>${Lx('Стражу 10% здоровья')}</button></div></div>`}
 admEl.addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b)return;const a=b.dataset.a,h=H_(),o=S.home,v=id=>Math.max(0,Math.floor(+admEl.querySelector('#'+id).value||0)),done=t=>{save();hud();if(!inRaid())renderHome();admDraw();admMsg(t)};
   if(a==='close'){admEl.hidden=true;return}
+  if(a==='trial'){admEl.hidden=true;return fpStart()}
   if(a==='bak'){let st=null;try{st=JSON.parse(localStorage.getItem(KEY+'_bak'))}catch(x){}if(!st||!st.hero)return;return admLoad(st)} /* копия, сделанная при первом запуске новой версии; сама копия остаётся */
   if(a==='restore'){let st=null;try{st=JSON.parse(localStorage.getItem(ADM_SNAP))}catch(x){}if(!st)return;localStorage.removeItem(ADM_SNAP);return admLoad(st)}
   if(a==='slotSave'){const n=(admEl.querySelector('#aSlot').value||'').trim()||new Date().toLocaleTimeString();const L=admSlots();L[n]=JSON.parse(JSON.stringify(S));try{localStorage.setItem(ADM_SLOTS,JSON.stringify(L))}catch(x){return admMsg(Lx('Не хватило места для сохранения.'))}admDraw();return admMsg(Lx('Сохранено: ')+n)}

@@ -1,7 +1,7 @@
 /* ---------- обучение при первой встрече (было в файле мини-игр ловушек) ---------- */
 const TUTK='ashdelve_tut';
-function tutSeen(k){try{return!!JSON.parse(localStorage.getItem(TUTK)||'{}')[k]}catch(e){return false}}
-function tutMark(k){try{const o=JSON.parse(localStorage.getItem(TUTK)||'{}');o[k]=1;localStorage.setItem(TUTK,JSON.stringify(o))}catch(e){}}
+function tutSeen(k){if(fpOn)return true;try{return!!JSON.parse(localStorage.getItem(TUTK)||'{}')[k]}catch(e){return false}}
+function tutMark(k){if(fpOn)return;try{const o=JSON.parse(localStorage.getItem(TUTK)||'{}');o[k]=1;localStorage.setItem(TUTK,JSON.stringify(o))}catch(e){}}
 // обучение при первой встрече: объяснение и кнопка «Начать»; игра стоит, пока игрок не готов
 function teach(k,title,body,go){dialog(title,body,[[Lx('Понятно, начать'),()=>{tutMark(k);go()}]])}
 /* ---------- советы: короткие, ненавязчивые, каждый — один раз и только в нужный момент ---------- */

@@ -1,7 +1,7 @@
 /* ---------- ui ---------- */
 let LOG=[];
 /* sh — короткая версия для строки над картой (смысл тот же); целиком — в нижней строке и в журнале */
-function say(t,sh){const m=$('#msg');m.textContent=t;m.scrollTop=0;if(t&&inRaid())rToast(sh||t);if(t&&LOG[0]!==t){LOG.unshift(t);if(LOG.length>30)LOG.length=30}}
+function say(t,sh){if(fpOn)return;const m=$('#msg');m.textContent=t;m.scrollTop=0;if(t&&inRaid())rToast(sh||t);if(t&&LOG[0]!==t){LOG.unshift(t);if(LOG.length>30)LOG.length=30}}
 $('#msgW').onclick=journal;$('#msgW').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();journal()}};
 // запись в журнал с цветом (без строки внизу экрана): заказы и другие всплывающие события
 function logNote(t,c){LOG.unshift({t,c});if(LOG.length>30)LOG.length=30}
@@ -70,7 +70,7 @@ function rtopUi(){const rd=inRaid(),T=$('#rtop');if(!T)return;const on=rd&&!docu
 function rMenu(){if(!inRaid()||busy())return;const h=H_();dialog(Lx('Меню'),'',[[Lx('Герой')+(h.perkPts?' !':''),sheet],[Lx('Журнал событий'),journal],[Lx('Как играть'),rulesDlg],[Lx('Управление'),ctlBar],...(CTL_PROTO?[['Герой для пробы',ctlHero]]:[]),[Lx('Закрыть')]]);$('#dK').classList.add('col')}
 // сообщение в вылазке — короткой плашкой над картой, гаснет само; полный текст — в журнале (меню ≡)
 /* строка над картой — в 03b-lines.js */
-function save(){S.ts=Date.now();S.gv=GVER;tmKeep();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function save(){if(fpOn)return; /* проба боя: настоящее сохранение не трогаем */S.ts=Date.now();S.gv=GVER;tmKeep();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function dialog(title,body,btns){
   $('#dlg').classList.remove('low','isd');$('#dK').classList.remove('col');$('#dT').hidden=false;$('#dlg .card').classList.remove('lvc','war');$('#dlg').classList.remove('war');$('#dT').textContent=title;$('#dT').style.textAlign='center';$('#dB').innerHTML=body;$('#dB').onclick=null;
   $('#dK').innerHTML=btns.map((b,i)=>`<button data-i="${i}" class="${i===0?'main':''}"${b[2]?' disabled':''}>${b[0]}</button>`).join('');
