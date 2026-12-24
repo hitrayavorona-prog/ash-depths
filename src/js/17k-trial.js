@@ -9,7 +9,7 @@ function fpRoom(){for(let i=0;i<W*H;i++){const x=i%W,y=(i/W)|0;S.t[i]=x>=FP_X0&&
   FP_COL.forEach(([x,y])=>S.t[y*W+x]=1);
   walking=null;stopMove();S.px=10;S.py=13;S.hx=10.5;S.hy=13.5;S.face=1;S.ex=S.ey=S.ox=S.oy=-5;S.mood=0;S.known=0;S.torch=100;S.chasers=[];S.ret=[];
   const m=mkMon(MON.find(q=>q.id==='dknight'),1);Object.assign(m,{sk:'tdum',name:Lx('Манекен'),dummy:1,coward:false,xp:0,gold:0,elite:null,deep:0,max:9999,hp:9999});S.obj[10*W+10]={k:'mon',m};ax=S.px;ay=S.py;snap=true}
-function fpStart(){if(!S||fpOn)return;save();try{fpReal=JSON.parse(JSON.stringify(S))}catch(e){fpReal=null}fpOn=true;fpRoomLoad();
+function fpStart(){if(!S||fpOn)return;save();try{fpReal=JSON.parse(JSON.stringify(S))}catch(e){fpReal=null}fpOn=true;fpRoomLoad();fpAtkLoad();fpSnd();addEventListener('pointerdown',fpSnd,{passive:true});
   S={mode:'home',hero:newHero(),home:newHome()};fpHero();startRaid();S.dun='crypt';enterFloor(1);fpRoom();H_().hp=maxHp();H_().potions=0;
   ['#load','#dlg','#title'].forEach(s=>{const e=$(s);if(e)e.hidden=true});LOG=[];$('#msg').textContent='';hud();mfBtn();fpUi();clearInterval(fpT);
   fpT=setInterval(()=>{if(!fpOn)return;S.torch=100;const o=S.obj.find(o=>o&&o.k==='mon'&&o.m.dummy);if(o&&o.m.hp<o.m.max/2)o.m.hp=o.m.max},500)}
@@ -39,6 +39,23 @@ function fpRoomDraw(ox,oy){if(!fpOn)return false;fpRoomLoad();if(!fpRoomBake())r
 function fpRoomFront(F,ox,oy,hx,hy){if(!fpOn||!fpR.b)return;const R=FP_ROOM,z=CS/R.c;FP_COL.forEach(([x,y],i)=>{const X=ox+x*CS,Y=oy+y*CS;if(hy>=Y||hy<Y-CS*1.6||Math.abs(hx-X)>CS*1.7)return;
   F.push([Y,()=>{const w=fpR.c.width/FP_COL.length,h=fpR.c.height,c=fpR.h||(fpR.h=document.createElement('canvas'));if(c.width!==Math.ceil(w)||c.height!==h){c.width=Math.ceil(w);c.height=h}const q=c.getContext('2d'),Y0=Y-R.up*z;q.globalCompositeOperation='source-over';q.setTransform(1,0,0,1,0,0);q.clearRect(0,0,c.width,h);q.drawImage(fpR.c,i*w,0,w,h,0,0,w,h);
     q.globalCompositeOperation='source-atop';q.setTransform(dpr,0,0,dpr,-X*dpr,-Y0*dpr);const cx=hx+CS/2,cy=hy+CS/2,g=q.createRadialGradient(cx,cy,0,cx,cy,CS*2.6);g.addColorStop(0,`rgba(${B.light},.16)`);g.addColorStop(1,`rgba(${B.light},0)`);q.fillStyle=g;q.fillRect(X,Y0,CS+2,h/dpr);ctx.drawImage(c,X,Y0,c.width/dpr,h/dpr)}])})}
+/* ---------- рисованный удар мечом (FP_ATK, 17k2-strike.js). Пока одна сторона — вправо ---------- */
+// Бой не меняется: урон считает mfHit в миг начала удара. Здесь только рисунок и то, что видно и слышно в кадр контакта.
+const fpSt={img:{},n:0};let fpAc=null;
+function fpAtkLoad(){for(const d in FP_ATK)if(!fpSt.img[d]){const i=new Image();i.src=FP_ATK[d].src;fpSt.img[d]=i}}
+function fpDir(dx,dy){return Math.round(Math.atan2(dy,dx)/(Math.PI/4))&7}
+function fpStrike(dx,dy,shot,tk){if(!fpOn||shot||tk||wKind()!=='sword')return 0;const d=fpDir(dx,dy),K=FP_ATK[d],i=fpSt.img[d];if(!K||!i||!i.naturalWidth)return 0;let t=0;for(let j=0;j<K.hit;j++)t+=K.tk[j];return Math.round(t*1000/60)}
+// кадр удара по времени от его начала: [сторона, номер кадра] или null, когда удар кончился. Шаг с места после кадра контакта обрывает возврат в стойку
+function fpAtkAt(now,mov){let f=null;for(const q of FX)if(q.k==='hsw'&&q.st&&now>=q.t0)f=q;if(!f)return null;const K=FP_ATK[f.st-1];let e=now-f.t0;if(f.h&&e>f.h[0])e=Math.max(f.h[0],e-f.h[1]); /* пауза попадания: рисунок стоит на кадре контакта */
+  let t=e*.06,i=0;while(i<K.n&&t>=K.tk[i])t-=K.tk[i++];if(i>=K.n||(mov&&i>K.hit)){f.st=0;return null}return[f.st-1,i]}
+// звук: короткий глухой стук по дереву. Включается первым касанием в пробе (так требует телефон); на беззвучном режиме его не слышно
+function fpSnd(){try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;fpAc=fpAc||new C();if(fpAc.state==='suspended')fpAc.resume()}catch(e){}}
+function fpThock(){fpSt.n++;const a=fpAc;if(!a||a.state!=='running')return;try{const t=a.currentTime,g=a.createGain();g.gain.value=.5;g.connect(a.destination);
+  const b=a.createBuffer(1,a.sampleRate*.06|0,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,2.5);
+  const n=a.createBufferSource(),f=a.createBiquadFilter(),gn=a.createGain();n.buffer=b;f.type='bandpass';f.frequency.value=850;f.Q.value=1.2;gn.gain.value=.55;n.connect(f);f.connect(gn);gn.connect(g);n.start(t);
+  const o=a.createOscillator(),go=a.createGain();o.type='sine';o.frequency.setValueAtTime(190,t);o.frequency.exponentialRampToValueAtTime(70,t+.09);go.gain.setValueAtTime(.7,t);go.gain.exponentialRampToValueAtTime(.001,t+.12);o.connect(go);go.connect(g);o.start(t);o.stop(t+.13)}catch(e){}}
+// миг контакта: прежний стоп-кадр игры (mfStop), на те же мгновения замирает рисунок удара, и стук — не в начале удара, а когда клинок дошёл
+function fpContact(now){for(const f of FX)if(f.k==='fpc'&&!f.on&&now>=f.t0){f.on=1;mfStop=Math.max(mfStop,now+f.d);const h=FX.find(q=>q.k==='hsw'&&q.t0===f.a);if(h)h.h=[f.t0-f.a,f.d];fpThock()}}
 /* ---------- живой герой пробы: восемь сторон, шаги по пройденному пути, дыхание в покое ---------- */
 // Правила боя здесь не меняются — только то, как герой нарисован.
 // Листы FP_HERO: строки — стороны по кругу (В, ЮВ, Ю, ЮЗ, З, СЗ, С, СВ), столбцы — кадры. У всех кадров одна опора (px, py): герой не прыгает при смене сторон.
@@ -48,13 +65,14 @@ function fpRoomFront(F,ox,oy,hx,hy){if(!fpOn||!fpR.b)return;const R=FP_ROOM,z=CS
 const FP_OWN={0:'E',1:'A',2:'S',3:'B',4:'W',5:'C',6:'N',7:'D'},FP_LOCK=[-1,-.707,0,.707,1,.707,0,-.707],FP_TURN=.045,FP_FIN=.035,FP_BREATH=4.6,FP_ROWS=[48,45,42],FP_LEG0=65,FP_LEG1=72,FP_ART0=78-FP_HERO.py;
 let fpImg=null;const fpA={d:2,td:2,tt:FP_TURN,ph:0,go:0,g:'',f:0,sh:0,br:0,it:0,vx:0,vy:0,lx:0,ly:0,lt:0};
 function fpLoad(){if(fpImg!==null)return;fpImg=false;const P={},L=Object.keys(FP_HERO).filter(a=>FP_HERO[a].src);let k=L.length;L.forEach(a=>{const i=new Image();i.onload=()=>{P[a]=i;if(!--k)fpImg=P};i.src=FP_HERO[a].src})}
-function fpDbg(){return Object.assign({ok:!!fpImg,set:Object.assign({},FP_SET)},fpA)}
+function fpDbg(){return Object.assign({ok:!!fpImg,set:Object.assign({},FP_SET),snd:fpSt.n},fpA)}
 function fpHeroDraw(X,Y){if(!fpImg){fpLoad();return false}
   const A=fpA,H=FP_HERO,now=performance.now(),dt=Math.min(.05,Math.max(.001,(now-A.lt)/1000));A.lt=now;
   let dx=S.hx-A.lx,dy=S.hy-A.ly,ds=Math.hypot(dx,dy);A.lx=S.hx;A.ly=S.hy;if(ds>.6)dx=dy=ds=0; /* героя перенесли — это не шаг */
   const k=Math.min(1,dt*20);A.vx+=(dx/dt-A.vx)*k;A.vy+=(dy/dt-A.vy)*k;const v=Math.hypot(A.vx,A.vy),mov=ds>1e-4;
   // куда смотреть: при ударе — на цель, в движении — по ходу. На границе двух сторон сторона меняется с запасом 8°, чтобы не дрожала
   const sw=FX.find(f=>f.k==='hsw'&&now>=f.t0&&now-f.t0<260),ang=sw?Math.atan2(sw.dy,sw.dx):mov&&v>.25?Math.atan2(A.vy,A.vx):null;
+  fpContact(now);const atk=fpAtkAt(now,mov);A.atk=atk?atk[1]:-1;if(atk)A.d=A.td=atk[0]; /* удар: герой сразу лицом к цели */
   if(ang!==null){const c=A.td*Math.PI/4,df=Math.atan2(Math.sin(ang-c),Math.cos(ang-c));if(sw||Math.abs(df)>Math.PI/8+.14)A.td=Math.round(ang/(Math.PI/4))&7}
   // поворот идёт через соседние стороны, по одной за 45 мс: первый кадр поворота — сразу, разворот назад — 0,18 с. Сам герой при этом уже идёт куда велено
   if(A.d!==A.td){A.tt+=dt;while(A.tt>=FP_TURN&&A.d!==A.td){A.tt-=FP_TURN;A.d=(A.d+(((A.td-A.d+8)&7)<=4?1:7))&7}}else A.tt=FP_TURN;
@@ -67,6 +85,7 @@ function fpHeroDraw(X,Y){if(!fpImg){fpLoad();return false}
   const q=z=>Math.round(z*dpr)/dpr,x0=q(X+CS/2-H.px*u),y0=q(Y+CS*.96-H.py*u),w=H.cw*u,h=H.ch*u,c1=1/dpr;
   const cut=(im,f,r,sx,sy,sw,sh,ox,yy,hh)=>{if(sw>0&&sh>0)ctx.drawImage(im,f*H.cw+sx,r*H.ch+sy,sw,sh,x0+sx*u+ox,yy,sw*u,hh)};
   ctx.save();ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(X+CS/2,Y+CS*.96-u,CS*.3,CS*.08,0,0,7);ctx.fill();ctx.imageSmoothingEnabled=false;
+  if(atk){const K=FP_ATK[atk[0]];ctx.drawImage(fpSt.img[atk[0]],atk[1]*K.cw,0,K.cw,K.ch,q(X+CS/2-K.px*u),q(Y+CS*.96-K.py*u),K.cw*u,K.ch*u);A.br=0;A.sh=0;A.it=0;ctx.restore();return true}
   if(!A.go){ // покой: один рисунок. Плечи и шлем поднимаются на один пиксель рисунка и опускаются, ноги и меч стоят. Вдох 1,7 с, выдох 2,1 с, пауза
     const t=A.it%FP_BREATH,e=z=>z*z*(3-2*z),b=t<1.7?e(t/1.7):t<3.8?1-e((t-1.7)/2.1):0,n=A.br=Math.round(b*u*dpr),im=fpImg.idle,R=FP_ROWS.map(y=>y-FP_ART0); // тянутся по одной точке экрана три строки груди
     let y=y0-n*c1,s=0;const add=[0,0,0];for(let i=0;i<n;i++)add[i%3]++;

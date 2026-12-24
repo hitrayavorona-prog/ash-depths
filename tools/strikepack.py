@@ -1,0 +1,22 @@
+# Лист удара мечом для «Пробы боя»: кадры docs/design/hero/blue/right/strike/01..09.png -> src/js/17k2-strike.js
+# Кадры шире и выше обычных (клинок уходит вверх и вправо), поэтому у листа своя клетка и своя опора.
+import os,io,base64
+from PIL import Image
+R=os.path.dirname(os.path.dirname(os.path.abspath(__file__)));D=R+'/docs/design/hero/blue/right/strike/'
+PIVOT=(48,78+16) # опора героя на холсте удара: тот же низ стоп, холст выше на 16 точек
+TK=[2,2,3,2,4,3,3,3,3] # сколько шестидесятых долей секунды кадр на экране; контакт — кадр с номером HIT
+HIT=4
+F=[Image.open(D+'%02d.png'%i).convert('RGBA') for i in range(1,10)]
+x0=y0=999;x1=y1=0
+for im in F:
+    b=im.getbbox();x0=min(x0,b[0]);y0=min(y0,b[1]);x1=max(x1,b[2]);y1=max(y1,b[3])
+x0-=1;y0-=1;x1+=1;y1+=1;cw,ch=x1-x0,y1-y0
+S=Image.new('RGBA',(cw*len(F),ch))
+for i,im in enumerate(F):
+    assert all(a in(0,255) for a in im.getchannel('A').getdata()),'полупрозрачные точки в кадре %d'%(i+1)
+    S.paste(im.crop((x0,y0,x1,y1)),(i*cw,0))
+P=S.convert('P',palette=Image.ADAPTIVE,colors=255) if 0 else S
+b=io.BytesIO();P.save(b,'PNG',optimize=True);b=b.getvalue()
+o="// Собирает tools/strikepack.py — руками не править. Удар мечом по сторонам (0 — вправо): клетка, опора, длительность кадров в 1/60 с, номер кадра контакта\n"
+o+="const FP_ATK={0:{cw:%d,ch:%d,px:%d,py:%d,n:%d,tk:%s,hit:%d,src:'data:image/png;base64,%s'}};\n"%(cw,ch,PIVOT[0]-x0,PIVOT[1]-y0,len(F),str(TK).replace(' ',''),HIT,base64.b64encode(b).decode())
+open(R+'/src/js/17k2-strike.js','w').write(o);print('клетка',cw,ch,'опора',PIVOT[0]-x0,PIVOT[1]-y0,len(b),'байт')

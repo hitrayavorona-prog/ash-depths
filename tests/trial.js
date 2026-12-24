@@ -24,6 +24,18 @@ const {chromium}=require('playwright');const OUT=process.env.OUT||null;
   const hit=await p.evaluate(async()=>{const A=__ash,S=A.S(),[W]=A.WH(),n=S.obj.findIndex(o=>o&&o.k==='mon'),o=S.obj[n],h0=o.m.hp,hp=S.hero.hp;S.px=10;S.py=11;S.hx=10.5;S.hy=11.5;mfAggro(n);await new Promise(r=>setTimeout(r,2600));return{d:h0-o.m.hp,same:S.obj[n]===o,hp:S.hero.hp===hp}});
   ok(hit.d>0&&hit.same&&hit.hp,mode+': герой рядом бьёт манекен сам, манекен стоит и не ранит',hit);
   if(OUT&&mode==='лагерь')await p.screenshot({path:OUT+'/trial-hit.png'});
+  // рисованный удар вправо: кадры идут по порядку, урон один на удар и считается сразу, отклик — в кадр контакта, второго выпада и второй дуги нет; в других сторонах всё по-старому
+  {const q=await p.evaluate(async()=>{const S=__ash.S(),FXs=__ash.FX,n=S.obj.findIndex(o=>o&&o.k==='mon'),o=S.obj[n],z=t=>new Promise(r=>setTimeout(r,t));
+     const run=async(x,y,ms)=>{S.px=x|0;S.py=y|0;S.hx=x;S.hy=y;await z(1100);const seen=new Set(FXs()),R={hits:0,st:[],fr:[],off:0,arc:0,dmg:0,lag:[],calc:[],snd:fpDbg().snd,fpc:0};let hp=o.m.hp;const t0=performance.now(),T=[],C=[];
+       await new Promise(res=>{const f=()=>{const t=performance.now(),d=fpDbg();for(const x of FXs()){if(seen.has(x))continue;if(x.k==='hsw'){seen.add(x);R.hits++;R.st.push(x.st);T.push(x.t0);R.calc.push(Math.round(t-x.t0))}if(x.k==='mhit'){seen.add(x);R.lag.push(Math.round(x.t0-T[T.length-1]))}if(x.k==='arc'){seen.add(x);R.arc++}if(x.k==='fpc'){seen.add(x);R.fpc++;C.push(x)}}
+         if(o.m.hp<hp)R.dmg++;hp=o.m.hp;const m=mfHeroOff();R.off=Math.max(R.off,Math.abs(m[0])+Math.abs(m[1]));if(d.atk!==R.fr[R.fr.length-1])R.fr.push(d.atk);if(t-t0<ms)requestAnimationFrame(f);else res()};f()});
+       await z(500);R.snd=C.filter(x=>x.on).length;R.end=fpDbg().atk;for(let i=0;i<14&&R.end!==-1;i++){await z(50);R.end=fpDbg().atk}return R}; /* удар идёт раз в секунду: ждём, пока рисунок вернётся в стойку (зависший не вернётся никогда) */
+     return{r:await run(9.45,10.5,2300),u:await run(10.5,11.5,1300)}});
+   const r=q.r,u=q.u,ord=r.fr.filter(x=>x>=0),up=ord.every((x,i)=>!i||x>ord[i-1]||x===0);
+   ok(r.hits>=2&&r.st.every(x=>x===1)&&ord.includes(0)&&ord.includes(4)&&ord.includes(8)&&up&&r.end===-1,mode+': удар вправо — рисованные кадры идут по порядку и не зависают',r);
+   ok(r.dmg===r.hits&&r.calc.every(x=>x<60)&&r.lag.length===r.hits&&r.lag.every(x=>x===150),mode+': урон один на удар и считается в начале, отклик манекена — через 150 мс, в кадр контакта',r);
+   ok(r.arc===0&&r.off===0&&r.fpc===r.hits&&r.snd===r.hits,mode+': у нового удара нет второй дуги и второго выпада; стук и стоп-кадр — один раз на удар',r);
+   ok(u.hits>=1&&u.st.every(x=>!x)&&u.arc===u.hits&&u.fpc===0&&u.lag.every(x=>x===0)&&u.fr.every(x=>x===-1)&&u.dmg===u.hits,mode+': удар в другие стороны — прежний, без изменений',u)}
   await p.evaluate(()=>{save();const S=__ash.S();S.hero.lvl=99;save();admOpen();tutMark('zzz')});const B=await snap();
   ok(JSON.stringify(A)===JSON.stringify(B),mode+': во время пробы в памяти телефона ничего не изменилось',Object.keys(B).filter(k=>A[k]!==B[k]));
   if(mode==='лагерь'){ /* живой герой: восемь сторон, шаг на малой скорости и бег на полной, покой после остановки */

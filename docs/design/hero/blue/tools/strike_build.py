@@ -2,7 +2,7 @@
 import sys,math,os;sys.path.insert(0,'.')
 from PIL import Image
 import hold,pose8draw as pd
-T=(0,0,0,0);K=(0,0,0,255);W,Hh=128,96;L=28.62
+T=(0,0,0,0);K=(0,0,0,255);OY=16;W,Hh=128,96+OY;L=28.62 # холст выше и шире кадра тела: клинок на взмахе уходит вверх и вправо
 SRC=os.environ.get('SRC','gen/at5')
 # кулак (середина) и угол меча: 0 — вправо, + — вверх
 POSE={1:((43,51),40),2:((33,42),82),3:((28,38),116.6),4:((57,36),60),5:((71,47),-14),6:((69,51),-42),7:((65,56),-40),8:((58,56),-33.7),9:((50,57),-29)}
@@ -26,6 +26,11 @@ def cape(im,i):
             xs=xb(i,ys)-1-int(round(u/k))
             if (xs,ys) in C and p[x,y][3]<40:
                 c=src[xs,ys];N[x,y]=CB if sum(c[:3])<78 else c
+    # раздвоенный «хвост» плаща: убираем крайние столбцы, пока в столбце два отдельных зубца
+    for x in sorted({x for x,y in N}):
+        col=sorted(y for xx,y in N if xx==x)
+        if len(col)==col[-1]-col[0]+1 and len(col)>=5:break
+        for y in col:N.pop((x,y))
     for _ in range(2): # ровный край: без одиночных зубцов и дырок
         for q in [q for q in N if sum((q[0]+a,q[1]+b) in N for a,b in((1,0),(-1,0),(0,1),(0,-1)))<=1]:N.pop(q)
         for y in range(1,95):
@@ -34,39 +39,62 @@ def cape(im,i):
     for (x,y),c in N.items():
         edge=any((x+a,y+b) not in N and p[x+a,y+b][3]<40 for a,b in((1,0),(-1,0),(0,1),(0,-1)))
         p[x,y]=K if edge else c
-TR={4:(3,.6,(41,24),262),5:(4,1.,(69,36),250),6:(5,.45,(72,49),262)} # след клинка: от какого кадра, плотность, через какую точку шла кисть, с какого места клинка
+TR={4:(3,(41,24),.3),5:(4,(69,36),.56)} # след клинка: от какого кадра и через какую точку шла кисть. Только взмах и контакт
+TC=((240,246,250,255),(168,186,200,255))
 def trail(im,i,sw):
-    j,am,c,r0=TR[i];(h0,a0),(h1,a1)=POSE[j],POSE[i];p=im.load();M={}
-    for n in range(161):
-        s=n/160;u=1-s;hx,hy=u*u*h0[0]+2*u*s*c[0]+s*s*h1[0],u*u*h0[1]+2*u*s*c[1]+s*s*h1[1];t=math.radians(a0+(a1-a0)*s)
-        for r10 in range(r0,330,4):
+    """чёткий серп: сплошные точки двух тонов, к хвосту сужается; рисуется только на пустом месте — героя и меч не закрывает"""
+    j,c,s0=TR[i];(h0,a0),(h1,a1)=POSE[j],POSE[i];h0,h1,c=[(q[0],q[1]+OY) for q in(h0,h1,c)];p=im.load();M={};tip=L+4.0
+    for n in range(241):
+        s=n/240
+        if s<s0 or s>.97:continue
+        u=1-s;hx,hy=u*u*h0[0]+2*u*s*c[0]+s*s*h1[0],u*u*h0[1]+2*u*s*c[1]+s*s*h1[1];t=math.radians(a0+(a1-a0)*s)
+        wd=.8+4.2*((s-s0)/(.97-s0))**1.3 # толщина серпа у этого места
+        for r10 in range(int((tip-wd)*10),int(tip*10)+1,3):
             r=r10/10;q=(int(round(hx+r*math.cos(t))),int(round(hy-r*math.sin(t))))
             if 0<=q[0]<W and 0<=q[1]<Hh:M[q]=max(M.get(q,0),s)
     for q,s in M.items():
-        if p[q][3]<40 and q not in sw:
-            a=am*(.62 if s>.7 else .36 if s>.4 else .16 if s>.12 else 0)
-            if a>0:p[q]=(226,236,242,int(255*a))
+        if p[q][3]<40 and q not in sw:p[q]=TC[0] if s>s0+.32*(1-s0)/.7 else TC[1]
 def clean(im):
     p=im.load()
     for x in range(70,96):
         for y in range(68,96):p[x,y]=T
 def frame(i):
     if i in(0,10,11):
-        a=Image.open('/home/user/ash-depths/docs/design/hero/blue/right/idle.png').convert('RGBA');im=Image.new('RGBA',(W,Hh));im.paste(a,(0,0));return im
+        a=Image.open('/home/user/ash-depths/docs/design/hero/blue/right/idle.png').convert('RGBA');im=Image.new('RGBA',(W,Hh));im.paste(a,(0,OY));return im
     a=Image.open('%s/%02d.png'%(SRC,i)).convert('RGBA');clean(a)
     if i in CAPE and not os.environ.get('RAWCAPE'):cape(a,i)
-    im=Image.new('RGBA',(W,Hh));im.paste(a,(0,0));p=im.load()
-    h,ang=POSE[i];t=math.radians(ang);V=(L*math.cos(t),-L*math.sin(t));st=hold.ST[hold.KIND]
+    im=Image.new('RGBA',(W,Hh));im.paste(a,(0,OY));p=im.load()
+    h,ang=POSE[i];h=(h[0],h[1]+OY);t=math.radians(ang);V=(L*math.cos(t),-L*math.sin(t));st=hold.ST[hold.KIND]
     S=hold.sword(h,V,st)
     if i in TR and not os.environ.get('NOTRAIL'):trail(im,i,S)
     for (x,y),c in S.items():
         if 0<=x<W and 0<=y<Hh:p[x,y]=c
-    F=pd.fist(h)
+    F=pd.fist(h);kq=int(round((ang+27)/90))%4
+    for _ in range(kq):F={(int(h[0])+(y-int(h[1])),int(h[1])-(x-int(h[0]))):c for (x,y),c in F.items()}
     for q,c in F.items():p[q]=c
     hold.leather(im,h,h,V,st,F)
+    return snap(im)
+PAL=None
+def snap(im):
+    """все точки — из палитры героя (стойка и широкий шаг вправо): без промежуточных мягких оттенков"""
+    global PAL
+    if PAL is None:
+        import glob;B='/home/user/ash-depths/docs/design/hero/blue/right/';PAL=set()
+        for f in [B+'idle.png']+glob.glob(B+'wide_b/*.png'):
+            a=Image.open(f).convert('RGBA');q=a.load();PAL|={q[x,y][:3] for x in range(96) for y in range(96) if q[x,y][3]==255}
+        PAL=list(PAL)
+    p=im.load();memo={}
+    for x in range(W):
+        for y in range(Hh):
+            c=p[x,y]
+            if c[3]<128:p[x,y]=T;continue
+            if c in TC:continue
+            k=c[:3]
+            if k not in memo:memo[k]=min(PAL,key=lambda q:(q[0]-k[0])**2+(q[1]-k[1])**2+(q[2]-k[2])**2)
+            p[x,y]=memo[k]+(255,)
     return im
 if __name__=='__main__':
-    os.makedirs('atk/out',exist_ok=True);Z=5;X0,Y0,w,h=10,4,110,80
+    os.makedirs('atk/out',exist_ok=True);Z=5;X0,Y0,w,h=10,4,110,80+OY
     S=Image.new('RGB',(4*w*Z,3*h*Z),'#5b4636')
     for i in range(12):
         im=frame(i);im.save('atk/out/%02d.png'%i);c=im.crop((X0,Y0,X0+w,Y0+h)).resize((w*Z,h*Z),0);S.paste(c,((i%4)*w*Z,(i//4)*h*Z),c)

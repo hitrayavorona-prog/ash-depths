@@ -1,0 +1,31 @@
+// Съёмка из настоящей игры («Проба боя»): время идёт шагами по 1/60 с, снимается каждый кадр. node cap.js ten|walk|move
+const {chromium}=require('playwright'),fs=require('fs');const SC=process.argv[2];
+(async()=>{const O=__dirname+'/c_'+SC;fs.rmSync(O,{recursive:true,force:true});fs.mkdirSync(O);const b=await chromium.launch();const p=await(await b.newContext({viewport:{width:430,height:932},deviceScaleFactor:2})).newPage();const E=[];p.on('pageerror',e=>E.push(e.message));
+await p.goto('file:///home/user/ash-depths/index.html#test');await p.waitForTimeout(300);
+await p.evaluate(()=>{newRun();document.getElementById('title').hidden=true;['load','dlg'].forEach(i=>document.getElementById(i).hidden=true);admOpen()});await p.click('#adm [data-a=trial]');await p.waitForTimeout(900);
+await p.evaluate(async SC=>{let q=null;window.requestAnimationFrame=f=>(q=f,0);await new Promise(r=>setTimeout(r,150));let T=performance.now();performance.now=()=>T;
+ const S=__ash.S(),FXs=()=>__ash.FX(),m=__ash.mv(),n=S.obj.findIndex(o=>o&&o.k==='mon'),o=S.obj[n],cv=document.querySelector('#view canvas');
+ const put=(x,y)=>{S.hx=x;S.hy=y;S.px=x|0;S.py=y|0};
+ const c=document.createElement('canvas');c.width=860;c.height=760;const g=c.getContext('2d');
+ let tick=0,nAtk=0,seen=new Set(),hp=o.m.hp,cap='',sub='';const LOG=[];window.__log=LOG;
+ // сценарий — список шагов: каждый шаг возвращает true, когда выполнен
+ const goto=(x,y)=>()=>{const dx=x-S.hx,dy=y-S.hy,d=Math.hypot(dx,dy);if(d<.06){m.x=m.y=0;return true}m.x=dx/d;m.y=dy/d;return false};
+ const wait=k=>{let t=-1;return()=>{if(t<0)t=tick;return tick-t>=k}};
+ const atks=k=>{let a=-1;return()=>{if(a<0)a=nAtk;return nAtk-a>=k}};
+ const say=(a,b)=>()=>{cap=a;sub=b||'';return true};
+ const push=(x,y,k)=>{let t=-1;return()=>{if(t<0)t=tick;m.x=x;m.y=y;if(tick-t>=k){m.x=m.y=0;return true}return false}};
+ const afterAtk=k=>{let a=-1,t=-1;return()=>{if(a<0)a=nAtk;if(nAtk>a&&t<0)t=tick;return t>=0&&tick-t>=k}}; // k шестидесятых после начала следующего удара
+ let P;
+ if(SC==='ten'){put(9.45,10.5);mfAggro(n);P=[say('Десять ударов подряд, без склеек'),atks(10),wait(45)]}
+ if(SC==='walk'){put(7.2,12.7);mfAggro(n);P=[say('Подход к манекену'),wait(20),goto(7.2,10.5),goto(9.45,10.5),say('Остановка и атака'),atks(3),wait(30),say('Отход'),goto(7.4,10.5),wait(25),say('Возврат и повторная атака'),goto(9.45,10.5),atks(3),wait(40)]}
+ if(SC==='move'){put(9.45,10.5);mfAggro(n);P=[say('Обычный удар'),atks(1),say('Шаг назад во время замаха','джойстик влево через 50 мс после начала удара'),afterAtk(3),push(-1,0,26),say('Возврат к манекену'),goto(9.45,10.5),atks(1),wait(20),say('Шаг назад во время возврата меча','джойстик влево через 270 мс после начала удара'),afterAtk(16),push(-1,0,26),say('Возврат к манекену'),goto(9.45,10.5),atks(2),wait(40)]}
+ let k=0;
+ window.__next=()=>{T+=1000/60;tick++;while(k<P.length&&P[k]())k++;const f=q;f(T);
+  for(const x of FXs())if(x.k==='hsw'&&!seen.has(x)){seen.add(x);nAtk++;LOG.push({n:nAtk,t:Math.round(x.t0),st:x.st,hx:+S.hx.toFixed(2),mv:!!(m.x||m.y)})}
+  if(o.m.hp!==hp){LOG.push({dmg:hp-o.m.hp,t:Math.round(T)});hp=o.m.hp}
+  for(const x of FXs())if(x.k==='mhit'&&!seen.has(x)){seen.add(x);LOG.push({mhit:Math.round(x.t0),at:Math.round(T)})}
+  const cm=__ash.cam(),d=cv.width/cv.clientWidth,sx=(5.5*cm.CS-cm.camX)*d,sy=(6.6*cm.CS-cm.camY)*d;g.fillStyle='#0c0806';g.fillRect(0,0,860,760);g.drawImage(cv,sx,sy,860,680,0,80,860,680);
+  g.fillStyle='#17120e';g.fillRect(0,0,860,80);g.font='bold 30px sans-serif';g.fillStyle='#f0c060';g.fillText(cap+(SC==='ten'&&nAtk?' · удар '+Math.min(nAtk,10):''),16,36);g.font='24px sans-serif';g.fillStyle='#d8ccb8';const a=fpDbg().atk;g.fillText(sub||(a>=0?'кадр удара '+(a+1)+(a===4?' · контакт':''):''),16,68);
+  return[k>=P.length,c.toDataURL('image/jpeg',.92)]}},SC);
+let i=0;for(;i<1500;i++){const[e,u]=await p.evaluate(()=>__next());fs.writeFileSync(`${O}/${String(i).padStart(4,'0')}.jpg`,Buffer.from(u.split(',')[1],'base64'));if(e)break}
+const L=await p.evaluate(()=>__log);fs.writeFileSync(O+'.json',JSON.stringify(L));console.log(SC,'кадров',i,E.join('|'));await b.close()})()

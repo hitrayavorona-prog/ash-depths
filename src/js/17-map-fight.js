@@ -69,9 +69,10 @@ function mfHit(o,perfect,tk){if(performance.now()<trStun)return false;insTouch()
   const tr2=trPre2(o.m,n,amb?'amb':shot&&!tk?(bow?'bow':'stf'):''); // черты 4г-2: до того, как враг узнал о герое, а заряд потрачен
   if(shot&&heroMoving())stopMove(); // выстрел на ходу останавливает героя: стрельбы на бегу нет (решение владельца 2026-12-16); ближний удар не останавливает — иначе не уйти от врага вплотную
   mfNext=now+heroCd()*1000;mfAggro(n);mfHero();const[x,y]=monPos(n),dx=x-S.hx,dy=y-S.hy,dl=Math.hypot(dx,dy)||1;S.face=dx<0?-1:1;
+  const fpv=fpStrike(dx,dy,shot,tk); /* «Проба боя»: рисованный удар — через сколько мс клинок дойдёт до цели; 0 — прежний удар. Урон считается здесь же, сразу; сдвигается только то, что видно */
   mfCombo=0; // серии «точно» больше нет
   // попадание видно, когда снаряд долетел: обычная стрела и заряд — 0,14 с, пронзающая — по своей скорости (tk.dl)
-  const tf=now+(tk&&tk.dl!==undefined?tk.dl:shot?140:0);
+  const tf=now+(tk&&tk.dl!==undefined?tk.dl:shot?140:fpv);
   if(shot){if(bow){S.arrows--;if(!(tk&&tk.noArw))FX.push({k:'arw',x0:S.hx,y0:S.hy,x1:x,y1:y,t0:now});if(S.arrows<=0)ammoOut(true)}else{H_().chg-=1;if(H_().chg<1)ammoOut(false);if(!(tk&&tk.noArw))FX.push({k:'bolt',x0:S.hx,y0:S.hy,x1:x,y1:y,t0:now})}hud()}
   const bm=shot?(bow?(elOf(o.m)===0?BOW_ARM:1)*BOW_K:STAFF_K):rng?BOW_NEAR:isDagW()?DAG_K*(amb?surpK():1):1,lb=tk?tk.l:shot?(bow?Lx('Выстрел'):Lx('Заряд')):bow?Lx('Нож'):stf?Lx('Удар посохом'):Lx('Ты бьёшь');
   const trP=!tk&&!shot?trPre(o.m):null; // черты (4г): обычный удар оружием
@@ -94,10 +95,11 @@ function mfHit(o,perfect,tk){if(performance.now()<trStun)return false;insTouch()
   // враг отлетает чуть назад и на миг замирает (позиция погони сама вернёт его на клетку)
   const c=CH().find(c=>c.n===n);if(c&&!s.miss){if(c.fx===undefined){c.fx=n%W+.5;c.fy=((n/W)|0)+.5}const cx=n%W+.5,cy=((n/W)|0)+.5,k=s.cr?.32:.22;
     c.fx=Math.max(cx-.38,Math.min(cx+.38,c.fx+dx/dl*k));c.fy=Math.max(cy-.38,Math.min(cy+.38,c.fy+dy/dl*k));c.w=Math.max(c.w||0,s.cr?.22:.12)}
-  if(!s.miss&&!RM)mfStop=now+(s.cr?90:55);
-  if(!shot&&!(tk&&tk.noArc))FX.push({k:'hsw',dx:dx/dl,dy:dy/dl,t0:now},{k:'arc',dx:dx/dl,dy:dy/dl,t0:now,cr:!!s.cr});FX.push({k:'mhit',o,t0:tf,miss:!!s.miss,cr:!!s.cr},
+  if(!s.miss&&!RM){if(fpv)FX.push({k:'fpc',t0:tf,a:now,d:s.cr?90:55},{k:'kslide',m:o.m,dx:dx/dl*.07,dy:dy/dl*.07,t0:tf,dur:170});else mfStop=now+(s.cr?90:55)} /* проба: стоп-кадр, стук и толчок манекена — в миг контакта */
+  if(!shot&&!(tk&&tk.noArc)){FX.push({k:'hsw',dx:dx/dl,dy:dy/dl,t0:now,st:fpv?fpDir(dx,dy)+1:0});if(!fpv)FX.push({k:'arc',dx:dx/dl,dy:dy/dl,t0:now,cr:!!s.cr})} /* у рисованного удара свой след клинка — второй дуги нет */
+  FX.push({k:'mhit',o,t0:tf,miss:!!s.miss,cr:!!s.cr,sp:fpv?[x-dx/dl*.3,y-.05]:null},
     {k:'mtxt',o,t:s.miss?(dgTip(0),Lx('уклон')):s.pop[0]+(s.cr?'!':''),col:s.miss?'#c8d8f0':s.tr?TR_COL:s.st?STV[s.st].c:s.cr?'#ffd36a':'#fff0e0',big:!!s.cr||!!s.st||!!s.tr||mfCombo>=3,t0:tf});if(s.st&&!s.miss)stHitFx(o,s.st,tf);
-  if(!s.miss){FX.push({k:'shk',a:s.cr?.7:.35,t0:tf});const P=[];for(let i=0;i<(s.cr?10:6);i++)P.push({vx:dx/dl*(.6+Math.random())+(Math.random()-.5)*1.4,vy:dy/dl*(.6+Math.random())-Math.random()*1.2,c:['#fff4e0','#d8463a','#8a1a1a','#e8dcc4'][i%4]});FX.push({k:'deb',x,y,P,t0:tf})}
+  if(!s.miss){FX.push({k:'shk',a:s.cr?.7:.35,t0:tf});const P=[];for(let i=0;i<(s.cr?10:6);i++)P.push({vx:dx/dl*(.6+Math.random())+(Math.random()-.5)*1.4,vy:dy/dl*(.6+Math.random())-Math.random()*1.2,c:(o.m.dummy?['#ead9b0','#b58d54','#7c5b35','#d9c79c']:['#fff4e0','#d8463a','#8a1a1a','#e8dcc4'])[i%4]});FX.push({k:'deb',x,y,P,t0:tf})}
   try{navigator.vibrate&&navigator.vibrate(s.cr?45:15)}catch(e){}
   if(o.m.hp<=0){mfWin(n);return true}
   return true}
@@ -211,7 +213,7 @@ function mapFightTick(){
   // с луком герой идёт к цели только до выстрела: враг в дальности и на виду — стоп и выстрел
   if(isRng()&&tpath&&tpath.goal>=0){const g=tpath.goal,o=S.obj[g];if(o&&o.k==='mon'&&!mfNear(g)&&mfCan(g)){tpath=null;stopMove();mfTryTap(o)}}}
 // смещение героя при замахе (используется при рисовании героя)
-function mfHeroOff(){{const j=FX.find(f=>f.k==='hjump');if(j){const q=(performance.now()-j.t0)/j.dur;if(q>=0&&q<1){const[dx,dy,lf]=RM?[0,0,0]:jumpOff(j,q);return[dx*CS,(dy-lf)*CS]}}}const f=FX.find(f=>f.k==='hsw');if(!f||RM)return[0,0];const q=(performance.now()-f.t0)/150;if(q<0||q>1)return[0,0];const e=Math.sin(q*Math.PI)*.26;return[f.dx*e*CS,f.dy*e*CS]}
+function mfHeroOff(){{const j=FX.find(f=>f.k==='hjump');if(j){const q=(performance.now()-j.t0)/j.dur;if(q>=0&&q<1){const[dx,dy,lf]=RM?[0,0,0]:jumpOff(j,q);return[dx*CS,(dy-lf)*CS]}}}const f=FX.find(f=>f.k==='hsw');if(!f||RM||f.st)return[0,0];const q=(performance.now()-f.t0)/150;if(q<0||q>1)return[0,0];const e=Math.sin(q*Math.PI)*.26;return[f.dx*e*CS,f.dy*e*CS]}
 const keenWM=new WeakMap();function keenSil(sp){let c=keenWM.get(sp);if(!c){c=document.createElement('canvas');c.width=sp.width;c.height=sp.height;const g=c.getContext('2d');g.drawImage(sp,0,0);g.globalCompositeOperation='source-in';g.fillStyle='#ffcf7a';g.fillRect(0,0,c.width,c.height);keenWM.set(sp,c)}return c}
 // рисование поверх карты: полоски здоровья, замах врага, вспышки, дуга, осколки, цифры, кольцо ритма
 function mfDraw(ox,oy,ts){
@@ -251,8 +253,10 @@ function mfDraw(ox,oy,ts){
   for(const f of FX){const p=(now-f.t0)/1000;if(p<0)continue;
     if(f.k==='sfl'&&p<.34){const n=mfCell(f.o);if(n>=0){const[fx,fy]=monPos(n),cx=ox+fx*CS-CS*.5+CS/2,cy=oy+fy*CS-CS*.5+CS/2,r=CS*(.32+p*1.3),a=1-p/.34,uu=PXU();ctx.save();ctx.globalAlpha=a;for(let i=0;i<20;i++){const an=i/20*Math.PI*2;pxDotQ(ctx,cx+Math.cos(an)*r,cy+Math.sin(an)*r*.8,i%2?f.c:'#fff6e0',uu,i%2?2:1)}ctx.restore()}}
     if(f.k==='mhit'&&p<.35){const n=mfCell(f.o);if(n<0)continue;const[fx,fy]=monPos(n),X=ox+(fx-.5)*CS,Y=oy+(fy-.5)*CS;
-      if(!f.miss&&p<.16){ctx.save();ctx.globalAlpha=.9*(1-p/.16);ctx.filter='brightness(3) saturate(0)';monFig(f.o.m,X,Y);ctx.restore()}
-      if(!RM){const q=Math.min(1,p/.14),a=1-p/.35;ctx.save();ctx.strokeStyle=f.miss?`rgba(200,216,240,${a*.7})`:`rgba(255,244,220,${a})`;ctx.lineWidth=f.cr?6:4;ctx.lineCap='round';ctx.beginPath();
+      const fl=f.sp?.07:.16,kb=f.sp?kbOff(f.o.m):[0,0]; /* рисованный удар: вспышка короче, чтобы клинок был виден в кадре контакта, и идёт вместе с толчком манекена */
+      if(!f.miss&&p<fl){ctx.save();ctx.globalAlpha=.9*(1-p/fl);ctx.filter='brightness(3) saturate(0)';monFig(f.o.m,X+kb[0]*CS,Y+kb[1]*CS);ctx.restore()}
+      if(f.sp){if(!f.miss&&p<.12){const uu=PXU(),r=Math.max(uu,Math.round(CS*.17*(1-p/.12)/uu)*uu),cx=Math.round(ox+f.sp[0]*CS),cy=Math.round(oy+f.sp[1]*CS);ctx.fillStyle='#fff6e0';ctx.fillRect(cx-r,cy-uu,2*r,2*uu);ctx.fillRect(cx-uu,cy-r,2*uu,2*r)}}
+      else if(!RM){const q=Math.min(1,p/.14),a=1-p/.35;ctx.save();ctx.strokeStyle=f.miss?`rgba(200,216,240,${a*.7})`:`rgba(255,244,220,${a})`;ctx.lineWidth=f.cr?6:4;ctx.lineCap='round';ctx.beginPath();
         const sx=X+CS*.12,sy=Y+CS*.16,ex=X+CS*.88,ey=Y+CS*.84;ctx.moveTo(sx,sy);ctx.lineTo(sx+(ex-sx)*q,sy+(ey-sy)*q);ctx.stroke();
         if(f.cr){ctx.beginPath();ctx.moveTo(ex,sy);ctx.lineTo(ex+(sx-ex)*q,sy+(ey-sy)*q);ctx.stroke()}ctx.restore()}}
     // дуга оружия от героя в сторону врага
