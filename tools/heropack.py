@@ -12,15 +12,22 @@ ANIM={'idle':{},'walk':{'len':44,'off':.8},'wide':{'len':55,'off':.8},'run':{'le
 EAST={'walk':{'len':47,'duty':.58,'near':[55,51,47,44,40,36,32,31,34,40,46,52],'far':[34,32,36,42,48,54,57,53,49,45,42,38]},
  'wide':{'len':56,'duty':.55,'near':[57,53,48,43,39,34,31,30,35,41,48,54],'far':[33,32,37,43,50,56,59,54,50,45,41,36]},
  'run':{'len':68,'duty':.37,'near':[53,46,40,34,32,34,38,43,48,51],'far':[36,40,45,49,53,55,48,42,36,34]}}
+# «Влево»: дальняя нога правая (фаза 0 — её постановка), ближняя левая. Стопа смотрит влево. «Лицом»: удерживать нечего, стопы идут к игроку
+WEST={'walk':{'len':47,'duty':.58,'near':[38,42,46,50,53,57,61,63,59,54,47,41],'far':[63,65,61,55,49,43,40,44,48,52,55,59]},
+ 'wide':{'len':56,'duty':.55,'near':[36,41,45,50,54,59,62,63,59,52,45,39],'far':[64,65,60,54,47,41,38,42,47,52,56,61]}}
+SOUTH={'walk':{'len':47},'wide':{'len':56}}
+OWN=[('E',0,'right',EAST),('W',4,'left',WEST),('S',2,'front',SOUTH)] # свои листы: буква, строка в общих листах, папка
 PIVOT=(48,78) # опора на исходном холсте 96×96: середина, линия земли под стопами
 def rot(d): # стойка — один рисунок стороны: дышит он в игре (17k-trial.js), ноги и меч стоят
-    if d=='east':return Image.open(os.path.join(SRC,'right/idle.png')).convert('RGBA') # с эталонным мечом (right/sword.py)
+    own={'east':'right','west':'left','south':'front'}.get(d)
+    if own:return Image.open(os.path.join(SRC,own,'idle.png')).convert('RGBA') # с эталонным мечом
     im=Image.open(os.path.join(SRC,'rotations',d+'.png')).convert('RGBA');c=Image.new('RGBA',(96,96));c.paste(im,(16,16));return c
 fr={a:[[Image.open(f).convert('RGBA') for f in sorted(glob.glob(os.path.join(SRC,a,d,'*.png')))] for d in DIRS] for a in ANIM if a!='idle'}
 fr['idle']=[[rot(d)] for d in DIRS]
-for a in EAST:
-    fr[a][0]=[Image.new('RGBA',(96,96))]*len(fr[a][1]) # строка «вправо» пустая: для неё свой лист
-    fr['E'+a]=[[Image.open(f).convert('RGBA') for f in sorted(glob.glob(os.path.join(SRC,'right',a,'*.png')))]]
+for k,row,dr,T in OWN:
+    for a in T:
+        fr[a][row]=[Image.new('RGBA',(96,96))]*len(fr[a][1]) # строка в общем листе пустая: для неё свой лист
+        fr[k+a]=[[Image.open(f).convert('RGBA') for f in sorted(glob.glob(os.path.join(SRC,dr,a,'*.png')))]]
 x0=y0=999;x1=y1=0
 for a in fr:
     for row in fr[a]:
@@ -32,12 +39,12 @@ for a in fr:
 x0-=1;y0-=1;x1+=1;y1+=1;cw,ch=x1-x0,y1-y0
 o="// Герой «Пробы боя» (PixelLab, 2026-12-24): латы, закрытый шлем, синий плащ. Собрано tools/heropack.py из docs/design/hero/blue — руками не править.\n"
 o+="const FP_HERO={cw:%d,ch:%d,px:%d,py:%d,\n"%(cw,ch,PIVOT[0]-x0,PIVOT[1]-y0)
-def ste(e,n): # опорные столбцы кадра: от пятки до носка; обе ноги на земле — от края до края; в полёте пусто
+def ste(e,n,l,r_): # опорные столбцы кадра: от пятки до носка; обе ноги на земле — от края до края; в полёте пусто
     r=[]
     for i in range(n):
-        q=[v[i] for v,k in((e['near'],i/n),(e['far'],(i/n+.5)%1)) if k<e['duty']];r.append([min(q)-6-x0,max(q)+12-x0] if q else 0)
+        q=[v[i] for v,k in((e['near'],i/n),(e['far'],(i/n+.5)%1)) if k<e['duty']];r.append([min(q)-l-x0,max(q)+r_-x0] if q else 0)
     return str(r).replace(' ','')
-JOB=list(ANIM.items())+[('E'+a,{'len':e['len'],'off':0,'st':ste(e,len(fr['E'+a][0]))}) for a,e in EAST.items()]
+JOB=list(ANIM.items())+[(k+a,dict({'len':e['len'],'off':0},**({'st':ste(e,len(fr[k+a][0]),*((6,12) if k=='E' else (12,6)))} if 'near' in e else {}))) for k,_,_,T in OWN for a,e in T.items()]
 for a,p in JOB:
     n=len(fr[a][0]);S=Image.new('RGBA',(cw*n,ch*len(fr[a])))
     for r,row in enumerate(fr[a]):

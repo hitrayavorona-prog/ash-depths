@@ -34,6 +34,16 @@ const {chromium}=require('playwright');const OUT=process.env.OUT||null;
     await p.evaluate(()=>{const S=__ash.S(),m=__ash.mv();S.px=7;S.py=14;S.hx=7.5;S.hy=14.5;m.x=1;m.y=0});await p.waitForTimeout(60);const q=await sp();await p.evaluate(()=>{const m=__ash.mv();m.x=m.y=0});
     R.push(f.g==='E'+g&&f.go===1&&f.ph!==f.ph0&&Math.abs(q/v-1)<.1?1:[q,f])}
    ok(R.join()==='1,1,1',mode+': три скорости и три движения включаются кнопками, скорость точная',R);
+   // герой виден в каждой стороне и в каждом движении: рисуем его на пустом месте и считаем закрашенные точки
+   {const V=[];for(const g of['walk','wide','run']){await pick('g',g);V.push(...await p.evaluate(async g=>{const S=__ash.S(),cv=document.querySelector('#view canvas'),c=cv.getContext('2d'),raf=window.requestAnimationFrame,now=performance.now,q=[];let T=now.call(performance),Q=[];
+      window.requestAnimationFrame=f=>(Q.push(f),0);await new Promise(r=>setTimeout(r,60));performance.now=()=>T;const x0=S.hx,y0=S.hy;
+      for(let d=0;d<8;d++){let lo=1e9;for(let i=0;i<40;i++){T+=1000/60;S.hx+=Math.cos(d*Math.PI/4)*2/60;S.hy+=Math.sin(d*Math.PI/4)*2/60;c.save();c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,300,300);fpHeroDraw(100,150);c.restore();
+         const D=c.getImageData(60,80,140,90).data;let n=0;for(let k=3;k<D.length;k+=4)if(D[k]>200)n++;lo=Math.min(lo,n)}q.push([g,d,fpDbg().d,lo])}
+      S.hx=x0;S.hy=y0;performance.now=now;window.requestAnimationFrame=raf;Q.forEach(f=>raf(f));return q},g))}
+    ok(V.length===24&&V.every(v=>v[1]===v[2]&&v[3]>400),mode+': герой виден во всех восьми сторонах и в каждом кадре трёх движений',V)}
+   {const Z=[];for(const g of['walk','wide','run']){await pick('g',g);for(const[x,y,d,k]of[[-1,0,4,'W'],[0,1,2,'S'],[0,-1,6,'']]){const f=await go(x,y,.6,500),e=(g==='run'?'':k)+g;await p.waitForTimeout(450);const z=await p.evaluate(()=>fpDbg());
+     if(f.g!==e||f.d!==d||f.go!==1||(f.sh!==0&&k!=='W')||z.go!==0||z.d!==d||(z.ph!==.25&&z.ph!==.75))Z.push([e,f,z])}}
+    ok(!Z.length,mode+': влево и лицом к игроку — свои шаг и широкий шаг, бег и спина — прежние; остановка доведена',Z)}
    const w=await go(1,0,.4,500);ok(w.g==='Erun'&&w.go===1&&w.vx>.6&&w.vx<1.4,mode+': движение выбирается рукой и само не переключается',w);
    await p.waitForTimeout(500);const st=await p.evaluate(()=>fpDbg());ok(st.go===0&&st.d===0&&(st.ph===.25||st.ph===.75),mode+': после остановки шаг доведён, стоит и смотрит туда же',st);
    const cam=async()=>p.evaluate(()=>{const c=__ash.cam();return[Math.round(c.camX),Math.round(c.camY)]}),mvx=async x=>{await p.evaluate(x=>{const S=__ash.S();S.px=x;S.py=14;S.hx=x+.5;S.hy=14.5},x);await p.waitForTimeout(900);return cam()};
