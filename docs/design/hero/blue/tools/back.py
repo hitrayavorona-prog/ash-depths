@@ -40,7 +40,7 @@ def main():
         N={}
         for (x,y),c in H.items():N[x,y+HY[i]]=c
         for s in(0,1):
-            d=SW[s][i];t=TW[i] if s==0 else -TW[i] # поворот плеч: на точку, как в остальных сторонах
+            d=SW[s][i];t=TW[i] if s==0 else 1-TW[i] # поворот плеч: на точку, как в остальных сторонах
             for lay in(0,1): # сначала рука, сверху наплечник
                 for (x,y),c in S[s].items():
                     if y<YJ if lay else y>=YJ-2:N[x,y+HY[i]+t+(0 if lay else d)]=c

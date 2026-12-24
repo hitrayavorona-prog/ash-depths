@@ -1,6 +1,6 @@
 # Последний шаг сборки: один наплечник на цикл во всех ракурсах (pauld.py). Правит ab2/ab3 на месте; слой wide_b получает ту же верхнюю часть
 import sys,os;sys.path.insert(0,'.')
-import pauld
+import pauld,onearm
 from PIL import Image
 # шлем: в этих кадрах он выбивался из общего качания на точку
 HELM={'sw':{2:-1,8:-1,9:-1,10:-1,11:-1},'ne':{0:1},'nw':{0:1,5:1,6:1}}
@@ -19,11 +19,12 @@ for r,d in(('ab3','front'),('ab3','se'),('ab3','right'),('ab3','left'),('ab3','n
         for x in range(38,60):
             for y in range(10,32):
                 if q[x,y][3]>40 or y<30:p[x,y]=q[x,y]
+    G=onearm.run(d,G);onearm.headx(d,G);onearm.cloak(d,G);onearm.far(d,G)
     for i in range(12):
         if os.path.exists(f('wide_b',i)):
             b=Image.open(f('wide_b',i)).convert('RGBA');p,a,g=b.load(),A[i].load(),G[i].load()
             for x in range(96):
-                for y in range(52):
+                for y in range(52 if d!='sw' else 72):
                     if a[x,y]!=g[x,y]:p[x,y]=g[x,y]
             b.save(f('wide_b',i))
         G[i].save(f('wide',i))
