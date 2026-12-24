@@ -1,7 +1,7 @@
 // Макет «Карта фронта»: позиции-битвы вместо рубежей. Игру не меняет: рисуется поверх окна только для снимка.
-const {chromium}=require('playwright');(async()=>{const out=process.argv[2];const b=await chromium.launch();const p=await b.newPage({viewport:{width:402,height:860},deviceScaleFactor:2});p.on('pageerror',e=>console.log('ERR',e.message));
+const {chromium}=require('playwright');(async()=>{const out=process.argv[2],mode=process.argv[3]||'cmd'; /* cmd — командир; before — мост выбран; after — мост взят */const b=await chromium.launch();const p=await b.newPage({viewport:{width:402,height:860},deviceScaleFactor:2});p.on('pageerror',e=>console.log('ERR',e.message));
 await p.goto('file://'+process.cwd()+'/index.html#test');await p.waitForTimeout(500);
-await p.evaluate(async()=>{const A=__ash,zz=t=>new Promise(f=>setTimeout(f,t));newRun();['#load','#dlg','#title'].forEach(s=>document.querySelector(s).hidden=true);warMenu();await zz(200);
+await p.evaluate(async mode=>{const A=__ash,zz=t=>new Promise(f=>setTimeout(f,t));newRun();['#load','#dlg','#title'].forEach(s=>document.querySelector(s).hidden=true);warMenu();await zz(200);
  const it=A.makeItem('s',3,2,0,3);it.name='Щит мёртвой стражи';
  const wr=document.querySelector('#dB .wr');
  wr.innerHTML=`<style>
@@ -38,5 +38,11 @@ await p.evaluate(async()=>{const A=__ash,zz=t=>new Promise(f=>setTimeout(f,t));n
  R(30,112,13,5,'#3a2a1e');R(31,109,11,3,'#4a3626');R(31,117,3,3,'#1a1210');R(39,117,3,3,'#1a1210');R(35,107,2,2,'#ff8a3a');
  // застава Ордена
  R(74,112,26,10,'#6a5a4c');for(let i=0;i<5;i++)R(74+i*6,109,3,3,'#7a6a5a');R(84,115,6,7,'#1a1210');R(86,97,1,13,'#4a3020');R(87,97,8,7,'#2a4a9a');R(90,99,2,3,'#e3b14c');
- wr.querySelectorAll('canvas[data-m]').forEach(c=>{const q=c.getContext('2d');q.scale(.92,.92);pxMon(q,c.dataset.m,c.dataset.v||'1.0.-1.0.0')});itemIcon(wr.querySelector('.it'),it);await zz(200)});
+ wr.querySelectorAll('canvas[data-m]').forEach(c=>{const q=c.getContext('2d');q.scale(.92,.92);pxMon(q,c.dataset.m,c.dataset.v||'1.0.-1.0.0')});itemIcon(wr.querySelector('.it'),it);
+ if(mode!=='cmd'){const N=[...wr.querySelectorAll('.nd')],br=N[2],fp=wr.querySelector('.fp');N[1].classList.remove('sel');
+  if(mode==='before'){br.classList.add('sel');fp.innerHTML=`<h3>Разбитый мост</h3><div class="fr"><div style="flex:1"><b>Рыцарь держит мост</b><br>За ним: 2 скелета, 2 упыря<br>Поле: узкий проход над водой</div></div><div class="fw"><div><b style="color:#8ee08a">Победа</b>сундук, мост наш</div><div><b style="color:#ff8a70">Поражение</b>вещи надломятся</div></div><button class="main" style="width:100%;height:46px">В бой</button>`}
+  else{br.innerHTML='<b style="color:#9cc2f0">Разбитый мост</b><small>отбит</small>';br.style.top='232px';R(96,55,1,16,'#4a3020');R(97,55,9,8,'#2a4a9a');R(100,57,3,3,'#e3b14c');
+   N[0].querySelector('small').textContent='путь открыт';N[0].querySelector('small').style.color='#ffd25a';N[0].querySelector('canvas').style.filter='none';N[0].querySelector('.ring').style.borderColor='#ffd25a';
+   fp.innerHTML=`<h3>Мост отбит</h3><div class="fr"><div style="flex:1"><b>Сундук:</b> 2 вещи, 140 золота<br>Дорога к Стражу тракта открыта.</div></div><div class="fw" style="grid-template-columns:1fr"><div><b>Куда теперь?</b>Выбери место на карте или вернись в лагерь.</div></div><button class="main" style="width:100%;height:46px">В лагерь</button>`}}
+ await zz(200)},mode);
 await p.screenshot({path:out});await b.close()})()
