@@ -25,7 +25,7 @@ def blade(N=18): # симметричный клинок вниз-влево: о
     if not CAP:
         for q in((-c1-1,c1),(-c1,c1+1)):B.pop(q,None)
     return B
-def put(im,g,N=18):
+def put(im,g,N=18,leg=None): # leg — нога, которую раньше закрывал клинок: рисуется до меча
     p=im.load();dx,dy=g[0]-34,g[1]-55 # g — середина прежней гарды
     for y in range(g[1]-5,min(95,g[1]+27)):
         for x in range(g[0]-8,g[0]+3):
@@ -35,6 +35,7 @@ def put(im,g,N=18):
     for x in range(36,40): # остаток прежней гарды у бедра
         for y in(54,55,56):
             if sum(p[x+dx,y+dy][:3])>200 and p[x+dx,y+dy][3]:p[x+dx,y+dy]=H('151526')
+    for q,c in (leg or {}).items():p[q]=c
     for x in range(30,36):p[x+dx,50+dy]=C['K']
     B=blade(N);cx,cy=30+dx,57+dy
     for (x,y),c in B.items():p[cx+x,cy+y]=c
