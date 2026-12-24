@@ -37,11 +37,11 @@ def draw(n,g,k,rows,h=(0,0),gl=(-3,2),pom=((36,49),),behind=True):
         for y in(54,55,56):
             if sum(q[x+dx,y+dy][:3])>200 and q[x+dx,y+dy][3]:q[x+dx,y+dy]=C['K']
     for a,c in lg.items():q[a]=c
-    cx,cy=31+dx+h[0],59+dy+h[1];keep=b.copy().load()
+    cx,cy=32+dx+h[0],57+dy+h[1];keep=b.copy().load()
     B=blade(k,rows)
     for (x,y),c in B.items():
         a=(cx+x,cy+y)
-        if behind and keep[a][3]>40 and a[1]>=57+dy:continue # нога ближе к зрителю, чем меч
+        if behind and keep[a][3]>40 and a[1]>=58+dy:continue # нога ближе к зрителю, чем меч
         q[a]=c
     sl=lambda j:math.floor(j/2+.5) if k<.6 else math.floor(j*.75+.5) # гарда поперёк клинка
     G={(cx+j,cy-1+sl(j)):C['R'] if -2<=j<=0 else C['L'] if j<0 else C['M'] for j in range(-4,3)}
@@ -51,6 +51,8 @@ def draw(n,g,k,rows,h=(0,0),gl=(-3,2),pom=((36,49),),behind=True):
     for j,r in enumerate(F1):
         for i2,ch in enumerate(r):
             if ch!='.':q[fx+i2,fy+j]=C[ch]
+    for x,c in((fx+2,'M'),(fx+3,'L'),(fx+4,'D'),(fx+5,'E')):q[x,fy]=C[c] # запястье: кулак продолжает предплечье
+    for x,y,c in((6,-1,'K'),(7,-2,'K'),(8,-2,'K'),(9,-1,'K'),(8,0,'K'),(6,0,'K'),(7,1,'K'),(7,-1,'R'),(8,-1,'L'),(7,0,'M')):q[fx+x,fy+y]=C[c] # навершие с другой стороны кулака, на той же оси
     for (x,y) in list(G):
         for a in((x+1,y),(x-1,y),(x,y+1),(x,y-1)):
             if a not in G and B.get((a[0]-cx,a[1]-cy),swd.K)==swd.K:q[a]=C['K']
