@@ -1,5 +1,5 @@
 let errN=0;
-var fpOn=false; // идёт «Проба боя» (17k-trial.js): сохранение, обучение и советы выключены
+var fpOn=false,fpReal=null; // идёт «Проба боя» (17k-trial.js): сохранение, обучение и советы выключены
 const showErr=(msg,line)=>{if(errN++>2)return;const d=document.createElement('div');d.id='err';d.innerHTML=Lx('<b>Упс, в игре ошибка.</b> Сделай скриншот и пришли его — я починю.<code></code><button aria-label="Закрыть">×</button>');d.querySelector('code').textContent=msg+(line?Lx(' · строка ')+line:'');d.querySelector('button').onclick=()=>d.remove();document.body.appendChild(d)};
 addEventListener('error',e=>showErr(e.message||Lx('неизвестная ошибка'),e.lineno));
 addEventListener('unhandledrejection',e=>showErr(String(e.reason&&e.reason.message||e.reason)));

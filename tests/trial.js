@@ -21,7 +21,14 @@ const {chromium}=require('playwright');const OUT=process.env.OUT||null;
   if(OUT&&mode==='лагерь')await p.screenshot({path:OUT+'/trial-hit.png'});
   await p.evaluate(()=>{save();const S=__ash.S();S.hero.lvl=99;save();admOpen();tutMark('zzz')});const B=await snap();
   ok(JSON.stringify(A)===JSON.stringify(B),mode+': во время пробы в памяти телефона ничего не изменилось',Object.keys(B).filter(k=>A[k]!==B[k]));
-  if(mode==='лагерь'){const L=[];for(const i of[0,1,2]){await p.click('#fpB [data-l="'+i+'"]');await p.waitForTimeout(150);L.push(await p.evaluate(()=>document.querySelector('#fpB .on').textContent));if(OUT)await p.screenshot({path:OUT+'/look'+i+'.png'})}ok(L.join()==='1,2,3',mode+': облики переключаются',L)}
+  if(mode==='лагерь'){ /* живой герой: восемь сторон, шаг на малой скорости и бег на полной, покой после остановки */
+   const go=async(vx,vy,k,ms)=>{await p.evaluate(()=>{const S=__ash.S();S.px=10;S.py=14;S.hx=10.5;S.hy=14.5});await p.waitForTimeout(200);const a=await p.evaluate(()=>fpDbg().ph);await p.evaluate(([x,y])=>{const m=__ash.mv();m.x=x;m.y=y},[vx*k,vy*k]);await p.waitForTimeout(ms);
+     const d=await p.evaluate(()=>fpDbg());await p.evaluate(()=>{const m=__ash.mv();m.x=m.y=0});return Object.assign(d,{ph0:a})};
+   const D=[];for(const[x,y]of[[1,0],[.7,.7],[0,1],[-.7,.7],[-1,0],[-.7,-.7],[0,-1],[.7,-.7]])D.push((await go(x,y,1,330)).d);
+   ok(D.join()==='0,1,2,3,4,5,6,7',mode+': герой смотрит в восемь сторон по ходу',D);
+   const f=await go(1,0,1,500),w=await go(1,0,.4,500);if(OUT)await p.screenshot({path:OUT+'/hero.png'});
+   ok(f.ok&&f.amt===1&&f.run===1&&f.ph!==f.ph0,mode+': на полной скорости герой бежит, шаги идут',f);ok(w.amt===1&&w.run===0&&w.ph!==w.ph0,mode+': на малой скорости герой идёт шагом',w);
+   await p.waitForTimeout(500);const st=await p.evaluate(()=>fpDbg());ok(st.amt===0&&st.d===0,mode+': после остановки стоит, смотрит туда же',st)}
   await p.click('#fpB [data-l=x]');await p.waitForTimeout(900);
   const e=await p.evaluate(()=>{const S=__ash.S();return{gold:S.home.gold,lvl:S.hero.lvl,mode:S.mode,fl:S.floor,bar:!!document.getElementById('fpB')}});
   ok(e.gold===777&&e.lvl===1&&!e.bar&&(mode==='лагерь'?e.mode==='home':e.mode==='raid'&&e.fl===2),mode+': после «Выйти» — своя игра на том же месте',e);
