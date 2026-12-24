@@ -13,18 +13,17 @@ KLLMKLDK.
 KDMLMKEK.
 .KDMDEK..
 ..KKKK...'''.strip('\n').split('\n') # левый верх (29,51): кулак в латной перчатке, тёмная черта — между пальцами, поперёк рукояти
-def blade(N=18): # клинок вниз-влево: полная ширина, затем плавное сужение в три ступени; перед самым кончиком контура нет — остриё читается острым
-    K,RI,LI,MI,DK,ED=swd.K,swd.RI,swd.LI,swd.MI,swd.DK,swd.ED;P={}
-    for i in range(N):
-        c=i+2;r=N-1-i # r — сколько осталось до кончика
-        P[(-c,c)]=RI
-        if r>=2:P[(-c,c-1)]=LI if r>=8 else MI # верхняя грань, ближе к свету
-        if r>=4:P[(-c+1,c)]=DK
-        if r>=6:P[(-c-1,c-1)]=LI if r>=9 else MI
-        if r>=8:P[(-c+1,c+1)]=DK if r>=11 else ED
-    B=swd.outline(P);t=N+1
-    for q in((-t-1,t),(-t,t+1)):
-        if B.get(q)==K:del B[q]
+A1,A2,CAP=3,8,0 # с какого расстояния до острия клинок набирает ширину; CAP=0 — перед самой точкой острия контура нет
+def blade(N=18): # симметричный клинок вниз-влево: ось — прямая диагональ, u — отступ от оси, r — сколько до острия; обе кромки сужаются одинаково и сходятся в одной точке
+    c1=N+1;P={}
+    col={-2:swd.LI,-1:swd.LI,0:swd.RI,1:swd.DK,2:swd.DK} # грань к свету, ребро, грань в тени — одинаковы по всей длине
+    for y in range(0,c1+1):
+        for x in range(-c1-1,2):
+            u=x+y;r=2*c1-(y-x)
+            if y-x>=4 and r>=0 and abs(u)<=2 and r>={0:0,1:A1,2:A2}[abs(u)]:P[(x,y)]=col[u]
+    B=swd.outline(P)
+    if not CAP:
+        for q in((-c1-1,c1),(-c1,c1+1)):B.pop(q,None)
     return B
 def put(im,g,N=18):
     p=im.load();dx,dy=g[0]-34,g[1]-55 # g — середина прежней гарды
