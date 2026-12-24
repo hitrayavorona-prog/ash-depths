@@ -1,0 +1,3 @@
+G=/home/user/ash-depths; B=$G/docs/design/hero/blue; mkdir -p $B/back/wide; for p in ab3:front ab3:se ab3:right ab3:left ab3:nw ab2:sw ab2:ne ab2:back; do r=${p%%:*}; d=${p##*:}; cp $r/$d/idle.png $B/$d/; for k in wide wide_b wide_s; do [ -d $r/$d/$k ] && [ -d $B/$d/$k ] && cp $r/$d/$k/*.png $B/$d/$k/; done; done; cp arms2.py arms3.py hold.py rhythm.py back.py north.py pauld.py onepauld.py $B/tools/
+rm -rf ft; python3 feet.py ft && cp -r ft/* $B/ # опора стопы: всегда после свежего копирования, второй раз по готовому не запускать
+cd $G; python3 -W ignore tools/heropack.py | tail -1; node build.js
