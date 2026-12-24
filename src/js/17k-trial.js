@@ -14,7 +14,9 @@ function fpStart(){if(!S||fpOn)return;save();fpOn=true;
   ['#load','#dlg','#title'].forEach(s=>{const e=$(s);if(e)e.hidden=true});LOG=[];$('#msg').textContent='';hud();mfBtn();fpUi();clearInterval(fpT);
   fpT=setInterval(()=>{if(!fpOn)return;S.torch=100;const o=S.obj.find(o=>o&&o.k==='mon'&&o.m.dummy);if(o&&o.m.hp<o.m.max/2)o.m.hp=o.m.max},500)}
 function fpExit(){location.reload()}
-function fpUi(){let b=$('#fpB');if(!b){b=document.createElement('div');b.id='fpB';b.innerHTML=`<b>${Lx('Проба боя')}</b><button>${Lx('Выйти')}</button>`;b.querySelector('button').onclick=fpExit;$('#view').append(b)}b.hidden=false}
+function fpUi(){let b=$('#fpB');if(!b){b=document.createElement('div');b.id='fpB';b.innerHTML=`<b>${Lx('Герой')}</b>${FP_LOOKS.map((_,i)=>`<button data-l="${i}">${i+1}</button>`).join('')}<button data-l="x">${Lx('Выйти')}</button>`;
+  b.onclick=e=>{const t=e.target.closest('button');if(!t)return;if(t.dataset.l==='x')return fpExit();fpPick(+t.dataset.l)};$('#view').append(b)}b.hidden=false;fpPick(0)}
+function fpPick(i){fpLook(FP_LOOKS[i]);document.querySelectorAll('#fpB button').forEach(b=>b.classList.toggle('on',b.dataset.l===String(i)))}
 // облик героя пробы — готовые картинки по сторонам (s вниз, n вверх, e вправо, w влево). Пока картинок нет, рисуется обычный герой.
 // Один пиксель рисунка — целое число пикселей экрана: без размытия и дрожания.
 let fpPic=null,fpDir='s',fpLx=0,fpLy=0;

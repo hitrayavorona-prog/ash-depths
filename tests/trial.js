@@ -21,7 +21,8 @@ const {chromium}=require('playwright');const OUT=process.env.OUT||null;
   if(OUT&&mode==='лагерь')await p.screenshot({path:OUT+'/trial-hit.png'});
   await p.evaluate(()=>{save();const S=__ash.S();S.hero.lvl=99;save();admOpen();tutMark('zzz')});const B=await snap();
   ok(JSON.stringify(A)===JSON.stringify(B),mode+': во время пробы в памяти телефона ничего не изменилось',Object.keys(B).filter(k=>A[k]!==B[k]));
-  await p.click('#fpB button');await p.waitForTimeout(900);
+  if(mode==='лагерь'){const L=[];for(const i of[0,1,2]){await p.click('#fpB [data-l="'+i+'"]');await p.waitForTimeout(150);L.push(await p.evaluate(()=>document.querySelector('#fpB .on').textContent));if(OUT)await p.screenshot({path:OUT+'/look'+i+'.png'})}ok(L.join()==='1,2,3',mode+': облики переключаются',L)}
+  await p.click('#fpB [data-l=x]');await p.waitForTimeout(900);
   const e=await p.evaluate(()=>{const S=__ash.S();return{gold:S.home.gold,lvl:S.hero.lvl,mode:S.mode,fl:S.floor,bar:!!document.getElementById('fpB')}});
   ok(e.gold===777&&e.lvl===1&&!e.bar&&(mode==='лагерь'?e.mode==='home':e.mode==='raid'&&e.fl===2),mode+': после «Выйти» — своя игра на том же месте',e);
   ok(!errs.length,mode+': без ошибок',errs);await p.close()}
