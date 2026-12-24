@@ -32,7 +32,10 @@ def erase(d,im,mir=None):
                 q=(x+i,y+j)
                 if q not in M and OP(s[q]) and sum(s[q][:3])<40:M[q]=r
     for (x,y),r in M.items():
-        if mir and y>52 and mir(x,y) is not None:p[x,y]=mir(x,y);continue
+        if mir and y>52 and mir(x,y) is not None:
+            c=mir(x,y)
+            if OP(c) and y<64 and c[0]>c[2]+8:q=(c[0]*3+c[1]*6+c[2])//14;c=(q,q+6,q+20,255) # сумка и ремни чужого бока — сталью в тени
+            p[x,y]=c;continue
         e=[]
         for sg in(1,-1):
             for k in range(1,16):
@@ -104,8 +107,25 @@ def islands(im,n=14): # мелкие обрывки, не связанные с 
                     for c in C:p[c]=T
 FACE={'right':0,'se':45,'front':90,'left':180};H={'right':(-4,-1),'se':(-6,-1),'front':(-6,-1),'left':(6,-2)}
 TH=28;PS={'right':12,'se':-11,'front':24,'left':12}
-from arms2 import SWAY,wrist
-NWH=[(36,57),(34,57),(34,57),(35,57),(35,57),(37,57),(38,58),(37,58),(38,58),(37,58),(35,57),(35,57),(34,57)] # пустая левая кисть вверх-влево
+from arms2 import wrist
+V={'right':(25.6,12.8),'se':(20.1,20.1),'front':(20.1,20.1),'left':(-24.9,8.3)} # один неизменный клинок на весь цикл; наклоны ровные — 1:2, 1:1, 1:1, 1:3, без рваных ступеней; лицом — наискось перед собой: вдоль предплечья читался как выкидной нож (владелец)
+# вверх-влево: локоть по кадрам; предплечье и пустой кулак продолжают его (владелец: «кулак отрывается»)
+NWE=[(36,47),(34,47),(33,47),(34,47),(35,46),(37,47),(39,48),(39,50),(38,50),(37,49),(36,47),(34,46),(34,47)]
+def nwarm(im,i):
+    p=im.load();ex,ey=NWE[i];h=(ex-1,ey+10);C=sw3v.C;y0=ey+2
+    for y in range(y0,h[1]+7):
+        for x in range(24,ex-2 if y<h[1]+4 else h[0]+4):
+            if y<h[1]+4 or i not in(5,6,7,8,9):p[x,y]=T
+    for y in range(y0,h[1]-2):
+        cx=round(ex+(h[0]-ex)*(y-ey)/10);band=y==h[1]-6
+        for k,c in zip(range(-3,5),(None,'M','L','L','M','D','E',None)):
+            p[cx+k,y]=K if c is None else C['E'] if band else C[c]
+        if y in(y0+1,y0+2):p[cx+(1 if y==y0+1 else 0),y]=(125,84,53,255) # ржавчина, как на остальных пластинах
+    for (x,y),c in pd.fist(h).items():p[x,y]=c
+    wrist(im,h,(-2,-1,0,1))
+    for y in range(y0,h[1]): # просвет между рукой и плащом
+        for x in range(ex+3,ex+8):
+            if not OP(p[x,y]):p[x,y]=K
 def do(d):
     o=[]
     for n,im,g in bare(d):
@@ -116,17 +136,12 @@ def do(d):
                 for y in range(47,56):
                     if OP(p[x,y]) and sum(p[x,y][:3])<60 and not OP(p[x,y-1]) and not OP(p[x,y+1]):p[x,y]=T
         if d=='nw':
-            p=im.load();h=NWH[i+1]
-            for y in range(h[1]-2,h[1]+6):
-                for x in range(24,h[0]+2):
-                    if x<h[0]-3 or y>h[1]+3 and i not in(4,5,6,7,8):p[x,y]=T
-            for (x,y),c in pd.fist(h).items():p[x,y]=c
-            wrist(im,h,(-1,0,1,2));islands(im)
+            nwarm(im,i+1);islands(im)
         if d!='nw':
-            h=(g[0]+H[d][0],g[1]+H[d][1]);pd.GL,pd.GD,pd.PM=4.2,4.0,4.9;p=im.load()
-            S=pd.sword(h,pr(TH+(2*SWAY[i] if i>=0 else 0),PS[d],FACE[d]))
+            h=(g[0]+H[d][0],g[1]+H[d][1]);pd.GL,pd.GD,pd.PM=5.6 if d=='front' else 4.2,4.6 if d=='front' else 4.0,4.9;p=im.load()
+            S=pd.sword((h[0]+(.5 if d in('se','front') else 0),h[1]),V[d])
             for (x,y),c in S.items():
-                if 0<=x<96 and 0<=y<96 and not(d=='left' and OP(p[x,y])):p[x,y]=swd.LI if d in('se','right') and c==swd.RI and x<h[0]-2 else c
+                if 0<=x<96 and 0<=y<96 and not(d=='left' and OP(p[x,y])):p[x,y]=swd.LI if d in('se','right','front') and c==swd.RI and x<h[0]-2 else c
             if d!='left':
                 for (x,y),c in pd.fist(h).items():p[x,y]=c
                 wrist(im,h,(-1,0,1,2))

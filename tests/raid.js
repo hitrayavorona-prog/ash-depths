@@ -2155,7 +2155,7 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
   // 30ca. Добыча: нажатие на мелочь — герой идёт и берёт сам, без окна; на вещь — карточка; долгое нажатие на мелочь — карточка «что это»; подписи без ошибок
   {const p=await fresh({mf:1});const at=async n=>p.evaluate(n=>{const A=__ash,c=A.cam(),[W]=A.WH(),r=document.getElementById('cv').getBoundingClientRect();return{x:r.left+(n%W+.5)*c.CS-c.camX,y:r.top+(((n/W)|0)+.5)*c.CS-c.camY}},n);
     const setup=await p.evaluate(async()=>{const A=__ash,S=A.S();startRaid();S.dun='crypt';A.enterFloor(3);['#load','#dlg'].forEach(s=>document.querySelector(s).hidden=true);admGymRoom();
-      const[W]=A.WH();S.obj.forEach((o,i)=>{if(o&&o.k==='mon')S.obj[i]=null});const P=S.py*W+S.px;S.obj[P+2]={k:'loot',L:{t:'oil'}};S.obj[P-2]={k:'loot',L:{t:'gear',it:rollItem()}};S.obj[P+2*W]={k:'loot',L:{t:'food'}};S.torch=50;
+      const[W]=A.WH();S.obj.forEach((o,i)=>{if(o&&o.k==='mon')S.obj[i]=null});const P=S.py*W+S.px;for(const d of[1,2,-1,-2,W,2*W]){S.t[P+d]=0;S.obj[P+d]=null} /* в 2 случаях из 45 вещь попадала в стену зала (2026-12-24) */S.obj[P+2]={k:'loot',L:{t:'oil'}};S.obj[P-2]={k:'loot',L:{t:'gear',it:rollItem()}};S.obj[P+2*W]={k:'loot',L:{t:'food'}};S.torch=50;
       await new Promise(r=>setTimeout(r,400));return{P,W}});
     const dlg=()=>p.evaluate(()=>!document.getElementById('dlg').hidden);
     let q=await at(setup.P+2);await p.mouse.click(q.x,q.y);await p.waitForTimeout(80);const d1=await dlg();for(let t=0;t<50&&!(await p.evaluate(P=>!__ash.S().obj[P+2],setup.P));t++)await p.waitForTimeout(100); // ждём, пока дойдёт (до 5 с): путь бывает длиннее, а в полном прогоне страница под нагрузкой (сбой 2026-12-22)
