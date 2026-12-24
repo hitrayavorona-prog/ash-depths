@@ -114,22 +114,33 @@ LAY={}
 V={'right':(25.6,12.8),'se':(20.1,20.1),'front':(20.1,20.1),'left':(-24.9,8.3)} # один неизменный клинок на весь цикл; наклоны ровные — 1:2, 1:1, 1:1, 1:3, без рваных ступеней; лицом — наискось перед собой: вдоль предплечья читался как выкидной нож (владелец)
 # вверх-влево: локоть по кадрам; предплечье и пустой кулак продолжают его (владелец: «кулак отрывается»)
 NWE=[(36,47),(34,47),(33,47),(34,47),(35,46),(37,47),(39,48),(39,50),(38,50),(37,49),(36,47),(34,46),(34,47)]
-# «Вверх-влево»: рука от наплечника до кулака одна на весь шаг и идёт за наплечником (владелец 2026-12-24: «предплечье от плеча отрывается»). x = середина наплечника − 8 + столбец, y = середина + 4 + строка
+# «Вверх-влево»: рука одна на весь шаг и идёт за наплечником («предплечье от плеча отрывается»), но живая, а не из одинаковых колец («как протез», владелец 2026-12-24).
+# Образец — та же левая рука на виде «влево»: тёмный сустав, круглый налокотник, предплечье сужается к запястью. x = середина наплечника − 10 + столбец, y = середина + 4 + строка; s — тень, r — ремни, z — ржавчина
 NWARM='''
-...KDLLMMEK
-...KMLRLDEK
-...KKKKKKKK
-..KMLLLMDEK
-..KLRRLMDEK
-..KMLLzMEK.
-..KKKKKKKK.
-.KMLRLMDEK.
-.KLRRLMDEK.
-.KLRLLMDK..
-.KMLLLMEK..
-.KMLzMDEK..
-.KKKKKKKK..
+.....KDLLMEsK.
+.....KELMDsKK.
+....KKsKMEKsK.
+....KDLMKKEsKK
+...KDzMRLKrrKK
+...KEMRLMKrrK.
+...KEMzDMKrKK.
+....KEDDEKrKK.
+...KsEEsKsrKK.
+...KMRLDEKrKK.
+..KDLRLDEKKK..
+..KDLRzDEKK...
+..KMLLzDEKK...
+..KMLMDEKK....
+..KDzMDEK.....
+..KsEEEsK.....
+.KDMLLMEK.....
+.KMLRLDEK.....
+.KDLLMDsK.....
+.KEKMKDEK.....
+..KKKKKK......
 '''.strip().split()
+NWEL=8 # с этой строки — предплечье и кисть: мах от локтя, по точке в те кадры, где наплечник стоит
+NWSW=[-1,-1,-1,0,0,1,1,1,1,0,0,-1]
 NWC=(39,37)
 def nwarm(im,i,e=(0,0)):
     p=im.load();ex,ey=NWE[i];ex+=e[0];ey+=e[1];h0=(ex-1,ey+10);C=sw3v.C
@@ -139,8 +150,7 @@ def nwarm(im,i,e=(0,0)):
     c=(NWC[0]+1,NWC[1]-1) if i==0 else (NWC[0]+rhythm.TO['nw'][0][i-1],NWC[1]+rhythm.TO['nw'][1][i-1]);h=(c[0]-4,c[1]+20);A={}
     for j,row in enumerate(NWARM):
         for k,q in enumerate(row):
-            if q!='.':A[c[0]-8+k,c[1]+4+j]=K if q=='K' else (125,84,53,255) if q=='z' else C[q]
-    A.update(pd.fist(h))
+            if q!='.':A[c[0]-10+k+(NWSW[i-1] if i and j>=NWEL else 0),c[1]+4+j]={'K':K,'z':(125,84,53,255),'s':(34,34,51,255),'r':(51,20,22,255)}.get(q) or C[q]
     cp=lambda q:OP(q) and q[1]>=q[0]+5 and 25<q[2]<118 and q[2]>q[0]+12
     for y in range(c[1]+4,h[1]+4):
         r=[x for x in range(20,60) if (x,y) in A]
@@ -149,12 +159,35 @@ def nwarm(im,i,e=(0,0)):
         for x in range(max(r)+1,max(r)+9): # между рукой и плащом — тень, без обрывков прежней руки
             if cp(p[x,y]):break
             if y<h[1]-2 or not OP(p[x,y]):p[x,y]=K if y<h[1]+1 else p[x,y]
+    for y in range(c[1]+4,h[1]+3): # обрывки прежней кисти между рукой и плащом — в тень
+        r=[x for x in range(20,60) if (x,y) in A]
+        if r:
+            for x in range(max(r)+1,max(r)+8):
+                if cp(p[x,y]):break
+                if OP(p[x,y]):p[x,y]=K
     if i in(0,1,2,3,4,10,11,12): # ноги под кулаком нет: обрывки прежней руки убрать, край плаща обвести
+        pe=None
         for y in range(h[1]+3,h[1]+12):
-            e=min((x for x in range(28,60) if cp(p[x,y]) and cp(p[x+1,y])),default=None)
-            if e:
-                for x in range(18,e):p[x,y]=K if x==e-1 else T
+            e=min((x for x in range(28,60) if all(cp(p[x+k,y]) for k in range(5))),default=None)
+            if e is None or (pe is not None and e>pe+2):continue # тёмный подол не резать
+            pe=e
+            for x in range(18,e):p[x,y]=K if x==e-1 else T
+    if i in(5,6,7,8,9): # тень от кисти на голени, чтобы рука не сливалась с ногой
+        for y in range(c[1]+25,c[1]+29):
+            for x in range(c[0]-11,c[0]+1):
+                if OP(p[x,y]) and not cp(p[x,y]):p[x,y]=tuple(int(v*(.45+.12*(y-c[1]-25))) for v in p[x,y][:3])+(255,)
     for q,v in A.items():p[q]=v
+    seen=set() # мелкие обрывки, ни к чему не прикреплённые
+    for y in range(40,92):
+        for x in range(18,80):
+            if (x,y) in seen or not OP(p[x,y]):continue
+            st=[(x,y)];comp=[];seen.add((x,y))
+            while st:
+                u,v=st.pop();comp.append((u,v))
+                for w in((u+1,v),(u-1,v),(u,v+1),(u,v-1)):
+                    if 0<=w[0]<96 and 0<=w[1]<96 and w not in seen and OP(p[w]):seen.add(w);st.append(w)
+            if len(comp)<14:
+                for w in comp:p[w]=T
 # Кисть, предплечье и меч — одно целое: идут вместе с телом (качание шлема), шаг не больше точки. Нельзя сглаживать кисть отдельно от руки: она «отделяется» при ходьбе (владелец 2026-12-24)
 PATH={'se':(rhythm.A3,[0,0,0,-1,-1,0,1,1,0,-1,-1,0]),'right':(rhythm.A4,[0,0,-1,-2,-2,-1,0,0,-1,-2,-2,-1]),
  'front':([0,0,0,-1,-1,-1,-1,0,0,0,0,0],[0,0,0,-1,-1,0,1,1,0,-1,-1,0]),'left':([-1-v for v in rhythm.A4],[-1,-1,-2,-3,-3,-2,-1,-1,-2,-3,-3,-2])}
