@@ -9,7 +9,7 @@ function fpRoom(){for(let i=0;i<W*H;i++){const x=i%W,y=(i/W)|0;S.t[i]=x>=FP_X0&&
   FP_COL.forEach(([x,y])=>S.t[y*W+x]=1);
   walking=null;stopMove();S.px=10;S.py=13;S.hx=10.5;S.hy=13.5;S.face=1;S.ex=S.ey=S.ox=S.oy=-5;S.mood=0;S.known=0;S.torch=100;S.chasers=[];S.ret=[];
   const m=mkMon(MON.find(q=>q.id==='dknight'),1);Object.assign(m,{sk:'tdum',name:Lx('Манекен'),dummy:1,coward:false,xp:0,gold:0,elite:null,deep:0,max:9999,hp:9999});S.obj[10*W+10]={k:'mon',m};ax=S.px;ay=S.py;snap=true}
-function fpStart(){if(!S||fpOn)return;save();try{fpReal=JSON.parse(JSON.stringify(S))}catch(e){fpReal=null}fpOn=true;
+function fpStart(){if(!S||fpOn)return;save();try{fpReal=JSON.parse(JSON.stringify(S))}catch(e){fpReal=null}fpOn=true;fpRoomLoad();
   S={mode:'home',hero:newHero(),home:newHome()};fpHero();startRaid();S.dun='crypt';enterFloor(1);fpRoom();H_().hp=maxHp();H_().potions=0;
   ['#load','#dlg','#title'].forEach(s=>{const e=$(s);if(e)e.hidden=true});LOG=[];$('#msg').textContent='';hud();mfBtn();fpUi();clearInterval(fpT);
   fpT=setInterval(()=>{if(!fpOn)return;S.torch=100;const o=S.obj.find(o=>o&&o.k==='mon'&&o.m.dummy);if(o&&o.m.hp<o.m.max/2)o.m.hp=o.m.max},500)}
@@ -25,6 +25,20 @@ function fpUi(){let b=$('#fpB');if(!b){b=document.createElement('div');b.id='fpB
 // Неподвижная камера: комната целиком между кнопками и низом экрана. Не помещается по высоте — сдвигается ровно настолько, чтобы герой был виден
 function fpCamT(w,h){if(!fpOn||FP_SET.c!=='fix')return null;const b=$('#fpB'),top=(b?b.offsetTop+b.offsetHeight:0)+CS*.55,y=FP_Y0*CS-top;
   return[(FP_X0+FP_X1+1)/2*CS-w/2,Math.max(y,Math.min((FP_Y1+1)*CS+CS*.3-h,S.hy*CS+CS*2.2-h))]}
+/* ---------- комната пробы: рисунок FP_ROOM (17k1-room.js), точка пола = точка героя ---------- */
+// Лист один раз переводится в точки экрана (fpR.b), дальше каждый кадр — одна картинка вместо сотни плиток. Правила комнаты те же: стены и две колонны — клетки S.t
+const fpR={i:null,o:null,b:null,k:0,h:null};
+function fpRoomLoad(){if(fpR.i)return;const L=s=>{const i=new Image();i.src=s;return i};fpR.i=L(FP_ROOM.src);fpR.o=L(FP_ROOM.col)}
+function fpRoomBake(){const R=FP_ROOM,k=CS/R.c*dpr;if(fpR.k===k&&fpR.b)return true;if(!fpR.i.naturalWidth||!fpR.o.naturalWidth)return false;
+  // целое число точек экрана на точку рисунка — ровно; иначе сначала крупно без сглаживания, потом плавно до размера: точки остаются одинаковыми
+  const up=i=>{const w=Math.round(i.naturalWidth*k),h=Math.round(i.naturalHeight*k),mk=(s,W1,H1,sm)=>{const c=document.createElement('canvas');c.width=W1;c.height=H1;const q=c.getContext('2d');q.imageSmoothingEnabled=sm;q.imageSmoothingQuality='high';q.drawImage(s,0,0,W1,H1);return c};
+    if(Math.abs(k-Math.round(k))<1e-6)return mk(i,w,h,false);const n=Math.ceil(k);return mk(mk(i,i.naturalWidth*n,i.naturalHeight*n,false),w,h,true)};
+  fpR.b=up(fpR.i);fpR.c=up(fpR.o);fpR.k=k;return true}
+function fpRoomDraw(ox,oy){if(!fpOn)return false;fpRoomLoad();if(!fpRoomBake())return true;const R=FP_ROOM,z=CS/R.c;ctx.drawImage(fpR.b,ox+FP_X0*CS-R.pad*z,oy+FP_Y0*CS-R.top*z,fpR.b.width/dpr,fpR.b.height/dpr);return true}
+// герой за колонной: её верх рисуется ещё раз поверх героя, с тем же светом факела. hx, hy — левый верх героя
+function fpRoomFront(F,ox,oy,hx,hy){if(!fpOn||!fpR.b)return;const R=FP_ROOM,z=CS/R.c;FP_COL.forEach(([x,y],i)=>{const X=ox+x*CS,Y=oy+y*CS;if(hy>=Y||hy<Y-CS*1.6||Math.abs(hx-X)>CS*1.7)return;
+  F.push([Y,()=>{const w=fpR.c.width/FP_COL.length,h=fpR.c.height,c=fpR.h||(fpR.h=document.createElement('canvas'));if(c.width!==Math.ceil(w)||c.height!==h){c.width=Math.ceil(w);c.height=h}const q=c.getContext('2d'),Y0=Y-R.up*z;q.globalCompositeOperation='source-over';q.setTransform(1,0,0,1,0,0);q.clearRect(0,0,c.width,h);q.drawImage(fpR.c,i*w,0,w,h,0,0,w,h);
+    q.globalCompositeOperation='source-atop';q.setTransform(dpr,0,0,dpr,-X*dpr,-Y0*dpr);const cx=hx+CS/2,cy=hy+CS/2,g=q.createRadialGradient(cx,cy,0,cx,cy,CS*2.6);g.addColorStop(0,`rgba(${B.light},.16)`);g.addColorStop(1,`rgba(${B.light},0)`);q.fillStyle=g;q.fillRect(X,Y0,CS+2,h/dpr);ctx.drawImage(c,X,Y0,c.width/dpr,h/dpr)}])})}
 /* ---------- живой герой пробы: восемь сторон, шаги по пройденному пути, дыхание в покое ---------- */
 // Правила боя здесь не меняются — только то, как герой нарисован.
 // Листы FP_HERO: строки — стороны по кругу (В, ЮВ, Ю, ЮЗ, З, СЗ, С, СВ), столбцы — кадры. У всех кадров одна опора (px, py): герой не прыгает при смене сторон.

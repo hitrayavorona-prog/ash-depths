@@ -95,13 +95,15 @@ function frame(ts){
     ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle=`rgb(${B.vr})`;ctx.fillRect(0,0,w,h);
     const x0=Math.max(0,Math.floor(camX/CS)),y0=Math.max(0,Math.floor(camY/CS)),x1=Math.min(W-1,Math.ceil((camX+w)/CS)),y1=Math.min(H-1,Math.ceil((camY+h)/CS));
     const sj=FXs*CS*.14,ox=Math.round(-camX+(Math.random()-.5)*sj),oy=Math.round(-camY+(Math.random()-.5)*sj),glows=[],far=[],stairs=[],outs=[],glimpse=[],trapsL=[],rlab=[],FIGS=[];
+    const fpRm=fpRoomDraw(ox,oy); /* комната пробы боя: пол и стены — одной картинкой */
     for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){
       const n=y*W+x,sv=S.seen[n],ob=S.obj[n];if(ob&&ob.k==='brazier'&&!ob.used)far.push([ox+x*CS,oy+y*CS]);if(x===S.ex&&y===S.ey)stairs.push([ox+x*CS,oy+y*CS,sv]);if(x===S.ox&&y===S.oy)outs.push([ox+x*CS,oy+y*CS,sv]);if(!sv)continue;
       const X=ox+x*CS,Y=oy+y*CS,hh=(((x*7349)^(y*1931))*2654435761)>>>0;
+      if(fpRm){if(S.t[n])continue}else{
       if(S.t[n]){const fl=q=>q>=0&&q<W*H&&!S.t[q],mk=(y<H-1&&fl(n+W)?1:0)|(y>0&&fl(n-W)?2:0)|(x<W-1&&fl(n+1)?4:0)|(x>0&&fl(n-1)?8:0);
         ctx.drawImage(sprite('wall',(hh>>>8)%6*16+mk),X,Y,CS,CS);continue}
       ctx.drawImage(sprite('floor',(hh>>>12)%3*64+(hh>>>4)%(hh%7===0?40:8)),X,Y,CS,CS);
-      if(!S.surf&&y>0&&S.t[n-W]){const u=Math.max(1,Math.round(CS/25));ctx.fillStyle='rgba(0,0,0,.42)';ctx.fillRect(X,Y,CS,u*2);ctx.fillStyle='rgba(0,0,0,.2)';ctx.fillRect(X,Y+u*2,CS,u*2)}
+      if(!S.surf&&y>0&&S.t[n-W]){const u=Math.max(1,Math.round(CS/25));ctx.fillStyle='rgba(0,0,0,.42)';ctx.fillRect(X,Y,CS,u*2);ctx.fillStyle='rgba(0,0,0,.2)';ctx.fillRect(X,Y+u*2,CS,u*2)}}
       if(sv<2){const om=S.obj[n];if(om&&((om.k==='mon'&&om.m.brn)||(om.k==='mon'&&om.m.spotted&&!isChasing(n)&&!FX.some(f=>f.k==='lunge'&&f.n===n))||om.k==='chest'||om.k==='lchest'||(om.k==='trap'&&om.found)))glimpse.push([om,X,Y,n]);continue}
       const dk=S.dec&&S.dec[n]?(S.dec[n]===ASH_DEC?'brzash':S.dec[n]===PATH_DEC?'rpath':B.dec[S.dec[n]-1]):null;if(dk){ctx.drawImage(sprite(dk,dk==='candle'||dk==='lava'?((ts/(dk==='lava'?420:190)|0)+n)%3:(hh>>>16)%3),X,Y,CS,CS);if(GLOWDEC[dk])glows.push([X+CS/2,Y+CS*.6])}
       if(x===S.ex&&y===S.ey)ctx.drawImage(sprite('exit'),X,Y,CS,CS);
@@ -151,6 +153,7 @@ function frame(ts){
     for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const o=S.obj[y*W+x];if(o&&o.k==='mon'&&o.m.coward&&o.m.spotted&&S.seen[y*W+x]&&!isChasing(y*W+x)){ctx.beginPath();ctx.ellipse(ox+x*CS+CS/2,oy+y*CS+CS*.86,CS*.36,CS*.12,0,0,7);ctx.stroke()}}
     ctx.setLineDash([]);
     FIGS.push([hy,heroDraw]);
+    fpRoomFront(FIGS,ox,oy,hx,hy);
     for(const r of RT()){const o=S.obj[r.n];if(!o||o.k!=='mon'||isChasing(r.n)||S.seen[r.n]!==2)continue;const fx=r.fx===undefined?r.n%W+.5:r.fx,fy=r.fy===undefined?((r.n/W)|0)+.5:r.fy,X=ox+(fx-.5)*CS,Y=oy+(fy-.5)*CS;FIGS.push([Y,()=>{
       aura(o.m,X,Y);monFig(o.m,X,Y-(RM||r.w>0?0:Math.abs(Math.sin(ts/140+r.n))*CS*.03));badge(o.m,X,Y);if(r.w>0){const u=PXU();pxStamp(ctx,STA_Q,{k:'#120a0c',w:'#f4ead8',y:'#b8862a'},Math.round(X+(bPos(o.m)[0]<.5?CS-u*8:u)),Math.round(Y+bPos(o.m)[1]*CS),u)}}])}
     for(const c of CH()){const o=S.obj[c.n];if(!o||FX.some(f=>f.k==='lunge'&&f.n===c.n))continue;const kb=kbOff(o.m),fx=(c.fx===undefined?c.n%W+.5:c.fx)+kb[0],fy=(c.fy===undefined?((c.n/W)|0)+.5:c.fy)+kb[1],X=ox+(fx-.5)*CS,Y=oy+(fy-.5)*CS,pl=.55+Math.sin(ts/160)*.35;

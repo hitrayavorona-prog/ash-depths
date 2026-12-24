@@ -16,6 +16,11 @@ const {chromium}=require('playwright');const OUT=process.env.OUT||null;
   ok(r.mons===1&&r.other===0&&r.free===9*11-2,mode+': в комнате один манекен и две колонны, больше ничего',r);
   ok(r.adm&&r.btn&&!r.coach,mode+': пульт закрыт, есть кнопка «Выйти», подсказок обучения нет',r);
   if(OUT&&mode==='лагерь')await p.screenshot({path:OUT+'/trial-room.png'});
+  // комната нарисована своим листом; герой за колонной закрыт её верхом, перед колонной — нет
+  {const q=await p.evaluate(async()=>{const S=__ash.S(),cv=document.querySelector('#view canvas'),c=cv.getContext('2d'),z=t=>new Promise(r=>setTimeout(r,t)),d=cv.width/cv.clientWidth;
+     const look=async(x,y,X,Y)=>{S.hx=x;S.hy=y;S.px=x|0;S.py=y|0;await z(260);const m=__ash.cam(),g=()=>{const D=c.getImageData(Math.round((X*m.CS-m.camX)*d),Math.round((Y*m.CS-m.camY)*d),Math.round(m.CS*.4*d),Math.round(m.CS*.2*d)).data;let n=0,s=0;for(let i=0;i<D.length;i+=4){s+=D[i]+D[i+1]+D[i+2];if(D[i+2]>D[i]+6)n++}return[n/(D.length/4),s/(D.length/4)]};return g()};
+     const o=[S.hx,S.hy],r={room:fpRoomDraw(1e4,1e4),back:await look(8.5,10.7,8.35,11.02),front:await look(8.5,12.1,8.35,11.75),floor:(await look(10.5,13.5,9.3,13.3))[1]};S.hx=o[0];S.hy=o[1];S.px=o[0]|0;S.py=o[1]|0;await z(200);return r});
+   ok(q.room===true&&q.back[0]<.05&&q.front[0]>.15&&q.floor>60,mode+': пол и стены комнаты нарисованы, герой за колонной закрыт, перед колонной виден',q)}
   const hit=await p.evaluate(async()=>{const A=__ash,S=A.S(),[W]=A.WH(),n=S.obj.findIndex(o=>o&&o.k==='mon'),o=S.obj[n],h0=o.m.hp,hp=S.hero.hp;S.px=10;S.py=11;S.hx=10.5;S.hy=11.5;mfAggro(n);await new Promise(r=>setTimeout(r,2600));return{d:h0-o.m.hp,same:S.obj[n]===o,hp:S.hero.hp===hp}});
   ok(hit.d>0&&hit.same&&hit.hp,mode+': герой рядом бьёт манекен сам, манекен стоит и не ранит',hit);
   if(OUT&&mode==='лагерь')await p.screenshot({path:OUT+'/trial-hit.png'});
