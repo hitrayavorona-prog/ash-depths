@@ -1,0 +1,2 @@
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const p=await b.newPage();await p.goto('file:///home/user/ash-depths/index.html#test');await p.waitForTimeout(400);
+const r=await p.evaluate(()=>{newRun();const g=pxMonGrid('tdum','0.0.-1.0.0'),c=document.createElement('canvas');c.width=g.w;c.height=g.h;const q=c.getContext('2d');g.a.forEach((v,i)=>{if(v){q.fillStyle=v;q.fillRect(i%g.w,(i/g.w)|0,1,1)}});return c.toDataURL()});require('fs').writeFileSync('dum.png',Buffer.from(r.split(',')[1],'base64'));await b.close()})()
