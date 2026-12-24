@@ -28,6 +28,8 @@ const KEY={1:'ArrowRight','-1':'ArrowLeft'};
 
   // 1. Лестница вниз в бою (2026-12-21: лестница — пол): прошёл по ней — окна нет, подсказка; нажатие на лестницу — окно спуска
   {const p=await fresh();const s=await setup(p,{kind:'stairs',fight:1});
+    /* враг стоит на месте, ловушек нет: иначе он встаёт между героем и лестницей, и герой идёт в обход или не идёт вовсе (сбой 2026-12-24, был и на 24f) */
+    if(!s.err)await p.evaluate(m=>{const S=__ash.S();S.obj.forEach((o,i)=>{if(o&&o.k==='trap')S.obj[i]=null});clearInterval(window.__hold);window.__hold=setInterval(()=>{for(const c of[...(S.chasers||[]),...(S.ret||[])])c.w=1e3},8)},s.m);
     if(s.err)ok(0,'лестница: '+s.err);else{await push(p,s.dir);const a=await st(p);
       ok(!a.dlg&&a.pos!==s.h,'бой у лестницы: ходьба не открывает окна, по лестнице можно пройти',JSON.stringify(a));
       ok(a.txt.includes('Нажми, чтобы спуститься'),'бой у лестницы: подсказка «Нажми, чтобы спуститься»',JSON.stringify(a.txt));
@@ -80,7 +82,7 @@ const KEY={1:'ArrowRight','-1':'ArrowLeft'};
   // 8. Круг Стража: в бою край — стена, окна нет; нажатие внутрь — окно; вне боя «Назад» не повторяется; погоня у круга не сбрасывается
   {const p=await fresh();const s=await p.evaluate(()=>{const S=__ash.S(),[W]=__ash.WH();const arIn=__ash.arIn;let out={err:'нет края'};
     for(let k=0;k<12&&out.err;k++){S.dun='crypt';enterFloor(5);S.obj.forEach((x,i)=>{if(x&&x.k==='mon'&&!x.m.boss)S.obj[i]=null});S.chasers=[];
-      for(let c=0;c<S.t.length&&out.err;c++){if(S.t[c]||S.obj[c]||arIn(c))continue;for(const d of[-1,1]){const T=c-d;if(arIn(T)&&!S.obj[T]&&!S.t[c+d]&&!S.obj[c+d]&&!arIn(c+d)&&!S.t[c+2*d]&&!arIn(c+2*d)&&!S.t[c+3*d]&&!arIn(c+3*d)){
+      for(let c=0;c<S.t.length&&out.err;c++){if(S.t[c]||S.obj[c]||arIn(c))continue;for(const d of[-1,1]){const T=c-d;if(arIn(T)&&!S.obj[T]&&!S.t[c+d]&&!S.obj[c+d]&&!arIn(c+d)&&!S.t[c+2*d]&&!arIn(c+2*d)&&!S.t[c+3*d]&&!arIn(c+3*d)&&[c,c+d,c+2*d,c+3*d].every(q=>!S.obj[q]&&q!==S.ey*W+S.ex&&q!==S.oy*W+S.ox)){
         const mm=[c-W,c+W].find(q=>!S.t[q]&&!S.obj[q]&&!arIn(q));if(mm===undefined)continue;S.px=c%W;S.py=(c/W)|0;S.hx=S.px+.5;S.hy=S.py+.5;reveal(S.px,S.py);for(const q of[T,c,mm,c+d,c+2*d,c+3*d])S.seen[q]=2;out={T,h:c,m:mm,dir:-d};break}}}}
     return out});
     if(s.err)ok(0,'круг: '+s.err);else{

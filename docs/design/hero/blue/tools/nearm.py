@@ -1,7 +1,7 @@
 # «Вверх-вправо», широкий шаг: дальняя (левая) рука в кадрах 5–8 берётся из кадра 4, где у неё верная толщина. Ноги, плащ, шлем и правая рука не меняются
 import glob,os
 from PIL import Image,ImageDraw,ImageFont
-R='/home/user/ash-depths/docs/design/hero/blue/ne/wide/'
+R='/tmp/claude-0/s/447826742143/scratchpad/hero2/ab/ne/wide/'
 K=(0,0,0,255);T=(0,0,0,0)
 F=[Image.open(R+'%02d.png'%i).convert('RGBA') for i in range(12)]
 DY={4:0,5:1,6:2,7:2,8:1} # на сколько строк ниже корпус
