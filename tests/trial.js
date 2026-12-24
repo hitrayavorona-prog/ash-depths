@@ -49,6 +49,15 @@ const {chromium}=require('playwright');const OUT=process.env.OUT||null;
    const cam=async()=>p.evaluate(()=>{const c=__ash.cam();return[Math.round(c.camX),Math.round(c.camY)]}),mvx=async x=>{await p.evaluate(x=>{const S=__ash.S();S.px=x;S.py=14;S.hx=x+.5;S.hy=14.5},x);await p.waitForTimeout(900);return cam()};
    await pick('c','fix');const a1=await mvx(7),a2=await mvx(13);await pick('c','hero');const b1=await mvx(7),b2=await mvx(13);
    ok(a1.join()===a2.join()&&b2[0]-b1[0]>150,mode+': камера стоит или идёт за героем',[a1,a2,b1,b2])}
+  // клавиатура: по диагонали не быстрее, чем прямо; при ходьбе герой поворачивается влево и вправо. Ошибка жила с 2026-12-16: конец строки попал в комментарий
+  {const kv=async keys=>{await p.evaluate(()=>{const S=__ash.S();S.px=10;S.py=14;S.hx=10.5;S.hy=14.5});for(const k of keys)await p.keyboard.down(k);await p.waitForTimeout(80);
+     const v=await p.evaluate(()=>new Promise(r=>{const S=__ash.S(),L=[];let x=S.hx,y=S.hy,t=performance.now(),n=0;const f=()=>{const q=performance.now(),d=(q-t)/1000;if(d>.004&&d<.045)L.push(Math.hypot(S.hx-x,S.hy-y)/d);x=S.hx;y=S.hy;t=q;++n<18?requestAnimationFrame(f):r([L.sort((a,b)=>a-b)[L.length>>1],S.face])};requestAnimationFrame(f)}));
+     for(const k of keys)await p.keyboard.up(k);await p.waitForTimeout(120);return v};
+   const set=await p.evaluate(()=>fpDbg().set.v),a=await kv(['ArrowLeft']),b=await kv(['ArrowRight']),c=await kv(['ArrowLeft','ArrowDown']);
+   ok([a,b,c].every(q=>Math.abs(q[0]/set-1)<.12)&&a[1]===-1&&b[1]===1&&c[1]===-1,mode+': с клавиатуры диагональ не быстрее прямой, герой поворачивается по ходу',[set,a,b,c])}
+  // манекен не держит героя, а такой же настоящий враг держит
+  {const g=await p.evaluate(()=>{const S=__ash.S(),W=__ash.WH()[0],m=S.obj[10*W+10].m,a=m.agg;S.px=10;S.py=11;S.hx=10.5;S.hy=11.5;m.agg=1;const d=grabK(false);m.dummy=0;const r=grabK(false);m.dummy=1;m.agg=a;return[d,r]});
+   ok(g[0]===1&&g[1]<1,mode+': манекен не держит, настоящий враг держит',g)}
   await p.click('#fpB [data-l=x]');await p.waitForTimeout(900);
   const e=await p.evaluate(()=>{const S=__ash.S();return{gold:S.home.gold,lvl:S.hero.lvl,mode:S.mode,fl:S.floor,bar:!!document.getElementById('fpB')}});
   ok(e.gold===777&&e.lvl===1&&!e.bar&&(mode==='лагерь'?e.mode==='home':e.mode==='raid'&&e.fl===2),mode+': после «Выйти» — своя игра на том же месте',e);

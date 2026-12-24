@@ -52,7 +52,7 @@ function clearLine(x0,y0,x1,y1,goal){const PASS={food:1,potion:1,gold:1,loot:1},
 function stopMove(){if(drag&&drag.pad)padEnd();tpath=null;farGoal=null;mv.x=mv.y=0;drag=null; /* видео Мины 2026-12-20: без padEnd поле ходьбы «заедало» — палец числился на поле, новые касания не принимались */joy.hidden=true;for(const k in keys)delete keys[k]}
 // «захват»: враг рядом бьёт тебя — сорваться с места тяжелее. Чем опаснее враг, тем сильнее держит.
 // Тяжелее всего — первые 0,7 с рывка; дальше держит слабо, чтобы убежать было можно. Свойство «побег» (ботинки) и талант «Беглец» ослабляют захват.
-function grabK(was){if(!MF())return 1;let q=99;for(let n=0;n<W*H;n++){const o=S.obj[n];if(!o||o.k!=='mon')continue;if((o.m.agg||isChasing(n))&&mfNear(n)&&!(o.m.stunT>performance.now()||o.m.pinT>performance.now()))q=Math.min(q,danger(o.m).q0)} // оглушённый и пригвождённый не держит
+function grabK(was){if(!MF())return 1;let q=99;for(let n=0;n<W*H;n++){const o=S.obj[n];if(!o||o.k!=='mon'||o.m.dummy)continue;if((o.m.agg||isChasing(n))&&mfNear(n)&&!(o.m.stunT>performance.now()||o.m.pinT>performance.now()))q=Math.min(q,danger(o.m).q0)} // оглушённый, пригвождённый и манекен не держат
   if(q>=3){grab0=0;return 1}const now=performance.now();if(!was)grab0=now;
   const st=grab0&&now-grab0<700;let k=q>=1.6?(st?.85:1):q>=1?(st?.65:.92):(st?.45:.85);
   const free=Math.min(.7,(gsum('flee')+SP('flee'))/100*1.5);k=1-(1-k)*(1-free); /* бонусы комплекта и реликвии «к побегу» тоже считаются */
@@ -91,7 +91,8 @@ function moveHero(dt){const was=S.moving;
   if(tpath&&!lock){const q=tpath[0],X=q%W,Y=(q/W)|0;if(S.px===X&&S.py===Y){const dx=X+.5-S.hx,dy=Y+.5-S.hy;if(tpath.length===1||Math.hypot(dx,dy)<.18)tpath.shift()}
     if(!tpath.length)tpath=null;else{const q2=tpath[0],dx=q2%W+.5-S.hx,dy=((q2/W)|0)+.5-S.hy,d=Math.hypot(dx,dy);if(d>.001){vx=dx/d;vy=dy/d}
       const now=performance.now();if(Math.hypot(S.hx-tlast,S.hy-tst)>.02){tlast=S.hx;tst=S.hy;tpath.t=now}else if(now-(tpath.t||now)>700)tpath=null;if(tpath&&!tpath.t)tpath.t=now}}
-  const l=Math.hypot(vx,vy);S.moving=0;if(l<.12||busy()||lock||trHeld(performance.now()))return; // капкан держит, дротики оглушилиif(Math.abs(vx)>.2)S.face=vx<0?-1:1;if(l>1){vx/=l;vy/=l}
+  const l=Math.hypot(vx,vy);S.moving=0;if(l<.12||busy()||lock||trHeld(performance.now()))return; // капкан держит, дротики оглушили
+  if(Math.abs(vx)>.2)S.face=vx<0?-1:1;if(l>1){vx/=l;vy/=l}
   const sp=HSPD*(buff('spd')?1.5:1)*trPutV()*grabK(was)*fpK()*dt,ox=S.px,oy=S.py,hx0=S.hx,hy0=S.hy;S.moving=1;let bump=-1,h;
   // враг мог догнать и встать вплотную, так что герой уже касается его клетки: шаг ПРОЧЬ от неё разрешён, иначе герой «прилипает» и не может убежать
   const away=(h,nx,ny)=>{const cx=h%W+.5,cy=((h/W)|0)+.5;return (nx-cx)**2+(ny-cy)**2>(S.hx-cx)**2+(S.hy-cy)**2};
