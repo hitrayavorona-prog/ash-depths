@@ -109,7 +109,7 @@ def islands(im,n=14): # мелкие обрывки, не связанные с 
 FACE={'right':0,'se':45,'front':90,'left':180};H={'right':(-4,-1),'se':(-6,-1),'front':(-6,-1),'left':(6,-2)}
 TH=28;PS={'right':12,'se':-11,'front':24,'left':12}
 from arms2 import wrist,split,save
-from joint import joint
+import hold
 LAY={}
 V={'right':(25.6,12.8),'se':(20.1,20.1),'front':(20.1,20.1),'left':(-24.9,8.3)} # один неизменный клинок на весь цикл; наклоны ровные — 1:2, 1:1, 1:1, 1:3, без рваных ступеней; лицом — наискось перед собой: вдоль предплечья читался как выкидной нож (владелец)
 # вверх-влево: локоть по кадрам; предплечье и пустой кулак продолжают его (владелец: «кулак отрывается»)
@@ -129,9 +129,20 @@ def nwarm(im,i):
     for y in range(y0,h[1]): # просвет между рукой и плащом
         for x in range(ex+3,ex+8):
             if not OP(p[x,y]):p[x,y]=K
-# путь кисти за цикл от кадра 0: одна плавная дуга, шаг не больше точки. Прежний путь дважды за цикл дёргался на 2–3 точки вслед за телом — длинный клинок дребезжал (владелец 2026-12-24)
-PATH={'se':([0,0,0,1,1,2,2,2,2,1,1,0],[0,0,0,0,0,0,1,1,1,1,0,0]),'right':([0,0,1,2,3,3,4,4,3,2,2,1],[-1,-1,-1,-1,-1,-1,0,0,0,0,-1,-1]),
- 'front':([0]*12,[0,0,0,0,0,0,1,1,1,0,0,0]),'left':([0,-1,-2,-3,-4,-4,-5,-5,-4,-3,-2,-1],[-1,-2,-2,-2,-2,-2,-1,-1,-1,-1,-1,-1])}
+# Кисть, предплечье и меч — одно целое: идут вместе с телом (качание шлема), шаг не больше точки. Нельзя сглаживать кисть отдельно от руки: она «отделяется» при ходьбе (владелец 2026-12-24)
+PATH={'se':([0,0,0,1,1,2,3,3,2,1,1,0],[0,0,0,-1,-1,0,1,1,0,-1,-1,0]),'right':([0,0,1,2,3,4,4,4,3,2,2,1],[0,0,-1,-2,-2,-1,0,0,-1,-2,-2,-1]),
+ 'front':([0,0,0,-1,-1,-1,-1,0,0,0,0,0],[0,0,0,-1,-1,0,1,1,0,-1,-1,0]),'left':([0,-1,-2,-3,-4,-4,-5,-5,-4,-3,-2,-1],[-1,-1,-2,-3,-3,-2,-1,-1,-2,-3,-3,-2])}
+FORE={'se':(32,48,41),'right':(42,48,51),'front':(25,43,35)} # предплечье в кадре 0: левый край, верх (ниже локтя), правый край
+def forearm(im,d,g0,g,t):
+    """двигает предплечье туда же, куда кисть: t — куда встал кулак, g — где он был"""
+    dx,dy=t[0]-g[0],t[1]-g[1]
+    if d not in FORE or not(dx or dy):return
+    x0,y0,x1=FORE[d];ox,oy=g[0]-g0[0],g[1]-g0[1];s=im.copy().load();p=im.load()
+    for y in range(y0+oy+min(dy,0),g[1]+H[d][1]):
+        for x in range(x0+ox+min(dx,0),x1+ox+max(dx,0)+1):
+            u,v=x-dx,y-dy
+            if x0+ox<=u<=x1+ox and v>=y0+oy and OP(s[u,v]):p[x,y]=s[u,v]
+            elif x0+ox<=x<=x1+ox and y>=y0+oy and OP(s[x,y]):p[x,y]=K
 GDS={'front':4.0,'se':4.0,'right':3.7} # расстояние от кулака до гарды
 def do(d):
     o=[];BB=bare(d);g0=BB[1][2]
@@ -146,15 +157,16 @@ def do(d):
             nwarm(im,i+1);islands(im)
         if d!='nw':
             
-            if i>=0:g=(g0[0]+PATH[d][0][i],g0[1]+PATH[d][1][i])
+            if i>=0:
+                t=(g0[0]+PATH[d][0][i],g0[1]+PATH[d][1][i]);(d,i)!=('front',10) and forearm(im,d,g0,g,t);g=t
             h=(g[0]+H[d][0],g[1]+H[d][1]);pd.GL,pd.GD,pd.PM=5.2 if d=='front' else 4.2,GDS.get(d,4.0),4.9;p=im.load()
-            S=pd.sword((h[0]+(.5 if d in('se','front') else 0),h[1]),V[d])
+            hs=(h[0]+(.5 if d in('se','front') else 0),h[1]);S=hold.sword(hs,V[d],hold.ST[hold.KIND])
             pre=im.copy()
             for (x,y),c in S.items():
-                if 0<=x<96 and 0<=y<96 and not(d=='left' and OP(p[x,y])):p[x,y]=swd.LI if d in('se','right','front') and c==swd.RI and x<h[0]-2 else c
+                if 0<=x<96 and 0<=y<96 and not(d=='left' and OP(p[x,y])):p[x,y]=c
             if d!='left':
                 for (x,y),c in pd.fist(h).items():p[x,y]=c
-                joint(im,h,(h[0]+(.5 if d in('se','front') else 0),h[1]),V[d],pd.GD,pd.GL,pd.fist(h),swd)
+                hold.leather(im,h,hs,V[d],hold.ST[hold.KIND],pd.fist(h))
                 wrist(im,h,(-1,0,1,2))
             if d in('se','right'):LAY[d,n]=split(im,pre,S)
         o.append((n,im))

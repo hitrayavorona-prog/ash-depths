@@ -27,7 +27,7 @@ def save(root,d,L,LAY):
         if n in LAY and n!='idle':
             for k,z in zip(('wide_b','wide_s'),LAY[n]):
                 os.makedirs('%s/%s/%s'%(root,d,k),exist_ok=True);z.save('%s/%s/%s/%s.png'%(root,d,k,n[5:]))
-from joint import joint
+import hold
 LAYSW={}
 def do_sw2():
     keep,kf=sw3v.blade,sw3v.F1;sw3v.blade=lambda k,n:{};sw3v.F1=['........']*7;L=do_sw();sw3v.blade,sw3v.F1=keep,kf;o=[];g0=dict(sw45all.J)
@@ -52,7 +52,7 @@ def do_sw2():
         for y in range(yb-1,yb+EXT+1):
             for x in range(xl-5,xl+1):
                 if p[x,y][3]>40:p[x,y]=T
-        pd.GL,pd.GD,pd.PM=3.2,3.6,1;S=pd.sword((h[0]+.5,h[1]),(-20.1,20.1))
+        pd.GL,pd.GD,pd.PM=3.2,3.6,1;SX=dict(hold.ST[hold.KIND],p=1,pr=0,gl=3.8);S=hold.sword((h[0]+.5,h[1]),(-20.1,20.1),SX)
         F={**pd.fist(h)};pre=im.copy()
         for D in(S,A,F):
             for (x,y),c in D.items():
@@ -60,7 +60,7 @@ def do_sw2():
                 if D is not A and q[3]>40 and y>=yb+8 and sum(q[:3])>90 and x>=hx-1:continue # бедро и колено ближе к зрителю
                 if D is S and q[3]>40 and x>=hx-1:continue
                 p[x,y]=c
-        joint(im,h,(h[0]+.5,h[1]),(-20.1,20.1),pd.GD,pd.GL,F,swd,lambda x,y:x<hx-1)
+        hold.leather(im,h,(h[0]+.5,h[1]),(-20.1,20.1),SX,F,lambda x,y:x<hx-1)
         wrist(im,h,(-1,0,1,2))
         for y in range(yb-1,yb+EXT+6): # просвет в 1–3 точки между кистью и бедром мигал — закрыт тенью
             for x in range(hx+1,hx+8):
@@ -87,7 +87,7 @@ def do_ne2():
             for x in range(hx+d-7,hx+d+3):
                 c=p[x,y]
                 if c[3]>40 and (sum(c[:3])>190 or c[0]>c[2]) and not(i in(0,1,2,11,10,-1) and y>59):p[x,y]=K if p[x-1,y][3]>40 and p[x-1,y][2]>50 and x<hx+d-3 else T
-        h=((58,58,58,59,59,59,59,59,59,59,59,58)[i],57) if i>=0 else (hx+d,hy);pd.GD=3.6;paste(im,pd.sword(h,pr(th(i),PS,315)));pd.GD=4.0;paste(im,pd.fist(h));joint(im,h,h,pr(th(i),PS,315),3.6,pd.GL,pd.fist(h),swd);o.append((n,im))
+        h=((58,58,58,59,59,59,59,59,59,59,59,58)[i],(57,57,57,56,56,57,57,57,57,56,56,57)[i]) if i>=0 else (hx+d,hy);vv=pr(th(i),PS,315);paste(im,hold.sword(h,vv,hold.ST[hold.KIND]));paste(im,pd.fist(h));hold.leather(im,h,h,vv,hold.ST[hold.KIND],pd.fist(h));o.append((n,im))
     return o
 if __name__=='__main__':
     for d,f,b in(('sw',do_sw2,(4,14,72,84)),('ne',do_ne2,(22,14,90,82))):
