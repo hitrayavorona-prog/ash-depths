@@ -6,7 +6,8 @@ import arms2
 from arms import grid
 K=(0,0,0,255);T=(0,0,0,0);OP=lambda c:c[3]>40
 HY=[1,1,0,-1,-1,0,1,1,0,-1,-1,0] # качание тела: 2 точки в такт с остальными сторонами (владелец 2026-12-24: «рассинхрон» лицом и спиной)
-SW=[0,0,0,1,1,1,1,1,1,0,0,0] # рука ниже наплечника: левая, правая — наоборот; не больше точки
+from rhythm import TW
+SW=([0,0,0,1,1,1,1,1,1,1,1,0],[1,1,1,1,1,0,0,0,0,1,1,1]) # рука ниже наплечника: левая, правая — наоборот; не больше точки
 cape=lambda c:OP(c) and c[1]>=c[0]+5 and 25<c[2]<118 and c[2]>c[0]+12
 Y0,Y1,YJ=29,60,42 # плечи и руки; ниже YJ рука, выше — наплечник
 def sides(im): # всё, что снаружи плаща, слева и справа
@@ -39,10 +40,10 @@ def main():
         N={}
         for (x,y),c in H.items():N[x,y+HY[i]]=c
         for s in(0,1):
-            d=SW[i] if s==0 else 1-SW[i]
+            d=SW[s][i];t=TW[i] if s==0 else -TW[i] # поворот плеч: на точку, как в остальных сторонах
             for lay in(0,1): # сначала рука, сверху наплечник
                 for (x,y),c in S[s].items():
-                    if y<YJ if lay else y>=YJ-2:N[x,y+HY[i]+(0 if lay else d)]=c
+                    if y<YJ if lay else y>=YJ-2:N[x,y+HY[i]+t+(0 if lay else d)]=c
         for y in range(Y0-2,Y1+2): # между плащом и рукой — ткань
             for s in(0,1):
                 a=[x for x in range(20,48) if (x,y) in N] if s==0 else [x for x in range(48,80) if (x,y) in N]
