@@ -62,5 +62,6 @@ function fpHeroDraw(X,Y){if(!fpImg){fpLoad();return false}
     // между кадрами тело едет плавно, а рисунок стоит — опорная стопа уехала бы вместе с телом. Поэтому голень и стопа опорной ноги сдвигаются назад ровно на этот путь
     const o=A.sh=st&&mov?FP_LOCK[A.d]*(p-i)*L.len/L.n:0;if(!st||!o)ctx.drawImage(im,f*H.cw,r*H.ch,H.cw,H.ch,x0,y0,w,h);
     else{const a=FP_LEG0-FP_ART0,z=FP_LEG1-FP_ART0,[c0,c2]=[Math.max(0,st[0]),Math.min(H.cw,st[1])]; /* щель за сдвинутой ногой закрывает столбец с самого разреза */cut(im,f,r,0,0,H.cw,a,0,y0,a*u);
-      for(let y=a;y<=z;y++){const hh=y<z?1:H.ch-z,ox=q(o*u*Math.min(1,(y-a+1)/(z-a+1))),yy=y0+y*u;cut(im,f,r,0,y,c0,hh,0,yy,hh*u);cut(im,f,r,c2,y,H.cw-c2,hh,0,yy,hh*u);if(ox)ctx.drawImage(im,f*H.cw+(ox>0?c0:c2-1),r*H.ch+y,1,hh,x0+(ox>0?c0*u:c2*u+ox),yy,Math.abs(ox),hh*u);cut(im,f,r,c0,y,c2-c0,hh,ox,yy,hh*u)}}}
+      for(let y=a;y<=z;y++){const hh=y<z?1:H.ch-z,ox=q(o*u*Math.min(1,(y-a+1)/(z-a+1))),yy=y0+y*u;cut(im,f,r,0,y,c0,hh,0,yy,hh*u);cut(im,f,r,c2,y,H.cw-c2,hh,0,yy,hh*u);if(ox)ctx.drawImage(im,f*H.cw+(ox>0?c0:c2-1),r*H.ch+y,1,hh,x0+(ox>0?c0*u:c2*u+ox),yy,Math.abs(ox),hh*u);cut(im,f,r,c0,y,c2-c0,hh,ox,yy,hh*u)}}
+    const M=fpImg[g+'M'];if(M)ctx.drawImage(M,f*H.cw,0,H.cw,H.ch,x0,y0,w,h)} /* клинок ниже колен — поверх и без сдвига: иначе он дребезжал вместе с опорной стопой (владелец 2026-12-24) */
   ctx.restore();return true}

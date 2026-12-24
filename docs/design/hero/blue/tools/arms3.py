@@ -35,6 +35,7 @@ def erase(d,im,mir=None):
         if mir and y>52 and mir(x,y) is not None:
             c=mir(x,y)
             if OP(c) and y<64 and c[0]>c[2]+8:q=(c[0]*3+c[1]*6+c[2])//14;c=(q,q+6,q+20,255) # сумка и ремни чужого бока — сталью в тени
+            if d=='se' and y<63 and OP(c) and sum(c[:3])>150:c=tuple(int(q*.62) for q in c[:3])+(255,) # бедро в тени руки: блики у клинка мигали
             p[x,y]=c;continue
         e=[]
         for sg in(1,-1):
@@ -107,7 +108,8 @@ def islands(im,n=14): # мелкие обрывки, не связанные с 
                     for c in C:p[c]=T
 FACE={'right':0,'se':45,'front':90,'left':180};H={'right':(-4,-1),'se':(-6,-1),'front':(-6,-1),'left':(6,-2)}
 TH=28;PS={'right':12,'se':-11,'front':24,'left':12}
-from arms2 import wrist
+from arms2 import wrist,split,save
+LAY={}
 V={'right':(25.6,12.8),'se':(20.1,20.1),'front':(20.1,20.1),'left':(-24.9,8.3)} # один неизменный клинок на весь цикл; наклоны ровные — 1:2, 1:1, 1:1, 1:3, без рваных ступеней; лицом — наискось перед собой: вдоль предплечья читался как выкидной нож (владелец)
 # вверх-влево: локоть по кадрам; предплечье и пустой кулак продолжают его (владелец: «кулак отрывается»)
 NWE=[(36,47),(34,47),(33,47),(34,47),(35,46),(37,47),(39,48),(39,50),(38,50),(37,49),(36,47),(34,46),(34,47)]
@@ -126,9 +128,12 @@ def nwarm(im,i):
     for y in range(y0,h[1]): # просвет между рукой и плащом
         for x in range(ex+3,ex+8):
             if not OP(p[x,y]):p[x,y]=K
+# путь кисти за цикл от кадра 0: одна плавная дуга, шаг не больше точки. Прежний путь дважды за цикл дёргался на 2–3 точки вслед за телом — длинный клинок дребезжал (владелец 2026-12-24)
+PATH={'se':([0,0,0,1,1,2,2,2,2,1,1,0],[0,0,0,0,0,0,1,1,1,1,0,0]),'right':([0,0,1,2,3,3,4,4,3,2,2,1],[-1,-1,-1,-1,-1,-1,0,0,0,0,-1,-1]),
+ 'front':([0]*12,[0,0,0,0,0,0,1,1,1,0,0,0]),'left':([0,-1,-2,-3,-4,-4,-5,-5,-4,-3,-2,-1],[-1,-2,-2,-2,-2,-2,-1,-1,-1,-1,-1,-1])}
 def do(d):
-    o=[]
-    for n,im,g in bare(d):
+    o=[];BB=bare(d);g0=BB[1][2]
+    for n,im,g in BB:
         i=int(n[5:]) if n!='idle' else -1;islands(im)
         if d=='se':
             p=im.load()
@@ -138,13 +143,17 @@ def do(d):
         if d=='nw':
             nwarm(im,i+1);islands(im)
         if d!='nw':
+            
+            if i>=0:g=(g0[0]+PATH[d][0][i],g0[1]+PATH[d][1][i])
             h=(g[0]+H[d][0],g[1]+H[d][1]);pd.GL,pd.GD,pd.PM=5.6 if d=='front' else 4.2,4.6 if d=='front' else 4.0,4.9;p=im.load()
             S=pd.sword((h[0]+(.5 if d in('se','front') else 0),h[1]),V[d])
+            pre=im.copy()
             for (x,y),c in S.items():
                 if 0<=x<96 and 0<=y<96 and not(d=='left' and OP(p[x,y])):p[x,y]=swd.LI if d in('se','right','front') and c==swd.RI and x<h[0]-2 else c
             if d!='left':
                 for (x,y),c in pd.fist(h).items():p[x,y]=c
                 wrist(im,h,(-1,0,1,2))
+            if d in('se','right'):LAY[d,n]=split(im,pre,S)
         o.append((n,im))
     return o
 if __name__=='__main__':
@@ -152,6 +161,5 @@ if __name__=='__main__':
     for d in sys.argv[2:]:
         if sys.argv[1]=='bare':grid([(n,im) for n,im,_ in bare(d)],'e_%s.png'%d,(BX[d][0],40,BX[d][2],82),7,7)
         else:
-            L=do(d);os.makedirs('ab3/%s/wide'%d,exist_ok=True)
-            for n,im in L:im.save('ab3/%s/%s.png'%(d,n))
+            L=do(d);save('ab3',d,L,{n:v for (k,n),v in LAY.items() if k==d})
             grid(L,'e_%s.png'%d,BX[d],5,7)

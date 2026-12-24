@@ -36,7 +36,9 @@ fr['idle']=[[rot(d)] for d in DIRS]
 for k,row,dr,T in OWN:
     for a in T:
         fr[a][row]=[Image.new('RGBA',(96,96))]*len(fr[a][1]) # строка в общем листе пустая: для неё свой лист
-        fr[k+a]=[[Image.open(f).convert('RGBA') for f in sorted(glob.glob(os.path.join(SRC,dr,a,'*.png')))]]
+        ld=lambda q:[Image.open(f).convert('RGBA') for f in sorted(glob.glob(os.path.join(SRC,dr,q,'*.png')))]
+        fr[k+a]=[ld(a+'_b') or ld(a)]
+        if ld(a+'_s'):fr[k+a+'M']=[ld(a+'_s')] # клинок ниже колен — отдельный лист: его не тянет опорная нога
 x0=y0=999;x1=y1=0
 for a in fr:
     for row in fr[a]:
@@ -60,7 +62,7 @@ def ste(e,F,l,r_): # опорные столбцы кадра: от пятки �
     for i in range(n):
         q=[v[i] for v,k in((e['near'],i/n),(e['far'],(i/n+.5)%1)) if k<e['duty']];r.append(wide(F[i],min(q)-l,max(q)+r_) if q else 0)
     return str(r).replace(' ','')
-JOB=list(ANIM.items())+[(k+a,dict({'len':e['len'],'off':0},**({'st':ste(e,fr[k+a][0],*((6,12) if k=='E' else (12,6) if k=='W' else (6,9) if k in 'AD' else (9,6)))} if 'near' in e else {}))) for k,_,_,T in OWN for a,e in T.items()]
+JOB=list(ANIM.items())+[(k+a,dict({'len':e['len'],'off':0},**({'st':ste(e,fr[k+a][0],*((6,12) if k=='E' else (12,6) if k=='W' else (6,9) if k in 'AD' else (9,6)))} if 'near' in e else {}))) for k,_,_,T in OWN for a,e in T.items()]+[(a,{}) for a in fr if a[-1]=='M']
 for a,p in JOB:
     n=len(fr[a][0]);S=Image.new('RGBA',(cw*n,ch*len(fr[a])))
     for r,row in enumerate(fr[a]):
