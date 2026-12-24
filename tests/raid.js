@@ -2738,7 +2738,7 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
       const zz=t=>new Promise(f=>setTimeout(f,t));for(let i=0;i<W*H;i++){if(S.obj[i]&&S.obj[i].k==='mon')S.obj[i]=null}
       const X=S.px,Y=S.py,c=(x,y)=>(Y+y)*W+X+x,room=()=>{for(let y=-4;y<=4;y++)for(let x=-4;x<=4;x++){const q=c(x,y);S.t[q]=0;S.obj[q]=null;S.seen[q]=2}S.px=X;S.py=Y;S.hx=X+.5;S.hy=Y+.5;h.hp=A.maxHp();S.chasers=[]};
       const mim=q=>{S.obj[q]={k:'mon',m:{id:'mimic',name:'x',f:1,vs:1,hp:9999,max:9999,min:5,mx:5,def:0,xp:1,gold:1,speed:0,agg:1,tok:1}};return S.obj[q].m};
-      room();let m=mim(c(2,0));await zz(120);out.ch=!!m.ch;out.tip=!!o.mmTip;const hp0=h.hp;for(let t=0;t<15&&h.hp>=hp0;t++)await zz(100);out.hit=h.hp<hp0; /* ждём выпада до 1,5 с: под нагрузкой полного прогона 0,9 с иногда не хватало (1 сбой из 800, отдельно 6/6) */
+      room();let m=mim(c(2,0));await zz(120);out.ch=!!m.ch;out.tip=!!o.mmTip;for(let k=0;k<4&&!out.hit;k++){if(k){room();m=mim(c(2,0))}/* герой честно уклоняется примерно от 6 % ударов — тогда выпад повторяем */const hp0=h.hp;for(let t=0;t<15&&h.hp>=hp0;t++)await zz(100);out.hit=h.hp<hp0} /* ждём выпада до 1,5 с: под нагрузкой полного прогона 0,9 с иногда не хватало (1 сбой из 800, отдельно 6/6) */
       room();m=mim(c(2,0));await zz(120);out.ch2=!!m.ch;S.py=Y+1;S.hy=Y+1.5;const hp1=h.hp;await zz(900);out.miss=[h.hp===hp1,m.stunT>performance.now()];
       room();m=mim(c(3,0));await zz(400);out.far=!m.ch;
       room();m=mim(c(1,0));await zz(400);out.near=!m.ch;return out});
