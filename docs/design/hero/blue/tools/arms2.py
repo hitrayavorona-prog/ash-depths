@@ -29,6 +29,22 @@ def save(root,d,L,LAY):
                 os.makedirs('%s/%s/%s'%(root,d,k),exist_ok=True);z.save('%s/%s/%s/%s.png'%(root,d,k,n[5:]))
 import hold,rhythm
 LAYSW={};LAYNE={}
+# рука вверх-вправо по референсу владельца: крупные чистые пластины от наплечника до кулака. Рисунок для кадра 0, левый верх (NAX,NAY); z — ржавчина
+NAX,NAY=50,42
+NEARM='''
+.KEMLLDK..
+.KDLRLDK..
+.KKKKKKK..
+.KDMLLMDK.
+.KMLRRLMDK
+.KEMzLLDDK
+..KKKKKKK.
+..KDLRLMDK
+..KDLRLMDK
+..KEMLLMEK
+...KMLLDEK
+...KEzMDEK
+'''.strip().split()
 NEX=[0,0,1,2,2,3,3,3,2,1,1,0];NEY=[0,0,0,-1,-2,-1,0,0,-1,-2,-2,-1] # вверх-вправо: кисть и предплечье идут за плечом (оно — образец ритма)
 FAX=[0,0,1,4,4,4,3,3,3,3,2,0];FAY=[0,0,-1,-3,-3,-2,-1,-1,-2,-3,-3,-1] # где предплечье было (замер geo.py)
 NEV=(21.7,12.5) # клинок 30° вниз (выбор владельца, вариант 3)
@@ -71,7 +87,7 @@ def do_sw2():
         for y in range(yb-1,yb+EXT+1):
             for x in range(xl-5,xl+1):
                 if p[x,y][3]>40:p[x,y]=T
-        SX=dict(hold.ST[hold.KIND],p=1,pr=0,gl=3.8);j=max(i,0)
+        SX=dict(hold.ST[hold.KIND],p=1,pr=0,gl=4.6)
         if n in JUNK: # обрывки прежней гарды у колена
             x0,x1,y0,y1=JUNK[n]
             for y in range(y0,y1+1):
@@ -88,9 +104,14 @@ def do_sw2():
         top=yb-2 # предплечье от локтя к кулаку
         for y in range(top,h[1]-2):
             cx=round(xl+3+(h[0]-xl-3)*(y-top)/max(1,h[1]-3-top))
-            for e in range(-3,4):q[cx+e,y]=K if abs(e)==3 else dark(C['L']) if e==-1 else dark(C['D']) if e<1 else (50,50,72,255)
+            for e in range(-3,4):q[cx+e,y]=K if abs(e)==3 else C['L'] if e==-1 else C['M'] if e==0 else C['D'] if e==1 else C['E']
         for k,c in F.items():q[k]=c
-        hold.leather(B,h,hs,v,SX,F);specks(pre);B.alpha_composite(pre);im=B
+        hold.leather(B,h,hs,v,SX,F);specks(pre);B.alpha_composite(pre);im=B;q=im.load()
+        G={k for k,c in S.items() if c in(hold.Z1,hold.Z2,hold.Z3)} # гарда — поверх тела, с контуром снизу
+        for x,y in G:q[x,y]=S[x,y]
+        for x,y in G:
+            for k in((x+1,y),(x,y+1),(x-1,y),(x,y-1)):
+                if k not in G and k in S and S[k]==K:q[k]=K
         LAYSW[n]=split(im,pre,{k:tuple(c) for k,c in S.items()});o.append((n,im))
     pd.GL,pd.GD,pd.PM=4.2,4.0,4.9
     return o
@@ -114,15 +135,18 @@ def do_ne2():
                 c=p[x,y]
                 if c[3]>40 and (sum(c[:3])>190 or c[0]>c[2]) and not(i in(0,1,2,11,10,-1) and y>59):p[x,y]=K if p[x-1,y][3]>40 and p[x-1,y][2]>50 and x<hx+d-3 else T
         if i>=0:
-            h=(58+NEX[i],57+NEY[i]);p=im.load()
-            if i==0:FA0={(x,y):p[x,y] for y in range(44,56) for x in range(52,63) if p[x,y][3]>40} # одно предплечье на все кадры
-            else:
-                for y in range(45+NEY[i],56+NEY[i]): # прежнее, в каждом кадре своё
-                    for x in range(53,70):
-                        c=p[x,y]
-                        if c[3]>40 and not(c[2]>=c[0]+20 and c[2]>60 and c[2]<110 and x<57):p[x,y]=K if x<54+NEX[i] else T
-                for (x,y),c in FA0.items():p[x+NEX[i],y+NEY[i]]=c
-        else:h=(hx+d,hy)
+            h=(57+NEX[i],57+NEY[i]);sh_=(NEX[i],NEY[i])
+        else:h=(59,56);sh_=(2,-1)
+        p=im.load()
+        for y in range(NAY+sh_[1],h[1]+4): # прежняя рука
+            r=(y-NAY-sh_[1])//4
+            for x in range(NAX+2+sh_[0],72):
+                c=p[x,y]
+                if c[3]<=40 or (c[2]>=c[0]+20 and 55<c[2]<112 and x<NAX+6+sh_[0]) or (y>h[1]-1 and x<h[0]+1 and i in(0,1,2,10,11)):continue
+                p[x,y]=K if x<NAX+3+sh_[0] else T
+        for y,row in enumerate(NEARM):
+            for x,c in enumerate(row):
+                if c!='.':p[NAX+sh_[0]+x,NAY+sh_[1]+y]=K if c=='K' else (125,84,53,255) if c=='z' else C[c]
         pre=im.copy();SN=hold.sword(h,NEV,hold.ST[hold.KIND]);paste(im,SN);paste(im,pd.fist(h));hold.leather(im,h,h,NEV,hold.ST[hold.KIND],pd.fist(h));specks(im);LAYNE[n]=split(im,pre,SN);o.append((n,im))
     return o
 if __name__=='__main__':

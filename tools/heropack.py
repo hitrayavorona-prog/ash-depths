@@ -25,10 +25,11 @@ SW_={'walk':{'len':47,'duty':.58,'near':[36,38,41,44,46,49,52,54,52,47,43,38],'f
 NW_={'walk':{'len':47,'duty':.58,'near':[47,50,53,56,58,61,63,64,62,58,53,49],'far':[55,56,54,49,45,40,38,40,43,46,48,51]},
  'wide':{'len':56,'duty':.55,'near':[46,49,53,56,59,62,64,64,61,56,51,48],'far':[56,56,53,48,43,39,36,39,43,46,49,53]}}
 NE_={'wide':{'len':56,'duty':.55,'near':[59,56,53,50,46,43,40,40,43,47,52,57],'far':[32,31,35,39,44,48,50,46,43,40,37,34]}}
-OWN=[('E',0,'right',EAST),('A',1,'se',SE_),('S',2,'front',SOUTH),('B',3,'sw',SW_),('W',4,'left',WEST),('C',5,'nw',NW_),('D',7,'ne',NE_)] # свои листы: буква, строка в общих листах, папка
+BACK_={'wide':{'len':56}} # спиной: стопы идут от игрока, удерживать нечего
+OWN=[('E',0,'right',EAST),('A',1,'se',SE_),('S',2,'front',SOUTH),('B',3,'sw',SW_),('W',4,'left',WEST),('C',5,'nw',NW_),('D',7,'ne',NE_),('N',6,'back',BACK_)] # свои листы: буква, строка в общих листах, папка
 PIVOT=(48,78) # опора на исходном холсте 96×96: середина, линия земли под стопами
 def rot(d): # стойка — один рисунок стороны: дышит он в игре (17k-trial.js), ноги и меч стоят
-    own={'east':'right','west':'left','south':'front','south-east':'se','south-west':'sw','north-west':'nw','north-east':'ne'}.get(d)
+    own={'east':'right','west':'left','south':'front','south-east':'se','south-west':'sw','north-west':'nw','north-east':'ne','north':'back'}.get(d)
     if own:return Image.open(os.path.join(SRC,own,'idle.png')).convert('RGBA') # с эталонным мечом
     im=Image.open(os.path.join(SRC,'rotations',d+'.png')).convert('RGBA');c=Image.new('RGBA',(96,96));c.paste(im,(16,16));return c
 fr={a:[[Image.open(f).convert('RGBA') for f in sorted(glob.glob(os.path.join(SRC,a,d,'*.png')))] for d in DIRS] for a in ANIM if a!='idle'}
