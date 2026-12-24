@@ -14,16 +14,26 @@ function fpStart(){if(!S||fpOn)return;save();try{fpReal=JSON.parse(JSON.stringif
   ['#load','#dlg','#title'].forEach(s=>{const e=$(s);if(e)e.hidden=true});LOG=[];$('#msg').textContent='';hud();mfBtn();fpUi();clearInterval(fpT);
   fpT=setInterval(()=>{if(!fpOn)return;S.torch=100;const o=S.obj.find(o=>o&&o.k==='mon'&&o.m.dummy);if(o&&o.m.hp<o.m.max/2)o.m.hp=o.m.max},500)}
 function fpExit(){location.reload()}
-function fpUi(){let b=$('#fpB');if(!b){b=document.createElement('div');b.id='fpB';b.innerHTML=`<b>${Lx('Проба боя')}</b><button data-l="x">${Lx('Выйти')}</button>`;
-  b.onclick=e=>{if(e.target.closest('button'))fpExit()};$('#view').append(b)}b.hidden=false;fpLoad()}
+// Кнопки пробы движения: скорость героя, вид движения и камера. После выбора владельца они уйдут. Скорость меняется только здесь, у врагов и в остальной игре — прежняя
+const FP_SET={v:2,g:'wide',c:'fix'};
+const fpK=()=>fpOn?FP_SET.v/HSPD:1;
+function fpUi(){let b=$('#fpB');if(!b){b=document.createElement('div');b.id='fpB';
+  const bt=(k,v,t)=>`<button data-k="${k}" data-v="${v}">${Lx(t)}</button>`;
+  b.innerHTML=`<div><b>${Lx('Скорость')}</b>${bt('v','1.6','1,6')+bt('v','2','2,0')+bt('v','2.4','2,4')}</div><div><b>${Lx('Движение')}</b>${bt('g','walk','Шаг')+bt('g','wide','Широкий')+bt('g','run','Бег')}</div><div><b>${Lx('Камера')}</b>${bt('c','fix','Стоит')+bt('c','hero','За героем')}<button data-l="x">${Lx('Выйти')}</button></div>`;
+  b.onclick=e=>{const t=e.target.closest('button');if(!t)return;if(t.dataset.l)return fpExit();const k=t.dataset.k;FP_SET[k]=k==='v'?+t.dataset.v:t.dataset.v;fpUi()};$('#view').append(b)}
+  b.querySelectorAll('[data-k]').forEach(t=>t.classList.toggle('on',String(FP_SET[t.dataset.k])===t.dataset.v));b.hidden=false;fpLoad()}
+// Неподвижная камера: комната целиком между кнопками и низом экрана. Не помещается по высоте — сдвигается ровно настолько, чтобы герой был виден
+function fpCamT(w,h){if(!fpOn||FP_SET.c!=='fix')return null;const b=$('#fpB'),top=(b?b.offsetTop+b.offsetHeight:0)+CS*.55,y=FP_Y0*CS-top;
+  return[(FP_X0+FP_X1+1)/2*CS-w/2,Math.max(y,Math.min((FP_Y1+1)*CS+CS*.3-h,S.hy*CS+CS*2.2-h))]}
 /* ---------- живой герой пробы: восемь сторон, шаги по пройденному пути, дыхание в покое ---------- */
-// Правила боя и скорость героя здесь не меняются — только то, как он нарисован.
-// Листы FP_HERO: строки — стороны по кругу (В, ЮВ, Ю, ЮЗ, З, СЗ, С, СВ), столбцы — кадры. У всех кадров одна опора (px, py): герой не прыгает при смене стороны и кадра.
-// Один пиксель рисунка — целое число пикселей экрана: без размытия и дрожания.
-const FP_TURN=.045,FP_IN=.07,FP_OUT=.16,FP_BREATH=3.4,FP_RUN_ON=1.75,FP_RUN_OFF=1.45;
-let fpImg=null;const fpA={d:2,td:2,tt:FP_TURN,ph:0,amt:0,run:0,rb:0,it:0,vx:0,vy:0,lx:0,ly:0,lt:0};
-function fpLoad(){if(fpImg!==null)return;fpImg=false;const P={},L=['idle','walk','run'].filter(a=>FP_HERO[a]);let k=L.length;L.forEach(a=>{const i=new Image();i.onload=()=>{P[a]=i;if(!--k)fpImg=P};i.src=FP_HERO[a].src})}
-function fpDbg(){return Object.assign({ok:!!fpImg},fpA)}
+// Правила боя здесь не меняются — только то, как герой нарисован.
+// Листы FP_HERO: строки — стороны по кругу (В, ЮВ, Ю, ЮЗ, З, СЗ, С, СВ), столбцы — кадры. У всех кадров одна опора (px, py): герой не прыгает при смене сторон.
+// Листы E… — сторона «вправо», нарисованная по расчёту. Пока движение выбирается, остальные семь сторон прежние.
+// Рисунки никогда не накладываются прозрачностью: на экране всегда один кадр, иначе меч двоится и мерцает.
+const FP_TURN=.045,FP_FIN=.035,FP_BREATH=4.6,FP_ROWS=[48,45,42],FP_LEG0=65,FP_LEG1=72,FP_ART0=14;
+let fpImg=null;const fpA={d:2,td:2,tt:FP_TURN,ph:0,go:0,g:'',f:0,sh:0,br:0,it:0,vx:0,vy:0,lx:0,ly:0,lt:0};
+function fpLoad(){if(fpImg!==null)return;fpImg=false;const P={},L=Object.keys(FP_HERO).filter(a=>FP_HERO[a].src);let k=L.length;L.forEach(a=>{const i=new Image();i.onload=()=>{P[a]=i;if(!--k)fpImg=P};i.src=FP_HERO[a].src})}
+function fpDbg(){return Object.assign({ok:!!fpImg,set:Object.assign({},FP_SET)},fpA)}
 function fpHeroDraw(X,Y){if(!fpImg){fpLoad();return false}
   const A=fpA,H=FP_HERO,now=performance.now(),dt=Math.min(.05,Math.max(.001,(now-A.lt)/1000));A.lt=now;
   let dx=S.hx-A.lx,dy=S.hy-A.ly,ds=Math.hypot(dx,dy);A.lx=S.hx;A.ly=S.hy;if(ds>.6)dx=dy=ds=0; /* героя перенесли — это не шаг */
@@ -33,14 +43,23 @@ function fpHeroDraw(X,Y){if(!fpImg){fpLoad();return false}
   if(ang!==null){const c=A.td*Math.PI/4,df=Math.atan2(Math.sin(ang-c),Math.cos(ang-c));if(sw||Math.abs(df)>Math.PI/8+.14)A.td=Math.round(ang/(Math.PI/4))&7}
   // поворот идёт через соседние стороны, по одной за 45 мс: первый кадр поворота — сразу, разворот назад — 0,18 с. Сам герой при этом уже идёт куда велено
   if(A.d!==A.td){A.tt+=dt;while(A.tt>=FP_TURN&&A.d!==A.td){A.tt-=FP_TURN;A.d=(A.d+(((A.td-A.d+8)&7)<=4?1:7))&7}}else A.tt=FP_TURN;
-  // шаги считаются от пройденного пути, а не от времени: ноги не скользят, на малой скорости шаг реже
-  if(H.run){if(v>FP_RUN_ON)A.run=1;else if(v<FP_RUN_OFF)A.run=0;A.rb+=Math.sign(A.run-A.rb)*Math.min(Math.abs(A.run-A.rb),dt/.12)}
-  A.ph=(A.ph+ds/(H.walk.len+(H.run?(H.run.len-H.walk.len)*A.rb:0)))%1;
-  A.amt=mov?Math.min(1,A.amt+dt/FP_IN):Math.max(0,A.amt-dt/FP_OUT);A.it+=dt;
-  const u=Math.max(1,Math.round(CS*.0213*dpr))/dpr,q=z=>Math.round(z*dpr)/dpr,x0=q(X+CS/2-H.px*u),y0=q(Y+CS*.96-H.py*u),w=H.cw*u,h=H.ch*u;
-  const put=(a,f,al)=>{if(al<=.01)return;ctx.globalAlpha=Math.min(1,al);ctx.drawImage(fpImg[a],f*H.cw,A.d*H.ch,H.cw,H.ch,x0,y0,w,h)},fr=a=>(((A.ph+(H[a].off||0))%1)*H[a].n)|0;
+  const u=Math.max(1,Math.round(CS*.0213*dpr))/dpr,g=A.d===0?'E'+FP_SET.g:FP_SET.g,L=H[g];
+  // шаги считаются от пройденного пути, а не от времени: длина цикла — в точках рисунка, поэтому стопа едет назад ровно со скоростью пола.
+  // Из покоя шаг начинается с позы, где ноги рядом (фаза 0,25); остановился — быстро доводит шаг до ближайшей такой позы (0,25 или 0,75) и встаёт
+  if(mov){if(!A.go){A.go=1;A.ph=.25}A.ph=(A.ph+ds*CS/u/L.len)%1}
+  else if(A.go){const to=A.ph<=.25?.25:A.ph<=.75?.75:1.25,st=dt/FP_FIN/L.n;if(A.ph+st>=to){A.go=0;A.it=0;A.ph=to%1}else A.ph=(A.ph+st)%1}
+  A.it+=dt;A.g=g;
+  const q=z=>Math.round(z*dpr)/dpr,x0=q(X+CS/2-H.px*u),y0=q(Y+CS*.96-H.py*u),w=H.cw*u,h=H.ch*u,c1=1/dpr;
+  const cut=(im,f,r,sx,sy,sw,sh,ox,yy,hh)=>{if(sw>0&&sh>0)ctx.drawImage(im,f*H.cw+sx,r*H.ch+sy,sw,sh,x0+sx*u+ox,yy,sw*u,hh)};
   ctx.save();ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(X+CS/2,Y+CS*.96-u,CS*.3,CS*.08,0,0,7);ctx.fill();ctx.imageSmoothingEnabled=false;
-  // покой: кадры дыхания плавно перетекают один в другой; ходьба проявляется поверх за 0,07 с и уходит за 0,16 с
-  if(A.amt<1){const n=H.idle.n,p=(A.it/FP_BREATH%1)*n,i=p|0,f=p-i,e=f<.35?0:(f-.35)/.65;put('idle',i,1);put('idle',(i+1)%n,e*e*(3-2*e))}
-  if(A.amt>0){if(A.rb<1)put('walk',fr('walk'),A.amt);if(A.rb>0)put('run',fr('run'),A.amt*A.rb)}
+  if(!A.go){ // покой: один рисунок. Плечи и шлем поднимаются на один пиксель рисунка и опускаются, ноги и меч стоят. Вдох 1,7 с, выдох 2,1 с, пауза
+    const t=A.it%FP_BREATH,e=z=>z*z*(3-2*z),b=t<1.7?e(t/1.7):t<3.8?1-e((t-1.7)/2.1):0,n=A.br=Math.round(b*u*dpr),im=fpImg.idle,R=FP_ROWS.map(y=>y-FP_ART0); // тянутся по одной точке экрана три строки груди
+    let y=y0-n*c1,s=0;const add=[0,0,0];for(let i=0;i<n;i++)add[i%3]++;
+    for(let i=2;i>=0;i--){cut(im,0,A.d,0,s,H.cw,R[i]-s,0,y,(R[i]-s)*u);y+=(R[i]-s)*u;cut(im,0,A.d,0,R[i],H.cw,1,0,y,u+add[i]*c1);y+=u+add[i]*c1;s=R[i]+1}
+    cut(im,0,A.d,0,s,H.cw,H.ch-s,0,y,(H.ch-s)*u);A.sh=0;A.f=0}
+  else{const p=((A.ph+L.off)%1)*L.n,i=Math.round(p),f=A.f=i%L.n,im=fpImg[g],r=A.d===0?0:A.d,st=L.st&&L.st[f];A.br=0;
+    // между кадрами тело едет плавно, а рисунок стоит — опорная стопа уехала бы вместе с телом. Поэтому голень и стопа опорной ноги сдвигаются назад ровно на этот путь
+    const o=A.sh=st&&mov?-(p-i)*L.len/L.n:0;if(!st||!o)ctx.drawImage(im,f*H.cw,r*H.ch,H.cw,H.ch,x0,y0,w,h);
+    else{const a=FP_LEG0-FP_ART0,z=FP_LEG1-FP_ART0,[c0,c2]=[Math.max(0,st[0]),Math.min(H.cw,st[1])];cut(im,f,r,0,0,H.cw,a,0,y0,a*u);
+      for(let y=a;y<=z;y++){const hh=y<z?1:H.ch-z,ox=q(o*u*Math.min(1,(y-a+1)/(z-a+1))),yy=y0+y*u;cut(im,f,r,0,y,c0,hh,0,yy,hh*u);cut(im,f,r,c2,y,H.cw-c2,hh,0,yy,hh*u);cut(im,f,r,c0,y,c2-c0,hh,ox,yy,hh*u)}}}
   ctx.restore();return true}

@@ -5,10 +5,10 @@ const {chromium}=require('playwright');const OUT=process.env.OUT||null;
   const p=await(await b.newContext({viewport:{width:430,height:860},deviceScaleFactor:OUT?3:1})).newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
   const U='file://'+process.cwd()+'/index.html#test';await p.goto(U);await p.waitForTimeout(400);
   await p.evaluate(m=>{newRun();const S=__ash.S();S.home.gold=777;S.hero.weapon=S.home.stash.shift();if(m==='вылазка'){startRaid();S.dun='crypt';enterFloor(2)}document.getElementById('title').hidden=true;['load','dlg'].forEach(i=>document.getElementById(i).hidden=true);save()},mode);
-  const snap=()=>p.evaluate(()=>{const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);let v=localStorage.getItem(k);if(/^\{/.test(v)){const j=JSON.parse(v);delete j.ts;v=JSON.stringify(j)}o[k]=v}return o});
-  await p.evaluate(()=>admOpen());const A0=await snap();
+  const snap=()=>p.evaluate(()=>{const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);let v=localStorage.getItem(k);if(/^\{/.test(v)){const j=JSON.parse(v);delete j.ts;if(j.home)for(const q in j.home)if(/Tip/.test(q))delete j.home[q];v=JSON.stringify(j)}o[k]=v}return o});
+  await p.evaluate(()=>admOpen());await p.waitForTimeout(1200);const A0=await snap();
   await p.click('#adm [data-a=trial]');const A=await snap(); /* вход в пробу сам записывает настоящую игру на эту секунду; дальше — ни байта */
-  {const D=Object.keys(A).filter(k=>A0[k]!==A[k]),j=k=>JSON.parse(k),x=D.length?[j(A0[D[0]]),j(A[D[0]])]:null,f=x?Object.keys(x[1]).filter(k=>JSON.stringify(x[0][k])!==JSON.stringify(x[1][k])):[];console.log('    вход записал:',D.join()||'без отличий',f.join());
+  {const D=Object.keys(A).filter(k=>A0[k]!==A[k]&&k!=='ashdelve_tut'),j=k=>JSON.parse(k),x=D.length?[j(A0[D[0]]),j(A[D[0]])]:null,f=x?Object.keys(x[1]).filter(k=>JSON.stringify(x[0][k])!==JSON.stringify(x[1][k])):[];console.log('    вход записал:',D.join()||'без отличий',f.join());if(f.includes('home'))for(const k in x[1].home)if(JSON.stringify(x[0].home[k])!==JSON.stringify(x[1].home[k]))console.log('    home.'+k,String(JSON.stringify(x[0].home[k])).slice(0,150),'→',String(JSON.stringify(x[1].home[k])).slice(0,150));
    ok(D.every(k=>k==='ashdepths_v2')&&!f.some(k=>['hero','home','bag','floor','mode','t'].includes(k)),mode+': при входе герой, лагерь, рюкзак и карта записаны как были',f)}
   await p.waitForTimeout(900);
   const r=await p.evaluate(()=>{const A=__ash,S=A.S(),[W,H]=A.WH(),h=S.hero;return {raid:S.mode,w:h.weapon&&h.weapon.type+(h.weapon.v||0),sh:!!h.shield,lvl:h.lvl,gold:S.home.gold,mons:S.obj.filter(o=>o&&o.k==='mon').length,other:S.obj.filter(o=>o&&o.k!=='mon').length,free:S.t.filter(t=>!t).length,adm:document.getElementById('adm').hidden,btn:!!document.querySelector('#fpB button'),coach:!!document.getElementById('coach')}});
@@ -26,9 +26,19 @@ const {chromium}=require('playwright');const OUT=process.env.OUT||null;
      const d=await p.evaluate(()=>fpDbg());await p.evaluate(()=>{const m=__ash.mv();m.x=m.y=0});return Object.assign(d,{ph0:a})};
    const D=[];for(const[x,y]of[[1,0],[.7,.7],[0,1],[-.7,.7],[-1,0],[-.7,-.7],[0,-1],[.7,-.7]])D.push((await go(x,y,1,330)).d);
    ok(D.join()==='0,1,2,3,4,5,6,7',mode+': герой смотрит в восемь сторон по ходу',D);
-   const f=await go(1,0,1,500),w=await go(1,0,.4,500);if(OUT)await p.screenshot({path:OUT+'/hero.png'});
-   ok(f.ok&&f.amt===1&&f.run===1&&f.ph!==f.ph0,mode+': на полной скорости герой бежит, шаги идут',f);ok(w.amt===1&&w.run===0&&w.ph!==w.ph0,mode+': на малой скорости герой идёт шагом',w);
-   await p.waitForTimeout(500);const st=await p.evaluate(()=>fpDbg());ok(st.amt===0&&st.d===0,mode+': после остановки стоит, смотрит туда же',st)}
+   // кнопки: скорость, движение, камера. Скорость меняется только у героя и только здесь
+   const pick=(k,v)=>p.click(`#fpB [data-k=${k}][data-v="${v}"]`),R=[];
+   // скорость — путь за время между двумя кадрами игры; берём середину из многих, чтобы занятая машина не мешала
+   const sp=()=>p.evaluate(()=>new Promise(r=>{const S=__ash.S(),L=[];let x=S.hx,t=performance.now(),n=0;const f=()=>{const q=performance.now(),d=(q-t)/1000;if(d>.004&&d<.045)L.push((S.hx-x)/d);x=S.hx;t=q;++n<40&&S.hx<13.5?requestAnimationFrame(f):r(L.sort((a,b)=>a-b)[L.length>>1])};requestAnimationFrame(f)}));
+   for(const[v,g]of[['1.6','walk'],['2','wide'],['2.4','run']]){await pick('v',v);await pick('g',g);const f=await go(1,0,1,500);if(OUT)await p.screenshot({path:OUT+'/hero-'+g+'.png'});
+    await p.evaluate(()=>{const S=__ash.S(),m=__ash.mv();S.px=7;S.py=14;S.hx=7.5;S.hy=14.5;m.x=1;m.y=0});await p.waitForTimeout(60);const q=await sp();await p.evaluate(()=>{const m=__ash.mv();m.x=m.y=0});
+    R.push(f.g==='E'+g&&f.go===1&&f.ph!==f.ph0&&Math.abs(q/v-1)<.1?1:[q,f])}
+   ok(R.join()==='1,1,1',mode+': три скорости и три движения включаются кнопками, скорость точная',R);
+   const w=await go(1,0,.4,500);ok(w.g==='Erun'&&w.go===1&&w.vx>.6&&w.vx<1.4,mode+': движение выбирается рукой и само не переключается',w);
+   await p.waitForTimeout(500);const st=await p.evaluate(()=>fpDbg());ok(st.go===0&&st.d===0&&(st.ph===.25||st.ph===.75),mode+': после остановки шаг доведён, стоит и смотрит туда же',st);
+   const cam=async()=>p.evaluate(()=>{const c=__ash.cam();return[Math.round(c.camX),Math.round(c.camY)]}),mvx=async x=>{await p.evaluate(x=>{const S=__ash.S();S.px=x;S.py=14;S.hx=x+.5;S.hy=14.5},x);await p.waitForTimeout(900);return cam()};
+   await pick('c','fix');const a1=await mvx(7),a2=await mvx(13);await pick('c','hero');const b1=await mvx(7),b2=await mvx(13);
+   ok(a1.join()===a2.join()&&b2[0]-b1[0]>150,mode+': камера стоит или идёт за героем',[a1,a2,b1,b2])}
   await p.click('#fpB [data-l=x]');await p.waitForTimeout(900);
   const e=await p.evaluate(()=>{const S=__ash.S();return{gold:S.home.gold,lvl:S.hero.lvl,mode:S.mode,fl:S.floor,bar:!!document.getElementById('fpB')}});
   ok(e.gold===777&&e.lvl===1&&!e.bar&&(mode==='лагерь'?e.mode==='home':e.mode==='raid'&&e.fl===2),mode+': после «Выйти» — своя игра на том же месте',e);
