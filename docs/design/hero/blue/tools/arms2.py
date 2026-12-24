@@ -9,19 +9,46 @@ def wrist(im,h,xs):
     for x,c in zip(xs,'MLDE'):im.putpixel((h[0]+x,h[1]-3),C[c])
 SWAY={i:round(1.5*math.sin(2*math.pi*(i+.5)/12)) for i in range(12)} # покачивание клинка за кистью, градусы ×2, ступенями
 def th(i):return TH+(2*SWAY[i] if i>=0 else 0)
+# вниз-влево правая рука дальняя: висит сбоку у бедра, навершие спрятано за телом, гарда — за кулаком (замечание владельца). n:(левый край предплечья, его нижняя строка, середина кулака)
+SWH={-1:(32,49,34),0:(34,48,33),1:(34,48,33),2:(33,48,32),3:(31,49,32),4:(31,50,32),5:(29,50,31),6:(29,51,31),7:(30,51,32),8:(30,50,32),9:(31,49,32),10:(33,48,33),11:(34,48,33)}
+EXT,SWTH,SWPS=3,28,12
 def do_sw2():
-    keep=sw3v.blade;sw3v.blade=lambda k,n:{};L=do_sw();sw3v.blade=keep;o=[];g0=dict(sw45all.J)
+    keep,kf=sw3v.blade,sw3v.F1;sw3v.blade=lambda k,n:{};sw3v.F1=['........']*7;L=do_sw();sw3v.blade,sw3v.F1=keep,kf;o=[];g0=dict(sw45all.J)
     for n,im in L:
-        i=int(n[5:]) if n!='idle' else -1;g=g0[n];dx,dy=g[0]-34,g[1]-55;p=im.load();leg=Image.open('sw_base/%s.png'%n).convert('RGBA').load()
-        for x in range(20,42):
-            for y in range(47,62):
-                if x<=32 and y>=50:p[x+dx,y+dy]=T
-                elif 33<=x<=40 and 49<=y<=51:p[x+dx,y+dy]=K
-        h=(HX[i]+(dx if i<0 else 0),53+dy);S=pd.sword(h,pr(th(i),PS,135));q=im.copy().load()
-        for (x,y),c in S.items():
-            if q[x,y][3]>40 and y>=57+dy and x>=33+dx:continue # правая нога ближе к зрителю, чем меч
-            p[x,y]=c
-        paste(im,pd.fist(h));wrist(im,h,(-1,0,1,2));o.append((n,im))
+        i=int(n[5:]) if n!='idle' else -1;xl,yb,hx=SWH[i];p=im.load();dy=yb-49
+        for y in range(50+dy,66): # прежняя гарда
+            for x in range(20,40):
+                c=p[x,y]
+                if x<=36 and y<62 and (x<33 or (x<xl+6 and c[3]>40 and c[2]>=c[0]>90 and i in(3,4,5,6,7,8))) :p[x,y]=T
+        for y in range(yb-1,yb+3): # прежнее навершие на животе
+            for x in range(36,42):
+                if sum(p[x,y][:3])>560 and x<41:p[x,y]=K
+        for x in range(20,{3:35,4:35,5:36,6:37,7:37,8:36}.get(i,20)):
+            for y in range(yb+3,66):p[x,y]=T
+        s=im.copy().load();h=(hx,yb+EXT+4);A={}
+        for y in range(yb-7,yb+EXT+1):
+            v=yb-7+int((y-yb+7)*8/(8+EXT));d=round((hx-3-xl)*max(0,y-yb+3)/(EXT+3))
+            for x in range(xl,xl+7):
+                c=s[x,v]
+                if c[3]>40 and y>=yb-5:A[(x+d,y)]=c
+            if y>yb-2:A[(xl+d,y)]=K;A[(xl+7+d,y)]=K
+        for y in range(yb-1,yb+EXT+1):
+            for x in range(xl-5,xl+1):
+                if p[x,y][3]>40:p[x,y]=T
+        pd.GL,pd.GD,pd.PM=3.2,3.6,1;S=pd.sword(h,pr(SWTH+(2*SWAY[i] if i>=0 else 0),SWPS,135))
+        F={**pd.fist(h)}
+        for D in(S,A,F):
+            for (x,y),c in D.items():
+                q=s[x,y]
+                if D is not A and q[3]>40 and y>=yb+8 and sum(q[:3])>90 and x>=hx-1:continue # бедро и колено ближе к зрителю
+                if D is S and q[3]>40 and x>=hx-1:continue
+                p[x,y]=c
+        wrist(im,h,(-1,0,1,2))
+        for y in range(yb-1,yb+EXT+6): # просвет в 1–3 точки между кистью и бедром мигал — закрыт тенью
+            for x in range(hx+1,hx+8):
+                if p[x,y][3]<40 and any(s[t,y][3]>40 for t in range(x+1,x+5)):p[x,y]=K
+        o.append((n,im))
+    pd.GL,pd.GD,pd.PM=4.2,4.0,4.9
     return o
 NEH={-1:-2,0:-2,1:-2,2:-2,3:-2,4:-2,5:-3,6:-3,7:-3,8:-3,9:-2,10:-2,11:-2}
 def do_ne2():

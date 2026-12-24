@@ -58,6 +58,7 @@ def bodies():
 HAND={'вправо':(47,57),'вниз-вправо':(39,56),'лицом':(32,55),'вниз-влево':(36,53),'влево':(46,52),'вверх-влево':(62,50),'спиной':(65,55),'вверх-вправо':(60,56)}
 BACK={'влево','вверх-влево','спиной'}
 FACE={'вправо':0,'вниз-вправо':45,'лицом':90,'вниз-влево':135,'влево':180,'вверх-влево':225,'спиной':270,'вверх-вправо':315}
+GL=4.2 # полудлина гарды
 PM,GD=5.6,3.4 # навершие и гарда от середины кулака
 def sword(h,v): # h — середина кулака, v — экранный вектор гарда→остриё полной длины
     n=math.hypot(*v);u=(v[0]/n,v[1]/n);w=(-u[1],u[0]);k=n/28.8;g=(h[0]+u[0]*GD*max(k,.5),h[1]+u[1]*GD*max(k,.5));P={}
@@ -70,7 +71,7 @@ def sword(h,v): # h — середина кулака, v — экранный в
                 if abs(b)<=hw+.05:P[(x,y)]=swd.RI if abs(b)<.55 or n-a<1.5 else swd.LI if b>0 else swd.DK
             m=(x-h[0]+u[0]*PM*k,y-h[1]+u[1]*PM*k)
             if math.hypot(*m)<1.25:P[(x,y)]=swd.RI if m[1]<0 else swd.MI
-            if abs(a+.35)<=.78 and abs(b)<=4.2:P[(x,y)]=swd.RI if abs(b)<1.3 else swd.LI if b>0 else swd.DK
+            if abs(a+.35)<=.78 and abs(b)<=GL:P[(x,y)]=swd.RI if abs(b)<1.3 else swd.LI if b>0 else swd.DK
     return {**swd.outline(P)}
 def fist(h):
     F=sw3v.F1;C=sw3v.C;return {(int(h[0])-3+i,int(h[1])-3+j):C[c] for j,r in enumerate(F) for i,c in enumerate(r) if c!='.'}
