@@ -27,8 +27,27 @@ def save(root,d,L,LAY):
         if n in LAY and n!='idle':
             for k,z in zip(('wide_b','wide_s'),LAY[n]):
                 os.makedirs('%s/%s/%s'%(root,d,k),exist_ok=True);z.save('%s/%s/%s/%s.png'%(root,d,k,n[5:]))
-import hold
-LAYSW={}
+import hold,rhythm
+LAYSW={};LAYNE={}
+NEX=[0,0,1,2,2,3,3,3,2,1,1,0];NEY=[0,0,0,-1,-2,-1,0,0,-1,-2,-2,-1] # вверх-вправо: кисть и предплечье идут за плечом (оно — образец ритма)
+FAX=[0,0,1,4,4,4,3,3,3,3,2,0];FAY=[0,0,-1,-3,-3,-2,-1,-1,-2,-3,-3,-1] # где предплечье было (замер geo.py)
+NEV=(21.7,12.5) # клинок 30° вниз (выбор владельца, вариант 3)
+def specks(im): # одиночные точки в воздухе
+    p=im.load();seen=set()
+    for x0 in range(96):
+        for y0 in range(96):
+            if p[x0,y0][3]<=40 or (x0,y0) in seen:continue
+            st=[(x0,y0)];seen.add((x0,y0));c=[]
+            while st:
+                x,y=st.pop();c.append((x,y))
+                for q in((x+1,y),(x-1,y),(x,y+1),(x,y-1)):
+                    if 0<=q[0]<96 and 0<=q[1]<96 and q not in seen and p[q][3]>40:seen.add(q);st.append(q)
+            if len(c)<9:
+                for q in c:p[q]=T
+SWHX=[37,37,36,36,35,35,34,34,35,35,36,36];SWHY=[0,0,0,-1,-1,0,1,1,0,-1,-1,0] # кисть: у бедра, ход вместе с дальним плечом
+FARX=[34-v for v in rhythm.A4] # левый край дальнего предплечья
+JUNK={'idle':(32,36,52,60),'wide/00':(32,35,54,58),'wide/01':(32,35,54,58),'wide/02':(31,35,54,58),'wide/09':(32,36,54,60),'wide/10':(32,35,54,59),'wide/11':(32,35,54,58)}
+def dark(c,k=.72):return tuple(int(v*k) for v in c[:3])+(255,)
 def do_sw2():
     keep,kf=sw3v.blade,sw3v.F1;sw3v.blade=lambda k,n:{};sw3v.F1=['........']*7;L=do_sw();sw3v.blade,sw3v.F1=keep,kf;o=[];g0=dict(sw45all.J)
     for n,im in L:
@@ -52,25 +71,32 @@ def do_sw2():
         for y in range(yb-1,yb+EXT+1):
             for x in range(xl-5,xl+1):
                 if p[x,y][3]>40:p[x,y]=T
-        pd.GL,pd.GD,pd.PM=3.2,3.6,1;SX=dict(hold.ST[hold.KIND],p=1,pr=0,gl=3.8);S=hold.sword((h[0]+.5,h[1]),(-20.1,20.1),SX)
-        F={**pd.fist(h)};pre=im.copy()
-        for D in(S,A,F):
-            for (x,y),c in D.items():
-                q=s[x,y]
-                if D is not A and q[3]>40 and y>=yb+8 and sum(q[:3])>90 and x>=hx-1:continue # бедро и колено ближе к зрителю
-                if D is S and q[3]>40 and x>=hx-1:continue
-                p[x,y]=c
-        hold.leather(im,h,(h[0]+.5,h[1]),(-20.1,20.1),SX,F,lambda x,y:x<hx-1)
-        wrist(im,h,(-1,0,1,2))
-        for y in range(yb-1,yb+EXT+6): # просвет в 1–3 точки между кистью и бедром мигал — закрыт тенью
-            for x in range(hx+1,hx+8):
-                if p[x,y][3]<40 and any(s[t,y][3]>40 for t in range(x+1,x+5)):p[x,y]=K
+        SX=dict(hold.ST[hold.KIND],p=1,pr=0,gl=3.8);j=max(i,0)
+        if n in JUNK: # обрывки прежней гарды у колена
+            x0,x1,y0,y1=JUNK[n]
+            for y in range(y0,y1+1):
+                for x in range(x0,x1+1):
+                    if p[x,y][3]>40:p[x,y]=T
+                if p[x1+1,y][3]>40 and sum(p[x1+1,y][:3])>60:p[x1,y]=K
+        dx=FARX[i]-xl if i>=0 else 0 # дальнее плечо — в общем ритме
+        rhythm.shift(im,[(33,yb-1,xl-1,xl+6)],(0,0),dx,0);xl+=dx
+        rhythm.apply(im,'sw',i);p=im.load();pre=im.copy()
+        h=(SWHX[i],51+SWHY[i]) if i>=0 else (36,51);hs=(h[0]+.5,h[1]);v=(-20.1,20.1)
+        B=Image.new('RGBA',(96,96));q=B.load();S=hold.sword(hs,v,SX);F={k:dark(c) for k,c in pd.fist(h).items()}
+        for k,c in S.items():
+            if 0<=k[0]<96 and 0<=k[1]<96:q[k]=c
+        top=yb-2 # предплечье от локтя к кулаку
+        for y in range(top,h[1]-2):
+            cx=round(xl+3+(h[0]-xl-3)*(y-top)/max(1,h[1]-3-top))
+            for e in range(-3,4):q[cx+e,y]=K if abs(e)==3 else dark(C['L']) if e==-1 else dark(C['D']) if e<1 else (50,50,72,255)
+        for k,c in F.items():q[k]=c
+        hold.leather(B,h,hs,v,SX,F);specks(pre);B.alpha_composite(pre);im=B
         LAYSW[n]=split(im,pre,{k:tuple(c) for k,c in S.items()});o.append((n,im))
     pd.GL,pd.GD,pd.PM=4.2,4.0,4.9
     return o
 NEH={-1:-2,0:-2,1:-2,2:-2,3:-2,4:-2,5:-3,6:-3,7:-3,8:-3,9:-2,10:-2,11:-2}
 def do_ne2():
-    o=[]
+    o=[];FA0={}
     for n,im in load('ne'):
         i=int(n[5:]) if n!='idle' else -1
         if i>=0:im=nearm.fix(i)
@@ -87,8 +113,18 @@ def do_ne2():
             for x in range(hx+d-7,hx+d+3):
                 c=p[x,y]
                 if c[3]>40 and (sum(c[:3])>190 or c[0]>c[2]) and not(i in(0,1,2,11,10,-1) and y>59):p[x,y]=K if p[x-1,y][3]>40 and p[x-1,y][2]>50 and x<hx+d-3 else T
-        h=((58,58,58,59,59,59,59,59,59,59,59,58)[i],(57,57,57,56,56,57,57,57,57,56,56,57)[i]) if i>=0 else (hx+d,hy);vv=pr(th(i),PS,315);paste(im,hold.sword(h,vv,hold.ST[hold.KIND]));paste(im,pd.fist(h));hold.leather(im,h,h,vv,hold.ST[hold.KIND],pd.fist(h));o.append((n,im))
+        if i>=0:
+            h=(58+NEX[i],57+NEY[i]);p=im.load()
+            if i==0:FA0={(x,y):p[x,y] for y in range(44,56) for x in range(52,63) if p[x,y][3]>40} # одно предплечье на все кадры
+            else:
+                for y in range(45+NEY[i],56+NEY[i]): # прежнее, в каждом кадре своё
+                    for x in range(53,70):
+                        c=p[x,y]
+                        if c[3]>40 and not(c[2]>=c[0]+20 and c[2]>60 and c[2]<110 and x<57):p[x,y]=K if x<54+NEX[i] else T
+                for (x,y),c in FA0.items():p[x+NEX[i],y+NEY[i]]=c
+        else:h=(hx+d,hy)
+        pre=im.copy();SN=hold.sword(h,NEV,hold.ST[hold.KIND]);paste(im,SN);paste(im,pd.fist(h));hold.leather(im,h,h,NEV,hold.ST[hold.KIND],pd.fist(h));specks(im);LAYNE[n]=split(im,pre,SN);o.append((n,im))
     return o
 if __name__=='__main__':
     for d,f,b in(('sw',do_sw2,(4,14,72,84)),('ne',do_ne2,(22,14,90,82))):
-        L=f();save('ab2',d,L,LAYSW if d=='sw' else {});grid(L,'m_%s.png'%d,b,5,7)
+        L=f();save('ab2',d,L,LAYSW if d=='sw' else LAYNE);grid(L,'m_%s.png'%d,b,5,7)
