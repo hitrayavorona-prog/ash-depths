@@ -41,9 +41,9 @@ const {chromium}=require('playwright');const OUT=process.env.OUT||null;
          const D=c.getImageData(60,80,140,90).data;let n=0;for(let k=3;k<D.length;k+=4)if(D[k]>200)n++;lo=Math.min(lo,n)}q.push([g,d,fpDbg().d,lo])}
       S.hx=x0;S.hy=y0;performance.now=now;window.requestAnimationFrame=raf;Q.forEach(f=>raf(f));return q},g))}
     ok(V.length===24&&V.every(v=>v[1]===v[2]&&v[3]>400),mode+': герой виден во всех восьми сторонах и в каждом кадре трёх движений',V)}
-   {const Z=[];for(const g of['walk','wide','run']){await pick('g',g);for(const[x,y,d,k]of[[-1,0,4,'W'],[0,1,2,'S'],[0,-1,6,'']]){const f=await go(x,y,.6,500),e=(g==='run'?'':k)+g;await p.waitForTimeout(450);const z=await p.evaluate(()=>fpDbg());
-     if(f.g!==e||f.d!==d||f.go!==1||(f.sh!==0&&k!=='W')||z.go!==0||z.d!==d||(z.ph!==.25&&z.ph!==.75))Z.push([e,f,z])}}
-    ok(!Z.length,mode+': влево и лицом к игроку — свои шаг и широкий шаг, бег и спина — прежние; остановка доведена',Z)}
+   {const Z=[];for(const g of['walk','wide','run']){await pick('g',g);for(const[x,y,d,k]of[[-1,0,4,'W'],[0,1,2,'S'],[0,-1,6,''],[.7,.7,1,'A'],[-.7,.7,3,'B'],[-.7,-.7,5,'C'],[.7,-.7,7,'D']]){const f=await go(x,y,.6,500),e=k==='D'&&g==='walk'?'Dwide':(g==='run'&&k!=='W'?'':k)+g;await p.waitForTimeout(450);const z=await p.evaluate(()=>fpDbg());
+     if(f.g!==e||f.d!==d||f.go!==1||(f.sh!==0&&(d===2||d===6))||z.go!==0||z.d!==d||(z.ph!==.25&&z.ph!==.75))Z.push([e,f,z])}}
+    ok(!Z.length,mode+': у каждой стороны, кроме спины, свои шаг и широкий шаг; свой бег — вправо и влево; остановка доведена',Z)}
    const w=await go(1,0,.4,500);ok(w.g==='Erun'&&w.go===1&&w.vx>.6&&w.vx<1.4,mode+': движение выбирается рукой и само не переключается',w);
    await p.waitForTimeout(500);const st=await p.evaluate(()=>fpDbg());ok(st.go===0&&st.d===0&&(st.ph===.25||st.ph===.75),mode+': после остановки шаг доведён, стоит и смотрит туда же',st);
    const cam=async()=>p.evaluate(()=>{const c=__ash.cam();return[Math.round(c.camX),Math.round(c.camY)]}),mvx=async x=>{await p.evaluate(x=>{const S=__ash.S();S.px=x;S.py=14;S.hx=x+.5;S.hy=14.5},x);await p.waitForTimeout(900);return cam()};

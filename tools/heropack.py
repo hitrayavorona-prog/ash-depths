@@ -11,15 +11,24 @@ DIRS=['east','south-east','south','south-west','west','north-west','north','nort
 ANIM={'idle':{},'walk':{'len':44,'off':.8},'wide':{'len':55,'off':.8},'run':{'len':58,'off':.9}}
 EAST={'walk':{'len':47,'duty':.58,'near':[55,51,47,44,40,36,32,31,34,40,46,52],'far':[34,32,36,42,48,54,57,53,49,45,42,38]},
  'wide':{'len':56,'duty':.55,'near':[57,53,48,43,39,34,31,30,35,41,48,54],'far':[33,32,37,43,50,56,59,54,50,45,41,36]},
- 'run':{'len':68,'duty':.37,'near':[53,46,40,34,32,34,38,43,48,51],'far':[36,40,45,49,53,55,48,42,36,34]}}
+ 'run':{'len':80,'duty':.35,'near':[57,50,42,34,32,35,41,49,56,58],'far':[37,43,51,57,60,59,52,44,36,34]}}
 # «Влево»: дальняя нога правая (фаза 0 — её постановка), ближняя левая. Стопа смотрит влево. «Лицом»: удерживать нечего, стопы идут к игроку
 WEST={'walk':{'len':47,'duty':.58,'near':[38,42,46,50,53,57,61,63,59,54,47,41],'far':[63,65,61,55,49,43,40,44,48,52,55,59]},
- 'wide':{'len':56,'duty':.55,'near':[36,41,45,50,54,59,62,63,59,52,45,39],'far':[64,65,60,54,47,41,38,42,47,52,56,61]}}
+ 'wide':{'len':56,'duty':.55,'near':[36,41,45,50,54,59,62,63,59,52,45,39],'far':[64,65,60,54,47,41,38,42,47,52,56,61]},
+ 'run':{'len':80,'duty':.35,'near':[36,44,51,59,61,58,52,44,38,35],'far':[60,54,46,39,37,38,45,53,61,63]}}
 SOUTH={'walk':{'len':47},'wide':{'len':56}}
-OWN=[('E',0,'right',EAST),('W',4,'left',WEST),('S',2,'front',SOUTH)] # свои листы: буква, строка в общих листах, папка
+# Диагонали: near — правая нога, far — левая. Обычного шага вверх-вправо ещё нет: игра берёт широкий
+SE_={'walk':{'len':47,'duty':.58,'near':[51,48,45,42,39,37,35,34,36,40,45,49],'far':[43,42,44,48,53,58,60,57,55,52,49,47]},
+ 'wide':{'len':56,'duty':.55,'near':[52,48,45,42,39,36,34,34,37,41,46,50],'far':[42,42,45,49,54,59,61,58,55,52,49,45]}}
+SW_={'walk':{'len':47,'duty':.58,'near':[36,38,41,44,46,49,52,54,52,47,43,38],'far':[61,62,60,55,51,47,45,48,51,54,56,59]},
+ 'wide':{'len':56,'duty':.55,'near':[34,37,41,44,47,51,54,54,51,46,41,37],'far':[62,62,59,54,49,46,44,47,51,54,57,60]}}
+NW_={'walk':{'len':47,'duty':.58,'near':[47,50,53,56,58,61,63,64,62,58,53,49],'far':[55,56,54,49,45,40,38,40,43,46,48,51]},
+ 'wide':{'len':56,'duty':.55,'near':[46,49,53,56,59,62,64,64,61,56,51,48],'far':[56,56,53,48,43,39,36,39,43,46,49,53]}}
+NE_={'wide':{'len':56,'duty':.55,'near':[59,56,53,50,46,43,40,40,43,47,52,57],'far':[32,31,35,39,44,48,50,46,43,40,37,34]}}
+OWN=[('E',0,'right',EAST),('A',1,'se',SE_),('S',2,'front',SOUTH),('B',3,'sw',SW_),('W',4,'left',WEST),('C',5,'nw',NW_),('D',7,'ne',NE_)] # свои листы: буква, строка в общих листах, папка
 PIVOT=(48,78) # опора на исходном холсте 96×96: середина, линия земли под стопами
 def rot(d): # стойка — один рисунок стороны: дышит он в игре (17k-trial.js), ноги и меч стоят
-    own={'east':'right','west':'left','south':'front'}.get(d)
+    own={'east':'right','west':'left','south':'front','south-east':'se','south-west':'sw','north-west':'nw','north-east':'ne'}.get(d)
     if own:return Image.open(os.path.join(SRC,own,'idle.png')).convert('RGBA') # с эталонным мечом
     im=Image.open(os.path.join(SRC,'rotations',d+'.png')).convert('RGBA');c=Image.new('RGBA',(96,96));c.paste(im,(16,16));return c
 fr={a:[[Image.open(f).convert('RGBA') for f in sorted(glob.glob(os.path.join(SRC,a,d,'*.png')))] for d in DIRS] for a in ANIM if a!='idle'}
@@ -39,12 +48,19 @@ for a in fr:
 x0-=1;y0-=1;x1+=1;y1+=1;cw,ch=x1-x0,y1-y0
 o="// Герой «Пробы боя» (PixelLab, 2026-12-24): латы, закрытый шлем, синий плащ. Собрано tools/heropack.py из docs/design/hero/blue — руками не править.\n"
 o+="const FP_HERO={cw:%d,ch:%d,px:%d,py:%d,\n"%(cw,ch,PIVOT[0]-x0,PIVOT[1]-y0)
-def ste(e,n,l,r_): # опорные столбцы кадра: от пятки до носка; обе ноги на земле — от края до края; в полёте пусто
-    r=[]
+def wide(im,a,b): # граница не режет сапог: сдвигается наружу до пустого столбца у пола, но не дальше 5 точек
+    A=im.getchannel('A').load();full=lambda x:any(A[x,y]>40 for y in range(70,80))
+    def go(x,s):
+        for i in range(6):
+            if not full(x+s*i):return x+s*i
+        return x
+    return [go(a-1,-1)+1-x0,go(b,1)-x0]
+def ste(e,F,l,r_): # опорные столбцы кадра: от пятки до носка; обе ноги на земле — от края до края; в полёте пусто
+    r=[];n=len(F)
     for i in range(n):
-        q=[v[i] for v,k in((e['near'],i/n),(e['far'],(i/n+.5)%1)) if k<e['duty']];r.append([min(q)-l-x0,max(q)+r_-x0] if q else 0)
+        q=[v[i] for v,k in((e['near'],i/n),(e['far'],(i/n+.5)%1)) if k<e['duty']];r.append(wide(F[i],min(q)-l,max(q)+r_) if q else 0)
     return str(r).replace(' ','')
-JOB=list(ANIM.items())+[(k+a,dict({'len':e['len'],'off':0},**({'st':ste(e,len(fr[k+a][0]),*((6,12) if k=='E' else (12,6)))} if 'near' in e else {}))) for k,_,_,T in OWN for a,e in T.items()]
+JOB=list(ANIM.items())+[(k+a,dict({'len':e['len'],'off':0},**({'st':ste(e,fr[k+a][0],*((6,12) if k=='E' else (12,6) if k=='W' else (6,9) if k in 'AD' else (9,6)))} if 'near' in e else {}))) for k,_,_,T in OWN for a,e in T.items()]
 for a,p in JOB:
     n=len(fr[a][0]);S=Image.new('RGBA',(cw*n,ch*len(fr[a])))
     for r,row in enumerate(fr[a]):

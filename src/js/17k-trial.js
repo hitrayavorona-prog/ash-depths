@@ -28,9 +28,10 @@ function fpCamT(w,h){if(!fpOn||FP_SET.c!=='fix')return null;const b=$('#fpB'),to
 /* ---------- живой герой пробы: восемь сторон, шаги по пройденному пути, дыхание в покое ---------- */
 // Правила боя здесь не меняются — только то, как герой нарисован.
 // Листы FP_HERO: строки — стороны по кругу (В, ЮВ, Ю, ЮЗ, З, СЗ, С, СВ), столбцы — кадры. У всех кадров одна опора (px, py): герой не прыгает при смене сторон.
-// Листы E…, W…, S… — «вправо», «влево» и «лицом к игроку», нарисованы по расчёту. Остальные пять сторон и бег «влево» и «лицом» пока прежние.
+// Листы с буквой стороны (FP_OWN) нарисованы по расчёту: E вправо, W влево, S лицом, A вниз-вправо, B вниз-влево, C вверх-влево, D вверх-вправо.
+// Нет у стороны своего листа — берётся общий, прежний (спина; бег лицом и по диагоналям). Обычного шага D ещё нет — вместо него широкий D.
 // Рисунки никогда не накладываются прозрачностью: на экране всегда один кадр, иначе меч двоится и мерцает.
-const FP_OWN={0:'E',2:'S',4:'W'},FP_TURN=.045,FP_FIN=.035,FP_BREATH=4.6,FP_ROWS=[48,45,42],FP_LEG0=65,FP_LEG1=72,FP_ART0=14;
+const FP_OWN={0:'E',1:'A',2:'S',3:'B',4:'W',5:'C',7:'D'},FP_LOCK=[-1,-.707,0,.707,1,.707,0,-.707],FP_TURN=.045,FP_FIN=.035,FP_BREATH=4.6,FP_ROWS=[48,45,42],FP_LEG0=65,FP_LEG1=72,FP_ART0=78-FP_HERO.py;
 let fpImg=null;const fpA={d:2,td:2,tt:FP_TURN,ph:0,go:0,g:'',f:0,sh:0,br:0,it:0,vx:0,vy:0,lx:0,ly:0,lt:0};
 function fpLoad(){if(fpImg!==null)return;fpImg=false;const P={},L=Object.keys(FP_HERO).filter(a=>FP_HERO[a].src);let k=L.length;L.forEach(a=>{const i=new Image();i.onload=()=>{P[a]=i;if(!--k)fpImg=P};i.src=FP_HERO[a].src})}
 function fpDbg(){return Object.assign({ok:!!fpImg,set:Object.assign({},FP_SET)},fpA)}
@@ -43,7 +44,7 @@ function fpHeroDraw(X,Y){if(!fpImg){fpLoad();return false}
   if(ang!==null){const c=A.td*Math.PI/4,df=Math.atan2(Math.sin(ang-c),Math.cos(ang-c));if(sw||Math.abs(df)>Math.PI/8+.14)A.td=Math.round(ang/(Math.PI/4))&7}
   // поворот идёт через соседние стороны, по одной за 45 мс: первый кадр поворота — сразу, разворот назад — 0,18 с. Сам герой при этом уже идёт куда велено
   if(A.d!==A.td){A.tt+=dt;while(A.tt>=FP_TURN&&A.d!==A.td){A.tt-=FP_TURN;A.d=(A.d+(((A.td-A.d+8)&7)<=4?1:7))&7}}else A.tt=FP_TURN;
-  const u=Math.max(1,Math.round(CS*.0213*dpr))/dpr,own=(FP_OWN[A.d]||'')+FP_SET.g,g=H[own]?own:FP_SET.g,L=H[g];
+  const u=Math.max(1,Math.round(CS*.0213*dpr))/dpr,ow=FP_OWN[A.d]||'-',own=!H[ow+FP_SET.g]&&FP_SET.g==='walk'?ow+'wide':ow+FP_SET.g,g=H[own]?own:FP_SET.g,L=H[g];
   // шаги считаются от пройденного пути, а не от времени: длина цикла — в точках рисунка, поэтому стопа едет назад ровно со скоростью пола.
   // Из покоя шаг начинается с позы, где ноги рядом (фаза 0,25; в левых сторонах 0,75 — опора на ближнюю, левую); остановился — быстро доводит шаг до ближайшей такой позы (0,25 или 0,75) и встаёт
   if(mov){if(!A.go){A.go=1;A.ph=A.d>2&&A.d<6?.75:.25}A.ph=(A.ph+ds*CS/u/L.len)%1}
@@ -57,9 +58,9 @@ function fpHeroDraw(X,Y){if(!fpImg){fpLoad();return false}
     let y=y0-n*c1,s=0;const add=[0,0,0];for(let i=0;i<n;i++)add[i%3]++;
     for(let i=2;i>=0;i--){cut(im,0,A.d,0,s,H.cw,R[i]-s,0,y,(R[i]-s)*u);y+=(R[i]-s)*u;cut(im,0,A.d,0,R[i],H.cw,1,0,y,u+add[i]*c1);y+=u+add[i]*c1;s=R[i]+1}
     cut(im,0,A.d,0,s,H.cw,H.ch-s,0,y,(H.ch-s)*u);A.sh=0;A.f=0}
-  else{const p=((A.ph+L.off)%1)*L.n,i=Math.round(p),f=A.f=i%L.n,im=fpImg[g],r=FP_OWN[A.d]&&g===own?0:A.d,st=L.st&&L.st[f];A.br=0;
+  else{const p=((A.ph+L.off)%1)*L.n,i=Math.round(p),f=A.f=i%L.n,im=fpImg[g],r=g===own?0:A.d,st=L.st&&L.st[f];A.br=0;
     // между кадрами тело едет плавно, а рисунок стоит — опорная стопа уехала бы вместе с телом. Поэтому голень и стопа опорной ноги сдвигаются назад ровно на этот путь
-    const o=A.sh=st&&mov?(A.d===4?1:-1)*(p-i)*L.len/L.n:0;if(!st||!o)ctx.drawImage(im,f*H.cw,r*H.ch,H.cw,H.ch,x0,y0,w,h);
-    else{const a=FP_LEG0-FP_ART0,z=FP_LEG1-FP_ART0,[c0,c2]=[Math.max(0,st[0]),Math.min(H.cw,st[1])];cut(im,f,r,0,0,H.cw,a,0,y0,a*u);
-      for(let y=a;y<=z;y++){const hh=y<z?1:H.ch-z,ox=q(o*u*Math.min(1,(y-a+1)/(z-a+1))),yy=y0+y*u;cut(im,f,r,0,y,c0,hh,0,yy,hh*u);cut(im,f,r,c2,y,H.cw-c2,hh,0,yy,hh*u);cut(im,f,r,c0,y,c2-c0,hh,ox,yy,hh*u)}}}
+    const o=A.sh=st&&mov?FP_LOCK[A.d]*(p-i)*L.len/L.n:0;if(!st||!o)ctx.drawImage(im,f*H.cw,r*H.ch,H.cw,H.ch,x0,y0,w,h);
+    else{const a=FP_LEG0-FP_ART0,z=FP_LEG1-FP_ART0,[c0,c2]=[Math.max(0,st[0]),Math.min(H.cw,st[1])]; /* щель за сдвинутой ногой закрывает столбец с самого разреза */cut(im,f,r,0,0,H.cw,a,0,y0,a*u);
+      for(let y=a;y<=z;y++){const hh=y<z?1:H.ch-z,ox=q(o*u*Math.min(1,(y-a+1)/(z-a+1))),yy=y0+y*u;cut(im,f,r,0,y,c0,hh,0,yy,hh*u);cut(im,f,r,c2,y,H.cw-c2,hh,0,yy,hh*u);if(ox)ctx.drawImage(im,f*H.cw+(ox>0?c0:c2-1),r*H.ch+y,1,hh,x0+(ox>0?c0*u:c2*u+ox),yy,Math.abs(ox),hh*u);cut(im,f,r,c0,y,c2-c0,hh,ox,yy,hh*u)}}}
   ctx.restore();return true}
