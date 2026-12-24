@@ -18,7 +18,8 @@ const AK={'1,0':'ArrowRight','-1,0':'ArrowLeft','0,1':'ArrowDown','0,-1':'ArrowU
     for(const kind of['wall','chest','altar'])for(const fight of[0,1])for(const[dx,dy]of[[1,1],[-1,1],[1,-1],[-1,-1]]){
       const r=await p.evaluate(([kind,fight,dx,dy])=>{for(let tr=0;tr<40;tr++){const S=__ash.S(),[W]=__ash.WH();S.dun='crypt';enterFloor(4);S.obj.forEach((x,i)=>{if(x&&x.k==='mon')S.obj[i]=null});S.chasers=[];
         const E=S.ey*W+S.ex,X=S.ox>=0?S.oy*W+S.ox:-1,fr=i=>i>W&&i<S.t.length-W&&!S.t[i]&&!S.obj[i]&&i!==E&&i!==X;let h=-1;
-        for(let c=W*3+3;c<S.t.length-W*3-3;c++){const D=c+dx+dy*W;if([c,c+dx,c+2*dx,c+dy*W,c+2*dy*W,c-dx,c-dy*W,D].every(fr)){h=c;break}}if(h<0)continue;
+        for(let c=W*3+3;c<S.t.length-W*3-3;c++){const D=c+dx+dy*W;const ne=i=>!S.obj[i]&&i!==E&&i!==X; /* рядом с дорожкой нет чужих предметов и лестниц: их окно — не ошибка угла */
+          if([c,c+dx,c+2*dx,c+dy*W,c+2*dy*W,c-dx,c-dy*W,D].every(fr)&&[c+3*dx,c+3*dy*W,c+2*dx+dy*W,c+dx+2*dy*W].every(ne)){h=c;break}}if(h<0)continue;
         const D=h+dx+dy*W;if(kind==='wall')S.t[D]=1;else S.obj[D]=kind==='altar'?{k:'altar'}:{k:'chest'};
         S.px=h%W;S.py=(h/W)|0;S.hx=S.px+.5+.12*dx;S.hy=S.py+.5+.12*dy;reveal(S.px,S.py);S.seen[D]=2;
         if(fight){let m=-1;for(const k of[2,3,4])for(const q of[h-k*dx,h-k*dy*W,h-k*dx-k*dy*W])if(m<0&&fr(q))m=q;if(m<0)continue;const e=mkMon(__ash.MON().find(x=>x.id==='skel'),4);e.hp=e.maxHp=99999;e.min=e.max=0;S.obj[m]={k:'mon',m:e};S.seen[m]=2;mfAggro(m);if(!__ash.cmb())continue}

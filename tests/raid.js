@@ -2385,7 +2385,7 @@ let fails=0;const ok=(c,name,extra)=>{console.log((c?'  ok  ':'  FAIL ')+name+(c
 
   // 33. Экономика: золота мало на 1–2 рубежах, кучек меньше, но они весомее; рост с глубиной плавный; торговец по рекорду, синих мало, дорого
   {const p=await fresh();const r=await p.evaluate(()=>{const S=__ash.S(),o=S.home;startRaid();S.dun='crypt';const fl={};
-      for(const f of [1,3,8]){let piles=0,np=0,mon=0,N=40;for(let k=0;k<N;k++){enterFloor(f);for(const x of S.obj){if(!x)continue;if(x.k==='gold'){piles+=x.v;np++}if(x.k==='mon')mon+=x.m.gold}}
+      for(const f of [1,3,8]){let piles=0,np=0,mon=0,N=200;for(let k=0;k<N;k++){enterFloor(f);for(const x of S.obj){if(!x)continue;if(x.k==='gold'){piles+=x.v;np++}if(x.k==='mon')mon+=x.m.gold}}
         fl[f]={np:np/N,pile:piles/np,tot:(piles+mon)/N}}
       const sh={};for(const best of [1,3,8]){o.best=best;o.bd={crypt:best};let nonC=0,maxNon=0,blue=0,cP=0,bP=0,cN=0,bN=0;for(let k=0;k<200;k++){o.raids=5000+k+best*1000;const st=mStock();const nc=st.filter(i=>i.r>0).length;maxNon=Math.max(maxNon,nc);nonC+=nc;
           for(const it of st){if(it.r===0){cP+=__ash.buyVal(it);cN++}if(it.r===1){blue++;bP+=__ash.buyVal(it);bN++}}}
