@@ -7,6 +7,7 @@ from PIL import Image,ImageDraw,ImageFont
 import hold,pose8draw as pd,shield3d as S3,stance_motion4 as M
 R=M.R;C=M.C;K=M.K;G='../../pixellab/gibrid/src/';KP=M.KPS;KS=json.load(open(R+'skelet_shield.json'));CF=json.load(open(R+'run9.json'));TB=CF['blend'];L=M.L
 SK=['order']
+WLEN={'a':33,'b':34,'c':33} # длина оружия от кулака до конца, точки; новое оружие добавляет сюда свою длину
 def shield(im,e,dy=0,off=(16,8)):
     p=im.load()
     for q,col in S3.draw((e[0]+off[0],e[1]+off[1]+dy),e[2] if len(e)>2 else C['yaw'],roll=e[3] if len(e)>3 else C['roll'],kind=SK[0]).items():
@@ -49,6 +50,9 @@ class Col: # один столбец: помнит, где сейчас меч �
             sp=loco(kind,key[1],sh);tg=dict(f=sp['f'],a=sp['a'],sh=sp['sh'])
             if kind!=s.kind:s.frm=s.cur;s.t=0;s.kind=kind
             s.t+=1;u=min(1,s.t/TB);u=u*u*(3-2*u);c=mix(s.frm,tg,u) if u<1 else tg;s.cur=c;im=Image.new('RGBA',(128,112))
+            if u<1 and s.frm: # оружие любой длины: во время доворота остриё не опускается ниже линии стоп — клинок укорачивается ровно настолько (WLEN — длина оружия от кулака)
+                sn=-math.sin(math.radians(c['a']))
+                if sn>0:c['fs']=min(c.get('fs',1.),max(.35,(PVL[1]-2-c['f'][1])/(WLEN.get(M.WPN,33)*sn)))
             if c['sh']:shield(im,[int(round(c['sh'][0])),int(round(c['sh'][1])),c['sh'][2],c['sh'][3]],0,(0,0))
             h=(c['f'][0],c['f'][1])
             im.alpha_composite(sp['body'],(16,16));sword(im,h,c['a'],True,c.get('fs',1.)) # меч вправо всегда поверх тела — как в принятых кадрах
