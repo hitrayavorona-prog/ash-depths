@@ -20,8 +20,8 @@ def front_round(u,v,r): # круглый деревянный: стальной 
 # Виды щитов: у каждого свой рисунок и размеры; движение руки общее. hold — поправка точки крепления (вперёд, вниз) в точках
 KINDS={'order':dict(w=7.0,h=25,thick=2.0,bulge=2.2,hold=(0,0)),'round':dict(r=9.5,thick=1.6,bulge=1.4,hold=(0,3))}
 def draw(c,yaw,w=7.0,h=25,thick=2.0,bulge=2.2,roll=0,kind='order'): # roll — наклон в плоскости экрана, градусы: плюс — верх щита вперёд (вправо)
-    rd=kind=='round'
-    if rd:q=KINDS['round'];r=q['r'];w=r;h=int(round(2*r));thick=q['thick'];bulge=q['bulge'];c=(c[0]+q['hold'][0],c[1]+q['hold'][1])
+    q=KINDS[kind];rd='r' in q # форма берётся из описания щита: есть радиус — круглый, иначе рыцарский
+    if rd:r=q['r'];w=r;h=int(round(2*r));thick=q['thick'];bulge=q['bulge'];c=(c[0]+q['hold'][0],c[1]+q['hold'][1]+(9.5-r))
     t=math.radians(yaw);st,ct=math.sin(t),math.cos(t);Z={};P={};cx,cy=c
     rr=math.radians(roll);cr,sr=math.cos(rr),math.sin(rr);my=cy+h/2
     def put(X,Y,d,col):
@@ -45,7 +45,16 @@ def draw(c,yaw,w=7.0,h=25,thick=2.0,bulge=2.2,roll=0,kind='order'): # roll — �
                 if layer and not edge and layer<thick*n:continue
                 X=cx-st*u+ct*z;D=ct*u+st*z;Y=cy+v+D*SP # D — близость к зрителю
                 if layer==0:col=front_round(u,v,r) if rd else front(u,v,w,h)
-                elif layer>=thick*n and not edge:col=(S3 if u>0 else S4) if rim else (W1 if u>0 else W2) # изнанка: дерево/кожа, по краю — стальной кант (читается в покое и на шаге)
+                elif layer>=thick*n and not edge: # изнанка — материалы различимы: у щита Ордена тёмная кожа, широкий светлый кант и ремень; у круглого — светлые доски со швами, тёмный обод с заклёпками
+                    if rd:
+                        an=math.degrees(math.atan2(v-r,u))%360
+                        if rim:col=S1 if dd>r-1.0 and min(an%45,45-an%45)<7 else S4
+                        elif abs(v-r)<1.0 and abs(u)<r*.55:col=S3 # рукоять поперёк умбона
+                        else:col=P3 if abs((u+r)%2.4)<.5 else (P1 if u>0 else P2)
+                    else:
+                        if rim or abs(u)>w2-1.7:col=S1 if u>0 else S2
+                        elif abs(v-h*.3)<.8 or abs(v-h*.58)<.8:col=G2 # ремни под предплечье и кисть
+                        else:col=B2 if u>0 else B1
                 else:col=S3 if u>0 else S4 # ребро: стальной обод сбоку
                 put(X,Y,D-layer*.01,col)
     for q in {(x+i,y+j) for x,y in P for i,j in((1,0),(-1,0),(0,1),(0,-1))}-set(P):P[q]=K

@@ -24,8 +24,8 @@ def loco(kind,i,sh):
         s=[mx+(v[0]-mx)*c['k']+c['off'][0]+16,my+(v[1]-my)*c['k']+c['off'][1]+16,c['yaw'],c['roll']]
     if (kind,i) not in BC:BC[kind,i]=Image.open('%s/%02d.png'%(d,i)).convert('RGBA')
     return dict(body=BC[kind,i],f=h,a=ang,sh=s)
-def sword(im,h,ang,fist=True):
-    p=im.load();t=math.radians(ang);V=(L*math.cos(t),-L*math.sin(t));st=hold.ST[hold.KIND]
+def sword(im,h,ang,fist=True,fs=1.):
+    p=im.load();t=math.radians(ang);V=(L*fs*math.cos(t),-L*fs*math.sin(t));st=hold.ST[hold.KIND]
     for (x,y),c in hold.sword((h[0]-20,h[1]),V,st).items():
         if 0<=x+20<128 and 0<=y<112:p[x+20,y]=c
     if not fist:return
@@ -36,7 +36,7 @@ def sword(im,h,ang,fist=True):
     hold.leather(im,h,h,V,st,F)
 def mix(a,b,u):
     if a is None or b is None:return b
-    d=((b['a']-a['a']+180)%360)-180;o=dict(f=(a['f'][0]+(b['f'][0]-a['f'][0])*u,a['f'][1]+(b['f'][1]-a['f'][1])*u),a=a['a']+d*u,sh=b['sh'])
+    d=((b['a']-a['a']+180)%360)-180;o=dict(f=b['f'],a=a['a']+d*u,sh=b['sh']);o['fs']=1-.42*math.sin(math.pi*u)*max(0,-math.sin(math.radians(o['a']))) # в середине доворота клинок смотрит на зрителя — он короче (камера сверху), остриё не уходит под пол # кулак — всегда на кисти текущего кадра тела (иначе рисованный кулак отрывается от руки); плавно идёт только угол клинка
     if a['sh'] and b['sh']:o['sh']=[a['sh'][j]+(b['sh'][j]-a['sh'][j])*u for j in range(4)]
     return o
 class Col: # один столбец: помнит, где сейчас меч и щит, и ведёт их к новому положению
@@ -44,13 +44,16 @@ class Col: # один столбец: помнит, где сейчас меч �
     def render(s,key):
         SK[0]=s.shk or 'order';k=key[0];sh=bool(s.shk)
         if k in('idle','walk','run'):
-            kind=k+('S' if sh and k!='idle' else '');sp=loco(kind,key[1],sh);tg=dict(f=sp['f'],a=sp['a'],sh=sp['sh'])
+            kind=k+('S' if sh and k!='idle' else '')
+            if M.WPN!='a':M.WLm.CTX[0]=k
+            sp=loco(kind,key[1],sh);tg=dict(f=sp['f'],a=sp['a'],sh=sp['sh'])
             if kind!=s.kind:s.frm=s.cur;s.t=0;s.kind=kind
             s.t+=1;u=min(1,s.t/TB);u=u*u*(3-2*u);c=mix(s.frm,tg,u) if u<1 else tg;s.cur=c;im=Image.new('RGBA',(128,112))
             if c['sh']:shield(im,[int(round(c['sh'][0])),int(round(c['sh'][1])),c['sh'][2],c['sh'][3]],0,(0,0))
             h=(c['f'][0],c['f'][1])
-            im.alpha_composite(sp['body'],(16,16));sword(im,h,c['a']) # меч вправо всегда поверх тела — как в принятых кадрах
+            im.alpha_composite(sp['body'],(16,16));sword(im,h,c['a'],True,c.get('fs',1.)) # меч вправо всегда поверх тела — как в принятых кадрах
             return im,PVL
+        if M.WPN!='a':M.WLm.CTX[0]='new'
         im,pv=M.cell(key,True,sh);s.kind=k;s.cur=None
         if k=='in' and key[1]==0: # из первого кадра выхода слои доводятся до покоя
             c=C['S' if sh else 'N'];e=c['in'][0];dx,dy=PVL[0]-pv[0],PVL[1]-pv[1];s.cur=dict(f=(e['fist'][0]+16+dx,e['fist'][1]+8+dy),a=e['ang'],sh=[e['sh'][0]+16+dx,e['sh'][1]+8+dy,e['sh'][2],e['sh'][3]] if sh else None)
@@ -111,7 +114,40 @@ def frame(cells,lab,speed,dist):
     return W
 if __name__=='__main__':
     mode=sys.argv[1]
-    if mode=='board':
+    def cellimg(col,key,w=84,h=92,ax=36):
+        im,pv=col.render(key);o=Image.new('RGBA',im.size);ImageDraw.Draw(o).ellipse((pv[0]-17,pv[1]-9,pv[0]+21,pv[1]+2),fill=(20,14,10,110));o.alpha_composite(im);cv=Image.new('RGBA',(w,h),K.BG+(255,));cv.alpha_composite(o,(ax-pv[0],84-pv[1]));return cv
+    if mode=='trans': # увеличенная раскадровка переходов: каждый тик (1/60 с), три состояния щита
+        z=4;cw,ch=84*z,92*z;TR=(('rw','бег → ходьба'),('rs','бег → остановка'),('wr','ходьба → бег'));N=11
+        W=Image.new('RGB',(12+N*(cw+6),50+9*(ch+26)),(30,26,22));d=ImageDraw.Draw(W);d.text((12,8),'Переходы по тикам (1/60 с), сторона ВПРАВО: последний кадр прежнего движения и первые 10 тиков нового. Кулак — всегда на кисти тела, плавно идёт только угол клинка',font=F,fill=(240,192,96))
+        for a,(tr,name) in enumerate(TR):
+            for j,(cn,shk) in enumerate(COLS):
+                A=scenario(shk,tr);c=Col(shk)
+                for t in range(22):c.render(A[t][0])
+                for i in range(N):
+                    t=23+i;x,y=12+i*(cw+6),50+(a*3+j)*(ch+26);W.paste((cellimg(c,A[t][0])).resize((cw,ch),0).convert('RGB'),(x,y+20));d.text((x,y),('%s · %s · '%(name,cn) if i==0 else '')+('до' if i==0 else 'тик %d'%i),font=f2,fill=(255,255,255))
+        W.save(sys.argv[2]);print(W.size)
+    elif mode=='combo': # одна полоса на оружие: три состояния щита × покой, шаг, бег, стойка, замах, контакт
+        keys=[(('idle',0),'покой'),(('walk',1),'шаг'),(('run',1),'бег'),(('run',4),'бег'),(('st',0,0,0),'стойка'),(('atk',3,'h',0),'замах'),(('atk',5,'h',0),'контакт'),(('atk',7,'h',0),'после')];z=3;cw,ch=112*z,96*z
+        W=Image.new('RGB',(12+len(keys)*(cw+6),3*(ch+24)),(30,26,22));d=ImageDraw.Draw(W)
+        for j,(cn,shk) in enumerate(COLS):
+            for i,(key,lab) in enumerate(keys):
+                x,y=12+i*(cw+6),j*(ch+24);W.paste(cellimg(Col(shk),key,112,96,38).resize((cw,ch),0).convert('RGB'),(x,y+20));d.text((x,y),'%s · %s · %s'%(M.WN,cn,lab) if i==0 else lab,font=f2,fill=(255,255,255))
+        W.save(sys.argv[2]);print(W.size)
+    elif mode=='check': # проверка устройства по коду: какие кадры тела читает каждый вариант щита
+        import PIL.Image as PI;LOG=[];_o=PI.open
+        def op(f,*a,**k):
+            if str(f).endswith('.png'):LOG.append(os.path.relpath(str(f)))
+            return _o(f,*a,**k)
+        PI.open=op;Image.open=op;M.Image.open=op;keys=[('idle',0),('walk',2),('run',3),('in',0),('st',0,0,0),('atk',5,'h',0)];S3.KINDS['test3']=dict(r=7.0,thick=1.4,bulge=1.0,hold=(0,2));U={}
+        for shk in(None,'order','round','test3'):
+            BC.clear();M.CB.clear();LOG.clear()
+            for k in keys:Col(shk).render(k)
+            U[shk]=sorted(set(LOG))
+        print('тело без щита:',U[None]);print('тело со щитом:',U['order']);print('Орден = круглый:',U['order']==U['round'],'· третий щит (одна строка описания) читает те же кадры:',U['order']==U['test3'],'· без щита — другие кадры шага и бега:',U[None]!=U['order'])
+        z=4;W=Image.new('RGB',(len(keys)*112*z,96*z),(30,26,22))
+        for i,k in enumerate(keys):W.paste(cellimg(Col('test3'),k,112,96,38).resize((112*z,96*z),0).convert('RGB'),(i*112*z,0))
+        W.save(sys.argv[2])
+    elif mode=='board':
         keys=[(('idle',0),'покой')]+[(('walk',i),'шаг %d'%(i+1)) for i in range(6)]+[(('run',i),'бег %d'%(i+1)) for i in range(6)];z=4;cw,ch=84*z,92*z
         W=Image.new('RGB',(12+len(keys)*(cw+6),50+3*(ch+26)),(30,26,22));d=ImageDraw.Draw(W);d.text((12,8),'Раскадровка: покой, шаг и бег, сторона ВПРАВО. Без щита — прежние кадры; со щитом — отдельное движение левой руки, щит — съёмный слой',font=F,fill=(240,192,96))
         for j,(name,shk) in enumerate(COLS):

@@ -1,2 +1,2 @@
 {"blend":8,
- "carry":{"runS":{"k":0.4,"off":[6,-10],"yaw":-30,"roll":8},"walkS":{"k":0.5,"off":[6,-8],"yaw":-35,"roll":-4}}}
+ "carry":{"runS":{"k":0.45,"off":[5,-10],"yaw":-30,"roll":10},"walkS":{"k":0.5,"off":[6,-8],"yaw":-35,"roll":-4}}}
