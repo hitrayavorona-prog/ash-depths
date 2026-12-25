@@ -58,7 +58,8 @@ function fpRoomFront(F,ox,oy,hx,hy){if(!fpOn||!fpR.b)return;const R=FP_ROOM,z=CS
 const fpSt={img:{},n:0,miss:0,sw:0,lk:0,w0:0,buf:0,last:0};let fpAc=null,fpHitNow=null,fpTp=null;
 // счётчики для сравнения режимов: начато ударов, нажатий, слишком рано, отказов (на ходу или нет рисунка удара в эту сторону), самая короткая пауза между ударами, самое долгое «веду палец, а герой стоит»
 const fpC={sw:0,pr:0,early:0,ref:0,gap:0,hold:0,h0:0,gh:0};
-function fpAtkLoad(){for(const d in FP_ATK)if(!fpSt.img[d]){const i=new Image();i.src=FP_ATK[d].src;fpSt.img[d]=i}}
+function fpAtkLoad(){if(!FP_ATK[4])FP_ATK[4]={...FP_ATK[0],mir:1}; /* удар влево — зеркало удара вправо (владелец 2026-12-25: лево и право готовы полностью) */
+  for(const d in FP_ATK)if(!fpSt.img[d]){const i=new Image();i.src=FP_ATK[d].src;fpSt.img[d]=i}}
 function fpDir(dx,dy){return Math.round(Math.atan2(dy,dx)/(Math.PI/4))&7}
 function fpStrike(dx,dy,shot,tk){if(!fpOn||shot||tk||wKind()!=='sword')return 0;const d=fpDir(dx,dy),K=FP_ATK[d],i=fpSt.img[d];if(!K||!i||!i.naturalWidth)return 0;let t=0;for(let j=0;j<K.hit;j++)t+=K.tk[j];return Math.round(t*1000/60)}
 // кадр удара по времени от его начала: [сторона, номер кадра] или null, когда удар кончился. Шаг с места после кадра контакта обрывает возврат в стойку
@@ -157,7 +158,8 @@ function fpHeroDraw(X,Y){if(!fpImg){fpLoad();return false}
   /* 1.1: меч отдельным слоем — за телом (b) или поверх, кулак поверх рукояти. Пока шаг Walk и покой в четырёх сторонах; в остальных меч в кадре, как в 1.0 */
   const LY=v11&&FP_L11[ow]&&(!A.go||g===ow+'walk')?FP_L11[ow]:null,lsw=(hh,top)=>ctx.drawImage(fpImg.sw11,(LY.k*2+top)*H.cw,0,H.cw,H.ch,x0+hh[0]*u,y0+hh[1]*u,w,h);
   if(hbOn&&fpHbDraw(X,Y,u,q,atk,now,A)){A.br=0;A.sh=0;if(atk)A.it=0;ctx.restore();return true}A.hb='';
-  if(atk){const K=FP_ATK[atk[0]];ctx.drawImage(fpSt.img[atk[0]],atk[2]*K.cw,0,K.cw,K.ch,q(X+CS/2-K.px*u),q(Y+CS*.96-K.py*u),K.cw*u,K.ch*u);A.br=0;A.sh=0;A.it=0;ctx.restore();return true}
+  if(atk){const K=FP_ATK[atk[0]];if(K.mir){ctx.save();ctx.translate(q(X+CS/2+K.px*u),0);ctx.scale(-1,1);ctx.drawImage(fpSt.img[atk[0]],atk[2]*K.cw,0,K.cw,K.ch,0,q(Y+CS*.96-K.py*u),K.cw*u,K.ch*u);ctx.restore()}
+    else ctx.drawImage(fpSt.img[atk[0]],atk[2]*K.cw,0,K.cw,K.ch,q(X+CS/2-K.px*u),q(Y+CS*.96-K.py*u),K.cw*u,K.ch*u);A.br=0;A.sh=0;A.it=0;ctx.restore();return true}
   if(!A.go){ // покой: один рисунок. Плечи и шлем поднимаются на один пиксель рисунка и опускаются, ноги и меч стоят. Вдох 1,7 с, выдох 2,1 с, пауза
     const t=A.it%FP_BREATH,e=z=>z*z*(3-2*z),b=t<1.7?e(t/1.7):t<3.8?1-e((t-1.7)/2.1):0,n=A.br=Math.round(b*u*dpr),im=LY?fpImg.idleL:fpImg.idle,R=FP_ROWS.map(y=>y-FP_ART0); // тянутся по одной точке экрана три строки груди
     if(LY&&LY.b)lsw(LY.idle,0);
