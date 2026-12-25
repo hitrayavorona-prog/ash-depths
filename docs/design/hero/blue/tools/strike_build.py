@@ -40,6 +40,10 @@ def cape(im,i):
         edge=any((x+a,y+b) not in N and p[x+a,y+b][3]<40 for a,b in((1,0),(-1,0),(0,1),(0,-1)))
         p[x,y]=K if edge else c
 TR={4:(3,(41,24),.3)} # след клинка: от какого кадра и через какую точку шла кисть. Только взмах: в кадре контакта следа нет (рецензия 2026-12-25)
+# попадание по твёрдому (дерево, латы): клинок упёрся — корпус идёт дальше как был, а меч остаётся у линии контакта, чуть отдаёт назад и возвращается в стойку без низкого провода
+POSE_H={6:((69,51),-9),7:((65,56),-17),8:((58,56),-26)}
+# промах: провод чуть глубже обычного — клинок свободно уходит вниз
+POSE_M={6:((69,51),-47),7:((65,56),-43)}
 TRM={5:(4,(69,36),.5),6:(5,(74,52),.4)} # промах: клинок не встретил цель — след идёт дальше, через контакт и провод. Сдержанный: один тёмный тон, до двух точек
 TC=((198,212,224,255),(118,136,158,255)) # светлая только кромка, тело следа серо-голубое: меч должен читаться лучше следа
 def trail(im,i,sw,sp=None,dim=False):
@@ -59,13 +63,13 @@ def clean(im):
     p=im.load()
     for x in range(70,96):
         for y in range(68,96):p[x,y]=T
-def frame(i,miss=False):
+def frame(i,miss=False,hit=False):
     if i in(0,10,11):
         a=Image.open('/home/user/ash-depths/docs/design/hero/blue/right/idle.png').convert('RGBA');im=Image.new('RGBA',(W,Hh));im.paste(a,(0,OY));return im
     a=Image.open('%s/%02d.png'%(SRC,i)).convert('RGBA');clean(a)
     if i in CAPE and not os.environ.get('RAWCAPE'):cape(a,i)
     im=Image.new('RGBA',(W,Hh));im.paste(a,(0,OY));p=im.load()
-    h,ang=POSE[i];h=(h[0],h[1]+OY);t=math.radians(ang);V=(L*math.cos(t),-L*math.sin(t));st=hold.ST[hold.KIND]
+    h,ang=(POSE_H if hit else POSE_M if miss else {}).get(i,POSE[i]);h=(h[0],h[1]+OY);t=math.radians(ang);V=(L*math.cos(t),-L*math.sin(t));st=hold.ST[hold.KIND]
     S=hold.sword(h,V,st)
     if i in TR and not os.environ.get('NOTRAIL'):trail(im,i,S)
     if miss and i in TRM:trail(im,i,S,TRM[i],True)
@@ -100,7 +104,8 @@ if __name__=='__main__':
     S=Image.new('RGB',(4*w*Z,3*h*Z),'#5b4636')
     for i in range(12):
         im=frame(i);im.save('atk/out/%02d.png'%i);
-        if i in TRM:frame(i,True).save('atk/out/%02dm.png'%i)
+        if i in TRM or i in POSE_M:frame(i,True).save('atk/out/%02dm.png'%i)
+        if i in POSE_H:frame(i,hit=True).save('atk/out/%02dh.png'%i)
         c=im.crop((X0,Y0,X0+w,Y0+h)).resize((w*Z,h*Z),0);S.paste(c,((i%4)*w*Z,(i//4)*h*Z),c)
     S=S.resize((S.width*2//5,S.height*2//5),0) if 0 else S
     S.save('atk/v.png');print(S.size)
