@@ -76,5 +76,25 @@
     "mode": "pixminimax"
    }
   }
+ },
+ "animations_west": {
+  "walking-7": {
+   "raw": "character: dbd0d6a9-f6ef-4f74-b2e3-30b2a8d17bf7\nanimation: walking-7\nmode: skeleton-v3\ndirections: west (1 jobs)\njob_ids: west=79ccb612-6a04-4d4e-8268-c4ff93d3bee7\ngroup: b6fa0066-d04a-46c7-b8ab-2564f286a843\ncost: 3 generations (3/dir x 1)\neta: ~2-3 min/direction\nadd more directions to this group: animate_character(character_id=\"dbd0d6a9-f6ef-4f74-b2e3-30b2a8d17bf7\", template_animation_id=\"walking"
+  },
+  "running-6-frames": {
+   "raw": "character: dbd0d6a9-f6ef-4f74-b2e3-30b2a8d17bf7\nanimation: running-6-frames\nmode: skeleton-v3\ndirections: west (1 jobs)\njob_ids: west=946c4fa4-780d-4b06-972f-623edf19c6e0\ngroup: 3128056e-b51f-4639-96b3-666056230e47\ncost: 3 generations (3/dir x 1)\neta: ~2-3 min/direction\nadd more directions to this group: animate_character(character_id=\"dbd0d6a9-f6ef-4f74-b2e3-30b2a8d17bf7\", template_animation_id=\""
+  },
+  "breathing-idle": {
+   "raw": "character: dbd0d6a9-f6ef-4f74-b2e3-30b2a8d17bf7\nanimation: breathing-idle\nmode: skeleton-v3\ndirections: west (1 jobs)\njob_ids: west=aa3683d9-7de1-4cf9-a4f1-5b8a5d41054f\ngroup: d3723459-b128-4698-a0ea-e0226ba24bd2\ncost: 3 generations (3/dir x 1)\neta: ~2-3 min/direction\nadd more directions to this group: animate_character(character_id=\"dbd0d6a9-f6ef-4f74-b2e3-30b2a8d17bf7\", template_animation_id=\"br"
+  },
+  "fight-stance-idle-8-frames": {
+   "raw": "character: dbd0d6a9-f6ef-4f74-b2e3-30b2a8d17bf7\nanimation: fight-stance-idle-8-frames\nmode: skeleton-v3\ndirections: west (1 jobs)\njob_ids: west=46c3496e-5126-4057-9f22-080e2b413e53\ngroup: ecb5491a-277e-44f0-9f30-5259ed791307\ncost: 3 generations (3/dir x 1)\neta: ~2-3 min/direction\nadd more directions to this group: animate_character(character_id=\"dbd0d6a9-f6ef-4f74-b2e3-30b2a8d17bf7\", template_anim"
+  },
+  "taking-punch": {
+   "raw": "character: dbd0d6a9-f6ef-4f74-b2e3-30b2a8d17bf7\nanimation: taking-punch\nmode: skeleton-v3\ndirections: west (1 jobs)\njob_ids: west=1bec72d1-4ac0-4e44-a744-bb6f8cbbaab7\ngroup: 7df58133-948d-45b8-992c-c34128c0d1cb\ncost: 3 generations (3/dir x 1)\neta: ~2-3 min/direction\nadd more directions to this group: animate_character(character_id=\"dbd0d6a9-f6ef-4f74-b2e3-30b2a8d17bf7\", template_animation_id=\"taki"
+  },
+  "falling-back-death": {
+   "raw": "character: dbd0d6a9-f6ef-4f74-b2e3-30b2a8d17bf7\nanimation: falling-back-death\nmode: skeleton-v3\ndirections: west (1 jobs)\njob_ids: west=1f7f187d-95d2-4791-bc07-de1cfbce367c\ngroup: 327173ee-68ff-4791-9acb-4afa6baa446f\ncost: 3 generations (3/dir x 1)\neta: ~2-3 min/direction\nadd more directions to this group: animate_character(character_id=\"dbd0d6a9-f6ef-4f74-b2e3-30b2a8d17bf7\", template_animation_id"
+  }
  }
 }

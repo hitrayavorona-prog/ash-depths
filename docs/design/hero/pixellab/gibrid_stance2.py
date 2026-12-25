@@ -44,19 +44,21 @@ def frame(i,ang=ANG,fix=False,dx=1,dy=0):
 def near(tag='stance2-near',ang=140,dx=2,dy=-3):
     # ВЫБОР ВЛАДЕЛЬЦА для игры (2026-12-25): меч в правой (ближней) руке, клинок назад над плечом, идёт перед шлемом.
     import pose8draw as pd
-    ks=sorted(k for k in G.KP if k.startswith(N+'/'));W=[G.KP[k]['RIGHT ARM'] for k in ks];mx=sum(w[0] for w in W)/8;my=sum(w[1] for w in W)/8
-    out=os.path.join(G.R,'out',tag);os.makedirs(out,exist_ok=True)
+    if G.WS:ang=180-ang;dx=-dx
+    ks=sorted(k for k in G.KP if k.startswith(N+'/'));W=[G.KP[k][G.ARM[1]] for k in ks];mx=sum(w[0] for w in W)/8;my=sum(w[1] for w in W)/8
+    out=os.path.join(G.R,G.OUT,tag);os.makedirs(out,exist_ok=True)
     for k,w in zip(ks,W):
         h=(round(mx+(w[0]-mx)*.6)+dx+16,round(my+(w[1]-my)*.6)+dy+16) # кулак: сглаженное дыхание, без дрожи
-        im=Image.new('RGBA',(128,112));im.paste(Image.open(os.path.join(G.R,'src',k+'.png')).convert('RGBA'),(16,16));p=im.load()
-        t=math.radians(ang);V=(G.L*math.cos(t),-G.L*math.sin(t));st=hold.ST[hold.KIND]
+        body=Image.open(os.path.join(G.R,G.SRC,k+'.png')).convert('RGBA');im=Image.new('RGBA',(128,112))
+        bh=G.WS and not G.WN
+        if not bh:im.paste(body,(16,16))
+        p=im.load();t=math.radians(ang);V=(G.L*math.cos(t),-G.L*math.sin(t));st=hold.ST[hold.KIND]
         for (x,y),c in hold.sword(h,V,st).items():
             if 0<=x<128 and 0<=y<112:p[x,y]=c
+        if bh: # влево: правая рука дальняя — меч за телом
+            im.alpha_composite(body,(16,16));im.save(os.path.join(out,k.split('/')[1]+'.png'));continue
         F=pd.fist(h)
         for q,c in F.items():p[q]=c
         hold.leather(im,h,h,V,st,F);im.save(os.path.join(out,k.split('/')[1]+'.png'))
 if __name__=='__main__':
-    for tag,fx in(('stance-3',False),('stance-3fix',True)):
-        out=os.path.join(G.R,'out',tag);os.makedirs(out,exist_ok=True)
-        for i in range(8):frame(i,fix=fx).save(os.path.join(out,'%02d.png'%i))
-    near()
+    near() # стойки-пробы (№3 и др.) остались в истории; в игре — только эта

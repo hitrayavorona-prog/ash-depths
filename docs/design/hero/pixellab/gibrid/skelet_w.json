@@ -1,0 +1,2740 @@
+{
+"walking-7/00": {
+"NOSE": [
+38.9,
+31.4
+],
+"NECK": [
+45.3,
+38.5
+],
+"RIGHT SHOULDER": [
+44.9,
+36.8
+],
+"RIGHT ELBOW": [
+45.7,
+45.2
+],
+"RIGHT ARM": [
+45.0,
+51.1
+],
+"LEFT SHOULDER": [
+45.7,
+40.2
+],
+"LEFT ELBOW": [
+47.6,
+50.7
+],
+"LEFT ARM": [
+45.6,
+58.8
+],
+"RIGHT HIP": [
+46.4,
+52.8
+],
+"RIGHT KNEE": [
+44.5,
+60.6
+],
+"RIGHT LEG": [
+50.1,
+67.4
+],
+"LEFT HIP": [
+47.6,
+55.2
+],
+"LEFT KNEE": [
+45.0,
+64.6
+],
+"LEFT LEG": [
+48.9,
+72.5
+],
+"RIGHT EYE": [
+39.1,
+29.2
+],
+"LEFT EYE": [
+40.1,
+30.3
+],
+"RIGHT EAR": [
+42.6,
+28.2
+],
+"LEFT EAR": [
+45.0,
+30.5
+]
+},
+"walking-7/01": {
+"NOSE": [
+38.5,
+33.6
+],
+"NECK": [
+46.4,
+39.3
+],
+"RIGHT SHOULDER": [
+46.9,
+37.1
+],
+"RIGHT ELBOW": [
+45.7,
+44.9
+],
+"RIGHT ARM": [
+43.4,
+50.0
+],
+"LEFT SHOULDER": [
+45.8,
+41.5
+],
+"LEFT ELBOW": [
+48.8,
+51.6
+],
+"LEFT ARM": [
+46.9,
+59.4
+],
+"RIGHT HIP": [
+48.4,
+53.3
+],
+"RIGHT KNEE": [
+52.7,
+61.0
+],
+"RIGHT LEG": [
+54.8,
+68.0
+],
+"LEFT HIP": [
+47.5,
+55.3
+],
+"LEFT KNEE": [
+39.5,
+63.3
+],
+"LEFT LEG": [
+38.3,
+71.7
+],
+"RIGHT EYE": [
+38.6,
+31.0
+],
+"LEFT EYE": [
+39.8,
+32.3
+],
+"RIGHT EAR": [
+42.0,
+29.6
+],
+"LEFT EAR": [
+44.4,
+31.3
+]
+},
+"walking-7/02": {
+"NOSE": [
+38.4,
+32.2
+],
+"NECK": [
+47.4,
+38.1
+],
+"RIGHT SHOULDER": [
+49.0,
+34.4
+],
+"RIGHT ELBOW": [
+43.7,
+40.8
+],
+"RIGHT ARM": [
+37.6,
+41.6
+],
+"LEFT SHOULDER": [
+45.8,
+41.9
+],
+"LEFT ELBOW": [
+48.8,
+51.7
+],
+"LEFT ARM": [
+47.9,
+59.9
+],
+"RIGHT HIP": [
+50.3,
+51.7
+],
+"RIGHT KNEE": [
+54.1,
+59.3
+],
+"RIGHT LEG": [
+58.6,
+64.7
+],
+"LEFT HIP": [
+46.2,
+54.6
+],
+"LEFT KNEE": [
+40.8,
+63.6
+],
+"LEFT LEG": [
+41.8,
+73.1
+],
+"RIGHT EYE": [
+39.1,
+29.5
+],
+"LEFT EYE": [
+39.7,
+31.2
+],
+"RIGHT EAR": [
+43.3,
+28.6
+],
+"LEFT EAR": [
+44.4,
+31.2
+]
+},
+"walking-7/03": {
+"NOSE": [
+38.4,
+32.9
+],
+"NECK": [
+44.8,
+39.7
+],
+"RIGHT SHOULDER": [
+44.2,
+38.2
+],
+"RIGHT ELBOW": [
+45.9,
+46.0
+],
+"RIGHT ARM": [
+43.9,
+51.3
+],
+"LEFT SHOULDER": [
+45.5,
+41.1
+],
+"LEFT ELBOW": [
+47.4,
+51.6
+],
+"LEFT ARM": [
+44.8,
+59.0
+],
+"RIGHT HIP": [
+45.9,
+53.8
+],
+"RIGHT KNEE": [
+47.4,
+61.9
+],
+"RIGHT LEG": [
+49.6,
+68.3
+],
+"LEFT HIP": [
+46.8,
+56.0
+],
+"LEFT KNEE": [
+45.6,
+65.5
+],
+"LEFT LEG": [
+48.8,
+73.7
+],
+"RIGHT EYE": [
+38.2,
+30.4
+],
+"LEFT EYE": [
+39.9,
+31.5
+],
+"RIGHT EAR": [
+41.3,
+29.2
+],
+"LEFT EAR": [
+44.8,
+31.3
+]
+},
+"walking-7/04": {
+"NOSE": [
+38.9,
+30.2
+],
+"NECK": [
+46.5,
+35.5
+],
+"RIGHT SHOULDER": [
+49.9,
+29.9
+],
+"RIGHT ELBOW": [
+52.5,
+40.6
+],
+"RIGHT ARM": [
+51.5,
+47.3
+],
+"LEFT SHOULDER": [
+43.2,
+41.1
+],
+"LEFT ELBOW": [
+43.9,
+51.4
+],
+"LEFT ARM": [
+41.2,
+58.4
+],
+"RIGHT HIP": [
+47.8,
+51.9
+],
+"RIGHT KNEE": [
+41.1,
+59.0
+],
+"RIGHT LEG": [
+40.3,
+65.8
+],
+"LEFT HIP": [
+46.9,
+55.3
+],
+"LEFT KNEE": [
+49.7,
+65.2
+],
+"LEFT LEG": [
+55.8,
+71.8
+],
+"RIGHT EYE": [
+39.6,
+27.5
+],
+"LEFT EYE": [
+39.4,
+30.3
+],
+"RIGHT EAR": [
+43.3,
+27.5
+],
+"LEFT EAR": [
+43.7,
+31.3
+]
+},
+"walking-7/05": {
+"NOSE": [
+40.2,
+31.6
+],
+"NECK": [
+46.2,
+38.5
+],
+"RIGHT SHOULDER": [
+46.3,
+37.0
+],
+"RIGHT ELBOW": [
+46.0,
+45.3
+],
+"RIGHT ARM": [
+43.9,
+50.6
+],
+"LEFT SHOULDER": [
+46.2,
+40.1
+],
+"LEFT ELBOW": [
+46.6,
+50.7
+],
+"LEFT ARM": [
+43.0,
+58.2
+],
+"RIGHT HIP": [
+45.0,
+53.4
+],
+"RIGHT KNEE": [
+43.3,
+61.0
+],
+"RIGHT LEG": [
+43.5,
+67.8
+],
+"LEFT HIP": [
+48.9,
+55.9
+],
+"LEFT KNEE": [
+50.3,
+65.6
+],
+"LEFT LEG": [
+55.8,
+72.2
+],
+"RIGHT EYE": [
+40.4,
+29.2
+],
+"LEFT EYE": [
+41.8,
+30.2
+],
+"RIGHT EAR": [
+43.9,
+27.6
+],
+"LEFT EAR": [
+46.4,
+29.3
+]
+},
+"breathing-idle/00": {
+"NOSE": [
+37.7,
+30.8
+],
+"NECK": [
+44.9,
+36.2
+],
+"RIGHT SHOULDER": [
+42.0,
+35.2
+],
+"RIGHT ELBOW": [
+44.2,
+43.1
+],
+"RIGHT ARM": [
+41.1,
+47.6
+],
+"LEFT SHOULDER": [
+47.8,
+37.2
+],
+"LEFT ELBOW": [
+50.5,
+46.6
+],
+"LEFT ARM": [
+47.4,
+54.8
+],
+"RIGHT HIP": [
+44.5,
+51.5
+],
+"RIGHT KNEE": [
+45.0,
+61.0
+],
+"RIGHT LEG": [
+46.3,
+69.5
+],
+"LEFT HIP": [
+48.0,
+53.3
+],
+"LEFT KNEE": [
+46.0,
+63.2
+],
+"LEFT LEG": [
+46.2,
+74.3
+],
+"RIGHT EYE": [
+36.8,
+28.5
+],
+"LEFT EYE": [
+39.5,
+29.0
+],
+"RIGHT EAR": [
+39.5,
+27.2
+],
+"LEFT EAR": [
+43.8,
+27.9
+]
+},
+"breathing-idle/01": {
+"NOSE": [
+39.5,
+29.9
+],
+"NECK": [
+45.6,
+36.4
+],
+"RIGHT SHOULDER": [
+43.2,
+35.5
+],
+"RIGHT ELBOW": [
+44.8,
+43.7
+],
+"RIGHT ARM": [
+42.5,
+49.0
+],
+"LEFT SHOULDER": [
+48.1,
+37.2
+],
+"LEFT ELBOW": [
+49.9,
+47.0
+],
+"LEFT ARM": [
+46.8,
+54.9
+],
+"RIGHT HIP": [
+44.5,
+51.3
+],
+"RIGHT KNEE": [
+45.0,
+61.0
+],
+"RIGHT LEG": [
+46.6,
+69.4
+],
+"LEFT HIP": [
+48.0,
+53.6
+],
+"LEFT KNEE": [
+46.3,
+63.5
+],
+"LEFT LEG": [
+46.8,
+74.3
+],
+"RIGHT EYE": [
+38.9,
+27.4
+],
+"LEFT EYE": [
+41.6,
+27.9
+],
+"RIGHT EAR": [
+41.4,
+26.3
+],
+"LEFT EAR": [
+45.9,
+27.2
+]
+},
+"breathing-idle/02": {
+"NOSE": [
+40.7,
+29.6
+],
+"NECK": [
+46.2,
+36.3
+],
+"RIGHT SHOULDER": [
+43.6,
+35.7
+],
+"RIGHT ELBOW": [
+43.6,
+44.5
+],
+"RIGHT ARM": [
+42.2,
+50.3
+],
+"LEFT SHOULDER": [
+48.8,
+36.9
+],
+"LEFT ELBOW": [
+48.5,
+47.2
+],
+"LEFT ARM": [
+44.5,
+55.1
+],
+"RIGHT HIP": [
+44.9,
+51.6
+],
+"RIGHT KNEE": [
+44.9,
+61.5
+],
+"RIGHT LEG": [
+46.7,
+70.2
+],
+"LEFT HIP": [
+48.2,
+53.7
+],
+"LEFT KNEE": [
+46.4,
+63.8
+],
+"LEFT LEG": [
+46.7,
+74.3
+],
+"RIGHT EYE": [
+40.1,
+27.2
+],
+"LEFT EYE": [
+42.4,
+27.6
+],
+"RIGHT EAR": [
+42.8,
+25.7
+],
+"LEFT EAR": [
+46.6,
+26.8
+]
+},
+"breathing-idle/03": {
+"NOSE": [
+40.6,
+29.6
+],
+"NECK": [
+46.3,
+36.4
+],
+"RIGHT SHOULDER": [
+43.6,
+35.7
+],
+"RIGHT ELBOW": [
+44.0,
+44.0
+],
+"RIGHT ARM": [
+42.4,
+50.0
+],
+"LEFT SHOULDER": [
+48.9,
+37.0
+],
+"LEFT ELBOW": [
+49.2,
+46.9
+],
+"LEFT ARM": [
+45.7,
+54.6
+],
+"RIGHT HIP": [
+44.6,
+51.6
+],
+"RIGHT KNEE": [
+44.9,
+61.3
+],
+"RIGHT LEG": [
+46.4,
+69.6
+],
+"LEFT HIP": [
+48.2,
+53.6
+],
+"LEFT KNEE": [
+46.4,
+63.5
+],
+"LEFT LEG": [
+46.7,
+74.3
+],
+"RIGHT EYE": [
+40.0,
+27.2
+],
+"LEFT EYE": [
+42.4,
+27.6
+],
+"RIGHT EAR": [
+42.7,
+25.9
+],
+"LEFT EAR": [
+46.7,
+26.8
+]
+},
+"running-6-frames/00": {
+"NOSE": [
+33.9,
+32.5
+],
+"NECK": [
+42.0,
+36.6
+],
+"RIGHT SHOULDER": [
+38.6,
+35.2
+],
+"RIGHT ELBOW": [
+37.7,
+39.8
+],
+"RIGHT ARM": [
+31.9,
+41.6
+],
+"LEFT SHOULDER": [
+45.5,
+38.1
+],
+"LEFT ELBOW": [
+54.1,
+43.0
+],
+"LEFT ARM": [
+53.6,
+51.9
+],
+"RIGHT HIP": [
+43.9,
+52.7
+],
+"RIGHT KNEE": [
+49.3,
+60.9
+],
+"RIGHT LEG": [
+55.8,
+66.6
+],
+"LEFT HIP": [
+47.0,
+54.3
+],
+"LEFT KNEE": [
+39.4,
+63.8
+],
+"LEFT LEG": [
+48.7,
+66.6
+],
+"RIGHT EYE": [
+34.1,
+30.3
+],
+"LEFT EYE": [
+35.3,
+31.1
+],
+"RIGHT EAR": [
+37.3,
+29.1
+],
+"LEFT EAR": [
+39.8,
+30.3
+]
+},
+"running-6-frames/01": {
+"NOSE": [
+34.7,
+32.3
+],
+"NECK": [
+42.6,
+37.2
+],
+"RIGHT SHOULDER": [
+38.6,
+36.1
+],
+"RIGHT ELBOW": [
+36.2,
+39.4
+],
+"RIGHT ARM": [
+30.1,
+40.4
+],
+"LEFT SHOULDER": [
+46.6,
+38.4
+],
+"LEFT ELBOW": [
+56.6,
+41.7
+],
+"LEFT ARM": [
+58.3,
+50.1
+],
+"RIGHT HIP": [
+45.2,
+52.7
+],
+"RIGHT KNEE": [
+53.5,
+59.9
+],
+"RIGHT LEG": [
+62.1,
+62.4
+],
+"LEFT HIP": [
+47.9,
+54.5
+],
+"LEFT KNEE": [
+40.1,
+62.4
+],
+"LEFT LEG": [
+39.8,
+72.5
+],
+"RIGHT EYE": [
+35.1,
+30.0
+],
+"LEFT EYE": [
+36.1,
+30.8
+],
+"RIGHT EAR": [
+38.7,
+28.8
+],
+"LEFT EAR": [
+40.9,
+30.0
+]
+},
+"running-6-frames/02": {
+"NOSE": [
+34.2,
+33.5
+],
+"NECK": [
+43.0,
+38.2
+],
+"RIGHT SHOULDER": [
+39.8,
+36.6
+],
+"RIGHT ELBOW": [
+43.2,
+43.3
+],
+"RIGHT ARM": [
+39.5,
+46.3
+],
+"LEFT SHOULDER": [
+46.2,
+39.7
+],
+"LEFT ELBOW": [
+51.8,
+48.0
+],
+"LEFT ARM": [
+46.6,
+54.0
+],
+"RIGHT HIP": [
+43.2,
+52.7
+],
+"RIGHT KNEE": [
+42.4,
+62.7
+],
+"RIGHT LEG": [
+55.9,
+57.7
+],
+"LEFT HIP": [
+48.2,
+54.4
+],
+"LEFT KNEE": [
+42.0,
+63.8
+],
+"LEFT LEG": [
+44.0,
+73.5
+],
+"RIGHT EYE": [
+33.9,
+31.0
+],
+"LEFT EYE": [
+36.0,
+32.2
+],
+"RIGHT EAR": [
+36.9,
+29.4
+],
+"LEFT EAR": [
+41.0,
+31.1
+]
+},
+"running-6-frames/03": {
+"NOSE": [
+35.3,
+29.0
+],
+"NECK": [
+43.3,
+35.5
+],
+"RIGHT SHOULDER": [
+47.8,
+29.3
+],
+"RIGHT ELBOW": [
+55.8,
+31.6
+],
+"RIGHT ARM": [
+54.0,
+37.9
+],
+"LEFT SHOULDER": [
+38.9,
+41.8
+],
+"LEFT ELBOW": [
+35.9,
+51.9
+],
+"LEFT ARM": [
+28.0,
+48.6
+],
+"RIGHT HIP": [
+52.1,
+46.7
+],
+"RIGHT KNEE": [
+52.6,
+52.0
+],
+"RIGHT LEG": [
+49.7,
+58.7
+],
+"LEFT HIP": [
+47.5,
+53.4
+],
+"LEFT KNEE": [
+50.8,
+64.5
+],
+"LEFT LEG": [
+58.4,
+71.5
+],
+"RIGHT EYE": [
+36.6,
+26.0
+],
+"LEFT EYE": [
+35.4,
+29.7
+],
+"RIGHT EAR": [
+39.9,
+26.4
+],
+"LEFT EAR": [
+39.3,
+31.5
+]
+},
+"running-6-frames/04": {
+"NOSE": [
+34.5,
+31.3
+],
+"NECK": [
+43.8,
+35.1
+],
+"RIGHT SHOULDER": [
+48.2,
+29.2
+],
+"RIGHT ELBOW": [
+57.7,
+31.5
+],
+"RIGHT ARM": [
+59.1,
+37.9
+],
+"LEFT SHOULDER": [
+39.4,
+41.1
+],
+"LEFT ELBOW": [
+35.2,
+51.0
+],
+"LEFT ARM": [
+28.2,
+47.3
+],
+"RIGHT HIP": [
+49.3,
+49.3
+],
+"RIGHT KNEE": [
+39.8,
+57.9
+],
+"RIGHT LEG": [
+38.4,
+66.6
+],
+"LEFT HIP": [
+48.2,
+54.5
+],
+"LEFT KNEE": [
+53.3,
+64.0
+],
+"LEFT LEG": [
+63.8,
+65.4
+],
+"RIGHT EYE": [
+35.5,
+27.9
+],
+"LEFT EYE": [
+35.5,
+30.8
+],
+"RIGHT EAR": [
+39.4,
+26.4
+],
+"LEFT EAR": [
+40.3,
+31.0
+]
+},
+"running-6-frames/05": {
+"NOSE": [
+35.0,
+29.7
+],
+"NECK": [
+44.8,
+35.9
+],
+"RIGHT SHOULDER": [
+48.9,
+31.9
+],
+"RIGHT ELBOW": [
+53.7,
+36.2
+],
+"RIGHT ARM": [
+53.3,
+43.3
+],
+"LEFT SHOULDER": [
+40.7,
+40.0
+],
+"LEFT ELBOW": [
+44.2,
+48.8
+],
+"LEFT ARM": [
+40.3,
+54.9
+],
+"RIGHT HIP": [
+52.2,
+49.6
+],
+"RIGHT KNEE": [
+51.9,
+56.8
+],
+"RIGHT LEG": [
+55.5,
+61.9
+],
+"LEFT HIP": [
+45.1,
+53.3
+],
+"LEFT KNEE": [
+43.1,
+61.9
+],
+"LEFT LEG": [
+43.5,
+69.0
+],
+"RIGHT EYE": [
+36.3,
+27.1
+],
+"LEFT EYE": [
+35.4,
+30.3
+],
+"RIGHT EAR": [
+41.0,
+27.5
+],
+"LEFT EAR": [
+40.1,
+31.4
+]
+},
+"fight-stance-idle-8-frames/00": {
+"NOSE": [
+40.0,
+27.6
+],
+"NECK": [
+48.6,
+35.9
+],
+"RIGHT SHOULDER": [
+53.8,
+30.9
+],
+"RIGHT ELBOW": [
+49.8,
+33.9
+],
+"RIGHT ARM": [
+44.0,
+29.3
+],
+"LEFT SHOULDER": [
+43.4,
+40.9
+],
+"LEFT ELBOW": [
+35.2,
+48.8
+],
+"LEFT ARM": [
+32.3,
+40.3
+],
+"RIGHT HIP": [
+54.0,
+53.5
+],
+"RIGHT KNEE": [
+54.2,
+59.9
+],
+"RIGHT LEG": [
+56.7,
+67.1
+],
+"LEFT HIP": [
+45.4,
+55.3
+],
+"LEFT KNEE": [
+39.0,
+64.1
+],
+"LEFT LEG": [
+40.4,
+74.1
+],
+"RIGHT EYE": [
+44.9,
+25.3
+],
+"LEFT EYE": [
+41.8,
+28.5
+],
+"RIGHT EAR": [
+49.6,
+27.8
+],
+"LEFT EAR": [
+45.3,
+30.9
+]
+},
+"fight-stance-idle-8-frames/01": {
+"NOSE": [
+39.7,
+27.0
+],
+"NECK": [
+47.8,
+35.2
+],
+"RIGHT SHOULDER": [
+52.8,
+29.9
+],
+"RIGHT ELBOW": [
+48.8,
+31.1
+],
+"RIGHT ARM": [
+42.3,
+27.9
+],
+"LEFT SHOULDER": [
+42.7,
+40.4
+],
+"LEFT ELBOW": [
+34.2,
+48.1
+],
+"LEFT ARM": [
+31.8,
+39.3
+],
+"RIGHT HIP": [
+53.5,
+53.7
+],
+"RIGHT KNEE": [
+52.9,
+60.3
+],
+"RIGHT LEG": [
+55.5,
+67.7
+],
+"LEFT HIP": [
+44.9,
+55.0
+],
+"LEFT KNEE": [
+39.0,
+64.3
+],
+"LEFT LEG": [
+40.1,
+74.1
+],
+"RIGHT EYE": [
+44.6,
+25.3
+],
+"LEFT EYE": [
+40.7,
+28.0
+],
+"RIGHT EAR": [
+48.2,
+27.9
+],
+"LEFT EAR": [
+43.1,
+30.5
+]
+},
+"fight-stance-idle-8-frames/02": {
+"NOSE": [
+37.0,
+26.3
+],
+"NECK": [
+46.7,
+34.6
+],
+"RIGHT SHOULDER": [
+51.5,
+29.4
+],
+"RIGHT ELBOW": [
+46.2,
+29.4
+],
+"RIGHT ARM": [
+39.2,
+27.3
+],
+"LEFT SHOULDER": [
+41.9,
+39.8
+],
+"LEFT ELBOW": [
+32.9,
+46.1
+],
+"LEFT ARM": [
+30.7,
+37.1
+],
+"RIGHT HIP": [
+51.9,
+52.5
+],
+"RIGHT KNEE": [
+51.8,
+60.1
+],
+"RIGHT LEG": [
+55.6,
+67.6
+],
+"LEFT HIP": [
+44.3,
+54.0
+],
+"LEFT KNEE": [
+39.2,
+63.9
+],
+"LEFT LEG": [
+39.0,
+73.9
+],
+"RIGHT EYE": [
+41.9,
+25.0
+],
+"LEFT EYE": [
+39.7,
+28.2
+],
+"RIGHT EAR": [
+46.5,
+26.6
+],
+"LEFT EAR": [
+43.7,
+29.4
+]
+},
+"fight-stance-idle-8-frames/03": {
+"NOSE": [
+37.9,
+25.6
+],
+"NECK": [
+46.0,
+34.6
+],
+"RIGHT SHOULDER": [
+50.9,
+29.7
+],
+"RIGHT ELBOW": [
+46.7,
+31.3
+],
+"RIGHT ARM": [
+39.6,
+27.5
+],
+"LEFT SHOULDER": [
+41.1,
+39.5
+],
+"LEFT ELBOW": [
+32.2,
+46.1
+],
+"LEFT ARM": [
+29.7,
+37.0
+],
+"RIGHT HIP": [
+52.4,
+51.8
+],
+"RIGHT KNEE": [
+51.3,
+59.8
+],
+"RIGHT LEG": [
+55.0,
+67.5
+],
+"LEFT HIP": [
+44.9,
+53.5
+],
+"LEFT KNEE": [
+39.0,
+63.5
+],
+"LEFT LEG": [
+38.9,
+74.0
+],
+"RIGHT EYE": [
+42.1,
+24.4
+],
+"LEFT EYE": [
+38.9,
+26.6
+],
+"RIGHT EAR": [
+45.8,
+26.6
+],
+"LEFT EAR": [
+41.7,
+28.8
+]
+},
+"fight-stance-idle-8-frames/04": {
+"NOSE": [
+37.7,
+28.2
+],
+"NECK": [
+46.2,
+34.9
+],
+"RIGHT SHOULDER": [
+50.9,
+29.3
+],
+"RIGHT ELBOW": [
+46.2,
+30.8
+],
+"RIGHT ARM": [
+38.5,
+28.3
+],
+"LEFT SHOULDER": [
+41.5,
+40.4
+],
+"LEFT ELBOW": [
+33.3,
+48.5
+],
+"LEFT ARM": [
+30.0,
+39.0
+],
+"RIGHT HIP": [
+52.1,
+53.1
+],
+"RIGHT KNEE": [
+51.3,
+59.9
+],
+"RIGHT LEG": [
+53.8,
+67.7
+],
+"LEFT HIP": [
+44.0,
+54.7
+],
+"LEFT KNEE": [
+38.1,
+64.3
+],
+"LEFT LEG": [
+37.9,
+74.4
+],
+"RIGHT EYE": [
+40.8,
+25.9
+],
+"LEFT EYE": [
+38.8,
+29.2
+],
+"RIGHT EAR": [
+45.3,
+27.3
+],
+"LEFT EAR": [
+42.6,
+30.6
+]
+},
+"fight-stance-idle-8-frames/05": {
+"NOSE": [
+37.8,
+29.0
+],
+"NECK": [
+46.7,
+34.8
+],
+"RIGHT SHOULDER": [
+50.7,
+29.2
+],
+"RIGHT ELBOW": [
+45.8,
+32.4
+],
+"RIGHT ARM": [
+37.8,
+30.8
+],
+"LEFT SHOULDER": [
+42.7,
+40.4
+],
+"LEFT ELBOW": [
+35.5,
+48.5
+],
+"LEFT ARM": [
+31.0,
+40.9
+],
+"RIGHT HIP": [
+52.2,
+52.7
+],
+"RIGHT KNEE": [
+51.4,
+59.7
+],
+"RIGHT LEG": [
+53.3,
+67.7
+],
+"LEFT HIP": [
+44.7,
+54.2
+],
+"LEFT KNEE": [
+38.2,
+63.6
+],
+"LEFT LEG": [
+38.0,
+73.8
+],
+"RIGHT EYE": [
+40.1,
+26.2
+],
+"LEFT EYE": [
+38.6,
+28.8
+],
+"RIGHT EAR": [
+44.4,
+27.2
+],
+"LEFT EAR": [
+42.5,
+30.5
+]
+},
+"fight-stance-idle-8-frames/06": {
+"NOSE": [
+37.2,
+27.5
+],
+"NECK": [
+47.1,
+34.5
+],
+"RIGHT SHOULDER": [
+51.6,
+29.0
+],
+"RIGHT ELBOW": [
+46.1,
+30.5
+],
+"RIGHT ARM": [
+38.2,
+29.0
+],
+"LEFT SHOULDER": [
+42.6,
+39.9
+],
+"LEFT ELBOW": [
+34.9,
+47.8
+],
+"LEFT ARM": [
+31.4,
+39.3
+],
+"RIGHT HIP": [
+53.0,
+52.2
+],
+"RIGHT KNEE": [
+51.6,
+59.9
+],
+"RIGHT LEG": [
+53.6,
+67.5
+],
+"LEFT HIP": [
+44.8,
+53.8
+],
+"LEFT KNEE": [
+38.2,
+63.5
+],
+"LEFT LEG": [
+38.0,
+74.0
+],
+"RIGHT EYE": [
+41.5,
+25.0
+],
+"LEFT EYE": [
+39.3,
+27.8
+],
+"RIGHT EAR": [
+46.5,
+26.9
+],
+"LEFT EAR": [
+43.1,
+29.5
+]
+},
+"fight-stance-idle-8-frames/07": {
+"NOSE": [
+37.1,
+25.9
+],
+"NECK": [
+46.8,
+34.8
+],
+"RIGHT SHOULDER": [
+51.6,
+30.0
+],
+"RIGHT ELBOW": [
+47.2,
+31.0
+],
+"RIGHT ARM": [
+40.5,
+27.9
+],
+"LEFT SHOULDER": [
+41.9,
+39.6
+],
+"LEFT ELBOW": [
+33.1,
+46.1
+],
+"LEFT ARM": [
+30.7,
+37.0
+],
+"RIGHT HIP": [
+52.8,
+53.1
+],
+"RIGHT KNEE": [
+51.8,
+60.6
+],
+"RIGHT LEG": [
+55.3,
+67.7
+],
+"LEFT HIP": [
+44.4,
+54.4
+],
+"LEFT KNEE": [
+39.2,
+63.9
+],
+"LEFT LEG": [
+39.2,
+74.0
+],
+"RIGHT EYE": [
+43.3,
+24.5
+],
+"LEFT EYE": [
+39.9,
+27.3
+],
+"RIGHT EAR": [
+47.5,
+27.0
+],
+"LEFT EAR": [
+42.8,
+29.1
+]
+},
+"taking-punch/00": {
+"NOSE": [
+39.1,
+29.0
+],
+"NECK": [
+47.1,
+36.3
+],
+"RIGHT SHOULDER": [
+52.5,
+33.4
+],
+"RIGHT ELBOW": [
+54.1,
+41.2
+],
+"RIGHT ARM": [
+47.8,
+44.5
+],
+"LEFT SHOULDER": [
+41.7,
+39.3
+],
+"LEFT ELBOW": [
+38.7,
+49.5
+],
+"LEFT ARM": [
+33.2,
+47.3
+],
+"RIGHT HIP": [
+53.1,
+52.7
+],
+"RIGHT KNEE": [
+51.0,
+59.6
+],
+"RIGHT LEG": [
+52.5,
+66.9
+],
+"LEFT HIP": [
+45.2,
+54.8
+],
+"LEFT KNEE": [
+39.0,
+63.9
+],
+"LEFT LEG": [
+38.3,
+73.6
+],
+"RIGHT EYE": [
+41.4,
+26.5
+],
+"LEFT EYE": [
+39.1,
+28.5
+],
+"RIGHT EAR": [
+45.3,
+27.8
+],
+"LEFT EAR": [
+41.7,
+29.5
+]
+},
+"taking-punch/01": {
+"NOSE": [
+44.1,
+26.0
+],
+"NECK": [
+49.1,
+35.2
+],
+"RIGHT SHOULDER": [
+54.5,
+32.5
+],
+"RIGHT ELBOW": [
+56.5,
+41.4
+],
+"RIGHT ARM": [
+50.6,
+43.7
+],
+"LEFT SHOULDER": [
+43.8,
+37.9
+],
+"LEFT ELBOW": [
+39.8,
+47.7
+],
+"LEFT ARM": [
+34.4,
+44.5
+],
+"RIGHT HIP": [
+52.7,
+52.0
+],
+"RIGHT KNEE": [
+51.2,
+59.1
+],
+"RIGHT LEG": [
+52.6,
+67.0
+],
+"LEFT HIP": [
+44.9,
+53.0
+],
+"LEFT KNEE": [
+39.1,
+62.9
+],
+"LEFT LEG": [
+38.5,
+73.3
+],
+"RIGHT EYE": [
+46.0,
+23.8
+],
+"LEFT EYE": [
+42.3,
+25.6
+],
+"RIGHT EAR": [
+49.2,
+25.7
+],
+"LEFT EAR": [
+43.9,
+27.4
+]
+},
+"taking-punch/02": {
+"NOSE": [
+60.0,
+25.0
+],
+"NECK": [
+56.5,
+36.2
+],
+"RIGHT SHOULDER": [
+61.3,
+37.9
+],
+"RIGHT ELBOW": [
+56.3,
+41.4
+],
+"RIGHT ARM": [
+52.0,
+35.0
+],
+"LEFT SHOULDER": [
+51.6,
+34.5
+],
+"LEFT ELBOW": [
+43.3,
+39.1
+],
+"LEFT ARM": [
+41.4,
+32.0
+],
+"RIGHT HIP": [
+52.3,
+53.5
+],
+"RIGHT KNEE": [
+50.2,
+58.2
+],
+"RIGHT LEG": [
+52.3,
+66.5
+],
+"LEFT HIP": [
+44.9,
+53.0
+],
+"LEFT KNEE": [
+37.5,
+62.3
+],
+"LEFT LEG": [
+38.3,
+72.1
+],
+"RIGHT EYE": [
+62.9,
+26.2
+],
+"LEFT EYE": [
+59.3,
+26.3
+],
+"RIGHT EAR": [
+63.8,
+31.6
+],
+"LEFT EAR": [
+59.6,
+31.6
+]
+},
+"taking-punch/03": {
+"NOSE": [
+57.7,
+23.7
+],
+"NECK": [
+55.9,
+35.3
+],
+"RIGHT SHOULDER": [
+61.2,
+36.1
+],
+"RIGHT ELBOW": [
+56.1,
+40.2
+],
+"RIGHT ARM": [
+51.6,
+34.1
+],
+"LEFT SHOULDER": [
+50.6,
+34.4
+],
+"LEFT ELBOW": [
+43.2,
+40.2
+],
+"LEFT ARM": [
+41.2,
+32.5
+],
+"RIGHT HIP": [
+52.9,
+52.8
+],
+"RIGHT KNEE": [
+51.4,
+59.0
+],
+"RIGHT LEG": [
+52.5,
+67.0
+],
+"LEFT HIP": [
+45.2,
+52.3
+],
+"LEFT KNEE": [
+38.5,
+61.9
+],
+"LEFT LEG": [
+38.2,
+71.9
+],
+"RIGHT EYE": [
+60.2,
+24.6
+],
+"LEFT EYE": [
+56.9,
+25.3
+],
+"RIGHT EAR": [
+62.5,
+29.4
+],
+"LEFT EAR": [
+58.2,
+29.8
+]
+},
+"taking-punch/04": {
+"NOSE": [
+49.0,
+20.9
+],
+"NECK": [
+49.0,
+32.8
+],
+"RIGHT SHOULDER": [
+54.1,
+33.1
+],
+"RIGHT ELBOW": [
+50.0,
+39.4
+],
+"RIGHT ARM": [
+44.6,
+37.4
+],
+"LEFT SHOULDER": [
+43.8,
+32.5
+],
+"LEFT ELBOW": [
+39.6,
+41.7
+],
+"LEFT ARM": [
+34.3,
+38.0
+],
+"RIGHT HIP": [
+53.5,
+52.7
+],
+"RIGHT KNEE": [
+52.0,
+60.5
+],
+"RIGHT LEG": [
+52.9,
+67.5
+],
+"LEFT HIP": [
+44.6,
+53.3
+],
+"LEFT KNEE": [
+41.2,
+64.0
+],
+"LEFT LEG": [
+38.7,
+73.8
+],
+"RIGHT EYE": [
+51.9,
+21.8
+],
+"LEFT EYE": [
+48.4,
+22.4
+],
+"RIGHT EAR": [
+54.1,
+25.0
+],
+"LEFT EAR": [
+50.1,
+25.9
+]
+},
+"taking-punch/05": {
+"NOSE": [
+39.6,
+27.3
+],
+"NECK": [
+46.6,
+34.7
+],
+"RIGHT SHOULDER": [
+51.4,
+30.8
+],
+"RIGHT ELBOW": [
+51.2,
+40.1
+],
+"RIGHT ARM": [
+47.1,
+45.2
+],
+"LEFT SHOULDER": [
+41.9,
+38.7
+],
+"LEFT ELBOW": [
+40.4,
+48.9
+],
+"LEFT ARM": [
+34.0,
+48.4
+],
+"RIGHT HIP": [
+52.4,
+52.2
+],
+"RIGHT KNEE": [
+50.1,
+60.0
+],
+"RIGHT LEG": [
+52.0,
+67.2
+],
+"LEFT HIP": [
+44.8,
+54.3
+],
+"LEFT KNEE": [
+38.9,
+63.6
+],
+"LEFT LEG": [
+38.3,
+73.7
+],
+"RIGHT EYE": [
+41.7,
+25.0
+],
+"LEFT EYE": [
+38.7,
+27.3
+],
+"RIGHT EAR": [
+45.3,
+26.9
+],
+"LEFT EAR": [
+40.7,
+29.6
+]
+},
+"falling-back-death/00": {
+"NOSE": [
+41.5,
+27.2
+],
+"NECK": [
+47.3,
+36.3
+],
+"RIGHT SHOULDER": [
+52.9,
+31.8
+],
+"RIGHT ELBOW": [
+53.5,
+39.8
+],
+"RIGHT ARM": [
+49.5,
+45.9
+],
+"LEFT SHOULDER": [
+41.7,
+40.7
+],
+"LEFT ELBOW": [
+38.5,
+51.4
+],
+"LEFT ARM": [
+31.0,
+48.7
+],
+"RIGHT HIP": [
+54.3,
+53.4
+],
+"RIGHT KNEE": [
+53.8,
+58.3
+],
+"RIGHT LEG": [
+56.6,
+65.6
+],
+"LEFT HIP": [
+46.4,
+55.9
+],
+"LEFT KNEE": [
+36.1,
+63.4
+],
+"LEFT LEG": [
+36.7,
+73.3
+],
+"RIGHT EYE": [
+44.3,
+25.4
+],
+"LEFT EYE": [
+39.6,
+28.3
+],
+"RIGHT EAR": [
+47.7,
+27.6
+],
+"LEFT EAR": [
+41.7,
+31.7
+]
+},
+"falling-back-death/01": {
+"NOSE": [
+45.5,
+29.9
+],
+"NECK": [
+52.1,
+39.4
+],
+"RIGHT SHOULDER": [
+56.9,
+37.4
+],
+"RIGHT ELBOW": [
+57.3,
+45.6
+],
+"RIGHT ARM": [
+54.1,
+51.1
+],
+"LEFT SHOULDER": [
+47.3,
+41.3
+],
+"LEFT ELBOW": [
+44.5,
+50.6
+],
+"LEFT ARM": [
+37.8,
+54.6
+],
+"RIGHT HIP": [
+52.2,
+53.9
+],
+"RIGHT KNEE": [
+45.6,
+56.5
+],
+"RIGHT LEG": [
+45.7,
+59.4
+],
+"LEFT HIP": [
+46.7,
+56.2
+],
+"LEFT KNEE": [
+35.5,
+61.7
+],
+"LEFT LEG": [
+36.7,
+72.9
+],
+"RIGHT EYE": [
+47.2,
+27.7
+],
+"LEFT EYE": [
+45.3,
+29.5
+],
+"RIGHT EAR": [
+51.2,
+28.7
+],
+"LEFT EAR": [
+47.9,
+31.0
+]
+},
+"falling-back-death/02": {
+"NOSE": [
+62.0,
+31.2
+],
+"NECK": [
+58.1,
+38.9
+],
+"RIGHT SHOULDER": [
+54.5,
+31.9
+],
+"RIGHT ELBOW": [
+45.5,
+34.7
+],
+"RIGHT ARM": [
+37.8,
+35.2
+],
+"LEFT SHOULDER": [
+61.7,
+46.0
+],
+"LEFT ELBOW": [
+55.3,
+53.3
+],
+"LEFT ARM": [
+49.1,
+61.0
+],
+"RIGHT HIP": [
+45.9,
+48.8
+],
+"RIGHT KNEE": [
+42.2,
+56.2
+],
+"RIGHT LEG": [
+46.6,
+64.6
+],
+"LEFT HIP": [
+49.1,
+55.5
+],
+"LEFT KNEE": [
+39.9,
+62.4
+],
+"LEFT LEG": [
+38.3,
+71.8
+],
+"RIGHT EYE": [
+65.0,
+30.4
+],
+"LEFT EYE": [
+64.1,
+32.9
+],
+"RIGHT EAR": [
+66.8,
+32.3
+],
+"LEFT EAR": [
+64.9,
+37.5
+]
+},
+"falling-back-death/03": {
+"NOSE": [
+56.1,
+33.1
+],
+"NECK": [
+58.9,
+39.3
+],
+"RIGHT SHOULDER": [
+55.4,
+31.3
+],
+"RIGHT ELBOW": [
+46.8,
+28.7
+],
+"RIGHT ARM": [
+38.4,
+26.3
+],
+"LEFT SHOULDER": [
+62.5,
+47.3
+],
+"LEFT ELBOW": [
+62.2,
+53.3
+],
+"LEFT ARM": [
+55.9,
+45.7
+],
+"RIGHT HIP": [
+45.4,
+49.4
+],
+"RIGHT KNEE": [
+38.4,
+54.0
+],
+"RIGHT LEG": [
+38.8,
+61.3
+],
+"LEFT HIP": [
+50.5,
+57.0
+],
+"LEFT KNEE": [
+42.2,
+63.6
+],
+"LEFT LEG": [
+33.7,
+68.9
+],
+"RIGHT EYE": [
+57.4,
+30.4
+],
+"LEFT EYE": [
+58.5,
+34.6
+],
+"RIGHT EAR": [
+60.9,
+31.3
+],
+"LEFT EAR": [
+62.4,
+37.0
+]
+},
+"falling-back-death/04": {
+"NOSE": [
+58.6,
+38.4
+],
+"NECK": [
+60.7,
+42.6
+],
+"RIGHT SHOULDER": [
+56.9,
+35.9
+],
+"RIGHT ELBOW": [
+50.7,
+28.8
+],
+"RIGHT ARM": [
+44.2,
+23.5
+],
+"LEFT SHOULDER": [
+64.4,
+49.3
+],
+"LEFT ELBOW": [
+68.2,
+56.7
+],
+"LEFT ARM": [
+69.5,
+61.4
+],
+"RIGHT HIP": [
+47.2,
+49.8
+],
+"RIGHT KNEE": [
+40.1,
+45.6
+],
+"RIGHT LEG": [
+35.6,
+53.4
+],
+"LEFT HIP": [
+51.0,
+57.0
+],
+"LEFT KNEE": [
+42.9,
+62.6
+],
+"LEFT LEG": [
+33.8,
+64.3
+],
+"RIGHT EYE": [
+59.3,
+35.9
+],
+"LEFT EYE": [
+60.8,
+39.5
+],
+"RIGHT EAR": [
+62.2,
+35.4
+],
+"LEFT EAR": [
+64.3,
+40.2
+]
+},
+"falling-back-death/05": {
+"NOSE": [
+68.3,
+46.8
+],
+"NECK": [
+65.2,
+49.6
+],
+"RIGHT SHOULDER": [
+62.2,
+41.6
+],
+"RIGHT ELBOW": [
+55.1,
+37.7
+],
+"RIGHT ARM": [
+49.4,
+32.6
+],
+"LEFT SHOULDER": [
+68.3,
+57.6
+],
+"LEFT ELBOW": [
+70.3,
+64.2
+],
+"LEFT ARM": [
+69.0,
+65.5
+],
+"RIGHT HIP": [
+48.5,
+49.3
+],
+"RIGHT KNEE": [
+42.3,
+42.6
+],
+"RIGHT LEG": [
+35.5,
+42.2
+],
+"LEFT HIP": [
+49.7,
+58.3
+],
+"LEFT KNEE": [
+44.3,
+59.1
+],
+"LEFT LEG": [
+36.2,
+57.3
+],
+"RIGHT EYE": [
+69.6,
+44.3
+],
+"LEFT EYE": [
+70.0,
+48.8
+],
+"RIGHT EAR": [
+71.8,
+43.9
+],
+"LEFT EAR": [
+72.3,
+51.0
+]
+},
+"falling-back-death/06": {
+"NOSE": [
+73.9,
+46.7
+],
+"NECK": [
+67.2,
+51.8
+],
+"RIGHT SHOULDER": [
+68.0,
+44.5
+],
+"RIGHT ELBOW": [
+60.1,
+47.0
+],
+"RIGHT ARM": [
+54.0,
+43.1
+],
+"LEFT SHOULDER": [
+66.4,
+59.0
+],
+"LEFT ELBOW": [
+62.1,
+60.8
+],
+"LEFT ARM": [
+55.1,
+59.2
+],
+"RIGHT HIP": [
+48.0,
+48.3
+],
+"RIGHT KNEE": [
+39.7,
+43.1
+],
+"RIGHT LEG": [
+32.6,
+48.1
+],
+"LEFT HIP": [
+47.6,
+57.6
+],
+"LEFT KNEE": [
+40.6,
+59.4
+],
+"LEFT LEG": [
+36.3,
+60.8
+],
+"RIGHT EYE": [
+75.3,
+46.3
+],
+"LEFT EYE": [
+73.9,
+49.0
+],
+"RIGHT EAR": [
+75.0,
+48.8
+],
+"LEFT EAR": [
+72.5,
+53.6
+]
+}
+}
