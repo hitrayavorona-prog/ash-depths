@@ -5,7 +5,7 @@
    • совет — золотая строка «Совет: …» 5–6 с, затем сворачивается в значок «?» справа под шапкой; тап — совет целиком.
      Каждый обучающий совет показывается один раз. */
 let rmsgT=0,thrTx='',hintFull='';
-function rToast(t,c,ms){const e=$('#rmsg');if(!e||!inRaid()||!t)return;e.textContent=t;e.style.color=c&&c!=='hint'?c:'';e.classList.toggle('low',!!thrTx);e.classList.toggle('hint',c==='hint');
+function rToast(t,c,ms){const e=$('#rmsg');if(!e||!inRaid()||!t||fpOn)return; /* в пробе боя подсказок вылазки нет */e.textContent=t;e.style.color=c&&c!=='hint'?c:'';e.classList.toggle('low',!!thrTx);e.classList.toggle('hint',c==='hint');
   e.hidden=false;e.classList.remove('out');void e.offsetWidth;e.classList.add('in');clearTimeout(rmsgT);
   rmsgT=setTimeout(()=>{e.classList.add('out');rmsgT=setTimeout(()=>{e.hidden=true},400)},ms||Math.min(4000,2600+t.length*25))}
 // угроза: t — текст, пустой — угрозы больше нет

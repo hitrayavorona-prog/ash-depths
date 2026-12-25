@@ -208,7 +208,7 @@ function renderHome(){
       +`<button class="lvp${lvUp?' lvup':''}" data-hero="1" aria-label="${Lx('Герой')}"><b>${Lt`Ур. ${h.lvl}`}</b><i><u style="width:${Math.min(100,h.xp/nx*100).toFixed(1)}%"></u><em>${h.xp} / ${nx}</em></i></button>`
       +goalLine()
       +readyBlock()
-      +`<button id="front" class="gofront">${Lx('На фронт')}</button>`+`<button id="go" class="goout"><canvas width="64" height="64" data-loc="go"></canvas><span><b>${Lx('Выйти из лагеря')}</b><small>${Lx('дорога · Тихая долина')}</small></span></button>`
+      +`<button id="front" class="gofront">${Lx('На фронт')}</button>`+`<div class="gorow"><button id="go" class="goout"><canvas width="64" height="64" data-loc="go"></canvas><span><b>${Lx('Выйти из лагеря')}</b><small>${Lx('дорога · Тихая долина')}</small></span></button><button id="fptry" class="goout gotry"><b>${Lx('Проба боя')}</b></button></div>` /* проба боя — прямо из лагеря (владелец 2026-12-25); выход из пробы возвращает сюда */
       +`<div class="tiles2">`+[['gear',LN.gear],['shop',LN.shop],['smith',LN.smith],['quarter',Lx('Интендант')]].map(([k,n])=>`<button class="tile2" ${k==='quarter'?'data-rd="quarter"':`data-tab="${k}"`}><canvas width="64" height="64" data-loc="${k==='quarter'?'food':k}"></canvas><b>${n}</b>${RA.has(k)||(k==='gear'&&tkAlert())?'<i class="bx">!</i>':''}</button>`).join('')+`</div>`
       ;
   }else if(tab==='shop'){
@@ -266,6 +266,7 @@ $('#home').addEventListener('click',e=>{
   if(d.rdmore){rdMore=true;renderHome();return}
   if(d.rd){const a=d.rd;if(a.startsWith('do:'))return rdDo(a.slice(3));if(a.startsWith('claim:')){ordClaim(+a.slice(6));renderHome();hud();return}if(a==='quarter')return quarterMenu();if(a==='wpn')return goWpn();if(a==='tvgo'){const L=tvNew();tab='gear';arsT='tech';if(L[0])tkCur=L[0].id;renderHome();$('#home').scrollTop=0;return}tab=a;renderHome();$('#home').scrollTop=0;return} // строка готовности — сразу туда, где решается
   if(t.id==='go')return roadEnter('camp');
+  if(t.id==='fptry')return fpStart();
   if(t.id==='front'){if(!h.weapon)return dialog(Lx('Идти без оружия?'),`<p>${Lx('Без оружия урон слабый.')}</p>`,[[Lx('Выбрать оружие'),goWpn],[Lx('Идти так'),goFront]]);return goFront()} // «На фронт»: сразу к Распорядителю войны
   if(d.road)return roadBack();
   if(d.oclaim!==undefined)return ordClaim(+d.oclaim);

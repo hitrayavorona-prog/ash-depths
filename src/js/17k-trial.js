@@ -11,21 +11,25 @@ function fpRoom(){for(let i=0;i<W*H;i++){const x=i%W,y=(i/W)|0;S.t[i]=x>=FP_X0&&
   const m=mkMon(MON.find(q=>q.id==='dknight'),1);Object.assign(m,{sk:'tdum',name:Lx('Манекен'),dummy:1,coward:false,xp:0,gold:0,elite:null,deep:0,max:9999,hp:9999});S.obj[10*W+10]={k:'mon',m};ax=S.px;ay=S.py;snap=true}
 function fpStart(){if(!S||fpOn)return;save();try{fpReal=JSON.parse(JSON.stringify(S))}catch(e){fpReal=null}fpOn=true;fpRoomLoad();fpAtkLoad();fpSnd();addEventListener('pointerdown',fpSnd,{passive:true});
   S={mode:'home',hero:newHero(),home:newHome()};fpHero();startRaid();S.dun='crypt';enterFloor(1);fpRoom();H_().hp=maxHp();H_().potions=0;
-  ['#load','#dlg','#title'].forEach(s=>{const e=$(s);if(e)e.hidden=true});LOG=[];$('#msg').textContent='';hud();mfBtn();fpUi();clearInterval(fpT);
+  ['#load','#dlg','#title'].forEach(s=>{const e=$(s);if(e)e.hidden=true});LOG=[];$('#msg').textContent='';{const r=$('#rmsg');if(r)r.hidden=true}hud();mfBtn();fpUi();clearInterval(fpT);
   fpT=setInterval(()=>{if(!fpOn)return;S.torch=100;const o=S.obj.find(o=>o&&o.k==='mon'&&o.m.dummy);if(o&&o.m.hp<o.m.max/2)o.m.hp=o.m.max},500)}
-function fpExit(){location.reload()}
+function fpExit(){try{sessionStorage.setItem('fpBack','1')}catch(e){}location.reload()} /* после перезагрузки — сразу туда, откуда вошли (лагерь), мимо заставки: см. 18-boot.js */
 // Кнопки пробы движения: скорость героя, вид движения и камера. После выбора владельца они уйдут. Скорость меняется только здесь, у врагов и в остальной игре — прежняя
 // m — управление (a автоатака, b кнопка, c короткое касание поля ходьбы), lk — замах держит героя на месте, ad — пауза перед автоатакой (мс), rg — дальность удара (клетки),
 // r — манекен (0 стоит, 1 салазки, 2 ходит), ct — урон в миг контакта. В ручных режимах (b, c) урон всегда считается в миг контакта: иначе не ударить в пустоту
-const FP_SET={v:2,g:'wide',c:'fix',ct:'1',r:'0',m:'a',lk:'0',ad:'200',rg:'1.45'};let fpOpen=false;
+const FP_SET={v:2,g:'wide',c:'fix',ct:'1',r:'0',m:'a',lk:'0',ad:'200',rg:'1.39',hv:'1'}; /* hv — попадание: 1 клинок упёрся (дерево, латы), 0 прежний провод насквозь */let fpOpen=false;
 const fpK=()=>fpOn?FP_SET.v/HSPD:1,fpMan=()=>fpOn&&FP_SET.m!=='a',fpPadTap=()=>fpOn&&FP_SET.m==='c',fpReach=()=>+FP_SET.rg,fpSettle=()=>+FP_SET.ad;
-const FP_ROWS_UI=[['Управление','m',[['a','Авто'],['b','Кнопка'],['c','Касание']]],['Замах','lk',[['0','Свободно'],['1','Держит 0,15 с']]],['Автоатака','ad',[['200','Пауза 0,2 с'],['0','Без паузы']]],['Дальность','rg',[['1.45','1,45'],['1.39','1,39']]],
+const FP_ROWS_UI=[['Управление','m',[['a','Авто'],['b','Кнопка'],['c','Касание']]],['Замах','lk',[['0','Свободно'],['1','Держит 0,15 с']]],['Автоатака','ad',[['200','Пауза 0,2 с'],['0','Без паузы']]],['Дальность','rg',[['1.45','1,45'],['1.39','1,39']]],['Попадание','hv',[['0','Насквозь'],['1','Упёрся']]],
   ['Манекен','r',[['0','Стоит'],['1','Салазки'],['2','Ходит']]],['Урон','ct',[['0','Сразу'],['1','В контакт']]],['Скорость','v',[['1.6','1,6'],['1.8','1,8'],['2','2,0'],['2.4','2,4']]],['Движение','g',[['walk','Шаг'],['wide','Широкий'],['run','Бег']]],['Камера','c',[['fix','Стоит'],['hero','За героем']]]];
 // Настройки пробы свёрнуты под одну кнопку: во время боя видно поле, героя, манекен и управление. Счётчики — внутри, под настройками
 function fpUi(){let b=$('#fpB');if(!b){b=document.createElement('div');b.id='fpB';
   b.innerHTML=`<button data-l="o"></button><section>${FP_ROWS_UI.map(([t,k,L])=>`<div><b>${Lx(t)}</b>${L.map(([v,n])=>`<button data-k="${k}" data-v="${v}">${Lx(n)}</button>`).join('')}</div>`).join('')}<p></p><div><button data-l="z">${Lx('Сбросить счёт')}</button><button data-l="x">${Lx('Выйти')}</button></div></section>`;
   b.onclick=e=>{const t=e.target.closest('button');if(!t)return;const l=t.dataset.l;if(l==='x')return fpExit();if(l==='o')fpOpen=!fpOpen;else if(l==='z')fpZero();else{const k=t.dataset.k;FP_SET[k]=k==='v'?+t.dataset.v:t.dataset.v;if(k==='r')fpSt.w0=performance.now();if(k==='m'){mfBuf=null;fpSt.buf=0}}fpUi()};$('#view').append(b);
-  const a=document.createElement('button');a.id='fpAt';a.innerHTML='<i></i>'+tkImg({id:'atk_sword'});a.addEventListener('touchstart',e=>{if(e.cancelable)e.preventDefault()},{passive:false});a.addEventListener('pointerdown',e=>{e.preventDefault();fpSnd();fpPress()});$('#view').append(a)}
+  const a=document.createElement('button');a.id='fpAt';a.innerHTML='<i></i>'+tkImg({id:'atk_sword'});a.addEventListener('touchstart',e=>{if(e.cancelable)e.preventDefault()},{passive:false});a.addEventListener('pointerdown',e=>{e.preventDefault();fpSnd();fpPress()});$('#view').append(a);
+  // контуры зелья и четырёх приёмов — там же, где они в игре. Ничего не делают: только считают, сколько раз палец их задел
+  const g=document.createElement('div');g.id='fpGh';g.innerHTML='<i>'+Lx('зелье')+'</i><i>1</i><i>2</i><i>3</i><i>4</i>';g.addEventListener('touchstart',e=>{if(e.cancelable)e.preventDefault()},{passive:false});
+  g.addEventListener('pointerdown',e=>{const t=e.target.closest('i');if(!t)return;e.preventDefault();fpC.gh++;t.classList.add('ht');setTimeout(()=>t.classList.remove('ht'),220);fpStat()});$('#view').append(g)}
+  [['pot'],['t',0],['t',1],['t',2],['t',3]].forEach((a,i)=>{const[cr,cb]=ctlC(...a),e=$('#fpGh').children[i];e.style.right=cr-28+'px';e.style.bottom=cb-28+'px'});
   b.querySelectorAll('[data-k]').forEach(t=>t.classList.toggle('on',String(FP_SET[t.dataset.k])===t.dataset.v));b.classList.toggle('op',fpOpen);
   b.firstChild.textContent=fpOpen?Lx('Закрыть настройки'):Lx('Настройки')+' · '+Lx({a:'Авто',b:'Кнопка',c:'Касание'}[FP_SET.m]);b.hidden=false;$('#fpAt').hidden=FP_SET.m!=='b';fpStat();fpLoad()}
 // Неподвижная камера: комната целиком между кнопками и низом экрана. Не помещается по высоте — сдвигается ровно настолько, чтобы герой был виден
@@ -49,13 +53,13 @@ function fpRoomFront(F,ox,oy,hx,hy){if(!fpOn||!fpR.b)return;const R=FP_ROOM,z=CS
 // Бой не меняется: урон считает mfHit в миг начала удара. Здесь только рисунок и то, что видно и слышно в кадр контакта.
 const fpSt={img:{},n:0,miss:0,sw:0,lk:0,w0:0,buf:0,last:0};let fpAc=null,fpHitNow=null,fpTp=null;
 // счётчики для сравнения режимов: начато ударов, нажатий, слишком рано, отказов (на ходу или нет рисунка удара в эту сторону), самая короткая пауза между ударами, самое долгое «веду палец, а герой стоит»
-const fpC={sw:0,pr:0,early:0,ref:0,gap:0,hold:0,h0:0};
+const fpC={sw:0,pr:0,early:0,ref:0,gap:0,hold:0,h0:0,gh:0};
 function fpAtkLoad(){for(const d in FP_ATK)if(!fpSt.img[d]){const i=new Image();i.src=FP_ATK[d].src;fpSt.img[d]=i}}
 function fpDir(dx,dy){return Math.round(Math.atan2(dy,dx)/(Math.PI/4))&7}
 function fpStrike(dx,dy,shot,tk){if(!fpOn||shot||tk||wKind()!=='sword')return 0;const d=fpDir(dx,dy),K=FP_ATK[d],i=fpSt.img[d];if(!K||!i||!i.naturalWidth)return 0;let t=0;for(let j=0;j<K.hit;j++)t+=K.tk[j];return Math.round(t*1000/60)}
 // кадр удара по времени от его начала: [сторона, номер кадра] или null, когда удар кончился. Шаг с места после кадра контакта обрывает возврат в стойку
 function fpAtkAt(now,mov){let f=null;for(const q of FX)if(q.k==='hsw'&&q.st&&now>=q.t0)f=q;if(!f)return null;const K=FP_ATK[f.st-1];let e=now-f.t0;if(f.h&&e>f.h[0])e=Math.max(f.h[0],e-f.h[1]); /* пауза попадания: рисунок стоит на кадре контакта */
-  let t=e*.06,i=0;while(i<K.n&&t>=K.tk[i])t-=K.tk[i++];if(i>=K.n||(mov&&i>K.hit)){f.st=0;return null}return[f.st-1,i,f.ms&&K.ms[i]!==undefined?K.ms[i]:i]} /* промах: клинок прошёл свободно — те же кадры, но со следом */
+  let t=e*.06,i=0;while(i<K.n&&t>=K.tk[i])t-=K.tk[i++];if(i>=K.n||(mov&&i>K.hit)){f.st=0;return null}return[f.st-1,i,f.ms&&K.ms[i]!==undefined?K.ms[i]:f.h&&FP_SET.hv==='1'&&K.hs[i]!==undefined?K.hs[i]:i]} /* промах: клинок прошёл свободно — те же кадры, но со следом */
 // звук: короткий глухой стук по дереву. Включается первым касанием в пробе (так требует телефон); на беззвучном режиме его не слышно
 function fpSnd(){try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;fpAc=fpAc||new C();if(fpAc.state==='suspended')fpAc.resume()}catch(e){}}
 function fpThock(){fpSt.n++;const a=fpAc;if(!a||a.state!=='running')return;try{const t=a.currentTime,g=a.createGain();g.gain.value=.5;g.connect(a.destination);
@@ -102,8 +106,8 @@ function fpSwing(now){let n=-1,bd=1e9;mfHero();for(let i=0;i<W*H;i++){const o=S.
 function fpPadSeen(){if(!fpTp||fpTp.id!==padP)fpTp={id:padP,t:performance.now(),mv:0};if(mv.x||mv.y)fpTp.mv=1}
 function fpPadUp(e){const t=fpTp;fpTp=null;return!!(fpPadTap()&&t&&e&&e.type==='pointerup'&&!t.mv&&performance.now()-t.t<=FP_TAP)}
 const FP_TAP=300;
-function fpZero(){Object.assign(fpC,{sw:0,pr:0,early:0,ref:0,gap:0,hold:0,h0:0});fpSt.n=fpSt.miss=0;fpSt.last=0}
-function fpStat(){const p=document.querySelector('#fpB p');if(!p)return;const c=fpC;p.textContent=`${Lx('Ударов')} ${c.sw} · ${Lx('попал')} ${fpSt.n} · ${Lx('мимо')} ${fpSt.miss}`+(fpMan()?` · ${Lx('нажатий')} ${c.pr} · ${Lx('рано')} ${c.early} · ${Lx('отказ')} ${c.ref}`:'')+` · ${Lx('мин. пауза')} ${c.gap?(c.gap/1000).toFixed(2):'—'} · ${Lx('палец ждал до')} ${c.hold} ${Lx('мс')}`}
+function fpZero(){Object.assign(fpC,{sw:0,pr:0,early:0,ref:0,gap:0,hold:0,h0:0,gh:0});fpSt.n=fpSt.miss=0;fpSt.last=0}
+function fpStat(){const p=document.querySelector('#fpB p');if(!p)return;const c=fpC;p.textContent=`${Lx('Ударов')} ${c.sw} · ${Lx('попал')} ${fpSt.n} · ${Lx('мимо')} ${fpSt.miss}`+(fpMan()?` · ${Lx('нажатий')} ${c.pr} · ${Lx('рано')} ${c.early} · ${Lx('отказ')} ${c.ref}`:'')+` · ${Lx('мин. пауза')} ${c.gap?(c.gap/1000).toFixed(2):'—'} · ${Lx('палец ждал до')} ${c.hold} ${Lx('мс')} · ${Lx('задел кнопки')} ${c.gh}`}
 function fpAtUi(now){const a=$('#fpAt');if(!a||a.hidden)return;const left=mfNext-now,p=left>0?1-left/(heroCd()*1000):1,st=''+Math.round(p*50);if(a._st===st)return;a._st=st;a.style.setProperty('--p',(p*100).toFixed(1)+'%');a.classList.toggle('rd',p>=1)}
 /* ---------- живой герой пробы: восемь сторон, шаги по пройденному пути, дыхание в покое ---------- */
 // Правила боя здесь не меняются — только то, как герой нарисован.

@@ -112,7 +112,8 @@ function start(data){
       else{say(Lt`С возвращением. ${B.name+Lx(", рубеж ")+S.floor}, в рюкзаке: ${bagTxt()}.`);tmBack();forceBack();if(S.dead)mfDie(S.dead)}}
     else{S.mode='home';showHome()}}
   else newRun();
-  if(inRaid()&&S.t)snap=true;else title();
+  let fpB=0;try{fpB=sessionStorage.getItem('fpBack')?1:0;sessionStorage.removeItem('fpBack')}catch(e){} /* вышли из «Пробы боя»: мимо заставки, сразу в лагерь */
+  if(inRaid()&&S.t)snap=true;else if(fpB){$('#title').hidden=true;drawCamp()}else title();
   if(S&&S.sv&&!S.surf)delete S.sv; /* старый снимок долины больше не нужен */
   requestAnimationFrame(frame);
 }

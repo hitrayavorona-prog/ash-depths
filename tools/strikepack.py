@@ -6,8 +6,9 @@ R=os.path.dirname(os.path.dirname(os.path.abspath(__file__)));D=R+'/docs/design/
 PIVOT=(48,78+16) # опора героя на холсте удара: тот же низ стоп, холст выше на 16 точек
 TK=[2,2,3,2,4,3,3,3,3] # сколько шестидесятых долей секунды кадр на экране; контакт — кадр с номером HIT
 HIT=4
-MISS={4:9,5:10} # при промахе вместо кадров контакта и провода — они же со следом клинка (клинок прошёл свободно)
-F=[Image.open(D+'%02d.png'%i).convert('RGBA') for i in range(1,10)]+[Image.open(D+n).convert('RGBA') for n in('05m.png','06m.png')]
+MISS={4:9,5:10,6:11} # при промахе вместо кадров контакта и провода — они же со следом клинка и чуть глубже (клинок прошёл свободно)
+HITS={5:12,6:13,7:14} # при попадании по твёрдому — клинок упёрся: меч остаётся у линии контакта и возвращается без низкого провода
+F=[Image.open(D+'%02d.png'%i).convert('RGBA') for i in range(1,10)]+[Image.open(D+n).convert('RGBA') for n in('05m.png','06m.png','07m.png','06h.png','07h.png','08h.png')]
 x0=y0=999;x1=y1=0
 for im in F:
     b=im.getbbox();x0=min(x0,b[0]);y0=min(y0,b[1]);x1=max(x1,b[2]);y1=max(y1,b[3])
@@ -19,5 +20,5 @@ for i,im in enumerate(F):
 P=S.convert('P',palette=Image.ADAPTIVE,colors=255) if 0 else S
 b=io.BytesIO();P.save(b,'PNG',optimize=True);b=b.getvalue()
 o="// Собирает tools/strikepack.py — руками не править. Удар мечом по сторонам (0 — вправо): клетка, опора, длительность кадров в 1/60 с, номер кадра контакта\n"
-o+="const FP_ATK={0:{cw:%d,ch:%d,px:%d,py:%d,n:%d,tk:%s,hit:%d,ms:%s,src:'data:image/png;base64,%s'}};\n"%(cw,ch,PIVOT[0]-x0,PIVOT[1]-y0,len(TK),str(TK).replace(' ',''),HIT,str(MISS).replace(' ',''),base64.b64encode(b).decode())
+o+="const FP_ATK={0:{cw:%d,ch:%d,px:%d,py:%d,n:%d,tk:%s,hit:%d,ms:%s,hs:%s,src:'data:image/png;base64,%s'}};\n"%(cw,ch,PIVOT[0]-x0,PIVOT[1]-y0,len(TK),str(TK).replace(' ',''),HIT,str(MISS).replace(' ',''),str(HITS).replace(' ',''),base64.b64encode(b).decode())
 open(R+'/src/js/17k2-strike.js','w').write(o);print('клетка',cw,ch,'опора',PIVOT[0]-x0,PIVOT[1]-y0,len(b),'байт')
