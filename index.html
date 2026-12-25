@@ -8821,8 +8821,8 @@ function fpAtUi(now){const a=$('#fpAt');if(!a||a.hidden)return;const left=mfNext
 // Листы с буквой стороны (FP_OWN) нарисованы по расчёту: E вправо, W влево, S лицом, A вниз-вправо, B вниз-влево, C вверх-влево, D вверх-вправо, N спиной.
 // Нет у стороны своего листа — берётся общий, прежний (бег лицом, спиной и по диагоналям). Обычного шага D и N ещё нет — вместо него широкий.
 // Рисунки никогда не накладываются прозрачностью: на экране всегда один кадр, иначе меч двоится и мерцает.
-const FP_OWN={0:'E',1:'A',2:'S',3:'B',4:'W',5:'C',6:'N',7:'D'},FP_LOCK=[-1,-.707,0,.707,1,.707,0,-.707],FP_TURN=.045,FP_FIN=.035,FP_BREATH=4.6,FP_ROWS=[48,45,42],FP_LEG0=65,FP_LEG1=72,FP_ART0=78-FP_HERO.py;
-let fpImg=null;const fpA={d:2,td:2,tt:FP_TURN,ph:0,go:0,g:'',f:0,sh:0,br:0,it:0,vx:0,vy:0,lx:0,ly:0,lt:0};
+const FP_OWN={0:'E',1:'A',2:'S',3:'B',4:'W',5:'C',6:'N',7:'D'},FP_LOCK=[-1,-.707,0,.707,1,.707,0,-.707],FP_TURN=.045,FP_STD=.25,FP_FIN=.035,FP_BREATH=4.6,FP_ROWS=[48,45,42],FP_LEG0=65,FP_LEG1=72,FP_ART0=78-FP_HERO.py;
+let fpImg=null;const fpA={d:2,td:2,tt:FP_TURN,ph:0,go:0,g:'',f:0,sh:0,br:0,it:0,sn:0,vx:0,vy:0,lx:0,ly:0,lt:0};
 function fpLoad(){if(fpImg!==null)return;fpImg=false;const P={},L=Object.keys(FP_HERO).filter(a=>FP_HERO[a].src);let k=L.length;L.forEach(a=>{const i=new Image();i.onload=()=>{P[a]=i;if(!--k)fpImg=P};i.src=FP_HERO[a].src})}
 function fpDbg(){return Object.assign({ok:!!fpImg,set:Object.assign({},FP_SET),snd:fpSt.n,miss:fpSt.miss,cnt:Object.assign({},fpC)},fpA)}
 // «Герой Б»: кадры PixelLab без нашей обработки. Удар растянут по времени нашего удара (контакт — на кадре FP_HB.hit), ходьба — по пройденному пути, покой — 4 кадра дыхания
@@ -8830,7 +8830,7 @@ const fpNear=()=>{for(let n=0;n<S.obj.length;n++){const o=S.obj[n];if(o&&o.k==='
 const fpHbK=()=>FP_SET.hb==='h'||FP_SET.hb==='c'||FP_SET.hb==='d'?(fpA.d===4?(FP_SET.ls==='n'?FP_HYN:FP_HYW):FP_HY):FP_HB; /* b — PixelLab как есть; h — гибрид: тело PixelLab без меча, меч наш, удар наш */
 function fpHbDraw(X,Y,u,q,atk,now,A){const B=fpHbK(),hy=B!==FP_HB,ik=B===FP_HYW?'hyw':B===FP_HYN?'hyn':hy?'hy':'hb';if(!fpSt[ik]){const i=new Image();i.src=B.src;fpSt[ik]=i}const im=fpSt[ik];if(!im.naturalWidth)return false;let row='',f=0;const dm=fpSt.dm;
   /* боевая стойка гибрида: враг ближе 2,6 клетки — стоит с поднятым мечом; первые два кадра удара (подъём меча) заменяет стойка — меч уже поднят, повторного замаха нет */
-  const nr=hy?fpNear():0;
+  const nr=hy&&A.sn>=FP_STD?1:0; /* стойка — только после FP_STD секунд на месте у врага (счётчик A.sn ведёт fpHeroDraw) */
   if(atk&&hy){if(nr&&atk[1]<2){row='st';f=0}else return false}
   if(atk&&!row){const K=FP_ATK[atk[0]],n=K.tk.length,i=atk[1],m=B.rows.atk[1]-1;row='atk';f=i<=K.hit?Math.round(i/K.hit*B.hit):Math.min(m,B.hit+Math.round((i-K.hit)/Math.max(1,n-1-K.hit)*(m-B.hit)))}
   else if(!row&&dm&&now>=dm[1]){const n=B.rows[dm[0]][1],e=(now-dm[1])/110|0,T=dm[0]==='st'?n*3:dm[0]==='die'?n+12:n+3;if(e>=T){fpSt.dm=null;FP_SET.dm=''}else{row=dm[0];f=row==='st'?e%n:Math.min(n-1,e)}}
@@ -8849,8 +8849,11 @@ function fpHeroDraw(X,Y){if(!fpImg){fpLoad();return false}
   const u=Math.max(1,Math.round(CS*.0213*dpr))/dpr,ow=FP_OWN[A.d]||'-',own=!H[ow+FP_SET.g]&&FP_SET.g==='walk'?ow+'wide':ow+FP_SET.g,g=H[own]?own:FP_SET.g,L=H[g];
   // шаги считаются от пройденного пути, а не от времени: длина цикла — в точках рисунка, поэтому стопа едет назад ровно со скоростью пола.
   // Из покоя шаг начинается с позы, где ноги рядом (фаза 0,25; в левых сторонах 0,75 — опора на ближнюю, левую); остановился — быстро доводит шаг до ближайшей такой позы (0,25 или 0,75) и встаёт
+  // Боевая стойка — только вид: герой встаёт в неё, простояв у врага FP_STD (0,25 с) подряд; пошёл дальше — счёт с нуля, стойка не мелькает на коротких остановках.
+  // На сам удар это не влияет: удар начинается сразу, просто с обычного замаха (кадры 0–1), а не из стойки. После удара стойка возвращается без ожидания
+  if(atk){if(atk[1]>=2)A.sn=FP_STD}else if(!mov&&!A.go&&fpNear()===1)A.sn+=dt;else A.sn=0;
   const v11=FP_SET.hb==='c'||FP_SET.hb==='d',hrun=FP_SET.hb==='d'&&FP_SET.g==='run'&&!atk&&(mov||A.go), /* 1.2: бег вправо и влево — кадры гибрида */
-    hbOn=v11?(A.d===0||A.d===4)&&(hrun||!mov&&!A.go&&(!atk||atk[1]<2)&&fpNear()===1):FP_SET.hb!=='a'&&(A.d===0||FP_SET.hb==='h'&&A.d===4); /* 1.1: от гибрида берётся только стойка */ /* «Герой Б» нарисован только вправо; в остальные стороны идёт наш */
+    hbOn=v11?(A.d===0||A.d===4)&&(hrun||!mov&&!A.go&&(!atk||atk[1]<2)&&A.sn>=FP_STD):FP_SET.hb!=='a'&&(A.d===0||FP_SET.hb==='h'&&A.d===4); /* 1.1: от гибрида берётся только стойка */ /* «Герой Б» нарисован только вправо; в остальные стороны идёт наш */
   if(mov){if(!A.go){A.go=1;A.ph=A.d>2&&A.d<6?.75:.25}A.ph=(A.ph+ds*CS/u/(hbOn?fpHbK().len[FP_SET.g==='run'?'run':'walk']:L.len))%1}
   else if(A.go){const to=A.ph<=.25?.25:A.ph<=.75?.75:1.25,st=dt/FP_FIN/L.n;if(A.ph+st>=to){A.go=0;A.it=0;A.ph=to%1}else A.ph=(A.ph+st)%1}
   A.it+=dt;A.g=g;

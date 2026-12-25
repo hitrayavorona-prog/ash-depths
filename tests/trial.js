@@ -145,6 +145,13 @@ const {chromium}=require('playwright');const OUT=process.env.OUT||null;
      for(const k of keys)await p.keyboard.up(k);await p.waitForTimeout(120);return v};
    const set=await p.evaluate(()=>fpDbg().set.v),a=await kv(['ArrowLeft']),b=await kv(['ArrowRight']),c=await kv(['ArrowLeft','ArrowDown']);
    ok([a,b,c].every(q=>Math.abs(q[0]/set-1)<.12)&&a[1]===-1&&b[1]===1&&c[1]===-1,mode+': с клавиатуры диагональ не быстрее прямой, герой поворачивается по ходу',[set,a,b,c])}
+  { /* боевая стойка (вид): включается не сразу, а через 0,25 с стояния у врага; короткая остановка её не вызывает */
+   const q=await p.evaluate(async()=>{const S=__ash.S(),mv=__ash.mv(),z=t=>new Promise(r=>setTimeout(r,t)),B=(k,v)=>document.querySelector(`#fpB [data-k=${k}][data-v="${v}"]`).click(),h0=fpDbg().set.hb,na=window.__noAuto;window.__noAuto=1;B('hb','d');
+     S.hx=8.3;S.hy=10.5;S.px=8;S.py=10;await z(300);mv.x=1;mv.y=0;await z(160);mv.x=0;let t0=0,ts=0,early=0;const T=performance.now();
+     while(performance.now()-T<1500){await z(12);const d=fpDbg(),n=performance.now();if(!t0&&!d.go)t0=n;if(t0&&/^st:/.test(d.hb||'')){ts=n-t0;break}}
+     mv.x=1;await z(120);mv.x=0;const T2=performance.now();while(performance.now()-T2<150){await z(12);if(/^st:/.test(fpDbg().hb||''))early++} /* шагнул и встал на 0,15 с — стойки быть не должно */
+     const r={d:fpDbg().d,ts:Math.round(ts),early,x:S.hx};B('hb',h0);window.__noAuto=na;S.hx=10.5;S.hy=11.5;S.px=10;S.py=11;await z(200);return r});
+   ok(q.d===0&&q.ts>=200&&q.ts<=600&&q.early===0,mode+': боевая стойка — через 0,25 с стояния у врага, на короткой остановке не мелькает',q)}
   // манекен не держит героя, а такой же настоящий враг держит
   {const g=await p.evaluate(()=>{const S=__ash.S(),W=__ash.WH()[0],m=S.obj[10*W+10].m,a=m.agg;S.px=10;S.py=11;S.hx=10.5;S.hy=11.5;m.agg=1;const d=grabK(false);m.dummy=0;const r=grabK(false);m.dummy=1;m.agg=a;return[d,r]});
    ok(g[0]===1&&g[1]<1,mode+': манекен не держит, настоящий враг держит',g)}
