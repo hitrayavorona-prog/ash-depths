@@ -19,14 +19,16 @@ function fpExit(){try{sessionStorage.setItem('fpBack','1')}catch(e){}location.re
 // r — манекен (0 стоит, 1 салазки, 2 ходит), ct — урон в миг контакта. В ручных режимах (b, c) урон всегда считается в миг контакта: иначе не ударить в пустоту
 /* Стандарт 1.0 (владелец 2026-12-25): герой А, обычный шаг, скорость 1,8, камера за героем, замах запирает 0,15 с. Остальные варианты остаются в настройках */
 const FP_V1={v:1.8,g:'walk',c:'hero',ct:'1',r:'0',m:'a',lk:'1',ad:'200',rg:'1.39',hv:'1',hb:'a'};
-const FP_SET={...FP_V1,ls:'r',dm:'',ps:'1'}; /* hb — герой: a наш, b — «Герой Б» (PixelLab как есть), h — гибрид (тело PixelLab, меч и удар наши); оба только вправо; dm — показ движения Б */ /* hv — попадание: 1 клинок упёрся (дерево, латы), 0 прежний провод насквозь */let fpOpen=false;
+/* Версия 1.1 (владелец 2026-12-25): тот же герой А, но меч — отдельный слой поверх тела, и боевая стойка как у гибрида (вправо и влево) */
+const FP_V11={...FP_V1,hb:'c'};
+const FP_SET={...FP_V11,ls:'r',dm:'',ps:'2'}; /* hb — герой: a наш, b — «Герой Б» (PixelLab как есть), h — гибрид (тело PixelLab, меч и удар наши); оба только вправо; dm — показ движения Б */ /* hv — попадание: 1 клинок упёрся (дерево, латы), 0 прежний провод насквозь */let fpOpen=false;
 const fpK=()=>fpOn?FP_SET.v/HSPD:1,fpMan=()=>fpOn&&FP_SET.m!=='a',fpPadTap=()=>fpOn&&FP_SET.m==='c',fpReach=()=>+FP_SET.rg,fpSettle=()=>+FP_SET.ad;
-const FP_ROWS_UI=[['Preset','ps',[['1','Standard 1.0']]],['Control','m',[['a','Auto'],['b','Button'],['c','Tap']]],['Windup','lk',[['0','Free'],['1','Locks 0.15 s']]],['Auto-attack','ad',[['200','Delay 0.2 s'],['0','No delay']]],['Range','rg',[['1.45','1.45'],['1.39','1.39']]],['Hit','hv',[['0','Through'],['1','Stops']]],
-  ['Dummy','r',[['0','Still'],['1','Rail'],['2','Walks']]],['Damage','ct',[['0','Instant'],['1','On contact']]],['Speed','v',[['1.6','1.6'],['1.8','1.8'],['2','2.0'],['2.4','2.4']]],['Gait','g',[['walk','Walk'],['wide','Wide'],['run','Run']]],['Camera','c',[['fix','Fixed'],['hero','Follow']]],['Hero','hb',[['a','A'],['b','B'],['h','Hybrid']]],['Left sword','ls',[['r','Right hand'],['n','Near hand']]],['Show','dm',[['st','Stance'],['hurt','Hurt'],['die','Death']]]];
+const FP_ROWS_UI=[['Preset','ps',[['1','Standard 1.0'],['2','Standard 1.1']]],['Control','m',[['a','Auto'],['b','Button'],['c','Tap']]],['Windup','lk',[['0','Free'],['1','Locks 0.15 s']]],['Auto-attack','ad',[['200','Delay 0.2 s'],['0','No delay']]],['Range','rg',[['1.45','1.45'],['1.39','1.39']]],['Hit','hv',[['0','Through'],['1','Stops']]],
+  ['Dummy','r',[['0','Still'],['1','Rail'],['2','Walks']]],['Damage','ct',[['0','Instant'],['1','On contact']]],['Speed','v',[['1.6','1.6'],['1.8','1.8'],['2','2.0'],['2.4','2.4']]],['Gait','g',[['walk','Walk'],['wide','Wide'],['run','Run']]],['Camera','c',[['fix','Fixed'],['hero','Follow']]],['Hero','hb',[['a','A 1.0'],['c','A 1.1'],['b','B'],['h','Hybrid']]],['Left sword','ls',[['r','Right hand'],['n','Near hand']]],['Show','dm',[['st','Stance'],['hurt','Hurt'],['die','Death']]]];
 // Настройки пробы свёрнуты под одну кнопку: во время боя видно поле, героя, манекен и управление. Счётчики — внутри, под настройками
 function fpUi(){let b=$('#fpB');if(!b){b=document.createElement('div');b.id='fpB';
   b.innerHTML=`<button data-l="o"></button><section>${FP_ROWS_UI.map(([t,k,L])=>`<div><b>${Lx(t)}</b>${L.map(([v,n])=>`<button data-k="${k}" data-v="${v}">${Lx(n)}</button>`).join('')}</div>`).join('')}<p></p><div><button data-l="z">${'Reset count'}</button><button data-l="x">${'Exit'}</button></div></section>`;
-  b.onclick=e=>{const t=e.target.closest('button');if(!t)return;const l=t.dataset.l;if(l==='x')return fpExit();if(l==='o')fpOpen=!fpOpen;else if(l==='z')fpZero();else{const k=t.dataset.k;FP_SET[k]=k==='v'?+t.dataset.v:t.dataset.v;if(k==='ps')Object.assign(FP_SET,FP_V1);FP_SET.ps=Object.keys(FP_V1).every(q=>FP_SET[q]==FP_V1[q])?'1':'';if(k==='r')fpSt.w0=performance.now();if(k==='dm'){fpSt.dm=[t.dataset.v,performance.now()+250];if(FP_SET.hb==='a')FP_SET.hb='h';fpOpen=false}if((k==='hb'||k==='dm')&&FP_SET.hb!=='a')fpA.d=fpA.td=0; /* «Герой Б» нарисован только вправо — поворачиваем его туда */if(k==='m'){mfBuf=null;fpSt.buf=0}}fpUi()};$('#view').append(b);
+  b.onclick=e=>{const t=e.target.closest('button');if(!t)return;const l=t.dataset.l;if(l==='x')return fpExit();if(l==='o')fpOpen=!fpOpen;else if(l==='z')fpZero();else{const k=t.dataset.k;FP_SET[k]=k==='v'?+t.dataset.v:t.dataset.v;if(k==='ps')Object.assign(FP_SET,t.dataset.v==='2'?FP_V11:FP_V1);FP_SET.ps=Object.keys(FP_V1).every(q=>q==='hb'||FP_SET[q]==FP_V1[q])?({a:'1',c:'2'}[FP_SET.hb]||''):'';if(k==='r')fpSt.w0=performance.now();if(k==='dm'){fpSt.dm=[t.dataset.v,performance.now()+250];if(FP_SET.hb==='a'||FP_SET.hb==='c')FP_SET.hb='h';fpOpen=false}if((k==='hb'||k==='dm')&&FP_SET.hb!=='a')fpA.d=fpA.td=0; /* «Герой Б» нарисован только вправо — поворачиваем его туда */if(k==='m'){mfBuf=null;fpSt.buf=0}}fpUi()};$('#view').append(b);
   const a=document.createElement('button');a.id='fpAt';a.innerHTML='<i></i>'+tkImg({id:'atk_sword'});a.addEventListener('touchstart',e=>{if(e.cancelable)e.preventDefault()},{passive:false});a.addEventListener('pointerdown',e=>{e.preventDefault();fpSnd();fpPress()});$('#view').append(a);
   // контуры зелья и четырёх приёмов — там же, где они в игре. Ничего не делают: только считают, сколько раз палец их задел
   const g=document.createElement('div');g.id='fpGh';g.innerHTML='<i>'+'potion'+'</i><i>1</i><i>2</i><i>3</i><i>4</i>';g.addEventListener('touchstart',e=>{if(e.cancelable)e.preventDefault()},{passive:false});
@@ -122,10 +124,11 @@ let fpImg=null;const fpA={d:2,td:2,tt:FP_TURN,ph:0,go:0,g:'',f:0,sh:0,br:0,it:0,
 function fpLoad(){if(fpImg!==null)return;fpImg=false;const P={},L=Object.keys(FP_HERO).filter(a=>FP_HERO[a].src);let k=L.length;L.forEach(a=>{const i=new Image();i.onload=()=>{P[a]=i;if(!--k)fpImg=P};i.src=FP_HERO[a].src})}
 function fpDbg(){return Object.assign({ok:!!fpImg,set:Object.assign({},FP_SET),snd:fpSt.n,miss:fpSt.miss,cnt:Object.assign({},fpC)},fpA)}
 // «Герой Б»: кадры PixelLab без нашей обработки. Удар растянут по времени нашего удара (контакт — на кадре FP_HB.hit), ходьба — по пройденному пути, покой — 4 кадра дыхания
-const fpHbK=()=>FP_SET.hb==='h'?(fpA.d===4?(FP_SET.ls==='n'?FP_HYN:FP_HYW):FP_HY):FP_HB; /* b — PixelLab как есть; h — гибрид: тело PixelLab без меча, меч наш, удар наш */
+const fpNear=()=>{for(let n=0;n<S.obj.length;n++){const o=S.obj[n];if(o&&o.k==='mon'){const[x,y]=monPos(n);if(Math.hypot(x-S.hx,y-S.hy)<2.6)return 1}}return 0};
+const fpHbK=()=>FP_SET.hb==='h'||FP_SET.hb==='c'?(fpA.d===4?(FP_SET.ls==='n'?FP_HYN:FP_HYW):FP_HY):FP_HB; /* b — PixelLab как есть; h — гибрид: тело PixelLab без меча, меч наш, удар наш */
 function fpHbDraw(X,Y,u,q,atk,now,A){const B=fpHbK(),hy=B!==FP_HB,ik=B===FP_HYW?'hyw':B===FP_HYN?'hyn':hy?'hy':'hb';if(!fpSt[ik]){const i=new Image();i.src=B.src;fpSt[ik]=i}const im=fpSt[ik];if(!im.naturalWidth)return false;let row='',f=0;const dm=fpSt.dm;
   /* боевая стойка гибрида: враг ближе 2,6 клетки — стоит с поднятым мечом; первые два кадра удара (подъём меча) заменяет стойка — меч уже поднят, повторного замаха нет */
-  let nr=0;if(hy)for(let n=0;n<S.obj.length&&!nr;n++){const o=S.obj[n];if(o&&o.k==='mon'){const[x,y]=monPos(n);if(Math.hypot(x-S.hx,y-S.hy)<2.6)nr=1}}
+  const nr=hy?fpNear():0;
   if(atk&&hy){if(nr&&atk[1]<2){row='st';f=0}else return false}
   if(atk&&!row){const K=FP_ATK[atk[0]],n=K.tk.length,i=atk[1],m=B.rows.atk[1]-1;row='atk';f=i<=K.hit?Math.round(i/K.hit*B.hit):Math.min(m,B.hit+Math.round((i-K.hit)/Math.max(1,n-1-K.hit)*(m-B.hit)))}
   else if(!row&&dm&&now>=dm[1]){const n=B.rows[dm[0]][1],e=(now-dm[1])/110|0,T=dm[0]==='st'?n*3:dm[0]==='die'?n+12:n+3;if(e>=T){fpSt.dm=null;FP_SET.dm=''}else{row=dm[0];f=row==='st'?e%n:Math.min(n-1,e)}}
@@ -144,24 +147,28 @@ function fpHeroDraw(X,Y){if(!fpImg){fpLoad();return false}
   const u=Math.max(1,Math.round(CS*.0213*dpr))/dpr,ow=FP_OWN[A.d]||'-',own=!H[ow+FP_SET.g]&&FP_SET.g==='walk'?ow+'wide':ow+FP_SET.g,g=H[own]?own:FP_SET.g,L=H[g];
   // шаги считаются от пройденного пути, а не от времени: длина цикла — в точках рисунка, поэтому стопа едет назад ровно со скоростью пола.
   // Из покоя шаг начинается с позы, где ноги рядом (фаза 0,25; в левых сторонах 0,75 — опора на ближнюю, левую); остановился — быстро доводит шаг до ближайшей такой позы (0,25 или 0,75) и встаёт
-  const hbOn=FP_SET.hb!=='a'&&(A.d===0||FP_SET.hb==='h'&&A.d===4); /* «Герой Б» нарисован только вправо; в остальные стороны идёт наш */
+  const v11=FP_SET.hb==='c',hbOn=v11?(A.d===0||A.d===4)&&!mov&&!A.go&&(!atk||atk[1]<2)&&fpNear()===1:FP_SET.hb!=='a'&&(A.d===0||FP_SET.hb==='h'&&A.d===4); /* 1.1: от гибрида берётся только стойка */ /* «Герой Б» нарисован только вправо; в остальные стороны идёт наш */
   if(mov){if(!A.go){A.go=1;A.ph=A.d>2&&A.d<6?.75:.25}A.ph=(A.ph+ds*CS/u/(hbOn?fpHbK().len[FP_SET.g==='run'?'run':'walk']:L.len))%1}
   else if(A.go){const to=A.ph<=.25?.25:A.ph<=.75?.75:1.25,st=dt/FP_FIN/L.n;if(A.ph+st>=to){A.go=0;A.it=0;A.ph=to%1}else A.ph=(A.ph+st)%1}
   A.it+=dt;A.g=g;
   const q=z=>Math.round(z*dpr)/dpr,x0=q(X+CS/2-H.px*u),y0=q(Y+CS*.96-H.py*u),w=H.cw*u,h=H.ch*u,c1=1/dpr;
   const cut=(im,f,r,sx,sy,sw,sh,ox,yy,hh)=>{if(sw>0&&sh>0)ctx.drawImage(im,f*H.cw+sx,r*H.ch+sy,sw,sh,x0+sx*u+ox,yy,sw*u,hh)};
   ctx.save();ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(X+CS/2,Y+CS*.96-u,CS*.3,CS*.08,0,0,7);ctx.fill();ctx.imageSmoothingEnabled=false;
+  /* 1.1: меч отдельным слоем — за телом (b) или поверх, кулак поверх рукояти. Пока шаг Walk и покой в четырёх сторонах; в остальных меч в кадре, как в 1.0 */
+  const LY=v11&&FP_L11[ow]&&(!A.go||g===ow+'walk')?FP_L11[ow]:null,lsw=(hh,top)=>ctx.drawImage(fpImg.sw11,(LY.k*2+top)*H.cw,0,H.cw,H.ch,x0+hh[0]*u,y0+hh[1]*u,w,h);
   if(hbOn&&fpHbDraw(X,Y,u,q,atk,now,A)){A.br=0;A.sh=0;if(atk)A.it=0;ctx.restore();return true}A.hb='';
   if(atk){const K=FP_ATK[atk[0]];ctx.drawImage(fpSt.img[atk[0]],atk[2]*K.cw,0,K.cw,K.ch,q(X+CS/2-K.px*u),q(Y+CS*.96-K.py*u),K.cw*u,K.ch*u);A.br=0;A.sh=0;A.it=0;ctx.restore();return true}
   if(!A.go){ // покой: один рисунок. Плечи и шлем поднимаются на один пиксель рисунка и опускаются, ноги и меч стоят. Вдох 1,7 с, выдох 2,1 с, пауза
-    const t=A.it%FP_BREATH,e=z=>z*z*(3-2*z),b=t<1.7?e(t/1.7):t<3.8?1-e((t-1.7)/2.1):0,n=A.br=Math.round(b*u*dpr),im=fpImg.idle,R=FP_ROWS.map(y=>y-FP_ART0); // тянутся по одной точке экрана три строки груди
+    const t=A.it%FP_BREATH,e=z=>z*z*(3-2*z),b=t<1.7?e(t/1.7):t<3.8?1-e((t-1.7)/2.1):0,n=A.br=Math.round(b*u*dpr),im=LY?fpImg.idleL:fpImg.idle,R=FP_ROWS.map(y=>y-FP_ART0); // тянутся по одной точке экрана три строки груди
+    if(LY&&LY.b)lsw(LY.idle,0);
     let y=y0-n*c1,s=0;const add=[0,0,0];for(let i=0;i<n;i++)add[i%3]++;
     for(let i=2;i>=0;i--){cut(im,0,A.d,0,s,H.cw,R[i]-s,0,y,(R[i]-s)*u);y+=(R[i]-s)*u;cut(im,0,A.d,0,R[i],H.cw,1,0,y,u+add[i]*c1);y+=u+add[i]*c1;s=R[i]+1}
-    cut(im,0,A.d,0,s,H.cw,H.ch-s,0,y,(H.ch-s)*u);A.sh=0;A.f=0}
-  else{const p=((A.ph+L.off)%1)*L.n,i=Math.round(p),f=A.f=i%L.n,im=fpImg[g],r=g===own?0:A.d,st=L.st&&L.st[f];A.br=0;
+    cut(im,0,A.d,0,s,H.cw,H.ch-s,0,y,(H.ch-s)*u);A.sh=0;A.f=0;if(LY&&!LY.b){lsw(LY.idle,0);lsw(LY.idle,1)}}
+  else{const p=((A.ph+L.off)%1)*L.n,i=Math.round(p),f=A.f=i%L.n,im=LY?fpImg[g+'L']:fpImg[g],r=g===own?0:A.d,st=L.st&&L.st[f];A.br=0;if(LY&&LY.b)lsw(LY.walk[f],0);
     // между кадрами тело едет плавно, а рисунок стоит — опорная стопа уехала бы вместе с телом. Поэтому голень и стопа опорной ноги сдвигаются назад ровно на этот путь
     const o=A.sh=st&&mov?FP_LOCK[A.d]*(p-i)*L.len/L.n:0;if(!st||!o)ctx.drawImage(im,f*H.cw,r*H.ch,H.cw,H.ch,x0,y0,w,h);
     else{const a=FP_LEG0-FP_ART0,z=FP_LEG1-FP_ART0,[c0,c2]=[Math.max(0,st[0]),Math.min(H.cw,st[1])]; /* щель за сдвинутой ногой закрывает столбец с самого разреза */cut(im,f,r,0,0,H.cw,a,0,y0,a*u);
       for(let y=a;y<=z;y++){const hh=y<z?1:H.ch-z,ox=q(o*u*Math.min(1,(y-a+1)/(z-a+1))),yy=y0+y*u;cut(im,f,r,0,y,c0,hh,0,yy,hh*u);cut(im,f,r,c2,y,H.cw-c2,hh,0,yy,hh*u);if(ox)ctx.drawImage(im,f*H.cw+(ox>0?c0:c2-1),r*H.ch+y,1,hh,x0+(ox>0?c0*u:c2*u+ox),yy,Math.abs(ox),hh*u);cut(im,f,r,c0,y,c2-c0,hh,ox,yy,hh*u)}}
+    if(LY&&!LY.b){lsw(LY.walk[f],0);lsw(LY.walk[f],1)}
     const M=fpImg[g+'M'];if(M)ctx.drawImage(M,f*H.cw,0,H.cw,H.ch,x0,y0,w,h)} /* клинок ниже колен — поверх и без сдвига: иначе он дребезжал вместе с опорной стопой (владелец 2026-12-24) */
   ctx.restore();return true}

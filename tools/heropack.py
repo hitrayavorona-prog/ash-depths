@@ -40,6 +40,20 @@ for k,row,dr,T in OWN:
         ld=lambda q:[Image.open(f).convert('RGBA') for f in sorted(glob.glob(os.path.join(SRC,dr,q,'*.png')))]
         fr[k+a]=[ld(a+'_b') or ld(a)]
         if ld(a+'_s'):fr[k+a+'M']=[ld(a+'_s')] # клинок ниже колен — отдельный лист: его не тянет опорная нога
+# Версия 1.1 (2026-12-25): меч отдельным слоем. Тело без меча (кулак на месте) — листы *L; меч и кулак поверх рукояти — лист sw11.
+# Данные — lay11.json (tools/layer11.py): тело + меч + кулак = кадр 1.0 точка в точку. Пока вправо, вниз-вправо, лицом, влево; шаг Walk и покой
+import json
+LAY=json.load(open(os.path.join(SRC,'lay11.json')));LK={'E':'right','A':'se','S':'front','W':'left'};LROW={'E':0,'A':1,'S':2,'W':4}
+fr['idleL']=[[im.copy() for im in row] for row in fr['idle']]
+def spr(L):
+    im=Image.new('RGBA',(96,96));p=im.load()
+    for x,y,*c in L:p[48+x,48+y]=tuple(c)
+    return im
+fr['sw11']=[[]]
+for k,dr in LK.items():
+    fr[k+'walkL']=[[Image.open(f).convert('RGBA') for f in sorted(glob.glob(os.path.join(SRC,dr,'walk_l','*.png')))]]
+    fr['idleL'][LROW[k]]=[Image.open(os.path.join(SRC,dr,'idle_l.png')).convert('RGBA')]
+    fr['sw11'][0]+=[spr(LAY[dr]['sw']),spr(LAY[dr]['top'])]
 x0=y0=999;x1=y1=0
 for a in fr:
     for row in fr[a]:
@@ -63,7 +77,7 @@ def ste(e,F,l,r_): # опорные столбцы кадра: от пятки �
     for i in range(n):
         q=[v[i] for v,k in((e['near'],i/n),(e['far'],(i/n+.5)%1)) if k<e['duty']];r.append(wide(F[i],min(q)-l,max(q)+r_) if q else 0)
     return str(r).replace(' ','')
-JOB=list(ANIM.items())+[(k+a,dict({'len':e['len'],'off':0},**({'st':ste(e,fr[k+a][0],*((6,12) if k=='E' else (12,6) if k=='W' else (6,9) if k in 'AD' else (9,6)))} if 'near' in e else {}))) for k,_,_,T in OWN for a,e in T.items()]+[(a,{}) for a in fr if a[-1]=='M']
+JOB=list(ANIM.items())+[(k+a,dict({'len':e['len'],'off':0},**({'st':ste(e,fr[k+a][0],*((6,12) if k=='E' else (12,6) if k=='W' else (6,9) if k in 'AD' else (9,6)))} if 'near' in e else {}))) for k,_,_,T in OWN for a,e in T.items()]+[(a,{}) for a in fr if a[-1]=='M' or a[-1]=='L' or a=='sw11']
 for a,p in JOB:
     n=len(fr[a][0]);S=Image.new('RGBA',(cw*n,ch*len(fr[a])))
     for r,row in enumerate(fr[a]):
@@ -74,4 +88,5 @@ for a,p in JOB:
     assert list(Image.open(io.BytesIO(b.getvalue())).convert('RGBA').getdata())==list(S.getdata());open(os.path.join(SRC,a+'.png'),'wb').write(b.getvalue())
     o+=" %s:{n:%d,%ssrc:'data:image/png;base64,%s'},\n"%(a,n,''.join('%s:%s,'%kv for kv in p.items()),base64.b64encode(b.getvalue()).decode())
     print(a,n,'кадров, лист',S.size,len(b.getvalue()),'байт')
-open(os.path.join(R,'src/js/17k0-looks.js'),'w').write(o+"};\n");print('клетка',cw,ch,'опора',PIVOT[0]-x0,PIVOT[1]-y0)
+o+="};\n// Версия 1.1: где кулак в каждом кадре (от середины листа sw11), b — меч за телом\nconst FP_L11={"+','.join("%s:{k:%d,b:%d,idle:%s,walk:%s}"%(k,i,dr=='left',json.dumps([LAY[dr]['h'][0][0]-48,LAY[dr]['h'][0][1]-48]),json.dumps([[x-48,y-48] for x,y in LAY[dr]['h'][1:]]).replace(' ','')) for i,(k,dr) in enumerate(LK.items()))+"};\n"
+open(os.path.join(R,'src/js/17k0-looks.js'),'w').write(o);print('клетка',cw,ch,'опора',PIVOT[0]-x0,PIVOT[1]-y0)
