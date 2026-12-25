@@ -145,6 +145,11 @@ const {chromium}=require('playwright');const OUT=process.env.OUT||null;
      for(const k of keys)await p.keyboard.up(k);await p.waitForTimeout(120);return v};
    const set=await p.evaluate(()=>fpDbg().set.v),a=await kv(['ArrowLeft']),b=await kv(['ArrowRight']),c=await kv(['ArrowLeft','ArrowDown']);
    ok([a,b,c].every(q=>Math.abs(q[0]/set-1)<.12)&&a[1]===-1&&b[1]===1&&c[1]===-1,mode+': с клавиатуры диагональ не быстрее прямой, герой поворачивается по ходу',[set,a,b,c])}
+  { /* опыт «сменяемое оружие» (вправо): переключатель грузит лист тел без оружия и слой предмета; «Sword» — прежние листы, как было */
+   const q=await p.evaluate(async()=>{const z=t=>new Promise(r=>setTimeout(r,t)),B=(k,v)=>document.querySelector(`#fpB [data-k=${k}][data-v="${v}"]`).click(),R={a0:fpWpn('hy')===null&&fpWpn('atk')===null&&fpWpn('sw')===null};
+     for(const w of['b','c']){B('wp',w);fpWpn('hy');fpWpn('atk');fpWpn('sw');await z(350);const h=fpWpn('hy'),a=fpWpn('atk'),s=fpWpn('sw');R[w]=!!(h&&a&&s)&&fpDbg().set.wp===w&&h[0].naturalWidth===88*8&&a[0].naturalWidth===95*15&&h[2].length===4&&h[2][0]>=88&&s[1].naturalWidth===77}
+     B('wp','a');await z(60);R.a1=fpWpn('hy')===null&&fpDbg().set.wp==='a';return R});
+   ok(q.a0&&q.b&&q.c&&q.a1,mode+': сменяемое оружие — листы топора и второго меча грузятся, «Sword» возвращает прежний рисунок',q)}
   { /* боевая стойка (вид): включается не сразу, а через 0,25 с стояния у врага; короткая остановка её не вызывает */
    const q=await p.evaluate(async()=>{const S=__ash.S(),mv=__ash.mv(),z=t=>new Promise(r=>setTimeout(r,t)),B=(k,v)=>document.querySelector(`#fpB [data-k=${k}][data-v="${v}"]`).click(),h0=fpDbg().set.hb,na=window.__noAuto;window.__noAuto=1;B('hb','d');
      S.hx=8.3;S.hy=10.5;S.px=8;S.py=10;await z(300);mv.x=1;mv.y=0;await z(160);mv.x=0;let t0=0,ts=0,early=0;const T=performance.now();

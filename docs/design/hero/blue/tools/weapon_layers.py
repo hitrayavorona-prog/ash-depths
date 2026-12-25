@@ -9,12 +9,30 @@ from PIL import Image
 import hold,strike_build as SB,gibrid_build as G,gibrid_stance2 as G2,ugly_study as U,weapon_sprite as WS
 REAL,LEA,SNAP=hold.sword,hold.leather,SB.snap;L=28.62;deg=lambda V:math.degrees(math.atan2(-V[1],V[0]))
 PL=WS.Weapon(Image.open('../../weapons/proba-legendarnyi-mech.png'),(15.5,13.2),(15.5,62.5),(62.5-20.5)/L)
-FN={'0':lambda h,V,st:{},'a':REAL,'b':lambda h,V,st:U.axe_free(h,deg(V)),'c':lambda h,V,st:PL.draw(h,deg(V))}
+def small_guard(im,k=.82): # гарда меча-картинки уже на 18 %: строки гарды (17–24) сжаты к оси клинка
+    im=im.convert('RGBA');o=im.copy();a,b=im.load(),o.load()
+    for y in range(17,25):
+        for x in range(im.width):b[x,y]=(0,0,0,0)
+        for x in range(im.width):
+            sx=int(round(15.5+(x-15.5)/k-.001))
+            if 0<=sx<im.width and a[sx,y][3]>127:b[x,y]=a[sx,y]
+    return o
+PL2=WS.Weapon(small_guard(Image.open('../../weapons/proba-legendarnyi-mech.png')),(15.5,13.2),(15.5,62.5),(62.5-20.5)/L)
+# рисовальщики: (кулак, угол, сторона лезвия) → точки. Предмет-вариант = (чей рисовальщик, свои поправки)
+FN={'0':lambda h,a,f:{},'b':lambda h,a,f:U.axe_free(h,a,f),'c':lambda h,a,f:PL.draw(h,a,f),'c2':lambda h,a,f:PL2.draw(h,a,f)}
+# Настройки хвата: сначала КЛАСС оружия (топоры, мечи...), поверх — поправки конкретного ПРЕДМЕТА. Ключ — движение: carry (покой и шаг), idle, walk, run, st (боевая стойка), atk, hurt, die.
+# ang — угол вместо того, что задан движением; da — добавка к углу; slide — сдвиг оружия вдоль рукояти (хват дальше от головки); dx, dy — сдвиг; flip — сторона лезвия (1 — по ходу удара)
+CLASS={'b':{'run':{'flip':-1}},'c':{},'c2':{}} # топор на бегу отведён назад — лезвием вниз
+ITEM={'b':('b',{}),'b2':('b',{'st':{'ang':97,'slide':2}}),'b3':('b',{'st':{'ang':68,'slide':3,'dx':2}}),'c':('c',{}),'c2':('c2',{})}
+NAME={'breathing-idle':'idle','walking-7':'walk','running-6-frames':'run','taking-punch':'hurt','falling-back-death':'die'};CTX=['']
 TMP=os.environ.get('WTMP','/tmp/claude-0/s/447826742143/scratchpad/wl');CUR=['a'];LAST={}
 def use(k):
     CUR[0]=k
+    base,own=ITEM.get(k,(k,{}));adj=dict(CLASS.get(base,{}));adj.update(own)
     def sw(h,V,st):
-        LAST['S']=FN[k](h,V,st);return LAST['S']
+        if k=='a':LAST['S']=REAL(h,V,st);return LAST['S']
+        a=adj.get(CTX[0],{});ang=a.get('ang',deg(V)+a.get('da',0));t=math.radians(ang);sl=a.get('slide',0)
+        LAST['S']=FN[base]((h[0]+a.get('dx',0)+math.cos(t)*sl,h[1]+a.get('dy',0)-math.sin(t)*sl),ang,a.get('flip',1));return LAST['S']
     hold.sword=sw;hold.leather=LEA if k=='a' else (lambda *a,**kw:None)
 def snap(im): # палитра героя не должна перекрашивать чужое оружие
     if CUR[0] in'0a':return SNAP(im)
@@ -28,10 +46,10 @@ ATK=[('%02d'%i,i,0,0) for i in range(1,10)]+[('%02dm'%i,i,1,0) for i in(5,6,7)]+
 def build(k):
     use(k);G.OUT=os.path.join(TMP,k,'hy')
     for n in G.RULE:
-        if any(q.startswith(n+'/') for q in G.KP):G.build(n)
-    G2.near();o=os.path.join(TMP,k,'atk');os.makedirs(o,exist_ok=True)
+        if any(q.startswith(n+'/') for q in G.KP):CTX[0]=NAME.get(n,n);G.build(n)
+    CTX[0]='st';G2.near();o=os.path.join(TMP,k,'atk');os.makedirs(o,exist_ok=True);CTX[0]='atk'
     for n,i,m,h in ATK:SB.frame(i,bool(m),bool(h)).save('%s/%s.png'%(o,n))
-    t=LAY['right'];S=FN[k]((t['h'][0][0]+t['frac'][0],t['h'][0][1]+t['frac'][1]),(25.6,12.8),hold.ST[hold.KIND]);im=Image.new('RGBA',(96,96));p=im.load()
+    CTX[0]='carry';t=LAY['right'];S=hold.sword((t['h'][0][0]+t['frac'][0],t['h'][0][1]+t['frac'][1]),(25.6,12.8),hold.ST[hold.KIND]);im=Image.new('RGBA',(96,96));p=im.load()
     for (x,y),c in S.items():
         X,Y=48+x-t['h'][0][0],48+y-t['h'][0][1]
         if 0<=X<96 and 0<=Y<96:p[X,Y]=c
@@ -49,7 +67,9 @@ def b64(im):
     b=io.BytesIO();im.save(b,'PNG',optimize=True);return 'data:image/png;base64,'+base64.b64encode(b.getvalue()).decode(),len(b.getvalue())
 if __name__=='__main__':
     LAY=json.load(open('../lay11.json'));shutil.rmtree(TMP,ignore_errors=True)
-    for k in'0abc':build(k)
+    KEYS=os.environ.get('KEYS','0,a,b,c').split(',')
+    for k in KEYS:build(k)
+    if os.environ.get('ONLYFRAMES'):sys.exit()
     hold.sword,hold.leather,SB.snap=REAL,LEA,SNAP
     # раскладка листов — как у прежних (tools/herobpack.py, tools/strikepack.py): рамка по прежним кадрам
     old=[[Image.open(f).convert('RGBA') for f in sorted(glob.glob('../../pixellab/gibrid/out/%s/*.png'%n))] for _,n in ROWS];bb=[999,999,0,0]

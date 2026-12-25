@@ -2,7 +2,7 @@
    S.rst — запись идущей вылазки (живёт в сохранении: перезагрузка продолжает ту же запись, двойных нет);
    в журнал o.rlog (последние RLOG_MAX) она попадает один раз — когда вылазка закончилась (наверх, поражение, гибель).
    Общие итоги (o.raids, o.saved, o.defeats, o.lost, o.tms, o.fb) не зависят от лимита. На игру не влияет. */
-const GVER='2026-12-25m',RLOG_MAX=60;
+const GVER='2026-12-25n',RLOG_MAX=60;
 const WKNAME={sword:Lx('меч'),axe:Lx('топор'),mace:Lx('булава'),bow:Lx('лук'),staff:Lx('посох'),dagger:Lx('кинжал')};
 function rstStart(f0){const h=H_(),o=S.home,wk=wKind();
   S.rst={n:o.raids,v:GVER,d:new Date().toISOString().slice(0,10),w:wk||'-',wm:wk?mLvl(wk):0,lv:h.lvl,c:CTL.m+(CTL.l?'-L':''),f0:f0||1,g0:o.gold,t0:S.torch,
