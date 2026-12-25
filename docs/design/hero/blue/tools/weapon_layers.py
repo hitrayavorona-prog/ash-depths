@@ -19,11 +19,22 @@ def small_guard(im,k=.82): # гарда меча-картинки уже на 18
     return o
 PL2=WS.Weapon(small_guard(Image.open('../../weapons/proba-legendarnyi-mech.png')),(15.5,13.2),(15.5,62.5),(62.5-20.5)/L)
 # рисовальщики: (кулак, угол, сторона лезвия) → точки. Предмет-вариант = (чей рисовальщик, свои поправки)
-FN={'0':lambda h,a,f:{},'b':lambda h,a,f:U.axe_free(h,a,f),'c':lambda h,a,f:PL.draw(h,a,f),'c2':lambda h,a,f:PL2.draw(h,a,f)}
+AXK=1.3 # топор крупнее в 1,3 раза: дальний край головки на той же длине от кулака, что остриё меча (28,6) — удар приходится в ту же точку
+def axe_big(h,ang,flip=1,k=AXK):
+    t=math.radians(ang);Ux=(math.cos(t),-math.sin(t));N=(-Ux[1]*flip,Ux[0]*flip);P={};R=int(24*k)+12
+    for x in range(int(h[0])-R,int(h[0])+R+1):
+        for y in range(int(h[1])-R,int(h[1])+R+1):
+            a=(x-h[0])*Ux[0]+(y-h[1])*Ux[1];d=(x-h[0])*N[0]+(y-h[1])*N[1]
+            c=U.axe_px(a/k,d/k) if a>4*k or abs(d)>.9 else U.axe_px(a,d) # древко у кулака прежней толщины
+            if c and not(abs(d)>.95 and a<12*k):P[(x,y)]=c
+    for q in {(x+i,y+j) for x,y in P for i,j in((1,0),(-1,0),(0,1),(0,-1))}-set(P):P[q]=U.K
+    return P
+FN={'0':lambda h,a,f:{},'b0':lambda h,a,f:U.axe_free(h,a,f),'b':axe_big,'c0':lambda h,a,f:PL.draw(h,a,f),'c':lambda h,a,f:PL2.draw(h,a,f)}
 # Настройки хвата: сначала КЛАСС оружия (топоры, мечи...), поверх — поправки конкретного ПРЕДМЕТА. Ключ — движение: carry (покой и шаг), idle, walk, run, st (боевая стойка), atk, hurt, die.
 # ang — угол вместо того, что задан движением; da — добавка к углу; slide — сдвиг оружия вдоль рукояти (хват дальше от головки); dx, dy — сдвиг; flip — сторона лезвия (1 — по ходу удара)
-CLASS={'b':{'run':{'flip':-1}},'c':{},'c2':{}} # топор на бегу отведён назад — лезвием вниз
-ITEM={'b':('b',{}),'b2':('b',{'st':{'ang':97,'slide':2}}),'b3':('b',{'st':{'ang':68,'slide':3,'dx':2}}),'c':('c',{}),'c2':('c2',{})}
+AXE={'*':{'slide':4},'run':{'flip':-1,'slide':4},'st':{'ang':97,'slide':4}} # '*' — для всех движений: хват у конца топорища, тогда головка бьёт туда же, куда остриё меча; класс «топор»: на бегу отведён назад — лезвием вниз; в боевой стойке топорище почти отвесно, головка выше шлема (слово владельца)
+CLASS={'b':AXE,'b0':AXE,'c':{},'c0':{}}
+ITEM={'b':('b',{}),'b0':('b0',{'*':{'slide':0},'run':{'flip':-1},'st':{'ang':97,'slide':2}}),'c':('c',{}),'c0':('c0',{})} # c — меч 2 с гардой уже на 18 % (принято владельцем); c0, b0 — как было, для сравнения
 NAME={'breathing-idle':'idle','walking-7':'walk','running-6-frames':'run','taking-punch':'hurt','falling-back-death':'die'};CTX=['']
 TMP=os.environ.get('WTMP','/tmp/claude-0/s/447826742143/scratchpad/wl');CUR=['a'];LAST={}
 def use(k):
@@ -31,7 +42,7 @@ def use(k):
     base,own=ITEM.get(k,(k,{}));adj=dict(CLASS.get(base,{}));adj.update(own)
     def sw(h,V,st):
         if k=='a':LAST['S']=REAL(h,V,st);return LAST['S']
-        a=adj.get(CTX[0],{});ang=a.get('ang',deg(V)+a.get('da',0));t=math.radians(ang);sl=a.get('slide',0)
+        a=dict(adj.get('*',{}));a.update(adj.get(CTX[0],{}));ang=a.get('ang',deg(V)+a.get('da',0));t=math.radians(ang);sl=a.get('slide',0)
         LAST['S']=FN[base]((h[0]+a.get('dx',0)+math.cos(t)*sl,h[1]+a.get('dy',0)-math.sin(t)*sl),ang,a.get('flip',1));return LAST['S']
     hold.sword=sw;hold.leather=LEA if k=='a' else (lambda *a,**kw:None)
 def snap(im): # палитра героя не должна перекрашивать чужое оружие
