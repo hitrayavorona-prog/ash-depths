@@ -1,0 +1,31 @@
+# MCP Tool: character_equipment
+
+A character's swappable equipment (Experimental): items made once on its rotations, worn or taken off in a slot each, put on its animations. Each item is its own transparent layer per direction and frame, so a game can swap them at run time.
+
+Works best on a paperdoll base: create_character(description, paperdoll_base=true) or create_character_pro_flash(description, paperdoll_base=true) draws a new character bare, and create_character_state(character_id, edit_description="", paperdoll_base=true) makes a bare copy of a clothed character, whose outfit comes back as items by itself. On a character already wearing an outfit, pieces that go over it (belt, backpack, pauldrons) work; clothes, hair and headwear only cover part of it.
+
+make_item, fit_hair, dress_animation and take_apart generate (tier 1+, the cost is in the reply; estimate=true only prices them): poll with wait_for_jobs or action="show". One such job uses several of the plan's job slots while it runs. show, wear, take_off, remove, rename and recolour are free and immediate. An item the user named on the website goes by that name: use it when talking about the item. Everything shows on the character's page on the website. Download it with export_asset: format="spritesheet" or "gif" with outfit="worn" (or an item id, that item alone), or format="outfit" for every layer. Put an edited layer back with save_to_asset(target="equipment:<character_id>:<item_id>:<direction>[:<animation_group_id>]").
+
+## Parameters
+- `character_id` (str, required) — Id of the character (one state of it).
+- `action` (Literal["show", "make_item", "wear", "take_off", "remove", "rename", "recolour", "fit_hair", "dress_animation", "take_apart"], required) — show: the items, which are worn, which animations they are on (with item_id: that item's layer per direction). make_item: draw a new item (slot + description) on every rotation. wear / take_off / remove: an item by item_id. rename: call an item by a name (free). recolour: an item in another colour (free, kept as a new worn item). fit_hair: draw the worn hair again under the worn headwear. dress_animation: put items on an animation (animation_group_id). animate_character always animates the character's own rotations as drawn, never the items worn here; items reach an animation only through dress_animation, which costs far more than the item and copies its faults: look at each item alone first (show + item_id). take_apart: this paperdoll base takes the outfit of from_character_id apart into items.
+- `slot` (Optional[str], optional) [default: None] — make_item: the body part. A person: head, hair, top (shirts, dresses), bottoms (pants, with knee guards), shoes, shoulders, back, arms, hands (gloves and gauntlets, NOT a held weapon), waist. Four legs (bear, cat, dog, horse, lion): tack, saddle, barding, legwear. Anything else is refused with that list. A HELD thing — a weapon, shield, bow, staff or tool — has a slot of its own that make_item cannot reach: it is filled only by take_apart, off a character already drawn holding it, and the piece is then an ordinary item that wear, take_off, recolour and dress_animation all work on. Four-legged characters have no held slot.
+- `description` (Optional[str], optional) [default: None] — make_item: this one piece and nothing else, e.g. 'a steel knight helmet with a visor'. It is drawn from these words, not from the slot: gloves that began 'ranger leather armor, ...' came back as a whole outfit. For a matching set, start with the piece and repeat only material and colours.
+- `name` (Optional[str], optional) [default: None] — make_item (optional) / rename: what the item is called instead of its description, up to 60 characters; the description stays what it is drawn from. rename with an empty name takes it off.
+- `item_id` (Optional[str], optional) [default: None] — wear / take_off / remove / rename / recolour: the item, as show lists it: all of what follows item: in [item:...], colons included.
+- `colour` (Optional[str], optional) [default: None] — recolour: a colour name (black, white, red, blue, steel, gold, auburn ...) or #rrggbb.
+- `animation_group_id` (Optional[str], optional) [default: None] — dress_animation: the animation's [group: ...] id from get_character.
+- `item_ids` (Optional[list[str]], optional) [default: None] — dress_animation: the items to put on it (default: every worn item).
+- `from_character_id` (Optional[str], optional) [default: None] — take_apart: the clothed character this paperdoll base was made from.
+- `use_palette` (bool, optional) [default: True] — make_item: a character made with a palette gets the item in that palette, shaded like the character. false draws it in its own colours (for a colour the palette lacks). No effect on a character without a palette.
+- `reference_image` (Optional[str], optional) [default: None] — make_item (optional): a picture of the item alone, whose design and colours it is drawn after (the website's Reference image). `gallery:<id>`, `job:<id>[:<index>]`, `object:<id>[:<direction>]`, `upload:<id>`, a pixelart_workbench result id, an https or data URL of a PNG, or base64; one frame. Cut to its visible pixels; over 512 px a side it is fitted into 512.
+- `estimate` (bool, optional) [default: False] — make_item / fit_hair / dress_animation / take_apart: only say what it would cost.
+- `include_preview` (bool, optional) [default: True] — show: also return the rotations wearing the outfit as an image.
+
+## Usage
+```python
+character_equipment(
+    character_id=...,
+    action=...,
+)
+```

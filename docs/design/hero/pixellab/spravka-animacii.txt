@@ -1,0 +1,221 @@
+# MCP Tool: animate_character
+
+Queue an animation for a character. Returns job ids at once; ~2-4 min.
+
+Modes (from what you pass; override with `mode`):
+- skeleton-v3 (default with template_animation_id): a template clip such as
+  walking or breathing-idle on the character's own skeleton, or without
+  template_animation_id a motion you write as poses (the first call returns the
+  format, free).
+- v3 (default without a template id): your motion in action_description.
+- pixminimax (beta): action_description, clips up to 40 frames, cheap at large sizes.
+- template_action: the website's walk/run/sprint/idle and strike animations.
+
+A template clip animates all the character's directions; v3 and pixminimax
+animate south unless you pass directions. To add directions to an animation,
+pass its animation_group_id and animation_name. A poor direction: same call with
+animation_group_id and replace_existing=true, or try the next mode (skeleton-v3, v3, pixminimax).
+
+Cost: v3 scales with the generated canvas (larger than the sprite) and
+frame_count, per direction (8 frames from a 64x64 character: 1-3 each); the
+receipt's cost line is the exact charge.
+pixminimax 1 per direction for ANY 4- or 8-frame clip, at every size it takes;
+longer clips follow the canvas UPSCALED (longest side x4 up to 64px, x2 up to
+128px, x1 above), so 64, 128 and 256 are the dearest at 2 for 16 frames and 6
+for 40, while 32px and 132px stay 1 up to 28 frames. 6 is the ceiling.
+skeleton-v3 2-4 per direction (a template clip by its length).
+
+Full reference (every option, prices by size, all clip ids):
+search_help(tool="animate_character").
+
+## Parameters
+- `character_id` (str, required) — Character UUID from create_character
+- `template_animation_id` (Optional[str], optional) [default: None] — A template clip (template and skeleton-v3 modes), e.g. walking, breathing-idle, taking-punch. get_character lists the character's available_animations; an unknown id is refused, free, with the full list. No hurt/dash/cast clips: use taking-punch, running-slide, fireball. Omit for a custom motion in action_description.
+- `action_description` (Optional[str], optional) [default: None] — The movement or pose only, e.g. 'walking stealthily', 'casting spell'; no locations or objects. Defaults from template_animation_id.
+- `animation_name` (Optional[str], optional) [default: None] — Stored as display_name. Appending to an animation_group_id: repeat the group's name, it is not inherited.
+- `animation_group_id` (Optional[UUID], optional) [default: None] — Add these directions to an existing animation (the [group: ...] id from get_character) instead of starting a new one, e.g. the missing directions of a partial run. Pass animation_name too, and the mode it was made with (another is refused). Other frame_count or keep_first_frame values are allowed, but its directions then differ in length.
+- `replace_existing` (bool, optional) [default: False] — With animation_group_id: regenerate directions the animation already has, e.g. a poor one or after its rotation changed. The old clip stays until the new one is saved; the group id and name stay.
+- `directions` (Optional[list[str]], optional) [default: None] — e.g. ['south', 'east'] (south, north, east, west, south-east, south-west, north-east, north-west). Default: all the character's directions for a template clip, south in custom modes.
+- `ai_freedom` (int, optional) [default: 0] — Legacy option; the current modes ignore it.
+- `mode` (Optional[Literal["template", "skeleton-v3", "v3", "pixminimax"]], optional) [default: None] — Inferred when left out: skeleton-v3 with template_animation_id, else v3. See the tool description. The website's Pro animation is not offered here; v3 or pixminimax replace it.
+- `frame_count` (int, optional) [default: 8] — v3: 4-16, even, width x height x frames <= 8 x 256 x 256. pixminimax: a multiple of 4, 4-40. Custom skeleton-v3: 3-15. Template clips keep their own count.
+- `custom_start_frame_base64` (Optional[str], optional) [default: None] — v3/pixminimax, ONE direction (ask the user which if unsaid): a start pose instead of the character's rotation, max 256x256.
+- `end_frame_base64` (Optional[str], optional) [default: None] — v3/pixminimax, ONE direction: a pose to animate toward, same size as the start. A target the last frame is drawn toward, not a stored frame.
+- `custom_start_frame_url` (Optional[str], optional) [default: None] — https, data: or `upload:<id>` URL instead of custom_start_frame_base64; prefer it for large images (clients truncate long base64).
+- `end_frame_url` (Optional[str], optional) [default: None] — https, data: or `upload:<id>` URL instead of end_frame_base64.
+- `keep_first_frame` (bool, optional) [default: True] — v3/pixminimax custom motion (template_action sets its own frames): keep the start frame as frame 0 (frame_count + 1 stored; save_to_asset can trim a frame off the end); false stores exactly frame_count.
+- `subject_description` (Optional[str], optional) [default: None] — pixminimax only: what the character is, one noun phrase. Read from the image if left out; fill it in if a job is declined.
+- `initial_pose` (Optional[str], optional) [default: None] — pixminimax only: the first frame's pose. Read from the image if left out.
+- `poses` (Optional[list[dict[str, Any]]], optional) [default: None] — Custom skeleton-v3 (no template_animation_id): one pose object per frame. Call first without poses or move for the format and this character's numbers (free).
+- `scale` (Optional[list[float]], optional) [default: None] — Custom skeleton-v3 with poses: one size per frame (1 = rest size).
+- `move` (Optional[dict[str, Any] | list[dict[str, Any]]], optional) [default: None] — Custom skeleton-v3: a library move instead of writing every pose, e.g. {"name": "run", "energy": 1.2}, or a list of moves with "frames": [first, last]. The names are in this tool's full reference; the free first call repeats them with this character's own numbers.
+- `template_action` (Optional[Literal["walking", "running", "full sprinting", "idle breathing", "punch", "high kick", "swoop kick", "two punch combo", "uppercut"]], optional) [default: None] — A website template animation (gaits, idle, strikes) on pixminimax (default) or v3, written for each direction; leave action_description and template_animation_id out. Its own frame count; priced like a custom animation of that length.
+- `motion_adjustments` (Optional[MotionSliders], optional) [default: None] — skeleton-v3 with template_animation_id: the website's motion sliders, 1 = the template's own motion, e.g. {"stride": 1.25}. Four-legged characters: stride and posture only.
+- `direction_prompts` (Optional[dict[Literal["south", "south-west", "west", "north-west", "north", "north-east", "east", "south-east"], str]], optional) [default: None] — v3/pixminimax: one prompt per direction, all eight keys, the motion as seen from that side. Reused when adding directions to the group.
+- `palette` (Optional[list[str]], optional) [default: None] — 2 to 256 hex colours, e.g. ["#081820", "#88c070"]; every frame uses only these.
+- `palette_name` (Optional[str], optional) [default: None] — Labels the palette colours; needs palette.
+- `max_colors` (Optional[int], optional) [default: None] — At most this many colours, picked from palette (needs palette).
+
+# animate_character: full reference
+
+## Modes
+- skeleton-v3 (default with template_animation_id): the template_animation_id clip on the character's own skeleton. Every frame is redrawn, so small details can shift, but colours hold close to the character. Frame count fixed by the clip. 2-4 gen and ~2-3 min per direction.
+  Without template_animation_id it is a custom motion you write as poses: the first call (action_description, no poses) returns the instructions and this character's numbers (free), the second (poses=... and/or move=...) queues it. Every direction of the animation is drawn from that one motion (3-15 frames). Directions added later with animation_group_id reuse the motion.
+- v3 (default when no template): custom from action_description. Cost scales with frame_count and the GENERATED canvas per direction, not the sprite — the silhouette grows it, so a 96px character commonly animates at ~132px, and the frames are STORED at that canvas (a 128px character's come back ~176-180px; there is no keep-native-size option). Typical charge at 8 frames, after growth: 96px=3/dir, 128px=4, 160px=6 (canvases ~132/172/212px), at most 8/dir; the receipt's cost line is the exact charge. Directions are summed, not multiplied: each sizes its own canvas. frame_count 4-16.
+- pixminimax (beta, every tier): custom from action_description on PixMiniMax. frame_count multiples of 4 up to 40 at any size. Priced by canvas and frame count (64x64 at 4/8/16/40 frames = 1/1/2/6 gen/direction); the response's cost line is what was charged. ~1-7 min/direction, one job per direction.
+- Auto-detected: skeleton-v3 if template_animation_id is given, else v3.
+
+Animates all character directions by default (v3/pixminimax default to south only).
+Use get_character to see available template animations.
+
+Custom keyframes (mode='v3' or 'pixminimax', single direction): pass
+custom_start_frame_base64 to override the starting pose, and/or end_frame_base64 to
+interpolate toward a target pose.
+
+Website template animations (template_action, e.g. "walking", "punch"): the website's
+looping walk/run/sprint/idle and strike tiles on pixminimax (default) or v3.
+
+Also as on the website: direction_prompts (one prompt per direction, v3 and
+pixminimax), motion_adjustments (skeleton-v3 template sliders), and palette /
+palette_name / max_colors (v3, pixminimax, skeleton-v3). No prompt enhancement: write
+the detailed motion into action_description yourself.
+
+## Quality escalation
+A poor direction: regenerate it in place with animation_group_id and
+replace_existing=true. Still poor, try the next mode (a new animation; delete_animation
+removes the old one):
+1. skeleton-v3 with template_animation_id (2-4/dir) — walk/run/idle and the other clips
+2. v3 (~3/dir at 96px, ~4 at 128px, ~6 at 160px) — custom action_description, cheap re-roll for small sprites
+3. pixminimax (1-6/dir) — custom action_description, longer clips, cheap at large sizes
+
+## Cost
+v3: scales with frame_count and the GENERATED canvas per direction, which the
+silhouette grows past the sprite size (64px animates at ~84px, 96px at ~132px,
+128px at ~172px, 160px at ~212px). Typical charge at 8 frames: 96px=3/dir,
+128px=4, 160px=6, at most 8. The submit receipt's cost line is the exact charge.
+pixminimax: 64x64 at 4/8/16/40 frames = 1/1/2/6 per direction.
+skeleton-v3: priced by the clip's frame count — 3 frames is 2 generations/direction,
+4-14 is 3, 15 is 4 — so every humanoid template clip bills 3 except `lead-jab`.
+
+## Template animation ids (template_animation_id)
+Asked for a humanoid action by NAME, map it to a real id rather than inferring one:
+hurt/recoil/stagger/hit -> `taking-punch`, death/downed/dying -> `falling-back-death`
+then `getting-up`, dash/dodge/sprint -> `running-slide` or `running-jump`,
+cast/spell/magic -> `fireball`. `hurt`, `dashing`, `casting`, `backstep-dodge`,
+`shooting` and `staff-spin-attack` do NOT exist and are refused before the job is
+queued. The COMPLETE humanoid set, each id with its frame count in brackets:
+`backflip` (10), `breathing-idle` (4), `cross-punch` (6), `crouched-walking` (6), `crouching` (5), `drinking` (6), `falling-back-death` (7), `fight-stance-idle-8-frames` (8), `fireball` (6), `flying-kick` (6), `front-flip` (6), `getting-up` (5), `high-kick` (7), `hurricane-kick` (4), `jumping-1` (9), `jumping-2` (8), `lead-jab` (3), `leg-sweep` (7), `picking-up` (5), `pull-heavy-object` (6), `pushing` (6), `roundhouse-kick` (7), `running-4-frames` (4), `running-6-frames` (6), `running-8-frames` (8), `running-jump` (8), `running-slide` (6), `sad-walk` (8), `scary-walk` (8), `surprise-uppercut` (7), `taking-punch` (6), `throw-object` (7), `two-footed-jump` (7), `walk` (6), `walk-1` (6), `walk-2` (6), `walking` (6), `walking-10` (6), `walking-2` (4), `walking-3` (6), `walking-4` (6), `walking-4-frames` (4), `walking-5` (4), `walking-6` (6), `walking-6-frames` (6), `walking-7` (6), `walking-8` (6), `walking-8-frames` (8), `walking-9` (6). A template clip returns exactly that many frames and has no
+frame-count override. Quadruped animations vary by template — use get_character() to
+see available animations.
+
+## Parameters
+- action_description: the movement or pose only (e.g. 'walking stealthily', 'walking
+  quickly', 'running', 'jumping', 'casting spell'). Avoid environmental details like
+  locations or objects. If not provided, uses the default for template_animation_id.
+- animation_name: stored as display_name. If you are appending to an existing
+  animation_group_id, PASS THE GROUP'S EXISTING NAME — it is NOT inherited. Omitting it
+  leaves the new directions with no display_name, so get_character falls back to the
+  animation type and the group looks renamed (e.g. a group called 'delver_cape_walk'
+  starts showing as 'walking-8-frames').
+- animation_group_id: append these directions to an EXISTING animation group instead
+  of starting a new one. Pass the [group: ...] id shown by get_character(). Use this to
+  fill in missing directions of an animation you already started (e.g. a rate-limited
+  call that only landed 5/8 directions) so they stay one group. Omit it to mint a fresh
+  group. Must belong to this character.
+- replace_existing: with animation_group_id, regenerate directions the animation already
+  has (a poor one, or after replacing the character's rotation) instead of matching them
+  to the existing clip. Pass directions=[...] and the group's own mode and action. The old
+  clip stays until the new one is saved, so a failed job loses nothing; the group id and
+  name stay. Charged like any generation. Refused while that direction is generating.
+- directions: valid values south, north, east, west, south-east, south-west,
+  north-east, north-west. If not provided: a template clip animates all character
+  directions, custom mode animates south only.
+- frame_count: custom skeleton-v3: 3-15. v3 mode: 4-16, even, and canvas width x
+  height x frames may not exceed 8 x 256 x 256 — a 256px canvas takes 8 frames at most,
+  16 frames fit up to ~180px. pixminimax mode: a multiple of 4 from 4 to 40. A
+  template clip keeps its own frame count.
+- custom_start_frame_base64 / custom_start_frame_url: a custom starting pose
+  (mode='v3' or 'pixminimax'). When omitted, the character's rotation image for the
+  chosen direction is used as the start. Max 256x256. REQUIRES A SINGLE DIRECTION: pass
+  directions=[<one>] or omit directions to default to south. If the user has not said
+  which direction the animation is for, ask them — do not pick one arbitrarily. Prefer
+  the URL for large images: inline base64 is often truncated by MCP clients (cut off
+  mid-string), which corrupts the image. Give a url OR a base64, not both, for the same
+  frame. Not compatible with mode='skeleton-v3'.
+- end_frame_base64 / end_frame_url: a target pose to interpolate toward (mode='v3' or
+  'pixminimax'). The model animates between the start frame (rotation image or custom
+  start frame) and this end frame; dimensions must match the start frame. It is a
+  TARGET, not a frame: the clip never gains a frame for it and your end frame is not
+  pasted in anywhere, so the last stored frame is generated toward that pose rather
+  than being a copy of it. Stored frame count is frame_count + 1 with keep_first_frame
+  (the reference frame is frame 0) and exactly frame_count without it, end frame or no
+  end frame. For a seamless loop aim the end frame at the pose just before the start
+  pose and expect to check the seam yourself. REQUIRES A SINGLE DIRECTION. Not
+  compatible with mode='skeleton-v3'.
+- keep_first_frame: keep the reference frame as frame 0 of the stored animation
+  (mode='v3' or 'pixminimax'). Set false to store exactly frame_count generated frames —
+  the reference start frame is stripped, so frame_count=8 stores 8 frames instead of 9.
+  For exactly 8 INCLUDING the start pose (frame_count=7 is invalid: v3 takes even
+  counts, pixminimax multiples of 4), drop the last frame and save_to_asset the 8.
+- subject_description (pixminimax only): what the character is, one noun phrase (e.g.
+  'a knight in silver plate armour'). Omit to have it read from the character's image;
+  fill it in if a job fails saying our AI declined.
+- initial_pose (pixminimax only): the pose the first frame is in (e.g. 'standing
+  upright with the sword lowered'). Omit to have it read from the image.
+- poses (skeleton-v3 without template_animation_id): the custom motion you wrote, one
+  pose object per frame (frame, pelvis, hips, chest, lean, head, right_hand, left_hand,
+  right_elbow, left_elbow, right_foot, left_foot). Call first WITHOUT poses to get the
+  instructions and this character's numbers. Not needed when adding directions to an
+  existing animation_group_id: its motion is reused.
+- scale (custom skeleton-v3 with poses): one size per frame (1 = rest size, 1.3 = 30%
+  bigger) when the character grows or shrinks.
+- move (custom skeleton-v3): a move our code lays out instead of writing every pose,
+  e.g. {"name": "run", "energy": 1.2}, or several in a row, each with its frames:
+  [{"name": "slash", "frames": [1, 5]}, {"name": "hop_back", "frames": [6, 8]}].
+  Fields: "name"; "energy" 0.6-1.4 (1.0 = as written,
+  bigger = broader); "side" "right" or "left" (the hand or leg that does it; moves are
+  written right-handed and mirrored); "frames" [first, last], left out = the whole clip;
+  "facing" -180 to 180 degrees, 90 toward its left. A looping move fills the clip with
+  exactly one cycle. Humanoid moves (71): arms_overhead, bash, block, brace, breathe_heavy, cast, cast_down, charge, cheer, chop, climb, cover, crouch, dance, dazed, disco, dodge_roll, dodge_side, eat, fall_back, fall_forward, fist_pump, fly, get_up, grab, guard, guard_step, hiphop, hit, hop_back, hover, idle, jump, kick, kneel, kneel_work, leap, lie_down, pant, pick_up, pirouette, point, power_up, punch, raise_weapon, ride, rising_cut, robot, run, salsa, salute, shoot, shoot_bow, shove, sit, sit_seat, skip, slash, slump_knees, sneak, spin, spin_once, stab, sweep, talk, throw, thumbs_up, uppercut, vault, walk, wave. Four-legged characters (dog, cat, horse, bear, lion templates) have their own 36, and that list is ALL of them: eat, hit, hop_back, idle, jump, kick, lie_down, pant, run, sit, sneak, spin, walk shared with the humanoid names, plus bark, beg, bite, breathe, dig, fall_over, growl, head_shake, headbutt, howl, paw, play_bow, pounce, rear_up, roar, roll_over, scratch, shake, sleep, stand_up, stretch, swipe, trot. Anything else is humanoid-only. poses then only add what goes on top (a
+  held weapon: place the hand that holds it — there is no weapon field, and nothing is
+  drawn for you). The first call (free) adds this character's own measurements and the
+  pose units, which depend on its proportions.
+- template_action: one of the website's template animations that run on
+  mode='pixminimax' (the default with this) or mode='v3' — a different path from writing
+  the same words as action_description: the motion is written for each direction from
+  the action (gaits and idle loop). Leave action_description and template_animation_id
+  out. Every action, its frame count and engines: `walking` (Walking, 8 frames, v3 or pixminimax); `running` (Running, 8 frames, v3 or pixminimax); `full sprinting` (Full Sprint, 8 frames, v3 or pixminimax); `idle breathing` (Idle, 8 frames, pixminimax only); `punch` (Right Punch, 8 frames, pixminimax only); `high kick` (High Kick, 8 frames, pixminimax only); `swoop kick` (Swoop Kick, 8 frames, pixminimax only); `two punch combo` (Two Punch Combo, 16 frames, pixminimax only); `uppercut` (Uppercut, 8 frames, pixminimax only). The
+  frame count is the action's own. One job per direction (south by default), priced
+  like a custom animation of that frame count on the character's canvas. Any character,
+  four-legged ones included.
+- motion_adjustments (skeleton-v3 with template_animation_id): the website's motion
+  sliders as an object, e.g. {"stride": 1.25, "arm_swing": 0.5}. arm_swing and stride
+  0-1.5 (0 holds the limbs still, 1 is the template's own motion, 1.5 exaggerates it),
+  posture 0-1 (stands the character like the template instead of its own stance),
+  leg_extension 0-1 (straightens the legs as they reach and push off). Left out, a
+  slider stays at the template's motion. A four-legged character has stride and posture
+  only (stride moves all four legs). Appending to an animation_group_id reuses the
+  group's sliders; different ones are refused, since every direction of one animation
+  moves the same way.
+- direction_prompts (v3 or pixminimax custom animations): one prompt per direction,
+  ALL eight keys (south, south-west, west, north-west, north, north-east, east,
+  south-east), the same motion described as seen from each side (what is visible, which
+  way an attack aims on screen). Each direction generates from its own prompt;
+  action_description still names the animation. Kept with the animation, so directions
+  added later with animation_group_id reuse the set when you leave it out.
+- palette: 2 to 256 hex colours as a JSON array, e.g. ["#081820",
+  "#346856", "#88c070", "#e0f8d0"] for Game Boy. Every frame of every direction uses
+  only these colours (the character's frame goes onto the palette first). Modes v3,
+  pixminimax and skeleton-v3 (template_action too).
+- palette_name: only labels the colours you pass in palette (e.g. 'Game Boy',
+  'PICO-8'), so it cannot be sent alone.
+- max_colors (2-64): at most this many colours, picked from palette. Needs palette: a
+  cap alone would pick different colours for each direction.
+
+
+## Usage
+```python
+animate_character(
+    character_id=...,
+)
+```
