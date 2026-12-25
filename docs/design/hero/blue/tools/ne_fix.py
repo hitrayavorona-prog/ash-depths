@@ -1,7 +1,7 @@
 # Вверх-вправо: под кистью в плаще оставалась щель от стёртого старого меча с одиночной чёрной чёрточкой (владелец 2026-12-25). Щель закрывается плащом
 import sys
 from PIL import Image
-B='/home/user/ash-depths/docs/design/hero/blue/ne/wide/'
+B='/home/user/ash-depths/docs/design/hero/blue/ne/'+(sys.argv[1] if len(sys.argv)>1 else 'wide')+'/' # в игре — wide_b (тело) + wide_s (клинок ниже колен)
 K=(0,0,0,255)
 for k in range(12):
     im=Image.open(B+'%02d.png'%k).convert('RGBA');p=im.load();dark=lambda x,y:p[x,y][3]>40 and sum(p[x,y][:3])<60;n=0
