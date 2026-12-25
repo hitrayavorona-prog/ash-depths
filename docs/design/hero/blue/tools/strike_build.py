@@ -40,25 +40,26 @@ def cape(im,i):
         edge=any((x+a,y+b) not in N and p[x+a,y+b][3]<40 for a,b in((1,0),(-1,0),(0,1),(0,-1)))
         p[x,y]=K if edge else c
 TR={4:(3,(41,24),.3)} # след клинка: от какого кадра и через какую точку шла кисть. Только взмах: в кадре контакта следа нет (рецензия 2026-12-25)
+TRM={5:(4,(69,36),.5),6:(5,(74,52),.4)} # промах: клинок не встретил цель — след идёт дальше, через контакт и провод. Сдержанный: один тёмный тон, до двух точек
 TC=((198,212,224,255),(118,136,158,255)) # светлая только кромка, тело следа серо-голубое: меч должен читаться лучше следа
-def trail(im,i,sw):
+def trail(im,i,sw,sp=None,dim=False):
     """чёткий серп: сплошные точки двух тонов, к хвосту сужается; рисуется только на пустом месте — героя и меч не закрывает"""
-    j,c,s0=TR[i];(h0,a0),(h1,a1)=POSE[j],POSE[i];h0,h1,c=[(q[0],q[1]+OY) for q in(h0,h1,c)];p=im.load();M={};tip=L+4.0
+    j,c,s0=sp or TR[i];(h0,a0),(h1,a1)=POSE[j],POSE[i];h0,h1,c=[(q[0],q[1]+OY) for q in(h0,h1,c)];p=im.load();M={};tip=L+4.0
     for n in range(241):
         s=n/240
         if s<s0 or s>.97:continue
         u=1-s;hx,hy=u*u*h0[0]+2*u*s*c[0]+s*s*h1[0],u*u*h0[1]+2*u*s*c[1]+s*s*h1[1];t=math.radians(a0+(a1-a0)*s)
-        wd=.8+2.4*((s-s0)/(.97-s0))**1.3 # толщина серпа у этого места
+        wd=.8+(1.2 if dim else 2.4)*((s-s0)/(.97-s0))**1.3 # толщина серпа у этого места
         for r10 in range(int((tip-wd)*10),int(tip*10)+1,3):
             r=r10/10;q=(int(round(hx+r*math.cos(t))),int(round(hy-r*math.sin(t))))
             if 0<=q[0]<W and 0<=q[1]<Hh:M[q]=max(M.get(q,0),s+(1 if r>=tip-1.0 else 0)) # +1 — внешняя кромка
     for q,s in M.items():
-        if p[q][3]<40 and q not in sw:p[q]=TC[0] if s>=1+s0+.32*(1-s0)/.7 else TC[1]
+        if p[q][3]<40 and q not in sw:p[q]=TC[0] if s>=1+s0+.32*(1-s0)/.7 and not dim else TC[1]
 def clean(im):
     p=im.load()
     for x in range(70,96):
         for y in range(68,96):p[x,y]=T
-def frame(i):
+def frame(i,miss=False):
     if i in(0,10,11):
         a=Image.open('/home/user/ash-depths/docs/design/hero/blue/right/idle.png').convert('RGBA');im=Image.new('RGBA',(W,Hh));im.paste(a,(0,OY));return im
     a=Image.open('%s/%02d.png'%(SRC,i)).convert('RGBA');clean(a)
@@ -67,6 +68,7 @@ def frame(i):
     h,ang=POSE[i];h=(h[0],h[1]+OY);t=math.radians(ang);V=(L*math.cos(t),-L*math.sin(t));st=hold.ST[hold.KIND]
     S=hold.sword(h,V,st)
     if i in TR and not os.environ.get('NOTRAIL'):trail(im,i,S)
+    if miss and i in TRM:trail(im,i,S,TRM[i],True)
     for (x,y),c in S.items():
         if 0<=x<W and 0<=y<Hh:p[x,y]=c
     F=pd.fist(h);kq=int(round((ang+27)/90))%4
@@ -97,6 +99,8 @@ if __name__=='__main__':
     os.makedirs('atk/out',exist_ok=True);Z=5;X0,Y0,w,h=10,4,110,80+OY
     S=Image.new('RGB',(4*w*Z,3*h*Z),'#5b4636')
     for i in range(12):
-        im=frame(i);im.save('atk/out/%02d.png'%i);c=im.crop((X0,Y0,X0+w,Y0+h)).resize((w*Z,h*Z),0);S.paste(c,((i%4)*w*Z,(i//4)*h*Z),c)
+        im=frame(i);im.save('atk/out/%02d.png'%i);
+        if i in TRM:frame(i,True).save('atk/out/%02dm.png'%i)
+        c=im.crop((X0,Y0,X0+w,Y0+h)).resize((w*Z,h*Z),0);S.paste(c,((i%4)*w*Z,(i//4)*h*Z),c)
     S=S.resize((S.width*2//5,S.height*2//5),0) if 0 else S
     S.save('atk/v.png');print(S.size)

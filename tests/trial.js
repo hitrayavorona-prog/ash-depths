@@ -42,12 +42,68 @@ const {chromium}=require('playwright');const OUT=process.env.OUT||null;
      const run=async(x,y,ms,back)=>{S.px=x|0;S.py=y|0;S.hx=x;S.hy=y;await z(1100);const seen=new Set(FXs()),R={hits:0,dmg:0,at:[],mhit:0,fpc:0,arc:0,miss:fpDbg().miss};let hp=o.m.hp,T=0;const t0=performance.now();
        await new Promise(res=>{const f=()=>{const t=performance.now();for(const q of FXs()){if(seen.has(q))continue;seen.add(q);if(q.k==='hsw'){R.hits++;T=q.t0;if(back){S.hx-=back;S.px=S.hx|0}}if(q.k==='mhit')R.mhit++;if(q.k==='fpc')R.fpc++;if(q.k==='arc')R.arc++}
          if(o.m.hp<hp){R.dmg++;R.at.push(Math.round(t-T))}hp=o.m.hp;if(t-t0<ms)requestAnimationFrame(f);else res()};f()});await z(600);R.miss=fpDbg().miss-R.miss;R.end=fpDbg().atk;return R};
-     const near=await run(9.45,10.5,2300),far=await run(9.07,10.5,1300),back=await run(9.07,10.5,1300,.7);B('r','1');const rail=await run(9.3,10.5,4400);B('r','1');return{def,near,far,back,rail,r:fpDbg().set.r}});
+     const near=await run(9.45,10.5,2300),far=await run(9.07,10.5,1300),back=await run(9.07,10.5,1300,.7);B('r','1');const rail=await run(9.3,10.5,4400);B('r','0');return{def,near,far,back,rail,r:fpDbg().set.r}});
    const hit=r=>r.hits>=1&&r.dmg===r.hits&&r.mhit===r.hits&&r.fpc===r.hits&&r.miss===0&&r.arc===0&&r.at.every(t=>t>=140&&t<330);
    ok(q.def==='1'&&hit(q.near),mode+': урон в миг контакта — вблизи каждый удар попадает, урон и отклик приходят вместе, не раньше 150 мс',q.near);
    ok(hit(q.far),mode+': урон в миг контакта — на пределе досягаемости стоящая цель не промахивается',q.far);
    ok(q.back.hits===1&&q.back.dmg===0&&q.back.mhit===0&&q.back.fpc===0&&q.back.miss===1,mode+': герой отошёл во время замаха — промах: ни урона, ни отклика, ни паузы',q.back);
    ok(q.rail.hits>=4&&q.rail.miss>=2&&q.rail.dmg>=2&&Math.abs(q.rail.dmg+q.rail.miss-q.rail.hits)<=1&&q.rail.mhit===q.rail.dmg /* удар, начатый у самого конца замера, решается уже после него */&&q.r==='0',mode+': манекен на салазках — каждый второй удар мимо, остальные попадают',q.rail)}
+  // сравнительная проба управления: автоатака, кнопка, касание поля ходьбы; фиксация замаха, дальность, удар в пустоту, ходящий манекен
+  {const q=await p.evaluate(async()=>{const S=__ash.S(),FXs=__ash.FX,mv=__ash.mv(),n=S.obj.findIndex(o=>o&&o.k==='mon'),o=S.obj[n],z=t=>new Promise(r=>setTimeout(r,t)),B=(k,v)=>document.querySelector(`#fpB [data-k=${k}][data-v="${v}"]`).click();
+     const put=(x,y)=>{S.px=x|0;S.py=y|0;S.hx=x;S.hy=y};
+     const watch=async(ms,act)=>{const seen=new Set(FXs()),R={sw:0,dmg:0,at:[],t:[],miss:fpDbg().miss,fr:[]};let hp=o.m.hp;const t0=performance.now();
+       await new Promise(res=>{const f=()=>{const t=performance.now();for(const q of FXs()){if(seen.has(q))continue;seen.add(q);if(q.k==='hsw'){R.sw++;R.T=q.t0;R.t.push(Math.round(q.t0-t0))}}
+         if(o.m.hp<hp){R.dmg++;R.at.push(Math.round(t-R.T))}hp=o.m.hp;const d=fpDbg();if(d.atk===4&&!R.fr.includes(d.atkf))R.fr.push(d.atkf);if(act)act(t-t0,R);if(t-t0<ms)requestAnimationFrame(f);else res()};f()});R.miss=fpDbg().miss-R.miss;R.x=S.hx;delete R.T;return R};
+     const R={},once=f=>{let k=0;return(t,r)=>{if(!k){k=1;f(r)}}};
+     // кнопка: рядом с целью герой сам не бьёт — ни стоя, ни упёршись, ни по нажатию на манекен
+     B('m','b');put(9.45,10.5);await z(1100);R.idle=await watch(1300);mv.x=1;R.bump=await watch(500);mv.x=0;put(9.45,10.5);mfTap(n);R.tap=await watch(600);R.tapX=Math.abs(S.hx-9.45);
+     // одно нажатие — один удар; нажал сильно раньше — нажатие пропало; чуть раньше — удар выйдет сам, когда оружие готово
+     {let k=0;const e0=fpDbg().cnt.early;R.one=await watch(1400,(t,r)=>{if(k===0){k=1;r.p1=fpPress()}else if(k===1&&t>300){k=2;r.p2=fpPress()}});R.one.early=fpDbg().cnt.early-e0}
+     {let k=0;R.buf=await watch(2300,(t,r)=>{if(k===0){k=1;fpPress()}else if(k===1&&t>750){k=2;r.p2=fpPress()}})}
+     await z(900);R.spam=await watch(3350,()=>fpPress()); // жмём каждый кадр: чаще, чем позволяет оружие, ударить нельзя
+     // удар в пустоту: цель далеко — замах есть, урона нет, клинок прошёл свободно (кадр со следом)
+     put(8,10.5);await z(2300);R.air=await watch(700,once(()=>fpPress())); /* ждём дольше: последнее частое нажатие могло встать в запас */
+     // ходящий манекен: на опережение (в начале замаха цель ещё далеко, к контакту вошла) и вдогонку (была рядом, к контакту ушла)
+     B('r','2');put(9.3,10.5);await z(1100);const off=t=>fpRailOff(o.m,t)[0],lim=1.45-1.2;
+     {let k=0;R.ant=await watch(3200,(t,r)=>{const now=performance.now();if(!k&&off(now)>lim+.04&&off(now+150)<lim-.04){k=1;r.d0=+off(now).toFixed(2);fpPress()}})}
+     {let k=0;R.esc=await watch(3200,(t,r)=>{const now=performance.now();if(!k&&off(now)<lim-.04&&off(now+150)>lim+.04){k=1;r.d0=+off(now).toFixed(2);fpPress()}})}
+     B('r','0');
+     // касание поля ходьбы: короткое — удар; повёл палец — ходьба без удара; держал долго — ничего; дрожание пальца в пределах мёртвой зоны — всё ещё удар
+     B('m','c');put(9.45,10.5);await z(1100);const pad=document.getElementById('atkB'),ev=(t,x,y)=>pad.dispatchEvent(new PointerEvent(t,{pointerId:7,clientX:x,clientY:y,bubbles:true,cancelable:true})),c=()=>{const r=pad.getBoundingClientRect();return[r.left+46,r.top+46]};
+     const ges=(L)=>{let k=0;const[x,y]=c();return(t)=>{while(k<L.length&&t>=L[k][0]){ev(L[k][1],x+(L[k][2]||0),y+(L[k][3]||0));k++}}};
+     R.cidle=await watch(1300);R.ctap=await watch(700,ges([[0,'pointerdown'],[60,'pointerup']]));await z(500);
+     R.cdrag=await watch(900,ges([[0,'pointerdown'],[40,'pointermove',-30],[300,'pointerup',-30]]));R.cdragX=9.45-S.hx;put(9.45,10.5);
+     R.chold=await watch(900,ges([[0,'pointerdown'],[420,'pointerup']]));R.cjit=await watch(700,ges([[0,'pointerdown'],[30,'pointermove',4,3],[90,'pointerup',4,3]]));
+     // фиксация замаха: 0,15 с герой стоит, потом идёт сам, если палец ведёт; отпустил — стоит. Пауза попадания прибавляется к этому времени
+     const lock=async(x,up)=>{mv.x=0;put(x,10.5);await z(1100);let k=0;return watch(700,(t,r)=>{if(!k){k=1;fpPress();mv.x=-1;r.x0=S.hx}else if(up&&t>80)mv.x=0;if(k&&r.mt===undefined&&r.T&&Math.abs(S.hx-r.x0)>.004)r.mt=Math.round(performance.now()-r.T)})};
+     B('m','b');B('lk','1');R.lkMiss=await lock(8);R.lkHit=await lock(9.45);R.lkUp=await lock(8,1);B('lk','0');R.free=await lock(8);mv.x=0;
+     // автоатака: с паузой 0,2 с и без неё
+     const auto=async()=>{window.__noAuto=true;put(9.45,10.5);await z(1100);mv.x=.05;window.__noAuto=false;await z(60);return watch(600,once(()=>{mv.x=0}))};
+     B('m','a');R.a200=await auto();B('ad','0');R.a0=await auto();B('ad','200');
+     // дальность 1,39: автоатака начинается там же, где удар достаёт — стоящий герой по стоящему манекену не промахивается; чуть дальше — не бьёт вовсе
+     B('rg','1.39');put(10.5-1.42,10.5);await z(1100);R.r42=await watch(1200);put(10.5-1.37,10.5);await z(300);R.r37=await watch(2400);
+     B('m','b');put(10.5-1.42,10.5);await z(1100);R.r42m=await watch(600,once(()=>fpPress()));B('rg','1.45');await z(600);R.r42b=await watch(600,once(()=>fpPress()));
+     B('m','a');return R});
+   const none=r=>r.sw===0&&r.dmg===0,one=r=>r.sw===1&&r.dmg===1&&r.miss===0&&r.at[0]>=140&&r.at[0]<330,air=r=>r.sw===1&&r.dmg===0&&r.miss===1;
+   ok(none(q.idle)&&none(q.bump)&&none(q.tap)&&q.tapX<.01,mode+': кнопка — скрытых ударов нет: герой не бьёт сам ни стоя рядом, ни упёршись, ни по нажатию на манекен, и к нему не идёт',[q.idle,q.bump,q.tap,q.tapX]);
+   ok(one(q.one)&&q.one.p1===true&&q.one.p2===false&&q.one.early===1&&q.one.fr.join()==='4',mode+': кнопка — одно нажатие даёт один удар; нажатие сильно раньше готовности пропадает',q.one);
+   ok(q.buf.sw===2&&q.buf.dmg===2&&q.buf.p2===true&&q.buf.t[1]-q.buf.t[0]>=985,mode+': кнопка — нажатие чуть раньше готовности: удар выходит сам и не раньше срока',q.buf);
+   ok(q.spam.sw>=3&&q.spam.sw<=4&&q.spam.dmg===q.spam.sw&&q.spam.t.every((t,i,a)=>!i||t-a[i-1]>=985),mode+': кнопка — частые нажатия не ускоряют оружие и не удваивают урон',q.spam);
+   ok(air(q.air)&&q.air.fr.join()==='9',mode+': удар в пустоту — замах есть, урона и отклика нет, клинок прошёл свободно (кадр со следом)',q.air);
+   ok(one(q.ant)&&q.ant.d0>.28,mode+': ходящий манекен — удар на опережение попадает: в начале замаха цель вне досягаемости, к контакту вошла',q.ant);
+   ok(air(q.esc)&&q.esc.d0<.22,mode+': ходящий манекен — цель успела выйти из досягаемости за время замаха: промах',q.esc);
+   ok(none(q.cidle)&&one(q.ctap)&&one(q.cjit),mode+': касание — герой сам не бьёт; короткое касание поля ходьбы даёт удар, дрожание пальца ему не мешает',[q.cidle,q.ctap,q.cjit]);
+   ok(none(q.cdrag)&&q.cdragX>.25&&none(q.chold),mode+': касание — повёл палец: герой идёт, удара при отпускании нет; долгое касание — тоже не удар',[q.cdrag,q.cdragX,q.chold]);
+   ok(air(q.lkMiss)&&q.lkMiss.mt>=140&&q.lkMiss.mt<215&&q.lkUp.mt===undefined&&q.free.mt<70,mode+': фиксация — 0,15 с замаха герой стоит и идёт сам, если палец ведёт; отпустил — стоит; без фиксации идёт сразу',[q.lkMiss.mt,q.lkUp.mt,q.free.mt]);
+   ok(one(q.lkHit)&&q.lkHit.mt>=195&&q.lkHit.mt<290,mode+': фиксация при попадании — к 0,15 с прибавляется пауза попадания (0,055 с)',q.lkHit);
+   ok(q.a200.sw===1&&q.a200.t[0]>=180&&q.a200.t[0]<330&&q.a0.sw===1&&q.a0.t[0]<70,mode+': автоатака — с паузой бьёт через 0,2 с после остановки, без паузы сразу',[q.a200.t,q.a0.t]);
+   ok(none(q.r42)&&q.r37.sw>=2&&q.r37.dmg===q.r37.sw&&q.r37.miss===0,mode+': дальность 1,39 — автоатака начинается там же, где удар достаёт: стоящий герой не промахивается, а с 1,42 не бьёт',[q.r42,q.r37]);
+   ok(air(q.r42m)&&one(q.r42b),mode+': дальность — ручной удар с 1,42 клетки: при 1,39 мимо, при 1,45 попал',[q.r42m,q.r42b]);
+   // касание рядом с полем ходьбы (по самой карте): тоже удар, а не путь к этой клетке
+   const pr=await p.evaluate(()=>{document.querySelector('#fpB [data-k=m][data-v=c]').click();const S=__ash.S();S.px=9;S.py=10;S.hx=9.45;S.hy=10.5;const r=document.getElementById('atkB').getBoundingClientRect();return[r.left+46,r.top+46]});
+   await p.waitForTimeout(1150);const c0=await p.evaluate(()=>fpDbg().cnt.sw);await p.mouse.click(pr[0]-68,pr[1]-10,{delay:50});await p.waitForTimeout(500);
+   const c1=await p.evaluate(()=>{const S=__ash.S(),r=[fpDbg().cnt.sw,S.hx,S.hy];document.querySelector('#fpB [data-k=m][data-v=a]').click();return r});
+   ok(c1[0]-c0===1&&Math.abs(c1[1]-9.45)<.01&&Math.abs(c1[2]-10.5)<.01,mode+': касание — нажатие рядом с полем ходьбы тоже удар, герой никуда не идёт',[c0,c1])}
   await p.evaluate(()=>{save();const S=__ash.S();S.hero.lvl=99;save();admOpen();tutMark('zzz')});const B=await snap();
   ok(JSON.stringify(A)===JSON.stringify(B),mode+': во время пробы в памяти телефона ничего не изменилось',Object.keys(B).filter(k=>A[k]!==B[k]));
   if(mode==='лагерь'){ /* живой герой: восемь сторон, шаг на малой скорости и бег на полной, покой после остановки */
@@ -56,7 +112,7 @@ const {chromium}=require('playwright');const OUT=process.env.OUT||null;
    const D=[];for(const[x,y]of[[1,0],[.7,.7],[0,1],[-.7,.7],[-1,0],[-.7,-.7],[0,-1],[.7,-.7]])D.push((await go(x,y,1,330)).d);
    ok(D.join()==='0,1,2,3,4,5,6,7',mode+': герой смотрит в восемь сторон по ходу',D);
    // кнопки: скорость, движение, камера. Скорость меняется только у героя и только здесь
-   const pick=(k,v)=>p.click(`#fpB [data-k=${k}][data-v="${v}"]`),R=[];
+   const pick=(k,v)=>p.evaluate(([k,v])=>document.querySelector(`#fpB [data-k=${k}][data-v="${v}"]`).click(),[k,v]),R=[];
    // скорость — путь за время между двумя кадрами игры; берём середину из многих, чтобы занятая машина не мешала
    const sp=()=>p.evaluate(()=>new Promise(r=>{const S=__ash.S(),L=[];let x=S.hx,t=performance.now(),n=0;const f=()=>{const q=performance.now(),d=(q-t)/1000;if(d>.004&&d<.045)L.push((S.hx-x)/d);x=S.hx;t=q;++n<40&&S.hx<13.5?requestAnimationFrame(f):r(L.sort((a,b)=>a-b)[L.length>>1])};requestAnimationFrame(f)}));
    for(const[v,g]of[['1.6','walk'],['2','wide'],['2.4','run']]){await pick('v',v);await pick('g',g);const f=await go(1,0,1,500);if(OUT)await p.screenshot({path:OUT+'/hero-'+g+'.png'});
@@ -87,7 +143,7 @@ const {chromium}=require('playwright');const OUT=process.env.OUT||null;
   // манекен не держит героя, а такой же настоящий враг держит
   {const g=await p.evaluate(()=>{const S=__ash.S(),W=__ash.WH()[0],m=S.obj[10*W+10].m,a=m.agg;S.px=10;S.py=11;S.hx=10.5;S.hy=11.5;m.agg=1;const d=grabK(false);m.dummy=0;const r=grabK(false);m.dummy=1;m.agg=a;return[d,r]});
    ok(g[0]===1&&g[1]<1,mode+': манекен не держит, настоящий враг держит',g)}
-  await p.click('#fpB [data-l=x]');await p.waitForTimeout(900);
+  await p.click('#fpB [data-l=o]');await p.click('#fpB [data-l=x]');await p.waitForTimeout(900);
   const e=await p.evaluate(()=>{const S=__ash.S();return{gold:S.home.gold,lvl:S.hero.lvl,mode:S.mode,fl:S.floor,bar:!!document.getElementById('fpB')}});
   ok(e.gold===777&&e.lvl===1&&!e.bar&&(mode==='лагерь'?e.mode==='home':e.mode==='raid'&&e.fl===2),mode+': после «Выйти» — своя игра на том же месте',e);
   ok(!errs.length,mode+': без ошибок',errs);await p.close()}

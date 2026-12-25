@@ -23,6 +23,13 @@ await p.evaluate(async SC=>{let q=null;window.requestAnimationFrame=f=>(q=f,0);a
  if(SC==='ten'){put(9.45,10.5);mfAggro(n);P=[say('Десять ударов подряд, без склеек'),atks(10),wait(45)]}
  if(SC==='walk'){put(7.2,12.7);mfAggro(n);P=[say('Подход к манекену'),wait(20),goto(7.2,10.5),goto(9.45,10.5),say('Остановка и атака'),atks(3),wait(30),say('Отход'),goto(7.4,10.5),wait(25),say('Возврат и повторная атака'),goto(9.45,10.5),atks(3),wait(40)]}
  if(SC==='move'){put(9.45,10.5);mfAggro(n);P=[say('Обычный удар'),atks(1),say('Шаг назад во время замаха','джойстик влево через 50 мс после начала удара'),afterAtk(3),push(-1,0,26),say('Возврат к манекену'),goto(9.45,10.5),atks(1),wait(20),say('Шаг назад во время возврата меча','джойстик влево через 270 мс после начала удара'),afterAtk(16),push(-1,0,26),say('Возврат к манекену'),goto(9.45,10.5),atks(2),wait(40)]}
+ // проба управления: ручной удар (кнопка), удар в пустоту, ходящий манекен, фиксация замаха
+ const press=()=>{fpPress();return true},off=t=>fpRailOff(o.m,t)[0],when=f=>()=>f(performance.now());
+ if(SC==='air'){put(8.3,10.5);P=[B('m','b'),say('Ручной удар в пустоту','цель далеко: замах есть, урона нет, клинок прошёл свободно'),wait(30),press,wait(75),press,wait(75),say('Для сравнения: попадание','клинок упёрся в цель — пауза, искра, манекен качнулся'),goto(9.45,10.5),wait(10),press,wait(75),press,wait(60)]}
+ if(SC==='walkdummy'){put(9.3,10.5);const lim=1.45-1.2;P=[B('m','b'),B('r','2'),say('Манекен ходит. Удар на опережение','в начале замаха цель ещё далеко — к контакту вошла'),wait(40),when(t=>off(t)>lim+.04&&off(t+150)<lim-.04),press,wait(70),when(t=>off(t)>lim+.04&&off(t+150)<lim-.04),press,wait(70),
+   say('Манекен ходит. Цель успела уйти','в начале замаха была рядом — к контакту вышла из досягаемости'),when(t=>off(t)<lim-.04&&off(t+150)>lim+.04),press,wait(70),when(t=>off(t)<lim-.04&&off(t+150)>lim+.04),press,wait(70),
+   say('Манекен ходит. Слишком рано','замах начат, когда цель ещё далеко и не успевает'),when(t=>off(t)>1.2&&off(t+150)<off(t)),press,wait(80)]}
+ if(SC==='lock'){put(9.45,10.5);P=[B('m','b'),say('Замах: свободно','палец ведёт влево сразу после нажатия — герой уходит, удар доигрывается на ходу'),wait(30),press,push(-1,0,24),wait(20),goto(9.45,10.5),wait(50),B('lk','1'),say('Замах: держит 0,15 с','то же нажатие — герой стоит до контакта и уходит сам, палец не отпускали'),wait(20),press,push(-1,0,24),wait(20),goto(9.45,10.5),wait(60),press,push(-1,0,24),wait(40)]}
  let k=0;
  window.__next=()=>{T+=1000/60;tick++;while(k<P.length&&P[k]())k++;const f=q;f(T);
   for(const x of FXs())if(x.k==='hsw'&&!seen.has(x)){seen.add(x);nAtk++;LOG.push({n:nAtk,t:Math.round(x.t0),st:x.st,hx:+S.hx.toFixed(2),mv:!!(m.x||m.y)})}

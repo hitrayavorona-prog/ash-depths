@@ -53,7 +53,7 @@ const mfCell=o=>o?S.obj.indexOf(o):-1;
 const mfHero=()=>{if(S.hx===undefined||Math.floor(S.hx)!==S.px||Math.floor(S.hy)!==S.py){S.hx=S.px+.5;S.hy=S.py+.5}};
 function monPos(n){const c=CH().find(c=>c.n===n);if(c&&c.fx!==undefined)return[c.fx,c.fy];const r=retAt(n);if(r&&r.fx!==undefined)return[r.fx,r.fy];return[n%W+.5,((n/W)|0)+.5]}
 const mfCellM=m=>{if(!m||!S.obj)return -1;for(let i=0;i<S.obj.length;i++){const o=S.obj[i];if(o&&o.k==='mon'&&o.m===m)return i}return -1};
-const mfNear=n=>{mfHero();const[x,y]=monPos(n);return Math.hypot(x-S.hx,y-S.hy)<=MF_REACH};
+const mfNear=n=>{mfHero();const[x,y]=monPos(n);return Math.hypot(x-S.hx,y-S.hy)<=(fpOn?fpReach():MF_REACH)}; /* проба боя: дальность выбирается там; автоатака и попадание меряют одной меркой */
 // враг из точки нажатия: с запасом, чтобы попасть пальцем по мелкой цели было легко
 function mfPick(wx,wy){let best=-1,bd=.85;for(let n=0;n<W*H;n++){const o=S.obj[n];if(!o||o.k!=='mon'||S.seen[n]!==2)continue;const[x,y]=monPos(n),d=Math.hypot(x-wx,y-wy);if(d<bd){bd=d;best=n}}return best}
 // ближайший видимый враг на расстоянии удара
@@ -142,7 +142,7 @@ function mfEnemyHit(n,o){const m=o.m;insTouch();
 // нажатие по врагу на карте: рядом — удар, далеко — герой идёт к нему
 // лук и посох: враг вне выстрела — первое нажатие только выбирает цель, второе по ней же — герой идёт (решение автора)
 let rngSel=null;
-function mfTap(n){const o=S.obj[n];if(!o||o.k!=='mon')return;mfTgt=o.m;
+function mfTap(n){const o=S.obj[n];if(!o||o.k!=='mon'||fpMan())return;mfTgt=o.m; /* проба, ручной удар: нажатие на врага не бьёт и не ведёт к нему */
   if(mfCan(n)){rngSel=null;mfTryTap(o);return}
   if(isRng()&&!mfNear(n)&&rngSel!==o.m){rngSel=o.m;const now=performance.now();FX.push({k:'mtxt',o,t:Lx('цель'),col:'#ffe29a',t0:now,up:.2});
     const no=isBow()?!(S.arrows>0):(H_().chg||0)<1;if(no){if(now>mfSayT){mfSayT=now+3000;say(isBow()?Lx('Стрелы кончились — бей ножом вплотную. Нажми на врага ещё раз, чтобы подойти.'):Lx('Заряды кончились — новый набирается сам за несколько секунд. Нажми на врага ещё раз, чтобы подойти.'),isBow()?Lx('Стрел нет — только нож, вплотную.'):Lx('Зарядов нет — подожди пару секунд.'))}}
@@ -150,7 +150,7 @@ function mfTap(n){const o=S.obj[n];if(!o||o.k!=='mon')return;mfTgt=o.m;
   rngSel=null;
   {mfAggro(n);const pth=tapPath(n);if(pth){tpath=pth;tpath.t=0;tpath.goal=n}}}
 // кнопка «Удар»: бьёт выбранную цель; если её нет рядом — ближайшего врага; если рядом никого — идёт к выбранной цели
-function mfAtk(){if(!inRaid()||!MF()||busy()||F)return false;
+function mfAtk(){if(!inRaid()||!MF()||busy()||F)return false;if(fpMan())return fpPress();
   let n=mfCellM(mfTgt);
   if(n<0||!mfCan(n)){const k=mfNearest(true);if(k>=0){n=k;mfTgt=S.obj[k].m}}
   if(n<0){const now=performance.now();FX.push({k:'mcd',t0:now});if(now>mfSayT){mfSayT=now+2500;const b=arBoss(),bx=b?b.n%W:0,by=b?(b.n/W)|0:0;{const ar=b&&arShield(b.n)&&Math.abs(bx-S.px)+Math.abs(by-S.py)<=2;say(ar?Lx('Стража не достать снаружи круга пепла. Шагни в круг, чтобы сражаться.'):Lx('Рядом нет врага. Нажми на врага на карте, чтобы выбрать цель, — герой подойдёт сам.'),ar?Lx('Стража бьют только в круге пепла.'):Lx('Рядом пусто — нажми на врага.'))}}return false}
@@ -159,7 +159,7 @@ function mfAtk(){if(!inRaid()||!MF()||busy()||F)return false;
 // упёрся во врага на ходу — первый удар
 function mfBump(n){const o=S.obj[n];if(!o||o.k!=='mon')return;
   if(S.seen[n]!==2)say(Lt`Из тумана выходит враг «${o.m.name}»!`);
-  mfAggro(n);if(performance.now()>=mfNext)mfHit(o,false)}
+  mfAggro(n);if(performance.now()>=mfNext&&!fpMan())mfHit(o,false)}
 // каждый кадр: враги рядом замахиваются и бьют; запомненный тап срабатывает, когда оружие готово
 /* очередь на атаку (решение владельца 2026-12-16: «когда врагов больше трёх — не успеваешь»): бьют героя одновременно не больше ATK_MAX,
    остальные ждут в шаге от него без замаха. Место держит тот, кто уже вплотную; остальные — по близости к герою. Страж бьёт всегда и места не занимает */
@@ -291,9 +291,9 @@ function mfAtkUi(now){if(atkB.hidden)return;{const wk=wKind()||'sword';if(atkB._
     atkB.innerHTML='<i class="pd"><svg viewBox="0 0 92 92" shape-rendering="crispEdges"><path d="M42 12h8v4h-8zM38 16h4v4h-4zM50 16h4v4h-4zM38 72h4v4h-4zM50 72h4v4h-4zM42 76h8v4h-8zM12 42h4v8h-4zM16 38h4v4h-4zM16 50h4v4h-4zM72 38h4v4h-4zM72 50h4v4h-4zM76 42h4v8h-4z"/></svg></i><span class="kn">'+tkImg({id:'atk_'+wk})+'</span>'}}
   const left=mfNext-now,cd=heroCd()*1000,p=left>0?1-left/cd:1,st=''+Math.round(p*50);if(atkB._st===st)return;atkB._st=st;atkB.style.setProperty('--p',(p*100).toFixed(1)+'%')}
 function padSet(e){const r=atkB.getBoundingClientRect(),dx=e.clientX-(r.left+r.right)/2,dy=e.clientY-(r.top+r.bottom)/2,l=Math.hypot(dx,dy),kn=atkB.querySelector('.kn');
-  if(l<PAD_DZ){mv.x=mv.y=0}else{const k=Math.min(1,.35+(l-PAD_DZ)/(PAD_R-PAD_DZ)*.65)/l;mv.x=dx*k;mv.y=dy*k}
+  if(l<PAD_DZ){mv.x=mv.y=0}else{const k=Math.min(1,.35+(l-PAD_DZ)/(PAD_R-PAD_DZ)*.65)/l;mv.x=dx*k;mv.y=dy*k}fpPadSeen();
   const c=Math.min(1,22/(l||1));if(kn)kn.style.transform=`translate(${Math.round(dx*c)}px,${Math.round(dy*c)}px)`}
-function padEnd(e){if(e&&e.pointerId!==padP)return;padP=null;ctlPendGo();mv.x=mv.y=0;mvT=performance.now();atkB.classList.remove('dr');const kn=atkB.querySelector('.kn');if(kn)kn.style.transform='';if(padFl){padFl=false;padHome()}}
+function padEnd(e){if(e&&e.pointerId!==padP)return;const tp=fpPadUp(e);padP=null;ctlPendGo();mv.x=mv.y=0;mvT=performance.now();atkB.classList.remove('dr');const kn=atkB.querySelector('.kn');if(kn)kn.style.transform='';if(padFl){padFl=false;padHome()}if(tp)fpPress()} /* проба, режим «касание»: короткое касание поля ходьбы — удар */
 atkB.addEventListener('touchstart',e=>{if(e.cancelable)e.preventDefault()},{passive:false}); /* страница не прокручивается и не обновляется */
 atkB.addEventListener('pointerdown',e=>{e.preventDefault();if(padP!==null||busy())return;padP=e.pointerId;tpath=null;farGoal=null;atkB.classList.add('dr');try{atkB.setPointerCapture(e.pointerId)}catch(_){}if(CTL.m!=='old')padMove(e);padSet(e)});
 atkB.addEventListener('pointermove',e=>{if(e.pointerId===padP)padSet(e)});
@@ -303,7 +303,7 @@ atkB.addEventListener('pointermove',e=>{if(e.pointerId===padP)padSet(e)});
 // Только выбранную цель или врагов, которые о тебе знают (гонятся, напали): спящих не будит, засада кинжалом — за игроком.
 const AUTO_SETTLE=200;let mvT=0;
 const heroMoving=()=>!!(tpath||drag||padP!==null||mv.x||mv.y||Object.keys(keys).length);
-function mfAuto(now){if(window.__noAuto)return; /* выключатель только для точных проверок боя в тестах */if(heroMoving()){mvT=now;return}if(now<tgGhostT)return; /* Призрак: автоатака по потерявшим не бьёт */if(now-mvT<AUTO_SETTLE||mfBuf||tkQ||now<mfNext)return;
+function mfAuto(now){if(window.__noAuto||fpMan())return; /* выключатель только для точных проверок боя в тестах */if(heroMoving()){mvT=now;return}if(now<tgGhostT)return; /* Призрак: автоатака по потерявшим не бьёт */if(now-mvT<(fpOn?fpSettle():AUTO_SETTLE)||mfBuf||tkQ||now<mfNext)return;
   let n=mfCellM(mfTgt);if(n<0||!mfCan(n)||!onScr(n)){n=-1;mfHero();let bd=1e9;for(let i=0;i<W*H;i++){const o=S.obj[i];if(!o||o.k!=='mon'||S.seen[i]!==2||!(o.m.agg||isChasing(i))||!mfCan(i)||!onScr(i))continue;const[x,y]=monPos(i),d=Math.hypot(x-S.hx,y-S.hy);if(d<bd){bd=d;n=i}}}
   if(n<0)return;if(mfHit(S.obj[n],false)&&!S.home.autoTip){S.home.autoTip=1;hint(Lx('Стоишь — герой бьёт сам. Нажми на другого врага — герой переключится на него.'),Lx('стоишь — герой бьёт сам'))}}
 function mfBtn(){const b=$('#mfB');if(b){b.hidden=true;b.textContent=MFN()[MF()]}atkB.hidden=!inRaid()||!MF();if(typeof techUi==='function'&&S.obj){techUi();if(!atkB.hidden)ctlTip()}} /* до спуска (карты ещё нет) — приёмов не считать */

@@ -93,7 +93,7 @@ function moveHero(dt){const was=S.moving;
   if(tpath&&!lock){const q=tpath[0],X=q%W,Y=(q/W)|0;if(S.px===X&&S.py===Y){const dx=X+.5-S.hx,dy=Y+.5-S.hy;if(tpath.length===1||Math.hypot(dx,dy)<.18)tpath.shift()}
     if(!tpath.length)tpath=null;else{const q2=tpath[0],dx=q2%W+.5-S.hx,dy=((q2/W)|0)+.5-S.hy,d=Math.hypot(dx,dy);if(d>.001){vx=dx/d;vy=dy/d}
       const now=performance.now();if(Math.hypot(S.hx-tlast,S.hy-tst)>.02){tlast=S.hx;tst=S.hy;tpath.t=now}else if(now-(tpath.t||now)>700)tpath=null;if(tpath&&!tpath.t)tpath.t=now}}
-  const l=Math.hypot(vx,vy);S.moving=0;if(l<.12||busy()||lock||trHeld(performance.now()))return; // капкан держит, дротики оглушили
+  const l=Math.hypot(vx,vy);S.moving=0;if(l<.12||busy()||lock||trHeld(performance.now())||fpHeld(performance.now()))return; // капкан держит, дротики оглушили
   if(Math.abs(vx)>.2)S.face=vx<0?-1:1;if(l>1){vx/=l;vy/=l}
   const sp=HSPD*(buff('spd')?1.5:1)*trPutV()*grabK(was)*fpK()*dt,ox=S.px,oy=S.py,hx0=S.hx,hy0=S.hy;S.moving=1;let bump=-1,h;
   // враг мог догнать и встать вплотную, так что герой уже касается его клетки: шаг ПРОЧЬ от неё разрешён, иначе герой «прилипает» и не может убежать
@@ -183,7 +183,7 @@ cv.addEventListener('pointermove',e=>{if(!drag)return;drag.cx=e.clientX;drag.cy=
   if(l>10)drag.moved=true;if(!drag.moved)return;const k=l<10?0:Math.min(1,l/40)/l;mv.x=dx*k;mv.y=dy*k;joyShow()});
 const dragEnd=()=>{if(drag&&drag.near)drag.near.classList.remove('pr');if(drag&&drag.pad)padEnd();mv.x=mv.y=0;drag=null;joy.hidden=true};
 cv.addEventListener('pointercancel',dragEnd);
-cv.addEventListener('pointerup',e=>{const moved=drag&&drag.moved,held=drag?performance.now()-drag.t0:0,nb=drag&&drag.near;dragEnd();if(nb){if(ctlNear(e.clientX,e.clientY)===nb)ctlNearFire(nb);return}if(!onMap()||moved||busy())return;const r=cv.getBoundingClientRect(),wx=(e.clientX-r.left+camX)/CS,wy=(e.clientY-r.top+camY)/CS,X=Math.max(0,Math.min(W-1,Math.floor(wx))),Y=Math.max(0,Math.min(H-1,Math.floor(wy)));farGoal=null;const n=Y*W+X,o=S.obj[n];
+cv.addEventListener('pointerup',e=>{const moved=drag&&drag.moved,held=drag?performance.now()-drag.t0:0,nb=drag&&drag.near,pd=drag&&drag.pad;dragEnd();if(pd&&fpPadTap())return; /* проба, режим «касание»: нажатие на поле ходьбы — удар, а не путь к этой клетке */if(nb){if(ctlNear(e.clientX,e.clientY)===nb)ctlNearFire(nb);return}if(!onMap()||moved||busy())return;const r=cv.getBoundingClientRect(),wx=(e.clientX-r.left+camX)/CS,wy=(e.clientY-r.top+camY)/CS,X=Math.max(0,Math.min(W-1,Math.floor(wx))),Y=Math.max(0,Math.min(H-1,Math.floor(wy)));farGoal=null;const n=Y*W+X,o=S.obj[n];
   if(MF()){const m=mfPick(wx,wy);if(m>=0){if(held>450)enemyCard(m);else mfTap(m);return}}
   const longC=held>TAP_MS&&fightOn(); /* после боя долгое нажатие — как обычное (владелец 2026-12-22) */ /* в бою долгое удержание — не нажатие на предмет и не путь (карточка врага и «что это» у добычи — остаются) */
   if(!longC&&n===S.py*W+S.px&&ownTap(n))return;

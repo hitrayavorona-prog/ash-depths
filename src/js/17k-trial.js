@@ -15,15 +15,21 @@ function fpStart(){if(!S||fpOn)return;save();try{fpReal=JSON.parse(JSON.stringif
   fpT=setInterval(()=>{if(!fpOn)return;S.torch=100;const o=S.obj.find(o=>o&&o.k==='mon'&&o.m.dummy);if(o&&o.m.hp<o.m.max/2)o.m.hp=o.m.max},500)}
 function fpExit(){location.reload()}
 // Кнопки пробы движения: скорость героя, вид движения и камера. После выбора владельца они уйдут. Скорость меняется только здесь, у врагов и в остальной игре — прежняя
-const FP_SET={v:2,g:'wide',c:'fix',ct:'1',t:'0.15',r:'0'}; // ct — опыт «урон в миг контакта», t — допуск к дальности в клетках, r — манекен на салазках
-const fpK=()=>fpOn?FP_SET.v/HSPD:1;
+// m — управление (a автоатака, b кнопка, c короткое касание поля ходьбы), lk — замах держит героя на месте, ad — пауза перед автоатакой (мс), rg — дальность удара (клетки),
+// r — манекен (0 стоит, 1 салазки, 2 ходит), ct — урон в миг контакта. В ручных режимах (b, c) урон всегда считается в миг контакта: иначе не ударить в пустоту
+const FP_SET={v:2,g:'wide',c:'fix',ct:'1',r:'0',m:'a',lk:'0',ad:'200',rg:'1.45'};let fpOpen=false;
+const fpK=()=>fpOn?FP_SET.v/HSPD:1,fpMan=()=>fpOn&&FP_SET.m!=='a',fpPadTap=()=>fpOn&&FP_SET.m==='c',fpReach=()=>+FP_SET.rg,fpSettle=()=>+FP_SET.ad;
+const FP_ROWS_UI=[['Управление','m',[['a','Авто'],['b','Кнопка'],['c','Касание']]],['Замах','lk',[['0','Свободно'],['1','Держит 0,15 с']]],['Автоатака','ad',[['200','Пауза 0,2 с'],['0','Без паузы']]],['Дальность','rg',[['1.45','1,45'],['1.39','1,39']]],
+  ['Манекен','r',[['0','Стоит'],['1','Салазки'],['2','Ходит']]],['Урон','ct',[['0','Сразу'],['1','В контакт']]],['Скорость','v',[['1.6','1,6'],['1.8','1,8'],['2','2,0'],['2.4','2,4']]],['Движение','g',[['walk','Шаг'],['wide','Широкий'],['run','Бег']]],['Камера','c',[['fix','Стоит'],['hero','За героем']]]];
+// Настройки пробы свёрнуты под одну кнопку: во время боя видно поле, героя, манекен и управление. Счётчики — внутри, под настройками
 function fpUi(){let b=$('#fpB');if(!b){b=document.createElement('div');b.id='fpB';
-  const bt=(k,v,t)=>`<button data-k="${k}" data-v="${v}">${Lx(t)}</button>`;
-  b.innerHTML=`<div><b>${Lx('Скорость')}</b>${bt('v','1.6','1,6')+bt('v','2','2,0')+bt('v','2.4','2,4')}</div><div><b>${Lx('Движение')}</b>${bt('g','walk','Шаг')+bt('g','wide','Широкий')+bt('g','run','Бег')}</div><div><b>${Lx('Камера')}</b>${bt('c','fix','Стоит')+bt('c','hero','За героем')}<button data-l="x">${Lx('Выйти')}</button></div><div><b>${Lx('Урон')}</b>${bt('ct','0','Сразу')+bt('ct','1','В контакт')+bt('r','1','Салазки')}</div><div><b>${Lx('Допуск')}</b>${bt('t','0','0')+bt('t','0.15','0,15')+bt('t','0.3','0,3')}</div>`;
-  b.onclick=e=>{const t=e.target.closest('button');if(!t)return;if(t.dataset.l)return fpExit();const k=t.dataset.k;FP_SET[k]=k==='v'?+t.dataset.v:k==='r'?(FP_SET.r==='1'?'0':'1'):t.dataset.v;fpUi()};$('#view').append(b)}
-  b.querySelectorAll('[data-k]').forEach(t=>t.classList.toggle('on',String(FP_SET[t.dataset.k])===t.dataset.v));b.hidden=false;fpLoad()}
+  b.innerHTML=`<button data-l="o"></button><section>${FP_ROWS_UI.map(([t,k,L])=>`<div><b>${Lx(t)}</b>${L.map(([v,n])=>`<button data-k="${k}" data-v="${v}">${Lx(n)}</button>`).join('')}</div>`).join('')}<p></p><div><button data-l="z">${Lx('Сбросить счёт')}</button><button data-l="x">${Lx('Выйти')}</button></div></section>`;
+  b.onclick=e=>{const t=e.target.closest('button');if(!t)return;const l=t.dataset.l;if(l==='x')return fpExit();if(l==='o')fpOpen=!fpOpen;else if(l==='z')fpZero();else{const k=t.dataset.k;FP_SET[k]=k==='v'?+t.dataset.v:t.dataset.v;if(k==='r')fpSt.w0=performance.now();if(k==='m'){mfBuf=null;fpSt.buf=0}}fpUi()};$('#view').append(b);
+  const a=document.createElement('button');a.id='fpAt';a.innerHTML='<i></i>'+tkImg({id:'atk_sword'});a.addEventListener('touchstart',e=>{if(e.cancelable)e.preventDefault()},{passive:false});a.addEventListener('pointerdown',e=>{e.preventDefault();fpSnd();fpPress()});$('#view').append(a)}
+  b.querySelectorAll('[data-k]').forEach(t=>t.classList.toggle('on',String(FP_SET[t.dataset.k])===t.dataset.v));b.classList.toggle('op',fpOpen);
+  b.firstChild.textContent=fpOpen?Lx('Закрыть настройки'):Lx('Настройки')+' · '+Lx({a:'Авто',b:'Кнопка',c:'Касание'}[FP_SET.m]);b.hidden=false;$('#fpAt').hidden=FP_SET.m!=='b';fpStat();fpLoad()}
 // Неподвижная камера: комната целиком между кнопками и низом экрана. Не помещается по высоте — сдвигается ровно настолько, чтобы герой был виден
-function fpCamT(w,h){if(!fpOn||FP_SET.c!=='fix')return null;const b=$('#fpB'),top=(b?b.offsetTop+b.offsetHeight:0)+CS*.55,y=FP_Y0*CS-top;
+function fpCamT(w,h){if(!fpOn||FP_SET.c!=='fix')return null;const b=$('#fpB'),top=(b?b.offsetTop+b.firstChild.offsetHeight+8:0)+CS*.55,y=FP_Y0*CS-top;
   return[(FP_X0+FP_X1+1)/2*CS-w/2,Math.max(y,Math.min((FP_Y1+1)*CS+CS*.3-h,S.hy*CS+CS*2.2-h))]}
 /* ---------- комната пробы: рисунок FP_ROOM (17k1-room.js), точка пола = точка героя ---------- */
 // Лист один раз переводится в точки экрана (fpR.b), дальше каждый кадр — одна картинка вместо сотни плиток. Правила комнаты те же: стены и две колонны — клетки S.t
@@ -41,13 +47,15 @@ function fpRoomFront(F,ox,oy,hx,hy){if(!fpOn||!fpR.b)return;const R=FP_ROOM,z=CS
     q.globalCompositeOperation='source-atop';q.setTransform(dpr,0,0,dpr,-X*dpr,-Y0*dpr);const cx=hx+CS/2,cy=hy+CS/2,g=q.createRadialGradient(cx,cy,0,cx,cy,CS*2.6);g.addColorStop(0,`rgba(${B.light},.16)`);g.addColorStop(1,`rgba(${B.light},0)`);q.fillStyle=g;q.fillRect(X,Y0,CS+2,h/dpr);ctx.drawImage(c,X,Y0,c.width/dpr,h/dpr)}])})}
 /* ---------- рисованный удар мечом (FP_ATK, 17k2-strike.js). Пока одна сторона — вправо ---------- */
 // Бой не меняется: урон считает mfHit в миг начала удара. Здесь только рисунок и то, что видно и слышно в кадр контакта.
-const fpSt={img:{},n:0,miss:0,sw:0};let fpAc=null,fpHitNow=null;
+const fpSt={img:{},n:0,miss:0,sw:0,lk:0,w0:0,buf:0,last:0};let fpAc=null,fpHitNow=null,fpTp=null;
+// счётчики для сравнения режимов: начато ударов, нажатий, слишком рано, отказов (на ходу или нет рисунка удара в эту сторону), самая короткая пауза между ударами, самое долгое «веду палец, а герой стоит»
+const fpC={sw:0,pr:0,early:0,ref:0,gap:0,hold:0,h0:0};
 function fpAtkLoad(){for(const d in FP_ATK)if(!fpSt.img[d]){const i=new Image();i.src=FP_ATK[d].src;fpSt.img[d]=i}}
 function fpDir(dx,dy){return Math.round(Math.atan2(dy,dx)/(Math.PI/4))&7}
 function fpStrike(dx,dy,shot,tk){if(!fpOn||shot||tk||wKind()!=='sword')return 0;const d=fpDir(dx,dy),K=FP_ATK[d],i=fpSt.img[d];if(!K||!i||!i.naturalWidth)return 0;let t=0;for(let j=0;j<K.hit;j++)t+=K.tk[j];return Math.round(t*1000/60)}
 // кадр удара по времени от его начала: [сторона, номер кадра] или null, когда удар кончился. Шаг с места после кадра контакта обрывает возврат в стойку
 function fpAtkAt(now,mov){let f=null;for(const q of FX)if(q.k==='hsw'&&q.st&&now>=q.t0)f=q;if(!f)return null;const K=FP_ATK[f.st-1];let e=now-f.t0;if(f.h&&e>f.h[0])e=Math.max(f.h[0],e-f.h[1]); /* пауза попадания: рисунок стоит на кадре контакта */
-  let t=e*.06,i=0;while(i<K.n&&t>=K.tk[i])t-=K.tk[i++];if(i>=K.n||(mov&&i>K.hit)){f.st=0;return null}return[f.st-1,i]}
+  let t=e*.06,i=0;while(i<K.n&&t>=K.tk[i])t-=K.tk[i++];if(i>=K.n||(mov&&i>K.hit)){f.st=0;return null}return[f.st-1,i,f.ms&&K.ms[i]!==undefined?K.ms[i]:i]} /* промах: клинок прошёл свободно — те же кадры, но со следом */
 // звук: короткий глухой стук по дереву. Включается первым касанием в пробе (так требует телефон); на беззвучном режиме его не слышно
 function fpSnd(){try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;fpAc=fpAc||new C();if(fpAc.state==='suspended')fpAc.resume()}catch(e){}}
 function fpThock(){fpSt.n++;const a=fpAc;if(!a||a.state!=='running')return;try{const t=a.currentTime,g=a.createGain();g.gain.value=.5;g.connect(a.destination);
@@ -57,18 +65,46 @@ function fpThock(){fpSt.n++;const a=fpAc;if(!a||a.state!=='running')return;try{c
 // промах: свист клинка по воздуху
 function fpWhoosh(){fpSt.miss++;const a=fpAc;if(!a||a.state!=='running')return;try{const t=a.currentTime,b=a.createBuffer(1,a.sampleRate*.16|0,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++){const q=i/d.length;d[i]=(Math.random()*2-1)*Math.sin(q*Math.PI)}
   const n=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();n.buffer=b;f.type='bandpass';f.Q.value=2.5;f.frequency.setValueAtTime(700,t);f.frequency.exponentialRampToValueAtTime(2600,t+.07);f.frequency.exponentialRampToValueAtTime(900,t+.16);g.gain.value=.32;n.connect(f);f.connect(g);g.connect(a.destination);n.start(t)}catch(e){}}
+const FP_WALK=2600;
 // манекен на салазках: на каждый второй замах откатывается на клетку от героя и возвращается — проверить удар по отошедшему врагу без новых рисунков
-function fpRailOff(m,now){for(const f of FX)if(f.k==='fprail'&&f.m===m){const e=now-f.t0,z=q=>1-(1-q)*(1-q),a=e<20?0:e<150?z((e-20)/130):e<600?1:e<950?1-z((e-600)/350):0;return[f.dx*a,f.dy*a]}return[0,0]}
+function fpRailOff(m,now){if(FP_SET.r==='2')return[.75*(1-Math.cos((now-fpSt.w0)*Math.PI*2/FP_WALK)),0]; /* ходит: от своего места на полторы клетки вправо и обратно, без остановок */
+  for(const f of FX)if(f.k==='fprail'&&f.m===m){const e=now-f.t0,z=q=>1-(1-q)*(1-q),a=e<20?0:e<150?z((e-20)/130):e<600?1:e<950?1-z((e-600)/350):0;return[f.dx*a,f.dy*a]}return[0,0]}
 // начало рисованного удара. Возвращает true, когда включён опыт «урон в миг контакта»: тогда сейчас только замах, а попадание решит fpContact
 function fpBegin(o,perfect,ux,uy,now,vd){if(FP_SET.r==='1'&&++fpSt.sw%2===0)FX.push({k:'fprail',m:o.m,dx:ux,dy:uy,t0:now});
-  if(FP_SET.ct!=='1')return false;FX.push({k:'hsw',dx:ux,dy:uy,t0:now,st:fpDir(ux,uy)+1},{k:'fpd',t0:now+vd,a:now,o,perfect});return true}
+  fpC.sw++;if(fpSt.last&&(!fpC.gap||now-fpSt.last<fpC.gap))fpC.gap=now-fpSt.last;fpSt.last=now;fpSt.lk=now+vd;fpStat();
+  if(FP_SET.ct!=='1'&&!fpMan())return false;FX.push({k:'hsw',dx:ux,dy:uy,t0:now,st:fpDir(ux,uy)+1},{k:'fpd',t0:now+vd,a:now,o,perfect});return true}
 // опыт: клинок дошёл — цель ещё в досягаемости (с допуском)? Да — обычный расчёт удара mfHit, прямо сейчас. Нет — промах: ни урона, ни отклика, только свист
 function fpLand(f,now){const n=mfCell(f.o);if(n<0||busy())return;const[x,y]=monPos(n),r=fpRailOff(f.o.m,now),d=Math.hypot(x+r[0]-S.hx,y+r[1]-S.hy);
-  if(d>MF_REACH+(+FP_SET.t)){fpWhoosh();return}
+  if(d>fpReach()){const h=FX.find(q=>q.k==='hsw'&&q.t0===f.a);if(h)h.ms=1;fpWhoosh();fpStat();return}
   const k=FX.length;fpHitNow={t0:f.a};try{mfHit(f.o,f.perfect)}finally{fpHitNow=null}for(let i=k;i<FX.length;i++)if(FX[i].k==='mhit'&&FX[i].sp){FX[i].sp[0]+=r[0];FX[i].sp[1]+=r[1]}}
 // миг контакта: прежний стоп-кадр игры (mfStop), на те же мгновения замирает рисунок удара, и стук — не в начале удара, а когда клинок дошёл
-function fpContact(now){for(const f of FX.filter(f=>f.k==='fpd'&&!f.on&&now>=f.t0)){f.on=1;fpLand(f,now)}
-  for(const f of FX)if(f.k==='fpc'&&!f.on&&now>=f.t0){f.on=1;mfStop=Math.max(mfStop,now+f.d);const h=FX.find(q=>q.k==='hsw'&&q.t0===f.a);if(h)h.h=[f.t0-f.a,f.d];fpThock()}}
+function fpContact(now){if(fpSt.buf&&now>=mfNext){fpSt.buf=0;fpSwing(now)}
+  {const blk=(mv.x||mv.y)&&(fpHeld(now)||now<mfStop);if(blk){if(!fpC.h0)fpC.h0=now;if(now-fpC.h0>fpC.hold)fpC.hold=Math.round(now-fpC.h0)}else if(fpC.h0){fpC.h0=0;fpStat()}}
+  for(const f of FX.filter(f=>f.k==='fpd'&&!f.on&&now>=f.t0)){f.on=1;fpLand(f,now)}
+  now=performance.now(); /* отклик попадания — в том же кадре, что и само попадание */
+  for(const f of FX)if(f.k==='fpc'&&!f.on&&now>=f.t0){f.on=1;mfStop=Math.max(mfStop,now+f.d);const h=FX.find(q=>q.k==='hsw'&&q.t0===f.a);if(h)h.h=[f.t0-f.a,f.d];fpThock();fpStat()}}
+// замах держит героя на месте — только до кадра контакта (0,15 с). Палец всё это время ведёт поле ходьбы: фиксация кончилась — герой сразу идёт, отпустил палец — стоит
+const fpHeld=now=>fpOn&&FP_SET.lk==='1'&&now<fpSt.lk;
+/* ---------- ручной удар: кнопка (b) или короткое касание поля ходьбы (c). Одно нажатие — один удар, герой к цели сам не идёт ---------- */
+// Удар начинается и без цели в досягаемости: попал или нет, решает кадр контакта (fpLand). Темп тот же, что у автоатаки: раньше готовности оружия удара нет.
+// Нажал чуть раньше (до 0,38 с, как прежний запас тапа MF_EARLY) — удар выйдет сам, как только оружие готово; ещё раньше — нажатие пропадает и идёт в счёт «рано»
+function fpPress(){if(!fpMan()||!inRaid()||busy()||F)return false;const now=performance.now(),left=mfNext-now;fpC.pr++;
+  if(mv.x||mv.y||tpath){fpC.ref++;fpStat();return false} /* на ходу удара нет — как и у автоатаки */
+  if(left>MF_EARLY){fpC.early++;FX.push({k:'mcd',t0:now});fpStat();return false}
+  if(left>0){fpSt.buf=1;fpStat();return true}
+  return fpSwing(now)}
+function fpSwing(now){let n=-1,bd=1e9;mfHero();for(let i=0;i<W*H;i++){const o=S.obj[i];if(!o||o.k!=='mon'||S.seen[i]!==2)continue;const[x,y]=monPos(i),d=Math.hypot(x-S.hx,y-S.hy);if(d<bd){bd=d;n=i}}
+  if(n<0||heroMoving()&&(mv.x||mv.y)){fpC.ref++;fpStat();return false}const o=S.obj[n],[x,y]=monPos(n);
+  // рисованный удар пока один — вправо: в остальные стороны бьём по-прежнему и только цель в досягаемости (в пустоту ударить нечем)
+  if(!fpStrike(x-S.hx,y-S.hy,false,null)&&!mfNear(n)){fpC.ref++;FX.push({k:'mcd',t0:now});fpStat();return false}
+  mfTgt=o.m;const ok=mfHit(o,false);fpStat();return ok}
+// поле ходьбы в режиме «касание»: палец коснулся и отпустил, не сдвинув героя, быстрее 0,3 с — это удар. Повёл палец — это ходьба, удара при отпускании нет
+function fpPadSeen(){if(!fpTp||fpTp.id!==padP)fpTp={id:padP,t:performance.now(),mv:0};if(mv.x||mv.y)fpTp.mv=1}
+function fpPadUp(e){const t=fpTp;fpTp=null;return!!(fpPadTap()&&t&&e&&e.type==='pointerup'&&!t.mv&&performance.now()-t.t<=FP_TAP)}
+const FP_TAP=300;
+function fpZero(){Object.assign(fpC,{sw:0,pr:0,early:0,ref:0,gap:0,hold:0,h0:0});fpSt.n=fpSt.miss=0;fpSt.last=0}
+function fpStat(){const p=document.querySelector('#fpB p');if(!p)return;const c=fpC;p.textContent=`${Lx('Ударов')} ${c.sw} · ${Lx('попал')} ${fpSt.n} · ${Lx('мимо')} ${fpSt.miss}`+(fpMan()?` · ${Lx('нажатий')} ${c.pr} · ${Lx('рано')} ${c.early} · ${Lx('отказ')} ${c.ref}`:'')+` · ${Lx('мин. пауза')} ${c.gap?(c.gap/1000).toFixed(2):'—'} · ${Lx('палец ждал до')} ${c.hold} ${Lx('мс')}`}
+function fpAtUi(now){const a=$('#fpAt');if(!a||a.hidden)return;const left=mfNext-now,p=left>0?1-left/(heroCd()*1000):1,st=''+Math.round(p*50);if(a._st===st)return;a._st=st;a.style.setProperty('--p',(p*100).toFixed(1)+'%');a.classList.toggle('rd',p>=1)}
 /* ---------- живой герой пробы: восемь сторон, шаги по пройденному пути, дыхание в покое ---------- */
 // Правила боя здесь не меняются — только то, как герой нарисован.
 // Листы FP_HERO: строки — стороны по кругу (В, ЮВ, Ю, ЮЗ, З, СЗ, С, СВ), столбцы — кадры. У всех кадров одна опора (px, py): герой не прыгает при смене сторон.
@@ -78,14 +114,14 @@ function fpContact(now){for(const f of FX.filter(f=>f.k==='fpd'&&!f.on&&now>=f.t
 const FP_OWN={0:'E',1:'A',2:'S',3:'B',4:'W',5:'C',6:'N',7:'D'},FP_LOCK=[-1,-.707,0,.707,1,.707,0,-.707],FP_TURN=.045,FP_FIN=.035,FP_BREATH=4.6,FP_ROWS=[48,45,42],FP_LEG0=65,FP_LEG1=72,FP_ART0=78-FP_HERO.py;
 let fpImg=null;const fpA={d:2,td:2,tt:FP_TURN,ph:0,go:0,g:'',f:0,sh:0,br:0,it:0,vx:0,vy:0,lx:0,ly:0,lt:0};
 function fpLoad(){if(fpImg!==null)return;fpImg=false;const P={},L=Object.keys(FP_HERO).filter(a=>FP_HERO[a].src);let k=L.length;L.forEach(a=>{const i=new Image();i.onload=()=>{P[a]=i;if(!--k)fpImg=P};i.src=FP_HERO[a].src})}
-function fpDbg(){return Object.assign({ok:!!fpImg,set:Object.assign({},FP_SET),snd:fpSt.n,miss:fpSt.miss},fpA)}
+function fpDbg(){return Object.assign({ok:!!fpImg,set:Object.assign({},FP_SET),snd:fpSt.n,miss:fpSt.miss,cnt:Object.assign({},fpC)},fpA)}
 function fpHeroDraw(X,Y){if(!fpImg){fpLoad();return false}
   const A=fpA,H=FP_HERO,now=performance.now(),dt=Math.min(.05,Math.max(.001,(now-A.lt)/1000));A.lt=now;
   let dx=S.hx-A.lx,dy=S.hy-A.ly,ds=Math.hypot(dx,dy);A.lx=S.hx;A.ly=S.hy;if(ds>.6)dx=dy=ds=0; /* героя перенесли — это не шаг */
   const k=Math.min(1,dt*20);A.vx+=(dx/dt-A.vx)*k;A.vy+=(dy/dt-A.vy)*k;const v=Math.hypot(A.vx,A.vy),mov=ds>1e-4;
   // куда смотреть: при ударе — на цель, в движении — по ходу. На границе двух сторон сторона меняется с запасом 8°, чтобы не дрожала
   const sw=FX.find(f=>f.k==='hsw'&&now>=f.t0&&now-f.t0<260),ang=sw?Math.atan2(sw.dy,sw.dx):mov&&v>.25?Math.atan2(A.vy,A.vx):null;
-  fpContact(now);const atk=fpAtkAt(now,mov);A.atk=atk?atk[1]:-1;if(atk)A.d=A.td=atk[0]; /* удар: герой сразу лицом к цели */
+  fpContact(now);fpAtUi(now);const atk=fpAtkAt(now,mov);A.atk=atk?atk[1]:-1;A.atkf=atk?atk[2]:-1;if(atk)A.d=A.td=atk[0]; /* удар: герой сразу лицом к цели */
   if(ang!==null){const c=A.td*Math.PI/4,df=Math.atan2(Math.sin(ang-c),Math.cos(ang-c));if(sw||Math.abs(df)>Math.PI/8+.14)A.td=Math.round(ang/(Math.PI/4))&7}
   // поворот идёт через соседние стороны, по одной за 45 мс: первый кадр поворота — сразу, разворот назад — 0,18 с. Сам герой при этом уже идёт куда велено
   if(A.d!==A.td){A.tt+=dt;while(A.tt>=FP_TURN&&A.d!==A.td){A.tt-=FP_TURN;A.d=(A.d+(((A.td-A.d+8)&7)<=4?1:7))&7}}else A.tt=FP_TURN;
@@ -98,7 +134,7 @@ function fpHeroDraw(X,Y){if(!fpImg){fpLoad();return false}
   const q=z=>Math.round(z*dpr)/dpr,x0=q(X+CS/2-H.px*u),y0=q(Y+CS*.96-H.py*u),w=H.cw*u,h=H.ch*u,c1=1/dpr;
   const cut=(im,f,r,sx,sy,sw,sh,ox,yy,hh)=>{if(sw>0&&sh>0)ctx.drawImage(im,f*H.cw+sx,r*H.ch+sy,sw,sh,x0+sx*u+ox,yy,sw*u,hh)};
   ctx.save();ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(X+CS/2,Y+CS*.96-u,CS*.3,CS*.08,0,0,7);ctx.fill();ctx.imageSmoothingEnabled=false;
-  if(atk){const K=FP_ATK[atk[0]];ctx.drawImage(fpSt.img[atk[0]],atk[1]*K.cw,0,K.cw,K.ch,q(X+CS/2-K.px*u),q(Y+CS*.96-K.py*u),K.cw*u,K.ch*u);A.br=0;A.sh=0;A.it=0;ctx.restore();return true}
+  if(atk){const K=FP_ATK[atk[0]];ctx.drawImage(fpSt.img[atk[0]],atk[2]*K.cw,0,K.cw,K.ch,q(X+CS/2-K.px*u),q(Y+CS*.96-K.py*u),K.cw*u,K.ch*u);A.br=0;A.sh=0;A.it=0;ctx.restore();return true}
   if(!A.go){ // покой: один рисунок. Плечи и шлем поднимаются на один пиксель рисунка и опускаются, ноги и меч стоят. Вдох 1,7 с, выдох 2,1 с, пауза
     const t=A.it%FP_BREATH,e=z=>z*z*(3-2*z),b=t<1.7?e(t/1.7):t<3.8?1-e((t-1.7)/2.1):0,n=A.br=Math.round(b*u*dpr),im=fpImg.idle,R=FP_ROWS.map(y=>y-FP_ART0); // тянутся по одной точке экрана три строки груди
     let y=y0-n*c1,s=0;const add=[0,0,0];for(let i=0;i<n;i++)add[i%3]++;
