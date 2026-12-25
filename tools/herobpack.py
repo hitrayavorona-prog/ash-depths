@@ -21,5 +21,5 @@ out="/* собрано tools/herobpack.py — руками не править *
 # «Герой Б»: PixelLab как есть (меч нарисован сервисом)
 out+=pack([('idle','breathing-idle'),('walk','walking-7'),('atk','strike-pmm'),('st','fight-stance-idle-8-frames'),('hurt','taking-punch'),('die','falling-back-death')],os.path.join(P,'geroi-b'),46,79,'FP_HB',{'hit':6,'len':{'walk':44,'run':44}})
 # гибрид: тело PixelLab без меча + наш меч в кулаке; удар — наш (FP_ATK)
-out+=pack([('idle','breathing-idle'),('walk','walking-7'),('run','running-6-frames'),('st','fight-stance-idle-8-frames'),('hurt','taking-punch'),('die','falling-back-death')],os.path.join(P,'gibrid','out'),63,95,'FP_HY',{'len':{'walk':44,'run':76}})
+out+=pack([('idle','breathing-idle'),('walk','walking-7'),('run','running-6-frames'),('run2','running-6-fwd'),('st','stance2-near'),('hurt','taking-punch'),('die','falling-back-death')],os.path.join(P,'gibrid','out'),63,95,'FP_HY',{'len':{'walk':30,'run':76}})
 open(os.path.join(os.path.dirname(__file__),'..','src','js','17k3-herob.js'),'w').write(out)
