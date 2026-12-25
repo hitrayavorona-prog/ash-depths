@@ -1,7 +1,7 @@
 // Съёмка из настоящей игры («Проба боя»): время идёт шагами по 1/60 с, снимается каждый кадр. node cap.js ten|walk|move
 const {chromium}=require('playwright'),fs=require('fs');const SC=process.argv[2];
 (async()=>{const O=__dirname+'/c_'+SC;fs.rmSync(O,{recursive:true,force:true});fs.mkdirSync(O);const b=await chromium.launch();const p=await(await b.newContext({viewport:{width:430,height:932},deviceScaleFactor:2})).newPage();const E=[];p.on('pageerror',e=>E.push(e.message));
-await p.goto('file:///home/user/ash-depths/index.html#test');await p.waitForTimeout(300);
+await p.goto('file://'+(process.env.IDX||'/home/user/ash-depths/index.html')+'#test');await p.waitForTimeout(300);
 await p.evaluate(()=>{newRun();document.getElementById('title').hidden=true;['load','dlg'].forEach(i=>document.getElementById(i).hidden=true);admOpen()});await p.click('#adm [data-a=trial]');await p.waitForTimeout(900);
 await p.evaluate(async SC=>{let q=null;window.requestAnimationFrame=f=>(q=f,0);await new Promise(r=>setTimeout(r,150));let T=performance.now();performance.now=()=>T;
  const S=__ash.S(),FXs=()=>__ash.FX(),m=__ash.mv(),n=S.obj.findIndex(o=>o&&o.k==='mon'),o=S.obj[n],cv=document.querySelector('#view canvas');
@@ -33,6 +33,7 @@ await p.evaluate(async SC=>{let q=null;window.requestAnimationFrame=f=>(q=f,0);a
  if(SC==='v1'){put(9,12.5);P=[say('Standard 1.0 — герой А, Walk',''),wait(40),goto(11.5,12.5),wait(30),goto(9,12.5),wait(30),goto(7.2,14),wait(30),goto(7.2,11.5),wait(30),goto(9,13.2),wait(30),goto(11,11.5),wait(30),goto(9,12.5),wait(40)]}
  if(SC==='v11'){put(7.2,10.5);P=[B('hb','c'),B('c','fix'),B('m','b'),say('Standard 1.1','меч отдельным слоем, боевая стойка'),wait(40),goto(7.2,12.8),wait(25),goto(9,12.8),wait(25),goto(7.2,12.8),wait(25),goto(7.2,10.5),wait(25),goto(8.7,10.5),wait(80),press,wait(90),press,wait(90),goto(8.4,9.2),goto(11.9,9.2),goto(11.9,10.5),wait(10),goto(11.3,10.5),wait(80),press,wait(90),press,wait(90),goto(11.9,10.5),wait(20)]}
  if(SC==='v12'){put(9.2,14.2);P=[B('c','fix'),say('Standard 1.2','Walk: вверх-вправо и вниз-влево'),wait(20),goto(10.7,12.7),wait(20),goto(9.2,14.2),wait(20),goto(10.7,12.7),wait(20),goto(9.2,14.2),wait(10),goto(7,13),wait(5),B('g','run'),say('Standard 1.2','Run — как у гибрида'),goto(13,13),wait(15),goto(7,13),wait(20),goto(13,13),wait(20)]}
+ if(SC==='swc'||SC==='swc0'){const T=push(-.707,.707,13);put(11.4,12.0);P=[B('c','fix'),say(SC==='swc'?'After':'Before','walk down-left: stand - walk - stop - short taps'),push(-.707,.707,3),wait(120),goto(9.1,14.3),wait(70),push(-.707,.707,13),wait(28),push(-.707,.707,13),wait(28),push(-.707,.707,13),wait(28),push(-.707,.707,13),wait(60)]}
  if(SC==='lr'){put(7.2,10.5);P=[B('c','fix'),B('m','b'),say('Standard 1.2 — удар вправо','из стойки'),goto(8.7,10.5),wait(70),press,wait(90),press,wait(90),goto(8.4,9.2),goto(11.9,9.2),goto(11.9,10.5),say('Standard 1.2 — удар влево','правой рукой, из стойки'),goto(11.3,10.5),wait(70),press,wait(90),press,wait(90),B('r','2'),wait(5),B('r','0'),goto(11.9,10.5),wait(20)]}
  if(SC==='herob'){put(7.2,10.5);P=[B('m','b'),B('hb','a'),say('Hero A — наш','широкий шаг и удар, как сейчас в игре'),wait(20),goto(9.45,10.5),wait(15),press,wait(75),press,wait(70),
    ()=>{put(7.2,10.5);return true},B('hb','h'),say('Hybrid — тело PixelLab, меч и удар наши','ходьба №10 (walking-7), дыхание PixelLab'),wait(60),goto(9.45,10.5),wait(15),press,wait(75),press,wait(75),press,wait(70),
@@ -47,8 +48,9 @@ await p.evaluate(async SC=>{let q=null;window.requestAnimationFrame=f=>(q=f,0);a
   for(const x of FXs())if(x.k==='hsw'&&!seen.has(x)){seen.add(x);nAtk++;LOG.push({n:nAtk,t:Math.round(x.t0),st:x.st,hx:+S.hx.toFixed(2),mv:!!(m.x||m.y)})}
   if(o.m.hp!==hp){if(o.m.hp<hp)nDmg++;LOG.push({dmg:hp-o.m.hp,t:Math.round(T)});hp=o.m.hp}
   for(const x of FXs())if(x.k==='mhit'&&!seen.has(x)){seen.add(x);LOG.push({mhit:Math.round(x.t0),at:Math.round(T)})}
-  const cm=__ash.cam(),d=cv.width/cv.clientWidth,sx=(5.5*cm.CS-cm.camX)*d,sy=(6.6*cm.CS-cm.camY)*d;g.fillStyle='#0c0806';g.fillRect(0,0,860,760);g.drawImage(cv,sx,sy,860,680,0,80,860,680);
+  const cm=__ash.cam(),d=cv.width/cv.clientWidth,W0=SC.startsWith('swc'),sx=((W0?6.6:5.5)*cm.CS-cm.camX)*d,sy=((W0?9.7:6.6)*cm.CS-cm.camY)*d;g.fillStyle='#0c0806';g.fillRect(0,0,860,760);g.drawImage(cv,sx,sy,860,680,0,80,860,680);
   g.fillStyle='#17120e';g.fillRect(0,0,860,80);g.font='bold 30px sans-serif';g.fillStyle='#f0c060';g.fillText(cap+(SC==='ten'&&nAtk?' · удар '+Math.min(nAtk,10):''),16,36);g.font='24px sans-serif';g.fillStyle='#d8ccb8';const a=fpDbg().atk;g.fillText(sub||(a>=0?'кадр удара '+(a+1)+(a===4?' · контакт':''):''),16,68);g.textAlign='right';g.fillStyle='#9fe08a';g.fillText('попаданий '+nDmg,844,36);g.fillStyle='#ff9a8a';g.fillText('промахов '+(fpDbg().miss-m0),844,68);g.textAlign='left';
+  if(W0)LOG.push(['p',Math.round((S.hx-6.6)*cm.CS*d),Math.round((S.hy-9.7)*cm.CS*d+80)]);
   return[k>=P.length,c.toDataURL('image/jpeg',.92)]}},SC);
 let i=0;for(;i<1500;i++){const[e,u]=await p.evaluate(()=>__next());fs.writeFileSync(`${O}/${String(i).padStart(4,'0')}.jpg`,Buffer.from(u.split(',')[1],'base64'));if(e)break}
 const L=await p.evaluate(()=>__log);fs.writeFileSync(O+'.json',JSON.stringify(L));console.log(SC,'кадров',i,E.join('|'));await b.close()})()
