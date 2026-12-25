@@ -25,7 +25,7 @@ const {chromium}=require('playwright');const OUT=process.env.OUT||null;
   ok(hit.d>0&&hit.same&&hit.hp,mode+': герой рядом бьёт манекен сам, манекен стоит и не ранит',hit);
   if(OUT&&mode==='лагерь')await p.screenshot({path:OUT+'/trial-hit.png'});
   // рисованный удар вправо: кадры идут по порядку, урон один на удар и считается сразу, отклик — в кадр контакта, второго выпада и второй дуги нет; в других сторонах всё по-старому
-  {const q=await p.evaluate(async()=>{const S=__ash.S(),FXs=__ash.FX,n=S.obj.findIndex(o=>o&&o.k==='mon'),o=S.obj[n],z=t=>new Promise(r=>setTimeout(r,t));
+  {const q=await p.evaluate(async()=>{const S=__ash.S(),FXs=__ash.FX,n=S.obj.findIndex(o=>o&&o.k==='mon'),o=S.obj[n],z=t=>new Promise(r=>setTimeout(r,t));document.querySelector('#fpB [data-k=ct][data-v="0"]').click(); /* прежний расчёт: урон сразу */
      const run=async(x,y,ms)=>{S.px=x|0;S.py=y|0;S.hx=x;S.hy=y;await z(1100);const seen=new Set(FXs()),R={hits:0,st:[],fr:[],off:0,arc:0,dmg:0,lag:[],calc:[],snd:fpDbg().snd,fpc:0};let hp=o.m.hp;const t0=performance.now(),T=[],C=[];
        await new Promise(res=>{const f=()=>{const t=performance.now(),d=fpDbg();for(const x of FXs()){if(seen.has(x))continue;if(x.k==='hsw'){seen.add(x);R.hits++;R.st.push(x.st);T.push(x.t0);R.calc.push(Math.round(t-x.t0))}if(x.k==='mhit'){seen.add(x);R.lag.push(Math.round(x.t0-T[T.length-1]))}if(x.k==='arc'){seen.add(x);R.arc++}if(x.k==='fpc'){seen.add(x);R.fpc++;C.push(x)}}
          if(o.m.hp<hp)R.dmg++;hp=o.m.hp;const m=mfHeroOff();R.off=Math.max(R.off,Math.abs(m[0])+Math.abs(m[1]));if(d.atk!==R.fr[R.fr.length-1])R.fr.push(d.atk);if(t-t0<ms)requestAnimationFrame(f);else res()};f()});
@@ -36,6 +36,18 @@ const {chromium}=require('playwright');const OUT=process.env.OUT||null;
    ok(r.dmg===r.hits&&r.calc.every(x=>x<60)&&r.lag.length===r.hits&&r.lag.every(x=>x===150),mode+': урон один на удар и считается в начале, отклик манекена — через 150 мс, в кадр контакта',r);
    ok(r.arc===0&&r.off===0&&r.fpc===r.hits&&r.snd===r.hits,mode+': у нового удара нет второй дуги и второго выпада; стук и стоп-кадр — один раз на удар',r);
    ok(u.hits>=1&&u.st.every(x=>!x)&&u.arc===u.hits&&u.fpc===0&&u.lag.every(x=>x===0)&&u.fr.every(x=>x===-1)&&u.dmg===u.hits,mode+': удар в другие стороны — прежний, без изменений',u)}
+  // опыт «урон в миг контакта» (переключатель пробы, включён по умолчанию): попадание вблизи и на пределе, промах при отходе героя в замахе и при отъезде манекена
+  {const q=await p.evaluate(async()=>{const S=__ash.S(),FXs=__ash.FX,n=S.obj.findIndex(o=>o&&o.k==='mon'),o=S.obj[n],z=t=>new Promise(r=>setTimeout(r,t)),B=(k,v)=>document.querySelector(`#fpB [data-k=${k}][data-v="${v}"]`).click();
+     const def=fpDbg().set.ct==='0'?(B('ct','1'),fpDbg().set.ct):'нет';
+     const run=async(x,y,ms,back)=>{S.px=x|0;S.py=y|0;S.hx=x;S.hy=y;await z(1100);const seen=new Set(FXs()),R={hits:0,dmg:0,at:[],mhit:0,fpc:0,arc:0,miss:fpDbg().miss};let hp=o.m.hp,T=0;const t0=performance.now();
+       await new Promise(res=>{const f=()=>{const t=performance.now();for(const q of FXs()){if(seen.has(q))continue;seen.add(q);if(q.k==='hsw'){R.hits++;T=q.t0;if(back){S.hx-=back;S.px=S.hx|0}}if(q.k==='mhit')R.mhit++;if(q.k==='fpc')R.fpc++;if(q.k==='arc')R.arc++}
+         if(o.m.hp<hp){R.dmg++;R.at.push(Math.round(t-T))}hp=o.m.hp;if(t-t0<ms)requestAnimationFrame(f);else res()};f()});await z(600);R.miss=fpDbg().miss-R.miss;R.end=fpDbg().atk;return R};
+     const near=await run(9.45,10.5,2300),far=await run(9.07,10.5,1300),back=await run(9.07,10.5,1300,.7);B('r','1');const rail=await run(9.3,10.5,4400);B('r','1');return{def,near,far,back,rail,r:fpDbg().set.r}});
+   const hit=r=>r.hits>=1&&r.dmg===r.hits&&r.mhit===r.hits&&r.fpc===r.hits&&r.miss===0&&r.arc===0&&r.at.every(t=>t>=140&&t<330);
+   ok(q.def==='1'&&hit(q.near),mode+': урон в миг контакта — вблизи каждый удар попадает, урон и отклик приходят вместе, не раньше 150 мс',q.near);
+   ok(hit(q.far),mode+': урон в миг контакта — на пределе досягаемости стоящая цель не промахивается',q.far);
+   ok(q.back.hits===1&&q.back.dmg===0&&q.back.mhit===0&&q.back.fpc===0&&q.back.miss===1,mode+': герой отошёл во время замаха — промах: ни урона, ни отклика, ни паузы',q.back);
+   ok(q.rail.hits>=4&&q.rail.miss>=2&&q.rail.dmg>=2&&Math.abs(q.rail.dmg+q.rail.miss-q.rail.hits)<=1&&q.rail.mhit===q.rail.dmg /* удар, начатый у самого конца замера, решается уже после него */&&q.r==='0',mode+': манекен на салазках — каждый второй удар мимо, остальные попадают',q.rail)}
   await p.evaluate(()=>{save();const S=__ash.S();S.hero.lvl=99;save();admOpen();tutMark('zzz')});const B=await snap();
   ok(JSON.stringify(A)===JSON.stringify(B),mode+': во время пробы в памяти телефона ничего не изменилось',Object.keys(B).filter(k=>A[k]!==B[k]));
   if(mode==='лагерь'){ /* живой герой: восемь сторон, шаг на малой скорости и бег на полной, покой после остановки */

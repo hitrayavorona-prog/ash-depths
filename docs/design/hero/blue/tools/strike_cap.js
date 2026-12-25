@@ -7,7 +7,7 @@ await p.evaluate(async SC=>{let q=null;window.requestAnimationFrame=f=>(q=f,0);a
  const S=__ash.S(),FXs=()=>__ash.FX(),m=__ash.mv(),n=S.obj.findIndex(o=>o&&o.k==='mon'),o=S.obj[n],cv=document.querySelector('#view canvas');
  const put=(x,y)=>{S.hx=x;S.hy=y;S.px=x|0;S.py=y|0};
  const c=document.createElement('canvas');c.width=860;c.height=760;const g=c.getContext('2d');
- let tick=0,nAtk=0,seen=new Set(),hp=o.m.hp,cap='',sub='';const LOG=[];window.__log=LOG;
+ let tick=0,nAtk=0,nDmg=0,seen=new Set(),hp=o.m.hp,cap='',sub='';const m0=fpDbg().miss;const LOG=[];window.__log=LOG;
  // сценарий — список шагов: каждый шаг возвращает true, когда выполнен
  const goto=(x,y)=>()=>{const dx=x-S.hx,dy=y-S.hy,d=Math.hypot(dx,dy);if(d<.06){m.x=m.y=0;return true}m.x=dx/d;m.y=dy/d;return false};
  const wait=k=>{let t=-1;return()=>{if(t<0)t=tick;return tick-t>=k}};
@@ -16,16 +16,20 @@ await p.evaluate(async SC=>{let q=null;window.requestAnimationFrame=f=>(q=f,0);a
  const push=(x,y,k)=>{let t=-1;return()=>{if(t<0)t=tick;m.x=x;m.y=y;if(tick-t>=k){m.x=m.y=0;return true}return false}};
  const afterAtk=k=>{let a=-1,t=-1;return()=>{if(a<0)a=nAtk;if(nAtk>a&&t<0)t=tick;return t>=0&&tick-t>=k}}; // k шестидесятых после начала следующего удара
  let P;
+ const B=(k,v)=>()=>{document.querySelector(`#fpB [data-k=${k}][data-v="${v}"]`).click();return true};
+ if(SC==='hit'){put(9.68,10.5);mfAggro(n);P=[say('Попадание вблизи','урон в миг контакта'),atks(3),wait(40),say('Попадание на пределе досягаемости','1,45 клетки до манекена'),goto(9.14,10.5),atks(3),wait(45)]}
+ if(SC==='miss'){put(9.07,10.5);mfAggro(n);P=[say('Попадание — для сравнения'),atks(1),say('Промах: герой шагнул назад во время замаха','урона нет, манекен неподвижен'),afterAtk(2),push(-1,0,22),wait(30),say('Возврат к манекену'),goto(9.14,10.5),atks(1),wait(20),B('r','1'),say('Манекен на салазках: каждый второй удар — мимо','отъезжает на клетку во время замаха'),atks(5),wait(50)]}
+ if(SC==='old'){put(9.07,10.5);mfAggro(n);P=[B('ct','0'),say('Для сравнения: прежний расчёт (урон сразу)','шаг назад в замахе — удар по воздуху, а урон прошёл'),atks(1),afterAtk(2),push(-1,0,22),wait(30),goto(9.14,10.5),atks(1),afterAtk(2),push(-1,0,22),wait(50)]}
  if(SC==='ten'){put(9.45,10.5);mfAggro(n);P=[say('Десять ударов подряд, без склеек'),atks(10),wait(45)]}
  if(SC==='walk'){put(7.2,12.7);mfAggro(n);P=[say('Подход к манекену'),wait(20),goto(7.2,10.5),goto(9.45,10.5),say('Остановка и атака'),atks(3),wait(30),say('Отход'),goto(7.4,10.5),wait(25),say('Возврат и повторная атака'),goto(9.45,10.5),atks(3),wait(40)]}
  if(SC==='move'){put(9.45,10.5);mfAggro(n);P=[say('Обычный удар'),atks(1),say('Шаг назад во время замаха','джойстик влево через 50 мс после начала удара'),afterAtk(3),push(-1,0,26),say('Возврат к манекену'),goto(9.45,10.5),atks(1),wait(20),say('Шаг назад во время возврата меча','джойстик влево через 270 мс после начала удара'),afterAtk(16),push(-1,0,26),say('Возврат к манекену'),goto(9.45,10.5),atks(2),wait(40)]}
  let k=0;
  window.__next=()=>{T+=1000/60;tick++;while(k<P.length&&P[k]())k++;const f=q;f(T);
   for(const x of FXs())if(x.k==='hsw'&&!seen.has(x)){seen.add(x);nAtk++;LOG.push({n:nAtk,t:Math.round(x.t0),st:x.st,hx:+S.hx.toFixed(2),mv:!!(m.x||m.y)})}
-  if(o.m.hp!==hp){LOG.push({dmg:hp-o.m.hp,t:Math.round(T)});hp=o.m.hp}
+  if(o.m.hp!==hp){if(o.m.hp<hp)nDmg++;LOG.push({dmg:hp-o.m.hp,t:Math.round(T)});hp=o.m.hp}
   for(const x of FXs())if(x.k==='mhit'&&!seen.has(x)){seen.add(x);LOG.push({mhit:Math.round(x.t0),at:Math.round(T)})}
   const cm=__ash.cam(),d=cv.width/cv.clientWidth,sx=(5.5*cm.CS-cm.camX)*d,sy=(6.6*cm.CS-cm.camY)*d;g.fillStyle='#0c0806';g.fillRect(0,0,860,760);g.drawImage(cv,sx,sy,860,680,0,80,860,680);
-  g.fillStyle='#17120e';g.fillRect(0,0,860,80);g.font='bold 30px sans-serif';g.fillStyle='#f0c060';g.fillText(cap+(SC==='ten'&&nAtk?' · удар '+Math.min(nAtk,10):''),16,36);g.font='24px sans-serif';g.fillStyle='#d8ccb8';const a=fpDbg().atk;g.fillText(sub||(a>=0?'кадр удара '+(a+1)+(a===4?' · контакт':''):''),16,68);
+  g.fillStyle='#17120e';g.fillRect(0,0,860,80);g.font='bold 30px sans-serif';g.fillStyle='#f0c060';g.fillText(cap+(SC==='ten'&&nAtk?' · удар '+Math.min(nAtk,10):''),16,36);g.font='24px sans-serif';g.fillStyle='#d8ccb8';const a=fpDbg().atk;g.fillText(sub||(a>=0?'кадр удара '+(a+1)+(a===4?' · контакт':''):''),16,68);g.textAlign='right';g.fillStyle='#9fe08a';g.fillText('попаданий '+nDmg,844,36);g.fillStyle='#ff9a8a';g.fillText('промахов '+(fpDbg().miss-m0),844,68);g.textAlign='left';
   return[k>=P.length,c.toDataURL('image/jpeg',.92)]}},SC);
 let i=0;for(;i<1500;i++){const[e,u]=await p.evaluate(()=>__next());fs.writeFileSync(`${O}/${String(i).padStart(4,'0')}.jpg`,Buffer.from(u.split(',')[1],'base64'));if(e)break}
 const L=await p.evaluate(()=>__log);fs.writeFileSync(O+'.json',JSON.stringify(L));console.log(SC,'кадров',i,E.join('|'));await b.close()})()

@@ -91,7 +91,8 @@ const SKULL=['.kkk.','kwwwk','kwkwk','kwwwk','.kwk.'];
 // искры взрыва: летят во все стороны и падают
 function fxEmbers(n){const E=[];for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,sp=.8+Math.random()*1.6;E.push({vx:Math.cos(a)*sp,vy:Math.sin(a)*sp*.7-.6,c:['#fff4c0','#ffd040','#ff8a20','#e04010'][i%4]})}return E}
 // плавное отбрасывание: враг уже стоит на новой клетке, рисуем его со сдвигом из старой (в клетках)
-function kbOff(m){const now=performance.now();for(const f of FX)if(f.k==='kslide'&&f.m===m){const q=(now-f.t0)/f.dur;if(q>=0&&q<1&&!RM){const e=1-(1-q)*(1-q);return[f.dx*(1-e),f.dy*(1-e)]}}return[0,0]}
+function kbOff(m){const now=performance.now(),r=fpOn&&m.dummy?fpRailOff(m,now):[0,0]; /* r — манекен пробы на салазках */
+  for(const f of FX)if(f.k==='kslide'&&f.m===m){const q=(now-f.t0)/f.dur;if(q>=0&&q<1&&!RM){const e=f.w?1-(1-q)*(1-q)*Math.cos(q*Math.PI*2.5):1-(1-q)*(1-q);return[f.dx*(1-e)+r[0],f.dy*(1-e)+r[1]]}}return r} /* f.w — толчок с отдачей: качнулся от удара, вернулся чуть за место и встал */
 // искры отбитого удара в точке встречи (n — клетка врага); big — «Стена»
 function fxBlock(n,col,big){mfHero();const[x,y]=monPos(n),dx=x-S.hx,dy=y-S.hy,dl=Math.hypot(dx,dy)||1,now=performance.now();
   FX.push({k:'clang',x:S.hx+dx/dl*.45,y:S.hy+dy/dl*.45,t0:now,col,sm:!big});if(big)FX.push({k:'shk',a:.3,t0:now})}

@@ -63,13 +63,14 @@ function mfAggro(n){const o=S.obj[n];if(!o||o.k!=='mon')return;o.m.agg=1;insTouc
 let stfKbT=0; // когда древко посоха снова отбросит врага
 function mfHit(o,perfect,tk){if(performance.now()<trStun)return false;insTouch(); // оглушён дротиками
 
-  const n=mfCell(o),now=performance.now();if(n<0||busy()||now<mfNext)return false;
+  const n=mfCell(o),now=performance.now();if(n<0||busy()||(now<mfNext&&!fpHitNow))return false; /* fpHitNow — опыт пробы: удар, начатый раньше, доходит до цели сейчас */
   const bow=isBow(),stf=isStaff(),rng=bow||stf,shot=rng&&(!mfNear(n)||!!(tk&&tk.shot));if(shot&&!canShoot(n))return false;
   const amb=!shot&&isDagW()&&!o.m.boss&&((!o.m.agg&&((!o.m.spotted&&!isChasing(n))||(o.m.surp&&now-o.m.surp<SURP_MS)))||now<tkAmbT||now<tkHide);o.m.surp=0;if(!shot&&isDagW()){tkAmbT=0}if(now<tkHide){tkHide=0;FX.push({k:'smoke',x:S.hx,y:S.hy,t0:now,P:fxPuff(8)});if(tkHideV>=0)setTimeout(()=>{if(inRaid())hideExit(performance.now())},60)}
   const tr2=trPre2(o.m,n,amb?'amb':shot&&!tk?(bow?'bow':'stf'):''); // черты 4г-2: до того, как враг узнал о герое, а заряд потрачен
   if(shot&&heroMoving())stopMove(); // выстрел на ходу останавливает героя: стрельбы на бегу нет (решение владельца 2026-12-16); ближний удар не останавливает — иначе не уйти от врага вплотную
-  mfNext=now+heroCd()*1000;mfAggro(n);mfHero();const[x,y]=monPos(n),dx=x-S.hx,dy=y-S.hy,dl=Math.hypot(dx,dy)||1;S.face=dx<0?-1:1;
-  const fpv=fpStrike(dx,dy,shot,tk); /* «Проба боя»: рисованный удар — через сколько мс клинок дойдёт до цели; 0 — прежний удар. Урон считается здесь же, сразу; сдвигается только то, что видно */
+  if(!fpHitNow)mfNext=now+heroCd()*1000;mfAggro(n);mfHero();const[x,y]=monPos(n),dx=x-S.hx,dy=y-S.hy,dl=Math.hypot(dx,dy)||1;S.face=dx<0?-1:1;
+  const fpN=fpHitNow,fpv=fpN?0:fpStrike(dx,dy,shot,tk),fpS=!!(fpN||fpv); /* «Проба боя»: рисованный удар — через сколько мс клинок дойдёт до цели; 0 — прежний удар. Обычно урон считается здесь же, сразу, сдвигается только то, что видно */
+  if(fpv&&fpBegin(o,perfect,dx/dl,dy/dl,now,fpv))return true; /* опыт «урон в миг контакта» (переключатель пробы): сейчас только замах, попадание решится, когда клинок дойдёт */
   mfCombo=0; // серии «точно» больше нет
   // попадание видно, когда снаряд долетел: обычная стрела и заряд — 0,14 с, пронзающая — по своей скорости (tk.dl)
   const tf=now+(tk&&tk.dl!==undefined?tk.dl:shot?140:fpv);
@@ -95,9 +96,9 @@ function mfHit(o,perfect,tk){if(performance.now()<trStun)return false;insTouch()
   // враг отлетает чуть назад и на миг замирает (позиция погони сама вернёт его на клетку)
   const c=CH().find(c=>c.n===n);if(c&&!s.miss){if(c.fx===undefined){c.fx=n%W+.5;c.fy=((n/W)|0)+.5}const cx=n%W+.5,cy=((n/W)|0)+.5,k=s.cr?.32:.22;
     c.fx=Math.max(cx-.38,Math.min(cx+.38,c.fx+dx/dl*k));c.fy=Math.max(cy-.38,Math.min(cy+.38,c.fy+dy/dl*k));c.w=Math.max(c.w||0,s.cr?.22:.12)}
-  if(!s.miss&&!RM){if(fpv)FX.push({k:'fpc',t0:tf,a:now,d:s.cr?90:55},{k:'kslide',m:o.m,dx:dx/dl*.07,dy:dy/dl*.07,t0:tf,dur:170});else mfStop=now+(s.cr?90:55)} /* проба: стоп-кадр, стук и толчок манекена — в миг контакта */
-  if(!shot&&!(tk&&tk.noArc)){FX.push({k:'hsw',dx:dx/dl,dy:dy/dl,t0:now,st:fpv?fpDir(dx,dy)+1:0});if(!fpv)FX.push({k:'arc',dx:dx/dl,dy:dy/dl,t0:now,cr:!!s.cr})} /* у рисованного удара свой след клинка — второй дуги нет */
-  FX.push({k:'mhit',o,t0:tf,miss:!!s.miss,cr:!!s.cr,sp:fpv?[x-dx/dl*.3,y-.05]:null},
+  if(!s.miss&&!RM){if(fpS)FX.push({k:'fpc',t0:tf,a:fpN?fpN.t0:now,d:s.cr?90:55},{k:'kslide',m:o.m,dx:dx/dl*(s.cr?.17:.13),dy:dy/dl*(s.cr?.17:.13),t0:tf,dur:300,w:1});else mfStop=now+(s.cr?90:55)} /* проба: стоп-кадр, стук и толчок манекена — в миг контакта */
+  if(!shot&&!(tk&&tk.noArc)&&!fpN){FX.push({k:'hsw',dx:dx/dl,dy:dy/dl,t0:now,st:fpv?fpDir(dx,dy)+1:0});if(!fpv)FX.push({k:'arc',dx:dx/dl,dy:dy/dl,t0:now,cr:!!s.cr})} /* у рисованного удара свой след клинка — второй дуги нет */
+  FX.push({k:'mhit',o,t0:tf,miss:!!s.miss,cr:!!s.cr,sp:fpS?[x-dx/dl*.3,y-.05]:null},
     {k:'mtxt',o,t:s.miss?(dgTip(0),Lx('уклон')):s.pop[0]+(s.cr?'!':''),col:s.miss?'#c8d8f0':s.tr?TR_COL:s.st?STV[s.st].c:s.cr?'#ffd36a':'#fff0e0',big:!!s.cr||!!s.st||!!s.tr||mfCombo>=3,t0:tf});if(s.st&&!s.miss)stHitFx(o,s.st,tf);
   if(!s.miss){FX.push({k:'shk',a:s.cr?.7:.35,t0:tf});const P=[];for(let i=0;i<(s.cr?10:6);i++)P.push({vx:dx/dl*(.6+Math.random())+(Math.random()-.5)*1.4,vy:dy/dl*(.6+Math.random())-Math.random()*1.2,c:(o.m.dummy?['#ead9b0','#b58d54','#7c5b35','#d9c79c']:['#fff4e0','#d8463a','#8a1a1a','#e8dcc4'])[i%4]});FX.push({k:'deb',x,y,P,t0:tf})}
   try{navigator.vibrate&&navigator.vibrate(s.cr?45:15)}catch(e){}
@@ -255,7 +256,7 @@ function mfDraw(ox,oy,ts){
     if(f.k==='mhit'&&p<.35){const n=mfCell(f.o);if(n<0)continue;const[fx,fy]=monPos(n),X=ox+(fx-.5)*CS,Y=oy+(fy-.5)*CS;
       const fl=f.sp?.07:.16,kb=f.sp?kbOff(f.o.m):[0,0]; /* рисованный удар: вспышка короче, чтобы клинок был виден в кадре контакта, и идёт вместе с толчком манекена */
       if(!f.miss&&p<fl){ctx.save();ctx.globalAlpha=.9*(1-p/fl);ctx.filter='brightness(3) saturate(0)';monFig(f.o.m,X+kb[0]*CS,Y+kb[1]*CS);ctx.restore()}
-      if(f.sp){if(!f.miss&&p<.12){const uu=PXU(),r=Math.max(uu,Math.round(CS*.17*(1-p/.12)/uu)*uu),cx=Math.round(ox+f.sp[0]*CS),cy=Math.round(oy+f.sp[1]*CS);ctx.fillStyle='#fff6e0';ctx.fillRect(cx-r,cy-uu,2*r,2*uu);ctx.fillRect(cx-uu,cy-r,2*uu,2*r)}}
+      if(f.sp){if(!f.miss&&p<.14){const uu=PXU(),big=p<.04,r=Math.max(uu,Math.round(CS*(big?.27:.2*(1-(p-.04)/.1))/uu)*uu),w=big?2*uu:uu,d=Math.round(r*.55/uu)*uu,cx=Math.round(ox+f.sp[0]*CS),cy=Math.round(oy+f.sp[1]*CS);ctx.fillStyle='#fff6e0';ctx.fillRect(cx-r,cy-w,2*r,2*w);ctx.fillRect(cx-w,cy-r,2*w,2*r);if(big){ctx.fillStyle='#ffd98a';for(const[a,b]of[[1,1],[1,-1],[-1,1],[-1,-1]])ctx.fillRect(cx+a*d-uu,cy+b*d-uu,2*uu,2*uu)}}} /* искра контакта: два кадра крупная, потом гаснет */
       else if(!RM){const q=Math.min(1,p/.14),a=1-p/.35;ctx.save();ctx.strokeStyle=f.miss?`rgba(200,216,240,${a*.7})`:`rgba(255,244,220,${a})`;ctx.lineWidth=f.cr?6:4;ctx.lineCap='round';ctx.beginPath();
         const sx=X+CS*.12,sy=Y+CS*.16,ex=X+CS*.88,ey=Y+CS*.84;ctx.moveTo(sx,sy);ctx.lineTo(sx+(ex-sx)*q,sy+(ey-sy)*q);ctx.stroke();
         if(f.cr){ctx.beginPath();ctx.moveTo(ex,sy);ctx.lineTo(ex+(sx-ex)*q,sy+(ey-sy)*q);ctx.stroke()}ctx.restore()}}
