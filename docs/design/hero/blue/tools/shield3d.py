@@ -11,9 +11,11 @@ def front(u,v,w,h): # цвет лицевой стороны: u,v в точка�
     t=(v-h*.5)-abs(u)*.95
     if 0<=t<2.3 and abs(u)<w-2.4:return G1 if u>-1 else G2
     k=u/w;return B3 if .2<k<.6 else (B2 if k>-.3 else B1)
-def draw(c,yaw,w=7.0,h=25,thick=2.0,bulge=2.2):
+def draw(c,yaw,w=7.0,h=25,thick=2.0,bulge=2.2,roll=0): # roll — наклон в плоскости экрана, градусы: плюс — верх щита вперёд (вправо)
     t=math.radians(yaw);st,ct=math.sin(t),math.cos(t);Z={};P={};cx,cy=c
+    rr=math.radians(roll);cr,sr=math.cos(rr),math.sin(rr);my=cy+h/2
     def put(X,Y,d,col):
+        X,Y=cx+(X-cx)*cr-(Y-my)*sr,my+(X-cx)*sr+(Y-my)*cr
         q=(int(math.floor(X+.5)),int(math.floor(Y+.5)))
         if q not in Z or d>Z[q]:Z[q]=d;P[q]=col
     n=5
