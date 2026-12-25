@@ -11,7 +11,17 @@ def front(u,v,w,h): # цвет лицевой стороны: u,v в точка�
     t=(v-h*.5)-abs(u)*.95
     if 0<=t<2.3 and abs(u)<w-2.4:return G1 if u>-1 else G2
     k=u/w;return B3 if .2<k<.6 else (B2 if k>-.3 else B1)
-def draw(c,yaw,w=7.0,h=25,thick=2.0,bulge=2.2,roll=0): # roll — наклон в плоскости экрана, градусы: плюс — верх щита вперёд (вправо)
+P1=(132,92,56,255);P2=(108,74,46,255);P3=(84,58,38,255)
+def front_round(u,v,r): # круглый деревянный: стальной обод, доски, умбон в центре
+    d=math.hypot(u,v-r)
+    if d>r-1.5:return S1 if (v<r*.5 or u>r*.4) else S2
+    if d<2.9:return S1 if (u>.3 and v<r) else (S2 if d<2.2 else S3)
+    k=int(math.floor((u+r)/2.4));return P3 if abs((u+r)%2.4)<.45 else (P1 if u>r*.15 else P2)
+# Виды щитов: у каждого свой рисунок и размеры; движение руки общее. hold — поправка точки крепления (вперёд, вниз) в точках
+KINDS={'order':dict(w=7.0,h=25,thick=2.0,bulge=2.2,hold=(0,0)),'round':dict(r=9.5,thick=1.6,bulge=1.4,hold=(0,3))}
+def draw(c,yaw,w=7.0,h=25,thick=2.0,bulge=2.2,roll=0,kind='order'): # roll — наклон в плоскости экрана, градусы: плюс — верх щита вперёд (вправо)
+    rd=kind=='round'
+    if rd:q=KINDS['round'];r=q['r'];w=r;h=int(round(2*r));thick=q['thick'];bulge=q['bulge'];c=(c[0]+q['hold'][0],c[1]+q['hold'][1])
     t=math.radians(yaw);st,ct=math.sin(t),math.cos(t);Z={};P={};cx,cy=c
     rr=math.radians(roll);cr,sr=math.cos(rr),math.sin(rr);my=cy+h/2
     def put(X,Y,d,col):
@@ -20,17 +30,22 @@ def draw(c,yaw,w=7.0,h=25,thick=2.0,bulge=2.2,roll=0): # roll — наклон �
         if q not in Z or d>Z[q]:Z[q]=d;P[q]=col
     n=5
     for iv in range(-n,h*n+1):
-        v=iv/n;w2=hw(v/h,w)
+        v=iv/n;w2=math.sqrt(max(0,r*r-(v-r)**2)) if rd else hw(v/h,w);top=0 if rd else -(1-0)*0
         for iu in range(-int(w*n)-1,int(w*n)+2):
             u=iu/n
-            if abs(u)>w2 or v< -(1-(u/w)**2)*1.2:continue
-            edge=abs(u)>w2-.35 or v>h-.3 or v< -(1-(u/w)**2)*1.2+.3
+            if rd:
+                if v<0 or abs(u)>w2:continue
+                dd=math.hypot(u,v-r);edge=dd>r-.35;rim=dd>r-1.3
+            else:
+                if abs(u)>w2 or v< -(1-(u/w)**2)*1.2:continue
+                edge=abs(u)>w2-.35 or v>h-.3 or v< -(1-(u/w)**2)*1.2+.3;rim=abs(u)>w2-1.1 or v>h-1.2 or v< -(1-(u/w)**2)*1.2+1.1
             for layer in range(0,int(thick*n)+1):
                 z=-bulge*(u/w)**2-layer/n # вдоль нормали: края отогнуты назад, слои — толщина
+                if rd:z=-bulge*(dd/r)**2-layer/n+(max(0,2.2-dd*.8) if layer==0 else 0) # умбон выступает вперёд
                 if layer and not edge and layer<thick*n:continue
                 X=cx-st*u+ct*z;D=ct*u+st*z;Y=cy+v+D*SP # D — близость к зрителю
-                if layer==0:col=front(u,v,w,h)
-                elif layer>=thick*n and not edge:col=W1 if u>0 else W2 # изнанка: дерево/кожа
+                if layer==0:col=front_round(u,v,r) if rd else front(u,v,w,h)
+                elif layer>=thick*n and not edge:col=(S3 if u>0 else S4) if rim else (W1 if u>0 else W2) # изнанка: дерево/кожа, по краю — стальной кант (читается в покое и на шаге)
                 else:col=S3 if u>0 else S4 # ребро: стальной обод сбоку
                 put(X,Y,D-layer*.01,col)
     for q in {(x+i,y+j) for x,y in P for i,j in((1,0),(-1,0),(0,1),(0,-1))}-set(P):P[q]=K
