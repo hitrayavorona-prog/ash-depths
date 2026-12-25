@@ -1,0 +1,413 @@
+{
+ "character_id": "0fe9cfd0-7413-49e4-8008-2850cc057f2e",
+ "state": "blue cloak",
+ "size": 64,
+ "view": "low top-down",
+ "date": "2026-12-25",
+ "paperdoll_base_id": "480ee8e1-87d4-4013-a24c-51f8399f0ed3",
+ "animations": {
+  "walk": {
+   "frames": 6,
+   "direction": "east",
+   "group": "081d901f-984a-4e1c-ab8f-6566fc72780e",
+   "job": "6a71e363-b9ef-4b46-9568-82b9f9d3e9b0",
+   "cost": 3,
+   "args": {
+    "template_animation_id": "walk"
+   },
+   "bbox0": [
+    35,
+    18,
+    81,
+    79
+   ],
+   "use": "герой/рыцарь: спокойный шаг"
+  },
+  "walk-1": {
+   "frames": 6,
+   "direction": "east",
+   "group": "ee144254-522c-41c0-b0c7-4d7c567c6a74",
+   "job": "486141f7-6751-4203-8c85-29c38740f3ce",
+   "cost": 3,
+   "args": {
+    "template_animation_id": "walk-1"
+   },
+   "bbox0": [
+    34,
+    18,
+    81,
+    79
+   ]
+  },
+  "walk-2": {
+   "frames": 6,
+   "direction": "east",
+   "group": "15efbbbe-7812-4c32-8a09-d2362115fde8",
+   "job": "d10b2583-8ed2-4102-8f02-f9ed5f802258",
+   "cost": 3,
+   "args": {
+    "template_animation_id": "walk-2"
+   },
+   "bbox0": [
+    35,
+    18,
+    80,
+    79
+   ]
+  },
+  "walking": {
+   "frames": 6,
+   "direction": "east",
+   "group": null,
+   "job": null,
+   "cost": 0,
+   "args": {
+    "template_animation_id": "walking"
+   },
+   "bbox0": [
+    34,
+    18,
+    82,
+    79
+   ]
+  },
+  "walking-2": {
+   "frames": 4,
+   "direction": "east",
+   "group": "8d84ae15-6ba3-4d5b-b882-36063d5206f7",
+   "job": "d66310d3-70e9-4cdc-b578-4ca870d903f8",
+   "cost": 3,
+   "args": {
+    "template_animation_id": "walking-2"
+   },
+   "bbox0": [
+    32,
+    18,
+    76,
+    79
+   ],
+   "use": "лёгкий враг (разбойник): быстрый шаг, плащ летит"
+  },
+  "walking-3": {
+   "frames": 6,
+   "direction": "east",
+   "group": "c65e44b8-234c-41e4-852b-8448a6127b2e",
+   "job": "44a27603-d9e9-4563-a688-2832237ae28c",
+   "cost": 3,
+   "args": {
+    "template_animation_id": "walking-3"
+   },
+   "bbox0": [
+    35,
+    18,
+    76,
+    79
+   ]
+  },
+  "walking-4": {
+   "frames": 6,
+   "direction": "east",
+   "group": "c5739e6a-3ebb-4fce-bb25-186bc0f36ceb",
+   "job": "efd4d183-08ac-416d-b3b3-8363d4a98fe7",
+   "cost": 3,
+   "args": {
+    "template_animation_id": "walking-4"
+   },
+   "bbox0": [
+    34,
+    18,
+    77,
+    79
+   ]
+  },
+  "walking-5": {
+   "frames": 4,
+   "direction": "east",
+   "group": "1610f187-ec0f-4033-b284-31623c13b80b",
+   "job": "9012dbfa-b88e-4031-ab0b-c356a696332b",
+   "cost": 3,
+   "args": {
+    "template_animation_id": "walking-5"
+   },
+   "bbox0": [
+    29,
+    18,
+    67,
+    79
+   ],
+   "use": "тяжёлый враг: шаг вразвалку"
+  },
+  "walking-6": {
+   "frames": 6,
+   "direction": "east",
+   "group": "d756284e-c670-4b7c-a56d-73bdec978490",
+   "job": "5be3545a-5d2d-4c04-9519-a3cf205863a2",
+   "cost": 3,
+   "args": {
+    "template_animation_id": "walking-6"
+   },
+   "bbox0": [
+    35,
+    18,
+    81,
+    79
+   ]
+  },
+  "walking-7": {
+   "frames": 6,
+   "direction": "east",
+   "group": "3bd1e5fc-2159-424a-9a16-34e7989da6a4",
+   "job": "cb5457a7-95eb-477f-9251-936ed4954006",
+   "cost": 3,
+   "args": {
+    "template_animation_id": "walking-7"
+   },
+   "bbox0": [
+    33,
+    18,
+    75,
+    79
+   ],
+   "use": "герой: самый широкий шаг из шаблонов"
+  },
+  "walking-8": {
+   "frames": 6,
+   "direction": "east",
+   "group": "b2a25392-2ad9-4c16-b6d4-83fa2882385d",
+   "job": "d71bf86a-6581-4813-b5f6-8a1a3aecb907",
+   "cost": 3,
+   "args": {
+    "template_animation_id": "walking-8"
+   },
+   "bbox0": [
+    34,
+    18,
+    80,
+    79
+   ]
+  },
+  "walking-9": {
+   "frames": 6,
+   "direction": "east",
+   "group": "b8bffb72-adb2-4b2e-8ee2-9bc04faeb477",
+   "job": "581451c4-e60d-4600-b686-e721db4b1872",
+   "cost": 3,
+   "args": {
+    "template_animation_id": "walking-9"
+   },
+   "bbox0": [
+    34,
+    19,
+    79,
+    79
+   ]
+  },
+  "walking-10": {
+   "frames": 6,
+   "direction": "east",
+   "group": "ff41df68-0395-4c22-84de-fc536761f481",
+   "job": "2349f86b-e619-49ef-89f0-c0669f6334e8",
+   "cost": 3,
+   "args": {
+    "template_animation_id": "walking-10"
+   },
+   "bbox0": [
+    27,
+    18,
+    82,
+    79
+   ],
+   "use": "враг в плаще: плащ развевается"
+  },
+  "walking-4-frames": {
+   "frames": 4,
+   "direction": "east",
+   "group": "11643245-a393-4e84-8004-449a40a6255a",
+   "job": "602bb2f2-25a2-41a1-a50d-05a0b0e80d31",
+   "cost": 3,
+   "args": {
+    "template_animation_id": "walking-4-frames"
+   },
+   "bbox0": [
+    29,
+    18,
+    80,
+    79
+   ]
+  },
+  "walking-6-frames": {
+   "frames": 6,
+   "direction": "east",
+   "group": "dcde1e62-915f-4d1c-b4d7-27bbc9b77763",
+   "job": "623876f2-e11a-4991-b20d-3997f2903ddf",
+   "cost": 3,
+   "args": {
+    "template_animation_id": "walking-6-frames"
+   },
+   "bbox0": [
+    35,
+    18,
+    81,
+    79
+   ]
+  },
+  "walking-8-frames": {
+   "frames": 8,
+   "direction": "east",
+   "group": null,
+   "job": null,
+   "cost": 0,
+   "args": {
+    "template_animation_id": "walking-8-frames"
+   },
+   "bbox0": [
+    35,
+    18,
+    80,
+    79
+   ],
+   "use": "герой: самый плавный (8 кадров)"
+  },
+  "fight-stance-idle-8-frames": {
+   "frames": 8,
+   "direction": "east",
+   "group": "1896b8c1-e2d7-4f36-8005-89a3aa6c5599",
+   "job": "8453b791-f3e2-439e-aa3f-e2bfccf575b1",
+   "cost": 3,
+   "args": {
+    "template_animation_id": "fight-stance-idle-8-frames"
+   },
+   "bbox0": [
+    34,
+    21,
+    67,
+    80
+   ],
+   "use": "кулачная стойка — меч пропадает; для безоружных"
+  },
+  "taking-punch": {
+   "frames": 6,
+   "direction": "east",
+   "group": "8f58eef4-1648-415a-b8c3-125d1eecb8e0",
+   "job": "a684ccf2-9d64-4403-aa04-86bbbe83f848",
+   "cost": 3,
+   "args": {
+    "template_animation_id": "taking-punch"
+   },
+   "bbox0": [
+    29,
+    21,
+    68,
+    78
+   ],
+   "use": "получил удар — только для безоружных: меч пропадает"
+  },
+  "falling-back-death": {
+   "frames": 7,
+   "direction": "east",
+   "group": "963fa425-d1be-42fb-96cf-6ec2d286e3e5",
+   "job": "679e9a5f-7e80-453f-8953-a39693f3e4da",
+   "cost": 3,
+   "args": {
+    "template_animation_id": "falling-back-death"
+   },
+   "bbox0": [
+    27,
+    24,
+    68,
+    79
+   ],
+   "use": "смерть врага-человека"
+  },
+  "strike-v3": {
+   "frames": 9,
+   "direction": "east",
+   "group": "0a3d0ad9-cfea-4547-a06a-4d3317b1d10f",
+   "job": "68c39db3-fce8-444f-a89a-f2fd3527388a",
+   "cost": 3.0,
+   "args": {
+    "action_description": "heavy diagonal sword slash: winds the sword up high over the right shoulder, steps in and cuts forward and down with body weight, then recovers to a standing guard",
+    "frame_count": 8,
+    "mode": "v3"
+   },
+   "bbox0": [
+    34,
+    18,
+    76,
+    79
+   ],
+   "use": "брак: герой повернулся лицом к камере"
+  },
+  "strike-pmm": {
+   "frames": 9,
+   "direction": "east",
+   "group": "0cbb5978-48ad-473f-8df9-43c5f280a631",
+   "job": "3a1c9568-3414-4ef1-bd09-cd19b4877b9e",
+   "cost": 1.0,
+   "args": {
+    "action_description": "heavy diagonal sword slash: winds the sword up high over the right shoulder, steps in and cuts forward and down with body weight, then recovers to a standing guard",
+    "frame_count": 8,
+    "mode": "pixminimax"
+   },
+   "bbox0": [
+    34,
+    18,
+    76,
+    79
+   ],
+   "use": "удар по описанию: читается, но корпус разворачивается и плащ краснеет"
+  },
+  "breathing-idle": {
+   "frames": 4,
+   "direction": "east",
+   "group": null,
+   "job": null,
+   "cost": 0,
+   "args": {
+    "template_animation_id": "breathing-idle"
+   },
+   "bbox0": [
+    32,
+    18,
+    81,
+    79
+   ]
+  },
+  "walking-7-sliders": {
+   "frames": 6,
+   "direction": "east",
+   "group": "a3ea0240-cd02-46e4-9174-5b4b2132656c",
+   "job": "9144acee-893d-4279-bcd4-c716c94e3305",
+   "cost": 3.0,
+   "args": {
+    "template_animation_id": "walking-7",
+    "motion_adjustments": {
+     "stride": 1.3,
+     "arm_swing": 0.5,
+     "posture": 1.0,
+     "leg_extension": 1.0
+    }
+   }
+  },
+  "walk-sliders": {
+   "frames": 6,
+   "direction": "east",
+   "group": "f0f21c4a-a5d3-41e5-901a-d1f7163d2c04",
+   "job": "63adcc09-6b1a-4cd0-a044-4dd3f61009ac",
+   "cost": 3.0,
+   "args": {
+    "template_animation_id": "walk",
+    "motion_adjustments": {
+     "stride": 1.4,
+     "arm_swing": 0.4
+    }
+   }
+  }
+ },
+ "spent_generations": 63,
+ "equipment_estimates": {
+  "take_apart": 26,
+  "make_item": 6,
+  "dress_animation": "неизвестно, пока нет вещей"
+ }
+}

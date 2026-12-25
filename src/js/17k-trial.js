@@ -17,14 +17,14 @@ function fpExit(){try{sessionStorage.setItem('fpBack','1')}catch(e){}location.re
 // Кнопки пробы движения: скорость героя, вид движения и камера. После выбора владельца они уйдут. Скорость меняется только здесь, у врагов и в остальной игре — прежняя
 // m — управление (a автоатака, b кнопка, c короткое касание поля ходьбы), lk — замах держит героя на месте, ad — пауза перед автоатакой (мс), rg — дальность удара (клетки),
 // r — манекен (0 стоит, 1 салазки, 2 ходит), ct — урон в миг контакта. В ручных режимах (b, c) урон всегда считается в миг контакта: иначе не ударить в пустоту
-const FP_SET={v:2,g:'wide',c:'fix',ct:'1',r:'0',m:'a',lk:'0',ad:'200',rg:'1.39',hv:'1'}; /* hv — попадание: 1 клинок упёрся (дерево, латы), 0 прежний провод насквозь */let fpOpen=false;
+const FP_SET={v:2,g:'wide',c:'fix',ct:'1',r:'0',m:'a',lk:'0',ad:'200',rg:'1.39',hv:'1',hb:'a',dm:''}; /* hb — герой: a наш, w1/w6/w10/w16 — «Герой Б» (PixelLab как есть, только вправо) с одной из ходьб; dm — показ движения Б */ /* hv — попадание: 1 клинок упёрся (дерево, латы), 0 прежний провод насквозь */let fpOpen=false;
 const fpK=()=>fpOn?FP_SET.v/HSPD:1,fpMan=()=>fpOn&&FP_SET.m!=='a',fpPadTap=()=>fpOn&&FP_SET.m==='c',fpReach=()=>+FP_SET.rg,fpSettle=()=>+FP_SET.ad;
 const FP_ROWS_UI=[['Управление','m',[['a','Авто'],['b','Кнопка'],['c','Касание']]],['Замах','lk',[['0','Свободно'],['1','Держит 0,15 с']]],['Автоатака','ad',[['200','Пауза 0,2 с'],['0','Без паузы']]],['Дальность','rg',[['1.45','1,45'],['1.39','1,39']]],['Попадание','hv',[['0','Насквозь'],['1','Упёрся']]],
-  ['Манекен','r',[['0','Стоит'],['1','Салазки'],['2','Ходит']]],['Урон','ct',[['0','Сразу'],['1','В контакт']]],['Скорость','v',[['1.6','1,6'],['1.8','1,8'],['2','2,0'],['2.4','2,4']]],['Движение','g',[['walk','Шаг'],['wide','Широкий'],['run','Бег']]],['Камера','c',[['fix','Стоит'],['hero','За героем']]]];
+  ['Манекен','r',[['0','Стоит'],['1','Салазки'],['2','Ходит']]],['Урон','ct',[['0','Сразу'],['1','В контакт']]],['Скорость','v',[['1.6','1,6'],['1.8','1,8'],['2','2,0'],['2.4','2,4']]],['Движение','g',[['walk','Шаг'],['wide','Широкий'],['run','Бег']]],['Камера','c',[['fix','Стоит'],['hero','За героем']]],['Герой','hb',[['a','А'],['w1','Б·1'],['w6','Б·6'],['w10','Б·10'],['w16','Б·16']]],['Показ Б','dm',[['st','Стойка'],['hurt','Получил'],['die','Смерть']]]];
 // Настройки пробы свёрнуты под одну кнопку: во время боя видно поле, героя, манекен и управление. Счётчики — внутри, под настройками
 function fpUi(){let b=$('#fpB');if(!b){b=document.createElement('div');b.id='fpB';
   b.innerHTML=`<button data-l="o"></button><section>${FP_ROWS_UI.map(([t,k,L])=>`<div><b>${Lx(t)}</b>${L.map(([v,n])=>`<button data-k="${k}" data-v="${v}">${Lx(n)}</button>`).join('')}</div>`).join('')}<p></p><div><button data-l="z">${Lx('Сбросить счёт')}</button><button data-l="x">${Lx('Выйти')}</button></div></section>`;
-  b.onclick=e=>{const t=e.target.closest('button');if(!t)return;const l=t.dataset.l;if(l==='x')return fpExit();if(l==='o')fpOpen=!fpOpen;else if(l==='z')fpZero();else{const k=t.dataset.k;FP_SET[k]=k==='v'?+t.dataset.v:t.dataset.v;if(k==='r')fpSt.w0=performance.now();if(k==='m'){mfBuf=null;fpSt.buf=0}}fpUi()};$('#view').append(b);
+  b.onclick=e=>{const t=e.target.closest('button');if(!t)return;const l=t.dataset.l;if(l==='x')return fpExit();if(l==='o')fpOpen=!fpOpen;else if(l==='z')fpZero();else{const k=t.dataset.k;FP_SET[k]=k==='v'?+t.dataset.v:t.dataset.v;if(k==='r')fpSt.w0=performance.now();if(k==='dm'){fpSt.dm=[t.dataset.v,performance.now()+250];if(FP_SET.hb==='a')FP_SET.hb='w1';fpOpen=false}if((k==='hb'||k==='dm')&&FP_SET.hb!=='a')fpA.d=fpA.td=0; /* «Герой Б» нарисован только вправо — поворачиваем его туда */if(k==='m'){mfBuf=null;fpSt.buf=0}}fpUi()};$('#view').append(b);
   const a=document.createElement('button');a.id='fpAt';a.innerHTML='<i></i>'+tkImg({id:'atk_sword'});a.addEventListener('touchstart',e=>{if(e.cancelable)e.preventDefault()},{passive:false});a.addEventListener('pointerdown',e=>{e.preventDefault();fpSnd();fpPress()});$('#view').append(a);
   // контуры зелья и четырёх приёмов — там же, где они в игре. Ничего не делают: только считают, сколько раз палец их задел
   const g=document.createElement('div');g.id='fpGh';g.innerHTML='<i>'+Lx('зелье')+'</i><i>1</i><i>2</i><i>3</i><i>4</i>';g.addEventListener('touchstart',e=>{if(e.cancelable)e.preventDefault()},{passive:false});
@@ -119,6 +119,12 @@ const FP_OWN={0:'E',1:'A',2:'S',3:'B',4:'W',5:'C',6:'N',7:'D'},FP_LOCK=[-1,-.707
 let fpImg=null;const fpA={d:2,td:2,tt:FP_TURN,ph:0,go:0,g:'',f:0,sh:0,br:0,it:0,vx:0,vy:0,lx:0,ly:0,lt:0};
 function fpLoad(){if(fpImg!==null)return;fpImg=false;const P={},L=Object.keys(FP_HERO).filter(a=>FP_HERO[a].src);let k=L.length;L.forEach(a=>{const i=new Image();i.onload=()=>{P[a]=i;if(!--k)fpImg=P};i.src=FP_HERO[a].src})}
 function fpDbg(){return Object.assign({ok:!!fpImg,set:Object.assign({},FP_SET),snd:fpSt.n,miss:fpSt.miss,cnt:Object.assign({},fpC)},fpA)}
+// «Герой Б»: кадры PixelLab без нашей обработки. Удар растянут по времени нашего удара (контакт — на кадре FP_HB.hit), ходьба — по пройденному пути, покой — 4 кадра дыхания
+function fpHbDraw(X,Y,u,q,atk,now,A){const B=FP_HB;if(!fpSt.hb){const i=new Image();i.src=B.src;fpSt.hb=i}const im=fpSt.hb;if(!im.naturalWidth)return false;let row='',f=0;const dm=fpSt.dm;
+  if(atk){const K=FP_ATK[atk[0]],n=K.tk.length,i=atk[1],m=B.rows.atk[1]-1;row='atk';f=i<=K.hit?Math.round(i/K.hit*B.hit):Math.min(m,B.hit+Math.round((i-K.hit)/Math.max(1,n-1-K.hit)*(m-B.hit)))}
+  else if(dm&&now>=dm[1]){const n=B.rows[dm[0]][1],e=(now-dm[1])/110|0,T=dm[0]==='st'?n*3:dm[0]==='die'?n+12:n+3;if(e>=T){fpSt.dm=null;FP_SET.dm=''}else{row=dm[0];f=row==='st'?e%n:Math.min(n-1,e)}}
+  if(!row){if(A.go){row=FP_SET.hb;const n=B.rows[row][1];f=Math.floor(A.ph*n)%n}else{row='idle';f=(A.it/.5|0)%B.rows.idle[1]}}
+  ctx.drawImage(im,f*B.cw,B.rows[row][0]*B.ch,B.cw,B.ch,q(X+CS/2-B.px*u),q(Y+CS*.96-B.py*u),B.cw*u,B.ch*u);A.hb=row+':'+f;return true}
 function fpHeroDraw(X,Y){if(!fpImg){fpLoad();return false}
   const A=fpA,H=FP_HERO,now=performance.now(),dt=Math.min(.05,Math.max(.001,(now-A.lt)/1000));A.lt=now;
   let dx=S.hx-A.lx,dy=S.hy-A.ly,ds=Math.hypot(dx,dy);A.lx=S.hx;A.ly=S.hy;if(ds>.6)dx=dy=ds=0; /* героя перенесли — это не шаг */
@@ -132,12 +138,14 @@ function fpHeroDraw(X,Y){if(!fpImg){fpLoad();return false}
   const u=Math.max(1,Math.round(CS*.0213*dpr))/dpr,ow=FP_OWN[A.d]||'-',own=!H[ow+FP_SET.g]&&FP_SET.g==='walk'?ow+'wide':ow+FP_SET.g,g=H[own]?own:FP_SET.g,L=H[g];
   // шаги считаются от пройденного пути, а не от времени: длина цикла — в точках рисунка, поэтому стопа едет назад ровно со скоростью пола.
   // Из покоя шаг начинается с позы, где ноги рядом (фаза 0,25; в левых сторонах 0,75 — опора на ближнюю, левую); остановился — быстро доводит шаг до ближайшей такой позы (0,25 или 0,75) и встаёт
-  if(mov){if(!A.go){A.go=1;A.ph=A.d>2&&A.d<6?.75:.25}A.ph=(A.ph+ds*CS/u/L.len)%1}
+  const hbOn=FP_SET.hb!=='a'&&A.d===0; /* «Герой Б» нарисован только вправо; в остальные стороны идёт наш */
+  if(mov){if(!A.go){A.go=1;A.ph=A.d>2&&A.d<6?.75:.25}A.ph=(A.ph+ds*CS/u/(hbOn?FP_HB.len:L.len))%1}
   else if(A.go){const to=A.ph<=.25?.25:A.ph<=.75?.75:1.25,st=dt/FP_FIN/L.n;if(A.ph+st>=to){A.go=0;A.it=0;A.ph=to%1}else A.ph=(A.ph+st)%1}
   A.it+=dt;A.g=g;
   const q=z=>Math.round(z*dpr)/dpr,x0=q(X+CS/2-H.px*u),y0=q(Y+CS*.96-H.py*u),w=H.cw*u,h=H.ch*u,c1=1/dpr;
   const cut=(im,f,r,sx,sy,sw,sh,ox,yy,hh)=>{if(sw>0&&sh>0)ctx.drawImage(im,f*H.cw+sx,r*H.ch+sy,sw,sh,x0+sx*u+ox,yy,sw*u,hh)};
   ctx.save();ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(X+CS/2,Y+CS*.96-u,CS*.3,CS*.08,0,0,7);ctx.fill();ctx.imageSmoothingEnabled=false;
+  if(hbOn&&fpHbDraw(X,Y,u,q,atk,now,A)){A.br=0;A.sh=0;if(atk)A.it=0;ctx.restore();return true}A.hb='';
   if(atk){const K=FP_ATK[atk[0]];ctx.drawImage(fpSt.img[atk[0]],atk[2]*K.cw,0,K.cw,K.ch,q(X+CS/2-K.px*u),q(Y+CS*.96-K.py*u),K.cw*u,K.ch*u);A.br=0;A.sh=0;A.it=0;ctx.restore();return true}
   if(!A.go){ // покой: один рисунок. Плечи и шлем поднимаются на один пиксель рисунка и опускаются, ноги и меч стоят. Вдох 1,7 с, выдох 2,1 с, пауза
     const t=A.it%FP_BREATH,e=z=>z*z*(3-2*z),b=t<1.7?e(t/1.7):t<3.8?1-e((t-1.7)/2.1):0,n=A.br=Math.round(b*u*dpr),im=fpImg.idle,R=FP_ROWS.map(y=>y-FP_ART0); // тянутся по одной точке экрана три строки груди
