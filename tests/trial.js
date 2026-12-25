@@ -151,10 +151,10 @@ const {chromium}=require('playwright');const OUT=process.env.OUT||null;
   { /* «Герой Б» (опыт): переключатель рисует кадры PixelLab только вправо, наш герой цел; показ движения сам включает Б и сам кончается */
    const C=(k,v)=>p.evaluate(([k,v])=>document.querySelector(`#fpB [data-k=${k}][data-v="${v}"]`).click(),[k,v]);
    await p.evaluate(()=>{window.__noAuto=1;const S=__ash.S();S.hx=6.5;S.hy=12.5;S.px=6;S.py=12});await p.waitForTimeout(1300); /* прочь от врага из прошлой проверки: удар поворачивает героя к цели */
-   await C('hb','w10');await p.waitForTimeout(400);const b1=await p.evaluate(()=>{const d=fpDbg();return{d:d.d,hb:d.hb,set:d.set.hb}});
+   await C('hb','b');await p.waitForTimeout(400);const b1=await p.evaluate(()=>{const d=fpDbg();return{d:d.d,hb:d.hb,set:d.set.hb}});
    await C('hb','a');await p.waitForTimeout(300);const b2=await p.evaluate(()=>fpDbg().hb);
    await C('dm','hurt');await p.waitForTimeout(500);const b3=await p.evaluate(()=>{const d=fpDbg();return{d:d.d,hb:d.hb,set:d.set.hb}});await p.waitForTimeout(1300);const b4=await p.evaluate(()=>fpDbg().set.dm);await C('hb','a');
-   ok(b1.set==='w10'&&b1.d===0&&/^idle:\d$/.test(b1.hb)&&b2===''&&b3.set==='w1'&&b3.d===0&&/^hurt:\d$/.test(b3.hb)&&b4==='',mode+': «Герой Б» включается и выключается, показ движения кончается сам',[b1,b2,b3,b4])}
+   ok(b1.set==='b'&&b1.d===0&&/^idle:\d$/.test(b1.hb)&&b2===''&&b3.set==='h'&&b3.d===0&&/^hurt:\d$/.test(b3.hb)&&b4==='',mode+': «Герой Б» включается и выключается, показ движения кончается сам',[b1,b2,b3,b4])}
   await p.click('#fpB [data-l=o]');await p.click('#fpB [data-l=x]');await p.waitForTimeout(900);
   const e=await p.evaluate(()=>{const S=__ash.S();return{gold:S.home.gold,lvl:S.hero.lvl,mode:S.mode,fl:S.floor,bar:!!document.getElementById('fpB')}});
   ok(e.gold===777&&e.lvl===1&&!e.bar&&(mode==='лагерь'?e.mode==='home':e.mode==='raid'&&e.fl===2),mode+': после «Выйти» — своя игра на том же месте',e);

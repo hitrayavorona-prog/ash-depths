@@ -1,0 +1,80 @@
+{
+ "character_id_no_sword": "dbd0d6a9-f6ef-4f74-b2e3-30b2a8d17bf7",
+ "source_character": "0fe9cfd0-7413-49e4-8008-2850cc057f2e",
+ "animations": {
+  "walking-7": {
+   "job": "51b7c951-3f51-48d5-bd35-b7aaaa645ec5",
+   "group": "a5ee6ae5-9469-4b9b-9b34-e2f2e0762cec",
+   "cost": 3.0,
+   "args": {
+    "template_animation_id": "walking-7"
+   }
+  },
+  "running-4-frames": {
+   "job": "af749b99-565e-439b-ba85-d23cb65f63b8",
+   "group": "761c7fe4-5c89-4865-bb91-9b7dbb286fd7",
+   "cost": 3.0,
+   "args": {
+    "template_animation_id": "running-4-frames"
+   }
+  },
+  "running-6-frames": {
+   "job": "fd4f76a0-5344-44c0-a0de-68f3e53ebeeb",
+   "group": "95d5ed24-0e8b-4957-919e-d18567576855",
+   "cost": 3.0,
+   "args": {
+    "template_animation_id": "running-6-frames"
+   }
+  },
+  "running-8-frames": {
+   "job": "58f39754-0249-4b48-9c3c-10d88a99a4e1",
+   "group": "1044fba4-d4b6-43c8-9077-b42a096077d9",
+   "cost": 3.0,
+   "args": {
+    "template_animation_id": "running-8-frames"
+   }
+  },
+  "breathing-idle": {
+   "job": "75ad12eb-edc3-49f6-a984-79408089f410",
+   "group": "fff62d45-d6a6-45b7-8561-b58c568135be",
+   "cost": 3.0,
+   "args": {
+    "template_animation_id": "breathing-idle"
+   }
+  },
+  "fight-stance-idle-8-frames": {
+   "job": "d7865083-339e-49fa-96c9-dbdf2cdfc231",
+   "group": "1a7ffa82-7815-4ffb-8b0a-4e9e9693050a",
+   "cost": 3.0,
+   "args": {
+    "template_animation_id": "fight-stance-idle-8-frames"
+   }
+  },
+  "taking-punch": {
+   "job": "1910c541-9478-4d21-a07e-708595711a23",
+   "group": "4f5aee6e-f6b0-491a-ba59-cf5ddd3fbaa2",
+   "cost": 3.0,
+   "args": {
+    "template_animation_id": "taking-punch"
+   }
+  },
+  "falling-back-death": {
+   "job": "e4970968-b3ac-4216-b440-fd2c9cb08687",
+   "group": "a8ca5a12-0fa7-4abb-8fd9-0aee6111857b",
+   "cost": 3.0,
+   "args": {
+    "template_animation_id": "falling-back-death"
+   }
+  },
+  "strike-pmm": {
+   "job": "529a4d3b-4eda-4e30-b3bf-7d51aa71203a",
+   "group": "a2ad2343-5edc-4fae-8821-927cd49b2c80",
+   "cost": 1.0,
+   "args": {
+    "action_description": "heavy downward cut with the right arm: raises the right fist high behind the right shoulder, steps forward and swings the right arm forward and down with body weight, then recovers to standing, always facing right",
+    "frame_count": 8,
+    "mode": "pixminimax"
+   }
+  }
+ }
+}
