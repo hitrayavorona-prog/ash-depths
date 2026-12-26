@@ -202,5 +202,89 @@
   "group": "0aaf3bb5-a682-4839-be36-8e02a1e48d60",
   "cost": "3 generations per direction",
   "frames": 8
+ },
+ "P-A": {
+  "job": "3e376f1f-a145-4499-8abd-afdc38d90def",
+  "group": "ceb00b28-896f-4f3a-8b75-4ca581cd52dc",
+  "cost": "3 generations per direction",
+  "frames": 12
+ },
+ "P-B": {
+  "job": "1cdcc052-9b5a-4b59-9b45-6b7d0b0a314d",
+  "group": "62f4649b-20f1-499c-895d-0d6f06e2ac72",
+  "cost": "3 generations per direction",
+  "frames": 12
+ },
+ "P-V": {
+  "job": "6b5d3713-9e54-4fd2-81cc-5be02549e9ad",
+  "group": "ebfd74e8-04c8-426f-89fa-9fb1b1319164",
+  "cost": "3 generations per direction",
+  "frames": 12
+ },
+ "P-lib": {
+  "job": "5e184565-b5d2-4b47-9fe6-c6001639760d",
+  "group": "5a492c9c-c98a-4550-bcd8-3d5c0a65ddf4",
+  "cost": "3 generations per direction",
+  "frames": 8
+ },
+ "P2-A": {
+  "job": "b2a2af23-c983-4d12-87c3-3ef8dca4dbf0",
+  "group": "5f339883-4f56-4532-8317-5958bc696f18",
+  "cost": "3 generations per direction",
+  "frames": 12
+ },
+ "P2-B": {
+  "job": "3241e4da-2e1b-4b18-b723-a9594d8acd37",
+  "group": "c76d6598-a33b-42bc-8f4c-93df36ee07c5",
+  "cost": "3 generations per direction",
+  "frames": 12
+ },
+ "P2-V": {
+  "job": "42c6bccc-5e40-426d-b679-02963fea5c23",
+  "group": "0b551c14-2d57-4058-9200-c5853856a063",
+  "cost": "3 generations per direction",
+  "frames": 12
+ },
+ "T-start-A": {
+  "job": "dee4540c-8f2a-446f-9d43-f99e19f033d7",
+  "group": "75269656-7ebc-4050-91dc-89732ad1d2a9",
+  "cost": "3 generations per direction",
+  "frames": 5
+ },
+ "T-start-B": {
+  "job": "f68e2732-9208-4d7e-93fa-22a989ddd0b0",
+  "group": "84fb8404-27cb-4f31-94b9-2b7694ada16e",
+  "cost": "3 generations per direction",
+  "frames": 5
+ },
+ "T-start-V": {
+  "job": "fa570e5d-95da-426a-bc9b-cd0e52416407",
+  "group": "d8f2dc66-ef1a-416c-a6ae-8978ed4ec54d",
+  "cost": "3 generations per direction",
+  "frames": 5
+ },
+ "T-vhodL-A": {
+  "job": "1f7b99e4-b015-4e53-8c39-0cda4642512d",
+  "group": "c92adfe5-d9b6-429d-82d7-4ce3bfeb1794",
+  "cost": "2 generations per direction",
+  "frames": 3
+ },
+ "T-vhodL-B": {
+  "job": "07391db2-fedc-4666-8ab1-384c6b837b12",
+  "group": "7c359fbd-ebe0-4de4-ba30-9d7be3b9d13d",
+  "cost": "2 generations per direction",
+  "frames": 3
+ },
+ "T-vhodL-V": {
+  "job": "baa9f8d0-bebf-4f6f-8bcb-6af75a958df7",
+  "group": "72c87017-6611-4947-bbdf-e5848966a600",
+  "cost": "2 generations per direction",
+  "frames": 3
+ },
+ "T-vhodR-B": {
+  "job": "c8f4deb2-56c1-4523-9977-256b93cdf8e4",
+  "group": "93e0266e-1fbe-4710-a4ef-0c99a70dd711",
+  "cost": "3 generations per direction",
+  "frames": 4
  }
 }

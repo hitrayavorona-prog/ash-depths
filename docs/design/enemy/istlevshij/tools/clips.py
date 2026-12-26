@@ -154,3 +154,48 @@ for _v in 'ab':
 for _e,_n in ((1.2,'12'),(1.4,'14')):
     CLIPS['C5-nastup-'+_n]=(TELO,'advancing in a low fighting crouch',8,{'name':'sneak','energy':_e},
         [P(f,right_hand=[0.23,0.16,0.05],left_hand=[-0.20,0.23,0.05],head=[3,-8]) for f in range(1,9)])
+# ---------- Походка по видеореференсу скелета (2026-12-26): позы считает pohodka.py, 12 кадров на цикл ----------
+import pohodka as _ph
+for _k in ('A','B','V'):
+    CLIPS['P-'+_k]=(TELO,_ph.V[_k]['word'],12,None,_ph.poses(_k))
+# способ «библиотека с существенной переработкой»: шаг библиотеки, поверх — наши наклон, голова, руки и подъём таза из варианта А
+CLIPS['P-lib']=(TELO,_ph.V['A']['word'],8,{'name':'walk','energy':1.4},
+    [P(f,lean=_p['lean'],head=_p['head'],left_hand=_p['left_hand'],right_hand=_p['right_hand'],left_elbow=_p['left_elbow'],right_elbow=_p['right_elbow']) for f,_p in ((i+1,_ph.poses('A',dict(n=8,st=5))[i]) for i in range(8))])
+# вторая редакция походки: шире шаг (точки рисунка = 0,76 от единиц позы), меньше наклон, выше колено
+for _k in ('A','B','V'):
+    CLIPS['P2-'+_k]=(TELO,_ph.V[_k]['word'],12,None,_ph.poses(_k))
+# ---------- Переходы новой походки: «заметил и пошёл» и «последний шаг в замах» (без долгой боевой стойки) ----------
+_DEF=dict(pelvis=[0,0,0],hips=0,chest=0,lean=[0,0],head=[0,0],left_foot=[0,0,0],right_foot=[0,0,0],right_hand=[0.283,0.034,-0.076],left_hand=[-0.313,0.047,-0.067])
+def _mix(a,b,t,frame,**k):
+    """поза между a и b (t от 0 до 1); k — что задать поверх"""
+    d=dict(frame=frame)
+    for key,dv in _DEF.items():
+        x=a.get(key,dv);y=b.get(key,dv)
+        if key=='chest' and 'chest' not in a:x=a.get('hips',0)
+        if key=='chest' and 'chest' not in b:y=b.get('hips',0)
+        d[key]=[round(p+(q-p)*t,4) for p,q in zip(x,y)] if isinstance(dv,list) else round(x+(y-x)*t,2)
+    d.update(k);return d
+def start(k):
+    """5 кадров: стоит сгорбленный → поднял голову → перенёс вес → колено вверх → кадр 12 шага (дальше шаг с кадра 1). Левая стопа всё время на полу"""
+    W=_ph.poses(k);w=W[11];R0={}
+    return [_mix(R0,w,0.0,1,head=[0,-9],lean=[-1,0]),_mix(R0,w,0.1,2,head=[4,-14],lean=[-3,0],left_foot=[0,0,0],right_foot=[0,0,0]),
+            _mix(R0,w,0.4,3,pelvis=[-0.022,0,-0.008],left_foot=[0.03,-0.018,0],right_foot=[-0.02,0.01,0.05],head=[3,-12]),
+            _mix(R0,w,0.75,4,pelvis=[-0.02,0,0.004],left_foot=[0.03,-0.045,0],right_foot=[-0.03,0.035,0.125]),
+            dict(w,frame=5)]
+def vhod(k,side):
+    """последний шаг в замах: из кадра шага, где стопа только встала впереди (L — кадр 7, R — кадр 1), в кадр «отвод» удара; дальше удар с кадра «замах»"""
+    W=_ph.poses(k);o=ATAKA3[1]
+    if side=='L':
+        w=W[6];lf=w['left_foot'][1];rf=w['right_foot'][1]
+        return [_mix(w,o,0.35,1,left_foot=[0.02,round(lf-0.045,4),0],right_foot=[0.0,round(rf+0.035,4),0.045],right_elbow=[1,-0.5,-0.1]),
+                _mix(w,o,0.7,2,left_foot=[0.01,round(lf-0.09,4),0],right_foot=[0.01,round(rf+0.075,4),0.02],right_elbow=[1,-0.4,0.1]),
+                dict(o,frame=3)]
+    w=W[0];rf=w['right_foot'][1];lf=w['left_foot'][1]
+    return [_mix(w,o,0.25,1,right_foot=[0.0,round(rf-0.055,4),0],left_foot=[0.02,round(lf+0.05,4),0.075],right_elbow=[1,-0.6,-0.3]),
+            _mix(w,o,0.5,2,right_foot=[0.01,round(rf-0.11,4),0],left_foot=[0.01,0.0,0.095],right_elbow=[1,-0.5,-0.1]),
+            _mix(w,o,0.8,3,right_foot=[0.02,round(rf-0.165,4),0],left_foot=[0.0,0.075,0.03],right_elbow=[1,-0.4,0.1]),
+            dict(o,frame=4)]
+for _k in ('A','B','V'):
+    CLIPS['T-start-'+_k]=(TELO,'standing hunched, lifts his head, notices something ahead and starts to walk with a loose-jointed lurch, short torn rags hanging down from the belt',5,None,start(_k))
+    CLIPS['T-vhodL-'+_k]=(TELO,'finishes a step, slows down and draws his right fist back over the shoulder, short torn rags hanging down from the belt',3,None,vhod(_k,'L'))
+    CLIPS['T-vhodR-'+_k]=(TELO,'takes one more step, slows down and draws his right fist back over the shoulder, short torn rags hanging down from the belt',4,None,vhod(_k,'R'))

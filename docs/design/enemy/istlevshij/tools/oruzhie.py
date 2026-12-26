@@ -80,3 +80,16 @@ SPEC['B2-uron']=dict(ang=[22,-4,14,30,35])                                  # у
 SPEC['A-smert-nazad']=dict(ang=[12,34,10,-50,-8,0,0,0,0,0,0,0],free={2:[72,49],3:[77,64],4:[79,78],**{i:[80,79] for i in range(5,12)}})   # гибель: меч вылетает из руки и остаётся лежать
 if __name__=='__main__':
     sheet(sys.argv[1],sys.argv[2:])
+# ---------- новая походка (по видеореференсу): кисть с мечом не закреплена, клинок опущен и качается по инерции за кистью ----------
+def sway(clip,base=-30,c=3.0,lim=11,st='telo'):
+    """углы клинка по кадрам цикла: остриё отстаёт от кисти — кисть идёт вперёд, клинок отклоняется назад-вниз, и наоборот"""
+    k=K();n=len(frames(clip));X=[k[f'{st}/{clip}/{i:02d}']['RIGHT ARM'][0] for i in range(n)]
+    X=[(X[i-1]+X[i]+X[(i+1)%n])/3 for i in range(n)];V=[(X[(i+1)%n]-X[i-1])/2 for i in range(n)]
+    return [round(base-max(-lim,min(lim,c*V[i-1]))) for i in range(n)]        # запаздывание на кадр
+for _c in ('P2-A','P2-B','P2-V'):
+    try:
+        SPEC[_c]=dict(ang=sway(_c,base=-26,c={'P2-A':3.0,'P2-B':2.0,'P2-V':2.6}[_c],lim=9),cycle=1);_k=_c[-1]
+        SPEC['T-start-'+_k]=dict(ang=[-30,-30,-30,-28,SPEC[_c]['ang'][11]])            # стоит → поднял голову → перенёс вес → колено вверх → кадр 12 шага
+        SPEC['T-vhodL-'+_k]=dict(ang=[-8,115,150])                                       # последний шаг: меч поднимается в отвод за плечо
+        SPEC['T-vhodR-'+_k]=dict(ang=[-22,-4,100,150])
+    except Exception as e:pass
