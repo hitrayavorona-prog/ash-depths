@@ -363,6 +363,35 @@
     "request_id": "enemy-withered-walk-swagger-1 / enemy-withered-1-anim-swagger-1",
     "credits": 13
    }
+  },
+  {
+   "id": "hero.sidestep_turns",
+   "character": "hero",
+   "title_ru": "Боковой шаг по описанию — НЕ подошёл: персонаж разворачивается примерно на 150° и останавливается",
+   "file_original": "original/hero/sidestep_turns.anim.glb",
+   "blender_action_original": null,
+   "duration_s": 2.967,
+   "loop": false,
+   "meshy": {
+    "source": "text_to_motion",
+    "mode": "prime",
+    "duration": 3,
+    "request_id": "hero-sidestep-left-1",
+    "motion_task_id": "01a2b2f2-fcd4-7386-947a-fd34e0433672",
+    "applied_task_id": "01a2b2f7-9411-7327-8cb6-b98545c37645",
+    "applied_request_id": "hero-body1-anim-sidestep-1",
+    "credits": 13,
+    "prompt": "A fighter in a combat stance sidesteps to his left. Body upright, chest and head facing straight forward the whole time, eyes on the opponent in front. Knees slightly bent, left arm holds a shield up in front, right hand holds a sword ready. Quick lateral shuffle: left foot steps out to the side, right foot follows, feet never cross. No crouching, no turning, no sneaking. Steady continuous cycle."
+   },
+   "refined": null,
+   "note_ru": "Замер в Blender: поворот таза от 1° до 155° за первые 28 кадров, уход на 0,84 м, дальше стоит. Как боевой шаг вбок лицом к противнику не годится. В 3D-дуэли пока используется прежний «strafe» из библиотеки Meshy (525)."
   }
- ]
+ ],
+ "browser": {
+  "about": "Модели для 3D-дуэли в браузере (папка 3d/ в корне): один GLB на персонажа, движения — дорожками NLA, текстуры JPEG до 1024.",
+  "hero": "3d/hero.glb: stance, idle, walk, slash, back, strafe (доработанные с хватом), hit, fall (с хватом, пересечения не доведены)",
+  "enemy": "3d/enemy.glb: stance, slash, walk (вразвалку) — свои; hit, fall — перенесены с героя бесплатно (те же имена костей)",
+  "room": "3d/room.glb: комната 9×11 м, пол запечён (цвет + карта нормалей), жаровни по углам; 3d/dummy.glb — манекен",
+  "tools": "docs/design/hero/3d/tools: web_chars.py, web_room.py, an_walk.py, t3d_check.js"
+ }
 }
