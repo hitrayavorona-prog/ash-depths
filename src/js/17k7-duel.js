@@ -16,7 +16,7 @@ const DU_NAME={idle:'idle',start:'starts',walk:'walks',ent:'last step',otv:'wind
 let fpDu=null,fpClk=null;const fpDuImg=[];
 const fpDuOn=()=>fpOn&&!!fpDu&&FP_SET.op==='i',fpClean=()=>fpOn&&FP_SET.cl==='1',fpDuWrap=a=>{a%=2*Math.PI;return a>Math.PI?a-2*Math.PI:a<-Math.PI?a+2*Math.PI:a};
 /* какой рисованный удар героя показать: своя сторона, а пока её нет — ближайший из готовых (вправо или влево). Правила удара при этом одни во все восемь сторон */
-function fpPic(d,dx){const ok=q=>FP_ATK[q]&&fpSt.img[q]&&fpSt.img[q].naturalWidth;return ok(d)?d:ok(d===2||d===6?(dx<0?4:0):d===1||d===7?0:4)?(d===2||d===6?(dx<0?4:0):d===1||d===7?0:4):-1}
+function fpPic(d,dx){const ok=q=>FP_ATK[q]&&fpSt.img[q]&&fpSt.img[q].naturalWidth&&(!FP_ATK[q].ud||fpNew()&&!fpSt.dm&&!!fpNsUD(q)&&!!fpNsImg(fpNsUD(q)+'b'+(FP_SET.sd==='o'||FP_SET.sd==='r'?'s':'n'))); /* вверх и вниз — только когда слои этой стороны готовы */return ok(d)?d:ok(d===2||d===6?(dx<0?4:0):d===1||d===7?0:4)?(d===2||d===6?(dx<0?4:0):d===1||d===7?0:4):-1}
 /* замедление времени: часы игры идут медленнее настоящих. Ставится один раз и только в пробе (выход из пробы перезагружает страницу) */
 function fpDuTime(k){if(!fpClk){const real=performance.now.bind(performance);fpClk={real,b:real(),v:real(),k:1};performance.now=()=>fpClk.v+(fpClk.real()-fpClk.b)*fpClk.k}const v=performance.now();fpClk.b=fpClk.real();fpClk.v=v;fpClk.k=k}
 function fpDuSet(k){if(k==='ts')fpDuTime(+FP_SET.ts);if(k==='op'||k==='eh')fpDuStart();if(k==='op')fpOpen=false}

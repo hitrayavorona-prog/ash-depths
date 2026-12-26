@@ -65,7 +65,7 @@ const fpC={sw:0,pr:0,early:0,ref:0,gap:0,hold:0,h0:0,gh:0};
 function fpWpn(k){const w=FP_SET.wp;if(w==='a'||typeof FP_WPN==='undefined'||!FP_WPN[w])return null;const W=fpSt.wp||(fpSt.wp={}),g=(id,src)=>{if(!W[id]){W[id]=new Image();W[id].src=src}return W[id]};
   if(k==='sw'){const i=g(w+'sw',FP_WPN[w].sw);return i.naturalWidth?[null,i,null]:null}
   const b=g(k+'0',FP_WPN[k+'0']),o=g(w+k,FP_WPN[w][k]);return b.naturalWidth&&o.naturalWidth?[b,o,FP_WPN[w][k+'c']]:null}
-function fpAtkLoad(){if(!FP_ATK[4])FP_ATK[4]={...FP_ATK[0],mir:1}; /* удар влево — зеркало удара вправо (владелец 2026-12-25: лево и право готовы полностью) */
+function fpAtkLoad(){if(!FP_ATK[4])FP_ATK[4]={...FP_ATK[0],mir:1};for(const d of [2,6])if(!FP_ATK[d])FP_ATK[d]={...FP_ATK[0],ud:1}; /* вверх и вниз: сроки те же; рисунок — слои новой стойки (FP_NS.D, FP_NS.U) */ /* удар влево — зеркало удара вправо (владелец 2026-12-25: лево и право готовы полностью) */
   for(const d in FP_ATK)if(!fpSt.img[d]){const i=new Image();i.src=FP_ATK[d].src;fpSt.img[d]=i}}
 function fpDir(dx,dy){return Math.round(Math.atan2(dy,dx)/(Math.PI/4))&7}
 function fpStrike(dx,dy,shot,tk){if(!fpOn||shot||tk||wKind()!=='sword')return 0;const d=fpPic(fpDir(dx,dy),dx),K=FP_ATK[d];if(!K)return 0; /* правила удара одни во все восемь сторон; рисунок — своей стороны или ближайшей готовой */let t=0;for(let j=0;j<K.hit;j++)t+=K.tk[j];return Math.round(t*1000/60)}
@@ -146,19 +146,22 @@ function fpHbDraw(X,Y,u,q,atk,now,A){const B=fpHbK(),hy=B!==FP_HB,ik=B===FP_HYW?
   ctx.drawImage(wp?wp[0]:im,f*B.cw,B.rows[row][0]*B.ch,B.cw,B.ch,bx,by,B.cw*u,B.ch*u);if(wp){const c=wp[2];ctx.drawImage(wp[1],f*c[0],B.rows[row][0]*c[1],c[0],c[1],bx-c[2]*u,by-c[3]*u,c[0]*u,c[1]*u)}A.hb=row+':'+f;return true}
 // Правая сторона, новая боевая стойка (листы FP_NS, 17k5-stance.js). Слои: тело (без щита / рука под щит) → щит → оружие. Только вид: когда начинается удар, куда он попадает и сколько длится — решает прежний код.
 // Покой, шаг, бег — те же правила, что у гибрида. У врага: два кадра входа (по 5 тиков) → стойка с дыханием (150 тиков) → удар из стойки (9 кадров, тики FP_ATK[0].tk) → стойка; враг ушёл — два кадра выхода → покой.
-function fpNsImg(k){const W=fpSt.ns||(fpSt.ns={});if(!W[k]){W[k]=new Image();W[k].src=k[0]==='L'?FP_NS.srcL[k.slice(1)]:FP_NS.src[k]}return W[k].naturalWidth?W[k]:null} /* листы стороны влево — с приставкой L */
-const fpNsL=()=>fpA.d===4&&FP_NS.L; /* влево: оружие в правой руке (дальняя — слой ЗА телом), щит в левой (ближняя — слой ПОВЕРХ тела) */
+function fpNsImg(k){const W=fpSt.ns||(fpSt.ns={});if(!W[k]){W[k]=new Image();W[k].src=/[LUD]/.test(k[0])?FP_NS['src'+k[0]][k.slice(1)]:FP_NS.src[k]}return W[k].naturalWidth?W[k]:null} /* листы стороны влево — с приставкой L */
+const fpNsL=()=>fpA.d===4&&FP_NS.L;
+const fpNsUD=d=>FP_SET.wp==='a'?(d===2&&FP_NS.D?'D':d===6&&FP_NS.U?'U':''):''; /* вверх и вниз: стойка и удар, пока только с мечом базового комплекта; другое оружие — следующий лист слоёв */
+const fpNsS=()=>fpA.d===0?'':fpNsL()?'L':fpNsUD(fpA.d)||null; /* какая сторона новой стойки рисуется: '' вправо, L влево, D вниз, U вверх, null — нет */ /* влево: оружие в правой руке (дальняя — слой ЗА телом), щит в левой (ближняя — слой ПОВЕРХ тела) */
 // щит к прежнему герою (покой и шаг вправо): отдельный спрайт ПОД телом — щит на дальней, левой руке. Место по кадрам — FP_NS.ash
 function fpNsSh(x0,y0,u,g,f,top){A_:{const A=fpA,lf=fpNsL();if(!top)A.nsh=0;if(!(A.d===0&&!top||lf&&top)||!fpNew()||fpSt.dm)break A_; /* вправо щит под телом (top=0), влево — поверх (top=1) */const s=FP_SET.sd,P=(lf?FP_NS.L:FP_NS).ash,p=g?P.pos[g]&&P.pos[g][f]:P.idle,im=(s==='o'||s==='r')&&p?fpNsImg((lf?'La':'a')+s):null;if(!im)break A_;ctx.drawImage(im,0,0,P.w,P.h,x0+p[0]*u,y0+p[1]*u,P.w*u,P.h*u);A.nsh=1}}
-function fpNsPre(){const k=FP_SET.sd+FP_SET.wp;if(fpA.npk===k)return;fpA.npk=k;const s=FP_SET.sd==='o'||FP_SET.sd==='r'?FP_SET.sd:'',v=s?'s':'n';for(const pf of FP_NS.L?['','L']:['']){fpNsImg(pf+'b'+v);fpNsImg(pf+'w'+FP_SET.wp+v);if(s){fpNsImg(pf+'s'+s);fpNsImg(pf+'a'+s)}}if(FP_NS.L&&FP_SET.wp!=='a')fpNsImg('Lk'+FP_SET.wp)} /* листы обеих сторон грузятся заранее, чтобы при первом повороте не мелькал прежний герой */
+function fpNsPre(){const k=FP_SET.sd+FP_SET.wp;if(fpA.npk===k)return;fpA.npk=k;const s=FP_SET.sd==='o'||FP_SET.sd==='r'?FP_SET.sd:'',v=s?'s':'n';for(const pf of ['',...(FP_NS.L?['L']:[]),...(FP_SET.wp==='a'?['D','U'].filter(q=>FP_NS[q]):[])]){fpNsImg(pf+'b'+v);fpNsImg(pf+'w'+FP_SET.wp+v);if(s){fpNsImg(pf+'s'+s);if(pf===''||pf==='L')fpNsImg(pf+'a'+s)}}if(FP_NS.L&&FP_SET.wp!=='a')fpNsImg('Lk'+FP_SET.wp)} /* листы обеих сторон грузятся заранее, чтобы при первом повороте не мелькал прежний герой */
+const FP_NSO=['bsw','wbs','sbw','swb']; /* порядок слоёв кадра: b тело, s щит, w оружие */
 function fpNsDbg(){return{N:FP_NS,HY:FP_HY,HYW:FP_HYW}} /* для проверок */
-function fpNsDraw(X,Y,u,q,atk,now,A){const lf=fpNsL(),N=lf?FP_NS.L:FP_NS,pf=lf?'L':'',s=FP_SET.sd==='o'||FP_SET.sd==='r'?FP_SET.sd:'',v=s?'s':'n',b=fpNsImg(pf+'b'+v),w=fpNsImg(pf+'w'+FP_SET.wp+v),sh=s?fpNsImg(pf+'s'+s):null;if(!b||!w||s&&!sh)return false;let f,row;
+function fpNsDraw(X,Y,u,q,atk,now,A){const pf=fpNsS()||'',lf=pf==='L',N=pf?FP_NS[pf]:FP_NS,s=FP_SET.sd==='o'||FP_SET.sd==='r'?FP_SET.sd:'',v=s?'s':'n',b=fpNsImg(pf+'b'+v),w=fpNsImg(pf+'w'+FP_SET.wp+v),sh=s?fpNsImg(pf+'s'+s):null;if(!b||!w||s&&!sh)return false;let f,row;
   if(atk){const T=N.atk[atk[4]][atk[1]];f=T[Math.min(T.length-1,atk[3])];row='atk';A.n0=now-10/.06;A.n1=now} /* после удара стойка продолжается с начала дыхания, без повторного входа */
-  else if(A.go){if(FP_SET.g!=='run'){A.n0=A.n1=0;return false} /* шаг — прежний герой 1.2, щит к нему рисует fpNsSh */row='run';const R=N.rows[row];f=R[0]+Math.floor(A.ph*R[1])%R[1];A.n0=A.n1=0}
+  else if(A.go){if(FP_SET.g!=='run'||!N.rows){A.n0=A.n1=0;return false} /* шаг — прежний герой 1.2, щит к нему рисует fpNsSh */row='run';const R=N.rows[row];f=R[0]+Math.floor(A.ph*R[1])%R[1];A.n0=A.n1=0}
   else if(A.sn>=FP_STD){if(!A.n0)A.n0=now;A.n1=now;const e=(now-A.n0)*.06;if(e<10){f=N.in[e<5?0:1];row='in'}else{let t=(e-10)%150,i=0;while(t>=N.st[i][1])t-=N.st[i++][1];f=N.st[i][0];row='st'}}
   else{const e=A.n1?(now-A.n1)*.06:99;A.n0=0;if(e<10){f=N.in[e<5?1:0];row='out'}else{A.n1=0;return false}} /* покой — прежний герой 1.2 */
-  const bx=q(X+CS/2-(N.px-(row==='in'||row==='out'?N.inx[f-N.in[0]]:0))*u),by=q(Y+CS*.96-N.py*u),sx=f%N.cols*N.cw,sy=(f/N.cols|0)*N.ch;{const c=!lf&&f===N.in[0]&&N.ash.in0[s],im=c&&fpNsImg('a'+s),H=FP_HERO,P=N.ash;if(im)ctx.drawImage(im,0,0,P.w,P.h,q(X+CS/2-H.px*u)+(P.idle[0]+c[0])*u,q(Y+CS*.96-H.py*u)+(P.idle[1]+c[1])*u,P.w*u,P.h*u)}
-  for(const im of lf?[w,b,sh]:[b,sh,w])if(im)ctx.drawImage(im,sx,sy,N.cw,N.ch,bx,by,N.cw*u,N.ch*u);A.hb='ns:'+row+':'+f;return true}
+  const bx=q(X+CS/2-(N.px-(row==='in'||row==='out'?N.inx[f-N.in[0]]:0))*u),by=q(Y+CS*.96-N.py*u),sx=f%N.cols*N.cw,sy=(f/N.cols|0)*N.ch;{const c=!pf&&f===N.in[0]&&N.ash.in0[s],im=c&&fpNsImg('a'+s),H=FP_HERO,P=N.ash;if(im)ctx.drawImage(im,0,0,P.w,P.h,q(X+CS/2-H.px*u)+(P.idle[0]+c[0])*u,q(Y+CS*.96-H.py*u)+(P.idle[1]+c[1])*u,P.w*u,P.h*u)}
+  {const I={b,s:sh,w},o=N.zo?FP_NSO[N.zo[v][f]]:lf?'wbs':'bsw';for(const c of o)if(I[c])ctx.drawImage(I[c],sx,sy,N.cw,N.ch,bx,by,N.cw*u,N.ch*u)}A.hb='ns:'+row+':'+f;return true}
 function fpHeroDraw(X,Y){if(!fpImg){fpLoad();return false}
   const A=fpA,H=FP_HERO,now=performance.now(),dt=Math.min(.05,Math.max(.001,(now-A.lt)/1000));A.lt=now;
   let dx=S.hx-A.lx,dy=S.hy-A.ly,ds=Math.hypot(dx,dy);A.lx=S.hx;A.ly=S.hy;if(ds>.6)dx=dy=ds=0; /* героя перенесли — это не шаг */
@@ -185,7 +188,7 @@ function fpHeroDraw(X,Y){if(!fpImg){fpLoad();return false}
   ctx.save();ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(X+CS/2,Y+CS*.96-u,CS*.3,CS*.08,0,0,7);ctx.fill();ctx.imageSmoothingEnabled=false;
   /* 1.1: меч отдельным слоем — за телом (b) или поверх, кулак поверх рукояти. Пока шаг Walk и покой в четырёх сторонах; в остальных меч в кадре, как в 1.0 */
   const LY=v11&&FP_L11[ow]&&(!A.go||g===ow+'walk')?FP_L11[ow]:null,wkL=LY&&LY.k===3&&FP_SET.wp!=='a'&&fpNew()&&fpNsL()?fpNsImg('Lk'+FP_SET.wp):null,wsw=LY&&LY.k===0?fpWpn('sw'):wkL?[0,wkL]:null, /* влево у прежнего героя оружие тоже сменное: спрайт за телом */lsw=(hh,top)=>wsw&&!top?ctx.drawImage(wsw[1],0,0,H.cw,H.ch,x0+hh[0]*u,y0+hh[1]*u,w,h):ctx.drawImage(fpImg.sw11,(LY.k*2+top)*H.cw,0,H.cw,H.ch,x0+hh[0]*u,y0+hh[1]*u,w,h);
-  A.nsh=0;const nsOn=(A.d===0||fpNsL())&&fpNew()&&!fpSt.dm;if(nsOn){fpNsPre();if(fpNsDraw(X,Y,u,q,atk,now,A)){A.br=0;A.sh=0;if(atk)A.it=0;ctx.restore();return true}}
+  A.nsh=0;const nsOn=fpNsS()!==null&&fpNew()&&!fpSt.dm;if(nsOn){fpNsPre();if(fpNsDraw(X,Y,u,q,atk,now,A)){A.br=0;A.sh=0;if(atk)A.it=0;ctx.restore();return true}}
   if(hbOn&&!nsOn&&fpHbDraw(X,Y,u,q,atk,now,A)) /* на новой стороне прежний гибрид не подставляется: иначе в кадр остановки после бега мелькал герой без щита */{A.br=0;A.sh=0;if(atk)A.it=0;ctx.restore();return true}A.hb='';
   if(atk){const K=FP_ATK[atk[0]];if(K.mir){ctx.save();ctx.translate(q(X+CS/2+K.px*u),0);ctx.scale(-1,1);ctx.drawImage(fpSt.img[atk[0]],atk[2]*K.cw,0,K.cw,K.ch,0,q(Y+CS*.96-K.py*u),K.cw*u,K.ch*u);ctx.restore()}
     else{const wp=atk[0]===0?fpWpn('atk'):null,bx=q(X+CS/2-K.px*u),by=q(Y+CS*.96-K.py*u);ctx.drawImage(wp?wp[0]:fpSt.img[atk[0]],atk[2]*K.cw,0,K.cw,K.ch,bx,by,K.cw*u,K.ch*u);

@@ -37,7 +37,7 @@ const BOT=`(name)=>{const mv=__ash.mv(),S=__ash.S(),st={ph:'in',t:0,n0:0};window
   // удар героя вверх: те же правила, что вправо и влево — замах 0,15 сек., урон в миг контакта, ровно 17
   await set(p,'op=i','ie=1');await p.evaluate(()=>{window.__noAuto=0;const S=__ash.S();S.hx=10.5;S.hy=9.8;S.px=10;S.py=9});
   const r=await p.evaluate(()=>new Promise(res=>{const t0=performance.now(),L=[];const I=setInterval(()=>{const d=fpDuDbg(),fx=__ash.FX(),h=fx.find(f=>f.k==='hsw'&&f.st),pd=fx.find(f=>f.k==='fpd');if(h&&!L.length)L.push({t:performance.now(),hp:d.hp,st:h.st,dy:h.dy,fpd:!!pd,held:!!(fpDbg().lk||0)});if(L.length&&d.hp<100){L.push({t:performance.now(),hp:d.hp});clearInterval(I);res(L)}if(performance.now()-t0>5000){clearInterval(I);res(L)}},8)}));
-  ok(r.length===2&&r[0].hp===100&&r[0].fpd&&r[0].dy<-.9&&r[1].hp===83&&r[1].t-r[0].t>100&&r[1].t-r[0].t<260,'удар героя вверх: в начале замаха урона нет, через 0,15 сек. — ровно 17 (без крита и разброса)',r);
+  ok(r.length===2&&r[0].hp===100&&r[0].st===7&&r[0].fpd&&r[0].dy<-.9&&r[1].hp===83&&r[1].t-r[0].t>100&&r[1].t-r[0].t<260,'удар героя вверх: свой рисунок (не подмена ударом вбок), в начале замаха урона нет, через 0,15 сек. — ровно 17 (без крита и разброса)',r);
   // победа: без наград, без перезагрузки, новая дуэль сразу
   await set(p,'ie=0','hd=25','ih=1');const wn=await until(p,d=>d.over==='won',30000);await p.waitForTimeout(1100);
   const aft=await p.evaluate(()=>{const S=__ash.S(),b=document.querySelector('#fpDuB');return{xp:[S.hero.xp,S.gold|0,S.mode],ban:b&&!b.hidden&&b.textContent,st:fpDuDbg().st}});
