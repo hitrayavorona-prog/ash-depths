@@ -43,14 +43,14 @@ s=bpy.context.scene;s.render.engine='CYCLES';s.cycles.samples=int(a[3]) if len(a
 s.render.film_transparent=True;s.view_settings.view_transform='Standard'
 try:s.view_settings.look='Medium High Contrast'
 except Exception as e:print('LOOK',e)
-w=bpy.data.worlds.new('w');s.world=w;w.use_nodes=True;w.node_tree.nodes['Background'].inputs[0].default_value=(.55,.58,.66,1);w.node_tree.nodes['Background'].inputs[1].default_value=.6
+w=bpy.data.worlds.new('w');s.world=w;w.use_nodes=True;w.node_tree.nodes['Background'].inputs[0].default_value=(.55,.58,.66,1);w.node_tree.nodes['Background'].inputs[1].default_value=float(__import__('os').environ.get('AMB','.6'))
 sun=None
 def _sun(rx,rz,e,col=(1,1,1)):
     d=bpy.data.lights.new('s','SUN');d.energy=e;d.color=col;d.angle=.2;o=bpy.data.objects.new('s',d);s.collection.objects.link(o);o.rotation_euler=(math.radians(rx),0,math.radians(rz))
 SUNS=[]
 def sun2(el,az,e,col):
     d=bpy.data.lights.new('s','SUN');d.energy=e;d.color=col;d.angle=.25;o=bpy.data.objects.new('s',d);s.collection.objects.link(o);SUNS.append((o,el,az))
-sun2(52,-38,3.4,(1,.95,.86));sun2(30,60,1.1,(.62,.74,1));sun2(40,180,1.3,(.8,.85,1))
+sun2(52,-38,float(os.environ.get('KEY','3.4')),(1,.95,.86));sun2(30,60,1.1,(.62,.74,1));sun2(40,180,1.3,(.8,.85,1))
 cd=bpy.data.cameras.new('c');cam=bpy.data.objects.new('c',cd);s.collection.objects.link(cam);s.camera=cam
 def shot(az,el,name,res,ortho=None,pad=1.25):
     az=math.radians(az+F0);el=math.radians(el);D=H*4
@@ -67,3 +67,4 @@ if mode in('all','beauty'):
     for n,az in(('v_front',0),('v_fl',-35),('v_fr',35),('v_side',-90),('v_back',180),('v_br',145)):shot(az,12,n,(520,640),pad=1.3)
 if mode in('all','game'):
     for i in range(8):shot(i*45,33.4,'g%d'%i,(384,384),pad=1.6)
+if mode=='g0':shot(0,33.4,'t0',(384,384),pad=1.6)
