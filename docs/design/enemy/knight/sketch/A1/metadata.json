@@ -1,0 +1,36 @@
+{
+  "group_id": "1550d973-fa85-4b28-ab91-0a49625378d0",
+  "states": [
+    {
+      "character": {
+        "id": "f6df00aa-a578-4541-89f4-f486643fbc0b",
+        "name": "Idle",
+        "prompt": "Undead knight standing guard, tall and broad-shouldered, heavy dark steel plate armor covered with dust and rust streaks, tall closed great helm with a narrow vertical slit and a faint pale glow inside, plain rounded pauldrons, remains of a faded cloth surcoat hanging in thin torn ribbons from the belt, both gauntleted hands resting on the pommel of a long straight sword planted point-down in front of him, feet planted wide, perfectly upright rigid posture, grim dark fantasy, muted desaturated colors",
+        "size": {
+          "width": 68,
+          "height": 68
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "low top-down",
+        "created_at": "2026-12-26T07:25:37.805697+00:00"
+      },
+      "folder": "Idle",
+      "frames": {
+        "rotations": {
+          "south": "Idle/rotations/south.png",
+          "south-east": "Idle/rotations/south-east.png",
+          "east": "Idle/rotations/east.png",
+          "north-east": "Idle/rotations/north-east.png",
+          "north": "Idle/rotations/north.png",
+          "north-west": "Idle/rotations/north-west.png",
+          "west": "Idle/rotations/west.png",
+          "south-west": "Idle/rotations/south-west.png"
+        },
+        "animations": {}
+      }
+    }
+  ],
+  "export_version": "3.1",
+  "export_date": "2026-12-26T07:26:33.677875"
+}

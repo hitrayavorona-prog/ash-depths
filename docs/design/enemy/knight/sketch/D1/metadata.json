@@ -1,0 +1,36 @@
+{
+  "group_id": "483b2d39-ec23-4f6b-b188-6d82c9820511",
+  "states": [
+    {
+      "character": {
+        "id": "3f835457-6e18-4473-845a-50f9e5570341",
+        "name": "Idle",
+        "prompt": "Undead halberdier guard, lean and tall, wide-brimmed iron kettle helm over a dark chainmail hood hiding the face, faint pale glow in the shadow under the brim, worn steel breastplate over a long quilted coat, plated gloves, both hands holding a long halberd with a broad axe blade and a spike, hands set wide apart on the shaft, weapon held diagonally with the blade pointing forward, feet in a careful side-on stance, grim dark fantasy, muted desaturated colors",
+        "size": {
+          "width": 68,
+          "height": 68
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "low top-down",
+        "created_at": "2026-12-26T07:25:41.039987+00:00"
+      },
+      "folder": "Idle",
+      "frames": {
+        "rotations": {
+          "south": "Idle/rotations/south.png",
+          "south-east": "Idle/rotations/south-east.png",
+          "east": "Idle/rotations/east.png",
+          "north-east": "Idle/rotations/north-east.png",
+          "north": "Idle/rotations/north.png",
+          "north-west": "Idle/rotations/north-west.png",
+          "west": "Idle/rotations/west.png",
+          "south-west": "Idle/rotations/south-west.png"
+        },
+        "animations": {}
+      }
+    }
+  ],
+  "export_version": "3.1",
+  "export_date": "2026-12-26T07:26:34.612650"
+}

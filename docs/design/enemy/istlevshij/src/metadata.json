@@ -1,0 +1,529 @@
+{
+  "group_id": "3a109a40-95d3-4745-89ab-f39469620433",
+  "states": [
+    {
+      "character": {
+        "id": "68d131c8-a7df-423e-bbcb-cf4220127b0c",
+        "name": "Idle",
+        "prompt": "Withered undead warrior, gaunt long-limbed body hunched low, bare skull face under a dented open iron cap, cracked breastplate over torn rusty chainmail, bony arms wrapped in dirty linen strips, ragged dark cloth hanging from the waist, right hand holding a short heavy notched falchion low near the ground, left clawed hand stretched forward, one foot forward in a prowling half-crouch, grim dark fantasy, muted desaturated colors",
+        "size": {
+          "width": 68,
+          "height": 68
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "low top-down",
+        "created_at": "2026-12-26T07:25:39.490707+00:00"
+      },
+      "folder": "Idle",
+      "frames": {
+        "rotations": {
+          "south": "Idle/rotations/south.png",
+          "south-east": "Idle/rotations/south-east.png",
+          "east": "Idle/rotations/east.png",
+          "north-east": "Idle/rotations/north-east.png",
+          "north": "Idle/rotations/north.png",
+          "north-west": "Idle/rotations/north-west.png",
+          "west": "Idle/rotations/west.png",
+          "south-west": "Idle/rotations/south-west.png"
+        },
+        "animations": {
+          "bk-walk": {
+            "east": [
+              "Idle/animations/bk-walk/east/frame_000.png",
+              "Idle/animations/bk-walk/east/frame_001.png",
+              "Idle/animations/bk-walk/east/frame_002.png",
+              "Idle/animations/bk-walk/east/frame_003.png",
+              "Idle/animations/bk-walk/east/frame_004.png",
+              "Idle/animations/bk-walk/east/frame_005.png",
+              "Idle/animations/bk-walk/east/frame_006.png",
+              "Idle/animations/bk-walk/east/frame_007.png"
+            ]
+          },
+          "bk-sneak": {
+            "east": [
+              "Idle/animations/bk-sneak/east/frame_000.png",
+              "Idle/animations/bk-sneak/east/frame_001.png",
+              "Idle/animations/bk-sneak/east/frame_002.png",
+              "Idle/animations/bk-sneak/east/frame_003.png",
+              "Idle/animations/bk-sneak/east/frame_004.png",
+              "Idle/animations/bk-sneak/east/frame_005.png",
+              "Idle/animations/bk-sneak/east/frame_006.png",
+              "Idle/animations/bk-sneak/east/frame_007.png"
+            ]
+          },
+          "bk-slash": {
+            "east": [
+              "Idle/animations/bk-slash/east/frame_000.png",
+              "Idle/animations/bk-slash/east/frame_001.png",
+              "Idle/animations/bk-slash/east/frame_002.png",
+              "Idle/animations/bk-slash/east/frame_003.png",
+              "Idle/animations/bk-slash/east/frame_004.png",
+              "Idle/animations/bk-slash/east/frame_005.png",
+              "Idle/animations/bk-slash/east/frame_006.png",
+              "Idle/animations/bk-slash/east/frame_007.png",
+              "Idle/animations/bk-slash/east/frame_008.png"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "character": {
+        "id": "d5201667-da07-4762-a7f7-93e448e0c515",
+        "name": "No weapon",
+        "prompt": "Withered undead warrior, gaunt long-limbed body hunched low, bare skull face under a dented open iron cap, cracked breastplate over torn rusty chainmail, bony arms wrapped in dirty linen strips, ragged dark cloth hanging from the waist, right hand closed in a loose empty fist hanging low, left clawed hand stretched forward, one foot forward in a prowling half-crouch, grim dark fantasy, muted desaturated colors",
+        "size": {
+          "width": 68,
+          "height": 68
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "low top-down",
+        "created_at": "2026-12-26T07:52:58.474742+00:00"
+      },
+      "folder": "No_weapon",
+      "frames": {
+        "rotations": {
+          "south": "No_weapon/rotations/south.png",
+          "south-east": "No_weapon/rotations/south-east.png",
+          "east": "No_weapon/rotations/east.png",
+          "north-east": "No_weapon/rotations/north-east.png",
+          "north": "No_weapon/rotations/north.png",
+          "north-west": "No_weapon/rotations/north-west.png",
+          "west": "No_weapon/rotations/west.png",
+          "south-west": "No_weapon/rotations/south-west.png"
+        },
+        "animations": {
+          "C5-nastup-14": {
+            "east": [
+              "No_weapon/animations/C5-nastup-14/east/frame_000.png",
+              "No_weapon/animations/C5-nastup-14/east/frame_001.png",
+              "No_weapon/animations/C5-nastup-14/east/frame_002.png",
+              "No_weapon/animations/C5-nastup-14/east/frame_003.png",
+              "No_weapon/animations/C5-nastup-14/east/frame_004.png",
+              "No_weapon/animations/C5-nastup-14/east/frame_005.png",
+              "No_weapon/animations/C5-nastup-14/east/frame_006.png",
+              "No_weapon/animations/C5-nastup-14/east/frame_007.png"
+            ]
+          },
+          "B-pokoj": {
+            "east": [
+              "No_weapon/animations/B-pokoj/east/frame_000.png",
+              "No_weapon/animations/B-pokoj/east/frame_001.png",
+              "No_weapon/animations/B-pokoj/east/frame_002.png",
+              "No_weapon/animations/B-pokoj/east/frame_003.png",
+              "No_weapon/animations/B-pokoj/east/frame_004.png",
+              "No_weapon/animations/B-pokoj/east/frame_005.png",
+              "No_weapon/animations/B-pokoj/east/frame_006.png",
+              "No_weapon/animations/B-pokoj/east/frame_007.png"
+            ]
+          },
+          "C-kradetsya": {
+            "east": [
+              "No_weapon/animations/C-kradetsya/east/frame_000.png",
+              "No_weapon/animations/C-kradetsya/east/frame_001.png",
+              "No_weapon/animations/C-kradetsya/east/frame_002.png",
+              "No_weapon/animations/C-kradetsya/east/frame_003.png",
+              "No_weapon/animations/C-kradetsya/east/frame_004.png",
+              "No_weapon/animations/C-kradetsya/east/frame_005.png",
+              "No_weapon/animations/C-kradetsya/east/frame_006.png",
+              "No_weapon/animations/C-kradetsya/east/frame_007.png"
+            ]
+          },
+          "C4-shag-a": {
+            "east": [
+              "No_weapon/animations/C4-shag-a/east/frame_000.png",
+              "No_weapon/animations/C4-shag-a/east/frame_001.png",
+              "No_weapon/animations/C4-shag-a/east/frame_002.png",
+              "No_weapon/animations/C4-shag-a/east/frame_003.png",
+              "No_weapon/animations/C4-shag-a/east/frame_004.png",
+              "No_weapon/animations/C4-shag-a/east/frame_005.png",
+              "No_weapon/animations/C4-shag-a/east/frame_006.png",
+              "No_weapon/animations/C4-shag-a/east/frame_007.png"
+            ]
+          },
+          "C4-shag-b": {
+            "east": [
+              "No_weapon/animations/C4-shag-b/east/frame_000.png",
+              "No_weapon/animations/C4-shag-b/east/frame_001.png",
+              "No_weapon/animations/C4-shag-b/east/frame_002.png",
+              "No_weapon/animations/C4-shag-b/east/frame_003.png",
+              "No_weapon/animations/C4-shag-b/east/frame_004.png",
+              "No_weapon/animations/C4-shag-b/east/frame_005.png",
+              "No_weapon/animations/C4-shag-b/east/frame_006.png",
+              "No_weapon/animations/C4-shag-b/east/frame_007.png"
+            ]
+          },
+          "A-stoika": {
+            "east": [
+              "No_weapon/animations/A-stoika/east/frame_000.png",
+              "No_weapon/animations/A-stoika/east/frame_001.png",
+              "No_weapon/animations/A-stoika/east/frame_002.png",
+              "No_weapon/animations/A-stoika/east/frame_003.png",
+              "No_weapon/animations/A-stoika/east/frame_004.png",
+              "No_weapon/animations/A-stoika/east/frame_005.png",
+              "No_weapon/animations/A-stoika/east/frame_006.png",
+              "No_weapon/animations/A-stoika/east/frame_007.png"
+            ]
+          },
+          "B-uron": {
+            "east": [
+              "No_weapon/animations/B-uron/east/frame_000.png",
+              "No_weapon/animations/B-uron/east/frame_001.png",
+              "No_weapon/animations/B-uron/east/frame_002.png",
+              "No_weapon/animations/B-uron/east/frame_003.png",
+              "No_weapon/animations/B-uron/east/frame_004.png"
+            ]
+          },
+          "A-udar": {
+            "east": [
+              "No_weapon/animations/A-udar/east/frame_000.png",
+              "No_weapon/animations/A-udar/east/frame_001.png",
+              "No_weapon/animations/A-udar/east/frame_002.png",
+              "No_weapon/animations/A-udar/east/frame_003.png",
+              "No_weapon/animations/A-udar/east/frame_004.png",
+              "No_weapon/animations/A-udar/east/frame_005.png",
+              "No_weapon/animations/A-udar/east/frame_006.png",
+              "No_weapon/animations/A-udar/east/frame_007.png",
+              "No_weapon/animations/A-udar/east/frame_008.png"
+            ]
+          },
+          "A-pokoj": {
+            "east": [
+              "No_weapon/animations/A-pokoj/east/frame_000.png",
+              "No_weapon/animations/A-pokoj/east/frame_001.png",
+              "No_weapon/animations/A-pokoj/east/frame_002.png",
+              "No_weapon/animations/A-pokoj/east/frame_003.png",
+              "No_weapon/animations/A-pokoj/east/frame_004.png",
+              "No_weapon/animations/A-pokoj/east/frame_005.png",
+              "No_weapon/animations/A-pokoj/east/frame_006.png",
+              "No_weapon/animations/A-pokoj/east/frame_007.png"
+            ]
+          },
+          "B-stoika": {
+            "east": [
+              "No_weapon/animations/B-stoika/east/frame_000.png",
+              "No_weapon/animations/B-stoika/east/frame_001.png",
+              "No_weapon/animations/B-stoika/east/frame_002.png",
+              "No_weapon/animations/B-stoika/east/frame_003.png",
+              "No_weapon/animations/B-stoika/east/frame_004.png",
+              "No_weapon/animations/B-stoika/east/frame_005.png"
+            ]
+          },
+          "B3-ataka-b": {
+            "east": [
+              "No_weapon/animations/B3-ataka-b/east/frame_000.png",
+              "No_weapon/animations/B3-ataka-b/east/frame_001.png",
+              "No_weapon/animations/B3-ataka-b/east/frame_002.png",
+              "No_weapon/animations/B3-ataka-b/east/frame_003.png",
+              "No_weapon/animations/B3-ataka-b/east/frame_004.png",
+              "No_weapon/animations/B3-ataka-b/east/frame_005.png",
+              "No_weapon/animations/B3-ataka-b/east/frame_006.png",
+              "No_weapon/animations/B3-ataka-b/east/frame_007.png",
+              "No_weapon/animations/B3-ataka-b/east/frame_008.png",
+              "No_weapon/animations/B3-ataka-b/east/frame_009.png",
+              "No_weapon/animations/B3-ataka-b/east/frame_010.png",
+              "No_weapon/animations/B3-ataka-b/east/frame_011.png"
+            ]
+          },
+          "B2-stoika": {
+            "east": [
+              "No_weapon/animations/B2-stoika/east/frame_000.png",
+              "No_weapon/animations/B2-stoika/east/frame_001.png",
+              "No_weapon/animations/B2-stoika/east/frame_002.png",
+              "No_weapon/animations/B2-stoika/east/frame_003.png",
+              "No_weapon/animations/B2-stoika/east/frame_004.png",
+              "No_weapon/animations/B2-stoika/east/frame_005.png",
+              "No_weapon/animations/B2-stoika/east/frame_006.png"
+            ]
+          },
+          "A-smert-nazad": {
+            "east": [
+              "No_weapon/animations/A-smert-nazad/east/frame_000.png",
+              "No_weapon/animations/A-smert-nazad/east/frame_001.png",
+              "No_weapon/animations/A-smert-nazad/east/frame_002.png",
+              "No_weapon/animations/A-smert-nazad/east/frame_003.png",
+              "No_weapon/animations/A-smert-nazad/east/frame_004.png",
+              "No_weapon/animations/A-smert-nazad/east/frame_005.png",
+              "No_weapon/animations/A-smert-nazad/east/frame_006.png",
+              "No_weapon/animations/A-smert-nazad/east/frame_007.png",
+              "No_weapon/animations/A-smert-nazad/east/frame_008.png",
+              "No_weapon/animations/A-smert-nazad/east/frame_009.png",
+              "No_weapon/animations/A-smert-nazad/east/frame_010.png",
+              "No_weapon/animations/A-smert-nazad/east/frame_011.png"
+            ]
+          },
+          "B2-udar-a": {
+            "east": [
+              "No_weapon/animations/B2-udar-a/east/frame_000.png",
+              "No_weapon/animations/B2-udar-a/east/frame_001.png",
+              "No_weapon/animations/B2-udar-a/east/frame_002.png",
+              "No_weapon/animations/B2-udar-a/east/frame_003.png",
+              "No_weapon/animations/B2-udar-a/east/frame_004.png",
+              "No_weapon/animations/B2-udar-a/east/frame_005.png",
+              "No_weapon/animations/B2-udar-a/east/frame_006.png",
+              "No_weapon/animations/B2-udar-a/east/frame_007.png",
+              "No_weapon/animations/B2-udar-a/east/frame_008.png",
+              "No_weapon/animations/B2-udar-a/east/frame_009.png"
+            ]
+          },
+          "C5-nastup-12": {
+            "east": [
+              "No_weapon/animations/C5-nastup-12/east/frame_000.png",
+              "No_weapon/animations/C5-nastup-12/east/frame_001.png",
+              "No_weapon/animations/C5-nastup-12/east/frame_002.png",
+              "No_weapon/animations/C5-nastup-12/east/frame_003.png",
+              "No_weapon/animations/C5-nastup-12/east/frame_004.png",
+              "No_weapon/animations/C5-nastup-12/east/frame_005.png",
+              "No_weapon/animations/C5-nastup-12/east/frame_006.png",
+              "No_weapon/animations/C5-nastup-12/east/frame_007.png"
+            ]
+          },
+          "C3-shag-a": {
+            "east": [
+              "No_weapon/animations/C3-shag-a/east/frame_000.png",
+              "No_weapon/animations/C3-shag-a/east/frame_001.png",
+              "No_weapon/animations/C3-shag-a/east/frame_002.png",
+              "No_weapon/animations/C3-shag-a/east/frame_003.png",
+              "No_weapon/animations/C3-shag-a/east/frame_004.png",
+              "No_weapon/animations/C3-shag-a/east/frame_005.png",
+              "No_weapon/animations/C3-shag-a/east/frame_006.png",
+              "No_weapon/animations/C3-shag-a/east/frame_007.png"
+            ]
+          },
+          "C2-shag-14": {
+            "east": [
+              "No_weapon/animations/C2-shag-14/east/frame_000.png",
+              "No_weapon/animations/C2-shag-14/east/frame_001.png",
+              "No_weapon/animations/C2-shag-14/east/frame_002.png",
+              "No_weapon/animations/C2-shag-14/east/frame_003.png",
+              "No_weapon/animations/C2-shag-14/east/frame_004.png",
+              "No_weapon/animations/C2-shag-14/east/frame_005.png",
+              "No_weapon/animations/C2-shag-14/east/frame_006.png",
+              "No_weapon/animations/C2-shag-14/east/frame_007.png"
+            ]
+          },
+          "B3-ataka-c": {
+            "east": [
+              "No_weapon/animations/B3-ataka-c/east/frame_000.png",
+              "No_weapon/animations/B3-ataka-c/east/frame_001.png",
+              "No_weapon/animations/B3-ataka-c/east/frame_002.png",
+              "No_weapon/animations/B3-ataka-c/east/frame_003.png",
+              "No_weapon/animations/B3-ataka-c/east/frame_004.png",
+              "No_weapon/animations/B3-ataka-c/east/frame_005.png",
+              "No_weapon/animations/B3-ataka-c/east/frame_006.png",
+              "No_weapon/animations/B3-ataka-c/east/frame_007.png",
+              "No_weapon/animations/B3-ataka-c/east/frame_008.png",
+              "No_weapon/animations/B3-ataka-c/east/frame_009.png",
+              "No_weapon/animations/B3-ataka-c/east/frame_010.png",
+              "No_weapon/animations/B3-ataka-c/east/frame_011.png"
+            ]
+          },
+          "C-udar": {
+            "east": [
+              "No_weapon/animations/C-udar/east/frame_000.png",
+              "No_weapon/animations/C-udar/east/frame_001.png",
+              "No_weapon/animations/C-udar/east/frame_002.png",
+              "No_weapon/animations/C-udar/east/frame_003.png",
+              "No_weapon/animations/C-udar/east/frame_004.png",
+              "No_weapon/animations/C-udar/east/frame_005.png",
+              "No_weapon/animations/C-udar/east/frame_006.png",
+              "No_weapon/animations/C-udar/east/frame_007.png",
+              "No_weapon/animations/C-udar/east/frame_008.png"
+            ]
+          },
+          "B2-promah-b": {
+            "east": [
+              "No_weapon/animations/B2-promah-b/east/frame_000.png",
+              "No_weapon/animations/B2-promah-b/east/frame_001.png",
+              "No_weapon/animations/B2-promah-b/east/frame_002.png",
+              "No_weapon/animations/B2-promah-b/east/frame_003.png",
+              "No_weapon/animations/B2-promah-b/east/frame_004.png",
+              "No_weapon/animations/B2-promah-b/east/frame_005.png",
+              "No_weapon/animations/B2-promah-b/east/frame_006.png",
+              "No_weapon/animations/B2-promah-b/east/frame_007.png",
+              "No_weapon/animations/B2-promah-b/east/frame_008.png",
+              "No_weapon/animations/B2-promah-b/east/frame_009.png",
+              "No_weapon/animations/B2-promah-b/east/frame_010.png",
+              "No_weapon/animations/B2-promah-b/east/frame_011.png"
+            ]
+          },
+          "B2-promah-a": {
+            "east": [
+              "No_weapon/animations/B2-promah-a/east/frame_000.png",
+              "No_weapon/animations/B2-promah-a/east/frame_001.png",
+              "No_weapon/animations/B2-promah-a/east/frame_002.png",
+              "No_weapon/animations/B2-promah-a/east/frame_003.png",
+              "No_weapon/animations/B2-promah-a/east/frame_004.png",
+              "No_weapon/animations/B2-promah-a/east/frame_005.png",
+              "No_weapon/animations/B2-promah-a/east/frame_006.png",
+              "No_weapon/animations/B2-promah-a/east/frame_007.png",
+              "No_weapon/animations/B2-promah-a/east/frame_008.png",
+              "No_weapon/animations/B2-promah-a/east/frame_009.png",
+              "No_weapon/animations/B2-promah-a/east/frame_010.png",
+              "No_weapon/animations/B2-promah-a/east/frame_011.png"
+            ]
+          },
+          "B2-udar-b": {
+            "east": [
+              "No_weapon/animations/B2-udar-b/east/frame_000.png",
+              "No_weapon/animations/B2-udar-b/east/frame_001.png",
+              "No_weapon/animations/B2-udar-b/east/frame_002.png",
+              "No_weapon/animations/B2-udar-b/east/frame_003.png",
+              "No_weapon/animations/B2-udar-b/east/frame_004.png",
+              "No_weapon/animations/B2-udar-b/east/frame_005.png",
+              "No_weapon/animations/B2-udar-b/east/frame_006.png",
+              "No_weapon/animations/B2-udar-b/east/frame_007.png",
+              "No_weapon/animations/B2-udar-b/east/frame_008.png",
+              "No_weapon/animations/B2-udar-b/east/frame_009.png"
+            ]
+          },
+          "B-promah": {
+            "east": [
+              "No_weapon/animations/B-promah/east/frame_000.png",
+              "No_weapon/animations/B-promah/east/frame_001.png",
+              "No_weapon/animations/B-promah/east/frame_002.png",
+              "No_weapon/animations/B-promah/east/frame_003.png",
+              "No_weapon/animations/B-promah/east/frame_004.png",
+              "No_weapon/animations/B-promah/east/frame_005.png",
+              "No_weapon/animations/B-promah/east/frame_006.png",
+              "No_weapon/animations/B-promah/east/frame_007.png",
+              "No_weapon/animations/B-promah/east/frame_008.png",
+              "No_weapon/animations/B-promah/east/frame_009.png",
+              "No_weapon/animations/B-promah/east/frame_010.png",
+              "No_weapon/animations/B-promah/east/frame_011.png"
+            ]
+          },
+          "C2-shag-12": {
+            "east": [
+              "No_weapon/animations/C2-shag-12/east/frame_000.png",
+              "No_weapon/animations/C2-shag-12/east/frame_001.png",
+              "No_weapon/animations/C2-shag-12/east/frame_002.png",
+              "No_weapon/animations/C2-shag-12/east/frame_003.png",
+              "No_weapon/animations/C2-shag-12/east/frame_004.png",
+              "No_weapon/animations/C2-shag-12/east/frame_005.png",
+              "No_weapon/animations/C2-shag-12/east/frame_006.png",
+              "No_weapon/animations/C2-shag-12/east/frame_007.png"
+            ]
+          },
+          "A-smert-vpered": {
+            "east": [
+              "No_weapon/animations/A-smert-vpered/east/frame_000.png",
+              "No_weapon/animations/A-smert-vpered/east/frame_001.png",
+              "No_weapon/animations/A-smert-vpered/east/frame_002.png",
+              "No_weapon/animations/A-smert-vpered/east/frame_003.png",
+              "No_weapon/animations/A-smert-vpered/east/frame_004.png",
+              "No_weapon/animations/A-smert-vpered/east/frame_005.png",
+              "No_weapon/animations/A-smert-vpered/east/frame_006.png",
+              "No_weapon/animations/A-smert-vpered/east/frame_007.png",
+              "No_weapon/animations/A-smert-vpered/east/frame_008.png",
+              "No_weapon/animations/A-smert-vpered/east/frame_009.png",
+              "No_weapon/animations/A-smert-vpered/east/frame_010.png",
+              "No_weapon/animations/A-smert-vpered/east/frame_011.png"
+            ]
+          },
+          "C3-shag-b": {
+            "east": [
+              "No_weapon/animations/C3-shag-b/east/frame_000.png",
+              "No_weapon/animations/C3-shag-b/east/frame_001.png",
+              "No_weapon/animations/C3-shag-b/east/frame_002.png",
+              "No_weapon/animations/C3-shag-b/east/frame_003.png",
+              "No_weapon/animations/C3-shag-b/east/frame_004.png",
+              "No_weapon/animations/C3-shag-b/east/frame_005.png",
+              "No_weapon/animations/C3-shag-b/east/frame_006.png",
+              "No_weapon/animations/C3-shag-b/east/frame_007.png"
+            ]
+          },
+          "B-shag": {
+            "east": [
+              "No_weapon/animations/B-shag/east/frame_000.png",
+              "No_weapon/animations/B-shag/east/frame_001.png",
+              "No_weapon/animations/B-shag/east/frame_002.png",
+              "No_weapon/animations/B-shag/east/frame_003.png",
+              "No_weapon/animations/B-shag/east/frame_004.png",
+              "No_weapon/animations/B-shag/east/frame_005.png",
+              "No_weapon/animations/B-shag/east/frame_006.png",
+              "No_weapon/animations/B-shag/east/frame_007.png"
+            ]
+          },
+          "A-uron": {
+            "east": [
+              "No_weapon/animations/A-uron/east/frame_000.png",
+              "No_weapon/animations/A-uron/east/frame_001.png",
+              "No_weapon/animations/A-uron/east/frame_002.png",
+              "No_weapon/animations/A-uron/east/frame_003.png",
+              "No_weapon/animations/A-uron/east/frame_004.png",
+              "No_weapon/animations/A-uron/east/frame_005.png"
+            ]
+          },
+          "A-shag": {
+            "east": [
+              "No_weapon/animations/A-shag/east/frame_000.png",
+              "No_weapon/animations/A-shag/east/frame_001.png",
+              "No_weapon/animations/A-shag/east/frame_002.png",
+              "No_weapon/animations/A-shag/east/frame_003.png",
+              "No_weapon/animations/A-shag/east/frame_004.png",
+              "No_weapon/animations/A-shag/east/frame_005.png",
+              "No_weapon/animations/A-shag/east/frame_006.png",
+              "No_weapon/animations/A-shag/east/frame_007.png"
+            ]
+          },
+          "C-shag": {
+            "east": [
+              "No_weapon/animations/C-shag/east/frame_000.png",
+              "No_weapon/animations/C-shag/east/frame_001.png",
+              "No_weapon/animations/C-shag/east/frame_002.png",
+              "No_weapon/animations/C-shag/east/frame_003.png",
+              "No_weapon/animations/C-shag/east/frame_004.png",
+              "No_weapon/animations/C-shag/east/frame_005.png",
+              "No_weapon/animations/C-shag/east/frame_006.png",
+              "No_weapon/animations/C-shag/east/frame_007.png"
+            ]
+          },
+          "B3-ataka-a": {
+            "east": [
+              "No_weapon/animations/B3-ataka-a/east/frame_000.png",
+              "No_weapon/animations/B3-ataka-a/east/frame_001.png",
+              "No_weapon/animations/B3-ataka-a/east/frame_002.png",
+              "No_weapon/animations/B3-ataka-a/east/frame_003.png",
+              "No_weapon/animations/B3-ataka-a/east/frame_004.png",
+              "No_weapon/animations/B3-ataka-a/east/frame_005.png",
+              "No_weapon/animations/B3-ataka-a/east/frame_006.png",
+              "No_weapon/animations/B3-ataka-a/east/frame_007.png",
+              "No_weapon/animations/B3-ataka-a/east/frame_008.png",
+              "No_weapon/animations/B3-ataka-a/east/frame_009.png",
+              "No_weapon/animations/B3-ataka-a/east/frame_010.png",
+              "No_weapon/animations/B3-ataka-a/east/frame_011.png"
+            ]
+          },
+          "B-udar": {
+            "east": [
+              "No_weapon/animations/B-udar/east/frame_000.png",
+              "No_weapon/animations/B-udar/east/frame_001.png",
+              "No_weapon/animations/B-udar/east/frame_002.png",
+              "No_weapon/animations/B-udar/east/frame_003.png",
+              "No_weapon/animations/B-udar/east/frame_004.png",
+              "No_weapon/animations/B-udar/east/frame_005.png",
+              "No_weapon/animations/B-udar/east/frame_006.png",
+              "No_weapon/animations/B-udar/east/frame_007.png",
+              "No_weapon/animations/B-udar/east/frame_008.png",
+              "No_weapon/animations/B-udar/east/frame_009.png"
+            ]
+          },
+          "B2-uron": {
+            "east": [
+              "No_weapon/animations/B2-uron/east/frame_000.png",
+              "No_weapon/animations/B2-uron/east/frame_001.png",
+              "No_weapon/animations/B2-uron/east/frame_002.png",
+              "No_weapon/animations/B2-uron/east/frame_003.png",
+              "No_weapon/animations/B2-uron/east/frame_004.png"
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "export_version": "3.1",
+  "export_date": "2026-12-26T08:19:29.974853"
+}

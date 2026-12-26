@@ -1,0 +1,36 @@
+{
+  "group_id": "5214fcd9-044d-4ca1-bc4f-b916b18b6b9d",
+  "states": [
+    {
+      "character": {
+        "id": "463464a5-30ea-42d5-87d2-5616cbbecf13",
+        "name": "Idle",
+        "prompt": "Stocky undead man-at-arms, very broad and heavy with short thick legs, barrel-shaped cuirass of dark pitted steel, squat closed helm sunk between the shoulders with a single horizontal slit, large plate guard on the left shoulder turned forward, right hand holding a heavy flanged mace low and back, thick gauntlets, short torn leather apron, feet planted wide, leaning forward shoulder-first like a bull, grim dark fantasy, muted desaturated colors",
+        "size": {
+          "width": 68,
+          "height": 68
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "low top-down",
+        "created_at": "2026-12-26T07:25:40.261313+00:00"
+      },
+      "folder": "Idle",
+      "frames": {
+        "rotations": {
+          "south": "Idle/rotations/south.png",
+          "south-east": "Idle/rotations/south-east.png",
+          "east": "Idle/rotations/east.png",
+          "north-east": "Idle/rotations/north-east.png",
+          "north": "Idle/rotations/north.png",
+          "north-west": "Idle/rotations/north-west.png",
+          "west": "Idle/rotations/west.png",
+          "south-west": "Idle/rotations/south-west.png"
+        },
+        "animations": {}
+      }
+    }
+  ],
+  "export_version": "3.1",
+  "export_date": "2026-12-26T07:26:33.092294"
+}

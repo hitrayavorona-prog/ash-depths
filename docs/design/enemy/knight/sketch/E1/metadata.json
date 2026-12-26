@@ -1,0 +1,36 @@
+{
+  "group_id": "affece45-5463-4dd2-9fc6-96de69b160a6",
+  "states": [
+    {
+      "character": {
+        "id": "2a89b38a-3178-49c1-ac80-8c6f30c01e88",
+        "name": "Idle",
+        "prompt": "Undead knight with only half of his armor left, right side fully armored with a large layered steel pauldron, plated arm and gauntlet, left side withered and thin under a ragged dark hooded cloth, cracked closed helm with half of the visor broken away showing darkness and a faint pale glow, right hand holding a hand-and-a-half sword raised above the armored shoulder, body turned side-on with the armored shoulder forward, light careful fencer stance, grim dark fantasy, muted desaturated colors",
+        "size": {
+          "width": 68,
+          "height": 68
+        },
+        "template_id": "mannequin",
+        "directions": 8,
+        "view": "low top-down",
+        "created_at": "2026-12-26T07:25:41.802948+00:00"
+      },
+      "folder": "Idle",
+      "frames": {
+        "rotations": {
+          "south": "Idle/rotations/south.png",
+          "south-east": "Idle/rotations/south-east.png",
+          "east": "Idle/rotations/east.png",
+          "north-east": "Idle/rotations/north-east.png",
+          "north": "Idle/rotations/north.png",
+          "north-west": "Idle/rotations/north-west.png",
+          "west": "Idle/rotations/west.png",
+          "south-west": "Idle/rotations/south-west.png"
+        },
+        "animations": {}
+      }
+    }
+  ],
+  "export_version": "3.1",
+  "export_date": "2026-12-26T07:26:33.377018"
+}

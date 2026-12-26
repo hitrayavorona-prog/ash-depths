@@ -1,0 +1,206 @@
+{
+ "A-udar": {
+  "job": "13c1b07c-82ec-4d30-a874-3ef8c541a7d3",
+  "group": "406e92d0-fb46-476d-8001-ff6d36325e6c",
+  "cost": "3 generations per direction",
+  "frames": 9
+ },
+ "B-udar": {
+  "job": "5ab857ac-5eeb-4b32-b52e-bb616ff2ec43",
+  "group": "f70fb520-52b0-4ecf-a80b-911bc66aaaaf",
+  "cost": "3 generations per direction",
+  "frames": 10
+ },
+ "C-udar": {
+  "job": "659eb467-c910-4094-b19d-ce5d8eb9a711",
+  "group": "8df00f1f-8261-4138-8a42-3b64c2763aba",
+  "cost": "3 generations per direction",
+  "frames": 9
+ },
+ "B-stoika": {
+  "job": "97daceae-c293-423a-aee6-bccd836d3230",
+  "group": "4c444656-7f18-456b-af73-768630da008f",
+  "cost": "3 generations per direction",
+  "frames": 6
+ },
+ "B-promah": {
+  "job": "66b76fe9-8e82-44a8-9b19-050e47ab9723",
+  "group": "9d11e7ef-e481-45ec-bc5d-b4662e68f2ca",
+  "cost": "3 generations per direction",
+  "frames": 12
+ },
+ "B-uron": {
+  "job": "221e12d8-95e3-46d4-a1bc-0bd514eed03c",
+  "group": "3d1719e2-991d-433b-bf04-551b4142c361",
+  "cost": "3 generations per direction",
+  "frames": 5
+ },
+ "A-shag": {
+  "job": "bfbe5519-5c63-4f99-ba84-ea2ef0cb422f",
+  "group": "bab39627-9675-4de4-b132-1de4315953b1",
+  "cost": "3 generations per direction",
+  "frames": 8
+ },
+ "A-pokoj": {
+  "job": "c877e38b-24b7-4fdf-bfda-bcc55d9cfb7c",
+  "group": "46c4041c-01bd-429f-8edf-ad8fb846c79e",
+  "cost": "3 generations per direction",
+  "frames": 8
+ },
+ "A-stoika": {
+  "job": "d7bf3dbb-e135-4059-9130-13d2f290a30a",
+  "group": "36a11b85-b478-45db-b205-0ae467b0511f",
+  "cost": "3 generations per direction",
+  "frames": 8
+ },
+ "A-uron": {
+  "job": "c422a122-e6a7-4c35-a072-1a5a51a8f953",
+  "group": "b91b4f77-e6bb-4aea-b287-956ab375ccc8",
+  "cost": "3 generations per direction",
+  "frames": 6
+ },
+ "B-shag": {
+  "job": "e0382a11-e6b7-4e93-852f-f198491f7093",
+  "group": "b01d13c6-9d6f-4a62-be34-6e4ffa938bb4",
+  "cost": "3 generations per direction",
+  "frames": 8
+ },
+ "B-pokoj": {
+  "job": "d162756f-00b5-4216-ace3-a770b0ed3788",
+  "group": "186d272a-1d2d-453b-8b29-f362de5dbf15",
+  "cost": "3 generations per direction",
+  "frames": 8
+ },
+ "C-shag": {
+  "job": "9e584163-21d3-4a6e-838a-10125c689142",
+  "group": "c2a955e5-e82a-4b40-9c76-7829345d90fc",
+  "cost": "3 generations per direction",
+  "frames": 8
+ },
+ "C-kradetsya": {
+  "job": "ce3d601f-5145-491a-abf3-ae2d39d4156d",
+  "group": "1f511e6a-e3b9-4f0a-afcc-719829937823",
+  "cost": "3 generations per direction",
+  "frames": 8
+ },
+ "B2-stoika": {
+  "job": "dc381157-f587-4cbe-853b-d6cc59dc9ebd",
+  "group": "554a8611-0c26-40f2-a090-83ba6abd8fa9",
+  "cost": "3 generations per direction",
+  "frames": 7
+ },
+ "B2-udar-a": {
+  "job": "fb325a1c-cbc5-45c5-82cf-22cd97d22539",
+  "group": "71741a7e-84e8-41e3-a28c-655c7e694c7d",
+  "cost": "3 generations per direction",
+  "frames": 10
+ },
+ "B2-udar-b": {
+  "job": "7d05a2a9-877c-4bc3-bc0a-3d8d10d85630",
+  "group": "9afb5f1d-2910-4654-a8ea-2d3bbd56a955",
+  "cost": "3 generations per direction",
+  "frames": 10
+ },
+ "B2-promah-a": {
+  "job": "83abf3cf-2d67-4564-b87f-aa5b87a748f6",
+  "group": "988db6dc-5618-4acc-b840-ab5427bca1bc",
+  "cost": "3 generations per direction",
+  "frames": 12
+ },
+ "B2-promah-b": {
+  "job": "e44a4ccb-bbcb-4307-b563-403888044d0d",
+  "group": "96cc0f89-6c7f-4c55-9ea7-b6beab773551",
+  "cost": "3 generations per direction",
+  "frames": 12
+ },
+ "B2-uron": {
+  "job": "d255f329-c742-4bb7-8a11-bbb1287404fe",
+  "group": "f9e1cb2a-36b3-4c6f-8c3f-a6198716934e",
+  "cost": "3 generations per direction",
+  "frames": 5
+ },
+ "A-smert-nazad": {
+  "job": "636850bb-5b8c-4329-8aa7-d62d9a77b197",
+  "group": "55aa72ce-2f95-497b-88a7-8fd26191872d",
+  "cost": "3 generations per direction",
+  "frames": 12
+ },
+ "A-smert-vpered": {
+  "job": "599241cc-e720-408c-b9e3-4b8f02b4ae49",
+  "group": "a9287332-c7d6-4d45-8c98-e8255d36fe72",
+  "cost": "3 generations per direction",
+  "frames": 12
+ },
+ "B3-ataka-a": {
+  "job": "d427add9-c9ff-4020-a4b9-51d83f98053d",
+  "group": "e46611c4-97e1-4bcd-9dfd-da11509267f8",
+  "cost": "3 generations per direction",
+  "frames": 12
+ },
+ "B3-ataka-b": {
+  "job": "4734f54f-b596-444c-8934-be5ff8488081",
+  "group": "5239cc80-738e-4640-8f20-a645f1f76c18",
+  "cost": "3 generations per direction",
+  "frames": 12
+ },
+ "B3-ataka-c": {
+  "job": "576a7f5c-fbb7-4e2e-bf0b-4775fa141dae",
+  "group": "85d5177d-6d05-4e47-bca5-4693cd3326b5",
+  "cost": "3 generations per direction",
+  "frames": 12
+ },
+ "C2-shag-12": {
+  "job": "59eba054-b48b-4eae-a89d-0ac6c7141c51",
+  "group": "a2aea163-86db-44ff-830e-0e3d8ce9e7d7",
+  "cost": "3 generations per direction",
+  "frames": 8
+ },
+ "C2-shag-14": {
+  "job": "77a99604-cf1b-477b-be24-79fb67831bab",
+  "group": "833bbfd3-54b7-4304-92c8-e8a7cc65daca",
+  "cost": "3 generations per direction",
+  "frames": 8
+ },
+ "C3-shag-a": {
+  "job": "15a2ae4a-5b79-4674-bcc7-5b9d82d36f63",
+  "group": "80748027-88ff-4368-ac66-473ff4dfef37",
+  "cost": "3 generations per direction",
+  "frames": 8
+ },
+ "C3-shag-b": {
+  "job": "dda6659e-16b9-455c-a343-d92caf4c6d3c",
+  "group": "ae349cb0-d9f8-4dde-850d-da913c04f09b",
+  "cost": "3 generations per direction",
+  "frames": 8
+ },
+ "C4-shag-a": {
+  "job": "d68d75b0-1b35-4971-b2a5-abb85d5f1ffe",
+  "group": "2bb1d520-0116-4238-b338-2cdef8fdd256",
+  "cost": "3 generations per direction",
+  "frames": 8
+ },
+ "C4-shag-b": {
+  "job": "45e19962-69ad-4276-b9a7-e4f5dd0cc90c",
+  "group": "33ddbee8-8592-448a-b022-a6c1b3f3592b",
+  "cost": "3 generations per direction",
+  "frames": 8
+ },
+ "C5-nastup-12": {
+  "job": "f1f38f88-be53-44ff-85d9-722177eceab7",
+  "group": "77e4dbeb-4c10-4565-a12f-fad1d7d01492",
+  "cost": "3 generations per direction",
+  "frames": 8
+ },
+ "C5-nastup-15": {
+  "job": null,
+  "group": null,
+  "cost": null,
+  "frames": 8
+ },
+ "C5-nastup-14": {
+  "job": "83647d4d-bb65-4da2-a368-0557345104a9",
+  "group": "0aaf3bb5-a682-4839-be36-8e02a1e48d60",
+  "cost": "3 generations per direction",
+  "frames": 8
+ }
+}

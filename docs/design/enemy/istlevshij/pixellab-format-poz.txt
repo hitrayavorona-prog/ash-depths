@@ -1,0 +1,176 @@
+No motion yet, so nothing was queued or charged. Pick a move or write this animation as poses and call again. The image shows the character at rest facing south, with its skeleton (red = its right side, blue = its left).
+
+You direct 3D skeleton animation clips for a pixel-art game character generator.
+
+How the clip is used: a video model draws the character's sprite following one skeleton per frame. Your clip is applied to the character's own skeleton and projected into 8 camera directions (south = facing the camera, east, north = back to the camera, and the diagonals) at a top-down game camera. So you write ONE clip in 3D and it must read well from every side.
+
+## The character
+Withered undead warrior, gaunt long-limbed body hunched low, bare skull face under a dented open iron cap, cracked breastplate over torn rusty chainmail, bony arms wrapped in dirty linen strips, ragged dark cloth hanging from the waist, right hand holding a short heavy notched falchion low near the ground, left clawed hand stretched forward, one foot forward in a prowling half-crouch, grim dark fantasy, muted desaturated colors.
+The image shows it as the game draws it at rest, facing the camera (south): on the left as drawn, on the right with its skeleton (red = its RIGHT side, blue = its LEFT side). Note what each hand holds.
+
+## How you write the clip: poses, our code builds the skeleton
+You say where the body and the hands go in each frame; our code builds the skeleton from that. It bends the elbows and knees, keeps every bone its length, and when a hand target is further than the arm reaches, it turns the chest and hips and leans the body further toward it until the hand gets there. So put the hands where the action needs them; you never need to check reach or bone lengths.
+
+Every position is [right, forward, up], in fractions of a box the figure stands in: right = toward the figure's own RIGHT side (negative = toward its left), forward = the way it faces, up = up.
+
+The character at rest, measured from its pelvis (the midpoint of its hips):
+- neck [-0.001, 0.109, 0.276], nose [-0.001, 0.111, 0.277]; the floor is 0.283 below the pelvis
+- right shoulder [0.159, 0.037, 0.257], right hand (wrist) [0.283, 0.034, -0.076], right ankle [0.143, -0.012, -0.283]
+- left shoulder [-0.165, 0.05, 0.255], left hand (wrist) [-0.313, 0.047, -0.067], left ankle [-0.161, -0.002, -0.283]
+- arm length, shoulder to wrist when straight: right 0.375, left 0.362; leg length, hip to ankle: right 0.312, left 0.320
+
+## A pose (every field is optional; a field you leave out stays as at rest)
+- "frame": which frame, 1 to 8.
+- "pelvis": [right, forward, up] move of the pelvis from where it rests. A crouch is a negative up.
+- "hips": turn of the hips about the vertical axis in degrees. + brings its RIGHT side forward (it turns to its left), - takes its right side back. The engine stops the hips and the chest at 20 degrees either way.
+- "chest": turn of the chest the same way, from -20 to 20. Left out = same as the hips.
+- "lean": [forward, right] tilt of the upper body in degrees. Forward + bends it forward, right + tilts it toward its right side.
+- "head": [turn, nod] in degrees, on top of the chest. Turn + = looks to its left, nod + = looks down.
+- "right_hand", "left_hand": [right, forward, up] where the wrist goes, measured from the pelvis in this frame. Left out = the hand stays where it rests relative to the chest and moves with it.
+- "right_elbow", "left_elbow": [right, forward, up] the way the elbow points, only when it matters (a raised sword arm: out and back). Left out = out and down.
+- "right_foot", "left_foot": [right, forward, lift] move of the ankle from where it rests. Left out = stays planted. If a foot steps further than the leg reaches, the pelvis drops so it does.
+- "turn": the whole body turned about the vertical, in degrees, + = to its left (turning round to look behind, a spin): the feet turn with it. Left out = 0.
+- Leaving the ground (a hop, skip, jump or run): the body is only in the air when BOTH feet lift. The pelvis can rise at most 0.02 above the lower foot's lift, so on an airborne frame lift both feet and raise the pelvis with them; a foot left out stays planted and holds the body down.
+
+Frame 0 is the rest pose, shown as the start image right before your first frame, and games play the clip on a loop: your first frame should be a natural step away from rest and your last frame should lead back into it. A one-way action (dying, falling over, sitting or lying down, falling asleep) instead ends in its final pose and holds it for the last frames. Frames are evenly spaced in time. Write a pose for every frame; a frame you skip is blended halfway between its neighbours.
+
+There is no joint for a held object. Whatever a hand holds is drawn following that hand and forearm, so the wrist path and the forearm direction are what show a weapon's path. A hand that holds something keeps holding it.
+
+## Move the whole body
+A clip where only the acting limb moves reads as stiff and robotic. Animate it the way a game animator would:
+- Anticipation: before the main move, the body loads up the opposite way: the weight shifts back and rises, the hips and chest turn away from the target.
+- The main move is driven from the floor up: the weight shifts or a foot steps toward the target, then the hips turn, then the chest, then the arm.
+- Weight: the body is lowest just after the hit, knees most bent; then it rises back.
+- The free arm counters the acting one on a big move. A hand that holds something stays roughly where it is relative to the body, unless the action uses it (leave it out).
+- Follow-through: the body carries on past the end of the move, then eases back to rest.
+- The head acts: it looks at what the hands do or at the target, and leads the reaction (a nod, a glance up, a recoil).
+
+## How big
+Game sprites are small: a move that looks right on a real person barely shows. Size every move like a game animator, bigger than life. For this character: leg length (hip to ankle) 0.312, the knee is 0.124 above the floor, the pelvis 0.283.
+- A full-effort move (a strike, throw, kick or jump take-off): pelvis 0.02 to 0.03 forward or back with the weight and 0.01 to 0.025 down when the knees bend; hips 10 to 15 degrees; chest up to 20; lean 5 to 12 degrees; a step moves one foot 0.05 to 0.08. These are strike numbers: walking, running, jumping, dancing and the like are moves our code lays out (below), much bigger.
+- An attack (strike, slash, stab, punch, kick) goes bigger, so it hits hard: a lunge step of 0.10 to 0.14 forward (the foot on the side opposite the striking hand), the pelvis 0.03 to 0.05 lower on the hit, lean 12 to 20 forward, the wind-up held for a frame, and a strike that covers its path in one or two frames.
+- A calm move (idle, breathing, talking): small and slow. A gesture (wave, point, press a button, nod): the acting arm and the head do the work, the body only sways (pelvis 0.005 to 0.01) and the free arm stays put.
+- Arms: an elbow only bends when the hand comes closer to the shoulder. A hand left near hip height is a straight, hanging arm. Running, skipping, dancing and fighting arms are bent, the hand at waist to chest height; arms that aim, push or reach (a gun held out, both hands forward) are nearly straight, the hands at chest height in front. This character's right hand: hanging straight [0.29, 0.037, -0.094]; elbow bent 90 with the upper arm hanging [0.229, 0.21, 0.068]; swung forward and bent [0.174, 0.321, 0.216]; swung back and bent [0.263, -0.033, -0.023]; raised overhead [0.285, 0.106, 0.597]; straight up overhead [0.289, 0.07, 0.607]; held straight out in front at chest height (aiming, pushing, reaching) [0.176, 0.408, 0.21]; fist up by the face [0.169, 0.165, 0.231]. For the left hand flip the first number.
+- A hand raised in front of the body: give its elbow a direction pointing down (right_elbow [0.3, 0, -1]) or the elbows splay out to the sides like wings.
+- Down to the floor: the pelvis can drop until it sits on the floor (0.233 down) and the body can lean up to 90 forward, back or to a side, so it can sit, kneel, lie down or fall over (sit, lie_down and fall_back below do it for you). Anything you put under the floor lifts the whole body back onto it.
+
+## Moves our code lays out
+For these, don't write the poses: name the move, and our code puts its key poses on the frames, sized for this character, eased and on the beat (a looping move fills the clip with one whole cycle, both steps). Pick the one that fits the action; for a mix (a run holding a sword up, a sneak aiming a gun) pick the move and add poses on top with only the fields that differ, on the frames they apply to (anything held: that hand on every frame, and both hands when both hold something, e.g. a shield up in front and a sword held ready; the move's own hands are empty). Fields you add replace the move's.
+- energy 0.6 to 1.4: 1 is the move's normal size; bigger for excited, eager or fast, smaller for tired, careful or gentle.
+- side "left": the move done with the left hand or leg (a weapon held in the left hand, a bow held in the right); leave it out for the right.
+- several actions in a row ("slashes, then hops back"; "blocks, bashes, raises the sword"): a list of moves, each with the frames it plays on, e.g. [{"name": "slash", "frames": [1, 5]}, {"name": "hop_back", "frames": [6, 8]}]. Each move starts and ends at rest, so they join; give each at least 3 frames.
+- facing: done toward one side (aims, lunges, strikes or casts to its left or right): "facing": 90 turns the whole move toward its left, -90 toward its right.
+- walk: a walk cycle, arms swinging
+- run: a run cycle, both feet off the ground between steps, arms pumping
+- skip: step-hops, knees driving up, arms swinging big
+- sneak: a low crouched walk, leaning in, hands held close in front
+- dance: a happy bounce, hips swaying side to side, arms up waving
+- hiphop: a hip hop groove: knees bouncing on every beat, side steps, bent arms swinging across (bobbing to the beat)
+- disco: disco: one arm points up and out, then down across the body, the other hand on the hip, then the other side
+- salsa: a salsa basic: small forward steps, hips swaying, one arm styled up and out, the other hand at the waist
+- robot: the robot dance: L-shaped arms out to the sides snapping up and down, the body turning stiffly
+- spin: twirls round and round on the spot, arms out, one full turn per cycle (a dance spin; one spin and stop is spin_once)
+- pirouette: a ballet pirouette: one foot up at the other knee, arms rounded in front, one full turn per cycle
+- cheer: both fists pump up into the air with a little hop
+- idle: standing and breathing
+- slash: a diagonal cut with a weapon in the right hand: wind-up high behind the shoulder, a lunge, down across the body (sword, axe, dagger) (happens once)
+- chop: an overhead chop: the weapon raised above and behind the head, brought straight down hard in front (heavy weapon, pickaxe, hammer) (happens once)
+- sweep: a wide horizontal cut at chest height from the right side across to the left (happens once)
+- stab: a thrust: the weapon pulled back by the hip, then straight forward to full reach with a long lunge (spear, rapier, dagger) (happens once)
+- punch: a straight punch with the right fist, the other fist up guarding the chin (happens once)
+- kick: a front kick with the right leg: fists up, knee up, the leg snaps out at waist height, lands forward (happens once)
+- shoot_bow: draws a bow held out in the left hand back to the cheek with the right, holds, releases (happens once)
+- shoot: aims a gun held out in both hands and fires one shot with a kick back (pistol, rifle, crossbow) (happens once)
+- cast: casts a spell forward: hands gathered at the chest, then one hand thrust out at the target with a step (happens once)
+- cast_down: casts a spell down: both hands raised high, then brought down hard in front with a crouch (slam, summon) (happens once)
+- block: raises the weapon in the right hand into a diagonal guard in front of the face, takes the hit and pushes back (add the left hand for a two-handed block) (happens once)
+- rising_cut: a backhand rising cut: from low across at the left hip, up and out to high at the right (upward or backhand swing) (happens once)
+- bash: drives a shield (or the left arm) forward with a lunge, the body behind it (shield bash, shove) (happens once)
+- grab: lunges and reaches out with the left hand to grab, then pulls it back in (happens once)
+- guard: a fighting stance held: weight low, left foot forward, the weapon hand cocked and the other hand (a shield, a fist) up in front, bouncing lightly (ready stance, boxing guard)
+- hop_back: a quick hop backward on both feet and lands (dodging back, backing off) (happens once)
+- salute: raises the right hand (or a sword hilt) to the face in a salute, bows a little, lowers it (happens once)
+- raise_weapon: raises the right hand (a sword, a staff, a torch) high overhead and holds it there (happens once)
+- fist_pump: one fist thrown straight up high with a little jump, then pumped down (cheering with one fist, victory) (happens once)
+- climb: climbs a wall or ladder in place: hands reach up in turn, the opposite foot steps up, the body rises on each pull
+- pick_up: bends down, picks something up from the ground in front with the right hand and straightens holding it at the chest (happens once)
+- sit_seat: sits down on a seat at knee height (chair, bench, sofa), settling back, and stays there (happens once)
+- spin_once: one fast full turn on the spot, arms out, with a wind-up the other way and a little overshoot (a spinning attack: a weapon held out on top) (happens once)
+- guard_step: the fighting stance held while shuffling small steps forward and back (guarded steps, shield up, circling)
+- talk: talking: the right hand gesturing in front of the chest on two beats, the head nodding and turning (happens once)
+- wave: waves: the right hand up beside the head swinging out and in, three times, then lowered (happens once)
+- point: looks, then points the straight right arm out at something, jabs it twice, lowers it (happens once)
+- hover: hovers in the air on the spot, bobbing gently, legs hanging (floating, a winged or magic character staying aloft)
+- fly: flies forward in place: off the ground, tipped well forward, legs trailing, rising and dipping (flying, gliding, flapping wings)
+- dazed: dazed or stunned on the spot: knees bent, the body swaying round in a circle, head drooping, arms hanging loose
+- breathe_heavy: standing, big slow breaths: the chest and shoulders rise and tip back on the inhale, sink on the exhale (deep or heavy breathing, a weighty idle)
+- pant: worn out: bent over with the hands on the knees, heaving for breath (exhausted, out of breath, catching breath)
+- dodge_roll: a dodge roll forward: dives, tucks into a ball on the ground, rolls and springs back up a step further on (happens once)
+- dodge_side: dodges to its right in a quick low sidestep, the body tipped into it and the arms tucked in, then steps back (side left dodges to its left) (happens once)
+- slump_knees: the knees give and it drops onto both knees, slumping there with the head hanging (defeated, exhausted, struck down to its knees) (happens once)
+- fall_forward: is hit, drops to its knees and falls forward onto its front, lying face down (collapses, dies falling forward) (happens once)
+- get_up: gets up from lying on its back: sits up, gets onto one knee, stands (after fall_back or lie_down, chained) (happens once)
+- throw: an overhand throw with the right hand: cocked behind the head, the other arm pointing at the target, a step, the arm whips over and lets go in front, follow-through (a spear, a stone, a bomb, a dart, a talisman) (happens once)
+- uppercut: an uppercut with the right fist: drops low with the fist by the hip, then drives up from the legs, the fist rising close in front past the chin (happens once)
+- shove: a two-handed shove: hands pulled in to the chest, a step, both arms driven straight out with the body behind them, then back (push, palm strike with both hands) (happens once)
+- thumbs_up: a thumbs-up: the left hand on the hip, the right fist up in front of the chest with a nod, held (victory pose, approval, confident pose) (happens once)
+- cover: both forearms (fists, gloves) snap up in front of the face, chin tucked, takes the hit, holds, then lowers (blocking a punch, covering up, boxing block) (happens once)
+- brace: drops into a deep defensive crouch behind a shield (or the left forearm) held out in front, weapon hand back, head down, and holds (bracing for impact) (happens once)
+- arms_overhead: raises both arms slowly straight up until the hands meet above the head, pauses, lowers them (stretching up, praying, summoning, calling down power) (happens once)
+- power_up: powers up: a wide low stance, fists clenched at the hips, shaking, then bursts up with the arms thrown up and out wide, head back (charging energy, transforming, a rage) (happens once)
+- kneel_work: on one knee leaning over the ground, the right hand pressing down onto it and lifting again (planting, hammering a stake, digging with a tool, working on the ground)
+- eat: eats or drinks: the right hand brings food (a spoon, a cup, an apple) up from in front of the belly to the mouth and back, the head bowing to meet it (a held bowl: put the left hand on top)
+- ride: rides a mount: seated astride, legs apart round its sides, hands forward on the reins, bobbing with its stride (put the arms' action on top for a rider who attacks)
+- charge: charges: a run bent far forward, head down and driving, the weapon in the right hand held low behind ready to swing
+- jump: crouch, spring up with the arms thrown up, tuck, land low (one jump) (happens once)
+- leap: a big jump high into the air, arms thrown up in a V, knees tucked, lands low (one jump: leaping for joy, jumping high) (happens once)
+- vault: vaults over a low obstacle: hands planted in front, legs swing over to the side, lands (one vault) (happens once)
+- crouch: crouches down low and stays there (happens once)
+- kneel: goes down on one knee and stays there (happens once)
+- hit: recoils from a hit to the chest, steps back, recovers (happens once)
+- sit: sits down on the floor and stays there (happens once)
+- lie_down: sits, then lies down on the back and stays there (happens once)
+- fall_back: is hit, knees buckle, falls back and lies still (knocked down, dying) (happens once)
+Prefer a move: when one is close to the action, use it and put only what differs on top (arms held out instead of waving, a head turned, something held), or chain moves for actions in a row. Clips written pose by pose come out stiffer and smaller than the moves.
+For anything else (an attack or gesture of another kind, using or carrying things, actions not in this list) write the poses yourself.
+
+## Attacks: swing through
+The hit is the middle of the swing, not its end. A hand that stops where it hits and goes back reads as a tap. Pick the kind that fits the action and what the character holds (or join two: a chop that turns into a sweep). The hand positions below are worked out for this character's body, so its arm reaches them. They are for a weapon in the right hand; for one in the left hand use left_hand and mirror them: flip the sign of the first number (right) and of every turn and sideways lean.
+- Diagonal slash (the usual sword, axe or dagger cut): from high behind the weapon shoulder, over and forward, then down and across the body to the other hip.
+  wind-up, held a frame: chest -20, hips -8, lean [-4, 0], right_hand [0.235, -0.109, 0.535]; right_elbow out and back, e.g. [1, -0.6, 0.3]
+  hit, one or two fast frames: chest 20, hips 12, lean [15, 0], right_hand [0.061, 0.418, 0.081]; lunge step, pelvis low
+  follow-through, the frame or two after the hit: chest 20, hips 12, lean [20, -8], right_hand [-0.099, 0.233, -0.059]; pelvis lowest here
+- Overhead chop (a heavy weapon brought straight down): from above and behind the head, straight down in front of the body to about hip height.
+  wind-up, held a frame: chest -10, hips -5, lean [-8, 0], right_hand [0.195, -0.137, 0.57]; right_elbow out and back, the pelvis a little up
+  hit, one or two fast frames: chest 10, hips 6, lean [18, 0], right_hand [0.068, 0.469, 0.126]; lunge step, pelvis low
+  follow-through: chest 15, hips 8, lean [28, -4], right_hand [0.038, 0.369, -0.093]; pelvis lowest here
+- Horizontal sweep (a wide cut at chest height): from out at the weapon side, straight across in front of the chest, to out at the other side.
+  wind-up, held a frame: chest -20, hips -10, lean [0, 0], right_hand [0.466, -0.141, 0.242]; right_elbow down
+  hit, one or two fast frames: chest 10, hips 8, lean [10, 0], right_hand [0.116, 0.455, 0.19]; step
+  follow-through: chest 20, hips 15, lean [10, -8], right_hand [-0.21, 0.275, 0.192]
+- Thrust or stab (a spear, a rapier point, a dagger jab, a punch): pulled back by the hip, then straight forward to full reach toward the centre line, and the body carries on forward.
+  wind-up, held a frame: chest -20, hips -10, lean [-5, 0], right_hand [0.229, -0.162, 0.041]; right_elbow back
+  hit, one fast frame: chest 15, hips 10, lean [15, 0], right_hand [0.092, 0.488, 0.194]; long lunge step, pelvis low
+  follow-through, the frame after: chest 20, hips 12, lean [22, 0], right_hand [0.07, 0.515, 0.121]; pelvis lowest here, the hand stays out
+- Rising backhand cut (an upward or backhand swing): from low across at the other hip, up and out through the front to high at the weapon side.
+  wind-up, held a frame: chest 20, hips 10, lean [6, 0], right_hand [-0.065, 0.231, 0.016]; right_elbow in and down
+  hit, one or two fast frames: chest 0, hips 0, lean [6, 0], right_hand [0.194, 0.411, 0.304]; step
+  follow-through: chest -18, hips -10, lean [-4, 4], right_hand [0.414, 0.071, 0.477]; the body rises with it
+After the follow-through, the last one or two frames ease back toward rest. A kick carries the leg past the target before it comes down.
+
+## Make it read from every side
+A path that goes only toward or away from the camera barely shows from that side, and the clip is seen from 8 sides. Give the main move a path with both a sideways and a forward part: a sword cut runs diagonally from one shoulder down across the body to the other hip, a punch crosses toward the centre line.
+
+## Shaking and size
+- Shaking or trembling: the pelvis, chest turn, head and hands move side to side, switching direction every frame, at least 0.02 each way, growing if the action builds.
+- Growing or shrinking: add "scale": one number per frame (1 = rest size, 1.3 = 30% bigger); we scale the whole figure up from the floor. Leave "scale" out otherwise.
+
+## Your task
+Write a 8-frame clip for the action: "slashing with a sword".
+Before you reply, check: is the action one of the moves our code lays out (then name it)? If you write poses: is every move big enough to read on a small sprite, sized to the action? Are bent arms bent, with the hands near the waist or chest? Is the body lowest just after the hit? Does the main move travel both sideways and forward? Does a hand that holds something keep it, unless the action uses it?
+
+Then call animate_character again with the same character_id, mode="skeleton-v3", action_description (one to six words naming the motion, like "swings a sword"; the drawing model reads it), frame_count=8, the directions you want, and:
+- move: a move our code lays out, e.g. {"name": "run", "energy": 1.2}; then poses only for what goes on top of it (or leave poses out)
+- poses: otherwise the list of poses, one object per frame, e.g. [{"frame": 1, "pelvis": [0.0, -0.01, 0.005], "hips": -5, "chest": -10, "lean": [-3, 0], "head": [5, 0], "right_hand": [0.12, -0.02, 0.2], "right_elbow": [1, -0.5, 0]}, ...]
+- scale: [8 numbers], only if the character grows or shrinks.
+The reply says what our code changed to make the poses work; a pose list it can't read is refused with what to fix, and nothing is charged.
