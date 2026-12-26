@@ -38,7 +38,7 @@ const {chromium}=require('playwright');const OUT=process.env.OUT||null;
    ok(r.hits>=2&&r.st.every(x=>x===1)&&ord.includes(0)&&ord.includes(4)&&ord.includes(8)&&up&&r.end===-1,mode+': удар вправо — рисованные кадры идут по порядку и не зависают',r);
    ok(r.dmg===r.hits&&r.calc.every(x=>x<60)&&r.lag.length===r.hits&&r.lag.every(x=>x===150),mode+': урон один на удар и считается в начале, отклик манекена — через 150 мс, в кадр контакта',r);
    ok(r.arc===0&&r.off===0&&r.fpc===r.hits&&r.snd===r.hits,mode+': у нового удара нет второй дуги и второго выпада; стук и стоп-кадр — один раз на удар',r);
-   ok(u.hits>=1&&u.st.every(x=>!x)&&u.arc===u.hits&&u.fpc===0&&u.lag.every(x=>x===0)&&u.fr.every(x=>x===-1)&&u.dmg===u.hits,mode+': удар в другие стороны — прежний, без изменений',u)}
+   ok(u.hits>=1&&u.st.every(x=>x===1||x===5)&&u.arc===0&&u.fpc===u.hits&&u.lag.every(x=>x===150)&&u.dmg===u.hits,mode+': удар в другие стороны — по тем же правилам: замах 0,15 сек., урон в миг контакта; рисунок пока ближайший готовый (вправо или влево)',u)} /* владелец 2026-12-26: правила удара одни во все восемь сторон */
   // опыт «урон в миг контакта» (переключатель пробы, включён по умолчанию): попадание вблизи и на пределе, промах при отходе героя в замахе и при отъезде манекена
   {const q=await p.evaluate(async()=>{const S=__ash.S(),FXs=__ash.FX,n=S.obj.findIndex(o=>o&&o.k==='mon'),o=S.obj[n],z=t=>new Promise(r=>setTimeout(r,t)),B=(k,v)=>document.querySelector(`#fpB [data-k=${k}][data-v="${v}"]`).click();
      const def=fpDbg().set.ct==='0'?(B('ct','1'),fpDbg().set.ct):'нет';

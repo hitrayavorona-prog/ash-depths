@@ -134,7 +134,7 @@ const monFig=(m,X,Y)=>m.duel?fpDuSprite(X,Y):drawFig(skOf(m),monV(m),X,Y,figK(m)
 const SPR_TOP=new WeakMap();
 function sprTop(sp){let t=SPR_TOP.get(sp);if(t!==undefined)return t;t=0;try{const w=sp.width,h=sp.height,d=sp.getContext('2d').getImageData(0,0,w,h).data;
   out:for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(d[(y*w+x)*4+3]>40){t=y/h;break out}}catch(e){t=0}SPR_TOP.set(sp,t);return t}
-function mkBar(m,X,Y){const bw=32,id=skOf(m),v=monV(m),[,fy,s]=figBox(id,v,X,Y,figK(m)),top=fy+sprTop(sprite(id,v))*s;return[Math.round(X+CS/2-bw/2),Math.round(top-5-mkBarH()),bw]}
+function mkBar(m,X,Y){const bw=32,id=skOf(m),v=monV(m),[,fy,s]=figBox(id,v,X,Y,figK(m)),top=m.duel?Y-CS*.6:fy+sprTop(sprite(id,v))*s; /* противник дуэли пробы выше обычной фигуры: полоска над шлемом */return[Math.round(X+CS/2-bw/2),Math.round(top-5-mkBarH()),bw]}
 const STA_BUB=['.kkkkk.','kwwwwwk','kwwrwwk','kwwrwwk','kwwrwwk','kwwwwwk','kwwrwwk','kwwwwwk','.kkkkk.','..kk...','..k....'],
   STA_Q=['.kkkkk.','kwwwwwk','kwyyywk','kwwwywk','kwwyywk','kwwywwk','kwwwwwk','kwwywwk','.kkkkk.','..kk...','..k....'],
   STA_DISC=['..kkkkk..','.kccccck.','kchccccck','kccccccck','kccccccck','kccccccck','kccccccck','.kccccck.','..kkkkk..'],
