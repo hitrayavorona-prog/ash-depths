@@ -150,6 +150,12 @@ const {chromium}=require('playwright');const OUT=process.env.OUT||null;
      for(const w of['b','c']){B('wp',w);fpWpn('hy');fpWpn('atk');fpWpn('sw');await z(350);const h=fpWpn('hy'),a=fpWpn('atk'),s=fpWpn('sw');R[w]=!!(h&&a&&s)&&fpDbg().set.wp===w&&h[0].naturalWidth===88*8&&a[0].naturalWidth===95*15&&h[2].length===4&&h[2][0]>=88&&s[1].naturalWidth===77}
      B('wp','a');await z(60);R.a1=fpWpn('hy')===null&&fpDbg().set.wp==='a';return R});
    ok(q.a0&&q.b&&q.c&&q.a1,mode+': сменяемое оружие — листы топора и второго меча грузятся, «Sword» возвращает прежний рисунок',q)}
+  { /* настройки длиннее экрана телефона: окно не вылезает за экран и прокручивается, до «Exit» можно долистать (владелец 2026-12-26: «не могу прокрутить вниз настройки, окно статично») */
+   await p.setViewportSize({width:375,height:620});await p.waitForTimeout(150);
+   const q=await p.evaluate(()=>{const e=document.querySelector('#fpB');if(!e.classList.contains('op'))e.querySelector('[data-l=o]').click();const v=document.querySelector('#view').getBoundingClientRect(),r=e.getBoundingClientRect(),x=e.querySelector('[data-l=x]');
+     const R={fit:r.bottom<=v.bottom+1&&r.top>=v.top-1,long:e.scrollHeight>e.clientHeight+20,oy:getComputedStyle(e).overflowY,ta:getComputedStyle(e).touchAction};e.scrollTop=e.scrollHeight;const xr=x.getBoundingClientRect();R.exit=e.scrollTop>20&&xr.bottom<=r.bottom+1&&xr.top>=r.top;e.scrollTop=0;e.querySelector('[data-l=o]').click();R.closed=!e.classList.contains('op');return R});
+   ok(q.fit&&q.long&&q.oy==='auto'&&q.ta==='pan-y'&&q.exit&&q.closed,mode+': настройки на маленьком экране не вылезают за край и прокручиваются до «Exit»',q);
+   await p.setViewportSize({width:430,height:860});await p.waitForTimeout(150)}
   { /* боевая стойка (вид): включается не сразу, а через 0,25 с стояния у врага; короткая остановка её не вызывает */
    const q=await p.evaluate(async()=>{const S=__ash.S(),mv=__ash.mv(),z=t=>new Promise(r=>setTimeout(r,t)),B=(k,v)=>document.querySelector(`#fpB [data-k=${k}][data-v="${v}"]`).click(),h0=fpDbg().set.hb,na=window.__noAuto;window.__noAuto=1;B('hb','d');
      S.hx=8.3;S.hy=10.5;S.px=8;S.py=10;await z(300);mv.x=1;mv.y=0;await z(160);mv.x=0;let t0=0,ts=0,early=0;const T=performance.now();
