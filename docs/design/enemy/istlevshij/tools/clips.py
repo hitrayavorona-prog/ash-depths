@@ -199,3 +199,42 @@ for _k in ('A','B','V'):
     CLIPS['T-start-'+_k]=(TELO,'standing hunched, lifts his head, notices something ahead and starts to walk with a loose-jointed lurch, short torn rags hanging down from the belt',5,None,start(_k))
     CLIPS['T-vhodL-'+_k]=(TELO,'finishes a step, slows down and draws his right fist back over the shoulder, short torn rags hanging down from the belt',3,None,vhod(_k,'L'))
     CLIPS['T-vhodR-'+_k]=(TELO,'takes one more step, slows down and draws his right fist back over the shoulder, short torn rags hanging down from the belt',4,None,vhod(_k,'R'))
+
+# ---------- третья редакция: Б с чертами А (одна доработанная походка; три пробы рисунка — выбираем по ровности накидки) ----------
+for _k in ('B1','B2','B3','B4','B5'):
+    CLIPS['P3-'+_k]=(TELO,_ph.V[_k]['word'],12,None,_ph.poses(_k))
+
+# две повторные пробы той же походки B5: кадр 11 (ближняя нога проходит мимо опорной) рисуется размыто — берём ноги из лучшей пробы
+CLIPS['P3-B6']=(TELO,_ph.V['B5']['word']+', the near leg is lit and clearly in front of the dark far leg',12,None,_ph.poses('B5'))
+CLIPS['P3-B7']=(TELO,_ph.V['B5']['word'],12,None,_ph.poses('B5'))
+# ---------- Переходы итоговой походки (GK): вход в удар и остановка с четырёх точек шага, возобновление, старт из покоя ----------
+GK='B5'
+TOCH={0:('right',4),3:('right',3),6:('left',3),9:('left',3)}     # кадр шага (с нуля) → какая стопа остаётся на полу и сколько кадров в переходе
+def perehod(i,cel,k=GK):
+    """из кадра шага i в позу cel (отвод удара или стойка). Опорная стопа стоит на полу: тело проходит ровно столько, на сколько она должна уйти назад.
+    Вторая стопа доходит до своего места в цели: с пола — коротким шагом, из воздуха — просто опускается."""
+    W=_ph.poses(k);w=W[i];st,n=TOCH[i];sw='left' if st=='right' else 'right'
+    s0=w[st+'_foot'][1];s1=cel[st+'_foot'][1];f0,l0=w[sw+'_foot'][1],w[sw+'_foot'][2];f1=cel[sw+'_foot'][1];o=[]
+    for j in range(1,n):
+        t=j/n;bump=(0.085 if abs(f1-f0)>0.12 else 0.05) if l0<0.01 else 0.015
+        d=_mix(w,cel,min(1,t*1.15),j);d[st+'_foot']=[round(w[st+'_foot'][0]+(cel[st+'_foot'][0]-w[st+'_foot'][0])*t,4),round(s0+(s1-s0)*t,4),0]
+        d[sw+'_foot']=[round(w[sw+'_foot'][0]+(cel[sw+'_foot'][0]-w[sw+'_foot'][0])*t,4),round(f0+(f1-f0)*t,4),round(l0*(1-t)+bump*4*t*(1-t),4)]
+        if cel is ATAKA3[1]:d['right_elbow']=[1,-0.6+0.25*t,-0.3+0.4*t]
+        o.append(d)
+    o.append(dict(cel,frame=n));return o
+def hod_px(i,P,k=GK):
+    """на сколько единиц позы тело ушло вперёд к каждому кадру перехода (для расстановки на сцене)"""
+    W=_ph.poses(k);st=TOCH[i][0];return [W[i][st+'_foot'][1]-p[st+'_foot'][1] for p in P]
+def go(k=GK):
+    """из боевой стойки в шаг: левая стопа на полу, правая отрывается; вливается в кадр 10 шага"""
+    W=_ph.poses(k);w=W[9];s=ATAKA3[0];o=[]
+    for j,t in ((1,0.3),(2,0.65)):
+        d=_mix(s,w,t,j);d['left_foot']=[round(s['left_foot'][0]+(w['left_foot'][0]-s['left_foot'][0])*t,4),round(s['left_foot'][1]+(w['left_foot'][1]-s['left_foot'][1])*t,4),0]
+        d['right_foot']=[round(s['right_foot'][0]+(w['right_foot'][0]-s['right_foot'][0])*t,4),round(s['right_foot'][1]+(w['right_foot'][1]-s['right_foot'][1])*t,4),round(w['right_foot'][2]*t,4)];o.append(d)
+    o.append(dict(w,frame=3));return o
+_RAGS=', a short ragged cloth hangs straight down behind the hips and stays the same in every frame'
+for _i in TOCH:
+    CLIPS['T2-udar-%d'%(_i+1)]=(TELO,'finishes a step, slows down and draws his right fist back over the shoulder'+_RAGS,TOCH[_i][1],None,perehod(_i,ATAKA3[1]))
+    CLIPS['T2-stop-%d'%(_i+1)]=(TELO,'finishes a step and stops in a low guarded stance'+_RAGS,TOCH[_i][1],None,perehod(_i,ATAKA3[0]))
+CLIPS['T2-go']=(TELO,'from a guarded stance starts to trudge forward with a heavy loose-jointed gait'+_RAGS,3,None,go())
+CLIPS['T2-start']=(TELO,'standing hunched, lifts his head, notices something ahead and starts to trudge forward with a heavy loose-jointed gait'+_RAGS,5,None,start(GK))

@@ -93,3 +93,11 @@ for _c in ('P2-A','P2-B','P2-V'):
         SPEC['T-vhodL-'+_k]=dict(ang=[-8,115,150])                                       # последний шаг: меч поднимается в отвод за плечо
         SPEC['T-vhodR-'+_k]=dict(ang=[-22,-4,100,150])
     except Exception as e:pass
+# ---------- итоговая походка «Б с чертами А» и её переходы ----------
+try:
+    SPEC['P3-B5']=dict(ang=sway('P3-B5',base=-26,c=2.0,lim=9),cycle=1);_w=SPEC['P3-B5']['ang']
+    for _i,_n in ((1,4),(4,3),(7,3),(10,3)):
+        SPEC['T2-udar-%d'%_i]=dict(ang=[-22,-4,100,150] if _n==4 else [-8,115,150])      # меч поднимается в отвод за плечо
+        SPEC['T2-stop-%d'%_i]=dict(ang=[-20,-5,18,35] if _n==4 else [-10,15,35])          # меч поднимается в стойку
+    SPEC['T2-go']=dict(ang=[24,2,_w[9]]);SPEC['T2-start']=dict(ang=[-30,-30,-30,-28,_w[11]])
+except Exception as e:pass

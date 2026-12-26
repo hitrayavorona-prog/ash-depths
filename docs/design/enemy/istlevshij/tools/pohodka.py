@@ -14,15 +14,20 @@ THIGH,SHIN,UARM,FARM,HIPW=0.165,0.150,0.19,0.185,0.085
 V={
  'A':dict(n=12,st=7,step=0.190,lift=0.130,late=1.9,bob=0.016,drop=0.020,sway=0.022,hips=12,chest=9,lean=(3,4),tilt=7,nod=(4,9),head_lag=0.13,la=0.38,ra=0.18,lag=0.14,lz=0.03,word='walks forward with a loose-jointed lurching gait of an animated skeleton, knees lifting high, feet dangling, arms hanging limp and swinging, short torn rags hanging down from the belt'),
  'B':dict(n=12,st=7,step=0.175,lift=0.085,late=1.5,bob=0.010,drop=0.030,sway=0.026,hips=9,chest=7,lean=(5,6),tilt=6,nod=(6,10),head_lag=0.17,la=0.28,ra=0.10,lag=0.18,lz=0.02,gl=((0,0),(0.3,0.9),(0.5,1),(0.7,0.45),(1,0)),word='trudges forward with a heavy loose-jointed gait of an armored skeleton, each step landing with weight, arms hanging limp, short torn rags hanging down from the belt'),
+ 'B1':dict(n=12,st=7,step=0.175,lift=0.100,lift_l=0.122,lift_r=0.098,late=1.5,bob=0.012,drop=0.030,sway=0.026,hips=10,chest=10,chest_lag=0.9,lean=(5,6),tilt=7,tilt0=3,nod=(6,10),head_lag=0.17,la=0.36,ra=0.10,lag=0.18,lz=0.02,gf=((0,0),(0.35,0.38),(0.6,0.52),(1,1)),word='trudges forward with a heavy loose-jointed gait of an armored skeleton, each step landing with weight, arms hanging limp, short torn rags hanging down from the belt'),
+ 'B2':dict(n=12,st=7,step=0.175,lift=0.100,lift_l=0.122,lift_r=0.098,late=1.5,bob=0.012,drop=0.030,sway=0.026,hips=10,chest=10,chest_lag=0.9,lean=(5,6),tilt=7,tilt0=3,nod=(6,10),head_lag=0.17,la=0.36,ra=0.10,lag=0.18,lz=0.02,gf=((0,0),(0.35,0.38),(0.6,0.52),(1,1)),word='trudges forward with a heavy loose-jointed gait of an armored skeleton, each step landing with weight, arms hanging limp, a short ragged cloth hangs straight down behind the hips and stays the same in every frame'),
+ 'B4':dict(n=12,st=7,step=0.175,lift=0.100,lift_l=0.122,lift_r=0.098,late=1.5,bob=0.012,drop=0.030,sway=0.026,hips=10,chest=10,chest_lag=0.9,lean=(5,6),tilt=7,tilt0=3,nod=(6,10),head_lag=0.17,la=0.36,ra=0.10,lag=0.18,lz=0.02,track=0.02,kout=0.03,gf=((0,0),(0.35,0.38),(0.6,0.52),(1,1)),word='trudges forward with a heavy loose-jointed gait of an armored skeleton, each step landing with weight, arms hanging limp, a short ragged cloth hangs straight down behind the hips and stays the same in every frame'),
+ 'B5':dict(n=12,st=7,step=0.175,lift=0.100,lift_l=0.122,lift_r=0.098,late=1.5,bob=0.012,drop=0.030,sway=0.026,hips=10,chest=10,chest_lag=0.9,lean=(5,6),tilt=7,tilt0=3,nod=(6,10),head_lag=0.17,la=0.36,ra=0.10,lag=0.18,lz=0.02,gf_r=((0,0),(0.2,0.14),(0.4,0.40),(0.6,0.70),(0.8,0.88),(1,1)),gl_r=((0,0),(0.2,0.7),(0.4,1),(0.6,0.9),(0.8,0.45),(1,0)),gf=((0,0),(0.35,0.38),(0.6,0.52),(1,1)),word='trudges forward with a heavy loose-jointed gait of an armored skeleton, each step landing with weight, arms hanging limp, a short ragged cloth hangs straight down behind the hips and stays the same in every frame'),   # ближняя нога проходит мимо опорной быстрее и выше — чтобы ноги не сливались в кадре 11
+ 'B3':dict(n=12,st=7,step=0.175,lift=0.100,lift_l=0.108,lift_r=0.094,late=1.5,bob=0.011,drop=0.030,sway=0.026,hips=9,chest=8,chest_lag=0.7,lean=(5,6),tilt=6,tilt0=2,nod=(6,10),head_lag=0.17,la=0.32,ra=0.10,lag=0.18,lz=0.02,word='trudges forward with a heavy loose-jointed gait of an armored skeleton, each step landing with weight, arms hanging limp, short torn rags hanging down from the belt'),
  'V':dict(n=12,st=7,step=0.200,lift=0.100,late=1.6,bob=0.012,drop=0.022,sway=0.018,hips=13,chest=9,lean=(10,4),tilt=5,nod=(-9,6),head_lag=0.10,la=0.32,ra=0.15,lag=0.10,lz=0.03,gf=((0,0),(0.35,0.5),(0.6,0.7),(1,1)),word='stalks forward with a relentless loose-jointed gait of an animated skeleton, body pitched forward, head up staring ahead, arms hanging limp, short torn rags hanging down from the belt',lh_fwd=0.2),
 }
-def foot(ph,p):
+def foot(ph,p,side=''):
     """вынос и подъём стопы по фазе её собственного цикла: 0 — встала впереди"""
     n=p['n'];k=p['st']/n;A=p['step']
     if ph<=k+1e-9:return A*(1-2*ph/k),0.0                      # опора: ровно назад
     s=(ph-k)/(1-k)                                               # перенос: колено рывком вверх и вперёд, голень висит, потом стопа выносится
-    g=lin(s,p.get('gf',((0,0),(0.35,0.42),(0.6,0.55),(1,1))));h=lin(s,p.get('gl',((0,0),(0.3,0.85),(0.5,1),(0.75,0.6),(1,0))))
-    return -A+2*A*g,p['lift']*h
+    g=lin(s,p.get('gf_'+side,p.get('gf',((0,0),(0.35,0.42),(0.6,0.55),(1,1)))));h=lin(s,p.get('gl_'+side,p.get('gl',((0,0),(0.3,0.85),(0.5,1),(0.75,0.6),(1,0)))))
+    return -A+2*A*g,p.get('lift_'+side,p['lift'])*h          # lift_r / lift_l — разный подъём ног (нарушенная координация); шаг у обеих ног одинаковый, иначе стопа поедет
 def lin(x,K):
     for (x0,y0),(x1,y1) in zip(K,K[1:]):
         if x<=x1:return y0+(y1-y0)*(x-x0)/(x1-x0)
@@ -31,13 +36,13 @@ def poses(name,over=None):
     p=dict(V[name]);p.update(over or {});n=p['n'];o=[]
     for f in range(1,n+1):
         ph=(f-1)/n;a=2*math.pi*ph;c=math.cos(a);s=math.sin(a)
-        rf,rl=foot(ph,p);lf,ll=foot((ph+0.5)%1,p)
+        rf,rl=foot(ph,p,'r');lf,ll=foot((ph+0.5)%1,p,'l')
         up=p['bob']*(-math.cos(2*a-0.9))-p['drop']*max(0,math.cos(2*a-0.55))**2
         la=2*math.pi*(ph-p['lag']);ha=2*math.pi*(ph-p['head_lag'])
-        d=dict(frame=f,pelvis=[round(p['sway']*s,4),0,round(up,4)],hips=round(p['hips']*c,1),chest=round(-p['chest']*math.cos(a-0.5),1),
-          lean=[round(p['lean'][0]+p['lean'][1]*math.cos(2*a-1.1),1),round(p['tilt']*math.sin(a-0.3),1)],
+        d=dict(frame=f,pelvis=[round(p['sway']*s,4),0,round(up,4)],hips=round(p['hips']*c,1),chest=round(-p['chest']*math.cos(a-p.get('chest_lag',0.5)),1),
+          lean=[round(p['lean'][0]+p['lean'][1]*math.cos(2*a-1.1),1),round(p.get('tilt0',0)+p['tilt']*math.sin(a-0.3),1)],
           head=[round(-4*math.sin(ha),1),round(p['nod'][0]+p['nod'][1]*math.cos(2*ha-1.4),1)],
-          right_foot=[-0.03,round(rf,4),round(rl,4)],left_foot=[0.03,round(lf,4),round(ll,4)],
+          right_foot=[round(p.get('track',-0.03)+p.get('kout',0)*rl/p['lift'],4),round(rf,4),round(rl,4)],left_foot=[round(-p.get('track',-0.03)-p.get('kout',0)*ll/p['lift'],4),round(lf,4),round(ll,4)],   # track — ширина колеи, kout — колено и стопа в переносе уходят наружу
           left_hand=[0,0,0],right_hand=[0,0,0],left_elbow=[-1,-0.5,-0.4],right_elbow=[1,-0.6,-0.5])
         J=skel(d);pf,pu,_=J['pelvis']                               # руки — маятники от плеча: плечо уже наклонено и развёрнуто, предплечье отстаёт и висит
         for side,sh,amp,ph0,out in (('left','lsh',p['la'],0.0,-0.275),('right','rsh',p['ra'],math.pi,0.27)):

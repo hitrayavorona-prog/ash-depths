@@ -286,5 +286,107 @@
   "group": "93e0266e-1fbe-4710-a4ef-0c99a70dd711",
   "cost": "3 generations per direction",
   "frames": 4
+ },
+ "P3-B1": {
+  "job": "3e646e4a-7751-44ab-ae1b-175e8f8eb67e",
+  "group": "778a15f0-8634-400c-af28-52e882ff0752",
+  "cost": "3 generations per direction",
+  "frames": 12
+ },
+ "P3-B2": {
+  "job": "ad2a6a22-c026-470b-974c-893337518cf7",
+  "group": "0a73bc3b-dd8d-43d5-9097-962f52171b46",
+  "cost": "3 generations per direction",
+  "frames": 12
+ },
+ "P3-B3": {
+  "job": "2ea8775d-d46b-4b0d-8501-5c9bde214336",
+  "group": "819c80d9-f1fb-4734-b495-3f425854dd4c",
+  "cost": "3 generations per direction",
+  "frames": 12
+ },
+ "P3-B4": {
+  "job": "b7248e9d-7646-45b2-8531-b835e237f5af",
+  "group": "0e8c17f6-2652-4ccc-9fdc-2f8b9a467de9",
+  "cost": "3 generations per direction",
+  "frames": 12
+ },
+ "P3-B5": {
+  "job": "9ba20ce8-6051-4215-b39a-5e29124014fe",
+  "group": "b506eb45-00db-4227-a6d1-a8d314f351f0",
+  "cost": "3 generations per direction",
+  "frames": 12
+ },
+ "P3-B6": {
+  "job": "9197c4b7-a3a0-4d59-9eb0-893d2130ec51",
+  "group": "ce4b1f4a-1e50-45fb-8c2e-90e2d8673878",
+  "cost": "3 generations per direction",
+  "frames": 12
+ },
+ "P3-B7": {
+  "job": "aad89f3b-570c-4429-b58e-fc7b71503192",
+  "group": "8596c7df-c4e2-411c-b2e9-8754684bdb98",
+  "cost": "3 generations per direction",
+  "frames": 12
+ },
+ "T2-udar-1": {
+  "job": "c8a57902-69dc-40a7-bfd2-74ad8c2b2c28",
+  "group": "ec0aba64-9358-41f7-befe-ba87039de1e7",
+  "cost": "3 generations per direction",
+  "frames": 4
+ },
+ "T2-udar-4": {
+  "job": "d0119b48-ea82-4245-9cde-db72bca1fe20",
+  "group": "d70f94e9-d0f7-4d3c-a14b-59e5f7661b51",
+  "cost": "2 generations per direction",
+  "frames": 3
+ },
+ "T2-udar-7": {
+  "job": "51486893-7e81-4aa3-987a-9ac61a826d2b",
+  "group": "cc453504-6d88-4c30-b3d3-143160825d4a",
+  "cost": "2 generations per direction",
+  "frames": 3
+ },
+ "T2-udar-10": {
+  "job": "f9fb5832-7df9-4620-9447-9ace26519b12",
+  "group": "2a1ae702-887a-49a2-a6c9-c69308d9cbbb",
+  "cost": "2 generations per direction",
+  "frames": 3
+ },
+ "T2-stop-1": {
+  "job": "c32537bf-78b5-4671-850a-f828fb272a30",
+  "group": "3402626d-fb21-4f81-bb18-d7c0a685ac1f",
+  "cost": "3 generations per direction",
+  "frames": 4
+ },
+ "T2-stop-4": {
+  "job": "901123c0-a861-4533-bd25-d85525a0f8df",
+  "group": "66f81345-14af-49a6-9e54-b3630bbd266d",
+  "cost": "2 generations per direction",
+  "frames": 3
+ },
+ "T2-stop-7": {
+  "job": "41ee6cfe-f0d8-480b-b4c6-790260ffa7bb",
+  "group": "5de9475d-512d-4cb7-9cce-f7e5ec9d97f6",
+  "cost": "2 generations per direction",
+  "frames": 3
+ },
+ "T2-stop-10": {
+  "job": "d37ddc6e-1a31-4462-b383-b69bb4096c70",
+  "group": "5b46f593-48b2-42c9-996f-1b04dbf987b2",
+  "cost": "2 generations per direction",
+  "frames": 3
+ },
+ "T2-go": {
+  "job": "f8683f87-c1be-4877-b3fa-b2c73be102d0",
+  "group": "215a07d9-1a1b-4f13-8f2b-9bc1185fd295",
+  "cost": "2 generations per direction",
+  "frames": 3
+ },
+ "T2-start": {
+  "job": "75f19a98-b1c7-4a1c-ae94-1eefefa7ee9b",
+  "group": "05fe1bfc-d81f-4641-b3d4-43717d313d80",
+  "cost": "3 generations per direction",
+  "frames": 5
  }
 }
