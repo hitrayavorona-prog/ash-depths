@@ -192,13 +192,31 @@ const {chromium}=require('playwright');const OUT=process.env.OUT||null;
      R.atk=af.length>=9&&fr(af).every(f=>H.includes(f)||M.includes(f))&&af.includes('ns:atk:'+N.atk.h[4][0])&&N.atk.h.every(T=>T.some(f=>af.includes('ns:atk:'+f)))&&!ak.slice(ak.findIndex(x=>/^ns:atk:/.test(x))).some(x=>/^ns:in:/.test(x));
      window.__noAuto=1;await z(700);B('sd','r');await z(400);const r1=D().hb;R.round=/^ns:/.test(r1)&&!!fpNsImg('sr')&&fpNsImg('sr').naturalWidth===N.cw*N.cols;B('sd','0');await z(300);R.none=/^ns:/.test(D().hb)&&D().set.ns==='1';at(7,13);await z(100);mv.x=1;await z(300);R.none=R.none&&D().hb===''&&!D().nsh;mv.x=0;await z(300);B('sd','r');
      B('wp','b');fpNsImg('wbs');await z(400);R.axe=!!fpNsImg('wbs');B('wp','a');
-     at(7,13);await z(100);mv.x=-1;await z(350);const lf=D();mv.x=0;await z(300);R.left=lf.d===4&&lf.hb===''&&!lf.nsh; /* влево пока прежний герой 1.2, без щита */
+     // сторона ВЛЕВО (владелец 2026-12-25: «Переходим к реализации левой стороны…»; 2026-12-26: «левую сторону доделать и уже к врагу»): оружие в правой руке — слой ЗА телом, щит в левой — слой ПОВЕРХ тела
+     {const L=N.L,HW=fpNsDbg().HYW;['Lbn','Lbs','Lso','Lsr','Lwan','Lwas','Lao','Lar'].forEach(fpNsImg);await z(400);
+      {const im=s=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.src=s}),[hy,bn,wn]=await Promise.all([im(HW.src),im(N.srcL.bn),im(N.srcL.wan)]),cv=()=>{const c=document.createElement('canvas');c.width=150;c.height=130;return c.getContext('2d')};let df=0,px=0;
+       for(let i=0;i<6;i++){const a=cv(),b=cv(),row=HW.rows.run[0],f=L.rows.run[0]+i;a.drawImage(hy,i*HW.cw,row*HW.ch,HW.cw,HW.ch,70-HW.px,110-HW.py,HW.cw,HW.ch);
+         for(const l of[wn,bn])b.drawImage(l,f%L.cols*L.cw,(f/L.cols|0)*L.ch,L.cw,L.ch,70-L.px,110-L.py,L.cw,L.ch);const A=a.getImageData(0,0,150,130).data,C=b.getImageData(0,0,150,130).data;for(let k=0;k<A.length;k+=4){if(A[k+3])px++;if(A[k]!==C[k]||A[k+1]!==C[k+1]||A[k+2]!==C[k+2]||A[k+3]!==C[k+3])df++}}R.lsame=[df,px]}
+      B('sd','o');at(9,13);await z(120);mv.x=-1;const w=await watch(500);const wd=D().d;mv.x=0;await z(350);const id=await watch(600);R.lwalkx=w.join(' ');R.lwalk=wd===4&&w.includes('A:Wwalk+sh')&&w.slice(w.indexOf('A:Wwalk+sh')).every(x=>x==='A:Wwalk+sh')&&id.every(x=>x==='A:Wwalk+sh')&&D().go===0; /* первые кадры — поворот через соседние стороны */ /* шаг и покой влево — прежний герой 1.2, щит спрайтом поверх тела */
+      B('g','run');at(9,13);await z(120);mv.x=-1;const rn=await watch(450);const rd=D().d;mv.x=0;B('g','walk');await z(300);R.lrunx=rn.join(' ');R.lrun=rd===4&&rn.slice(2).every(x=>/^ns:run:/.test(x))&&fr(rn.slice(2)).every(f=>f>=L.rows.run[0]&&f<L.rows.run[0]+6)&&rn.length>=4;
+      at(12,10);S.hx=12.7;await z(300);mv.x=-1;await z(160);mv.x=0;const st=await watch(900);R.lstx=st.join(' ');R.lst=D().d===4&&st.includes('ns:in:'+L.in[0])&&st.includes('ns:in:'+L.in[1])&&st[st.length-1]==='ns:st:'+L.st[0][0]&&st.indexOf('ns:in:'+L.in[1])>st.indexOf('ns:in:'+L.in[0]);
+      const n0=D().snd;S.hx=11.8;S.px=11;window.__noAuto=0;const ak=await watch(2200),af=ak.filter(x=>/^ns:atk:/.test(x)),H=L.atk.h.flat(),M=L.atk.m.flat();R.lhits=D().snd-n0;R.latkx=ak.slice(0,30).join(' ');const ad=D().d;window.__noAuto=1;await z(700);
+      R.latk=ad===4&&af.length>=9&&fr(af).every(f=>H.includes(f)||M.includes(f))&&af.includes('ns:atk:'+L.atk.h[4][0])&&L.atk.h.every(T=>T.some(f=>af.includes('ns:atk:'+f)))&&!ak.slice(ak.findIndex(x=>/^ns:atk:/.test(x))).some(x=>/^ns:in:/.test(x));
+      B('sd','r');await z(300);R.lround=/^ns:/.test(D().hb)&&D().d===4&&fpNsImg('Lsr').naturalWidth===L.cw*L.cols;B('sd','0');await z(300);R.lnone=/^ns:/.test(D().hb)&&D().d===4;B('wp','b');fpNsImg('Lwbn');fpNsImg('Lkb');await z(400);R.laxe=!!fpNsImg('Lwbn')&&!!fpNsImg('Lkb')&&/^ns:/.test(D().hb);B('wp','a');
+      at(9,13);await z(100);mv.x=-1;await z(300);R.lnone=R.lnone&&D().d===4&&D().hb===''&&!D().nsh;mv.x=0;await z(300);B('sd','r');
+      B('ns','0');at(12,10);S.hx=12.7;await z(200);mv.x=-1;await z(160);mv.x=0;await z(700);R.lold=D().d===4&&!/^ns:/.test(D().hb)&&D().set.sd==='0';B('sd','r')} /* «Old» возвращает прежнюю левую сторону */
+     at(7,13);await z(100);mv.x=-1;await z(350);const lf=D();mv.x=0;await z(300);R.left=lf.d===4&&lf.hb===''&&lf.nsh===1; /* влево шаг — прежний герой 1.2, щит поверх тела */
      B('sd','r');B('hb','a');const o=D().set;R.off=o.ns==='0'&&o.sd==='0';B('sd','r');R.sdOn=D().set.ns==='1'&&D().set.hb==='d';B('hb','a');B('m',m0);B('g',g0);window.__noAuto=na;at(10,11);await z(200);return R});
    ok(q.on&&q.same[0]===0&&q.same[1]>5000,mode+': новая правая сторона — слои «тело + меч» без щита совпадают с принятыми кадрами бега точка в точку',q.same);
    ok(q.walk&&q.idle&&q.run,mode+': новая правая сторона — шаг и покой прежние (герой 1.2) со щитом-слоем, бег — новые кадры',q);
    ok(q.st,mode+': новая стойка — два кадра входа, потом стойка',q.stx);
    ok(q.atk&&q.hits>=1,mode+': удар из новой стойки — девять кадров по порядку, попадание засчитано, после удара стойка без повторного входа',[q.hits,q.atkx]);
-   ok(q.round&&q.none&&q.axe&&q.left&&q.off&&q.sdOn,mode+': щит (нет / Ордена / круглый) и оружие меняются слоями, без щита слой не рисуется; влево — прежний герой; «Hero» возвращает прежнюю сторону, щит включает новую на герое 1.2',q)}
+   ok(q.round&&q.none&&q.axe&&q.left&&q.off&&q.sdOn,mode+': щит (нет / Ордена / круглый) и оружие меняются слоями, без щита слой не рисуется; «Hero» возвращает прежнюю сторону, щит включает новую на герое 1.2',q);
+   ok(q.lsame[0]===0&&q.lsame[1]>5000,mode+': сторона влево — слои «меч + тело» без щита совпадают с принятыми кадрами бега влево точка в точку',q.lsame);
+   ok(q.lwalk&&q.lrun,mode+': сторона влево — шаг и покой прежние (герой 1.2) со щитом поверх тела, бег — новые кадры',[q.lwalkx,q.lrunx]);
+   ok(q.lst,mode+': стойка влево — два кадра входа, потом стойка',q.lstx);
+   ok(q.latk&&q.lhits>=1,mode+': удар влево из стойки — девять кадров по порядку, попадание засчитано, после удара стойка без повторного входа',[q.lhits,q.latkx]);
+   ok(q.lround&&q.lnone&&q.laxe&&q.lold,mode+': влево щит (нет / Ордена / круглый) и оружие меняются слоями; «Old» возвращает прежнюю левую сторону',q)}
   await p.click('#fpB [data-l=o]');await p.click('#fpB [data-l=x]');await p.waitForTimeout(900);
   const e=await p.evaluate(()=>{const S=__ash.S();return{gold:S.home.gold,lvl:S.hero.lvl,mode:S.mode,fl:S.floor,bar:!!document.getElementById('fpB')}});
   ok(e.gold===777&&e.lvl===1&&!e.bar&&(mode==='лагерь'?e.mode==='home':e.mode==='raid'&&e.fl===2),mode+': после «Выйти» — своя игра на том же месте',e);

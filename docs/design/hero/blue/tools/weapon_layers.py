@@ -35,7 +35,7 @@ FN={'0':lambda h,a,f:{},'b0':lambda h,a,f:U.axe_free(h,a,f),'b':axe_big,'c0':lam
 AXE={'*':{'slide':4},'run':{'flip':-1,'slide':4},'st':{'ang':97,'slide':4}} # '*' — для всех движений: хват у конца топорища, тогда головка бьёт туда же, куда остриё меча; класс «топор»: на бегу отведён назад — лезвием вниз; в боевой стойке топорище почти отвесно, головка выше шлема (слово владельца)
 CLASS={'b':AXE,'b0':AXE,'c':{},'c0':{}}
 ITEM={'b':('b',{}),'b0':('b0',{'*':{'slide':0},'run':{'flip':-1},'st':{'ang':97,'slide':2}}),'c':('c',{}),'c0':('c0',{})} # c — меч 2 с гардой уже на 18 % (принято владельцем); c0, b0 — как было, для сравнения
-NAME={'breathing-idle':'idle','walking-7':'walk','running-6-frames':'run','taking-punch':'hurt','falling-back-death':'die'};CTX=['']
+NAME={'breathing-idle':'idle','walking-7':'walk','running-6-frames':'run','taking-punch':'hurt','falling-back-death':'die'};CTX=[''];MIR=[1] # MIR −1 — сторона ВЛЕВО: оружие отражено относительно своей оси (лезвие топора смотрит по ходу удара), сдвиги по x — в другую сторону
 TMP=os.environ.get('WTMP','/tmp/claude-0/s/447826742143/scratchpad/wl');CUR=['a'];LAST={}
 def use(k):
     CUR[0]=k
@@ -43,7 +43,7 @@ def use(k):
     def sw(h,V,st):
         if k=='a':LAST['S']=REAL(h,V,st);return LAST['S']
         a=dict(adj.get('*',{}));a.update(adj.get(CTX[0],{}));ang=a.get('ang',deg(V)+a.get('da',0));t=math.radians(ang);sl=a.get('slide',0)
-        LAST['S']=FN[base]((h[0]+a.get('dx',0)+math.cos(t)*sl,h[1]+a.get('dy',0)-math.sin(t)*sl),ang,a.get('flip',1));return LAST['S']
+        LAST['S']=FN[base]((h[0]+a.get('dx',0)*MIR[0]+math.cos(t)*sl,h[1]+a.get('dy',0)-math.sin(t)*sl),ang,a.get('flip',1)*MIR[0]);return LAST['S']
     hold.sword=sw;hold.leather=LEA if k=='a' else (lambda *a,**kw:None)
 def snap(im): # палитра героя не должна перекрашивать чужое оружие
     if CUR[0] in'0a':return SNAP(im)
