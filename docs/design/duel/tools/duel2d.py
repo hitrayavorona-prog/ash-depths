@@ -95,6 +95,9 @@ RULES = {
  'Д   длинный меч + движение отменяет замах': base(kbmode='notatk', atks=[arc(R=1.80, d_go=1.75)], d_stop=1.45, cancel=True),
  'Д   длинный меч + герой 0,25 с стоит после удара': base(kbmode='notatk', atks=[arc(R=1.80, d_go=1.75)], d_stop=1.45, hrec=0.25),
  'Д   длинный меч, замах 0,7': base(kbmode='notatk', atks=[arc(R=1.80, d_go=1.75, W=0.70, track=0.35)], d_stop=1.45),
+ 'У   длинный меч + перехват на подходе': base(kbmode='notatk', atks=[arc(R=1.80, d_go=1.75)], d_stop=1.45, pause_miss=(0.6, 0.6), pause_hit=(0.3, 0.3), antic=dict(d=2.35, v=1.0, p=1.0)),
+ 'У   то же, перехват в 6 случаях из 10': base(kbmode='notatk', atks=[arc(R=1.80, d_go=1.75)], d_stop=1.45, pause_miss=(0.6, 0.6), pause_hit=(0.3, 0.3), antic=dict(d=2.35, v=1.0, p=0.6)),
+ 'У   перехват + держит дистанцию, сам не лезет': base(kbmode='notatk', atks=[arc(R=1.80, d_go=1.60)], d_stop=1.75, pause_miss=(0.6, 0.6), pause_hit=(0.3, 0.3), antic=dict(d=2.35, v=1.0, p=0.6)),
  '2   дуга + дальний выпад':           base(kbmode='notatk', d_stop=1.20, pause_miss=(0.4, 0.8), atks=[
         arc(R=1.45, A=60.0, d_go=1.40, W=0.55, track=0.25),
         arc(name='thrust', R=1.50, A=13.0, lunge=1.00, W=0.80, track=0.50, turn=140.0, act=0.16, dmg=70,
@@ -213,7 +216,7 @@ def fight(P, botcls, tr, seed, trace=None):
     hhp = float(HERO['hp']); khp = float(P['khp']); t = 0.0; tick = 0
     stun = 0.0; cd = 0.0; still = 0.0; wind = None; swings = 0; hhits = 0; hlock = 0.0
     ks = 'chase'; kend = 0.0; kf = math.atan2(hy-ky, hx-kx); A = None; khit = False; kw0 = 0.0; kblock = 0.0
-    pd = P['pd']; hold = 0.0
+    pd = P['pd']; hold = 0.0; antk = None
     hist = []
     view = 'chase'; pend = []
     B = botcls(P, rnd)
@@ -287,7 +290,15 @@ def fight(P, botcls, tr, seed, trace=None):
                 kf = math.atan2(hy-ky, hx-kx)
             if ks == 'chase' and los(kx, ky, px, py):
                 pick = None
-                for a in P['atks']:
+                an = P.get('antic')  # «перехват»: рыцарь начинает замах, когда герой ещё только идёт к нему
+                if an:
+                    if dp > an['d']+0.25: antk = None
+                    elif antk is None and i >= 12:
+                        qx, qy = hist[i-12]
+                        if (math.hypot(qx-kx, qy-ky)-dp)/(12*DT) >= an['v'] and dp <= an['d']:
+                            antk = rnd.random() < an['p']
+                            if antk: pick = P['atks'][0]
+                for a in ([] if pick is not None else P['atks']):
                     if a['d_min'] <= dp <= a['d_go']:
                         if a['hold'] > 0:
                             hold += DT
