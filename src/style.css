@@ -1066,3 +1066,4 @@ body.smtab #homeBody{min-height:100%;display:flex;flex-direction:column;box-sizi
 #fpB div{display:flex;gap:6px;align-items:center}#fpB b{width:88px;font-weight:400}
 #fpB button{flex:1;min-height:40px;min-width:44px;padding:0 8px;font-size:15px}#fpB button.on{box-shadow:inset 0 0 0 2px #ffd36a;color:#ffd36a}
 #fpB[hidden]{display:none}
+#fpDuB{position:absolute;left:50%;top:34%;transform:translate(-50%,-50%);z-index:5;display:grid;gap:10px;justify-items:center;padding:14px 22px;border-radius:12px;background:rgba(18,12,9,.9);box-shadow:0 0 0 1px #c9a46a;color:#f0dcb0}#fpDuB b{font-size:26px;letter-spacing:1px}#fpDuB.won b{color:#ffd36a}#fpDuB.lost b{color:#ff6a5a}#fpDuB button{min-height:44px;padding:0 18px;font-size:16px}#fpDuB[hidden]{display:none}

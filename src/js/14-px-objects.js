@@ -130,7 +130,7 @@ function sprBot(sp){let t=SPR_BOT.get(sp);if(t!==undefined)return t;t=1;try{cons
 // прямоугольник фигуры: [x, y, размер]; нижняя точка фигуры остаётся там же, где была при размере в клетку
 function figBox(id,v,X,Y,k){const b=sprBot(sprite(id,v)),S2=CS*k;return[X+CS/2-S2/2,Y+b*CS-b*S2,S2]}
 function drawFig(id,v,X,Y,k){const[x,y,s]=figBox(id,v,X,Y,k);ctx.drawImage(sprite(id,v,Math.round(s)),x,y,s,s)}
-const monFig=(m,X,Y)=>drawFig(skOf(m),monV(m),X,Y,figK(m));
+const monFig=(m,X,Y)=>m.duel?fpDuSprite(X,Y):drawFig(skOf(m),monV(m),X,Y,figK(m));
 const SPR_TOP=new WeakMap();
 function sprTop(sp){let t=SPR_TOP.get(sp);if(t!==undefined)return t;t=0;try{const w=sp.width,h=sp.height,d=sp.getContext('2d').getImageData(0,0,w,h).data;
   out:for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(d[(y*w+x)*4+3]>40){t=y/h;break out}}catch(e){t=0}SPR_TOP.set(sp,t);return t}

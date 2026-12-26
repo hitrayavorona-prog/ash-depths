@@ -19,7 +19,7 @@ for a in sys.argv[2:]:
         if 'rotations' in q:
             d=os.path.join(out,'rot');os.makedirs(d,exist_ok=True);open(os.path.join(d,q[-1]),'wb').write(z.read(nm))
         elif 'animations' in q:
-            j=q.index('animations');name=re.sub(r'[^A-Za-z0-9_.-]+','_',q[j+1]);rest=[re.sub(r'[^A-Za-z0-9_.-]+','_',x) for x in q[j+2:]]
+            j=q.index('animations');name=re.sub(r'[^A-Za-z0-9_.-]+','_',q[j+1]);name=re.sub(r'-[0-9a-f]{8}$','',name);rest=[re.sub(r'[^A-Za-z0-9_.-]+','_',x) for x in q[j+2:]]
             d=os.path.join(out,'anim',name,*rest[:-1]);os.makedirs(d,exist_ok=True);m=re.search(r'(\d+)\.png$',rest[-1]);fn=('%02d.png'%int(m.group(1))) if m else rest[-1]
             open(os.path.join(d,fn),'wb').write(z.read(nm));kk=ST.get(st,st)+':'+name+'/'+'/'.join(rest[:-1]);an[kk]=an.get(kk,0)+1;n+=1
     print(k,'кадров',n,json.dumps(an,ensure_ascii=False))

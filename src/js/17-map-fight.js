@@ -51,14 +51,14 @@ const monCd=m=>PACE().cdB/Math.pow(Math.max(.6,spd(m)),PACE().cdP);
 const wuMs=m=>Math.min(PACE().wu,monCd(m)*600);
 const mfCell=o=>o?S.obj.indexOf(o):-1;
 const mfHero=()=>{if(S.hx===undefined||Math.floor(S.hx)!==S.px||Math.floor(S.hy)!==S.py){S.hx=S.px+.5;S.hy=S.py+.5}};
-function monPos(n){const c=CH().find(c=>c.n===n);if(c&&c.fx!==undefined)return[c.fx,c.fy];const r=retAt(n);if(r&&r.fx!==undefined)return[r.fx,r.fy];return[n%W+.5,((n/W)|0)+.5]}
+function monPos(n){{const o=S.obj[n];if(o&&o.m&&o.m.duel&&fpDu)return[fpDu.x,fpDu.y]} /* дуэль пробы: противник ходит свободно, не по клеткам */const c=CH().find(c=>c.n===n);if(c&&c.fx!==undefined)return[c.fx,c.fy];const r=retAt(n);if(r&&r.fx!==undefined)return[r.fx,r.fy];return[n%W+.5,((n/W)|0)+.5]}
 const mfCellM=m=>{if(!m||!S.obj)return -1;for(let i=0;i<S.obj.length;i++){const o=S.obj[i];if(o&&o.k==='mon'&&o.m===m)return i}return -1};
 const mfNear=n=>{mfHero();const[x,y]=monPos(n);return Math.hypot(x-S.hx,y-S.hy)<=(fpOn?fpReach():MF_REACH)}; /* проба боя: дальность выбирается там; автоатака и попадание меряют одной меркой */
 // враг из точки нажатия: с запасом, чтобы попасть пальцем по мелкой цели было легко
 function mfPick(wx,wy){let best=-1,bd=.85;for(let n=0;n<W*H;n++){const o=S.obj[n];if(!o||o.k!=='mon'||S.seen[n]!==2)continue;const[x,y]=monPos(n),d=Math.hypot(x-wx,y-wy);if(d<bd){bd=d;best=n}}return best}
 // ближайший видимый враг на расстоянии удара
 function mfNearest(far){mfHero();let best=-1,bd=1e9;for(let n=0;n<W*H;n++){const o=S.obj[n];if(!o||o.k!=='mon'||S.seen[n]!==2)continue;const[x,y]=monPos(n),d=Math.hypot(x-S.hx,y-S.hy);if((d<=MF_REACH||far&&mfCan(n)&&onScr(n))&&d<bd){bd=d;best=n}}return best}
-function mfAggro(n){const o=S.obj[n];if(!o||o.k!=='mon')return;o.m.agg=1;insTouch();if(S.seen[n]<2)S.seen[n]=2;if(o.m.id==='deer'){o.m.spotted=1;deerFlee(n);return} /* раненый олень не нападает — убегает; загнан в угол — отбивается */if(!o.m.boss&&!o.m.dummy&&!isChasing(n))CH().push({n,t:0,w:.15})}
+function mfAggro(n){const o=S.obj[n];if(!o||o.k!=='mon')return;o.m.agg=1;insTouch();if(S.seen[n]<2)S.seen[n]=2;if(o.m.id==='deer'){o.m.spotted=1;deerFlee(n);return} /* раненый олень не нападает — убегает; загнан в угол — отбивается */if(!o.m.boss&&!o.m.dummy&&!o.m.duel&&!isChasing(n))CH().push({n,t:0,w:.15})}
 // сам удар: perfect — тап попал в ритм
 let stfKbT=0; // когда древко посоха снова отбросит врага
 function mfHit(o,perfect,tk){if(performance.now()<trStun)return false;insTouch(); // оглушён дротиками
@@ -94,15 +94,16 @@ function mfHit(o,perfect,tk){if(performance.now()<trStun)return false;insTouch()
   if(stf&&!shot&&!tk&&!s.miss&&o.m.hp>0&&!o.m.boss&&(STAND[o.m.id]||0)<.5&&now>=stfKbT){stfKbT=now+STAFF_KB;setTimeout(()=>{const c=mfCellM(o.m);if(c>=0&&inRaid()&&knockMon(c,o,0,1)&&!S.home.stfKbTip){S.home.stfKbTip=1;hint(Lx('Удар посохом отбросил врага — отойди и колдуй. Отбрасывает раз в 6 с; крепких и Стража не сдвинуть.'),Lx('посох отбросил врага — отойди и колдуй'))}},60)}
   if(amb){FX.push({k:'mtxt',o,t:Lx('врасплох!'),col:'#c79dff',t0:now+40,up:.7,big:true});if(!S.home.surpTip){S.home.surpTip=1;hint(Lx('Врасплох! Враг тебя не заметил — первый удар кинжалом в 2,5 раза сильнее. Подкрадись и ударь первым: нажатием на врага или приёмом.'),Lx('врасплох — первый удар ×2,5'))}}
   // враг отлетает чуть назад и на миг замирает (позиция погони сама вернёт его на клетку)
+  if(o.m.duel&&!s.miss)fpDuHurt(dx/dl,dy/dl); /* дуэль пробы: отклик противника на попадание — по его паспорту */
   const c=CH().find(c=>c.n===n);if(c&&!s.miss){if(c.fx===undefined){c.fx=n%W+.5;c.fy=((n/W)|0)+.5}const cx=n%W+.5,cy=((n/W)|0)+.5,k=s.cr?.32:.22;
     c.fx=Math.max(cx-.38,Math.min(cx+.38,c.fx+dx/dl*k));c.fy=Math.max(cy-.38,Math.min(cy+.38,c.fy+dy/dl*k));c.w=Math.max(c.w||0,s.cr?.22:.12)}
   if(!s.miss&&!RM){if(fpS)FX.push({k:'fpc',t0:tf,a:fpN?fpN.t0:now,d:s.cr?90:55},{k:'kslide',m:o.m,dx:dx/dl*(s.cr?.17:.13),dy:dy/dl*(s.cr?.17:.13),t0:tf,dur:300,w:1});else mfStop=now+(s.cr?90:55)} /* проба: стоп-кадр, стук и толчок манекена — в миг контакта */
-  if(!shot&&!(tk&&tk.noArc)&&!fpN){FX.push({k:'hsw',dx:dx/dl,dy:dy/dl,t0:now,st:fpv?fpDir(dx,dy)+1:0});if(!fpv)FX.push({k:'arc',dx:dx/dl,dy:dy/dl,t0:now,cr:!!s.cr})} /* у рисованного удара свой след клинка — второй дуги нет */
+  if(!shot&&!(tk&&tk.noArc)&&!fpN){FX.push({k:'hsw',dx:dx/dl,dy:dy/dl,t0:now,st:fpv?fpPic(fpDir(dx,dy),dx)+1:0});if(!fpv)FX.push({k:'arc',dx:dx/dl,dy:dy/dl,t0:now,cr:!!s.cr})} /* у рисованного удара свой след клинка — второй дуги нет */
   FX.push({k:'mhit',o,t0:tf,miss:!!s.miss,cr:!!s.cr,sp:fpS?[x-dx/dl*.3,y-.05]:null},
     {k:'mtxt',o,t:s.miss?(dgTip(0),Lx('уклон')):s.pop[0]+(s.cr?'!':''),col:s.miss?'#c8d8f0':s.tr?TR_COL:s.st?STV[s.st].c:s.cr?'#ffd36a':'#fff0e0',big:!!s.cr||!!s.st||!!s.tr||mfCombo>=3,t0:tf});if(s.st&&!s.miss)stHitFx(o,s.st,tf);
   if(!s.miss){FX.push({k:'shk',a:s.cr?.7:.35,t0:tf});const P=[];for(let i=0;i<(s.cr?10:6);i++)P.push({vx:dx/dl*(.6+Math.random())+(Math.random()-.5)*1.4,vy:dy/dl*(.6+Math.random())-Math.random()*1.2,c:(o.m.dummy?['#ead9b0','#b58d54','#7c5b35','#d9c79c']:['#fff4e0','#d8463a','#8a1a1a','#e8dcc4'])[i%4]});FX.push({k:'deb',x,y,P,t0:tf})}
   try{navigator.vibrate&&navigator.vibrate(s.cr?45:15)}catch(e){}
-  if(o.m.hp<=0){mfWin(n);return true}
+  if(o.m.hp<=0){if(o.m.duel)fpDuKill();else mfWin(n);return true}
   return true}
 // тап по врагу рядом: никогда не теряется — ранний тап сработает сам, как только оружие готово
 function mfTryTap(o){const now=performance.now(),left=mfNext-now;
@@ -199,7 +200,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&S&&inRaid(
 window.addEventListener('pagehide',()=>{if(S&&inRaid()&&S.t)save()});
 function mapFightTick(){
   worldPause();if(!inRaid()||!MF()||busy()||F)return;const now=performance.now();let eng=false;techTick(now);if(F||busy())return;atkTok();
-  for(let n=0;n<W*H;n++){const o=S.obj[n];if(!o||o.k!=='mon')continue;const m=o.m;if(m.at&&Math.abs(m.at-now)>5000)m.at=m.wu=0;
+  for(let n=0;n<W*H;n++){const o=S.obj[n];if(!o||o.k!=='mon'||o.m.duel)continue;const m=o.m;if(m.at&&Math.abs(m.at-now)>5000)m.at=m.wu=0;
     if(m.stunT&&m.stunT>now){m.wu=0;if(m.ch)delete m.ch;/* оглушение срывает и рывок */if(m.at)m.at=Math.max(m.at,m.stunT+wuMs(m)+100);if((m.agg||isChasing(n))&&mfNear(n))eng=true;continue}
     if(m.boss&&arCharge(n,o,now)){eng=true;if(F||busy())return;continue} // рывок Стража: замах или бросок
     if(m.id==='mimic'&&mmLunge(n,o,now)){eng=true;if(F||busy())return;continue} // выпад мимика
@@ -303,7 +304,7 @@ atkB.addEventListener('pointermove',e=>{if(e.pointerId===padP)padSet(e)});
 // Только выбранную цель или врагов, которые о тебе знают (гонятся, напали): спящих не будит, засада кинжалом — за игроком.
 const AUTO_SETTLE=200;let mvT=0;
 const heroMoving=()=>!!(tpath||drag||padP!==null||mv.x||mv.y||Object.keys(keys).length);
-function mfAuto(now){if(window.__noAuto||fpMan())return; /* выключатель только для точных проверок боя в тестах */if(heroMoving()){mvT=now;return}if(now<tgGhostT)return; /* Призрак: автоатака по потерявшим не бьёт */if(now-mvT<(fpOn?fpSettle():AUTO_SETTLE)||mfBuf||tkQ||now<mfNext)return;
+function mfAuto(now){if(window.__noAuto||fpMan()||fpDuOver())return; /* выключатель только для точных проверок боя в тестах */if(heroMoving()){mvT=now;return}if(now<tgGhostT)return; /* Призрак: автоатака по потерявшим не бьёт */if(now-mvT<(fpOn?fpSettle():AUTO_SETTLE)||mfBuf||tkQ||now<mfNext)return;
   let n=mfCellM(mfTgt);if(n<0||!mfCan(n)||!onScr(n)){n=-1;mfHero();let bd=1e9;for(let i=0;i<W*H;i++){const o=S.obj[i];if(!o||o.k!=='mon'||S.seen[i]!==2||!(o.m.agg||isChasing(i))||!mfCan(i)||!onScr(i))continue;const[x,y]=monPos(i),d=Math.hypot(x-S.hx,y-S.hy);if(d<bd){bd=d;n=i}}}
   if(n<0)return;if(mfHit(S.obj[n],false)&&!S.home.autoTip){S.home.autoTip=1;hint(Lx('Стоишь — герой бьёт сам. Нажми на другого врага — герой переключится на него.'),Lx('стоишь — герой бьёт сам'))}}
 function mfBtn(){const b=$('#mfB');if(b){b.hidden=true;b.textContent=MFN()[MF()]}atkB.hidden=!inRaid()||!MF();if(typeof techUi==='function'&&S.obj){techUi();if(!atkB.hidden)ctlTip()}} /* до спуска (карты ещё нет) — приёмов не считать */

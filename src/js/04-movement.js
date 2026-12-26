@@ -55,7 +55,7 @@ function torchKnown(n){if(S.surf||!S.vis)return 0;const k=S.vis[n];S.vis[n]=1;if
    Восстановление здоровья — тоже здесь (было по таймеру раз в 0,5 с и шло даже в фоне) */
 const IDLE_S=4,STEP_T=.5,REGEN=.005;
 function vitalTick(raw){if(!S||!inRaid()||!S.t||S.surf||busy())return;const rt=raw>1000?0:Math.min(raw,250)/1000;if(!rt)return;
-  if(CH().length)return;const h=H_(),mh=maxHp(),heal=h.hp<mh&&h.hp>0;
+  if(CH().length||fpDuOn())return;const h=H_(),mh=maxHp(),heal=h.hp<mh&&h.hp>0;
   if(heal){S.rg=(S.rg||0)+mh*REGEN*rt*(1+SP('reg')+.4*bl('hearth'));if(S.rg>=1){const a=Math.floor(S.rg);S.rg-=a;h.hp=Math.min(mh,h.hp+a);hud()}}
   if(S.vale||!(heal||S.torch<=0))return;S.idl=(S.idl||0)+rt;while(S.idl>=IDLE_S){S.idl-=IDLE_S;torchTick()}}
 function torchTick(skip){if(S.surf)return;
@@ -255,7 +255,7 @@ $('#pins').addEventListener('pointerdown',e=>{e.preventDefault();pickTry()});
 $('#pquit').onclick=()=>{pickClose();save();hud();say(Lx('Ты отступил от замка. Сундук остался на месте.'))};
 const TRAPS={spikes:{n:Lx('Капкан'),dmg:.12,txt:Lx('Лязг — капкан захлопнулся на ноге!')},darts:{n:Lx('Дротики'),dmg:.10,txt:Lx('Из стены летят дротики!')},rocks:{n:Lx('Камнепад'),dmg:.12,txt:Lx('Потолок трещит — сейчас посыплются камни!')}}; // 'spikes' — капкан (старое имя в сохранениях); как срабатывают — 17g-traps.js
 const BLESS={might:[Lx('Ярость'),Lx('+20% к урону до конца вылазки')],ward:[Lx('Защита'),Lx('−20% урона по тебе до конца вылазки')],weak:[Lx('Слабость'),Lx('−20% к урону до конца вылазки')]};
-function noise(r){const d=bfs(S.t,S.py*W+S.px);let c=0;for(let i=0;i<W*H;i++){const o=S.obj[i];if(!o||o.k!=='mon'||o.m.boss||o.m.dummy||d[i]<1||d[i]>r||isChasing(i))continue;
+function noise(r){const d=bfs(S.t,S.py*W+S.px);let c=0;for(let i=0;i<W*H;i++){const o=S.obj[i];if(!o||o.k!=='mon'||o.m.boss||o.m.dummy||o.m.duel||d[i]<1||d[i]>r||isChasing(i))continue;
   if(o.m.coward===undefined)o.m.coward=Math.random()<info(o.m).coward;if(o.m.coward)continue;o.m.spotted=1;CH().push({n:i,t:0});FX.push({k:'alert',n:i,t0:performance.now()});c++}return c}
 const trapNotice=()=>Math.min(.9,.45+stA('agi')*.03);
 // заметил ловушку (Ловкость) — остановился и снял с механизма золото и материалы (раньше — за обезвреживание; мини-игр больше нет)

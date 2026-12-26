@@ -388,5 +388,143 @@
   "group": "05fe1bfc-d81f-4641-b3d4-43717d313d80",
   "cost": "3 generations per direction",
   "frames": 5
+ },
+ "P3-B5@south,north": {
+  "job": "369dbc58-63e1-478f-95a9-904a3265c8cf",
+  "group": "c2f9db17-7556-4a78-9665-714eda530d2c",
+  "cost": "3 generations per direction",
+  "frames": 12
+ },
+ "B3-ataka-a@south,north": {
+  "job": "25c8fd54-f67e-48e9-b7a0-2da48e79692c",
+  "group": "4f4bc08b-4398-402f-8047-8fcfe49ae9cf",
+  "cost": "3 generations per direction",
+  "frames": 12
+ },
+ "P3-B5@south-east,south-west,west,north-east,north-west": {
+  "job": "db924381-a0f2-4fc6-990f-570a826d77db",
+  "group": "2a9f0103-0b9b-475c-b1b3-b03bfa575ec6",
+  "cost": "3 generations per direction",
+  "frames": 12
+ },
+ "B3-ataka-a@south-east,south-west,west,north-east,north-west": {
+  "job": "385002fb-1696-4724-abf3-c9a431cd1caf",
+  "group": "c7c7231e-dcde-408d-a42e-07c54d7b3158",
+  "cost": "3 generations per direction",
+  "frames": 12
+ },
+ "A-pokoj@south,north,south-east,south-west,west,north-east,north-west": {
+  "job": "aa83ba48-9245-4cae-b3f4-bbb23386a109",
+  "group": "9b85e29b-bc35-4e33-b8b0-6b67450f60ad",
+  "cost": "3 generations per direction",
+  "frames": 8
+ },
+ "B2-stoika@south,north,south-east,south-west,west,north-east,north-west": {
+  "job": "efa39951-8f7c-4ff7-b8ec-4e6768f26e0f",
+  "group": "10fcdb31-5e2d-4629-89ab-ff5187547cff",
+  "cost": "3 generations per direction",
+  "frames": 7
+ },
+ "B2-uron@south,north,south-east,south-west,west,north-east,north-west": {
+  "job": "571e619d-62cd-45f3-8e9a-c33222e47c5d",
+  "group": "09a293dc-2770-494a-b260-031e55620051",
+  "cost": "3 generations per direction",
+  "frames": 5
+ },
+ "A-smert-nazad@south,north,south-east,south-west,west,north-east,north-west": {
+  "job": "a1722391-65a3-4eac-bba7-ffe276607a8a",
+  "group": "c26ac768-cd25-4062-9d75-620f52027d51",
+  "cost": "3 generations per direction",
+  "frames": 12
+ },
+ "T2-start@south,north,south-east,south-west,west,north-east,north-west": {
+  "job": "0e5647de-37b9-48da-bc03-6b36ac9da902",
+  "group": "bf039629-4b5e-4f4a-969e-443773465556",
+  "cost": "3 generations per direction",
+  "frames": 5
+ },
+ "T2-go@south,north,south-east,south-west,west,north-east,north-west": {
+  "job": "2962aba1-eff6-4429-91bb-d44da879c156",
+  "group": "552c9104-be8a-4728-8258-880497dc7478",
+  "cost": "2 generations per direction",
+  "frames": 3
+ },
+ "T2-udar-1@south,north,south-east,south-west,west,north-east,north-west": {
+  "job": "525e606a-a66f-4717-891c-1f372d54fe51",
+  "group": "d2645faf-02a8-433a-a012-0d371fff1235",
+  "cost": "3 generations per direction",
+  "frames": 4
+ },
+ "T2-udar-4@south,north,south-east,south-west,west,north-east,north-west": {
+  "job": "282d8f11-6961-4459-8793-6346d3cd60b5",
+  "group": "47fcf294-efc3-4bf3-a989-b78cb36568b7",
+  "cost": "2 generations per direction",
+  "frames": 3
+ },
+ "T2-udar-7@south,north,south-east,south-west,west,north-east,north-west": {
+  "job": "bd77b7d6-68d5-412d-8b84-60bc262f9cff",
+  "group": "6663518b-217b-4058-9a5a-dd0f55691643",
+  "cost": "2 generations per direction",
+  "frames": 3
+ },
+ "T2-udar-10@south,north,south-east,south-west,west,north-east,north-west": {
+  "job": "fd89acad-ccb4-4af2-bcad-da0aff111b3a",
+  "group": "0d5ac994-d5d7-4c55-90da-872369cdda12",
+  "cost": "2 generations per direction",
+  "frames": 3
+ },
+ "T2-stop-1@south,north,south-east,south-west,west,north-east,north-west": {
+  "job": "7a0b5057-ff05-4ef4-ae3e-b439166324ed",
+  "group": "77ca4fdc-e4ff-4f9e-b7a5-c88a01b41808",
+  "cost": "3 generations per direction",
+  "frames": 4
+ },
+ "T2-stop-4@south,north,south-east,south-west,west,north-east,north-west": {
+  "job": "d1ec7eb0-6090-4817-a686-a393a5aedefc",
+  "group": "9bc7e1c8-51d8-48e7-bee9-94c3effdc989",
+  "cost": "2 generations per direction",
+  "frames": 3
+ },
+ "T2-stop-7@south,north,south-east,south-west,west,north-east,north-west": {
+  "job": "7110f84f-a820-4874-99fe-736f57f803e2",
+  "group": "7ba380fc-417d-45a9-969f-78bfb027b9b3",
+  "cost": "2 generations per direction",
+  "frames": 3
+ },
+ "T2-stop-10@south,north,south-east,south-west,west,north-east,north-west": {
+  "job": "bc239109-90f2-49c7-a456-93d360131924",
+  "group": "2f078d50-7742-401b-95a8-1a54f0960dd8",
+  "cost": "2 generations per direction",
+  "frames": 3
+ },
+ "B2-stoika@north-east,north-west,south-west,west": {
+  "job": "c8aa6ad2-0d75-49a6-9b03-4c31981ba244",
+  "group": "56d457d7-328f-48ef-97ab-82c62f5c109c",
+  "cost": "3 generations per direction",
+  "frames": 7
+ },
+ "T2-start@north-west": {
+  "job": "8ba7adb8-edbf-4406-b7e0-66a30d838d50",
+  "group": "d1e9a03a-5f70-461c-b2e7-fd1441f13252",
+  "cost": "3 generations per direction",
+  "frames": 5
+ },
+ "T2-udar-4@north-east,north-west,west": {
+  "job": "927fd64c-d724-4b32-b6da-ad94e2b06b73",
+  "group": "e93f0afe-cf7e-4676-bbc7-ee91f5b33afb",
+  "cost": "2 generations per direction",
+  "frames": 3
+ },
+ "T2-stop-1@north-west": {
+  "job": "6c35d27f-07ef-4776-b621-f9141485a93f",
+  "group": "3f73559c-3471-49a4-b0fa-c27a30eca78c",
+  "cost": "3 generations per direction",
+  "frames": 4
+ },
+ "T2-stop-10@north-west": {
+  "job": "3769b30b-cd30-41b0-b0f7-48bae1f1414b",
+  "group": "be5ba8d5-2824-4b92-894c-d4f0745f55d7",
+  "cost": "2 generations per direction",
+  "frames": 3
  }
 }

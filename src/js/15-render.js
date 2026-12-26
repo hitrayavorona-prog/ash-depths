@@ -79,13 +79,13 @@ setInterval(()=>{if(!S||!inRaid()||!S.t)return;bfUi();if(S.pcdT&&Date.now()<S.pc
   /* восстановление здоровья — в vitalTick (04-movement.js), по времени игры */},500);
 // найденная ловушка: мигающая красная рамка (видна и в полутени — герой уже знает, что она там)
 function trapFrame(X,Y,n,ts){const pl=RM?.7:.6+.3*Math.sin(ts/260+n),lw=Math.max(2,Math.round(CS/20));ctx.strokeStyle=`rgba(255,70,50,${pl})`;ctx.lineWidth=lw;ctx.strokeRect(X+lw,Y+lw,CS-lw*2,CS-lw*2)}
-function frame(ts){
+function frame(ts){if(fpClk)ts=performance.now(); /* проба: замедление времени — кадр считает по часам игры */
   const raw=ts-last,dt=Math.min(.05,raw/1000||0);last=ts;gapTick();rstTick(dt,raw);vitalTick(raw);
   if(!onMap()&&S)drawCamp(ts);else if(!$('#dlg').hidden)document.querySelectorAll('#dB canvas.retcv').forEach(cv=>drawRet(cv,ts)); /* итоги вылазки открываются уже на дороге сборов: сцену у костра рисуем и там (2026-12-21: была пустой) */
   if(onMap()&&S.t&&view.clientWidth){
     const w=view.clientWidth,h=view.clientHeight;
     if(fpOn)fpContact(performance.now()); /* проба: кадр контакта решается до шага героя — пауза попадания начинается ровно с контакта */
-    if(!(performance.now()<mfStop)){moveHero(dt);chaseMove(dt);retMove(dt);mapFightTick();if(!busy())susTick(performance.now())}trTick(dt);fxBar();chgTick();dangerUi();ctlDimTick(performance.now());if(admNoCdOn&&inRaid()){H_().chg=maxChg();if((S.arrows||0)<20)S.arrows=20}if(admGodOn&&inRaid()&&H_().hp<maxHp())H_().hp=maxHp();ax=S.hx-.5;ay=S.hy-.5;
+    if(!(performance.now()<mfStop)){moveHero(dt);fpDuTick(dt);chaseMove(dt);retMove(dt);mapFightTick();if(!busy())susTick(performance.now())}trTick(dt);fxBar();chgTick();dangerUi();ctlDimTick(performance.now());if(admNoCdOn&&inRaid()){H_().chg=maxChg();if((S.arrows||0)<20)S.arrows=20}if(admGodOn&&inRaid()&&H_().hp<maxHp())H_().hp=maxHp();ax=S.hx-.5;ay=S.hy-.5;
     let tx=(ax+.5)*CS-w/2,ty=(ay+.5)*CS-h/2+ctlCamY();
     if(onRoad()){const RWp=W*CS,RHp=H*CS;tx=RWp>w?Math.max(0,Math.min(RWp-w,tx)):(RWp-w)/2;ty=RHp>h?Math.max(0,Math.min(RHp-h,ty)):(RHp-h)/2} // дорога короткая: камера не уходит за её край
     const mw=W*CS,mh=H*CS;
@@ -115,7 +115,7 @@ function frame(ts){
             ctx.globalAlpha=(.3+.1*Math.min(3,r))*pl;ctx.fillStyle=bm;ctx.fillRect(bx-bw/2,top,bw,Y+CS*.75-top);ctx.globalAlpha=(.55+.1*Math.min(3,r))*pl;ctx.fillRect(bx-bw/6,top+CS*.3,bw/3,Y+CS*.75-top-CS*.3);
             ctx.globalAlpha=.5*pl;ctx.fillStyle=col;ctx.beginPath();ctx.ellipse(bx,Y+CS*.8,CS*.3,CS*.08,0,0,7);ctx.fill();ctx.restore()}
           ctx.save();ctx.globalAlpha=.5+Math.sin(ts/500+n)*.15;const g=ctx.createRadialGradient(X+CS/2,Y+CS*.6,0,X+CS/2,Y+CS*.6,CS*.55);g.addColorStop(0,col);g.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=g;ctx.fillRect(X,Y,CS,CS);ctx.restore();const k=o.L.t==='gear'?.72:.9;ctx.drawImage(lootSpr(o.L),X+CS*(1-k)/2,Y+CS*(1-k)/2-bob,CS*k,CS*k)}}
-      else if(o&&!(o.k==='trap'&&!o.found)&&!(o.k==='mon'&&(isChasing(n)||retAt(n)))&&!FX.some(f=>f.k==='lunge'&&f.n===n)){const kb=o.k==='mon'?kbOff(o.m):null;if(o.k==='mon'&&sv===2){const m=o.m;FIGS.push([Y+(kb?kb[1]*CS:0),()=>{if(kb){ctx.save();ctx.translate(kb[0]*CS,kb[1]*CS)}aura(m,X,Y);monFig(m,X,Y);badge(m,X,Y);if(kb)ctx.restore()}])}else{if(kb){ctx.save();ctx.translate(kb[0]*CS,kb[1]*CS)}if(o.k==='mon'){aura(o.m,X,Y);monFig(o.m,X,Y)}else ctx.drawImage(o.k==='brazier'&&!o.used?sprite('brazier',[0,2,3][((ts/150|0)+n)%3]):o.k==='camp'?sprite('camp',((ts/150|0)+n)%3):sprite(o.k,ov(o)),X,Y,CS,CS);if(o.k==='mon')badge(o.m,X,Y);if(kb)ctx.restore()}if(roadSolid(o)){rlab.push([X,Y,rName(o),o.k==='fgate'?'#ff8a7a':o.k==='vgo'||o.k==='vexit'?'#cfe8b0':'#ffd36a']);if(o.k==='camp')glows.push([X+CS/2,Y+CS*.6])}if(o.k==='trap')trapsL.push([X,Y,n]);if(o.k==='relic'&&rlKnown(o.id)){const r=RELICS[RID(o.id)];rlab.push([X,Y,r[1],r[5]])}}
+      else if(o&&!(o.k==='trap'&&!o.found)&&!(o.k==='mon'&&(isChasing(n)||retAt(n)||o.m.duel))&&!FX.some(f=>f.k==='lunge'&&f.n===n)){const kb=o.k==='mon'?kbOff(o.m):null;if(o.k==='mon'&&sv===2){const m=o.m;FIGS.push([Y+(kb?kb[1]*CS:0),()=>{if(kb){ctx.save();ctx.translate(kb[0]*CS,kb[1]*CS)}aura(m,X,Y);monFig(m,X,Y);badge(m,X,Y);if(kb)ctx.restore()}])}else{if(kb){ctx.save();ctx.translate(kb[0]*CS,kb[1]*CS)}if(o.k==='mon'){aura(o.m,X,Y);monFig(o.m,X,Y)}else ctx.drawImage(o.k==='brazier'&&!o.used?sprite('brazier',[0,2,3][((ts/150|0)+n)%3]):o.k==='camp'?sprite('camp',((ts/150|0)+n)%3):sprite(o.k,ov(o)),X,Y,CS,CS);if(o.k==='mon')badge(o.m,X,Y);if(kb)ctx.restore()}if(roadSolid(o)){rlab.push([X,Y,rName(o),o.k==='fgate'?'#ff8a7a':o.k==='vgo'||o.k==='vexit'?'#cfe8b0':'#ffd36a']);if(o.k==='camp')glows.push([X+CS/2,Y+CS*.6])}if(o.k==='trap')trapsL.push([X,Y,n]);if(o.k==='relic'&&rlKnown(o.id)){const r=RELICS[RID(o.id)];rlab.push([X,Y,r[1],r[5]])}}
       if(o&&(o.k==='loot'||o.k==='potion'||o.k==='gold'||o.k==='food'||o.k==='oil')&&Math.hypot(x+.5-S.hx,y+.5-S.hy)<=lightR()+.3){const L=o.k==='loot'?o.L:o.k==='gold'?{t:'gold',v:gm(o.v)}:{t:o.k},tx=lootShort(L);if(tx)rlab.push([X,Y,tx,lootCol(L)])}
     }
     fxFloor(ox,oy,ts); // трещины и волна по полу — под врагами в погоне и под туманом
@@ -154,14 +154,14 @@ function frame(ts){
     for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const o=S.obj[y*W+x];if(o&&o.k==='mon'&&o.m.coward&&o.m.spotted&&S.seen[y*W+x]&&!isChasing(y*W+x)){ctx.beginPath();ctx.ellipse(ox+x*CS+CS/2,oy+y*CS+CS*.86,CS*.36,CS*.12,0,0,7);ctx.stroke()}}
     ctx.setLineDash([]);
     FIGS.push([hy,heroDraw]);
-    fpRoomFront(FIGS,ox,oy,hx,hy);
+    fpRoomFront(FIGS,ox,oy,hx,hy);fpDuFig(FIGS,ox,oy);
     for(const r of RT()){const o=S.obj[r.n];if(!o||o.k!=='mon'||isChasing(r.n)||S.seen[r.n]!==2)continue;const fx=r.fx===undefined?r.n%W+.5:r.fx,fy=r.fy===undefined?((r.n/W)|0)+.5:r.fy,X=ox+(fx-.5)*CS,Y=oy+(fy-.5)*CS;FIGS.push([Y,()=>{
       aura(o.m,X,Y);monFig(o.m,X,Y-(RM||r.w>0?0:Math.abs(Math.sin(ts/140+r.n))*CS*.03));badge(o.m,X,Y);if(r.w>0){const u=PXU();pxStamp(ctx,STA_Q,{k:'#120a0c',w:'#f4ead8',y:'#b8862a'},Math.round(X+(bPos(o.m)[0]<.5?CS-u*8:u)),Math.round(Y+bPos(o.m)[1]*CS),u)}}])}
     for(const c of CH()){const o=S.obj[c.n];if(!o||FX.some(f=>f.k==='lunge'&&f.n===c.n))continue;const kb=kbOff(o.m),fx=(c.fx===undefined?c.n%W+.5:c.fx)+kb[0],fy=(c.fy===undefined?((c.n/W)|0)+.5:c.fy)+kb[1],X=ox+(fx-.5)*CS,Y=oy+(fy-.5)*CS,pl=.55+Math.sin(ts/160)*.35;
       FIGS.push([Y,()=>{ctx.strokeStyle=`rgba(226,72,63,${pl})`;ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(X+CS/2,Y+CS*.86,CS*.4,CS*.14,0,0,7);ctx.stroke();aura(o.m,X,Y);
       monFig(o.m,X,Y-(RM?0:Math.abs(Math.sin(ts/70+c.n))*CS*.05));badge(o.m,X,Y);chaseBar(c,X,Y,ts)}])}
     FIGS.sort((a,b)=>a[0]-b[0]);for(const f of FIGS)f[1]();
-    arDraw(ox,oy,ts);arDrawCharge(ox,oy,ts);trDraw(ox,oy,ts);mfDraw(ox,oy,ts);if(S.rsc)marBeam(ox,oy,ts);
+    arDraw(ox,oy,ts);arDrawCharge(ox,oy,ts);trDraw(ox,oy,ts);mfDraw(ox,oy,ts);fpDuDebug(ox,oy);if(S.rsc)marBeam(ox,oy,ts);
     // подписи добычи — поверх врагов и эффектов, чтобы враг рядом не закрывал текст
     if(rlab.length){ctx.save();ctx.font=`700 ${Math.round(CS*.22)}px "Alegreya Sans",sans-serif`;ctx.textAlign='center';ctx.textBaseline='bottom';ctx.lineWidth=3;ctx.strokeStyle='rgba(0,0,0,.85)';
       for(const[X,Y,tx,col]of rlab){const hw=ctx.measureText(tx).width/2+3,cx=Math.min(Math.max(X+CS/2,hw),w-hw);ctx.fillStyle=col;ctx.strokeText(tx,cx,Y+CS*.36);ctx.fillText(tx,cx,Y+CS*.36)} /* подпись в своей клетке: не налезает на предмет сверху (скрин владельца 2026-12-18: «Паёк» у основания булавы) */ /* подпись не уходит за край экрана */ctx.restore()}
