@@ -11,6 +11,9 @@ const {chromium}=require('playwright');const OUT=process.env.OUT||null;
   {const D=Object.keys(A).filter(k=>A0[k]!==A[k]&&k!=='ashdelve_tut'),j=k=>JSON.parse(k),x=D.length?[j(A0[D[0]]),j(A[D[0]])]:null,f=x?Object.keys(x[1]).filter(k=>JSON.stringify(x[0][k])!==JSON.stringify(x[1][k])):[];console.log('    вход записал:',D.join()||'без отличий',f.join());if(f.includes('home'))for(const k in x[1].home)if(JSON.stringify(x[0].home[k])!==JSON.stringify(x[1].home[k]))console.log('    home.'+k,String(JSON.stringify(x[0].home[k])).slice(0,150),'→',String(JSON.stringify(x[1].home[k])).slice(0,150));
    ok(D.every(k=>k==='ashdepths_v2')&&!f.some(k=>['hero','home','bag','floor','mode','t'].includes(k)),mode+': при входе герой, лагерь, рюкзак и карта записаны как были',f)}
   await p.waitForTimeout(900);
+  { /* правая сторона открывается сразу новой: стойка New и щит Ордена. Дальше прежние проверки идут на прежней стороне (Stance: Old) — она осталась как была */
+   const d=await p.evaluate(()=>{const s=fpDbg().set,r={ns:s.ns,sd:s.sd};document.querySelector('#fpB [data-k=ns][data-v="0"]').click();const t=fpDbg().set;r.off=t.ns==='0'&&t.sd==='0'&&t.hb==='d'&&t.ps==='3';return r});
+   ok(d.ns==='1'&&d.sd==='o'&&d.off,mode+': проба открывается с новой правой стороной и щитом Ордена; «Old» возвращает прежнюю без других перемен',d)}
   const r=await p.evaluate(()=>{const A=__ash,S=A.S(),[W,H]=A.WH(),h=S.hero;return {raid:S.mode,w:h.weapon&&h.weapon.type+(h.weapon.v||0),sh:!!h.shield,lvl:h.lvl,gold:S.home.gold,mons:S.obj.filter(o=>o&&o.k==='mon').length,other:S.obj.filter(o=>o&&o.k!=='mon').length,free:S.t.filter(t=>!t).length,adm:document.getElementById('adm').hidden,btn:!!document.querySelector('#fpB button'),coach:!!document.getElementById('coach')}});
   ok(r.raid==='raid'&&r.w==='w0'&&!r.sh&&r.lvl===10&&r.gold!==777,mode+': герой пробы — свой, с мечом, без щита',r);
   ok(r.mons===1&&r.other===0&&r.free===9*11-2,mode+': в комнате один манекен и две колонны, больше ничего',r);
@@ -173,6 +176,29 @@ const {chromium}=require('playwright');const OUT=process.env.OUT||null;
    await C('hb','a');await p.waitForTimeout(300);const b2=await p.evaluate(()=>fpDbg().hb);
    await C('dm','hurt');await p.waitForTimeout(500);const b3=await p.evaluate(()=>{const d=fpDbg();return{d:d.d,hb:d.hb,set:d.set.hb}});await p.waitForTimeout(1300);const b4=await p.evaluate(()=>fpDbg().set.dm);await C('hb','a');
    ok(b1.set==='b'&&b1.d===0&&/^idle:\d$/.test(b1.hb)&&b2===''&&b3.set==='h'&&b3.d===0&&/^hurt:\d$/.test(b3.hb)&&b4==='',mode+': «Герой Б» включается и выключается, показ движения кончается сам',[b1,b2,b3,b4])}
+  { /* правая сторона (владелец 2026-12-25: «Правую сторону принимаю за визуальную основу»; 2026-12-26: «А защитная стойка, щиты и так далее»): новая стойка, удар из неё, щит и оружие слоями */
+   const q=await p.evaluate(async()=>{const S=__ash.S(),mv=__ash.mv(),z=t=>new Promise(r=>setTimeout(r,t)),B=(k,v)=>document.querySelector(`#fpB [data-k=${k}][data-v="${v}"]`).click(),{N,HY:FP_HY}=fpNsDbg(),R={},na=window.__noAuto,D=()=>fpDbg();
+     const watch=async ms=>{const T=performance.now(),L=[];while(performance.now()-T<ms){await z(8);const h=D().hb||'';if(L[L.length-1]!==h)L.push(h)}return L},fr=L=>L.map(x=>+x.split(':')[2]),at=(x,y)=>{S.hx=x+.5;S.hy=y+.5;S.px=x;S.py=y};
+     const m0=D().set.m,g0=D().set.g;B('m','a');B('g','walk');B('sd','o');R.on=D().set.ns==='1'&&D().set.sd==='o';window.__noAuto=1;fpNsImg('bs');fpNsImg('so');fpNsImg('was');await z(400);
+     // слои те же, что принятые кадры: без щита с нашим мечом покой, шаг и бег — точка в точку прежний гибрид
+     {const im=s=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.src=s}),[hy,bn,wn]=await Promise.all([im(FP_HY.src),im(N.src.bn),im(N.src.wan)]),cv=()=>{const c=document.createElement('canvas');c.width=150;c.height=130;return c.getContext('2d')};let df=0,px=0;
+      for(let f=0;f<16;f++){const a=cv(),b=cv(),row=f<4?0:f<10?1:2,i=f-(f<4?0:f<10?4:10);a.drawImage(hy,i*FP_HY.cw,row*FP_HY.ch,FP_HY.cw,FP_HY.ch,70-FP_HY.px,110-FP_HY.py,FP_HY.cw,FP_HY.ch);
+        for(const l of[bn,wn])b.drawImage(l,f%N.cols*N.cw,(f/N.cols|0)*N.ch,N.cw,N.ch,70-N.px,110-N.py,N.cw,N.ch);const A=a.getImageData(0,0,150,130).data,C=b.getImageData(0,0,150,130).data;for(let k=0;k<A.length;k+=4){if(A[k+3])px++;if(A[k]!==C[k]||A[k+1]!==C[k+1]||A[k+2]!==C[k+2]||A[k+3]!==C[k+3])df++}}R.same=[df,px]}
+     at(7,13);await z(120);mv.x=1;mv.y=0;const w=await watch(500);mv.x=0;await z(350);const id=await watch(700);R.walkx=w.join(' ');R.walk=w.slice(1).every(x=>/^ns:walk:/.test(x))&&fr(w.slice(1)).every(f=>f>=4&&f<10)&&w.length>=3;R.idle=id.every(x=>/^ns:idle:[0-3]$/.test(x));
+     B('g','run');at(7,13);await z(120);mv.x=1;const rn=await watch(450);mv.x=0;B('g','walk');await z(300);R.run=rn.slice(1).every(x=>/^ns:run:/.test(x))&&fr(rn.slice(1)).every(f=>f>=10&&f<16)&&rn.length>=3;
+     // у манекена: вход (два кадра) → стойка; удар из стойки — все девять кадров по порядку, попадание засчитано как раньше; после удара — снова стойка без повторного входа
+     at(8,10);S.hx=8.3;await z(300);mv.x=1;await z(160);mv.x=0;const st=await watch(900);R.stx=st.join(' ');R.st=st.includes('ns:in:'+N.in[0])&&st.includes('ns:in:'+N.in[1])&&st[st.length-1]==='ns:st:'+N.st[0][0]&&st.indexOf('ns:in:'+N.in[1])>st.indexOf('ns:in:'+N.in[0]);
+     const n0=D().snd;S.hx=9.2;S.px=9;window.__noAuto=0;const ak=await watch(2200),af=ak.filter(x=>/^ns:atk:/.test(x)),H=N.atk.h.flat(),M=N.atk.m.flat();R.hits=D().snd-n0;R.atkx=ak.slice(0,30).join(' ');
+     R.atk=af.length>=9&&fr(af).every(f=>H.includes(f)||M.includes(f))&&af.includes('ns:atk:'+N.atk.h[4][0])&&N.atk.h.every(T=>T.some(f=>af.includes('ns:atk:'+f)))&&!ak.slice(ak.findIndex(x=>/^ns:atk:/.test(x))).some(x=>/^ns:in:/.test(x));
+     window.__noAuto=1;await z(700);B('sd','r');await z(400);const r1=D().hb;R.round=/^ns:/.test(r1)&&!!fpNsImg('sr')&&fpNsImg('sr').naturalWidth===N.cw*N.cols;B('sd','0');await z(300);R.none=/^ns:/.test(D().hb)&&D().set.ns==='1';
+     B('wp','b');await z(400);R.axe=/^ns:/.test(D().hb)&&!!fpNsImg('wbn');B('wp','a');
+     at(7,13);await z(100);mv.x=-1;await z(350);const lf=D();mv.x=0;await z(300);R.left=lf.d===4&&/^walk:/.test(lf.hb); /* влево пока прежний гибрид */
+     B('sd','r');B('hb','a');const o=D().set;R.off=o.ns==='0'&&o.sd==='0';B('sd','r');R.sdOn=D().set.ns==='1';B('hb','a');B('m',m0);B('g',g0);window.__noAuto=na;at(10,11);await z(200);return R});
+   ok(q.on&&q.same[0]===0&&q.same[1]>15000,mode+': новая правая сторона — слои «тело + меч» без щита совпадают с принятыми кадрами покоя, шага и бега точка в точку',q.same);
+   ok(q.walk&&q.idle&&q.run,mode+': новая правая сторона — покой, шаг и бег идут своими кадрами',q);
+   ok(q.st,mode+': новая стойка — два кадра входа, потом стойка',q.stx);
+   ok(q.atk&&q.hits>=1,mode+': удар из новой стойки — девять кадров по порядку, попадание засчитано, после удара стойка без повторного входа',[q.hits,q.atkx]);
+   ok(q.round&&q.none&&q.axe&&q.left&&q.off&&q.sdOn,mode+': щит (нет / Ордена / круглый) и оружие меняются слоями; влево — прежний герой; «Hero» возвращает прежнюю сторону, щит включает новую',q)}
   await p.click('#fpB [data-l=o]');await p.click('#fpB [data-l=x]');await p.waitForTimeout(900);
   const e=await p.evaluate(()=>{const S=__ash.S();return{gold:S.home.gold,lvl:S.hero.lvl,mode:S.mode,fl:S.floor,bar:!!document.getElementById('fpB')}});
   ok(e.gold===777&&e.lvl===1&&!e.bar&&(mode==='лагерь'?e.mode==='home':e.mode==='raid'&&e.fl===2),mode+': после «Выйти» — своя игра на том же месте',e);
