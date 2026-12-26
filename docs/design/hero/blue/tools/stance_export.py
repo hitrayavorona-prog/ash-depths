@@ -7,7 +7,7 @@ sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from PIL import Image,ImageChops
 CW,CH,PX,PY=176,136,80,112 # рабочая клетка с запасом; опорная точка (между стоп) — в одном месте у всех кадров
 def keys(M):
-    K=[('idle',i) for i in range(4)]+[('walk',i) for i in range(6)]+[('run',i) for i in range(6)]+[('in',0),('in',1)]
+    K=[('run',i) for i in range(6)]+[('in',0),('in',1)] # покой и шаг в игре — прежний герой 1.2 (владелец 2026-12-26: «нужно вернуть тот шаг»), щит к ним — отдельный спрайт (ash ниже)
     st=[('st',M.ph(t),1 if M.ph(t-6)==2 else 0,1 if M.ph(t-14)==2 else 0) for t in range(150)];K+=list(dict.fromkeys(st))
     for m in 'hm':
         for i,t in enumerate(M.TK):K+=[('atk',i+1,m,s) for s in range(t)]
@@ -70,11 +70,27 @@ else:
     for k in st:
         if rle and rle[-1][0]==idx[k]:rle[-1][1]+=1
         else:rle.append([idx[k],1])
-    D={'cw':cw,'ch':ch,'px':PX-bb[0],'py':PY-bb[1],'cols':COLS,'n':len(F),'rows':{'idle':[idx['idle',0],4],'walk':[idx['walk',0],6],'run':[idx['run',0],6]},'in':[idx['in',0],idx['in',1]],'st':rle,
+    D={'cw':cw,'ch':ch,'px':PX-bb[0],'py':PY-bb[1],'cols':COLS,'n':len(F),'rows':{'run':[idx['run',0],6]},'in':[idx['in',0],idx['in',1]],'st':rle,
        'atk':{m:[[idx['atk',i+1,m,s] for s in range(t)] for i,t in enumerate(M.TK)] for m in 'hm'},'len':{'walk':30,'run':76}}
-    for a in('idle','walk','run'):assert [idx[a,i] for i in range(D['rows'][a][1])]==list(range(D['rows'][a][0],D['rows'][a][0]+D['rows'][a][1])),a
+    for a in('run',):assert [idx[a,i] for i in range(D['rows'][a][1])]==list(range(D['rows'][a][0],D['rows'][a][0]+D['rows'][a][1])),a
+    # щит к прежнему герою 1.2 (покой и шаг вправо): один спрайт на щит, рисуется ПОД телом; место — как у щита на шаге эскиза, качается вместе с головой героя
+    import stance_motion5 as M5,re,subprocess;S3=M5.S3;HS=open('/home/user/ash-depths/src/js/17k0-looks.js').read();AX=-2
+    def hero(k):m=re.search(r"\b%s:\{[^}]*?src:'data:image/png;base64,([^']+)'"%k,HS);return Image.open(io.BytesIO(base64.b64decode(m.group(1)))).convert('RGBA')
+    si=sorted((M5.loco('idle',i,True)['sh'] for i in range(4)),key=lambda v:v[1])[2];W6=[M5.loco('walkS',i,True)['sh'] for i in range(6)];sw=[sorted(v[k] for v in W6)[3] for k in range(4)]
+    SP={k:S3.draw((40,40),sw[2],roll=sw[3],kind=k) for k in('order','round')};xs=[q[0] for d in SP.values() for q in d];ys=[q[1] for d in SP.values() for q in d];bx,by=min(xs),min(ys);sw_,sh_=max(xs)-bx+1,max(ys)-by+1
+    def spr(k):
+        im=Image.new('RGBA',(sw_,sh_))
+        for q,c in SP[k].items():im.putpixel((q[0]-bx,q[1]-by),c)
+        b=io.BytesIO();im.save(b,'PNG',optimize=True);return 'data:image/png;base64,'+base64.b64encode(b.getvalue()).decode()
+    ASH={'w':sw_,'h':sh_,'idle':[round(si[0])-63+38+AX-(40-bx),round(si[1])-95+64-(40-by)],'pos':{}}
+    for g in('Ewalk','Ewide'):
+        E=hero(g);n=E.width//77;tp=[E.crop((f*77,0,f*77+77,71)).getbbox()[1] for f in range(n)];mt=sorted(tp)[n//2];ASH['pos'][g]=[[round(sw[0])-63+38+AX-(40-bx),round(sw[1])-95+64-(40-by)+tp[f]-mt] for f in range(n)]
+    it=hero('idle').crop((0,0,77,71)).getbbox()[1];E=hero('Ewalk');tp=sorted(E.crop((f*77,0,f*77+77,71)).getbbox()[1] for f in range(12));ASH['idle']=[ASH['pos']['Ewalk'][0][0],round(sw[1])-95+64-(40-by)+it-tp[6]] # покой — там же, где щит на шаге при той же высоте головы: при остановке щит не прыгает
+    ASH['in0']={'r':[1,0]} # поправка предмета: маленький круглый щит на первом кадре входа целиком прятался за телом (мигал: виден в покое → пропал → поднят). На этом кадре он дорисовывается спрайтом покоя со сдвигом
+    D['ash']=ASH
+    D['inx']=[-4,-2] # кадры входа в стойку подогнаны к покою гибрида, а он стоит на 4–5 точек правее прежнего героя 1.2: без сдвига голова на входе дёргалась вперёд на 5 и назад на 3. Со сдвигом путь головы 0 → +1 → +2 → +2 (стойка)
     js='// Правая сторона: новая боевая стойка, удар из неё и щит как съёмный слой — для комнаты пробы боя. Файл собран docs/design/hero/blue/tools/stance_export.py, руками не править.\n'
     js+='// Слои одной раскладки: тело (n — без щита, s — рука под щит) → щит (o — Ордена, r — круглый) → оружие (a меч, b топор, c меч 2). Новый щит или оружие — ещё один лист, тела не меняются.\n'
     js+='const FP_NS='+json.dumps(D,separators=(',',':'))+';\n'
-    js+='FP_NS.src='+json.dumps({'bn':sheet('a','bn'),'bs':sheet('a','bs'),'so':sheet('a','so'),'sr':sheet('a','sr'),**{'w'+w+v[1]:sheet(w,v) for w in 'abc' for v in('wn','ws')}},separators=(',',':'))+';\n'
+    js+='FP_NS.src='+json.dumps({'bn':sheet('a','bn'),'bs':sheet('a','bs'),'so':sheet('a','so'),'sr':sheet('a','sr'),'ao':spr('order'),'ar':spr('round'),**{'w'+w+v[1]:sheet(w,v) for w in 'abc' for v in('wn','ws')}},separators=(',',':'))+';\n'
     open(os.environ.get('OUTJS','/home/user/ash-depths/src/js/17k5-stance.js'),'w').write(js);print('кадров',len(F),'из',len(K),'клетка',cw,ch,'опора',D['px'],D['py'],'js',len(js))
