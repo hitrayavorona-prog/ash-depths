@@ -1,0 +1,368 @@
+{
+ "about": "Библиотека анимаций проекта. Движения получены в Meshy и сохранены без изменений; доработанные варианты лежат отдельно.",
+ "fps_blender": 24,
+ "skeleton": "Meshy «mixamo», 28 костей, имена с приставкой mixamorig:. В доработанных вариантах героя добавлены 10 костей пальцев (по 5 на кисть).",
+ "axes": "В Blender: перёд персонажа — −Y, левая сторона героя — +X.",
+ "models": {
+  "hero": {
+   "file": "models/hero_meshy_rigged.glb",
+   "meshy_textured_task": "01a2b290-1a5d-72d9-afab-262a7095d995",
+   "meshy_rig_task": "01a2b290-db25-73cc-83c0-d9aaf6f43784",
+   "blend": "blender/hero.blend",
+   "refined_model": "refined/hero_grip_model.glb"
+  },
+  "istlevshij": {
+   "file": "models/istlevshij_meshy_rigged.glb",
+   "meshy_textured_task": "01a2b2a5-7dad-71ed-b65f-d72b3c1f298b",
+   "meshy_rig_task": "01a2b2a6-0cd5-718f-b0cc-5803a02ea8c5",
+   "blend": "blender/istlevshij.blend"
+  },
+  "sword": {
+   "file": "models/sword.glb",
+   "meshy_task": "01a2b290-53dc-71fe-bc65-4be61d11b0ab"
+  },
+  "shield": {
+   "file": "models/shield.glb",
+   "meshy_task": "01a2b290-3e10-76e2-9859-583e1eda8e52"
+  },
+  "falchion": {
+   "file": "models/falchion.glb",
+   "meshy_task": "01a2b2a5-8c97-7375-a1f5-9730e077cdff"
+  }
+ },
+ "motions": [
+  {
+   "id": "hero.stance",
+   "character": "hero",
+   "title_ru": "Боевая стойка",
+   "file_original": "original/hero/stance.anim.glb",
+   "blender_action_original": "orig_stance",
+   "duration_s": 1.667,
+   "loop": true,
+   "meshy": {
+    "source": "library",
+    "action_id": 89,
+    "library_name": "Combat_Stance",
+    "animation_task_id": "01a2b291-5796-7092-98fd-16c40b431e25",
+    "rig_task_id": "01a2b290-db25-73cc-83c0-d9aaf6f43784",
+    "request_id": "hero-body1-anim-89",
+    "credits": 3
+   },
+   "refined": {
+    "file": "refined/hero/stance.grip.anim.glb",
+    "blender_action": "hero_stance_grip",
+    "shield_state": "guard",
+    "sword_arm_pose": "из движения",
+    "wcurve": null,
+    "max_elbow_flex": 95,
+    "check": "пересечений нет"
+   }
+  },
+  {
+   "id": "hero.slash",
+   "character": "hero",
+   "title_ru": "Удар мечом правой рукой",
+   "file_original": "original/hero/slash.anim.glb",
+   "blender_action_original": "orig_slash",
+   "duration_s": 1.5,
+   "loop": false,
+   "meshy": {
+    "source": "library",
+    "action_id": 219,
+    "library_name": "Right_Hand_Sword_Slash",
+    "animation_task_id": "01a2b291-4e50-7520-a549-ddff251887fc",
+    "rig_task_id": "01a2b290-db25-73cc-83c0-d9aaf6f43784",
+    "request_id": "hero-body1-anim-219",
+    "credits": 3
+   },
+   "refined": {
+    "file": "refined/hero/slash.grip.anim.glb",
+    "blender_action": "hero_slash_grip",
+    "shield_state": "guard",
+    "sword_arm_pose": "из движения",
+    "wcurve": [
+     [
+      0,
+      1
+     ],
+     [
+      0.1,
+      1
+     ],
+     [
+      0.26,
+      0
+     ],
+     [
+      0.62,
+      0
+     ],
+     [
+      0.84,
+      1
+     ],
+     [
+      1,
+      1
+     ]
+    ],
+    "max_elbow_flex": 80,
+    "check": "щит касается своего плеча в 2 кадрах из 24; остальное чисто"
+   }
+  },
+  {
+   "id": "hero.push",
+   "character": "hero",
+   "title_ru": "Толчок щитом",
+   "file_original": "original/hero/push.anim.glb",
+   "blender_action_original": "orig_push",
+   "duration_s": 2.367,
+   "loop": false,
+   "meshy": {
+    "source": "library",
+    "action_id": 220,
+    "library_name": "Shield_Push_Left",
+    "animation_task_id": "01a2b291-61b9-75d5-8206-121dea12ae10",
+    "rig_task_id": "01a2b290-db25-73cc-83c0-d9aaf6f43784",
+    "request_id": "hero-body1-anim-220",
+    "credits": 3
+   }
+  },
+  {
+   "id": "hero.back",
+   "character": "hero",
+   "title_ru": "Отход назад с мечом и щитом",
+   "file_original": "original/hero/back.anim.glb",
+   "blender_action_original": "orig_back",
+   "duration_s": 1.267,
+   "loop": true,
+   "meshy": {
+    "source": "library",
+    "action_id": 548,
+    "library_name": "Walk_Backward_with_Sword_Shield",
+    "animation_task_id": "01a2b291-74e4-73ff-9b2d-8d17f620a071",
+    "rig_task_id": "01a2b290-db25-73cc-83c0-d9aaf6f43784",
+    "request_id": "hero-body1-anim-548",
+    "credits": 3
+   },
+   "refined": {
+    "file": "refined/hero/back.grip.anim.glb",
+    "blender_action": "hero_back_grip",
+    "shield_state": "guard",
+    "sword_arm_pose": "из движения",
+    "wcurve": null,
+    "max_elbow_flex": 95,
+    "check": "пересечений нет"
+   }
+  },
+  {
+   "id": "hero.hit",
+   "character": "hero",
+   "title_ru": "Получил удар",
+   "file_original": "original/hero/hit.anim.glb",
+   "blender_action_original": "orig_hit",
+   "duration_s": 1.633,
+   "loop": false,
+   "meshy": {
+    "source": "library",
+    "action_id": 178,
+    "library_name": "Hit_Reaction",
+    "animation_task_id": "01a2b291-80b1-758e-bbae-bb983730a0e0",
+    "rig_task_id": "01a2b290-db25-73cc-83c0-d9aaf6f43784",
+    "request_id": "hero-body1-anim-178",
+    "credits": 3
+   }
+  },
+  {
+   "id": "hero.fall",
+   "character": "hero",
+   "title_ru": "Сбит с ног",
+   "file_original": "original/hero/fall.anim.glb",
+   "blender_action_original": "orig_fall",
+   "duration_s": 2.5,
+   "loop": false,
+   "meshy": {
+    "source": "library",
+    "action_id": 187,
+    "library_name": "Knock_Down",
+    "animation_task_id": "01a2b291-8937-749a-8888-822db02bed5d",
+    "rig_task_id": "01a2b290-db25-73cc-83c0-d9aaf6f43784",
+    "request_id": "hero-body1-anim-187",
+    "credits": 3
+   }
+  },
+  {
+   "id": "hero.idle",
+   "character": "hero",
+   "title_ru": "Покой",
+   "file_original": "original/hero/idle.anim.glb",
+   "blender_action_original": "orig_idle",
+   "duration_s": 4.0,
+   "loop": true,
+   "meshy": {
+    "source": "library",
+    "action_id": 0,
+    "library_name": "Idle",
+    "animation_task_id": "01a2b2bd-9e50-7619-b8a2-5637a1e0e41b",
+    "rig_task_id": "01a2b290-db25-73cc-83c0-d9aaf6f43784",
+    "request_id": "hero-body1-anim-0",
+    "credits": 3
+   },
+   "refined": {
+    "file": "refined/hero/idle.grip.anim.glb",
+    "blender_action": "hero_idle_grip",
+    "shield_state": "carry",
+    "sword_arm_pose": "из движения",
+    "wcurve": null,
+    "max_elbow_flex": 95,
+    "check": "пересечений нет"
+   }
+  },
+  {
+   "id": "hero.walk",
+   "character": "hero",
+   "title_ru": "Ходьба в бою вперёд",
+   "file_original": "original/hero/walk.anim.glb",
+   "blender_action_original": "orig_walk",
+   "duration_s": 1.7,
+   "loop": true,
+   "meshy": {
+    "source": "library",
+    "action_id": 21,
+    "library_name": "Walk_Fight_Forward",
+    "animation_task_id": "01a2b2bd-b238-7599-a3dd-101f55c3cd7f",
+    "rig_task_id": "01a2b290-db25-73cc-83c0-d9aaf6f43784",
+    "request_id": "hero-body1-anim-21",
+    "credits": 3
+   },
+   "refined": {
+    "file": "refined/hero/walk.grip.anim.glb",
+    "blender_action": "hero_walk_grip",
+    "shield_state": "guard",
+    "sword_arm_pose": "sword_ready (из боевой стойки)",
+    "wcurve": null,
+    "max_elbow_flex": 95,
+    "check": "пересечений нет"
+   }
+  },
+  {
+   "id": "hero.strafe",
+   "character": "hero",
+   "title_ru": "Шаг вбок влево (крадучись)",
+   "file_original": "original/hero/strafe.anim.glb",
+   "blender_action_original": "orig_strafe",
+   "duration_s": 1.167,
+   "loop": true,
+   "meshy": {
+    "source": "library",
+    "action_id": 525,
+    "library_name": "Cautious_Crouch_Walk_Left",
+    "animation_task_id": "01a2b2bd-b93b-71f0-82cb-1753cba6b51b",
+    "rig_task_id": "01a2b290-db25-73cc-83c0-d9aaf6f43784",
+    "request_id": "hero-body1-anim-525",
+    "credits": 3
+   },
+   "refined": {
+    "file": "refined/hero/strafe.grip.anim.glb",
+    "blender_action": "hero_strafe_grip",
+    "shield_state": "guard",
+    "sword_arm_pose": "из движения",
+    "wcurve": null,
+    "max_elbow_flex": 95,
+    "check": "пересечений нет"
+   }
+  },
+  {
+   "id": "istlevshij.stance",
+   "character": "istlevshij",
+   "title_ru": "Боевая стойка",
+   "file_original": "original/istlevshij/stance.anim.glb",
+   "blender_action_original": "orig_stance",
+   "duration_s": 1.667,
+   "loop": true,
+   "meshy": {
+    "source": "library",
+    "action_id": 89,
+    "library_name": "Combat_Stance",
+    "animation_task_id": "01a2b2a6-5f78-7409-b43e-7837e7f082b8",
+    "rig_task_id": "01a2b2a6-0cd5-718f-b0cc-5803a02ea8c5",
+    "request_id": "enemy-withered-1-anim-89",
+    "credits": 3
+   }
+  },
+  {
+   "id": "istlevshij.slash",
+   "character": "istlevshij",
+   "title_ru": "Удар правой рукой",
+   "file_original": "original/istlevshij/slash.anim.glb",
+   "blender_action_original": "orig_slash",
+   "duration_s": 1.5,
+   "loop": false,
+   "meshy": {
+    "source": "library",
+    "action_id": 219,
+    "library_name": "Right_Hand_Sword_Slash",
+    "animation_task_id": "01a2b2a6-672e-7029-ab9e-878340d29918",
+    "rig_task_id": "01a2b2a6-0cd5-718f-b0cc-5803a02ea8c5",
+    "request_id": "enemy-withered-1-anim-219",
+    "credits": 3
+   }
+  },
+  {
+   "id": "istlevshij.walk_unsteady",
+   "character": "istlevshij",
+   "title_ru": "Походка 2: шаткая",
+   "file_original": "original/istlevshij/walk_unsteady.anim.glb",
+   "blender_action_original": "orig_walk_unsteady",
+   "duration_s": 2.967,
+   "loop": true,
+   "meshy": {
+    "source": "library",
+    "action_id": 123,
+    "library_name": "Unsteady_Walk",
+    "animation_task_id": "01a2b2aa-12c9-7021-8dd8-060cdfdb536a",
+    "rig_task_id": "01a2b2a6-0cd5-718f-b0cc-5803a02ea8c5",
+    "request_id": "enemy-withered-1-anim-123",
+    "credits": 3
+   }
+  },
+  {
+   "id": "istlevshij.walk_casual",
+   "character": "istlevshij",
+   "title_ru": "Походка 3: расслабленная",
+   "file_original": "original/istlevshij/walk_casual.anim.glb",
+   "blender_action_original": "orig_walk_casual",
+   "duration_s": 4.167,
+   "loop": true,
+   "meshy": {
+    "source": "library",
+    "action_id": 30,
+    "library_name": "Casual_Walk",
+    "animation_task_id": "01a2b2aa-1b06-70f0-97ec-76a070c35281",
+    "rig_task_id": "01a2b2a6-0cd5-718f-b0cc-5803a02ea8c5",
+    "request_id": "enemy-withered-1-anim-30",
+    "credits": 3
+   }
+  },
+  {
+   "id": "istlevshij.walk_swagger",
+   "character": "istlevshij",
+   "title_ru": "Походка 1: вразвалку (по описанию)",
+   "file_original": "original/istlevshij/walk_swagger.anim.glb",
+   "blender_action_original": "orig_walk_swagger",
+   "duration_s": 3.967,
+   "loop": true,
+   "meshy": {
+    "source": "text_to_motion",
+    "mode": "prime",
+    "duration": 4,
+    "prompt": "A person walks forward in a straight line with a loose, lazy, swaggering gait: torso leaning slightly back, hips swaying side to side, shoulders rolling, arms hanging limp and swinging wide and loose, head bobbing a little, long relaxed strides with the knees lifting and the feet flopping down. Steady continuous walk cycle, no stops.",
+    "motion_task_id": "01a2b2aa-06e4-7377-a3c9-cbdc4bc1f0ce",
+    "animation_task_id": "01a2b2ab-3768-7584-bda5-4c3f4f12ec2e",
+    "rig_task_id": "01a2b2a6-0cd5-718f-b0cc-5803a02ea8c5",
+    "request_id": "enemy-withered-walk-swagger-1 / enemy-withered-1-anim-swagger-1",
+    "credits": 13
+   }
+  }
+ ]
+}

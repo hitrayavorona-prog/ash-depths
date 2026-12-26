@@ -1,0 +1,1 @@
+{"name": "stance", "glb": "M3D/h2/stance.glb", "sword": "M3D/sword1/sword.glb", "shield": "M3D/shield1/shield.glb", "state": "guard", "check": 24, "samples": 10, "bake": "hero_stance_grip", "out_glb": "M3D/grip_glb/stance.glb", "shots": [{"name": "k_stance_0", "t": 0.3, "dir": [0.55, -0.75, 0.5], "w": 2.3, "res": [300, 300]}]}

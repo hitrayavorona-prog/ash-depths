@@ -72,7 +72,7 @@ for m in bpy.data.materials:
                     for l in list(i.links):m.node_tree.links.remove(l)
                     i.default_value=v
 if FK!='tiles':
-    sys.path.insert(0,'/tmp/claude-0/s/447826742143/scratchpad/bl');import floorgen;floorgen.make_floor(S,W,D,FK,cfg.get('grates',[]),cfg.get('fseed',0.0))
+    sys.path.insert(0,'TOOLS');import floorgen;floorgen.make_floor(S,W,D,FK,cfg.get('grates',[]),cfg.get('fseed',0.0))
 def sun(vec,en,col,only=None,ang=.4):
     d=bpy.data.lights.new('s','SUN');d.energy=en;d.color=col;d.angle=ang;o=bpy.data.objects.new('s',d);S.collection.objects.link(o);o.rotation_euler=Vector(vec).to_track_quat('Z','Y').to_euler()
     if only:o.light_linking.receiver_collection=only
@@ -105,6 +105,10 @@ for sh in cfg['shots']:
     cam.location=tg+Vector((math.sin(az)*math.cos(el)*dist,-math.cos(az)*math.cos(el)*dist,math.sin(el)*dist));cam.rotation_euler=(tg-cam.location).to_track_quat('-Z','Y').to_euler()
     if sh.get('persp'):cd.type='PERSP';cd.lens=sh['persp']
     else:cd.type='ORTHO';cd.ortho_scale=sh['width']
-    S.render.resolution_x,S.render.resolution_y=sh['res'];S.render.filepath=OUT+sh['name'];bpy.ops.render.render(write_still=True)
+    S.render.resolution_x,S.render.resolution_y=sh['res'];S.render.filepath=OUT+sh['name']
+    if sh.get('border'):   # считать только область кадра (доли: слева, справа, снизу, сверху) — для видео, где комната неподвижна
+        S.render.use_border=True;S.render.use_crop_to_border=True;S.render.border_min_x,S.render.border_max_x,S.render.border_min_y,S.render.border_max_y=sh['border']
+    else:S.render.use_border=False
+    bpy.ops.render.render(write_still=True)
     for name,(arm,act,f0,f1,lock,pos) in chars.items():arm.location=(pos[0],pos[1],FZ)
 print('OK')
