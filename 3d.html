@@ -9166,7 +9166,7 @@ function g3Hero(dt,now,da){const C=g3.h,E=fpDuOn()?fpDu:null,A=C.A;
   let sw=null;for(const f of FX)if(f.k==='hsw'&&now>=f.t0&&!f.g3x&&(!sw||f.t0>sw.t0))sw=f;
   const ST=G3_ST[FP_SET.st3]||G3_ST[417],c=ST[0],T=ST[1],SL=FP_SET.sl==='n'&&A.slash2?'slash2':'slash';
   let st='idle',fade=.16,face=C.face,turn=720,e=0;
-  if(sw){e=now-sw.t0;if(sw.h&&e>=sw.h[0])e=Math.max(c,e-sw.h[1]-(sw.h[0]-c)); /* стоп-кадр попадания: движение стоит ровно на кадре контакта (попадание логика замечает с опозданием до одного кадра экрана — возвращаем позу к контакту) */
+  if(sw){e=now-sw.t0;if(sw.h&&e>=sw.h[0]){const cc=sw.g3c?Math.max(c,sw.h[0]):c;e=Math.max(cc,e-sw.h[1]-(sw.h[0]-cc))} /* стоп-кадр попадания: движение стоит ровно на кадре контакта (попадание логика замечает с опозданием до одного кадра экрана — возвращаем позу к контакту) */
     if(e>=T||(mov&&e>c+67)){sw.g3x=1;sw=null}} /* после контакта шаг обрывает возврат — как в пиксельной пробе */
   const hh=FX.find(f=>f.k==='hhit'&&now>=f.t0&&now-f.t0<330);
   if(hh&&!hh.g3f){hh.g3f=1;const a=E?E.la!==undefined?E.la:E.a:0;C.fz={t:0,k:hh.blk?.3:.8,dx:Math.cos(a),dy:Math.sin(a),s:1};C.fl=Math.max(C.fl,.7)}
@@ -9313,7 +9313,7 @@ function g3Hud(w,h,now){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h)
   else if(!E&&g3.d.root.visible){const o=S.obj[10*W+10],p=g3.d.root.position,[x,y]=g3P(p.x,p.z,2.2,w,h);bar(x,y,o.m.hp/o.m.max,'')}
   for(const f of FX){const p=(now-f.t0)/1000;if(p<0||p>=1)continue;
     if(f.k==='mtxt'){const m=f.o&&f.o.m,pos=m&&m.duel&&fpDu?[fpDu.x,fpDu.y]:m&&m.dummy?[g3.d.root.position.x,g3.d.root.position.z]:f.pos;if(!pos)continue;f.pos=pos;const[x,y]=g3P(pos[0],pos[1],1.75,w,h);txt(f.t,x,y-(f.up||0)*26-p*36,p,f.big?24:19,f.col)}
-    if(f.k==='g3reach'&&p<.55){const A=G3_ARC*Math.PI/180;ctx.save();ctx.globalAlpha=p>.3?(.55-p)/.25:1;ctx.beginPath();for(let i=0;i<=24;i++){const a=f.a-A+i/24*2*A,q=g3P(f.x+Math.cos(a)*f.r,f.y+Math.sin(a)*f.r,.02,w,h);i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1])}ctx.lineWidth=2.5;ctx.strokeStyle='rgba(191,224,255,.95)';ctx.stroke();ctx.restore()}
+    if(f.k==='g3reach'&&p<.55){const A=f.w||G3_ARC*Math.PI/180;ctx.save();ctx.globalAlpha=p>.3?(.55-p)/.25:1;ctx.beginPath();for(let i=0;i<=24;i++){const a=f.a-A+i/24*2*A,q=g3P(f.x+Math.cos(a)*f.r,f.y+Math.sin(a)*f.r,.02,w,h);i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1])}ctx.lineWidth=2.5;ctx.strokeStyle='rgba(191,224,255,.95)';ctx.stroke();ctx.restore()}
     if(f.k==='htxt'){const[x,y]=g3P(S.hx,S.hy,2.05,w,h);txt(f.t,x+(f.dx||.3)*52,y-p*34,p,18,f.col)}
     if(f.k==='edge'&&p<.4&&!RM){const a=.5*(1-p/.4),g=ctx.createRadialGradient(w/2,h/2,Math.min(w,h)*.35,w/2,h/2,Math.max(w,h)*.72);g.addColorStop(0,'rgba(200,20,10,0)');g.addColorStop(1,'rgba(200,20,10,'+a+')');ctx.fillStyle=g;ctx.fillRect(0,0,w,h)}}}
 /* «Hit debug»: круги тел из логики (0,3 м), дальность удара, линия клинка и замер последнего удара */
@@ -9344,17 +9344,42 @@ const G3_ARC=80;FP_SET.rg='1.73'; /* владелец 2026-12-27: «Предва
 {const a=FP_ROWS_UI.find(r=>r[1]==='v'),b=FP_ROWS_UI.find(r=>r[1]==='ev');if(a&&!a[2].some(o=>o[0]==='2.2'))a[2].splice(a[2].findIndex(o=>o[0]==='2.4'),0,['2.2','2.2']);if(b&&!b[2].some(o=>o[0]==='1.25'))b[2].splice(b[2].findIndex(o=>o[0]==='1.45'),0,['1.25','1.25'])}
 const g3Land0=fpLand;
 /* причина каждого промаха (владелец 2026-12-27: «Для каждого промаха фиксировать конкретную причину»). Журнал g3.log — последние 40 ударов; при «Miss reason: Show» причина всплывает над героем */
-function g3Why(why,d,a,now){const L=g3.log||(g3.log=[]),R=fpReach();L.push({t:Math.round(now),why,d:+d.toFixed(3),a:Math.round(a*180/Math.PI),reach:R,m:FP_SET.m});if(L.length>40)L.shift();if(!why||FP_SET.mr!=='1')return;
-  const n=v=>g3.ru?v.toFixed(2).replace('.',','):v.toFixed(2),T=g3.ru?{far:'далеко: '+n(d)+' м, достаю '+n(R),arc:'цель сбоку: '+Math.round(a*180/Math.PI)+'°',gone:'цели нет',busy:'занят',move:'на ходу удара нет',early:'оружие не готово',ref:'удар не начат'}
-    :{far:'too far: '+n(d)+' m, reach '+n(R),arc:'target off to the side: '+Math.round(a*180/Math.PI)+'°',gone:'no target',busy:'busy',move:'no strike while moving',early:'weapon not ready',ref:'strike refused'};
+function g3Why(why,d,a,now,gap){const L=g3.log||(g3.log=[]),R=fpReach();L.push({t:Math.round(now),why,d:+d.toFixed(3),a:Math.round(a*180/Math.PI),reach:R,m:FP_SET.m,gap:gap==null?null:+gap.toFixed(3)});if(L.length>40)L.shift();if(!why||FP_SET.mr!=='1')return;
+  const n=v=>g3.ru?v.toFixed(2).replace('.',','):v.toFixed(2),T=g3.ru?{far:gap!=null?'клинок не достал: '+n(Math.max(.01,gap))+' м':'далеко: '+n(d)+' м, достаю '+n(R),arc:'цель сбоку: '+Math.round(a*180/Math.PI)+'°',gone:'цели нет',busy:'занят',move:'на ходу удара нет',early:'оружие не готово',ref:'удар не начат'}
+    :{far:gap!=null?'blade fell short: '+n(Math.max(.01,gap))+' m':'too far: '+n(d)+' m, reach '+n(R),arc:'target off to the side: '+Math.round(a*180/Math.PI)+'°',gone:'no target',busy:'busy',move:'no strike while moving',early:'weapon not ready',ref:'strike refused'};
   FX=FX.filter(f=>!f.g3w); /* одна подпись причины за раз: при частых касаниях «оружие не готово» ложились друг на друга и закрывали бойцов (запись владельца 2026-12-27) */
   FX.push({k:'htxt',t:T[why]||why,t0:now,col:'#bfe0ff',dx:.01,g3w:1});
-  if(why==='far'||why==='arc'){const h=FX.filter(q=>q.k==='hsw').pop();if(h)FX.push({k:'g3reach',t0:now,x:S.hx,y:S.hy,a:Math.atan2(h.dy,h.dx),r:R})}} /* дуга на полу: докуда достал клинок. Камера смотрит сверху под углом, клинок идёт на высоте груди и на экране ложится на цель, даже когда не дотянулся */
-fpLand=function(f,now){if(!g3On())return g3Land0(f,now);const n=mfCell(f.o),h=FX.find(q=>q.k==='hsw'&&q.t0===f.a),arcOn=+FP_SET.rg>=1.6;let out=0,d=0,a=0,why='';
-  if(n<0)why='gone';else if(busy())why='busy';else{const[x,y]=monPos(n),r=fpRailOff(f.o.m,now);d=Math.hypot(x+r[0]-S.hx,y+r[1]-S.hy);if(h)a=Math.abs(g3Wrap(Math.atan2(y+r[1]-S.hy,x+r[0]-S.hx)-Math.atan2(h.dy,h.dx)));
-    out=arcOn&&a>G3_ARC*Math.PI/180;why=d>fpReach()?'far':out?'arc':''} /* цель ушла из сектора удара — промах */
-  g3Why(why,d,a,now);
-  if(!out)return g3Land0(f,now);const r0=FP_SET.rg;FP_SET.rg='0';try{g3Land0(f,now)}finally{FP_SET.rg=r0}};
+  if(why==='far'||why==='arc'){const h=FX.filter(q=>q.k==='hsw').pop(),L=g3HTab();if(L)FX.push({k:'g3reach',t0:now,x:S.hx,y:S.hy,a:g3.h.ang+L.ac,r:L.rm,w:L.aw});else if(h)FX.push({k:'g3reach',t0:now,x:S.hx,y:S.hy,a:Math.atan2(h.dy,h.dx),r:R})}} /* дуга на полу: докуда достало остриё клинка (настоящий путь острия по таблице движения, а не «дальность до центра врага» — та дуга проходила сквозь врага, по которому удар не достал). Камера смотрит сверху под углом, клинок идёт на высоте груди и на экране ложится на цель, даже когда не дотянулся */
+/* ===== Проба 19: попадание героя — по настоящей траектории клинка. Владелец 2026-12-27: «Проверить регистрацию попадания героя по фактической траектории клинка, аналогично Истлевшему»;
+   запись того же дня: «Круг удара… аж за врагом. Ну, как я по нему не попадаю?» Было: один миг (150 мс после касания экрана) и правило «центр врага не дальше 1,73 м» — враг, влетевший выпадом через 0,05 с,
+   проходил сквозь видимый клинок без урона. Стало: от срыва замаха (за 50 мс до контакта) до конца проводки (67 мс после) каждый кадр проверяется путь клинка между прошлым и нынешним положением;
+   урон — в тот миг, когда клинок подошёл к оси тела цели ближе радиуса тела. Радиус 0,30 м: неподвижная цель достаётся с тех же 1,73 м, что и раньше, — дальность оружия не менялась ===== */
+const G3_HBR=.3,G3_HW0=50,G3_HW1=67,G3_HDT=2.5;
+/* таблица клинка героя: начало и остриё в осях героя (он в нуле, смотрит вдоль +x) по времени удара через 2,5 мс — снято с той же модели и того же движения, что на экране */
+function g3HTab(){const C=g3.h;if(!C||!C.sw||!C.A||!C.A.slash)return null;const SL=FP_SET.sl==='n'&&C.A.slash2?'slash2':'slash',ST=G3_ST[FP_SET.st3]||G3_ST[417],c=ST[0],T=ST[1],key=SL+c+'_'+T,K=g3.ht||(g3.ht={});if(K[key])return K[key];
+  const sv={};for(const n in C.A){sv[n]=C.A[n].a.time;C.A[n].a.setEffectiveWeight(n===SL?1:0)}
+  const p0=C.root.position.clone(),r0=C.root.rotation.y,pz0=C.pz,fz0=C.fz,L=[];C.fz=null;C.pz=null;C.root.position.set(0,0,0);C.root.rotation.y=Math.PI/2;L.e0=c-G3_HW0;L.e1=c+G3_HW1;L.rm=0;let a0=9,a1=-9;
+  for(let e=L.e0;e<=L.e1+.01;e+=G3_HDT){if(SL==='slash2')C.A.slash2.a.time=Math.min(C.A.slash2.d-.01,g3SwF(e,c,T)/12);else C.A.slash.a.time=(e<c?5+8*Math.pow(e/c,1.15):13+11*Math.pow((e-c)/(T-c),.8))/24;
+    C.mx.update(0);g3Flinch(C,0);C.root.updateMatrixWorld(true);const b=C.sw.base.clone().applyMatrix4(C.sw.n.matrixWorld),q=C.sw.tip.clone().applyMatrix4(C.sw.n.matrixWorld);L.push([b.x,b.y,b.z,q.x,q.y,q.z]);
+    const r=Math.hypot(q.x,q.z),a=Math.atan2(q.z,q.x);if(r>L.rm)L.rm=r;if(r>.7){a0=Math.min(a0,a);a1=Math.max(a1,a)}}
+  L.ac=a0<a1?(a0+a1)/2:0;L.aw=a0<a1?(a1-a0)/2:G3_ARC*Math.PI/180;
+  for(const n in C.A){C.A[n].a.time=sv[n];C.A[n].a.setEffectiveWeight(C.A[n].w)}C.root.position.copy(p0);C.root.rotation.y=r0;C.pz=pz0;C.fz=fz0;C.mx.update(0);for(const b of C.fb||[])b.g3on=0;C.root.updateMatrixWorld(true);
+  return K[key]=L}
+/* клинок героя между прошлым и нынешним кадром: ближайшее расстояние до оси тела цели */
+function g3HSweep(L,e0,e1,tx,ty){const C=g3.h,c=Math.cos(C.ang),s=Math.sin(C.ang),n=Math.max(1,Math.ceil((e1-e0)/G3_HDT)),h0=g3.v3a||(g3.v3a=new THREE.Vector3()),h1=g3.v3b||(g3.v3b=new THREE.Vector3()),b=g3.v3c||(g3.v3c=new THREE.Vector3()),q=g3.v3d||(g3.v3d=new THREE.Vector3());h0.set(tx,.45,ty);h1.set(tx,1.65,ty);let m=9;
+  for(let i=0;i<=n;i++){const e=e0+(e1-e0)*i/n,x=(Math.min(L.e1,Math.max(L.e0,e))-L.e0)/G3_HDT,i0=Math.min(L.length-2,Math.floor(x)),u=x-i0,A=L[i0],B=L[i0+1],v=j=>A[j]+(B[j]-A[j])*u;
+    b.set(S.hx+v(0)*c-v(2)*s,v(1),S.hy+v(0)*s+v(2)*c);q.set(S.hx+v(3)*c-v(5)*s,v(4),S.hy+v(3)*s+v(5)*c);m=Math.min(m,g3Seg(b,q,h0,h1).d)}
+  return m}
+function g3HEnd(P,hit,why,d,a,now){g3.hp=null;g3Why(why,d,a,now,hit||why!=='far'?null:P.min-G3_HBR);{const q=g3.log[g3.log.length-1],w=g3.h.sw3;if(q){q.e=w?Math.round(w.e):null;q.bm=+P.min.toFixed(3)}}const r0=FP_SET.rg;FP_SET.rg=hit?'99':'0';try{g3Land0(P.f,now)}finally{FP_SET.rg=r0}}
+/* каждый кадр, после позы героя: ведёт начатый удар до касания или до конца окна */
+function g3HGeo(now){const L=g3HTab(),P=g3.hp;if(!P)return;const C=g3.h,sw=C.sw3,f=P.f,n=mfCell(f.o);if(n<0||busy()){g3.hp=null;g3Why(n<0?'gone':'busy',0,0,now);return}
+  const[x,y]=monPos(n),r=fpRailOff(f.o.m,now),tx=x+r[0],ty=y+r[1],d=Math.hypot(tx-S.hx,ty-S.hy),a=Math.abs(g3Wrap(Math.atan2(ty-S.hy,tx-S.hx)-C.ang)),live=!!(L&&sw&&sw.t0===f.a);
+  if(!L){const far=d>fpReach();return g3HEnd(P,!far,far?'far':'',d,a,now)} /* таблицы нет (модель не готова) — прежнее правило */
+  if(live){const e1=Math.min(L.e1,sw.e),e0=P.e0==null?L.e0:P.e0;if(e1>=e0){P.min=Math.min(P.min,g3HSweep(L,e0,e1,tx,ty));P.e0=e1}}
+  if(P.min<=G3_HBR){const h=FX.find(q=>q.k==='hsw'&&q.t0===f.a);if(h)h.g3c=1;return g3HEnd(P,1,'',d,a,now)}
+  if(!live||sw.e>=L.e1)g3HEnd(P,0,d<=L.rm+G3_HBR&&a>L.aw?'arc':'far',d,a,now)}
+fpLand=function(f,now){if(!g3On())return g3Land0(f,now);const n=mfCell(f.o);if(n<0||busy()){g3Why(n<0?'gone':'busy',0,0,now);return g3Land0(f,now)}
+  g3.hp={f,min:9,e0:null};g3HGeo(now)};
 const g3Press0=fpPress;fpPress=function(){const c0=fpC.ref,e0=fpC.early,mvg=!!(mv.x||mv.y||tpath),r=g3Press0();if(g3On()){const now=performance.now();if(fpC.ref>c0)g3Why(mvg?'move':'ref',0,0,now);else if(fpC.early>e0)g3Why('early',0,0,now)}return r};
 FP_SET.mr='1';
 /* дистанция между бойцами (проба, НЕ утверждено; владелец 2026-12-27: «особенно сосредоточился бы на дистанции между бойцами»). В логике тела — круги 0,3 + 0,3 м, бойцы сходятся до 0,6 м, а фигуры шире (≈0,5 м с руками) и входят друг в друга.
@@ -9566,7 +9591,7 @@ frame=function(ts){
   const now=performance.now(),da=now<mfStop?0:dt;fpAtUi(now);mfAtkUi(now);techUi(); /* da — время движений: на стоп-кадре замирают обе фигуры целиком, след и крошка */
   FX=FX.filter(f=>now-f.t0<(f.k==='txt'?1900:f.k==='death'?4200:f.k==='wind'?2100:1100));let shake=0;
   for(const f of FX){const p=(now-f.t0)/1000;if(p<0)continue;if(f.k==='shk'&&p<.16)shake=Math.max(shake,f.a*(1-p/.16))}FXs=RM?0:shake;
-  try{g3BkUi(now);g3Q();g3Mood();g3Hero(dt,now,da);g3Enemy(dt,now,da);g3Dummy(dt);g3Cs(g3.h);g3Cs(g3.e);g3Blade(da,now);g3Fx(dt,now,da);g3Cam(w,h,dt,FXs);g3Cols(dt);g3.R.render(g3.sc,g3.cam);g3Hud(w,h,now)}catch(e){console.error(e);g3.err='render error: '+(e&&e.message||e);g3.rdy=0;g3Show(0);g3Note()} /* сбой показа не останавливает игру: дальше идёт обычный пиксельный кадр */
+  try{g3BkUi(now);g3Q();g3Mood();g3Hero(dt,now,da);g3HGeo(now);g3Enemy(dt,now,da);g3Dummy(dt);g3Cs(g3.h);g3Cs(g3.e);g3Blade(da,now);g3Fx(dt,now,da);g3Cam(w,h,dt,FXs);g3Cols(dt);g3.R.render(g3.sc,g3.cam);g3Hud(w,h,now)}catch(e){console.error(e);g3.err='render error: '+(e&&e.message||e);g3.rdy=0;g3Show(0);g3Note()} /* сбой показа не останавливает игру: дальше идёт обычный пиксельный кадр */
   {const t=fpClk?fpClk.real():performance.now();g3.fn++;if(t-g3.ft>=1000){g3.fps=Math.round(g3.fn*1000/(t-g3.ft));g3.fn=0;g3.ft=t;g3Note()}}
   if(!g3.man)requestAnimationFrame(frame)};
 /* нажатие на экран: игра переводит точку экрана в клетку по своей плоской камере. В 3D подставляем ей такую камеру, при которой получится точка пола под пальцем (или сам противник, если нажали на его фигуру) */
