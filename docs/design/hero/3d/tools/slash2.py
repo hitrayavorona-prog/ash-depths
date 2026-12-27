@@ -10,7 +10,7 @@ a=sys.argv[sys.argv.index('--')+1:];P='mixamorig:';STEP=.5;KEEP=0.0;TW=.6;POLEZ=
 KEYS=[(10.5,(0,0,.14),-160,40),(11.3,(0,0,.10),-130,25),(12.0,(0,0,.07),-92,8),(12.6,(0,0,.055),-50,-6),(13.0,(0,0,.05),-18,-13),
       (13.3,(0,0,.05),4,-14),(13.6,(0,0,.05),26,-14),(14.2,(0,0,.045),48,-12),(15.0,(0,0,.04),60,-8),(16.0,(0,0,.04),66,-1),(17.0,(0,0,.05),68,8)]
 OA,OB=.15,.16   # запястье относительно плеча: OA — по ходу клинка, OB — вдоль клинка (предплечье ложится поперёк груди, кисть без излома)
-W_IN=(9.5,11.3);W_OUT=(15.6,19.5)
+W_IN=(9.5,11.3);W_OUT=(60,61);RC=(15.4,23.5)   # после проводки рука с мечом возвращается прямо в стойку (раньше возвращалась через позу исходного движения — меч взлетал над головой)
 def sm(x,a_,b_):
     t=max(0,min(1,(x-a_)/(b_-a_)));return t*t*(3-2*t)
 def wof(f):return sm(f,*W_IN)*(1-sm(f,*W_OUT))
@@ -57,6 +57,7 @@ def ik(Sp,Wp,l1,l2,pole):
     return Sp+dr*a_+pp*h,Sp+dr*dist,dist/(l1+l2)
 def HF(v):return Vector((v[0],-v[1],v[2]))          # (влево, вперёд, вверх) → оси Blender
 set_frame(f0);hips0=WM('Hips').translation.copy()
+RH0=WM('RightHand').copy();RP0=(WM('RightForeArm').translation-(WM('RightArm').translation+WM('RightHand').translation)/2).normalized()   # кисть с мечом в стойке: сюда рука возвращается после проводки
 LH0=WM('LeftHand').copy();LS0=WM('LeftArm').translation.copy();LE0=WM('LeftForeArm').translation.copy();LAl=((LE0-LS0).length,(LH0.translation-LE0).length);LP0=(LE0-(LS0+LH0.translation)/2).normalized()   # рука со щитом в исходной стойке: где кисть, куда смотрит локоть
 def wl(f):return WLK*sm(f,2,6.5)*(1-sm(f,19,26))
 recs=[];rep=[];n=int(round((f1-f0)/STEP))
@@ -90,7 +91,12 @@ for i in range(n+1):
         Wt=Vector((Sp.x,Sp.y,Sp.z+pos.z))+eh*OA+dh*OB;Md=(best.to_matrix()@R0).to_4x4();Mhd=Md@Csw.inverted();Mhd.translation=Wt;gdes=(Mhd@Csw)@Vector((0,0,zg))
         Qw=Quaternion().slerp(best,w).to_matrix();M3=Qw@R0;g0=sw0@Vector((0,0,zg));g=g0.lerp(gdes,w);Msw=M3.to_4x4();Msw.translation=g-M3@Vector((0,0,zg))
         Mhand=Msw@Csw.inverted();wr=Mhand.translation
-        pole0=(el0-(sh0+wr0)/2).normalized();pole=pole0.lerp((-eh+Vector((0,0,-POLEZ))).normalized(),w)
+        u=sm(f,*RC)
+        if u>0:   # возврат в стойку — прямо, в мировых осях: кисть и клинок идут от конца проводки к положению стойки
+            qa=Mhand.to_quaternion();qb=RH0.to_quaternion()
+            if qa.dot(qb)<0:qb=-qb
+            Mb=qa.slerp(qb,u).to_matrix().to_4x4();Mb.translation=Mhand.translation.lerp(RH0.translation,u);Mhand=Mb;wr=Mhand.translation
+        pole0=(el0-(sh0+wr0)/2).normalized();pole=pole0.lerp((-eh+Vector((0,0,-POLEZ))).normalized(),w);pole=pole.lerp(RP0,u)
         E,W2,ext=ik(Sp,wr,LA[0],LA[1],pole);aim('RightArm',E);aim('RightForeArm',W2)
         Mn=Mhand.to_3x3().normalized().to_4x4();Mn.translation=WM('RightHand').translation
         # часть скручивания кисти отдаём предплечью (пронация/супинация)
@@ -101,7 +107,8 @@ for i in range(n+1):
     gp=sw.matrix_world@Vector((0,0,zg));tp=sw.matrix_world@Vector((0,0,ztip));fa=(WM('RightHand').translation-WM('RightForeArm').translation).normalized();bd=(tp-gp).normalized()
     hq=(WM('RightHand').to_3x3()@Vector((0,1,0))).angle(fa)
     la=WM('LeftForeArm').translation;lh=WM('LeftHand').translation;mid=(la+lh)/2;gp_=sw.matrix_world@Vector((0,0,zg));tp_=sw.matrix_world@Vector((0,0,ztip));dd=tp_-gp_;uu=max(0,min(1,(mid-gp_).dot(dd)/dd.dot(dd)));shd=(mid-(gp_+dd*uu)).length
-    rep.append({'f':f,'shd':round(shd,2),'lh':[round(lh.x,2),round(-lh.y,2),round(lh.z,2)],'w':round(w,2),'grip':[round(gp.x,3),round(-gp.y,3),round(gp.z,3)],'tip':[round(tp.x,3),round(-tp.y,3),round(tp.z,3)],'ext':round(ext,2),'wrist':round(math.degrees(hq)),'fa_blade':round(math.degrees(fa.angle(bd))),'stretch':round(st,3),
+    tpz=(sw.matrix_world@Vector((0,0,ztip))).z
+    rep.append({'f':f,'tipz':round(tpz,2),'shd':round(shd,2),'lh':[round(lh.x,2),round(-lh.y,2),round(lh.z,2)],'w':round(w,2),'grip':[round(gp.x,3),round(-gp.y,3),round(gp.z,3)],'tip':[round(tp.x,3),round(-tp.y,3),round(tp.z,3)],'ext':round(ext,2),'wrist':round(math.degrees(hq)),'fa_blade':round(math.degrees(fa.angle(bd))),'stretch':round(st,3),
                 'elbow':round(math.degrees((WM('RightArm').translation-WM('RightForeArm').translation).angle(WM('RightHand').translation-WM('RightForeArm').translation)))})
 new=bpy.data.actions.new('slash2');arm.animation_data.action=new;prev=None
 for f,vals in recs:
@@ -120,4 +127,4 @@ print('S2 записано кадров',n+1,'(шаг %.2f исходного к
 print('S2 кадр | w | хват (влево, вперёд, выс.) | остриё | рука выпрямлена | локоть | кисть^предплечье | предплечье^клинок | ноги тянет  [метры игры]')
 for r in rep:
     if 10<=r['f']<=18 and r['f']*2%1==0:print('S2 %5.1f %.2f | %5.2f %5.2f %5.2f | %5.2f %5.2f %5.2f | %.2f | %3d° | %3d° | %3d° | %.3f'%(r['f'],r['w'],*[v*1.12 for v in r['grip']],*[v*1.12 for v in r['tip']],r['ext'],r['elbow'],r['wrist'],r['fa_blade'],r['stretch']))
-print('S2 кисть в осях клинка (по ходу, вверх, вдоль):',HY);print('S2 клинок — левое предплечье, наименьшее расстояние:',min((r['shd'],r['f']) for r in rep if 10<=r['f']<=19),' левая кисть по кадрам:',[(r['f'],r['lh']) for r in rep if r['f'] in (0,8,10,12,13,14,16,18)]);print('S2 ноги: наибольший недотяг стопы %.3f м'%max(r['stretch'] for r in rep))
+print('S2 кисть в осях клинка (по ходу, вверх, вдоль):',HY);print('S2 клинок — левое предплечье, наименьшее расстояние:',min((r['shd'],r['f']) for r in rep if 10<=r['f']<=19),' левая кисть по кадрам:',[(r['f'],r['lh']) for r in rep if r['f'] in (0,8,10,12,13,14,16,18)]);print('S2 высота острия по кадрам:',[(r['f'],r['tipz']) for r in rep if r['f'] in (0,13,15,16,17,18,19,20,21,22,23,24,26,30)]);print('S2 ноги: наибольший недотяг стопы %.3f м'%max(r['stretch'] for r in rep))

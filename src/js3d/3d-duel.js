@@ -12,9 +12,9 @@ const G3_POISE=2500,G3_CF=13.12,G3_TRL=.07,G3_TRN=64; /* сколько мс И�
 const G3_SP={walk:1.0,back:1.07,strafe:1.35,ewalk:1.2};
 const G3_EW={1:['walk',1.2],2:['walk2',.9],3:['walk3',.82]}; /* походки Истлевшего из библиотеки: 1 вразвалку, 2 шаткая, 3 расслабленная — движение и его скорость шага, м/с */ /* скорость шага в самих движениях, м/с (замер в Blender) — по ней стопа не скользит */
 const g3={ok:typeof THREE!=='undefined'&&typeof GLTFLoader!=='undefined',rdy:0,err:'',n:0,fps:0,fn:0,ft:0,cx:10.5,cz:11.5,q:'',sp:[],ch:[],tr:{p:[],cont:0},sr:null};
-FP_SET.v3='1';FP_SET.zm='m';FP_SET.cm='b';FP_SET.q3='m';FP_SET.ew='2';FP_SET.sl='n';FP_SET.sd='417';FP_SET.hs='70';FP_SET.sg='p';FP_SET.fx3='1';FP_SET.hl='1';FP_SET.lk='a';FP_SET.hp3='c';FP_SET.dbg='0'; /* ew — походка Истлевшего: владелец 2026-12-27 попросил показать вторую; основной кандидат по его же словам — первая, выбор за ним */
-FP_ROWS_UI.unshift(['Strike motion','sl',[['n','New'],['o','Old']]],['Strike time','sd',[['417','417 ms'],['550','550'],['650','650']]],['Hitstop','hs',[['0','Off'],['55','55 ms'],['70','70'],['90','90']]],['Stagger','sg',[['a','Every hit'],['p','Once / 2.5 s'],['v','Never']]],
-  ['Strike FX','fx3',[['1','Trail + impact'],['0','Off']]],['Room look','lk',[['a','Soft (adventure)'],['d','Dark (before)']]],['Hero light','hl',[['1','On'],['0','Off']]],['Hero on screen','hp3',[['c','Clear of buttons'],['l','Lower']]],['Hit debug','dbg',[['0','Off'],['1','On']]],
+FP_SET.v3='1';FP_SET.zm='m';FP_SET.cm='b';FP_SET.q3='m';FP_SET.ew='2';FP_SET.sl='n';FP_SET.st3='417';FP_SET.hs='70';FP_SET.sg='p';FP_SET.fx3='1';FP_SET.hl='1';FP_SET.rl='a';FP_SET.hp3='c';FP_SET.dbg='0';FP_SET.hc='b'; /* ew — походка Истлевшего: владелец 2026-12-27 попросил показать вторую; основной кандидат по его же словам — первая, выбор за ним */
+FP_ROWS_UI.unshift(['Strike motion','sl',[['n','New'],['o','Old']]],['Strike time','st3',[['417','417 ms'],['550','550'],['650','650']]],['Hitstop','hs',[['0','Off'],['55','55 ms'],['70','70'],['90','90']]],['Stagger','sg',[['a','Every hit'],['p','Once / 2.5 s'],['v','Never']]],
+  ['Strike FX','fx3',[['1','Trail + impact'],['0','Off']]],['Room look','rl',[['a','Soft (adventure)'],['d','Dark (before)']]],['Hero light','hl',[['1','On'],['0','Off']]],['Hero on screen','hp3',[['c','Clear of buttons'],['l','Lower']]],['Hit check','hc',[['b','Blade 1.60'],['c','Center 1.39 (before)']]],['Hit debug','dbg',[['0','Off'],['1','On']]],
   ['View','v3',[['1','3D'],['0','2D pixel']]],['3D zoom','zm',[['n','Near'],['m','Mid'],['f','Far']]],['3D camera','cm',[['a','45°'],['b','55°'],['c','65°']]],['3D quality','q3',[['l','Low'],['m','Mid'],['h','High']]],['Enemy walk','ew',[['1','1 Swagger'],['2','2 Unsteady'],['3','3 Casual']]]);
 const g3Wrap=a=>{a%=2*Math.PI;return a>Math.PI?a-2*Math.PI:a<-Math.PI?a+2*Math.PI:a};
 function g3Note(){let e=$('#g3n');if(!e){e=document.createElement('div');e.id='g3n';e.style.cssText='position:absolute;left:8px;bottom:6px;z-index:5;font:600 11px/1.2 system-ui,sans-serif;color:#cfd6e6;text-shadow:0 1px 2px #000;pointer-events:none;opacity:.85';view.append(e)}
@@ -86,7 +86,7 @@ function g3Start(){if(g3.R||g3.err)return;if(!g3.ok){g3.err='library not loaded'
     const box=(x0,x1,z0,z1,hh,col)=>{const t=rt.clone();t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set((x1-x0)/3.2,(z1-z0)/3.2);t.needsUpdate=true;
       const m=new THREE.Mesh(new THREE.BoxGeometry(x1-x0,hh,z1-z0),new THREE.MeshStandardMaterial({map:t,roughness:1,metalness:0,color:col||0xb4aea8}));m.position.set((x0+x1)/2,hh/2-.02,(z0+z1)/2);sc.add(m)};
     box(-14,35,-18,5.32,2.8);box(-14,5.32,5.32,17.7,2.8);box(15.68,35,5.32,17.7,2.8);box(-14,35,17.7,44,.5,0x6c6864);box(5.32,15.68,17,17.7,.5,0x7c7874)}
-  const L=new GLTFLoader(),get=n=>new Promise((ok,no)=>L.load('3d/'+n+'.glb?v=1227b',g=>{g3.n++;g3Note();ok(g)},undefined,no));
+  const L=new GLTFLoader(),get=n=>new Promise((ok,no)=>L.load('3d/'+n+'.glb?v=1227c',g=>{g3.n++;g3Note();ok(g)},undefined,no));
   Promise.all(['room','dummy','hero','enemy'].map(get)).then(([room,dummy,hero,enemy])=>{
     /* комната: в Blender x — поперёк, y — вглубь от южного края; здесь x = клетки игры, z = «вниз по карте» */
     room.scene.position.set(10.5,0,17);room.scene.traverse(o=>{if(o.isMesh){o.receiveShadow=true;if(/^floor/.test(o.name)){o.material.roughness=.8;if(o.material.normalScale)o.material.normalScale.multiplyScalar(1.7)}o.castShadow=!/^floor/.test(o.name)&&!/^brazier/.test(o.name);const m=o.material;if(/^brazier/.test(o.name)&&m.map){m.emissiveMap=m.map;m.emissive.setRGB(1,.75,.5);m.emissiveIntensity=.85}}}); /* угли жаровен светятся сами */sc.add(room.scene);
@@ -103,7 +103,7 @@ function g3Q(){const q=FP_SET.q3,w=view.clientWidth,h=view.clientHeight,sig=q+w+
 /* вид комнаты (владелец 2026-12-27: «мрачное фэнтези не обязательно должно быть тёмным в буквальном смысле… мягкое освещение и естественные цвета»).
    Soft — рассеянный свет сильнее и нейтральнее по цвету (без сине-фиолетового налёта на полу), края кадра темнеют слабее; тёплые жаровни и тени остаются. Dark — как было */
 const G3_LK={a:{hs:0xc9ccd2,hg:0x40382f,hi:.78,mc:0xf0e9dc,mi:1.2,fi:.6,ri:.42,ex:1.06,vg:.36},d:{hs:0xa6b4cc,hg:0x1c1a1c,hi:.34,mc:0xd0daf0,mi:.85,fi:.45,ri:.5,ex:.92,vg:.62}};
-function g3Mood(){const k=FP_SET.lk==='d'?'d':'a';if(g3.lk===k)return;g3.lk=k;const m=G3_LK[k];g3.hemi.color.setHex(m.hs);g3.hemi.groundColor.setHex(m.hg);g3.hemi.intensity=m.hi;g3.moon.color.setHex(m.mc);g3.moon.intensity=m.mi;g3.fill.intensity=m.fi;g3.rim.intensity=m.ri;g3.R.toneMappingExposure=m.ex;
+function g3Mood(){const k=FP_SET.rl==='d'?'d':'a';if(g3.lk===k)return;g3.lk=k;const m=G3_LK[k];g3.hemi.color.setHex(m.hs);g3.hemi.groundColor.setHex(m.hg);g3.hemi.intensity=m.hi;g3.moon.color.setHex(m.mc);g3.moon.intensity=m.mi;g3.fill.intensity=m.fi;g3.rim.intensity=m.ri;g3.R.toneMappingExposure=m.ex;
   g3.vg.style.background='radial-gradient(ellipse 75% 62% at 50% 50%,rgba(4,3,6,0) 55%,rgba(4,3,6,'+m.vg+') 100%)'}
 function g3SwF(e,c,T){const ls=50,ft=85,w=c-ls; /* новый удар: кадр движения по времени. Срыв и проводка одной скорости при любой длительности; вес дают замах и возврат */
   if(e<w){const u=e/w;return 3+8.6*(1-Math.pow(1-u,2.2))} /* замах: быстро отвёл меч, к концу — короткая задержка */
@@ -117,7 +117,7 @@ function g3Hero(dt,now,da){const C=g3.h,E=fpDuOn()?fpDu:null,A=C.A;
   let tg=null;if(E){if(E.st!=='dead')tg=[E.x,E.y]}else{const o=S.obj[10*W+10];if(o&&o.m&&o.m.dummy){const q=kbOff(o.m);tg=[10.5+q[0],10.5+q[1]]}}
   const td=tg?Math.hypot(tg[0]-S.hx,tg[1]-S.hy):99;C.cmb=!!tg&&td<(C.cmb?3.7:3.1)&&!(E&&E.over); /* рядом противник — боевой режим: лицом к нему */
   let sw=null;for(const f of FX)if(f.k==='hsw'&&now>=f.t0&&!f.g3x&&(!sw||f.t0>sw.t0))sw=f;
-  const ST=G3_ST[FP_SET.sd]||G3_ST[417],c=ST[0],T=ST[1],SL=FP_SET.sl==='n'&&A.slash2?'slash2':'slash';
+  const ST=G3_ST[FP_SET.st3]||G3_ST[417],c=ST[0],T=ST[1],SL=FP_SET.sl==='n'&&A.slash2?'slash2':'slash';
   let st='idle',fade=.16,face=C.face,turn=720,e=0;
   if(sw){e=now-sw.t0;if(sw.h&&e>=sw.h[0])e=Math.max(c,e-sw.h[1]-(sw.h[0]-c)); /* стоп-кадр попадания: движение стоит ровно на кадре контакта (попадание логика замечает с опозданием до одного кадра экрана — возвращаем позу к контакту) */
     if(e>=T||(mov&&e>c+67)){sw.g3x=1;sw=null}} /* после контакта шаг обрывает возврат — как в пиксельной пробе */
@@ -171,7 +171,10 @@ function g3Enemy(dt,now,da){const C=g3.e,E=fpDuOn()?fpDu:null;C.root.visible=C.b
     case'dead':st='fall';C.ft=Math.min(A.fall.d-.03,C.ft+da*1.35);A.fall.a.time=C.ft;fade=.08;break}
   C.pst=E.st;if(ang===undefined)ang=E.a;g3Turn(C,ang,1100,da);
   g3Loop(C,'stance',1,da);for(const k in G3_EW){const[n,sp]=G3_EW[k];if(A[n]&&(st===n||A[n].w>0))g3Loop(C,n,Math.max(.35,+FP_SET.ev/(sp*G3_K)),da)}
-  if(E.m.hp<C.hp){C.fl=.6;const l=Math.hypot(E.x-S.hx,E.y-S.hy)||1;C.fz={t:0,k:E.m.hp>0?1.6:.7,d:.17,dx:(E.x-S.hx)/l,dy:(E.y-S.hy)/l,s:1};g3.hitNow={x:E.x,y:E.y}}C.hp=E.m.hp;
+  /* реакция корпусом зависит от того, что противник делает (владелец 2026-12-27: «ломалась анимация скелета именно когда он бьёт после того, как я по нему попал»):
+     в замахе и ударе, который попадание не прервало, — только короткий толчок, движение удара остаётся читаемым; в сбитом состоянии работает само движение «получил удар», добавка небольшая; идёт или стоит — заметный наклон и разворот */
+  const atk=['ent','otv','wind','k','hit','miss'].includes(E.st);if(C.fz&&atk&&C.fz.k>.4){C.fz.k=.4;C.fz.d=.07}
+  if(E.m.hp<C.hp){C.fl=.6;const l=Math.hypot(E.x-S.hx,E.y-S.hy)||1;C.fz={t:0,k:E.m.hp<=0?.7:atk?.4:E.st==='hurt'?.8:1.4,d:atk?.07:E.st==='hurt'?.14:.17,dx:(E.x-S.hx)/l,dy:(E.y-S.hy)/l,s:1};g3.hitNow={x:E.x,y:E.y}}C.hp=E.m.hp;
   g3Mix(C,st,fade,da);g3Flash(C,da);g3Place(C,E.x,E.y);C.bl.material.opacity=E.st==='dead'?Math.max(0,.55-C.ft*.4):.55;C.mx.update(0);g3Flinch(C,da)}
 function g3Dummy(dt){const D=g3.d,o=S.obj[10*W+10],on=!!(o&&o.m&&o.m.dummy);D.root.visible=on;if(!on){D.hp=-1;return}
   const q=kbOff(o.m);if(D.hp>=0&&o.m.hp<D.hp){D.wb=1;g3.hitNow={x:10.5+q[0],y:10.5+q[1]}}D.hp=o.m.hp;D.wb=Math.max(0,D.wb-dt*2.6);
@@ -240,9 +243,9 @@ function g3Hud(w,h,now){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h)
     if(f.k==='edge'&&p<.4&&!RM){const a=.5*(1-p/.4),g=ctx.createRadialGradient(w/2,h/2,Math.min(w,h)*.35,w/2,h/2,Math.max(w,h)*.72);g.addColorStop(0,'rgba(200,20,10,0)');g.addColorStop(1,'rgba(200,20,10,'+a+')');ctx.fillStyle=g;ctx.fillRect(0,0,w,h)}}}
 /* «Hit debug»: круги тел из логики (0,3 м), дальность удара, линия клинка и замер последнего удара */
 function g3Dbg(w,h,E){const ring=(x,z,r,col,dash)=>{ctx.beginPath();for(let i=0;i<=36;i++){const a=i/36*Math.PI*2,p=g3P(x+Math.cos(a)*r,z+Math.sin(a)*r,.02,w,h);i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1])}ctx.setLineDash(dash||[]);ctx.lineWidth=1.5;ctx.strokeStyle=col;ctx.stroke();ctx.setLineDash([])};
-  ring(S.hx,S.hy,HR,'#6cf');ring(S.hx,S.hy,fpReach(),'rgba(255,220,90,.9)',[5,4]);const T=E&&E.st!=='dead'?[E.x,E.y]:g3.d.root.visible?[g3.d.root.position.x,g3.d.root.position.z]:null;if(T)ring(T[0],T[1],DU_R,'#f66');
+  ring(S.hx,S.hy,HR,'#6cf');ring(S.hx,S.hy,g3Reach(),'rgba(255,220,90,.9)',[5,4]);const T=E&&E.st!=='dead'?[E.x,E.y]:g3.d.root.visible?[g3.d.root.position.x,g3.d.root.position.z]:null;if(T)ring(T[0],T[1],DU_R,'#f66');
   if(g3.bl){const[b,t]=g3.bl,pr=v=>{g3.v.copy(v).project(g3.cam);return[(g3.v.x*.5+.5)*w,(-g3.v.y*.5+.5)*h]},p=pr(b),q=pr(t);ctx.beginPath();ctx.moveTo(p[0],p[1]);ctx.lineTo(q[0],q[1]);ctx.lineWidth=2;ctx.strokeStyle='#7f7';ctx.stroke()}
-  const R=g3.sr,L=['blue: hero body · red: enemy body · yellow: reach '+fpReach()+' m'];if(T)L.push('distance now '+Math.hypot(T[0]-S.hx,T[1]-S.hy).toFixed(2)+' m');
+  const R=g3.sr,L=['blue: hero body · red: enemy body · yellow: hit reach '+g3Reach()+' m'];if(T)L.push('distance now '+Math.hypot(T[0]-S.hx,T[1]-S.hy).toFixed(2)+' m');
   if(R){L.push('last strike: target at '+R.td.toFixed(2)+' m');L.push(R.dmg===null?'no damage (miss)':'at damage: blade to body axis '+R.dmg.toFixed(2)+' m, height '+R.dh.toFixed(2)+' m');L.push('closest '+R.min.toFixed(2)+' m, '+(R.at-R.c>=0?'+':'')+Math.round(R.at-R.c)+' ms from contact')}
   ctx.font='600 11px system-ui,sans-serif';ctx.textAlign='left';L.forEach((s,i)=>{ctx.lineWidth=3;ctx.strokeStyle='rgba(0,0,0,.85)';ctx.strokeText(s,10,150+i*15);ctx.fillStyle='#e8f0ff';ctx.fillText(s,10,150+i*15)})}
 
@@ -250,14 +253,49 @@ function g3Show(on){const c=g3.R&&g3.R.domElement;if(!c||g3.vis===on)return;g3.v
 /* опыты удара живут только в 3D-показе. Длительность: логике сообщаем свой срок контакта (вместо срока рисованных кадров). «2D pixel» и обычная игра получают прежнее */
 const g3On=()=>!!(g3.rdy&&fpOn&&FP_SET.v3==='1');
 const g3Strike0=fpStrike;
-fpStrike=function(dx,dy,shot,tk){const v=g3Strike0(dx,dy,shot,tk);return v&&g3On()?(G3_ST[FP_SET.sd]||G3_ST[417])[0]:v};
+fpStrike=function(dx,dy,shot,tk){const v=g3Strike0(dx,dy,shot,tk);return v&&g3On()?(G3_ST[FP_SET.st3]||G3_ST[417])[0]:v};
 /* прерывание атаки Истлевшего отделено от показа реакции. «Every hit» — прежнее правило логики. «Once / 2.5 s» — после прерывания следующие 2,5 с удары его не сбивают.
    «Never» — не сбивают совсем. Урон, счётчики и гибель идут прежним кодом: на время его вызова состояние подменяется на непрерываемое */
+/* честная регистрация попадания (проба, НЕ утверждённый баланс). Было: урон, если между центрами не больше 1,39 м — а клинок нового удара виден входящим в тело до 1,6 м, поэтому на 1,39–1,6 м меч проходил сквозь цель без урона
+   (запись владельца с манекеном 2026-12-27: герой стоял на ≈1,4 м). «Blade»: урон, если в миг контакта клинок достаёт до тела (центры не дальше G3_REACH) и цель в секторе удара (не дальше G3_ARC от его направления). Запас — только до видимого касания, по воздуху не бьём.
+   Расчёт урона — прежний fpLand; на время его вызова подменяется одна настройка дальности */
+const G3_REACH=1.6,G3_ARC=80,g3Reach=()=>g3On()&&FP_SET.hc==='b'?G3_REACH:fpReach();
+const g3Land0=fpLand;
+fpLand=function(f,now){if(!g3On()||FP_SET.hc!=='b')return g3Land0(f,now);const n=mfCell(f.o),h=FX.find(q=>q.k==='hsw'&&q.t0===f.a);let rg=G3_REACH;
+  if(n>=0&&h){const[x,y]=monPos(n),r=fpRailOff(f.o.m,now),a=Math.abs(g3Wrap(Math.atan2(y+r[1]-S.hy,x+r[0]-S.hx)-Math.atan2(h.dy,h.dx)));if(a>G3_ARC*Math.PI/180)rg=0} /* цель ушла из сектора удара — промах */
+  const r0=FP_SET.rg;FP_SET.rg=String(rg);try{g3Land0(f,now)}finally{FP_SET.rg=r0}};
 const g3Hurt0=fpDuHurt;
 fpDuHurt=function(ux,uy){const E=fpDu,m=g3On()?FP_SET.sg:'a';if(!E||m==='a'||E.st==='dead')return g3Hurt0(ux,uy);
   const now=performance.now();if(m==='p'&&!(now<E.g3p)){g3Hurt0(ux,uy);if(E.st==='hurt')E.g3p=now+G3_POISE;return}
   const s=E.st;E.st='k';try{g3Hurt0(ux,uy)}finally{if(E.st==='k')E.st=s}};
 /* кадр: логика — те же вызовы, что в общем кадре игры (15-render.js), показ — трёхмерный. Не в комнате пробы или при «2D pixel» работает прежний кадр без изменений */
+/* настройки комнаты: разделы вместо длинного списка и два языка (владелец 2026-12-27: «оптимизируй настройки в этой комнате, плюс сделай перевод… чтобы можно было переключать… просто списком — очень неудобно»).
+   Только на 3D-странице: прежняя панель строится как была, здесь её строки раскладываются по разделам и подписываются на выбранном языке; сами настройки и их действие не меняются */
+const G3_TABS=[['Strike','Удар',['sl','st3','hs','sg','fx3','hc','dbg']],['Fight','Бой',['m','op','ts','ih','ie','v','lk','ad']],['Enemy','Враг',['ev','eh','ed','hd','ew','sn','za','cl','r','rg','ct']],['View','Вид',['v3','zm','cm','q3','rl','hl','hp3','dz','ds','dc']],['2D','2D',[]]];
+const G3_RU={'Strike motion':'Движение удара','Strike time':'Длительность удара','Hitstop':'Стоп-кадр','Stagger':'Сбивание врага','Strike FX':'Эффекты удара','Room look':'Вид комнаты','Hero light':'Свет героя','Hero on screen':'Герой на экране','Hit check':'Проверка попадания','Hit debug':'Разбор удара',
+  'View':'Картинка','3D zoom':'Приближение','3D camera':'Угол камеры','3D quality':'Качество','Enemy walk':'Походка врага','Preset':'Набор','Stance (right, left)':'Стойка (вправо, влево)','Shield (right, left)':'Щит (вправо, влево)','Control':'Управление','Windup':'Замах','Auto-attack':'Автоатака',
+  'Range':'Дальность (прежняя проверка)','Hit':'Попадание 2D','Dummy':'Манекен','Damage':'Урон','Speed':'Скорость героя','Gait':'Шаг','Camera':'Камера 2D','Hero':'Герой 2D','Left sword':'Меч влево','Weapon (right, left)':'Оружие (вправо, влево)','Show':'Показать','Opponent':'Противник',
+  'Enemy speed':'Скорость врага','Enemy HP':'Здоровье врага','Enemy damage':'Урон врага','Hero damage':'Урон героя','Hit zone':'Зона удара врага','Enemy aim':'Прицел врага','Clean rules':'Чистые правила','Show zones':'Показать зоны','Show states':'Показать состояния','Show bodies':'Показать тела',
+  'Hero immortal':'Герой бессмертен','Foe immortal':'Враг бессмертен','Time':'Время','New':'Новое','Old':'Старое','417 ms':'417 мс','Off':'Выкл','On':'Вкл','55 ms':'55 мс','Every hit':'Каждый удар','Once / 2.5 s':'Раз в 2,5 с','Never':'Никогда','Trail + impact':'След и вспышка',
+  'Soft (adventure)':'Мягкий','Dark (before)':'Тёмный (как было)','Clear of buttons':'Выше кнопок','Lower':'Ниже','Blade 1.60':'По клинку 1,60','Center 1.39 (before)':'По центру 1,39 (как было)','2D pixel':'2D пиксели','Near':'Близко','Mid':'Средне','Far':'Далеко','Low':'Низкое','High':'Высокое',
+  '1 Swagger':'1 Вразвалку','2 Unsteady':'2 Шаткая','3 Casual':'3 Обычная','Auto':'Авто','Button':'Кнопка','Tap':'Касание','Free':'Свободный','Locks 0.15 s':'Держит 0,15 с','Delay 0.2 s':'Пауза 0,2 с','No delay':'Без паузы','Through':'Насквозь','Stops':'Останавливает','Still':'Стоит','Rail':'Салазки','Walks':'Ходит',
+  'Instant':'Сразу','On contact':'При контакте','Walk':'Шаг','Wide':'Широкий','Run':'Бег','Fixed':'Неподвижная','Follow':'За героем','Hybrid':'Гибрид','Right hand':'Правая рука','Near hand':'Ближняя рука','Sword':'Меч','Axe':'Топор','Sword 2':'Меч 2','Stance':'Стойка','Hurt':'Ранен','Death':'Гибель',
+  'None':'Нет','Order':'Орденский','Round':'Круглый','Withered':'Истлевший','Narrow 12°':'Узкая 12°','Wide 25°':'Широкая 25°','Exact':'Точный','8 sides':'8 сторон','Standard 1.2':'Стандарт 1.2','Reset count':'Сбросить счёт','Exit':'Выход','Close settings':'Закрыть настройки','Settings':'Настройки'};
+function g3Panel(){const b=$('#fpB');if(!b)return;const sec=b.querySelector('section');if(!sec)return;
+  if(!b.g3){b.g3=1;try{g3.ru=localStorage.getItem('g3lang')!=='en'}catch(e){g3.ru=true}g3.tab=0;
+    const st=document.createElement('style');st.textContent='#fpB.op section{grid-template-columns:1fr 1fr;gap:6px 8px}#fpB section>nav,#fpB section>p,#fpB section>div.w,#fpB section>div.e{grid-column:1/-1}'
+      +'#fpB nav{display:flex;gap:4px;position:sticky;top:0;z-index:1;background:rgba(18,12,9,.96);padding:2px 0 4px}#fpB nav a{flex:1;min-height:38px;display:flex;align-items:center;justify-content:center;border-radius:7px;box-shadow:inset 0 0 0 1px #6b5636;color:#cdbb94;font-size:14px}'
+      +'#fpB nav a.on{box-shadow:inset 0 0 0 2px #ffd36a;color:#ffd36a}#fpB nav a.lg{flex:0 0 44px;color:#9fc0ff;box-shadow:inset 0 0 0 1px #46597c}'
+      +'#fpB section>div[data-t]{flex-wrap:wrap;gap:3px 4px;align-items:stretch}#fpB section>div[data-t]>b{width:100%;font-size:12px;color:#cdbb94;white-space:normal;line-height:1.2}#fpB section>div[data-t]>button{min-height:36px;min-width:0;padding:0 4px;font-size:14px;white-space:normal;line-height:1.1}#fpB section>div[hidden]{display:none}';document.head.append(st);
+    const nav=document.createElement('nav');nav.innerHTML=G3_TABS.map((t,i)=>'<a data-t="'+i+'"></a>').join('')+'<a class="lg"></a>';sec.prepend(nav);
+    nav.addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;if(a.dataset.t)g3.tab=+a.dataset.t;else{g3.ru=!g3.ru;try{localStorage.setItem('g3lang',g3.ru?'ru':'en')}catch(e){}}fpUi()});
+    for(const d of sec.querySelectorAll(':scope>div')){const q=d.querySelector('[data-k]');if(!q){d.classList.add('e');continue}let t=G3_TABS.findIndex(T=>T[2].includes(q.dataset.k));if(t<0)t=G3_TABS.length-1;d.dataset.t=t;
+      const bs=[...d.querySelectorAll('button')];if(bs.length>2||bs.reduce((n,x)=>n+x.textContent.length,0)>12)d.classList.add('w')}
+    for(const e of sec.querySelectorAll('b,button'))e.dataset.en=e.textContent}
+  const T=s=>g3.ru&&G3_RU[s]||s;sec.querySelectorAll('nav a[data-t]').forEach((a,i)=>{a.textContent=G3_TABS[i][g3.ru?1:0];a.classList.toggle('on',i===g3.tab)});sec.querySelector('nav a.lg').textContent=g3.ru?'EN':'RU';
+  for(const d of sec.querySelectorAll(':scope>div[data-t]'))d.hidden=+d.dataset.t!==g3.tab;for(const e of sec.querySelectorAll('[data-en]'))e.textContent=T(e.dataset.en);
+  b.firstChild.textContent=fpOpen?T('Close settings'):T('Settings')+' · '+T({a:'Auto',b:'Button',c:'Tap'}[FP_SET.m])}
+const g3Ui0=fpUi;fpUi=function(){g3Ui0();try{g3Panel()}catch(e){console.error(e)}};
 const g3Frame2d=frame;
 frame=function(ts){
   if(!(g3.rdy&&fpOn&&FP_SET.v3==='1'&&onMap()&&S&&S.t&&view.clientWidth)){g3Show(0);return g3Frame2d(ts)}
