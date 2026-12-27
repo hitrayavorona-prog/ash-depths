@@ -16,15 +16,18 @@ const {chromium}=require('playwright');const MODE=process.argv[2]||'still',KV=pr
     else if(MODE==='jitter'){if(l<2.4)side((Math.floor(i/6)%2?1:-1))} /* «мансит»: 0,2 с влево, 0,2 с вправо — ±0,36 м */
     else if(MODE==='twitch'){if(l<2.4)side((Math.floor(i/3)%2?1:-1))} /* мелкая дрожь: 0,1 с влево, 0,1 с вправо — ±0,18 м */
     else if(MODE==='dodge'){if(d.st==='wind'&&d.lk)side(1)} /* осознанный уклон: шаг вбок, когда меч врага наверху и замер */
+    else if(MODE==='lret'){if(l<2.6)away()} /* отходит без остановки на открытом полу */
+    else if(MODE==='lstand'){if(!(atk&&g.eRef.g3k==='t')&&l<2.6)away()} /* отходил, на выпаде встал */
+    else if(MODE==='lside'){if(atk&&g.eRef.g3k==='t'){if(!window.__a0)window.__a0=now;if(now-__a0>=RE)side(1);else away()}else{window.__a0=0;if(l<2.6)away()}} /* отходил, увидел выпад — через RE мс шаг вбок */
     else if(MODE==='react'){if(atk){if(!window.__a0)window.__a0=now;if(now-__a0>=RE)away()}else window.__a0=0} /* осознанный отход: увидел начало атаки, через RE мс пошёл назад */
     else if(MODE==='reactside'){if(atk){if(!window.__a0)window.__a0=now;if(now-__a0>=RE)side(1)}else window.__a0=0}
     else if(MODE==='hitrun'){if(__ph===0){if(l>1.35)to(Math.min(l-1.3,v));else{try{if(fpSwing(now)){__hold=now+150;__ph=1;window.__t1=now+150+500}}catch(e){}}}else{if(now<__t1)away();else __ph=0}}
     g.step(33);
-    if(MODE.startsWith('react')){const E=g.eRef,n=g.elog.length;if(n>(window.__n||0)&&E&&E.st==='guard'){window.__n=n;E.x=10.5;E.y=9.6;S.hx=10.5;S.hy=11.4;S.px=10;S.py=11;window.__a0=0}} /* после каждого удара — снова с середины комнаты: стены не мешают замеру */
+    if(MODE.startsWith('react')||MODE[0]==='l'){const E=g.eRef,n=g.elog.length,L=MODE[0]==='l';if(n>(window.__n||0)&&E&&E.st==='guard'){window.__n=n;E.x=10.5;E.y=L?8.2:9.6;S.hx=10.5;S.hy=L?9.9:11.4;S.px=10;S.py=Math.floor(S.hy);window.__a0=0;if(L){E.g3lc=0;E.pause=0;E.a=Math.PI/2}}} /* после каждого удара — снова с середины комнаты: стены не мешают замеру */
     const d2=fpDuDbg();mn=Math.min(mn,Math.hypot(d2.x-S.hx,d2.y-S.hy))}
    return{e:g.elog.slice(),h:(g.log||[]).slice(),mn}},[i,MODE,+(process.env.RE||250)]);
   for(const q of r.e){const k=all.findIndex(a=>a.t===q.t);if(k<0)all.push(q);else all[k]=q}for(const q of r.h)if(!hl.some(a=>a.t===q.t))hl.push(q);minD=Math.min(minD,r.mn)}
  const n=all.length,hit=all.filter(q=>q.hit),ms=all.filter(q=>!q.hit),c=w=>ms.filter(q=>q.why===w).length,cut=ms.filter(q=>q.bm!=null&&q.bm<=.3).length,air=hit.filter(q=>q.lm!=null?q.lm>.34:q.bm!=null&&q.bm>.45).length,hh=hl.filter(q=>q.why==='').length;
- console.log((MODE+(MODE.startsWith('react')?(process.env.RE||250):'')+' '+KV.join(' ')).padEnd(34),'| enemy strikes',String(n).padStart(2),'| HIT',String(hit.length).padStart(2),'| miss: far',c('far'),'side',c('arc'),'wall',c('wall'),'| blade cut hero but no dmg',cut,'| dmg without blade touch',air,'| hero landed',hh,'| closest',minD.toFixed(2),'|',errs[0]||'ok');
+ console.log((MODE+(MODE.startsWith('react')||MODE==='lside'?(process.env.RE||250):'')+' '+KV.join(' ')).padEnd(34),'| enemy strikes',String(n).padStart(2),'| HIT',String(hit.length).padStart(2),'| miss: far',c('far'),'side',c('arc'),'wall',c('wall'),'| slash',all.filter(q=>q.k!=='t'&&q.hit).length+'/'+all.filter(q=>q.k!=='t').length,'lunge',all.filter(q=>q.k==='t'&&q.hit).length+'/'+all.filter(q=>q.k==='t').length,'| shield',hit.filter(q=>q.bk==='s').length+'/'+hit.length,'| cut-no-dmg',cut,'| air',air,'| hero landed',hh,'| closest',minD.toFixed(2),'|',errs[0]||'ok');
  if(process.env.ROWS)for(const q of all)console.log('   ',q.hit?'HIT ':'miss',q.why.padEnd(4),'d',q.d.toFixed(2),'a',q.a+'°','blade',q.bm,q.lm!=null?'table '+q.lm:'',q.bk||'');
  await b.close()})();

@@ -18,6 +18,7 @@ const {chromium}=require('playwright');const MODE=process.argv[2]||'spam',KV=pro
      if(now<__hold){}
      else if(MODE==='spam'||MODE==='auto'){if(l>1.35)to(Math.min(l-1.3,v));else if(MODE==='spam')sw()}
      else if(MODE==='kite'){if(__ph===0){if(l>1.35)to(Math.min(l-1.3,v));else if(sw()){__ph=1;window.__t1=now+150+500}}else{if(now<__t1)away();else __ph=0}}
+     else if(MODE==='read'){if(atk){if(!__a0)__a0=now;if(now-__a0>=250){if(E.g3k==='t')side(__sd)||side(-__sd);else away()}}else{__a0=0;if(l>1.35)to(Math.min(l-1.3,v));else sw()}} /* читает атаку: от широкого удара — назад, от выпада — вбок */
      else if(MODE==='skill'){if(atk){if(!__a0)__a0=now;if(now-__a0>=250)away()}else{__a0=0;if(l>1.35)to(Math.min(l-1.3,v));else sw()}} /* увидел замах — через 0,25 с шаг назад; враг открыт — подошёл и ударил */
      else if(MODE==='block'){if(left!==null&&left<=280&&left>0&&now>__tp){__tp=now+900;tap()}if(l>1.35)to(Math.min(l-1.3,v));else if(!atk||left>400)sw()} /* тап по щиту за ≈0,28 с до касания клинка; в остальное время бьёт */
      g.step(33)}return null},MODE);steps+=30}
