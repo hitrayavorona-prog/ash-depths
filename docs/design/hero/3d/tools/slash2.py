@@ -4,7 +4,7 @@
 # Запуск: python -I slash2.py -- slash.glb out.glb [report.json]
 import bpy,sys,math,json
 from mathutils import Vector,Matrix,Quaternion
-a=sys.argv[sys.argv.index('--')+1:];P='mixamorig:';STEP=.5;KEEP=0.0;TW=.6;POLEZ=.35;WLK=1.0;LFOL=.35
+a=sys.argv[sys.argv.index('--')+1:];P='mixamorig:';STEP=.5;KEEP=0.0;TW=.6;POLEZ=.35;WLK=1.0;LFOL=.35;import os;LXY=float(os.environ.get('LXY',.7));LZ=float(os.environ.get('LZ',.4));LUP=float(os.environ.get('LUP',.08));LDN=.15;LROT=float(os.environ.get('LROT',.65));LPK=float(os.environ.get('LPK',.5));NB0=float(os.environ.get('NB0',20.5))
 # ключи: кадр исходного движения, кисть (влево, вперёд, вверх; метры модели), азимут клинка (° от «вперёд», + влево), подъём острия (°)
 # ключи: кадр исходного движения, (не используется), азимут клинка (° от «вперёд», + влево), подъём острия (°), высота кисти над плечом (м модели)
 KEYS=[(10.5,(0,0,.14),-160,40),(11.3,(0,0,.10),-130,25),(12.0,(0,0,.07),-92,8),(12.6,(0,0,.055),-50,-6),(13.0,(0,0,.05),-18,-13),
@@ -71,13 +71,14 @@ for i in range(n+1):
     for s in('Left','Right'):
         H=WM(s+'UpLeg').translation;A=foot[s].translation;l1,l2=LLg[s];K,A2,ext=ik(H,A,l1,l2,knee[s]-(H+A)/2);st=max(st,(A2-A).length)
         aim(s+'UpLeg',K);aim(s+'Leg',A2);Mf=foot[s].copy();Mf.translation=WM(s+'Foot').translation;setW(s+'Foot',Mf)
-    # рука со щитом: кисть остаётся там, где была в стойке (плюс доля хода плеча), щит повёрнут как в стойке — над головой не взлетает
+    # рука со щитом: движется как в исходном движении (противовес удару), но ход кисти уменьшен, а подъём ограничен — щит работает вместе с корпусом и над головой не взлетает.
+    # (прежний вариант — кисть приколота к месту стойки — давал неживую руку: корпус поворачивается, а рука висит в воздухе)
     wL=wl(f);stL=0
     if wL>0:
-        SpL=WM('LeftArm').translation;cur=WM('LeftHand').copy();tg=cur.translation.lerp(LH0.translation+(SpL-LS0)*LFOL,wL)
-        pl=(WM('LeftForeArm').translation-(SpL+cur.translation)/2).normalized().lerp(LP0,wL)
+        SpL=WM('LeftArm').translation;cur=WM('LeftHand').copy();nL=sm(f,5,10)*(1-sm(f,NB0,NB0+5));bL=LH0.translation+(SpL-LS0)*LFOL;dL=cur.translation-bL;tg=cur.translation.lerp(bL+Vector((dL.x*LXY,dL.y*LXY,max(-LDN,min(LUP,dL.z*LZ))))*nL,wL)   # nL: рука уходит за корпусом в замахе и ударе и возвращается в стойку раньше, чем клинок пойдёт обратно
+        pl=(WM('LeftForeArm').translation-(SpL+cur.translation)/2).normalized().lerp(LP0,wL*(1-(1-LPK)*nL))
         E_,W_,x_=ik(SpL,tg,LAl[0],LAl[1],pl);stL=(W_-tg).length;aim('LeftArm',E_);aim('LeftForeArm',W_)
-        Mq=cur.to_quaternion().slerp(LH0.to_quaternion(),wL).to_matrix().to_4x4();Mq.translation=WM('LeftHand').translation;setW('LeftHand',Mq)
+        Mq=cur.to_quaternion().slerp(LH0.to_quaternion(),wL*(1-(1-LROT)*nL)).to_matrix().to_4x4();Mq.translation=WM('LeftHand').translation;setW('LeftHand',Mq)
     # правая рука и меч
     if w>0:
         pos,psi,eps=key(f);pr=math.radians(psi);er=math.radians(eps)
