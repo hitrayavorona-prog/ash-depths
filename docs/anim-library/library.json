@@ -397,6 +397,25 @@
    },
    "refined": null,
    "note_ru": "Замер в Blender: поворот таза от 1° до 155° за первые 28 кадров, уход на 0,84 м, дальше стоит. Как боевой шаг вбок лицом к противнику не годится. В 3D-дуэли пока используется прежний «strafe» из библиотеки Meshy (525)."
+  },
+  {
+   "id": "istlevshij.lunge",
+   "character": "istlevshij",
+   "title_ru": "Выпад: замах у бедра, длинный шаг с уколом, возврат в стойку",
+   "file_original": "original/istlevshij/lunge.anim.glb",
+   "duration_s": 2.967,
+   "loop": false,
+   "meshy": {
+    "source": "text_to_motion",
+    "mode": "prime",
+    "duration": 3,
+    "prompt": "A swordsman with a one-handed sword in his right hand drops into a low coiled crouch, pulls the sword back beside his right hip with the blade pointing forward and holds this tense wind-up. Then he explodes forward with one long lunging step and thrusts the sword straight ahead at chest height, right arm fully extended. He holds the extended lunge briefly, then recovers into a guard stance.",
+    "motion_task_id": "01a2b7ad-ef04-714a-a8c0-8906fa082514",
+    "animation_task_id": "01a2b7af-01e6-7119-b13c-5100ed22dc59",
+    "rig_task_id": "01a2b2a6-0cd5-718f-b0cc-5803a02ea8c5",
+    "request_id": "enemy-withered-lunge-1 / enemy-withered-1-anim-lunge-1",
+    "credits": 13
+   }
   }
  ],
  "browser": {

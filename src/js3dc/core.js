@@ -18,6 +18,9 @@ const CFG={
   en:{r:.3,hp:100,v:1,dmg:55,go0:1.45,go:1.2,zr:.3,turn:240,trk:90,stride:.93,kb:.22,poise:2500,dash:1.8,dashW:200,lungeCd:2500,name:'Истлевший'},
   gap:.9,stopHit:70,stopHurt:105,zy0:.45,zy1:1.65,
   zone:'bones', /* зона получения урона: 'bones' — объёмы тела по костям (корпус, голова, руки, ноги; оружие, щит и украшения телом не считаются); 'post' — столб 0,30 м над ступнями, как в п21 и в заходе А. Без таблиц тела (w.rig.hb / w.rig.eb) работает 'post' */
+  /* поведение группы (проба, заказ владельца 2026-12-27: «попробовать их более умными сделать: один сбоку заходит, другой сзади»). Ближайший к герою давит спереди, как раньше; остальные сначала обходят героя по кругу радиуса r, пока не окажутся в стороне от ведущего на arrive градусов (если смотреть от героя), и только тогда идут бить; если герой снова собрал их перед собой (меньше back градусов) — опять идут в обход. В обходе не бьют.
+     stagger — два удара не приходят в один миг: новый замах не начинается, если его удар пришёлся бы ближе stagger мс к удару другого. Это не очередь: бить могут оба сразу, но с разницей. on:false — как в «я4»: каждый сам по себе. С одним противником ничего не меняется */
+  grp:{on:true,r:1.8,arrive:80,back:45,swap:.4,stagger:400},
   block:'blade', /* преграды и удары — одно правило для героя и противника: касание не засчитывается, если между рукоятью и местом касания стоит стена или колонна (клинок прошёл бы сквозь камень). 'p21' — как было: удар противника проверяет видимость «центр — центр», удар героя преград не проверяет */
   immortalHero:false,immortalEnemy:false};
 /* сроки состояний Истлевшего, мс (паспорт № 2) */
@@ -33,7 +36,7 @@ function create(o){o=o||{};const cfg=JSON.parse(JSON.stringify(CFG));for(const k
       c:{pr:0,sw:0,hit:0,miss:0,early:0,ref:0,got:0}}};
   for(const e of o.enemies||[{x:10.5,y:8.5}])spawn(w,e);animH(w,w.hero,0);for(const E of w.en)animE(w,E,0);return w}
 function spawn(w,e){const c=w.cfg.en,E={id:w.nid++,x:e.x,y:e.y,a:e.a==null?Math.PI/2:e.a,ma:Math.PI/2,la:Math.PI/2,st:'idle',t:0,ph:0,ent:null,pause:0,kb:null,lk:0,hp:c.hp,max:c.hp,name:c.name,
-    da:e.a==null?Math.PI/2:e.a,an:{stance:0,walk:0},bl:{cl:'',prev:null,u:1,row:null,ox:0,oy:0},fd:.16,fz:null,k:'',fl:0,hold:0,lc:-1e9,poise:-1e9,hitd:0,bm:9,sf:-1,le:null,va:0,side:0,res:'',c:{hit:0,miss:0,got:0}};w.en.push(E);return E}
+    da:e.a==null?Math.PI/2:e.a,an:{stance:0,walk:0},bl:{cl:'',prev:null,u:1,row:null,ox:0,oy:0},fd:.16,fz:null,fm:'',fs:0,wa:null,ct:-1e9,k:'',fl:0,hold:0,lc:-1e9,poise:-1e9,hitd:0,bm:9,sf:-1,le:null,va:0,side:0,res:'',c:{hit:0,miss:0,got:0}};w.en.push(E);return E}
 
 /* ---------- столкновения тел: круг против стен ---------- */
 function free(w,x,y,r){for(const q of w.rects){const nx=Math.max(q[0],Math.min(q[2],x)),ny=Math.max(q[1],Math.min(q[3],y));if((x-nx)**2+(y-ny)**2<r*r)return false}return true}
@@ -191,10 +194,10 @@ function tickBase(w,E,dt){const H=w.hero,c=w.cfg.en,s=dt/1000,v=c.v,dx=H.x-E.x,d
   const can=!w.over&&los(w,E.x,E.y,H.x,H.y),S_=E.st;
   if(S_==='idle'){if(!w.over&&E.t>=T.first)go(E,'start')}
   else if(S_==='start'){turnE(E,ta,c.turn,s);if(E.t>=5*T.start){E.ph=0;go(E,'walk')}}
-  else if(S_==='walk'){turnE(E,ta,c.turn,s);E.ma=E.a;const f0=Math.floor(E.ph);
+  else if(S_==='walk'){turnE(E,E.fm==='flank'&&E.wa!=null?E.wa:ta,c.turn,s);E.ma=E.a;const f0=Math.floor(E.ph);
     if(moveE(w,E,Math.cos(E.ma)*v*s,Math.sin(E.ma)*v*s)<.5&&dist>R2+.05){const O=E.blk,sd=E.side||(E.side=O?(-(O.x-E.x)*Math.sin(E.ma)+(O.y-E.y)*Math.cos(E.ma)>0?-1:1):Math.sin(ta-E.ma)>=0?1:-1);moveE(w,E,-Math.sin(E.ma)*sd*v*s,Math.cos(E.ma)*sd*v*s)}else E.side=0; /* колонна или другой противник на пути — обходит (другого — с той стороны, где его нет) */
     E.ph=(E.ph+v*s/c.stride*12)%12;const f1=Math.floor(E.ph),en=ENT[f1];
-    if(f1!==f0&&en){if(w.over){E.ent=en;go(E,'stop')}else if(can&&dist-en[1]<=c.go0){E.ent=en;go(E,'ent')}}}
+    if(f1!==f0&&en){if(w.over){E.ent=en;go(E,'stop')}else if(can&&E.fm!=='flank'&&dist-en[1]<=c.go0&&!stg(w,E,(en[0]-1)*T.ent+T.otv+WIND)){E.ent=en;go(E,'ent')}}}
   else if(S_==='ent'){const Tm=(E.ent[0]-1)*T.ent;turnE(E,ta,c.trk,s);E.ma=E.a;if(E.t-dt<Tm){const k=Math.min(dt,Tm-(E.t-dt))/Tm*E.ent[1];moveE(w,E,Math.cos(E.ma)*k,Math.sin(E.ma)*k)}
     if(E.t>=Tm+T.otv){E.t-=Tm+T.otv;E.st='wind';E.lk=0}}
   else if(S_==='otv'){turnE(E,ta,c.trk,s);if(E.t>=T.otv){E.t-=T.otv;E.st='wind';E.lk=0}}
@@ -202,7 +205,7 @@ function tickBase(w,E,dt){const H=w.hero,c=w.cfg.en,s=dt/1000,v=c.v,dx=H.x-E.x,d
     if(E.t>=WIND){if(!E.lk){E.lk=1;E.la=E.a}strikeE(w,E)}}
   else if(S_==='k'){if(E.t>=T.k)go(E,E.res)}
   else if(S_==='hit'||S_==='miss'){if(E.t>=T[S_]){E.pause=S_==='hit'?T.pHit:T.pMiss;go(E,'guard')}}
-  else if(S_==='guard'){turnE(E,ta,c.turn,s);if(!w.over&&E.t>=E.pause){E.pause=0;if(can&&dist<=c.go0)go(E,'otv');else go(E,'go')}}
+  else if(S_==='guard'){turnE(E,ta,c.turn,s);if(!w.over&&E.t>=E.pause){if(!(can&&dist<=c.go0)||E.fm==='flank'){E.pause=0;go(E,'go')}else if(!stg(w,E,T.otv+WIND)){E.pause=0;go(E,'otv')}}} /* удар пришёлся бы в один миг с ударом другого — ждёт в стойке */
   else if(S_==='go'){turnE(E,ta,c.turn,s);if(E.t>=3*T.go){E.ph=9;go(E,'walk')}}
   else if(S_==='hurt'){if(E.t>=5*T.hurt){E.pause=0;go(E,'guard')}}
   else if(S_==='stop'){if(E.t>=E.ent[0]*T.ent){E.pause=0;go(E,'guard')}}
@@ -210,30 +213,42 @@ function tickBase(w,E,dt){const H=w.hero,c=w.cfg.en,s=dt/1000,v=c.v,dx=H.x-E.x,d
   if(E.st!=='dead'){const d=hyp(H.x-E.x,H.y-E.y);if(d<R2&&d>1e-4){const nx=E.x+(H.x-E.x)/d*R2,ny=E.y+(H.y-E.y)/d*R2;if(free(w,nx,ny,w.cfg.hero.r)){H.x=nx;H.y=ny}}}}
 function tickE(w,E,dt){if(E.st==='dead'){E.t+=dt;return}const H=w.hero,c=w.cfg.en,s=dt/1000,D=w.cfg.gap;
   {const mx=H.x-H.plx,my=H.y-H.ply,l=hyp(mx,my),dx=E.x-H.x,dy=E.y-H.y,d=hyp(dx,dy)||1,step=l>1e-4&&l<.2,va=step?-(mx*dx+my*dy)/d/s:0;E.va+=(va-E.va)*Math.min(1,s*8)} /* как быстро герой уходит от него */
-  const ex=E.x,ey=E.y,st0=E.st,t0=E.t,dist0=hyp(H.x-ex,H.y-ey);
+  const ex=E.x,ey=E.y,st0=E.st,t0=E.t,ct0=E.ct,dist0=hyp(H.x-ex,H.y-ey);
   if(E.k==='t'&&st0==='wind'&&E.lk&&t0<T.wind[0]+T.wind[1]-60&&E.hold<120){const d=Math.min(dt,120-E.hold);E.hold+=d;E.t-=d} /* выпад держит замах на 0,12 с дольше */
   if(E.k==='t'&&st0==='wind'&&E.lk){const W=c.dashW,z=WIND-W,a=Math.max(0,t0-z),b=Math.min(W,t0+dt-z);if(b>a){const k=(b-a)/W*c.dash;moveE(w,E,Math.cos(E.la)*k,Math.sin(E.la)*k)}} /* рывок выпада по закреплённой прямой */
   /* выбор атаки: выпад — ответ на отход героя или на промах «далеко» */
-  if(!w.over&&(st0==='walk'||st0==='go'||st0==='guard'&&t0+dt>=(E.pause||0))&&dist0<=2.3&&(E.va>.5&&dist0>=1.3||E.fl&&dist0>=.9)&&los(w,ex,ey,H.x,H.y)&&!(w.t<E.lc)){E.lc=w.t+c.lungeCd;E.k='t';E.fl=0;E.hold=0;go(E,'otv')}
+  if(!w.over&&(st0==='walk'||st0==='go'||st0==='guard'&&t0+dt>=(E.pause||0))&&dist0<=2.3&&(E.va>.5&&dist0>=1.3||E.fl&&dist0>=.9)&&los(w,ex,ey,H.x,H.y)&&!(w.t<E.lc)&&E.fm!=='flank'&&!stg(w,E,T.otv+WIND+120)){E.lc=w.t+c.lungeCd;E.k='t';E.fl=0;E.hold=0;go(E,'otv')}
   const st1=E.st;tickBase(w,E,dt);if(E.st==='dead')return;
   if((E.st==='ent'||E.st==='otv')&&st1!=='ent'&&st1!=='otv'&&!(st0!=='otv'&&st1==='otv'))E.k=''; /* новая атака, начатая обычной логикой, — широкий удар */
   if(E.k==='t'&&st1==='miss'&&E.st==='guard')E.pause+=400;
   if(E.k!=='t'&&(st1==='miss'||st1==='hit')&&E.st==='guard'){const e=E.le;E.fl=st1==='miss'&&e&&!e.hit&&e.why==='far'?1:0}
   if(E.st==='wind'&&st0!=='wind'){E.hitd=0;E.bm=9;E.sf=-1;E.le=null}
   geoE(w,E);
-  if(c.go<c.go0-.01){if(st0==='walk'&&E.st==='ent'&&dist0-E.ent[1]>c.go){E.st='walk';E.t=t0+dt}else if(st0==='guard'&&E.st==='otv'&&dist0>c.go&&E.k!=='t')go(E,'go')} /* атака начинается с 1,2 м */
+  if(c.go<c.go0-.01){if(st0==='walk'&&E.st==='ent'&&dist0-E.ent[1]>c.go){E.st='walk';E.t=t0+dt;E.ct=ct0}else if(st0==='guard'&&E.st==='otv'&&dist0>c.go&&E.k!=='t'){go(E,'go');E.ct=ct0}} /* атака начинается с 1,2 м */
   /* дистанция между бойцами 0,90 м: ближе он сам не подходит; героя, который идёт в него, выталкивает; за спиной героя стена — отодвигается он */
   if(!(D>c.r+w.cfg.hero.r+.01))return;let dx=E.x-H.x,dy=E.y-H.y,d=hyp(dx,dy);if(d>=D||d<1e-4)return;
   const d0=hyp(ex-H.x,ey-H.y);if(d0>d){const k=Math.min(D,d0)/d,nx=H.x+dx*k,ny=H.y+dy*k;if(free(w,nx,ny,c.r)){E.x=nx;E.y=ny}}
   dx=E.x-H.x;dy=E.y-H.y;d=hyp(dx,dy);if(d>=D-1e-6||d<1e-4)return;
   const hx=E.x-dx/d*D,hy=E.y-dy/d*D;if(free(w,hx,hy,w.cfg.hero.r)){H.x=hx;H.y=hy}else{const nx=H.x+dx/d*D,ny=H.y+dy/d*D;if(free(w,nx,ny,c.r)){E.x=nx;E.y=ny}}}
+/* разнос ударов: придётся ли мой удар (через dur мс) ближе stagger к удару другого. Если нет — запоминает срок своего удара */
+function stg(w,E,dur){const g=w.cfg.grp;if(!g||!g.on||w.en.length<2)return false;const tc=w.t+dur;for(const O of w.en)if(O!==E&&O.st!=='dead'&&Math.abs(tc-O.ct)<g.stagger)return true;E.ct=tc;return false}
+/* роли в группе: кто давит спереди, кто идёт в обход и куда */
+function group(w){const g=w.cfg.grp,L=alive(w),H=w.hero,c=w.cfg.en,R=Math.PI/180,dH=E=>hyp(E.x-H.x,E.y-H.y);
+  if(!g||!g.on||L.length<2||w.over){for(const E of L){E.fm='';E.wa=null}w.lead=0;return}
+  let n=L[0];for(const E of L)if(dH(E)<dH(n))n=E;let ld=L.find(E=>E.id===w.lead);if(!ld||dH(ld)>dH(n)+g.swap)ld=n;w.lead=ld.id;ld.fm='';ld.wa=null;ld.fs=0;
+  const bl=Math.atan2(ld.y-H.y,ld.x-H.x);
+  for(const E of L){if(E===ld)continue;const be=Math.atan2(E.y-H.y,E.x-H.x),df=wrap(be-bl),sep=Math.abs(df)/R,busy=E.st==='ent'||E.st==='otv'||E.st==='wind'||E.st==='k'||E.st==='hit'||E.st==='miss'||E.st==='hurt';
+    const wp=sd=>{for(const r of[g.r,g.r-.3]){const a=be+sd*35*R,x=H.x+Math.cos(a)*r,y=H.y+Math.sin(a)*r;if(free(w,x,y,c.r))return[x,y]}return null};
+    if(sep>20)E.fs=df>0?1:-1;else if(!E.fs)E.fs=wp(E.id%2?1:-1)?(E.id%2?1:-1):(E.id%2?-1:1);
+    if(!busy){if(!E.fm)E.fm=sep<g.arrive?'flank':'close';else if(E.fm==='close'&&sep<g.back)E.fm='flank';else if(E.fm==='flank'&&sep>=g.arrive)E.fm='close'}
+    E.wa=null;if(E.fm==='flank'){let q=wp(E.fs);if(!q&&sep<=20){E.fs=-E.fs;q=wp(E.fs)}if(q)E.wa=Math.atan2(q[1]-E.y,q[0]-E.x);else if(!busy)E.fm='close'}}} /* обойти негде (стена, угол) — бьёт как обычно */
 /* противники не входят друг в друга (нужно со второго противника) */
 function sepE(w){const L=w.en.filter(E=>E.st!=='dead'),R=w.cfg.en.r;for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const A=L[i],B=L[j],dx=B.x-A.x,dy=B.y-A.y,d=hyp(dx,dy),D=2*R;if(d>=D)continue;
     const ux=d>1e-4?dx/d:1,uy=d>1e-4?dy/d:0,k=(D-d)/2;if(free(w,A.x-ux*k,A.y-uy*k,R)){A.x-=ux*k;A.y-=uy*k}if(free(w,B.x+ux*k,B.y+uy*k,R)){B.x+=ux*k;B.y+=uy*k}}}
 
 /* ---------- один шаг логики ---------- */
 function tick(w,dt){if(w.stop>0){const k=Math.min(w.stop,dt);w.stop-=k;w.hero.cd-=k;dt-=k;if(dt<=0)return} /* стоп-кадр: часы стоят — стоит всё: оба бойца, взмах, расчёт попадания. Готовность оружия героя стоп-кадр не отодвигает (её срок идёт и при стоящих часах): темп ударов остаётся 1,0 с настоящего времени, как в п21 */
-  w.t+=dt;const H=w.hero;heroMove(w,dt/1000);for(const E of w.en)tickE(w,E,dt);if(w.en.length>1)sepE(w);H.plx=H.x;H.ply=H.y;
+  w.t+=dt;const H=w.hero;heroMove(w,dt/1000);if(w.en.length>1)group(w);for(const E of w.en)tickE(w,E,dt);if(w.en.length>1)sepE(w);H.plx=H.x;H.ply=H.y;
   heroAtk(w,dt);heroFace(w,dt);heroReg(w);
   animH(w,H,dt);for(const E of w.en)animE(w,E,dt)} /* позы — в конце шага, когда состояния обоих уже решены: показ и следующий шаг видят одно и то же */
 /* настоящее время → шаги логики. Сколько бы кадров ни рисовал телефон, шагов логики за секунду ровно 120 */
