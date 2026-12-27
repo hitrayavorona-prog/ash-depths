@@ -267,7 +267,7 @@ function g3Hud(w,h,now){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h)
   else if(!E&&g3.d.root.visible){const o=S.obj[10*W+10],p=g3.d.root.position,[x,y]=g3P(p.x,p.z,2.2,w,h);bar(x,y,o.m.hp/o.m.max,'')}
   for(const f of FX){const p=(now-f.t0)/1000;if(p<0||p>=1)continue;
     if(f.k==='mtxt'){const m=f.o&&f.o.m,pos=m&&m.duel&&fpDu?[fpDu.x,fpDu.y]:m&&m.dummy?[g3.d.root.position.x,g3.d.root.position.z]:f.pos;if(!pos)continue;f.pos=pos;const[x,y]=g3P(pos[0],pos[1],1.75,w,h);txt(f.t,x,y-(f.up||0)*26-p*36,p,f.big?24:19,f.col)}
-    if(f.k==='g3reach'&&p<.55){const A=f.w||G3_ARC*Math.PI/180;ctx.save();ctx.globalAlpha=p>.3?(.55-p)/.25:1;ctx.beginPath();for(let i=0;i<=24;i++){const a=f.a-A+i/24*2*A,q=g3P(f.x+Math.cos(a)*f.r,f.y+Math.sin(a)*f.r,.02,w,h);i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1])}ctx.lineWidth=2.5;ctx.strokeStyle='rgba(191,224,255,.95)';ctx.stroke();ctx.restore()}
+    if(f.k==='g3reach'&&p<.55){const A=f.w||G3_ARC*Math.PI/180;ctx.save();ctx.globalAlpha=p>.3?(.55-p)/.25:1;ctx.beginPath();for(let i=0;i<=24;i++){const a=f.a-A+i/24*2*A,q=g3P(f.x+Math.cos(a)*f.r,f.y+Math.sin(a)*f.r,.02,w,h);i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1])}ctx.lineWidth=2.5;ctx.strokeStyle='rgba(191,224,255,.95)';ctx.stroke();if(f.e){ctx.beginPath();for(let i=0;i<=20;i++){const a=i/20*Math.PI*2,q=g3P(f.e[0]+Math.cos(a)*G3_HBR,f.e[1]+Math.sin(a)*G3_HBR,.02,w,h);i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1])}ctx.lineWidth=2;ctx.stroke()}ctx.restore()} /* кружок на полу — где на самом деле стоит враг (толщина тела): дуга клинка до него не дошла. В этой камере стоящая фигура закрывает пол за собой на 1,2 м, поэтому дуга «проходит по врагу», хотя до его ног не достаёт */
     if(f.k==='htxt'){const[x,y]=g3P(S.hx,S.hy,2.05,w,h);txt(f.t,x+(f.dx||.3)*52,y-p*34,p,18,f.col)}
     if(f.k==='edge'&&p<.4&&!RM){const a=.5*(1-p/.4),g=ctx.createRadialGradient(w/2,h/2,Math.min(w,h)*.35,w/2,h/2,Math.max(w,h)*.72);g.addColorStop(0,'rgba(200,20,10,0)');g.addColorStop(1,'rgba(200,20,10,'+a+')');ctx.fillStyle=g;ctx.fillRect(0,0,w,h)}}}
 /* «Hit debug»: круги тел из логики (0,3 м), дальность удара, линия клинка и замер последнего удара */
@@ -303,7 +303,21 @@ function g3Why(why,d,a,now,gap){const L=g3.log||(g3.log=[]),R=fpReach();L.push({
     :{far:gap!=null?'blade fell short: '+n(Math.max(.01,gap))+' m':'too far: '+n(d)+' m, reach '+n(R),arc:'target off to the side: '+Math.round(a*180/Math.PI)+'°',gone:'no target',busy:'busy',move:'no strike while moving',early:'weapon not ready',ref:'strike refused'};
   FX=FX.filter(f=>!f.g3w); /* одна подпись причины за раз: при частых касаниях «оружие не готово» ложились друг на друга и закрывали бойцов (запись владельца 2026-12-27) */
   FX.push({k:'htxt',t:T[why]||why,t0:now,col:'#bfe0ff',dx:.01,g3w:1});
-  if(why==='far'||why==='arc'){const h=FX.filter(q=>q.k==='hsw').pop(),L=g3HTab();if(L)FX.push({k:'g3reach',t0:now,x:S.hx,y:S.hy,a:g3.h.ang+L.ac,r:L.rm,w:L.aw});else if(h)FX.push({k:'g3reach',t0:now,x:S.hx,y:S.hy,a:Math.atan2(h.dy,h.dx),r:R})}} /* дуга на полу: докуда достало остриё клинка (настоящий путь острия по таблице движения, а не «дальность до центра врага» — та дуга проходила сквозь врага, по которому удар не достал). Камера смотрит сверху под углом, клинок идёт на высоте груди и на экране ложится на цель, даже когда не дотянулся */
+  if(why==='far'||why==='arc'){const h=FX.filter(q=>q.k==='hsw').pop(),L=g3HTab();if(L)FX.push({k:'g3reach',t0:now,x:S.hx,y:S.hy,a:g3.h.ang+L.ac,r:L.rm,w:L.aw,e:why==='far'?g3.htg:null});else if(h)FX.push({k:'g3reach',t0:now,x:S.hx,y:S.hy,a:Math.atan2(h.dy,h.dx),r:R})}} /* дуга на полу: докуда достало остриё клинка (настоящий путь острия по таблице движения, а не «дальность до центра врага» — та дуга проходила сквозь врага, по которому удар не достал). Камера смотрит сверху под углом, клинок идёт на высоте груди и на экране ложится на цель, даже когда не дотянулся */
+/* ===== Проба 20: короткий шаг в удар. Владелец 2026-12-27: «Отдельным экспериментом проверить естественный короткий шаг при ударе — 0,2–0,3 м, с переносом веса тела.
+   Исключить автоматическое преследование цели и принудительное сближение против направления движения игрока.» Герой за время замаха (с 40 мс до контакта) подаётся на 0,25 м в сторону удара.
+   Это один шаг, а не погоня: длина не зависит от того, достанет ли удар; вплотную (ближе 1,2 м до цели) шаг короче или его нет; игрок тянет джойстик от цели — шага нет; стена — шага нет.
+   Дальность самого оружия не менялась — клинок по-прежнему достаёт только туда, где прошёл ===== */
+const G3_BUILD='п20',G3_HSL=.25,G3_HSM=1.2,G3_HS0=40;
+function g3HStep(now){if(!g3On()||!fpDuOn()||!g3.h)return;const C=g3.h,E=fpDu;let sw=null;for(const f of FX)if(f.k==='hsw'&&now>=f.t0&&!f.g3x&&(!sw||f.t0>sw.t0))sw=f;if(!sw)return;
+  const c=(G3_ST[FP_SET.st3]||G3_ST[417])[0],e=now-sw.t0;
+  if(!sw.g3s){let dx=sw.dx,dy=sw.dy,L=G3_HSL;if(E&&E.st!=='dead'&&!E.over){dx=E.x-S.hx;dy=E.y-S.hy;L=Math.min(G3_HSL,Math.max(0,Math.hypot(dx,dy)-G3_HSM))}const n=Math.hypot(dx,dy)||1;sw.g3s={dx:dx/n,dy:dy/n,L,p:0,m:0}}
+  const s=sw.g3s;if(s.end||sw.h)return;const u=Math.max(0,Math.min(1,(e-G3_HS0)/(c-G3_HS0))),p=u*u*(3-2*u),k=(p-s.p)*s.L;s.p=p;if(k<=0)return;
+  if((mv.x||mv.y)&&mv.x*s.dx+mv.y*s.dy<0){s.end=1;return}
+  const nx=S.hx+s.dx*k,ny=S.hy+s.dy*k;if(!fpDuFree(nx,ny,HR)){s.end=1;return}
+  fpDuHeroTo(nx,ny);s.m+=k;C.lx+=s.dx*k;C.ly+=s.dy*k} /* шаг не считается ходьбой: иначе «движение после контакта» обрывало бы проводку удара */
+/* страница сама проверяет, не вышла ли сборка новее (телефон держит старую страницу в памяти до 10 минут и дольше): маленький файл 3d.ver, при расхождении — перезагрузка мимо памяти */
+setTimeout(()=>{try{if(/[?&]b=/.test(location.search)&&sessionStorage.getItem('g3rl')===location.search)return;fetch('3d.ver?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=t.trim();if(t&&t.length<12&&t!==G3_BUILD){const q='?b='+encodeURIComponent(t);sessionStorage.setItem('g3rl',q);location.replace(location.pathname+q+location.hash)}}).catch(()=>{})}catch(e){}},50);
 /* ===== Проба 19: попадание героя — по настоящей траектории клинка. Владелец 2026-12-27: «Проверить регистрацию попадания героя по фактической траектории клинка, аналогично Истлевшему»;
    запись того же дня: «Круг удара… аж за врагом. Ну, как я по нему не попадаю?» Было: один миг (150 мс после касания экрана) и правило «центр врага не дальше 1,73 м» — враг, влетевший выпадом через 0,05 с,
    проходил сквозь видимый клинок без урона. Стало: от срыва замаха (за 50 мс до контакта) до конца проводки (67 мс после) каждый кадр проверяется путь клинка между прошлым и нынешним положением;
@@ -330,7 +344,7 @@ function g3HGeo(now){const L=g3HTab(),P=g3.hp;if(!P)return;const C=g3.h,sw=C.sw3
   const[x,y]=monPos(n),r=fpRailOff(f.o.m,now),tx=x+r[0],ty=y+r[1],d=Math.hypot(tx-S.hx,ty-S.hy),a=Math.abs(g3Wrap(Math.atan2(ty-S.hy,tx-S.hx)-C.ang)),live=!!(L&&sw&&sw.t0===f.a);
   if(!L){const far=d>fpReach();return g3HEnd(P,!far,far?'far':'',d,a,now)} /* таблицы нет (модель не готова) — прежнее правило */
   if(live){const e1=Math.min(L.e1,sw.e),e0=P.e0==null?L.e0:P.e0;if(e1>=e0){P.min=Math.min(P.min,g3HSweep(L,e0,e1,tx,ty));P.e0=e1}}
-  if(P.min<=G3_HBR){const h=FX.find(q=>q.k==='hsw'&&q.t0===f.a);if(h)h.g3c=1;return g3HEnd(P,1,'',d,a,now)}
+  g3.htg=[tx,ty];if(P.min<=G3_HBR){const h=FX.find(q=>q.k==='hsw'&&q.t0===f.a);if(h)h.g3c=1;return g3HEnd(P,1,'',d,a,now)}
   if(!live||sw.e>=L.e1)g3HEnd(P,0,d<=L.rm+G3_HBR&&a>L.aw?'arc':'far',d,a,now)}
 fpLand=function(f,now){if(!g3On())return g3Land0(f,now);const n=mfCell(f.o);if(n<0||busy()){g3Why(n<0?'gone':'busy',0,0,now);return g3Land0(f,now)}
   g3.hp={f,min:9,e0:null};g3HGeo(now)};
@@ -522,7 +536,7 @@ function g3Panel(){const b=$('#fpB');if(!b)return;const sec=b.querySelector('sec
     for(const e of sec.querySelectorAll('b,button'))e.dataset.en=e.textContent}
   const T=s=>g3.ru&&G3_RU[s]||s;sec.querySelectorAll('nav a[data-t]').forEach((a,i)=>{a.textContent=G3_TABS[i][g3.ru?1:0];a.classList.toggle('on',i===g3.tab)});sec.querySelector('nav a.lg').textContent=g3.ru?'EN':'RU';
   for(const d of sec.querySelectorAll(':scope>div[data-t]'))d.hidden=+d.dataset.t!==g3.tab;for(const e of sec.querySelectorAll('[data-en]'))e.textContent=T(e.dataset.en);
-  b.firstChild.textContent=fpOpen?T('Close settings'):T('Settings')+' · '+T({a:'Auto',b:'Button',c:'Tap'}[FP_SET.m])}
+  b.firstChild.textContent=fpOpen?T('Close settings'):T('Settings')+' · '+T({a:'Auto',b:'Button',c:'Tap'}[FP_SET.m])+' · '+G3_BUILD}
 /* компактное управление одной рукой — экспериментальный вариант (владелец 2026-12-27: «предложи компактное управление одной рукой в качестве экспериментального варианта»).
    Раскладка та же, что в игре («одной рукой»: поле ходьбы, вокруг него зелье и четыре приёма), но поле стоит ниже и ближе к углу: 150 pt от угла под 36° вместо 190 pt под 48° —
    верх кнопок опускается примерно на 50 pt. В этом варианте камера считает занятыми и места приёмов: бойцы под кнопки не попадают. Настройки раскладки игры не сохраняются и не меняются */
@@ -545,7 +559,7 @@ frame=function(ts){
   const now=performance.now(),da=now<mfStop?0:dt;fpAtUi(now);mfAtkUi(now);techUi(); /* da — время движений: на стоп-кадре замирают обе фигуры целиком, след и крошка */
   FX=FX.filter(f=>now-f.t0<(f.k==='txt'?1900:f.k==='death'?4200:f.k==='wind'?2100:1100));let shake=0;
   for(const f of FX){const p=(now-f.t0)/1000;if(p<0)continue;if(f.k==='shk'&&p<.16)shake=Math.max(shake,f.a*(1-p/.16))}FXs=RM?0:shake;
-  try{g3BkUi(now);g3Q();g3Mood();g3Hero(dt,now,da);g3HGeo(now);g3Enemy(dt,now,da);g3Dummy(dt);g3Cs(g3.h);g3Cs(g3.e);g3Blade(da,now);g3Fx(dt,now,da);g3Cam(w,h,dt,FXs);g3Cols(dt);g3.R.render(g3.sc,g3.cam);g3Hud(w,h,now)}catch(e){console.error(e);g3.err='render error: '+(e&&e.message||e);g3.rdy=0;g3Show(0);g3Note()} /* сбой показа не останавливает игру: дальше идёт обычный пиксельный кадр */
+  try{g3BkUi(now);g3Q();g3Mood();g3HStep(now);g3Hero(dt,now,da);g3HGeo(now);g3Enemy(dt,now,da);g3Dummy(dt);g3Cs(g3.h);g3Cs(g3.e);g3Blade(da,now);g3Fx(dt,now,da);g3Cam(w,h,dt,FXs);g3Cols(dt);g3.R.render(g3.sc,g3.cam);g3Hud(w,h,now)}catch(e){console.error(e);g3.err='render error: '+(e&&e.message||e);g3.rdy=0;g3Show(0);g3Note()} /* сбой показа не останавливает игру: дальше идёт обычный пиксельный кадр */
   {const t=fpClk?fpClk.real():performance.now();g3.fn++;if(t-g3.ft>=1000){g3.fps=Math.round(g3.fn*1000/(t-g3.ft));g3.fn=0;g3.ft=t;g3Note()}}
   if(!g3.man)requestAnimationFrame(frame)};
 /* нажатие на экран: игра переводит точку экрана в клетку по своей плоской камере. В 3D подставляем ей такую камеру, при которой получится точка пола под пальцем (или сам противник, если нажали на его фигуру) */
@@ -559,4 +573,4 @@ setTimeout(()=>{try{if(!S)return;fpStart();const b=$('#fpB [data-k=op][data-v=i]
     g3.hurt=(x,y)=>fpDuHurt(x,y); /* проверка правила оглушения */
     g3.dmg=n=>{const E=fpDu;if(!E)return;E.m.hp-=n;const l=Math.hypot(E.x-S.hx,E.y-S.hy)||1;fpDuHurt((E.x-S.hx)/l,(E.y-S.hy)/l)}; /* попадание по Истлевшему в нужный миг — для контрольных кадров его реакции */
     g3.shd=()=>{const C=g3.h;if(!g3.fa){C.root.traverse(o=>{if(o.isBone&&/LeftForeArm$/.test(o.name))g3.fa=o})}C.root.updateMatrixWorld(true);const q=new THREE.Quaternion(),r=new THREE.Quaternion();g3.fa.getWorldQuaternion(q);C.root.getWorldQuaternion(r);q.premultiply(r.invert());const w={};for(const k in C.A)if(C.A[k].w>.01)w[k]=+C.A[k].w.toFixed(2);return{q:[q.x,q.y,q.z,q.w],w,st:C.st}}; /* щит закреплён на левом предплечье: его поворот в осях героя — для проверки всей анимации и переходов */
-    g3.step=ms=>{if(!fpClk)fpDuTime(1);g3.man=1;const v=performance.now();fpClk.b=fpClk.real();fpClk.k=0;fpClk.v=v+ms;frame(0)}}}catch(e){console.error(e)}},0); /* g3.step — для записи видео: кадр ровно через заданное время игры */
+    g3.mv=mv;g3.step=ms=>{if(!fpClk)fpDuTime(1);g3.man=1;const v=performance.now();fpClk.b=fpClk.real();fpClk.k=0;fpClk.v=v+ms;frame(0)}}}catch(e){console.error(e)}},0); /* g3.step — для записи видео: кадр ровно через заданное время игры */
