@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="robots" content="noindex">
 <title>3D-ядро боя — проба</title>
 <style>
@@ -217,7 +217,7 @@ if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.C3=a
    Здесь только картинка и управление: модели, движения, свет, камера, полосы здоровья, поле ходьбы. Кто попал и кто куда шагнул, решает core.js.
    Сцена, движения и свет перенесены из контрольной сборки п21 (src/js3d/3d-duel.js), чтобы на экране было то же самое; настроек-переключателей нет — значения п21 по умолчанию собраны в VS.
    Таблицы клинков снимаются с тех же моделей и движений, что на экране, и передаются ядру (W.rig). */
-const CORE_BUILD='я1';
+const CORE_BUILD='я2';
 const VS={q3:'m',rl:'a',hl:'1',er:'1',ew:'2',sl:'n',st3:'417',fx3:'1',cs:'l',col:'t',zm:'m',cm:'b',hp3:'c',gl:'1',bw:'350'};
 const view=document.getElementById('view'),hudC=document.getElementById('hud'),ctx=hudC.getContext('2d'),pad=document.getElementById('pad');let dpr=1,W=null;
 const G3_EL={b:55},G3_PF={},G3_W={n:7,m:8.4,f:10.4},G3_K=1.12; /* углы камеры к полу (владелец 2026-12-26: «примерно 55–60°», выбираем из 45/55/65); ширина кадра в метрах; рост моделей (как в пробах 6–8) */
@@ -542,9 +542,21 @@ const PAD_R=30,PAD_DZ=7,FP_TAP=300;let padP=null,tp=null;const keys={};
 function padSet(e){const r=pad.getBoundingClientRect(),dx=e.clientX-(r.left+r.right)/2,dy=e.clientY-(r.top+r.bottom)/2,l=Math.hypot(dx,dy),kn=pad.firstElementChild;
   if(l<PAD_DZ){W.in.mx=W.in.my=0}else{const k=Math.min(1,.35+(l-PAD_DZ)/(PAD_R-PAD_DZ)*.65)/l;W.in.mx=dx*k;W.in.my=dy*k;if(tp)tp.mv=1}
   const c=Math.min(1,22/(l||1));kn.style.transform='translate('+Math.round(dx*c)+'px,'+Math.round(dy*c)+'px)'}
-function padUp(e){if(e.pointerId!==padP)return;padP=null;const t=tp;tp=null;if(W){W.in.mx=W.in.my=0}pad.firstElementChild.style.transform='';if(W&&e.type==='pointerup'&&t&&!t.mv&&performance.now()-t.t<=FP_TAP)C3.press(W)}
-pad.addEventListener('pointerdown',e=>{if(!W)return;e.preventDefault();if(!ac){try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch(x){}}if(ac&&ac.state==='suspended')ac.resume();padP=e.pointerId;try{pad.setPointerCapture(e.pointerId)}catch(x){}tp={t:performance.now(),mv:0};padSet(e)});
-pad.addEventListener('pointermove',e=>{if(W&&e.pointerId===padP)padSet(e)});pad.addEventListener('pointerup',padUp);pad.addEventListener('pointercancel',padUp);
+/* поле «плавающее», как в п21: где палец коснулся (на самом поле или рядом с ним, до 105 px от его места), туда поле и встаёт — касание всегда приходится в его середину, поэтому короткое касание — удар, а не шаг. Отпустил — поле возвращается на место */
+const PAD_ZONE=105;
+function padHome(){pad.style.right=pad.style.bottom=''}
+function padUp(e){if(e.pointerId!==padP)return;padP=null;const t=tp;tp=null;if(W){W.in.mx=W.in.my=0}pad.firstElementChild.style.transform='';padHome();sndOn();if(W&&e.type==='pointerup'&&t&&!t.mv&&e.timeStamp-t.t<=FP_TAP)C3.press(W)}
+function sndOn(){if(!ac){try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch(x){}}if(ac&&ac.state==='suspended')ac.resume()}
+view.addEventListener('pointerdown',e=>{if(!W||padP!==null||e.target.closest('#end'))return;const v=view.getBoundingClientRect(),r=pad.getBoundingClientRect();
+  if(Math.hypot(e.clientX-(r.left+r.right)/2,e.clientY-(r.top+r.bottom)/2)>PAD_ZONE)return;e.preventDefault();sndOn();padP=e.pointerId;try{view.setPointerCapture(e.pointerId)}catch(x){}
+  const x=Math.max(v.left+46,Math.min(v.right-46,e.clientX)),y=Math.max(v.top+46,Math.min(v.bottom-46,e.clientY));pad.style.right=Math.round(v.right-x-46)+'px';pad.style.bottom=Math.round(v.bottom-y-46)+'px';
+  tp={t:e.timeStamp,mv:0};padSet(e)});
+view.addEventListener('pointermove',e=>{if(W&&e.pointerId===padP)padSet(e)});view.addEventListener('pointerup',padUp);view.addEventListener('pointercancel',padUp);
+/* телефон не должен приближать и двигать страницу: двойное касание, щипок, прокрутка */
+view.addEventListener('touchstart',e=>{if(!e.target.closest('#end')&&e.cancelable)e.preventDefault()},{passive:false});
+document.addEventListener('touchmove',e=>{if(e.cancelable)e.preventDefault()},{passive:false});
+document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
+{let lt=0;document.addEventListener('touchend',e=>{const n=performance.now();if(n-lt<350&&!e.target.closest('#end button')&&e.cancelable)e.preventDefault();lt=n},{passive:false})} /* второе касание подряд вне игрового поля (верхняя полоса) — тоже без приближения */
 /* клавиатура — для проверки на компьютере: стрелки или WASD — ход, пробел — удар */
 const KEYD={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1],KeyA:[-1,0],KeyD:[1,0],KeyW:[0,-1],KeyS:[0,1]};
 function keySet(){let x=0,y=0;for(const k in keys){x+=KEYD[k][0];y+=KEYD[k][1]}const l=Math.hypot(x,y)||1;if(W){W.in.mx=x/l;W.in.my=y/l}}

@@ -1,0 +1,12 @@
+// настоящий палец попадает не в середину поля: касание со смещением — удар; ведение — ход; далеко от поля — ничего
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
+ const cx=await b.newContext({viewport:{width:390,height:844},deviceScaleFactor:1,hasTouch:true,isMobile:true});const p=await cx.newPage();const errs=[];p.on('pageerror',e=>errs.push('PAGE '+e.message));
+ await p.goto('http://localhost:8377/3d-core.html'+(process.argv[2]||''));await p.waitForFunction(()=>window.__c3&&__c3.g3.rdy&&__c3.W,null,{timeout:90000});await p.waitForTimeout(1200);
+ const st=()=>p.evaluate(()=>{for(let i=0;i<20;i++)__c3.step(1000/60);const W=__c3.W,H=W.hero,r=document.getElementById('pad').getBoundingClientRect();return{y:+H.y.toFixed(2),x:+H.x.toFixed(2),sw:H.c.sw,pr:H.c.pr,pad:[Math.round(r.left+46),Math.round(r.top+46)]}});
+ const cdp=await cx.newCDPSession(p);let clk=Date.now()/1000;const T=(type,x,y,dt)=>{clk+=(dt||0)/1000;return cdp.send('Input.dispatchTouchEvent',{type,timestamp:clk,touchPoints:type==='touchEnd'?[]:[{x,y,id:1}]})}; /* время событий задаётся явно: в этой среде рисование медленное, и настоящие паузы растягиваются на секунды */const out=[];
+ const tap=async(dx,dy,ms)=>{await T('touchStart',263+dx,736+dy,2000);await T('touchEnd',0,0,ms||80);await p.waitForTimeout(100)};
+ const s0=await st();await tap(22,-17);out.push(['касание 22,-17',await st()]);await tap(-30,25);out.push(['касание -30,25',await st()]);await tap(70,-60);out.push(['касание рядом 70,-60',await st()]);await tap(-160,-200);out.push(['далеко от поля',await st()]);await tap(10,10,600);out.push(['долгое',await st()]);
+ await T('touchStart',263+25,736+20,2000);await T('touchMove',263+25,736+20-28,60);await p.waitForTimeout(200);out.push(['веду вверх',await st()]);await T('touchEnd',0,0,100);await p.waitForTimeout(100);out.push(['отпустил',await st()]);
+ // двойное касание: страница не должна получить dblclick
+ const dbl=await p.evaluate(()=>{let n=0;document.addEventListener('dblclick',e=>{if(!e.defaultPrevented)n++});return new Promise(r=>setTimeout(()=>r([n,window.visualViewport?visualViewport.scale:1]),50))});
+ console.log('до',JSON.stringify(s0));for(const[n,s]of out)console.log(n,JSON.stringify(s));console.log('масштаб страницы',dbl[1],'|',errs.join('|')||'no errors');await b.close()})();
