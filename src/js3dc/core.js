@@ -57,7 +57,7 @@ function poseH(w,H){const sw=H.sw;switch(H.st){case'slash':if(sw)return['slash',
 /* какое движение сейчас ведущее и за сколько секунд к нему плавно перейти — тоже решает ядро; показ смешивает движения с этими же сроками */
 const FADE_E={start:.26,go:.2,ent:.2,otv:.09,wind:.08,k:.03,hit:.03,miss:.03};
 function clipE(w,E){const st=E.st,atk=st==='ent'||st==='otv'||st==='wind'||st==='k'||st==='hit'||st==='miss';
-  if(E.k==='t'&&atk){const lu2=st==='k'||st==='hit'||st==='miss'&&E.t<400||st==='wind'&&E.t>=WIND-w.cfg.en.dashW-70;E.fd=lu2?.06:.1;return lu2?'stride':'stance'} /* выпад: до рывка основа — стойка, в рывке и ударе — широкий шаг */
+  if(E.k==='t'&&atk){const bk=st==='miss'&&E.t>=400;E.fd=bk?.25:.1;return bk?'stance':'lunge'} /* выпад: своё движение от замаха до вытянутой руки; после промаха — возврат в стойку */
   E.fd=FADE_E[st]||.16;if(atk)return'slash';if(st==='hurt'){E.fd=0;return'hit'}if(st==='walk'||st==='go'||st==='start'&&E.t>160)return'walk';return'stance'}
 function clipH(w,H){const st=H.st;let fd=.16;if(st==='slash')fd=H.sw&&H.sw.mv?.09:.05;else if(st==='hit')fd=.05;if(H.out>0)fd=Math.max(fd,.14);H.fd=fd;return st==='fall'?'idle':st}
 /* поза тела сейчас: ряд таблицы — место таза и повороты костей в осях бойца; при смене ведущего движения — плавный переход от позы, которая была в миг смены (повороты костей смешиваются так же, как их смешивает картинка) */

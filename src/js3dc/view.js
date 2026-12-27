@@ -2,7 +2,7 @@
    Здесь только картинка и управление: модели, движения, свет, камера, полосы здоровья, поле ходьбы. Кто попал и кто куда шагнул, решает core.js.
    Сцена, движения и свет перенесены из контрольной сборки п21 (src/js3d/3d-duel.js), чтобы на экране было то же самое; настроек-переключателей нет — значения п21 по умолчанию собраны в VS.
    Таблицы клинков снимаются с тех же моделей и движений, что на экране, и передаются ядру (W.rig). */
-const CORE_BUILD='я5';
+const CORE_BUILD='я6';
 const VS={q3:'m',rl:'a',hl:'1',er:'1',ew:'2',sl:'n',st3:'417',fx3:'1',cs:'l',col:'t',zm:'m',cm:'b',hp3:'c',gl:'1',bw:'350'};
 const view=document.getElementById('view'),hudC=document.getElementById('hud'),ctx=hudC.getContext('2d'),pad=document.getElementById('pad');let dpr=1,W=null;
 const G3_EL={b:55},G3_PF={},G3_W={n:7,m:8.4,f:10.4},G3_K=1.12; /* углы камеры к полу (владелец 2026-12-26: «примерно 55–60°», выбираем из 45/55/65); ширина кадра в метрах; рост моделей (как в пробах 6–8) */
@@ -19,6 +19,10 @@ function g3Note(){const e=document.getElementById('note');e.textContent=g3.err?'
 /* движения: оставляем повороты костей и положение таза; у таза убираем уход по полу — место персонажа задаёт логика игры */
 function g3Clip(c,mode){c.tracks=c.tracks.filter(t=>/\.quaternion$/.test(t.name)||/Hips\.position$/.test(t.name));
   const t=c.tracks.find(t=>/Hips\.position$/.test(t.name));
+  if(mode==='lunge'){ /* выпад (движение заказано в Meshy): перемещением управляет ядро — таз остаётся над точкой бойца; само движение уводит укол вправо от взгляда, поэтому корпус плавно доворачивается, чтобы укол шёл туда, куда боец смотрит */
+    if(t){const v=t.values,n=t.times.length;for(let i=0;i<n;i++){const k=Math.min(1,Math.max(0,(t.times[i]-G3_LY[4])/(G3_LY[5]-G3_LY[4]))),u=k*k*(3-2*k);v[3*i]=0;v[3*i+2]=-G3_LY[3]*u}} /* в самом движении шаг короче рывка ядра — таз отстаёт от точки бойца на эту разницу, и ступни не скользят */
+    const h=c.tracks.find(t=>/Hips\.quaternion$/.test(t.name));if(h){const v=h.values,n=h.times.length,q=new THREE.Quaternion(),r=new THREE.Quaternion(),ax=new THREE.Vector3(0,1,0);for(let i=0;i<n;i++){const k=Math.min(1,Math.max(0,(h.times[i]-G3_LY[1])/(G3_LY[2]-G3_LY[1]))),u=k*k*(3-2*k);r.setFromAxisAngle(ax,G3_LY[0]*Math.PI/180*u);q.fromArray(v,4*i).premultiply(r).toArray(v,4*i)}}
+    return c}
   if(t){const v=t.values,T=t.times,n=T.length,x0=v[0],z0=v[2],dx=v[3*n-3]-x0,dz=v[3*n-1]-z0,T0=T[0],TT=(T[n-1]-T0)||1;for(let i=0;i<n;i++){const k=mode==='keep'?0:(T[i]-T0)/TT;v[3*i]-=x0+dx*k;v[3*i+2]-=z0+dz*k}}
   return c}
 function g3Char(g,modes){const root=g.scene,mats=[];root.scale.setScalar(G3_K);
@@ -84,14 +88,15 @@ function g3Start(){if(g3.R||g3.err)return;if(!g3.ok){g3.err='library not loaded'
       const m=new THREE.Mesh(new THREE.BoxGeometry(x1-x0,hh,z1-z0),new THREE.MeshStandardMaterial({map:t,roughness:1,metalness:0,color:col||0xb4aea8}));m.position.set((x0+x1)/2,hh/2-.02,(z0+z1)/2);sc.add(m)};
     box(-14,35,-18,5.32,2.8);box(-14,5.32,5.32,17.7,2.8);box(15.68,35,5.32,17.7,2.8);box(-14,35,17.7,44,.5,0x6c6864);box(5.32,15.68,17,17.7,.5,0x7c7874)}
   const L=new GLTFLoader(),get=n=>new Promise((ok,no)=>L.load('3d/'+n+'.glb?v=1227e',g=>{g3.n++;g3Note();ok(g)},undefined,no));
-  Promise.all(['room','hero','enemy'].map(get)).then(([room,hero,enemy])=>{
+  Promise.all(['room','hero','enemy','enemy-lunge'].map(get)).then(([room,hero,enemy,lng])=>{
+    {const c=lng.animations[0];if(c){c.name='lunge';g3.lc=c;enemy.animations.push(c.clone())}} /* движение выпада Истлевшего лежит отдельным файлом: п21 его не читает */
     room.scene.position.set(10.5,0,17);room.scene.traverse(o=>{if(o.isMesh){o.receiveShadow=true;if(/^floor/.test(o.name)){o.material.roughness=.8;if(o.material.normalScale)o.material.normalScale.multiplyScalar(1.7)}o.castShadow=!/^floor/.test(o.name)&&!/^brazier/.test(o.name);const m=o.material;if(/^brazier/.test(o.name)&&m.map){m.emissiveMap=m.map;m.emissive.setRGB(1,.75,.5);m.emissiveIntensity=.85}}});sc.add(room.scene);
     room.scene.updateMatrixWorld(true);g3.cols=[];g3.ray=new THREE.Ray();room.scene.traverse(o=>{if(o.isMesh&&/^column/.test(o.name)){o.material=o.material.clone();g3.cols.push({m:o.material,box:new THREE.Box3().setFromObject(o).expandByScalar(.06),o:1})}});
-    g3.h=g3Char(hero,{fall:'keep',slash2:'keep'});for(const m of g3.h.mats)m.color.multiplyScalar(1.4);g3Sword(g3.h);g3Look(g3.h);g3.e=g3Char(enemy,{fall:'keep'});try{g3Sword(g3.e,1)}catch(e){console.error(e)}g3.es=[g3.e];
+    g3.h=g3Char(hero,{fall:'keep',slash2:'keep'});for(const m of g3.h.mats)m.color.multiplyScalar(1.4);g3Sword(g3.h);g3Look(g3.h);g3.e=g3Char(enemy,{fall:'keep',lunge:'lunge'});try{g3Sword(g3.e,1)}catch(e){console.error(e)}g3.es=[g3.e];
     {const t0=performance.now();g3.rig=g3Rig();g3.rigMs=Math.round(performance.now()-t0)}g3.rdy=1;g3Q();g3Note();if(g3.onReady)g3.onReady()}).catch(e=>{g3.err='модели не загрузились';console.error(e);g3Note()});
   g3Note()}
 /* ещё один противник: та же модель загружается ещё раз (своя фигура, свои кости) */
-function g3AddEnemy(){return new Promise((ok,no)=>new GLTFLoader().load('3d/enemy.glb?v=1227e',g=>{const C=g3Char(g,{fall:'keep'});try{g3Sword(C,1)}catch(e){}g3.es.push(C);ok(C)},undefined,no))}
+function g3AddEnemy(){return new Promise((ok,no)=>new GLTFLoader().load('3d/enemy.glb?v=1227e',g=>{if(g3.lc)g.animations.push(g3.lc.clone());const C=g3Char(g,{fall:'keep',lunge:'lunge'});try{g3Sword(C,1)}catch(e){}g3.es.push(C);ok(C)},undefined,no))}
 function g3Tex(n,f){const c=document.createElement('canvas');c.width=c.height=n;f(c.getContext('2d'));const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t}
 /* качество: точек на точку экрана и тени */
 function g3Q(){const q=VS.q3,w=view.clientWidth,h=view.clientHeight,sig=q+w+'x'+h;if(g3.q===sig||!w)return;g3.q=sig;const R=g3.R;
@@ -134,11 +139,12 @@ function g3EAn(C,E){const T=C3.T,t=E.t,A=C.A,sl=f=>{A.slash.a.time=Math.min(A.sl
     case'hit':st='slash';sl(14.5+4.5*Math.min(1,t/200));fade=.03;break;
     case'miss':st='slash';sl(t<190?14.5+3*t/190:17.5+8.5*Math.min(1,(t-190)/540));fade=.03;break; /* промах: клинок уходит дальше, возврат долгий — окно для ответа */
     case'hurt':{st='hit';const u=Math.min(1,t/350);A.hit.a.time=(1+12*(1-(1-u)*(1-u)))/24;fade=C.pst==='hurt'?.05:0;break} /* прерванный: поза удара сразу, без плавного входа */}
-  const lu=E.k==='t'&&['ent','otv','wind','k','hit','miss'].includes(E.st);const lu2=lu&&(E.st==='k'||E.st==='hit'||E.st==='miss'&&t<400||E.st==='wind'&&t>=T.wind[0]+T.wind[1]+T.wind[2]-G3_LW-70),ls=lu?g3LStride(C):null;if(lu){st=lu2?ls.n:'stance';fade=lu2?.06:.1} /* выпад: до рывка основа — стойка, в рывке и ударе — кадр широкого шага (переход к нему начинается за 70 мс до рывка, чтобы к началу рывка поза уже была та, по которой снята таблица клинка); руку с мечом и корпус ведёт слой позы g3LPose */
+  const lu=E.k==='t'&&['ent','otv','wind','k','hit','miss'].includes(E.st);const LC=lu&&!!A.lunge,lu2=lu&&!LC&&(E.st==='k'||E.st==='hit'||E.st==='miss'&&t<400||E.st==='wind'&&t>=T.wind[0]+T.wind[1]+T.wind[2]-G3_LW-70),ls=lu&&!LC?g3LStride(C):null;if(LC){const bk=E.st==='miss'&&t>=400;st=bk?'stance':'lunge';fade=bk?.25:.1;if(!bk)A.lunge.a.time=g3LT(E)}else if(lu){st=lu2?ls.n:'stance';fade=lu2?.06:.1} /* выпад: до рывка основа — стойка, в рывке и ударе — кадр широкого шага (переход к нему начинается за 70 мс до рывка, чтобы к началу рывка поза уже была та, по которой снята таблица клинка); руку с мечом и корпус ведёт слой позы g3LPose */
   {let cz=0,fz=0;if(+VS.er){const[a,b,c]=T.wind;switch(E.st){case'ent':cz=.45*Math.min(1,t/((E.ent[0]-1)*T.ent+T.otv));break;case'otv':cz=.45*Math.min(1,t/T.otv);break;
       case'wind':if(t<a)cz=.45+.55*t/a;else if(t<a+b)cz=1;else{const u=Math.min(1,(t-a-b)/c);cz=1-u;fz=.6*u}break;case'k':fz=.6+.4*Math.min(1,t/T.k);break;case'hit':fz=Math.max(0,1-Math.max(0,t-127)/260);break;case'miss':fz=Math.max(0,1-Math.max(0,t-127)/420);break}} /* пока клинок «живой» (до кадра 16,5 = 127 мс проводки), поза та же, по которой снята таблица клинка; возврат начинается после */
     C.pv={cz,fz};C.pz=cz||fz?g3EPose:null}
-  if(lu){const[a,b,c]=T.wind;let pv=null;switch(E.st){case'ent':case'otv':{const D=E.st==='ent'?(E.ent[0]-1)*T.ent+T.otv:T.otv,w=Math.min(1,t/D);pv={k:'t',cz:.5*w,fz:0,a:.6*w,u:0};break}
+  if(LC){const z=T.wind[0]+T.wind[1]+T.wind[2]-G3_LW;let pv=null;switch(E.st){case'ent':case'otv':pv={a:1,f:11};break;case'wind':pv={a:1,f:t<z?11:11+1.5*Math.min(1,(t-z)/G3_LW)};break;case'k':pv={a:1,f:12.5+2*Math.min(1,t/T.k)};break;case'hit':pv={a:1,f:14.5};break;case'miss':pv=t<400?{a:1,f:14.5}:null;break}
+    if(pv){pv.k='t';pv.cz=pv.fz=0}C.pv=pv;C.pz=pv?g3LArm:null}else if(lu){const[a,b,c]=T.wind;let pv=null;switch(E.st){case'ent':case'otv':{const D=E.st==='ent'?(E.ent[0]-1)*T.ent+T.otv:T.otv,w=Math.min(1,t/D);pv={k:'t',cz:.5*w,fz:0,a:.6*w,u:0};break}
       case'wind':pv=t<a?{k:'t',cz:.5+.5*t/a,fz:0,a:.6+.4*t/a,u:0}:t<a+b+c-G3_LW?g3LPv(10):g3LPv(11+1.5*Math.min(1,(t-(a+b+c-G3_LW))/G3_LW));break;
       case'k':pv=g3LPv(12.5+2*Math.min(1,t/T.k));break;
       case'hit':{const w=Math.max(0,1-Math.max(0,t-200)/300);pv={k:'t',cz:0,fz:w,a:w,u:1};break}
@@ -151,13 +157,15 @@ function g3Enemy(C,E,now,da){const H=W.hero;C.root.visible=C.bl.visible=true;
   const T=C3.T,t=E.t,A=C.A,an=g3EAn(C,E),lu=an.lu,lu2=an.lu2,ls=an.ls;let st=an.st,fade=an.fade;
   if(E.st==='dead'){st='fall';C.ft=Math.min(A.fall.d-.03,C.ft+da*1.35);A.fall.a.time=C.ft;fade=.08}
   C.pst=E.st;C.ang=E.da;if(E.st!=='dead')fade=E.fd; /* поворот тела, время движений и срок плавного перехода — из ядра */
-  {const q=A.stance;q.t=q.a.time=lu?0:g3Mod(E.an.stance,q.d)}{const q=A[an.wn];q.t=q.a.time=g3Mod(E.an.walk,q.d)}if(lu&&(lu2||A[ls.n].w>0)){A[ls.n].a.time=ls.t;A[ls.n].t=ls.t}
+  {const q=A.stance;q.t=q.a.time=lu?0:g3Mod(E.an.stance,q.d)}{const q=A[an.wn];q.t=q.a.time=g3Mod(E.an.walk,q.d)}if(lu&&ls&&(lu2||A[ls.n].w>0)){A[ls.n].a.time=ls.t;A[ls.n].t=ls.t}
   /* реакция корпусом зависит от того, что противник делает (владелец 2026-12-27: «ломалась анимация скелета именно когда он бьёт после того, как я по нему попал»):
      в замахе и ударе, который попадание не прервало, — только короткий толчок, движение удара остаётся читаемым; в сбитом состоянии работает само движение «получил удар», добавка небольшая; идёт или стоит — заметный наклон и разворот */
   C.fz=E.fz; /* вздрагивание от удара — из ядра: его сила зависит от того, что противник делал (в замахе и ударе — короткий толчок, открыт после промаха — полная) */
   if(E.hp<C.hp){C.fl=.6;g3.hitNow={x:E.x,y:E.y}}C.hp=E.hp; /* пока клинок «живой», тело не вздрагивает: клинок на экране идёт там же, где его считает ядро */
   /* слой позы удара не обрывается разом, а сходит вместе с переходом к следующему движению — так же считает ядро */
   if(C.pz)C.pvL={pv:C.pv,pz:C.pz};else if(C.pvL&&E.bl.u<1&&E.st!=='dead'){const k=1-E.bl.u,q=C.pvL.pv;C.pv=Object.assign({},q,{cz:q.cz*k,fz:q.fz*k});if(q.a!=null)C.pv.a=q.a*k;C.pz=C.pvL.pz}else C.pvL=null;
+  if(A.lunge){if(E.bl.cl==='lunge')C.lg=1;else if(E.bl.u>=1||E.st==='dead')C.lg=0;if(C.lg){if(E.bl.cl==='lunge'&&E.bl.u>=1&&C.pz===g3LArm)C.pvL=null; /* переход закончен: рука ставится по цели точно в текущий миг — как в таблице клинка */
+    else if(E.bl.cl==='lunge'||C.pz===g3LArm||!C.pz){C.pv=null;C.pz=g3LRow;C.pvL=null}else{const z=C.pz;C.pz=C=>{z(C);g3LRow(C)}}}} /* пока движение выпада входит или сходит — рука из ядра */
   if(E.st==='dead'){g3Mix(C,st,fade,da);C.mst=''}else g3MixC(C,st,E.bl.u,E.bl.n);g3Flash(C,da);g3Place(C,E.x,E.y);C.bl.material.opacity=E.st==='dead'?Math.max(0,.55-C.ft*.4):.55;C.mx.update(0);g3Flinch(C,da);
   /* сигнал «сейчас»: короткий блик на клинке ровно в миг, когда открывается окно идеального блока: за bw мс до касания клинка (касание — в среднем через 60 мс после конца замаха, кадр 14,4). Не единственный признак — к этому мигу тело уже взведено */
   {const z=T.wind[0]+T.wind[1]+T.wind[2]+60-(+VS.bw);if(E.st!=='wind')C.gl=0;else if(!C.gl&&t>=z&&VS.gl==='1'&&C.sw){C.gl=1;C.root.updateMatrixWorld(true);const s=new THREE.Sprite(new THREE.SpriteMaterial({map:g3.dotT,color:0xfff6dc,blending:THREE.AdditiveBlending,depthWrite:false,depthTest:false,transparent:true}));s.position.copy(C.sw.tip).lerp(C.sw.base,.25).applyMatrix4(C.sw.n.matrixWorld);g3.sc.add(s);g3.sp.push({s,t:0,l:.2,z:1.6})}}}
@@ -219,6 +227,27 @@ function g3EPose(C){const p=C.pv;if(!p)return;const k=+VS.er||0,fx=Math.cos(C.an
    Силуэт другой: меч не поднят, а отведён к бедру остриём на цель; корпус взведён; затем рывок вперёд по закреплённой прямой и выброс руки.
    G3_LQ — положения плеча, предплечья и кисти в двух позах (подобраны поиском, t3_lunge_pose_search.js): b — меч отведён, f — рука выброшена. Поза корпуса — g3LSpine */
 const G3_LQ={b:[[-.5164,-.6826,-.1294,.5006],[.7188,-.1755,-.3946,.5448],[-.1207,-.0294,.0864,.9885]],f:[[-.4007,-.2466,.8298,.3],[.1036,-.6957,-.6599,.264],[-.4507,-.1799,.2723,.8309]]},G3_LP={lb:-.12,lf:.16,tw:-.22,tf:0};
+const G3_LY=[40,.1,.5,.4,.9,1.08]; /* доворот выпада: градусы, с какой по какую секунду движения он набирается, и на сколько метров таз отодвинут назад в вытянутой позе */
+/* время движения «выпад» по кадру удара (11…19, как у широкого удара): рывок — взлёт руки и шаг (0,5→1,0 с), касание — рука вытянута (1,0→1,1 с), дальше поза держится */
+function g3LF(f){return f<=11?.5:f<12.5?.5+.5*(f-11)/1.5:f<14.5?1+.1*(f-12.5)/2:1.1+.012*(f-14.5)}
+function g3LT(E){const T=C3.T,t=E.t,z=T.wind[0]+T.wind[1]+T.wind[2]-G3_LW;switch(E.st){case'ent':return .22*Math.min(1,t/((E.ent[0]-1)*T.ent+T.otv));case'otv':return .22*Math.min(1,t/T.otv);
+  case'wind':if(t<z){const u=t/z;return .22+.28*(1-(1-u)*(1-u))}return g3LF(11+1.5*Math.min(1,(t-z)/G3_LW)); /* замах: быстро присел и замер — затем взрыв */
+  case'k':return g3LF(12.5+2*Math.min(1,t/T.k));case'hit':return g3LF(14.5+4.5*Math.min(1,t/200));case'miss':return t<190?g3LF(14.5+3*t/190):g3LF(17.5)+(t-190)/1000*.5}return 0}
+/* рука с мечом в выпаде. Тело и ноги ведёт заказанное движение, но рука в нём идёт широкой дугой сбоку — от такого выпада не уйти шагом в сторону. Поэтому рука ставится по цели:
+   начало и остриё клинка идут по тем же точкам, что у выпада до замены движения (G3_LB: кадры 11…14,5 через полкадра, оси противника — вперёд, вверх, вправо): от бедра остриём на цель к вытянутой руке.
+   Дальность и окна уклонения остаются прежними — меняется только тело */
+const G3_LB=[[.034,1.107,.214,.663,1.281,.35],[.193,1.03,.164,.847,1.151,.204],[.368,1.02,.121,1.028,1.09,.065],[.533,1.077,.1,1.191,1.092,-.002],[.579,1.113,.107,1.24,1.119,.023],[.619,1.156,.121,1.283,1.153,.062],[.652,1.204,.14,1.318,1.195,.116],[.677,1.258,.164,1.343,1.244,.184]];
+function g3LArm(C){const p=C.pv;if(!p||!(p.a>0)||!C.ra||!C.rf||!C.rh||!C.sw)return;const V=THREE.Vector3,fx=Math.cos(C.ang),fz=Math.sin(C.ang),B=G3_LB,g=Math.min(B.length-1,Math.max(0,((p.f||11)-11)*2)),i0=Math.min(B.length-2,Math.floor(g)),k0=g-i0,m=i=>B[i0][i]+(B[i0+1][i]-B[i0][i])*k0,tx=m(0),tz=m(2),X=C.root.position.x,Z=C.root.position.z;
+  const T=new V(X+fx*tx-fz*tz,m(1),Z+fz*tx+fx*tz),F=new V(X+fx*m(3)-fz*m(5),m(4),Z+fz*m(3)+fx*m(5)).sub(T).normalize(),R=new V(-fz,0,fx),a=new V(),b=new V(),c=new V(),d=new V(),Q=new THREE.Quaternion(),I=new THREE.Quaternion(),P=new THREE.Quaternion();
+  const aim=(bone,from,to)=>{Q.setFromUnitVectors(from,to);if(p.a<1)Q.copy(I.identity().slerp(Q,p.a));bone.parent.getWorldQuaternion(P);bone.quaternion.premultiply(I.copy(P).invert().multiply(Q).multiply(P));bone.updateWorldMatrix(false,true)},wp=(o,v)=>o.getWorldPosition(v);
+  const blade=()=>{a.copy(C.sw.base).applyMatrix4(C.sw.n.matrixWorld);b.copy(C.sw.tip).applyMatrix4(C.sw.n.matrixWorld).sub(a).normalize();aim(C.rh,b,F)};
+  C.root.updateMatrixWorld(true);
+  for(let it=0;it<3;it++){blade();a.copy(C.sw.base).applyMatrix4(C.sw.n.matrixWorld);wp(C.rh,b);const Th=c.copy(T).sub(a.sub(b)),S=wp(C.ra,new V()),El=wp(C.rf,new V()),L1=El.distanceTo(S),L2=b.distanceTo(El);
+    d.copy(Th).sub(S);const dl=Math.min(d.length(),L1+L2-.004),dn=d.normalize(),k=(L1*L1-L2*L2+dl*dl)/(2*dl),h=Math.sqrt(Math.max(0,L1*L1-k*k)),pole=new V(0,-1,0).addScaledVector(R,.5).addScaledVector(new V(fx,0,fz),-.3);pole.addScaledVector(dn,-pole.dot(dn)).normalize();
+    const Ep=new V().copy(S).addScaledVector(dn,k).addScaledVector(pole,h);aim(C.ra,a.copy(El).sub(S).normalize(),b.copy(Ep).sub(S).normalize());wp(C.rf,El);wp(C.rh,b);aim(C.rf,a.copy(b).sub(El).normalize(),c.copy(S).addScaledVector(dn,dl).sub(El).normalize())}
+  blade()}
+/* в бою руку с мечом показ не решает сам, а берёт из ядра: повороты плеча, предплечья и кисти — из той же строки позы, по которой ядро считает зоны тела (в ней рука уже поставлена по цели, а переходы между движениями смешаны). Так рука на экране и в расчёте совпадает и в переходах */
+function g3LRow(C){const E=C.ref,row=E&&E.bl&&E.bl.row;if(!row)return;if(!C.lb){const SK=g3Skel(C,'e');C.lb=SK.bones.map((o,i)=>({b:o.b,i})).filter(o=>o.b===C.ra||o.b===C.rf||o.b===C.rh)}for(const o of C.lb)o.b.quaternion.fromArray(row,3+4*o.i)}
 const G3_LW=200; /* рывок и выброс руки — последние 0,2 с замаха */
 /* ноги в выпаде: кадр походки с самым широким шагом (нога со стороны меча впереди) — вместо скольжения в стойке */
 function g3LStride(C){if(C.ls)return C.ls;const n=C.A.walk?'walk':Object.keys(C.A)[0],q=C.A[n],lf=C.root.getObjectByName('mixamorigLeftFoot'),rf=C.root.getObjectByName('mixamorigRightFoot');if(!lf||!rf)return C.ls={n,t:0};
@@ -231,9 +260,9 @@ function g3LPv(f){if(f<11)return{k:'t',cz:1,fz:0,a:1,u:0};if(f<12.5){const w=(f-
 function g3LPose(C){const p=C.pv;if(!p)return;g3LSpine(C,p.cz,p.fz);const bs=[C.ra,C.rf,C.rh];for(let i=0;i<3;i++){if(!bs[i])continue;g3.q1.fromArray(G3_LQ.b[i]).slerp(g3.q2.fromArray(G3_LQ.f[i]),p.u);bs[i].quaternion.slerp(g3.q1,p.a)}}
 /* таблица клинка Истлевшего: начало и остриё клинка в осях противника (он в нуле, смотрит вдоль +x) по кадрам удара 11…17 через 1/8 кадра — снято с той же модели и того же движения, что на экране */
 function g3ETab(kd){const C=g3.e,lg=kd==='t',key=lg?'L':'t'+VS.er;if(!C||!C.sw||!C.A.slash)return null;const K=g3.et||(g3.et={});if(K[key])return K[key];
-  const ls=lg?g3LStride(C):null,sv={};for(const n in C.A){sv[n]=C.A[n].a.time;C.A[n].a.setEffectiveWeight(n===(lg?ls.n:'slash')?1:0)}
+  const LC=lg&&!!C.A.lunge,ls=lg&&!LC?g3LStride(C):null,sv={};for(const n in C.A){sv[n]=C.A[n].a.time;C.A[n].a.setEffectiveWeight(n===(LC?'lunge':lg?ls.n:'slash')?1:0)}
   const p0=C.root.position.clone(),r0=C.root.rotation.y,a0=C.ang,pv0=C.pv,pz0=C.pz,fz0=C.fz,L=[];C.fz=null;C.root.position.set(0,0,0);C.ang=0;C.root.rotation.y=Math.PI/2;
-  for(let i=0;i<=48;i++){const f=11+i/8;if(lg){C.A[ls.n].a.time=ls.t;C.mx.update(0);C.pv=g3LPv(f);C.pz=g3LPose}else{C.A.slash.a.time=f/24;C.mx.update(0);C.pv=g3EPv(f);C.pz=+VS.er?g3EPose:null}g3Flinch(C,0);C.root.updateMatrixWorld(true);
+  for(let i=0;i<=48;i++){const f=11+i/8;if(LC){C.A.lunge.a.time=g3LF(f);C.mx.update(0);C.pv={k:'t',cz:0,fz:0,a:1,f};C.pz=g3LArm}else if(lg){C.A[ls.n].a.time=ls.t;C.mx.update(0);C.pv=g3LPv(f);C.pz=g3LPose}else{C.A.slash.a.time=f/24;C.mx.update(0);C.pv=g3EPv(f);C.pz=+VS.er?g3EPose:null}g3Flinch(C,0);C.root.updateMatrixWorld(true);
     const b=C.sw.base.clone().applyMatrix4(C.sw.n.matrixWorld),q=C.sw.tip.clone().applyMatrix4(C.sw.n.matrixWorld);L.push([b.x,b.y,b.z,q.x,q.y,q.z])}
   for(const n in C.A){C.A[n].a.time=sv[n];C.A[n].a.setEffectiveWeight(C.A[n].w)}C.root.position.copy(p0);C.root.rotation.y=r0;C.ang=a0;C.pv=pv0;C.pz=pz0;C.fz=fz0;C.mx.update(0);for(const b of C.fb||[])b.g3on=0;C.root.updateMatrixWorld(true);
   return K[key]=L}
@@ -284,7 +313,7 @@ function g3BodyTab(kd){const C=kd==='h'?g3.h:g3.e,A=C.A,T=C3.T,sv={};for(const n
     {const rows=[];for(let i=0;i<=50;i++){A.slash2.a.time=Math.min(A.slash2.d-.01,g3SwF(ST[1]*i/50,ST[0],ST[1])/12);rows.push(shot('slash2'))}t.slash={rows}}
     {const rows=[];for(let i=0;i<=12;i++){A.hit.a.time=(1+10*i/12)/24;rows.push(shot('hit'))}t.hit={rows}}}
   else{const EW=G3_EW[VS.ew]||G3_EW[1],wn=A[EW[0]]?EW[0]:'walk',D=3*T.ent+T.otv,WD=T.wind[0]+T.wind[1]+T.wind[2],ls=g3LStride(C);
-    const pose=(st,tm,k,ph)=>{const an=g3EAn(C,{st,t:tm,k,ent:[4,0]});A.stance.a.time=an.lu?0:(ph||0);if(st==='walk')A[wn].a.time=ph||0;if(an.lu&&an.lu2)A[ls.n].a.time=ls.t;return shot(an.st)};C.pst='';
+    const pose=(st,tm,k,ph)=>{const an=g3EAn(C,{st,t:tm,k,ent:[4,0]});A.stance.a.time=an.lu?0:(ph||0);if(st==='walk')A[wn].a.time=ph||0;if(an.lu&&an.lu2&&an.ls)A[an.ls.n].a.time=an.ls.t;return shot(an.st)};C.pst='';
     for(const[n,st]of[['stance','idle'],['walk','walk']]){const q=A[st==='walk'?wn:'stance'],rows=[],N=Math.max(8,Math.ceil(q.d*30));for(let i=0;i<N;i++)rows.push(pose(st,0,'',q.d*i/N));t[n]={rows,d:q.d};if(st==='walk')t[n].rate=Math.max(.35,W_EV()/(EW[1]*G3_K))}
     const tab=(nm,st,kk,t0,t1)=>{const rows=[],N=Math.max(1,Math.ceil((t1-t0)/12));for(let i=0;i<=N;i++)rows.push(pose(st,t0+(t1-t0)*i/N,kk));t[nm]={rows}},zw=WD-C3.CFG.en.dashW-70;
     for(const[k,kk]of[['s',''],['l','t']])for(const[st,dur]of[['ent',D],['otv',T.otv],['wind',WD],['k',T.k],['hit',T.hit],['miss',T.miss]]){

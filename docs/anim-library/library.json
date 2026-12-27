@@ -423,6 +423,7 @@
   "hero": "3d/hero.glb: stance, idle, walk, slash, back, strafe (доработанные с хватом), hit, fall (с хватом, пересечения не доведены); slash2 — ровный рубящий удар (hero.slash_level)",
   "enemy": "3d/enemy.glb: stance, slash, walk (вразвалку) — свои; hit, fall — перенесены с героя бесплатно (те же имена костей)",
   "room": "3d/room.glb: комната 9×11 м, пол запечён (цвет + карта нормалей), жаровни по углам; 3d/dummy.glb — манекен",
-  "tools": "docs/design/hero/3d/tools: web_chars.py, web_room.py, an_walk.py, t3d_check.js"
+  "tools": "docs/design/hero/3d/tools: web_chars.py, web_room.py, an_walk.py, t3d_check.js",
+  "enemy_lunge": "3d/enemy-lunge.glb: движение выпада Истлевшего (копия original/istlevshij/lunge.anim.glb, только скелет и ключи); читает только 3d-core.html. Таз и доворот корпуса правятся при загрузке, рука с мечом ставится по цели (src/js3dc/view.js: g3Clip, g3LArm)"
  }
 }
