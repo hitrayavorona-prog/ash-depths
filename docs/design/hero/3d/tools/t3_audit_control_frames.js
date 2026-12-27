@@ -1,0 +1,18 @@
+// Контрольные кадры аудита: поверх игры рисуются зона поражения врага (зелёный столб), клинок по расчёту урона (красный) и настоящий путь острия по таблице (жёлтые точки)
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
+ const p=await(await b.newContext({viewport:{width:390,height:844},deviceScaleFactor:2,hasTouch:true,isMobile:true})).newPage();const errs=[];p.on('pageerror',e=>errs.push('PAGE '+e.message));
+ const [,, NAME,CM,HX,HY,ANG,D,KIND]=process.argv,OUT=process.env.OUT;
+ await p.goto('http://localhost:8377/3d.html#test');await p.waitForFunction(()=>window.__ash&&__ash.g3&&__ash.g3.rdy,null,{timeout:90000});await p.waitForTimeout(300);
+ const r=await p.evaluate(([CM,HX,HY,ANG,D,KIND])=>{for(const q of ['ih=1','ie=1','mr=0','m=b','cm='+CM]){const[k,v]=q.split('=');const e=document.querySelector(`#fpB [data-k=${k}][data-v="${v}"]`);if(e)e.click()}fpDuStart();const g=__ash.g3,S=__ash.S();for(let i=0;i<4;i++)g.step(33);
+   const E=g.eRef,a=ANG*Math.PI/180,ex=HX+Math.cos(a)*D,ey=HY+Math.sin(a)*D;const fz=()=>{E.x=ex;E.y=ey;E.st='guard';E.t=0;E.pause=9e9;E.g3lc=performance.now()+9e9;E.la=E.a=Math.atan2(S.hy-ey,S.hx-ex);E.kb=null};
+   S.hx=HX;S.hy=HY;S.px=Math.floor(HX);S.py=Math.floor(HY);g.snap=1;for(let i=0;i<3;i++){fz();g.step(400)}for(let i=0;i<8;i++){fz();g.step(33)}g.log=[];fpSwing(performance.now());
+   const stopAt=KIND==='end'?330:KIND==='frz'?150:166;let fr=0;for(let i=0;i<40;i++){fz();g.step(8);const w=g.h.sw3;if(KIND==='frz'&&!fr&&w&&w.e>=104){FX.push({k:'hhit',t0:performance.now()});fr=1}if(KIND==='end'?g.log.length&&i>36:w&&w.e>=stopAt)break}
+   const cv=g.R.domElement,R=cv.getBoundingClientRect(),o=document.createElement('canvas');o.width=R.width*2;o.height=R.height*2;o.style.cssText=`position:fixed;left:${R.left}px;top:${R.top}px;width:${R.width}px;height:${R.height}px;pointer-events:none;z-index:99999`;document.body.appendChild(o);const c=o.getContext('2d');c.scale(2,2);
+   const P=(x,y,z)=>{const v=g.v1.set(x,y,z).project(g.cam);return[(v.x+1)/2*R.width,(1-v.y)/2*R.height]};const line=(A,B,col,w,dash)=>{c.strokeStyle=col;c.lineWidth=w;c.setLineDash(dash||[]);c.beginPath();c.moveTo(...A);c.lineTo(...B);c.stroke()};
+   const ring=(y,col)=>{c.strokeStyle=col;c.lineWidth=1.5;c.setLineDash([]);c.beginPath();for(let k=0;k<=40;k++){const t=k/40*6.2832,q=P(ex+Math.cos(t)*.3,y,ey+Math.sin(t)*.3);k?c.lineTo(...q):c.moveTo(...q)}c.stroke()};
+   ring(.45,'#3f6');ring(1.65,'#3f6');for(const t of [0,1.57,3.14,4.71])line(P(ex+Math.cos(t)*.3,.45,ey+Math.sin(t)*.3),P(ex+Math.cos(t)*.3,1.65,ey+Math.sin(t)*.3),'#3f6',1.2);
+   const L=g.htab(),C=g.h,cs=Math.cos(C.ang),sn=Math.sin(C.ang),W=q=>[[S.hx+q[0]*cs-q[2]*sn,q[1],S.hy+q[0]*sn+q[2]*cs],[S.hx+q[3]*cs-q[5]*sn,q[4],S.hy+q[3]*sn+q[5]*cs]];
+   if(KIND!=='end'){c.fillStyle='#fd3';for(let i=0;i<L.length;i+=2){const t=W(L[i])[1],q=P(...t);c.beginPath();c.arc(q[0],q[1],1.3,0,7);c.fill()}
+     const w=C.sw3;if(w){const x=(Math.min(L.e1,Math.max(L.e0,w.e))-L.e0)/2.5,i0=Math.min(L.length-1,Math.round(x)),bt=W(L[i0]);line(P(...bt[0]),P(...bt[1]),'#f33',2.5,[5,3])}}
+   const lg=g.log[g.log.length-1]||{};const hp=P(S.hx,0,S.hy),ep=P(ex,0,ey);return{e:g.h.sw3?Math.round(g.h.sw3.e):null,why:lg.why,bm:lg.bm,cx:(hp[0]+ep[0])/2,cy:(hp[1]+ep[1])/2-40,d:Math.hypot(ex-S.hx,ey-S.hy).toFixed(2)}},[CM,+HX,+HY,+ANG,+D,KIND]);
+ const cl={x:Math.max(0,Math.min(390-300,r.cx-150)),y:Math.max(0,r.cy-170),width:300,height:340};await p.screenshot({path:OUT+'/'+NAME+'.png',clip:cl});console.log(NAME,JSON.stringify(r),errs.join('|')||'ok');await b.close()})();
