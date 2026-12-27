@@ -9051,13 +9051,14 @@ const FP_IST={"cw":131,"ch":137,"px":65,"py":103,"cols":10,"n":83,"cl":{"pokoj":
    Выключатель — строка «View: 3D / 2D pixel» в настройках комнаты: «2D pixel» возвращает обычный пиксельный показ той же дуэли. */
 const G3_EL={a:45,b:55,c:65},G3_W={n:7,m:8.4,f:10.4},G3_K=1.12; /* углы камеры к полу (владелец 2026-12-26: «примерно 55–60°», выбираем из 45/55/65); ширина кадра в метрах; рост моделей (как в пробах 6–8) */
 const G3_LIFT=.22,G3_FIRE=48; /* сила огня жаровен */
-const G3_SP={walk:1.0,back:1.07,strafe:1.35,ewalk:1.2}; /* скорость шага в самих движениях, м/с (замер в Blender) — по ней стопа не скользит */
+const G3_SP={walk:1.0,back:1.07,strafe:1.35,ewalk:1.2};
+const G3_EW={1:['walk',1.2],2:['walk2',.9],3:['walk3',.82]}; /* походки Истлевшего из библиотеки: 1 вразвалку, 2 шаткая, 3 расслабленная — движение и его скорость шага, м/с */ /* скорость шага в самих движениях, м/с (замер в Blender) — по ней стопа не скользит */
 const g3={ok:typeof THREE!=='undefined'&&typeof GLTFLoader!=='undefined',rdy:0,err:'',n:0,fps:0,fn:0,ft:0,cx:10.5,cz:11.5,q:'',sp:[]};
-FP_SET.v3='1';FP_SET.zm='m';FP_SET.cm='b';FP_SET.q3='m';
-FP_ROWS_UI.unshift(['View','v3',[['1','3D'],['0','2D pixel']]],['3D zoom','zm',[['n','Near'],['m','Mid'],['f','Far']]],['3D camera','cm',[['a','45°'],['b','55°'],['c','65°']]],['3D quality','q3',[['l','Low'],['m','Mid'],['h','High']]]);
+FP_SET.v3='1';FP_SET.zm='m';FP_SET.cm='b';FP_SET.q3='m';FP_SET.ew='2'; /* ew — походка Истлевшего: владелец 2026-12-27 попросил показать вторую; основной кандидат по его же словам — первая, выбор за ним */
+FP_ROWS_UI.unshift(['View','v3',[['1','3D'],['0','2D pixel']]],['3D zoom','zm',[['n','Near'],['m','Mid'],['f','Far']]],['3D camera','cm',[['a','45°'],['b','55°'],['c','65°']]],['3D quality','q3',[['l','Low'],['m','Mid'],['h','High']]],['Enemy walk','ew',[['1','1 Swagger'],['2','2 Unsteady'],['3','3 Casual']]]);
 const g3Wrap=a=>{a%=2*Math.PI;return a>Math.PI?a-2*Math.PI:a<-Math.PI?a+2*Math.PI:a};
 function g3Note(){let e=$('#g3n');if(!e){e=document.createElement('div');e.id='g3n';e.style.cssText='position:absolute;left:8px;bottom:6px;z-index:5;font:600 11px/1.2 system-ui,sans-serif;color:#cfd6e6;text-shadow:0 1px 2px #000;pointer-events:none;opacity:.85';view.append(e)}
-  e.textContent=g3.err?'3D: '+g3.err+' — showing 2D':!g3.rdy?'Loading 3D… '+g3.n+'/4':FP_SET.v3!=='1'?'2D pixel view':'3D · '+g3.fps+' fps · '+g3.R.domElement.width+'×'+g3.R.domElement.height+' · calls '+g3.R.info.render.calls+' · tris '+Math.round(g3.R.info.render.triangles/1000)+'k'}
+  e.textContent=g3.err?'3D: '+g3.err+' — showing 2D':!g3.rdy?'Loading 3D… '+g3.n+'/4':FP_SET.v3!=='1'?'2D pixel view':'3D · '+g3.fps+' fps · '+({l:'Low',m:'Mid',h:'High'}[FP_SET.q3])+' · '+g3.R.domElement.width+'×'+g3.R.domElement.height+' · calls '+g3.R.info.render.calls+' · tris '+Math.round(g3.R.info.render.triangles/1000)+'k'}
 
 /* движения: оставляем повороты костей и положение таза; у таза убираем уход по полу — место персонажа задаёт логика игры */
 function g3Clip(c,mode){c.tracks=c.tracks.filter(t=>/\.quaternion$/.test(t.name)||/Hips\.position$/.test(t.name));
@@ -9082,6 +9083,7 @@ function g3Start(){if(g3.R||g3.err)return;if(!g3.ok){g3.err='library not loaded'
   let R;try{R=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'})}catch(e){g3.err='WebGL is not available';return g3Note()}
   g3.R=R;R.outputColorSpace=THREE.SRGBColorSpace;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=.92;R.shadowMap.enabled=true;R.shadowMap.type=THREE.VSMShadowMap; /* тени мягкие (размытая карта теней) */R.setClearColor(0x060507,1);
   const c=R.domElement;c.id='g3cv';c.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;display:none';cv.before(c);
+  {const v=g3.vg=document.createElement('div');v.style.cssText='position:absolute;inset:0;pointer-events:none;display:none;background:radial-gradient(ellipse 75% 62% at 50% 50%,rgba(4,3,6,0) 55%,rgba(4,3,6,.62) 100%)';cv.before(v)} /* края кадра уходят в темноту — глубина помещения; неподвижный слой, каждый кадр не перерисовывается */
   const sc=g3.sc=new THREE.Scene();g3.cam=new THREE.OrthographicCamera(-1,1,1,-1,.1,200);g3.v=new THREE.Vector3();
   /* свет: холодный рассеянный + «луна» с тенями + тёплые жаровни на стенах + слабая подсветка со стороны камеры */
   g3.hemi=new THREE.HemisphereLight(0xa6b4cc,0x1c1a1c,.34);sc.add(g3.hemi);
@@ -9145,11 +9147,11 @@ function g3Hero(dt,now){const C=g3.h,E=fpDuOn()?fpDu:null,A=C.A;
 /* Истлевший: состояние и время состояния — из fpDuTick; движение «удар» растянуто по тем же отрезкам, что и рисованные кадры */
 function g3Enemy(dt,now){const C=g3.e,E=fpDuOn()?fpDu:null;C.root.visible=C.bl.visible=!!E;if(!E)return;
   if(g3.eRef!==E){g3.eRef=E;C.ft=0;C.hp=E.m.hp;C.ang=E.a;for(const k in C.A)C.A[k].w=0;C.A.stance.w=1}
-  const T=DU_T,t=E.t,A=C.A,sl=f=>{A.slash.a.time=Math.min(A.slash.d-.01,f/24)};let st='stance',fade=.16,ang=E.a;
+  const T=DU_T,t=E.t,A=C.A,sl=f=>{A.slash.a.time=Math.min(A.slash.d-.01,f/24)},EW=G3_EW[FP_SET.ew]||G3_EW[1],wn=A[EW[0]]?EW[0]:'walk';let st='stance',fade=.16,ang=E.a;
   switch(E.st){
-    case'walk':st='walk';break;
-    case'start':st=t>160?'walk':'stance';fade=.26;break;
-    case'go':st='walk';fade=.2;break;
+    case'walk':st=wn;break;
+    case'start':st=t>160?wn:'stance';fade=.26;break;
+    case'go':st=wn;fade=.2;break;
     case'ent':{const D=(E.ent[2]-1)*T.ent+T.otv;st='slash';sl(3*Math.min(1,t/D));fade=.2;break}
     case'otv':st='slash';sl(3*Math.min(1,t/T.otv));fade=.09;break;
     case'wind':{const[a,b,c]=T.wind;st='slash';sl(t<a?3+4*t/a:t<a+b?7+4*(t-a)/b:11+1.5*Math.min(1,(t-a-b)/c));if(E.lk)ang=E.la;fade=.08;break} /* замах: подъём 110 мс, удержание 300 мс, срыв 50 мс */
@@ -9159,7 +9161,7 @@ function g3Enemy(dt,now){const C=g3.e,E=fpDuOn()?fpDu:null;C.root.visible=C.bl.v
     case'hurt':st='hit';A.hit.a.time=(1+12*Math.min(1,t/350))/24;fade=.05;break;
     case'dead':st='fall';C.ft=Math.min(A.fall.d-.03,C.ft+dt*1.35);A.fall.a.time=C.ft;fade=.08;break}
   if(ang===undefined)ang=E.a;g3Turn(C,ang,1100,dt);
-  g3Loop(C,'stance',1,dt);if(st==='walk'||A.walk.w>0)g3Loop(C,'walk',Math.max(.35,+FP_SET.ev/(G3_SP.ewalk*G3_K)),dt);
+  g3Loop(C,'stance',1,dt);for(const k in G3_EW){const[n,sp]=G3_EW[k];if(A[n]&&(st===n||A[n].w>0))g3Loop(C,n,Math.max(.35,+FP_SET.ev/(sp*G3_K)),dt)}
   g3Mix(C,st,fade,dt);if(E.m.hp<C.hp)C.fl=1;C.hp=E.m.hp;g3Flash(C,dt);g3Place(C,E.x,E.y);C.bl.material.opacity=E.st==='dead'?Math.max(0,.55-C.ft*.4):.55;C.mx.update(0)}
 function g3Dummy(dt){const D=g3.d,o=S.obj[10*W+10],on=!!(o&&o.m&&o.m.dummy);D.root.visible=on;if(!on){D.hp=-1;return}
   const q=kbOff(o.m);if(D.hp>=0&&o.m.hp<D.hp)D.wb=1;D.hp=o.m.hp;D.wb=Math.max(0,D.wb-dt*2.6);
@@ -9180,7 +9182,6 @@ function g3P(x,y,hh,w,h){g3.v.set(x,hh,y).project(g3.cam);return[(g3.v.x*.5+.5)*
 
 /* подписи поверх сцены — на прежнем холсте игры (он же принимает нажатия): полосы здоровья, числа урона, красная кромка при ранении */
 function g3Hud(w,h,now){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);const E=fpDuOn()?fpDu:null;
-  {const g=ctx.createRadialGradient(w/2,h*.5,Math.min(w,h)*.42,w/2,h*.5,Math.max(w,h)*.78);g.addColorStop(0,'rgba(4,3,6,0)');g.addColorStop(1,'rgba(4,3,6,.62)');ctx.fillStyle=g;ctx.fillRect(0,0,w,h)} /* края кадра уходят в темноту — глубина помещения */
   const bar=(x,y,k,nm)=>{const bw=58,bh=6;ctx.fillStyle='rgba(8,6,10,.78)';ctx.fillRect(x-bw/2-1.5,y-1.5,bw+3,bh+3);ctx.fillStyle='#3a1414';ctx.fillRect(x-bw/2,y,bw,bh);ctx.fillStyle=k>.5?'#d8483a':k>.25?'#e0762c':'#f0b030';ctx.fillRect(x-bw/2,y,bw*Math.max(0,Math.min(1,k)),bh);
     if(nm){ctx.font='600 11px system-ui,sans-serif';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='rgba(0,0,0,.8)';ctx.strokeText(nm,x,y-5);ctx.fillStyle='#e8e2d6';ctx.fillText(nm,x,y-5)}};
   const txt=(t,X,Y,p,sz,col)=>{ctx.save();ctx.globalAlpha=p>.65?Math.max(0,(1-p)/.35):1;ctx.font='800 '+sz+'px system-ui,sans-serif';ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle='rgba(0,0,0,.85)';ctx.strokeText(t,X,Y);ctx.fillStyle=col||'#fff';ctx.fillText(t,X,Y);ctx.restore()};
@@ -9198,7 +9199,7 @@ function g3Fx(dt,now){for(const f of g3.fire){const k=.86+.1*Math.sin(now*.011+f
   for(const q of g3.sp){q.t+=dt;const p=q.t/.13;q.s.scale.setScalar(.35+p*.9);q.s.material.opacity=Math.max(0,1-p)}
   g3.sp=g3.sp.filter(q=>{if(q.t<.13)return true;g3.sc.remove(q.s);q.s.material.dispose();return false})}
 
-function g3Show(on){const c=g3.R&&g3.R.domElement;if(!c||g3.vis===on)return;g3.vis=on;c.style.display=on?'block':'none';g3.snap=1;g3Note();if(!on){snap=true}}
+function g3Show(on){const c=g3.R&&g3.R.domElement;if(!c||g3.vis===on)return;g3.vis=on;c.style.display=on?'block':'none';if(g3.vg)g3.vg.style.display=on?'block':'none';g3.snap=1;g3Note();if(!on){snap=true}}
 /* кадр: логика — те же вызовы, что в общем кадре игры (15-render.js), показ — трёхмерный. Не в комнате пробы или при «2D pixel» работает прежний кадр без изменений */
 const g3Frame2d=frame;
 frame=function(ts){
