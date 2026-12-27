@@ -1,0 +1,11 @@
+// кадры: замах Истлевшего (как было / выразительный) и поза блока героя
+const {chromium}=require('playwright');const KV=process.argv.slice(3),OUT=process.argv[2];(async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
+ const p=await(await b.newContext({viewport:{width:430,height:860},deviceScaleFactor:2,hasTouch:true})).newPage();p.on('pageerror',e=>console.log('PAGE '+e.message));p.on('console',m=>{if(m.type()==='error'&&!/vibrate|Audio/.test(m.text()))console.log('ERR',m.text().slice(0,200))});
+ await p.goto('http://localhost:8377/3d.html#test');await p.waitForFunction(()=>window.__ash&&__ash.g3&&__ash.g3.rdy,null,{timeout:90000});await p.waitForTimeout(300);
+ await p.evaluate(L=>{for(const q of L){const[k,v]=q.split('=');document.querySelector(`#fpB [data-k=${k}][data-v="${v}"]`).click()}},['m=c','ih=1','ie=1','mr=0','zm=n',...KV]);
+ await p.evaluate(([HX,HY])=>{fpDuStart();const S=__ash.S(),g=__ash.g3;S.hx=+HX;S.hy=+HY;S.px=Math.floor(S.hx);S.py=Math.floor(S.hy);g.snap=1;g.elog=[]},[process.env.HX||10.5,process.env.HY||11.9]);
+ await p.evaluate(f=>{window.__foc=f},+(process.env.FOC||0));const want=process.env.WANT.split(',');let n=0;
+ for(const w of want){const[st,t,tap]=w.split(':');
+  const ok=await p.evaluate(([st,t,tap])=>{const g=__ash.g3;let tapped=0;for(let i=0;i<900;i++){g.step(16);const E=g.eRef;if(tap&&!tapped&&E&&E.st==='wind'&&E.t>=+tap){tapped=1;const e=document.querySelector('#fpGh').children[1];e.dispatchEvent(new MouseEvent('mousedown',{bubbles:true,cancelable:true}))}if(E&&E.st===st&&E.t>=+t)return 1}return 0},[st,t,tap||'']);
+  const c=await p.evaluate(()=>{const d=fpDuDbg(),S=__ash.S(),v=document.querySelector('#view')||document.body,w=v.clientWidth,h=v.clientHeight,F=+(window.__foc||0),q=g3P(d.x+(S.hx-d.x)*F,d.y+(S.hy-d.y)*F,1,w,h),r=(document.querySelector('canvas')||v).getBoundingClientRect();return[q[0]+r.left,q[1]+r.top]});await p.screenshot({path:OUT+'_'+(n++)+'.png',clip:{x:Math.max(0,Math.min(240,c[0]-95)),y:Math.max(0,c[1]-45),width:190,height:210},timeout:20000}).catch(e=>console.log('shot fail'));if(!ok)console.log('no state',w)}
+ console.log(JSON.stringify(await p.evaluate(()=>__ash.g3.elog.slice(-4).map(e=>[e.hit,e.why,e.bk,e.d]))));await b.close()})();

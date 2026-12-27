@@ -23,7 +23,7 @@ const {chromium}=require('playwright');const MODE=process.argv[2]||'still',KV=pr
     const d2=fpDuDbg();mn=Math.min(mn,Math.hypot(d2.x-S.hx,d2.y-S.hy))}
    return{e:g.elog.slice(),h:(g.log||[]).slice(),mn}},[i,MODE,+(process.env.RE||250)]);
   for(const q of r.e){const k=all.findIndex(a=>a.t===q.t);if(k<0)all.push(q);else all[k]=q}for(const q of r.h)if(!hl.some(a=>a.t===q.t))hl.push(q);minD=Math.min(minD,r.mn)}
- const n=all.length,hit=all.filter(q=>q.hit),ms=all.filter(q=>!q.hit),c=w=>ms.filter(q=>q.why===w).length,cut=ms.filter(q=>q.bm!=null&&q.bm<=.3).length,air=hit.filter(q=>q.bm!=null&&q.bm>.45).length,hh=hl.filter(q=>q.why==='').length;
+ const n=all.length,hit=all.filter(q=>q.hit),ms=all.filter(q=>!q.hit),c=w=>ms.filter(q=>q.why===w).length,cut=ms.filter(q=>q.bm!=null&&q.bm<=.3).length,air=hit.filter(q=>q.lm!=null?q.lm>.34:q.bm!=null&&q.bm>.45).length,hh=hl.filter(q=>q.why==='').length;
  console.log((MODE+(MODE.startsWith('react')?(process.env.RE||250):'')+' '+KV.join(' ')).padEnd(34),'| enemy strikes',String(n).padStart(2),'| HIT',String(hit.length).padStart(2),'| miss: far',c('far'),'side',c('arc'),'wall',c('wall'),'| blade cut hero but no dmg',cut,'| dmg without blade touch',air,'| hero landed',hh,'| closest',minD.toFixed(2),'|',errs[0]||'ok');
- if(process.env.ROWS)for(const q of all)console.log('   ',q.hit?'HIT ':'miss',q.why.padEnd(4),'d',q.d.toFixed(2),'a',q.a+'°','blade',q.bm);
+ if(process.env.ROWS)for(const q of all)console.log('   ',q.hit?'HIT ':'miss',q.why.padEnd(4),'d',q.d.toFixed(2),'a',q.a+'°','blade',q.bm,q.lm!=null?'table '+q.lm:'',q.bk||'');
  await b.close()})();

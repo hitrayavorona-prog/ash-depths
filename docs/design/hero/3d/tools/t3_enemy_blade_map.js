@@ -8,6 +8,6 @@ const {chromium}=require('playwright');const KV=process.argv.slice(2),RS=(proces
  for(const r of RS){const row=[];for(const th of TH){const q=await p.evaluate(([r,th])=>{const g=__ash.g3,S=__ash.S(),put=(x,y)=>{S.hx=x;S.hy=y;S.px=Math.floor(x);S.py=Math.floor(y)};const n0=g.elog.length;let moved=0;
     for(let i=0;i<400;i++){const d=fpDuDbg();if(!moved&&d.st==='wind'&&d.lk){const a=d.la+th*Math.PI/180;put(d.x+Math.cos(a)*r,d.y+Math.sin(a)*r);moved=1}
       g.step(16);const L=g.elog;if(L.length>n0&&L[L.length-1].bm!=null){const e=L[L.length-1],d2=fpDuDbg();put(d2.x+Math.cos(d2.a)*1.2,d2.y+Math.sin(d2.a)*1.2);for(let k=0;k<4;k++)g.step(16);return e}}return null},[r,th]);
-   row.push(q?(q.hit?'H':'.')+(q.bm<=.3?'#':q.bm<=.45?'+':' ')+q.bm.toFixed(2):'  ?  ')}
+   row.push(q?(q.hit?'H':'.')+(q.bm<=.3?'#':q.bm<=.45?'+':' ')+q.bm.toFixed(2)+'@'+q.d.toFixed(2)+'/'+q.a:'  ?  ')}
   console.log('r '+r.toFixed(2)+' |',row.join(' | '))}
  console.log('angle  |',TH.map(t=>String(t).padStart(6)).join(' | '));console.log('H = damage by the rule, . = no damage; # = blade within 0.30 m of hero axis (cuts the body), + = within 0.45; number = closest blade distance, m');console.log(errs[0]||'no errors');await b.close()})();
