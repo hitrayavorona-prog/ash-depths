@@ -4,10 +4,11 @@ const {chromium}=require('playwright');const MODE=process.argv[2]||'still',KV=pr
  const p=await(await b.newContext({viewport:{width:260,height:520},hasTouch:true})).newPage();const errs=[];p.on('pageerror',e=>errs.push('PAGE '+e.message));
  await p.goto('http://localhost:8377/3d.html#test');await p.waitForFunction(()=>window.__ash&&__ash.g3&&__ash.g3.rdy,null,{timeout:90000});await p.waitForTimeout(300);
  await p.evaluate(L=>{for(const q of L){const[k,v]=q.split('=');const e=document.querySelector(`#fpB [data-k=${k}][data-v="${v}"]`);if(!e)throw new Error('no '+q);e.click()}},['q3=l','m=c','ih=1','ie=1','mr=0',...KV]);
+ {const q=process.argv.slice(2).find(a=>/^v=/.test(a));if(q)await p.evaluate(v=>{window.__hv=v},+q.slice(2))}
  await p.evaluate(()=>{fpDuStart();const S=__ash.S();S.hx=10.5;S.hy=12.2;S.px=10;S.py=12;__ash.g3.snap=1;__ash.g3.elog=[];__ash.g3.log=[];window.__sd=1;window.__ph=0;window.__hold=0});
  let all=[],hl=[],minD=9;
  for(let i=0;i<N;i+=15){const r=await p.evaluate(([i0,MODE,RE])=>{const g=__ash.g3,S=__ash.S();let mn=9;
-   for(let j=0;j<15;j++){const i=i0+j,d=fpDuDbg(),dx=d.x-S.hx,dy=d.y-S.hy,l=Math.hypot(dx,dy)||1,v=1.8*.033,now=performance.now(),atk=['ent','otv','wind'].includes(d.st);
+   for(let j=0;j<15;j++){const i=i0+j,d=fpDuDbg(),dx=d.x-S.hx,dy=d.y-S.hy,l=Math.hypot(dx,dy)||1,v=(window.__hv||1.8)*.033,now=performance.now(),atk=['ent','otv','wind'].includes(d.st);
     const go=(mx,my)=>{const x=S.hx+mx,y=S.hy+my;if(fpDuFree(x,y,.3)&&x>7.4&&x<13.6&&y>7.4&&y<13.6){S.hx=x;S.hy=y;S.px=Math.floor(x);S.py=Math.floor(y);return 1}return 0},side=k=>go(-dy/l*v*k,dx/l*v*k),away=()=>go(-dx/l*v,-dy/l*v)||side(__sd),to=s=>go(dx/l*s,dy/l*s);
     if(now<__hold){} /* герой в своём замахе стоит 0,15 с */
     else if(MODE==='back'){if(l<2)away()}
