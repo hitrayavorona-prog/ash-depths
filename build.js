@@ -10,7 +10,9 @@ const glue = t => t.split('\n')
 const out = glue(tpl);
 const tpl3d = tpl.replace('@@js/18-boot.js', '@@js3d/3d-duel.js\n@@js/18-boot.js').replace('<script>\n{\n@@js/00-core.js', '<script src="3d/three.bundle.js"></script>\n<script>\n{\n@@js/00-core.js');
 if (tpl3d === tpl || !tpl3d.includes('three.bundle.js')) { console.log('3d.html: в шаблоне не нашлось места для вставки'); process.exit(1); }
-const pages = [['index.html', out], ['3d.html', glue(tpl3d)]];
+// Третья страница — 3d-core.html: прототип чистого ядра 3D-боя (src/js3dc/). Кода пиксельной игры в ней нет; index.html и 3d.html от неё не зависят.
+const tplCore = fs.readFileSync(path.join(src, '3d-core.template.html'), 'utf8');
+const pages = [['index.html', out], ['3d.html', glue(tpl3d)], ['3d-core.html', glue(tplCore)]];
 if (process.argv.includes('--check')) {
   let bad = 0;
   for (const [name, text] of pages) {

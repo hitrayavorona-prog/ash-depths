@@ -1,0 +1,10 @@
+// клинок на экране против клинка в расчёте — герой и Истлевший, в боях «жму удар» и «отхожу» (выпад)
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
+ const p=await(await b.newContext({viewport:{width:200,height:300},deviceScaleFactor:1})).newPage();const errs=[];p.on('pageerror',e=>errs.push('PAGE '+e.message));
+ await p.goto('http://localhost:8377/3d-core.html#test');await p.waitForFunction(()=>window.__c3&&__c3.g3.rdy&&__c3.W,null,{timeout:90000});
+ for(const mode of['spam','kite']){const r=await p.evaluate(mode=>{const c=__c3,g=c.g3,C3=c.C3,out=[];c.fight();let n=0,mh=0,ne=0,me=0,nl=0;const tip=(L,x,ox,oy,ang)=>{const k=(Math.min(L.x1,Math.max(L.x0,x))-L.x0)/L.step,i0=Math.min(L.rows.length-2,Math.floor(k)),u=k-i0,A=L.rows[i0],B=L.rows[i0+1],v=j=>A[j]+(B[j]-A[j])*u,cs=Math.cos(ang),sn=Math.sin(ang);return[ox+v(3)*cs-v(5)*sn,v(4),oy+v(3)*sn+v(5)*cs]};
+   for(let i=0;i<900;i++){const W=c.W,H=W.hero,E=W.en[0];if(W.over)break;if(mode==='spam')c.press();else{const dx=H.x-E.x,dy=H.y-E.y,d=Math.hypot(dx,dy)||1;const k=d<1.9?1:0;W.in.mx=dx/d*k;W.in.my=dy/d*k}c.step(1000/60);const sw=H.sw;
+     if(sw&&sw.e>=100&&sw.e<=217){const C=g.h;C.root.updateMatrixWorld(true);const q=C.sw.tip.clone().applyMatrix4(C.sw.n.matrixWorld),t=tip(g.rig.hero,sw.e,H.x,H.y,H.ang),d=Math.hypot(q.x-t[0],q.y-t[1],q.z-t[2]);n++;if(d>mh)mh=d}
+     const f=C3.frameE(W,E);if(f>=11&&f<=16.5){const C=g.es[0];C.root.updateMatrixWorld(true);const q=C.sw.tip.clone().applyMatrix4(C.sw.n.matrixWorld),t=tip(g.rig[E.k==='t'?'lunge':'slash'],f,E.x,E.y,E.la),d=Math.hypot(q.x-t[0],q.y-t[1],q.z-t[2]);ne++;if(E.k==='t')nl++;if(d>me)me=d;if(d>.02&&out.length<8)out.push([E.st,Math.round(E.t),+f.toFixed(2),E.k||'-',+(d*100).toFixed(1),C.fz?'fz'+C.fz.k:'',((E.a-E.la)*57.3).toFixed(1)+'°'])}}
+   return JSON.stringify({mode,hero:{frames:n,max_cm:+(mh*100).toFixed(2)},enemy:{frames:ne,lungeFrames:nl,max_cm:+(me*100).toFixed(2)},out})},mode);console.log(r)}
+ console.log(errs.join('|')||'no errors');await b.close()})();
