@@ -180,7 +180,7 @@ function heroHit(w,E,m){const H=w.hero,c=w.cfg,sw=H.sw,d=hyp(E.x-H.x,E.y-H.y)||1
   E.hp-=c.hero.dmg;if(c.immortalEnemy&&E.hp<1)E.hp=1;ev(w,{k:'hit',id:E.id,v:c.hero.dmg,x:E.x,y:E.y,e:sw.e,d,m});w.stop=Math.max(w.stop,c.stopHit);
   {const atk=E.st==='ent'||E.st==='otv'||E.st==='wind'||E.st==='k',rc=E.st==='miss'?1.2:E.st==='hit'?.7:0,hu=!atk&&!rc&&E.hp>0&&!(w.t<E.poise)&&['idle','start','walk','guard','go','stop','hurt'].includes(E.st)||E.st==='hurt';
    E.fz={t:0,k:E.hp<=0?.7:atk?.4:rc?rc:hu?.8:1.4,d:E.hp<=0?.17:atk?.07:rc?(rc>1?.16:.11):hu?.14:.17,dx:ux,dy:uy,s:1}} /* сила отклика зависит от того, что противник делал: в замахе и ударе — короткий толчок; открыт после промаха — полная; сбит — небольшая добавка к движению «получил удар» */
-  if(E.hp<=0){E.hp=0;go(E,'dead');E.kb=null;if(!alive(w).length){w.over='won';ev(w,{k:'over',r:'won'})}return}
+  if(E.hp<=0){E.hp=0;go(E,'dead');E.kb=null;if(!alive(w).length&&!w.over){w.over='won';ev(w,{k:'over',r:'won'})}return} /* взаимное убийство: герой уже пал, а его начатый удар добил последнего противника — гибнут оба, итог остаётся «поражение» (владелец 2026-12-28) */
   /* сбивание: вне своей атаки противник отшатывается, но не чаще раза в 2,5 с; в замахе и ударе урон проходит, атака не срывается */
   if(!(w.t<E.poise)&&['idle','start','walk','guard','go','stop','hurt'].includes(E.st)){E.kb={dx:ux*c.en.kb,dy:uy*c.en.kb,left:120};go(E,'hurt');E.poise=w.t+c.en.poise}}
 function heroAtk(w,dt){const H=w.hero,c=w.cfg.hero;if(H.buf&&w.t>=H.cd){H.buf=0;if(!w.over)swing(w)}
@@ -297,7 +297,7 @@ if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.C3=a
    Здесь только картинка и управление: модели, движения, свет, камера, полосы здоровья, поле ходьбы. Кто попал и кто куда шагнул, решает core.js.
    Сцена, движения и свет перенесены из контрольной сборки п21 (src/js3d/3d-duel.js), чтобы на экране было то же самое; настроек-переключателей нет — значения п21 по умолчанию собраны в VS.
    Таблицы клинков снимаются с тех же моделей и движений, что на экране, и передаются ядру (W.rig). */
-const CORE_BUILD='я6';
+const CORE_BUILD='я7';
 const VS={q3:'m',rl:'a',hl:'1',er:'1',ew:'2',sl:'n',st3:'417',fx3:'1',cs:'l',col:'t',zm:'m',cm:'b',hp3:'c',gl:'1',bw:'350'};
 const view=document.getElementById('view'),hudC=document.getElementById('hud'),ctx=hudC.getContext('2d'),pad=document.getElementById('pad');let dpr=1,W=null;
 const G3_EL={b:55},G3_PF={},G3_W={n:7,m:8.4,f:10.4},G3_K=1.12; /* углы камеры к полу (владелец 2026-12-26: «примерно 55–60°», выбираем из 45/55/65); ширина кадра в метрах; рост моделей (как в пробах 6–8) */
@@ -310,7 +310,7 @@ const G3_EW={1:['walk',1.2],2:['walk2',.9],3:['walk3',.82]}; /* походки �
 const g3={ok:typeof THREE!=='undefined'&&typeof GLTFLoader!=='undefined',rdy:0,err:'',n:0,fps:0,fn:0,ft:0,cx:10.5,cz:11.5,q:'',sp:[],ch:[],tr:{p:[],cont:0},es:[]};
 const G3_HBR=.3,G3_HW0=50,G3_HW1=67,G3_HDT=2.5,G3_ARC=80;
 const g3Wrap=a=>{a%=2*Math.PI;return a>Math.PI?a-2*Math.PI:a<-Math.PI?a+2*Math.PI:a};
-function g3Note(){const e=document.getElementById('note');e.textContent=g3.err?'3D: '+g3.err:!g3.rdy?'Загрузка… '+g3.n+'/3':'ядро '+CORE_BUILD+(g3.zn&&g3.zn!=='всё тело'?' · зоны: '+g3.zn:'')+(g3.solo?' · каждый сам':'')+(g3.dbg?' · отладка':'')+' · '+g3.fps+' к/с'}
+function g3Note(){const e=document.getElementById('note');e.textContent=g3.err?'3D: '+g3.err:!g3.rdy?'Загрузка… '+g3.n+'/3':'ядро '+CORE_BUILD+(g3.zn&&g3.zn!=='всё тело'?' · зоны: '+g3.zn:'')+(g3.solo?' · каждый сам':'')+(g3.dbg?' · отладка':'')+(PF?' · замеры'+(g3.long?', долгий прогон':''):'')+' · '+g3.fps+' к/с'}
 /* движения: оставляем повороты костей и положение таза; у таза убираем уход по полу — место персонажа задаёт логика игры */
 function g3Clip(c,mode){c.tracks=c.tracks.filter(t=>/\.quaternion$/.test(t.name)||/Hips\.position$/.test(t.name));
   const t=c.tracks.find(t=>/Hips\.position$/.test(t.name));
@@ -671,17 +671,74 @@ function g3Hud(w,h,now){if(hudC.width!==Math.round(w*dpr)||hudC.height!==Math.ro
 
 /* ---------- кадр ---------- */
 let last=0;
-function frame(ts){const man=g3.man!=null,raw=man?g3.man:Math.min(250,ts-last||0);last=ts;const w=view.clientWidth,h=view.clientHeight;if(!W||!w){if(!man)requestAnimationFrame(frame);return}
-  const t0=W.t;C3.advance(W,raw);const da=(W.t-t0)/1000,dt=Math.min(.05,raw/1000),now=W.rt;onEvents();
+/* ---------- диагностика производительности: адрес с #perf (владелец 2026-12-28: «отключаемый диагностический режим, который автоматически сохраняет показатели и позволяет скопировать результаты после боя»).
+   Без добавки #perf ничего из этого не работает. Что пишется: длительность каждого кадра, время стадий (логика, подготовка показа, отрисовка, надписи), шаги логики, что происходило в кадре.
+   Раз в 2 с один кадр рисуется с ожиданием видеочипа — так видно настоящую цену кадра для него в начале боя и после просадки.
+   Через 3 с после боя — проба: кадр рисуется в нескольких вариантах (без теней, без огней, меньше точек, без фигур) — сколько стоит каждая часть картинки на этом телефоне. Варианты включаются только на время пробы и возвращаются обратно.
+   Добавки для нагрузочных прогонов: #en=N — число противников (0–5), #long — бой не кончается (никто не гибнет) */
+const PF=/[#&]perf/.test(location.hash)?{busy:0,fl:new Float64Array(39),px:new Uint8Array(4)}:null;
+const PF_SL=21,PF_FL=['герой бьёт','кольцо готовности обновилось','враг атакует','надписи урона','след клинка','искры и вспышки','палец двигался','палец на экране','стоп-кадр','колонна прозрачнеет','есть живой враг','герой идёт','бой окончен'],PF_HB=[17.5,21,26,34,51];
+function pfReset(){const P=PF;if(!P)return;Object.assign(P,{lt:0,t0:0,sec:[],cur:null,slow:[],n:0,iv:0,sl:0,pe:0,gap:0,pr:null,prOn:0,pg:0,rn:0,cd:'',mxc:0,mxt:0,seg:[[0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0]],st:[0,0,0,0],gl:0,skip:0,gp:[],run:0,runs:0,runMx:0,m0:null,fin:0});P.fl.fill(0);pfBtn()}
+function pfFrame(ts,pa,pb,pc,pd,pe,nt,gp){const P=PF,H=W.hero;if(P.fin)return;if(P.pr&&W.over&&W.rt>=(g3.overAt||0)+10000){P.fin=1;pfSave();return} /* через 10 с после боя запись останавливается — отчёт остаётся коротким */
+  if(!P.lt){P.lt=ts;if(!P.t0)P.t0=ts;return}const iv=ts-P.lt,T=ts-P.t0;P.lt=ts;
+  if(!P.m0){const M=g3.R.info.memory;let ob=0;g3.sc.traverse(()=>ob++);P.m0=[M.geometries,M.textures,ob]}
+  if(gp>=0){P.gp.push([Math.round(T/1000),gp,W.over?1:0]);if(P.cur)P.cur.gp=gp;P.skip=2}if(P.skip){P.skip--;P.pe=0;return} /* кадр с ожиданием видеочипа и следующий за ним в счёт не идут */
+  if(iv>1000||iv<=0){P.gap++;P.pe=0;return} /* страница была скрыта — не кадр */
+  let f=0,atk=0,al=0,col=0;for(const E of W.en){if(E.st!=='dead')al++;const s=E.st;if(s==='ent'||s==='otv'||s==='wind'||s==='k'||s==='hit'||s==='miss')atk=1}if(g3.cols)for(const c of g3.cols)if(c.o<.985)col=1;
+  if(H.sw)f|=1;if(g3.cdS!==P.cd)f|=2;P.cd=g3.cdS;if(atk)f|=4;if(FXL.length)f|=8;if(g3.tr.m&&g3.tr.m.visible)f|=16;if(g3.sp.length+g3.ch.length)f|=32;if(P.pe)f|=64;if(padP!==null)f|=128;if(W.stop>0)f|=256;if(col)f|=512;if(al)f|=1024;if(W.in.mx||W.in.my)f|=2048;if(W.over)f|=4096;
+  const sl=iv>PF_SL?1:0,sg=P.seg[W.over?2:T<15000?0:1];for(let i=0;i<13;i++)if(f>>i&1){P.fl[i*3]++;P.fl[i*3+1]+=iv;P.fl[i*3+2]+=sl}
+  P.n++;P.iv+=iv;P.sl+=sl;sg[0]++;sg[1]+=iv;sg[2]+=sl;{let b=0;while(b<5&&iv>PF_HB[b])b++;sg[3+b]++}P.st[0]+=pb-pa;P.st[1]+=pc-pb;P.st[2]+=pd-pc;P.st[3]+=pe-pd;
+  if(sl){P.run+=iv;P.rn=(P.rn||0)+1}else{if(P.rn>=3){P.runs++;if(P.run>P.runMx)P.runMx=P.run}P.run=0;P.rn=0} /* просадка — три и больше медленных кадра подряд */
+  const I=g3.R.info.render;if(I.calls>P.mxc)P.mxc=I.calls;if(I.triangles>P.mxt)P.mxt=I.triangles;
+  const s=Math.floor(T/1000);let c=P.cur;if(!c||c.s!==s){if(c&&P.sec.length<900)P.sec.push(c);c=P.cur={s,n:0,iv:0,mx:0,sl:0,js:0,rn:0,tk:0,al:0,pe:0,f:0,gp:-1,hp:performance.memory?performance.memory.usedJSHeapSize:0}}
+  c.n++;c.iv+=iv;if(iv>c.mx)c.mx=iv;c.sl+=sl;c.js+=pe-pa;c.rn+=pd-pc;c.tk+=nt;c.al=al;c.pe+=P.pe;c.f|=f;
+  if(sl&&P.slow.length<400)P.slow.push([Math.round(T),Math.round(iv),Math.round((pe-pa)*10)/10,nt,f]);P.pe=0;
+  if(!P.pr&&!P.busy&&g3.man==null&&(W.over?W.rt>=(g3.overAt||0)+3000:g3.long&&T>=120000))pfProbe()}
+/* проба отрисовки: кадр и сразу чтение одной точки — чтение заставляет дождаться видеочипа, поэтому время — настоящая цена кадра для него */
+function pfProbe(){const P=PF,R=g3.R,gl=R.getContext(),px=P.px,res=[],w=view.clientWidth,h=view.clientHeight;if(P.busy)return;P.busy=1;P.prOn=1;P.pg=R.info.programs?R.info.programs.length:0;pfBtn();let rt=null;
+  const run=n=>{let s=0,mn=1e9;for(let i=0;i<n;i++){const a=performance.now();if(rt){R.setRenderTarget(rt);R.render(g3.sc,g3.cam);R.readRenderTargetPixels(rt,0,0,1,1,px);R.setRenderTarget(null)}else{R.render(g3.sc,g3.cam);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px)}const d=performance.now()-a;s+=d;if(d<mn)mn=d}return[s/n,mn]};
+  const upd=()=>g3.sc.traverse(o=>{if(o.material)o.material.needsUpdate=true}),ch=v=>{g3.h.root.visible=v;for(let i=0;i<g3.es.length;i++)g3.es[i].root.visible=v&&!!W.en[i]},sm=R.shadowMap.enabled;
+  const V=[['как есть',()=>{},()=>{}],['без теней',()=>{R.shadowMap.enabled=false;g3.moon.castShadow=false;upd()},()=>{R.shadowMap.enabled=sm;g3.moon.castShadow=sm;upd()}],
+    ['без огней жаровен',()=>{for(const f of g3.fire)f.L.visible=false},()=>{for(const f of g3.fire)f.L.visible=true}],['точек экрана ×1',()=>{R.setPixelRatio(1);R.setSize(w,h,false)},()=>{g3.q='';g3Q()}],
+    ['без сглаживания краёв (в текстуру)',()=>{rt=new THREE.WebGLRenderTarget(R.domElement.width,R.domElement.height)},()=>{rt.dispose();rt=null}],
+    ['без фигур бойцов',()=>ch(false),()=>ch(true)],['пустая сцена',()=>{g3.sc.visible=false},()=>{g3.sc.visible=true}]];let i=0;
+  const step=()=>{if(i>=V.length){try{run(3)}catch(e){}P.pr=res;P.busy=0;P.prOn=0;P.lt=0;pfSave();pfBtn();return}const v=V[i++];try{v[1]();run(5);const r=run(20);res.push([v[0],r[0],r[1]]);v[2]()}catch(e){res.push([v[0],-1,-1]);try{v[2]()}catch(x){}}setTimeout(step,30)};setTimeout(step,30)}
+function pfReport(){const P=PF,n1=v=>(Math.round(v*10)/10).toString().replace('.',','),R=g3.R,L=[],sec=P.cur?P.sec.concat([P.cur]):P.sec,N=P.n||1;let gpu='';try{const gl=R.getContext(),x=gl.getExtension('WEBGL_debug_renderer_info');gpu=x?gl.getParameter(x.UNMASKED_RENDERER_WEBGL):''}catch(e){}
+  const cv=R.domElement,pc=(a,b)=>b?Math.round(a/b*100):0,sg=(t,q)=>t+': '+(q[0]?n1(1000*q[0]/q[1])+' к/с, медленных '+pc(q[2],q[0])+'%, кадров '+q[0]+' ['+q.slice(3).join(' ')+']':'—');
+  L.push('ядро '+CORE_BUILD+' · замеры · '+new Date().toISOString().slice(0,19)+'Z'+(g3.long?' · долгий прогон':'')+' · '+(W.over==='won'?'победа':W.over==='lost'?'поражение':'бой идёт'));
+  L.push('экран '+view.clientWidth+'×'+view.clientHeight+' · точек на точку '+(devicePixelRatio||1)+' · холст '+cv.width+'×'+cv.height+' · врагов '+W.en.length+' · '+(gpu||'видеочип не назван'));L.push(navigator.userAgent.replace(/Mozilla\/5\.0 |\(KHTML, like Gecko\) /g,'').slice(0,110));
+  L.push('кадров '+P.n+' за '+n1(P.iv/1000)+' с · в среднем '+n1(P.iv/N)+' мс ('+n1(1000*N/(P.iv||1))+' к/с) · медленных (дольше '+PF_SL+' мс) '+pc(P.sl,N)+'% · просадок (3+ медленных подряд) '+(P.runs+(P.rn>=3?1:0))+', самая долгая '+Math.round(Math.max(P.runMx,P.rn>=3?P.run:0))+' мс · пропусков страницы '+P.gap);
+  L.push('по отрезкам; в скобках — сколько кадров длилось до 17,5 / 21 / 26 / 34 / 51 / дольше мс');L.push(' '+sg('первые 15 с',P.seg[0]));L.push(' '+sg('бой после 15 с',P.seg[1]));L.push(' '+sg('после боя',P.seg[2]));
+  L.push('стадии, мс на кадр: логика '+n1(P.st[0]/N)+' · подготовка показа '+n1(P.st[1]/N)+' · отрисовка (команды) '+n1(P.st[2]/N)+' · надписи '+n1(P.st[3]/N)+' · всего '+n1((P.st[0]+P.st[1]+P.st[2]+P.st[3])/N));
+  let ob=0;g3.sc.traverse(()=>ob++);const M=R.info.memory,m0=P.m0||[0,0,0];L.push('сцена: вызовов отрисовки до '+P.mxc+' · треугольников до '+P.mxt+' · программ '+(P.pg||(R.info.programs?R.info.programs.length:0))+' · геометрий '+m0[0]+'→'+M.geometries+' · текстур '+m0[1]+'→'+M.textures+' · объектов '+m0[2]+'→'+ob+' · качество '+VS.q3);
+  L.push('кадр с ожиданием видеочипа, мс (секунда:мс; после боя — со звёздочкой): '+(P.gp.map(q=>q[0]+':'+n1(q[1])+(q[2]?'*':'')).join(' ')||'—'));
+  L.push('признаки — с признаком: кадров, мс, медленных % | без него: мс, медленных %');
+  for(let i=0;i<13;i++){const a=P.fl[i*3],b=P.fl[i*3+1],c=P.fl[i*3+2],o=P.n-a;L.push(' '+PF_FL[i]+': '+a+', '+(a?n1(b/a):'—')+', '+pc(c,a)+'% | '+(o?n1((P.iv-b)/o):'—')+', '+pc(P.sl-c,o)+'%')}
+  L.push('проба отрисовки после боя, мс на кадр (в среднем / наименьшее):'+(P.pr?'':' не проводилась'));if(P.pr)for(const r of P.pr)L.push(' '+r[0]+': '+n1(r[1])+' / '+n1(r[2]));
+  L.push('по секундам: с · кадров · наибольший мс · медленных · всего мс на кадр · из них отрисовка · шагов логики · врагов · движений пальца · признаки');
+  for(const c of sec)if(c.n)L.push(c.s+' '+c.n+' '+Math.round(c.mx)+' '+c.sl+' '+n1(c.js/c.n)+' '+n1(c.rn/c.n)+' '+c.tk+' '+c.al+' '+c.pe+' '+c.f.toString(16)+(c.hp?' '+n1(c.hp/1048576):''));
+  L.push('медленные кадры: мс от начала · длительность · всего мс · шагов логики · признаки'+(P.slow.length>60?' (первые 60 из '+P.slow.length+')':''));for(const q of P.slow.slice(0,60))L.push(q[0]+' '+q[1]+' '+n1(q[2])+' '+q[3]+' '+q[4].toString(16));
+  return L.join('\n')}
+function pfSave(){try{localStorage.setItem('c3perf',pfReport())}catch(e){}}
+function pfCopy(b){let t='';try{t=PF.n>60?pfReport():localStorage.getItem('c3perf')||pfReport()}catch(e){t=pfReport()}try{localStorage.setItem('c3perf',t)}catch(e){}
+  const ok=()=>{b.textContent='Скопировано';setTimeout(pfBtn,1500)},no=()=>{let a=document.getElementById('pft');if(!a){a=document.createElement('textarea');a.id='pft';a.readOnly=true;a.style.cssText='position:fixed;left:4%;top:12%;width:92%;height:60%;z-index:9;font:11px/1.25 monospace;background:#0b0807;color:#e8e2d6;border:1px solid #c9a46a;border-radius:8px;padding:8px;-webkit-user-select:text;user-select:text';a.addEventListener('blur',()=>a.remove());document.body.appendChild(a)}a.value=t;a.focus();a.select()};
+  try{navigator.clipboard.writeText(t).then(ok,no)}catch(e){no()}}
+function pfBtn(){const P=PF;if(!P)return;let a=document.getElementById('pfa'),b=document.getElementById('pfb');
+  if(!a){a=document.createElement('a');a.id='pfa';a.href='#';document.getElementById('top').appendChild(a);b=document.createElement('button');b.id='pfb';document.getElementById('end').appendChild(b);
+    const go=e=>{e.preventDefault();e.stopPropagation();if(!P.busy)pfCopy(e.currentTarget)};a.addEventListener('click',go);b.addEventListener('click',go)}
+  a.textContent=P.prOn?'проба…':'замеры';b.textContent=P.prOn?'Проба отрисовки…':'Скопировать замеры'}
+function frame(ts){const man=g3.man!=null,raw=man?g3.man:Math.min(250,ts-last||0);last=ts;const w=view.clientWidth,h=view.clientHeight;if(!W||!w||PF&&PF.busy){if(!man)requestAnimationFrame(frame);return} /* пока идёт проба отрисовки, бой стоит */
+  const pa=PF?performance.now():0,t0=W.t,nt=C3.advance(W,raw);const da=(W.t-t0)/1000,dt=Math.min(.05,raw/1000),now=W.rt;onEvents();const pb=PF?performance.now():0;
   const sk=shake&&now-g3.shT<160?shake*(1-(now-g3.shT)/160):0;if(!sk)shake=0;
   try{dpr=Math.min(devicePixelRatio||1,2);g3Q();g3Mood();g3Hero(dt,now,da);
     for(let i=0;i<g3.es.length;i++){const C=g3.es[i],E=W.en[i];if(E)g3Enemy(C,E,now,da);else C.root.visible=C.bl.visible=false;g3Cs(C)}
-    g3Cs(g3.h);g3Blade(da,now);g3Fx(dt,now,da);g3Cam(w,h,dt,sk);g3Cols(dt);g3.R.render(g3.sc,g3.cam);g3Hud(w,h,now)}catch(e){console.error(e);g3.err='сбой показа: '+(e&&e.message||e);g3Note();return}
+    g3Cs(g3.h);g3Blade(da,now);g3Fx(dt,now,da);g3Cam(w,h,dt,sk);g3Cols(dt);const pc=PF?performance.now():0;g3.R.render(g3.sc,g3.cam);let gp=-1;if(PF&&!man&&ts-PF.gl>=2000){PF.gl=ts;const gl=g3.R.getContext();gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,PF.px);gp=performance.now()-pc}
+    const pd=PF?performance.now():0;g3Hud(w,h,now);if(PF)pfFrame(man?pd:ts,pa,pb,pc,pd,performance.now(),nt,gp)}catch(e){console.error(e);g3.err='сбой показа: '+(e&&e.message||e);g3Note();return}
   {const t=performance.now();g3.fn++;if(t-g3.ft>=1000){g3.fps=Math.round(g3.fn*1000/(t-g3.ft));g3.fn=0;g3.ft=t;g3Note()}}
   if(!man)requestAnimationFrame(frame)}
 /* новый бой: мгновенно, с теми же правилами. n — сколько противников (со второго — заход В) */
-const SPAWN=[[{x:10.5,y:8.5}],[{x:9.2,y:8.5},{x:11.8,y:8.5}]];
-function fight(n){n=n||g3.nEn||1;g3.nEn=n;const mk=()=>{W=C3.create({rig:g3.rig,enemies:SPAWN[Math.min(n,SPAWN.length)-1],cfg:g3.cfg});FXL.length=0;shake=0;g3.overAt=0;g3.hpS=g3.cdS='';g3.snap=1;g3.hitNow=null;const C=g3.h;C.hn=undefined;C.fz=null;C.ft=0;for(const k in C.A)C.A[k].w=0;C.A.idle.w=1;C.mst='';for(const q of g3.es)q.ref=null;document.getElementById('end').hidden=true};
+const SPAWN=[[{x:10.5,y:8.5}],[{x:9.2,y:8.5},{x:11.8,y:8.5}]],SPAWN_T=[[9.2,8.5],[11.8,8.5],[10.5,7.3],[8.1,7.3],[12.9,7.3]]; /* SPAWN_T — только для нагрузочных прогонов (#en=N): 0, 3–5 противников */
+function fight(n){n=n!=null?n:g3.nEn!=null?g3.nEn:1;g3.nEn=n;const mk=()=>{W=C3.create({rig:g3.rig,enemies:SPAWN[n-1]||SPAWN_T.slice(0,n).map(q=>({x:q[0],y:q[1]})),cfg:g3.cfg});pfReset();FXL.length=0;shake=0;g3.overAt=0;g3.hpS=g3.cdS='';g3.snap=1;g3.hitNow=null;const C=g3.h;C.hn=undefined;C.fz=null;C.ft=0;for(const k in C.A)C.A[k].w=0;C.A.idle.w=1;C.mst='';for(const q of g3.es)q.ref=null;document.getElementById('end').hidden=true};
   if(g3.es.length<n)return g3AddEnemy().then(()=>fight(n));mk()}
 
 /* ---------- управление: поле ходьбы. Повёл палец — герой идёт; коснулся и отпустил быстрее 0,3 с, не сдвинув героя, — удар ---------- */
@@ -698,7 +755,7 @@ view.addEventListener('pointerdown',e=>{if(!W||padP!==null||e.target.closest('#e
   if(Math.hypot(e.clientX-(r.left+r.right)/2,e.clientY-(r.top+r.bottom)/2)>PAD_ZONE)return;e.preventDefault();sndOn();padP=e.pointerId;try{view.setPointerCapture(e.pointerId)}catch(x){}
   const x=Math.max(v.left+46,Math.min(v.right-46,e.clientX)),y=Math.max(v.top+46,Math.min(v.bottom-46,e.clientY));pad.style.right=Math.round(v.right-x-46)+'px';pad.style.bottom=Math.round(v.bottom-y-46)+'px';
   tp={t:e.timeStamp,mv:0};padSet(e)});
-view.addEventListener('pointermove',e=>{if(W&&e.pointerId===padP)padSet(e)});view.addEventListener('pointerup',padUp);view.addEventListener('pointercancel',padUp);
+view.addEventListener('pointermove',e=>{if(PF)PF.pe++;if(W&&e.pointerId===padP)padSet(e)});view.addEventListener('pointerup',padUp);view.addEventListener('pointercancel',padUp);
 /* телефон не должен приближать и двигать страницу: двойное касание, щипок, прокрутка */
 view.addEventListener('touchstart',e=>{if(!e.target.closest('#end')&&e.cancelable)e.preventDefault()},{passive:false});
 document.addEventListener('touchmove',e=>{if(e.cancelable)e.preventDefault()},{passive:false});
@@ -713,10 +770,10 @@ document.addEventListener('contextmenu',e=>e.preventDefault());
 /* страница сама проверяет, не вышла ли сборка новее (телефон держит старую страницу в памяти): при расхождении — перезагрузка мимо памяти */
 setTimeout(()=>{try{if(/[?&]b=/.test(location.search)&&sessionStorage.getItem('c3rl')===location.search)return;fetch('3d-core.ver?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=t.trim();if(t&&t.length<12&&t!==CORE_BUILD){const q='?b='+encodeURIComponent(t);sessionStorage.setItem('c3rl',q);location.replace(location.pathname+q+location.hash)}}).catch(()=>{})}catch(e){}},50);
 /* вход. С «#test» в адресе кадры идут по команде проверки (step), а не сами */
-g3.onReady=()=>{fight(/[#&]two/.test(location.hash)?2:1);if(/[#&]test/.test(location.hash))g3.man=0;else requestAnimationFrame(frame)};
-window.__c3={C3,g3,get W(){return W},fight,press:()=>C3.press(W),step:ms=>{g3.man=ms;frame(0)}};
+g3.onReady=()=>{const en=/[#&]en=(\d)/.exec(location.hash);fight(en?Math.min(5,+en[1]):/[#&]two/.test(location.hash)?2:1);if(/[#&]test/.test(location.hash))g3.man=0;else requestAnimationFrame(frame)};
+window.__c3={C3,g3,PF,get W(){return W},fight,press:()=>C3.press(W),step:ms=>{g3.man=ms;frame(0)}};
 g3.dbgZ=/[#&]zones/.test(location.hash);g3.zn=/[#&]post/.test(location.hash)?'столб':/[#&]core/.test(location.hash)?'враг — всё тело, герой — корпус и голова':'всё тело';g3.cfg=g3.zn==='столб'?{zone:'post',block:'p21'}:g3.zn==='всё тело'?{}:{zoneHero:'core'};g3.solo=/[#&]solo/.test(location.hash);if(g3.solo)g3.cfg.grp={on:false}; /* #solo — противники каждый сам по себе, как в «я4» */
-g3.dbg=/[#&]dbg/.test(location.hash); /* #dbg — отладочные подписи: причины промаха и отказа в ударе. Без добавки на поле только урон */ /* сравнение зон — по адресу: без добавки — всё тело у обоих; #core — у героя только корпус и голова; #post — столб, как в п21 */
+g3.dbg=/[#&]dbg/.test(location.hash);g3.long=/[#&]long/.test(location.hash);if(g3.long){g3.cfg.immortalHero=true;g3.cfg.immortalEnemy=true} /* #long — долгий прогон для замеров: никто не гибнет */ /* #dbg — отладочные подписи: причины промаха и отказа в ударе. Без добавки на поле только урон */ /* сравнение зон — по адресу: без добавки — всё тело у обоих; #core — у героя только корпус и голова; #post — столб, как в п21 */
 g3Start();
 }
 </script>
