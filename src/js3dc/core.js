@@ -14,10 +14,10 @@ const TAU=Math.PI*2,wrap=a=>{a%=TAU;return a>Math.PI?a-TAU:a<-Math.PI?a+TAU:a},h
 const TICK=1000/120;
 /* числа боя — как в п21 */
 const CFG={
-  hero:{r:.3,hp:220,v:2,dmg:17,cd:1000,early:380,c:150,T:417,step:.25,stepMin:1.2,step0:40,kb:.25,turn:720,turnSw:1800,shield:.75,shieldArc:80,shieldInSwing:true,zr:.32,tgKeep:.3},
+  hero:{r:.3,hp:220,v:2,dmg:17,cd:1000,early:380,c:150,T:417,step:.25,stepMin:1.2,step0:40,kb:.25,turn:720,turnSw:1800,shield:.75,shieldArc:80,shieldInSwing:true,zr:.32,tgKeep:.3,multi:null,openSw:0,openFwd:.21},
   en:{r:.3,hp:100,v:1,dmg:55,go0:1.45,go:1.2,zr:.3,turn:240,trk:90,stride:.93,kb:.22,poise:2500,dash:1.8,dashW:200,lhold:300,lungeCd:2500,name:'Истлевший',
       lmax:2.3,lside:0,lnorep:0,lone:0,lany:0,lead:0,leadCap:45,leadTurn:300,shold:0,pHitX:0,pMissX:0,bl:1,
-      vert:0,vsec:20,vstill:.4,vhold:200,vrec:300}, /* третья строка — проба вертикального удара (см. PROBE_V); при vert:0 поведение прежнее */
+      vert:0,vsec:20,vstill:.4,vhold:200,vrec:300,keepRec:0}, /* третья строка — проба вертикального удара (см. PROBE_V); при vert:0 поведение прежнее */
   /* вторая строка — для пробы двух видов противников (см. PROBE); при нулях и bl:1 поведение прежнее */
   kinds:{}, /* виды противников: поправки к en по имени вида (spawn: {kind:'th'}) */
   gap:.9,stopHit:70,stopHurt:105,zy0:.45,zy1:1.65,
@@ -41,6 +41,14 @@ const PROBE={en:{lside:.6,lnorep:3000,lone:1500},kinds:{th:{name:'Двуручн
    после промаха вертикальным следующий обычный удар — широкий (один и тот же приём дважды подряд не проходит). Занесённый меч держит на vhold мс дольше широкого удара, после промаха открыт на vrec мс дольше (после попадания — как после широкого: иначе тому, кто просто стоит, вертикальный выгоднее широкого).
    Направление закрепляется, как у всех, в начале замаха и дальше не меняется. Правила выпада — из пробы «я17» (PROBE.en). У «двуручного» вертикального нет. */
 const PROBE_V={en:Object.assign({},PROBE.en,{vert:1}),kinds:{th:Object.assign({},PROBE.kinds.th,{vert:0})}};
+/* ЭКСПЕРИМЕНТ (заказ владельца 2026-12-28: «Предлагаю провести эксперимент с тремя изменениями боевой механики»). Все числа стартовые, не утверждены; без включения бой прежний.
+   1 — hero.multi: один взмах по нескольким — первый, кого коснулся клинок, получает 100 % урона, второй 65 %, третий и дальше 40 %. Очерёдность — по мигу настоящего касания клинка.
+   2 — hero.openSw: в своей атаке герой открыт — пока рука со щитом унесена с защиты, удар по нему идёт полным уроном (без добавочного множителя). Открыт ли он — читается с его настоящей позы:
+       щит прикрывает, пока середина левого предплечья впереди таза дальше openFwd метров (радиус корпуса). По движению удара это с ~0,07 с от начала взмаха до его конца и ещё ~0,09 с возврата.
+   3 — en.keepRec: ответный удар не сокращает окно после промаха. Сбитый в стойке противник после отшатывания достаивает то, что ему оставалось (раньше отшатывание обнуляло паузу — он бил раньше срока).
+       Сами окна не удлинялись: по замеру они и так 1,3–2,3 с (docs/design/hero/3d/tools/core/exp_windows.js). */
+const EXP={1:{hero:{multi:[1,.65,.4]}},2:{hero:{openSw:1}},3:{en:{keepRec:1}}};
+function exp(cfg,str){for(const d of String(str)){const q=EXP[d];if(!q)continue;for(const k in q)cfg[k]=Object.assign({},cfg[k],q[k])}return cfg}
 const ROOM=[[-60,-60,6,60],[15,-60,60,60],[-60,-60,60,6],[-60,17,60,60],[8,11,9,12],[12,11,13,12]];
 
 function create(o){o=o||{};const cfg=JSON.parse(JSON.stringify(CFG));for(const k in o.cfg||{}){if(cfg[k]&&typeof cfg[k]==='object')Object.assign(cfg[k],o.cfg[k]);else cfg[k]=o.cfg[k]}
@@ -120,18 +128,18 @@ function segD(p1x,p1y,p1z,q1x,q1y,q1z,p2x,p2y,p2z,q2x,q2y,q2z){const d1x=q1x-p1x
     a=d1x*d1x+d1y*d1y+d1z*d1z,e=d2x*d2x+d2y*d2y+d2z*d2z,f=d2x*rx+d2y*ry+d2z*rz,c=d1x*rx+d1y*ry+d1z*rz,b=d1x*d2x+d1y*d2y+d1z*d2z,den=a*e-b*b;
   let s=den>1e-9?Math.max(0,Math.min(1,(b*f-c*e)/den)):0,t=e>1e-12?(b*s+f)/e:0;if(t<0){t=0;s=a>1e-12?Math.max(0,Math.min(1,-c/a)):0}else if(t>1){t=1;s=a>1e-12?Math.max(0,Math.min(1,(b-c)/a)):0}
   SEG_S=s;return hyp(p1x+d1x*s-p2x-d2x*t,p1y+d1y*s-p2y-d2y*t,p1z+d1z*s-p2z-d2z*t)}
-let SEG_S=0,SW_BLK=0; /* SEG_S — где на первом отрезке ближайшая точка (0 — начало, 1 — конец); SW_BLK — в последнем проходе клинка было касание, не засчитанное из-за преграды */
+let SEG_S=0,SW_BLK=0,SW_F=0; /* SEG_S — где на первом отрезке ближайшая точка (0 — начало, 1 — конец); SW_BLK — в последнем проходе клинка было касание, не засчитанное из-за преграды */
 /* отрезок на полу против стен и колонн: пересекает ли хоть одну */
 function cut(w,x0,y0,x1,y1){const dx=x1-x0,dy=y1-y0;for(const q of w.rects){let a=0,b=1,ok=1;for(const[p,d,lo,hi]of[[x0,dx,q[0],q[2]],[y0,dy,q[1],q[3]]]){if(Math.abs(d)<1e-12){if(p<lo||p>hi){ok=0;break}}else{let u=(lo-p)/d,v=(hi-p)/d;if(u>v){const t=u;u=v;v=t}if(u>a)a=u;if(v<b)b=v;if(a>b){ok=0;break}}}if(ok)return true}return false}
 /* клинок по таблице между двумя мигами: насколько близко подошёл к зонам цели (расстояние до поверхности зоны; ≤0 — коснулся).
    L.rows — начало и остриё клинка в осях бойца (он в нуле, смотрит вдоль +x); x0, step — начало и шаг таблицы; ox, oy, ang — где боец стоит и куда повёрнут */
-function sweep(L,x0,x1,ox,oy,ang,Z,w,K){const c=Math.cos(ang),s=Math.sin(ang),R=L.rows,n=Math.max(1,Math.ceil((x1-x0)/L.sub)),wr=w&&w.cfg.block==='blade';let m=9;SW_BLK=0;
+function sweep(L,x0,x1,ox,oy,ang,Z,w,K){const c=Math.cos(ang),s=Math.sin(ang),R=L.rows,n=Math.max(1,Math.ceil((x1-x0)/L.sub)),wr=w&&w.cfg.block==='blade';let m=9;SW_BLK=0;SW_F=9;
   for(let i=0;i<=n;i++){const x=(Math.min(L.x1,Math.max(L.x0,x0+(x1-x0)*i/n))-L.x0)/L.step,i0=Math.min(R.length-2,Math.floor(x)),u=x-i0,A=R[i0],B=R[i0+1],v=j=>A[j]+(B[j]-A[j])*u,
       q=K&&K!==1?[0,1,2,3,4,5].map(j=>{const b=v(j%3),t=v(j%3+3),g=b-(t-b)*3/7;return g+((j<3?b:t)-g)*K}):null,l=q?j=>q[j]:v, /* K — меч длиннее в K раз от рукояти (начало клинка в таблице — 0,3 длины от рукояти) */
       bx=ox+l(0)*c-l(2)*s,by=l(1),bz=oy+l(0)*s+l(2)*c,tx=ox+l(3)*c-l(5)*s,ty=l(4),tz=oy+l(3)*s+l(5)*c;
     for(const z of Z){const d=segD(bx,by,bz,tx,ty,tz,z.ax,z.ay,z.az,z.bx,z.by,z.bz)-z.r;
       if(d<=0&&wr&&cut(w,bx,bz,bx+(tx-bx)*SEG_S,bz+(tz-bz)*SEG_S)){SW_BLK=1;continue} /* между рукоятью и местом касания камень — это касание не в счёт */
-      if(d<m)m=d}}
+      if(d<=0&&SW_F>1)SW_F=i/n;if(d<m)m=d}} /* SW_F — в какой доле прохода клинок коснулся впервые */
   return m}
 
 /* ---------- герой: ход ---------- */
@@ -157,17 +165,18 @@ function heroStep(w){const H=w.hero,c=w.cfg.hero,sw=H.sw,E=target(w); /* кор�
   if((w.in.mx||w.in.my)&&w.in.mx*s.dx+w.in.my*s.dy<0){s.end=1;return}
   const nx=H.x+s.dx*k,ny=H.y+s.dy*k;if(!free(w,nx,ny,c.r)){s.end=1;return}
   H.x=nx;H.y=ny;s.m+=k;H.lx+=s.dx*k;H.ly+=s.dy*k} /* шаг не считается ходьбой */
-function heroHit(w,E,m){const H=w.hero,c=w.cfg,sw=H.sw,d=hyp(E.x-H.x,E.y-H.y)||1,ux=(E.x-H.x)/d,uy=(E.y-H.y)/d;sw.hit.push(E.id);sw.h=1;H.c.hit++;E.c.got++;
-  E.hp-=c.hero.dmg;if(c.immortalEnemy&&E.hp<1)E.hp=1;ev(w,{k:'hit',id:E.id,v:c.hero.dmg,x:E.x,y:E.y,e:sw.e,d,m});w.stop=Math.max(w.stop,c.stopHit);
+function heroHit(w,E,m){const H=w.hero,c=w.cfg,sw=H.sw,d=hyp(E.x-H.x,E.y-H.y)||1,ux=(E.x-H.x)/d,uy=(E.y-H.y)/d,mu=c.hero.multi,n=sw.hit.length,dm=mu?Math.round(c.hero.dmg*mu[Math.min(n,mu.length-1)]):c.hero.dmg;sw.hit.push(E.id);sw.h=1;H.c.hit++;E.c.got++;
+  E.hp-=dm;if(c.immortalEnemy&&E.hp<1)E.hp=1;ev(w,{k:'hit',id:E.id,v:dm,n,x:E.x,y:E.y,e:sw.e,d,m});w.stop=Math.max(w.stop,c.stopHit);
   {const atk=E.st==='ent'||E.st==='otv'||E.st==='wind'||E.st==='k',rc=E.st==='miss'?1.2:E.st==='hit'?.7:0,hu=!atk&&!rc&&E.hp>0&&!(w.t<E.poise)&&['idle','start','walk','guard','go','stop','hurt'].includes(E.st)||E.st==='hurt';
    E.fz={t:0,k:E.hp<=0?.7:atk?.4:rc?rc:hu?.8:1.4,d:E.hp<=0?.17:atk?.07:rc?(rc>1?.16:.11):hu?.14:.17,dx:ux,dy:uy,s:1}} /* сила отклика зависит от того, что противник делал: в замахе и ударе — короткий толчок; открыт после промаха — полная; сбит — небольшая добавка к движению «получил удар» */
   if(E.hp<=0){E.hp=0;go(E,'dead');E.kb=null;if(!alive(w).length&&!w.over){w.over='won';ev(w,{k:'over',r:'won'})}return} /* взаимное убийство: герой уже пал, а его начатый удар добил последнего противника — гибнут оба, итог остаётся «поражение» (владелец 2026-12-28) */
   /* сбивание: вне своей атаки противник отшатывается, но не чаще раза в 2,5 с; в замахе и ударе урон проходит, атака не срывается */
-  if(!(w.t<E.poise)&&['idle','start','walk','guard','go','stop','hurt'].includes(E.st)){E.kb={dx:ux*c.en.kb,dy:uy*c.en.kb,left:120};go(E,'hurt');E.poise=w.t+c.en.poise}}
+  if(!(w.t<E.poise)&&['idle','start','walk','guard','go','stop','hurt'].includes(E.st)){E.kb={dx:ux*c.en.kb,dy:uy*c.en.kb,left:120};E.rem=E.cf.keepRec&&E.st==='guard'?Math.max(0,E.pause-E.t):0;go(E,'hurt');E.poise=w.t+c.en.poise}}
 function heroAtk(w,dt){const H=w.hero,c=w.cfg.hero;if(H.buf&&w.t>=H.cd){H.buf=0;if(!w.over)swing(w)}
   const sw=H.sw;if(!sw)return;sw.e=w.t-sw.t0;heroStep(w)}
 function heroReg(w){const H=w.hero,sw=H.sw,L=w.rig&&w.rig.hero;if(!sw||!sw.reg||!L)return;const e1=Math.min(L.x1,sw.e);
-  if(e1>=L.x0){const e0=sw.pe==null?L.x0:sw.pe;for(const E of w.en){if(E.st==='dead'||sw.hit.includes(E.id))continue;const m=sweep(L,e0,e1,H.x,H.y,H.ang,zones(w,E,false),w);if(SW_BLK)sw.blk=1;if(m<sw.min)sw.min=m;if(m<=0)heroHit(w,E,m)}sw.pe=e1}
+  if(e1>=L.x0){const e0=sw.pe==null?L.x0:sw.pe,Q=w.cfg.hero.multi?[]:null;for(const E of w.en){if(E.st==='dead'||sw.hit.includes(E.id))continue;const m=sweep(L,e0,e1,H.x,H.y,H.ang,zones(w,E,false),w);if(SW_BLK)sw.blk=1;if(m<sw.min)sw.min=m;if(m<=0){if(Q)Q.push([SW_F,E,m]);else heroHit(w,E,m)}}
+    if(Q){Q.sort((a,b)=>a[0]-b[0]);for(const q of Q)heroHit(w,q[1],q[2])}sw.pe=e1} /* эксперимент 1: двоих за один шаг логики клинок касается не одновременно — раньше считается тот, кого он коснулся раньше */
   if(sw.e>=L.x1){sw.reg=0;if(!sw.hit.length){H.c.miss++;const E=nearest(w);if(E){const d=hyp(E.x-H.x,E.y-H.y),a=Math.abs(wrap(Math.atan2(E.y-H.y,E.x-H.x)-H.ang));
         ev(w,{k:'miss',why:sw.blk?'wall':d<=L.rm+w.cfg.en.zr&&a>L.aw?'arc':'far',d,a,gap:sw.min})}}}}
 /* куда герой смотрит и какое движение показывает — решает логика: от поворота зависит, куда идёт клинок */
@@ -191,8 +200,12 @@ function moveE(w,E,dx,dy){const L=hyp(dx,dy);if(L<1e-6)return 1;E.blk=null;const
   const x0=E.x,y0=E.y;if(ok(E.x+dx,E.y+dy)){E.x+=dx;E.y+=dy}else{if(ok(E.x+dx,E.y))E.x+=dx;if(ok(E.x,E.y+dy))E.y+=dy}return hyp(E.x-x0,E.y-y0)/L}
 /* кадр движения удара по состоянию — та же раскладка, что в показе; по нему читается таблица клинка */
 function frameE(w,E){const t=E.t;switch(E.st){case'wind':{const c=E.k==='t'?(E.cf||w.cfg.en).dashW:T.wind[2],z=WIND-c;return t>=z?11+1.5*Math.min(1,(t-z)/c):-1}case'k':return 12.5+2*Math.min(1,t/T.k);case'hit':return t<200?14.5+4.5*t/200:-1;case'miss':return t<190?14.5+3*t/190:-1}return-1}
-function heroHurt(w,E){const H=w.hero,c=w.cfg,fa=Math.abs(wrap(H.ang-Math.atan2(E.y-H.y,E.x-H.x))),sw=!!H.sw,sh=fa<=c.hero.shieldArc*Math.PI/180&&(c.hero.shieldInSwing||!sw),ed=(E.cf||c.en).dmg,dm=sh?Math.round(ed*c.hero.shield):ed; /* щит: четверть урона спереди */
-  E.c.hit++;H.c.got++;if(!c.immortalHero)H.hp-=dm;H.hitT=w.t;H.hitN++;H.hitA=E.la;H.hitBlk=0;H.fz={t:0,k:.8,d:.11,dx:Math.cos(E.la),dy:Math.sin(E.la),s:1};ev(w,{k:'hhit',id:E.id,v:dm,sh,sw,e:sw?Math.round(H.sw.e):-1});w.stop=Math.max(w.stop,c.stopHurt);
+/* эксперимент 2: открыт ли герой — рука со щитом унесена с защиты во время его удара или возврата из него. Читается с позы; без таблиц тела — по времени взмаха (те же сроки) */
+const SH_CAP=5; /* объём «левое предплечье» в таблице тела героя (порядок объёмов задаёт показ: G3_BZ.h) */
+function heroOpen(w){const H=w.hero,c=w.cfg.hero,sw=H.sw;if(!c.openSw||!(sw||H.out>0))return false;const B=w.rig&&w.rig.hb,P=H.bl&&H.bl.pos,q=B&&B.caps[SH_CAP];
+  if(!P||!q)return sw?sw.e>=70:H.out>50;return(P[q[0]*3]+P[q[1]*3])/2-P[0]<c.openFwd}
+function heroHurt(w,E){const H=w.hero,c=w.cfg,fa=Math.abs(wrap(H.ang-Math.atan2(E.y-H.y,E.x-H.x))),sw=!!H.sw,op=heroOpen(w),sh=fa<=c.hero.shieldArc*Math.PI/180&&(c.hero.shieldInSwing||!sw)&&!op,ed=(E.cf||c.en).dmg,dm=sh?Math.round(ed*c.hero.shield):ed; /* щит: четверть урона спереди */
+  E.c.hit++;H.c.got++;if(!c.immortalHero)H.hp-=dm;H.hitT=w.t;H.hitN++;H.hitA=E.la;H.hitBlk=0;H.fz={t:0,k:.8,d:.11,dx:Math.cos(E.la),dy:Math.sin(E.la),s:1};ev(w,{k:'hhit',id:E.id,v:dm,sh,sw,op,e:sw?Math.round(H.sw.e):-1});w.stop=Math.max(w.stop,c.stopHurt);
   {const kx=Math.cos(E.la)*c.hero.kb,ky=Math.sin(E.la)*c.hero.kb,R=c.hero.r;if(free(w,H.x+kx,H.y+ky,R)){H.x+=kx;H.y+=ky}else if(free(w,H.x+kx,H.y,R))H.x+=kx;else if(free(w,H.x,H.y+ky,R))H.y+=ky}
   if(H.hp<=0){H.hp=0;w.over='lost';ev(w,{k:'over',r:'lost'})}}
 /* конец замаха: клинок ещё не коснулся — предварительно «мимо»; если коснётся в проводке, станет попаданием */
@@ -223,7 +236,7 @@ function tickBase(w,E,dt){const H=w.hero,c=E.cf,s=dt/1000,v=c.v,dx=H.x-E.x,dy=H.
   else if(S_==='hit'||S_==='miss'){if(E.t>=T[S_]){E.pause=S_==='hit'?T.pHit+c.pHitX:T.pMiss+c.pMissX;go(E,'guard')}}
   else if(S_==='guard'){turnE(E,ta,c.turn,s);if(!w.over&&E.t>=E.pause){if(!(can&&dist<=c.go0)||E.fm==='flank'){E.pause=0;go(E,'go')}else if(!stg(w,E,T.otv+WIND+c.shold)){E.pause=0;go(E,'otv')}}} /* удар пришёлся бы в один миг с ударом другого — ждёт в стойке */
   else if(S_==='go'){turnE(E,ta,c.turn,s);if(E.t>=3*T.go){E.ph=9;go(E,'walk')}}
-  else if(S_==='hurt'){if(E.t>=5*T.hurt){E.pause=0;go(E,'guard')}}
+  else if(S_==='hurt'){if(E.t>=5*T.hurt){E.pause=Math.max(0,(E.rem||0)-5*T.hurt);E.rem=0;go(E,'guard')}} /* эксперимент 3: сбитый в открытой стойке достаивает остаток своей паузы */
   else if(S_==='stop'){if(E.t>=E.ent[0]*T.ent){E.pause=0;go(E,'guard')}}
   /* тела не проходят друг сквозь друга */
   if(E.st!=='dead'){const d=hyp(H.x-E.x,H.y-E.y);if(d<R2&&d>1e-4){const nx=E.x+(H.x-E.x)/d*R2,ny=E.y+(H.y-E.y)/d*R2;if(free(w,nx,ny,w.cfg.hero.r)){H.x=nx;H.y=ny}}}}
@@ -271,6 +284,6 @@ function tick(w,dt){if(w.stop>0){const k=Math.min(w.stop,dt);w.stop-=k;w.hero.cd
   animH(w,H,dt);for(const E of w.en)animE(w,E,dt)} /* позы — в конце шага, когда состояния обоих уже решены: показ и следующий шаг видят одно и то же */
 /* настоящее время → шаги логики. Сколько бы кадров ни рисовал телефон, шагов логики за секунду ровно 120 */
 function advance(w,ms){const K=w.tk||TICK;w.rt+=ms;w.acc+=Math.min(ms,100);let n=0;while(w.acc>=K-1e-9){w.acc-=K;tick(w,K);n++}return n} /* w.tk — только для сверки с п21 (там шаг равен кадру) */
-const api={TICK,CFG,PROBE,PROBE_V,T,ENT,WIND,ROOM,create,spawn,tick,advance,press,free,los,nearest,target,alive,zones,poseE,poseH,fk,bodyRow,sweep,segD,cut,frameE,wrap};
+const api={TICK,CFG,PROBE,PROBE_V,EXP,exp,heroOpen,T,ENT,WIND,ROOM,create,spawn,tick,advance,press,free,los,nearest,target,alive,zones,poseE,poseH,fk,bodyRow,sweep,segD,cut,frameE,wrap};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.C3=api;
 })(typeof window!=='undefined'?window:globalThis);
