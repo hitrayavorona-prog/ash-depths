@@ -7,7 +7,7 @@ function trial(zone,kind,d0,dir,delay){const zz=zone.split('+'),w=C3.create({rig
   return{hit,bm:E.bm}}
 const best=(zone,kind,d0,dir)=>{let b=-1;for(let dl=0;dl<=700;dl+=10){if(!trial(zone,kind,d0,dir,dl).hit)b=dl;else break}return b};
 if(require.main===module){const DIR={'влево':[-1,0],'вправо':[1,0],'назад':[0,1]},Z=[['столб','post'],['корпус+голова','bones+core'],['всё тело','bones']];
- console.log('Наибольшая задержка реакции героя (мс), при которой уход ещё спасает. Замах 460 мс (выпад 580). «—»: не спасает даже мгновенная реакция. Зона героя: '+Z.map(z=>z[0]).join(' / '));
+ console.log('Наибольшая задержка реакции героя (мс), при которой уход ещё спасает. Замах 460 мс (выпад — плюс удержание позы, по умолчанию 300). «—»: не спасает даже мгновенная реакция. Зона героя: '+Z.map(z=>z[0]).join(' / '));
  for(const[kn,kind,ds]of[['широкий удар','',[1.0,1.2,1.4,1.6]],['выпад','t',[1.6,2.0,2.3]]])for(const d0 of ds){const row=[];for(const dn in DIR)row.push(dn+' '+Z.map(z=>{const a=best(z[1],kind,d0,DIR[dn]);return a<0?'—':a}).join(' / '));
    console.log((kn+' с '+d0.toFixed(1)+' м').padEnd(22)+'| стоит: '+Z.map(z=>{const q=trial(z[1],kind,d0,[0,0],9e9);return q.hit?'попал':'мимо'}).join(' / ')+' | '+row.join(' | '))}}
 module.exports={trial,best};
