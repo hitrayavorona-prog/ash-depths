@@ -1,9 +1,10 @@
-// Двуручный: диагностика стойки крупным планом. node th_diag.js <папка> [добавка=v=2&peace] [что: stance|patrol|cam|hands|walk|turn|after]
+// Двуручный: диагностика стойки крупным планом. node th_diag.js <папка> [добавка=v=2&peace] [что: stance|patrol|cam|hands|walk|turn|after|atk|atkg]
 //   stance — стоит в боевой стойке: спереди, под 45°, сбоку (слева и справа от него), сзади, с игровой камеры + хват обеих кистей крупно с четырёх сторон;
 //   patrol — патруль с мечом за спиной, шесть сторон;
 //   cam — игровая камера: противник выше героя на экране, слева, ниже, справа;
 //   hands — каждая кисть крупно с шести сторон (сначала правая, потом левая);
 //   walk — 6 кадров боевой походки сбоку и 3 спереди; turn — герой обходит его по кругу, 6 кадров под 45°; after — возврат после удара (без #peace), 8 кадров через 100 мс от конца удара.
+//   atk — один удар по фазам сбоку (добавка с only=s|t|v, без peace): замах ×3, удар, контакт ×2, возврат ×2; atkg — то же с игровой камеры.
 //   Камера своя, ортогональная; герой и колонны не скрываются, кроме героя на крупных планах. Лист: <папка>/sheet.png
 const {chromium}=require('playwright'),{execFileSync}=require('child_process'),fs=require('fs');(async()=>{const[O,hash='v=2&peace',what='stance']=process.argv.slice(2);fs.mkdirSync(O,{recursive:true});
  const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});const errs=[];
@@ -27,6 +28,8 @@ const {chromium}=require('playwright'),{execFileSync}=require('child_process'),f
  else if(what==='cam'){for(const a of[0,90,180,270]){await run(300,{hero:2.4,ha:a*Math.PI/180,game:1});await shot(await run(1500,{game:1}))}cols=4}
  else if(what==='walk'){for(let i=0;i<6;i++)await shot(await run(i?150:800,{mv:1,phi:-90,hide:1}));for(let i=0;i<3;i++)await shot(await run(150,{mv:1,phi:0,hide:1}));for(let i=0;i<3;i++)await shot(await run(150,{mv:1,game:1}))}
  else if(what==='turn'){for(let i=0;i<6;i++)await shot(await run(i?350:500,{mv:1,orb:1,phi:-45,hide:1}))}
+ else if(what==='atk'||what==='atkg'){const o=what==='atk'?{phi:-70,el:6,hide:1,hh:1.35}:{game:1},K=[['wind',60],['wind',250],['wind',430],['k',40],['hit|miss',30],['hit|miss',160],['guard',120],['guard',420]];const seek=(sts,tm,first)=>p.evaluate(([sts,tm,first])=>{const c=__c3,W=c.W,E=W.en[0],H=W.hero;__c3.g3.R.render=()=>{};let ps=E.st,go=!first;for(let i=0;i<2400;i++){H.hp=220;W.in.mx=W.in.my=0;c.step(1000/60);if(E.st==='wind'&&ps!=='wind')go=1;ps=E.st;if(go&&sts.includes(E.st)&&E.t>=tm)return E.st+':'+Math.round(E.t)}return 'нет'},[sts,tm,first]);
+   for(let j=0;j<K.length;j++){const r=await seek(K[j][0].split('|'),K[j][1],!j);await run(0,o);await shot(r)}cols=8}
  else if(what==='after'){let n=0;for(let i=0;i<600&&n<8;i++){const s=await run(i&&n?100:17,{phi:-60,hide:1});if(n||s==='hit'||s==='miss'){if(!n)for(let j=0;j<40;j++){const s2=await run(17,{phi:-60,hide:1});if(s2!=='hit'&&s2!=='miss'&&s2!=='k')break}await shot(s);n++}}cols=4}
  execFileSync('ffmpeg',['-y','-loglevel','error','-i',O+'/c_%d.png','-vf','scale=402:654,tile='+cols+'x'+Math.ceil(k/cols),O+'/sheet.png']);
  console.log(log.join(' ')+' | '+(errs.join('|')||'без ошибок'));await b.close()})();
