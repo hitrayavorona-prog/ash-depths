@@ -578,6 +578,67 @@
    },
    "note_ru": "Заказано 2026-12-28 для Двуручного. В бой пока не подключено; просмотр — добавка #thv (3d/enemy-th-smash.glb). Замер (th_measure.js): кисть поднимается до 2,07 м и падает до 0,28 м, удар на 1,23 с (23 м/с); голова опускается до 0,88 м; таз почти на месте (0,33 м).",
    "in_game": "с «я24»: в бою у Двуручного (3d/enemy-th-smash.glb); клинок и левая кисть — расчётом (G3_TH, g3THands в src/js3dc/view.js)"
+  },
+  {
+   "id": "istlevshij.th_draw",
+   "character": "istlevshij",
+   "title_ru": "Двуручный: заметил врага, достаёт меч из-за спины через правое плечо, берёт двумя руками, встаёт в стойку",
+   "file_original": "original/istlevshij/th_draw.anim.glb",
+   "duration_s": 2.97,
+   "loop": false,
+   "meshy": {
+    "source": "text_to_motion",
+    "mode": "prime",
+    "duration": 3,
+    "prompt": "A heavy warrior stands relaxed, arms down. He notices an enemy, reaches up with his right hand over his right shoulder and grabs the hilt of a huge greatsword strapped on his back, pulls the long blade up and out over the shoulder in a wide arc, brings it down in front of him, grips the hilt with both hands and settles into a wide low combat stance, left foot forward. Feet stay in place.",
+    "motion_task_id": "01a2bc94-6f37-75c6-bc19-7c04095e9389",
+    "animation_task_id": "01a2bc95-30ec-7487-9c0c-b71f7432973b",
+    "rig_task_id": "01a2b2a6-0cd5-718f-b0cc-5803a02ea8c5",
+    "request_id": "th-draw-back-01 / th-draw-anim-01",
+    "credits": 13
+   },
+   "note_ru": "Заказано 2026-12-28 для «я26». Из движения берётся только тело: отрезок 0,42–1,35 с (рука идёт к плечу → взялся → вынес). Сам меч и обе кисти ведёт расчёт (g3Sheath в src/js3dc/view.js).",
+   "in_game": "с «я26»: извлечение меча у «воина» при обнаружении героя (3d/enemy-th-draw.glb)"
+  },
+  {
+   "id": "istlevshij.th_idle",
+   "character": "istlevshij",
+   "title_ru": "Двуручный: спокойная стойка патруля, руки свободны",
+   "file_original": "original/istlevshij/th_idle.anim.glb",
+   "duration_s": 4.0,
+   "loop": true,
+   "meshy": {
+    "source": "library",
+    "action_id": 0,
+    "action_name": "Idle",
+    "animation_task_id": "01a2bc94-5a40-70af-b10a-2d593efc1c95",
+    "rig_task_id": "01a2b2a6-0cd5-718f-b0cc-5803a02ea8c5",
+    "request_id": "th-idle-lib0-01",
+    "credits": 3
+   },
+   "note_ru": "Заказано 2026-12-28 для «я26»: готовое движение из библиотеки Meshy.",
+   "in_game": "с «я26»: «воин» стоит в патруле с мечом за спиной (3d/enemy-th-idle.glb)"
+  },
+  {
+   "id": "istlevshij.th_cwalk",
+   "character": "istlevshij",
+   "title_ru": "Двуручный: боевая походка — низкая стойка, левое плечо вперёд, тяжёлые шаги",
+   "file_original": "original/istlevshij/th_cwalk.anim.glb",
+   "duration_s": 2.97,
+   "loop": true,
+   "meshy": {
+    "source": "text_to_motion",
+    "mode": "prime",
+    "duration": 3,
+    "prompt": "A heavy warrior stalks slowly forward in a low combat stance, knees bent, feet wide, left foot and left shoulder leading, torso leaning forward. He holds a huge greatsword with both hands at his right hip, blade pointing forward and up. Heavy deliberate steps, weight shifting from foot to foot, shoulders rolling, head fixed on the enemy. Walking straight forward at a steady pace.",
+    "motion_task_id": "01a2bc9f-200e-765b-91a6-02982764b68f",
+    "animation_task_id": "01a2bc9f-7278-70f5-b568-e3a38f1ab384",
+    "rig_task_id": "01a2b2a6-0cd5-718f-b0cc-5803a02ea8c5",
+    "request_id": "th-combat-walk-01 / th-combat-walk-anim-01",
+    "credits": 13
+   },
+   "note_ru": "Заказано 2026-12-28 для «я26». В игре берётся замкнутый отрезок 0,43–2,63 с (2,2 с, два шага); в исходном движении боец идёт наискось влево — корпус довёрнут на −27°; сгиб спины ослаблен вдвое (в исходном наклон 36–41°, в игре 23–27°, как в стойке). Скорость шага 0,84 м/с. Кисти на рукояти — расчётом (g3THands).",
+   "in_game": "с «я26»: боевая походка «воина» (3d/enemy-th-cwalk.glb); патрульная — прежняя walk3"
   }
  ],
  "browser": {
