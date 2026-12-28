@@ -754,6 +754,86 @@
     "credits": 13
    },
    "note_ru": "Заказано 2026-12-28 для «я27» парой с th_cwalk3. Тоже прямая, но голова чуть опущена. Выбрана th_cwalk3; эта лежит в запасе (замкнутый отрезок 0,63–2,03 с), в игру не подключена, файла в 3d/ нет."
+  },
+  {
+   "id": "istlevshij.th_slash2",
+   "character": "istlevshij",
+   "title_ru": "Двуручный: широкий удар (новый, вариант А) — отвод меча вправо, шаг и горизонтальный рез справа налево разворотом таза",
+   "file_original": "original/istlevshij/th_slash2.anim.glb",
+   "duration_s": 2.97,
+   "loop": false,
+   "meshy": {
+    "source": "text_to_motion",
+    "mode": "prime",
+    "duration": 3,
+    "prompt": "A veteran swordsman stands in a middle guard, heavy greatsword in both hands in front of his belly. He draws the sword back to his right side, hips and shoulders turned, weight on the back leg, and pauses. Then he steps forward, drives off the back leg and swings a wide horizontal cut from right to left at chest height, hips leading the shoulders. Back straight, head up. He returns to guard.",
+    "motion_task_id": "01a2bd4e-d3ce-7101-a86b-3dcf1f6aa278",
+    "animation_task_id": "01a2bd4f-775d-7294-9466-95393c96056c",
+    "rig_task_id": "01a2b2a6-0cd5-718f-b0cc-5803a02ea8c5",
+    "request_id": "th-slash-new-a-01 / th-slash-new-a-anim-01",
+    "credits": 13
+   },
+   "note_ru": "Заказано 2026-12-28 по слову владельца «Попробуем новые генерации широкого удара и выпада в Meshy. Старые движения сохраняем для сравнения». ВЗЯТ в бой с «я30» (прежний th_slash остаётся: добавка #an=0). Спина прямая (наклон до 14° против 38°), кисти вместе (до 34 см в исходнике против 106), таз разворачивается и идёт вперёд на 0,44 м с шагом правой ногой. В исходнике боец проворачивается почти на пол-оборота — в игре оставлено 45 % разворота, шаг заменён движением ядра."
+  },
+  {
+   "id": "istlevshij.th_slash3",
+   "character": "istlevshij",
+   "title_ru": "Двуручный: широкий удар (новый, вариант Б) — меч над правым плечом, шаг левой и диагональный рез сверху вниз",
+   "file_original": "original/istlevshij/th_slash3.anim.glb",
+   "duration_s": 2.97,
+   "loop": false,
+   "meshy": {
+    "source": "text_to_motion",
+    "mode": "prime",
+    "duration": 3,
+    "prompt": "A strong swordsman with a heavy greatsword in both hands lifts it over his right shoulder, weight settling on his rear leg, and holds. He steps in with the left foot, turns his hips and cuts diagonally down from upper right to lower left, stopping the blade at hip height on his left side. Torso stays upright, knees bent, feet wide, the heavy blade pulls him. He recovers to a middle guard.",
+    "motion_task_id": "01a2bd4e-e1f4-732c-82d8-be9a8fcca281",
+    "animation_task_id": "01a2bd4f-ccdf-76b0-8e43-b462ece9bb9d",
+    "rig_task_id": "01a2b2a6-0cd5-718f-b0cc-5803a02ea8c5",
+    "request_id": "th-slash-new-b-01 / th-slash-new-b-anim-01",
+    "credits": 13
+   },
+   "note_ru": "Заказано 2026-12-28 по слову владельца «Попробуем новые генерации широкого удара и выпада в Meshy. Старые движения сохраняем для сравнения». В бой НЕ взят, в игру не загружается; лежит в библиотеке. Причина: удар вялый — таз идёт вперёд всего на 0,13 м, шага почти нет, меч опускается вдоль тела; читается как «опустил меч», а не как рубящий удар. Похож на удар сверху, который уже есть."
+  },
+  {
+   "id": "istlevshij.th_lunge2",
+   "character": "istlevshij",
+   "title_ru": "Двуручный: выпад (новый, вариант А) — рукоять к правому бедру, длинный шаг и укол на уровне груди, корпус прямой",
+   "file_original": "original/istlevshij/th_lunge2.anim.glb",
+   "duration_s": 2.97,
+   "loop": false,
+   "meshy": {
+    "source": "text_to_motion",
+    "mode": "prime",
+    "duration": 3,
+    "prompt": "A veteran swordsman in a middle guard holds a heavy greatsword in both hands. He pulls the hilt back to his right hip, blade pointing forward, sinks his weight onto the back leg and pauses. Then he pushes off the back leg into a long step and thrusts the blade straight ahead at chest height, arms extending, rear leg straight, torso upright, head up. He holds briefly, then steps back into guard.",
+    "motion_task_id": "01a2bd4e-efbe-75e9-bb21-7b8df4b81da7",
+    "animation_task_id": "01a2bd4f-df5f-7371-9e37-fca50f6e95dc",
+    "rig_task_id": "01a2b2a6-0cd5-718f-b0cc-5803a02ea8c5",
+    "request_id": "th-lunge-new-a-01 / th-lunge-new-a-anim-01",
+    "credits": 13
+   },
+   "note_ru": "Заказано 2026-12-28 по слову владельца «Попробуем новые генерации широкого удара и выпада в Meshy. Старые движения сохраняем для сравнения». ВЗЯТ в бой с «я30» (прежний th_lunge остаётся: добавка #an=0). Наклон до 26° (было 43°), голова не ниже 1,44 м (было 1,16), длинный шаг правой ногой, задняя нога прямая, кисти вместе (до 32 см против 62). В исходнике боец уходит вбок на метр — в игре шаг делает ядро (рывок выпада), боковой снос убран."
+  },
+  {
+   "id": "istlevshij.th_lunge3",
+   "character": "istlevshij",
+   "title_ru": "Двуручный: выпад (новый, вариант Б) — проходной шаг и укол всем весом",
+   "file_original": "original/istlevshij/th_lunge3.anim.glb",
+   "duration_s": 2.97,
+   "loop": false,
+   "meshy": {
+    "source": "text_to_motion",
+    "mode": "prime",
+    "duration": 3,
+    "prompt": "A strong swordsman holds a heavy greatsword in both hands at his right hip, point aimed forward, knees bent, weight low on the rear leg, and waits a moment. He takes a big passing step with the right foot and drives the sword straight forward with both hands and his whole body weight, chest up, back straight, hips square. The heavy thrust stops at chest height. He withdraws into a middle guard.",
+    "motion_task_id": "01a2bd4e-fd9c-7121-a08d-b9d72d036b51",
+    "animation_task_id": "01a2bd4f-eaba-777f-b0e9-8e4ec19c4acd",
+    "rig_task_id": "01a2b2a6-0cd5-718f-b0cc-5803a02ea8c5",
+    "request_id": "th-lunge-new-b-01 / th-lunge-new-b-anim-01",
+    "credits": 13
+   },
+   "note_ru": "Заказано 2026-12-28 по слову владельца «Попробуем новые генерации широкого удара и выпада в Meshy. Старые движения сохраняем для сравнения». В бой НЕ взят, в игру не загружается; лежит в библиотеке. Причина: укол медленный (кисть не быстрее 2 м/с) и уходит вниз — кисти на высоте 0,79 м, наклон до 38°; выглядит как тычок в пол, а не выпад."
   }
  ],
  "browser": {
