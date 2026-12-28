@@ -3,7 +3,7 @@
 // Режим 0: герой не отвечает. Режим 1: отвечает одним ударом, как только клинок упал. Время — по часам боя (стоп-кадры не в счёт), от мига, когда клинок перестал быть опасным.
 process.env.RIG=process.env.RIG||__dirname+'/rig_v.json';const {C3,rig}=require('./run_core.js');
 const X=(process.argv[2]||'').replace('x=',''),NM={'':'широкий',v:'вертикальный',t:'выпад'},SAFE=127;
-function run(kind,counter,sd){const cfg=Object.assign({immortalHero:true,immortalEnemy:true,zoneHero:'core'},{en:Object.assign({},C3.PROBE_V.en),kinds:C3.PROBE_V.kinds});if(X&&C3.exp)C3.exp(cfg,X);
+function run(kind,counter,sd){const cfg=Object.assign({immortalHero:true,immortalEnemy:true,zoneHero:'core'},{en:Object.assign({},C3.PROBE_V.en),kinds:C3.PROBE_V.kinds});C3.exp(cfg,'0'+X); /* без добавки — прежние правила; x=3 — с третьим */
  const w=C3.create({rig,cfg,enemies:[{x:10.5,y:8.5,kind:kind||undefined}]}),H=w.hero,E=w.en[0];let dg=null,was='',q=null,cur=null;const out=[];let hp=E.hp;
  for(let i=0;i<120*90;i++){const d=Math.hypot(E.x-H.x,E.y-H.y)||1,dx=(H.x-E.x)/d,dy=(H.y-E.y)/d;let mx=0,my=0,pr=0;
   if(E.st==='wind'&&was!=='wind'){q={k:E.k,t0:w.rt,used:0};if(cur&&cur.ta==null)cur.ta=w.t-(E.k==='t'?0:0);if(cur)cur.nk=E.k}

@@ -5,7 +5,7 @@
 // counter — различает атаку, уходит и бьёт ТОЛЬКО по открытому после промаха противнику, когда рядом никто не замахивается.
 process.env.RIG=process.env.RIG||__dirname+'/rig_v.json';const {C3,rig}=require('./run_core.js');
 const VARS=(process.argv[2]||'0,1,2,3,123').split(','),COMP=(process.argv[3]||'1,2,11,22,12').split(','),RE=+process.argv[4]||200,POS={1:[[10.5,8.5]],2:[[9.2,8.5],[11.8,8.5]]},KN={'':'s',v:'v',t:'t'};
-function mk(v){const cfg={zoneHero:'core',en:Object.assign({},C3.PROBE_V.en),kinds:C3.PROBE_V.kinds,hero:{}};if(v!=='0'){if(!C3.exp)throw new Error('в ядре нет эксперимента');C3.exp(cfg,v)}return cfg}
+function mk(v){const cfg={zoneHero:'core',en:Object.assign({},C3.PROBE_V.en),kinds:C3.PROBE_V.kinds,hero:{}};C3.exp(cfg,'0'+(v==='0'?'':v));return cfg} /* '0' — прежние правила; цифры — какие из трёх правил включены */
 function run(o){const en=o.kinds.map((k,i)=>({x:POS[o.kinds.length][i][0],y:POS[o.kinds.length][i][1],kind:k||undefined}));
  const w=C3.create({rig,cfg:mk(o.v),enemies:en}),H=w.hero;H.x+=o.dx||0;H.y+=o.dy||0;H.lx=H.plx=H.x;H.ly=H.ply=H.y;let dg=null,sd=o.sd||1;const seen=new Map(),att=new Map();let hp=H.hp,full=0,shd=0,multi=0;const ehp=new Map(w.en.map(e=>[e.id,e.hp]));
  for(let i=0;i<120*90&&!w.over;i++){const L=w.en.filter(e=>e.st!=='dead'),dH=e=>Math.hypot(e.x-H.x,e.y-H.y),E=L.reduce((a,b)=>dH(a)<dH(b)?a:b);let mx=0,my=0,pr=0;
@@ -26,7 +26,7 @@ function run(o){const en=o.kinds.map((k,i)=>({x:POS[o.kinds.length][i][0],y:POS[
   if(H.hp<hp){if(hp-H.hp>=50)full++;else shd++;hp=H.hp}for(const e of w.en){const b=ehp.get(e.id);if(e.hp<b){if(b-e.hp<17&&e.hp>0)multi++;else if(b-e.hp<17&&b>=17)multi++;ehp.set(e.id,e.hp)}}}
  return{over:w.over||'—',t:w.rt/1000,hp:Math.max(0,H.hp),full,shd,hit:H.c.hit,multi}}
 const BOTS={spam:'стоит и бьёт без остановки',left:'на замах — шаг влево, бьёт',back:'на замах — шаг назад, бьёт',circle:'кружит вплотную',reader:'читает атаку, уходит, бьёт',counter:'уходит и бьёт только открытого'};
-const CN={1:'один обычный',2:'один двуручный',11:'два обычных',22:'два двуручных',12:'обычный + двуручный'},VN={0:'как сейчас',1:'1: убывание урона',2:'2: открыт в атаке',3:'3: окно не сокращается',123:'все три'};
+const CN={1:'один обычный',2:'один двуручный',11:'два обычных',22:'два двуручных',12:'обычный + двуручный'},VN={0:'прежние правила',1:'только 1: убывание урона',2:'только 2: открыт в атаке',3:'только 3: окно не сокращается',123:'все три (в игре)'};
 const START=[[0,0],[.25,0],[-.25,0],[0,.5],[.5,.5],[-.5,.5],[.75,0],[-.75,0],[0,-.5],[.4,-.5],[-.4,-.5],[1,.5]],res={};
 for(const c of COMP){console.log('== '+CN[c]);const kinds=c.split('').map(d=>d==='2'?'th':'');
  for(const bot in BOTS){for(const v of VARS){const a=[];for(const[dx,dy]of START)for(const sd of [1,-1])a.push(run({bot,kinds,v,dx,dy,sd}));const n=a.length,S=k=>a.reduce((s,r)=>s+r[k],0)/n;

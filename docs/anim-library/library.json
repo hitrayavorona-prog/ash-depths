@@ -473,6 +473,106 @@
     "credits": 3
    },
    "note_ru": "Не используется: удар с места, но уходит вбок к бедру и заметно слабее заказанного. Рабочий отрезок 3,3–5,0 с."
+  },
+  {
+   "id": "istlevshij.th_stance",
+   "character": "istlevshij",
+   "title_ru": "Двуручный: стойка — обе кисти у правого бедра, клинок вперёд-вверх",
+   "file_original": "original/istlevshij/th_stance.anim.glb",
+   "duration_s": 3.97,
+   "loop": true,
+   "meshy": {
+    "source": "text_to_motion",
+    "mode": "prime",
+    "duration": 4,
+    "prompt": "A heavy warrior stands in a wide combat stance holding a huge two-handed greatsword with both hands together in front of his right hip, the long heavy blade angled up and forward, left foot forward, knees bent. He breathes slowly, shifts his weight slightly and stays ready, both hands always gripping the hilt together. He does not walk and does not swing.",
+    "motion_task_id": "01a2bc0a-1e19-7049-914d-25e09fd38eb3",
+    "animation_task_id": "01a2bc0c-fd5b-73ce-a21e-16b3964ce02b",
+    "rig_task_id": "01a2b2a6-0cd5-718f-b0cc-5803a02ea8c5",
+    "request_id": "enemy-twohand-stance-1 / enemy-withered-1-anim-th-stance-1",
+    "credits": 13
+   },
+   "note_ru": "Заказано 2026-12-28 для Двуручного. В бой пока не подключено; просмотр — добавка #thv (3d/enemy-th-stance.glb). Замер (th_measure.js): кисти 0,25–0,32 м друг от друга всё движение, таз на месте."
+  },
+  {
+   "id": "istlevshij.th_walk",
+   "character": "istlevshij",
+   "title_ru": "Двуручный: тяжёлая походка, обе кисти у бедра",
+   "file_original": "original/istlevshij/th_walk.anim.glb",
+   "duration_s": 2.97,
+   "loop": true,
+   "meshy": {
+    "source": "text_to_motion",
+    "mode": "prime",
+    "duration": 3,
+    "prompt": "A heavy warrior slowly walks straight forward with heavy deliberate steps, holding a huge two-handed greatsword with both hands together at his right hip, the heavy blade pointing forward and up. His shoulders sway with the weight of the weapon, torso slightly hunched. He keeps both hands on the hilt the whole time and never swings.",
+    "motion_task_id": "01a2bc0a-2a1a-752b-a2f6-d6fff4cc5428",
+    "animation_task_id": "01a2bc0d-076d-7641-b07f-20e73179735e",
+    "rig_task_id": "01a2b2a6-0cd5-718f-b0cc-5803a02ea8c5",
+    "request_id": "enemy-twohand-walk-1 / enemy-withered-1-anim-th-walk-1",
+    "credits": 13
+   },
+   "note_ru": "Заказано 2026-12-28 для Двуручного. В бой пока не подключено; просмотр — добавка #thv (3d/enemy-th-walk.glb). Замер (th_measure.js): кисти 0,45–0,49 м — шире рукояти, левую придётся подводить к рукояти в коде."
+  },
+  {
+   "id": "istlevshij.th_slash",
+   "character": "istlevshij",
+   "title_ru": "Двуручный: широкий удар справа налево с шагом и разворотом корпуса",
+   "file_original": "original/istlevshij/th_slash.anim.glb",
+   "duration_s": 2.97,
+   "loop": false,
+   "meshy": {
+    "source": "text_to_motion",
+    "mode": "prime",
+    "duration": 3,
+    "prompt": "A heavy warrior holds a huge two-handed greatsword with both hands. He twists his torso and winds the sword far back over his right shoulder and holds the wind-up for a moment. Then he steps forward with his left foot and swings a wide powerful horizontal slash from right to left at chest height with both hands, his whole body rotating with the heavy blade. He recovers slowly into a guard stance.",
+    "motion_task_id": "01a2bc0a-362f-7603-942d-3e061daf8cb0",
+    "animation_task_id": "01a2bc0d-1020-73dc-93b4-56dbe227b88c",
+    "rig_task_id": "01a2b2a6-0cd5-718f-b0cc-5803a02ea8c5",
+    "request_id": "enemy-twohand-slash-1 / enemy-withered-1-anim-th-slash-1",
+    "credits": 13
+   },
+   "note_ru": "Заказано 2026-12-28 для Двуручного. В бой пока не подключено; просмотр — добавка #thv (3d/enemy-th-slash.glb). Замер (th_measure.js): быстрее всего кисть идёт на 0,90 с (12 м/с); таз проходит до 1,2 м; кисти расходятся до 1,06 м в части движения."
+  },
+  {
+   "id": "istlevshij.th_lunge",
+   "character": "istlevshij",
+   "title_ru": "Двуручный: выпад — меч у бедра, присед, длинный шаг с уколом двумя руками",
+   "file_original": "original/istlevshij/th_lunge.anim.glb",
+   "duration_s": 2.97,
+   "loop": false,
+   "meshy": {
+    "source": "text_to_motion",
+    "mode": "prime",
+    "duration": 3,
+    "prompt": "A heavy warrior holds a huge two-handed greatsword with both hands. He pulls the sword back to his right hip with the blade pointing forward, lowers into a crouch and holds this tense pose. Then he takes one long step forward and thrusts the greatsword straight ahead at chest height with both hands, arms extended. He holds the thrust briefly, then pulls back into a guard stance.",
+    "motion_task_id": "01a2bc0a-407d-75fc-8243-6fac4ab2460a",
+    "animation_task_id": "01a2bc0d-1962-72fa-8c8e-4f54434ea015",
+    "rig_task_id": "01a2b2a6-0cd5-718f-b0cc-5803a02ea8c5",
+    "request_id": "enemy-twohand-lunge-1 / enemy-withered-1-anim-th-lunge-1",
+    "credits": 13
+   },
+   "note_ru": "Заказано 2026-12-28 для Двуручного. В бой пока не подключено; просмотр — добавка #thv (3d/enemy-th-lunge.glb). Замер (th_measure.js): укол на 1,03 с (9 м/с); таз проходит до 1,3 м; кисти 0,23–0,64 м."
+  },
+  {
+   "id": "istlevshij.th_smash",
+   "character": "istlevshij",
+   "title_ru": "Двуручный: удар сверху — меч над головой, шаг и удар в землю с глубоким наклоном, задержка внизу",
+   "file_original": "original/istlevshij/th_smash.anim.glb",
+   "duration_s": 3.47,
+   "loop": false,
+   "meshy": {
+    "source": "text_to_motion",
+    "mode": "prime",
+    "duration": 3.5,
+    "prompt": "A heavy warrior holds a huge two-handed greatsword with both hands. He raises it high above his head with both arms, leaning back, and holds the pose. Then he steps forward and slams the sword straight down in front of him with both hands, bending deeply at the waist, the blade ending low near the ground. He stays bent over for a moment from the weight, then slowly straightens into a guard stance.",
+    "motion_task_id": "01a2bc0a-4b00-7630-a0c8-11e9a97c91e6",
+    "animation_task_id": "01a2bc0d-2269-70f3-91ff-bfb3d30df240",
+    "rig_task_id": "01a2b2a6-0cd5-718f-b0cc-5803a02ea8c5",
+    "request_id": "enemy-twohand-smash-1 / enemy-withered-1-anim-th-smash-1",
+    "credits": 13
+   },
+   "note_ru": "Заказано 2026-12-28 для Двуручного. В бой пока не подключено; просмотр — добавка #thv (3d/enemy-th-smash.glb). Замер (th_measure.js): кисть поднимается до 2,07 м и падает до 0,28 м, удар на 1,23 с (23 м/с); голова опускается до 0,88 м; таз почти на месте (0,33 м)."
   }
  ],
  "browser": {
