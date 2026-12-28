@@ -1,0 +1,7 @@
+// проба двух видов: снимки состава в масштабе телефона. node probe_shot.js <папка> [добавка, по умолчанию p=12]
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});const errs=[],O=process.argv[2],H=process.argv[3]||'p=12';
+ const p=await(await b.newContext({viewport:{width:402,height:654},deviceScaleFactor:1})).newPage();p.on('pageerror',e=>errs.push('PAGE '+e.message));
+ await p.goto('http://localhost:8377/3d-core.html#test&long&'+H);await p.waitForFunction(()=>window.__c3&&__c3.g3.rdy&&__c3.W,null,{timeout:90000});
+ await p.evaluate(()=>{const R=__c3.g3.R,rr=R.render;R.render=()=>{};for(let i=0;i<45;i++)__c3.step(1000/60);R.render=rr;__c3.step(0)});await p.screenshot({path:O+'/shot_a.png',timeout:120000});
+ const r=await p.evaluate(()=>{const c=__c3,R=c.g3.R,rr=R.render;R.render=()=>{};const fin=v=>{R.render=rr;c.step(0);return v};for(let i=0;i<3600;i++){const W=c.W,H=W.hero,E=W.en.find(e=>e.kind==='th')||W.en[0],dx=H.x-E.x,dy=H.y-E.y,d=Math.hypot(dx,dy),k=d<2.1?.6:d>2.3?-.5:0,x=-dy/d+dx/d*k,y=dx/d+dy/d*k,l=Math.hypot(x,y);W.in.mx=x/l;W.in.my=y/l;c.step(1000/60);if(E.k==='t'&&E.st==='wind'&&E.lk){for(let j=0;j<14;j++)c.step(1000/60);return fin(i)}}return fin(-1)});await p.screenshot({path:O+'/shot_b.png',timeout:120000});
+ console.log('кадр замирания',r,errs.join('|')||'без ошибок');await b.close()})();
