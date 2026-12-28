@@ -639,6 +639,106 @@
    },
    "note_ru": "Заказано 2026-12-28 для «я26». В игре берётся замкнутый отрезок 0,43–2,63 с (2,2 с, два шага); в исходном движении боец идёт наискось влево — корпус довёрнут на −27°; сгиб спины ослаблен вдвое (в исходном наклон 36–41°, в игре 23–27°, как в стойке). Скорость шага 0,84 м/с. Кисти на рукояти — расчётом (g3THands).",
    "in_game": "с «я26»: боевая походка «воина» (3d/enemy-th-cwalk.glb); патрульная — прежняя walk3"
+  },
+  {
+   "id": "istlevshij.th_gmid",
+   "character": "istlevshij",
+   "title_ru": "Двуручный: боевая стойка средняя — спина прямая, меч перед корпусом",
+   "file_original": "original/istlevshij/th_gmid.anim.glb",
+   "duration_s": 3.97,
+   "loop": true,
+   "meshy": {
+    "source": "text_to_motion",
+    "mode": "prime",
+    "duration": 4,
+    "prompt": "A veteran swordsman stands ready in a confident middle guard with a huge greatsword. Spine straight, chest open, shoulders back and squared, head up, eyes on the opponent. Knees slightly bent, left foot forward, feet planted. Both hands hold the hilt in front of the belly away from the body, elbows out, blade pointing forward and up at the opponent's face. Calm breathing. Feet stay in place.",
+    "motion_task_id": "01a2bcc5-66e7-7781-bfee-4d3c196cfd28",
+    "animation_task_id": "01a2bcc5-cfaa-73da-bc5a-6e1d7e1e194e",
+    "rig_task_id": "01a2b2a6-0cd5-718f-b0cc-5803a02ea8c5",
+    "request_id": "th-guard-mid-01 / th-guard-mid-anim-01",
+    "credits": 13
+   },
+   "note_ru": "Заказано 2026-12-28 для «я27». Наклон корпуса 4–5° (в прежней стойке 23–27°). В исходном движении ступни стоят широко и почти в линию — в игре корпус развёрнут вполоборота на −32° (левая нога и левое плечо впереди), голова довёрнута на противника (+24°). Кисти и меч ставит игра (G3_SV.m)."
+  },
+  {
+   "id": "istlevshij.th_ghigh",
+   "character": "istlevshij",
+   "title_ru": "Двуручный: боевая стойка высокая — меч у правого плеча, клинок вверх",
+   "file_original": "original/istlevshij/th_ghigh.anim.glb",
+   "duration_s": 3.97,
+   "loop": true,
+   "meshy": {
+    "source": "text_to_motion",
+    "mode": "prime",
+    "duration": 4,
+    "prompt": "A veteran swordsman stands ready in a confident high guard with a huge greatsword. Spine straight, chest open, head up, eyes on the opponent. Knees slightly bent, left foot forward, feet planted. Both hands hold the hilt beside the right shoulder at chest height, elbows out, the long blade pointing straight up and slightly back, ready to strike down. Calm steady breathing. Feet stay in place.",
+    "motion_task_id": "01a2bcc5-38a7-7655-936c-c5ffbe38a2ae",
+    "animation_task_id": "01a2bcc5-db8a-7499-88cc-fa743a42050b",
+    "rig_task_id": "01a2b2a6-0cd5-718f-b0cc-5803a02ea8c5",
+    "request_id": "th-guard-high-01 / th-guard-high-anim-01",
+    "credits": 13
+   },
+   "note_ru": "Заказано 2026-12-28 для «я27». Наклон корпуса 4–5°. В игре корпус развёрнут на −30°, голова +26°. Кисти и меч ставит игра (G3_SV.h). Вариант для сравнения: добавка #gs=h."
+  },
+  {
+   "id": "istlevshij.th_cwalk2",
+   "character": "istlevshij",
+   "title_ru": "Двуручный: боевая походка, проба 2 — НЕ используется (сгорблен, слишком длинные выпады)",
+   "file_original": "original/istlevshij/th_cwalk2.anim.glb",
+   "duration_s": 3.97,
+   "loop": false,
+   "meshy": {
+    "source": "text_to_motion",
+    "mode": "prime",
+    "duration": 4,
+    "prompt": "A veteran swordsman advances on his opponent with controlled, confident, measured steps, holding a huge greatsword in a middle guard with both hands in front of his belly, blade pointing forward and up. Spine straight, chest open, shoulders squared, head up, eyes fixed on the opponent. Knees slightly bent, steady balanced steps, upper body calm and stable. Walking straight forward, steady pace.",
+    "motion_task_id": "01a2bcc5-8648-7119-9cbd-fa78b43eed30",
+    "animation_task_id": "01a2bcc5-e78a-743d-a8c9-968593d501c5",
+    "rig_task_id": "01a2b2a6-0cd5-718f-b0cc-5803a02ea8c5",
+    "request_id": "th-combat-walk-02 / th-combat-walk-anim-02",
+    "credits": 13
+   },
+   "note_ru": "Заказано 2026-12-28 для «я27». Отклонено при просмотре: верх спины согнут, голова опущена, шаги-выпады по 0,8 м, идёт наискось. В игру не подключено, файла в 3d/ нет. Программно не выпрямлялось — заказаны новые (th_cwalk3, th_cwalk4)."
+  },
+  {
+   "id": "istlevshij.th_cwalk3",
+   "character": "istlevshij",
+   "title_ru": "Двуручный: боевая походка — прямая спина, развёрнутые плечи, ровный шаг",
+   "file_original": "original/istlevshij/th_cwalk3.anim.glb",
+   "duration_s": 3.97,
+   "loop": true,
+   "meshy": {
+    "source": "text_to_motion",
+    "mode": "prime",
+    "duration": 4,
+    "prompt": "A tall proud knight walks forward at a slow steady pace, standing fully upright: straight vertical back, chest out, shoulders back, chin up, eyes straight ahead. He carries a long two-handed sword in front of him, both hands on the hilt at waist height, blade pointing forward and up. Calm, measured, confident steps of normal length. Legs almost straight, body tall.",
+    "motion_task_id": "01a2bccc-4cc4-71bc-8dc6-45fcffd7ec90",
+    "animation_task_id": "01a2bccc-d185-7723-9a7f-4a6921701664",
+    "rig_task_id": "01a2b2a6-0cd5-718f-b0cc-5803a02ea8c5",
+    "request_id": "th-combat-walk-03a / th-combat-walk-anim-03a",
+    "credits": 13
+   },
+   "note_ru": "Заказано 2026-12-28 для «я27». В игре берётся замкнутый отрезок 0,70–2,00 с (1,3 с, два шага), идёт прямо (доворот −3°). Скорость, под которую снято: 1,12 м/с. Основная боевая походка «воина» для обеих стоек."
+  },
+  {
+   "id": "istlevshij.th_cwalk4",
+   "character": "istlevshij",
+   "title_ru": "Двуручный: боевая походка, вариант — прямая спина, голова чуть опущена (запас, не используется)",
+   "file_original": "original/istlevshij/th_cwalk4.anim.glb",
+   "duration_s": 3.97,
+   "loop": true,
+   "meshy": {
+    "source": "text_to_motion",
+    "mode": "prime",
+    "duration": 4,
+    "prompt": "A veteran soldier marches forward slowly, holding a heavy two-handed sword in both hands in front of his stomach. Posture tall and upright, spine straight, head high, shoulders broad and level. Steady deliberate steps, heel to toe, hips and shoulders stay level, no bouncing. He walks in a straight line toward his opponent, calm and menacing.",
+    "motion_task_id": "01a2bccc-5b05-72ee-9490-0bcf7bc74021",
+    "animation_task_id": "01a2bccc-dca4-72ba-a7c1-1746f90a0de4",
+    "rig_task_id": "01a2b2a6-0cd5-718f-b0cc-5803a02ea8c5",
+    "request_id": "th-combat-walk-03b / th-combat-walk-anim-03b",
+    "credits": 13
+   },
+   "note_ru": "Заказано 2026-12-28 для «я27» парой с th_cwalk3. Тоже прямая, но голова чуть опущена. Выбрана th_cwalk3; эта лежит в запасе (замкнутый отрезок 0,63–2,03 с), в игру не подключена, файла в 3d/ нет."
   }
  ],
  "browser": {

@@ -343,7 +343,7 @@ if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.C3=a
    Здесь только картинка и управление: модели, движения, свет, камера, полосы здоровья, поле ходьбы. Кто попал и кто куда шагнул, решает core.js.
    Сцена, движения и свет перенесены из контрольной сборки п21 (src/js3d/3d-duel.js), чтобы на экране было то же самое; настроек-переключателей нет — значения п21 по умолчанию собраны в VS.
    Таблицы клинков снимаются с тех же моделей и движений, что на экране, и передаются ядру (W.rig). */
-const CORE_BUILD='я26';
+const CORE_BUILD='я27';
 /* язык надписей боя: по добавке к адресу &lang=th — тайский (главное меню play.html передаёт её само); без добавки — русский, как было. &menu — в углу вместо перехода в п21 ссылка «Меню» */
 const LNG=/[#&]lang=th(?![a-z])/.test(location.hash)?'th':'ru',TR={'Победа':'ชนะ!','Поражение':'พ่ายแพ้','Ещё бой':'สู้อีกครั้ง',' щит':' โล่',' открыт':' เปิดช่อง','Истлевший':'ผู้ผุกร่อน','Двуручный':'นักดาบสองมือ','Меню':'เมนู'},tr=s=>LNG==='th'&&TR[s]||s;
 if(LNG==='th'){document.documentElement.lang='th';document.querySelector('#end button').textContent=tr('Ещё бой')}
@@ -360,7 +360,7 @@ const G3_EW={1:['walk',1.2],2:['walk2',.9],3:['walk3',.82]}; /* походки �
 const g3={ok:typeof THREE!=='undefined'&&typeof GLTFLoader!=='undefined',rdy:0,err:'',n:0,fps:0,fn:0,ft:0,cx:10.5,cz:11.5,q:'',sp:[],ch:[],tr:{p:[],cont:0},es:[]};
 const G3_HBR=.3,G3_HW0=50,G3_HW1=67,G3_HDT=2.5,G3_ARC=80;
 const g3Wrap=a=>{a%=2*Math.PI;return a>Math.PI?a-2*Math.PI:a<-Math.PI?a+2*Math.PI:a};
-const G3_EM={fall:'keep',lunge:'lunge',vert:'vert',th_stance:{th:'stance'},th_walk:{th:'walk'},th_cwalk:{th:'cwalk'},th_slash:{th:'slash'},th_lunge:{th:'lunge'},th_smash:{th:'smash'}};
+const G3_EM={fall:'keep',lunge:'lunge',vert:'vert',th_stance:{th:'stance'},th_walk:{th:'walk'},th_cwalk:{th:'cwalk'},th_cwalk3:{th:'cwalk3'},th_gmid:{th:'gmid'},th_ghigh:{th:'ghigh'},th_slash:{th:'slash'},th_lunge:{th:'lunge'},th_smash:{th:'smash'}};
 function g3Note(){const e=document.getElementById('note');e.textContent=g3.err?'3D: '+g3.err:!g3.rdy?'Загрузка… '+g3.n+'/3':'ядро '+CORE_BUILD+(g3.zn&&g3.zn!=='всё тело'?' · зоны: '+g3.zn:'')+(g3.solo?' · каждый сам':'')+(g3.dbg?' · отладка':'')+(PF?' · замеры'+(g3.long?', долгий прогон':''):'')+(G3_LWV[VS.lw]?'':' · подготовка выпада прежняя')+(g3.lpa?' · подготовка 0,47 с':'')+(g3.only?' · показ: только '+({s:'широкий удар',t:'выпад',v:'удар сверху'})[g3.only]:'')+(g3.xp?' · прежние правила боя'+(g3.xp.length>1?' + '+g3.xp.slice(1).split('').join('+'):''):'')+(g3.vp?' · вертикальный удар':'')+(g3.pk?' · проба: '+g3.pk.map(k=>k?'двуручный':'обычный').join(' + '):'')+(g3.lws?' · показ':'')+(g3.slw?' · замедленно':'')+' · '+g3.fps+' к/с'}
 /* движения: оставляем повороты костей и положение таза; у таза убираем уход по полу — место персонажа задаёт логика игры */
 function g3Clip(c,mode){c.tracks=c.tracks.filter(t=>/\.quaternion$/.test(t.name)||/Hips\.position$/.test(t.name));
@@ -369,7 +369,8 @@ function g3Clip(c,mode){c.tracks=c.tracks.filter(t=>/\.quaternion$/.test(t.name)
     const P=G3_TH[mode.th],at=!!P.F;
     if(P.cut){const[a,b]=P.cut;for(const k of c.tracks){const T=k.times,n=k.getValueSize(),ix=[];for(let i=0;i<T.length;i++)if(T[i]>=a-1e-4&&T[i]<=b+1e-4)ix.push(i);const T2=new Float32Array(ix.length),V2=new Float32Array(ix.length*n);ix.forEach((i,j)=>{T2[j]=T[i]-T[ix[0]];for(let q=0;q<n;q++)V2[j*n+q]=k.values[i*n+q]});k.times=T2;k.values=V2}c.resetDuration()} /* из купленного движения берётся отрезок, который замыкается в круг */
     if(P.sp)for(const k of c.tracks)if(/(Spine\d?|Neck|Head)\.quaternion$/.test(k.name)){const q=new THREE.Quaternion(),I=new THREE.Quaternion(),u=k.values;for(let i=0;i<k.times.length;i++){q.fromArray(u,4*i).slerp(I,1-P.sp).toArray(u,4*i)}} /* сгиб спины ослаблен: в купленном движении боец согнут сильнее, чем в стойке */
-    if(t){const v=t.values,T=t.times,n=T.length,x0=v[0],z0=v[2],dx=v[3*n-3]-x0,dz=v[3*n-1]-z0,T0=T[0],TT=(T[n-1]-T0)||1;for(let i=0;i<n;i++){if(at){v[3*i]=0;v[3*i+2]=0}else{const k=mode.th==='walk'||mode.th==='cwalk'?(T[i]-T0)/TT:0;v[3*i]-=x0+dx*k;v[3*i+2]-=z0+dz*k}}}
+    if(P.hd)for(const k of c.tracks)if(/(Neck|Head)\.quaternion$/.test(k.name)){const q=new THREE.Quaternion(),r=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),P.hd*Math.PI/360),u=k.values;for(let i=0;i<k.times.length;i++)q.fromArray(u,4*i).premultiply(r).toArray(u,4*i)} /* корпус в стойке развёрнут вполоборота, голова смотрит на противника */
+    if(t){const v=t.values,T=t.times,n=T.length,x0=v[0],z0=v[2],dx=v[3*n-3]-x0,dz=v[3*n-1]-z0,T0=T[0],TT=(T[n-1]-T0)||1;for(let i=0;i<n;i++){if(at){v[3*i]=0;v[3*i+2]=0}else{const k=/walk/.test(mode.th)?(T[i]-T0)/TT:0;v[3*i]-=x0+dx*k;v[3*i+2]-=z0+dz*k}}}
     const h=c.tracks.find(t=>/Hips\.quaternion$/.test(t.name));if(h){const v=h.values,n=h.times.length,q=new THREE.Quaternion(),r=new THREE.Quaternion(),ax=new THREE.Vector3(0,1,0),f=new THREE.Vector3(),yk=(P.yk==null?1:P.yk)-1;let pv=0;
       for(let i=0;i<n;i++){q.fromArray(v,4*i);f.set(0,0,1).applyQuaternion(q);let y=Math.atan2(f.x,f.z);if(i){while(y-pv>Math.PI)y-=2*Math.PI;while(y-pv<-Math.PI)y+=2*Math.PI}pv=y;r.setFromAxisAngle(ax,yk*y+g3ThK(P.ya,h.times[i])[1]*Math.PI/180);q.premultiply(r).toArray(v,4*i)}}
     return c}
@@ -765,19 +766,23 @@ function g3LPose(C){const p=C.pv;if(!p)return;g3LSpine(C,p.cz,p.fz);const bs=[C.
    yk — какая доля собственного разворота таза оставлена (широкий удар в исходном движении закручивает бойца спиной к цели); ya — добавка разворота [с, град; влево +];
    F — «кадр удара» ядра (0…26, раскладка как у широкого удара обычного: 3 — начало замаха, 7 — меч занесён и держится, 11 — срыв, 14 — касание, 17,5 — конец проводки) → секунда движения;
    B — клинок по ходу движения: [с, поворот от взгляда (влево +), наклон вверх], градусы. Числа стартовые, подбираются по картинке */
-const G3_THN=['stance','walk','slash','lunge','smash','draw','idle','cwalk'],G3_THA=['slash','lunge','smash'],G3_THG=.13,G3_THW=1.2;
+const G3_THN=['stance','walk','slash','lunge','smash','draw','idle','cwalk','gmid','ghigh','cwalk3'],G3_THA=['slash','lunge','smash'],G3_THG=.13,G3_THW=1.2;
 /* походка Двуручного (владелец 2026-12-28: «Хочу сравнить два варианта походки»): #gw=a — «палач»: основа — походка обычного Истлевшего, вне боя волочит меч одной рукой остриём по полу, при приближении героя поднимает его в хват двумя руками; #gw=b — «воин»: меч двумя руками перед корпусом.
    #gb=<движение>, #gs=<движение> — основа походки и стойки для сравнения. Руки в стойке и на ходу ставятся расчётом (g3THands): обе кисти на рукояти, локти вниз и наружу. */
-const G3_GW=(()=>{const h=location.hash,v=(/[#&]gw=([ab])/.exec(h)||[0,'b'])[1],b=(/[#&]gb=([a-z0-9_]+)/.exec(h)||[])[1],q=(/[#&]gs=([a-z0-9_]+)/.exec(h)||[])[1];c=(/[#&]gc=([a-z0-9_]+)/.exec(h)||[])[1];return{v,w:c||b||(v==='a'?'walk':'th_cwalk'),p:b||(v==='a'?'walk':'walk3'),s:q||'stance'}})(); /* w — боевая походка, p — патрульная (#gc и #gb подменяют их для сравнения) */
-const G3_GSP={walk:1.2,walk2:.9,walk3:.82,th_walk:1.2,th_cwalk:.84};
+const G3_SV={m:{s:'th_gmid',w:'th_cwalk3',guard:{p:[.40,-.05,.12],b:[12,34]},carry:{p:[.40,-.05,.13],b:[12,38]}},h:{s:'th_ghigh',w:'th_cwalk3',guard:{p:[.25,-.18,.28],b:[-110,74]},carry:{p:[.25,-.18,.28],b:[-110,74]}},o:{s:'stance',w:'th_cwalk'}}; /* боевая стойка «воина»: m — средняя (меч перед корпусом по диагонали), h — высокая (меч у правого плеча), o — как в «я26»; guard/carry — где середина хвата от таза [вперёд, влево, вверх] и куда смотрит клинок [поворот, подъём] стоя и на ходу */
+const G3_GW=(()=>{const h=location.hash,v=(/[#&]gw=([ab])/.exec(h)||[0,'b'])[1],b=(/[#&]gb=([a-z0-9_]+)/.exec(h)||[])[1],q=(/[#&]gs=([a-z0-9_]+)/.exec(h)||[])[1],c=(/[#&]gc=([a-z0-9_]+)/.exec(h)||[])[1],sv=v==='a'?null:G3_SV[q]||(q?null:G3_SV.m);return{v,sv,w:c||(v==='a'?b||'walk':sv?sv.w:'th_cwalk'),p:b||(v==='a'?'walk':'walk3'),s:sv?sv.s:q||'stance'}})(); /* w — боевая походка, p — патрульная (#gc и #gb подменяют их для сравнения); #gs=m|h|o — боевая стойка «воина» */
+const G3_GSP={walk:1.2,walk2:.9,walk3:.82,th_walk:1.2,th_cwalk:.84,th_cwalk3:1.12};
 /* меч за спиной и извлечение («воин», #gw=b, при спокойном поведении). Ножен нет: клинок 0,9 м длиннее руки (0,6 м), из ножен за спиной его не вынуть — крепление открытое, меч снимается через плечо.
    T — всё извлечение, мс; g — на какой секунде кисть берётся за рукоять; c — отрезки купленного движения th_draw, с: [начало, взялся, вынес]; m — крепление: середина хвата от верха груди [вперёд, влево, вверх] м и куда смотрит клинок;
    via — через какую точку (от таза) идёт хват между спиной и боевым положением */
 const G3_DR={T:1250,g:.45,c:[.42,.9,1.35],m:{p:[-.17,-.10,.30],d:[0,.42,-.9]},via:[.05,-.26,.86]}; /* скорость шага в самих движениях, м/с */
 /* позы хвата: p — середина хвата правой кисти от таза [вперёд, влево, вверх], м; b — клинок [влево, вверх], град. carry — на ходу, guard — в стойке, drag — волочит; pr, pl — куда смотрят локти; R — ближе этого поднимает меч, R2 — дальше этого снова волочит */
 const G3_GP={carry:{p:[.30,0,.05],b:[28,52]},guard:{p:[.32,-.03,0],b:[14,36]},drag:{p:[-.22,-.27,-.10]},pr:[-.35,-.75,-.55],pl:[-.15,.8,-.55],ln:[5,0,4,8],R:4.2,R2:5.2}; /* ln — наклон корпуса под весом меча, град: [вперёд, вправо] в хвате двумя руками и когда волочит */ /* G3_THG — на сколько левая кисть ниже правой по рукояти (м, для меча обычной длины); G3_THW — скорость, под которую снята походка, м/с */
+if(G3_GW.sv&&G3_GW.sv.guard){G3_GP.guard=G3_GW.sv.guard;G3_GP.carry=G3_GW.sv.carry}
 const G3_TH={
   stance:{ya:[[0,0]],B:[[0,14,36]]},
+  gmid:{ya:[[0,-32]],hd:24,B:[[0,14,36]]},ghigh:{ya:[[0,-30]],hd:26,B:[[0,14,36]]}, /* боевые стойки «воина»: средняя и высокая (куплены в Meshy, спина прямая) */
+  cwalk3:{ya:[[0,-3]],B:[[0,14,36]],cut:[.70,2.00]}, /* боевая походка «воина»: прямая спина, развёрнутые плечи, ровный шаг; из купленного движения взят отрезок, который замыкается в круг */
   walk:{ya:[[0,-14]],B:[[0,14,36]]},
   cwalk:{ya:[[0,-27]],B:[[0,14,36]],cut:[.43,2.63],sp:.5}, /* боевая походка: в исходном движении боец идёт наискось влево — корпус довёрнут вправо, чтобы он шёл туда, куда смотрит ядро, левым плечом вперёд */
   slash:{yk:.5,ya:[[0,0]],F:[[0,0],[3,.15],[7,.3],[11,.72],[12.5,.82],[14.5,.95],[16.5,1.05],[17.5,1.1],[19,1.15],[26,1.9]],B:[[0,14,36],[.2,-150,25],[.6,-150,22],[.72,-110,18],[.82,-55,8],[.9,-10,0],[.95,25,-4],[1.05,75,-12],[1.15,110,-18],[1.9,115,-18],[2.5,50,40],[2.9,14,36]]},
@@ -878,7 +883,7 @@ function g3Sheath(C,E,un,loc){const sw=C.sw,n=sw.n,V=THREE.Vector3,QN=THREE.Quat
     return 1}
   inHand();C.shs=2;const s=Math.min(1,(d-R.g)/(T-R.g)),ss=sm(s),hp=new V().setFromMatrixPosition(C.hpB.matrixWorld),cs=Math.cos(C.ang),sn=Math.sin(C.ang),G=G3_GP.guard,RD=Math.PI/180;
   /* клинок идёт назад и вверх через плечо, потом вперёд-вниз в боевое положение — мимо тела */
-  const fA=DA.x*cs+DA.z*sn,lA=DA.x*sn-DA.z*cs,uA=DA.y;let tA=Math.atan2(uA,fA);if(tA>0)tA-=2*Math.PI;const tC=G.b[1]*RD-2*Math.PI,th=tA+(tC-tA)*ss,l=lA+(Math.cos(G.b[1]*RD)*Math.sin(G.b[0]*RD)-lA)*ss,h=Math.sqrt(Math.max(0,1-l*l)),D=loc(Math.cos(th)*h,l,Math.sin(th)*h).normalize();
+  const fA=DA.x*cs+DA.z*sn,lA=DA.x*sn-DA.z*cs,uA=DA.y;let tA=Math.atan2(uA,fA);if(tA>0)tA-=2*Math.PI;const tC=Math.atan2(Math.sin(G.b[1]*RD),Math.cos(G.b[1]*RD)*Math.cos(G.b[0]*RD))-2*Math.PI,th=tA+(tC-tA)*ss,l=lA+(Math.cos(G.b[1]*RD)*Math.sin(G.b[0]*RD)-lA)*ss,h=Math.sqrt(Math.max(0,1-l*l)),D=loc(Math.cos(th)*h,l,Math.sin(th)*h).normalize();
   const Vv=hp.clone().add(loc(R.via[0],R.via[1],R.via[2])),Cc=hp.clone().add(loc(G.p[0],G.p[1],G.p[2])),P=GA.clone().multiplyScalar((1-ss)*(1-ss)).addScaledVector(Vv,2*ss*(1-ss)).addScaledVector(Cc,ss*ss);
   if(C.dr0==null){ /* в миг взятия: насколько положение меча на спине повёрнуто вокруг своей оси относительно обычной постановки кисти — этот доворот потом плавно сходит */
     const r=new V().setFromMatrixPosition(C.rh.matrixWorld).sub(new V().setFromMatrixPosition(C.rf.matrixWorld)).normalize();r.y+=.15;r.addScaledVector(DA,-r.dot(DA)).normalize();const qT=new QN().setFromRotationMatrix(new M4().makeBasis(DA,r,DA.clone().cross(r))).multiply(new QN().setFromRotationMatrix(sw.ml).invert()),dq=QA.clone().multiply(qT.invert()),ang=2*Math.atan2(new V(dq.x,dq.y,dq.z).dot(DA),dq.w);C.dr0=ang>Math.PI?ang-2*Math.PI:ang<-Math.PI?ang+2*Math.PI:ang}
