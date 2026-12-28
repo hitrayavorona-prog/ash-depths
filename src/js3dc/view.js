@@ -3,6 +3,10 @@
    Сцена, движения и свет перенесены из контрольной сборки п21 (src/js3d/3d-duel.js), чтобы на экране было то же самое; настроек-переключателей нет — значения п21 по умолчанию собраны в VS.
    Таблицы клинков снимаются с тех же моделей и движений, что на экране, и передаются ядру (W.rig). */
 const CORE_BUILD='я20';
+/* язык надписей боя: по добавке к адресу &lang=th — тайский (главное меню play.html передаёт её само); без добавки — русский, как было. &menu — в углу вместо перехода в п21 ссылка «Меню» */
+const LNG=/[#&]lang=th(?![a-z])/.test(location.hash)?'th':'ru',TR={'Победа':'ชนะ!','Поражение':'พ่ายแพ้','Ещё бой':'สู้อีกครั้ง',' щит':' โล่','Истлевший':'ผู้ผุกร่อน','Двуручный':'นักดาบสองมือ','Меню':'เมนู'},tr=s=>LNG==='th'&&TR[s]||s;
+if(LNG==='th'){document.documentElement.lang='th';document.querySelector('#end button').textContent=tr('Ещё бой')}
+if(/[#&]menu(?![a-z])/.test(location.hash)){const a=document.querySelector('#top a');a.textContent=tr('Меню');a.href='play.html'}
 const VS={q3:'m',rl:'a',hl:'1',er:'1',ew:'2',sl:'n',st3:'417',fx3:'1',cs:'l',col:'t',zm:'m',cm:'b',hp3:'c',gl:'1',bw:'350',lw:(/[#&]lw=(\d)/.exec(location.hash)||[0,'3'])[1]}; /* lw — подготовка выпада: 3 — «зверь» (утверждён владельцем 2026-12-28), #lw=0 — прежняя, для сравнения */
 const view=document.getElementById('view'),hudC=document.getElementById('hud'),ctx=hudC.getContext('2d'),pad=document.getElementById('pad');let dpr=1,W=null;
 const G3_EL={b:55},G3_PF={},G3_W={n:7,m:8.4,f:10.4},G3_K=1.12; /* углы камеры к полу (владелец 2026-12-26: «примерно 55–60°», выбираем из 45/55/65); ширина кадра в метрах; рост моделей (как в пробах 6–8) */
@@ -417,7 +421,7 @@ function snd(kind){const a=ac;if(!a||a.state!=='running')return;try{const t=a.cu
     const b=a.createBuffer(1,a.sampleRate*.04|0,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,2);const n=a.createBufferSource(),f=a.createBiquadFilter();n.buffer=b;f.type='bandpass';f.frequency.value=2400;n.connect(f);f.connect(g);n.start(t)}}catch(e){}}
 function onEvents(){for(const e of W.ev.splice(0)){g3.log.push(e);if(g3.log.length>300)g3.log.shift();const t0=W.rt;
   if(e.k==='hit'){FXL.push({k:'mtxt',id:e.id,t:'−'+e.v,col:'#fff',t0});snd('thock')}
-  else if(e.k==='hhit'){FXL.push({k:'htxt',t:'−'+e.v+(e.sh?' щит':''),col:'#ff5a4f',dx:.3,t0},{k:'edge',t0});shake=Math.max(shake,.45);g3.shT=t0;try{navigator.vibrate&&navigator.vibrate(40)}catch(x){}if(e.sh){g3.bkFx={};snd('shield')}}
+  else if(e.k==='hhit'){FXL.push({k:'htxt',t:'−'+e.v+(e.sh?tr(' щит'):''),col:'#ff5a4f',dx:.3,t0},{k:'edge',t0});shake=Math.max(shake,.45);g3.shT=t0;try{navigator.vibrate&&navigator.vibrate(40)}catch(x){}if(e.sh){g3.bkFx={};snd('shield')}}
   else if(e.k!=='over'&&!g3.dbg){} /* причины промаха и отказа в ударе — только в отладке (#dbg) */
   else if(e.k==='why'||e.k==='miss'){for(let i=FXL.length;i--;)if(FXL[i].w)FXL.splice(i,1); /* одна подпись причины за раз */
     const t=e.k==='why'?{move:'на ходу удара нет',early:'оружие не готово',ref:'удар не начат'}[e.why]:e.why==='wall'?'мешает преграда':e.why==='arc'?'цель сбоку: '+Math.round(e.a*180/Math.PI)+'°':'клинок не достал: '+n2(Math.max(.01,e.gap))+' м';FXL.push({k:'htxt',t,col:'#bfe0ff',dx:.01,w:1,t0})}
@@ -428,7 +432,7 @@ function g3Hud(w,h,now){if(hudC.width!==Math.round(w*dpr)||hudC.height!==Math.ro
     if(nm){ctx.font='600 11px system-ui,sans-serif';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='rgba(0,0,0,.8)';ctx.strokeText(nm,x,y-5);ctx.fillStyle='#e8e2d6';ctx.fillText(nm,x,y-5)}};
   const txt=(t,X,Y,p,sz,col)=>{ctx.save();ctx.globalAlpha=p>.65?Math.max(0,(1-p)/.35):1;ctx.font='800 '+sz+'px system-ui,sans-serif';ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle='rgba(0,0,0,.85)';ctx.strokeText(t,X,Y);ctx.fillStyle=col||'#fff';ctx.fillText(t,X,Y);ctx.restore()};
   for(const E of W.en)if(E.st!=='dead'){let hh=2.28;if(g3.vp||g3.pk){const C=g3.es.find(c=>c.ref===E);if(C&&C.sw){const v=g3.v1.copy(C.sw.tip).applyMatrix4(C.sw.n.matrixWorld);hh=C.bh=Math.max(Math.hypot(v.x-E.x,v.z-E.y)<.8?v.y+.3:0,2.28,(C.bh||0)-.03)}} /* проба: полоска здоровья поднимается над поднятым мечом и не закрывает замах */
-    const[x,y]=g3P(E.x,E.y,hh,w,h);bar(x,y,E.hp/E.max,W.en.length>1&&!g3.pk?'':E.name)}
+    const[x,y]=g3P(E.x,E.y,hh,w,h);bar(x,y,E.hp/E.max,W.en.length>1&&!g3.pk?'':tr(E.name))}
   for(let i=FXL.length;i--;)if(now-FXL[i].t0>=1000)FXL.splice(i,1);
   for(const f of FXL){const p=(now-f.t0)/1000;
     if(f.k==='mtxt'){const E=W.en.find(q=>q.id===f.id);if(E)f.pos=[E.x,E.y];if(!f.pos)continue;const[x,y]=g3P(f.pos[0],f.pos[1],1.75,w,h);txt(f.t,x,y-(f.up||0)*26-p*36,p,19,f.col)}
@@ -439,7 +443,7 @@ function g3Hud(w,h,now){if(hudC.width!==Math.round(w*dpr)||hudC.height!==Math.ro
   /* верхняя полоса здоровья героя, готовность оружия на поле ходьбы, итог боя */
   {const k=Math.max(0,H.hp/H.max),s=Math.round(H.hp)+' / '+H.max;if(g3.hpS!==s){g3.hpS=s;document.getElementById('hpf').style.width=(k*100)+'%';document.getElementById('hpt').textContent=s}
    const left=H.cd-W.t,p=left>0?1-left/W.cfg.hero.cd:1,ps=''+Math.round(p*50);if(g3.cdS!==ps){g3.cdS=ps;pad.style.setProperty('--p',(p*100).toFixed(1)+'%')}
-   const end=document.getElementById('end'),on=!!W.over&&now>=(g3.overAt||0);if(end.hidden===on){end.hidden=!on;end.className=W.over;end.firstElementChild.textContent=W.over==='won'?'Победа':'Поражение'}}}
+   const end=document.getElementById('end'),on=!!W.over&&now>=(g3.overAt||0);if(end.hidden===on){end.hidden=!on;end.className=W.over;end.firstElementChild.textContent=tr(W.over==='won'?'Победа':'Поражение')}}}
 
 /* ---------- кадр ---------- */
 let last=0;

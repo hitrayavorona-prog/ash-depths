@@ -416,6 +416,63 @@
     "request_id": "enemy-withered-lunge-1 / enemy-withered-1-anim-lunge-1",
     "credits": 13
    }
+  },
+  {
+   "id": "istlevshij.vchop",
+   "character": "istlevshij",
+   "title_ru": "Вертикальный рубящий удар: меч высоко над головой, шаг в сторону с разворотом, глубокий рубящий удар с наклоном корпуса",
+   "file_original": "original/istlevshij/vchop.anim.glb",
+   "duration_s": 2.967,
+   "loop": false,
+   "meshy": {
+    "source": "text_to_motion",
+    "mode": "prime",
+    "duration": 3,
+    "prompt": "A swordsman with a one-handed sword in his right hand stands in a guard stance. He shifts his weight onto his back leg and raises the sword high above his head with a straight right arm, blade pointing up, chest open, and holds this pose. Then he steps forward and chops the sword straight down in front of him with his whole body, bending at the waist. He pulls back into the guard stance.",
+    "motion_task_id": "01a2bbbb-5980-73a6-ad4d-359ff755c8f8",
+    "animation_task_id": "01a2bbbb-a0ba-719f-842e-75c69f3fd2fc",
+    "rig_task_id": "01a2b2a6-0cd5-718f-b0cc-5803a02ea8c5",
+    "request_id": "enemy-withered-vchop-1 / enemy-withered-1-anim-vchop-1",
+    "credits": 13
+   },
+   "note_ru": "Используется в пробе (3d/enemy-vert.glb). В самом движении боец уходит шагом вбок на 0,75 м и рубит наискось; кисть повёрнута произвольно (меча в движении нет). В игре: таз закреплён, корпус довёрнут, наклон клинка задан (src/js3dc/view.js: g3Clip 'vert', G3_VY, G3_VC, G3_VW)."
+  },
+  {
+   "id": "istlevshij.vchop_inplace",
+   "character": "istlevshij",
+   "title_ru": "НЕУДАЧНАЯ попытка: рубящий удар с места — меч поднят и медленно опускается, удара нет",
+   "file_original": "original/istlevshij/vchop_inplace.anim.glb",
+   "duration_s": 2.967,
+   "loop": false,
+   "meshy": {
+    "source": "text_to_motion",
+    "mode": "prime",
+    "duration": 3,
+    "prompt": "A swordsman stands in place facing forward, feet planted apart, a one-handed sword in his right hand. Without stepping, he leans back and raises the sword straight up high above his head, right arm extended, and holds this pose for a moment. Then he chops straight down forward, bending his knees and torso, the sword ending low in front of him. He straightens up. His feet never leave the ground.",
+    "motion_task_id": "01a2bbc0-7d47-735f-9a52-09b388d9ce24",
+    "animation_task_id": "01a2bbc1-18b1-7091-8aff-6f40d6b2c5e4",
+    "rig_task_id": "01a2b2a6-0cd5-718f-b0cc-5803a02ea8c5",
+    "request_id": "enemy-withered-vchop-2 / enemy-withered-1-anim-vchop-2",
+    "credits": 13
+   },
+   "note_ru": "Не используется."
+  },
+  {
+   "id": "istlevshij.lib_charged_axe_chop",
+   "character": "istlevshij",
+   "title_ru": "Библиотечное «Charged Axe Chop»: долгий присед, подъём, рубящий удар к правому бедру",
+   "file_original": "original/istlevshij/lib_charged_axe_chop.anim.glb",
+   "duration_s": 7.667,
+   "loop": false,
+   "meshy": {
+    "source": "library",
+    "action_id": 237,
+    "animation_task_id": "01a2bbc2-0aa1-7382-9244-82e3b3c5c343",
+    "rig_task_id": "01a2b2a6-0cd5-718f-b0cc-5803a02ea8c5",
+    "request_id": "enemy-withered-1-anim-lib237-1",
+    "credits": 3
+   },
+   "note_ru": "Не используется: удар с места, но уходит вбок к бедру и заметно слабее заказанного. Рабочий отрезок 3,3–5,0 с."
   }
  ],
  "browser": {
@@ -424,6 +481,7 @@
   "enemy": "3d/enemy.glb: stance, slash, walk (вразвалку) — свои; hit, fall — перенесены с героя бесплатно (те же имена костей)",
   "room": "3d/room.glb: комната 9×11 м, пол запечён (цвет + карта нормалей), жаровни по углам; 3d/dummy.glb — манекен",
   "tools": "docs/design/hero/3d/tools: web_chars.py, web_room.py, an_walk.py, t3d_check.js",
-  "enemy_lunge": "3d/enemy-lunge.glb: движение выпада Истлевшего (копия original/istlevshij/lunge.anim.glb, только скелет и ключи); читает только 3d-core.html. Таз и доворот корпуса правятся при загрузке, рука с мечом ставится по цели (src/js3dc/view.js: g3Clip, g3LArm)"
+  "enemy_lunge": "3d/enemy-lunge.glb: движение выпада Истлевшего (копия original/istlevshij/lunge.anim.glb, только скелет и ключи); читает только 3d-core.html. Таз и доворот корпуса правятся при загрузке, рука с мечом ставится по цели (src/js3dc/view.js: g3Clip, g3LArm)",
+  "enemy_vert": "3d/enemy-vert.glb: движение вертикального удара Истлевшего (копия original/istlevshij/vchop.anim.glb, только скелет и ключи); читает только 3d-core.html по добавке #v=. 3d/menu.jpg — картинка главного меню play.html (прислана владельцем)."
  }
 }
