@@ -297,7 +297,7 @@ if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.C3=a
    Здесь только картинка и управление: модели, движения, свет, камера, полосы здоровья, поле ходьбы. Кто попал и кто куда шагнул, решает core.js.
    Сцена, движения и свет перенесены из контрольной сборки п21 (src/js3d/3d-duel.js), чтобы на экране было то же самое; настроек-переключателей нет — значения п21 по умолчанию собраны в VS.
    Таблицы клинков снимаются с тех же моделей и движений, что на экране, и передаются ядру (W.rig). */
-const CORE_BUILD='я8';
+const CORE_BUILD='я9';
 const VS={q3:'m',rl:'a',hl:'1',er:'1',ew:'2',sl:'n',st3:'417',fx3:'1',cs:'l',col:'t',zm:'m',cm:'b',hp3:'c',gl:'1',bw:'350'};
 const view=document.getElementById('view'),hudC=document.getElementById('hud'),ctx=hudC.getContext('2d'),pad=document.getElementById('pad');let dpr=1,W=null;
 const G3_EL={b:55},G3_PF={},G3_W={n:7,m:8.4,f:10.4},G3_K=1.12; /* углы камеры к полу (владелец 2026-12-26: «примерно 55–60°», выбираем из 45/55/65); ширина кадра в метрах; рост моделей (как в пробах 6–8) */
@@ -310,7 +310,7 @@ const G3_EW={1:['walk',1.2],2:['walk2',.9],3:['walk3',.82]}; /* походки �
 const g3={ok:typeof THREE!=='undefined'&&typeof GLTFLoader!=='undefined',rdy:0,err:'',n:0,fps:0,fn:0,ft:0,cx:10.5,cz:11.5,q:'',sp:[],ch:[],tr:{p:[],cont:0},es:[]};
 const G3_HBR=.3,G3_HW0=50,G3_HW1=67,G3_HDT=2.5,G3_ARC=80;
 const g3Wrap=a=>{a%=2*Math.PI;return a>Math.PI?a-2*Math.PI:a<-Math.PI?a+2*Math.PI:a};
-function g3Note(){const e=document.getElementById('note');e.textContent=g3.err?'3D: '+g3.err:!g3.rdy?'Загрузка… '+g3.n+'/3':'ядро '+CORE_BUILD+(g3.zn&&g3.zn!=='всё тело'?' · зоны: '+g3.zn:'')+(g3.solo?' · каждый сам':'')+(g3.dbg?' · отладка':'')+(PF?' · замеры'+(g3.long?', долгий прогон':''):'')+' · '+g3.fps+' к/с'}
+function g3Note(){const e=document.getElementById('note');e.textContent=g3.err?'3D: '+g3.err:!g3.rdy?'Загрузка… '+g3.n+'/3':'ядро '+CORE_BUILD+(g3.zn&&g3.zn!=='всё тело'?' · зоны: '+g3.zn:'')+(g3.solo?' · каждый сам':'')+(g3.dbg?' · отладка':'')+(PF?' · замеры'+(g3.long?', долгий прогон':''):'')+(PADT?' · поле сдвигом':'')+' · '+g3.fps+' к/с'}
 /* движения: оставляем повороты костей и положение таза; у таза убираем уход по полу — место персонажа задаёт логика игры */
 function g3Clip(c,mode){c.tracks=c.tracks.filter(t=>/\.quaternion$/.test(t.name)||/Hips\.position$/.test(t.name));
   const t=c.tracks.find(t=>/Hips\.position$/.test(t.name));
@@ -675,7 +675,7 @@ let last=0;
    Без добавки #perf ничего из этого не работает. Что пишется: длительность каждого кадра, время стадий (логика, подготовка показа, отрисовка, надписи), шаги логики, что происходило в кадре.
    Раз в 2 с один кадр рисуется с ожиданием видеочипа — так видно настоящую цену кадра для него в начале боя и после просадки.
    Через 3 с после боя — проба: кадр рисуется в нескольких вариантах (без теней, без огней, меньше точек, без фигур) — сколько стоит каждая часть картинки на этом телефоне. Варианты включаются только на время пробы и возвращаются обратно.
-   Добавки для нагрузочных прогонов: #en=N — число противников (0–5), #long — бой не кончается (никто не гибнет) */
+   Добавки для нагрузочных прогонов: #en=N — число противников (0–5), #long — бой не кончается (никто не гибнет), проба — на 45-й секунде */
 const PF=/[#&]perf/.test(location.hash)?{busy:0,fl:new Float64Array(45),px:new Uint8Array(4),ih:0,dn:0,up:0}:null;
 const PF_SL=21,PF_FL=['герой бьёт','кольцо готовности обновилось','враг атакует','надписи урона','след клинка','искры и вспышки','палец двигался','палец на экране','стоп-кадр','колонна прозрачнеет','есть живой враг','герой идёт','бой окончен','касание началось','касание отпущено'],PF_HB=[17.5,21,26,34,51];
 function pfReset(){const P=PF;if(!P)return;Object.assign(P,{lt:0,t0:0,sec:[],cur:null,slow:[],n:0,iv:0,sl:0,pe:0,gap:0,pr:null,prOn:0,pg:0,rn:0,ih:0,dn:0,up:0,lgS:0,lgMx:0,ihS:0,cd:'',mxc:0,mxt:0,seg:[[0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0,0]],st:[0,0,0,0],gl:0,skip:0,gp:[],run:0,runs:0,runMx:0,m0:null,fin:0});P.fl.fill(0);pfBtn()}
@@ -693,19 +693,19 @@ function pfFrame(ts,pa,pb,pc,pd,pe,nt,gp,lg){const P=PF,H=W.hero,ih=P.ih,dn=P.dn
   const s=Math.floor(T/1000);let c=P.cur;if(!c||c.s!==s){if(c&&P.sec.length<900)P.sec.push(c);c=P.cur={s,n:0,iv:0,mx:0,sl:0,js:0,rn:0,tk:0,al:0,pe:0,f:0,gp:-1,lg:0,ih:0,hp:performance.memory?performance.memory.usedJSHeapSize:0}}
   c.n++;c.iv+=iv;if(iv>c.mx)c.mx=iv;c.sl+=sl;c.js+=pe-pa;c.rn+=pd-pc;c.tk+=nt;c.al=al;c.pe+=P.pe;c.f|=f;if(lg>c.lg)c.lg=lg;c.ih+=ih;
   if(sl&&P.slow.length<400)P.slow.push([Math.round(T),Math.round(iv),Math.round((pe-pa)*10)/10,nt,f,Math.round(lg),Math.round(ih*10)/10]);P.pe=0;
-  if(!P.pr&&!P.busy&&g3.man==null&&(W.over?W.rt>=(g3.overAt||0)+3000:g3.long&&T>=120000))pfProbe()}
+  if(!P.pr&&!P.busy&&g3.man==null&&(W.over?W.rt>=(g3.overAt||0)+3000:g3.long&&T>=45000))pfProbe()}
 /* проба отрисовки: кадр и сразу чтение одной точки — чтение заставляет дождаться видеочипа, поэтому время — настоящая цена кадра для него */
 function pfProbe(){const P=PF,R=g3.R,gl=R.getContext(),px=P.px,res=[],w=view.clientWidth,h=view.clientHeight;if(P.busy)return;P.busy=1;P.prOn=1;P.pg=R.info.programs?R.info.programs.length:0;pfBtn();let rt=null;
-  const run=n=>{let s=0,mn=1e9;for(let i=0;i<n;i++){const a=performance.now();if(rt){R.setRenderTarget(rt);R.render(g3.sc,g3.cam);R.readRenderTargetPixels(rt,0,0,1,1,px);R.setRenderTarget(null)}else{R.render(g3.sc,g3.cam);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px)}const d=performance.now()-a;s+=d;if(d<mn)mn=d}return[s/n,mn]};
+  const run=n=>{let s=0,mn=1e9;for(let i=0;i<n;i++){const a=performance.now();if(rt)R.setRenderTarget(rt);for(let k=0;k<8;k++)R.render(g3.sc,g3.cam);if(rt){R.readRenderTargetPixels(rt,0,0,1,1,px);R.setRenderTarget(null)}else gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);const d=(performance.now()-a)/8;s+=d;if(d<mn)mn=d}return[s/n,mn]}; /* восемь кадров подряд и одно ожидание — часы телефона идут шагом 1 мс, так точнее */
   const upd=()=>g3.sc.traverse(o=>{if(o.material)o.material.needsUpdate=true}),ch=v=>{g3.h.root.visible=v;for(let i=0;i<g3.es.length;i++)g3.es[i].root.visible=v&&!!W.en[i]},sm=R.shadowMap.enabled;
   const V=[['как есть',()=>{},()=>{}],['без теней',()=>{R.shadowMap.enabled=false;g3.moon.castShadow=false;upd()},()=>{R.shadowMap.enabled=sm;g3.moon.castShadow=sm;upd()}],
     ['без огней жаровен',()=>{for(const f of g3.fire)f.L.visible=false},()=>{for(const f of g3.fire)f.L.visible=true}],['точек экрана ×1',()=>{R.setPixelRatio(1);R.setSize(w,h,false)},()=>{g3.q='';g3Q()}],
     ['без сглаживания краёв (в текстуру)',()=>{rt=new THREE.WebGLRenderTarget(R.domElement.width,R.domElement.height)},()=>{rt.dispose();rt=null}],
     ['без фигур бойцов',()=>ch(false),()=>ch(true)],['пустая сцена',()=>{g3.sc.visible=false},()=>{g3.sc.visible=true}]];let i=0;
-  const step=()=>{if(i>=V.length){try{run(3)}catch(e){}P.pr=res;P.busy=0;P.prOn=0;P.lt=0;pfSave();pfBtn();return}const v=V[i++];try{v[1]();run(5);const r=run(20);res.push([v[0],r[0],r[1]]);v[2]()}catch(e){res.push([v[0],-1,-1]);try{v[2]()}catch(x){}}setTimeout(step,30)};setTimeout(step,30)}
+  const step=()=>{if(i>=V.length){try{run(1)}catch(e){}P.pr=res;P.busy=0;P.prOn=0;P.lt=0;pfSave();pfBtn();return}const v=V[i++];try{v[1]();run(1);const r=run(4);res.push([v[0],r[0],r[1]]);v[2]()}catch(e){res.push([v[0],-1,-1]);try{v[2]()}catch(x){}}setTimeout(step,30)};setTimeout(step,30)}
 function pfReport(){const P=PF,n1=v=>(Math.round(v*10)/10).toString().replace('.',','),R=g3.R,L=[],sec=P.cur?P.sec.concat([P.cur]):P.sec,N=P.n||1;let gpu='';try{const gl=R.getContext(),x=gl.getExtension('WEBGL_debug_renderer_info');gpu=x?gl.getParameter(x.UNMASKED_RENDERER_WEBGL):''}catch(e){}
   const cv=R.domElement,pc=(a,b)=>b?Math.round(a/b*100):0,sg=(t,q)=>t+': '+(q[0]?n1(1000*q[0]/q[1])+' к/с, медленных '+pc(q[2],q[0])+'%, кадров '+q[0]+' ['+q.slice(3).join(' ')+']':'—');
-  L.push('ядро '+CORE_BUILD+' · замеры · '+new Date().toISOString().slice(0,19)+'Z'+(g3.long?' · долгий прогон':'')+' · '+(W.over==='won'?'победа':W.over==='lost'?'поражение':'бой идёт'));
+  L.push('ядро '+CORE_BUILD+' · замеры · '+new Date().toISOString().slice(0,19)+'Z'+(g3.long?' · долгий прогон':'')+(PADT?' · поле сдвигом':'')+' · '+(W.over==='won'?'победа':W.over==='lost'?'поражение':'бой идёт'));
   L.push('экран '+view.clientWidth+'×'+view.clientHeight+' · точек на точку '+(devicePixelRatio||1)+' · холст '+cv.width+'×'+cv.height+' · врагов '+W.en.length+' · '+(gpu||'видеочип не назван'));L.push(navigator.userAgent.replace(/Mozilla\/5\.0 |\(KHTML, like Gecko\) /g,'').slice(0,110));
   L.push('кадров '+P.n+' за '+n1(P.iv/1000)+' с · в среднем '+n1(P.iv/N)+' мс ('+n1(1000*N/(P.iv||1))+' к/с) · медленных (дольше '+PF_SL+' мс) '+pc(P.sl,N)+'% · просадок (3+ медленных подряд) '+(P.runs+(P.rn>=3?1:0))+', самая долгая '+Math.round(Math.max(P.runMx,P.rn>=3?P.run:0))+' мс · пропусков страницы '+P.gap);
   L.push('по отрезкам; в скобках — сколько кадров длилось до 17,5 / 21 / 26 / 34 / 51 / дольше мс');L.push(' '+sg('первые 15 с',P.seg[0]));L.push(' '+sg('бой после 15 с',P.seg[1]));L.push(' '+sg('после боя',P.seg[2]));
@@ -714,7 +714,7 @@ function pfReport(){const P=PF,n1=v=>(Math.round(v*10)/10).toString().replace('.
   L.push('кадр с ожиданием видеочипа, мс (секунда:мс; после боя — со звёздочкой): '+(P.gp.map(q=>q[0]+':'+n1(q[1])+(q[2]?'*':'')).join(' ')||'—'));
   L.push('признаки — с признаком: кадров, мс, медленных % | без него: мс, медленных %');
   for(let i=0;i<15;i++){const a=P.fl[i*3],b=P.fl[i*3+1],c=P.fl[i*3+2],o=P.n-a;L.push(' '+PF_FL[i]+': '+a+', '+(a?n1(b/a):'—')+', '+pc(c,a)+'% | '+(o?n1((P.iv-b)/o):'—')+', '+pc(P.sl-c,o)+'%')}
-  L.push('проба отрисовки после боя, мс на кадр (в среднем / наименьшее):'+(P.pr?'':' не проводилась'));if(P.pr)for(const r of P.pr)L.push(' '+r[0]+': '+n1(r[1])+' / '+n1(r[2]));
+  L.push('проба отрисовки ('+(g3.long?'на 45-й секунде':'после боя')+'), мс на кадр (в среднем / наименьшее):'+(P.pr?'':' не проводилась'));if(P.pr)for(const r of P.pr)L.push(' '+r[0]+': '+n1(r[1])+' / '+n1(r[2]));
   L.push('по секундам: с · кадров · наибольший мс · медленных · всего мс на кадр · из них отрисовка · шагов логики · врагов · движений пальца · признаки · наибольшее опоздание начала кадра мс · обработка касаний мс за секунду');
   for(const c of sec)if(c.n)L.push(c.s+' '+c.n+' '+Math.round(c.mx)+' '+c.sl+' '+n1(c.js/c.n)+' '+n1(c.rn/c.n)+' '+c.tk+' '+c.al+' '+c.pe+' '+c.f.toString(16)+' '+Math.round(c.lg)+' '+n1(c.ih)+(c.hp?' '+n1(c.hp/1048576):''));
   L.push('медленные кадры: мс от начала · длительность · всего мс · шагов логики · признаки · опоздание начала кадра · обработка касаний'+(P.slow.length>60?' (первые 60 из '+P.slow.length+')':''));for(const q of P.slow.slice(0,60))L.push(q[0]+' '+q[1]+' '+n1(q[2])+' '+q[3]+' '+q[4].toString(16)+' '+q[5]+' '+n1(q[6]));
@@ -743,17 +743,19 @@ function fight(n){n=n!=null?n:g3.nEn!=null?g3.nEn:1;g3.nEn=n;const mk=()=>{W=C3.
 
 /* ---------- управление: поле ходьбы. Повёл палец — герой идёт; коснулся и отпустил быстрее 0,3 с, не сдвинув героя, — удар ---------- */
 const PAD_R=30,PAD_DZ=7,FP_TAP=300;let padP=null,tp=null;const keys={};
-function padSet(e){const r=pad.getBoundingClientRect(),dx=e.clientX-(r.left+r.right)/2,dy=e.clientY-(r.top+r.bottom)/2,l=Math.hypot(dx,dy),kn=pad.firstElementChild;
+/* опыт #padt (замеры 2026-12-28: каждое начало касания стоило одного пропущенного кадра): поле ходьбы встаёт под палец сдвигом без пересчёта раскладки, середина поля запоминается, а не спрашивается у страницы на каждое движение пальца. Без добавки — как было */
+const PADT=/[#&]padt/.test(location.hash);let padC=null;if(PADT)pad.style.willChange='transform';
+function padSet(e){const r=PADT&&padC?null:pad.getBoundingClientRect(),dx=e.clientX-(r?(r.left+r.right)/2:padC[0]),dy=e.clientY-(r?(r.top+r.bottom)/2:padC[1]),l=Math.hypot(dx,dy),kn=pad.firstElementChild;
   if(l<PAD_DZ){W.in.mx=W.in.my=0}else{const k=Math.min(1,.35+(l-PAD_DZ)/(PAD_R-PAD_DZ)*.65)/l;W.in.mx=dx*k;W.in.my=dy*k;if(tp)tp.mv=1}
   const c=Math.min(1,22/(l||1));kn.style.transform='translate('+Math.round(dx*c)+'px,'+Math.round(dy*c)+'px)'}
 /* поле «плавающее», как в п21: где палец коснулся (на самом поле или рядом с ним, до 105 px от его места), туда поле и встаёт — касание всегда приходится в его середину, поэтому короткое касание — удар, а не шаг. Отпустил — поле возвращается на место */
 const PAD_ZONE=105;
-function padHome(){pad.style.right=pad.style.bottom=''}
+function padHome(){if(PADT){pad.style.transform='';padC=null}else pad.style.right=pad.style.bottom=''}
 function padUp(e){if(e.pointerId!==padP)return;const pt=PF?performance.now():0;if(PF)PF.up++;padP=null;const t=tp;tp=null;if(W){W.in.mx=W.in.my=0}pad.firstElementChild.style.transform='';padHome();sndOn();if(W&&e.type==='pointerup'&&t&&!t.mv&&e.timeStamp-t.t<=FP_TAP)C3.press(W);if(PF)PF.ih+=performance.now()-pt}
 function sndOn(){if(!ac){try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch(x){}}if(ac&&ac.state==='suspended')ac.resume()}
 view.addEventListener('pointerdown',e=>{if(!W||padP!==null||e.target.closest('#end'))return;const pt=PF?performance.now():0;if(PF)PF.dn++;const v=view.getBoundingClientRect(),r=pad.getBoundingClientRect();
   if(Math.hypot(e.clientX-(r.left+r.right)/2,e.clientY-(r.top+r.bottom)/2)>PAD_ZONE)return;e.preventDefault();sndOn();padP=e.pointerId;try{view.setPointerCapture(e.pointerId)}catch(x){}
-  const x=Math.max(v.left+46,Math.min(v.right-46,e.clientX)),y=Math.max(v.top+46,Math.min(v.bottom-46,e.clientY));pad.style.right=Math.round(v.right-x-46)+'px';pad.style.bottom=Math.round(v.bottom-y-46)+'px';
+  const x=Math.max(v.left+46,Math.min(v.right-46,e.clientX)),y=Math.max(v.top+46,Math.min(v.bottom-46,e.clientY));if(PADT){const ox=Math.round(x-(r.left+r.right)/2),oy=Math.round(y-(r.top+r.bottom)/2);pad.style.transform='translate3d('+ox+'px,'+oy+'px,0)';padC=[(r.left+r.right)/2+ox,(r.top+r.bottom)/2+oy]}else{pad.style.right=Math.round(v.right-x-46)+'px';pad.style.bottom=Math.round(v.bottom-y-46)+'px'}
   tp={t:e.timeStamp,mv:0};padSet(e);if(PF)PF.ih+=performance.now()-pt});
 view.addEventListener('pointermove',e=>{const pt=PF?performance.now():0;if(W&&e.pointerId===padP)padSet(e);if(PF){PF.pe++;PF.ih+=performance.now()-pt}});view.addEventListener('pointerup',padUp);view.addEventListener('pointercancel',padUp);
 /* телефон не должен приближать и двигать страницу: двойное касание, щипок, прокрутка */
