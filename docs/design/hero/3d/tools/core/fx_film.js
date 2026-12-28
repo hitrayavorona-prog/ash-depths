@@ -10,7 +10,7 @@ const {chromium}=require('playwright');(async()=>{const[O,hash,mode,kind,skip,n,
    let pw=false;for(let i=0;i<6000;i++){const W=c.W,E=W.en[0],H=W.hero;W.in.mx=0;W.in.my=k==='t'&&mode!=='hero'&&mode!=='stun'?1:0;c.step(1000/60);
      if(mode==='stun'){if(i>240)return fin(1);continue}
      if(mode==='hero'){if(i>120&&Math.hypot(E.x-H.x,E.y-H.y)<1.25&&E.st!=='wind'&&E.st!=='k'){c.press();for(let j=0;j<skip/(1000/60);j++)c.step(1000/60);return fin(1)}continue}
-     const w0=pw;pw=E.st==='wind';if(i>200&&pw&&!w0&&E.k===k){for(let j=0;j<skip/(1000/60);j++){W.in.my=k==='t'?1:0;c.step(1000/60)}return fin(1)}}return fin(0)},[k,mode,+skip]);
+     const w0=pw;pw=E.st==='wind';if(i>200&&pw&&!w0&&(E.k||'')===k){for(let j=0;j<skip/(1000/60);j++){W.in.my=k==='t'?1:0;c.step(1000/60)}return fin(1)}}return fin(0)},[k,mode,+skip]);
  if(!ok){console.log('нужный миг не наступил');await b.close();return}
  const info=[];for(let i=0;i<+n;i++){const s=await p.evaluate(([dt,k,mode,first])=>{const c=__c3,R=c.g3.R,rr=R.render;R.render=()=>{};if(!first)for(let j=0;j<Math.round(dt/(1000/60));j++){c.W.in.mx=0;c.W.in.my=k==='t'&&mode==='shield'?1:0;c.step(1000/60)}R.render=rr;c.step(0);const E=c.W.en[0];return E.st+':'+Math.round(E.t)},[+dt,k,mode,i===0]);info.push(s);await p.screenshot({path:O+'/x_'+(i+1)+'.png',timeout:120000})}
  console.log(info.join(' '));console.log(errs.join('|')||'без ошибок');await b.close()})();

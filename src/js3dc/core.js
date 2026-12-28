@@ -35,12 +35,12 @@ const WIND=T.wind[0]+T.wind[1]+T.wind[2],LOCK=T.wind[0];
 /* ПРОБА (заказ владельца 2026-12-28: «Давай попробуем сделать пробу») — два вида противников на одной модели. Все числа стартовые, не утверждены.
    Обычный: выпад только по герою, который не идёт вбок (lside — наибольшая боковая скорость героя, м/с); после своего промаха выпадом следующий выпад не раньше чем через lnorep мс; после начала чьего-то выпада другие не начинают свой lone мс.
    «Двуручный» (th): выпад наперерез — в миг закрепления целится туда, где герой окажется через lead секунд, если не сменит ход (не круче leadCap градусов; дальше, как у всех, без доворота); выбирает выпад по любому движению героя (lany) с расстояния до lmax метров; меч длиннее в bl раз; замах широкого удара держит на shold мс дольше; после атаки открыт дольше (pHitX, pMissX); поворачивается медленно (90° в секунду против 240) — вплотную его можно обойти. Здоровье, урон и скорость хода — как у обычного. */
-const PROBE={en:{lside:.6,lnorep:3000,lone:1500},kinds:{th:{name:'Двуручный',lany:1,lnorep:2500,lone:1500,lead:.6,leadCap:45,lmax:2.8,lhold:450,shold:250,pHitX:400,pMissX:600,turn:90,trk:45,bl:1.35,go0:1.75,go:1.5}}};
+const PROBE={en:{lside:.6,lnorep:3000,lone:1500},kinds:{th:{name:'Двуручный',lany:1,lnorep:2500,lone:1500,lead:.6,leadCap:45,lmax:2.8,lhold:450,shold:250,pHitX:400,pMissX:600,turn:90,trk:45,bl:1.35,go0:1.75,go:1.5,fdG:.4}}};
 /* ПРОБА вертикального удара обычного Истлевшего (владелец 2026-12-28: «Делай»). Движение временное, числа стартовые, не утверждены; здоровье, урон и скорость прежние.
    Третья атака (E.k='v'): узкая полоса прямо перед ним, с места, без рывка. Выбирается вместо широкого удара, когда герой стоит (скорость меньше vstill м/с) прямо перед ним (в секторе ±vsec градусов);
    после промаха вертикальным следующий обычный удар — широкий (один и тот же приём дважды подряд не проходит). Занесённый меч держит на vhold мс дольше широкого удара, после промаха открыт на vrec мс дольше (после попадания — как после широкого: иначе тому, кто просто стоит, вертикальный выгоднее широкого).
    Направление закрепляется, как у всех, в начале замаха и дальше не меняется. Правила выпада — из пробы «я17» (PROBE.en). У «двуручного» вертикального нет. */
-const PROBE_V={en:Object.assign({},PROBE.en,{vert:1}),kinds:{th:Object.assign({},PROBE.kinds.th,{vert:0})}};
+const PROBE_V={en:Object.assign({},PROBE.en,{vert:1}),kinds:{th:Object.assign({},PROBE.kinds.th,{vert:1})}}; /* «я24»: у «Двуручного» третья атака — удар сверху (его собственное движение и таблицы, rig.kd.th.vert); без этих таблиц (#tho) вертикального у него нет — см. выбор атаки */
 /* Три правила боя (эксперимент «я22»; владелец 2026-12-28: «Это вносим все в игру, это не эксперимент, это оставляем в игре. То есть 100-65-40 все в игру»). Действуют по умолчанию.
    Для сравнения: exp(cfg,'0') — прежние правила без них; exp(cfg,'01') — прежние плюс первое и т. д.
    1 — hero.multi: один взмах по нескольким — первый, кого коснулся клинок, получает 100 % урона, второй 65 %, третий и дальше 40 %. Очерёдность — по мигу настоящего касания клинка.
@@ -81,7 +81,7 @@ const FADE_E={start:.26,go:.2,ent:.2,otv:.09,wind:.08,k:.03,hit:.03,miss:.03};
 function clipE(w,E){const st=E.st,atk=st==='ent'||st==='otv'||st==='wind'||st==='k'||st==='hit'||st==='miss';
   if(E.k==='t'&&atk){const bk=st==='miss'&&E.t>=400;E.fd=bk?.25:.1;return bk?'stance':'lunge'} /* выпад: своё движение от замаха до вытянутой руки; после промаха — возврат в стойку */
   if(E.k==='v'&&atk){E.fd=st==='ent'?.2:.1;return'vert'} /* вертикальный: своя поза поверх стойки */
-  E.fd=FADE_E[st]||.16;if(atk)return'slash';if(st==='hurt'){E.fd=0;return'hit'}if(st==='walk'||st==='go'||st==='start'&&E.t>160)return'walk';return'stance'}
+  E.fd=FADE_E[st]||(st==='guard'&&E.cf&&E.cf.fdG)||.16;if(atk)return'slash';if(st==='hurt'){E.fd=0;return'hit'}if(st==='walk'||st==='go'||st==='start'&&E.t>160)return'walk';return'stance'}
 function clipH(w,H){const st=H.st;let fd=.16;if(st==='slash')fd=H.sw&&H.sw.mv?.09:.05;else if(st==='hit')fd=.05;if(H.out>0)fd=Math.max(fd,.14);H.fd=fd;return st==='fall'?'idle':st}
 /* поза тела сейчас: ряд таблицы — место таза и повороты костей в осях бойца; при смене ведущего движения — плавный переход от позы, которая была в миг смены (повороты костей смешиваются так же, как их смешивает картинка) */
 function blend(F,B,pk,cl,fd,dt,fl){const b=F.bl;if(b.cl!==cl){b.prev=B&&b.row&&b.cl?b.row:null;b.u=b.cl?0:1;b.cl=cl;b.n=(b.n||0)+1} /* b.n — номер перехода: показ начинает своё смешивание заново на каждый, даже если между двумя кадрами движение сменилось и вернулось */
@@ -94,7 +94,9 @@ function qmul(a,b){return[a[3]*b[0]+a[0]*b[3]+a[1]*b[2]-a[2]*b[1],a[3]*b[1]-a[0]
 function flq(F,ang){const f=F.fz;if(!f)return null;const a=Math.exp(-f.t/f.d)*f.k,ah=(f.t<.04?f.t/.04:Math.exp(-(f.t-.04)/.13))*f.k,cs=Math.cos(ang),sn=Math.sin(ang),nx=f.dy*cs-f.dx*sn,nz=-f.dy*sn-f.dx*cs;
   return{q:qmul(qaa(nx,0,nz,.17*a),qaa(0,1,0,-.14*a*f.s)),qh:qaa(nx,0,nz,.2*ah),ox:f.dx*.11*a,oy:f.dy*.11*a}}
 function flTick(F,s){const f=F.fz;if(!f)return;f.t+=s;if(Math.exp(-f.t/f.d)*f.k<.012)F.fz=null}
-function animE(w,E,dt){const s=dt/1000,B=w.cfg.zone==='bones'&&w.rig&&w.rig.eb||null,q=w.rig&&w.rig.eb&&w.rig.eb.t.walk;E.an.stance+=s;if(E.st==='walk'||E.st==='go'||E.st==='start')E.an.walk+=s*(q&&q.rate||1);
+/* таблицы вида противника: у «Двуручного» свои движения — свои таблицы тела и клинка (rig.kd.th); нет их — общие */
+function rk(w,E){const R=w.rig;return R&&R.kd&&E.kind&&R.kd[E.kind]||R}
+function animE(w,E,dt){const s=dt/1000,R=rk(w,E),B=w.cfg.zone==='bones'&&R&&R.eb||null,q=R&&R.eb&&R.eb.t.walk;E.an.stance+=s;if(E.st==='walk'||E.st==='go'||E.st==='start')E.an.walk+=s*(q&&q.rate||1);
   const ta=E.st==='k'||E.st==='hit'||E.st==='miss'||E.st==='wind'&&E.lk?E.la:E.a,d=wrap(ta-E.da),m=1100*Math.PI/180*s;E.da=wrap(E.da+Math.max(-m,Math.min(m,d))); /* поворот тела на экране: к закреплённому направлению удара — быстро, 1100°/с */
   if(E.fz){if(E.fz.k>.4&&(E.st==='ent'||E.st==='otv'||E.st==='wind'||E.st==='k')){E.fz.k=.4;E.fz.d=.07}if(frameE(w,E)>=11)E.fz=null;else flTick(E,s)} /* в замахе и ударе отклик малый; пока клинок «живой», тело не вздрагивает — клинок идёт по своей таблице */
   const cl=clipE(w,E);blend(E,B,poseE(E,w),cl,E.fd,dt,flq(E,E.da))}
@@ -118,7 +120,7 @@ function fk(B,row,fl){const n=B.par.length,P=new Array(n*3),Q=new Array(n*4),R=B
     if(fs){const q=fs.includes(i)?fl.q:i===B.fhd?fl.qh:null;if(q){const r=qmul(q,[Q[i*4],Q[i*4+1],Q[i*4+2],Q[i*4+3]]);Q[i*4]=r[0];Q[i*4+1]=r[1];Q[i*4+2]=r[2];Q[i*4+3]=r[3]}}}
   return P}
 /* zoneHero — отдельная настройка зоны героя для сравнения: 'post' — столб, 'core' — только корпус и голова, 'bones' — всё тело; по умолчанию — как zone */
-function zones(w,F,isHero){const c=w.cfg,md=isHero&&c.zoneHero||c.zone,B=c.zone==='bones'&&md!=='post'&&w.rig&&w.rig[isHero?'hb':'eb'];
+function zones(w,F,isHero){const c=w.cfg,md=isHero&&c.zoneHero||c.zone,B=c.zone==='bones'&&md!=='post'&&w.rig&&(isHero?w.rig.hb:rk(w,F).eb);
   if(!B)return[{ax:F.x,ay:c.zy0,az:F.y,bx:F.x,by:c.zy1,bz:F.y,r:isHero?c.hero.zr:c.en.zr}];
   if(!F.bl.pos){if(isHero)blend(F,B,poseH(w,F),clipH(w,F),0,0);else blend(F,B,poseE(F,w),clipE(w,F),0,0)}
   const P=F.bl.pos,a=isHero?F.ang:F.da,cs=Math.cos(a),sn=Math.sin(a),Z=[],n=md==='core'?B.core:B.caps.length,X=F.x+F.bl.ox,Y=F.y+F.bl.oy;
@@ -214,8 +216,8 @@ function strikeE(w,E){const H=w.hero,dx=H.x-E.x,dy=H.y-E.y,d=hyp(dx,dy),dg=Math.
   E.res='miss';go(E,'k');E.c.miss++;E.le={hit:false,why:w.over?'over':!l&&w.cfg.block!=='blade'?'wall':dg>55?'arc':'far',d,a:Math.round(dg),sh:0}}
 function geoE(w,E){const H=w.hero,f=frameE(w,E);
   if(f<0||f>16.5){if(E.sf>=0){E.sf=-1;const e=E.le;if(e&&!e.hit&&!e.sh){e.sh=1;if(e.why==='far'||e.why==='arc'||e.why==='wall'&&w.cfg.block==='blade')ev(w,{k:'emiss',id:E.id,why:e.why,d:e.d,a:e.a,bm:E.bm})}}return}
-  const L=w.rig&&w.rig[E.k==='t'?'lunge':E.k==='v'?'vert':'slash'];if(!L)return;const f0=E.sf>=0&&E.sf<=f?E.sf:f;E.sf=f;
-  const m=sweep(L,f0,f,E.x,E.y,E.la,zones(w,H,true),w,E.cf.bl);if(SW_BLK&&E.le&&!E.le.hit)E.le.why='wall';if(m<E.bm)E.bm=m;if(E.hitd||w.over||m>0||w.cfg.block!=='blade'&&!los(w,E.x,E.y,H.x,H.y))return;
+  const RK=rk(w,E),L=RK&&RK[E.k==='t'?'lunge':E.k==='v'?'vert':'slash'];if(!L)return;const f0=E.sf>=0&&E.sf<=f?E.sf:f;E.sf=f;
+  const m=sweep(L,f0,f,E.x,E.y,E.la,zones(w,H,true),w,L.abs?1:E.cf.bl);if(SW_BLK&&E.le&&!E.le.hit)E.le.why='wall';if(m<E.bm)E.bm=m;if(E.hitd||w.over||m>0||w.cfg.block!=='blade'&&!los(w,E.x,E.y,H.x,H.y))return;
   E.hitd=1;const s=E.st,t=E.t;if(s!=='wind')E.c.miss--;E.res='hit';if(E.le)E.le.hit=true;heroHurt(w,E);
   if(s==='wind')go(E,'k');else if(s==='miss'){E.st='hit';E.t=t}} /* коснулся ещё в рывке — сразу контакт; коснулся в проводке — «мимо» становится попаданием */
 function tickBase(w,E,dt){const H=w.hero,c=E.cf,s=dt/1000,v=c.v,dx=H.x-E.x,dy=H.y-E.y,dist=hyp(dx,dy),ta=Math.atan2(dy,dx),R2=c.r+w.cfg.hero.r;E.t+=dt;
@@ -251,7 +253,7 @@ function tickE(w,E,dt){if(E.st==='dead'){E.t+=dt;return}const H=w.hero,c=E.cf,s=
   if(!w.over&&(st0==='walk'||st0==='go'||st0==='guard'&&t0+dt>=(E.pause||0))&&dist0<=c.lmax&&((c.lany?hyp(H.av[0],H.av[1]):E.va)>.5&&dist0>=1.3||E.fl&&dist0>=.9)&&los(w,ex,ey,H.x,H.y)&&!(w.t<E.lc)&&E.fm!=='flank'
      &&!(c.lside&&Math.abs(E.vt)>=c.lside)&&!(c.lone&&w.t<(w.lgt==null?-1e9:w.lgt)+c.lone)&&!stg(w,E,T.otv+WIND+c.lhold)){if(c.lone)w.lgt=w.t;E.lc=w.t+c.lungeCd;E.k='t';E.fl=0;E.hold=0;go(E,'otv')}
   const st1=E.st;tickBase(w,E,dt);if(E.st==='dead')return;
-  if((E.st==='ent'||E.st==='otv')&&st1!=='ent'&&st1!=='otv'&&!(st0!=='otv'&&st1==='otv')){E.k='';if(c.vert&&!E.vm&&hyp(H.av[0],H.av[1])<c.vstill&&Math.abs(wrap(Math.atan2(H.y-E.y,H.x-E.x)-E.a))<c.vsec*Math.PI/180){E.k='v';E.ct+=c.vhold}} /* новая атака, начатая обычной логикой, — широкий удар; в пробе — вертикальный по стоящему прямо перед ним */
+  if((E.st==='ent'||E.st==='otv')&&st1!=='ent'&&st1!=='otv'&&!(st0!=='otv'&&st1==='otv')){E.k='';if(c.vert&&(!E.kind||rk(w,E)!==w.rig)&&!E.vm&&hyp(H.av[0],H.av[1])<c.vstill&&Math.abs(wrap(Math.atan2(H.y-E.y,H.x-E.x)-E.a))<c.vsec*Math.PI/180){E.k='v';E.ct+=c.vhold}} /* новая атака, начатая обычной логикой, — широкий удар; в пробе — вертикальный по стоящему прямо перед ним */
   if(E.k==='t'&&st1==='miss'&&E.st==='guard'){E.pause+=400;if(c.lnorep)E.lc=Math.max(E.lc,w.t+c.lnorep)}
   if(E.k!=='t'&&(st1==='miss'||st1==='hit')&&E.st==='guard'){const e=E.le;E.fl=st1==='miss'&&e&&!e.hit&&e.why==='far'?1:0;if(E.k==='v'){E.fl=0;E.vm=st1==='miss'?1:0;if(st1==='miss')E.pause+=c.vrec}else E.vm=0}
   if(E.st==='wind'&&st0!=='wind'){if((c.shold||c.vert)&&E.k!=='t')E.hold=0;E.hitd=0;E.bm=9;E.sf=-1;E.le=null}

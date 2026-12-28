@@ -1,0 +1,10 @@
+// ход заказанных движений Двуручного по времени (добавка #thv, движения как есть): кисти, таз, куда смотрит линия «левая кисть → правая».
+// node th_series.js <движение: slash|lunge|smash|walk|stance> [шаг, с]
+// оси бойца: вперёд (f), вверх (u), вправо (r)
+const {chromium}=require('playwright');const[,,cl='slash',dt='0.1']=process.argv;(async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});const p=await b.newPage();
+ await p.goto('http://localhost:8377/3d-core.html#test&long&thv');await p.waitForFunction(()=>window.__c3&&__c3.g3.rdy&&__c3.W,null,{timeout:90000});
+ const r=await p.evaluate(([cl,dt])=>{const g=__c3.g3,C=g.es[0],nm=n=>C.root.getObjectByName('mixamorig'+n),rh=nm('RightHand'),lh=nm('LeftHand'),hp=nm('Hips'),lf=nm('LeftFoot'),rf=nm('RightFoot'),sp=nm('Spine2'),out=[];const P=o=>{const e=o.matrixWorld.elements;return[e[14],e[13],e[12]]}; // корень повёрнут так, что вперёд = +z мира при rotation.y=0
+  C.root.position.set(0,0,0);C.root.rotation.y=0;const A=C.A['th_'+cl],d=A.d;let pr=null;const f2=v=>+v.toFixed(2);
+  for(let t=0;t<=d+1e-6;t+=dt){for(const n in C.A)C.A[n].a.setEffectiveWeight(n==='th_'+cl?1:0);A.a.time=Math.min(t,d-1e-4);C.mx.update(0);C.root.updateMatrixWorld(true);const a=P(rh),l=P(lh),h=P(hp),L=P(lf),R=P(rf),dd=[a[0]-l[0],a[1]-l[1],a[2]-l[2]],n=Math.hypot(...dd)||1;
+   const yw=o=>{const e=o.matrixWorld.elements;return Math.round(Math.atan2(e[8],e[10])*180/Math.PI)};out.push([f2(t),'v',pr?f2(Math.hypot(a[0]-pr[0],a[1]-pr[1],a[2]-pr[2])/dt):0,'d',f2(n),'hips',f2(h[0]),f2(h[1]),f2(h[2]),'yaw',yw(hp),yw(sp),'RH-hips',f2(a[0]-h[0]),f2(a[1]),f2(a[2]-h[2]),'LH-hips',f2(l[0]-h[0]),f2(l[1]),f2(l[2]-h[2]),'LF',f2(L[0]-h[0]),f2(L[2]-h[2]),'RF',f2(R[0]-h[0]),f2(R[2]-h[2])].join(' '));pr=a}
+  return out},[cl,+dt]);console.log('t v d hips(f u L) yaw(hips chest; +=влево) RH-hips(f u L) LH-hips(f u L) LF-hips(f L) RF-hips(f L)');console.log(r.join('\n'));await b.close()})();
