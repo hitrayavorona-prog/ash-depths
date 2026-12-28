@@ -1,0 +1,9 @@
+// проба вертикального удара: полоса снимков одного Истлевшего без героя (герой скрыт, стоит на месте). node vert_strip.js <папка> [side] [kind: v|s]
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});const errs=[],O=process.argv[2],SIDE=process.argv[3]==='side',KD=process.argv[4]||'v';
+ const p=await(await b.newContext({viewport:{width:402,height:654},deviceScaleFactor:2})).newPage();p.on('pageerror',e=>errs.push('PAGE '+e.message));
+ await p.goto('http://localhost:8377/3d-core.html#test&long&v=1');await p.waitForFunction(()=>window.__c3&&__c3.g3.rdy&&__c3.W,null,{timeout:90000});
+ await p.evaluate(([sd,kd])=>{const c=__c3,R=c.g3.R,rr=R.render;R.render=()=>{};c.g3.h.root.visible=false;const E=c.W.en[0],H=c.W.hero;if(kd==='s')c.W.cfg.en.vert=E.cf.vert=0;if(sd){H.x=E.x+1.15;H.y=E.y;H.lx=H.plx=H.x;H.ly=H.ply=H.y}for(let i=0;i<200;i++){c.W.in.mx=c.W.in.my=0;c.step(1000/60)}R.render=rr},[SIDE,KD]);
+ const shots=[['otv',60,'1'],['wind',100,'2'],['wind',112,'3',1],['wind',300,'4'],['wind',440,'5'],['k',35,'6'],['miss',100,'7'],['hit',100,'7'],['miss',500,'8'],['guard',10,'8']],done={},kk=KD==='s'?'':'v';
+ for(let i=0;i<3000&&Object.keys(done).length<8;i++){const s=await p.evaluate(()=>{const c=__c3,R=c.g3.R,rr=R.render;R.render=()=>{};c.g3.h.root.visible=false;c.W.in.mx=c.W.in.my=0;c.step(1000/120);R.render=rr;const E=c.W.en[0];return{k:E.k,st:E.st,t:E.t,hold:E.hold}});
+  for(const[st,t,n,hd]of shots)if(!done[n]&&s.k===kk&&s.st===st&&s.t>=t&&(!hd||s.hold>=150)&&(n==='1'||done[String(n-1)])){done[n]=1;await p.evaluate(()=>__c3.step(0));await p.screenshot({path:O+'/s_'+n+'.png',timeout:120000});break}}
+ console.log('снимки',Object.keys(done).join(''),errs.join('|')||'без ошибок');await b.close()})();
