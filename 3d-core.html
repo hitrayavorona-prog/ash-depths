@@ -315,7 +315,7 @@ if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.C3=a
    Здесь только картинка и управление: модели, движения, свет, камера, полосы здоровья, поле ходьбы. Кто попал и кто куда шагнул, решает core.js.
    Сцена, движения и свет перенесены из контрольной сборки п21 (src/js3d/3d-duel.js), чтобы на экране было то же самое; настроек-переключателей нет — значения п21 по умолчанию собраны в VS.
    Таблицы клинков снимаются с тех же моделей и движений, что на экране, и передаются ядру (W.rig). */
-const CORE_BUILD='я18';
+const CORE_BUILD='я19';
 const VS={q3:'m',rl:'a',hl:'1',er:'1',ew:'2',sl:'n',st3:'417',fx3:'1',cs:'l',col:'t',zm:'m',cm:'b',hp3:'c',gl:'1',bw:'350',lw:(/[#&]lw=(\d)/.exec(location.hash)||[0,'3'])[1]}; /* lw — подготовка выпада: 3 — «зверь» (утверждён владельцем 2026-12-28), #lw=0 — прежняя, для сравнения */
 const view=document.getElementById('view'),hudC=document.getElementById('hud'),ctx=hudC.getContext('2d'),pad=document.getElementById('pad');let dpr=1,W=null;
 const G3_EL={b:55},G3_PF={},G3_W={n:7,m:8.4,f:10.4},G3_K=1.12; /* углы камеры к полу (владелец 2026-12-26: «примерно 55–60°», выбираем из 45/55/65); ширина кадра в метрах; рост моделей (как в пробах 6–8) */
@@ -609,17 +609,19 @@ function g3LPrep(C){const p=C.pv,V=G3_LWV[VS.lw],w=p.w,d=p.d||0;if(!V||!(w>0))re
    Меч поднимается над головой остриём вверх, корпус отклоняется назад; затем клинок падает сверху вниз прямо вперёд, корпус идёт за ним. Ноги стоят.
    G3_VK — путь рукояти и наклон клинка по кадрам удара (те же кадры, что у широкого: 0…3 вход, 3…7 подъём, 7…11 удержание, 11…12,5 срыв, 12,5…14,5 контакт, дальше проводка):
    [кадр, рукоять вперёд, вверх, вправо (м, оси противника), наклон клинка в градусах: 90 — остриём вверх, 0 — вперёд, минус — вниз]. Рука ставится по этой цели тем же способом, что в выпаде */
-const G3_VK=[[7,-.05,1.82,.16,100],[11,-.12,1.84,.16,118],[12.5,.24,1.8,.14,64],[13.5,.52,1.58,.12,18],[14.5,.68,1.27,.1,-14],[16.5,.6,.92,.1,-52],[19,.55,.88,.1,-60]];
-function g3VBt(F){const K=G3_VK;let i=0;while(i<K.length-2&&F>K[i+1][0])i++;const A=K[i],B=K[i+1],u=Math.max(0,Math.min(1,(F-A[0])/(B[0]-A[0]))),v=j=>A[j]+(B[j]-A[j])*u,th=v(4)*Math.PI/180,cx=Math.cos(th),sy=Math.sin(th),L=.952;
-  return[v(1)+cx*L*.3,v(2)+sy*L*.3,v(3),v(1)+cx*L,v(2)+sy*L,v(3)]}
+const G3_VK=[[3,.12,1.5,.44,84,.44],[7,-.02,1.8,.3,98,.26],[11,-.1,1.83,.3,116,.24],[12.5,.22,1.8,.34,66,.12],[13.3,.5,1.58,.33,20,.02],[14.1,.66,1.27,.26,-12,0],[16.5,.58,.92,.26,-50,0],[19,.53,.88,.26,-58,0]];
+function g3VBt(F){const K=G3_VK;let i=0;while(i<K.length-2&&F>K[i+1][0])i++;const A=K[i],B=K[i+1],u=Math.max(0,Math.min(1,(F-A[0])/(B[0]-A[0]))),v=j=>A[j]+(B[j]-A[j])*u,th=v(4)*Math.PI/180,L=.952,dz=v(5)-v(3),k=Math.sqrt(1-dz*dz/(L*L)),cx=Math.cos(th)*k,sy=Math.sin(th)*k;
+  return[v(1)+cx*L*.3,v(2)+sy*L*.3,v(3)+dz*.3,v(1)+cx*L,v(2)+sy*L,v(5)]}
 /* поза по кадру удара: a — насколько рука уже ведётся по цели, cz — корпус назад, fz — корпус вперёд; w — общий вес (после промаха сходит в ноль) */
 function g3VPf(F,w){const up=Math.min(1,F/7),e=up*up*(3-2*up);let cz,fz;if(F<11){cz=e*(F<7?.8:.8+.2*(F-7)/4);fz=0}else if(F<12.5){const u=(F-11)/1.5;cz=1-u;fz=.35*u}else if(F<14.5){cz=0;fz=.35+.65*(F-12.5)/2}else{cz=0;fz=1}
-  return{k:'v',a:e*w,f:F,cz:cz*w,fz:fz*w,bt:g3VBt(F)}}
+  const tw=F<11?-.2*e:F<14.5?-.2+.7*(F-11)/3.5:.5; /* плечи: на замахе правое уходит назад, в ударе идёт вперёд за мечом */
+  return{k:'v',a:e*w,f:F,cz:cz*w,fz:fz*w,tw:tw*w,bt:g3VBt(F)}}
 function g3VPv(st,t,ent){const T=C3.T,[a,b,c]=T.wind;switch(st){case'ent':return g3VPf(3*Math.min(1,t/(((ent?ent[0]:4)-1)*T.ent+T.otv)),1);case'otv':return g3VPf(3*Math.min(1,t/T.otv),1);
   case'wind':return g3VPf(t<a?3+4*t/a:t<a+b?7+4*(t-a)/b:11+1.5*Math.min(1,(t-a-b)/c),1);case'k':return g3VPf(12.5+2*Math.min(1,t/T.k),1);case'hit':return g3VPf(14.5+4.5*Math.min(1,t/200),1);
   case'miss':{if(t<190)return g3VPf(14.5+3*t/190,1);const u=Math.min(1,(t-190)/540);return g3VPf(17.5,1-u*u*(3-2*u))}}return null}
 function g3VPose(C){const p=C.pv;if(!p)return;const fx=Math.cos(C.ang),fy=Math.sin(C.ang),q=g3.q1.setFromAxisAngle(g3.v1.set(fy,0,-fx),(-.3*p.cz+.5*p.fz)/3);
   for(const b of C.sp){b.parent.getWorldQuaternion(g3.q3);b.quaternion.premultiply(g3.q4.copy(g3.q3).invert().multiply(q).multiply(g3.q3))}
+  if(p.tw){const tw=(b,a)=>{b.parent.getWorldQuaternion(g3.q3);b.quaternion.premultiply(g3.q4.copy(g3.q3).invert().multiply(g3.q1.setFromAxisAngle(g3.v1.set(0,1,0),a)).multiply(g3.q3));b.updateWorldMatrix(false,false)};for(const b of C.sp)tw(b,p.tw/3);if(C.hd)tw(C.hd,-.8*p.tw)} /* голова смотрит на цель */
   g3LArm(C)}
 /* в бою руку с мечом показ не решает сам, а берёт из ядра: повороты плеча, предплечья и кисти — из той же строки позы, по которой ядро считает зоны тела (в ней рука уже поставлена по цели, а переходы между движениями смешаны). Так рука на экране и в расчёте совпадает и в переходах */
 function g3LRow(C){const E=C.ref,row=E&&E.bl&&E.bl.row;if(!row)return;const all=!!G3_LWV[VS.lw];if(!C.lb){const SK=g3Skel(C,'e');C.lb=SK.bones.map((o,i)=>({b:o.b,i})).filter(o=>all||o.b===C.ra||o.b===C.rf||o.b===C.rh)}for(const o of C.lb)o.b.quaternion.fromArray(row,3+4*o.i);if(all)C.lb[0].b.position.set(row[0],row[1],row[2])} /* со слоем подготовки (#lw) в переходах из ядра берётся всё тело: таз, ноги, корпус, руки */
