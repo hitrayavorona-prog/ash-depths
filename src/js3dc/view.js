@@ -2,7 +2,7 @@
    Здесь только картинка и управление: модели, движения, свет, камера, полосы здоровья, поле ходьбы. Кто попал и кто куда шагнул, решает core.js.
    Сцена, движения и свет перенесены из контрольной сборки п21 (src/js3d/3d-duel.js), чтобы на экране было то же самое; настроек-переключателей нет — значения п21 по умолчанию собраны в VS.
    Таблицы клинков снимаются с тех же моделей и движений, что на экране, и передаются ядру (W.rig). */
-const CORE_BUILD='я14';
+const CORE_BUILD='я15';
 const VS={q3:'m',rl:'a',hl:'1',er:'1',ew:'2',sl:'n',st3:'417',fx3:'1',cs:'l',col:'t',zm:'m',cm:'b',hp3:'c',gl:'1',bw:'350',lw:(/[#&]lw=(\d)/.exec(location.hash)||[0,'0'])[1]}; /* lw — вариант подготовки выпада (#lw=1…3), без добавки прежняя */
 const view=document.getElementById('view'),hudC=document.getElementById('hud'),ctx=hudC.getContext('2d'),pad=document.getElementById('pad');let dpr=1,W=null;
 const G3_EL={b:55},G3_PF={},G3_W={n:7,m:8.4,f:10.4},G3_K=1.12; /* углы камеры к полу (владелец 2026-12-26: «примерно 55–60°», выбираем из 45/55/65); ширина кадра в метрах; рост моделей (как в пробах 6–8) */
@@ -15,7 +15,7 @@ const G3_EW={1:['walk',1.2],2:['walk2',.9],3:['walk3',.82]}; /* походки �
 const g3={ok:typeof THREE!=='undefined'&&typeof GLTFLoader!=='undefined',rdy:0,err:'',n:0,fps:0,fn:0,ft:0,cx:10.5,cz:11.5,q:'',sp:[],ch:[],tr:{p:[],cont:0},es:[]};
 const G3_HBR=.3,G3_HW0=50,G3_HW1=67,G3_HDT=2.5,G3_ARC=80;
 const g3Wrap=a=>{a%=2*Math.PI;return a>Math.PI?a-2*Math.PI:a<-Math.PI?a+2*Math.PI:a};
-function g3Note(){const e=document.getElementById('note');e.textContent=g3.err?'3D: '+g3.err:!g3.rdy?'Загрузка… '+g3.n+'/3':'ядро '+CORE_BUILD+(g3.zn&&g3.zn!=='всё тело'?' · зоны: '+g3.zn:'')+(g3.solo?' · каждый сам':'')+(g3.dbg?' · отладка':'')+(PF?' · замеры'+(g3.long?', долгий прогон':''):'')+(G3_LWV[VS.lw]?' · подготовка выпада '+VS.lw+' «'+G3_LWV[VS.lw].nm+'»':'')+(g3.lws?' · показ выпада':'')+(g3.slw?' · замедленно':'')+' · '+g3.fps+' к/с'}
+function g3Note(){const e=document.getElementById('note');e.textContent=g3.err?'3D: '+g3.err:!g3.rdy?'Загрузка… '+g3.n+'/3':'ядро '+CORE_BUILD+(g3.zn&&g3.zn!=='всё тело'?' · зоны: '+g3.zn:'')+(g3.solo?' · каждый сам':'')+(g3.dbg?' · отладка':'')+(PF?' · замеры'+(g3.long?', долгий прогон':''):'')+(G3_LWV[VS.lw]?' · подготовка выпада '+VS.lw+' «'+G3_LWV[VS.lw].nm+'»':'')+(G3_LWV[VS.lw]||g3.lpb?' · '+(g3.lpb?'Б: 0,65 с':'А: 0,47 с'):'')+(g3.lws?' · показ':'')+(g3.slw?' · замедленно':'')+' · '+g3.fps+' к/с'}
 /* движения: оставляем повороты костей и положение таза; у таза убираем уход по полу — место персонажа задаёт логика игры */
 function g3Clip(c,mode){c.tracks=c.tracks.filter(t=>/\.quaternion$/.test(t.name)||/Hips\.position$/.test(t.name));
   const t=c.tracks.find(t=>/Hips\.position$/.test(t.name));
@@ -476,7 +476,7 @@ function pfBtn(){const P=PF;if(!P)return;let a=document.getElementById('pfa'),b=
     const go=e=>{e.preventDefault();e.stopPropagation();if(!P.busy)pfCopy(e.currentTarget)};a.addEventListener('click',go);b.addEventListener('click',go)}
   a.textContent=P.prOn?'проба…':'замеры';b.textContent=P.prOn?'Проба отрисовки…':'Скопировать замеры'}
 function frame(ts){const man=g3.man!=null;let raw=man?g3.man:Math.min(250,ts-last||0);last=ts;if(g3.slw&&!man)raw*=.3; /* #slow — замедленный показ (в 3,3 раза), только чтобы рассмотреть движение */const w=view.clientWidth,h=view.clientHeight;if(!W||!w||PF&&PF.busy){if(!man)requestAnimationFrame(frame);return} /* пока идёт проба отрисовки, бой стоит */
-  if(g3.lws)for(const E of W.en)if(E.st!=='dead')E.fl=1; /* #lwshow — показ: противник делает выпад при каждой возможности, чтобы подготовку можно было рассмотреть, не отступая */
+  if(g3.lws)for(const E of W.en){if(E.st==='wind')E.lwl=E.k==='t'?1:0;if(E.st!=='dead'&&!E.lwl)E.fl=1} /* #lwshow — показ: противник чередует широкий удар и выпад (выпад — при первой возможности после широкого удара), чтобы подготовку можно было рассмотреть, не отступая */
   const pa=PF?performance.now():0,t0=W.t,nt=C3.advance(W,raw);const da=(W.t-t0)/1000,dt=Math.min(.05,raw/1000),now=W.rt;onEvents();const pb=PF?performance.now():0;
   const sk=shake&&now-g3.shT<160?shake*(1-(now-g3.shT)/160):0;if(!sk)shake=0;
   try{dpr=Math.min(devicePixelRatio||1,2);g3Q();g3Mood();g3Hero(dt,now,da);
@@ -523,6 +523,6 @@ setTimeout(()=>{try{if(/[?&]b=/.test(location.search)&&sessionStorage.getItem('c
 g3.onReady=()=>{g3.warm=3;const en=/[#&]en=(\d)/.exec(location.hash);fight(en?Math.min(5,+en[1]):/[#&]two/.test(location.hash)?2:1);if(/[#&]test/.test(location.hash))g3.man=0;else requestAnimationFrame(frame)};
 window.__c3={C3,g3,PF,get W(){return W},fight,press:()=>C3.press(W),step:ms=>{g3.man=ms;frame(0)}};
 g3.dbgZ=/[#&]zones/.test(location.hash);g3.zn=/[#&]post/.test(location.hash)?'столб':/[#&]core/.test(location.hash)?'враг — всё тело, герой — корпус и голова':'всё тело';g3.cfg=g3.zn==='столб'?{zone:'post',block:'p21'}:g3.zn==='всё тело'?{}:{zoneHero:'core'};g3.solo=/[#&]solo/.test(location.hash);if(g3.solo)g3.cfg.grp={on:false}; /* #solo — противники каждый сам по себе, как в «я4» */
-g3.dbg=/[#&]dbg/.test(location.hash);g3.lws=/[#&]lwshow/.test(location.hash);g3.slw=/[#&]slow/.test(location.hash);window.addEventListener('hashchange',()=>location.reload()); /* добавки к адресу читаются при загрузке: при переходе по ссылке, где отличается только добавка, телефон страницу сам не перезагружает */g3.long=/[#&]long/.test(location.hash);if(g3.long){g3.cfg.immortalHero=true;g3.cfg.immortalEnemy=true} /* #long — долгий прогон для замеров: никто не гибнет */ /* #dbg — отладочные подписи: причины промаха и отказа в ударе. Без добавки на поле только урон */ /* сравнение зон — по адресу: без добавки — всё тело у обоих; #core — у героя только корпус и голова; #post — столб, как в п21 */
+g3.dbg=/[#&]dbg/.test(location.hash);g3.lws=/[#&]lwshow/.test(location.hash);g3.lpb=/[#&]lp=b/.test(location.hash);if(g3.lpb)g3.cfg.en=Object.assign({},g3.cfg.en,{lhold:300}); /* #lp=b — проба «Б»: подготовка выпада 0,65 с (поза держится 0,30 с вместо 0,12); рывок и удар прежние */g3.slw=/[#&]slow/.test(location.hash);window.addEventListener('hashchange',()=>location.reload()); /* добавки к адресу читаются при загрузке: при переходе по ссылке, где отличается только добавка, телефон страницу сам не перезагружает */g3.long=/[#&]long/.test(location.hash);if(g3.long){g3.cfg.immortalHero=true;g3.cfg.immortalEnemy=true} /* #long — долгий прогон для замеров: никто не гибнет */ /* #dbg — отладочные подписи: причины промаха и отказа в ударе. Без добавки на поле только урон */ /* сравнение зон — по адресу: без добавки — всё тело у обоих; #core — у героя только корпус и голова; #post — столб, как в п21 */
 if(PF){const wl=()=>{try{if(navigator.wakeLock)navigator.wakeLock.request('screen').catch(()=>{})}catch(e){}};wl();document.addEventListener('visibilitychange',()=>{if(!document.hidden)wl()})} /* в режиме замеров экран не гаснет: долгий прогон можно оставить без касаний */
 g3Start();

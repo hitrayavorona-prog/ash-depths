@@ -1,6 +1,6 @@
 // окно уклонения: Истлевший начинает замах, герой через «задержку» уходит (вбок влево/вправо или назад, 2 м/с). Какая наибольшая задержка ещё спасает — при зоне «столб» и при зонах по костям
 const {C3,rig}=require('./run_core.js');
-function trial(zone,kind,d0,dir,delay){const zz=zone.split('+'),w=C3.create({rig,cfg:{zone:zz[0],zoneHero:zz[1]||''},enemies:[{x:10.5,y:13.5-d0,a:Math.PI/2}]}),H=w.hero,E=w.en[0];
+function trial(zone,kind,d0,dir,delay){const zz=zone.split('+'),w=C3.create({rig,cfg:Object.assign({zone:zz[0],zoneHero:zz[1]||''},process.env.LHOLD?{en:{lhold:+process.env.LHOLD}}:{}),enemies:[{x:10.5,y:13.5-d0,a:Math.PI/2}]}),H=w.hero,E=w.en[0];
   for(let i=0;i<30;i++){E.st='guard';E.t=0;E.pause=9e9;E.x=10.5;E.y=13.5-d0;C3.advance(w,1000/120)} /* герой встал в стойку лицом к врагу */
   E.st='wind';E.t=0;E.k=kind;E.lk=0;E.hold=0;E.hitd=0;E.bm=9;E.sf=-1;E.le=null;E.a=E.da=E.la=Math.PI/2;w.ev.length=0;let hit=0;
   for(let t=0;t<1600;t+=1000/120){const on=t>=delay;w.in.mx=on?dir[0]:0;w.in.my=on?dir[1]:0;C3.advance(w,1000/120);if(w.ev.some(e=>e.k==='hhit')){hit=1;break}if(E.st==='guard'||E.st==='idle'||E.st==='walk')break}

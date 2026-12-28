@@ -15,7 +15,7 @@ const TICK=1000/120;
 /* числа боя — как в п21 */
 const CFG={
   hero:{r:.3,hp:220,v:2,dmg:17,cd:1000,early:380,c:150,T:417,step:.25,stepMin:1.2,step0:40,kb:.25,turn:720,turnSw:1800,shield:.75,shieldArc:80,shieldInSwing:true,zr:.32,tgKeep:.3},
-  en:{r:.3,hp:100,v:1,dmg:55,go0:1.45,go:1.2,zr:.3,turn:240,trk:90,stride:.93,kb:.22,poise:2500,dash:1.8,dashW:200,lungeCd:2500,name:'Истлевший'},
+  en:{r:.3,hp:100,v:1,dmg:55,go0:1.45,go:1.2,zr:.3,turn:240,trk:90,stride:.93,kb:.22,poise:2500,dash:1.8,dashW:200,lhold:120,lungeCd:2500,name:'Истлевший'},
   gap:.9,stopHit:70,stopHurt:105,zy0:.45,zy1:1.65,
   zone:'bones', /* зона получения урона: 'bones' — объёмы тела по костям (корпус, голова, руки, ноги; оружие, щит и украшения телом не считаются); 'post' — столб 0,30 м над ступнями, как в п21 и в заходе А. Без таблиц тела (w.rig.hb / w.rig.eb) работает 'post' */
   /* поведение группы (проба, заказ владельца 2026-12-27: «попробовать их более умными сделать: один сбоку заходит, другой сзади»). Ближайший к герою давит спереди, как раньше; остальные сначала обходят героя по кругу радиуса r, пока не окажутся в стороне от ведущего на arrive градусов (если смотреть от героя), и только тогда идут бить; если герой снова собрал их перед собой (меньше back градусов) — опять идут в обход. В обходе не бьют.
@@ -214,10 +214,10 @@ function tickBase(w,E,dt){const H=w.hero,c=w.cfg.en,s=dt/1000,v=c.v,dx=H.x-E.x,d
 function tickE(w,E,dt){if(E.st==='dead'){E.t+=dt;return}const H=w.hero,c=w.cfg.en,s=dt/1000,D=w.cfg.gap;
   {const mx=H.x-H.plx,my=H.y-H.ply,l=hyp(mx,my),dx=E.x-H.x,dy=E.y-H.y,d=hyp(dx,dy)||1,step=l>1e-4&&l<.2,va=step?-(mx*dx+my*dy)/d/s:0;E.va+=(va-E.va)*Math.min(1,s*8)} /* как быстро герой уходит от него */
   const ex=E.x,ey=E.y,st0=E.st,t0=E.t,ct0=E.ct,dist0=hyp(H.x-ex,H.y-ey);
-  if(E.k==='t'&&st0==='wind'&&E.lk&&t0<T.wind[0]+T.wind[1]-60&&E.hold<120){const d=Math.min(dt,120-E.hold);E.hold+=d;E.t-=d} /* выпад держит замах на 0,12 с дольше */
+  if(E.k==='t'&&st0==='wind'&&E.lk&&t0<T.wind[0]+T.wind[1]-60&&E.hold<c.lhold){const d=Math.min(dt,c.lhold-E.hold);E.hold+=d;E.t-=d} /* выпад держит замах дольше широкого удара: lhold мс (0,12 с; проба «Б» владельца 2026-12-28 — 0,30 с, подготовка 0,65 с вместо 0,47) */
   if(E.k==='t'&&st0==='wind'&&E.lk){const W=c.dashW,z=WIND-W,a=Math.max(0,t0-z),b=Math.min(W,t0+dt-z);if(b>a){const k=(b-a)/W*c.dash;moveE(w,E,Math.cos(E.la)*k,Math.sin(E.la)*k)}} /* рывок выпада по закреплённой прямой */
   /* выбор атаки: выпад — ответ на отход героя или на промах «далеко» */
-  if(!w.over&&(st0==='walk'||st0==='go'||st0==='guard'&&t0+dt>=(E.pause||0))&&dist0<=2.3&&(E.va>.5&&dist0>=1.3||E.fl&&dist0>=.9)&&los(w,ex,ey,H.x,H.y)&&!(w.t<E.lc)&&E.fm!=='flank'&&!stg(w,E,T.otv+WIND+120)){E.lc=w.t+c.lungeCd;E.k='t';E.fl=0;E.hold=0;go(E,'otv')}
+  if(!w.over&&(st0==='walk'||st0==='go'||st0==='guard'&&t0+dt>=(E.pause||0))&&dist0<=2.3&&(E.va>.5&&dist0>=1.3||E.fl&&dist0>=.9)&&los(w,ex,ey,H.x,H.y)&&!(w.t<E.lc)&&E.fm!=='flank'&&!stg(w,E,T.otv+WIND+c.lhold)){E.lc=w.t+c.lungeCd;E.k='t';E.fl=0;E.hold=0;go(E,'otv')}
   const st1=E.st;tickBase(w,E,dt);if(E.st==='dead')return;
   if((E.st==='ent'||E.st==='otv')&&st1!=='ent'&&st1!=='otv'&&!(st0!=='otv'&&st1==='otv'))E.k=''; /* новая атака, начатая обычной логикой, — широкий удар */
   if(E.k==='t'&&st1==='miss'&&E.st==='guard')E.pause+=400;
