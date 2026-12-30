@@ -3,6 +3,7 @@
 
 const UI = (() => {
   const $ = id => document.getElementById(id);
+  const PAD = { zone: 105, dead: 7, full: 30, tap: 300 }; // точки экрана и миллисекунды
   const keys = new Set(), stick = { id: null, x0: 0, y0: 0, x: 0, y: 0 };
   let onAct = () => {}, toastTimer = 0, held = false, tapped = false;
   const CODES = { ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r', ArrowUp: 'u', KeyW: 'u', ArrowDown: 'd', KeyS: 'd' };
@@ -18,26 +19,28 @@ const UI = (() => {
     addEventListener('keyup', e => { keys.delete(CODES[e.code]); if (e.code === 'Space' || e.code === 'KeyJ') held = false; });
     addEventListener('blur', () => { keys.clear(); held = false; release(); });
 
-    // Джойстик появляется там, где палец коснулся экрана.
-    const view = $('view');
+    // Круг ходьбы — как в 3D-ядре. Коснулся круга или рядом — он встаёт под палец. Повёл — идём.
+    // Короткое касание без движения — удар. Отпустил — круг возвращается на место.
+    const view = $('view'), pad = $('pad');
     view.addEventListener('pointerdown', e => {
       if (stick.id !== null) return;
-      stick.id = e.pointerId; stick.x0 = e.clientX; stick.y0 = e.clientY; stick.x = stick.y = 0;
+      const r = pad.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+      if (Math.hypot(e.clientX - x, e.clientY - y) > PAD.zone) return;
+      e.preventDefault();
+      const half = r.width / 2, cx = Math.max(half, Math.min(innerWidth - half, e.clientX)), cy = Math.max(half, Math.min(innerHeight - half, e.clientY));
+      Object.assign(stick, { id: e.pointerId, x0: cx, y0: cy, t: e.timeStamp, moved: false, x: 0, y: 0 });
       try { view.setPointerCapture(e.pointerId); } catch {}
-      $('stick').style.transform = `translate(${e.clientX}px,${e.clientY}px)`; $('stick').hidden = false; $('knob').style.transform = '';
+      pad.style.transform = `translate(${cx - x}px,${cy - y}px)`; lead(e);
     });
-    view.addEventListener('pointermove', e => {
+    view.addEventListener('pointermove', e => e.pointerId === stick.id && lead(e));
+    view.addEventListener('pointerup', e => {
       if (e.pointerId !== stick.id) return;
-      let dx = e.clientX - stick.x0, dy = e.clientY - stick.y0; const l = Math.hypot(dx, dy), R = 44;
-      if (l > R) { dx *= R / l; dy *= R / l; }
-      stick.x = dx / R; stick.y = dy / R; $('knob').style.transform = `translate(${dx}px,${dy}px)`;
+      if (!stick.moved && e.timeStamp - stick.t <= PAD.tap) tapped = true;
+      release();
     });
-    for (const n of ['pointerup', 'pointercancel']) view.addEventListener(n, e => e.pointerId === stick.id && release());
+    view.addEventListener('pointercancel', e => e.pointerId === stick.id && release());
+    document.addEventListener('touchmove', e => e.cancelable && e.preventDefault(), { passive: false });
     press($('act'), () => onAct());
-    // Удар: касание — один раз, удержание — бьёт дальше, как только готов.
-    $('hit').addEventListener('pointerdown', e => { e.preventDefault(); tapped = held = true; });
-    for (const n of ['pointerup', 'pointercancel', 'pointerleave']) $('hit').addEventListener(n, () => { held = false; });
-    $('hit').addEventListener('contextmenu', e => e.preventDefault());
 
     $('slots').innerHTML = Object.keys(OUTFITS).map(id => `<button id="slot-${id}"><canvas width="44" height="48"></canvas></button>`).join('');
     for (const id in OUTFITS) press($('slot-' + id), () => pick(id));
@@ -50,7 +53,13 @@ const UI = (() => {
     b.addEventListener('click', e => { if (!e.detail) f(); });
   }
 
-  function release() { stick.id = null; stick.x = stick.y = 0; $('stick').hidden = true; }
+  function lead(e) {
+    const dx = e.clientX - stick.x0, dy = e.clientY - stick.y0, l = Math.hypot(dx, dy);
+    if (l < PAD.dead) stick.x = stick.y = 0;
+    else { const k = Math.min(1, .35 + (l - PAD.dead) / (PAD.full - PAD.dead) * .65) / l; stick.x = dx * k; stick.y = dy * k; stick.moved = true; }
+    const c = Math.min(1, 22 / (l || 1)); $('knob').style.transform = `translate(${dx * c}px,${dy * c}px)`;
+  }
+  function release() { stick.id = null; stick.x = stick.y = 0; $('pad').style.transform = $('knob').style.transform = ''; }
 
   function pick(id) {
     if (!Hero.owned.has(id)) return toast('Ещё не найдено', 'Осмотрите комнату.');
@@ -65,7 +74,7 @@ const UI = (() => {
     for (const id in OUTFITS) {
       const b = $('slot-' + id), g = b.firstChild.getContext('2d'), has = Hero.owned.has(id);
       g.clearRect(0, 0, 44, 48); g.globalCompositeOperation = 'source-over';
-      g.drawImage(imgs[id], 10, 8, 44, 48, 0, 0, 44, 48);
+      g.drawImage(imgs[id], 26, 14, 44, 48, 0, 0, 44, 48);
       if (!has) { g.globalCompositeOperation = 'source-in'; g.fillStyle = '#2c3344'; g.fillRect(0, 0, 44, 48); }
       b.classList.toggle('on', id === now); b.classList.toggle('no', !has);
       b.setAttribute('aria-label', has ? OUTFITS[id].name : 'Не найдено'); b.setAttribute('aria-pressed', id === now);
@@ -89,7 +98,7 @@ const UI = (() => {
   function fight(hp, ready) {
     set('hp', Math.max(0, hp), v => { $('hp').firstElementChild.style.width = v / HERO_FIGHT.hp * 100 + '%'; $('hp').lastElementChild.textContent = v; });
     set('low', hp <= 30, v => $('hp').classList.toggle('low', v));
-    set('ready', Math.round(ready * 20) / 20, v => $('hit').style.setProperty('--k', v));
+    set('ready', Math.round(ready * 20) / 20, v => $('pad').style.setProperty('--k', v));
     set('dead', hp <= 0, v => { $('dead').hidden = !v; });
   }
   function read() {

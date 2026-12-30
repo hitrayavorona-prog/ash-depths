@@ -3,7 +3,7 @@
 
 const Fight = (() => {
   const H = HERO_FIGHT;
-  let freeze = 0, queued = 0, told = false; // freeze — короткая остановка при попадании
+  let freeze = 0, queued = 0, told = false, side = 1; // freeze — короткая остановка при попадании
 
   function reset(n) {
     freeze = queued = 0; told = false; Hero.heal();
@@ -27,7 +27,8 @@ const Fight = (() => {
   function start() {
     const f = target(); let [x, y] = Hero.face, step = 0;
     if (f) { const L = Math.hypot(f.x - Hero.x, f.y - Hero.y) || 1; x = (f.x - Hero.x) / L; y = (f.y - Hero.y) / L; step = Math.max(0, Math.min(H.step, L - f.r - H.r - 4)); }
-    Hero.atk = { t: 0, x, y, step, done: false }; Hero.wait = H.every; Hero.t = 0;
+    if (Math.abs(x) > .12) side = Math.sign(x); // строго вверх или вниз — с прежней стороны
+    Hero.atk = { t: 0, x, y, step, side, done: false }; Hero.wait = H.every; Hero.t = 0;
   }
 
   function strike(a) {
@@ -67,23 +68,24 @@ const Fight = (() => {
     }
   }
 
-  // Клинок — заглушка: дуга вокруг героя в сторону удара. Удар вверх рисуем за спиной.
-  function drawHero(g, body) {
-    const a = Hero.atk, behind = a && a.y < -.3;
-    if (!behind) body();
-    if (a) {
-      const base = Math.atan2(a.y, a.x), half = H.arc * Math.PI / 180, k = a.t < H.windup ? 0 : Math.min(1, (a.t - H.windup) / .09);
-      const ang = base - half + 2 * half * k - (a.t < H.windup ? .3 : 0), x = Math.round(Hero.x), y = Math.round(Hero.y) - 18, R = H.reach + 4;
-      if (k > 0 && a.t < .34) {
-        g.globalAlpha = Math.max(0, 1 - (a.t - H.windup) / .19) * .7; g.fillStyle = '#e8eef8';
-        for (let q = base - half; q <= ang; q += .035) for (let r = R - 9 * (q - base + half) / (2 * half) - 1; r <= R; r++) g.fillRect(Math.round(x + Math.cos(q) * r), Math.round(y + Math.sin(q) * r), 1, 1);
-        g.globalAlpha = 1;
-      }
-      for (const [w, col, o] of [[4, '#12141c', 1], [2, '#cfd6e2', 0]]) for (let r = 12 - o; r <= R - 2 + o; r++) {
-        g.fillStyle = r < 18 && !o ? '#8a5a2c' : col; g.fillRect(Math.round(x + Math.cos(ang) * r - w / 2), Math.round(y + Math.sin(ang) * r - w / 2), w, w);
+  // След клинка: сплющенный серп ровно по дуге удара. Вверх — за спиной героя, иначе перед ним.
+  function trail(g, a) {
+    const t = (a.t - H.windup) / .15; if (t < 0 || t > 1) return;
+    const base = Math.atan2(a.y, a.x), half = H.arc * Math.PI / 180, R = H.reach + 8, dir = a.side; // меч идёт от спины через перед
+    const x = Math.round(Hero.x + a.x * 4), y = Math.round(Hero.y + a.y * 4) - 22, head = Math.min(1, t * 2.6), tail = Math.max(0, t * 1.5 - .5);
+    for (let k = tail; k <= head; k += .012) {
+      const q = base + dir * (half - 2 * half * k), w = 1 + 8 * Math.sin(Math.PI * Math.min(1, (k - tail) / (head - tail + .01) * .85 + .08));
+      for (let r = R - w; r <= R; r++) {
+        g.fillStyle = r > R - 2 ? '#ffffff' : r > R - w * .5 ? '#cfdcf2' : '#7f93b8';
+        g.fillRect(Math.round(x + Math.cos(q) * r), Math.round(y + Math.sin(q) * r * .72), 1, 1);
       }
     }
-    if (behind) body();
+  }
+  function drawHero(g, body) {
+    const a = Hero.atk;
+    if (a && a.y < -.3) trail(g, a);
+    body();
+    if (a && a.y >= -.3) trail(g, a);
   }
 
   // Настоящие зоны поверх картинки: зелёное — куда попадают, красное — чем бьют, жёлтое — путь прыжка, синее — преграды.

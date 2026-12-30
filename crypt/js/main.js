@@ -5,9 +5,9 @@
   const FRAMES = { torch: 7, candles: 7, candelabra: 7 }; // сколько кадров на листе огня
   const load = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error(src)); i.src = src; });
   const names = [...new Set(ROOM.props.flatMap(p => [p.art, p.after]).filter(Boolean))];
-  let tiles, art = {}, wear = {};
+  let tiles, bones, embers, art = {}, wear = {};
   try {
-    [tiles] = await Promise.all([load('assets/tiles/crypt.png'),
+    [tiles, bones, embers] = await Promise.all([load('assets/tiles/crypt.png'), load('assets/foes/bonewalker.png'), load('assets/foes/bonewalker-eyes.png'),
       ...names.map(async n => { art[n] = await load(`assets/props/${n}.png`); }),
       ...Object.keys(OUTFITS).map(async n => { wear[n] = await load(`assets/hero/${n}.png`); })]);
   } catch (e) { document.getElementById('load').textContent = 'Не загрузилось: ' + e.message; return; }
@@ -18,7 +18,7 @@
   const floor = props.filter(p => p.flat || p.wall), tall = props.filter(p => !p.flat && !p.wall);
   const lights = props.filter(p => p.light).map(p => ({ x: p.x, y: p.y - p.light[0], r: p.light[1], k: p.light[2], s: p.seed }));
 
-  Fight.reset();
+  Foes.skin(bones, embers); Fight.reset();
   let zones = location.hash === '#debug';
   const cv = document.getElementById('view'), g = cv.getContext('2d'), cam = { x: 0, y: 0 };
   let scale = 2, vw = 0, vh = 0, bottom = 0, near = null;

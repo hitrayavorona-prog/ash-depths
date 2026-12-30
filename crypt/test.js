@@ -96,9 +96,9 @@ srv.listen(0, async () => {
   await page.waitForFunction(() => CRYPT.Foes.list[0].st === 'crouch' && CRYPT.Foes.list[0].t > .2); await shot('6-crouch');
   await page.waitForFunction(() => CRYPT.Foes.list[0].st === 'jump'); await shot('7-jump');
   await page.tap('#zones'); await page.evaluate(() => { CRYPT.Hero.hp = 100; Object.assign(CRYPT.Foes.list[0], { x: 390, y: 410, st: 'stun', t: -5, z: 0, push: null, hp: 20 }); CRYPT.Hero.x = 352; CRYPT.Hero.y = 400; CRYPT.Hero.wait = 0; });
-  await page.tap('#hit'); await page.waitForFunction(() => CRYPT.Hero.atk && CRYPT.Hero.atk.done); await shot('8-hit'); await page.waitForTimeout(150);
+  const pad = await page.locator('#pad').boundingBox(), px = pad.x + 46, py = pad.y + 46; await page.touchscreen.tap(px + 20, py + 30); await page.waitForFunction(() => CRYPT.Hero.atk && CRYPT.Hero.atk.done); await shot('8-hit'); await page.waitForTimeout(150);
   const st = await page.evaluate(() => { const f = CRYPT.Foes.list[0], h = CRYPT.Hero; return { hp: f.hp, st: f.st, t: f.t, fx: f.x, fy: f.y, hx: h.x, hy: h.y }; });
-  ok(st.hp === 10, 'кнопка «Удар» попадает' + (st.hp === 10 ? '' : ' ' + JSON.stringify(st))); await page.tap('#zones');
+  ok(st.hp === 10, 'касание круга — удар, и он попадает' + (st.hp === 10 ? '' : ' ' + JSON.stringify(st))); await page.tap('#zones');
   await page.evaluate(() => { CRYPT.Hero.hp = 0; }); await page.waitForTimeout(300); await shot('9-dead');
   await page.tap('#again'); await page.waitForTimeout(200);
   ok(await page.evaluate(() => CRYPT.Hero.hp === 100 && CRYPT.Foes.list[0].st === 'sleep'), 'после поражения бой начинается заново');
@@ -108,8 +108,9 @@ srv.listen(0, async () => {
   await page.keyboard.down('KeyD'); await page.waitForTimeout(300); await shot('4-walk'); await page.keyboard.up('KeyD');
   ok(await page.evaluate(() => CRYPT.Hero.x) > x0 + 10, 'герой идёт с клавиатуры');
   const x1 = await page.evaluate(() => CRYPT.Hero.x);
-  await page.mouse.move(200, 400); await page.mouse.down(); await page.mouse.move(150, 400); await page.waitForTimeout(300);
-  ok(await page.evaluate(() => CRYPT.Hero.x) < x1 - 10, 'герой идёт с джойстика'); await page.mouse.up();
+  await page.evaluate(() => { CRYPT.Hero.wait = 0; CRYPT.Hero.atk = null; }); await page.mouse.move(px, py); await page.mouse.down(); await page.mouse.move(px - 40, py); await page.waitForTimeout(300);
+  ok(await page.evaluate(() => CRYPT.Hero.x) < x1 - 10, 'герой идёт с круга'); await page.mouse.up(); await page.waitForTimeout(100);
+  ok(await page.evaluate(() => !CRYPT.Hero.atk), 'после ходьбы отпускание — не удар');
   await page.setViewportSize({ width: 1280, height: 720 }); await page.waitForTimeout(600); await shot('5-wide');
   ok(!bad.length, 'без ошибок в консоли' + (bad.length ? ': ' + bad.slice(0, 5).join(' | ') : ''));
   await b.close(); srv.close();

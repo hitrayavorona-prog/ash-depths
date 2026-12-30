@@ -1,9 +1,18 @@
-// Герой: движение, кадры, смена одежды. Вид один — лицом к игроку, куда бы он ни шёл.
+// Герой: движение, кадры, смена одежды. Ходит всегда лицом к игроку; бьёт в пол-оборота вправо, влево — тот же рисунок зеркально.
 'use strict';
 
+// Перекрашенная копия листа для вспышки попадания (фильтры холста на iPhone не работают).
+const tint = (() => {
+  const done = new Map();
+  return (img, color) => {
+    if (!done.has(img)) { const c = document.createElement('canvas'), q = c.getContext('2d'); c.width = img.width; c.height = img.height; q.drawImage(img, 0, 0); q.globalCompositeOperation = 'source-atop'; q.fillStyle = color; q.fillRect(0, 0, c.width, c.height); done.set(img, c); }
+    return done.get(img);
+  };
+})();
+
 const Hero = (() => {
-  // Лист героя: одна строка, 4 кадра покоя и 6 кадров шага.
-  const FW = 64, FH = 80, FEET = 70, IDLE = 4, WALK = 6, SPEED = 118;
+  // Лист героя: одна строка кадров 96×96 — 4 покоя, 6 шага, 8 удара.
+  const FW = 96, FH = 96, FEET = 78, IDLE = 4, WALK = 6, SPEED = 118;
   const h = { x: 0, y: 0, walking: false, t: 0, outfit: START_OUTFIT, owned: new Set([START_OUTFIT]), change: null,
     r: HERO_FIGHT.r, hp: HERO_FIGHT.hp, face: [0, 1], atk: null, wait: 0, safe: 0, push: null, flash: 0 };
 
@@ -45,15 +54,17 @@ const Hero = (() => {
     return true;
   }
 
+  // Кадр удара по времени: три кадра замаха, на HERO_FIGHT.windup меч уже впереди, дальше возврат.
+  const HIT = [[.045, 0], [.09, 1], [.15, 3], [.23, 4], [.3, 5], [.36, 6], [9, 7]];
+
   function draw(g, img) {
-    const f = h.walking ? IDLE + Math.floor(h.t * 10) % WALK : Math.floor(h.t * 4) % IDLE;
-    let ox = 0, oy = 0;
-    if (h.atk) { const a = h.atk, k = a.t < HERO_FIGHT.windup ? -2 : a.t < .26 ? 4 : 0; ox = Math.round(a.x * k); oy = Math.round(a.y * k); }
-    const x = Math.round(h.x) - FW / 2 + ox, y = Math.round(h.y) - FEET + oy;
-    if (h.hp <= 0) { g.save(); g.translate(Math.round(h.x), Math.round(h.y)); g.rotate(-Math.PI / 2); g.drawImage(img[h.outfit], 0, 0, FW, FH, -FW / 2, -FEET + 28, FW, FH); g.restore(); return; }
-    if (h.flash > 0) g.filter = 'brightness(1.6) sepia(1) hue-rotate(-50deg) saturate(4)';
-    g.drawImage(img[h.outfit], f * FW, 0, FW, FH, x, y, FW, FH);
-    g.filter = 'none';
+    const a = h.atk, sheet = img[h.outfit];
+    const f = a ? IDLE + WALK + HIT.find(q => a.t < q[0])[1] : h.walking ? IDLE + Math.floor(h.t * 10) % WALK : Math.floor(h.t * 4) % IDLE;
+    g.save(); g.translate(Math.round(h.x), Math.round(h.y));
+    if (h.hp <= 0) { g.rotate(-Math.PI / 2); g.translate(0, 28); }
+    else if (a) { const k = a.t < HERO_FIGHT.windup ? -2 : a.t < .3 ? 5 : 2; g.translate(Math.round(a.x * k), Math.round(a.y * k)); if (a.side < 0) g.scale(-1, 1); }
+    g.drawImage(h.flash > 0 ? tint(sheet, '#ff8a70') : sheet, f * FW, 0, FW, FH, -FW / 2, -FEET, FW, FH);
+    g.restore();
   }
 
   return Object.assign(h, { place, heal, shift, update, wear, draw });
