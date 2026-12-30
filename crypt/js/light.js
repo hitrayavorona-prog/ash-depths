@@ -31,6 +31,14 @@ const Light = (() => {
     }
   }
 
+  // Осколки кости при настоящем попадании и пыль от падения.
+  function chips(x, y, many) {
+    for (let i = many ? 26 : 9; i--;) { const a = Math.random() * 6.28, v = 30 + Math.random() * 80; sparks.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 20, life: .5 + Math.random() * .3, big: 1, c: '225,220,200' }); }
+  }
+  function dust(x, y) {
+    for (let i = 0; i < 12; i++) { const a = i / 12 * 6.28; sparks.push({ x, y, vx: Math.cos(a) * 34, vy: Math.sin(a) * 14, life: .5, big: 1, c: '130,125,120' }); }
+  }
+
   function draw(out, cam, w, h, t, lights, hero) {
     if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
     g.globalCompositeOperation = 'source-over';
@@ -49,11 +57,11 @@ const Light = (() => {
       out.fillRect(Math.round(m.x - cam.x), Math.round(m.y - cam.y), 1, 1);
     }
     for (const s of sparks) {
-      out.fillStyle = `rgba(255,${120 + 100 * s.life | 0},60,${s.life})`;
+      out.fillStyle = `rgba(${s.c || '255,' + (120 + 100 * s.life | 0) + ',60'},${Math.min(1, s.life)})`;
       const z = s.big ? 2 : 1; out.fillRect(Math.round(s.x - cam.x), Math.round(s.y - cam.y), z, z);
     }
     out.globalCompositeOperation = 'source-over';
   }
 
-  return { update, draw, burst };
+  return { update, draw, burst, chips, dust };
 })();

@@ -18,6 +18,8 @@
   const floor = props.filter(p => p.flat || p.wall), tall = props.filter(p => !p.flat && !p.wall);
   const lights = props.filter(p => p.light).map(p => ({ x: p.x, y: p.y - p.light[0], r: p.light[1], k: p.light[2], s: p.seed }));
 
+  Fight.reset();
+  let zones = location.hash === '#debug';
   const cv = document.getElementById('view'), g = cv.getContext('2d'), cam = { x: 0, y: 0 };
   let scale = 2, vw = 0, vh = 0, bottom = 0, near = null;
 
@@ -59,7 +61,7 @@
   }
 
   function act() {
-    if (!near || Hero.change) return;
+    if (!near || Hero.change || Hero.hp <= 0) return;
     if (near.gives) {
       const id = near.gives; near.art = near.after; delete near.gives; // пустое больше не подсвечиваем
       Hero.wear(id); UI.dressed(id);
@@ -74,14 +76,13 @@
     g.drawImage(ground, 0, 0);
     for (const p of floor) drawProp(p, t);
     shadow(Hero.x, Hero.y, 15, 5);
-    let done = false;
-    for (const p of tall.sort((a, b) => a.y - b.y)) {
-      if (!done && p.y > Hero.y) { Hero.draw(g, wear); done = true; }
-      drawProp(p, t);
-    }
-    if (!done) Hero.draw(g, wear);
+    for (const f of Foes.list) Foes.shadow(g, f, shadow);
+    // Всё, что стоит, рисуем сверху вниз: кто ниже на экране, тот ближе.
+    [...tall.map(p => [p.y, () => drawProp(p, t)]), ...Foes.list.map(f => [f.y, () => Foes.draw(g, f, t)]),
+      [Hero.y, () => Fight.drawHero(g, () => Hero.draw(g, wear))]].sort((a, b) => a[0] - b[0]).forEach(q => q[1]());
     g.setTransform(1, 0, 0, 1, 0, 0);
     Light.draw(g, c, vw, vh, t, lights, Hero);
+    Foes.glow(g, c, t); if (zones) Fight.zones(g, c);
     const ch = Hero.change; // вспышка в момент переодевания
     if (ch && ch.t > .12) {
       const k = Math.max(0, 1 - Math.abs(ch.t - .28) / .25), x = Hero.x - c.x, y = Hero.y - 30 - c.y, q = g.createRadialGradient(x, y, 0, x, y, 52);
@@ -96,18 +97,31 @@
     }
   }
 
-  function step(dt) {
-    const [mx, my] = UI.move();
-    Hero.update(dt, mx, my); near = findNear();
-    UI.action(near && !Hero.change ? near.gives ? near.verb : 'Осмотреть' : '');
+  function step(dt, inp = UI.read()) {
+    if (!Fight.frozen(dt, inp.hit)) { Hero.update(dt, inp.mx, inp.my); Fight.update(dt, inp.hit); }
+    near = findNear();
+    UI.fight(Hero.hp, Fight.ready());
+    UI.action(near && !Hero.change && Hero.hp > 0 ? near.gives ? near.verb : 'Осмотреть' : '');
     Light.update(dt, lights); follow(1 - Math.exp(-dt * 7));
   }
 
+  // Панель пробы: сколько врагов поднять и показать ли зоны.
+  function trial(n) { Fight.reset(n); UI.toast(n > 1 ? 'Костоножек: ' + n : 'Одна Костоножка', 'Присела — уходи в сторону.'); }
+  document.querySelectorAll('#trial [data-n]').forEach(b => UI.press(b, () => trial(+b.dataset.n)));
+  UI.press(document.getElementById('zones'), () => { zones = !zones; document.getElementById('zones').setAttribute('aria-pressed', zones); });
+  UI.press(document.getElementById('again'), () => { Fight.reset(); Hero.place(ROOM.start); });
+
   UI.init(wear, act); addEventListener('resize', resize); resize();
-  let last = 0;
+  let last = 0, acc = 0;
+  // Сколько бы ни длился кадр, комната живёт одинаковыми шагами STEP.
+  function advance(dt, inp) {
+    if (Math.abs(dt - STEP) < .002) dt = STEP; // ровные 60 кадров — ровно один шаг
+    for (acc += Math.min(.1, dt); acc > STEP - 1e-6; acc -= STEP) step(STEP, inp);
+  }
+  window.CRYPT = { Hero, Room, props, step, advance, Foes, Fight, get near() { return near; }, act }; // для проверок
   requestAnimationFrame(function loop(ms) {
-    const dt = Math.min(.05, (ms - last) / 1000 || 0); last = ms;
-    step(dt); draw(ms / 1000); requestAnimationFrame(loop);
+    const dt = last ? (ms - last) / 1000 : 0; last = ms;
+    if (!window.CRYPT.pause) advance(dt);
+    draw(ms / 1000); requestAnimationFrame(loop);
   });
-  window.CRYPT = { Hero, Room, props, step, get near() { return near; }, act }; // для проверок
 })();

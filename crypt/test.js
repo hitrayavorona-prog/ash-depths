@@ -13,6 +13,62 @@ srv.listen(0, async () => {
   await page.goto(`http://localhost:${srv.address().port}/`); await page.waitForFunction(() => window.CRYPT);
   await page.waitForTimeout(400); await shot('1-start');
 
+  // --- Бой: играют боты, комната считается без отрисовки ---
+  const fight = await page.evaluate(() => {
+    CRYPT.pause = true;
+    const { Hero, Foes, Fight } = CRYPT, res = {}, cross = (f, s) => [-f.dir[1] * s, f.dir[0] * s];
+    const near = () => Foes.list.filter(f => !['dead', 'sleep'].includes(f.st)).sort((a, b) => Math.hypot(a.x - Hero.x, a.y - Hero.y) - Math.hypot(b.x - Hero.x, b.y - Hero.y))[0];
+    const to = (f, k) => { const dx = f.x - Hero.x, dy = f.y - Hero.y, L = Math.hypot(dx, dy) || 1; return [dx / L * k, dy / L * k]; };
+    const REACT = .25; // задержка человека
+    const bots = {
+      'стоит и бьёт': () => ({ mx: 0, my: 0, hit: true }),
+      'стоит': () => ({ mx: 0, my: 0, hit: false }),
+      'уклоняется': () => {
+        const threat = Foes.list.find(f => (f.st === 'crouch' && f.t > REACT) || f.st === 'jump'), f = near(); if (!f) return { mx: 0, my: 0 };
+        if (threat) { const c = cross(threat, 1), ok = !CRYPT.Room.blocked(Hero.x + c[0] * 30, Hero.y + c[1] * 30), [mx, my] = ok ? c : cross(threat, -1); return { mx, my, hit: false }; }
+        const L = Math.hypot(f.x - Hero.x, f.y - Hero.y);
+        if (['stun', 'rest', 'hurt'].includes(f.st) && (f.st !== 'stun' || f.t > .1)) { const [mx, my] = to(f, L > 40 ? 1 : 0); return { mx, my, hit: L < 50 }; }
+        return { mx: 0, my: 0, hit: L < 44 };
+      },
+      'пятится': () => { const f = near(); if (!f) return { mx: 0, my: 0 }; const [mx, my] = to(f, -1); return { mx, my, hit: false }; },
+      'кружит': () => { const a = CRYPT.time * 1.6; return { mx: Math.cos(a), my: Math.sin(a), hit: true }; },
+    };
+    const run = (n, bot, sec, x, y, dt = 1 / 60) => {
+      Fight.reset(n); Hero.x = x; Hero.y = y; let t = 0, stuck = 0, maxAir = 0, idle = 0, longest = 0;
+      for (; t < sec && Hero.hp > 0 && Foes.list.some(f => f.st !== 'dead'); t += dt) { CRYPT.time = t; CRYPT.advance(dt, bots[bot]());
+        idle = Foes.list.some(f => f.st === 'crouch') ? 0 : idle + dt; longest = Math.max(longest, idle);
+        maxAir = Math.max(maxAir, Foes.list.filter(f => f.st === 'jump' || f.st === 'crouch').length);
+        if (Foes.list.some(f => f.st !== 'dead' && CRYPT.Room.blocked(f.x, f.y, 8))) stuck++; }
+      const s = k => Foes.list.reduce((q, f) => q + f[k], 0);
+      if (longest > 12) (res.slow ??= []).push([n, bot, x, y, Foes.list.map(f => [f.st, f.x | 0, f.y | 0]), Hero.x | 0, Hero.y | 0].join());
+      return { hp: Hero.hp, left: Foes.list.filter(f => f.st !== 'dead').length, t: +t.toFixed(1), jumps: s('jumps'), hits: s('hits'), stuck, maxAir };
+    };
+    const spots = [[352, 400], [352, 520], [200, 360], [560, 480], [300, 450], [420, 380]];
+    for (const n of [1, 2, 3]) for (const b in bots) {
+      const q = spots.map(([x, y]) => run(n, b, 40, x, y)), av = k => +(q.reduce((s, r) => s + r[k], 0) / q.length).toFixed(1);
+      res[n + ' ' + b] = { здоровье: av('hp'), осталось: av('left'), сек: av('t'), прыжков: av('jumps'), попали: av('hits'), stuck: av('stuck'), maxAir: Math.max(...q.map(r => r.maxAir)) };
+    }
+    const fps = [30, 60, 120].map(f => { const r = run(2, 'стоит и бьёт', 12, 352, 400, 1 / f); return [r.hp, r.left, r.jumps, r.hits, Foes.list.map(e => [e.x.toFixed(3), e.y.toFixed(3)])].join(); });
+    Fight.reset(); const calm = Foes.list[0].st; for (let i = 0; i < 300; i++) CRYPT.advance(1 / 60, { mx: 0, my: 0 }); const calm2 = Foes.list[0].st;
+    // Полное здоровье уходит только на смерть, «Встать снова» возвращает бой.
+    // Нажатие в момент остановки при попадании не теряется.
+    Fight.reset(1); Hero.x = 352; Hero.y = 400; Object.assign(Foes.list[0], { x: 390, y: 400, st: 'jump', t: 0, dir: [-1, 0] });
+    const none = { mx: 0, my: 0, hit: false }; let lost = true;
+    for (let i = 0; i < 60 && Hero.hp === 100; i++) CRYPT.advance(1 / 60, none);
+    CRYPT.advance(1 / 60, { mx: 0, my: 0, hit: true }); for (let i = 0; i < 12; i++) { CRYPT.advance(1 / 60, none); if (Hero.atk) lost = false; }
+    CRYPT.pause = false; Foes.list.length = 0;
+    return { res, fps, calm: calm + calm2, lost };
+  });
+  const R = fight.res, slow = R.slow || []; delete R.slow; console.table(R);
+  ok(!slow.length, 'нет боёв, где враг не может дойти или ударить' + (slow.length ? ': ' + slow.join(' | ') : ''));
+  ok(fight.fps[0] === fight.fps[1] && fight.fps[1] === fight.fps[2], 'бой одинаков при 30, 60 и 120 кадрах' + (new Set(fight.fps).size > 1 ? ' ' + fight.fps.join(' | ') : ''));
+  ok(!fight.lost, 'нажатие в момент попадания не теряется');
+  ok(fight.calm === 'sleepsleep', 'у входа Костоножка не просыпается');
+  ok(R['1 уклоняется'].здоровье >= 97 && R['1 уклоняется'].осталось === 0, 'одну можно пройти почти без урона');
+  ok(R['1 стоит и бьёт'].здоровье <= R['1 уклоняется'].здоровье - 10, 'стоять и бить хуже, чем уклоняться');
+  ok(Object.values(R).every(r => r.maxAir <= 1), 'прыгают по очереди');
+  ok(Object.values(R).every(r => r.stuck === 0), 'враги не застревают в преградах');
+
   // Заливкой проверяем, что ко всем находкам можно подойти от старта.
   const reach = await page.evaluate(() => {
     const { Hero, Room, props } = CRYPT, S = 4, seen = new Set(), q = [[Hero.x, Hero.y]];
@@ -34,6 +90,19 @@ srv.listen(0, async () => {
   }
   await page.tap('#slot-cloth'); await page.waitForTimeout(900);
   ok(await page.evaluate(() => CRYPT.Hero.outfit) === 'cloth', 'ячейкой можно надеть прежнюю одежду');
+
+  // Живой бой на экране: удар кнопкой, снимки фаз, гибель и возврат.
+  await page.evaluate(() => { CRYPT.Hero.x = 352; CRYPT.Hero.y = 400; CRYPT.Fight.reset(1); Object.assign(CRYPT.Foes.list[0], { x: 420, y: 420, st: 'run', t: 0 }); });
+  await page.waitForFunction(() => CRYPT.Foes.list[0].st === 'crouch' && CRYPT.Foes.list[0].t > .2); await shot('6-crouch');
+  await page.waitForFunction(() => CRYPT.Foes.list[0].st === 'jump'); await shot('7-jump');
+  await page.tap('#zones'); await page.evaluate(() => { CRYPT.Hero.hp = 100; Object.assign(CRYPT.Foes.list[0], { x: 390, y: 410, st: 'stun', t: -5, z: 0, push: null, hp: 20 }); CRYPT.Hero.x = 352; CRYPT.Hero.y = 400; CRYPT.Hero.wait = 0; });
+  await page.tap('#hit'); await page.waitForFunction(() => CRYPT.Hero.atk && CRYPT.Hero.atk.done); await shot('8-hit'); await page.waitForTimeout(150);
+  const st = await page.evaluate(() => { const f = CRYPT.Foes.list[0], h = CRYPT.Hero; return { hp: f.hp, st: f.st, t: f.t, fx: f.x, fy: f.y, hx: h.x, hy: h.y }; });
+  ok(st.hp === 10, 'кнопка «Удар» попадает' + (st.hp === 10 ? '' : ' ' + JSON.stringify(st))); await page.tap('#zones');
+  await page.evaluate(() => { CRYPT.Hero.hp = 0; }); await page.waitForTimeout(300); await shot('9-dead');
+  await page.tap('#again'); await page.waitForTimeout(200);
+  ok(await page.evaluate(() => CRYPT.Hero.hp === 100 && CRYPT.Foes.list[0].st === 'sleep'), 'после поражения бой начинается заново');
+  await page.evaluate(() => { CRYPT.Foes.list.length = 0; });
 
   const x0 = await page.evaluate(() => { CRYPT.Hero.x = 352; CRYPT.Hero.y = 380; return CRYPT.Hero.x; });
   await page.keyboard.down('KeyD'); await page.waitForTimeout(300); await shot('4-walk'); await page.keyboard.up('KeyD');

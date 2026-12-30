@@ -30,3 +30,22 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #000; color:
 #act:active { transform: translateY(3px); }
 #hud button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { #toast { transition: none; } }
+
+/* Бой */
+#hp { position: fixed; left: calc(12px + env(safe-area-inset-left)); top: calc(12px + env(safe-area-inset-top)); width: 132px; height: 24px; background: #141826; border: 2px solid #3d4763; pointer-events: none; }
+#hp i { display: block; height: 100%; width: 100%; background: #a8322c; transition: width .15s; }
+#hp b { position: absolute; inset: 0; text-align: center; font: 700 15px/20px Philosopher, Georgia, serif; }
+#hp.low { border-color: #ff7a5c; }
+#trial { position: fixed; right: calc(12px + env(safe-area-inset-right)); top: calc(12px + env(safe-area-inset-top)); display: flex; align-items: center; gap: 4px; font-size: 15px; }
+#trial span { color: #b9c4d8; text-shadow: 0 1px 2px #000; }
+#trial button { min-width: 36px; height: 40px; padding: 0 8px; font: inherit; color: inherit; background: #141826; border: 2px solid #3d4763; border-radius: 0; touch-action: manipulation; }
+#trial button[aria-pressed=true] { border-color: #ffcf6b; color: #ffcf6b; }
+#toast { top: calc(62px + env(safe-area-inset-top)); }
+#hit { position: fixed; right: calc(16px + env(safe-area-inset-right)); bottom: calc(92px + env(safe-area-inset-bottom)); width: 88px; height: 88px; border-radius: 50%; border: 0; padding: 0; touch-action: none; cursor: pointer;
+  font: 700 18px Philosopher, Georgia, serif; color: #f6ecd6; background: conic-gradient(#ffcf6b calc(var(--k, 1) * 360deg), #3d4763 0); }
+#hit span { position: absolute; inset: 5px; border-radius: 50%; display: grid; place-items: center; background: #7a2420; }
+#hit:active span { background: #a8322c; }
+#dead { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; background: rgba(6, 4, 8, .72); font-size: 28px; }
+#dead p { margin: 0; }
+#dead button { min-height: 52px; padding: 8px 26px; font: 700 20px Philosopher, Georgia, serif; background: #ffcf6b; color: #1b1509; border: 0; }
+#act { max-width: 190px; }

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Крипта</title>
-<meta name="claude:search" content="Крипта — прототип 2D-игры про подземелье в пиксельном стиле. Игрок ходит по одной комнате усыпальницы, осматривает саркофаги и находит кожаный доспех, кольчугу и латы, которые сразу видны на герое. Dungeon crawler, top-down pixel art, dark crypt with torches.">
+<meta name="claude:search" content="Крипта — прототип 2D-игры про подземелье в пиксельном стиле. Игрок ходит по одной комнате усыпальницы, дерётся с прыгающими черепами на костяных ножках, осматривает саркофаги и находит кожаный доспех, кольчугу и латы, которые сразу видны на герое. Dungeon crawler, top-down pixel art, dark crypt with torches.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Philosopher:wght@400;700&display=swap">
 <link rel="stylesheet" href="css/style.css">
@@ -13,6 +13,10 @@
 <div id="load">Спускаемся…</div>
 <div id="stick" hidden><i id="knob"></i></div>
 <div id="toast" role="status"></div>
+<div id="hp" aria-label="Здоровье"><i></i><b>100</b></div>
+<div id="trial" role="group" aria-label="Проба боя"><span>Проба:</span><button data-n="1">1</button><button data-n="2">2</button><button data-n="3">3</button><button id="zones" aria-pressed="false">Зоны</button></div>
+<button id="hit" aria-label="Удар"><span>Удар</span></button>
+<div id="dead" hidden><p>Кости оказались крепче</p><button id="again">Встать снова</button></div>
 <div id="hud">
   <button id="act" hidden><span></span></button>
   <div id="slots" role="group" aria-label="Одежда"></div>
@@ -21,6 +25,8 @@
 <script src="js/tileset.js"></script>
 <script src="js/room.js"></script>
 <script src="js/hero.js"></script>
+<script src="js/foes.js"></script>
+<script src="js/fight.js"></script>
 <script src="js/light.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/main.js"></script>
