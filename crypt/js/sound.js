@@ -1,0 +1,42 @@
+// Звук: короткие шумы и тоны, собранные на лету, без файлов.
+'use strict';
+
+const Sound = (() => {
+  let ac = null, hiss = null;
+  // Браузер разрешает звук только после касания.
+  function wake() {
+    try {
+      if (!ac) { const A = window.AudioContext || window.webkitAudioContext; if (!A) return; ac = new A(); }
+      if (ac.state === 'suspended') ac.resume();
+    } catch { ac = null; }
+  }
+  function noise() {
+    if (!hiss) { hiss = ac.createBuffer(1, ac.sampleRate * .4, ac.sampleRate); const d = hiss.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+    const n = ac.createBufferSource(); n.buffer = hiss; return n;
+  }
+  // Тон: частота от f0 к f1 за len секунд. Шум: через фильтр kind на частоте от f0 к f1.
+  function voice(src, vol, len, at) {
+    const g = ac.createGain(), t = ac.currentTime + at;
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + len);
+    src.connect(g).connect(ac.destination); src.start(t); src.stop(t + len + .02);
+  }
+  function tone(type, f0, f1, vol, len, at = 0) {
+    const o = ac.createOscillator(), t = ac.currentTime + at; o.type = type;
+    o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + len); voice(o, vol, len, at);
+  }
+  function rush(kind, f0, f1, vol, len, at = 0) {
+    const f = ac.createBiquadFilter(), t = ac.currentTime + at, n = noise(); f.type = kind; f.Q.value = 1.2;
+    f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f1, t + len); n.connect(f); voice(f, vol, len, at);
+  }
+  const SOUNDS = {
+    draw: () => rush('bandpass', 500, 1100, .05, .28),                                              // скрип натяжения
+    loose: () => { tone('triangle', 240, 95, .3, .16); rush('highpass', 2500, 1500, .12, .05); rush('bandpass', 1500, 500, .1, .22, .03); }, // тетива и свист
+    straw: () => { rush('lowpass', 1100, 300, .5, .11); tone('sine', 130, 70, .35, .1); },          // в чучело
+    wood: () => { tone('sine', 340, 170, .35, .07); rush('lowpass', 2400, 800, .2, .04); },         // в дерево
+    stone: () => { tone('square', 2600, 2100, .07, .05); tone('sine', 3400, 3000, .1, .09); rush('highpass', 3500, 3000, .12, .04); }, // о камень
+    floor: () => rush('lowpass', 1600, 500, .14, .06),                                              // упала на пол
+  };
+  function play(name) { if (ac && ac.state === 'running') try { SOUNDS[name](); } catch {} }
+
+  return { wake, play };
+})();

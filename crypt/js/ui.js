@@ -3,7 +3,7 @@
 
 const UI = (() => {
   const $ = id => document.getElementById(id);
-  const ITEMS = { ...OUTFITS, ...WEAPONS };
+  const ITEMS = { ...OUTFITS, ...(Object.keys(WEAPONS).length > 1 ? WEAPONS : {}) }; // пока лук один, ячейка для него не нужна
   const PAD = { zone: 105, dead: 7, full: 30, tap: 300 }; // точки экрана и миллисекунды
   const keys = new Set(), stick = { id: null, x0: 0, y0: 0, x: 0, y: 0 };
   let onAct = () => {}, toastTimer = 0, held = false, tapped = false;
@@ -12,6 +12,7 @@ const UI = (() => {
   function init(images, icons, act) {
     onAct = act;
     addEventListener('keydown', e => {
+      Sound.wake();
       if (CODES[e.code]) { keys.add(CODES[e.code]); e.preventDefault(); }
       else if ((e.code === 'KeyE' || e.code === 'Enter') && !e.repeat && e.target.tagName !== 'BUTTON') { onAct(); e.preventDefault(); }
       else if (e.code === 'Space' || e.code === 'KeyJ') { if (!e.repeat) tapped = true; held = true; e.preventDefault(); }
@@ -21,15 +22,16 @@ const UI = (() => {
     addEventListener('blur', () => { keys.clear(); held = false; release(); });
 
     // Круг ходьбы — как в 3D-ядре. Коснулся круга или рядом — он встаёт под палец. Повёл — идём.
-    // Короткое касание без движения — удар. Отпустил — круг возвращается на место.
+    // Короткое касание без движения — выстрел; держишь палец на месте — стреляет подряд. Отпустил — круг возвращается на место.
     const view = $('view'), pad = $('pad');
     view.addEventListener('pointerdown', e => {
+      Sound.wake();
       if (stick.id !== null) return;
       const r = pad.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
       if (Math.hypot(e.clientX - x, e.clientY - y) > PAD.zone) return;
       e.preventDefault();
       const half = r.width / 2, cx = Math.max(half, Math.min(innerWidth - half, e.clientX)), cy = Math.max(half, Math.min(innerHeight - half, e.clientY));
-      Object.assign(stick, { id: e.pointerId, x0: cx, y0: cy, t: e.timeStamp, moved: false, x: 0, y: 0 });
+      Object.assign(stick, { id: e.pointerId, x0: cx, y0: cy, t: e.timeStamp, t0: performance.now(), moved: false, x: 0, y: 0 });
       try { view.setPointerCapture(e.pointerId); } catch {}
       pad.style.transform = `translate(${cx - x}px,${cy - y}px)`; lead(e);
     });
@@ -42,6 +44,9 @@ const UI = (() => {
     view.addEventListener('pointercancel', e => e.pointerId === stick.id && release());
     document.addEventListener('touchmove', e => e.cancelable && e.preventDefault(), { passive: false });
     press($('act'), () => onAct());
+    // Проба двух способов рисовать прицел, чтобы сравнить на телефоне.
+    const mode = () => { $('loose').textContent = Hero.loose ? 'Руки: отдельно' : 'Руки: кадрами'; $('loose').setAttribute('aria-pressed', Hero.loose); };
+    press($('loose'), () => { Hero.loose = !Hero.loose; mode(); }); mode();
 
     $('slots').innerHTML = Object.keys(ITEMS).map(id => `<button id="slot-${id}"${WEAPONS[id] ? ' class="arm"' : ''}><canvas width="44" height="48"></canvas></button>`).join('');
     for (const id in ITEMS) press($('slot-' + id), () => pick(id));
@@ -96,14 +101,9 @@ const UI = (() => {
 
   const was = {};
   function set(k, v, f) { if (was[k] !== v) { was[k] = v; f(v); } }
-  function fight(hp, ready) {
-    set('hp', Math.max(0, hp), v => { $('hp').firstElementChild.style.width = v / HERO_FIGHT.hp * 100 + '%'; $('hp').lastElementChild.textContent = v; });
-    set('low', hp <= 30, v => $('hp').classList.toggle('low', v));
-    set('ready', Math.round(ready * 20) / 20, v => $('pad').style.setProperty('--k', v));
-    set('dead', hp <= 0, v => { $('dead').hidden = !v; });
-  }
+  function ready(k) { set('ready', Math.round(k * 20) / 20, v => $('pad').style.setProperty('--k', v)); }
   function read() {
-    const [mx, my] = move(), hit = held || tapped; tapped = false;
+    const [mx, my] = move(), hit = held || tapped || (stick.id !== null && !stick.moved && performance.now() - stick.t0 > PAD.tap); tapped = false;
     return { mx, my, hit };
   }
 
@@ -111,5 +111,5 @@ const UI = (() => {
     const x = keys.has('r') - keys.has('l'), y = keys.has('d') - keys.has('u');
     return x || y ? [x, y] : [stick.x, stick.y];
   }
-  return { init, press, read, fight, action, toast, dressed, refresh };
+  return { init, press, read, ready, action, toast, dressed, refresh };
 })();

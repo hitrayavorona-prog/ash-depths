@@ -17,7 +17,7 @@ const Light = (() => {
     for (const l of lights) if (Math.random() < dt * 2.2 * l.k)
       sparks.push({ x: l.x + (Math.random() - .5) * 6, y: l.y - 4, vx: (Math.random() - .5) * 8, vy: -14 - Math.random() * 16, life: 1 });
     for (let i = sparks.length; i--;) {
-      const s = sparks[i]; s.life -= dt * 1.1; s.x += s.vx * dt; s.y += s.vy * dt;
+      const s = sparks[i]; s.life -= dt * 1.1; if (s.g) s.vy += s.g * dt; s.x += s.vx * dt; s.y += s.vy * dt;
       if (s.life <= 0) sparks.splice(i, 1);
     }
     while (motes.length < 40) motes.push({ x: Math.random() * Room.w, y: Math.random() * Room.h, p: Math.random() * 9 });
@@ -31,18 +31,23 @@ const Light = (() => {
     }
   }
 
-  // Осколки кости при настоящем попадании и пыль от падения.
-  function chips(x, y, many) {
-    for (let i = many ? 26 : 9; i--;) { const a = Math.random() * 6.28, v = 30 + Math.random() * 80; sparks.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 20, life: .5 + Math.random() * .3, big: 1, c: '225,220,200' }); }
+  // Крошки и щепки от попадания: цвет и сколько.
+  function chips(x, y, c, n = 9) {
+    for (let i = n; i--;) { const a = Math.random() * 6.28, v = 20 + Math.random() * 60; sparks.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 20, life: .35 + Math.random() * .3, big: 1, c }); }
+  }
+  // Солома из чучела: летит дальше по ходу стрелы и оседает.
+  function straw(x, y, dx, dy) {
+    for (let i = 14; i--;) { const v = 20 + Math.random() * 70, a = Math.random() * 6.28; sparks.push({ x, y, vx: dx * v + Math.cos(a) * 26, vy: dy * v + Math.sin(a) * 26 - 24, g: 150, life: .5 + Math.random() * .4, big: i % 2, c: i % 3 ? '226,190,92' : '250,226,150' }); }
+  }
+  // Стрела о камень: искры и серая крошка.
+  function clink(x, y) {
+    for (let i = 8; i--;) { const a = Math.random() * 6.28, v = 40 + Math.random() * 70; sparks.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 10, life: .2 + Math.random() * .15, c: '255,236,170' }); }
+    chips(x, y, '150,150,160', 6);
   }
   // Пыль из-под подошвы: на бегу заметнее.
   function step(x, y, n) {
     for (let i = n * 2; i--;) sparks.push({ x: x + (Math.random() - .5) * 8, y: y + (Math.random() - .5) * 3, vx: (Math.random() - .5) * 18, vy: -4 - Math.random() * 8, life: .3 + Math.random() * .2, big: 1, c: '120,116,112' });
   }
-  function dust(x, y) {
-    for (let i = 0; i < 12; i++) { const a = i / 12 * 6.28; sparks.push({ x, y, vx: Math.cos(a) * 34, vy: Math.sin(a) * 14, life: .5, big: 1, c: '130,125,120' }); }
-  }
-
   function draw(out, cam, w, h, t, lights, hero) {
     if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
     g.globalCompositeOperation = 'source-over';
@@ -67,5 +72,5 @@ const Light = (() => {
     out.globalCompositeOperation = 'source-over';
   }
 
-  return { update, draw, burst, chips, dust, step };
+  return { update, draw, burst, chips, straw, clink, step };
 })();

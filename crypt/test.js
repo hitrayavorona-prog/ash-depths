@@ -13,98 +13,61 @@ srv.listen(0, async () => {
   await page.goto(`http://localhost:${srv.address().port}/`); await page.waitForFunction(() => window.CRYPT);
   await page.waitForTimeout(400); await shot('1-start');
 
-  // --- Бой: играют боты, комната считается без отрисовки ---
-  const fight = await page.evaluate(() => {
+  // --- Стрельба: комната считается ровными шагами без отрисовки ---
+  const bow = await page.evaluate(() => {
     CRYPT.pause = true;
-    const { Hero, Foes, Fight, Bow } = CRYPT; Hero.weapon = 'plain';
-    const res = {}, cross = (f, s) => [-f.dir[1] * s, f.dir[0] * s];
-    const near = () => Foes.list.filter(f => !['dead', 'sleep'].includes(f.st)).sort((a, b) => Math.hypot(a.x - Hero.x, a.y - Hero.y) - Math.hypot(b.x - Hero.x, b.y - Hero.y))[0];
-    const to = (f, k) => { const dx = f.x - Hero.x, dy = f.y - Hero.y, L = Math.hypot(dx, dy) || 1; return [dx / L * k, dy / L * k]; };
-    const REACT = .25; // задержка человека
-    const bots = {
-      'стоит и бьёт': () => ({ mx: 0, my: 0, hit: true }),
-      'стоит': () => ({ mx: 0, my: 0, hit: false }),
-      'уклоняется': () => {
-        const threat = Foes.list.find(f => (f.st === 'crouch' && f.t > REACT) || f.st === 'jump'), f = near(); if (!f) return { mx: 0, my: 0 };
-        if (threat) { const c = cross(threat, 1), ok = !CRYPT.Room.blocked(Hero.x + c[0] * 30, Hero.y + c[1] * 30), [mx, my] = ok ? c : cross(threat, -1); return { mx, my, hit: false }; }
-        const L = Math.hypot(f.x - Hero.x, f.y - Hero.y);
-        if (['stun', 'rest', 'hurt'].includes(f.st) && (f.st !== 'stun' || f.t > .1)) { const [mx, my] = to(f, L > 40 ? 1 : 0); return { mx, my, hit: L < 50 }; }
-        return { mx: 0, my: 0, hit: L < 44 };
-      },
-      'пятится': () => { const f = near(); if (!f) return { mx: 0, my: 0 }; const [mx, my] = to(f, -1); return { mx, my, hit: false }; },
-      'кружит': () => { const a = CRYPT.time * 1.6; return { mx: Math.cos(a), my: Math.sin(a), hit: true }; },
-    };
-    const run = (n, bot, sec, x, y, dt = 1 / 60) => {
-      Fight.reset(n); Hero.x = x; Hero.y = y; let t = 0, stuck = 0, maxAir = 0, idle = 0, longest = 0;
-      for (; t < sec && Hero.hp > 0 && Foes.list.some(f => f.st !== 'dead'); t += dt) { CRYPT.time = t; CRYPT.advance(dt, bots[bot]());
-        idle = Foes.list.some(f => f.st === 'crouch') ? 0 : idle + dt; longest = Math.max(longest, idle);
-        maxAir = Math.max(maxAir, Foes.list.filter(f => f.st === 'jump' || f.st === 'crouch').length);
-        if (Foes.list.some(f => f.st !== 'dead' && CRYPT.Room.blocked(f.x, f.y, 8))) stuck++; }
-      const s = k => Foes.list.reduce((q, f) => q + f[k], 0);
-      if (longest > 12) (res.slow ??= []).push([n, bot, x, y, Foes.list.map(f => [f.st, f.x | 0, f.y | 0]), Hero.x | 0, Hero.y | 0].join());
-      return { hp: Hero.hp, left: Foes.list.filter(f => f.st !== 'dead').length, t: +t.toFixed(1), jumps: s('jumps'), hits: s('hits'), stuck, maxAir };
-    };
-    const spots = [[352, 400], [352, 520], [160, 345], [560, 480], [300, 450], [420, 380]];
-    for (const n of [1, 2, 3]) for (const b in bots) {
-      const q = spots.map(([x, y]) => run(n, b, 40, x, y)), av = k => +(q.reduce((s, r) => s + r[k], 0) / q.length).toFixed(1);
-      res[n + ' ' + b] = { здоровье: av('hp'), осталось: av('left'), сек: av('t'), прыжков: av('jumps'), попали: av('hits'), stuck: av('stuck'), maxAir: Math.max(...q.map(r => r.maxAir)) };
-    }
-    // Лучник: остановился — выстрелил, присели — ушёл в сторону.
-    Hero.weapon = 'bow';
-    bots['лук: стоит'] = () => ({ mx: 0, my: 0, hit: true });
-    bots['лук: уклоняется'] = () => {
-      const f = near(), threat = Foes.list.find(f => (f.st === 'crouch' && f.t > REACT) || f.st === 'jump'); if (!f) return { mx: 0, my: 0 };
-      if (threat && Math.hypot(threat.x - Hero.x, threat.y - Hero.y) < 130) { const c = cross(threat, 1), ok = !CRYPT.Room.blocked(Hero.x + c[0] * 30, Hero.y + c[1] * 30), [mx, my] = ok ? c : cross(threat, -1); return { mx, my, hit: false }; }
-      const seen = CRYPT.Room.shot(Hero.x, Hero.y, f.x, f.y); if (!seen) { const [mx, my] = to(f, 1); return { mx, my, hit: false }; }
-      return { mx: 0, my: 0, hit: true };
-    };
-    for (const n of [1, 2, 3]) for (const b of ['лук: стоит', 'лук: уклоняется']) {
-      const q = spots.map(([x, y]) => run(n, b, 40, x, y)), av = k => +(q.reduce((s, r) => s + r[k], 0) / q.length).toFixed(1);
-      res[n + ' ' + b] = { здоровье: av('hp'), осталось: av('left'), сек: av('t'), прыжков: av('jumps'), попали: av('hits'), stuck: av('stuck'), maxAir: Math.max(...q.map(r => r.maxAir)) };
-    }
-    // Правила выстрела: стоя — стрела есть; шагнул, пока тянул, — нет; на ходу — нет; ушёл после выстрела — стрела летит.
-    const shots = keys => { Fight.reset(1); const f = Foes.list[0]; Object.assign(f, { x: 440, y: 400, st: 'stun', t: -9, hp: 99 }); Hero.x = 352; Hero.y = 400; Hero.stand(); let n = 0, was = 0;
-      for (let i = 0; i < 60; i++) { CRYPT.advance(1 / 60, { mx: keys.go && i >= keys.go[0] && i < keys.go[1] ? -1 : 0, my: 0, hit: i === (keys.hit || 0) }); if (Bow.arrows.length > was) n++; was = Bow.arrows.length; } return n + (f.hp < 99 ? '+' : ''); };
-    const bow = [shots({}), shots({ go: [8, 60] }), shots({ hit: 10, go: [0, 60] }), shots({ go: [20, 60] })].join();
-    const bowFps = [30, 60, 120].map(f => { const r = run(2, 'лук: стоит', 12, 352, 400, 1 / f); return [r.hp, r.left, r.jumps, r.hits].join(); });
-    Hero.weapon = 'plain';
-    const fps = [30, 60, 120].map(f => { const r = run(2, 'стоит и бьёт', 12, 352, 400, 1 / f); return [r.hp, r.left, r.jumps, r.hits, Foes.list.map(e => [e.x.toFixed(3), e.y.toFixed(3)])].join(); });
-    Fight.reset(); const calm = Foes.list[0].st; for (let i = 0; i < 300; i++) CRYPT.advance(1 / 60, { mx: 0, my: 0 }); const calm2 = Foes.list[0].st;
-    // Полное здоровье уходит только на смерть, «Встать снова» возвращает бой.
-    // Нажатие в момент остановки при попадании не теряется.
-    Fight.reset(1); Hero.x = 352; Hero.y = 400; Object.assign(Foes.list[0], { x: 390, y: 400, st: 'jump', t: 0, dir: [-1, 0] });
-    const none = { mx: 0, my: 0, hit: false }; let lost = true;
-    for (let i = 0; i < 60 && Hero.hp === 100; i++) CRYPT.advance(1 / 60, none);
-    CRYPT.advance(1 / 60, { mx: 0, my: 0, hit: true }); for (let i = 0; i < 12; i++) { CRYPT.advance(1 / 60, none); if (Hero.atk) lost = false; }
-    // Связка: два нажатия — сбоку и сверху; одно — только первый; второе после паузы начинает заново.
-    const blows = at => { Fight.reset(); Foes.list.length = 0; Hero.x = 352; Hero.y = 400; const got = []; let was = null;
-      for (let i = 0; i < 150; i++) { CRYPT.advance(1 / 60, { mx: 0, my: 0, hit: at.includes(i) }); if (Hero.atk && Hero.atk !== was) got.push(Hero.atk.n); was = Hero.atk; } return got.join(''); };
-    const link = [blows([0]), blows([0, 6]), blows([0, 20]), blows([0, 40]), blows([0, 80]), blows([0, 12, 24])].join();
-    // Шаг: за один и тот же путь ноги делают одинаковое число шагов при любой частоте кадров.
-    const walk = f => { Fight.reset(); Foes.list.length = 0; Hero.x = 300; Hero.y = 450; Hero.walking = false; Hero.gait = 0; let n = 0, g = 0; for (let i = 0; i < f; i++) { CRYPT.advance(1 / f, { mx: 1, my: 0 }); if (Hero.gait < g) n++; g = Hero.gait; } return [Hero.x, n]; };
-    const steps = [30, 60, 120].map(walk);
-    CRYPT.pause = false; Foes.list.length = 0;
-    return { res, fps, calm: calm + calm2, lost, link, steps, bow, bowFps };
-  });
-  const R = fight.res, slow = R.slow || []; delete R.slow; console.table(R);
-  ok(!slow.length, 'нет боёв, где враг не может дойти или ударить' + (slow.length ? ': ' + slow.join(' | ') : ''));
-  ok(fight.fps[0] === fight.fps[1] && fight.fps[1] === fight.fps[2], 'бой одинаков при 30, 60 и 120 кадрах' + (new Set(fight.fps).size > 1 ? ' ' + fight.fps.join(' | ') : ''));
-  ok(!fight.lost, 'нажатие в момент попадания не теряется');
-  ok(fight.link === '0,01,01,01,00,01', 'связка: раз сбоку, два сверху' + ' ' + fight.link);
-  ok(fight.steps.every(([x, n]) => Math.abs(x - fight.steps[0][0]) < 2.1 && n === fight.steps[0][1]), 'шаг одинаков при 30, 60 и 120 кадрах ' + fight.steps.map(q => q.map(v => +v.toFixed(1)).join('/')));
-  ok(fight.bow === '1+,0,0,1+', 'выстрел только стоя, начатый срывается шагом ' + fight.bow);
-  ok(new Set(fight.bowFps).size === 1, 'лук одинаков при 30, 60 и 120 кадрах ' + fight.bowFps[0]);
-  ok(R['1 лук: уклоняется'].осталось === 0 && R['1 лук: уклоняется'].здоровье >= 90, 'лучник справляется с одной');
-  ok(fight.calm === 'sleepsleep', 'у входа Костоножка не просыпается');
-  ok(R['1 уклоняется'].здоровье >= 97 && R['1 уклоняется'].осталось === 0, 'одну можно пройти почти без урона');
-  ok(R['1 стоит и бьёт'].здоровье <= R['1 уклоняется'].здоровье - 10, 'стоять и бить хуже, чем уклоняться');
-  ok(Object.values(R).every(r => r.maxAir <= 1), 'прыгают по очереди');
-  ok(Object.values(R).every(r => r.stuck === 0), 'враги не застревают в преградах');
+    const { Hero, Bow, Targets } = CRYPT, all = Targets.list.slice(), [A] = all, res = {};
+    const fresh = (x, y, face = [1, 0], targets = all) => { Targets.list.length = 0; Targets.list.push(...targets); for (const f of all) { f.hits = 0; f.arrows.length = 0; } Bow.reset(); Hero.place({ x, y }); Hero.face = face; Hero.side = 1; };
+    // Прогон: inp(i) — что нажато на шаге i. Возвращает шаги, на которых вылетали стрелы.
+    const run = (steps, inp, each) => { const out = []; let was = 0;
+      for (let i = 0; i < steps; i++) { const n = Bow.arrows.length; CRYPT.step(1 / 60, { mx: 0, my: 0, hit: false, ...inp(i) }); if (Bow.arrows.length > n || (Bow.arrows.length === n && n && Bow.arrows[n - 1] !== was)) out.push(i); was = Bow.arrows[Bow.arrows.length - 1]; each && each(i); }
+      return out; };
+    const S = WEAPONS.bow.shot;
 
-  // Касание круга с луком — выстрел.
-  await page.evaluate(() => { const { Hero, Fight, Foes } = CRYPT; Hero.weapon = 'bow'; Fight.reset(1); Object.assign(Foes.list[0], { x: Hero.x + 60, y: Hero.y + 20, st: 'stun', t: -5, hp: 99 }); });
-  { const p = await page.locator('#pad').boundingBox(); await page.touchscreen.tap(p.x + 50, p.y + 60); await page.waitForTimeout(260); await shot('a-draw'); await page.waitForTimeout(700); }
-  ok(await page.evaluate(() => CRYPT.Foes.list[0].hp) === 94, 'касание круга с луком — один выстрел в цель'); await page.evaluate(() => { CRYPT.Foes.list.length = 0; });
+    // Фазы: стрела вылетает через «поднял + натянул», следующая — через полный цикл.
+    fresh(290, 398); res.phases = run(150, () => ({ hit: true }));
+    res.hits = A.hits; res.stuck = A.arrows.length;
+    // Какой кадр показан в какой момент одного выстрела.
+    fresh(290, 398); res.frames = []; run(50, i => ({ hit: i === 0 }), () => { const s = Hero.shot; res.frames.push(s ? Hero.pose().step + (s.loosed ? 'L' : '') : '-'); });
+    res.frames = res.frames.join('').replace(/(.+?)\1+/g, (m, q) => q + '×' + m.length / q.length + ' ');
+    // Шаг до спуска обрывает выстрел; после спуска идти можно, стрела долетает.
+    fresh(290, 398); res.cut = run(60, i => ({ hit: i === 0, mx: i >= 12 && i < 20 ? -1 : 0 })).length + '/' + A.hits;
+    fresh(290, 398); res.leave = run(60, i => ({ hit: i === 0, mx: i >= 26 ? -1 : 0 })).length + '/' + A.hits;
+    // Ходьба не ускоряет следующий выстрел: спуск, шаг в сторону, снова нажал.
+    fresh(290, 398); res.dance = run(90, i => ({ hit: i === 0 || i >= 30, mx: i >= 25 && i < 28 ? -1 : 0 }));
+    // Оборванный выстрел не штрафует: остановился — тянет заново сразу.
+    fresh(290, 398); res.retry = run(90, i => ({ hit: i === 0 || i >= 20, mx: i >= 10 && i < 14 ? -1 : 0 }));
+    // Одинаково при 30, 60 и 120 кадрах.
+    res.fps = [30, 60, 120].map(f => { fresh(290, 398); let n = 0, was = 0; for (let i = 0; i < 3 * f; i++) { CRYPT.advance(1 / f, { mx: 0, my: 0, hit: true }); } return A.hits; });
+
+    // Стрела летит точно туда, куда смотрит герой, а поза — ближайшая из восьми сторон.
+    res.dirs = []; const want = [0, 1, 1, 3, 3, 1, 1, 0, 0, 2, 2, 4, 4, 2, 2, 0];
+    for (let i = 0; i < 16; i++) {
+      const q = (i * 22.5 + 11) * Math.PI / 180, face = [Math.cos(q), -Math.sin(q)]; fresh(352, 470, face, []);
+      let k = -1, deg = 0; run(26, j => ({ hit: j === 0 }), () => { if (Hero.shot && !Hero.shot.loosed) { const p = Hero.pose(); k = p.k; deg = p.deg; } });
+      const a = Bow.arrows[0], flat = Math.atan2(face[1], Math.abs(face[0])) * 180 / Math.PI;
+      if (!a || Math.abs(a.dx - face[0]) > 1e-9 || Math.abs(a.dy - face[1]) > 1e-9 || k !== want[i] || Math.abs(deg - flat) > 1e-6 || Hero.side !== Math.sign(face[0])) res.dirs.push(i + ':' + k + '/' + want[i]);
+    }
+    // Камень: стрела отскакивает и падает. Дерево: втыкается. Пустой зал: падает на излёте.
+    const end = (x, y, face) => { fresh(x, y, face, []); run(26, j => ({ hit: j === 0 })); const a = Bow.arrows[0]; let n = 0; while (a && !a.lie && n++ < 200) CRYPT.step(1 / 60, { mx: 0, my: 0, hit: false }); return a ? a.lie + ' ' + Math.round(a.way) : 'нет'; };
+    res.stone = end(300, 410, [-1, 0]); res.wood = end(352, 250, [0, -1]); res.far = end(120, 300, [1, 0]);
+    // Мишень за колонной не видна, дальняя не достаёт: стрела летит, куда смотрит герой.
+    fresh(190, 412, [0, 1]); run(26, j => ({ hit: j === 0 })); res.blind = Bow.arrows[0] ? Bow.arrows[0].dx.toFixed(2) + ',' + Bow.arrows[0].dy.toFixed(2) : 'нет';
+    fresh(160, 318); CRYPT.pause = false;
+    return res;
+  });
+  console.log(JSON.stringify(bow));
+  ok(bow.phases.join() === '24,63,102,141', 'стрела вылетает через 0,4 с, выстрелы идут раз в 0,65 с: шаги ' + bow.phases);
+  ok(bow.hits === 4 && bow.stuck === 4, 'все стрелы попали в чучело и остались в нём');
+  ok(bow.cut === '0/0', 'шаг до спуска обрывает выстрел'); ok(bow.leave === '1/1', 'после спуска можно уйти, стрела долетает');
+  ok(bow.dance.join() === '24,63', 'ходьба не ускоряет следующий выстрел: шаги ' + bow.dance);
+  ok(bow.retry[0] > 40 && bow.retry[0] <= 46, 'оборванный выстрел начинается заново без штрафа: шаг ' + bow.retry);
+  ok(new Set(bow.fps).size === 1 && bow.fps[0] > 3, 'стрельба одинакова при 30, 60 и 120 кадрах: попаданий ' + bow.fps);
+  ok(!bow.dirs.length, 'стрела летит точно по направлению героя, поза — одна из восьми сторон' + (bow.dirs.length ? ': не так ' + bow.dirs : ''));
+  ok(/^floor/.test(bow.stone) && parseInt(bow.stone.slice(6)) < 70, 'от колонны стрела отскакивает: ' + bow.stone);
+  ok(/^wood/.test(bow.wood), 'в деревянную стойку стрела втыкается: ' + bow.wood);
+  ok(/^floor/.test(bow.far) && parseInt(bow.far.slice(6)) > 250, 'мимо всего — падает на излёте: ' + bow.far);
+  ok(bow.blind === '0.00,1.00', 'мишень за колонной герой не выбирает: ' + bow.blind);
 
   // Заливкой проверяем, что ко всем находкам можно подойти от старта.
   const reach = await page.evaluate(() => {
@@ -120,36 +83,41 @@ srv.listen(0, async () => {
   });
   ok(reach === '', 'до всех предметов можно дойти' + (reach && ': нельзя — ' + reach));
 
-  for (const id of ['crimson', 'leather', 'chain', 'plate']) {
-    await page.evaluate(id => { [CRYPT.Hero.x, CRYPT.Hero.y] = SPOT[id]; }, id); await page.waitForTimeout(700); await shot('2-' + id + '-before');
-    await page.tap('#act'); await page.waitForTimeout(1000);
-    ok(await page.evaluate(id => [CRYPT.Hero.outfit, CRYPT.Hero.weapon].includes(id), id), 'надето: ' + id); await shot('3-' + id);
+  for (const id of ['leather', 'chain', 'plate']) {
+    await page.evaluate(id => { [CRYPT.Hero.x, CRYPT.Hero.y] = SPOT[id]; }, id); await page.waitForTimeout(600); await shot('2-' + id + '-before');
+    await page.tap('#act'); await page.waitForTimeout(900);
+    ok(await page.evaluate(id => CRYPT.Hero.outfit === id, id), 'надето: ' + id); await shot('3-' + id);
   }
-  await page.tap('#slot-plain'); await page.waitForTimeout(900); ok(await page.evaluate(() => CRYPT.Hero.weapon) === 'plain', 'ячейкой можно вернуть простой меч');
-  await page.tap('#slot-crimson'); await page.waitForTimeout(900);
   await page.tap('#slot-cloth'); await page.waitForTimeout(900);
   ok(await page.evaluate(() => CRYPT.Hero.outfit) === 'cloth', 'ячейкой можно надеть прежнюю одежду');
+  ok(await page.evaluate(() => !document.querySelector('#hp, #trial, #dead, .arm')), 'нет полосы здоровья, пробы врагов и ячеек оружия');
 
-  // Живой бой на экране: удар кнопкой, снимки фаз, гибель и возврат.
-  await page.evaluate(() => { CRYPT.Hero.x = 352; CRYPT.Hero.y = 400; CRYPT.Fight.reset(1); Object.assign(CRYPT.Foes.list[0], { x: 420, y: 420, st: 'run', t: 0 }); });
-  await page.waitForFunction(() => CRYPT.Foes.list[0].st === 'crouch' && CRYPT.Foes.list[0].t > .2); await shot('6-crouch');
-  await page.waitForFunction(() => CRYPT.Foes.list[0].st === 'jump'); await shot('7-jump');
-  await page.tap('#zones'); await page.evaluate(() => { CRYPT.Hero.hp = 100; Object.assign(CRYPT.Foes.list[0], { x: 390, y: 410, st: 'stun', t: -5, z: 0, push: null, hp: 20 }); CRYPT.Hero.x = 352; CRYPT.Hero.y = 400; CRYPT.Hero.wait = 0; });
-  const pad = await page.locator('#pad').boundingBox(), px = pad.x + 46, py = pad.y + 46; await page.touchscreen.tap(px + 20, py + 30); await page.waitForFunction(() => CRYPT.Hero.atk && CRYPT.Hero.atk.done); await shot('8-hit'); await page.waitForTimeout(150);
-  const st = await page.evaluate(() => { const f = CRYPT.Foes.list[0], h = CRYPT.Hero; return { hp: f.hp, st: f.st, t: f.t, fx: f.x, fy: f.y, hx: h.x, hy: h.y }; });
-  ok(st.hp === 10, 'касание круга — удар, и он попадает' + (st.hp === 10 ? '' : ' ' + JSON.stringify(st))); await page.tap('#zones');
-  await page.evaluate(() => { CRYPT.Hero.hp = 0; }); await page.waitForTimeout(300); await shot('9-dead');
-  await page.tap('#again'); await page.waitForTimeout(200);
-  ok(await page.evaluate(() => CRYPT.Hero.hp === 100 && CRYPT.Foes.list[0].st === 'sleep'), 'после поражения бой начинается заново');
-  await page.evaluate(() => { CRYPT.Foes.list.length = 0; });
+  // Два способа рисовать прицел: руки отдельно (по умолчанию) и кадрами. В обоих кулак с луком на месте, кнопка переключает.
+  const modes = await page.evaluate(() => { const H = CRYPT.Hero, out = [];
+    for (const loose of [true, false]) for (const d of [0, -40, 50]) { H.loose = loose; H.side = 1; H.shot = { t: .3, x: Math.cos(d * Math.PI / 180), y: Math.sin(d * Math.PI / 180), far: 90, loosed: false }; const p = H.pose(); out.push((p.loose ? 'р' : 'к') + p.k + ':' + p.fist.map(Math.round)); }
+    H.shot = null; H.loose = true; return out.join(' '); });
+  ok(modes === 'р0:70,38 р1:65,23 р2:62,56 к0:70,38 к1:68,31 к2:69,44', 'руки отдельно ведут кулак по кругу, кадрами — по таблице: ' + modes);
+  await page.tap('#loose'); ok(await page.evaluate(() => CRYPT.Hero.loose === false && document.getElementById('loose').textContent === 'Руки: кадрами'), 'кнопка переключает способ');
+  await page.tap('#loose');
 
-  const x0 = await page.evaluate(() => { CRYPT.Hero.x = 352; CRYPT.Hero.y = 380; return CRYPT.Hero.x; });
+  // Живая стрельба на экране. Касание круга — один выстрел; палец лежит на круге — стреляет подряд.
+  const hits = () => page.evaluate(() => CRYPT.Targets.list[0].hits);
+  await page.evaluate(() => { CRYPT.Hero.place({ x: 300, y: 440 }); });
+  const pad = await page.locator('#pad').boundingBox(), px = pad.x + 46, py = pad.y + 46;
+  await page.touchscreen.tap(px + 20, py + 30); await page.waitForFunction(() => CRYPT.Hero.shot && !CRYPT.Hero.shot.loosed && CRYPT.Hero.shot.t > .3); await shot('6-draw');
+  await page.waitForFunction(() => CRYPT.Bow.arrows.length); await shot('7-fly'); await page.waitForTimeout(250); await shot('8-hit'); await page.waitForTimeout(700);
+  ok(await hits() === 1, 'касание круга — один выстрел, и он попадает в чучело');
+  await page.mouse.move(px, py); await page.mouse.down(); await page.waitForTimeout(2300); await page.mouse.up(); await page.waitForTimeout(500);
+  const held = await hits(); ok(held >= 4 && held <= 5, 'палец лежит на круге — стреляет подряд: ещё ' + (held - 1));
+
+  const x0 = await page.evaluate(() => { CRYPT.Hero.place({ x: 352, y: 450 }); return CRYPT.Hero.x; });
   await page.keyboard.down('KeyD'); await page.waitForTimeout(300); await shot('4-walk'); await page.keyboard.up('KeyD');
   ok(await page.evaluate(() => CRYPT.Hero.x) > x0 + 10, 'герой идёт с клавиатуры');
+  await page.waitForTimeout(200); await page.keyboard.press('Space'); await page.waitForTimeout(900); ok(await hits() === held + 1, 'пробел — выстрел');
   const x1 = await page.evaluate(() => CRYPT.Hero.x);
-  await page.evaluate(() => { CRYPT.Hero.wait = 0; CRYPT.Hero.atk = null; }); await page.mouse.move(px, py); await page.mouse.down(); await page.mouse.move(px - 40, py); await page.waitForTimeout(300);
-  ok(await page.evaluate(() => CRYPT.Hero.x) < x1 - 10, 'герой идёт с круга'); await page.mouse.up(); await page.waitForTimeout(100);
-  ok(await page.evaluate(() => !CRYPT.Hero.atk), 'после ходьбы отпускание — не удар');
+  await page.mouse.move(px, py); await page.mouse.down(); await page.mouse.move(px - 40, py); await page.waitForTimeout(500);
+  ok(await page.evaluate(() => CRYPT.Hero.x) < x1 - 10, 'герой идёт с круга'); await page.mouse.up(); await page.waitForTimeout(700);
+  ok(await hits() === held + 1 && await page.evaluate(() => !CRYPT.Hero.shot), 'ходьба кругом — не выстрел, и после отпускания тоже');
   await page.setViewportSize({ width: 1280, height: 720 }); await page.waitForTimeout(600); await shot('5-wide');
   ok(!bad.length, 'без ошибок в консоли' + (bad.length ? ': ' + bad.slice(0, 5).join(' | ') : ''));
   await b.close(); srv.close();
