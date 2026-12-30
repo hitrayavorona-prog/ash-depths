@@ -17,7 +17,7 @@ srv.listen(0, async () => {
   const bow = await page.evaluate(() => {
     CRYPT.pause = true;
     const { Hero, Bow, Targets } = CRYPT, all = Targets.list.slice(), [A] = all, res = {};
-    const fresh = (x, y, face = [1, 0], targets = all) => { Targets.list.length = 0; Targets.list.push(...targets); for (const f of all) { f.hits = 0; f.arrows.length = 0; } Bow.reset(); Hero.place({ x, y }); Hero.face = face; Hero.side = 1; };
+    const fresh = (x, y, face = [1, 0], targets = all) => { Targets.list.length = 0; Targets.list.push(...targets); for (const f of all) { f.hits = 0; f.arrows.length = 0; } Bow.reset(); Hero.place({ x, y }); Hero.face = face; Hero.side = 1; Hero.view = 'front'; Hero.look = 'a'; };
     // Прогон: inp(i) — что нажато на шаге i. Возвращает шаги, на которых вылетали стрелы.
     const run = (steps, inp, each) => { const out = []; let was = 0;
       for (let i = 0; i < steps; i++) { const n = Bow.arrows.length; CRYPT.step(1 / 60, { mx: 0, my: 0, hit: false, ...inp(i) }); if (Bow.arrows.length > n || (Bow.arrows.length === n && n && Bow.arrows[n - 1] !== was)) out.push(i); was = Bow.arrows[Bow.arrows.length - 1]; each && each(i); }
@@ -40,14 +40,19 @@ srv.listen(0, async () => {
     // Одинаково при 30, 60 и 120 кадрах.
     res.fps = [30, 60, 120].map(f => { fresh(290, 398); let n = 0, was = 0; for (let i = 0; i < 3 * f; i++) { CRYPT.advance(1 / f, { mx: 0, my: 0, hit: true }); } return A.hits; });
 
-    // Стрела летит точно туда, куда смотрит герой, а поза — ближайшая из восьми сторон.
-    res.dirs = []; const want = [0, 1, 1, 3, 3, 1, 1, 0, 0, 2, 2, 4, 4, 2, 2, 0];
+    // Стрела летит и лежит на луке точно туда, куда смотрит герой. Вверх герой стреляет спиной к нам, вниз — лицом; лук круто не задирается.
+    res.dirs = [];
     for (let i = 0; i < 16; i++) {
       const q = (i * 22.5 + 11) * Math.PI / 180, face = [Math.cos(q), -Math.sin(q)]; fresh(352, 470, face, []);
-      let k = -1, deg = 0; run(26, j => ({ hit: j === 0 }), () => { if (Hero.shot && !Hero.shot.loosed) { const p = Hero.pose(); k = p.k; deg = p.deg; } });
-      const a = Bow.arrows[0], flat = Math.atan2(face[1], Math.abs(face[0])) * 180 / Math.PI;
-      if (!a || Math.abs(a.dx - face[0]) > 1e-9 || Math.abs(a.dy - face[1]) > 1e-9 || k !== want[i] || Math.abs(deg - flat) > 1e-6 || Hero.side !== Math.sign(face[0])) res.dirs.push(i + ':' + k + '/' + want[i]);
+      let p = null; run(26, j => ({ hit: j === 0 }), () => { if (Hero.shot && !Hero.shot.loosed) p = Hero.pose(); });
+      const a = Bow.arrows[0], flat = Math.atan2(face[1], Math.abs(face[0])) * 180 / Math.PI, view = flat < -12 ? 'back' : 'front';
+      if (!a || Math.abs(a.dx - face[0]) > 1e-9 || Math.abs(a.dy - face[1]) > 1e-9 || Math.abs(p.real - flat) > 1e-6 || Math.abs(p.deg) > 60 || Math.abs(p.deg) > Math.abs(flat) + 2.5
+        || Hero.view !== view || p.behind !== (view === 'back') || Hero.side !== Math.sign(face[0])) res.dirs.push(i + ':' + Hero.view + '/' + (p && p.deg));
     }
+    // После выстрела герой не разворачивается: выстрелил вверх — так и стоит спиной, пока не пойдёт вниз или вбок.
+    fresh(352, 470, [0, -1], []); run(120, j => ({ hit: j === 0 })); res.keep = [Hero.shot ? 'лук поднят' : 'лук опущен', Hero.view];
+    run(12, () => ({ my: -1 })); res.keep.push(Hero.view); run(12, () => ({ mx: 1 })); res.keep.push(Hero.view); run(12, () => ({ mx: -.7, my: -.7 })); res.keep.push(Hero.view, Hero.side);
+    run(30, () => ({})); res.keep = res.keep.join();
     // Камень: стрела отскакивает и падает. Дерево: втыкается. Пустой зал: падает на излёте.
     const end = (x, y, face) => { fresh(x, y, face, []); run(26, j => ({ hit: j === 0 })); const a = Bow.arrows[0]; let n = 0; while (a && !a.lie && n++ < 200) CRYPT.step(1 / 60, { mx: 0, my: 0, hit: false }); return a ? a.lie + ' ' + Math.round(a.way) : 'нет'; };
     res.stone = end(300, 410, [-1, 0]); res.wood = end(352, 250, [0, -1]); res.far = end(120, 300, [1, 0]);
@@ -63,7 +68,8 @@ srv.listen(0, async () => {
   ok(bow.dance.join() === '24,63', 'ходьба не ускоряет следующий выстрел: шаги ' + bow.dance);
   ok(bow.retry[0] > 40 && bow.retry[0] <= 46, 'оборванный выстрел начинается заново без штрафа: шаг ' + bow.retry);
   ok(new Set(bow.fps).size === 1 && bow.fps[0] > 3, 'стрельба одинакова при 30, 60 и 120 кадрах: попаданий ' + bow.fps);
-  ok(!bow.dirs.length, 'стрела летит точно по направлению героя, поза — одна из восьми сторон' + (bow.dirs.length ? ': не так ' + bow.dirs : ''));
+  ok(!bow.dirs.length, 'стрела летит точно по направлению героя; вверх он стреляет спиной в три четверти, вниз — лицом' + (bow.dirs.length ? ': не так ' + bow.dirs : ''));
+  ok(bow.keep === 'лук опущен,back,back,front,back,-1', 'после выстрела вверх герой не разворачивается к нам; вид меняет только ходьба: ' + bow.keep);
   ok(/^floor/.test(bow.stone) && parseInt(bow.stone.slice(6)) < 70, 'от колонны стрела отскакивает: ' + bow.stone);
   ok(/^wood/.test(bow.wood), 'в деревянную стойку стрела втыкается: ' + bow.wood);
   ok(/^floor/.test(bow.far) && parseInt(bow.far.slice(6)) > 250, 'мимо всего — падает на излёте: ' + bow.far);
@@ -92,13 +98,15 @@ srv.listen(0, async () => {
   ok(await page.evaluate(() => CRYPT.Hero.outfit) === 'cloth', 'ячейкой можно надеть прежнюю одежду');
   ok(await page.evaluate(() => !document.querySelector('#hp, #trial, #dead, .arm')), 'нет полосы здоровья, пробы врагов и ячеек оружия');
 
-  // Два способа рисовать прицел: руки отдельно (по умолчанию) и кадрами. В обоих кулак с луком на месте, кнопка переключает.
-  const modes = await page.evaluate(() => { const H = CRYPT.Hero, out = [];
-    for (const loose of [true, false]) for (const d of [0, -40, 50]) { H.loose = loose; H.side = 1; H.shot = { t: .3, x: Math.cos(d * Math.PI / 180), y: Math.sin(d * Math.PI / 180), far: 90, loosed: false }; const p = H.pose(); out.push((p.loose ? 'р' : 'к') + p.k + ':' + p.fist.map(Math.round)); }
-    H.shot = null; H.loose = true; return out.join(' '); });
-  ok(modes === 'р0:70,38 р1:65,23 р2:62,56 к0:70,38 к1:68,31 к2:69,44', 'руки отдельно ведут кулак по кругу, кадрами — по таблице: ' + modes);
-  await page.tap('#loose'); ok(await page.evaluate(() => CRYPT.Hero.loose === false && document.getElementById('loose').textContent === 'Руки: кадрами'), 'кнопка переключает способ');
-  await page.tap('#loose');
+  // Два лучника для сравнения: «А» и «Б» (плотнее, лук крупнее). У обоих при выстреле вверх кулак с луком не выше макушки.
+  const looks = await page.evaluate(() => { const H = CRYPT.Hero, out = [];
+    for (const look of ['a', 'b']) for (const d of [0, -90, 90]) { H.look = look; H.side = 1; H.view = 'front'; const x = Math.cos(d * Math.PI / 180), y = Math.sin(d * Math.PI / 180); H.turn(x, y); H.shot = { t: .3, x, y, far: 90, loosed: false };
+      const p = H.pose(); out.push(look + (p.behind ? '^' : 'v') + p.fist.map(Math.round) + '/' + p.deg); }
+    const big = [H.bow().scale, (H.look = 'a', H.bow().scale)]; H.shot = null; H.view = 'front'; return { out: out.join(' '), big }; });
+  const tops = looks.out.split(' ').filter(s => s[1] === '^').map(s => +s.split(',')[1].split('/')[0]);
+  ok(tops.length === 2 && tops.every(y => y >= 26) && looks.big[0] > looks.big[1], 'вверх лук у плеча, а не над головой; у лучника Б лук крупнее: ' + looks.out + ' | лук ' + looks.big);
+  await page.tap('#look'); ok(await page.evaluate(() => CRYPT.Hero.look === 'b' && document.getElementById('look').textContent === 'Лучник: Б'), 'кнопка переключает лучника'); await shot('9-b');
+  await page.tap('#look');
 
   // Живая стрельба на экране. Касание круга — один выстрел; палец лежит на круге — стреляет подряд.
   const hits = () => page.evaluate(() => CRYPT.Targets.list[0].hits);

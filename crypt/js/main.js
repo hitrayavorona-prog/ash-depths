@@ -5,15 +5,16 @@
   const FRAMES = { torch: 7, candles: 7, candelabra: 7 }; // сколько кадров на листе огня
   const load = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error(src)); i.src = src; });
   const names = [...new Set(ROOM.props.flatMap(p => [p.art, p.after]).filter(Boolean))];
-  let tiles, quiver, art = {}, wear = {}, icons = {}, shots = {};
+  let tiles, quiver, art = {}, wear = {}, icons = {}, shots = {}, skins = [];
   try {
     [tiles, quiver] = await Promise.all([load('assets/tiles/crypt.png'), load('assets/hero/quiver.png'),
       ...names.map(async n => { art[n] = await load(`assets/props/${n}.png`); }),
-      ...Object.keys(OUTFITS).map(async n => { wear[n] = await load(`assets/hero/${n}.png`); }),
-      ...Object.keys(OUTFITS).map(async n => { wear['aim-' + n] = await load(`assets/hero/bow/${n}.png`); }),
-      ...Object.keys(OUTFITS).filter(n => OUTFITS[n].parts).map(async n => Hero.split(n, await load(`assets/hero/bow/${n}-parts.png`))),
+      // Герой: на каждый комплект и вид — лист тела и лист частей для прицела (js/skins.js).
+      ...Object.keys(SKINS).flatMap(k => ['front', 'back'].filter(v => SKINS[k][v]).map(async v => {
+        const f = k + (v === 'back' ? '-back' : ''), [body, parts] = await Promise.all([load(`assets/hero/${f}.png`), load(`assets/hero/bow/${f}-parts.png`)]);
+        skins.push([k, v, body, parts]); if (v === 'front') wear[k] = body; })),
       ...Object.keys(ARROWS).map(async n => { shots[n] = await load(`assets/arrows/${n}.png`); }),
-      ...Object.keys(WEAPONS).map(async n => { const i = await load(`assets/weapons/${n}.png`); shots[n] = i; wear[n] = Weapon.sheet(i, WEAPONS[n]); icons[n] = Weapon.icon(i, WEAPONS[n]); })]);
+      ...Object.keys(WEAPONS).map(async n => { const i = await load(`assets/weapons/${n}.png`); shots[n] = i; icons[n] = Weapon.icon(i, WEAPONS[n]); })]);
   } catch (e) { document.getElementById('load').textContent = 'Не загрузилось: ' + e.message; return; }
   document.getElementById('load').remove();
 
@@ -23,6 +24,11 @@
   const floor = props.filter(p => p.flat || p.wall), tall = props.filter(p => !p.flat && !p.wall);
   const lights = props.filter(p => p.light).map(p => ({ x: p.x, y: p.y - p.light[0], r: p.light[1], k: p.light[2], s: p.seed }));
 
+  // Лук в опущенной руке — свой лист на каждый вид героя: кулак везде в своём месте.
+  for (const [k, v, body, parts] of skins) {
+    const held = {}; for (const n in WEAPONS) held[n] = Weapon.sheet(shots[n], { ...WEAPONS[n], scale: WEAPONS[n].scale * (SKINS[k].bow || 1) }, SKINS[k][v].hands);
+    Hero.dress(k, v, body, parts, held);
+  }
   Bow.skin(shots); Hero.skin(quiver); Targets.reset(props);
   const cv = document.getElementById('view'), g = cv.getContext('2d'), cam = { x: 0, y: 0 };
   let scale = 2, vw = 0, vh = 0, bottom = 0, near = null;
@@ -88,12 +94,12 @@
     // Всё, что стоит, рисуем сверху вниз: кто ниже на экране, тот ближе.
     [...tall.map(p => [p.y, () => drawProp(p, t)]),
       ...Bow.arrows.map(a => [a.y, () => Bow.drawArrow(g, a)]),
-      [Hero.y, () => Hero.draw(g, wear)]].sort((a, b) => a[0] - b[0]).forEach(q => q[1]());
+      [Hero.y, () => Hero.draw(g)]].sort((a, b) => a[0] - b[0]).forEach(q => q[1]());
     g.setTransform(1, 0, 0, 1, 0, 0);
     Light.draw(g, c, vw, vh, t, lights, Hero);
     // Герой и летящие стрелы — ещё раз поверх темноты, вполсилы: так они светлее камня и не теряются.
     g.translate(-c.x, -c.y);
-    if (!tall.some(covers)) { g.globalAlpha = .3; Hero.draw(g, wear); g.globalAlpha = 1; }
+    if (!tall.some(covers)) { g.globalAlpha = .3; Hero.draw(g); g.globalAlpha = 1; }
     for (const a of Bow.arrows) Bow.drawArrow(g, a, true);
     g.setTransform(1, 0, 0, 1, 0, 0);
     Targets.marks(g, c);

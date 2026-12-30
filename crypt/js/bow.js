@@ -22,7 +22,7 @@ const Bow = (() => {
   // Есть цель — целимся в неё, нет — туда, куда герой шёл: стрела летит в любую сторону, не только в восемь.
   function aim(s, f) {
     if (f) { const L = Math.hypot(f.x - Hero.x, f.y - Hero.y) || 1; s.x = (f.x - Hero.x) / L; s.y = (f.y - Hero.y) / L; s.far = L; }
-    if (Math.abs(s.x) > .12) Hero.side = Math.sign(s.x); // строго вверх или вниз — с прежней стороны
+    Hero.turn(s.x, s.y);
   }
 
   // hit — нажат выстрел. Фазы: поднял лук, натянул, спустил тетиву, готовится к следующему.
@@ -46,7 +46,7 @@ const Bow = (() => {
 
   // Стрела летит по полу от ног героя к цели; на картинке она выходит из лука и сходится к этой линии у цели (ox, oy).
   function loose(s, b) {
-    const [hx, hy] = Hero.hand(), p = Hero.pose(), back = p.aim.pull - half();
+    const [hx, hy] = Hero.hand(), p = Hero.pose(), back = p.reach * p.sq - half();
     arrows.push({ x: Hero.x, y: Hero.y, dx: s.x, dy: s.y, v: b.speed, dmg: b.dmg, kind: W().arrow, way: 0, max: b.range * 1.3, far: Math.max(40, s.far),
       ox: hx - s.x * back - Hero.x, oy: hy - s.y * back - Hero.y + LIFT, life: 0, lie: null });
     Sound.play('loose');
@@ -94,19 +94,19 @@ const Bow = (() => {
     const n = Math.max(1, Math.ceil(Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0))));
     for (let i = 0; i <= n; i++) g.fillRect(Math.round(x0 + (x1 - x0) * i / n), Math.round(y0 + (y1 - y0) * i / n), 1, 1);
   }
-  // Лук в кулаке (hx, hy). p — поза героя: угол, натяжение, вложена ли стрела, дрожит ли тетива.
-  // Рога гнутся вместе с натяжением, тетива идёт от их концов к хвосту стрелы.
+  // Лук в кулаке (hx, hy). p — поза героя: углы лука и стрелы, натяжение, вложена ли стрела, дрожит ли тетива.
+  // Рога гнутся вместе с натяжением, тетива идёт от их концов к хвосту стрелы. Стрела лежит на кулаке и смотрит точно по выстрелу.
   function drawBow(g, hx, hy, p) {
-    const w = W(), a = Math.round(p.deg / 5) * 5 * Math.PI / 180, c = Math.cos(a), s = Math.sin(a);
-    const at = (u, v) => [hx + u * c - v * s, hy + u * s + v * c];
-    const bend = Math.round(p.pull * w.bend), rest = (w.tips[0][0] - w.at[0]) * w.scale, pulled = p.pull * p.aim.pull;
+    const w = Hero.bow(), a = p.deg * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), r = p.real * Math.PI / 180, rc = Math.cos(r), rs = Math.sin(r);
+    const at = (u, v) => [hx + u * p.sq * c - v * s, hy + u * p.sq * s + v * c]; // вдоль выстрела всё сжато ракурсом
+    const bend = Math.round(p.pull * w.bend), rest = (w.tips[0][0] - w.at[0]) * w.scale, pulled = p.pull * p.reach * p.sq;
     const tip = w.tips.map(([, y]) => at(rest - bend * .85, (y - w.at[1]) * w.scale * (1 - bend * .012)));
-    const shake = p.twang ? Math.sign(Math.sin(p.twang * 40)) * 2 * p.twang : 0, nock = at(pulled ? -pulled : rest + shake, 0);
+    const shake = p.twang ? Math.sign(Math.sin(p.twang * 40)) * 2 * p.twang : 0, nock = pulled ? [hx - rc * pulled, hy - rs * pulled] : at(rest + shake, 0);
     g.fillStyle = Weapon.STRING; for (const [x, y] of tip) line(g, x, y, nock[0], nock[1]);
-    g.drawImage(Weapon.turn(img[Hero.weapon], w, p.deg, bend), Math.round(hx) - 40, Math.round(hy) - 40);
+    g.drawImage(Weapon.turn(img[Hero.weapon], w, p.deg, bend, p.sq), Math.round(hx) - 40, Math.round(hy) - 40);
     if (p.nock) { // стрела ложится на тетиву и уходит назад вместе с ней
-      const m = at((pulled ? -pulled : rest) + half() - (1 - p.nock) * 9, 0);
-      g.globalAlpha = Math.min(1, p.nock * 2); g.drawImage(Weapon.turn(img[w.arrow], ARROWS[w.arrow], p.deg), Math.round(m[0]) - 40, Math.round(m[1]) - 40); g.globalAlpha = 1;
+      const k = half() - (pulled || -rest * p.sq) - (1 - p.nock) * 9;
+      g.globalAlpha = Math.min(1, p.nock * 2); g.drawImage(Weapon.turn(img[w.arrow], ARROWS[w.arrow], p.real), Math.round(hx + rc * k) - 40, Math.round(hy + rs * k) - 40); g.globalAlpha = 1;
     }
   }
 

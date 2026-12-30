@@ -10,17 +10,23 @@
 ## Лучник
 Гибрид: тело — кадры, всё остальное ставит игра.
 - **Лук, стрела, колчан** — отдельные картинки: `/generate-image-v2`, лук 48×64 seed 5 вариант 7 (осветлён), стрела 48×48 seed 6 вариант 8, колчан 48×64 seed 4 вариант 3. Тетиву и изгиб рогов рисует игра (`js/weapon.js`, `js/bow.js`).
-- `HANDS` в `js/weapon.js` — кулак и угол предплечья в кадрах покоя, бега и шага: так лук лежит в опущенной руке.
-- **Прицел кадрами**, лист `assets/hero/bow/<комплект>.png`: 15 кадров 96×96 — вбок, вверх-вбок, вниз-вбок, от нас, к нам, по три (поднял, натянул, отпустил). Кулак в каждом кадре — `AIMS` в `js/hero.js`.
-  - Вбок: `/animate-with-text-v3` от героя без оружия, 10 кадров, seed 1, взяты 3, 7, 9: `The archer holds a wooden longbow in his front hand. He raises the bow toward the right side of the screen with the front arm fully extended at shoulder height, pulls the string back to his cheek with the other hand, elbow high, holds the aim, then releases the arrow and the string hand snaps back. Feet stay planted. No motion effects`.
-  - Вверх-вбок и вниз-вбок: те же кадры через `/edit-animation-v2` (`Change only his aim: he now aims the bow steeply UPWARD / DOWNWARD … at 45 degrees`), seed 2 и 1.
-  - От нас и к нам: `/animate-with-text-v3` от поворотов героя `north` и `south`, 10 кадров, seed 1, взяты 3, 6, 9 и 3, 5, 9. Сервис рисует лук в этих ракурсах палкой — это не страшно, он всё равно стирается.
-  - Лук со всех кадров стёрт `/edit-animation-v2` (seed 1): `Remove the bow, the wooden stick, the bowstring and the arrow completely… Both hands become closed empty fists in exactly the same places`. На комплекты перенесено `/transfer-outfit-v2` (seed 3).
-- **Руки отдельно**, лист `assets/hero/bow/<комплект>-parts.png`: кадры 0–2 — тело без рук, 3–5 — одни руки (поднял, натянул, отпустил).
-  - Тело без рук: три кадра «вбок» через `/edit-animation-v2`, seed 1: `Remove both arms and both hands completely: the character has no arms at all. Where the arms were, show his torso, vest, scarf, neck and full face. The head, hair, body and legs stay exactly the same`.
-  - Для остальных комплектов тот же запрос по их кадрам «вбок» (`armor` вместо `vest`).
-  - Руки: всё, чем кадр с руками отличается от кадра без рук (сборка листа вычитает один из другого). Игра вращает их вокруг подбородка — точки `CHIN` в `js/hero.js`.
+- **Ракурсы.** Герой стоит только в три четверти: лицом к нам (`front`, поворот `south-east`) и спиной (`back`, поворот `north-east`). Строго в профиль, лицом и спиной не рисуем.
+- **Точки** на рисунках — `js/skins.js`: подбородок, кулак с луком в трёх кадрах выстрела, кулак в кадрах покоя, бега и шага. Файл и листы собирает один скрипт, руками его не правим.
+- **Прицел**, листы `assets/hero/bow/<имя>-parts.png` (лицом) и `<имя>-back-parts.png` (спиной): кадры 0–2 — тело без рук, 3–5 — одни руки (поднял, натянул, отпустил).
+  - Поза: `/animate-with-text-v3` от поворота героя без оружия, 10 кадров, seed 1.
+    Лицом, взяты кадры 6, 8, 10: `The archer holds a wooden longbow. He aims at a target on the floor close in front of him, toward the LOWER RIGHT corner of the screen: he steps into a wide stance, bends forward at the waist, the bow arm points diagonally DOWN to the lower right, the bow tilted, he pulls the string back to his chin with the other hand, elbow raised high behind him, holds the aim, then releases and the string hand snaps back. Feet stay planted. No motion effects`.
+    Спиной, взяты 4, 7, 9 (у лучника Б — 3, 6, 9): `The archer is seen in three-quarter view from behind, facing the upper right, away from the viewer. He holds a wooden longbow. He steps into a wide stance, turns his shoulders, raises the bow toward the upper right corner of the screen with the bow arm extended at shoulder height, pulls the string back to his cheek with the other hand, elbow pointing back toward the viewer, leans into the shot, holds the aim, then releases and the string hand snaps back. We see his back and one shoulder the whole time. Feet stay planted. No motion effects`.
+  - Лук стёрт `/edit-animation-v2` (seed 1): `Remove the bow, the bowstring and the arrow completely, no weapon at all. Both hands become closed empty fists in exactly the same places. The arms, head, body and legs stay exactly the same`.
+  - Тело без рук — `/edit-animation-v2` (seed 1): `Remove both arms and both hands completely: the character has no arms at all. Where the arms were, show his torso, vest, scarf, neck and head. The head, hair, body and legs stay exactly the same`.
+  - Руки: всё, чем кадр с руками отличается от кадра без рук (сборка листа вычитает один из другого). Игра вращает их вокруг подбородка.
+  - У лучника Б спиной руки почти не видны, поэтому они оставлены на теле и не вращаются (`arms: 0`).
+- **Тело спиной**, лист `assets/hero/<имя>-back.png`: готовые движения `breathing-idle`, `running-8-frames`, `walking-8-frames`, вид `north-east`.
+- **Лучник Б** — отдельный герой в библиотеке, `c693ecb4-5869-4749-b2d7-1222bd8eb7b5`: `/create-character-pro`, 64×64, вид `low top-down`, seed 11, образец — наш герой лицом.
+  `dungeon archer, adult man, stylized chunky heroic proportions like a tactics RPG sprite: large head about one third of the body height, compact short torso, broad shoulders, big hands and forearms, short sturdy legs, wide feet, bold simple silhouette with few details, short messy dark brown hair, no helmet, off-white linen tunic with rolled sleeves, brown vest, rope belt, grey-brown trousers, cloth foot wraps, faded rust-red scarf, leather quiver with arrows on his back, empty hands, grim dark fantasy, serious face, not cute`.
+  Движения и прицел — теми же запросами, что у «А», виды `south-east` и `north-east`.
+- **Кожа, кольчуга, латы** остались прежними: только вид лицом, руки из старых кадров «вбок». Перерисуем под того лучника, которого выберем.
+- Прежние листы прицела кадрами (пять поз, строго спиной и строго лицом) убраны — есть в истории репозитория.
 - **Чучело** `props/dummy.png`: `/generate-image-v2`, 48×64, seed 3, вариант 2.
 
 ## Цена
-По данным сервиса: анимация — 3–4 генерации, перенос на комплект — 10. На бег, шаг, второй удар и мечи вместе ушло около 370; остаток — 7 747 из 10 000. На лучника ушло около 340, остаток — около 7 400.
+По данным сервиса: анимация — 3–4 генерации, перенос на комплект — 10. На бег, шаг, второй удар и мечи вместе ушло около 370; остаток — 7 747 из 10 000. На лучника ушло около 340, остаток — около 7 400. На два варианта в три четверти — около 170, остаток — 7 233.
