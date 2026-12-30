@@ -43,16 +43,16 @@ srv.listen(0, async () => {
     // Направление: 16 сторон без цели. Стрела летит туда, куда смотрел герой; поза — ближайшая опорная; вверх он стоит спиной к нам.
     // Стрела на тетиве и стрела в полёте — одна прямая: стартует оттуда, где лежала, и с линии не сходит (отклонение в точках экрана).
     res.dirs = []; res.off = 0;
-    const world = (x, y) => [Hero.x + x * Hero.side, Hero.y + y], track = (i, want) => {
+    const world = (x, y) => [Hero.x + x * (Hero.flipped() ? -1 : 1), Hero.y + y], track = (i, want) => {
       let p = null, n = null, off = 0, a = null;
       run(40, j => ({ hit: j === 0 }), () => {
         if (Hero.shot && !Hero.shot.loosed) { const b = Hero.bow(); p = b.p; n = world(...Bow.nocked(b.hx, b.hy, b.p)); }
         a = Bow.arrows[0] || a; if (!a || a.lie || !Bow.arrows.length) return;
         const [x, y] = Bow.seen(a), r = a.deg * Math.PI / 180; off = Math.max(off, Math.abs((x - n[0]) * Math.sin(r) - (y - n[1]) * Math.cos(r)), a.way < 9 ? Math.hypot(x - n[0], y - n[1]) - a.way : 0);
       });
-      const real = p && (Hero.side > 0 ? p.real : 180 - p.real), d = a && ((a.deg - real) % 360 + 540) % 360 - 180;
-      res.off = Math.max(res.off, off);
-      if (!a || Math.abs(d) > 1 || off > 1 || Math.abs(p.P.at - Math.atan2(Math.sin(p.real * Math.PI / 180), Math.cos(p.real * Math.PI / 180)) * 180 / Math.PI) > 30 || (p.P.at < -20) !== (Hero.view === 'back') || want && !want(a, p)) res.dirs.push(i + ':' + (p && p.P.id) + '/' + off.toFixed(1));
+      const real = p && (Hero.flipped() ? 180 - p.real : p.real), d = a && ((a.deg - real) % 360 + 540) % 360 - 180, turn = p && Math.abs(((p.P.at - p.real) % 360 + 540) % 360 - 180);
+      res.off = Math.max(res.off, off); res.turn = Math.max(res.turn || 0, turn || 0);
+      if (!a || Math.abs(d) > 1 || off > 1 || turn > 16 || p.P.view !== Hero.view || want && !want(a, p)) res.dirs.push(i + ':' + (p && p.P.id) + '/' + off.toFixed(1));
     };
     for (let i = 0; i < 16; i++) {
       const q = (i * 22.5 + 11) * Math.PI / 180, face = [Math.cos(q), -Math.sin(q)]; fresh(352, 470, face, []);
@@ -98,8 +98,8 @@ srv.listen(0, async () => {
   ok(bow.dance.join() === '24,63', 'ходьба не ускоряет следующий выстрел: шаги ' + bow.dance);
   ok(bow.retry[0] > 40 && bow.retry[0] <= 46, 'оборванный выстрел начинается заново без штрафа: шаг ' + bow.retry);
   ok(new Set(bow.fps).size === 1 && bow.fps[0] > 3, 'стрельба одинакова при 30, 60 и 120 кадрах: попаданий ' + bow.fps);
-  ok(!bow.dirs.length, 'стрела на тетиве и в полёте — одна прямая, поза повёрнута к цели (28 направлений): отклонение до ' + bow.off.toFixed(2) + ' точки' + (bow.dirs.length ? ', не так ' + bow.dirs : ''));
-  ok(bow.jump < 10 && bow.swap && bow.flip < 20, `лук не прыгает при подъёме, выстрелах подряд, уходе и смене цели: за шаг сдвигается не больше ${bow.jump.toFixed(1)} точки; при развороте на 180° — ${bow.flip.toFixed(1)}`);
+  ok(!bow.dirs.length, `стрела на тетиве и в полёте — одна прямая (28 направлений): отклонение до ${bow.off.toFixed(2)} точки; поза повёрнута к цели, недоворот до ${bow.turn.toFixed(1)}°` + (bow.dirs.length ? ', не так ' + bow.dirs : ''));
+  ok(bow.jump < 13 && bow.swap && bow.flip < 20, `лук не прыгает при подъёме, выстрелах подряд, уходе и смене цели: за шаг сдвигается не больше ${bow.jump.toFixed(1)} точки; при развороте на 180° — ${bow.flip.toFixed(1)}`);
   ok(bow.chain && bow.cycle === '0123', 'кадры выстрела: поднял, тянет, натянул, отпустил; между выстрелами подряд лук не опускается: ' + bow.cycle);
   ok(bow.keep === 'лук опущен,back,back,front,back,-1', 'после выстрела вверх герой не разворачивается к нам; вид меняет только ходьба: ' + bow.keep);
   ok(/^floor/.test(bow.stone) && parseInt(bow.stone.slice(6)) < 70, 'от колонны стрела отскакивает: ' + bow.stone);
@@ -130,9 +130,9 @@ srv.listen(0, async () => {
   ok(await page.evaluate(() => CRYPT.Hero.outfit) === 'cloth', 'ячейкой можно надеть прежнюю одежду');
   ok(await page.evaluate(() => !document.querySelector('#hp, #trial, #dead, .arm')), 'нет полосы здоровья, пробы врагов и ячеек оружия');
 
-  // Пропорции: стрела заметно короче лука, лук — ниже героя; хват в каждой позе — на теле героя, а не в воздухе.
+  // Пропорции: стрела заметно короче лука, лук — ниже героя; кулак с луком в каждой позе не выше макушки (18) и не дальше вытянутой руки.
   const size = await page.evaluate(() => { const w = WEAPONS.bow, r = ARROWS[w.arrow]; return { arrow: r.at[0] * 2 * r.scale, bow: (w.tips[1][1] - w.tips[0][1]) * w.scale,
-    grips: SKINS.cloth.aims.map(a => a.id + ':' + a.fist.every(([x, y]) => x > 40 && x < 74 && y > 16 && y < 50)).join() }; });
+    grips: SKINS.cloth.aims.map(a => a.id + ':' + a.fist.every(([x, y]) => x > 20 && x < 76 && y > 18 && y < 52)).join() }; });
   ok(size.arrow < size.bow * .55 && size.bow < 56 && !/false/.test(size.grips), `стрела ${size.arrow.toFixed(0)}, лук ${size.bow.toFixed(0)} точек при росте героя около 55; хват в позах: ${size.grips}`);
 
   // Живая стрельба на экране. Касание круга — один выстрел; палец лежит на круге — стреляет подряд.

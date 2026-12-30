@@ -10,16 +10,18 @@ const Weapon = (() => {
   }
   // Поворот пиксель-арта без мыла: в каждой точке берём самый частый цвет из девяти проб.
   // (x, y) — куда встаёт точка at; fist — прятать рукоять под кулаком; bend — на сколько пикселей рога согнуты назад;
-  // sq — сжатие вдоль своей оси: так лук и руки укорачиваются в ракурсе.
-  function put(out, W, H, ox, src, w, x, y, deg, fist, bend = 0, sq = 1) {
+  // sq — сжатие вдоль своей оси: так лук и руки укорачиваются в ракурсе. lean — на сколько градусов рога довёрнуты от поперечного
+  // положения к линии выстрела: лук держат стоймя, и при выстреле от нас или на нас он виден с ребра.
+  function put(out, W, H, ox, src, w, x, y, deg, fist, bend = 0, sq = 1, lean = 0) {
     const a = deg * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), k = w.scale, data = src.data, half = src.height / 2 * k;
+    const L = lean * Math.PI / 180, tan = Math.tan(L), cos = Math.cos(L);
     for (let py = 0; py < H; py++) for (let px = 0; px < W; px++) {
-      const cu = (px + .5 - x) * c + (py + .5 - y) * s, cv = -(px + .5 - x) * s + (py + .5 - y) * c;
+      const ru = (px + .5 - x) * c + (py + .5 - y) * s, rv = -(px + .5 - x) * s + (py + .5 - y) * c, cu = ru - rv * tan, cv = rv / cos;
       if (Math.abs(cv) > src.height * k || Math.abs(cu) > src.width * k + 8) continue; // заведомо мимо картинки
       if (fist && Math.abs(cu) < 2.5 && Math.abs(cv) < 4) continue;
       const seen = new Map(); let empty = 0, best = null, n = 0;
       for (let i = 0; i < 9; i++) {
-        const dx = (i % 3 - 1) / 3, dy = ((i / 3 | 0) - 1) / 3, v = cv - dx * s + dy * c, u = cu + dx * c + dy * s + bend * (v / half) ** 2;
+        const dx = (i % 3 - 1) / 3, dy = ((i / 3 | 0) - 1) / 3, pv = rv - dx * s + dy * c, v = pv / cos, u = ru + dx * c + dy * s - pv * tan + bend * (v / half) ** 2;
         const sx = Math.floor(w.at[0] + u / (k * sq)), sy = Math.floor(w.at[1] + v / k), o = (sy * src.width + sx) * 4;
         if (sx < 0 || sy < 0 || sx >= src.width || sy >= src.height || data[o + 3] < 128) { empty++; continue; }
         const key = data[o] << 16 | data[o + 1] << 8 | data[o + 2], m = (seen.get(key) || 0) + 1; seen.set(key, m); if (m > n) { n = m; best = key; }
@@ -46,11 +48,11 @@ const Weapon = (() => {
   // Картинка под любым углом: считаем один раз на каждые 5 градусов. Холст 80×80, точка at — в середине.
   const cache = new WeakMap();
   // fist — под кулаком рукоять не рисуется: кулак нарисован на теле.
-  function turn(img, w, deg, bend = 0, sq = 1, fist = false) {
-    const a = (Math.round(deg / 5) * 5 % 360 + 360) % 360, key = [a, bend, w.scale, sq = Math.round(sq * 20) / 20, fist].join('|');
+  function turn(img, w, deg, bend = 0, sq = 1, fist = false, lean = 0) {
+    const a = (Math.round(deg / 5) * 5 % 360 + 360) % 360, key = [a, bend, w.scale, sq = Math.round(sq * 20) / 20, fist, lean = Math.round(lean / 5) * 5].join('|');
     if (!cache.has(img)) cache.set(img, { raw: pixels(img), turned: new Map() });
     const c = cache.get(img);
-    if (!c.turned.has(key)) c.turned.set(key, canvas(80, 80, d => put(d, 80, 80, 0, c.raw, w, 40, 40, a, fist, bend, sq)));
+    if (!c.turned.has(key)) c.turned.set(key, canvas(80, 80, d => put(d, 80, 80, 0, c.raw, w, 40, 40, a, fist, bend, sq, lean)));
     return c.turned.get(key);
   }
   // Лук целиком для ячейки.

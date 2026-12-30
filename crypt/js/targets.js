@@ -18,7 +18,8 @@ const Targets = (() => {
     f.arrows.push({ kind: a.kind, deg: a.deg, x: x - f.x + c * 3, y: y - f.y + s * 3, back: a.dy > .35, t: 0 });
     if (f.arrows.length > 5) f.arrows.shift();
     f.marks.push({ n: a.dmg, t: 0, x: (Math.random() - .5) * 10 });
-    Light.straw(x + c * half, y + s * half, a.dx, a.dy); Light.puff(x + c * half, y + s * half); Sound.play('straw');
+    const px = x + c * (half - 5), py = y + s * (half - 5); // где древко входит в чучело
+    Light.straw(px, py, a.dx, a.dy); Light.puff(px, py); Sound.play('straw');
   }
   function update(dt) {
     for (const f of list) {

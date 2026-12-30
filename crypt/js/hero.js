@@ -57,25 +57,34 @@ const Hero = (() => {
   const view = () => skin()[h.view] ? h.view : 'front'; // вид со спины нарисован не у всех
   const half = () => { const r = ARROWS[WEAPONS[h.weapon].arrow]; return r.at[0] * r.scale; }; // половина стрелы
 
-  // Прицел. Тело — кадры опорной позы: поднял лук, тянет, натянул, отпустил. Поз пять: вверх, вверх-вбок, вбок, вниз-вбок, вниз —
-  // корпус, плечи и взгляд в каждой повёрнуты к цели. Лук и стрелу ставит игра точно по линии выстрела, в ракурсе они укорачиваются (FLAT).
-  // В позе «вбок» рука с луком длинная, поэтому руки там лежат отдельной картинкой и доворачиваются вокруг подбородка.
-  const FLAT = .3, KEEP = 7;
+  // Прицел. Тело — кадры опорной позы: поднял лук, тянет, натянул, отпустил. У лучника в ткани поз шестнадцать, по кругу через 22,5°:
+  // корпус, плечи и голова в каждой повёрнуты к цели, лук всегда в левой руке — зеркалом позы не получаются.
+  // Лук и стрелу ставит игра точно по линии выстрела. Лук держат стоймя: вбок он виден целиком, от нас и на нас — с ребра (lean).
+  // У комплектов с пометкой mirror поза одна, «вбок»: руки лежат отдельной картинкой и доворачиваются, влево — зеркало.
+  const FLAT = .3, KEEP = 4, mirrored = () => !!skin().mirror;
+  const flipped = () => h.side < 0 && (!h.shot || mirrored()); // рисунок героя сейчас зеркальный
+  const apart = (a, b) => Math.abs(((a - b) % 360 + 540) % 360 - 180);
   // Ближайшая поза; уже выбранная держится на KEEP градусов дольше, чтобы герой не дёргался на границе.
   function stance(real) {
     const A = skin().aims; let best = A[h.aim] ? h.aim : 0;
-    A.forEach((p, i) => { if (Math.abs(real - p.at) + KEEP < Math.abs(real - A[best].at)) best = i; });
+    A.forEach((p, i) => { if (apart(real, p.at) + KEEP < apart(real, A[best].at)) best = i; });
     return A[h.aim = best];
+  }
+  // На сколько рога лука довёрнуты к линии выстрела. До 40° от «вбок» лук стоит поперёк стрелы, дальше — всё ближе к ней.
+  function lean(real) {
+    const r = ((real % 360) + 540) % 360 - 180, left = Math.abs(r) > 90, m = left ? Math.sign(r) * 180 - r : r, k = Math.abs(m);
+    const L = (k - (k <= 40 ? k : Math.max(14, 40 * (90 - k) / 50))) * Math.sign(m);
+    return left ? -L : L;
   }
   // Где кулак с луком при выстреле под углом real, в кадре step.
   function grip(real, step) {
     const P = stance(real), sq = 1 - FLAT * Math.sin(real * Math.PI / 180) ** 2, F = P.fist[step];
-    if (!P.arms) return { P, sq, turn: 0, fist: F };
+    if (!P.arms) return { P, sq, lean: lean(real), turn: 0, fist: F };
     const turn = Math.round((real - P.nat) / 5) * 5, a = (real - P.nat) * Math.PI / 180, x = (F[0] - P.chin[0]) * sq, y = F[1] - P.chin[1]; // кулак едет по кругу вместе с руками
-    return { P, sq, turn, fist: [P.chin[0] + x * Math.cos(a) - y * Math.sin(a), P.chin[1] + x * Math.sin(a) + y * Math.cos(a)] };
+    return { P, sq, lean: lean(real), turn, fist: [P.chin[0] + x * Math.cos(a) - y * Math.sin(a), P.chin[1] + x * Math.sin(a) + y * Math.cos(a)] };
   }
-  const local = (vx, vy) => Math.atan2(vy, vx * h.side) * 180 / Math.PI; // угол выстрела в рисунке (он всегда «вправо»)
-  const world = ([x, y]) => [h.x + (x - FW / 2) * h.side, h.y + y - FEET];
+  const local = (vx, vy) => Math.atan2(vy, mirrored() ? vx * h.side : vx) * 180 / Math.PI; // угол выстрела в рисунке
+  const world = ([x, y]) => [h.x + (x - FW / 2) * (flipped() ? -1 : 1), h.y + y - FEET];
 
   // Куда повернуться для выстрела. Сторона держится, пока прицел не уйдёт заметно в другую: строго вверх и вниз — с прежней.
   // После выстрела герой не разворачивается: остаётся лицом или спиной, как стоял в позе.
@@ -108,7 +117,7 @@ const Hero = (() => {
 
   // Колчан за спиной: точка, угол; последняя единица — поверх тела (герой спиной к нам).
   const QUIVER = { at: [13, 25], scale: .44 }, PACK = { front: [38, 43, -24], back: [42, 45, -28, 1] };
-  const AIMPACK = { n: [44, 41, -18, 1], ne: [43, 42, -26, 1], e: [38, 42, -24], se: [39, 42, -20], s: [39, 41, -16] };
+  const AIMPACK = [38, 42, -24]; // при прицеле, если у позы нет своего места (pack)
   const HIPS = [[51, 54], [53, 54], [51, 57], [53, 59], [52, 52], [51, 54], [51, 56], [49, 58]], BELT = [48, 53]; // пояс в кадрах бега и стоя: на столько качается корпус
   let quiver = null;
   function pack(g, q, dx = 0, dy = 0) { g.drawImage(Weapon.turn(quiver, QUIVER, q[2]), q[0] + dx - 40 - FW / 2, q[1] + dy - 40 - FEET); }
@@ -116,7 +125,7 @@ const Hero = (() => {
   // Лук на экране не прыгает: от опущенной руки к прицелу, между кадрами, при смене цели и развороте он доезжает за несколько кадров.
   // Считаем в координатах комнаты, чтобы при развороте лук переходил на другую сторону, а не исчезал и появлялся.
   const seen = { on: false, x: 0, y: 0, deg: 0, out: 0 }, GLIDE = .028, LOWER = .045, OUT = .16, // к прицелу лук идёт быстрее, чем опускается
-    flip = d => h.side > 0 ? d : 180 - d;
+    flip = d => flipped() ? 180 - d : d;
   const frame = () => h.walking ? (h.run ? RUN : WALK) + Math.floor(h.gait * 8) % 8 : Math.floor(h.t * 4) % IDLE;
   function settle(dt) {
     let x, y, deg;
@@ -125,20 +134,20 @@ const Hero = (() => {
     const k = !seen.on || !h.shot && seen.out <= 0 ? 1 : 1 - Math.exp(-dt / (h.shot ? GLIDE : LOWER)), d = ((deg - seen.deg) % 360 + 540) % 360 - 180;
     seen.on = true; seen.x += (x - seen.x) * k; seen.y += (y - seen.y) * k; seen.deg += d * k;
   }
-  // Лук, каким он сейчас виден: кулак относительно ног героя (рисунок «вправо») и поза для Bow.drawBow.
+  // Лук, каким он сейчас виден: кулак относительно ног героя (в рисунке, который при зеркале смотрит вправо) и поза для Bow.drawBow.
   function bow() {
-    const deg = flip(seen.deg), q = deg * Math.PI / 180;
-    if (!h.shot) return { hx: (seen.x - h.x) * h.side, hy: seen.y - h.y, p: { real: deg, sq: 1, pull: 0, nock: 0, twang: 0, tilt: 0, grip: true, P: { reach: 0 } } };
+    const f = flipped() ? -1 : 1, deg = flip(seen.deg), q = deg * Math.PI / 180;
+    if (!h.shot) return { hx: (seen.x - h.x) * f, hy: seen.y - h.y, p: { real: deg, sq: 1, lean: 0, pull: 0, nock: 0, twang: 0, tilt: 0, grip: true, P: { reach: 0 } } };
     const p = pose();
-    return { hx: (seen.x - h.x) * h.side + p.kick * Math.cos(q), hy: seen.y - h.y + p.kick * Math.sin(q), p: { ...p, real: deg, grip: !p.P.behind } };
+    return { hx: (seen.x - h.x) * f + p.kick * Math.cos(q), hy: seen.y - h.y + p.kick * Math.sin(q), p: { ...p, real: deg, lean: lean(deg), grip: !p.P.behind } };
   }
 
   function draw(g) {
     const X = -FW / 2, Y = -FEET, A = art[h.outfit], b = bow();
     g.save(); g.translate(Math.round(h.x), Math.round(h.y));
-    if (h.side < 0) g.scale(-1, 1);
+    if (flipped()) g.scale(-1, 1);
     if (h.shot) {
-      const p = b.p, P = p.P, q = AIMPACK[P.id], back = p.step === 3 && h.shot.loosed && h.shot.t < .05 ? -1 : 0; // отдача
+      const p = b.p, P = p.P, q = P.pack || AIMPACK, back = p.step === 3 && h.shot.loosed && h.shot.t < .05 ? -1 : 0; // отдача
       const weapon = () => Bow.drawBow(g, b.hx, b.hy, p);
       if (P.behind) weapon(); // лук по ту сторону тела
       if (!q[3]) pack(g, q, back);
@@ -157,7 +166,7 @@ const Hero = (() => {
     g.restore();
   }
 
-  return Object.assign(h, { place, shift, stand, hand, pose, turn, muzzle, settle, bow, update, wear, draw, skin(q) { quiver = q; },
+  return Object.assign(h, { place, shift, stand, hand, pose, turn, muzzle, settle, bow, flipped, update, wear, draw, skin(q) { quiver = q; },
     // Листы комплекта. bodies — тело лицом и спиной с луком в опущенной руке; aims — листы опорных поз: четыре кадра тела и четыре кадра рук.
     dress(id, bodies, aims) {
       art[id] = { ...bodies, aims: {} };

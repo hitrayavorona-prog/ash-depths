@@ -108,13 +108,14 @@ const Bow = (() => {
   // Лук в кулаке (hx, hy). p — поза героя: угол выстрела, натяжение, вложена ли стрела, дрожит ли тетива, качнулся ли лук после спуска.
   // Рога гнутся вместе с натяжением, тетива идёт от их концов к хвосту стрелы. Стрела лежит на кулаке точно по линии выстрела.
   function drawBow(g, hx, hy, p) {
-    const w = W(), a = (p.real + p.tilt) * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), r = p.real * Math.PI / 180, rc = Math.cos(r), rs = Math.sin(r);
-    const at = (u, v) => [hx + u * p.sq * c - v * s, hy + u * p.sq * s + v * c]; // вдоль выстрела всё сжато ракурсом
+    const w = W(), a = (p.real + p.tilt) * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), L = (p.lean || 0) * Math.PI / 180, sl = Math.sin(L), cl = Math.cos(L);
+    const at = (u, v) => { const along = u * p.sq + v * sl, across = v * cl; return [hx + along * c - across * s, hy + along * s + across * c]; }; // вдоль выстрела всё сжато ракурсом, рога довёрнуты к стреле
+    const r = p.real * Math.PI / 180, rc = Math.cos(r), rs = Math.sin(r);
     const bend = Math.round(p.pull * w.bend), rest = (w.tips[0][0] - w.at[0]) * w.scale, pulled = p.pull * p.P.reach * p.sq;
     const tip = w.tips.map(([, y]) => at(rest - bend * .85, (y - w.at[1]) * w.scale * (1 - bend * .012)));
     const shake = p.twang ? Math.sign(Math.sin(p.twang * 40)) * 2 * p.twang : 0, nock = pulled ? [hx - rc * pulled, hy - rs * pulled] : at(rest + shake, 0);
-    g.fillStyle = Weapon.STRING; for (const [x, y] of tip) line(g, x, y, nock[0], nock[1]);
-    g.drawImage(Weapon.turn(img[Hero.weapon], w, p.real + p.tilt, bend, p.sq, p.grip), Math.round(hx) - 40, Math.round(hy) - 40);
+    g.fillStyle = Weapon.STRING; g.globalAlpha = Math.min(1, Math.max(0, (cl - .3) * 2.5)); for (const [x, y] of tip) line(g, x, y, nock[0], nock[1]); g.globalAlpha = 1; // с ребра тетива почти сливается с луком
+    g.drawImage(Weapon.turn(img[Hero.weapon], w, p.real + p.tilt, bend, p.sq, p.grip, p.lean || 0), Math.round(hx) - 40, Math.round(hy) - 40);
     if (p.nock) { // стрела ложится на тетиву и уходит назад вместе с ней
       const [x, y] = nocked(hx, hy, p);
       g.globalAlpha = Math.min(1, p.nock * 2); g.drawImage(Weapon.turn(img[w.arrow], ARROWS[w.arrow], p.real), Math.round(x) - 40, Math.round(y) - 40); g.globalAlpha = 1;
