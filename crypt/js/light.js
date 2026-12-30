@@ -1,0 +1,59 @@
+// Свет: темнота поверх комнаты, в которой огни прорезают тёплые круги; искры и пыль.
+'use strict';
+
+const Light = (() => {
+  const AMBIENT = '#59638a';
+  const cv = document.createElement('canvas'), g = cv.getContext('2d');
+  const sparks = [], motes = [];
+  const flick = (t, s) => 1 + .05 * Math.sin(t * 9 + s) + .04 * Math.sin(t * 23 + s * 2.3);
+
+  function blob(x, y, r, stops) {
+    const q = g.createRadialGradient(x, y, 0, x, y, r);
+    stops.forEach(([k, c]) => q.addColorStop(k, c));
+    g.fillStyle = q; g.fillRect(x - r, y - r, r * 2, r * 2);
+  }
+
+  function update(dt, lights) {
+    for (const l of lights) if (Math.random() < dt * 2.2 * l.k)
+      sparks.push({ x: l.x + (Math.random() - .5) * 6, y: l.y - 4, vx: (Math.random() - .5) * 8, vy: -14 - Math.random() * 16, life: 1 });
+    for (let i = sparks.length; i--;) {
+      const s = sparks[i]; s.life -= dt * 1.1; s.x += s.vx * dt; s.y += s.vy * dt;
+      if (s.life <= 0) sparks.splice(i, 1);
+    }
+    while (motes.length < 40) motes.push({ x: Math.random() * Room.w, y: Math.random() * Room.h, p: Math.random() * 9 });
+    for (const m of motes) { m.p += dt; m.x += Math.sin(m.p * .7) * 3 * dt; m.y -= 2 * dt; if (m.y < 0) m.y = Room.h; }
+  }
+
+  function burst(x, y) {
+    for (let i = 0; i < 22; i++) {
+      const a = Math.random() * 6.28, v = 20 + Math.random() * 45;
+      sparks.push({ x, y: y - 28, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 12, life: .9, big: 1 });
+    }
+  }
+
+  function draw(out, cam, w, h, t, lights, hero) {
+    if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+    g.globalCompositeOperation = 'source-over';
+    g.fillStyle = AMBIENT; g.fillRect(0, 0, w, h);
+    g.globalCompositeOperation = 'lighter';
+    blob(hero.x - cam.x, hero.y - 24 - cam.y, 130, [[0, 'rgba(150,132,110,.85)'], [.5, 'rgba(90,80,70,.45)'], [1, 'rgba(0,0,0,0)']]);
+    for (const l of lights) {
+      const r = l.r * flick(t, l.s);
+      blob(l.x - cam.x, l.y - cam.y, r, [[0, `rgba(255,196,120,${.95 * l.k})`], [.35, `rgba(214,130,66,${.62 * l.k})`], [.7, `rgba(120,62,34,${.3 * l.k})`], [1, 'rgba(0,0,0,0)']]);
+    }
+    out.globalCompositeOperation = 'multiply';
+    out.drawImage(cv, 0, 0);
+    out.globalCompositeOperation = 'lighter';
+    for (const m of motes) {
+      out.fillStyle = `rgba(150,160,190,${.1 + .1 * Math.sin(m.p)})`;
+      out.fillRect(Math.round(m.x - cam.x), Math.round(m.y - cam.y), 1, 1);
+    }
+    for (const s of sparks) {
+      out.fillStyle = `rgba(255,${120 + 100 * s.life | 0},60,${s.life})`;
+      const z = s.big ? 2 : 1; out.fillRect(Math.round(s.x - cam.x), Math.round(s.y - cam.y), z, z);
+    }
+    out.globalCompositeOperation = 'source-over';
+  }
+
+  return { update, draw, burst };
+})();
