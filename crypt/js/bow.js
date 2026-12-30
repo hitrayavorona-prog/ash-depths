@@ -127,5 +127,62 @@ const Bow = (() => {
     return [hx + Math.cos(r) * k, hy + Math.sin(r) * k];
   }
 
-  return { reset, ready, update, arrows, drawArrow, drawBow, nocked, seen, skin(i) { img = i; } };
+  // --- Лук в пространстве (герой с разделом rig в js/skins.js). Рукоять стоит в середине ладони (hx, hy), всё остальное — от неё по
+  // единой геометрии лука: опора стрелы чуть выше рукояти, тетива — два отрезка от концов лука к точке натяжения, стрела — от точки
+  // натяжения через опору, точно по линии выстрела. body — кадр героя: где он непрозрачен и на какой глубине; что дальше тела — не видно.
+  const RS = 192, RO = 48, FIST = 2.6, FRONT = 1.5; // холст оружия и отступ кадра героя в нём; под пальцами рукоять и хвост стрелы не видны
+  const lay = { col: new Uint32Array(RS * RS), dep: new Float32Array(RS * RS), off: new Float32Array(RS * RS), kind: new Uint8Array(RS * RS), cv: null, id: null, marks: null };
+  const STR = 0xff000000 | 0xd0 << 16 | 0xe8 << 8 | 0xf1; // цвет тетивы, как Weapon.STRING
+  function geometry(hx, hy, p) {
+    const w = W(), R = p.rig, S = Weapon.space(p.real, R, p.tilt), T = Weapon.tips(w, p.pull), rho = (w.at[1] - w.rest[1]) * w.scale, z = p.P.z || 0;
+    const add = (o, v, k) => [o[0] + v[0] * k, o[1] + v[1] * k, o[2] + v[2] * k];
+    const G = [hx, hy, z], rest = add(G, S.Ut, rho), shake = p.twang ? Math.sign(Math.sin(p.twang * 40)) * 2 * p.twang : 0;
+    const back = p.pull ? T.brace + p.pull * (R.draw - T.brace) : T.brace + shake, nock = p.pull ? add(add(G, S.U, rho), S.A, -back) : add(rest, S.At, -back);
+    return { S, G, rest, nock, lam: S.lam, top: add(add(G, S.At, T.i), S.Ut, T.j), low: add(add(G, S.At, T.i), S.Ut, -T.j), dir: [S.A[0] / S.lam, S.A[1] / S.lam] };
+  }
+  function drawRig(g, hx, hy, p, body) {
+    const w = W(), M = geometry(hx, hy, p), { S, G, nock } = M, ox = RO + 48, oy = RO + 78; // ноги героя на холсте оружия
+    lay.col.fill(0); lay.kind.fill(0);
+    const plot = (x, y, col, dep, off, kind) => {
+      x += ox; y += oy; if (x < 0 || y < 0 || x >= RS || y >= RS) return; const i = y * RS + x;
+      if (lay.kind[i] === kind && off >= lay.off[i]) return; // в точку попадает ближайшая к её середине проба
+      lay.col[i] = col; lay.dep[i] = dep; lay.off[i] = off; lay.kind[i] = kind;
+    };
+    const stroke = (a, b) => { const n = Math.max(1, Math.ceil(Math.max(Math.abs(b[0] - a[0]), Math.abs(b[1] - a[1]))));
+      for (let i = 0; i <= n; i++) plot(Math.floor(a[0] + (b[0] - a[0]) * i / n), Math.floor(a[1] + (b[1] - a[1]) * i / n), STR, a[2] + (b[2] - a[2]) * i / n, 0, 2); };
+    stroke(M.top, nock); stroke(nock, M.low);
+    Weapon.rod(img[Hero.weapon], w, S.At, S.Ut, p.pull, G[0], G[1], (x, y, col, dep, off) => plot(x, y, col, G[2] + dep, off, 1));
+    if (p.nock > .25) { // стрела: хвост в точке натяжения, древко идёт через опору на луке
+      const r = ARROWS[w.arrow], k = (half() - (1 - p.nock) * 9) * M.lam, cx = Math.round(nock[0] + M.dir[0] * k) - 40, cy = Math.round(nock[1] + M.dir[1] * k) - 40;
+      const c = Weapon.turn(img[w.arrow], r, p.real, 0, M.lam), d = c.px || (c.px = new Uint32Array(c.getContext('2d').getImageData(0, 0, 80, 80).data.buffer));
+      for (let y = 0; y < 80; y++) for (let x = 0; x < 80; x++) { const col = d[y * 80 + x]; if (col >>> 24 < 128) continue;
+        const t = ((cx + x + .5 - nock[0]) * M.dir[0] + (cy + y + .5 - nock[1]) * M.dir[1]) / M.lam; plot(cx + x, cy + y, col, nock[2] + t * S.A[2], -1, 3); }
+    }
+    // Что закрыто телом. Ладонь держит рукоять, пальцы — хвост стрелы: там оружие под рукой, хотя глубина та же.
+    if (!lay.cv) { lay.cv = document.createElement('canvas'); lay.cv.width = lay.cv.height = RS; lay.g = lay.cv.getContext('2d'); lay.id = lay.g.createImageData(RS, RS); lay.out = new Uint32Array(lay.id.data.buffer); }
+    for (let y = 0; y < RS; y++) for (let x = 0; x < RS; x++) {
+      const i = y * RS + x, kind = lay.kind[i]; let col = kind ? lay.col[i] : 0;
+      if (kind && body) { const fx = x - RO, fy = y - RO;
+        if (fx >= 0 && fy >= 0 && fx < 96 && fy < 96 && body.a[fy * 96 + fx]) {
+          const px = x - ox + .5, py = y - oy + .5;
+          if (body.z[fy * 96 + fx] > lay.dep[i] + FRONT || kind === 1 && Math.hypot(px - G[0], py - G[1]) < FIST || kind !== 1 && p.pull > .9 && Math.hypot(px - nock[0], py - nock[1]) < FIST) col = 0;
+        } }
+      lay.out[i] = col;
+    }
+    lay.g.putImageData(lay.id, 0, 0); g.drawImage(lay.cv, -48 - RO, -78 - RO);
+    lay.marks = M;
+  }
+  // Диагностика: цветные точки крепления и линии. Рисуется поверх всего, в координатах комнаты.
+  const MARK = { palm: '#ffd23c', rest: '#ff4fd8', nock: '#4dff7a', top: '#ff5a4a', low: '#4aa3ff', hand: '#35e8ff', axis: '#ffffff', aim: '#ff9a2e' };
+  function marks(g) {
+    const M = lay.marks, s = Hero.shot; if (!M || !s) return;
+    const P = Hero.pose().P, X = Math.round(Hero.x), Y = Math.round(Hero.y), dot = (q, c) => { const x = X + Math.round(q[0] - .5), y = Y + Math.round(q[1] - .5); g.fillStyle = '#000'; g.fillRect(x - 1, y - 1, 3, 3); g.fillStyle = c; g.fillRect(x, y, 1, 1); };
+    const to = s.to ? [s.to[0] - X, s.to[1] - Y] : [M.rest[0] + M.dir[0] * 120, M.rest[1] + M.dir[1] * 120];
+    g.fillStyle = MARK.aim; { const n = Math.ceil(Math.hypot(to[0] - M.rest[0], to[1] - M.rest[1])); for (let i = 0; i <= n; i++) if (i % 4 < 2) g.fillRect(X + Math.round(M.rest[0] + (to[0] - M.rest[0]) * i / n - .5), Y + Math.round(M.rest[1] + (to[1] - M.rest[1]) * i / n - .5), 1, 1); }
+    g.fillStyle = MARK.axis; line(g, X + Math.round(M.nock[0] - .5), Y + Math.round(M.nock[1] - .5), X + Math.round(M.rest[0] + M.dir[0] * 8 - .5), Y + Math.round(M.rest[1] + M.dir[1] * 8 - .5));
+    dot(M.top, MARK.top); dot(M.low, MARK.low); if (P.pull) dot([P.pull[0] - 48, P.pull[1] - 78], MARK.hand);
+    dot(M.G, MARK.palm); dot(M.rest, MARK.rest); dot(M.nock, MARK.nock);
+  }
+
+  return { reset, ready, update, arrows, drawArrow, drawBow, drawRig, marks, geometry, MARK, nocked, seen, skin(i) { img = i; } };
 })();

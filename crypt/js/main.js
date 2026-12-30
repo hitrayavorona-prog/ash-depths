@@ -101,6 +101,7 @@
     g.translate(-c.x, -c.y);
     if (!tall.some(covers)) { g.globalAlpha = .3; Hero.draw(g); g.globalAlpha = 1; }
     for (const a of Bow.arrows) Bow.drawArrow(g, a, true);
+    if (Hero.diag) Bow.marks(g);
     g.setTransform(1, 0, 0, 1, 0, 0);
     Targets.marks(g, c);
     const ch = Hero.change; // вспышка в момент переодевания
@@ -133,7 +134,7 @@
     if (Math.abs(dt - STEP) < .002) dt = STEP; // ровные 60 кадров — ровно один шаг
     for (acc += Math.min(.1, dt); acc > STEP - 1e-6; acc -= STEP) step(STEP, inp);
   }
-  window.CRYPT = { Hero, Room, props, step, advance, Bow, Targets, get near() { return near; }, act }; // для проверок
+  window.CRYPT = { Hero, Room, props, step, advance, Bow, Targets, get near() { return near; }, act, get cam() { return { x: Math.round(cam.x), y: Math.round(cam.y), scale }; } }; // для проверок
   requestAnimationFrame(function loop(ms) {
     const dt = last ? (ms - last) / 1000 : 0; last = ms;
     if (!window.CRYPT.pause) advance(dt);

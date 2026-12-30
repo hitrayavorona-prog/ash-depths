@@ -17,7 +17,7 @@ srv.listen(0, async () => {
   const bow = await page.evaluate(() => {
     CRYPT.pause = true;
     const { Hero, Bow, Targets } = CRYPT, all = Targets.list.slice(), [A] = all, res = {};
-    const fresh = (x, y, face = [1, 0], targets = all) => { Targets.list.length = 0; Targets.list.push(...targets); for (const f of all) { f.hits = 0; f.arrows.length = 0; } Bow.reset(); Hero.place({ x, y }); Hero.face = face; Hero.side = 1; Hero.view = 'front'; };
+    const fresh = (x, y, face = [1, 0], targets = all) => { Targets.list.length = 0; Targets.list.push(...targets); for (const f of all) { f.hits = 0; f.arrows.length = 0; } Bow.reset(); Hero.look = 'a'; Hero.place({ x, y }); Hero.face = face; Hero.side = 1; Hero.view = 'front'; };
     // Прогон: inp(i) — что нажато на шаге i. Возвращает шаги, на которых вылетали стрелы.
     const run = (steps, inp, each) => { const out = []; let was = 0;
       for (let i = 0; i < steps; i++) { const n = Bow.arrows.length; CRYPT.step(1 / 60, { mx: 0, my: 0, hit: false, ...inp(i) }); if (Bow.arrows.length > n || (Bow.arrows.length === n && n && Bow.arrows[n - 1] !== was)) out.push(i); was = Bow.arrows[Bow.arrows.length - 1]; each && each(i); }
@@ -106,6 +106,27 @@ srv.listen(0, async () => {
   ok(/^wood/.test(bow.wood), 'в деревянную стойку стрела втыкается: ' + bow.wood);
   ok(/^floor/.test(bow.far) && parseInt(bow.far.slice(6)) > 250, 'мимо всего — падает на излёте: ' + bow.far);
   ok(bow.blind === '0.00,1.00', 'мишень за колонной герой не выбирает: ' + bow.blind);
+
+  // Проверочный лучник: лук — жёсткое тело в пространстве. Стрела лежит от точки натяжения через опору точно по выстрелу,
+  // размер лука в пространстве не зависит от стороны, летящая стрела начинает путь там, где лежала.
+  const rig = await page.evaluate(() => {
+    const { Hero, Bow, Targets } = CRYPT, all = Targets.list.slice(), K = SKINS.v.rig.ky, size = []; let off = 0, jump = 0, hid = 0;
+    Targets.list.length = 0; Hero.look = 'v';
+    const len = (a, b) => Math.hypot(a[0] - b[0], a[2] - b[2], (K * a[2] - a[1]) - (K * b[2] - b[1])); // из экрана и глубины обратно в пространство
+    for (let a = -180; a < 180; a += 15) {
+      const d = [Math.cos(a * Math.PI / 180), Math.sin(a * Math.PI / 180)]; Bow.reset(); Hero.place({ x: 300, y: 470 }); Hero.face = d;
+      CRYPT.step(1 / 60, { mx: 0, my: 0, hit: true }); for (let i = 0; i < 22; i++) CRYPT.step(1 / 60, { mx: 0, my: 0, hit: false });
+      const b = Hero.bow(), M = Bow.geometry(b.hx, b.hy, b.p), ax = Math.atan2(M.rest[1] - M.nock[1], M.rest[0] - M.nock[0]) * 180 / Math.PI;
+      off = Math.max(off, Math.abs(((ax - a) % 360 + 540) % 360 - 180)); size.push(len(M.top, M.low)); hid += Math.hypot(M.G[0] - b.hx, M.G[1] - b.hy);
+      const half = ARROWS.wood.at[0] * ARROWS.wood.scale, lay = [Hero.x + M.nock[0] + M.dir[0] * half, Hero.y + M.nock[1] + M.dir[1] * half];
+      for (let i = 0; i < 3 && !Bow.arrows.length; i++) CRYPT.step(1 / 60, { mx: 0, my: 0, hit: false });
+      const s = Bow.arrows[0]; jump = Math.max(jump, s ? Math.hypot(s.sx - lay[0], s.sy - lay[1]) : 99);
+    }
+    Targets.list.push(...all); Bow.reset(); Hero.look = 'a';
+    return { off, jump, hid, min: Math.min(...size), max: Math.max(...size) };
+  });
+  ok(rig.off < .01 && rig.jump < .6 && rig.hid < 1e-6, `проверочный лучник: стрела на тетиве идёт от точки натяжения через опору точно по выстрелу (24 стороны, отклонение ${rig.off.toFixed(3)}°), рукоять в ладони, в полёт стрела уходит с того же места (сдвиг ${rig.jump.toFixed(2)} точки)`);
+  ok(rig.max - rig.min < .01, `проверочный лучник: лук в пространстве одного размера с любой стороны — ${rig.min.toFixed(2)}…${rig.max.toFixed(2)} точки между концами`);
 
   // Заливкой проверяем, что ко всем находкам можно подойти от старта.
   const reach = await page.evaluate(() => {

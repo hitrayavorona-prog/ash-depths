@@ -44,6 +44,10 @@ const UI = (() => {
     view.addEventListener('pointercancel', e => e.pointerId === stick.id && release());
     document.addEventListener('touchmove', e => e.cancelable && e.preventDefault(), { passive: false });
     press($('act'), () => onAct());
+    // Какой лучник: «А» — шестнадцать поз, «В» — проверочный, позы по 3D-манекену.
+    const look = () => { $('look').textContent = Hero.look === 'v' ? 'Лучник: В' : 'Лучник: А'; $('look').setAttribute('aria-pressed', Hero.look === 'v'); };
+    press($('look'), () => { Hero.look = Hero.look === 'v' ? 'a' : 'v'; Hero.shot = null; look(); }); look();
+    press($('diag'), () => { Hero.diag = !Hero.diag; $('diag').setAttribute('aria-pressed', Hero.diag); });
 
     $('slots').innerHTML = Object.keys(ITEMS).map(id => `<button id="slot-${id}"${WEAPONS[id] ? ' class="arm"' : ''}><canvas width="44" height="48"></canvas></button>`).join('');
     for (const id in ITEMS) press($('slot-' + id), () => pick(id));
