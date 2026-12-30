@@ -5,12 +5,14 @@
   const FRAMES = { torch: 7, candles: 7, candelabra: 7 }; // сколько кадров на листе огня
   const load = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error(src)); i.src = src; });
   const names = [...new Set(ROOM.props.flatMap(p => [p.art, p.after]).filter(Boolean))];
-  let tiles, bones, embers, art = {}, wear = {}, icons = {};
+  let tiles, bones, embers, art = {}, wear = {}, icons = {}, shots = {};
   try {
     [tiles, bones, embers] = await Promise.all([load('assets/tiles/crypt.png'), load('assets/foes/bonewalker.png'), load('assets/foes/bonewalker-eyes.png'),
       ...names.map(async n => { art[n] = await load(`assets/props/${n}.png`); }),
       ...Object.keys(OUTFITS).map(async n => { wear[n] = await load(`assets/hero/${n}.png`); }),
-      ...Object.keys(WEAPONS).map(async n => { const i = await load(`assets/weapons/${n}.png`); wear[n] = Weapon.sheet(i, WEAPONS[n]); icons[n] = Weapon.icon(i, WEAPONS[n]); })]);
+      ...Object.keys(OUTFITS).map(async n => { wear['aim-' + n] = await load(`assets/hero/bow/${n}.png`); }),
+      ...Object.keys(ARROWS).map(async n => { shots[n] = await load(`assets/arrows/${n}.png`); }),
+      ...Object.keys(WEAPONS).map(async n => { const i = await load(`assets/weapons/${n}.png`); shots[n] = i; wear[n] = Weapon.sheet(i, WEAPONS[n]); icons[n] = Weapon.icon(i, WEAPONS[n]); })]);
   } catch (e) { document.getElementById('load').textContent = 'Не загрузилось: ' + e.message; return; }
   document.getElementById('load').remove();
 
@@ -19,7 +21,7 @@
   const floor = props.filter(p => p.flat || p.wall), tall = props.filter(p => !p.flat && !p.wall);
   const lights = props.filter(p => p.light).map(p => ({ x: p.x, y: p.y - p.light[0], r: p.light[1], k: p.light[2], s: p.seed }));
 
-  Foes.skin(bones, embers); Fight.reset();
+  Foes.skin(bones, embers); Bow.skin(shots); Fight.reset();
   let zones = location.hash === '#debug';
   const cv = document.getElementById('view'), g = cv.getContext('2d'), cam = { x: 0, y: 0 };
   let scale = 2, vw = 0, vh = 0, bottom = 0, near = null;
@@ -80,6 +82,7 @@
     for (const f of Foes.list) Foes.shadow(g, f, shadow);
     // Всё, что стоит, рисуем сверху вниз: кто ниже на экране, тот ближе.
     [...tall.map(p => [p.y, () => drawProp(p, t)]), ...Foes.list.map(f => [f.y, () => Foes.draw(g, f, t)]),
+      ...Bow.arrows.map(a => [a.y, () => Bow.drawArrow(g, a)]),
       [Hero.y, () => Fight.drawHero(g, () => Hero.draw(g, wear))]].sort((a, b) => a[0] - b[0]).forEach(q => q[1]());
     g.setTransform(1, 0, 0, 1, 0, 0);
     Light.draw(g, c, vw, vh, t, lights, Hero);
@@ -119,7 +122,7 @@
     if (Math.abs(dt - STEP) < .002) dt = STEP; // ровные 60 кадров — ровно один шаг
     for (acc += Math.min(.1, dt); acc > STEP - 1e-6; acc -= STEP) step(STEP, inp);
   }
-  window.CRYPT = { Hero, Room, props, step, advance, Foes, Fight, get near() { return near; }, act }; // для проверок
+  window.CRYPT = { Hero, Room, props, step, advance, Foes, Fight, Bow, get near() { return near; }, act }; // для проверок
   requestAnimationFrame(function loop(ms) {
     const dt = last ? (ms - last) / 1000 : 0; last = ms;
     if (!window.CRYPT.pause) advance(dt);

@@ -13,7 +13,7 @@ const Room = (() => {
       ch === '#' ? UP : room.map[r - 1][c] === '#' ? TR : LO));
     dist = null;
     solids = room.props.filter(p => p.solid).map(p => ({
-      x0: p.x - p.solid[0] / 2, x1: p.x + p.solid[0] / 2, y0: p.y - p.solid[1], y1: p.y }));
+      x0: p.x - p.solid[0] / 2, x1: p.x + p.solid[0] / 2, y0: p.y - p.solid[1], y1: p.y, high: p.high }));
   }
 
   // Тайл лежит на стыке четырёх клеток. Подходящий ищем по соседям 4×4 (255 — всё равно что).
@@ -51,6 +51,14 @@ const Room = (() => {
     return true;
   }
 
+  // Остановит ли стрелу эта точка: камень или высокий предмет. shot — чиста ли вся линия выстрела.
+  const stops = (x, y) => cell(Math.floor(y / CELL), Math.floor(x / CELL)) !== LO || solids.some(s => s.high && x > s.x0 && x < s.x1 && y > s.y0 && y < s.y1);
+  function shot(x0, y0, x1, y1) {
+    const n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 5);
+    for (let i = 1; i <= n; i++) if (stops(x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n)) return false;
+    return true;
+  }
+
   // Карта пути к герою: шаги по сетке 16 пикселей, одна на всех врагов. Обновляется раз в четверть секунды.
   const G = 16; let dist = null, age = 0;
   function track(hero, dt) {
@@ -78,5 +86,5 @@ const Room = (() => {
     return best;
   }
 
-  return { forget() { dist = null; }, track, way, clear, solids: () => solids, load, paint, blocked, get w() { return W * CELL; }, get h() { return H * CELL; } };
+  return { forget() { dist = null; }, track, way, clear, stops, shot, solids: () => solids, load, paint, blocked, get w() { return W * CELL; }, get h() { return H * CELL; } };
 })();

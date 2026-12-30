@@ -16,6 +16,14 @@
 - Мечи: `/generate-image-v2`, 64×64, начало `pixel art RPG item icon, a single … sword lying perfectly horizontal, blade pointing right, handle on the left, side view, thin and long`. Простой — seed 8, вариант 0. «Багряный шип» — seed 7, вариант 12, остриё дорисовано. Он сделан по словесному описанию в духе картинки владельца, сама картинка не использовалась.
 - `props/sword-stone.png` собран из этого меча и `rubble.png`.
 
+## Лучник
+- Лист `assets/hero/bow/<комплект>.png`, кадры 96×96: 0–2 прицел прямо, 3–5 вверх, 6–8 вниз (поднял, натянул, отпустил), 9–16 бегущие ноги. Кулак, пояс и бёдра в каждом кадре — `FIST`, `BELT`, `HIPS` в `js/hero.js`.
+- Прямо: `/animate-with-text-v3` от героя без меча, 10 кадров, seed 1, взяты 3, 7, 9: `The archer holds a wooden longbow in his front hand. He raises the bow toward the right side of the screen with the front arm fully extended at shoulder height, pulls the string back to his cheek with the other hand, elbow high, holds the aim, then releases the arrow and the string hand snaps back. Feet stay planted. No motion effects`.
+- Вверх и вниз: те же кадры через `/edit-animation-v2` (`Change only his aim: he now aims the bow steeply UPWARD / DOWNWARD … at 45 degrees`), seed 2 и 1.
+- Лук стёрт `/edit-animation-v2` (seed 1), на комплекты перенесено `/transfer-outfit-v2` (seed 3).
+- Ноги: кадры бега через `/edit-animation-v2` с руками, поднятыми над головой, чтобы открыть пояс; в игре берётся только то, что ниже пояса.
+- Лук и стрела: `/generate-image-v2`, 48×64 seed 5 вариант 7 (осветлён) и 48×48 seed 6 вариант 8. Тетиву рисует игра.
+
 ## Костоножка
 - Эскиз `vragi/kostonozhka-eskiz.png` (объект `83737956-8d1c-489f-897b-746ec1acc127`).
 - Лист `assets/foes/bonewalker.png`: кадры 64×64, пол — строка 59. Строки: сложилась, бег, присед, прыжок, опрокинута, гибель.
@@ -30,4 +38,4 @@
 - Зерно запросов Костоножки не задавалось: точный повтор невозможен, близкий — да.
 
 ## Цена
-По данным сервиса: анимация — 3–4 генерации, перенос на комплект — 10. На бег, шаг, второй удар и мечи вместе ушло около 370; остаток — 7 747 из 10 000.
+По данным сервиса: анимация — 3–4 генерации, перенос на комплект — 10. На бег, шаг, второй удар и мечи вместе ушло около 370; остаток — 7 747 из 10 000. На лучника ушло ещё 193, остаток — 7 554.

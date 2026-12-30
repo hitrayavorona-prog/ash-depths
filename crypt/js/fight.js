@@ -6,13 +6,13 @@ const Fight = (() => {
   let freeze = 0, queued = 0, told = false, link = 0, shake = 0; // freeze — короткая остановка при попадании, link — ждём второй удар связки
 
   function reset(n) {
-    freeze = queued = link = shake = 0; told = false; Hero.heal();
+    freeze = queued = link = shake = 0; told = false; Hero.heal(); Bow.reset();
     if (n) Foes.reset(ROOM.piles.slice(0, n).map(([x, y]) => ({ kind: 'bonewalker', x, y, hunt: true })), true);
     else Foes.reset(ROOM.foes);
   }
   // Нажатие во время остановки запоминаем, иначе кнопка «не срабатывала» бы.
   function frozen(dt, hit) { if (freeze <= 0) return false; freeze -= dt; if (hit) queued = .2; return true; }
-  const ready = () => link > 0 ? 1 : Math.min(1, 1 - Hero.wait / H.every);
+  const ready = () => WEAPONS[Hero.weapon].bow ? Math.min(1, 1 - Hero.wait / WEAPONS[Hero.weapon].bow.every) : link > 0 ? 1 : Math.min(1, 1 - Hero.wait / H.every);
 
   // Ближайший враг; бодрствующий важнее спящего.
   function target() {
@@ -54,6 +54,10 @@ const Fight = (() => {
 
   function update(dt, hit) {
     shake -= dt; link -= dt;
+    if (WEAPONS[Hero.weapon].bow) Bow.update(dt, hit); else blade(dt, hit);
+    after(dt);
+  }
+  function blade(dt, hit) {
     // Нажал чуть раньше времени — удар не пропадёт. Второе нажатие во время первого удара помним до конца удара.
     if (hit) queued = Hero.atk && !Hero.atk.n ? .45 : .2; else queued -= dt;
     let a = Hero.atk;
@@ -69,6 +73,8 @@ const Fight = (() => {
       if (!a.done && a.t >= b.windup) { a.done = true; strike(a); } // герой первым: при ничьей преимущество у игрока
       if (a.t >= b.whole || Hero.hp <= 0) Hero.atk = null;
     }
+  }
+  function after(dt) {
     Foes.update(dt, Hero, onHit);
     for (const f of Foes.list) if (f.thud) { f.thud = 0; Light.dust(f.x, f.y); }
     if (!told && Foes.list.length && Foes.list.every(f => f.st === 'dead' && f.t > .5)) {

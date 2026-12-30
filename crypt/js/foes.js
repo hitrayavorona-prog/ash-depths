@@ -75,11 +75,14 @@ const Foes = (() => {
     }
   }
 
+  // soft — стрела: ранит, но не сбивает.
   // Удар героя. В полёте и в оглушении не сбивает, из остального — отбрасывает.
-  function hurt(f, dmg, dir) {
+  function hurt(f, dmg, dir, soft) {
     f.hp -= dmg; f.flash = .12; f.z = f.hp <= 0 ? 0 : f.z;
     if (f.hp <= 0) { if (f.st === 'crouch' || f.st === 'jump') turn = f.d.gap; go(f, 'dead'); return; }
+    if (f.st === 'sleep') go(f, 'wake');
     if (f.st === 'jump') return;
+    if (soft) { f.push = { x: dir[0] * 70, y: dir[1] * 70, t: .1 }; return; }
     f.push = { x: dir[0] * 150, y: dir[1] * 150, t: .14 };
     if (f.st === 'stun') return;
     if (f.st === 'crouch') turn = f.d.gap;
