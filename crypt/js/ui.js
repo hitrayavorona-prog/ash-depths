@@ -44,10 +44,6 @@ const UI = (() => {
     view.addEventListener('pointercancel', e => e.pointerId === stick.id && release());
     document.addEventListener('touchmove', e => e.cancelable && e.preventDefault(), { passive: false });
     press($('act'), () => onAct());
-    // Проба двух способов рисовать прицел, чтобы сравнить на телефоне.
-    // Два варианта лучника для сравнения в комнате. «Б» нарисован только в тканевой одежде.
-    const look = () => { $('look').textContent = Hero.look === 'b' ? 'Лучник: Б' : 'Лучник: А'; $('look').setAttribute('aria-pressed', Hero.look === 'b'); };
-    press($('look'), () => { Hero.look = Hero.look === 'b' ? 'a' : 'b'; look(); if (Hero.look === 'b' && Hero.outfit !== 'cloth') toast('Лучник Б', 'Пока нарисован только в тканевой одежде.'); }); look();
 
     $('slots').innerHTML = Object.keys(ITEMS).map(id => `<button id="slot-${id}"${WEAPONS[id] ? ' class="arm"' : ''}><canvas width="44" height="48"></canvas></button>`).join('');
     for (const id in ITEMS) press($('slot-' + id), () => pick(id));

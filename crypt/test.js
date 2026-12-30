@@ -17,7 +17,7 @@ srv.listen(0, async () => {
   const bow = await page.evaluate(() => {
     CRYPT.pause = true;
     const { Hero, Bow, Targets } = CRYPT, all = Targets.list.slice(), [A] = all, res = {};
-    const fresh = (x, y, face = [1, 0], targets = all) => { Targets.list.length = 0; Targets.list.push(...targets); for (const f of all) { f.hits = 0; f.arrows.length = 0; } Bow.reset(); Hero.place({ x, y }); Hero.face = face; Hero.side = 1; Hero.view = 'front'; Hero.look = 'a'; };
+    const fresh = (x, y, face = [1, 0], targets = all) => { Targets.list.length = 0; Targets.list.push(...targets); for (const f of all) { f.hits = 0; f.arrows.length = 0; } Bow.reset(); Hero.place({ x, y }); Hero.face = face; Hero.side = 1; Hero.view = 'front'; };
     // Прогон: inp(i) — что нажато на шаге i. Возвращает шаги, на которых вылетали стрелы.
     const run = (steps, inp, each) => { const out = []; let was = 0;
       for (let i = 0; i < steps; i++) { const n = Bow.arrows.length; CRYPT.step(1 / 60, { mx: 0, my: 0, hit: false, ...inp(i) }); if (Bow.arrows.length > n || (Bow.arrows.length === n && n && Bow.arrows[n - 1] !== was)) out.push(i); was = Bow.arrows[Bow.arrows.length - 1]; each && each(i); }
@@ -40,15 +40,45 @@ srv.listen(0, async () => {
     // Одинаково при 30, 60 и 120 кадрах.
     res.fps = [30, 60, 120].map(f => { fresh(290, 398); let n = 0, was = 0; for (let i = 0; i < 3 * f; i++) { CRYPT.advance(1 / f, { mx: 0, my: 0, hit: true }); } return A.hits; });
 
-    // Стрела летит и лежит на луке точно туда, куда смотрит герой. Вверх герой стреляет спиной к нам, вниз — лицом; лук круто не задирается.
-    res.dirs = [];
+    // Направление: 16 сторон без цели. Стрела летит туда, куда смотрел герой; поза — ближайшая опорная; вверх он стоит спиной к нам.
+    // Стрела на тетиве и стрела в полёте — одна прямая: стартует оттуда, где лежала, и с линии не сходит (отклонение в точках экрана).
+    res.dirs = []; res.off = 0;
+    const world = (x, y) => [Hero.x + x * Hero.side, Hero.y + y], track = (i, want) => {
+      let p = null, n = null, off = 0, a = null;
+      run(40, j => ({ hit: j === 0 }), () => {
+        if (Hero.shot && !Hero.shot.loosed) { const b = Hero.bow(); p = b.p; n = world(...Bow.nocked(b.hx, b.hy, b.p)); }
+        a = Bow.arrows[0] || a; if (!a || a.lie || !Bow.arrows.length) return;
+        const [x, y] = Bow.seen(a), r = a.deg * Math.PI / 180; off = Math.max(off, Math.abs((x - n[0]) * Math.sin(r) - (y - n[1]) * Math.cos(r)), a.way < 9 ? Math.hypot(x - n[0], y - n[1]) - a.way : 0);
+      });
+      const real = p && (Hero.side > 0 ? p.real : 180 - p.real), d = a && ((a.deg - real) % 360 + 540) % 360 - 180;
+      res.off = Math.max(res.off, off);
+      if (!a || Math.abs(d) > 1 || off > 1 || Math.abs(p.P.at - Math.atan2(Math.sin(p.real * Math.PI / 180), Math.cos(p.real * Math.PI / 180)) * 180 / Math.PI) > 30 || (p.P.at < -20) !== (Hero.view === 'back') || want && !want(a, p)) res.dirs.push(i + ':' + (p && p.P.id) + '/' + off.toFixed(1));
+    };
     for (let i = 0; i < 16; i++) {
       const q = (i * 22.5 + 11) * Math.PI / 180, face = [Math.cos(q), -Math.sin(q)]; fresh(352, 470, face, []);
-      let p = null; run(26, j => ({ hit: j === 0 }), () => { if (Hero.shot && !Hero.shot.loosed) p = Hero.pose(); });
-      const a = Bow.arrows[0], flat = Math.atan2(face[1], Math.abs(face[0])) * 180 / Math.PI, view = flat < -12 ? 'back' : 'front';
-      if (!a || Math.abs(a.dx - face[0]) > 1e-9 || Math.abs(a.dy - face[1]) > 1e-9 || Math.abs(p.real - flat) > 1e-6 || Math.abs(p.deg) > 60 || Math.abs(p.deg) > Math.abs(flat) + 2.5
-        || Hero.view !== view || p.behind !== (view === 'back') || Hero.side !== Math.sign(face[0])) res.dirs.push(i + ':' + Hero.view + '/' + (p && p.deg));
+      track(i, a => Math.abs(a.dx - face[0]) < 1e-9 && Math.abs(a.dy - face[1]) < 1e-9 && Hero.side === Math.sign(face[0]));
     }
+    // То же по чучелу с 12 сторон: линия от стрелы на тетиве проходит через середину чучела, и стрела попадает.
+    for (let i = 0; i < 12; i++) {
+      const q = (i * 30 + 7) * Math.PI / 180, was = A.hits; fresh(A.x + Math.cos(q) * 90, A.y + Math.sin(q) * 90, [1, 0], [A]);
+      track('чучело' + i, a => { const r = a.deg * Math.PI / 180; return Math.abs((A.x - a.sx) * Math.sin(r) - (A.y - A.heart - a.sy) * Math.cos(r)) < 1; });
+      if (A.hits !== 1) res.dirs.push('мимо' + i);
+    }
+    // Лук не прыгает: от шага к шагу кулак с луком сдвигается не больше чем на несколько точек — при подъёме, смене кадров,
+    // выстрелах подряд, уходе после выстрела и смене цели на противоположную.
+    const [, B] = all; let jump = 0, last = null;
+    // Считаем шаги, где герой целится или только что целился и не развернулся зеркально; бег с опущенным луком — обычные кадры бега.
+    const watch = () => { const b = Hero.bow(), [x, y] = world(b.hx, b.hy), on = !!Hero.shot;
+      if (last && last[2] === Hero.side && (on || last[3])) jump = Math.max(jump, Math.hypot(x - last[0], y - last[1]) - Math.hypot(Hero.vx, Hero.vy) / 60); last = [x, y, Hero.side, on]; };
+    fresh(290, 398); last = null; run(100, () => ({ hit: true }), watch); run(30, () => ({ mx: -1 }), watch); run(40, () => ({ hit: true }), watch);
+    fresh(A.x - 40, A.y + 80, [1, 0], [A]); last = null; run(30, () => ({ hit: true }), watch); run(50, () => ({ mx: 1 }), watch); run(60, () => ({ hit: true }), watch); // цель была справа вверху, стала слева вверху
+    res.jump = jump; jump = 0;
+    fresh((A.x + B.x) / 2, (A.y + B.y) / 2 + 6, [1, 0], [A, B]); last = null; run(30, () => ({ hit: true }), watch); const first = Hero.side; run(40, () => ({ mx: -first }), watch); run(60, () => ({ hit: true }), watch);
+    res.flip = jump; res.swap = first !== Hero.side;
+    // Выстрелы подряд: лук между ними не опускается, тело не возвращается к кадру «поднял».
+    fresh(290, 398); const steps = []; run(110, () => ({ hit: true }), () => steps.push(Hero.shot ? Hero.pose().step : -1));
+    res.chain = steps.slice(24).every(s => s > 0); res.cycle = steps.slice(0, 40).filter((s, i, a) => s !== a[i - 1]).join('');
+
     // После выстрела герой не разворачивается: выстрелил вверх — так и стоит спиной, пока не пойдёт вниз или вбок.
     fresh(352, 470, [0, -1], []); run(120, j => ({ hit: j === 0 })); res.keep = [Hero.shot ? 'лук поднят' : 'лук опущен', Hero.view];
     run(12, () => ({ my: -1 })); res.keep.push(Hero.view); run(12, () => ({ mx: 1 })); res.keep.push(Hero.view); run(12, () => ({ mx: -.7, my: -.7 })); res.keep.push(Hero.view, Hero.side);
@@ -68,7 +98,9 @@ srv.listen(0, async () => {
   ok(bow.dance.join() === '24,63', 'ходьба не ускоряет следующий выстрел: шаги ' + bow.dance);
   ok(bow.retry[0] > 40 && bow.retry[0] <= 46, 'оборванный выстрел начинается заново без штрафа: шаг ' + bow.retry);
   ok(new Set(bow.fps).size === 1 && bow.fps[0] > 3, 'стрельба одинакова при 30, 60 и 120 кадрах: попаданий ' + bow.fps);
-  ok(!bow.dirs.length, 'стрела летит точно по направлению героя; вверх он стреляет спиной в три четверти, вниз — лицом' + (bow.dirs.length ? ': не так ' + bow.dirs : ''));
+  ok(!bow.dirs.length, 'стрела на тетиве и в полёте — одна прямая, поза повёрнута к цели (28 направлений): отклонение до ' + bow.off.toFixed(2) + ' точки' + (bow.dirs.length ? ', не так ' + bow.dirs : ''));
+  ok(bow.jump < 10 && bow.swap && bow.flip < 20, `лук не прыгает при подъёме, выстрелах подряд, уходе и смене цели: за шаг сдвигается не больше ${bow.jump.toFixed(1)} точки; при развороте на 180° — ${bow.flip.toFixed(1)}`);
+  ok(bow.chain && bow.cycle === '0123', 'кадры выстрела: поднял, тянет, натянул, отпустил; между выстрелами подряд лук не опускается: ' + bow.cycle);
   ok(bow.keep === 'лук опущен,back,back,front,back,-1', 'после выстрела вверх герой не разворачивается к нам; вид меняет только ходьба: ' + bow.keep);
   ok(/^floor/.test(bow.stone) && parseInt(bow.stone.slice(6)) < 70, 'от колонны стрела отскакивает: ' + bow.stone);
   ok(/^wood/.test(bow.wood), 'в деревянную стойку стрела втыкается: ' + bow.wood);
@@ -98,15 +130,10 @@ srv.listen(0, async () => {
   ok(await page.evaluate(() => CRYPT.Hero.outfit) === 'cloth', 'ячейкой можно надеть прежнюю одежду');
   ok(await page.evaluate(() => !document.querySelector('#hp, #trial, #dead, .arm')), 'нет полосы здоровья, пробы врагов и ячеек оружия');
 
-  // Два лучника для сравнения: «А» и «Б» (плотнее, лук крупнее). У обоих при выстреле вверх кулак с луком не выше макушки.
-  const looks = await page.evaluate(() => { const H = CRYPT.Hero, out = [];
-    for (const look of ['a', 'b']) for (const d of [0, -90, 90]) { H.look = look; H.side = 1; H.view = 'front'; const x = Math.cos(d * Math.PI / 180), y = Math.sin(d * Math.PI / 180); H.turn(x, y); H.shot = { t: .3, x, y, far: 90, loosed: false };
-      const p = H.pose(); out.push(look + (p.behind ? '^' : 'v') + p.fist.map(Math.round) + '/' + p.deg); }
-    const big = [H.bow().scale, (H.look = 'a', H.bow().scale)]; H.shot = null; H.view = 'front'; return { out: out.join(' '), big }; });
-  const tops = looks.out.split(' ').filter(s => s[1] === '^').map(s => +s.split(',')[1].split('/')[0]);
-  ok(tops.length === 2 && tops.every(y => y >= 26) && looks.big[0] > looks.big[1], 'вверх лук у плеча, а не над головой; у лучника Б лук крупнее: ' + looks.out + ' | лук ' + looks.big);
-  await page.tap('#look'); ok(await page.evaluate(() => CRYPT.Hero.look === 'b' && document.getElementById('look').textContent === 'Лучник: Б'), 'кнопка переключает лучника'); await shot('9-b');
-  await page.tap('#look');
+  // Пропорции: стрела заметно короче лука, лук — ниже героя; хват в каждой позе — на теле героя, а не в воздухе.
+  const size = await page.evaluate(() => { const w = WEAPONS.bow, r = ARROWS[w.arrow]; return { arrow: r.at[0] * 2 * r.scale, bow: (w.tips[1][1] - w.tips[0][1]) * w.scale,
+    grips: SKINS.cloth.aims.map(a => a.id + ':' + a.fist.every(([x, y]) => x > 40 && x < 74 && y > 16 && y < 50)).join() }; });
+  ok(size.arrow < size.bow * .55 && size.bow < 56 && !/false/.test(size.grips), `стрела ${size.arrow.toFixed(0)}, лук ${size.bow.toFixed(0)} точек при росте героя около 55; хват в позах: ${size.grips}`);
 
   // Живая стрельба на экране. Касание круга — один выстрел; палец лежит на круге — стреляет подряд.
   const hits = () => page.evaluate(() => CRYPT.Targets.list[0].hits);

@@ -5,14 +5,14 @@
   const FRAMES = { torch: 7, candles: 7, candelabra: 7 }; // сколько кадров на листе огня
   const load = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error(src)); i.src = src; });
   const names = [...new Set(ROOM.props.flatMap(p => [p.art, p.after]).filter(Boolean))];
-  let tiles, quiver, art = {}, wear = {}, icons = {}, shots = {}, skins = [];
+  let tiles, quiver, art = {}, wear = {}, icons = {}, shots = {}, bodies = {}, aims = {};
   try {
     [tiles, quiver] = await Promise.all([load('assets/tiles/crypt.png'), load('assets/hero/quiver.png'),
       ...names.map(async n => { art[n] = await load(`assets/props/${n}.png`); }),
-      // Герой: на каждый комплект и вид — лист тела и лист частей для прицела (js/skins.js).
-      ...Object.keys(SKINS).flatMap(k => ['front', 'back'].filter(v => SKINS[k][v]).map(async v => {
-        const f = k + (v === 'back' ? '-back' : ''), [body, parts] = await Promise.all([load(`assets/hero/${f}.png`), load(`assets/hero/bow/${f}-parts.png`)]);
-        skins.push([k, v, body, parts]); if (v === 'front') wear[k] = body; })),
+      // Герой: тело лицом и спиной и листы опорных поз прицела — что нарисовано для комплекта, сказано в js/skins.js.
+      ...Object.keys(SKINS).flatMap(k => [
+        ...['front', 'back'].filter(v => SKINS[k][v]).map(async v => { (bodies[k] = bodies[k] || {})[v] = await load(`assets/hero/${k}${v === 'back' ? '-back' : ''}.png`); if (v === 'front') wear[k] = bodies[k][v]; }),
+        ...SKINS[k].aims.map(async a => { (aims[k] = aims[k] || {})[a.id] = await load(`assets/hero/bow/${k}-${a.id}.png`); })]),
       ...Object.keys(ARROWS).map(async n => { shots[n] = await load(`assets/arrows/${n}.png`); }),
       ...Object.keys(WEAPONS).map(async n => { const i = await load(`assets/weapons/${n}.png`); shots[n] = i; icons[n] = Weapon.icon(i, WEAPONS[n]); })]);
   } catch (e) { document.getElementById('load').textContent = 'Не загрузилось: ' + e.message; return; }
@@ -25,9 +25,9 @@
   const lights = props.filter(p => p.light).map(p => ({ x: p.x, y: p.y - p.light[0], r: p.light[1], k: p.light[2], s: p.seed }));
 
   // Лук в опущенной руке — свой лист на каждый вид героя: кулак везде в своём месте.
-  for (const [k, v, body, parts] of skins) {
-    const held = {}; for (const n in WEAPONS) held[n] = Weapon.sheet(shots[n], { ...WEAPONS[n], scale: WEAPONS[n].scale * (SKINS[k].bow || 1) }, SKINS[k][v].hands);
-    Hero.dress(k, v, body, parts, held);
+  for (const k in SKINS) {
+    const B = {}; for (const v in bodies[k]) { const held = {}; for (const n in WEAPONS) held[n] = Weapon.sheet(shots[n], WEAPONS[n], SKINS[k][v]); B[v] = { body: bodies[k][v], held }; }
+    Hero.dress(k, B, aims[k]);
   }
   Bow.skin(shots); Hero.skin(quiver); Targets.reset(props);
   const cv = document.getElementById('view'), g = cv.getContext('2d'), cam = { x: 0, y: 0 };
@@ -119,7 +119,7 @@
 
   function step(dt, inp = UI.read()) {
     Hero.update(dt, inp.mx, inp.my); if (Hero.foot) { Light.step(Hero.x - Hero.vx * .05, Hero.y, Hero.foot); Hero.foot = 0; }
-    Bow.update(dt, inp.hit); Targets.update(dt);
+    Bow.update(dt, inp.hit); Hero.settle(dt); Targets.update(dt);
     near = findNear();
     UI.ready(Bow.ready());
     UI.action(near && !Hero.change ? near.gives ? near.verb : 'Осмотреть' : '');

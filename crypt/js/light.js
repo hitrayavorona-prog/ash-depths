@@ -35,6 +35,10 @@ const Light = (() => {
   function chips(x, y, c, n = 9) {
     for (let i = n; i--;) { const a = Math.random() * 6.28, v = 20 + Math.random() * 60; sparks.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 20, life: .35 + Math.random() * .3, big: 1, c }); }
   }
+  // Облачко пыли в точке попадания: короткое и бледное, без свечения.
+  function puff(x, y) {
+    for (let i = 7; i--;) { const a = Math.random() * 6.28, v = 8 + Math.random() * 22; sparks.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: .16 + Math.random() * .14, big: i % 2, c: '232,224,204' }); }
+  }
   // Солома из чучела: летит дальше по ходу стрелы и оседает.
   function straw(x, y, dx, dy) {
     for (let i = 14; i--;) { const v = 20 + Math.random() * 70, a = Math.random() * 6.28; sparks.push({ x, y, vx: dx * v + Math.cos(a) * 26, vy: dy * v + Math.sin(a) * 26 - 24, g: 150, life: .5 + Math.random() * .4, big: i % 2, c: i % 3 ? '226,190,92' : '250,226,150' }); }
@@ -72,5 +76,5 @@ const Light = (() => {
     out.globalCompositeOperation = 'source-over';
   }
 
-  return { update, draw, burst, chips, straw, clink, step };
+  return { update, draw, burst, chips, straw, puff, clink, step };
 })();

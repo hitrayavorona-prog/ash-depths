@@ -10,13 +10,15 @@ const Targets = (() => {
     list.length = 0;
     for (const p of props) if (p.target) { Object.assign(p, TARGETS[p.target], { sway: 0, spin: 0, arrows: [], marks: [], hits: 0 }); list.push(p); }
   }
-  // Попадание. a — стрела; чучело качается от удара, стрела остаётся в нём.
-  function hit(f, a) {
+  // Попадание. a — стрела, (x, y) — где она на экране, half — её половина. Стрела остаётся в чучеле там, куда прилетела;
+  // чучело качается от удара, из места попадания летит солома и пыль.
+  function hit(f, a, x, y, half) {
+    const q = a.deg * Math.PI / 180, c = Math.cos(q), s = Math.sin(q);
     f.hits++; f.spin += (a.dx || (Math.random() - .5)) * 2.2;
-    f.arrows.push({ kind: a.kind, deg: Math.atan2(a.dy, a.dx) * 180 / Math.PI, x: (Math.random() - .5) * 8 - a.dx * 7, y: -f.heart + (Math.random() - .5) * 10 - a.dy * 7, back: a.dy > .35, t: 0 });
+    f.arrows.push({ kind: a.kind, deg: a.deg, x: x - f.x + c * 3, y: y - f.y + s * 3, back: a.dy > .35, t: 0 });
     if (f.arrows.length > 5) f.arrows.shift();
     f.marks.push({ n: a.dmg, t: 0, x: (Math.random() - .5) * 10 });
-    Light.straw(f.x, f.y - f.heart, a.dx, a.dy); Sound.play('straw');
+    Light.straw(x + c * half, y + s * half, a.dx, a.dy); Light.puff(x + c * half, y + s * half); Sound.play('straw');
   }
   function update(dt) {
     for (const f of list) {

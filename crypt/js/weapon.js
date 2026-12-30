@@ -45,11 +45,12 @@ const Weapon = (() => {
   }
   // Картинка под любым углом: считаем один раз на каждые 5 градусов. Холст 80×80, точка at — в середине.
   const cache = new WeakMap();
-  function turn(img, w, deg, bend = 0, sq = 1) {
-    const a = (Math.round(deg / 5) * 5 % 360 + 360) % 360, key = [a, bend, w.scale, sq = Math.round(sq * 20) / 20].join('|');
+  // fist — под кулаком рукоять не рисуется: кулак нарисован на теле.
+  function turn(img, w, deg, bend = 0, sq = 1, fist = false) {
+    const a = (Math.round(deg / 5) * 5 % 360 + 360) % 360, key = [a, bend, w.scale, sq = Math.round(sq * 20) / 20, fist].join('|');
     if (!cache.has(img)) cache.set(img, { raw: pixels(img), turned: new Map() });
     const c = cache.get(img);
-    if (!c.turned.has(key)) c.turned.set(key, canvas(80, 80, d => put(d, 80, 80, 0, c.raw, w, 40, 40, a, false, bend, sq)));
+    if (!c.turned.has(key)) c.turned.set(key, canvas(80, 80, d => put(d, 80, 80, 0, c.raw, w, 40, 40, a, fist, bend, sq)));
     return c.turned.get(key);
   }
   // Лук целиком для ячейки.
