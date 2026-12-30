@@ -3,18 +3,19 @@
 
 const UI = (() => {
   const $ = id => document.getElementById(id);
+  const ITEMS = { ...OUTFITS, ...WEAPONS };
   const PAD = { zone: 105, dead: 7, full: 30, tap: 300 }; // точки экрана и миллисекунды
   const keys = new Set(), stick = { id: null, x0: 0, y0: 0, x: 0, y: 0 };
   let onAct = () => {}, toastTimer = 0, held = false, tapped = false;
   const CODES = { ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r', ArrowUp: 'u', KeyW: 'u', ArrowDown: 'd', KeyS: 'd' };
 
-  function init(images, act) {
+  function init(images, icons, act) {
     onAct = act;
     addEventListener('keydown', e => {
       if (CODES[e.code]) { keys.add(CODES[e.code]); e.preventDefault(); }
       else if ((e.code === 'KeyE' || e.code === 'Enter') && !e.repeat && e.target.tagName !== 'BUTTON') { onAct(); e.preventDefault(); }
       else if (e.code === 'Space' || e.code === 'KeyJ') { if (!e.repeat) tapped = true; held = true; e.preventDefault(); }
-      else if (/^Digit[1-4]$/.test(e.code)) pick(Object.keys(OUTFITS)[e.code.slice(5) - 1]);
+      else if (/^Digit[1-9]$/.test(e.code)) { const id = Object.keys(ITEMS)[e.code.slice(5) - 1]; if (id) pick(id); }
     });
     addEventListener('keyup', e => { keys.delete(CODES[e.code]); if (e.code === 'Space' || e.code === 'KeyJ') held = false; });
     addEventListener('blur', () => { keys.clear(); held = false; release(); });
@@ -42,9 +43,9 @@ const UI = (() => {
     document.addEventListener('touchmove', e => e.cancelable && e.preventDefault(), { passive: false });
     press($('act'), () => onAct());
 
-    $('slots').innerHTML = Object.keys(OUTFITS).map(id => `<button id="slot-${id}"><canvas width="44" height="48"></canvas></button>`).join('');
-    for (const id in OUTFITS) press($('slot-' + id), () => pick(id));
-    refresh(images);
+    $('slots').innerHTML = Object.keys(ITEMS).map(id => `<button id="slot-${id}"${WEAPONS[id] ? ' class="arm"' : ''}><canvas width="44" height="48"></canvas></button>`).join('');
+    for (const id in ITEMS) press($('slot-' + id), () => pick(id));
+    refresh(images, icons);
   }
 
   // pointerdown, а не click: пока один палец ведёт героя, click от второго на телефоне не приходит.
@@ -65,19 +66,19 @@ const UI = (() => {
     if (!Hero.owned.has(id)) return toast('Ещё не найдено', 'Осмотрите комнату.');
     if (Hero.wear(id)) dressed(id);
   }
-  function dressed(id) { Light.burst(Hero.x, Hero.y); toast(OUTFITS[id].name, OUTFITS[id].note); refresh(); }
+  function dressed(id) { Light.burst(Hero.x, Hero.y); toast(ITEMS[id].name, ITEMS[id].note); refresh(); }
 
-  let imgs;
-  function refresh(images) {
-    imgs = images || imgs;
-    const now = Hero.change ? Hero.change.to : Hero.outfit;
-    for (const id in OUTFITS) {
+  let imgs, marks;
+  function refresh(images, icons) {
+    imgs = images || imgs; marks = icons || marks;
+    const now = [Hero.outfit, Hero.weapon]; if (Hero.change) now[Hero.change.what === 'weapon' ? 1 : 0] = Hero.change.to;
+    for (const id in ITEMS) {
       const b = $('slot-' + id), g = b.firstChild.getContext('2d'), has = Hero.owned.has(id);
       g.clearRect(0, 0, 44, 48); g.globalCompositeOperation = 'source-over';
-      g.drawImage(imgs[id], 26, 14, 44, 48, 0, 0, 44, 48);
+      if (marks[id]) g.drawImage(marks[id], 0, 0); else g.drawImage(imgs[id], 26, 14, 44, 48, 0, 0, 44, 48);
       if (!has) { g.globalCompositeOperation = 'source-in'; g.fillStyle = '#2c3344'; g.fillRect(0, 0, 44, 48); }
-      b.classList.toggle('on', id === now); b.classList.toggle('no', !has);
-      b.setAttribute('aria-label', has ? OUTFITS[id].name : 'Не найдено'); b.setAttribute('aria-pressed', id === now);
+      b.classList.toggle('on', now.includes(id)); b.classList.toggle('no', !has);
+      b.setAttribute('aria-label', has ? ITEMS[id].name : 'Не найдено'); b.setAttribute('aria-pressed', now.includes(id));
     }
   }
 

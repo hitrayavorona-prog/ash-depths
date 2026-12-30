@@ -35,6 +35,10 @@ const Light = (() => {
   function chips(x, y, many) {
     for (let i = many ? 26 : 9; i--;) { const a = Math.random() * 6.28, v = 30 + Math.random() * 80; sparks.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 20, life: .5 + Math.random() * .3, big: 1, c: '225,220,200' }); }
   }
+  // Пыль из-под подошвы: на бегу заметнее.
+  function step(x, y, n) {
+    for (let i = n * 2; i--;) sparks.push({ x: x + (Math.random() - .5) * 8, y: y + (Math.random() - .5) * 3, vx: (Math.random() - .5) * 18, vy: -4 - Math.random() * 8, life: .3 + Math.random() * .2, big: 1, c: '120,116,112' });
+  }
   function dust(x, y) {
     for (let i = 0; i < 12; i++) { const a = i / 12 * 6.28; sparks.push({ x, y, vx: Math.cos(a) * 34, vy: Math.sin(a) * 14, life: .5, big: 1, c: '130,125,120' }); }
   }
@@ -63,5 +67,5 @@ const Light = (() => {
     out.globalCompositeOperation = 'source-over';
   }
 
-  return { update, draw, burst, chips, dust };
+  return { update, draw, burst, chips, dust, step };
 })();

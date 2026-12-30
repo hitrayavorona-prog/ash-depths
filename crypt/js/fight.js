@@ -3,16 +3,16 @@
 
 const Fight = (() => {
   const H = HERO_FIGHT;
-  let freeze = 0, queued = 0, told = false, side = 1; // freeze — короткая остановка при попадании
+  let freeze = 0, queued = 0, told = false, link = 0, shake = 0; // freeze — короткая остановка при попадании, link — ждём второй удар связки
 
   function reset(n) {
-    freeze = queued = 0; told = false; Hero.heal();
+    freeze = queued = link = shake = 0; told = false; Hero.heal();
     if (n) Foes.reset(ROOM.piles.slice(0, n).map(([x, y]) => ({ kind: 'bonewalker', x, y, hunt: true })), true);
     else Foes.reset(ROOM.foes);
   }
   // Нажатие во время остановки запоминаем, иначе кнопка «не срабатывала» бы.
   function frozen(dt, hit) { if (freeze <= 0) return false; freeze -= dt; if (hit) queued = .2; return true; }
-  const ready = () => Math.min(1, 1 - Hero.wait / H.every);
+  const ready = () => link > 0 ? 1 : Math.min(1, 1 - Hero.wait / H.every);
 
   // Ближайший враг; бодрствующий важнее спящего.
   function target() {
@@ -24,22 +24,24 @@ const Fight = (() => {
     return best;
   }
 
-  function start() {
-    const f = target(); let [x, y] = Hero.face, step = 0;
-    if (f) { const L = Math.hypot(f.x - Hero.x, f.y - Hero.y) || 1; x = (f.x - Hero.x) / L; y = (f.y - Hero.y) / L; step = Math.max(0, Math.min(H.step, L - f.r - H.r - 4)); }
-    if (Math.abs(x) > .12) side = Math.sign(x); // строго вверх или вниз — с прежней стороны
-    Hero.atk = { t: 0, x, y, step, side, done: false }; Hero.wait = H.every; Hero.t = 0;
+  function start(n) {
+    const b = H.blows[n], f = target(); let [x, y] = Hero.face, step = 0;
+    if (f) { const L = Math.hypot(f.x - Hero.x, f.y - Hero.y) || 1; x = (f.x - Hero.x) / L; y = (f.y - Hero.y) / L; step = Math.max(0, Math.min(b.step, L - f.r - H.r - 4)); }
+    if (Math.abs(x) > .12) Hero.side = Math.sign(x); // строго вверх или вниз — с прежней стороны
+    link = n ? 0 : b.whole + H.link;
+    Hero.atk = { n, t: 0, x, y, step, side: Hero.side, done: false }; Hero.wait = (n ? b.whole : 0) + H.every; Hero.t = 0;
   }
 
   function strike(a) {
-    let any = false;
+    const b = H.blows[a.n]; let any = false;
     for (const f of Foes.list) if (f.st !== 'dead') {
       const dx = f.x - Hero.x, dy = f.y - Hero.y, L = Math.hypot(dx, dy) || 1;
       const side = Math.acos(Math.max(-1, Math.min(1, (dx * a.x + dy * a.y) / L))) * 180 / Math.PI;
-      if (L > H.reach + f.r || side > H.arc) continue;
-      Foes.hurt(f, H.dmg, [dx / L, dy / L]); Light.chips(f.x, f.y - 10, f.st === 'dead'); any = true;
+      if (L > b.reach + f.r || side > b.arc) continue;
+      Foes.hurt(f, b.dmg, [dx / L, dy / L]); Light.chips(f.x, f.y - 10, f.st === 'dead'); any = true;
     }
-    if (any) freeze = .055;
+    if (a.n) { Light.dust(Hero.x + a.x * 30, Hero.y + a.y * 24 + 2); if (any) shake = .14; } // меч сверху бьёт в пол
+    if (any) freeze = b.stop;
   }
 
   function onHit(f) {
@@ -51,14 +53,21 @@ const Fight = (() => {
   }
 
   function update(dt, hit) {
-    if (hit) queued = .2; else queued -= dt; // нажал чуть раньше времени — удар не пропадёт
-    if (queued > 0 && !Hero.atk && Hero.wait <= 0 && !Hero.change && Hero.hp > 0) { queued = 0; start(); }
-    const a = Hero.atk;
+    shake -= dt; link -= dt;
+    // Нажал чуть раньше времени — удар не пропадёт. Второе нажатие во время первого удара помним до конца удара.
+    if (hit) queued = Hero.atk && !Hero.atk.n ? .45 : .2; else queued -= dt;
+    let a = Hero.atk;
+    if (queued > 0 && !Hero.change && Hero.hp > 0) {
+      if (link > 0) { if (!a || a.t >= H.blows[0].root) { queued = 0; start(1); } }
+      else if (!a && Hero.wait <= 0) { queued = 0; start(0); }
+      a = Hero.atk;
+    }
     if (a) {
-      if (a.t < H.windup) Hero.shift(a.x * a.step / H.windup * dt, a.y * a.step / H.windup * dt);
+      const b = H.blows[a.n];
+      if (a.t < b.windup) Hero.shift(a.x * a.step / b.windup * dt, a.y * a.step / b.windup * dt);
       a.t += dt;
-      if (!a.done && a.t >= H.windup) { a.done = true; strike(a); } // герой первым: при ничьей преимущество у игрока
-      if (a.t >= H.whole || Hero.hp <= 0) Hero.atk = null;
+      if (!a.done && a.t >= b.windup) { a.done = true; strike(a); } // герой первым: при ничьей преимущество у игрока
+      if (a.t >= b.whole || Hero.hp <= 0) Hero.atk = null;
     }
     Foes.update(dt, Hero, onHit);
     for (const f of Foes.list) if (f.thud) { f.thud = 0; Light.dust(f.x, f.y); }
@@ -68,16 +77,19 @@ const Fight = (() => {
     }
   }
 
-  // След клинка: сплющенный серп ровно по дуге удара. Вверх — за спиной героя, иначе перед ним.
+  // След клинка. Сбоку — сплющенный серп ровно по дуге удара; сверху — дуга из-за головы в пол перед героем.
   function trail(g, a) {
-    const t = (a.t - H.windup) / .15; if (t < 0 || t > 1) return;
-    const base = Math.atan2(a.y, a.x), half = H.arc * Math.PI / 180, R = H.reach + 8, dir = a.side; // меч идёт от спины через перед
-    const x = Math.round(Hero.x + a.x * 4), y = Math.round(Hero.y + a.y * 4) - 22, head = Math.min(1, t * 2.6), tail = Math.max(0, t * 1.5 - .5);
-    for (let k = tail; k <= head; k += .012) {
-      const q = base + dir * (half - 2 * half * k), w = 1 + 8 * Math.sin(Math.PI * Math.min(1, (k - tail) / (head - tail + .01) * .85 + .08));
+    const b = H.blows[a.n], t = (a.t - b.windup + (a.n ? .03 : 0)) / .15; if (t < 0 || t > 1) return;
+    let from, to, R, x = Hero.x + a.x * 4, y = Hero.y + a.y * 4, flat;
+    if (a.n) { from = -Math.PI / 2 - .5 * a.side; to = Math.PI / 2 - .95 * a.side; R = 48; y -= 28; x += a.side * 2; flat = 1; }
+    else { const m = Math.atan2(a.y, a.x), h = b.arc * Math.PI / 180 * a.side; from = m + h; to = m - h; R = b.reach + 8; y -= 22; flat = .72; }
+    x = Math.round(x); y = Math.round(y);
+    const ink = WEAPONS[Hero.weapon].trail, head = Math.min(1, t * 2.6), tail = Math.max(0, t * 1.5 - .5);
+    for (let k = tail; k <= head; k += .006) {
+      const q = from + (to - from) * k, w = 1 + (a.n ? 11 : 8) * Math.sin(Math.PI * Math.min(1, (k - tail) / (head - tail + .01) * .85 + .08));
       for (let r = R - w; r <= R; r++) {
-        g.fillStyle = r > R - 2 ? '#ffffff' : r > R - w * .5 ? '#cfdcf2' : '#7f93b8';
-        g.fillRect(Math.round(x + Math.cos(q) * r), Math.round(y + Math.sin(q) * r * .72), 1, 1);
+        g.fillStyle = r > R - 2 ? ink[0] : r > R - w * .5 ? ink[1] : ink[2];
+        g.fillRect(Math.round(x + Math.cos(q) * r), Math.round(y + Math.sin(q) * r * flat), 1, 1);
       }
     }
   }
@@ -95,7 +107,7 @@ const Fight = (() => {
     g.strokeStyle = '#5b8cff'; for (const s of Room.solids()) g.strokeRect(s.x0 - c.x, s.y0 - c.y, s.x1 - s.x0, s.y1 - s.y0);
     ring(Hero.x, Hero.y, Hero.r, '#6dff8a');
     const a = Hero.atk;
-    if (a && a.t < .3) { const b = Math.atan2(a.y, a.x), h = H.arc * Math.PI / 180; g.strokeStyle = a.done ? '#ff5a4a' : '#ffb04a'; g.beginPath(); g.moveTo(Hero.x - c.x, Hero.y - c.y); g.arc(Hero.x - c.x, Hero.y - c.y, H.reach, b - h, b + h); g.closePath(); g.stroke(); }
+    if (a && a.t < .3) { const w = H.blows[a.n], b = Math.atan2(a.y, a.x), h = w.arc * Math.PI / 180; g.strokeStyle = a.done ? '#ff5a4a' : '#ffb04a'; g.beginPath(); g.moveTo(Hero.x - c.x, Hero.y - c.y); g.arc(Hero.x - c.x, Hero.y - c.y, w.reach, b - h, b + h); g.closePath(); g.stroke(); }
     g.font = '9px sans-serif'; g.textAlign = 'center';
     for (const f of Foes.list) if (f.st !== 'dead') {
       ring(f.x, f.y, f.r, f.st === 'jump' ? '#ff5a4a' : '#6dff8a');
@@ -105,5 +117,5 @@ const Fight = (() => {
     }
   }
 
-  return { reset, frozen, ready, update, drawHero, zones };
+  return { get shake() { return shake > 0 ? Math.sign(Math.sin(shake * 90)) : 0; }, reset, frozen, ready, update, drawHero, zones };
 })();

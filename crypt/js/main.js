@@ -5,11 +5,12 @@
   const FRAMES = { torch: 7, candles: 7, candelabra: 7 }; // сколько кадров на листе огня
   const load = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error(src)); i.src = src; });
   const names = [...new Set(ROOM.props.flatMap(p => [p.art, p.after]).filter(Boolean))];
-  let tiles, bones, embers, art = {}, wear = {};
+  let tiles, bones, embers, art = {}, wear = {}, icons = {};
   try {
     [tiles, bones, embers] = await Promise.all([load('assets/tiles/crypt.png'), load('assets/foes/bonewalker.png'), load('assets/foes/bonewalker-eyes.png'),
       ...names.map(async n => { art[n] = await load(`assets/props/${n}.png`); }),
-      ...Object.keys(OUTFITS).map(async n => { wear[n] = await load(`assets/hero/${n}.png`); })]);
+      ...Object.keys(OUTFITS).map(async n => { wear[n] = await load(`assets/hero/${n}.png`); }),
+      ...Object.keys(WEAPONS).map(async n => { const i = await load(`assets/weapons/${n}.png`); wear[n] = Weapon.sheet(i, WEAPONS[n]); icons[n] = Weapon.icon(i, WEAPONS[n]); })]);
   } catch (e) { document.getElementById('load').textContent = 'Не загрузилось: ' + e.message; return; }
   document.getElementById('load').remove();
 
@@ -71,7 +72,7 @@
   function draw(t) {
     g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = false;
     g.fillStyle = '#000'; g.fillRect(0, 0, vw, vh);
-    const c = { x: Math.round(cam.x), y: Math.round(cam.y) };
+    const c = { x: Math.round(cam.x), y: Math.round(cam.y) + Fight.shake * 2 }; // тяжёлый удар встряхивает кадр
     g.translate(-c.x, -c.y);
     g.drawImage(ground, 0, 0);
     for (const p of floor) drawProp(p, t);
@@ -98,7 +99,7 @@
   }
 
   function step(dt, inp = UI.read()) {
-    if (!Fight.frozen(dt, inp.hit)) { Hero.update(dt, inp.mx, inp.my); Fight.update(dt, inp.hit); }
+    if (!Fight.frozen(dt, inp.hit)) { Hero.update(dt, inp.mx, inp.my); if (Hero.foot) { Light.step(Hero.x - Hero.vx * .05, Hero.y, Hero.foot); Hero.foot = 0; } Fight.update(dt, inp.hit); }
     near = findNear();
     UI.fight(Hero.hp, Fight.ready());
     UI.action(near && !Hero.change && Hero.hp > 0 ? near.gives ? near.verb : 'Осмотреть' : '');
@@ -111,7 +112,7 @@
   UI.press(document.getElementById('zones'), () => { zones = !zones; document.getElementById('zones').setAttribute('aria-pressed', zones); });
   UI.press(document.getElementById('again'), () => { Fight.reset(); Hero.place(ROOM.start); });
 
-  UI.init(wear, act); addEventListener('resize', resize); resize();
+  UI.init(wear, icons, act); addEventListener('resize', resize); resize();
   let last = 0, acc = 0;
   // Сколько бы ни длился кадр, комната живёт одинаковыми шагами STEP.
   function advance(dt, inp) {

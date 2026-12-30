@@ -22,8 +22,10 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #000; color:
 #hud { position: fixed; left: 0; right: 0; bottom: calc(12px + env(safe-area-inset-bottom)); pointer-events: none;
   display: flex; flex-direction: column; align-items: center; gap: 12px; }
 #hud button { pointer-events: auto; font: inherit; color: inherit; cursor: pointer; border-radius: 0; touch-action: manipulation; }
-#slots { display: flex; gap: 8px; }
-#slots button { width: 60px; height: 60px; padding: 4px; background: #141826; border: 2px solid #3d4763; display: grid; place-items: center; overflow: hidden; }
+#slots { display: flex; gap: 6px; }
+#slots .arm { border-radius: 26px; }
+#slots :not(.arm) + .arm { margin-left: 8px; }
+#slots button { width: 52px; height: 56px; padding: 0; background: #141826; border: 2px solid #3d4763; display: grid; place-items: center; overflow: hidden; }
 #slots button.on { border-color: #ffcf6b; background: #252b40; }
 #slots button.no { border-style: dashed; }
 #slots canvas { image-rendering: pixelated; display: block; }

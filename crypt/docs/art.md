@@ -2,14 +2,19 @@
 
 Всё сделано в PixelLab (API v2) 2026-12-30. Запросы даны дословно, чтобы кадры можно было повторить.
 
-## Герой: меч и удар
-- Лист `assets/hero/<комплект>.png`: кадры 96×96, точка ног — столбец 48, строка 78. 0–3 покой, 4–9 шаг, 10–17 удар.
-- **Удар** нарисован один раз на герое с мечом (состояние `125e8d6c-eebc-4365-9210-6d313a488fae`, вид `south-east`), `/animate-with-text-v3`, 10 кадров, seed 22:
+## Герой
+- Лист `assets/hero/<комплект>.png`: 35 кадров 96×96, точка ног — столбец 48, строка 78. 0–3 покой, 4–11 бег, 12–19 шаг, 20–27 удар сбоку, 28–34 удар сверху. Меча на листе нет.
+- **Бег и шаг:** готовые движения `running-8-frames` и `walking-8-frames`, вид `south-east`, на герое с мечом `125e8d6c-eebc-4365-9210-6d313a488fae`. Проседание корпуса на опорную ногу (1–2 точки) добавлено при сборке листа.
+- **Удар сбоку:** `/animate-with-text-v3` от вида `south-east`, 10 кадров, seed 22, взяты кадры 3, 4, 5, 6, 8, 9, 10, 2:
   > The swordsman performs one powerful sword slash. Wind-up: the sword arm pulls far back with knees bent. Strike: a fast wide horizontal slash toward the right with the arm fully extended and the body lunging forward. Follow-through, then return to the starting stance
-- Взяты кадры 3, 4, 5, 6, 8, 9, 10 и 2 (возврат). На каждый комплект они перенесены `/transfer-outfit-v2`, seed 3, образец — комплект с мечом:
-  > Keep every pose, the sword position and the blade length exactly as in the frames. Keep the same face, hair and red scarf. No motion effects or flashes.
-- **Покой и шаг** — прежние кадры, меч наложен сверху и ходит вместе с кистью. Меч взят с состояния кожаного комплекта `a2d598f6-ed8a-4cd3-8d2d-4bcb0d0e0364`.
-- Время кадров — `HIT` в `js/hero.js`: замах 0,15 с, на попадании меч уже впереди. Дугу следа рисует `js/fight.js` ровно по зоне удара.
+- **Удар сверху** начинается с последнего кадра первого удара. Кадры 1, 2, 3, 10 — seed 11, кадры 6, 7, 8 — seed 22:
+  > Second blow of a sword combo. From the low extended lunge he pulls the sword up in one flowing motion, both hands lift it high above his head with the blade pointing up and back, the body stretches tall; then he drops his whole weight and chops straight down in front of him to the right, …
+- На комплекты движения перенесены `/transfer-outfit-v2` (seed 3; шаг тканевого — seed 8), потом меч стёрт `/edit-animation-v2` (seed 4): `Remove the sword completely… His sword hand becomes a closed empty fist in the same place`. Из ответа взяты только точки, где был меч.
+
+## Оружие
+- `HANDS` в `js/weapon.js` — место руки, угол и длина меча в каждом кадре. Меняется рисунок героя — меняется и эта таблица.
+- Мечи: `/generate-image-v2`, 64×64, начало `pixel art RPG item icon, a single … sword lying perfectly horizontal, blade pointing right, handle on the left, side view, thin and long`. Простой — seed 8, вариант 0. «Багряный шип» — seed 7, вариант 12, остриё дорисовано. Он сделан по словесному описанию в духе картинки владельца, сама картинка не использовалась.
+- `props/sword-stone.png` собран из этого меча и `rubble.png`.
 
 ## Костоножка
 - Эскиз `vragi/kostonozhka-eskiz.png` (объект `83737956-8d1c-489f-897b-746ec1acc127`).
@@ -25,4 +30,4 @@
 - Зерно запросов Костоножки не задавалось: точный повтор невозможен, близкий — да.
 
 ## Цена
-Бег — 3 генерации, удар — 4, перенос удара на один комплект — 10. Остаток на счёте после работы: 8 114 из 10 000.
+По данным сервиса: анимация — 3–4 генерации, перенос на комплект — 10. На бег, шаг, второй удар и мечи вместе ушло около 370; остаток — 7 747 из 10 000.
