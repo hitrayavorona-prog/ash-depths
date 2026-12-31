@@ -164,8 +164,8 @@ const Foes = (() => {
   function sheet(f) { const a = f.art; if (!a) return null; let s = sheets[f.foe]; if (!s) { s = sheets[f.foe] = new Image(); s.src = a.src; } return s.complete && s.naturalWidth ? s : null; }
   function frame(f) {
     const a = f.art, st = f.state, pick = (k, i) => a[k][0] + Math.max(0, Math.min(a[k][1] - 1, Math.floor(i)));
-    if (st === 'die') return pick('die', f.t / .08);                                      // 0,72 с: дёрнулся, подкосились ноги, упал, лежит
-    if (st === 'windup') { const k = f.t / f.windup; return pick('wind', k < .55 ? k / .55 * 5 : 5 + (k - .55) / .45 * 3); } // руки вверх, корпус назад — и ещё выше перед самым ударом
+    if (st === 'die') return pick('die', f.t / (a.fall / a.die[1]));                                      // 0,72 с: дёрнулся, подкосились ноги, упал, лежит
+    if (st === 'windup') return pick('wind', f.t / f.windup / .65 * a.wind[1]);              // руки подняты уже к двум третям замаха и там замирают
     if (st === 'strike') return pick('strike', f.t / f.strike * a.strike[1]);                // четыре кадра: руки идут дугой, корпус за ними; последний — контакт
     if (st === 'recover') return f.t < .16 ? pick('recover', 0) : pick('recover', 1 + (f.t - .16) / (f.recover - .16) * (a.recover[1] - 1)); // по инерции стоит согнувшись, потом медленно выпрямляется
     return st === 'chase' ? a.walk[0] + Math.floor(f.walk / 5) % a.walk[1] : a.idle[0] + Math.floor(f.t * 5 + f.seed) % a.idle[1];

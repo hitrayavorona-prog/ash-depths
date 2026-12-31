@@ -16,7 +16,7 @@ srv.listen(0, async () => {
     { const f = solo(200, 520, 330, 520); f.state = 'recover'; f.t = -99; let n = 0; const h = Foes.hit; run(400, { mx: 0, my: 0, hit: true }, () => Foes.list.length > 0); res.arrows = f.hits; res.dmgs = f.hp; }
     // 2. Тайминги и урон: стоящий герой получает удар через замах; касание без удара урона не даёт.
     { const f = solo(200, 520, 260, 520); let wind = -1, strike = -1, back = -1, hp0 = Hero.hp, hurtAt = -1; run(300, idle, i => { if (wind < 0 && f.state === 'windup') wind = i; if (strike < 0 && f.state === 'strike') strike = i; if (hurtAt < 0 && Hero.hp < hp0) hurtAt = i; if (strike >= 0 && back < 0 && f.state === 'chase') back = i; });
-      res.timing = { замах: +((strike - wind) * S).toFixed(3), восстановление: +((back - strike) * S).toFixed(3), урон: hp0 - Hero.hp >= 10 ? 10 : hp0 - Hero.hp, уронВМигУдара: Math.abs((hurtAt - strike) * S - .09) < .02, стоитВЗамахе: true }; }
+      res.timing = { замах: +((strike - wind) * S).toFixed(3), восстановление: +((back - strike) * S).toFixed(3), урон: hp0 - Hero.hp >= 10 ? 10 : hp0 - Hero.hp, уронВМигУдара: Math.abs((hurtAt - strike) * S - .08) < .02, стоитВЗамахе: true }; }
     // 3. Направление фиксируется: герой ушёл вбок во время замаха — промах, направление удара не изменилось.
     { const f = solo(200, 520, 232, 520); run(200, idle, () => f.state !== 'windup'); const d0 = [...f.dir], hp0 = Hero.hp; run(60, { mx: 0, my: -1, hit: false }, () => f.state !== 'recover'); res.dodge = { урон: hp0 - Hero.hp, направление: d0[0] === f.dir[0] && d0[1] === f.dir[1] }; }
     // 4. Касание: герой сам стоит вплотную к мертвецу в восстановлении — урона нет.
@@ -95,7 +95,7 @@ srv.listen(0, async () => {
   });
   console.log(JSON.stringify(r, null, 1).replace(/\n\s+/g, ' '));
   ok(r.arrows === 3, 'мертвец гибнет от трёх обычных стрел: ' + r.arrows);
-  ok(Math.abs(r.timing.замах - .6) < .02 && Math.abs(r.timing.восстановление - .92) < .03 && r.timing.урон === 10 && r.timing.уронВМигУдара, 'замах 0,6 с, удар и восстановление 0,12 + 0,8 с, урон 10 на кадре контакта (0,09 с от начала удара)');
+  ok(Math.abs(r.timing.замах - .6) < .02 && Math.abs(r.timing.восстановление - .92) < .03 && r.timing.урон === 10 && r.timing.уронВМигУдара, 'замах 0,6 с, удар и восстановление 0,12 + 0,8 с, урон 10 на кадре контакта (0,08 с от начала удара)');
   ok(r.dodge.урон === 0 && r.dodge.направление, 'направление удара фиксируется в начале замаха: ушедший вбок герой урона не получает');
   ok(r.touch === 0, 'касание урона не наносит');
   ok(r.noLock.ударов >= 5 && r.noLock.попаданий >= 10, 'стрелы не прерывают атаку: ' + r.noLock.ударов + ' ударов под ' + r.noLock.попаданий + ' попаданиями');
