@@ -133,19 +133,34 @@ const Foes = (() => {
     if (st === 'strike') { g.globalAlpha *= .7 * (1 - f.t / f.strike); g.fillStyle = '#e8f0d8'; for (let i = 0; i < 9; i++) { const e = i / 8; g.fillRect(Math.round(D[0] * (6 + 15 * e) - D[1] * 3), Math.round(-50 + (41 + D[1] * 9) * e * e - D[0] * 0), 2, 2); } } // след удара
     return k;
   }
+  // Рисунок с листа кадров. Смотрит вправо; влево — зеркально. Какой кадр — решает состояние, а не частота кадров экрана.
+  const sheets = {};
+  function sheet(f) { const a = f.art; if (!a) return null; let s = sheets[f.foe]; if (!s) { s = sheets[f.foe] = new Image(); s.src = a.src; } return s.complete && s.naturalWidth ? s : null; }
+  function frame(f) {
+    const a = f.art, st = f.state, pick = (k, i) => a[k][0] + Math.max(0, Math.min(a[k][1] - 1, Math.floor(i)));
+    if (st === 'die') return pick('die', f.t / .08);
+    if (st === 'windup') return pick('wind', f.t / f.windup * a.wind[1] * 1.5);          // руки подняты уже к двум третям замаха и там замирают
+    if (st === 'strike') return pick('strike', f.t / f.strike * a.strike[1]);
+    if (st === 'recover') return f.t < .2 ? pick('strike', 9) : pick('recover', (f.t - .2) / (f.recover - .2) * a.recover[1]); // после удара миг стоит согнувшись
+    if (f.crit && f.flinch < .36) return pick('head', f.flinch / .09);
+    if (f.flinch < .24) return pick('hit', f.flinch / .06);
+    return st === 'chase' ? a.walk[0] + Math.floor(f.walk / 5) % a.walk[1] : a.idle[0] + Math.floor(f.t * 5 + f.seed) % a.idle[1];
+  }
+  function sprite(g, f, img) { const a = f.art, n = frame(f); g.save(); g.scale(f.side, 1); g.drawImage(img, n * a.size, 0, a.size, a.size, -a.feet[0], -a.feet[1], a.size, a.size); g.restore(); return f.state === 'windup' ? Math.min(1, f.t / f.windup) : 0; }
   function draw(g, f, arrowImg, lit) {
+    const img = sheet(f), body = () => img ? sprite(g, f, img) : figure(g, f);
     const st = f.state, q = f.flinch, kick = q < .25 ? Math.exp(-q / .07) * (f.crit ? 5 : 3) : 0, a0 = g.globalAlpha;
     let fall = 0, fade = 1; if (st === 'die') { fall = Math.min(1, f.t / .38) ** 2; fade = f.t > 1.5 ? Math.max(0, 1 - (f.t - 1.5) / .6) : 1; }
     if (!lit) { g.fillStyle = 'rgba(4,6,14,.42)'; g.globalAlpha = a0 * fade; g.beginPath(); g.ellipse(Math.round(f.x), Math.round(f.y), 10 + fall * 6, 4, 0, 0, 7); g.fill(); }
-    g.save(); g.globalAlpha = a0 * fade; g.translate(Math.round(f.x + f.from[0] * (kick + fall * 7)), Math.round(f.y + f.from[1] * (kick + fall * 4)));
-    if (fall) { const way = f.from[0] < 0 ? -1 : 1; g.rotate(way * fall * 1.45); g.translate(0, fall * 3); }            // гибель: отлетает по ходу стрелы и валится
-    else if (f.crit && q < .4) g.rotate((f.from[0] || .4) * .35 * Math.exp(-q / .12));                                  // в голову: весь откидывается сильнее
-    for (const a of f.arrows) if (a.back) stick(g, a, arrowImg);
-    const k = figure(g, f); g.globalAlpha = a0 * fade;
-    for (const a of f.arrows) if (!a.back) stick(g, a, arrowImg);
-    if (!lit && (q < .09 || st === 'windup' && k > .75)) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = a0 * (q < .09 ? .7 : (k - .75) * 2.4); figure(g, f); g.globalCompositeOperation = 'source-over'; } // вспышка: попадание и конец замаха
+    g.save(); g.globalAlpha = a0 * fade; g.translate(Math.round(f.x + f.from[0] * (kick + (img ? 0 : fall * 7))), Math.round(f.y + f.from[1] * (kick + (img ? 0 : fall * 4))));
+    if (!img) { if (fall) { const way = f.from[0] < 0 ? -1 : 1; g.rotate(way * fall * 1.45); g.translate(0, fall * 3); } else if (f.crit && q < .4) g.rotate((f.from[0] || .4) * .35 * Math.exp(-q / .12)); } // временная фигура валится поворотом
+    const keep = !(img && st === 'die' && f.t > .12); // у падающего тела стрелы не висят в воздухе
+    if (keep) for (const a of f.arrows) if (a.back) stick(g, a, arrowImg);
+    const k = body(); g.globalAlpha = a0 * fade;
+    if (keep) for (const a of f.arrows) if (!a.back) stick(g, a, arrowImg);
+    if (!lit && (q < .09 || st === 'windup' && k > .75)) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = a0 * (q < .09 ? .7 : (k - .75) * 2.4); body(); g.globalCompositeOperation = 'source-over'; } // вспышка: попадание и конец замаха
     g.restore(); g.globalAlpha = a0;
-    if (!lit && st !== 'die' && f.hp < f.max) { const w = 14, x = Math.round(f.x) - w / 2, y = Math.round(f.y) - 50; g.fillStyle = INK; g.fillRect(x - 1, y - 1, w + 2, 4); g.fillStyle = '#b8473c'; g.fillRect(x, y, Math.ceil(w * f.hp / f.max), 2); }
+    if (!lit && st !== 'die' && f.hp < f.max) { const w = 14, x = Math.round(f.x) - w / 2, y = Math.round(f.y) - (f.art ? 64 : 50); g.fillStyle = INK; g.fillRect(x - 1, y - 1, w + 2, 4); g.fillStyle = '#b8473c'; g.fillRect(x, y, Math.ceil(w * f.hp / f.max), 2); }
     if (diag && !lit && st !== 'die') zones(g, f);
   }
   function stick(g, a, arrowImg) {

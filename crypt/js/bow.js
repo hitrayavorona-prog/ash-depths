@@ -43,7 +43,7 @@ const Bow = (() => {
     if (f) { const b = W().shot, wait = s.loosed ? 0 : Math.max(0, b.raise + b.draw - s.t), vx = f.vx || 0, vy = f.vy || 0; px = f.x; py = f.y;
       for (let i = 0; i < 3; i++) { const T = wait + Math.hypot(px - Hero.x, py - Hero.y) / b.speed; px = f.x + vx * T; py = f.y + vy * T; }
       const L = Math.hypot(px - Hero.x, py - Hero.y) || 1; s.x = (px - Hero.x) / L; s.y = (py - Hero.y) / L; s.far = L; }
-    Hero.turn(s.x, s.y); s.vx = s.x; s.vy = s.y; const sc = s.sc || [0, 0], top = s.head && f && f.head; s.to = f ? (top ? [px + sc[0] * .3, py - f.head + sc[1] * .2] : [px + sc[0], py - f.heart + sc[1]]) : null; // в голову — её середина, разброс меньше // sc — в какое место мишени идёт эта стрела
+    Hero.turn(s.x, s.y); s.vx = s.x; s.vy = s.y; const sc = s.sc || [0, 0], top = s.head && f && f.head; s.to = f ? (top ? [px + (f.headX || 0) * (f.side || 1) + sc[0] * .3, py - f.head + sc[1] * .2] : [px + sc[0], py - f.heart + sc[1]]) : null; // в голову — её середина, разброс меньше // sc — в какое место мишени идёт эта стрела
     if (f) { for (let i = 0; i < 3; i++) { const [mx, my] = Hero.muzzle(s.vx, s.vy), L = Math.hypot(s.to[0] - mx, s.to[1] - my) || 1; s.vx = (s.to[0] - mx) / L; s.vy = (s.to[1] - my) / L; } Hero.turn(s.vx, s.vy); }
   }
 

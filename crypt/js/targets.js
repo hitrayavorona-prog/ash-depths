@@ -70,7 +70,7 @@ const Targets = (() => {
     for (const f of [...list, ...extra]) for (const m of f.marks) {
       // выстрел в голову: цифра крупнее, горячего цвета, с восклицательным знаком, выскакивает с размахом
       const s = String(m.n), u = m.crit ? 3 : 2, pop = m.crit ? Math.max(0, 1 - m.t / .12) * 5 : 0, wide = s.length * 4 * u + (m.crit ? 3 * u : 0);
-      const x0 = Math.round(f.x + m.x - c.x - wide / 2), y0 = Math.round(f.y - 62 - (m.crit ? 6 : 0) - m.t * 22 - pop - c.y);
+      const x0 = Math.round(f.x + m.x - c.x - wide / 2), y0 = Math.round(f.y - (f.art ? 76 : 62) - (m.crit ? 6 : 0) - m.t * 22 - pop - c.y);
       g.globalAlpha = Math.min(1, (.8 - m.t) * 4);
       for (const [col, d] of [['#0b0d14', 1], [m.crit ? '#ff8a3c' : '#ffe9a8', 0]]) { g.fillStyle = col;
         [...s].forEach((ch, i) => [...DIGITS[ch]].forEach((b, k) => b === '1' && g.fillRect(x0 + i * 4 * u + (k % 3) * u + d, y0 + (k / 3 | 0) * u + d, u, u)));
