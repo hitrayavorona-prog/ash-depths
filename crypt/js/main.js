@@ -60,6 +60,8 @@
   }
   // Предмет стоит перед героем и закрывает его.
   function covers(p) { const i = art[p.art], w = i.width / (FRAMES[p.art] || 1); return p.y > Hero.y && p.y - i.height < Hero.y - 8 && Math.abs(Hero.x - p.x) < w / 2 + 12; }
+  // Предмет стоит ближе к нам, чем точка на полу base, и его рисунок закрывает точку экрана (x, y).
+  function hides(p, x, y, base) { if (p.hidden || p.target) return false; const i = art[p.art], w = i.width / (FRAMES[p.art] || 1); return p.y > base && Math.abs(x - p.x) < w / 2 + 2 && y > p.y - i.height - 2 && y < p.y; }
   // Пол чуть спокойнее: меньше контраст швов и трещин, чтобы на нём читались герой и стрелы.
   function calm(cv) { const q = cv.getContext('2d'); q.globalCompositeOperation = 'source-atop'; q.fillStyle = 'rgba(92,98,116,.16)'; q.fillRect(0, 0, cv.width, cv.height); }
   function shadow(x, y, rx, ry) {
@@ -102,8 +104,8 @@
     // Герой и летящие стрелы — ещё раз поверх темноты, вполсилы: так они светлее камня и не теряются.
     g.translate(-c.x, -c.y);
     if (!tall.some(covers)) { g.globalAlpha = .3; Hero.draw(g); g.globalAlpha = 1; }
-    g.globalAlpha = .3; for (const f of Foes.list) Foes.draw(g, f, shots, true); g.globalAlpha = 1;
-    for (const a of Bow.arrows) Bow.drawArrow(g, a, true);
+    g.globalAlpha = .3; for (const f of Foes.list) if (!tall.some(p => hides(p, f.x, f.y - 20, f.y))) Foes.draw(g, f, shots, true); g.globalAlpha = 1;
+    for (const a of Bow.arrows) { const [ax, ay] = a.lie ? [a.x, a.y] : Bow.seen(a); if (!tall.some(p => hides(p, ax, ay, a.y))) Bow.drawArrow(g, a, true); } // за колонной стрела не просвечивает
     if (Hero.diag) Bow.marks(g);
     g.setTransform(1, 0, 0, 1, 0, 0);
     Targets.marks(g, c); Foes.hud(g);

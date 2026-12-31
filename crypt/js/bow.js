@@ -12,18 +12,25 @@ const Bow = (() => {
   function touch() { touched = stamp(); }
   const W = () => WEAPONS[Hero.weapon];
 
-  function reset() { arrows.length = queued = 0; Hero.shot = null; }
+  function reset() { arrows.length = queued = 0; Hero.shot = null; kept = null; }
   // Готовность следующего выстрела, 0…1.
-  const ready = () => { const b = W().shot; return Math.max(0, Math.min(1, 1 - Hero.wait / (b.snap + b.rest))); };
+  // В новой стрельбе дуга вокруг круга ведёт весь цикл: после спуска пуста, заполняется, и стрела уходит ровно когда дуга сомкнулась.
+  // Пока лук просто готов и команды нет — дуга полная.
+  const ready = () => { const b = W().shot, rec = b.snap + b.rest, s = Hero.shot, k = Math.max(0, Math.min(1, 1 - Hero.wait / rec)); if (!fast) return k;
+    const all = rec + b.raise + b.draw; return s && !s.loosed ? Math.min(1, (rec + s.t) / all) : k < 1 ? k * rec / all : 1; };
 
   // Ближайшая мишень, в которую долетит стрела.
   const spread = { k: 1 }; // разброс точки попадания по мишени; тесты ставят 0, чтобы стрела шла точно в середину
+  // В новой стрельбе герой добивает ту цель, в которую стрелял (kept), и бросает её, только если другая вдвое ближе.
+  let kept = null, aimed = false;
+  const can = f => Targets.list.includes(f) && Math.hypot(f.x - Hero.x, f.y - Hero.y) < W().shot.range && Room.shot(Hero.x, Hero.y, f.x, f.y);
   function target() {
     let best = null, bd = W().shot.range;
     for (const f of Targets.list) {
       const d = Math.hypot(f.x - Hero.x, f.y - Hero.y);
       if (d < bd && Room.shot(Hero.x, Hero.y, f.x, f.y)) { best = f; bd = d; }
     }
+    if (fast && kept && kept !== best && can(kept) && bd > Math.hypot(kept.x - Hero.x, kept.y - Hero.y) * .5) best = kept;
     return best;
   }
   // Есть цель — целимся в неё, нет — туда, куда герой шёл: стрела летит в любую сторону, не только в восемь.
@@ -44,30 +51,34 @@ const Bow = (() => {
   // Шаг до спуска обрывает выстрел. После спуска идти можно сразу, но следующий выстрел от ходьбы быстрее не станет.
   // Цель выбрана в начале выстрела и держится всё натяжение, пока она жива, в пределах дальности и не закрыта.
   function locked(s) {
-    const f = s.tgt; if (f && Targets.list.includes(f) && Math.hypot(f.x - Hero.x, f.y - Hero.y) < W().shot.range && Room.shot(Hero.x, Hero.y, f.x, f.y)) return f;
-    return s.tgt = target();
+    if (s.tgt && can(s.tgt)) return s.tgt;
+    return s.tgt = kept = target();
   }
   function update(dt, hit, moving = Hero.walking) {
     const b = W().shot; let s = Hero.shot; clock += dt;
     if (fast && moving) queued = 0; // повёл палец — команда стрелять снята и позже сама не сработает
-    else if (hit) queued = .45; else queued -= dt; // нажал чуть раньше времени — выстрел не пропадёт
+    else if (hit) { queued = .45; aimed = !!target(); } else queued -= dt; // нажал чуть раньше времени — выстрел не пропадёт; aimed — была ли в тот миг цель
+    if (fast && queued > 0 && aimed && !hit && !target()) queued = 0; // команда была по врагу, а его не стало — в пустоту не стреляем
     if (Hero.change || (fast ? moving : Hero.walking)) s = Hero.shot = null;
     else {
       if (queued > 0 && Hero.wait <= EPS && (!s || s.loosed)) {
         if (fast && Hero.walking) { Hero.vx = Hero.vy = 0; Hero.walking = false; Hero.t = 0; } // остаток разбега гасится сразу: подготовка начинается в этот же шаг
         const e = { touch: touched, accept: stamp() }; touched = null; journal.push(e); if (journal.length > 30) journal.shift();
-        queued = 0; s = Hero.shot = { log: e, t: 0, x: Hero.face[0], y: Hero.face[1], far: 90, loosed: false, again: !!s, head: Math.random() < (W().shot.head || 0) * spread.k, sc: [(Math.random() - .5) * 9 * spread.k, (Math.random() - .5) * 14 * spread.k] }; s.tgt = target(); aim(s, s.tgt); Sound.play('draw'); } // again — лук ещё поднят после прошлого выстрела
+        queued = 0; s = Hero.shot = { log: e, t: 0, x: Hero.face[0], y: Hero.face[1], far: 90, loosed: false, again: !!s, head: Math.random() < (W().shot.head || 0) * spread.k, sc: [(Math.random() - .5) * 9 * spread.k, (Math.random() - .5) * 14 * spread.k] }; s.tgt = kept = target(); s.had = !!s.tgt; aim(s, s.tgt); Sound.play('draw'); } // again — лук ещё поднят после прошлого выстрела
       else if (s) {
         s.t += dt;
         if (!s.loosed) {
-          aim(s, fast ? locked(s) : target());
+          const f = fast ? locked(s) : target();
+          if (fast && s.had && !f) { journal.splice(journal.indexOf(s.log), 1); Hero.shot = null; return flyAll(dt); } // целился во врага, а его не стало — стрелу в пустоту не пускает
+          aim(s, f);
           if (!s.log.pull && s.t >= b.raise - EPS) s.log.pull = stamp();
           if (s.t >= b.raise + b.draw - EPS) { s.log.loose = stamp(); loose(s, b); s.loosed = true; s.t = 0; Hero.wait = b.snap + b.rest; }
         } else if (s.t > b.snap + b.rest + .4) Hero.shot = null; // постоял с поднятым луком — опустил
       }
     }
-    for (let i = arrows.length; i--;) if (!fly(arrows[i], dt)) arrows.splice(i, 1);
+    flyAll(dt);
   }
+  function flyAll(dt) { for (let i = arrows.length; i--;) if (!fly(arrows[i], dt)) arrows.splice(i, 1); }
 
   // Стрела вылетает с тетивы — оттуда, где лежала до спуска (sx, sy), и летит по прямой: на шаг пути по полу сдвигается на (ux, uy).
   // По полу (x, y) она идёт от ног героя: так считаются преграды и попадания, а высота над полом на экране получается сама.

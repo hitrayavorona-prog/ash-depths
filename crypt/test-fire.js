@@ -25,6 +25,14 @@ srv.listen(0, async () => {
     still(); run(40, { mx: 1, my: 0, hit: false }); res.inertia = +(run(40, fire, () => !Hero.shot) * S).toFixed(3); const x0 = Hero.x; run(20, fire); res.slide = +Math.abs(Hero.x - x0).toFixed(1);
     // цель держится всё натяжение
     { Foes.start(3); Hero.place({ x: 352, y: 400 }); const [A, B] = Foes.list; for (const f of Foes.list) { f.state = 'recover'; f.t = -99; } A.x = 452; A.y = 400; B.x = 222; B.y = 400; Bow.reset(); run(3, fire); const first = Hero.shot.tgt === A || (Hero.shot.to && Hero.shot.to[0] > 352); B.x = 300; let hitA = A.hits, hitB = B.hits; run(40); res.lock = { вПервую: A.hits - hitA, воВторую: B.hits - hitB }; Foes.start(0); }
+    // добивание: двое на почти равном расстоянии, ближний то один, то другой — стрелы идут в одного, пока он жив
+    { Foes.start(3); Hero.place({ x: 352, y: 500 }); const [A, B] = Foes.list; for (const f of Foes.list) { f.state = 'recover'; f.t = -99; } A.y = B.y = 500; Bow.reset(); let order = '', ha = 0, hb = 0;
+      run(200, fire, i => { A.x = 452 + (i % 40 < 20 ? 6 : -6); B.x = 252; if (A.hits > ha) { ha = A.hits; order += 'А'; } if (B.hits > hb) { hb = B.hits; order += 'Б'; } return Foes.list.includes(A) && Foes.list.includes(B); }); res.finish = order; Foes.start(0); }
+    // последний враг убит: начатый по нему выстрел в пустоту не уходит (автоатака стреляет, только пока есть цель)
+    { Foes.start(1); Hero.place({ x: 300, y: 500 }); const f = Foes.list[0]; f.x = 400; f.y = 500; f.state = 'recover'; f.t = -99; Bow.reset(); Bow.journal.length = 0; run(300, () => ({ mx: 0, my: 0, hit: !!Bow.target() }), () => !Foes.won); const n = Bow.journal.filter(q => q.loose).length; run(120, () => ({ mx: 0, my: 0, hit: !!Bow.target() })); res.after = { выстреловДоПобеды: n, после: Bow.journal.filter(q => q.loose).length - n, летитСтрел: Bow.arrows.filter(a => !a.lie).length }; Foes.start(0); }
+    // дуга готовности за цикл при стрельбе подряд
+    { still(); const ks = []; let looses = 0, seen = 0; run(120, fire, () => { const n = Bow.journal.filter(q => q.loose).length; if (n > seen) { seen = n; looses++; ks.push('|'); } ks.push(Bow.ready()); }); const a = ks.indexOf('|', ks.indexOf('|') + 1), b0 = ks.lastIndexOf('|', a - 1); const cyc = ks.slice(b0 + 1, a);
+      res.ring = { передСпуском: +cyc[cyc.length - 1].toFixed(2), послеСпуска: +cyc[0].toFixed(2), растётБезСкачков: cyc.every((v, i) => !i || v >= cyc[i - 1] - 1e-9 && v - cyc[i - 1] < .06) }; }
     return res;
   }, mode);
   // настоящее касание: время по часам от касания до принятия и до выстрела
@@ -59,6 +67,9 @@ srv.listen(0, async () => {
   ok(N.buffer === 1, 'короткая команда во время восстановления не теряется');
   ok(N.inertia <= .02, `после бега подготовка начинается за ${N.inertia} с (прежний режим: ${O.inertia} с); героя при этом протащило на ${N.slide} точки`);
   ok(N.lock.вПервую === 1 && N.lock.воВторую === 0, `цель держится всё натяжение: вторая подошла ближе, стрела ушла в первую (прежний режим: в первую ${O.lock.вПервую}, во вторую ${O.lock.воВторую})`);
+  ok(/^(ААА|БББ)/.test(N.finish), `добивает одну цель: порядок попаданий ${N.finish} (прежний режим: ${O.finish})`);
+  ok(N.after.после === 0, `после гибели последнего врага выстрелов нет (до победы ${N.after.выстреловДоПобеды}, после ${N.after.после})`);
+  ok(N.ring.передСпуском > .95 && N.ring.послеСпуска < .08 && N.ring.растётБезСкачков, `дуга готовности: перед спуском ${N.ring.передСпуском}, сразу после ${N.ring.послеСпуска}, растёт ровно`);
   ok(tapN.принято <= 40 && tapN.выстрелов === 1, `настоящее касание, новый режим: принято через ${tapN.принято} мс, выстрел через ${tapN.выстрел} мс`);
   ok(hN < hO - 250, `палец держат: новый стреляет через ${hN} мс, прежний через ${hO} мс`);
   ok(FN.every(q => q.победа && !q.урон), 'новый режим: бот проходит четыре боя без урона за ' + FN.map(q => q.секунд).join(' / ') + ' с');
