@@ -15,7 +15,7 @@ const UI = (() => {
       Sound.wake();
       if (CODES[e.code]) { keys.add(CODES[e.code]); e.preventDefault(); }
       else if ((e.code === 'KeyE' || e.code === 'Enter') && !e.repeat && e.target.tagName !== 'BUTTON') { onAct(); e.preventDefault(); }
-      else if (e.code === 'Space' || e.code === 'KeyJ') { if (!e.repeat) tapped = true; held = true; e.preventDefault(); }
+      else if (e.code === 'Space' || e.code === 'KeyJ') { if (!e.repeat) { tapped = true; Bow.touch(); } held = true; e.preventDefault(); }
       else if (/^Digit[1-9]$/.test(e.code)) { const id = Object.keys(ITEMS)[e.code.slice(5) - 1]; if (id) pick(id); }
     });
     addEventListener('keyup', e => { keys.delete(CODES[e.code]); if (e.code === 'Space' || e.code === 'KeyJ') held = false; });
@@ -31,6 +31,7 @@ const UI = (() => {
       if (Math.hypot(e.clientX - x, e.clientY - y) > PAD.zone) return;
       e.preventDefault();
       const half = r.width / 2, cx = Math.max(half, Math.min(innerWidth - half, e.clientX)), cy = Math.max(half, Math.min(innerHeight - half, e.clientY));
+      if (Bow.mode() === 'new') { tapped = true; Bow.touch(); } // новая стрельба: команда — само касание, а не отпускание пальца
       Object.assign(stick, { id: e.pointerId, x0: cx, y0: cy, t: e.timeStamp, t0: performance.now(), moved: false, x: 0, y: 0 });
       try { view.setPointerCapture(e.pointerId); } catch {}
       pad.style.transform = `translate(${cx - x}px,${cy - y}px)`; lead(e);
@@ -38,7 +39,7 @@ const UI = (() => {
     view.addEventListener('pointermove', e => e.pointerId === stick.id && lead(e));
     view.addEventListener('pointerup', e => {
       if (e.pointerId !== stick.id) return;
-      if (!stick.moved && e.timeStamp - stick.t <= PAD.tap) tapped = true;
+      if (Bow.mode() === 'old' && !stick.moved && e.timeStamp - stick.t <= PAD.tap) { tapped = true; Bow.touch(); }
       release();
     });
     view.addEventListener('pointercancel', e => e.pointerId === stick.id && release());
@@ -104,7 +105,7 @@ const UI = (() => {
   function set(k, v, f) { if (was[k] !== v) { was[k] = v; f(v); } }
   function ready(k) { set('ready', Math.round(k * 20) / 20, v => $('pad').style.setProperty('--k', v)); }
   function read() {
-    const [mx, my] = move(), hit = held || tapped || (stick.id !== null && !stick.moved && performance.now() - stick.t0 > PAD.tap); tapped = false;
+    const [mx, my] = move(), still = stick.id !== null && !stick.moved, hit = held || tapped && !stick.moved || still && (Bow.mode() === 'new' || performance.now() - stick.t0 > PAD.tap); tapped = false; // прежний режим ждал 300 мс
     return { mx, my, hit };
   }
 

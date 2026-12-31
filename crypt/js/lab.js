@@ -1,0 +1,15 @@
+// Проверочные кнопки стрельбы: новый и прежний режим для сравнения, журнал времени выстрела.
+'use strict';
+addEventListener('load', () => { const wait = setInterval(() => { if (!window.CRYPT) return; clearInterval(wait);
+  const css = 'position:fixed;right:8px;z-index:5;font:12px/1 sans-serif;padding:8px 10px;border-radius:8px;border:1px solid #556;background:rgba(14,16,24,.78);color:#dfe6f2';
+  const add = (top, text, f) => { const b = document.createElement('button'); b.style.cssText = css + `;top:calc(env(safe-area-inset-top) + ${top}px)`; b.textContent = text(); b.onclick = () => { f(); b.textContent = text(); b.blur(); }; document.body.appendChild(b); return b; };
+  if (/[?&]fire=old/.test(location.search)) Bow.mode('old');
+  add(44, () => 'Стрельба: ' + (Bow.mode() === 'new' ? 'новая' : 'прежняя'), () => Bow.mode(Bow.mode() === 'new' ? 'old' : 'new')).id = 'fire';
+  let on = /[?&]log/.test(location.search); const box = document.createElement('pre'); box.id = 'journal';
+  box.style.cssText = 'position:fixed;left:8px;top:calc(env(safe-area-inset-top) + 22px);z-index:5;margin:0;font:11px/1.35 monospace;color:#dfe6f2;background:rgba(10,12,18,.72);padding:6px 8px;border-radius:6px;pointer-events:none;white-space:pre';
+  document.body.appendChild(box); add(80, () => 'Журнал: ' + (on ? 'да' : 'нет'), () => { on = !on; }).id = 'log';
+  // Строка на выстрел, миллисекунды от касания: принято, натяжение, выстрел, попадание. Без касания (палец держат) отсчёт от принятия.
+  const ms = (e, k, from) => e[k] ? String(Math.round(e[k].real - from.real)).padStart(4) : '   –';
+  setInterval(() => { box.hidden = !on; if (!on) return; const rows = Bow.journal.slice(-6).map(e => { const from = e.touch || e.accept; return (e.touch ? 'кас.' : 'удер') + ms(e, 'accept', from) + ms(e, 'pull', from) + ms(e, 'loose', from) + ms(e, 'hit', from); });
+    box.textContent = 'мс от касания\n     прин нат. выст поп.\n' + rows.join('\n'); }, 150);
+}, 30); });

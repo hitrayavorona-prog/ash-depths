@@ -3,7 +3,13 @@
 
 const Bow = (() => {
   const arrows = [], EPS = 1e-6;
-  let img = {}, queued = 0;
+  let img = {}, queued = 0, fast = true, clock = 0, touched = null;
+  // Режим стрельбы. Новый (fast): команда принимается в миг касания, движение отменяет выстрел насовсем, остаточный разбег не мешает,
+  // цель держится всё натяжение. Прежний (old) оставлен для сравнения. Меняются только фазы и приём команды: урон и темп те же.
+  function mode(m) { if (m) { fast = m !== 'old'; for (const k in WEAPONS) Object.assign(WEAPONS[k].shot, WEAPONS[k].shot[fast ? 'fast' : 'old']); reset(); } return fast ? 'new' : 'old'; }
+  // Журнал времени последних выстрелов: касание → команда принята → натяжение → выстрел → попадание. real — миллисекунды часов, g — секунды игры.
+  const journal = [], stamp = () => ({ real: performance.now(), g: clock });
+  function touch() { touched = stamp(); }
   const W = () => WEAPONS[Hero.weapon];
 
   function reset() { arrows.length = queued = 0; Hero.shot = null; }
@@ -36,17 +42,27 @@ const Bow = (() => {
 
   // hit — нажат выстрел. Фазы: поднял лук, натянул, спустил тетиву, готовится к следующему.
   // Шаг до спуска обрывает выстрел. После спуска идти можно сразу, но следующий выстрел от ходьбы быстрее не станет.
-  function update(dt, hit) {
-    const b = W().shot; let s = Hero.shot;
-    if (hit) queued = .45; else queued -= dt; // нажал чуть раньше времени — выстрел не пропадёт
-    if (Hero.change || Hero.walking) s = Hero.shot = null;
+  // Цель выбрана в начале выстрела и держится всё натяжение, пока она жива, в пределах дальности и не закрыта.
+  function locked(s) {
+    const f = s.tgt; if (f && Targets.list.includes(f) && Math.hypot(f.x - Hero.x, f.y - Hero.y) < W().shot.range && Room.shot(Hero.x, Hero.y, f.x, f.y)) return f;
+    return s.tgt = target();
+  }
+  function update(dt, hit, moving = Hero.walking) {
+    const b = W().shot; let s = Hero.shot; clock += dt;
+    if (fast && moving) queued = 0; // повёл палец — команда стрелять снята и позже сама не сработает
+    else if (hit) queued = .45; else queued -= dt; // нажал чуть раньше времени — выстрел не пропадёт
+    if (Hero.change || (fast ? moving : Hero.walking)) s = Hero.shot = null;
     else {
-      if (queued > 0 && Hero.wait <= EPS && (!s || s.loosed)) { queued = 0; s = Hero.shot = { t: 0, x: Hero.face[0], y: Hero.face[1], far: 90, loosed: false, again: !!s, head: Math.random() < (W().shot.head || 0) * spread.k, sc: [(Math.random() - .5) * 9 * spread.k, (Math.random() - .5) * 14 * spread.k] }; aim(s, target()); Sound.play('draw'); } // again — лук ещё поднят после прошлого выстрела
+      if (queued > 0 && Hero.wait <= EPS && (!s || s.loosed)) {
+        if (fast && Hero.walking) { Hero.vx = Hero.vy = 0; Hero.walking = false; Hero.t = 0; } // остаток разбега гасится сразу: подготовка начинается в этот же шаг
+        const e = { touch: touched, accept: stamp() }; touched = null; journal.push(e); if (journal.length > 30) journal.shift();
+        queued = 0; s = Hero.shot = { log: e, t: 0, x: Hero.face[0], y: Hero.face[1], far: 90, loosed: false, again: !!s, head: Math.random() < (W().shot.head || 0) * spread.k, sc: [(Math.random() - .5) * 9 * spread.k, (Math.random() - .5) * 14 * spread.k] }; s.tgt = target(); aim(s, s.tgt); Sound.play('draw'); } // again — лук ещё поднят после прошлого выстрела
       else if (s) {
         s.t += dt;
         if (!s.loosed) {
-          aim(s, target());
-          if (s.t >= b.raise + b.draw - EPS) { loose(s, b); s.loosed = true; s.t = 0; Hero.wait = b.snap + b.rest; }
+          aim(s, fast ? locked(s) : target());
+          if (!s.log.pull && s.t >= b.raise - EPS) s.log.pull = stamp();
+          if (s.t >= b.raise + b.draw - EPS) { s.log.loose = stamp(); loose(s, b); s.loosed = true; s.t = 0; Hero.wait = b.snap + b.rest; }
         } else if (s.t > b.snap + b.rest + .4) Hero.shot = null; // постоял с поднятым луком — опустил
       }
     }
@@ -59,7 +75,7 @@ const Bow = (() => {
     const [sx, sy] = Hero.muzzle(s.vx, s.vy), far = Math.max(1, s.far);
     const top = !!(s.head && s.to);
     arrows.push({ x: Hero.x, y: Hero.y, dx: s.x, dy: s.y, v: b.speed, dmg: top ? Math.round(b.dmg * (b.headDmg || 1)) : b.dmg, head: top, kind: W().arrow, way: 0, max: b.range * 1.3, sx, sy,
-      ux: s.to ? (s.to[0] - sx) / far : s.x, uy: s.to ? (s.to[1] - sy) / far : s.y, deg: Math.atan2(s.vy, s.vx) * 180 / Math.PI, life: 0, t: 0, lie: null, to: s.to });
+      ux: s.to ? (s.to[0] - sx) / far : s.x, uy: s.to ? (s.to[1] - sy) / far : s.y, deg: Math.atan2(s.vy, s.vx) * 180 / Math.PI, life: 0, t: 0, lie: null, to: s.to, log: s.log });
     Sound.play('loose');
   }
   const half = () => { const r = ARROWS[W().arrow]; return r.at[0] * r.scale; }; // половина стрелы
@@ -75,7 +91,7 @@ const Bow = (() => {
     for (let left = a.v * dt; left > 0; left -= 4) { // мелкими шагами, чтобы не проскочить мишень
       const q = Math.min(4, left); a.x += a.dx * q; a.y += a.dy * q; a.way += q;
       const [sx, sy] = seen(a);
-      for (const f of Targets.list) if (Math.hypot(f.x - a.x, f.y - a.y) < f.r) { Targets.hit(f, a, sx, sy, half()); return false; }
+      for (const f of Targets.list) if (Math.hypot(f.x - a.x, f.y - a.y) < f.r) { if (a.log) a.log.hit = stamp(); Targets.hit(f, a, sx, sy, half()); return false; }
       const m = Room.stops(a.x, a.y);
       if (m === 'wood') { a.lie = 'wood'; a.life = 3; Light.chips(sx, sy, '150,110,70', 7); Sound.play('wood'); return true; } // воткнулась и дрожит
       if (m) { // от камня отскакивает и падает на пол под ним
@@ -191,5 +207,5 @@ const Bow = (() => {
     dot(M.G, MARK.palm); dot(M.rest, MARK.rest); dot(M.nock, MARK.nock);
   }
 
-  return { spread, reset, ready, update, arrows, drawArrow, drawBow, drawRig, marks, geometry, MARK, nocked, seen, skin(i) { img = i; } };
+  return { mode, touch, journal, spread, reset, ready, update, arrows, drawArrow, drawBow, drawRig, marks, geometry, MARK, nocked, seen, skin(i) { img = i; } };
 })();
