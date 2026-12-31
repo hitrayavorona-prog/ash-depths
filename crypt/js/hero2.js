@@ -11,7 +11,7 @@
     { name: 'Длинный костяной', half: 21, curl: 1, bend: 5, draw: 14, wood: ['#e6dfcc', '#a9a08b'], tip: '#6b5a48' }];
   const QUIVERS = [{ name: 'Кожаный', len: 13, w: 4, body: ['#8a5a36', '#5d3a22'], band: '#c9a45a', fl: '#e9e4d6', n: 3 },
     { name: 'Чёрный с красным', len: 15, w: 5, body: ['#3d3f4a', '#26272f'], band: '#9aa0ad', fl: '#c8402f', n: 4 }];
-  const pick = { bow: 0, quiver: 0 };
+  const pick = { bow: 0, quiver: 0, cant: 0 };
   const INK = '#17121a', STR = '#e8e4da', SHAFT = '#c9b089', HEAD = '#dfe3e6';
   const body = new Image(); body.src = 'assets/hero/layers/body.png';
   // Рисованные руки: плечо в рукаве доспеха и предплечье в светлой обмотке с кистью. Нарисованы вниз, ось — верхняя середина.
@@ -93,35 +93,54 @@
     if (f > 0) { keep(left); pack(); torso(); keep(weapon); if (toUs || away) keep(left); keep(right); }
     else { keep(right); pack(); torso(); if (toUs || away) keep(right); keep(weapon); keep(left); }
   }
-  // Стрельба вниз и вверх: тело стоит лицом или спиной к нам, выстрел уходит вдоль взгляда камеры.
-  // Перспектива: всё, что лежит вдоль выстрела (вынос руки, ход тетивы, стрела, прогиб плеч), на экране короче — множитель deep.
-  // Лук держат стоймя с наклоном CANT к правой руке лучника: на экране это косая дуга, а не перекладина поперёк.
-  // Вниз: лук перед грудью, кисть с тетивой под подбородком, локоть правой руки отведён назад (на экране выше плеча).
-  // Вверх: лук впереди за головой у правой щеки, тело его перекрывает; локоть правой руки торчит к нам поверх спины.
-  const CANT = 40 * Math.PI / 180, BRACE = 4, RCH = 15, deepOf = vy => 1 - .25 * vy * vy, A2 = (X, Y, front) => front ? [X - 1, Y - 44] : [X + 10, Y - 47];
-  // Стрела в руках на полном натяжении: хвост в точке у щеки, длина с учётом ракурса.
-  const held = (vx, vy) => { const N = A2(Hero.x, Hero.y, vy > 0), L = 20 * deepOf(vy); return [N, [N[0] + vx * L, N[1] + vy * L]]; };
+  // Стрельба вниз и вверх: тело стоит лицом или спиной к нам, а лук — трёхмерная модель с пиксельной отрисовкой.
+  // Пространство: x — вправо, y — к камере (на экране вниз), z — вверх; начало — стопы героя. Камера игры: пол виден под углом (KY), высота без сжатия.
+  // Лук поворачивается по трём осям: вокруг вертикали — по выстрелу, вокруг поперечной оси — возвышение, вокруг линии выстрела — наклон (pick.cant).
+  // Модель отдаёт две точки крепления кистей: рукоять и середину тетивы. Что дальше от камеры, чем тело, рисуется под ним.
+  const KY = .75, CANTS = [40, 25, 55, 0].map(d => ({ name: d + '°', a: d * Math.PI / 180 })), BRACE = 4, RCH = 15;
+  const P3 = (X, Y, p) => [X + p[0], Y + p[1] * KY - p[2]], add = (p, v, k) => [p[0] + v[0] * k, p[1] + v[1] * k, p[2] + v[2] * k];
+  // Выстрел на экране идёт по u; в пространстве это направление по полу, чья проекция совпадает с u. deep — во сколько раз оно короче на экране.
+  const aim3 = (vx, vy) => { const L = Math.hypot(vx, vy / KY); return { f: [vx / L, vy / KY / L, 0], deep: 1 / L }; };
+  const A3 = front => front ? [-1, 0, 44] : [10, 0, 47]; // точка у щеки
+  // Стрела в руках на полном натяжении: хвост в точке у щеки.
+  const held = (vx, vy) => { const N = P3(Hero.x, Hero.y, A3(vy > 0)), L = 20 * aim3(vx, vy).deep; return [N, [N[0] + vx * L, N[1] + vy * L]]; };
+  // Модель лука. rise — возвышение (рад). Возвращает точки в пространстве: плечи (9 точек каждое), рукоять, середину тетивы.
+  function bow3(A, f, rise, cant, B, pull, kick, shake) {
+    const fr = [f[0] * Math.cos(rise), f[1] * Math.cos(rise), Math.sin(rise)], r = [-f[1], f[0], 0], up = [-f[0] * Math.sin(rise), -f[1] * Math.sin(rise), Math.cos(rise)];
+    const ax = [up[0] * Math.cos(cant) + r[0] * Math.sin(cant), up[1] * Math.cos(cant) + r[1] * Math.sin(cant), up[2] * Math.cos(cant) + r[2] * Math.sin(cant)];
+    const grip = add(A, fr, RCH + kick), back = 2 + B.bend * pull, limb = s => Array.from({ length: 9 }, (_, i) => { const t = i / 8, curl = t > .8 ? (t - .8) * 5 * B.curl : 0; return add(add(grip, ax, s * B.half * t), fr, -(back * t * t - curl)); });
+    const top = limb(1), bot = limb(-1), mid = add(add(top[8], bot[8], 1).map(v => v / 2), fr, shake), nock = add(grip, fr, -(BRACE + pull * (RCH - BRACE)));
+    return { fr, top, bot, grip, nock, rest: mid };
+  }
   function facing(g, u, front, q) {
-    const { B, X, Y } = q, s = front ? 1 : -1, N0 = A2(X, Y, front), deep = deepOf(u[1]), R = RCH + q.kick;
-    const shL = [X + s * 11, Y - 39], shR = [X - s * 11, Y - 39], G = [N0[0] + u[0] * R * deep, N0[1] + u[1] * R * deep];
-    const sl = Math.hypot(u[1], u[0] * .4), side = [-u[1] / sl, u[0] * .4 / sl], axis = [side[0] * Math.sin(CANT), -Math.cos(CANT) + side[1] * Math.sin(CANT)]; // верхнее плечо: вверх и к правой руке
-    const back = (BRACE + q.pull * (RCH - BRACE)) * deep, nock = !q.loosed && (q.pull > 0 || q.nocked) ? [G[0] - u[0] * back, G[1] - u[1] * back] : null, handR = nock || [N0[0] + u[0] * 3, N0[1] + u[1] * 3];
-    const alpha = g.globalAlpha, keep = fn => { g.globalAlpha = alpha; fn(); g.globalAlpha = alpha; };
+    const { B, X, Y } = q, s = front ? 1 : -1, { f, deep } = aim3(u[0], u[1]), M = bow3(A3(front), f, 0, CANTS[pick.cant || 0].a, B, q.pull, q.kick, q.shake), S = p => P3(X, Y, p);
+    const drawn = !q.loosed && (q.pull > 0 || q.nocked), N0 = S(A3(front)), G = S(M.grip), nock = drawn ? S(M.nock) : null, handR = nock || [N0[0] + u[0] * 3, N0[1] + u[1] * 3];
+    const shL = [X + s * 11, Y - 39], shR = [X - s * 11, Y - 39], alpha = g.globalAlpha, keep = fn => { g.globalAlpha = alpha; fn(); g.globalAlpha = alpha; };
+    // Отрезки модели с глубиной: far — дальше тела (y < 0). Видна спинка лука (светлее), когда он обращён к камере, иначе живот (темнее).
+    const seen = M.fr[1] > 0 ? B.wood : [B.wood[1], B.tip], seg = [];
+    for (const L of [M.top, M.bot]) for (let i = 0; i < 8; i++) seg.push({ a: L[i], b: L[i + 1], w: i < 5 ? 2 : 1, c: i < 1 ? B.tip : seen[1], hi: i < 5 && i > 0 ? seen[0] : null, tip: i === 7 });
+    const sm = drawn ? M.nock : M.rest; for (const L of [M.top, M.bot]) seg.push({ a: L[8], b: sm, w: 1, c: STR, str: 1 });
+    const part = far => { const list = seg.filter(e => ((e.a[1] + e.b[1]) / 2 < -.5) === far).sort((a, b) => a.a[1] + a.b[1] - b.a[1] - b.b[1]);
+      for (const e of list) if (!e.str) line(g, S(e.a), S(e.b), INK, e.w + 2);
+      for (const e of list) { const a = S(e.a), b = S(e.b); line(g, a, b, e.c, e.w); if (e.hi) line(g, [a[0], a[1] - 1], [b[0], b[1] - 1], e.hi, 1); if (e.tip) px(g, b[0], b[1], B.tip, 2); } };
     const fist = () => { const x = Math.round(G[0]), y = Math.round(G[1]); g.fillStyle = INK; g.fillRect(x - 2, y - 2, 4, 5); g.fillStyle = COL.H; g.fillRect(x - 1, y - 1, 2, 3); g.fillStyle = COL.h; g.fillRect(x, y + 1, 1, 1); };
-    const weapon = () => { const m = bow(g, G, u, B, q.pull, nock, q.shake, 1, axis, deep); if (nock && q.nocked) { g.globalAlpha = alpha * Math.min(1, q.nocked * 2); arrow(g, m, u, 20 * deep); g.globalAlpha = alpha; } fist(); };
+    const shaft = () => { if (drawn && q.nocked) { g.globalAlpha = alpha * Math.min(1, q.nocked * 2); arrow(g, nock, u, 20 * deep); g.globalAlpha = alpha; } };
     const left = () => arm(g, shL, G, front ? -1 : 1), right = fore => arm(g, shR, handR, front ? -1 : 1, fore);
     const torso = () => { if (body.complete) g.drawImage(body, (front ? FRONT : BACK) * FW, 0, FW, FW, X - CX, Y - FEET, FW, FW); };
-    if (front) { quiver(g, [X - 8, Y - 41], 1, QUIVERS[pick.quiver]); torso(); keep(right); keep(left); keep(weapon); keep(() => right(1)); } // кисть с тетивой — поверх лука
-    else { keep(left); keep(weapon); torso(); quiver(g, [X - 3, Y - 36], 1, QUIVERS[pick.quiver]); keep(right); }
+    const farHand = M.grip[1] < -.5; // рука с луком дальше тела — тогда она, лук и стрела под телом
+    if (front) quiver(g, [X - 8, Y - 41], 1, QUIVERS[pick.quiver]);
+    if (farHand) { keep(left); keep(() => part(true)); keep(shaft); keep(fist); } else keep(() => part(true));
+    torso(); if (!front) quiver(g, [X - 3, Y - 36], 1, QUIVERS[pick.quiver]);
+    keep(right); if (!farHand) keep(left); keep(() => part(false)); if (!farHand) { keep(shaft); keep(fist); } if (front) keep(() => right(1)); // кисть с тетивой — поверх тетивы
   }
   // Откуда вылетает стрела: середина стрелы, лежащей на натянутой тетиве, на линии выстрела через точку у щеки.
   function muzzle(vx, vy) { if (Math.abs(vy) > TURN) { const [a, b] = held(vx, vy); return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; } const N0 = anchor(Hero.side < 0 ? -1 : 1, vy); return [N0[0] + vx * 10, N0[1] + vy * 10 + 2]; }
 
   addEventListener('load', () => {
     const wait = setInterval(() => { if (!window.CRYPT) return; clearInterval(wait);
-      Hero.draw = draw; Hero.muzzle = muzzle; Hero.layers = { pick, BOWS, QUIVERS, held };
+      Hero.draw = draw; Hero.muzzle = muzzle; Hero.layers = { pick, BOWS, QUIVERS, CANTS, held };
       const bar = document.createElement('div'); bar.style.cssText = 'position:fixed;left:8px;top:8px;display:flex;flex-direction:column;gap:6px;z-index:9;font:12px sans-serif';
-      for (const [k, list, title] of [['bow', BOWS, 'Лук'], ['quiver', QUIVERS, 'Колчан']]) {
+      for (const [k, list, title] of [['bow', BOWS, 'Лук'], ['quiver', QUIVERS, 'Колчан'], ['cant', CANTS, 'Наклон лука']]) {
         const b = document.createElement('button'); b.style.cssText = 'padding:7px 9px;border-radius:8px;border:1px solid #555;background:rgba(20,22,30,.8);color:#e6dfcc;text-align:left';
         const show = () => { b.textContent = `${title}: ${list[pick[k]].name}`; }; b.onclick = e => { e.stopPropagation(); pick[k] = (pick[k] + 1) % list.length; show(); }; b.onpointerdown = e => e.stopPropagation(); show(); bar.appendChild(b); }
       document.body.appendChild(bar); }, 50);
