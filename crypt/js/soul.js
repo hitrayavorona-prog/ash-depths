@@ -80,7 +80,7 @@
       if (s && s.loosed && !was) { flash = 1; since = 0; } since += dt; was = !!(s && s.loosed); flash = Math.max(0, flash - dt * 5); if (s) ang = Math.atan2(u[1], u[0]);
       hurt = Math.max(0, hurt - dt / .38); rise = Math.min(1, rise + dt / .5); if (!alive) { dead += dt; if (dead > GONE) state.revive(); }
       for (const b of bits) { b.t += dt; b.x += b.vx * dt; b.y += b.vy * dt; b.vx *= .92; b.vy *= .92; } while (bits.length && bits[0].t > .55) bits.shift();
-      if (moving) { const f0 = CRYPT.Targets.list[0]; if (f0.x0 === undefined) f0.x0 = f0.x; f0.x = f0.x0 + Math.sin(clock * 1.3) * 70; }
+      if (moving) { const f0 = CRYPT.Targets.list[0]; if (f0.x0 === undefined) f0.x0 = f0.x; f0.x = f0.x0 + Math.sin(clock * 1.3) * 70; f0.vx = Math.cos(clock * 1.3) * 91; f0.vy = 0; } else if (CRYPT.Targets.list[0].vx) CRYPT.Targets.list[0].vx = 0;
       trailT += dt; if (trailT > .06) { trailT = 0; if (h.walking && alive && !HUMAN) trail.push({ x: X, y: Y, f, t: 0 }); } for (const q of trail) q.t += dt + .0001; while (trail.length && trail[0].t > .22) trail.shift(); }
     const life = alive ? rise : Math.max(0, 1 - dead / .9), n = HUMAN ? (h.walking && alive ? (h.run ? 4 : 12) + Math.floor(h.gait * 8) % 8 : Math.floor(h.t * 4) % FRAMES) : alive ? Math.floor(clock * 6) % FRAMES : FRAMES + Math.min(DIE - 1, Math.floor(dead / DIE_STEP));
     // свет души: пятно на полу и свечение поверх темноты комнаты; вспышка ядра на спуске, при ударе свет проседает, со смертью гаснет

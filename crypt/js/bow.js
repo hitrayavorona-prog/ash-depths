@@ -22,9 +22,14 @@ const Bow = (() => {
   // Есть цель — целимся в неё, нет — туда, куда герой шёл: стрела летит в любую сторону, не только в восемь.
   // (x, y) — путь стрелы по полу, им считаются попадания. (vx, vy) — та же линия на экране: от стрелы на тетиве к середине мишени.
   // По ней стоят лук и стрела до спуска и по ней же стрела летит, поэтому они совпадают точно.
+  // Упреждение: если цель движется (её скорость — f.vx, f.vy), целимся туда, где она будет, когда стрела долетит:
+  // время до спуска плюс время полёта. У неподвижной цели скорость ноль, и точка та же, что была.
   function aim(s, f) {
-    if (f) { const L = Math.hypot(f.x - Hero.x, f.y - Hero.y) || 1; s.x = (f.x - Hero.x) / L; s.y = (f.y - Hero.y) / L; s.far = L; }
-    Hero.turn(s.x, s.y); s.vx = s.x; s.vy = s.y; s.to = f ? [f.x, f.y - f.heart] : null;
+    let px = 0, py = 0;
+    if (f) { const b = W().shot, wait = s.loosed ? 0 : Math.max(0, b.raise + b.draw - s.t), vx = f.vx || 0, vy = f.vy || 0; px = f.x; py = f.y;
+      for (let i = 0; i < 3; i++) { const T = wait + Math.hypot(px - Hero.x, py - Hero.y) / b.speed; px = f.x + vx * T; py = f.y + vy * T; }
+      const L = Math.hypot(px - Hero.x, py - Hero.y) || 1; s.x = (px - Hero.x) / L; s.y = (py - Hero.y) / L; s.far = L; }
+    Hero.turn(s.x, s.y); s.vx = s.x; s.vy = s.y; s.to = f ? [px, py - f.heart] : null;
     if (f) { for (let i = 0; i < 3; i++) { const [mx, my] = Hero.muzzle(s.vx, s.vy), L = Math.hypot(s.to[0] - mx, s.to[1] - my) || 1; s.vx = (s.to[0] - mx) / L; s.vy = (s.to[1] - my) / L; } Hero.turn(s.vx, s.vy); }
   }
 

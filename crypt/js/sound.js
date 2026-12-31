@@ -18,7 +18,7 @@ const Sound = (() => {
   function voice(src, vol, len, at) {
     const g = ac.createGain(), t = ac.currentTime + at;
     g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + len);
-    src.connect(g).connect(ac.destination); src.start(t); src.stop(t + len + .02);
+    src.connect(g).connect(ac.destination); if (src.start) { src.start(t); src.stop(t + len + .02); } // у фильтра шума запуска нет: шум запускает rush
   }
   function tone(type, f0, f1, vol, len, at = 0) {
     const o = ac.createOscillator(), t = ac.currentTime + at; o.type = type;
@@ -26,7 +26,7 @@ const Sound = (() => {
   }
   function rush(kind, f0, f1, vol, len, at = 0) {
     const f = ac.createBiquadFilter(), t = ac.currentTime + at, n = noise(); f.type = kind; f.Q.value = 1.2;
-    f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f1, t + len); n.connect(f); voice(f, vol, len, at);
+    f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f1, t + len); n.connect(f); voice(f, vol, len, at); n.start(t); n.stop(t + len + .02);
   }
   const SOUNDS = {
     draw: () => rush('bandpass', 500, 1100, .05, .28),                                              // скрип натяжения
