@@ -5,7 +5,7 @@
 'use strict';
 
 (() => {
-  if (!/[?&]soul/.test(location.search)) return;
+  if (!window.SOUL && !/[?&]soul/.test(location.search)) return; // SOUL ставит страница soul.html
   const FW = 64, CX = 29, BOT = 57, FRAMES = 5, LIFT = 5, MID = 31; // LIFT — просвет над полом, MID — высота груди над низом рисунка
   const RX = 27, RY = 37, DRAW = 13, BRACE = 4; // орбита лука вокруг груди; ход тетивы
   const BOW = { half: 15, curl: 3, bend: 4, wood: ['#a8703f', '#6e4426'], tip: '#3a2416' };
