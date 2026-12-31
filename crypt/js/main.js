@@ -90,7 +90,7 @@
   function draw(t) {
     g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = false;
     g.fillStyle = '#000'; g.fillRect(0, 0, vw, vh);
-    const c = { x: Math.round(cam.x), y: Math.round(cam.y) };
+    const sh = Foes.shake(), c = { x: Math.round(cam.x + sh[0]), y: Math.round(cam.y + sh[1]) }; // дрожит только мир: полоски, кнопки и джойстик стоят на месте
     g.translate(-c.x, -c.y);
     g.drawImage(ground, 0, 0);
     for (const p of floor) drawProp(p, t);

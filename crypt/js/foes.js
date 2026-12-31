@@ -5,7 +5,7 @@
 
 const Foes = (() => {
   const list = [], gone = []; // живые и падающие
-  let props = [], dummies = [], trial = 0, rest = 0, taken = 0, down = 0, hurtT = 9, flow = null, flowT = 0, diag = /[?&](zones|debug)/.test(location.search);
+  let props = [], dummies = [], trial = 0, rest = 0, taken = 0, down = 0, hurtT = 9, hurtDir = [1, 0], flow = null, flowT = 0, diag = /[?&](zones|debug)/.test(location.search);
   const HP = 100, G = 16, box = [7, 4]; // здоровье героя; шаг сетки обхода; половины тела противника
   // Проверочные бои: где стоит герой и где противники.
   const TRIALS = [null,
@@ -18,7 +18,7 @@ const Foes = (() => {
   function spawn(kind, x, y) {
     for (let r = 0; r < 120 && !free(x, y); r += 8) for (let a = 0; a < 6.28; a += .5) if (free(x + Math.cos(a) * r, y + Math.sin(a) * r)) { x += Math.cos(a) * r; y += Math.sin(a) * r; break; } // место занято — встаёт рядом
     const f = Object.assign({ foe: kind, x, y, vx: 0, vy: 0, dir: [0, 1], side: 1, oct: 2, view: 's', turn: 0, state: 'idle', t: 0, walk: 0, flinch: 9, reel: 9, from: [0, 0], crit: false, seed: Math.random() * 9,
-      sway: 0, spin: 0, arrows: [], marks: [], hits: 0, struck: false }, FOES[kind]);
+      sway: 0, spin: 0, arrows: [], marks: [], hits: 0, struck: false, mix: 9, was: null }, FOES[kind]);
     f.max = f.hp; list.push(f); Targets.list.push(f); return f;
   }
   function clear() { for (const f of list) drop(f); list.length = gone.length = 0; Targets.extra.length = 0; }
@@ -63,19 +63,21 @@ const Foes = (() => {
   function move(f, dx, dy) { if (free(f.x + dx, f.y)) f.x += dx; if (free(f.x, f.y + dy)) f.y += dy; }
 
   // --- Поведение. idle — не заметил; chase — идёт к герою; windup — замах (направление уже выбрано); strike — удар; recover — восстановление.
-  const set = (f, s) => { f.state = s; f.t = 0; };
+  const MIX = .1; // столько секунд прежний кадр перетекает в новый при смене движения: без скачка позы, на тайминги не влияет
+  const set = (f, s) => { if (f.art && s !== 'strike' && s !== 'recover') { f.was = { n: frame(f), view: f.view, side: f.side }; f.mix = 0; } f.state = s; f.t = 0; };
   function zone(f, x, y) { const u = (x - f.x) * f.dir[0] + (y - f.y) * f.dir[1], v = Math.abs(-(x - f.x) * f.dir[1] + (y - f.y) * f.dir[0]); return u > -4 && u < f.reach && v < f.wide; }
   function think(f, dt) {
     const dx = Hero.x - f.x, dy = Hero.y - f.y, far = Math.hypot(dx, dy) || 1, x0 = f.x, y0 = f.y, alive = !down;
-    f.t += dt; f.flinch += dt; f.reel += dt; if (alive) shove(f, dt);
+    f.t += dt; f.flinch += dt; f.reel += dt; f.mix += dt; if (alive) shove(f, dt);
     if (f.state === 'idle') { if (alive && (far < f.see && Room.shot(f.x, f.y, Hero.x, Hero.y) || f.hits)) { set(f, 'chase'); Sound.play('groan'); } }
     else if (f.state === 'chase') {
       if (!alive) set(f, 'idle');
-      else if (far < f.near && clearWay(f.x, f.y, Hero.x, Hero.y)) { f.dir = [dx / far, dy / far]; face(f, 9); set(f, 'windup'); Sound.play('groan'); } // направление удара решено здесь и больше не меняется
+      else if (far < f.near && clearWay(f.x, f.y, Hero.x, Hero.y)) { set(f, 'windup'); f.dir = [dx / far, dy / far]; face(f, 9); Sound.play('groan'); } // направление удара решено здесь и больше не меняется
       else { let [hx, hy] = heading(f); const L = Math.hypot(hx, hy) || 1, v = f.speed * (f.reel < f.stagger ? .35 : 1); hx /= L; hy /= L;
         for (const o of list) if (o !== f) { const ax = f.x - o.x, ay = f.y - o.y, q = Math.hypot(ax, ay) || 1; if (q < 1e-3) continue; const e = Math.hypot(ax / 34, ay / 18); if (e < 1) { hx += ax / q * (1 - e) * 2.2; hy += ay / q * (1 - e) * 2.2; } } // не слипаются: вбок держатся на ширину тела, в глубину — ближе
         { const m = Math.hypot(hx, hy); if (m > 1) { hx /= m; hy /= m; } } // расталкивание не разгоняет быстрее собственной скорости
-        move(f, hx * v * dt, hy * v * dt); f.dir = [dx / far, dy / far]; f.turn += dt; face(f, 0); f.walk += v * dt; }
+        { const wx = f.x, wy = f.y; move(f, hx * v * dt, hy * v * dt); f.walk += Math.hypot(f.x - wx, f.y - wy) / (f.art ? f.art.stride : 40); } // шаг считается по пройденному пути: упёрся — ноги стоят
+        f.dir = [dx / far, dy / far]; f.turn += dt; face(f, 0); }
     } else if (f.state === 'windup') { if (f.t >= f.windup) { set(f, 'strike'); f.struck = false; Sound.play('swing'); } }
     else if (f.state === 'strike') {
       if (!f.struck && f.t >= (f.hitAt || 0) - 1e-6) { f.struck = true; if (alive && zone(f, Hero.x, Hero.y) && open(f.x, f.y, Hero.x, Hero.y)) harm(f.dmg, f.dir); } // урон — на кадре контакта: герой в зоне и между ними нет преграды
@@ -84,7 +86,7 @@ const Foes = (() => {
     f.vx = (f.x - x0) / dt; f.vy = (f.y - y0) / dt; // скорость — для упреждения стрелка
   }
   function harm(n, dir) {
-    Hero.hp = Math.max(0, Hero.hp - n); taken += n; hurtT = 0; Sound.play('ouch'); if (Hero.soul) Hero.soul.hurt(dir[0], dir[1]);
+    Hero.hp = Math.max(0, Hero.hp - n); taken += n; hurtT = 0; hurtDir = dir; Sound.play(Hero.soul ? 'soul' : 'ouch'); if (Hero.soul) Hero.soul.hurt(dir[0], dir[1]);
     if (!Hero.hp) { down = 1e-6; Bow.reset(); if (Hero.soul) Hero.soul.die(); }
   }
   // Стрела попала. Урон, цифра, стрела остаётся в теле, тело дёргается по ходу стрелы. Атаку попадание не прерывает: на ходу он лишь сбивается с шага.
@@ -97,7 +99,7 @@ const Foes = (() => {
     const lx = (Math.random() - .5) * (a.head ? 5 : 9), ly = (Math.random() - .5) * (a.head ? 5 : 10);
     f.arrows.push({ kind: a.kind, part, lx, ly, ang, bury: 7 + Math.random() * 4, half }); if (f.arrows.length > 4) f.arrows.shift();
     f.marks.push({ n: a.dmg, t: 0, x: (Math.random() - .5) * 10, crit: !!a.head });
-    const [wx, wy] = spot(f, P, part, lx, ly); Light.chips(f.x + wx, f.y + wy, '70,84,62', a.head ? 12 : 7); Light.puff(f.x + wx, f.y + wy); Sound.play(a.head ? 'skull' : 'flesh');
+    const [wx, wy] = spot(f, P, part, lx, ly), X = f.x + wx, Y = f.y + wy; Light.spray(X, Y, a.dx, a.dy, '58,70,50', a.head ? 8 : 9); Light.spray(X, Y, a.dx, a.dy, a.head ? '206,200,172' : '104,96,78', a.head ? 9 : 4); Light.puff(X, Y); if (a.head) Light.ring(X, Y, '255,240,200'); // тёмные брызги и пыль по ходу стрелы; из головы — ещё костяная крошка и кольцо искр Sound.play(a.head ? 'skull' : 'flesh');
     if (f.hp <= 0) { drop(f); list.splice(list.indexOf(f), 1); gone.push(f); Targets.extra.push(f); set(f, 'die'); f.vx = f.vy = 0; f.thud = false; { const T = f.art ? f.art.track[f.view] : null, e = T ? T[T.length - 1] : [32, 61, 32, 61]; f.lie = [f.side * (e[2] - (f.art ? f.art.feet[0] : 32)), 0]; } } // падает там, где стоял; lie — где ляжет тело: туда пыль и тень
   }
   // Поза в текущем кадре: где голова и грудь (от ног, для тела, смотрящего вправо) и наклон тела относительно стойки.
@@ -123,7 +125,7 @@ const Foes = (() => {
     hurtT += dt;
     if (list.length && ((flowT -= dt) <= 0 || !flow)) { flowT = .2; wave(); }
     for (const f of [...list]) { think(f, dt); if (f.art) { const P = pose(f); f.head = -P.head[1]; f.headX = P.head[0]; } } // в голову стрела летит туда, где голова сейчас
-    for (const f of gone) { f.t += dt; f.flinch += dt; // тело остаётся лежать до конца боя и ходить не мешает
+    for (const f of gone) { f.t += dt; f.flinch += dt; f.mix += dt; // тело остаётся лежать до конца боя и ходить не мешает
       if (!f.thud && f.t > .5) { f.thud = true; Sound.play('fall'); for (let i = -1; i <= 1; i++) Light.puff(f.x + f.lie[0] + i * 8, f.y + f.lie[1] - 2); Light.step(f.x + f.lie[0], f.y + f.lie[1], 2); } // рухнул на камень: пыль и глухой удар
       if (f.t > 1.2) { const i = Targets.extra.indexOf(f); if (i >= 0) Targets.extra.splice(i, 1); } }
     if (trial && !list.length && !down) { if (!rest) { rest = 1e-6; UI.toast('Победа', taken ? 'Получено урона: ' + taken + '.' : 'Без единого удара.'); } else if ((rest += dt) > 3.5) start(trial); }
@@ -168,20 +170,21 @@ const Foes = (() => {
     if (st === 'windup') return pick('wind', f.t / f.windup / .65 * a.wind[1]);              // руки подняты уже к двум третям замаха и там замирают
     if (st === 'strike') return pick('strike', f.t / f.strike * a.strike[1]);                // четыре кадра: руки идут дугой, корпус за ними; последний — контакт
     if (st === 'recover') return f.t < .16 ? pick('recover', 0) : pick('recover', 1 + (f.t - .16) / (f.recover - .16) * (a.recover[1] - 1)); // по инерции стоит согнувшись, потом медленно выпрямляется
-    return st === 'chase' ? a.walk[0] + Math.floor(f.walk / 5) % a.walk[1] : a.idle[0] + Math.floor(f.t * 5 + f.seed) % a.idle[1];
+    if (st === 'chase') { const G = a.gait[f.view], ph = f.walk % 1; let i = 0; while (i < G.length && ph >= G[i]) i++; return a.walk[0] + i % G.length; } // кадр шага выбирается по пройденному пути: каждый показан, пока опорная стопа на своём месте
+    return a.idle[0] + Math.floor(f.t * 5 + f.seed) % a.idle[1];
   }
   // Отдача поверх любого движения, атаку она не сбивает. Обычное попадание: корпус коротко отбрасывает по ходу стрелы (скос от ног).
   // В голову: голова откидывается, замирает и возвращается, корпус вздрагивает слабее.
   function recoil(f) {
-    const q = f.flinch, d = f.from, shear = q < .3 ? -d[0] * (f.crit ? .1 : .2) * Math.exp(-q / .07) * Math.cos(q * 22) : 0; let nod = 0, up = 0;
+    const q = f.flinch, d = f.from, k = q < .45 ? Math.exp(-q / .09) * Math.cos(q * 20) : 0, shear = -d[0] * (f.crit ? .14 : .26) * k, sy = 1 - Math.abs(d[1]) * (f.crit ? .05 : .08) * k; let nod = 0, up = 0; // вбок — скос от ног по ходу стрелы, спереди и сзади — тело на миг оседает
     if (f.crit && q < .7 && f.state !== 'die') { const u = Math.max(0, q - .08), k = Math.exp(-u / .16) * Math.cos(u * 13); nod = (d[0] * .8 + f.nodSide * .35 * Math.abs(d[1])) * k; up = d[1] * 3 * k; }
-    return { shear, nod, up };
+    return { shear, sy, nod, up };
   }
   // Тело с листа кадров и стрелы в нём. Голова рисуется отдельным кругом вокруг своей точки, чтобы её можно было откинуть вместе с её стрелами.
   function sprite(g, f, img, arrowImg, R) {
     const a = f.art, n = frame(f), P = pose(f), sx = n * a.size, sy = a.views.indexOf(f.view) * a.size, skull = a.skull[f.view], ox = -a.feet[0], oy = -a.feet[1], put = () => g.drawImage(img, sx, sy, a.size, a.size, ox, oy, a.size, a.size);
     const arrows = (part, back) => { if (arrowImg) for (const s of f.arrows) if (s.part === part && behind(f, P, s) === back) stuck(g, f, P, s, arrowImg); };
-    g.save(); g.transform(1, 0, R.shear, 1, 0, 0);
+    g.save(); g.transform(1, 0, R.shear, R.sy, 0, 0);
     arrows('chest', true);
     if (!R.nod && !R.up) { arrows('head', true); g.save(); g.scale(f.side, 1); put(); g.restore(); arrows('chest', false); arrows('head', false); g.restore(); return; }
     const hx = P.head[0], hy = P.head[1], L = Math.hypot(P.chest[0] - hx, P.chest[1] - hy) || 1, nx = hx + (P.chest[0] - hx) / L * skull, ny = hy + (P.chest[1] - hy) / L * skull; // шея — ось наклона
@@ -205,13 +208,21 @@ const Foes = (() => {
     const lying = st === 'die' && f.t > .5;
     if (!lit) { g.fillStyle = 'rgba(4,6,14,.42)'; g.beginPath(); g.ellipse(Math.round(f.x + (lying ? f.lie[0] * .7 : 0)), Math.round(f.y), lying ? 20 : 11, lying ? 5 : 4, 0, 0, 7); g.fill(); }
     g.save(); g.translate(Math.round(f.x + f.from[0] * kick), Math.round(f.y + f.from[1] * kick));
-    const body = arrows => img ? sprite(g, f, img, arrows, R) : figure(g, f);
-    body(arrowImg);
-    if (!lit && (q < .09 || wind > .75)) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = a0 * (q < .09 ? .7 : (wind - .75) * 2.4); body(null); g.globalCompositeOperation = 'source-over'; } // вспышка: попадание и конец замаха
+    const body = arrows => img ? sprite(g, f, img, arrows, R) : figure(g, f), A = f.art, cell = (src, n, view, side) => { g.save(); g.transform(1, 0, R.shear, R.sy, 0, 0); g.scale(side, 1); g.drawImage(src, n * A.size, view * A.size, A.size, A.size, -A.feet[0], -A.feet[1], A.size, A.size); g.restore(); };
+    if (img && !lit && f.was && f.mix < MIX) { cell(img, f.was.n, A.views.indexOf(f.was.view), f.was.side); g.globalAlpha = a0 * f.mix / MIX; } // смена движения: новый кадр проявляется поверх прежнего
+    body(arrowImg); g.globalAlpha = a0;
+    const FL = f.crit ? .17 : .1;
+    if (img && !lit && q < FL) { g.globalAlpha = a0 * (f.crit ? 1 : .85) * (1 - q / FL); cell(blank(img, frame(f), A.views.indexOf(f.view), A.size, f.crit ? '#fff0c8' : '#f4f6ff'), 0, 0, f.side); } // вспышка попадания: силуэт на миг белеет; в голову — дольше и теплее
+    else if (!lit && wind > .75) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = a0 * (wind - .75) * 2.4; body(null); g.globalCompositeOperation = 'source-over'; } // конец замаха
     g.restore(); g.globalAlpha = a0;
     if (!lit && st !== 'die' && f.hp < f.max) { const w = 14, x = Math.round(f.x) - w / 2, y = Math.round(f.y) - (f.art ? 64 : 50); g.fillStyle = INK; g.fillRect(x - 1, y - 1, w + 2, 4); g.fillStyle = '#b8473c'; g.fillRect(x, y, Math.ceil(w * f.hp / f.max), 2); }
     if (diag && !lit && st !== 'die') zones(g, f);
   }
+  // Силуэт кадра, залитый одним цветом.
+  const scratch = document.createElement('canvas'), sg = scratch.getContext('2d');
+  function blank(img, n, view, S, col) { scratch.width = scratch.height = S; sg.globalCompositeOperation = 'source-over'; sg.drawImage(img, n * S, view * S, S, S, 0, 0, S, S); sg.globalCompositeOperation = 'source-in'; sg.fillStyle = col; sg.fillRect(0, 0, S, S); return scratch; }
+  // Удар по душе: мир коротко вздрагивает по ходу удара и затихает.
+  function shake() { if (hurtT > .42) return [0, 0]; const k = 3.4 * Math.exp(-hurtT / .1), a = Math.cos(hurtT * 58), b = Math.sin(hurtT * 77) * .4; return [(hurtDir[0] * a - hurtDir[1] * b) * k, (hurtDir[1] * a + hurtDir[0] * b) * k]; }
   // Диагностика: зона попадания стрелы (зелёная), тело (синее), зона удара (красная — в замахе и ударе).
   function zones(g, f) {
     g.lineWidth = 1; g.strokeStyle = '#4dff7a'; g.beginPath(); g.arc(f.x, f.y, f.r, 0, 7); g.stroke();
@@ -221,6 +232,7 @@ const Foes = (() => {
   }
   // Здоровье героя — полоска в левом верхнем углу; видна в бою и пока герой ранен.
   function hud(g) {
+    if (hurtT < .65) { const w = g.canvas.width, h = g.canvas.height, k = (1 - hurtT / .65) ** 2, q = g.createRadialGradient(w / 2, h / 2, Math.min(w, h) * .34, w / 2, h / 2, Math.hypot(w, h) * .56); q.addColorStop(0, 'rgba(150,18,26,0)'); q.addColorStop(1, `rgba(150,18,26,${.42 * k})`); g.fillStyle = q; g.fillRect(0, 0, w, h); } // края экрана мягко краснеют и гаснут
     if (!trial && Hero.hp >= Hero.max) return;
     const w = 64, x = 8, y = 8, k = Hero.hp / Hero.max; g.fillStyle = INK; g.fillRect(x - 1, y - 1, w + 2, 7); g.fillStyle = '#3a2326'; g.fillRect(x, y, w, 5);
     g.fillStyle = hurtT < .25 ? '#ffffff' : '#c9d6e8'; g.fillRect(x, y, Math.round(w * k), 5);
@@ -231,5 +243,5 @@ const Foes = (() => {
     btn.onclick = () => { start((trial + 1) % TRIALS.length); btn.blur(); }; document.body.appendChild(btn); label(); }
   function label() { if (btn) btn.textContent = 'Бой: ' + (trial ? TRIALS[trial].name : 'нет'); }
 
-  return { list, gone, init, start, spawn, update, hit, draw, hud, zone, pose, at: (f, s) => spot(f, pose(f), s.part, s.lx, s.ly), get active() { return !!trial && list.length > 0; }, get trial() { return trial; }, get down() { return !!down; }, get taken() { return taken; }, get won() { return !!rest; }, get diag() { return diag; }, set diag(v) { diag = v; } };
+  return { list, gone, init, start, spawn, update, hit, draw, hud, shake, zone, pose, at: (f, s) => spot(f, pose(f), s.part, s.lx, s.ly), get active() { return !!trial && list.length > 0; }, get trial() { return trial; }, get down() { return !!down; }, get taken() { return taken; }, get won() { return !!rest; }, get diag() { return diag; }, set diag(v) { diag = v; } };
 })();

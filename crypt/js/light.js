@@ -39,6 +39,13 @@ const Light = (() => {
   function puff(x, y) {
     for (let i = 7; i--;) { const a = Math.random() * 6.28, v = 8 + Math.random() * 22; sparks.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: .16 + Math.random() * .14, big: i % 2, c: '232,224,204' }); }
   }
+  // Брызги по ходу стрелы: большая часть летит дальше, насквозь, немного — назад, навстречу стрелку.
+  function spray(x, y, dx, dy, c, n = 8) {
+    for (let i = n; i--;) { const back = i % 4 === 0 ? -.45 : 1, v = (30 + Math.random() * 75) * back, a = Math.random() * 6.28, w = 14 + Math.random() * 16;
+      sparks.push({ x, y, vx: dx * v + Math.cos(a) * w, vy: dy * v + Math.sin(a) * w - 14, g: 170, life: .28 + Math.random() * .3, big: i % 3 ? 0 : 1, c }); }
+  }
+  // Короткое кольцо искр: попадание в голову.
+  function ring(x, y, c) { for (let i = 0; i < 10; i++) { const a = i / 10 * 6.28; sparks.push({ x, y, vx: Math.cos(a) * 62, vy: Math.sin(a) * 62, life: .2, c }); } }
   // Солома из чучела: летит дальше по ходу стрелы и оседает.
   function straw(x, y, dx, dy) {
     for (let i = 14; i--;) { const v = 20 + Math.random() * 70, a = Math.random() * 6.28; sparks.push({ x, y, vx: dx * v + Math.cos(a) * 26, vy: dy * v + Math.sin(a) * 26 - 24, g: 150, life: .5 + Math.random() * .4, big: i % 2, c: i % 3 ? '226,190,92' : '250,226,150' }); }
@@ -76,5 +83,5 @@ const Light = (() => {
     out.globalCompositeOperation = 'source-over';
   }
 
-  return { update, draw, burst, chips, straw, puff, clink, step };
+  return { update, draw, burst, chips, spray, ring, straw, puff, clink, step };
 })();

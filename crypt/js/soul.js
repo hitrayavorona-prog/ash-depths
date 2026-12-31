@@ -68,7 +68,7 @@
   let moving = /[?&]moving/.test(location.search); // проверка: первое чучело ездит влево-вправо
   let V = +(/[?&]bow=(\d)/.exec(location.search) || [0, 2])[1]; const VN = ['прежний', 'новый', 'новый + связь']; const hits = []; const bits = [], trail = [], DIE = 9, DIE_STEP = .1, GONE = 2.3;
   const state = { hurt(dx = 0, dy = 0) { if (dead >= 0) return; const L = Math.hypot(dx, dy) || 1; hurt = 1; hurtDir = dx || dy ? [dx / L, dy / L] : [-(Hero.side < 0 ? -1 : 1), 0];
-      for (let i = 0; i < 9; i++) { const q = Math.random() * 6.28, v = 18 + Math.random() * 30; bits.push({ x: Hero.x + (Math.random() - .5) * 12, y: Hero.y - LIFT - MID + (Math.random() - .5) * 22, vx: Math.cos(q) * v + hurtDir[0] * 30, vy: Math.sin(q) * v * .7 + hurtDir[1] * 30 - 8, t: 0 }); } },
+      for (let i = 0; i < 18; i++) { const q = Math.random() * 6.28, v = 14 + Math.random() * 44; bits.push({ x: Hero.x + (Math.random() - .5) * 12, y: Hero.y - LIFT - MID + (Math.random() - .5) * 22, vx: Math.cos(q) * v + hurtDir[0] * 46, vy: Math.sin(q) * v * .7 + hurtDir[1] * 46 - 10, t: 0 }); } },
     die() { if (dead < 0) { dead = 0; hurt = 0; } }, revive() { if (dead >= 0) { dead = -1; rise = 0; } }, get dead() { return dead >= 0; } };
   function draw(g) {
     const h = Hero, alive = dead < 0, s = alive ? h.shot : null, f = h.side < 0 ? -1 : 1, a0 = g.globalAlpha, first = a0 === 1, now = h.t, dt = now < last ? .016 : Math.min(.05, now - last); // ядро обнуляет часы героя при остановке — такой кадр считаем обычным
@@ -79,13 +79,13 @@
     if (first) { last = now; clock += dt; aimK += ((s ? 1 : 0) - aimK) * (1 - Math.exp(-dt / (s ? .03 : .12))); lean += ((h.walking && alive && !HUMAN ? f : 0) - lean) * (1 - Math.exp(-dt / .09));
       if (s && s.loosed && !was) { flash = 1; since = 0; } since += dt; was = !!(s && s.loosed); flash = Math.max(0, flash - dt * 5); if (s) ang = Math.atan2(u[1], u[0]);
       hurt = Math.max(0, hurt - dt / .38); rise = Math.min(1, rise + dt / .5); if (!alive) { dead += dt; if (dead > GONE) state.revive(); }
-      for (const b of bits) { b.t += dt; b.x += b.vx * dt; b.y += b.vy * dt; b.vx *= .92; b.vy *= .92; } while (bits.length && bits[0].t > .55) bits.shift();
+      for (const b of bits) { b.t += dt; b.x += b.vx * dt; b.y += b.vy * dt; b.vx *= .93; b.vy = b.vy * .93 - 14 * dt; } while (bits.length && bits[0].t > .7) bits.shift();
       { const f0 = CRYPT.Targets.list[0]; if (f0 && !f0.foe) { if (moving) { if (f0.x0 === undefined) f0.x0 = f0.x; f0.x = f0.x0 + Math.sin(clock * 1.3) * 70; f0.vx = Math.cos(clock * 1.3) * 91; f0.vy = 0; } else if (f0.vx) f0.vx = 0; } } // движущаяся цель — только чучело, противников не трогаем
       trailT += dt; if (trailT > .06) { trailT = 0; if (h.walking && alive && !HUMAN) trail.push({ x: X, y: Y, f, t: 0 }); } for (const q of trail) q.t += dt + .0001; while (trail.length && trail[0].t > .22) trail.shift(); }
     const life = alive ? rise : Math.max(0, 1 - dead / .9), n = HUMAN ? (h.walking && alive ? (h.run ? 4 : 12) + Math.floor(h.gait * 8) % 8 : Math.floor(h.t * 4) % FRAMES) : alive ? Math.floor(clock * 6) % FRAMES : FRAMES + Math.min(DIE - 1, Math.floor(dead / DIE_STEP));
     // свет души: пятно на полу и свечение поверх темноты комнаты; вспышка ядра на спуске, при ударе свет проседает, со смертью гаснет
-    const lit = (.35 + .65 * life) * (1 - hurt * .5);
-    if (!HUMAN) { g.globalAlpha = 1; g.globalCompositeOperation = 'lighter'; glow(g, X, Y - MID, ((first ? 44 : 70) + flash * 10) * (.5 + .5 * life), ((first ? .08 : .1) + flash * .12) * lit); g.globalCompositeOperation = 'source-over'; g.globalAlpha = a0; }
+    const lit = (.35 + .65 * life) * (1 - hurt * .78) * (hurt > .05 ? .86 + .14 * Math.sin(clock * 70) : 1), wob = hurt * hurt * .8 + hurt * (1 - hurt) * Math.sin((1 - hurt) * 17) * 1.5; // от удара свет проседает и дрожит, тело сжимается и колышется
+    if (!HUMAN) { g.globalAlpha = 1; g.globalCompositeOperation = 'lighter'; glow(g, X, Y - MID, ((first ? 44 : 70) + flash * 10) * (.5 + .5 * life) * (1 - hurt * .3), ((first ? .08 : .1) + flash * .12) * lit); g.globalCompositeOperation = 'source-over'; g.globalAlpha = a0; }
     if (first && alive && !HUMAN) { g.fillStyle = `rgba(4,6,14,${.36 * rise})`; g.beginPath(); g.ellipse(X, Math.round(h.y) + 1, 9 - bob, 3, 0, 0, 7); g.fill(); }
     // лук: в покое парит сбоку за плечом и покачивается, при выстреле встаёт на линию прицела; со смертью души падает на пол и тает.
     // Угол лука доезжает плавно (без скачка при смене цели); после подъёма лука, к натяжению, он точно на линии выстрела.
@@ -103,13 +103,13 @@
     const cast = HUMAN && s && !h.walking && castImg && castImg.complete && gesture ? (loosed ? (s.t < .12 ? 2 : 1) : pull > .35 ? 2 : pull > 0 || nocked > .5 ? 1 : 0) : -1;
     const from = cast >= 1 ? [X + f * HAND[0], Y - HAND[1]] : [X + au[0] * 7, Y - MID + au[1] * 7];
     // тело: кадры парения или распада; в движении верх наклоняется вперёд и тянется след дымки; при ударе тело сжимается и вспыхивает
-    const body = (x, y, ff, k, sq) => { g.save(); g.translate(x, y); g.transform(ff * (1 + sq * .12), 0, -(lean + wag) * .16, 1 - sq * .14, 0, 0); g.drawImage(cast >= 0 ? castImg : img, (cast >= 0 ? cast : k) * FW, 0, FW, FW, -CX, -BOT, FW, FW); g.restore(); };
+    const body = (x, y, ff, k, sq) => { g.save(); g.translate(x, y); g.transform(ff * (1 + sq * .13), 0, -(lean + wag) * .16 + hurtDir[0] * hurt * sq * .22, 1 - sq * .15, 0, 0); g.drawImage(cast >= 0 ? castImg : img, (cast >= 0 ? cast : k) * FW, 0, FW, FW, -CX, -BOT, FW, FW); g.restore(); };
     if (img.complete && (alive || dead < DIE * DIE_STEP + .5)) {
       if (alive) for (const q of trail) { g.globalAlpha = a0 * .16 * (1 - q.t / .22); body(q.x, q.y, q.f, n, 0); }
-      g.globalAlpha = a0 * (alive ? rise : HUMAN ? Math.max(0, 1 - dead / .8) : dead > DIE * DIE_STEP ? Math.max(0, 1 - (dead - DIE * DIE_STEP) / .5) : 1); body(X, Y, f, n, hurt);
-      if (hurt > .45 && first) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = (hurt - .45) * 1.6; body(X, Y, f, n, hurt); g.globalCompositeOperation = 'source-over'; }
+      g.globalAlpha = a0 * (alive ? rise : HUMAN ? Math.max(0, 1 - dead / .8) : dead > DIE * DIE_STEP ? Math.max(0, 1 - (dead - DIE * DIE_STEP) / .5) : 1); body(X, Y, f, n, wob);
+      if (hurt > .45 && first) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = (hurt - .45) * 1.6; body(X, Y, f, n, wob); g.globalCompositeOperation = 'source-over'; }
       g.globalAlpha = a0; }
-    for (const b of bits) px(g, b.x, b.y, `rgba(${SOUL},${.8 * (1 - b.t / .55)})`, b.t < .25 ? 2 : 1);
+    for (const b of bits) px(g, b.x, b.y, `rgba(${SOUL},${.85 * (1 - b.t / .7)})`, b.t < .3 ? 2 : 1);
     if (V === 0) {
   if (drawn) { const m = Math.hypot(nock[0] - from[0], nock[1] - from[1]); for (let i = 1; i < m - 1; i += 3) px(g, from[0] + (nock[0] - from[0]) * i / m, from[1] + (nock[1] - from[1]) * i / m, `rgba(${SOUL},${.35 + pull * .5})`); } // нить силы к тетиве
   if (cast >= 0 && first && (flash > 0 || pull > 0)) { g.globalCompositeOperation = 'lighter'; glow(g, X + f * HAND[0], Y - HAND[1], 5 + flash * 7, pull * .16 + flash * .6); g.globalCompositeOperation = 'source-over'; } // свет на ладони: тлеет при натяжении, вспыхивает на спуске
