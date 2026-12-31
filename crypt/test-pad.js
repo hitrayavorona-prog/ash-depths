@@ -23,6 +23,10 @@ srv.listen(0, async () => {
   ok(autoNoTarget === 0, 'авто: без цели в пределах дальности не стреляет');
   ok(autoFoes >= 2, `авто: по мертвецам стреляет сам (${autoFoes} выстрела за 2,5 с)`);
   ok(tapOut === 0 && tapIn === 1, 'касание: вне круга не стреляет, по кругу — один выстрел');
+  const sight = await page.evaluate(() => { const F = CRYPT.Foes, H = CRYPT.Hero, S = 1 / 60, idle = { mx: 0, my: 0, hit: false }; UI.scheme('auto'); F.start(1); H.place({ x: 200, y: 520 }); const f = F.list[0]; f.state = 'recover'; f.t = -999; f.hp = f.max = 999;
+    for (let i = 0; i < 90; i++) CRYPT.step(S, idle); const c = CRYPT.cam, w = innerWidth / c.scale; // камера встала
+    f.x = c.x + w + 14; f.y = 520; const far = Math.round(f.x - H.x), out = !CRYPT.Bow.target(); f.x = c.x + w - 30; const inn = CRYPT.Bow.target() === f; F.start(0); return { far, out, inn, range: WEAPONS[H.weapon].shot.range }; });
+  ok(sight.out && sight.inn && sight.far < sight.range, 'цель за краем экрана (в ' + sight.far + ' точках, дальность ' + sight.range + ') лук не берёт, на экране — берёт');
   ok(!errs.length, 'ошибок страницы нет ' + errs.slice(0, 2).join(' | '));
   await b.close(); srv.close(); process.exit(bad ? 1 : 0);
 });

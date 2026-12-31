@@ -41,6 +41,7 @@
     cv.width = vw; cv.height = vh; cv.style.width = vw * scale + 'px'; cv.style.height = vh * scale + 'px';
     bottom = 84 / scale; follow(1);
   }
+  Bow.see(f => f.x > cam.x + 8 && f.x < cam.x + vw - 8 && f.y - 20 > cam.y + 4 && f.y - 20 < cam.y + vh - bottom - 4); // видна ли цель на экране (по середине тела)
   function follow(k) {
     const fit = (p, view, size, pad) => size + pad <= view ? (size + pad - view) / 2 : Math.max(0, Math.min(size + pad - view, p));
     const tx = fit(Hero.x - vw / 2, vw, Room.w, 0), ty = fit(Hero.y - 28 - (vh - bottom) / 2, vh, Room.h, bottom);

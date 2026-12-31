@@ -23,12 +23,13 @@ const Bow = (() => {
   const spread = { k: 1 }; // разброс точки попадания по мишени; тесты ставят 0, чтобы стрела шла точно в середину
   // В новой стрельбе герой добивает ту цель, в которую стрелял (kept), и бросает её, только если другая вдвое ближе.
   let kept = null, aimed = false;
-  const can = f => Targets.list.includes(f) && Math.hypot(f.x - Hero.x, f.y - Hero.y) < W().shot.range && Room.shot(Hero.x, Hero.y, f.x, f.y);
+  let sight = null; const vis = f => !sight || sight(f); // цель должна быть видна на экране: в то, чего игрок не видит, лук сам не целится
+  const can = f => Targets.list.includes(f) && vis(f) && Math.hypot(f.x - Hero.x, f.y - Hero.y) < W().shot.range && Room.shot(Hero.x, Hero.y, f.x, f.y);
   function target() {
     let best = null, bd = W().shot.range;
     for (const f of Targets.list) {
       const d = Math.hypot(f.x - Hero.x, f.y - Hero.y);
-      if (d < bd && Room.shot(Hero.x, Hero.y, f.x, f.y)) { best = f; bd = d; }
+      if (d < bd && vis(f) && Room.shot(Hero.x, Hero.y, f.x, f.y)) { best = f; bd = d; }
     }
     if (fast && kept && kept !== best && can(kept) && bd > Math.hypot(kept.x - Hero.x, kept.y - Hero.y) * .5) best = kept;
     return best;
@@ -218,5 +219,5 @@ const Bow = (() => {
     dot(M.G, MARK.palm); dot(M.rest, MARK.rest); dot(M.nock, MARK.nock);
   }
 
-  return { target, mode, touch, journal, spread, reset, ready, update, arrows, drawArrow, drawBow, drawRig, marks, geometry, MARK, nocked, seen, skin(i) { img = i; } };
+  return { see(fn) { sight = fn; }, target, mode, touch, journal, spread, reset, ready, update, arrows, drawArrow, drawBow, drawRig, marks, geometry, MARK, nocked, seen, skin(i) { img = i; } };
 })();

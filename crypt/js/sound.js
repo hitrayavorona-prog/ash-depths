@@ -7,9 +7,12 @@ const Sound = (() => {
   function wake() {
     try {
       if (!ac) { const A = window.AudioContext || window.webkitAudioContext; if (!A) return; ac = new A(); }
-      if (ac.state === 'suspended') ac.resume();
+      if (ac.state !== 'running') ac.resume(); // suspended или interrupted (телефон свернул страницу, звонок)
     } catch { ac = null; }
   }
+  // Будим звук любым касанием, где бы оно ни было (кнопки тоже), и на отпускании пальца: часть телефонов разрешает звук только тогда.
+  for (const ev of ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown']) addEventListener(ev, wake, true);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && ac) wake(); });
   function noise() {
     if (!hiss) { hiss = ac.createBuffer(1, ac.sampleRate * .4, ac.sampleRate); const d = hiss.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
     const n = ac.createBufferSource(); n.buffer = hiss; return n;
