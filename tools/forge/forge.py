@@ -223,13 +223,16 @@ def pose(c):
         G[U] = aim(U, hp, kn, Lg); G[Lg] = aim(Lg, kn, an, Ft); G[Ft] = Matrix.Translation(an) @ G[Ft].to_quaternion().to_matrix().to_4x4(); G[Tb] = Matrix.Translation(an + rel) @ G[Tb].to_quaternion().to_matrix().to_4x4()
         for t in arm.data.bones[Tb].children: G[t.name] = G[Tb] @ (rest[Tb].inverted() @ rest[t.name])
     return G
-def record(A, t):
+def record(A, t, flip=False):
     """Своё начало (ключевые позы own) плавно переходит в запись живого движения (motion.py): blend — окно перехода, map — какой кадр записи в какой момент, head — поправка наклона головы."""
     Z_ = np.load(os.path.join(HERE, A['mocap'])); ix = {n: i for i, n in enumerate(Z_['names'])}; m = A['map']; b0, b1 = A['blend']; O = ACT[A['own']]; own = lambda t: grounded(channels(O, t), O)
     fr = float(PchipInterpolator(*zip(*m))(min(max(t, m[0][0]), m[-1][0]))); i = min(int(fr), len(Z_['q']) - 2); u = fr - i; w = min(1, max(0, (t - b0) / (b1 - b0))); w = w * w * (3 - 2 * w); S0 = own(min(t, b1)); G = {}; e = w
     at = lambda f: (lambda i, u: Vector(Z_['p'][i][ix['Hips']] * (1 - u) + Z_['p'][i + 1][ix['Hips']] * u))(min(int(f), len(Z_['p']) - 2), f - min(int(f), len(Z_['p']) - 2)); tm = (b0 + b1) / 2; join = own(tm)[N['Hips']].translation - at(float(PchipInterpolator(*zip(*m))(tm))); join.z = 0
+    if flip: at0 = at; at = lambda f: Vector((2 * own(tm)[N['Hips']].translation.x - at0(f).x - 2 * join.x, *at0(f)[1:]))
     for n in order:
-        k = n.split(':')[-1]; b = arm.data.bones[n]; j = ix[k]; q0, q1 = Quaternion(Z_['q'][i][j]), Quaternion(Z_['q'][i + 1][j]); g = q0.slerp(q1 if q0.dot(q1) >= 0 else -q1, u); s = S0[n].to_quaternion(); g = s.slerp(g if s.dot(g) >= 0 else -g, w)
+        k = n.split(':')[-1]; b = arm.data.bones[n]; o = {'Left': 'Right', 'Right': 'Left'}; o = next((o[s] + k[len(s):] for s in o if k.startswith(s)), k) if flip else k; j = ix[o]; q0, q1 = Quaternion(Z_['q'][i][j]), Quaternion(Z_['q'][i + 1][j]); g = q0.slerp(q1 if q0.dot(q1) >= 0 else -q1, u)
+        if flip: e_ = g @ rest[N[o]].to_quaternion().inverted(); g = Quaternion((e_.w, e_.x, -e_.y, -e_.z)) @ rest[n].to_quaternion()      # зеркальное падение: левая сторона тела повторяет правую
+        s = S0[n].to_quaternion(); g = s.slerp(g if s.dot(g) >= 0 else -g, w)
         if k == 'Head': g = axis(A.get('head', 0) * e) @ g
         if b.parent is None: p = at(fr) + join; pos = S0[n].translation.lerp(p, w)
         else: pos = G[b.parent.name] @ ((rest[b.parent.name].inverted() @ rest[n]).translation * SC.get(b.parent.name, 1))
@@ -239,6 +242,13 @@ def landed(G, A):
     """Лежащее тело касается плит: самую низкую точку ставим на пол."""
     apply(G); lo = float(verts()[:, 2].min()) - ground
     if lo < 0 or A.get('lie'): G = {n: Matrix.Translation(Vector((0, 0, -lo))) @ g for n, g in G.items()}
+    return G
+def headless(G):
+    """Голова отлетела: на её месте остаётся обрубок шеи. Сама голова — отдельный рисунок (pixel.py, лист_head.png)."""
+    h = N['Head']; H0 = G[h].copy(); G[h] = H0 @ Matrix.Diagonal(Vector((.02, .02, .02, 1)))
+    for n in order:
+        p = arm.data.bones[n].parent
+        if p is not None and p.name == h: G[n] = G[h] @ (rest[h].inverted() @ rest[n])
     return G
 ONLY = sys.argv[4].split(',') if len(sys.argv) > 4 else ['walk'] + list(ACT)
 def grounded(c, A):
@@ -270,7 +280,8 @@ if 'walk' in ONLY: meta['anims']['walk'] = dict(frames=K['frames'], loop=True)
 AP = {}
 for a, A in ACT.items():
     if a not in ONLY: continue
-    T = A.get('times') or [(i + .5) / A['frames'] * A['dur'] for i in range(A['frames'])]; meta['anims'][a] = dict(frames=len(T), loop=bool(A.get('loop')), times=T, dur=A['dur']); AP[a] = [landed(record(A, t), A) if A.get('mocap') else grounded(channels(A, t), A) for t in T]
+    T = A.get('times') or [(i + .5) / A['frames'] * A['dur'] for i in range(A['frames'])]; meta['anims'][a] = dict(frames=len(T), loop=bool(A.get('loop')), times=T, dur=A['dur'], headless=bool(A.get('headless')))
+    for fl in {v in A.get('flip', []) for v in VIEWS}: AP[a, fl] = [landed(record(A, t, fl), A) if A.get('mocap') else grounded(channels(A, t), A) for t in T]; AP[a, fl] = [headless(g) for g in AP[a, fl]] if A.get('headless') else AP[a, fl]
 for v, az in VIEWS.items():
     a = math.radians(az); rz = Matrix.Rotation(a, 4, 'Z')                                        # поворачиваем фигуру, камера стоит
     d = Vector((0, -math.cos(pit), math.sin(pit))); cam.rotation_euler = (-d).to_track_quat('-Z', 'Y').to_euler(); right = Vector((1, 0, 0)); u = Vector(up)
@@ -281,11 +292,11 @@ for v, az in VIEWS.items():
     for nm_, inf in meta['anims'].items():
         meta['points'][v][nm_] = []
         for f in range(inf['frames']):
-            i = int(round(f / inf['frames'] * M_)) % M_; g = G[i] if nm_ == 'walk' else AP[nm_][f]; apply(g)
+            i = int(round(f / inf['frames'] * M_)) % M_; g = G[i] if nm_ == 'walk' else AP[nm_, v in ACT[nm_].get('flip', [])][f]; apply(g)
             for k in mats:
                 for o in objs: o.data.materials[0] = mats[k]
                 S.render.filepath = f'{OUT}/{v}_{nm_}_{f:02}_{k}.png'; bpy.ops.render.render(write_still=True)
             if nm_ == 'walk': meta['contact'][v].append({s: scr(rz @ Vector((*foot[s]['tgt'][i][:2], ground))) for s in foot if (i - foot[s]['s0']) % M_ < foot[s]['n']})
             W_ = lambda k, p: scr(arm.matrix_world @ (B[N[k]].matrix @ R[k].matrix_local.inverted() @ Vector(p))); P = lambda k: scr(arm.matrix_world @ B[N[k]].matrix.translation)
-            meta['points'][v][nm_].append(dict(head=W_('Head', C.get('skull', [0, 0, 1.4])), chest=W_('Spine2', C.get('heart', [0, 0, 1.1])), lhand=P('LeftHand'), rhand=P('RightHand'), hips=P('Hips'), ht=round(tilt(g, 'Head') - walkhead, 1), ct=round(tilt(g, 'Spine2'), 1)))
+            meta['points'][v][nm_].append(dict(head=W_('Head', C.get('skull', [0, 0, 1.4])), hz=round(2 - float((arm.matrix_world @ B[N['Head']].matrix.translation - root).dot(d)), 3), chest=W_('Spine2', C.get('heart', [0, 0, 1.1])), lhand=P('LeftHand'), rhand=P('RightHand'), hips=P('Hips'), ht=round(tilt(g, 'Head') - walkhead, 1), ct=round(tilt(g, 'Spine2'), 1)))
 json.dump(meta, open(f'{OUT}/meta.json', 'w')); print('готово', sum(a['frames'] for a in meta['anims'].values()) * len(VIEWS), 'кадров')

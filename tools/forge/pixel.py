@@ -73,7 +73,7 @@ def finish(a):
             m, n = f['part'] == k, g['part'] == k
             if not m.any() or not n.any(): continue
             d, j = cKDTree(g['p'][n]).query(f['p'][m]); old = g['i'][n][j]; L = f['L'][m]; lo, hi = tones(np.full(L.shape, k), L - q, TH), tones(np.full(L.shape, k), L + q, TH); f['i'][m] = np.where(d < .045, np.clip(old, lo, hi), f['i'][m])
-    H = bool(C.get('heads')); r, ch = (np.array([q[k] for q in PT]) for k in ('head', 'chest')); c, d = r.mean(0), r - ch; cs = np.stack([snap(ch[:, i] - ch[:, i].mean(), .62, loop) for i in (0, 1)], 1); hp = cs + np.stack([snap(d[:, i] - d[:, i].mean(), .8 if loop else .55, loop) + int(round(c[i])) for i in (0, 1)], 1) + np.array(C.get('head_shift', {}).get(v, [0, 0])); turn = np.array([0 if an == 'walk' else q['ht'] for q in PT]); R = []
+    H = bool(C.get('heads')) and not AN[an].get('headless'); r, ch = (np.array([q[k] for q in PT]) for k in ('head', 'chest')); c, d = r.mean(0), r - ch; cs = np.stack([snap(ch[:, i] - ch[:, i].mean(), .62, loop) for i in (0, 1)], 1); hp = cs + np.stack([snap(d[:, i] - d[:, i].mean(), .8 if loop else .55, loop) + int(round(c[i])) for i in (0, 1)], 1) + np.array(C.get('head_shift', {}).get(v, [0, 0])); turn = np.array([0 if an == 'walk' else q['ht'] for q in PT]); R = []
     for n, f in enumerate(F):
         part, I = f['part'].copy(), f['i'].copy(); z = np.where(part >= 0, f['z'], 99.)
         nb = lambda a, c: (lambda p: np.stack([p[:-2, 1:-1], p[2:, 1:-1], p[1:-1, :-2], p[1:-1, 2:]]))(np.pad(a, 1, constant_values=c))
@@ -81,7 +81,7 @@ def finish(a):
         for _ in range(2):                                  # одиночные точки тона — в тон соседей: рисунок пятнами, а не шумом
             Q = nb(I, -1); same = (nb(part, -1) == part) & (Q >= 0); ok = (same & (Q == I)).any(0) | (part < 0) | (same.sum(0) < 2); X = np.where(same, Q, np.nan)
             import warnings; warnings.simplefilter('ignore'); md = np.nanmedian(X, 0); I = np.where(ok, I, np.nan_to_num(np.floor(md), nan=0)).astype(int)
-        z[part < 0] = 99.; near = nb(z, 99.).min(0); f.update(I=I, q=part, zz=z, gap=np.where(part >= 0, z - near, 0))
+        z[part < 0] = 99.; near = nb(z, 99.).min(0); f.update(I=I, q=part, zz=z, gap=np.where(part >= 0, z - near - .06 * ((part == TORSO) & (np.where(nb(part, -1) != part, nb(z, 99.), 99.).min(0) > z - P['step'])), 0))
     Q, I3 = np.stack([f['q'] for f in F]), np.stack([f['I'] for f in F]); I3 = calm(I3, (Q == np.roll(Q, 1, 0)) & (Q == np.roll(Q, -1, 0)) & (Q >= 0), loop); gap = np.stack([f['gap'] for f in F]); back = calm(gap > P['step'], (gap > P['step'] * .45) & (gap < P['step'] * 2.2), loop); LN = []
     for f in F:
         part, z = f['q'], f['zz']; Np, Nz, arm = nb(part, -1), nb(z, 99.), nb(np.abs(f['p'][..., 0]) > .24, False); LN.append(((Np != part) & (Np >= 0) & (Nz < z - .012) & ((Np >= LEGL) | (Np == CLOTH) | (arm & (Np != HEAD)))).any(0) & (part >= 0))      # тонкая тёмная линия там, где рука или нога лежит поверх тела
@@ -89,32 +89,60 @@ def finish(a):
     for n, f in enumerate(F):
         part, I, line = f['q'].copy(), I3[n].copy(), LN[n]; I[line] = np.where(part[line] == CLOTH, N0, 1); I[(part >= 0) & back[n]] = IK      # дальняя часть у края ближней — в контур
         if H:
-            hi, (ax, ay) = heads(v, turn[n] * SIDE[v]); y, x = np.nonzero(hi >= 0); X, Y = x - ax + hp[n][0], y - ay + hp[n][1]; k = (X >= 0) & (X < S) & (Y >= 0) & (Y < S); x, y, X, Y = x[k], y[k], X[k], Y[k]; I[part == HEAD] = -1; part[part == HEAD] = -1; zh = np.median(f['z'][f['part'] == HEAD]) if (f['part'] == HEAD).any() else 0; free = ~((f['part'][Y, X] >= ARML) & (f['z'][Y, X] < zh - .1)); I[Y[free], X[free]] = hi[y, x][free]; part[Y[free], X[free]] = HEAD
+            hi, (ax, ay) = heads(v, turn[n] * SIDE[v], turn[n]); y, x = np.nonzero(hi >= 0); X, Y = x - ax + hp[n][0], y - ay + hp[n][1]; k = (X >= 0) & (X < S) & (Y >= 0) & (Y < S); x, y, X, Y = x[k], y[k], X[k], Y[k]; gone = part == HEAD; I[gone] = -1; part[gone] = -1; zh = np.median(f['z'][f['part'] == HEAD]) if (f['part'] == HEAD).any() else 0; arm_ = (f['part'] >= ARML) & (f['z'] < zh - .1); free = ~arm_[Y, X]; rim = nb(arm_, False).any(0)[Y, X] & free; I[Y[free], X[free]] = hi[y, x][free]; part[Y[free], X[free]] = HEAD; I[Y[rim], X[rim]] = IK      # рука поверх головы — с контуром
+            for y in range(1, S): k = gone[y] & (part[y] < 0) & (part[y - 1] >= ARML) & (part[y - 1] <= ARMR); part[y, k] = part[y - 1, k]; I[y, k] = np.where(I[y - 1, k] == IK, 2, I[y - 1, k])      # готовая голова меньше модели: рука за ней дотягивается до неё
+        if AN[an].get('headless'):                          # срез шеи: светлый край, тёмная середина
+            I[part == HEAD] = -1; part[part == HEAD] = -1; a, b = np.array(PT[n]['head']), np.array(PT[n]['chest']); x0, y0 = np.round(a + (b - a) / max(np.linalg.norm(b - a), 1) * 1.5).astype(int)
+            for dy in range(-2, 3):
+                for dx in range(-2, 3):
+                    y, x, q_ = y0 + dy, x0 + dx, dx * dx + dy * dy
+                    if q_ < 5 and f['z'][y, x] > PT[n]['hz'] - .09: I[y, x] = N0 + 1 if q_ < 2 else 3; part[y, x] = CLOTH if q_ < 2 else TORSO
         o = part >= 0; edge = ~o & (nb(o & ~((part == HEAD) & (I == IK)), False)).any(0); I[edge] = IK; im = np.zeros((S, S, 4), np.uint8); a = I >= 0; im[a, :3] = PAL[I[a]]; im[a, 3] = 255; R.append(im)
     tr = [[*map(int, hp[n]), *map(int, np.round(cs[n] + ch.mean(0))), PT[n]['ht'], PT[n]['ct']] for n in range(NF)]; return v, an, R, tr
 SIDE = dict(s=0, se=.7, e=1, ne=.7, n=0, nw=-.7, w=-1, sw=-.7)      # какая доля наклона головы видна в этом ракурсе как поворот рисунка
-def heads(v, deg=0):
+def nod(I, h, k, tip):
+    """Наклон головы, который поворотом рисунка не показать. tip < 0 — запрокинута, > 0 — опущена."""
+    I = I.copy(); y0, top = h['at'][1], h['top']; end = top + len(h['rows'])
+    if tip < -33 and h.get('jaw'):                          # резкий рывок назад захлопывает рот: челюсть поднимается к зубам
+        y, x, up = h['jaw']; J = I[y:end].copy(); J[0, x:] = -1; m = J >= 0; w = I[y:end]; keep = I[y, x:].copy(); w[m] = -1; I[y, x:] = keep; b = I[y - up:end - up]; put = m & ((J != IK) | (b < 0)); b[put] = J[put]
+    f = FACE[k]
+    if f and tip > 62: d = I[top:y0 + 2].copy(); e = d[4::-1].copy(); e[(e >= 0) & (e < N0)] = np.maximum(e[(e >= 0) & (e < N0)] - 2, 1); I[top:] = -1; I[top:top + len(d)] = d; I[top + len(d):top + len(d) + 5] = e; return I      # опущена совсем: видно только темя
+    n = int(round(np.clip(tip, -60, 45) / 11 * f))
+    if n < 0: I[top - n:y0 + 1] = I[top:y0 + 1 + n].copy(); I[top:top - n] = -1                                              # запрокинута: лба меньше, лицо выше
+    if n > 0: q = I.copy(); I[y0 + 1 + n:end - 1 + n] = q[y0 + 1:end - 1][:len(I[y0 + 1 + n:end - 1 + n])]; I[y0 + 1:y0 + 1 + n] = q[y0]; I[end + 1:] = -1      # опущена: больше темени, лицо уходит вниз
+    return I
+FACE = dict(s=1, se=.5, e=0, ne=0, n=0)
+def heads(v, deg=0, tip=0):
     """Лицо — из утверждённого спрайта: готовый рисунок ставится на точку головы целыми пикселями и потому не дрожит."""
-    h = C['heads']; k = v if v in h else {'w': 'e', 'sw': 'se', 'nw': 'ne'}[v]; flip = k != v; a = np.asarray(Image.open(os.path.join(HERE, 'ref', f'view_{v}.png')).convert('RGBA')); W = a.shape[1]; I = np.full(a.shape[:2], -1); q = nearest(a)
+    h = C['heads']; k = v if v in h else {'w': 'e', 'sw': 'se', 'nw': 'ne'}[v]; flip = k != v; a = np.asarray(Image.open(os.path.join(HERE, 'ref', f'view_{k}.png')).convert('RGBA')); W = a.shape[1]; I = np.full(a.shape[:2], -1); q = nearest(a)
     for y, (x0, x1) in enumerate(h[k]['rows'], h[k]['top']):
-        if flip: x0, x1 = W - 1 - x1, W - 1 - x0
         I[y, x0:x1 + 1] = np.where(a[y, x0:x1 + 1, 3] > 127, q[y, x0:x1 + 1], -1)
-    ax, ay = h[k]['at']; ax = (W - 1 - ax) if flip else ax; deg = round(deg / 7.5) * 7.5
+    ax, ay = h[k]['at']; ax = (W - 1 - ax) if flip else ax; I = nod(I, h[k], k, tip); I = I[:, ::-1] if flip else I; deg = round(deg / 7.5) * 7.5
     if abs(deg) < 7: return I, (ax, ay)
     o = np.pad(I >= 0, 1); out = ~o[1:-1, 1:-1]; near = np.pad(out, 1, constant_values=True); I = np.where((I == IK) & (near[:-2, 1:-1] | near[2:, 1:-1] | near[1:-1, :-2] | near[1:-1, 2:]), -1, I)      # внешний контур снимаем — после поворота он рисуется заново
     B = I
     for _ in range(3):                                      # увеличение по правилу Scale2x сохраняет чёткие ступеньки: повёрнутое лицо остаётся пиксельным
         q = np.pad(B, 1, constant_values=-1); u, d_, l, r = q[:-2, 1:-1], q[2:, 1:-1], q[1:-1, :-2], q[1:-1, 2:]; N_ = np.zeros((B.shape[0] * 2, B.shape[1] * 2), int); N_[::2, ::2] = np.where((l == u) & (l != d_) & (u != r), u, B); N_[::2, 1::2] = np.where((u == r) & (u != l) & (r != d_), r, B); N_[1::2, ::2] = np.where((d_ == l) & (d_ != r) & (l != u), l, B); N_[1::2, 1::2] = np.where((r == d_) & (r != u) & (d_ != l), d_, B); B = N_
     a_ = math.radians(deg); y, x = np.mgrid[-20:21, -20:21]; X = np.floor((ax + .5 + x * math.cos(a_) + y * math.sin(a_)) * 8).astype(int); Y = np.floor((ay + .5 - x * math.sin(a_) + y * math.cos(a_)) * 8).astype(int); ok = (X >= 0) & (Y >= 0) & (X < B.shape[1]) & (Y < B.shape[0]); return np.where(ok, B[np.clip(Y, 0, B.shape[0] - 1), np.clip(X, 0, B.shape[1] - 1)], -1), (20, 20)
+def loose(out):
+    """Отлетевшая голова: каждый вид повёрнут на полный круг, 12 положений по 30° по часовой стрелке. low — сколько точек от середины до пола."""
+    N_, c = 12, 32; W = np.zeros((c * len(meta['views']), c * N_, 4), np.uint8); low = {}
+    for r, v in enumerate(meta['views']):
+        low[v] = []
+        for k in range(N_):
+            I, (ax, ay) = heads(v, k * 30 or 360); I = np.pad(I, 20, constant_values=-1)[ay + 6:ay + 36, ax + 5:ax + 35]; y, x = np.nonzero(I >= 0); q = np.full((c, c), -1); q[y + 16 - (y.min() + y.max() + 1) // 2, x + 16 - (x.min() + x.max() + 1) // 2] = I[y, x]
+            o = np.pad(q >= 0, 1); e = (q < 0) & (o[:-2, 1:-1] | o[2:, 1:-1] | o[1:-1, :-2] | o[1:-1, 2:]); q[e] = IK; m = q >= 0; im = W[r * c:r * c + c, k * c:k * c + c]; im[m, :3] = PAL[q[m]]; im[m, 3] = 255; low[v].append(int(np.nonzero(m)[0].max()) - 15)
+    Image.fromarray(W).save(out.rsplit('.', 1)[0] + '_head.png', optimize=True); return dict(cell=c, turns=N_, low=low)
 if __name__ == '__main__':
     with ProcessPoolExecutor(4) as ex:
         V = list(ex.map(view, [(v, a) for v in meta['views'] for a in AN])); W_ = [F for _, a, F in V if a == 'walk'] or [F for *_, F in V]
         L = [np.concatenate([f['L'][(f['part'] == CLOTH) if c else (f['part'] > CLOTH) & ((f['part'] != HEAD) | (not C.get('heads')))] for F in W_ for f in F]) for c in (0, 1)]; TH = [np.quantile(L[k], np.cumsum(s)[:-1]) for k, s in enumerate(shares())]; R = {(v, a): (r, tr) for v, a, r, tr in ex.map(finish, [(v, a, F, TH) for v, a, F in V])}
-    n = sum(a['frames'] for a in AN.values()); W = np.zeros((S * len(meta['views']), S * n, 4), np.uint8); x = 0; J = dict(cell=S, feet=C['feet'], rows=meta['views'], cycle_px=meta['cycle_px'], anims={}, track={v: [] for v in meta['views']}, contact=meta['contact'])      # track — голова x, y, грудь x, y, наклон головы, наклон груди: сюда крепятся стрелы
+    n = sum(a['frames'] for a in AN.values()); W = np.zeros((S * len(meta['views']), S * n, 4), np.uint8); x = 0; J = dict(cell=S, feet=C['feet'], rows=meta['views'], cycle_px=meta['cycle_px'], anims={}, track={v: [] for v in meta['views']}, contact=meta['contact'], side=SIDE)      # track — голова x, y, грудь x, y, наклон головы, наклон груди: сюда крепятся стрелы
     for a, q in AN.items():
         J['anims'][a] = dict(q, start=x)
         for r, v in enumerate(meta['views']):
             for f, im in enumerate(R[v, a][0]): W[r * S:r * S + S, (x + f) * S:(x + f) * S + S] = im
             J['track'][v] += R[v, a][1]
         x += q['frames']
+    if C.get('heads'): J['loose'] = loose(OUT)
     Image.fromarray(W).save(OUT, optimize=True); json.dump(J, open(OUT.rsplit('.', 1)[0] + '.json', 'w')); print(OUT, W.shape, 'цветов', len(np.unique(W[W[..., 3] > 0][:, :3], axis=0)))
