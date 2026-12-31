@@ -36,7 +36,7 @@ const UI = (() => {
       if (!free() && Math.hypot(e.clientX - x, e.clientY - y) > PAD.zone) return; // в автоатаке круг встаёт под палец где угодно
       e.preventDefault();
       const half = r.width / 2, cx = Math.max(half, Math.min(innerWidth - half, e.clientX)), cy = Math.max(half, Math.min(innerHeight - half, e.clientY));
-      if (Bow.mode() === 'new') { tapped = true; Bow.touch(); } // новая стрельба: команда — само касание, а не отпускание пальца
+      if (Bow.mode() === 'new' && !free()) { tapped = true; Bow.touch(); } // новая стрельба: команда — само касание, а не отпускание пальца
       Object.assign(stick, { id: e.pointerId, x0: cx, y0: cy, t: e.timeStamp, t0: performance.now(), moved: false, x: 0, y: 0 });
       try { view.setPointerCapture(e.pointerId); } catch {}
       pad.style.transform = `translate(${cx - x}px,${cy - y}px)`; lead(e);
@@ -110,7 +110,7 @@ const UI = (() => {
   function set(k, v, f) { if (was[k] !== v) { was[k] = v; f(v); } }
   function ready(k) { set('ready', Math.round(k * 20) / 20, v => $('pad').style.setProperty('--k', v)); }
   function read() {
-    const [mx, my] = move(), still = stick.id !== null && !stick.moved, now = performance.now(); let hit = held || tapped && (!stick.moved || stick.id === null) || still && (Bow.mode() === 'new' || now - stick.t0 > PAD.tap); tapped = false; // прежний режим ждал 300 мс
+    const [mx, my] = move(), still = stick.id !== null && !stick.moved, now = performance.now(); let hit = held || tapped && (!stick.moved || stick.id === null) || still && (Bow.mode() === 'new' || now - stick.t0 > PAD.tap); tapped = false; if (free()) hit = held; // в автоматическом бою касание не стреляет: палец только водит героя // прежний режим ждал 300 мс
     if (free() && !mx && !my && Bow.target()) hit = true;                                              // автоатака: стоит и есть цель
     return { mx, my, hit };
   }

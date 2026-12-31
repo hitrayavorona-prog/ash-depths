@@ -27,6 +27,10 @@ srv.listen(0, async () => {
     for (let i = 0; i < 90; i++) CRYPT.step(S, idle); const c = CRYPT.cam, w = innerWidth / c.scale; // камера встала
     f.x = c.x + w + 14; f.y = 520; const far = Math.round(f.x - H.x), out = !CRYPT.Bow.target(); f.x = c.x + w - 30; const inn = CRYPT.Bow.target() === f; F.start(0); return { far, out, inn, range: WEAPONS[H.weapon].shot.range }; });
   ok(sight.out && sight.inn && sight.far < sight.range, 'цель за краем экрана (в ' + sight.far + ' точках, дальность ' + sight.range + ') лук не берёт, на экране — берёт');
+  await set('auto', 100, 520); await page.evaluate(() => { CRYPT.Foes.start(0); for (const f of CRYPT.Targets.list) f.hidden = true; CRYPT.Bow.reset(); }); // цели нет на экране
+  const autoTap = await page.evaluate(async () => { const n0 = CRYPT.Bow.journal.length; return n0; }); await page.touchscreen.tap(195, 500); await page.waitForTimeout(500); await page.touchscreen.tap(300, 650); await page.waitForTimeout(700);
+  const autoTap2 = await page.evaluate(() => ({ n: CRYPT.Bow.journal.length, shot: !!CRYPT.Hero.shot, arrows: CRYPT.Bow.arrows.length }));
+  ok(autoTap2.n === autoTap && !autoTap2.shot && !autoTap2.arrows, 'авто: касания экрана и круга выстрела не дают');
   ok(!errs.length, 'ошибок страницы нет ' + errs.slice(0, 2).join(' | '));
   await b.close(); srv.close(); process.exit(bad ? 1 : 0);
 });
