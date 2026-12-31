@@ -1,0 +1,3 @@
+const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path'); const R = path.join(__dirname, '../../crypt');
+module.exports = f => { const srv = http.createServer((q, r) => fs.readFile(path.join(R, q.url.split('?')[0].replace(/\/$/, '/index.html')), (e, b) => { r.writeHead(e ? 404 : 200, { 'content-type': { '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png' }[path.extname(q.url.split('?')[0])] || 'text/html' }).end(b); }));
+srv.listen(0, async () => { const b = await chromium.launch(); try { await f(b, `http://localhost:${srv.address().port}/`); } catch (e) { console.log(e); } await b.close(); srv.close(); }); };

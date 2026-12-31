@@ -2,12 +2,15 @@
 'use strict';
 addEventListener('load', () => { const wait = setInterval(() => { if (!window.CRYPT) return; clearInterval(wait);
   const css = 'position:fixed;right:8px;z-index:5;font:12px/1 sans-serif;padding:8px 10px;border-radius:8px;border:1px solid #556;background:rgba(14,16,24,.78);color:#dfe6f2';
-  const add = (top, text, f) => { const b = document.createElement('button'); b.style.cssText = css + `;top:calc(env(safe-area-inset-top) + ${top}px)`; b.textContent = text(); b.onclick = () => { f(); b.textContent = text(); b.blur(); }; document.body.appendChild(b); return b; };
+  const add = (top, text, f) => { const b = document.createElement('button'); b.style.cssText = css + `;top:calc(env(safe-area-inset-top) + ${top}px)`; b.textContent = text(); b.onclick = () => { f(); b.textContent = text(); b.blur(); }; b.className = 'lab'; document.body.appendChild(b); return b; };
+  { const st = document.createElement('style'), b = document.createElement('button'); st.textContent = 'body:not(.lab-on) .lab, body:not(.lab-on) #trial{display:none!important}'; document.head.appendChild(st); // проверочные кнопки свёрнуты: они закрывали правый верхний угол комнаты
+    b.id = 'lab'; b.style.cssText = css.replace('right', 'left') + ';top:calc(env(safe-area-inset-top) + 30px)'; const t = () => { b.textContent = document.body.classList.contains('lab-on') ? 'Скрыть' : 'Проверка'; }; b.onclick = () => { document.body.classList.toggle('lab-on'); t(); b.blur(); }; t(); document.body.appendChild(b); }
+  add(224, () => 'Место: ' + ROOMS[CRYPT.place].name, () => { const K = Object.keys(ROOMS); CRYPT.enter(K[(K.indexOf(CRYPT.place) + 1) % K.length]); }).id = 'place'; // зал, прежняя арена, простор
   if (/[?&]fire=old/.test(location.search)) Bow.mode('old');
   const NAMES = { tap: 'касание', auto: 'авто' }; const m = /[?&]pad=(\w+)/.exec(location.search); if (m && NAMES[m[1]]) UI.scheme(m[1]);
   add(44, () => 'Управление: ' + NAMES[UI.scheme()], () => UI.scheme(UI.SCHEMES[(UI.SCHEMES.indexOf(UI.scheme()) + 1) % UI.SCHEMES.length])).id = 'scheme';
   let on = /[?&]log/.test(location.search); const box = document.createElement('pre'); box.id = 'journal';
-  box.style.cssText = 'position:fixed;left:8px;top:calc(env(safe-area-inset-top) + 22px);z-index:5;margin:0;font:11px/1.35 monospace;color:#dfe6f2;background:rgba(10,12,18,.72);padding:6px 8px;border-radius:6px;pointer-events:none;white-space:pre';
+  box.style.cssText = 'position:fixed;left:8px;top:calc(env(safe-area-inset-top) + 66px);z-index:5;margin:0;font:11px/1.35 monospace;color:#dfe6f2;background:rgba(10,12,18,.72);padding:6px 8px;border-radius:6px;pointer-events:none;white-space:pre';
   document.body.appendChild(box); add(80, () => 'Журнал: ' + (on ? 'да' : 'нет'), () => { on = !on; }).id = 'log';
   const SLOW = [1, .5, .25, .1]; add(116, () => 'Скорость: ' + ['1×', '½', '¼', '⅒'][SLOW.indexOf(CRYPT.slow || 1)], () => { CRYPT.slow = SLOW[(SLOW.indexOf(CRYPT.slow || 1) + 1) % SLOW.length]; }).id = 'slow'; // замедленный просмотр анимаций
   const D = FOES.dead, LOOKS = [D.art, D.old]; add(188, () => 'Мертвец: ' + (D.art === D.old ? 'прежний' : 'новый'), () => { D.art = LOOKS[D.art === LOOKS[0] ? 1 : 0]; if (Foes.trial) Foes.start(Foes.trial); }).id = 'foelook'; // сравнить новый рисунок с прежним

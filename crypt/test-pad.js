@@ -6,7 +6,7 @@ const srv = http.createServer((q, r) => { const u = q.url.split('?')[0]; fs.read
 let bad = 0; const ok = (c, m) => { console.log((c ? 'ок: ' : 'ОШИБКА: ') + m); if (!c) bad++; };
 srv.listen(0, async () => {
   const b = await chromium.launch(), ctx = await b.newContext({ viewport: { width: 390, height: 780 }, hasTouch: true, isMobile: true }), page = await ctx.newPage(); const errs = []; page.on('pageerror', e => errs.push(String(e)));
-  await page.goto(`http://localhost:${srv.address().port}/?pad=tap`); await page.waitForFunction(() => window.CRYPT && CRYPT.Foes && CRYPT.Hero.soul);
+  await page.goto(`http://localhost:${srv.address().port}/?room=arena&pad=tap`); await page.waitForFunction(() => window.CRYPT && CRYPT.Foes && CRYPT.Hero.soul);
   const cdp = await ctx.newCDPSession(page), T = (type, x, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] }), wait = ms => page.waitForTimeout(ms);
   const set = (scheme, x = 290, y = 480) => page.evaluate(a => { CRYPT.Bow.mode('new'); UI.scheme(a[0]); CRYPT.Foes.start(0); CRYPT.Hero.place({ x: a[1], y: a[2] }); CRYPT.Bow.reset(); CRYPT.Bow.journal.length = 0; }, [scheme, x, y]).then(() => wait(500));
   const shots = () => page.evaluate(() => CRYPT.Bow.journal.filter(q => q.loose).length), pos = () => page.evaluate(() => [CRYPT.Hero.x, CRYPT.Hero.y]);

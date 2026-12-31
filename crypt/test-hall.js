@@ -1,0 +1,50 @@
+// Проверка зала №1 и Плевуна. NODE_PATH=$(npm root -g) node test-hall.js
+const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path'); let bad = 0;
+const ok = (c, t) => { console.log((c ? '  ok  ' : 'ПЛОХО ') + t); if (!c) bad++; };
+const srv = http.createServer((q, r) => fs.readFile(path.join(__dirname, q.url.split('?')[0].replace(/\/$/, '/index.html')), (e, b) => { r.writeHead(e ? 404 : 200, { 'content-type': { '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png' }[path.extname(q.url.split('?')[0])] || 'text/html' }).end(b); }));
+srv.listen(0, async () => {
+  const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 390, height: 780 }, deviceScaleFactor: 2 }), errs = [];
+  p.on('pageerror', e => errs.push(String(e))); p.on('console', m => (m.type() === 'error' && !/fonts|ERR_/.test(m.text()) || /Нет тайла/.test(m.text())) && errs.push(m.text()));
+  await p.goto(`http://localhost:${srv.address().port}/`); await p.waitForFunction(() => window.CRYPT && CRYPT.Hero.soul);
+  const r = await p.evaluate(() => {
+    CRYPT.pause = true; const { Hero, Foes, Room, Bow } = CRYPT, S = 1 / 60, no = { mx: 0, my: 0, hit: false }, R = {};
+    const run = (n, inp = no, each) => { for (let i = 0; i < n; i++) { CRYPT.step(S, typeof inp === 'function' ? inp(i) : inp); if (each && each(i)) return i; } return -1; };
+    // --- Зал ---
+    R.place = [CRYPT.place, Foes.trial, Room.w, Room.h, Foes.list.length];
+    const G = 8, f = (x, y) => !Room.blocked(x * G, y * G), seen = new Set(['36,60']), Q = [[36, 60]]; let cells = 0;
+    while (Q.length) { const [x, y] = Q.pop(); for (const [a, c] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const k = (x + a) + ',' + (y + c); if (!seen.has(k) && f(x + a, y + c)) { seen.add(k); Q.push([x + a, y + c]); } } }
+    for (let y = 0; y < 72; y++) for (let x = 0; x < 72; x++) if (f(x, y)) cells++; R.reach = [seen.size, cells];
+    R.free = [1, 2, 3, 4].flatMap(n => { Foes.start(n); return [[Hero.x, Hero.y], ...Foes.list.map(q => [q.x, q.y])]; }).every(([x, y]) => !Room.blocked(x, y, 11, 5));
+    Foes.start(4); run(120); R.calm = Foes.list.every(q => q.state === 'idle'); // в проёме героя ещё не видят
+    run(60, { mx: 0, my: -1, hit: false }, () => Foes.list.some(q => q.state === 'chase')); R.woke = Foes.list.filter(q => q.state === 'chase').length;
+    { Foes.start(3); const way = [[288, 508], [214, 446], [208, 300], [262, 180], [288, 142]]; let k = 0; run(900, () => { const [x, y] = way[k], d = Math.hypot(x - Hero.x, y - Hero.y); if (d < 5 && k < 4) k++; return { mx: (x - Hero.x) / (d || 1), my: (y - Hero.y) / (d || 1), hit: false }; }, () => CRYPT.near && CRYPT.near.exit); R.sneak = !!CRYPT.near && Foes.list[0].state === 'idle'; }
+    const chest = () => CRYPT.props.find(q => /^chest/.test(q.art)), door = CRYPT.props.find(q => q.exit);
+    Foes.start(4); Hero.place({ x: 430, y: 354 }); run(2); R.nearChest = CRYPT.near === chest(); CRYPT.act(); R.found = CRYPT.found; R.open = chest().art; Hero.place({ x: 288, y: 142 }); run(2); R.nearDoor = CRYPT.near === door; const live = Foes.list.length; CRYPT.act(); R.left = CRYPT.leaving > 0 && live === 2;
+    run(170); R.again = [CRYPT.found, chest().art, Foes.list.length, Hero.y]; // зал начался заново
+    Foes.start(1); Foes.list[0].hp = 1; Hero.place({ x: 288, y: 420 }); run(400, { mx: 0, my: 0, hit: true }); R.quiet = Foes.list.length === 0 && Foes.trial === 1; // бой сам не повторяется
+    // --- Плевун --- одиночный на просторе
+    CRYPT.enter('open', 1); const put = (x, y, hx = 352, hy = 540) => { Foes.start(1); Bow.reset(); Hero.place({ x: hx, y: hy }); const q = Foes.list[0]; q.x = x; q.y = y; run(1); Hero.hp = Hero.max; return q; };
+    let q = put(352, 390), t0 = -1, t1 = -1, lock = null, hit = -1; run(400, no, i => { if (q.state === 'windup' && t0 < 0) t0 = i; if (q.state === 'strike' && t1 < 0) t1 = i; if (Hero.hp < Hero.max && hit < 0) hit = i; return hit >= 0; }); R.time = [(t1 - t0) / 60, (hit - t1) / 60, Hero.max - Hero.hp];
+    run(60); R.once = Hero.max - Hero.hp; // одна капля — одно попадание
+    q = put(352, 390); run(400, i => q.aim && q.state === 'windup' ? { mx: 1, my: 0, hit: false } : no, () => Spit.log.floor + Spit.log.stone + Spit.log.hero > 0); R.dodge = [Spit.log.hero, Spit.log.floor + Spit.log.stone]; // шаг в сторону после закрепления
+    q = put(352, 390); run(400, no, () => q.state === 'windup'); const h0 = q.hp; for (const st of ['windup', 'strike', 'recover']) { run(200, no, () => q.state === st); const h = q.hp; Bow.arrows.push({ x: q.x, y: q.y + 14, dx: 0, dy: -1, v: 440, dmg: 1, head: false, kind: 'plain', way: 0, max: 200, sx: q.x, sy: q.y, ux: 0, uy: -1, deg: -90, life: 0, t: 0, lie: null, kind: Object.keys(ARROWS)[0] }); run(4); (R.vuln = R.vuln || []).push(h - q.hp); }
+    R.keeps = Spit.log.shots; // стрелы не сбили плевок
+    // Капля и Мертвец на пути
+    q = put(352, 390); run(400, no, () => q.state === 'windup'); const m = Foes.spawn('dead', 352, 470); m.state = 'idle'; m.see = 0; run(120, no, () => Spit.log.foe); R.shield = [Spit.log.foe, m.hp === m.max || m.hp === FOES.dead.hp, Hero.hp === Hero.max];
+    q = put(352, 390); { q.state = 'chase'; q.t = 0; const d = Foes.spawn('dead', 352, 470); d.state = 'idle'; d.see = 0; let w = 0; run(40, no, () => { if (q.state === 'windup') w = 1; }); R.holds = !w; } // пока на линии свой — не раздувается
+    // Капля и колонна
+    CRYPT.enter('spits', 1); Hero.place({ x: 338, y: 490 }); q = Foes.list[0]; q.x = 338; q.y = 360; Spit.drops.push({ f: q, x: 338, y: 380, dx: 0, dy: 1, way: 0, t: 0, z: 20 }); run(60); R.pillar = [Spit.log.stone, Spit.log.hero];
+    // Двое не начинают разом; вне экрана не плюют
+    let gap = 9, last = -9, off = 0; for (let k = 0; k < 6; k++) { CRYPT.enter('open', 2); const st = new Map(); last = -9; run(600, no, i => { Hero.hp = Hero.max; for (const e of Foes.list) { if (e.state === 'windup' && st.get(e) !== 'windup') { gap = Math.min(gap, (i - last) / 60); last = i; if (!Bow.visible(e)) off++; } st.set(e, e.state); } }); } R.gap = gap; R.off = off;
+    return R;
+  });
+  ok(r.place.join() === 'hall,4,576,576,2', 'игра начинается с Погребального зала: 9×9 клеток, основной вариант, два Мертвеца');
+  ok(r.reach[0] === r.reach[1], `весь пол доступен (${r.reach.join(' из ')})`); ok(r.free, 'герой и враги во всех вариантах стоят на свободных местах');
+  ok(r.calm && r.woke > 0, 'у входа героя ещё не заметили; шагнул внутрь — заметили'); ok(r.nearChest && r.found === 1 && r.open === 'chest-open', 'сундук открывается и при живых врагах');
+  ok(r.sneak, 'левым путём до выхода можно дойти, не разбудив стража сундука'); ok(r.nearDoor && r.left, 'выйти можно, не убивая всех'); ok(r.again.join() === '0,chest,2,566', 'после выхода зал начинается заново'); ok(r.quiet, 'после победы бой сам не повторяется');
+  ok(Math.abs(r.time[0] - .8) < .04 && r.time[2] === 8, `подготовка ${r.time[0].toFixed(2)} с, капля летит 150 точек ${r.time[1].toFixed(2)} с, урон ${r.time[2]}`); ok(r.once === 8, 'одна капля бьёт один раз');
+  ok(r.dodge[0] === 0 && r.dodge[1] > 0, 'шаг в сторону после закрепления направления спасает'); ok(r.vuln.every(v => v === 1), 'уязвим в подготовке, плевке и восстановлении'); ok(r.keeps >= 1, 'стрела не сбивает плевок');
+  ok(r.shield[0] === 1 && r.shield[1] && r.shield[2], 'капля разбивается о Мертвеца и не ранит его'); ok(r.holds, 'пока Мертвец на линии, Плевун не плюёт'); ok(r.pillar.join() === '1,0', 'капля разбивается о колонну');
+  ok(r.gap >= .7, `двое не раздуваются разом (не чаще ${r.gap.toFixed(2)} с)`); ok(r.off === 0, 'из-за края экрана не плюёт'); ok(!errs.length, 'ошибок нет ' + errs.slice(0, 2));
+  console.log(bad ? `Ошибок: ${bad}` : 'Всё хорошо'); await b.close(); srv.close(); process.exitCode = bad ? 1 : 0;
+});

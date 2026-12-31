@@ -6,7 +6,7 @@ const srv = http.createServer((q, r) => { const u = q.url.split('?')[0]; fs.read
 let bad = 0; const ok = (c, m) => { console.log((c ? 'ок: ' : 'ОШИБКА: ') + m); if (!c) bad++; };
 srv.listen(0, async () => {
   const b = await chromium.launch(), page = await b.newPage({ viewport: { width: 390, height: 780 } }); const errs = []; page.on('pageerror', e => errs.push(String(e)));
-  await page.goto(`http://localhost:${srv.address().port}/?pad=tap`); await page.waitForFunction(() => window.CRYPT && CRYPT.Foes); await page.evaluate(() => CRYPT.Bow.see(null)); // камера в расчётах без кадров не успевает за героем
+  await page.goto(`http://localhost:${srv.address().port}/?room=arena&pad=tap`); await page.waitForFunction(() => window.CRYPT && CRYPT.Foes); await page.evaluate(() => CRYPT.Bow.see(null)); // камера в расчётах без кадров не успевает за героем
   const r = await page.evaluate(() => {
     CRYPT.pause = true; CRYPT.Bow.spread.k = 0; const { Foes, Hero, Room, Bow } = CRYPT, S = 1 / 60, res = {};
     const idle = { mx: 0, my: 0, hit: false }, run = (n, inp = idle, each) => { for (let i = 0; i < n; i++) { CRYPT.step(S, typeof inp === 'function' ? inp(i) : inp); if (each && each(i) === false) return i; } return n; };
