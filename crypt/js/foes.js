@@ -9,15 +9,15 @@ const Foes = (() => {
   const HP = 100, G = 16, box = [7, 4]; // здоровье героя; шаг сетки обхода; половины тела противника
   // Проверочные бои: где стоит герой и где противники.
   const TRIALS = [null,
-    { name: '1 мертвец', hero: [160, 318], at: [[560, 470]] },
-    { name: '2 мертвеца', hero: [160, 318], at: [[560, 470], [560, 240]] },
-    { name: '3 мертвеца', hero: [160, 318], at: [[560, 470], [560, 240], [352, 540]] },
-    { name: 'Среди преград', hero: [352, 330], at: [[120, 520], [600, 520], [352, 545]] }];
+    { name: '1 на просторе', hero: [160, 318], at: [[560, 470]] },
+    { name: '1 вплотную', hero: [352, 330], at: [[386, 330]] },
+    { name: '2 с двух сторон', hero: [352, 400], at: [[110, 400], [596, 400]] },
+    { name: '3 среди преград', hero: [352, 330], at: [[120, 520], [600, 520], [352, 545]] }];
 
   function init(p) { props = p; dummies = p.filter(q => q.target); Hero.hp = Hero.max = HP; button(); const m = /[?&]foes=(\d)/.exec(location.search); if (m) start(+m[1]); }
   function spawn(kind, x, y) {
     for (let r = 0; r < 120 && !free(x, y); r += 8) for (let a = 0; a < 6.28; a += .5) if (free(x + Math.cos(a) * r, y + Math.sin(a) * r)) { x += Math.cos(a) * r; y += Math.sin(a) * r; break; } // место занято — встаёт рядом
-    const f = Object.assign({ foe: kind, x, y, vx: 0, vy: 0, dir: [0, 1], side: 1, state: 'idle', t: 0, walk: 0, flinch: 9, from: [0, 0], crit: false, seed: Math.random() * 9,
+    const f = Object.assign({ foe: kind, x, y, vx: 0, vy: 0, dir: [0, 1], side: 1, state: 'idle', t: 0, walk: 0, flinch: 9, reel: 9, from: [0, 0], crit: false, seed: Math.random() * 9,
       sway: 0, spin: 0, arrows: [], marks: [], hits: 0, struck: false }, FOES[kind]);
     f.max = f.hp; list.push(f); Targets.list.push(f); return f;
   }
@@ -49,6 +49,17 @@ const Foes = (() => {
       if (v < 0 || v >= bd || dc && dr && (d[r * W + a] < 0 || d[b * W + c] < 0)) continue; bd = v; best = [a * G + G / 2 - f.x, b * G + G / 2 - f.y]; } // углы не срезает
     return best || [Hero.x - f.x, Hero.y - f.y];
   }
+  // Между двумя точками нет стены и преграды — для удара: сквозь колонну и угол он не достаёт.
+  function open(x0, y0, x1, y1) { const n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 3); for (let i = 1; i < n; i++) if (Room.blocked(x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n, .5, .5)) return false; return true; }
+  // Мягкое столкновение с героем: тела расталкиваются тем сильнее, чем глубже зашли друг в друга, но не намертво —
+  // герой может протиснуться, а запереть его нельзя. Противник уступает больше (70 %); кого держит стена — тот стоит, двигается другой.
+  const BODY = 15, PUSH = 14;
+  function shove(f, dt) {
+    let ax = f.x - Hero.x, ay = f.y - Hero.y, q = Math.hypot(ax, ay); if (q >= BODY) return; if (q < .01) { ax = Math.cos(f.seed); ay = Math.sin(f.seed); q = 1; }
+    const k = Math.min(BODY - q, (BODY - q) * PUSH * dt), ux = ax / q, uy = ay / q, x0 = f.x, y0 = f.y;
+    move(f, ux * k * .7, uy * k * .7); const left = k - Math.hypot(f.x - x0, f.y - y0); // что не смог пройти противник, проходит герой
+    if (Room.blocked(Hero.x - ux * left, Hero.y)) { if (!Room.blocked(Hero.x, Hero.y - uy * left)) Hero.y -= uy * left; } else { Hero.x -= ux * left; if (!Room.blocked(Hero.x, Hero.y - uy * left)) Hero.y -= uy * left; }
+  }
   function move(f, dx, dy) { if (free(f.x + dx, f.y)) f.x += dx; if (free(f.x, f.y + dy)) f.y += dy; }
 
   // --- Поведение. idle — не заметил; chase — идёт к герою; windup — замах (направление уже выбрано); strike — удар; recover — восстановление.
@@ -56,15 +67,15 @@ const Foes = (() => {
   function zone(f, x, y) { const u = (x - f.x) * f.dir[0] + (y - f.y) * f.dir[1], v = Math.abs(-(x - f.x) * f.dir[1] + (y - f.y) * f.dir[0]); return u > -4 && u < f.reach && v < f.wide; }
   function think(f, dt) {
     const dx = Hero.x - f.x, dy = Hero.y - f.y, far = Math.hypot(dx, dy) || 1, x0 = f.x, y0 = f.y, alive = !down;
-    f.t += dt; f.flinch += dt;
+    f.t += dt; f.flinch += dt; f.reel += dt; if (alive) shove(f, dt);
     if (f.state === 'idle') { if (alive && (far < f.see && Room.shot(f.x, f.y, Hero.x, Hero.y) || f.hits)) { set(f, 'chase'); Sound.play('groan'); } }
     else if (f.state === 'chase') {
       if (!alive) set(f, 'idle');
       else if (far < f.near && clearWay(f.x, f.y, Hero.x, Hero.y)) { f.dir = [dx / far, dy / far]; f.side = dx < 0 ? -1 : 1; set(f, 'windup'); Sound.play('groan'); } // направление удара решено здесь и больше не меняется
-      else { let [hx, hy] = heading(f); const L = Math.hypot(hx, hy) || 1, v = f.speed * (f.flinch < f.stagger ? .35 : 1); hx /= L; hy /= L;
+      else { let [hx, hy] = heading(f); const L = Math.hypot(hx, hy) || 1, v = f.speed * (f.reel < f.stagger ? .35 : 1); hx /= L; hy /= L;
         for (const o of list) if (o !== f) { const ax = f.x - o.x, ay = f.y - o.y, q = Math.hypot(ax, ay) || 1; if (q < 18) { hx += ax / q * (18 - q) / 9; hy += ay / q * (18 - q) / 9; } } // не слипаются в одного
         move(f, hx * v * dt, hy * v * dt); f.dir = [dx / far, dy / far]; if (Math.abs(dx) > 4) f.side = dx < 0 ? -1 : 1; f.walk += v * dt; }
-    } else if (f.state === 'windup') { if (f.t >= f.windup) { set(f, 'strike'); Sound.play('swing'); if (alive && zone(f, Hero.x, Hero.y)) harm(f.dmg, f.dir); } } // удар — один миг: герой в зоне или нет
+    } else if (f.state === 'windup') { if (f.t >= f.windup) { set(f, 'strike'); Sound.play('swing'); if (alive && zone(f, Hero.x, Hero.y) && open(f.x, f.y, Hero.x, Hero.y)) harm(f.dmg, f.dir); } } // удар — один миг: герой в зоне и между ними нет преграды
     else if (f.state === 'strike') { if (f.t >= f.strike) set(f, 'recover'); } else if (f.state === 'recover') { if (f.t >= f.recover) set(f, 'chase'); }
     f.vx = (f.x - x0) / dt; f.vy = (f.y - y0) / dt; // скорость — для упреждения стрелка
   }
@@ -76,6 +87,7 @@ const Foes = (() => {
   function hit(f, a, x, y, half) {
     const q = a.deg * Math.PI / 180, c = Math.cos(q), s = Math.sin(q), back = a.dy > .35, px = a.to ? a.to[0] - f.x : x - f.x + c * half, py = a.to ? a.to[1] - f.y : y - f.y + s * half, bury = 7 + Math.random() * 4;
     f.hits++; f.hp -= a.dmg; f.flinch = 0; f.from = [a.dx, a.dy]; f.crit = !!a.head;
+    if (f.reel > f.steady) f.reel = 0; // с шага сбивается не чаще раза в steady секунд: частыми попаданиями его не удержать
     f.arrows.push({ kind: a.kind, deg: a.deg, x: px + c * (bury - half), y: py + s * (bury - half), px, py, c, s, back, head: !!a.head, t: 0 }); if (f.arrows.length > 3) f.arrows.shift();
     f.marks.push({ n: a.dmg, t: 0, x: (Math.random() - .5) * 10, crit: !!a.head });
     Light.chips(f.x + px, f.y + py, '70,84,62', a.head ? 12 : 7); Light.puff(f.x + px, f.y + py); Sound.play(a.head ? 'skull' : 'flesh');
@@ -160,5 +172,5 @@ const Foes = (() => {
     btn.onclick = () => { start((trial + 1) % TRIALS.length); btn.blur(); }; document.body.appendChild(btn); label(); }
   function label() { if (btn) btn.textContent = 'Бой: ' + (trial ? TRIALS[trial].name : 'нет'); }
 
-  return { list, gone, init, start, spawn, update, hit, draw, hud, zone, get trial() { return trial; }, get down() { return !!down; }, get taken() { return taken; }, get won() { return !!rest; }, get diag() { return diag; }, set diag(v) { diag = v; } };
+  return { list, gone, init, start, spawn, update, hit, draw, hud, zone, get active() { return !!trial && list.length > 0; }, get trial() { return trial; }, get down() { return !!down; }, get taken() { return taken; }, get won() { return !!rest; }, get diag() { return diag; }, set diag(v) { diag = v; } };
 })();

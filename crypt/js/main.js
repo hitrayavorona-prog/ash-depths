@@ -125,7 +125,7 @@
     if (Foes.down) inp = { mx: 0, my: 0, hit: false }; // павший герой не ходит и не стреляет
     Hero.update(dt, inp.mx, inp.my); if (Hero.foot) { Light.step(Hero.x - Hero.vx * .05, Hero.y, Hero.foot); Hero.foot = 0; }
     Bow.update(dt, inp.hit); Foes.update(dt); Hero.settle(dt); Targets.update(dt);
-    near = findNear();
+    near = Foes.active ? null : findNear(); // в бою осматривать нечего: кнопки «Осмотреть» нет
     UI.ready(Bow.ready());
     UI.action(near && !Hero.change ? near.gives ? near.verb : 'Осмотреть' : '');
     Light.update(dt, lights); follow(1 - Math.exp(-dt * 7));

@@ -40,11 +40,26 @@ srv.listen(0, async () => {
         CRYPT.advance(dt, inp); t += dt; if (Foes.down) break; }
       log.победа = Foes.won && !Foes.down; log.урон = Foes.taken; log.секунд = +t.toFixed(1); return log; };
     res.bot = {}; for (const n of [1, 2, 3, 4]) res.bot[n] = bot(n, 60);
-    res.stand = bot(1, 60, 'stand'); res.stand3 = bot(3, 60, 'stand');
+    res.standAll = [1, 2, 3, 4].map(n => bot(n, 60, 'stand'));
+    // 11. Мягкое столкновение: герой проходит сквозь стоящего мертвеца и не застревает; из угла между тремя выходит.
+    { const walk = withFoe => { Foes.start(1); Hero.place({ x: 200, y: 520 }); const f = Foes.list[0]; f.see = 0; f.state = 'idle'; f.x = withFoe ? 260 : 600; f.y = withFoe ? 520 : 250; return run(600, { mx: 1, my: 0, hit: false }, () => Hero.x < 330) * S; };
+      const free = walk(false), thru = walk(true); Foes.start(4); Hero.place({ x: 84, y: 556 }); const L = Foes.list; [[104, 556], [84, 536], [102, 540]].forEach((q, i) => { L[i].x = q[0]; L[i].y = q[1]; L[i].see = 0; L[i].state = 'idle'; });
+      const out = run(600, { mx: .7, my: -.7, hit: false }, () => Math.hypot(Hero.x - 84, Hero.y - 556) < 70) * S; res.soft = { свободно: +free.toFixed(2), сквозь: +thru.toFixed(2), изУгла: +out.toFixed(2), геройВСтене: Room.blocked(Hero.x, Hero.y), враги: L.some(f => Room.blocked(f.x, f.y, 7, 4)) }; }
+    // 12. Удар сквозь преграду: герой за колонной в зоне удара — урона нет; то же на открытом месте — урон есть.
+    { const strike = (fx, fy, hx, hy) => { Foes.start(1); Hero.place({ x: hx, y: hy }); const f = Foes.list[0]; f.x = fx; f.y = fy; f.state = 'windup'; f.t = 0; f.dir = [0, -1]; const hp0 = Hero.hp; run(40); return [hp0 - Hero.hp, +Math.hypot(Hero.x - fx, Hero.y - fy).toFixed(0), Foes.zone(f, Hero.x, Hero.y)]; };
+      res.cover = { заКолонной: strike(234, 427, 234, 394), открыто: strike(352, 527, 352, 494) }; }
+    // 13. Группа среди преград: все трое доходят до стоящего героя, никто не в стене, не слипаются.
+    { Foes.start(4); for (const f of Foes.list) { f.hp = f.max = 999; } let near = 99, inWall = 0; const hp0 = Hero.hp; run(480, idle, () => { const L = Foes.list; for (let i = 0; i < L.length; i++) { if (Room.blocked(L[i].x, L[i].y, 7, 4)) inWall++; for (let j = i + 1; j < L.length; j++) near = Math.min(near, Math.hypot(L[i].x - L[j].x, L[i].y - L[j].y)); } });
+      res.pack = { дошли: Foes.list.filter(f => Math.hypot(f.x - Hero.x, f.y - Hero.y) < 45).length, вСтене: inWall, ближе: +near.toFixed(1), ударили: hp0 - Hero.hp > 0 || Foes.down }; }
+    // 14. Удержание попаданиями: под градом стрел (каждые 0,1 с) мертвец доходит почти так же быстро.
+    { const reach = hail => { Foes.start(1); Hero.place({ x: 200, y: 520 }); const f = Foes.list[0]; f.x = 500; f.y = 520; f.hp = f.max = 99999; return run(900, idle, i => { if (hail && i % 6 === 0) Foes.hit(f, { deg: 0, dx: 1, dy: 0, dmg: 0, kind: 'wood' }, f.x, f.y - 20, 8); return f.state === 'chase'; }) * S; };
+      res.hold = { безСтрел: +reach(false).toFixed(2), подГрадом: +reach(true).toFixed(2) }; }
+    // 15. Кнопка «Осмотреть»: в бою её нет, вне боя у того же предмета есть.
+    { const p = CRYPT.props.find(q => q.look); Foes.start(1); Hero.place({ x: p.x, y: p.y + 8 }); run(3); const inFight = !!CRYPT.near; Foes.start(0); Hero.place({ x: p.x, y: p.y + 8 }); run(3); res.look = { вБою: inFight, внеБоя: !!CRYPT.near, кнопка: document.querySelector('#act') ? document.querySelector('#act').textContent : null }; }
     // 8. Частота кадров: один и тот же бой при 30, 60 и 120 кадрах — мертвец бьёт в одно и то же время.
     res.fps = [30, 60, 120].map(fps => { const f = solo(200, 520, 330, 520); let t = 0, at = -1; const hp0 = Hero.hp; while (t < 5 && at < 0) { CRYPT.advance(1 / fps, idle); t += 1 / fps; if (Hero.hp < hp0) at = t; } return +at.toFixed(2); });
     // 9. Группа: трое не слипаются в одну точку.
-    { Foes.start(3); let near = 99; run(360, idle, () => { const L = Foes.list; for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) near = Math.min(near, Math.hypot(L[i].x - L[j].x, L[i].y - L[j].y)); }); res.group = +near.toFixed(1); }
+    { Foes.start(4); let near = 99; run(360, idle, () => { const L = Foes.list; for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) near = Math.min(near, Math.hypot(L[i].x - L[j].x, L[i].y - L[j].y)); }); res.group = +near.toFixed(1); }
     // 10. Гибель героя: десять ударов, бой начинается заново с полным здоровьем.
     { const f = solo(200, 520, 226, 520); f.hp = f.max = 999; let hits = 0, hp = Hero.hp, died = false; run(3000, idle, () => { if (Hero.hp < hp) { hits++; hp = Hero.hp; } if (Foes.down) died = true; if (died && !Foes.down) return false; }); res.death = { ударов: hits, пал: died, сноваПолное: Hero.hp === Hero.max, бойЗаново: Foes.list.length === 1 }; }
     Foes.start(1); res.hidden = CRYPT.Targets.list.length === 1 && !Room.blocked(352, 394) && CRYPT.props.filter(p => p.target).every(p => p.hidden);
@@ -59,8 +74,13 @@ srv.listen(0, async () => {
   ok(r.noLock.ударов >= 5 && r.noLock.попаданий >= 10, 'стрелы не прерывают атаку: ' + r.noLock.ударов + ' ударов под ' + r.noLock.попаданий + ' попаданиями');
   ok(r.around.дошёл && !r.around.вСтене && r.wall === 0, 'обходит колонну за ' + r.around.секунд + ' с; стрела сквозь колонну не попадает');
   for (const n of [1, 2, 3, 4]) ok(r.bot[n].победа && r.bot[n].урон === 0, `бой ${n}: бот побеждает без урона за ${r.bot[n].секунд} с (урон ${r.bot[n].урон})`);
-  ok(r.stand.победа, 'одного мертвеца герой успевает убить, не сходя с места: урон ' + r.stand.урон);
-  ok(r.stand3.урон > 0, 'против троих стоять на месте нельзя: урон ' + r.stand3.урон + (r.stand3.победа ? '' : ', герой пал'));
+  console.log('стрельба на месте, урон по боям: ' + r.standAll.map((q, i) => `${i + 1}) ${q.урон}${q.победа ? '' : ' — пал'}`).join('; '));
+  ok(r.standAll.some(q => q.урон > 0), 'стрельба на месте не гарантирует победу без урона во всех боях');
+  ok(r.soft.сквозь < r.soft.свободно * 2 && r.soft.изУгла < 3 && !r.soft.геройВСтене && !r.soft.враги, `мягкое столкновение: 130 точек свободно за ${r.soft.свободно} с, сквозь мертвеца за ${r.soft.сквозь} с; из угла между тремя за ${r.soft.изУгла} с`);
+  ok(r.cover.заКолонной[0] === 0 && r.cover.заКолонной[2] && r.cover.открыто[0] === 10, `удар сквозь колонну урона не наносит (герой в зоне, ${r.cover.заКолонной[1]} точек), на открытом месте — наносит`);
+  ok(r.pack.дошли === 3 && !r.pack.вСтене && r.pack.ближе > 8 && r.pack.ударили, `трое среди преград: дошли ${r.pack.дошли}, в стене ${r.pack.вСтене}, ближе ${r.pack.ближе} точки не сходились`);
+  ok(r.hold.подГрадом < r.hold.безСтрел * 1.3, `частыми попаданиями не удержать: путь без стрел ${r.hold.безСтрел} с, под градом ${r.hold.подГрадом} с`);
+  ok(!r.look.вБою && r.look.внеБоя, 'в бою «Осмотреть» нет, вне боя есть');
   ok(r.fps[0] > 0 && Math.max(...r.fps) - Math.min(...r.fps) < .04, 'при 30, 60 и 120 кадрах удар приходит в одно время: ' + r.fps.join(' / '));
   ok(r.group > 8, 'трое не слипаются: ближе ' + r.group + ' точки не сходились');
   ok(r.death.ударов === 10 && r.death.пал && r.death.сноваПолное && r.death.бойЗаново, 'герой гибнет от десяти ударов, бой начинается заново');
