@@ -4,7 +4,7 @@
 'use strict';
 
 (() => {
-  if (!window.SIDE && !/[?&]layers/.test(location.search)) return; // SIDE — пробная комната с видом сбоку: там всегда боковая стойка
+  if (!/[?&]layers/.test(location.search)) return;
   const FW = 64, FEET = 62, CX = 32, IDLE = 4, WALK = 8, STANCE = 12, FRONT = 13, BACK = 14, WAIST = 35, TURN = .72; // TURN — при каком наклоне выстрела к вертикали тело встаёт лицом или спиной
   // Сменные части: лук и колчан рисуются по числам; тело — один лист (покой, ходьба, боевая стойка), руки — свои рисунки.
   const BOWS = [{ name: 'Короткий', half: 16, curl: 3, bend: 4, draw: 14, wood: ['#a8703f', '#6e4426'], tip: '#3a2416' },
@@ -68,7 +68,7 @@
     let u = [f, 0], pull = 0, nocked = 0, shake = 0, kick = 0, loosed = false;
     if (s) { const p = h.pose(); u = [s.vx ?? s.x, s.vy ?? s.y]; pull = p.pull; nocked = p.nock; shake = p.twang ? Math.sign(Math.sin(p.twang * 40)) * 2 * p.twang : 0; kick = p.kick; loosed = s.loosed; ang = Math.atan2(u[1], u[0]); }
     else u = [Math.cos(ang), Math.sin(ang)];
-    if (!window.SIDE && aiming && Math.abs(u[1]) > TURN) return facing(g, u, u[1] > 0, { B, X, Y, pull, nocked, shake, kick, loosed });
+    if (aiming && Math.abs(u[1]) > TURN) return facing(g, u, u[1] > 0, { B, X, Y, pull, nocked, shake, kick, loosed });
     // Кадр тела: покой, ходьба или боевая стойка. В стойке корпус выше пояса отклоняется назад вместе с натяжением и подаётся вперёд на спуске.
     const step = Math.floor(h.gait * WALK) % WALK, n = aiming ? STANCE : h.walking ? IDLE + step : Math.floor(h.t * 4) % IDLE, bob = !aiming && h.walking ? [0, 1, 1, 0, 0, 1, 1, 0][step] : 0;
     const lean = aiming ? (loosed ? 1 : -Math.round(pull * 2)) : 0, low = aiming ? 2 : 0; // стойка ниже: плечи опускаются
@@ -115,7 +115,7 @@
     else { keep(left); keep(weapon); torso(); quiver(g, [X - 3, Y - 36], 1, QUIVERS[pick.quiver]); keep(right); }
   }
   // Откуда вылетает стрела: середина стрелы, лежащей на натянутой тетиве, на линии выстрела через точку у щеки.
-  function muzzle(vx, vy) { if (!window.SIDE && Math.abs(vy) > TURN) { const [a, b] = held(vx, vy); return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; } const N0 = anchor(Hero.side < 0 ? -1 : 1, vy); return [N0[0] + vx * 10, N0[1] + vy * 10 + 2]; }
+  function muzzle(vx, vy) { if (Math.abs(vy) > TURN) { const [a, b] = held(vx, vy); return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; } const N0 = anchor(Hero.side < 0 ? -1 : 1, vy); return [N0[0] + vx * 10, N0[1] + vy * 10 + 2]; }
 
   addEventListener('load', () => {
     const wait = setInterval(() => { if (!window.CRYPT) return; clearInterval(wait);
