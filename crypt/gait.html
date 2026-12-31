@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Крипта — походка мертвеца</title>
+<style>
+  html, body { margin: 0; background: #0b0c12; color: #dfe6f2; font: 13px/1.35 sans-serif; -webkit-user-select: none; user-select: none; }
+  canvas { display: block; margin: 0 auto; image-rendering: pixelated; }
+  #bar { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px; justify-content: center; }
+  button { font: 12px/1 sans-serif; padding: 9px 10px; border-radius: 8px; border: 1px solid #556; background: #171a26; color: #dfe6f2; }
+  #info { padding: 0 10px 10px; text-align: center; color: #9aa6bd; white-space: pre-line; }
+  a { color: #9fc0ff; }
+</style>
+</head>
+<body>
+<canvas id="v"></canvas>
+<div id="bar"></div>
+<div id="info"></div>
+<script src="js/data.js"></script>
+<script>
+// Отдельная проверка походки: камера стоит, боя нет, мертвец идёт с боевой скоростью через экран и появляется с другой стороны.
+// Метки на полу — где в каждый миг стоит опорная стопа: точка — стопа держится, полоса — едет по полу.
+'use strict';
+const A = FOES.dead.art, GAME = FOES.dead.speed, W = 288, H = 208;
+const OCT = [['e', 1], ['se', 1], ['s', 1], ['se', -1], ['e', -1], ['ne', -1], ['n', 1], ['ne', 1]], ARROW = ['→', '↘', '↓', '↙', '←', '↖', '↑', '↗'];
+// Походки: текущая (в игре) и новые на пробу. row0 — первая строка ракурсов на листе, col0 — первый кадр шага.
+const GAITS = [{ name: 'в игре', src: A.src, col0: A.walk[0], n: A.walk[1], stride: A.stride, gait: A.gait, lurch: null },
+  { name: 'волочение А', src: 'assets/foes/dead_walk_a.png', col0: 0, n: 6, stride: 36, steps: 1, gait: { se: [0.167, 0.333, 0.5, 0.667, 0.833, 1], e: [0.167, 0.333, 0.5, 0.667, 0.833, 1], ne: [0.167, 0.333, 0.5, 0.667, 0.833, 1], n: [0.167, 0.333, 0.5, 0.667, 0.833, 1], s: [0.167, 0.333, 0.5, 0.667, 0.833, 1] }, lurch: null },
+  { name: 'волочение Б', src: 'assets/foes/dead_walk_b.png', col0: 0, n: 6, stride: 36, steps: 1, gait: { se: [0.167, 0.333, 0.5, 0.667, 0.833, 1], e: [0.167, 0.333, 0.5, 0.667, 0.833, 1], ne: [0.167, 0.333, 0.5, 0.667, 0.833, 1], n: [0.167, 0.333, 0.5, 0.667, 0.833, 1], s: [0.167, 0.333, 0.5, 0.667, 0.833, 1] }, lurch: null }];
+const Q = new URLSearchParams(location.search), S = { speed: +(Q.get('speed') || GAME), gait: +(Q.get('gait') || 0), oct: +(Q.get('oct') || 0), slow: +(Q.get('slow') || 1), marks: true, tied: true, lurch: true, pause: false, len: 0 };
+const cv = document.getElementById('v'), g = cv.getContext('2d'), info = document.getElementById('info'), bar = document.getElementById('bar');
+const z = Math.max(1, Math.floor(Math.min(innerWidth / W, (innerHeight - 170) / H))); cv.width = W; cv.height = H; cv.style.width = W * z + 'px'; cv.style.height = H * z + 'px';
+for (const G of GAITS) { G.img = new Image(); G.img.src = G.src; G.img.onload = () => contacts(G); }
+// Где в кадре стопы касаются пола: середины пятен в двух нижних строках рисунка.
+function contacts(G) {
+  const c = document.createElement('canvas'); c.width = G.img.width; c.height = G.img.height; const q = c.getContext('2d'); q.drawImage(G.img, 0, 0); G.touch = {};
+  A.views.forEach((v, vi) => { G.touch[v] = []; for (let i = 0; i < G.n; i++) { const d = q.getImageData((G.col0 + i) * 64, vi * 64, 64, 64).data; let low = 0; for (let y = 63; y > 0 && !low; y--) for (let x = 0; x < 64; x++) if (d[(y * 64 + x) * 4 + 3] > 40) { low = y; break; }
+    const pts = []; let run = null; for (let x = 0; x < 65; x++) { const on = x < 64 && (d[(low * 64 + x) * 4 + 3] > 40 || d[((low - 1) * 64 + x) * 4 + 3] > 40); if (on) { if (!run || x - run[1] > 2) pts.push(run = [x, x]); else run[1] = x; } }
+    G.touch[v].push(pts.map(p => [(p[0] + p[1]) / 2 - A.feet[0], low - A.feet[1]])); } });
+}
+const MANUAL = Q.has('manual'); let dist = 0, phase = 0, last = 0, x = 0, y = 0; const dots = [];
+function place() { const a = S.oct * Math.PI / 4; x = W / 2 - Math.cos(a) * 120; y = H / 2 + 28 - Math.sin(a) * 76; dots.length = 0; }
+function frame(G, v) { const ph = phase % 1; if (!S.tied) return Math.floor(ph * G.n) % G.n; const T = G.gait[v]; let i = 0; while (i < T.length && ph >= T[i]) i++; return i % T.length; }
+function tick(ms) {
+  const G = GAITS[S.gait], [v, side] = OCT[S.oct], a = S.oct * Math.PI / 4, ux = Math.cos(a), uy = Math.sin(a), dt = Math.min(.05, (ms - last) / 1000 || 0) * (S.pause ? 0 : S.slow), SPEED = S.speed; last = ms;
+  const stride = Math.max(8, (Q.get('cycle') ? +Q.get('cycle') : G.stride) + S.len); x += ux * SPEED * dt; y += uy * SPEED * dt; phase += SPEED * dt / stride; // как в игре: скорость одна во все стороны, кадр шага — по пройденному пути
+  if (x < -30 || x > W + 30 || y < 20 || y > H + 40) place();
+  const n = frame(G, v), off = S.lurch && G.lurch ? G.lurch[v][n] : 0, px = x + ux * off, py = y + uy * off;
+  // пол
+  g.fillStyle = '#23262f'; g.fillRect(0, 0, W, H); for (let j = 0; j < H; j += 16) for (let i = 0; i < W; i += 32) { const o = (j / 16) % 2 * 16; g.fillStyle = ((i / 32 + j / 16) & 1) ? '#2b2f3a' : '#272b35'; g.fillRect(i + o + 1, j + 1, 30, 14); }
+  if (S.marks && G.touch && !S.pause && dt) for (const p of G.touch[v][n]) dots.push([px + side * p[0], py + p[1], 1.3]);
+  for (let i = dots.length; i--;) { const d = dots[i]; d[2] -= dt; if (d[2] <= 0) { dots.splice(i, 1); continue; } g.fillStyle = `rgba(255,214,90,${Math.min(1, d[2])})`; g.fillRect(Math.round(d[0]), Math.round(d[1]) + 1, 1, 1); }
+  g.fillStyle = 'rgba(4,6,14,.42)'; g.beginPath(); g.ellipse(Math.round(px), Math.round(py), 11, 4, 0, 0, 7); g.fill();
+  if (G.img.complete) { g.save(); g.translate(Math.round(px), Math.round(py)); g.scale(side, 1); g.drawImage(G.img, (G.col0 + n) * 64, A.views.indexOf(v) * 64, 64, 64, -A.feet[0], -A.feet[1], 64, 64); g.restore(); }
+  info.textContent = `кадр ${n + 1} из ${G.n} · цикл ${stride} px · ${(SPEED / stride * (G.steps || 2)).toFixed(1)} шага в секунду · скорость ${SPEED} px/с${SPEED === GAME ? ' (боевая)' : ' (только в этом тесте)'}\nЖёлтые метки — где стоит стопа: точка — держится, полоса — едет.`;
+  if (!MANUAL) requestAnimationFrame(tick);
+}
+function btn(label, fn) { const b = document.createElement('button'); const set = () => b.textContent = label(); b.onclick = () => { fn(); set(); place(); }; set(); bar.appendChild(b); }
+btn(() => 'Походка: ' + GAITS[S.gait].name, () => { S.gait = (S.gait + 1) % GAITS.length; S.len = 0; });
+btn(() => 'Куда: ' + ARROW[S.oct], () => S.oct = (S.oct + 1) % 8);
+btn(() => 'Скорость: ' + ({ 1: '1×', .5: '½', .25: '¼', .1: '⅒' })[S.slow], () => S.slow = S.slow === 1 ? .5 : S.slow === .5 ? .25 : S.slow === .25 ? .1 : 1);
+btn(() => 'Ход: ' + S.speed + ' px/с' + (S.speed === GAME ? ' (боевая)' : ' (тест)'), () => S.speed = S.speed === GAME ? 40 : S.speed === 40 ? 30 : GAME);
+btn(() => 'Метки стоп: ' + (S.marks ? 'да' : 'нет'), () => S.marks = !S.marks);
+btn(() => 'Кадры: ' + (S.tied ? 'по пути стопы' : 'равномерно'), () => S.tied = !S.tied);
+btn(() => 'Цикл −4 px', () => S.len -= 4); btn(() => 'Цикл +4 px', () => S.len += 4);
+btn(() => S.pause ? 'Пуск' : 'Пауза', () => S.pause = !S.pause);
+btn(() => '← В игру', () => location.href = 'index.html');
+place(); if (MANUAL) window.manual = tick; else requestAnimationFrame(tick);
+</script>
+</body>
+</html>
