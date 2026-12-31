@@ -63,6 +63,12 @@ def view(va):
         for dx, dy in P['shadow']: sh |= Z[4 + dy:4 + dy + S, 4 + dx:4 + dx + S] < z - .09          # тень от того, что ближе и выше: под челюстью, рукой, юбкой
         L = L - P['cast'] * (sh & o) - P['far'] * np.clip((z - mid - .06) / .08, 0, 1) * (f['part'] >= ARML); f['L'] = L; f['off'] = None
     return v, an, F
+def lift(F):
+    """Светлее череп, плечи и предплечья, чтобы фигура не сливалась с полом. Добавка идёт после расчёта порогов, поэтому остальное тело не темнеет."""
+    B = C.get('lift')
+    if B:
+        for f in F: x, z = np.abs(f['p'][..., 0]), f['p'][..., 2]; f['L'] = f['L'] + (f['part'] > CLOTH) * (f['part'] < LEGL) * (B['shoulder'] * ((x > .11) & (x < .32) & (z > 1.12)) + B['forearm'] * (x > .43))
+    return F
 def tones(part, L, TH): i = np.where(part == CLOTH, N0 + np.searchsorted(TH[1], L), np.searchsorted(TH[0], L)); return np.where(part < 0, -1, i)
 def finish(a):
     v, an, F, TH = a; NF, loop = AN[an]['frames'], AN[an]['loop']; PT = meta['points'][v][an]; q = P['hold']
@@ -97,6 +103,8 @@ def finish(a):
                 for dx in range(-2, 3):
                     y, x, q_ = y0 + dy, x0 + dx, dx * dx + dy * dy
                     if q_ < 5 and f['z'][y, x] > PT[n]['hz'] - .09: I[y, x] = N0 + 1 if q_ < 2 else 3; part[y, x] = CLOTH if q_ < 2 else TORSO
+        for _ in range(4):                                  # чёрная кромка дальней части, за которой не осталось самой части: снимаем с краёв, иначе висит комком
+            n8 = lambda m: ni.binary_dilation(m, np.ones((3, 3), bool)); k = (part >= 0) & (part != HEAD) & (I == IK) & ~n8((I >= 0) & (I < IK) & (part != HEAD)) & nb(part < 0, True).any(0); I[k] = -1; part[k] = -1
         o = part >= 0; edge = ~o & (nb(o & ~((part == HEAD) & (I == IK)), False)).any(0); I[edge] = IK; im = np.zeros((S, S, 4), np.uint8); a = I >= 0; im[a, :3] = PAL[I[a]]; im[a, 3] = 255; R.append(im)
     tr = [[*map(int, hp[n]), *map(int, np.round(cs[n] + ch.mean(0))), PT[n]['ht'], PT[n]['ct']] for n in range(NF)]; return v, an, R, tr
 SIDE = dict(s=0, se=.7, e=1, ne=.7, n=0, nw=-.7, w=-1, sw=-.7)      # какая доля наклона головы видна в этом ракурсе как поворот рисунка
@@ -117,6 +125,7 @@ def heads(v, deg=0, tip=0):
     h = C['heads']; k = v if v in h else {'w': 'e', 'sw': 'se', 'nw': 'ne'}[v]; flip = k != v; a = np.asarray(Image.open(os.path.join(HERE, 'ref', f'view_{k}.png')).convert('RGBA')); W = a.shape[1]; I = np.full(a.shape[:2], -1); q = nearest(a)
     for y, (x0, x1) in enumerate(h[k]['rows'], h[k]['top']):
         I[y, x0:x1 + 1] = np.where(a[y, x0:x1 + 1, 3] > 127, q[y, x0:x1 + 1], -1)
+    up = C.get('lift', {}).get('skull', 0); I = np.where((I >= 3) & (I < N0), np.minimum(I + up, N0 - 1), I)      # череп светлее, глазницы и рот прежние
     ax, ay = h[k]['at']; ax = (W - 1 - ax) if flip else ax; I = nod(I, h[k], k, tip); I = I[:, ::-1] if flip else I; deg = round(deg / 7.5) * 7.5
     if abs(deg) < 7: return I, (ax, ay)
     o = np.pad(I >= 0, 1); out = ~o[1:-1, 1:-1]; near = np.pad(out, 1, constant_values=True); I = np.where((I == IK) & (near[:-2, 1:-1] | near[2:, 1:-1] | near[1:-1, :-2] | near[1:-1, 2:]), -1, I)      # внешний контур снимаем — после поворота он рисуется заново
@@ -136,7 +145,7 @@ def loose(out):
 if __name__ == '__main__':
     with ProcessPoolExecutor(4) as ex:
         V = list(ex.map(view, [(v, a) for v in meta['views'] for a in AN])); W_ = [F for _, a, F in V if a == 'walk'] or [F for *_, F in V]
-        L = [np.concatenate([f['L'][(f['part'] == CLOTH) if c else (f['part'] > CLOTH) & ((f['part'] != HEAD) | (not C.get('heads')))] for F in W_ for f in F]) for c in (0, 1)]; TH = [np.quantile(L[k], np.cumsum(s)[:-1]) for k, s in enumerate(shares())]; R = {(v, a): (r, tr) for v, a, r, tr in ex.map(finish, [(v, a, F, TH) for v, a, F in V])}
+        L = [np.concatenate([f['L'][(f['part'] == CLOTH) if c else (f['part'] > CLOTH) & ((f['part'] != HEAD) | (not C.get('heads')))] for F in W_ for f in F]) for c in (0, 1)]; TH = [np.quantile(L[k], np.cumsum(s)[:-1]) for k, s in enumerate(shares())]; R = {(v, a): (r, tr) for v, a, r, tr in ex.map(finish, [(v, a, lift(F), TH) for v, a, F in V])}
     n = sum(a['frames'] for a in AN.values()); W = np.zeros((S * len(meta['views']), S * n, 4), np.uint8); x = 0; J = dict(cell=S, feet=C['feet'], rows=meta['views'], cycle_px=meta['cycle_px'], anims={}, track={v: [] for v in meta['views']}, contact=meta['contact'], side=SIDE)      # track — голова x, y, грудь x, y, наклон головы, наклон груди: сюда крепятся стрелы
     for a, q in AN.items():
         J['anims'][a] = dict(q, start=x)

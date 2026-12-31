@@ -61,6 +61,7 @@
   // Откуда вылетает стрела: её середина, когда она лежит на натянутой тетиве.
   function muzzle(vx, vy) { const G = grip(vx, vy); return [G[0] - vx * (DRAW - 10), G[1] - vy * (DRAW - 10)]; }
 
+  let tie = 0; // связь с луком, пока тетива не натянута
   let last = 0, clock = 0, aimK = 0, ang = 0, lean = 0, flash = 0, was = false, bx = null, by = 0;
   // Состояния души: удар (hurt 1→0), смерть (dead — секунды с гибели, −1 — жива), возвращение (rise 0→1). Клочья дымки и след — мелочи рисунка.
   let hurt = 0, hurtDir = [0, 0], dead = -1, rise = 1, trailT = 0, ba = -Math.PI / 2, gesture = !/[?&]nogesture/.test(location.search), since = 9;
@@ -91,9 +92,9 @@
     // Угол лука доезжает плавно (без скачка при смене цели); после подъёма лука, к натяжению, он точно на линии выстрела.
     const restA = -Math.PI / 2 + f * .35, want = s ? Math.atan2(u[1], u[0]) : restA, exact = !!s && (s.loosed || s.t > .1);
     if (first) { let d = want - ba; d = Math.atan2(Math.sin(d), Math.cos(d)); ba = exact ? want : ba + d * (1 - Math.exp(-dt / (s ? .035 : .1))); } else if (exact) ba = want;
-    const au = [Math.cos(ba), Math.sin(ba)], rest = [X - f * REST[0] - lean * 4, Y - MID - REST[1] + Math.sin(clock * 2.6 + 1.3) * 2], G1 = [C[0] + au[0] * (RX + kick), C[1] + au[1] * (RY + kick)];
+    const au = [Math.cos(ba), Math.sin(ba)], rest = [X - f * REST[0] + lean * 2, Y - MID - REST[1] + Math.sin(clock * 2.6 + 1.3) * 2], G1 = [C[0] + au[0] * (RX + kick), C[1] + au[1] * (RY + kick)];
     let G = [rest[0] + (G1[0] - rest[0]) * aimK, rest[1] + (G1[1] - rest[1]) * aimK], bowA = a0 * rise;
-    if (first) { if (bx === null) { bx = G[0]; by = G[1]; } const k = s ? 1 : 1 - Math.exp(-dt / .07); bx += (G[0] - bx) * k; by += (G[1] - by) * k; } // в покое лук чуть отстаёт от героя
+    if (first) { if (bx === null) { bx = G[0]; by = G[1]; } const k = s ? 1 : 1 - Math.exp(-dt / .045); bx += (G[0] - bx) * k; by += (G[1] - by) * k; } // в покое лук чуть отстаёт от героя
     if (!s) G = [bx, by];
     if (!alive) { const k = Math.min(1, dead / .45) ** 2; G = [G[0], G[1] + (h.y - 3 - G[1]) * k]; bowA = a0 * (dead > 1.2 ? Math.max(0, 1 - (dead - 1.2) / .5) : 1); }
     const drawn = !!s && aimK > .5 && !loosed && (pull > 0 || nocked), nock = drawn ? [G[0] - au[0] * (BRACE + pull * (DRAW - BRACE)), G[1] - au[1] * (BRACE + pull * (DRAW - BRACE))] : null;
@@ -130,6 +131,13 @@
         if (first) { g.globalCompositeOperation = 'lighter'; glow(g, nock[0], nock[1], 3 + pull * 5, .15 + pull * .45); g.globalCompositeOperation = 'source-over'; } }
       if (V === 2 && since < .2 && alive && !HUMAN) { const r = 5 + since * 80, al = (1 - since / .2) * .55; for (let k = 0; k < 14; k++) px(g, X + Math.cos(k * .449) * r, Y - MID + Math.sin(k * .449) * r * 1.15, `rgba(${SOUL},${al})`); } // пульс души на спуске
       if (bowA > .02) { g.globalAlpha = bowA; bow2(g, Gb, bu, drawn ? pull : -osc * .4, nock, vib); g.globalAlpha = a0; }
+      if (V === 2 && !HUMAN) { // лук в покое и в движении держится на нити от ядра души: она чуть провисает, тянется за луком и охватывает рукоять; при натяжении её сменяет нить к тетиве
+        const on = alive && !(drawn && pull > 0) && since > .1 ? 1 : 0; if (first) tie += (on - tie) * (1 - Math.exp(-dt / (on ? .1 : .03)));
+        if (tie > .03) { const m = Math.hypot(G[0] - core[0], G[1] - core[1]) || 1, al = tie * rise * (h.walking ? 1 : .7), at = q => [core[0] + (G[0] - core[0]) * q, core[1] + (G[1] - core[1]) * q + Math.sin(q * Math.PI) * (3 + Math.sin(clock * 3.1) * 1.2)];
+          for (let i = 6; i <= m; i++) { const [x, y] = at(i / m); px(g, x, y, `rgba(${SOUL},${.22 * al})`, 3); px(g, x, y, `rgba(${SOUL},${(.8 + .2 * Math.sin(i * .7 - clock * 9)) * al})`); }
+          for (let k = 0; k < 2; k++) { const q = (clock * .9 + k / 2) % 1, [x, y] = at(q); if (q * m > 6) px(g, x, y, `rgba(255,255,255,${al * Math.min(1, (1 - q) * 5)})`, 2); }
+          const nx = -bu[1], ny = bu[0]; for (const [e, w] of [[-2, .6], [0, 1], [2, .6]]) px(g, G[0] + nx * e, G[1] + ny * e, `rgba(${SOUL},${w * al})`, 2); // виток на рукояти
+          if (first) { g.globalCompositeOperation = 'lighter'; glow(g, G[0], G[1], 8, .35 * al); g.globalCompositeOperation = 'source-over'; } } }
       if (drawn && nocked) { g.globalAlpha = a0 * Math.min(1, nocked * 1.5); arrow2(g, sh2(nock, au, -(1 - nocked) * 5), au); g.globalAlpha = a0; }
       if (drawn && V === 2) { px(g, nock[0], nock[1], `rgb(${SOUL})`, 2); px(g, nock[0], nock[1], '#fff', 1); }
     }
