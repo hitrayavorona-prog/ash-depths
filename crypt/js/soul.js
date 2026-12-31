@@ -146,8 +146,8 @@
     // Чучело отвечает на удар с любой стороны: резко клонится по ходу стрелы, сжимается и возвращается с покачиванием. Только рисунок: место и размер мишени те же.
     const T = CRYPT.Targets, hit0 = T.hit, draw0 = T.draw;
     T.draw = (g, f, im, ar) => { const j = f.jolt, q = j ? clock - j.t : 9; if (q < 0 || q > .6) return draw0(g, f, im, ar);
-      const e = Math.exp(-q / .13), k = e * Math.cos(q * 26), sq = Math.exp(-q / .06) * .12, x = Math.round(f.x), y = Math.round(f.y);
-      g.save(); g.translate(x, y); g.transform(1 + sq * .6 - j.dy * k * .04, 0, -j.dx * k * .16, 1 - sq - j.dy * k * .1, j.dx * k * 2.5, j.dy * k * 2.5 + Math.abs(j.dy) * k * 1.5); g.translate(-x, -y); draw0(g, f, im, ar); g.restore(); };
+      const e = Math.exp(-q / .13), k = e * Math.cos(q * 26), sq = Math.exp(-q / .06) * .08, x = Math.round(f.x), y = Math.round(f.y);
+      g.save(); g.translate(x, y); g.transform(1 + sq * .6 - j.dy * k * .04, 0, -j.dx * k * .16, 1 - sq - j.dy * k * .06, j.dx * k * 2, j.dy * k * 2); g.translate(-x, -y); draw0(g, f, im, ar); g.restore(); };
     T.hit = (f, a, x, y, half) => { hit0(f, a, x, y, half); f.jolt = { dx: a.dx, dy: a.dy, t: clock }; f.spin *= .6; const q = a.deg * Math.PI / 180; hits.push({ x: x + Math.cos(q) * (half - 5), y: y + Math.sin(q) * (half - 5), t: 0 });
       for (let i = f.marks.length - 2, need = .42; i >= 0; i--, need += .42) f.marks[i].t = Math.max(f.marks[i].t, need); }; state.use = k => { use(k); bx = null; }; Object.defineProperty(state, 'bow', { get: () => V, set: v => { V = v; } }); state.steady = () => { aimK = 1; }; // для проверочных снимков: лук сразу на линии прицела
     // Звук нового лука: тихий скрип натяжения, щелчок тетивы с коротким гулом, глухой удар в цель; каждый раз чуть разной высоты. У прежнего лука звук прежний.
