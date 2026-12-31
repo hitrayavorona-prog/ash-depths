@@ -31,6 +31,7 @@ const Sound = (() => {
   const SOUNDS = {
     draw: () => rush('bandpass', 500, 1100, .05, .28),                                              // скрип натяжения
     loose: () => { tone('triangle', 240, 95, .3, .16); rush('highpass', 2500, 1500, .12, .05); rush('bandpass', 1500, 500, .1, .22, .03); }, // тетива и свист
+    head: () => { rush('lowpass', 1500, 350, .6, .12); tone('sine', 190, 75, .45, .12); tone('triangle', 520, 260, .16, .07); rush('highpass', 3000, 2000, .1, .05, .01); }, // в голову: плотнее и звонче
     straw: () => { rush('lowpass', 1100, 300, .5, .11); tone('sine', 130, 70, .35, .1); },          // в чучело
     wood: () => { tone('sine', 340, 170, .35, .07); rush('lowpass', 2400, 800, .2, .04); },         // в дерево
     stone: () => { tone('square', 2600, 2100, .07, .05); tone('sine', 3400, 3000, .1, .09); rush('highpass', 3500, 3000, .12, .04); }, // о камень

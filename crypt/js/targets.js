@@ -25,8 +25,9 @@ const Targets = (() => {
     const end = back ? [tx - c * (out + 8 - half), ty - s * (out + 8 - half)] : [px + c * (bury - half), py + s * (bury - half)];
     f.arrows.push({ kind: a.kind, deg: a.deg, x0: x - f.x, y0: y - f.y, x: end[0], y: end[1], px, py, c, s, back, t: 0 });
     if (f.arrows.length > 5) f.arrows.shift();
-    f.marks.push({ n: a.dmg, t: 0, x: (Math.random() - .5) * 10 });
-    Light.straw(f.x + px, f.y + py, a.dx, a.dy); Light.puff(f.x + px, f.y + py); Sound.play('straw');
+    f.marks.push({ n: a.dmg, t: 0, x: (Math.random() - .5) * 10, crit: !!a.head });
+    Light.straw(f.x + px, f.y + py, a.dx, a.dy); Light.puff(f.x + px, f.y + py); if (a.head) Light.straw(f.x + px, f.y + py, a.dx * .5, a.dy * .5 - .4);
+    Sound.play(a.head ? 'head' : 'straw');
   }
   // Силуэт чучела: где у рисунка тело, а где пусто.
   let shape = null;
@@ -59,10 +60,13 @@ const Targets = (() => {
   // Цифры урона — поверх темноты, чтобы читались.
   function marks(g, c) {
     for (const f of list) for (const m of f.marks) {
-      const s = String(m.n), x0 = Math.round(f.x + m.x - c.x - s.length * 4), y0 = Math.round(f.y - 62 - m.t * 22 - c.y);
+      // выстрел в голову: цифра крупнее, горячего цвета, с восклицательным знаком, выскакивает с размахом
+      const s = String(m.n), u = m.crit ? 3 : 2, pop = m.crit ? Math.max(0, 1 - m.t / .12) * 5 : 0, wide = s.length * 4 * u + (m.crit ? 3 * u : 0);
+      const x0 = Math.round(f.x + m.x - c.x - wide / 2), y0 = Math.round(f.y - 62 - (m.crit ? 6 : 0) - m.t * 22 - pop - c.y);
       g.globalAlpha = Math.min(1, (.8 - m.t) * 4);
-      [...s].forEach((ch, i) => { for (const [col, d] of [['#0b0d14', 1], ['#ffe9a8', 0]]) { g.fillStyle = col;
-        [...DIGITS[ch]].forEach((b, k) => b === '1' && g.fillRect(x0 + i * 8 + (k % 3) * 2 + d, y0 + (k / 3 | 0) * 2 + d, 2, 2)); } });
+      for (const [col, d] of [['#0b0d14', 1], [m.crit ? '#ff8a3c' : '#ffe9a8', 0]]) { g.fillStyle = col;
+        [...s].forEach((ch, i) => [...DIGITS[ch]].forEach((b, k) => b === '1' && g.fillRect(x0 + i * 4 * u + (k % 3) * u + d, y0 + (k / 3 | 0) * u + d, u, u)));
+        if (m.crit) { const x = x0 + s.length * 4 * u + u; g.fillRect(x + d, y0 + d, u, u * 3); g.fillRect(x + d, y0 + u * 4 + d, u, u); } }
     }
     g.globalAlpha = 1;
   }

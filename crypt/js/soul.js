@@ -135,7 +135,7 @@
     }
     // короткий тонкий след за летящей стрелой и вспышка в месте попадания
     if (first) { for (const a of CRYPT.Bow.arrows) if (!a.lie) { const [x, y] = CRYPT.Bow.seen(a); line(g, [x - a.ux * 11, y - a.uy * 11], [x - a.ux * 18, y - a.uy * 18], `rgba(${SOUL},.4)`); line(g, [x - a.ux * 18, y - a.uy * 18], [x - a.ux * 25, y - a.uy * 25], `rgba(${SOUL},.16)`); }
-      for (const q of hits) { q.t += dt; const r = 2 + q.t * 60, al = 1 - q.t / .14; for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1], [.7, .7], [-.7, .7], [.7, -.7], [-.7, -.7]]) line(g, [q.x + dx * r * .5, q.y + dy * r * .5], [q.x + dx * r, q.y + dy * r], `rgba(255,244,214,${al})`); }
+      for (const q of hits) { q.t += dt; const r = (2 + q.t * 60) * (q.big ? 1.7 : 1), al = 1 - q.t / .14; for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1], [.7, .7], [-.7, .7], [.7, -.7], [-.7, -.7]]) line(g, [q.x + dx * r * .5, q.y + dy * r * .5], [q.x + dx * r, q.y + dy * r], `rgba(255,244,214,${al})`); }
       while (hits.length && hits[0].t > .14) hits.shift(); }
     if (drawn && V === 0) { px(g, nock[0], nock[1], INK, 5); px(g, nock[0], nock[1], `rgb(${SOUL})`, 3); px(g, nock[0], nock[1], '#fff', 1); }
   }
@@ -148,7 +148,7 @@
     T.draw = (g, f, im, ar) => { const j = f.jolt, q = j ? clock - j.t : 9; if (q < 0 || q > .6) return draw0(g, f, im, ar);
       const e = Math.exp(-q / .13), k = e * Math.cos(q * 26), sq = Math.exp(-q / .06) * .08, x = Math.round(f.x), y = Math.round(f.y);
       g.save(); g.translate(x, y); g.transform(1 + sq * .6 - j.dy * k * .04, 0, -j.dx * k * .16, 1 - sq * (j.dy < -.3 ? -.5 : 1) - j.dy * k * .1, j.dx * k * 2, j.dy * k * 3); g.translate(-x, -y); draw0(g, f, im, ar); g.restore(); };
-    T.hit = (f, a, x, y, half) => { hit0(f, a, x, y, half); f.jolt = { dx: a.dx, dy: a.dy, t: clock }; f.spin *= .6; const e = f.arrows[f.arrows.length - 1]; hits.push({ x: f.x + e.px, y: f.y + e.py, t: 0 });
+    T.hit = (f, a, x, y, half) => { hit0(f, a, x, y, half); const hs = a.head ? 1.7 : 1; f.jolt = { dx: a.dx * hs, dy: a.dy * hs, t: clock }; f.spin *= .6 * hs; const e = f.arrows[f.arrows.length - 1]; hits.push({ x: f.x + e.px, y: f.y + e.py, t: 0, big: a.head });
       for (let i = f.marks.length - 2, need = .42; i >= 0; i--, need += .42) f.marks[i].t = Math.max(f.marks[i].t, need); }; state.use = k => { use(k); bx = null; }; Object.defineProperty(state, 'bow', { get: () => V, set: v => { V = v; } }); state.steady = () => { aimK = 1; }; // для проверочных снимков: лук сразу на линии прицела
     // Звук нового лука: тихий скрип натяжения, щелчок тетивы с коротким гулом, глухой удар в цель; каждый раз чуть разной высоты. У прежнего лука звук прежний.
     // Набор звуков на заданном звуковом выходе (игра или проверочная запись). Образец — запись настоящих луков: спуск сухой и очень короткий
@@ -163,6 +163,7 @@
         loose() { const b = R(.65, 1.4), v = R(.5, 1), len = R(.028, .055); // b — яркость, v — громкость, len — длина щелчка
           rush('bandpass', 1500 * b, 950 * b, .75 * v, len, 0, .9); rush('lowpass', 2600 * b, 1200, .25 * v, len); rush('highpass', R(4500, 6500), 4000, R(.02, .07) * v, .008); // щелчок тетивы и её шлепок
           tone('sine', R(120, 165), R(62, 72), .32 * v, R(.045, .07)); tone('triangle', 205 * b, 190 * b, .035 * v, .09, .01); rush('bandpass', 1500, 700, .03 * v, .12, .02, 1); }, // толчок плеч, короткий гул, уходящая стрела
+        head() { const b = R(.9, 1.2), v = R(.85, 1); rush('lowpass', 1500 * b, 350, .6 * v, .12); tone('sine', 190 * b, 75, .45 * v, .12); tone('triangle', 520 * b, 260, .16 * v, .07); rush('highpass', 3000, 2000, .1, .05, .01); },
         straw() { const b = R(.8, 1.25), v = R(.7, 1); rush('lowpass', 1100 * b, 300, .55 * v, R(.09, .13)); tone('sine', 130 * b, 62, .4 * v, .1); rush('highpass', 2600, 1800, R(.03, .08), .07, .025); } }; };
     let ac = null, MINE = null; const A = window.AudioContext || window.webkitAudioContext, wake = () => { try { if (!ac && A) { ac = new A(); MINE = kit(ac); } if (ac && ac.state === 'suspended') ac.resume(); } catch { ac = null; } };
     addEventListener('pointerdown', wake, true); addEventListener('keydown', wake, true); state.kit = kit;
