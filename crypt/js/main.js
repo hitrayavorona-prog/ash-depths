@@ -29,7 +29,7 @@
     const B = {}; for (const v in bodies[k]) { const held = {}; for (const n in WEAPONS) held[n] = Weapon.sheet(shots[n], WEAPONS[n], SKINS[k][v]); B[v] = { body: bodies[k][v], held }; }
     Hero.dress(k, B, aims[k]);
   }
-  Bow.skin(shots); Hero.skin(quiver); Targets.reset(props);
+  Bow.skin(shots); Hero.skin(quiver); Targets.reset(props); Foes.init(props);
   const cv = document.getElementById('view'), g = cv.getContext('2d'), cam = { x: 0, y: 0 };
   let scale = 2, vw = 0, vh = 0, bottom = 0, near = null;
 
@@ -51,6 +51,7 @@
     const i = art[p.art], n = FRAMES[p.art] || 1, w = i.width / n, h = i.height;
     const f = n > 1 ? Math.floor(t * 9 + p.seed * 3) % n : 0;
     const x = Math.round(p.x - w / 2), y = p.y - h;
+    if (p.hidden) return;
     if (p.solid) shadow(p.x, p.y - p.solid[1] / 2 + 1, p.solid[0] / 2 + 5, p.solid[1] / 2 + 3);
     if (p.target) return Targets.draw(g, p, i, shots);
     // Высокий предмет перед героем становится полупрозрачным.
@@ -94,16 +95,18 @@
     // Всё, что стоит, рисуем сверху вниз: кто ниже на экране, тот ближе.
     [...tall.map(p => [p.y, () => drawProp(p, t)]),
       ...Bow.arrows.map(a => [a.y, () => Bow.drawArrow(g, a)]),
+      ...[...Foes.gone, ...Foes.list].map(f => [f.y, () => Foes.draw(g, f, shots)]),
       [Hero.y, () => Hero.draw(g)]].sort((a, b) => a[0] - b[0]).forEach(q => q[1]());
     g.setTransform(1, 0, 0, 1, 0, 0);
     Light.draw(g, c, vw, vh, t, lights, Hero);
     // Герой и летящие стрелы — ещё раз поверх темноты, вполсилы: так они светлее камня и не теряются.
     g.translate(-c.x, -c.y);
     if (!tall.some(covers)) { g.globalAlpha = .3; Hero.draw(g); g.globalAlpha = 1; }
+    g.globalAlpha = .3; for (const f of Foes.list) Foes.draw(g, f, shots, true); g.globalAlpha = 1;
     for (const a of Bow.arrows) Bow.drawArrow(g, a, true);
     if (Hero.diag) Bow.marks(g);
     g.setTransform(1, 0, 0, 1, 0, 0);
-    Targets.marks(g, c);
+    Targets.marks(g, c); Foes.hud(g);
     const ch = Hero.change; // вспышка в момент переодевания
     if (ch && ch.t > .12) {
       const k = Math.max(0, 1 - Math.abs(ch.t - .28) / .25), x = Hero.x - c.x, y = Hero.y - 30 - c.y, q = g.createRadialGradient(x, y, 0, x, y, 52);
@@ -119,8 +122,9 @@
   }
 
   function step(dt, inp = UI.read()) {
+    if (Foes.down) inp = { mx: 0, my: 0, hit: false }; // павший герой не ходит и не стреляет
     Hero.update(dt, inp.mx, inp.my); if (Hero.foot) { Light.step(Hero.x - Hero.vx * .05, Hero.y, Hero.foot); Hero.foot = 0; }
-    Bow.update(dt, inp.hit); Hero.settle(dt); Targets.update(dt);
+    Bow.update(dt, inp.hit); Foes.update(dt); Hero.settle(dt); Targets.update(dt);
     near = findNear();
     UI.ready(Bow.ready());
     UI.action(near && !Hero.change ? near.gives ? near.verb : 'Осмотреть' : '');
@@ -134,7 +138,7 @@
     if (Math.abs(dt - STEP) < .002) dt = STEP; // ровные 60 кадров — ровно один шаг
     for (acc += Math.min(.1, dt); acc > STEP - 1e-6; acc -= STEP) step(STEP, inp);
   }
-  window.CRYPT = { Hero, Room, props, step, advance, Bow, Targets, get near() { return near; }, act, get cam() { return { x: Math.round(cam.x), y: Math.round(cam.y), scale }; } }; // для проверок
+  window.CRYPT = { Hero, Room, props, step, advance, Bow, Targets, Foes, get near() { return near; }, act, get cam() { return { x: Math.round(cam.x), y: Math.round(cam.y), scale }; } }; // для проверок
   requestAnimationFrame(function loop(ms) {
     const dt = last ? (ms - last) / 1000 : 0; last = ms;
     if (!window.CRYPT.pause) advance(dt);

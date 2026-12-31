@@ -3,7 +3,7 @@
 
 const Room = (() => {
   const LO = 0, UP = 1, TR = 2; // пол, камень, лицевая грань стены
-  let cells, W, H, solids = [];
+  let cells, W, H, solids = [], all = [];
 
   const cell = (r, c) => (r < 0 || c < 0 || r >= H || c >= W) ? UP : cells[r][c];
 
@@ -12,10 +12,14 @@ const Room = (() => {
     cells = room.map.map((row, r) => [...row].map((ch, c) =>
       ch === '#' ? UP : room.map[r - 1][c] === '#' ? TR : LO));
     solids = room.props.filter(p => p.solid).map(p => ({
-      x0: p.x - p.solid[0] / 2, x1: p.x + p.solid[0] / 2, y0: p.y - p.solid[1], y1: p.y, high: p.high }));
+      x0: p.x - p.solid[0] / 2, x1: p.x + p.solid[0] / 2, y0: p.y - p.solid[1], y1: p.y, high: p.high, x: p.x, y: p.y }));
+    all = solids;
   }
 
   // Тайл лежит на стыке четырёх клеток. Подходящий ищем по соседям 4×4 (255 — всё равно что).
+  // Убрать из преград предметы, стоящие в этих точках (пустой список — вернуть все).
+  function hide(pts) { solids = all.filter(s => !pts.some(p => p.x === s.x && p.y === s.y)); }
+
   function tileFor(r, c) {
     return TILESET.find(t => t.p.every((v, i) =>
       v === 255 || v === cell(r - 2 + (i >> 2), c - 2 + (i & 3))));
@@ -52,5 +56,5 @@ const Room = (() => {
     return true;
   }
 
-  return { stops, shot, solids: () => solids, load, paint, blocked, get w() { return W * CELL; }, get h() { return H * CELL; } };
+  return { hide, stops, shot, solids: () => solids, load, paint, blocked, get w() { return W * CELL; }, get h() { return H * CELL; } };
 })();

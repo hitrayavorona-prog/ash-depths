@@ -149,7 +149,7 @@ srv.listen(0, async () => {
   }
   await page.tap('#slot-cloth'); await page.waitForTimeout(900);
   ok(await page.evaluate(() => CRYPT.Hero.outfit) === 'cloth', 'ячейкой можно надеть прежнюю одежду');
-  ok(await page.evaluate(() => !document.querySelector('#hp, #trial, #dead, .arm')), 'нет полосы здоровья, пробы врагов и ячеек оружия');
+  ok(await page.evaluate(() => !document.querySelector('#hp, #dead, .arm') && !CRYPT.Foes.list.length && !CRYPT.Foes.trial && CRYPT.Hero.hp === CRYPT.Hero.max), 'вне проверочного боя противников нет, здоровье героя полное, ячеек оружия нет');
 
   // Пропорции: стрела заметно короче лука, лук — ниже героя; кулак с луком в каждой позе не выше макушки (18) и не дальше вытянутой руки.
   const size = await page.evaluate(() => { const w = WEAPONS.bow, r = ARROWS[w.arrow]; return { arrow: r.at[0] * 2 * r.scale, bow: (w.tips[1][1] - w.tips[0][1]) * w.scale,

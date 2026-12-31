@@ -2,7 +2,7 @@
 'use strict';
 
 const Targets = (() => {
-  const list = [];
+  const list = [], extra = []; // extra — павшие противники: цифры урона над ними ещё видны
   // Цифры урона 3×5.
   const DIGITS = ['111101101101111', '010110010010111', '111001111100111', '111001111001111', '101101111001001', '111100111001111', '111100111101111', '111001010010010', '111101111101111', '111101111001111'];
 
@@ -13,6 +13,7 @@ const Targets = (() => {
   // Попадание. a — стрела, (x, y) — где она на экране, half — её половина. Стрела остаётся в чучеле там, куда прилетела;
   // чучело качается от удара, из места попадания летит солома и пыль.
   function hit(f, a, x, y, half) {
+    if (f.foe) return Foes.hit(f, a, x, y, half); // противник отвечает на стрелу сам
     const q = a.deg * Math.PI / 180, c = Math.cos(q), s = Math.sin(q);
     f.hits++; f.spin += (a.dx || (Math.random() - .5)) * 2.2;
     // Стрела входит в чучело: наконечник и часть древка уходят внутрь, снаружи торчит хвост. Точка входа (px, py) — от ног чучела.
@@ -34,7 +35,7 @@ const Targets = (() => {
   const solid = (lx, ly) => { const x = Math.round(lx + shape.w / 2), y = Math.round(ly + shape.h); return x >= 0 && y >= 0 && x < shape.w && y < shape.h && shape.a[(y * shape.w + x) * 4 + 3] > 80; };
   function learn(img) { const k = document.createElement('canvas'); k.width = img.width; k.height = img.height; const q = k.getContext('2d', { willReadFrequently: true }); q.drawImage(img, 0, 0); shape = { w: img.width, h: img.height, a: q.getImageData(0, 0, img.width, img.height).data }; }
   function update(dt) {
-    for (const f of list) {
+    for (const f of [...list, ...extra]) {
       f.spin += (-f.sway * 260 - f.spin * 9) * dt; f.sway += f.spin * dt; // пружина
       for (const a of f.arrows) a.t += dt;
       for (const m of f.marks) m.t += dt;
@@ -66,7 +67,7 @@ const Targets = (() => {
   }
   // Цифры урона — поверх темноты, чтобы читались.
   function marks(g, c) {
-    for (const f of list) for (const m of f.marks) {
+    for (const f of [...list, ...extra]) for (const m of f.marks) {
       // выстрел в голову: цифра крупнее, горячего цвета, с восклицательным знаком, выскакивает с размахом
       const s = String(m.n), u = m.crit ? 3 : 2, pop = m.crit ? Math.max(0, 1 - m.t / .12) * 5 : 0, wide = s.length * 4 * u + (m.crit ? 3 * u : 0);
       const x0 = Math.round(f.x + m.x - c.x - wide / 2), y0 = Math.round(f.y - 62 - (m.crit ? 6 : 0) - m.t * 22 - pop - c.y);
@@ -78,5 +79,5 @@ const Targets = (() => {
     g.globalAlpha = 1;
   }
 
-  return { list, reset, hit, update, draw, marks };
+  return { list, extra, reset, hit, update, draw, marks };
 })();
