@@ -145,10 +145,13 @@
     // Попадание заметнее: чучело качается сильнее, в точке удара вспышка, цифры урона расходятся по высоте. Урон и правила те же.
     // Чучело отвечает на удар с любой стороны: резко клонится по ходу стрелы, сжимается и возвращается с покачиванием. Только рисунок: место и размер мишени те же.
     const T = CRYPT.Targets, hit0 = T.hit, draw0 = T.draw;
-    T.draw = (g, f, im, ar) => { const j = f.jolt, q = j ? clock - j.t : 9; if (q < 0 || q > .6) return draw0(g, f, im, ar);
+    T.draw = (g, f, im, ar) => { const j = f.jolt, q = j ? clock - j.t : 9, n = f.snap, nq = n ? clock - n.t : 9;
+      // голова откидывается по ходу стрелы, замирает и в два-три затухающих качка возвращается: сбоку — наклон, сверху и снизу — сдвиг и лёгкий наклон
+      if (nq >= 0 && nq < 1) { const u = Math.max(0, nq - .08), k = Math.exp(-u / .2) * Math.cos(u * 12); f.nod = { a: (n.dx * .85 + n.side * .38 * Math.abs(n.dy)) * k, x: n.dx * 3 * k, y: n.dy * 5 * k }; } else f.nod = null; // первые 80 мс голова замирает откинутой
+      if (q < 0 || q > .6) return draw0(g, f, im, ar);
       const e = Math.exp(-q / .13), k = e * Math.cos(q * 26), sq = Math.exp(-q / .06) * .08, x = Math.round(f.x), y = Math.round(f.y);
       g.save(); g.translate(x, y); g.transform(1 + sq * .6 - j.dy * k * .04, 0, -j.dx * k * .16, 1 - sq * (j.dy < -.3 ? -.5 : 1) - j.dy * k * .1, j.dx * k * 2, j.dy * k * 3); g.translate(-x, -y); draw0(g, f, im, ar); g.restore(); };
-    T.hit = (f, a, x, y, half) => { hit0(f, a, x, y, half); const hs = a.head ? 1.7 : 1; f.jolt = { dx: a.dx * hs, dy: a.dy * hs, t: clock }; f.spin *= .6 * hs; const e = f.arrows[f.arrows.length - 1]; hits.push({ x: f.x + e.px, y: f.y + e.py, t: 0, big: a.head });
+    T.hit = (f, a, x, y, half) => { hit0(f, a, x, y, half); const hs = a.head ? .6 : 1; f.jolt = { dx: a.dx * hs, dy: a.dy * hs, t: clock }; f.spin *= .6; if (a.head) f.snap = { dx: a.dx, dy: a.dy, side: Math.random() < .5 ? -1 : 1, t: clock }; const e = f.arrows[f.arrows.length - 1]; hits.push({ x: f.x + e.px, y: f.y + e.py, t: 0, big: a.head });
       for (let i = f.marks.length - 2, need = .42; i >= 0; i--, need += .42) f.marks[i].t = Math.max(f.marks[i].t, need); }; state.use = k => { use(k); bx = null; }; Object.defineProperty(state, 'bow', { get: () => V, set: v => { V = v; } }); state.steady = () => { aimK = 1; }; // для проверочных снимков: лук сразу на линии прицела
     // Звук нового лука: тихий скрип натяжения, щелчок тетивы с коротким гулом, глухой удар в цель; каждый раз чуть разной высоты. У прежнего лука звук прежний.
     // Набор звуков на заданном звуковом выходе (игра или проверочная запись). Образец — запись настоящих луков: спуск сухой и очень короткий

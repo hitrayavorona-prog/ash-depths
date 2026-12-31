@@ -23,7 +23,7 @@ const Targets = (() => {
     if (!front && !back) { px = x - f.x + c * (half - bury); py = y - f.y + s * (half - bury); if (shape) for (let d = 0; d < 12; d++) if (solid(px + c * d, py + s * d)) { px += c * d; py += s * d; break; } }
     let out = 0; if (back && shape) while (out < 40 && solid(tx - c * out, ty - s * out)) out++; // в спину: тело закрывает стрелу, наружу из-за силуэта торчит хвост
     const end = back ? [tx - c * (out + 8 - half), ty - s * (out + 8 - half)] : [px + c * (bury - half), py + s * (bury - half)];
-    f.arrows.push({ kind: a.kind, deg: a.deg, x0: x - f.x, y0: y - f.y, x: end[0], y: end[1], px, py, c, s, back, t: 0 });
+    f.arrows.push({ kind: a.kind, deg: a.deg, x0: x - f.x, y0: y - f.y, x: end[0], y: end[1], px, py, c, s, back, head: !!a.head, t: 0 });
     if (f.arrows.length > 5) f.arrows.shift();
     f.marks.push({ n: a.dmg, t: 0, x: (Math.random() - .5) * 10, crit: !!a.head });
     Light.straw(f.x + px, f.y + py, a.dx, a.dy); Light.puff(f.x + px, f.y + py); if (a.head) Light.straw(f.x + px, f.y + py, a.dx * .5, a.dy * .5 - .4);
@@ -44,8 +44,9 @@ const Targets = (() => {
   // Чучело со стрелами; стрелы в спину видны только хвостами.
   function draw(g, f, img, arrowImg) {
     if (!shape) learn(img);
-    const w = img.width, h = img.height, stick = back => {
-      for (const a of f.arrows) if (a.back === back) {
+    // nod — голова откинута ударом: { a — угол, x, y — сдвиг }. Только рисунок: место и хитбокс мишени не меняются.
+    const w = img.width, h = img.height, n = f.nod, sk = TARGETS[f.kind || 'dummy'].skull, stick = (back, top) => {
+      for (const a of f.arrows) if (a.back === back && (!n || a.head === top)) {
         const i = Weapon.turn(arrowImg[a.kind], ARROWS[a.kind], a.deg + Math.sin(a.t * 70) * 7 * Math.max(0, 1 - a.t * 4)), k = Math.min(1, a.t / .035); // за 35 мс стрела доходит до места
         g.save();
         if (!back) { const nx = -a.s * 40, ny = a.c * 40; g.beginPath(); g.moveTo(a.px + nx, a.py + ny); g.lineTo(a.px - nx, a.py - ny); g.lineTo(a.px - nx - a.c * 60, a.py - ny - a.s * 60); g.lineTo(a.px + nx - a.c * 60, a.py + ny - a.s * 60); g.clip(); } // всё, что за точкой входа, — внутри чучела
@@ -54,7 +55,13 @@ const Targets = (() => {
       }
     };
     g.save(); g.translate(Math.round(f.x), Math.round(f.y)); g.rotate(f.sway);
-    stick(true); g.drawImage(img, -Math.round(w / 2), -h); stick(false);
+    if (!n || !sk) { stick(true); g.drawImage(img, -Math.round(w / 2), -h); stick(false); g.restore(); return; }
+    const [sx, sy, sw, sh, top] = sk, L = -Math.round(w / 2), nx = L + sx + sw / 2, ny = -h + sy + sh; // шея — ось наклона
+    stick(true, false);
+    g.save(); g.beginPath(); g.rect(L, -h, w, h); g.rect(L + sx, -h + sy, sw, top); g.clip('evenodd'); g.drawImage(img, L, -h); g.restore(); // тело без головы
+    stick(false, false);
+    g.translate(nx + n.x, ny + n.y); g.rotate(n.a); g.translate(-nx, -ny);
+    stick(true, true); g.drawImage(img, sx, sy, sw, sh, L + sx, -h + sy, sw, sh); stick(false, true);
     g.restore();
   }
   // Цифры урона — поверх темноты, чтобы читались.
