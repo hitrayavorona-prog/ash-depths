@@ -5,13 +5,11 @@ const UI = (() => {
   const $ = id => document.getElementById(id);
   const ITEMS = { ...OUTFITS, ...(Object.keys(WEAPONS).length > 1 ? WEAPONS : {}) }; // пока лук один, ячейка для него не нужна
   const PAD = { zone: 105, dead: 7, full: 30, tap: 300 }; // точки экрана и миллисекунды
-  // Схемы управления (для сравнения). tap — касание круга стреляет, движение отменяет.
-  // trigger — «курок»: круг встаёт под палец в любом месте; палец в середине — стреляет подряд, чуть сдвинул — идёт,
-  //   вернул в середину или отпустил после ходьбы — стреляет. Чтобы смена направления через середину не давала выстрела, в середине нужно задержаться на dwell мс.
-  // auto — автоатака: герой сам стреляет, когда стоит и есть цель; палец нужен только для ходьбы.
-  const TRIG = { dead: 12, dwell: 80 }, SCHEMES = ['tap', 'trigger', 'auto'];
+  // Схемы управления. tap — касание круга стреляет, движение отменяет. auto — автоатака: герой сам стреляет, когда стоит и есть цель;
+  // круг встаёт под палец где угодно, палец нужен только для ходьбы.
+  const SCHEMES = ['tap', 'auto'];
   let scheme = 'tap';
-  const free = () => scheme !== 'tap' && Bow.mode() === 'new', dead = () => free() && scheme === 'trigger' ? TRIG.dead : PAD.dead;
+  const free = () => scheme === 'auto' && Bow.mode() === 'new';
   const keys = new Set(), stick = { id: null, x0: 0, y0: 0, x: 0, y: 0 };
   let onAct = () => {}, toastTimer = 0, held = false, tapped = false;
   const CODES = { ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r', ArrowUp: 'u', KeyW: 'u', ArrowDown: 'd', KeyS: 'd' };
@@ -35,11 +33,11 @@ const UI = (() => {
       Sound.wake();
       if (stick.id !== null) return;
       const r = pad.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
-      if (!free() && Math.hypot(e.clientX - x, e.clientY - y) > PAD.zone) return; // в новых схемах круг встаёт под палец где угодно
+      if (!free() && Math.hypot(e.clientX - x, e.clientY - y) > PAD.zone) return; // в автоатаке круг встаёт под палец где угодно
       e.preventDefault();
       const half = r.width / 2, cx = Math.max(half, Math.min(innerWidth - half, e.clientX)), cy = Math.max(half, Math.min(innerHeight - half, e.clientY));
       if (Bow.mode() === 'new') { tapped = true; Bow.touch(); } // новая стрельба: команда — само касание, а не отпускание пальца
-      Object.assign(stick, { id: e.pointerId, x0: cx, y0: cy, t: e.timeStamp, t0: performance.now(), moved: false, x: 0, y: 0, out: false, mid: performance.now() });
+      Object.assign(stick, { id: e.pointerId, x0: cx, y0: cy, t: e.timeStamp, t0: performance.now(), moved: false, x: 0, y: 0 });
       try { view.setPointerCapture(e.pointerId); } catch {}
       pad.style.transform = `translate(${cx - x}px,${cy - y}px)`; lead(e);
     });
@@ -47,7 +45,6 @@ const UI = (() => {
     view.addEventListener('pointerup', e => {
       if (e.pointerId !== stick.id) return;
       if (Bow.mode() === 'old' && !stick.moved && e.timeStamp - stick.t <= PAD.tap) { tapped = true; Bow.touch(); }
-      if (free() && scheme === 'trigger' && stick.moved) { tapped = true; Bow.touch(); } // курок: отпустил палец после ходьбы — выстрел
       release();
     });
     view.addEventListener('pointercancel', e => e.pointerId === stick.id && release());
@@ -71,8 +68,8 @@ const UI = (() => {
 
   function lead(e) {
     const dx = e.clientX - stick.x0, dy = e.clientY - stick.y0, l = Math.hypot(dx, dy);
-    if (l < dead()) { if (stick.out) { stick.out = false; stick.mid = performance.now(); if (free() && scheme === 'trigger') Bow.touch(); } stick.x = stick.y = 0; } // палец вернулся в середину
-    else { stick.out = true; const k = Math.min(1, .35 + (l - dead()) / (PAD.full - dead()) * .65) / l; stick.x = dx * k; stick.y = dy * k; stick.moved = true; }
+    if (l < PAD.dead) stick.x = stick.y = 0;
+    else { const k = Math.min(1, .35 + (l - PAD.dead) / (PAD.full - PAD.dead) * .65) / l; stick.x = dx * k; stick.y = dy * k; stick.moved = true; }
     const c = Math.min(1, 22 / (l || 1)); $('knob').style.transform = `translate(${dx * c}px,${dy * c}px)`;
   }
   function release() { stick.id = null; stick.x = stick.y = 0; $('pad').style.transform = $('knob').style.transform = ''; }
@@ -114,8 +111,7 @@ const UI = (() => {
   function ready(k) { set('ready', Math.round(k * 20) / 20, v => $('pad').style.setProperty('--k', v)); }
   function read() {
     const [mx, my] = move(), still = stick.id !== null && !stick.moved, now = performance.now(); let hit = held || tapped && (!stick.moved || stick.id === null) || still && (Bow.mode() === 'new' || now - stick.t0 > PAD.tap); tapped = false; // прежний режим ждал 300 мс
-    if (free() && scheme === 'trigger' && stick.id !== null && !stick.out && stick.moved && now - stick.mid > TRIG.dwell) hit = true; // курок: палец задержался в середине
-    if (free() && scheme === 'auto' && !mx && !my && Bow.target()) hit = true;                                                 // автоатака: стоит и есть цель
+    if (free() && !mx && !my && Bow.target()) hit = true;                                              // автоатака: стоит и есть цель
     return { mx, my, hit };
   }
 
