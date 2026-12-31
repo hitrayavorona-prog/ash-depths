@@ -15,12 +15,23 @@ const Targets = (() => {
   function hit(f, a, x, y, half) {
     const q = a.deg * Math.PI / 180, c = Math.cos(q), s = Math.sin(q);
     f.hits++; f.spin += (a.dx || (Math.random() - .5)) * 2.2;
-    f.arrows.push({ kind: a.kind, deg: a.deg, x: x - f.x + c * 3, y: y - f.y + s * 3, back: a.dy > .35, t: 0 });
+    // Стрела входит в чучело: наконечник и часть древка уходят внутрь, снаружи торчит хвост. Точка входа (px, py) — от ног чучела.
+    // Сбоку стрела входит у края тела, спереди (стрелок ниже) — в то место мишени, куда шла; в спину — тело закрывает её само.
+    const front = a.dy < -.5, back = a.dy > .35, tx = a.to ? a.to[0] - f.x : x - f.x + c * half, ty = a.to ? a.to[1] - f.y : y - f.y + s * half;
+    const bury = front ? 9 + Math.random() * 4 : 7 + Math.random() * 4; let px = tx, py = ty;
+    // сбоку: стрела остаётся там, где ударила, а точка входа — на теле под ней; если под ней пусто, ищем тело дальше по ходу
+    if (!front && !back) { px = x - f.x + c * (half - bury); py = y - f.y + s * (half - bury); if (shape) for (let d = 0; d < 12; d++) if (solid(px + c * d, py + s * d)) { px += c * d; py += s * d; break; } }
+    let out = 0; if (back && shape) while (out < 40 && solid(tx - c * out, ty - s * out)) out++; // в спину: тело закрывает стрелу, наружу из-за силуэта торчит хвост
+    const end = back ? [tx - c * (out + 8 - half), ty - s * (out + 8 - half)] : [px + c * (bury - half), py + s * (bury - half)];
+    f.arrows.push({ kind: a.kind, deg: a.deg, x0: x - f.x, y0: y - f.y, x: end[0], y: end[1], px, py, c, s, back, t: 0 });
     if (f.arrows.length > 5) f.arrows.shift();
     f.marks.push({ n: a.dmg, t: 0, x: (Math.random() - .5) * 10 });
-    const px = x + c * (half - 5), py = y + s * (half - 5); // где древко входит в чучело
-    Light.straw(px, py, a.dx, a.dy); Light.puff(px, py); Sound.play('straw');
+    Light.straw(f.x + px, f.y + py, a.dx, a.dy); Light.puff(f.x + px, f.y + py); Sound.play('straw');
   }
+  // Силуэт чучела: где у рисунка тело, а где пусто.
+  let shape = null;
+  const solid = (lx, ly) => { const x = Math.round(lx + shape.w / 2), y = Math.round(ly + shape.h); return x >= 0 && y >= 0 && x < shape.w && y < shape.h && shape.a[(y * shape.w + x) * 4 + 3] > 80; };
+  function learn(img) { const k = document.createElement('canvas'); k.width = img.width; k.height = img.height; const q = k.getContext('2d', { willReadFrequently: true }); q.drawImage(img, 0, 0); shape = { w: img.width, h: img.height, a: q.getImageData(0, 0, img.width, img.height).data }; }
   function update(dt) {
     for (const f of list) {
       f.spin += (-f.sway * 260 - f.spin * 9) * dt; f.sway += f.spin * dt; // пружина
@@ -31,10 +42,14 @@ const Targets = (() => {
   }
   // Чучело со стрелами; стрелы в спину видны только хвостами.
   function draw(g, f, img, arrowImg) {
+    if (!shape) learn(img);
     const w = img.width, h = img.height, stick = back => {
       for (const a of f.arrows) if (a.back === back) {
-        const i = Weapon.turn(arrowImg[a.kind], ARROWS[a.kind], a.deg + Math.sin(a.t * 70) * 10 * Math.max(0, 1 - a.t * 4));
-        g.drawImage(i, Math.round(a.x) - 40, Math.round(a.y) - 40);
+        const i = Weapon.turn(arrowImg[a.kind], ARROWS[a.kind], a.deg + Math.sin(a.t * 70) * 7 * Math.max(0, 1 - a.t * 4)), k = Math.min(1, a.t / .035); // за 35 мс стрела доходит до места
+        g.save();
+        if (!back) { const nx = -a.s * 40, ny = a.c * 40; g.beginPath(); g.moveTo(a.px + nx, a.py + ny); g.lineTo(a.px - nx, a.py - ny); g.lineTo(a.px - nx - a.c * 60, a.py - ny - a.s * 60); g.lineTo(a.px + nx - a.c * 60, a.py + ny - a.s * 60); g.clip(); } // всё, что за точкой входа, — внутри чучела
+        g.drawImage(i, Math.round(a.x0 + (a.x - a.x0) * k) - 40, Math.round(a.y0 + (a.y - a.y0) * k) - 40); g.restore();
+        if (!back && k === 1) { g.fillStyle = '#231712'; g.fillRect(Math.round(a.px) - 1, Math.round(a.py) - 1, 2, 2); } // прокол
       }
     };
     g.save(); g.translate(Math.round(f.x), Math.round(f.y)); g.rotate(f.sway);

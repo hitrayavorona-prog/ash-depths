@@ -11,6 +11,7 @@ const Bow = (() => {
   const ready = () => { const b = W().shot; return Math.max(0, Math.min(1, 1 - Hero.wait / (b.snap + b.rest))); };
 
   // Ближайшая мишень, в которую долетит стрела.
+  const spread = { k: 1 }; // разброс точки попадания по мишени; тесты ставят 0, чтобы стрела шла точно в середину
   function target() {
     let best = null, bd = W().shot.range;
     for (const f of Targets.list) {
@@ -29,7 +30,7 @@ const Bow = (() => {
     if (f) { const b = W().shot, wait = s.loosed ? 0 : Math.max(0, b.raise + b.draw - s.t), vx = f.vx || 0, vy = f.vy || 0; px = f.x; py = f.y;
       for (let i = 0; i < 3; i++) { const T = wait + Math.hypot(px - Hero.x, py - Hero.y) / b.speed; px = f.x + vx * T; py = f.y + vy * T; }
       const L = Math.hypot(px - Hero.x, py - Hero.y) || 1; s.x = (px - Hero.x) / L; s.y = (py - Hero.y) / L; s.far = L; }
-    Hero.turn(s.x, s.y); s.vx = s.x; s.vy = s.y; s.to = f ? [px, py - f.heart] : null;
+    Hero.turn(s.x, s.y); s.vx = s.x; s.vy = s.y; const sc = s.sc || [0, 0]; s.to = f ? [px + sc[0], py - f.heart + sc[1]] : null; // sc — в какое место мишени идёт эта стрела
     if (f) { for (let i = 0; i < 3; i++) { const [mx, my] = Hero.muzzle(s.vx, s.vy), L = Math.hypot(s.to[0] - mx, s.to[1] - my) || 1; s.vx = (s.to[0] - mx) / L; s.vy = (s.to[1] - my) / L; } Hero.turn(s.vx, s.vy); }
   }
 
@@ -40,7 +41,7 @@ const Bow = (() => {
     if (hit) queued = .45; else queued -= dt; // нажал чуть раньше времени — выстрел не пропадёт
     if (Hero.change || Hero.walking) s = Hero.shot = null;
     else {
-      if (queued > 0 && Hero.wait <= EPS && (!s || s.loosed)) { queued = 0; s = Hero.shot = { t: 0, x: Hero.face[0], y: Hero.face[1], far: 90, loosed: false, again: !!s }; aim(s, target()); Sound.play('draw'); } // again — лук ещё поднят после прошлого выстрела
+      if (queued > 0 && Hero.wait <= EPS && (!s || s.loosed)) { queued = 0; s = Hero.shot = { t: 0, x: Hero.face[0], y: Hero.face[1], far: 90, loosed: false, again: !!s, sc: [(Math.random() - .5) * 9 * spread.k, (Math.random() - .5) * 14 * spread.k] }; aim(s, target()); Sound.play('draw'); } // again — лук ещё поднят после прошлого выстрела
       else if (s) {
         s.t += dt;
         if (!s.loosed) {
@@ -57,7 +58,7 @@ const Bow = (() => {
   function loose(s, b) {
     const [sx, sy] = Hero.muzzle(s.vx, s.vy), far = Math.max(1, s.far);
     arrows.push({ x: Hero.x, y: Hero.y, dx: s.x, dy: s.y, v: b.speed, dmg: b.dmg, kind: W().arrow, way: 0, max: b.range * 1.3, sx, sy,
-      ux: s.to ? (s.to[0] - sx) / far : s.x, uy: s.to ? (s.to[1] - sy) / far : s.y, deg: Math.atan2(s.vy, s.vx) * 180 / Math.PI, life: 0, t: 0, lie: null });
+      ux: s.to ? (s.to[0] - sx) / far : s.x, uy: s.to ? (s.to[1] - sy) / far : s.y, deg: Math.atan2(s.vy, s.vx) * 180 / Math.PI, life: 0, t: 0, lie: null, to: s.to });
     Sound.play('loose');
   }
   const half = () => { const r = ARROWS[W().arrow]; return r.at[0] * r.scale; }; // половина стрелы
@@ -189,5 +190,5 @@ const Bow = (() => {
     dot(M.G, MARK.palm); dot(M.rest, MARK.rest); dot(M.nock, MARK.nock);
   }
 
-  return { reset, ready, update, arrows, drawArrow, drawBow, drawRig, marks, geometry, MARK, nocked, seen, skin(i) { img = i; } };
+  return { spread, reset, ready, update, arrows, drawArrow, drawBow, drawRig, marks, geometry, MARK, nocked, seen, skin(i) { img = i; } };
 })();
