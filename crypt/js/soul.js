@@ -1,11 +1,11 @@
-// Пробный герой «Тень» (включается адресом ?soul): бестелесная душа с парящим луком. Ядро боя не меняется:
+// Герой «Тень»: бестелесная душа с парящим луком. Ядро боя не меняется:
 // подменяется только рисунок героя и точка, откуда вылетает стрела.
 // Душа — один лист (5 кадров парения, 9 кадров распада), смотрит вправо; влево — зеркало. Рук нет. Лук парит рядом, при выстреле встаёт
 // на линию прицела за пределами силуэта и поворачивается на любой угол; тетиву тянет светящаяся точка. Душа светится сама.
 'use strict';
 
 (() => {
-  if (!window.SOUL && !/[?&]soul/.test(location.search)) return; // SOUL ставит страница soul.html
+  if (/[?&]archer/.test(location.search)) return; // душа — главный герой; прежний лучник остаётся по адресу ?archer
   // Два облика на одной технологии стрельбы (переключаются кнопкой): душа и человек из основной игры. Облик — лист кадров и несколько чисел:
   // LIFT — просвет над полом, MID — высота груди над низом рисунка, RX/RY — орбита лука вокруг груди, REST — где лук парит в покое.
   // У человека кадры покоя и бега берутся из его листа так же, как в основной игре; он не парит, не светится и не оставляет следа.
@@ -171,5 +171,6 @@
     const swap = b => { use(lookName === 'soul' ? 'human' : 'soul'); bx = null; b.textContent = 'Герой: ' + LOOKS[lookName].name; };
     for (const [name, fn] of [['Лук: ' + VN[V], b => { V = (V + 1) % 3; b.textContent = 'Лук: ' + VN[V]; }], ['Герой: ' + LOOKS[lookName].name, swap], ['Стойка: ' + (gesture ? 'да' : 'нет'), b => { gesture = !gesture; b.textContent = 'Стойка: ' + (gesture ? 'да' : 'нет'); }], ['Цель: ' + (moving ? 'едет' : 'стоит'), b => { moving = !moving; b.textContent = 'Цель: ' + (moving ? 'едет' : 'стоит'); }], ['Удар', () => { const q = Math.random() * 6.28; state.hurt(Math.cos(q), Math.sin(q)); }], ['Гибель', () => state.die()]]) { const b = document.createElement('button'); b.textContent = name;
       b.style.cssText = 'padding:7px 10px;border-radius:8px;border:1px solid #555;background:rgba(20,22,30,.8);color:#e6dfcc'; b.onclick = e => { e.stopPropagation(); fn(b); }; b.onpointerdown = e => e.stopPropagation(); bar.appendChild(b); }
-    document.body.appendChild(bar); }, 50); });
+    // Проверочные кнопки видны только по адресу ?debug. В обычной игре на экране нет ни их, ни кнопок прежнего лучника, ни ячеек одежды: экипировка на этом этапе отложена.
+    if (/[?&]debug/.test(location.search)) document.body.appendChild(bar); else { const st = document.createElement('style'); st.textContent = '#look,#diag,#slots{display:none!important}'; document.head.appendChild(st); } }, 50); });
 })();

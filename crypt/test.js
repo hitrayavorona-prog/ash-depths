@@ -1,7 +1,7 @@
 // Проверка крипты в браузере: node crypt/test.js [папка для снимков]
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path');
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png' }, out = process.argv[2];
-const srv = http.createServer((q, r) => fs.readFile(path.join(__dirname, q.url === '/' ? 'index.html' : q.url), (e, b) =>
+const srv = http.createServer((q, r) => fs.readFile(path.join(__dirname, q.url.split('?')[0] === '/' ? 'index.html' : q.url.split('?')[0]), (e, b) =>
   e ? r.writeHead(404).end() : r.writeHead(200, { 'content-type': MIME[path.extname(q.url)] || 'text/html' }).end(b)));
 const ok = (c, m) => { if (!c) { console.error('ОШИБКА:', m); process.exitCode = 1; } else console.log('ок:', m); };
 
@@ -10,7 +10,7 @@ srv.listen(0, async () => {
   const bad = []; page.on('console', m => /error|warning/.test(m.type()) && !/fonts\.g|ERR_/.test(m.text()) && bad.push(m.text())); page.on('pageerror', e => bad.push(String(e)));
   page.on('response', r => r.status() === 404 && !r.url().includes('favicon') && bad.push('404 ' + r.url()));
   const shot = n => out && page.screenshot({ path: path.join(out, n + '.png') });
-  await page.goto(`http://localhost:${srv.address().port}/`); await page.waitForFunction(() => window.CRYPT);
+  await page.goto(`http://localhost:${srv.address().port}/?archer`); // тесты проверяют ядро на прежнем лучнике await page.waitForFunction(() => window.CRYPT);
   await page.waitForTimeout(400); await shot('1-start');
 
   // --- Стрельба: комната считается ровными шагами без отрисовки ---
