@@ -1,0 +1,32 @@
+// Проверка листа в настоящей игре: node room.js <old|лист.png> <сцена: attack|shots|idle|fight> <кадров> <папка>   (нужен playwright)
+// Файлы игры не меняются: лист, времена кадров и крепление стрел подменяются только в тестовом браузере. Понимает лист с одним видом — вправо.
+const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path');
+const [who, scene, n, out] = process.argv.slice(2), R = path.join(__dirname, '../../crypt'), O = out + '/', MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png' };
+fs.mkdirSync(O, { recursive: true }); const M = who === 'old' ? null : JSON.parse(fs.readFileSync(who.replace(/png$/, 'json')));
+const sub = (t, a, b) => { if (!t.includes(a)) throw Error('нет: ' + a.slice(0, 60)); return t.split(a).join(b); };
+function patch(u, b) { if (!M) return b; let t = String(b);
+  if (u.endsWith('/dead.png')) return fs.readFileSync(who);
+  if (u.endsWith('/data.js')) { const A = M.anims, k = a => [A[a].start, A[a].frames], N = A.walk.frames, T = {}; for (const a in A) T[a] = A[a].times;
+    return t + `\n;Object.assign(FOES.dead.art, { size: ${M.cell}, feet: ${JSON.stringify(M.feet)}, views: ['e'], idle: ${JSON.stringify(k('idle'))}, walk: ${JSON.stringify(k('walk'))}, wind: ${JSON.stringify(k('wind'))}, strike: ${JSON.stringify(k('strike'))}, recover: ${JSON.stringify(k('recover'))}, die: ${JSON.stringify(k('die'))}, hit: ${JSON.stringify(k('hit'))}, headhit: ${JSON.stringify(k('head'))}, fall: ${A.die.dur}, times: ${JSON.stringify(T)}, stride: ${M.cycle_px}, gait: { e: ${JSON.stringify([...Array(N)].map((_, i) => (i + 1) / N))} }, skull: { e: 8 }, track: ${JSON.stringify(M.track)} });`; }
+  if (u.endsWith('/foes.js')) {
+    t = t.replace(/OCT = \[.*?\]\];/, `OCT = [['e',1],['e',1],['e',1],['e',-1],['e',-1],['e',-1],['e',1],['e',1]];`);
+    t = sub(t, "tilt = Math.atan2(q[1] - q[3], q[0] - q[2]) - Math.atan2(b[1] - b[3], b[0] - b[2]);", "D2R = Math.PI / 180, tl = { head: q[4] * D2R, chest: (q[5] - 81) * D2R }, tilt = 0;"); t = sub(t, "q[3] - a.feet[1]], tilt };", "q[3] - a.feet[1]], tilt, tl };");
+    t = sub(t, "f.side * P.tilt; // угол", "f.side * P.tl[part]; // угол"); t = sub(t, "const c = Math.cos(P.tilt), s = Math.sin(P.tilt), o = P[part]", "const c = Math.cos(P.tl[part]), s = Math.sin(P.tl[part]), o = P[part]"); t = sub(t, "Math.PI / 4 + f.side * P.tilt;", "Math.PI / 4 + f.side * P.tl[s.part];");
+    t = sub(t, "    if (st === 'die') return pick('die'", `    const at = (k, a, t) => { const T = a.times[k]; let i = 0; while (i < T.length - 1 && t >= (T[i] + T[i + 1]) / 2) i++; return i; };
+    if (st === 'die') return pick('die', at('die', a, f.t)); if (st === 'windup') return pick('wind', at('wind', a, f.t)); if (st === 'strike') return pick('strike', at('strike', a, f.t)); if (st === 'recover') return pick('recover', at('recover', a, f.t));
+    { const L = reacting(f); if (L) return pick(L === 'head' ? 'headhit' : 'hit', at(L, a, f.flinch)); }
+    if (st === 'die') return pick('die'`);
+    t = sub(t, "  function frame(f) {", "  const reacting = f => { if (f.state !== 'idle' && f.state !== 'chase') return ''; const w = f.state === 'chase'; return f.crit ? f.flinch < (w ? .34 : .7) && 'head' : f.flinch < (w ? .2 : .36) && 'hit'; };\n  function frame(f) {");
+    t = sub(t, "  function recoil(f) {", "  function recoil(f) { if (reacting(f) || f.state === 'die') return { shear: 0, sy: 1, nod: 0, up: 0 };"); t = sub(t, "kick = q < .25 ?", "kick = q < .25 && !reacting(f) ?"); return t; }
+  return b; }
+const srv = http.createServer((q, r) => { const u = q.url.split('?')[0]; fs.readFile(path.join(R, u === '/' ? 'index.html' : u), (e, b) => { if (e) return r.writeHead(404).end(); try { b = patch(u, b); } catch (x) { console.log(String(x)); process.exit(1); } r.writeHead(200, { 'content-type': MIME[path.extname(u)] || 'text/html' }).end(b); }); });
+srv.listen(0, async () => { const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 780, height: 780 }, deviceScaleFactor: 2 }), errs = []; p.on('pageerror', e => errs.push(String(e)));
+  await p.goto(`http://localhost:${srv.address().port}/?pad=tap`); await p.waitForFunction(() => window.CRYPT && CRYPT.Hero.soul && CRYPT.Foes); await p.addStyleTag({ content: 'button,#journal{visibility:hidden}' });
+  await p.evaluate(scene => { CRYPT.pause = true; let q = 7; Math.random = () => (q = q * 16807 % 2147483647) / 2147483647; CRYPT.Bow.see(null); const F = CRYPT.Foes, H = CRYPT.Hero; F.start(1); const f = F.list[0], put = () => { f.x = scene === 'attack' ? 385 : 300; f.y = 452; f.state = scene === 'idle' ? 'idle' : 'chase'; f.t = 0; f.hp = f.max = 999; }; if (scene === 'idle') f.see = 0;
+    H.place({ x: scene === 'attack' ? 455 : 560, y: 452 }); for (let i = 0; i < 90; i++) { CRYPT.advance(1 / 60, { mx: 0, my: 0, hit: false }); put(); } f.walk = 0; f.arrows.length = 0; f.flinch = 9; if (scene === 'fight') { f.hp = f.max = FOES.dead.hp; f.x = 262; CRYPT.Bow.see(CRYPT.Foes.near || null); } window.KIND = Object.values(ARROWS)[0] && Object.keys(ARROWS)[0]; }, scene);
+  // выстрелы сцен: [время, в голову, последний]
+  const PLAN = { attack: [], idle: [[.5, 0], [1.4, 0], [2.3, 1], [3.6, 0, 1]], shots: [[.35, 0], [.95, 1], [1.75, 0, 1]], fight: [] }[scene], L = [];
+  for (let i = 0; i < +n; i++) { const now = PLAN.filter(s => Math.round(s[0] * 60) === i)[0];
+    const c = await p.evaluate(async ([now, scene]) => { const f = CRYPT.Foes.list[0]; if (now && f) { if (now[2]) f.hp = 1; const P = CRYPT.Foes.pose(f), h = now[1]; CRYPT.Foes.hit(f, { dx: -1, dy: 0, deg: 180, dmg: h ? 8 : 5, kind: KIND, head: !!h }, f.x, f.y, 14); } CRYPT.advance(1 / 60, { mx: 0, my: 0, hit: scene === 'fight' }); await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))); const g = CRYPT.Foes.list[0] || CRYPT.Foes.gone[0]; return [CRYPT.cam.x, CRYPT.cam.y, CRYPT.cam.scale, g.x, g.state, g.t, CRYPT.Hero.hp, g.arrows.length]; }, [now, scene]);
+    L.push([i, c[4], +c[5].toFixed(3), +c[3].toFixed(1), c[6], c[7]].join(' ')); const y = (452 - 104 - c[1]) * c[2]; await p.screenshot({ path: O + String(i).padStart(3, '0') + '.png', clip: { x: 0, y: Math.round(y), width: 780, height: 240 } }); }
+  fs.writeFileSync(O + 'log.txt', L.join('\n')); console.log(who, scene, 'ошибок', errs.length, errs.slice(0, 2)); await b.close(); srv.close(); });

@@ -43,6 +43,7 @@ for s in ('Left', 'Right'): a, b = head(s + 'Foot'), tail(s + 'ToeBase'); q = F[
 T = F['torso']; spine = [(head(k).z, head(k).y) for k in ('Hips', 'Spine', 'Spine1', 'Spine2', 'Neck')]
 for (z0, x0, y0), (z1, x1, y1) in zip(T, T[1:]):
     for i in range(6): t = i / 6; z = z0 + (z1 - z0) * t; ball(Vector((0, np.interp(z, [p[0] for p in spine], [p[1] for p in spine]) - .012, z)), (x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, .04))
+for p, r in F.get('bumps', []): ball(Vector(p), r)      # лопатки и позвонки: выступают под кожей
 for s, sg in (('LeftHand', 1), ('RightHand', -1)):                                     # костлявая кисть: ладонь и когти
     h = head(s); q = F['hand']; ball(h + Vector((sg * q['palm'][0] * .7, 0, 0)), q['palm'])
     for y, ln, curl in q['fingers']: a = h + Vector((sg * q['palm'][0] * 1.1, y * .6, 0)); m = a + Vector((sg * ln * .55, y * .5, -curl * .3)); rod(a, m, q['r'], q['r']); rod(m, a + Vector((sg * ln, y * .5, -curl)), q['r'], q['r'] * .7)
@@ -128,6 +129,10 @@ for s in ('Left', 'Right'):
             runs.append((k - j, j)); j = k
         else: j += 1
     ln, s0 = max(runs); ln = min(ln, M_ - 1); foot[s] = dict(ball=b, ank=an, s0=s0 % M_, n=ln); print(s, 'опора с фазы', round(s0 % M_ / M_, 2), 'доля', round(ln / M_, 2), 'ход', round(float(b[(s0 + ln - 1) % M_, 1] - b[s0 % M_, 1]), 3))
+AS = K.get('asym', {}); weak = lambda s: float(AS.get('side') == s)      # больная нога: шаг короче и ниже, на ней тело проседает; одна рука почти не машет
+def dip(i):
+    if not AS: return 0
+    f = foot[AS['side']]; d = ((i - f['s0'] - f['n'] * AS.get('at', .4)) / M_ + .5) % 1 - .5; return math.exp(-(d / .13) ** 2)
 pxu = None
 def build(pxu):
     """Углы всех костей на M_ положений цикла. pxu — точек на единицу длины."""
@@ -136,20 +141,20 @@ def build(pxu):
     for s, F_ in foot.items():
         b, n, s0 = F_['ball'].copy(), F_['n'], F_['s0']; ix = [(s0 + i) % M_ for i in range(n)]; mid = float(b[ix, 1].mean()); lat = float(b[ix, 0].mean()); zf = float(np.median(b[ix, 2])); tgt = b.copy()
         tgt[:, 1] = hm.y + (b[:, 1] - hm.y); L = v * (n - 1); shift = K.get('foot_ahead', 0)
-        for i, j in enumerate(ix): tgt[j] = (lat, mid - L / 2 + v * i - shift, zf)
+        for i, j in enumerate(ix): tgt[j] = (lat, mid - L / 2 + v * i - shift + weak(s) * AS.get('late', 0), zf)
         a, z = tgt[ix[-1]].copy(), tgt[ix[0]].copy(); m = M_ - n; oa, oz = b[ix[-1]], b[ix[0]]; top = 0
         for i in range(1, m + 1):                       # перенос: форма из записи, концы — на новых точках опоры, скорость на концах совпадает
             j = (s0 + n - 1 + i) % M_; t = i / (m + 1); e = t * t * (3 - 2 * t); base = oa + (oz - oa) * t; h1 = t ** 3 - 2 * t * t + t; h2 = t ** 3 - t * t; vv = v * (m + 1)
             y = (2 * t ** 3 - 3 * t * t + 1) * a[1] + h1 * vv + (3 * t * t - 2 * t ** 3) * z[1] + h2 * vv
-            tgt[j] = (lat + (b[j, 0] - oa[0] - (oz[0] - oa[0]) * t) * .5, y, zf + max(0, b[j, 2] - zf) * K['foot_lift'])
+            tgt[j] = (lat + (b[j, 0] - oa[0] - (oz[0] - oa[0]) * t) * .5, y, zf + max(0, b[j, 2] - zf) * K['foot_lift'] * (1 - weak(s) * (1 - AS.get('lift', 1))))
         F_['tgt'] = tgt
     for i, (q, h, po) in enumerate(seq):
-        G = {}; hip = Vector((hm.x + (h.x - hm.x) * K['sway'], h.y, hm.z - K['hip_drop'] + (h.z - hm.z) * K['bob']))
+        G = {}; hip = Vector((hm.x + (h.x - hm.x) * K['sway'], h.y, hm.z - K['hip_drop'] + (h.z - hm.z) * K['bob'])); e = dip(i); hip.z -= AS.get('dip', 0) * e; e2 = dip(i - 5)
         for n in order:
             k = n.split(':')[-1]; b = arm.data.bones[n]; g = q[n]
-            if any(t in k for t in ('Arm', 'Hand')): g = seq[(i + int(K.get('arm_shift', 0) * M_)) % M_][0][n]; g = means[n].slerp(g, K['arm_swing']) if means[n].dot(g) >= 0 else means[n].slerp(-g, K['arm_swing'])
+            if any(t in k for t in ('Arm', 'Hand')): g = seq[(i + int(K.get('arm_shift', 0) * M_)) % M_][0][n]; w = AS.get('arm', {}).get('Left' if k.startswith('Left') else 'Right', K['arm_swing']); g = means[n].slerp(g if means[n].dot(g) >= 0 else -g, w)
             if k.endswith('Foot') or 'Toe' in k: r = rest[n].to_quaternion(); g = r.slerp(g if r.dot(g) >= 0 else -g, K['foot_pitch'])
-            if 'Leg' not in k and 'Foot' not in k and 'Toe' not in k: g = axis(cum[n]) @ g
+            if 'Leg' not in k and 'Foot' not in k and 'Toe' not in k: g = axis(cum[n] + (AS.get('nod', 0) * e2 if k == 'Head' else AS.get('pitch', 0) * e if k.startswith('Spine') else 0)) @ g
             if k in ('LeftArm', 'RightArm'): g = Quaternion(Vector((0, 1, 0)), math.radians(K['arm_in'] * (1 if k[0] == 'L' else -1))) @ g
             if b.parent is None: G[n] = Matrix.Translation(hip) @ g.to_matrix().to_4x4(); continue
             loc = (rest[b.parent.name].inverted() @ rest[n]).translation; sp = SC.get(b.parent.name, 1); pos = G[b.parent.name] @ (loc * sp); G[n] = Matrix.Translation(pos) @ g.to_matrix().to_4x4()
@@ -182,6 +187,68 @@ for _ in range(3):                                        # масштаб по�
     pxu = C['height_px'] / float(np.mean(hs))
 G = build(pxu); print('точек на единицу', round(pxu, 2), 'цикл', round(K['cycle_px'] / pxu, 3), 'ноги', round(leg, 3))
 
+# --- 3б. Боевые движения: ключевые позы из dead.json. Углы — градусы, расстояния — единицы модели, вперёд — плюс.
+# hx, hz — таз (вперёд, высота); hp — наклон таза; c — сгиб спины; h — голова (0 — как при ходьбе, минус — запрокинута); la/ra, lf/rf — плечо и предплечье (0 вниз, 90 вперёд, 180 вверх); ls/rs — в сторону;
+# lx, lz, lt / rx, rz, rt — подушечка стопы и подъём пятки; roll — завал набок. Канал, которого в ключе нет, идёт плавно между соседними ключами.
+from scipy.interpolate import PchipInterpolator
+ACT = C.get('actions', {}); STAND = C.get('stand', {})
+def tilt(G, k): q = (G[N[k]].to_quaternion() @ rest[N[k]].to_quaternion().inverted()) @ Vector((0, 0, 1)); return math.degrees(math.atan2(-q.y, q.z))
+walkhead = float(np.mean([tilt(g, 'Head') for g in G]))
+def channels(A, t):
+    r = {}; lag = C.get('lag', {})
+    for k in STAND:
+        p = [(q[0], q[1][k]) for q in A['keys'] if k in q[1]] or [(0, STAND[k])]
+        if p[0][0] > 0: p.insert(0, (0, STAND[k]))
+        tt = max(0, t - lag.get(k, 0) * (1 if t < A['dur'] - 1e-6 else 0)); r[k] = p[0][1] if len(p) == 1 or tt <= p[0][0] else p[-1][1] if tt >= p[-1][0] else float(PchipInterpolator(*zip(*p))(tt))
+    return r
+def pose(c):
+    G = {}; roll = Quaternion(Vector((0, -1, 0)), math.radians(c['roll'])); ang = {'Hips': c['hp'], 'Spine': c['hp'] + c['c'] * .36, 'Spine1': c['hp'] + c['c'] * .72, 'Spine2': c['hp'] + c['c'], 'Neck': c['hp'] + c['c'] * 1.02}
+    for n in order:
+        k = n.split(':')[-1]; b = arm.data.bones[n]; r = rest[n].to_quaternion(); s = 'l' if k.startswith('Left') else 'r'; sg = 1 if s == 'l' else -1
+        if b.parent is None: G[n] = Matrix.Translation(Vector((hm.x, hm.y - c['hx'], c['hz']))) @ (roll @ axis(c['hp']) @ r).to_matrix().to_4x4(); continue
+        P = G[b.parent.name]; pos = P @ (rest[b.parent.name].inverted() @ rest[n]).translation
+        if k in ang: g = roll @ axis(ang[k]) @ r
+        elif k == 'Head': g = roll @ axis(walkhead + c['h']) @ r
+        elif k.endswith('Shoulder'): g = P.to_quaternion() @ rest[b.parent.name].to_quaternion().inverted() @ Quaternion(Vector((0, 1, 0)), -sg * math.radians(max(0, c[s + 'a'] - 80) * .28)) @ r
+        elif k.endswith('Arm'):
+            th = math.radians(c[s + ('f' if 'Fore' in k else 'a')]); ph = math.radians(c[s + 's'] * (.5 if 'Fore' in k else 1)); d = roll @ Vector((sg * math.sin(ph), -math.cos(ph) * math.sin(th), -math.cos(ph) * math.cos(th))); d0 = Vector((sg, 0, 0)); g = d0.rotation_difference(d) @ r
+        elif k.endswith('Foot') or 'Leg' in k: g = axis(c[s + 't']) @ r
+        else: g = P.to_quaternion() @ rest[b.parent.name].to_quaternion().inverted() @ r
+        G[n] = Matrix.Translation(pos) @ g.to_matrix().to_4x4()
+    for s, q in (('Left', 'l'), ('Right', 'r')):
+        U, Lg, Ft, Tb = (N[s + k] for k in ('UpLeg', 'Leg', 'Foot', 'ToeBase')); sc = SC.get(Ft, 1); rel = G[Ft].to_quaternion() @ ((rest[Ft].inverted() @ rest[Tb]).translation * sc); hp = G[U].translation
+        an = Vector((foot[s]['tgt'][foot[s]['s0']][0], hm.y - c[q + 'x'], .027 + c[q + 'z'])) - rel; l1 = (rest[U].translation - rest[Lg].translation).length; l2 = (rest[Lg].translation - rest[Ft].translation).length; d = an - hp; D = max(.1, min(d.length, (l1 + l2) * .997)); u = d.normalized(); an = hp + u * D
+        pole = Vector((.12 * (1 if s == 'Left' else -1), -1, -.25)); pole = (pole - u * pole.dot(u)).normalized(); ca = max(-1, min(1, (l1 * l1 + D * D - l2 * l2) / (2 * l1 * D))); kn = hp + u * (l1 * ca) + pole * (l1 * math.sqrt(max(0, 1 - ca * ca)))
+        def aim(n, a, b, child): r = rest[n].to_quaternion(); d0 = (rest[child].translation - rest[n].translation).normalized(); return Matrix.Translation(a) @ (d0.rotation_difference((b - a).normalized()) @ r).to_matrix().to_4x4()
+        G[U] = aim(U, hp, kn, Lg); G[Lg] = aim(Lg, kn, an, Ft); G[Ft] = Matrix.Translation(an) @ G[Ft].to_quaternion().to_matrix().to_4x4(); G[Tb] = Matrix.Translation(an + rel) @ G[Tb].to_quaternion().to_matrix().to_4x4()
+        for t in arm.data.bones[Tb].children: G[t.name] = G[Tb] @ (rest[Tb].inverted() @ rest[t.name])
+    return G
+def record(A, t):
+    """Своё начало (ключевые позы own) плавно переходит в запись живого движения (motion.py): blend — окно перехода, map — какой кадр записи в какой момент, head — поправка наклона головы."""
+    Z_ = np.load(os.path.join(HERE, A['mocap'])); ix = {n: i for i, n in enumerate(Z_['names'])}; m = A['map']; b0, b1 = A['blend']; O = ACT[A['own']]; own = lambda t: grounded(channels(O, t), O)
+    fr = float(PchipInterpolator(*zip(*m))(min(max(t, m[0][0]), m[-1][0]))); i = min(int(fr), len(Z_['q']) - 2); u = fr - i; w = min(1, max(0, (t - b0) / (b1 - b0))); w = w * w * (3 - 2 * w); S0 = own(min(t, b1)); G = {}; e = w
+    at = lambda f: (lambda i, u: Vector(Z_['p'][i][ix['Hips']] * (1 - u) + Z_['p'][i + 1][ix['Hips']] * u))(min(int(f), len(Z_['p']) - 2), f - min(int(f), len(Z_['p']) - 2)); tm = (b0 + b1) / 2; join = own(tm)[N['Hips']].translation - at(float(PchipInterpolator(*zip(*m))(tm))); join.z = 0
+    for n in order:
+        k = n.split(':')[-1]; b = arm.data.bones[n]; j = ix[k]; q0, q1 = Quaternion(Z_['q'][i][j]), Quaternion(Z_['q'][i + 1][j]); g = q0.slerp(q1 if q0.dot(q1) >= 0 else -q1, u); s = S0[n].to_quaternion(); g = s.slerp(g if s.dot(g) >= 0 else -g, w)
+        if k == 'Head': g = axis(A.get('head', 0) * e) @ g
+        if b.parent is None: p = at(fr) + join; pos = S0[n].translation.lerp(p, w)
+        else: pos = G[b.parent.name] @ ((rest[b.parent.name].inverted() @ rest[n]).translation * SC.get(b.parent.name, 1))
+        G[n] = Matrix.Translation(pos) @ g.to_matrix().to_4x4()
+    return G
+def landed(G, A):
+    """Лежащее тело касается плит: самую низкую точку ставим на пол."""
+    apply(G); lo = float(verts()[:, 2].min()) - ground
+    if lo < 0 or A.get('lie'): G = {n: Matrix.Translation(Vector((0, 0, -lo))) @ g for n, g in G.items()}
+    return G
+ONLY = sys.argv[4].split(',') if len(sys.argv) > 4 else ['walk'] + list(ACT)
+def grounded(c, A):
+    """Поза, стоящая на полу: если тело ушло ниже плит, таз приподнимаем ровно на столько."""
+    for _ in range(3):
+        G = pose(c); apply(G); lo = float(verts()[:, 2].min()) - ground
+        if lo > -.012 or not A.get('floor'): break
+        c['hz'] -= lo
+    return G
+
 # --- 4. Съёмка сырья для pixel.py: место на теле (координаты прямой стойки), нормаль к экрану, вид материала и глубина. Света тут нет — он рисуется в pixel.py.
 bpy.ops.preferences.addon_enable(module='cycles'); S.render.engine = 'CYCLES'; S.cycles.samples = 1; S.cycles.use_denoising = False; S.cycles.max_bounces = 0; S.render.film_transparent = True; S.view_settings.view_transform = 'Raw'; S.cycles.pixel_filter_type = 'BOX'; S.cycles.filter_width = .01; S.render.use_persistent_data = True
 Z = C['size'] * C['super']; S.render.resolution_x = S.render.resolution_y = Z; S.render.image_settings.file_format = 'PNG'; S.render.image_settings.color_depth = '16'; S.render.image_settings.color_mode = 'RGBA'; S.render.image_settings.compression = 5
@@ -198,23 +265,27 @@ def mat(kind):
     return m
 mats = {k: mat(k) for k in ('pos', 'nor', 'map')}
 for o in objs: o.data.materials.clear(); o.data.materials.append(mats['pos']); o.data.polygons.foreach_set('material_index', np.zeros(len(o.data.polygons), np.int32)); o.data.polygons.foreach_set('use_smooth', np.ones(len(o.data.polygons), bool))
-fx, fy = C['feet']; n = K['frames']; meta = dict(frames=n, cycle_px=K['cycle_px'], px_per_unit=pxu, views=list(VIEWS), contact={}, points={})
-ground = float(np.median([foot[s]['tgt'][(foot[s]['s0'] + 5) % M_][2] for s in foot])) - .027 
+fx, fy = C['feet']; ground = float(np.median([foot[s]['tgt'][(foot[s]['s0'] + 5) % M_][2] for s in foot])) - .027; meta = dict(cycle_px=K['cycle_px'], px_per_unit=pxu, views=list(VIEWS), anims={}, contact={}, points={v: {} for v in VIEWS}, walkhead=walkhead)
+if 'walk' in ONLY: meta['anims']['walk'] = dict(frames=K['frames'], loop=True)
+AP = {}
+for a, A in ACT.items():
+    if a not in ONLY: continue
+    T = A.get('times') or [(i + .5) / A['frames'] * A['dur'] for i in range(A['frames'])]; meta['anims'][a] = dict(frames=len(T), loop=bool(A.get('loop')), times=T, dur=A['dur']); AP[a] = [landed(record(A, t), A) if A.get('mocap') else grounded(channels(A, t), A) for t in T]
 for v, az in VIEWS.items():
-    lean(C.get('lean', {}).get(v, 1)); G = build(pxu)
-    a = math.radians(az); rz = Matrix.Rotation(a, 4, 'Z'); arm.matrix_world = rz @ AW            # поворачиваем фигуру, камера и свет стоят
+    a = math.radians(az); rz = Matrix.Rotation(a, 4, 'Z')                                        # поворачиваем фигуру, камера стоит
     d = Vector((0, -math.cos(pit), math.sin(pit))); cam.rotation_euler = (-d).to_track_quat('-Z', 'Y').to_euler(); right = Vector((1, 0, 0)); u = Vector(up)
     root = rz @ Vector((hm.x, hm.y - .03, ground)); off = right * ((C['size'] / 2 - fx - .5) / pxu) + u * ((fy + .5 - C['size'] / 2) / pxu); cam.location = root + off + d * 5
     scr = lambda p: [round(float((p - root).dot(right) * pxu + fx), 2), round(float(fy - (p - root).dot(u) * pxu), 2)]
-    meta['contact'][v] = []; meta['points'][v] = []
-    for f in range(n):
-        i = int(round(f / n * M_)) % M_; apply(G[i])
-        for k in mats:
-            for o in objs: o.data.materials[0] = mats[k]
-            S.render.filepath = f'{OUT}/{v}_{f:02}_{k}.png'; bpy.ops.render.render(write_still=True)
-        con = {}
-        for s in foot:
-            if (i - foot[s]['s0']) % M_ < foot[s]['n']: con[s] = scr(rz @ Vector((*foot[s]['tgt'][i][:2], ground)))
-        meta['contact'][v].append(con); P = lambda k: scr(arm.matrix_world @ B[N[k]].matrix.translation)
-        hd = B[N['Head']].matrix @ R['Head'].matrix_local.inverted(); meta['points'][v].append(dict(head=scr(arm.matrix_world @ (hd @ Vector(C.get('skull', [0, 0, 1.4])))), chest=P('Spine2'), lhand=P('LeftHand'), rhand=P('RightHand'), hips=P('Hips')))
-json.dump(meta, open(f'{OUT}/meta.json', 'w')); print('готово', len(VIEWS) * n, 'кадров')
+    if 'walk' in ONLY: lean(C.get('lean', {}).get(v, 1)); G = build(pxu); meta['contact'][v] = []
+    arm.matrix_world = rz @ AW
+    for nm_, inf in meta['anims'].items():
+        meta['points'][v][nm_] = []
+        for f in range(inf['frames']):
+            i = int(round(f / inf['frames'] * M_)) % M_; g = G[i] if nm_ == 'walk' else AP[nm_][f]; apply(g)
+            for k in mats:
+                for o in objs: o.data.materials[0] = mats[k]
+                S.render.filepath = f'{OUT}/{v}_{nm_}_{f:02}_{k}.png'; bpy.ops.render.render(write_still=True)
+            if nm_ == 'walk': meta['contact'][v].append({s: scr(rz @ Vector((*foot[s]['tgt'][i][:2], ground))) for s in foot if (i - foot[s]['s0']) % M_ < foot[s]['n']})
+            W_ = lambda k, p: scr(arm.matrix_world @ (B[N[k]].matrix @ R[k].matrix_local.inverted() @ Vector(p))); P = lambda k: scr(arm.matrix_world @ B[N[k]].matrix.translation)
+            meta['points'][v][nm_].append(dict(head=W_('Head', C.get('skull', [0, 0, 1.4])), chest=W_('Spine2', C.get('heart', [0, 0, 1.1])), lhand=P('LeftHand'), rhand=P('RightHand'), hips=P('Hips'), ht=round(tilt(g, 'Head') - walkhead, 1), ct=round(tilt(g, 'Spine2'), 1)))
+json.dump(meta, open(f'{OUT}/meta.json', 'w')); print('готово', sum(a['frames'] for a in meta['anims'].values()) * len(VIEWS), 'кадров')
