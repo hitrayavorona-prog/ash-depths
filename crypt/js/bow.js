@@ -207,5 +207,5 @@ const Bow = (() => {
     dot(M.G, MARK.palm); dot(M.rest, MARK.rest); dot(M.nock, MARK.nock);
   }
 
-  return { mode, touch, journal, spread, reset, ready, update, arrows, drawArrow, drawBow, drawRig, marks, geometry, MARK, nocked, seen, skin(i) { img = i; } };
+  return { target, mode, touch, journal, spread, reset, ready, update, arrows, drawArrow, drawBow, drawRig, marks, geometry, MARK, nocked, seen, skin(i) { img = i; } };
 })();

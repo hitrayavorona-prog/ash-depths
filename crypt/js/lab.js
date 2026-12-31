@@ -5,6 +5,8 @@ addEventListener('load', () => { const wait = setInterval(() => { if (!window.CR
   const add = (top, text, f) => { const b = document.createElement('button'); b.style.cssText = css + `;top:calc(env(safe-area-inset-top) + ${top}px)`; b.textContent = text(); b.onclick = () => { f(); b.textContent = text(); b.blur(); }; document.body.appendChild(b); return b; };
   if (/[?&]fire=old/.test(location.search)) Bow.mode('old');
   add(44, () => 'Стрельба: ' + (Bow.mode() === 'new' ? 'новая' : 'прежняя'), () => Bow.mode(Bow.mode() === 'new' ? 'old' : 'new')).id = 'fire';
+  const NAMES = { tap: 'касание', trigger: 'курок', auto: 'авто' }; const m = /[?&]pad=(\w+)/.exec(location.search); if (m && NAMES[m[1]]) UI.scheme(m[1]);
+  add(116, () => 'Управление: ' + NAMES[UI.scheme()], () => UI.scheme(UI.SCHEMES[(UI.SCHEMES.indexOf(UI.scheme()) + 1) % 3])).id = 'scheme';
   let on = /[?&]log/.test(location.search); const box = document.createElement('pre'); box.id = 'journal';
   box.style.cssText = 'position:fixed;left:8px;top:calc(env(safe-area-inset-top) + 22px);z-index:5;margin:0;font:11px/1.35 monospace;color:#dfe6f2;background:rgba(10,12,18,.72);padding:6px 8px;border-radius:6px;pointer-events:none;white-space:pre';
   document.body.appendChild(box); add(80, () => 'Журнал: ' + (on ? 'да' : 'нет'), () => { on = !on; }).id = 'log';
