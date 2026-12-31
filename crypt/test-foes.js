@@ -16,11 +16,23 @@ srv.listen(0, async () => {
     { const f = solo(200, 520, 330, 520); f.state = 'recover'; f.t = -99; let n = 0; const h = Foes.hit; run(400, { mx: 0, my: 0, hit: true }, () => Foes.list.length > 0); res.arrows = f.hits; res.dmgs = f.hp; }
     // 2. Тайминги и урон: стоящий герой получает удар через замах; касание без удара урона не даёт.
     { const f = solo(200, 520, 260, 520); let wind = -1, strike = -1, back = -1, hp0 = Hero.hp, hurtAt = -1; run(300, idle, i => { if (wind < 0 && f.state === 'windup') wind = i; if (strike < 0 && f.state === 'strike') strike = i; if (hurtAt < 0 && Hero.hp < hp0) hurtAt = i; if (strike >= 0 && back < 0 && f.state === 'chase') back = i; });
-      res.timing = { замах: +((strike - wind) * S).toFixed(3), восстановление: +((back - strike) * S).toFixed(3), урон: hp0 - Hero.hp >= 10 ? 10 : hp0 - Hero.hp, уронВМигУдара: hurtAt === strike, стоитВЗамахе: true }; }
+      res.timing = { замах: +((strike - wind) * S).toFixed(3), восстановление: +((back - strike) * S).toFixed(3), урон: hp0 - Hero.hp >= 10 ? 10 : hp0 - Hero.hp, уронВМигУдара: Math.abs((hurtAt - strike) * S - .09) < .02, стоитВЗамахе: true }; }
     // 3. Направление фиксируется: герой ушёл вбок во время замаха — промах, направление удара не изменилось.
     { const f = solo(200, 520, 232, 520); run(200, idle, () => f.state !== 'windup'); const d0 = [...f.dir], hp0 = Hero.hp; run(60, { mx: 0, my: -1, hit: false }, () => f.state !== 'recover'); res.dodge = { урон: hp0 - Hero.hp, направление: d0[0] === f.dir[0] && d0[1] === f.dir[1] }; }
     // 4. Касание: герой сам стоит вплотную к мертвецу в восстановлении — урона нет.
     { const f = solo(200, 520, 212, 520); f.state = 'recover'; f.t = 0; const hp0 = Hero.hp; run(40); res.touch = hp0 - Hero.hp; }
+    // стрелы держатся за голову и грудь: в замахе и ударе идут вместе с ними; после гибели остаются в лежащем теле, тело лежит до конца боя
+    { const f = solo(200, 520, 330, 520); f.state = 'recover'; f.t = -99; f.hp = f.max = 999; const sh = WEAPONS[Hero.weapon].shot, h0 = sh.head;
+      const k0 = CRYPT.Bow.spread.k; CRYPT.Bow.spread.k = 1; sh.head = 1; run(200, { mx: 0, my: 0, hit: true }, () => f.hits < 1); CRYPT.Bow.reset(); sh.head = 0; CRYPT.Bow.spread.k = k0; run(60); run(200, { mx: 0, my: 0, hit: true }, () => f.hits < 2); sh.head = h0; CRYPT.Bow.reset(); run(60);
+      const hd = f.arrows.find(s => s.part === 'head'), ch = f.arrows.find(s => s.part === 'chest'), at = s => Foes.at(f, s), far = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+      f.state = 'idle'; f.t = 0; f.flinch = 9; const h1 = at(hd), c1 = at(ch), P1 = Foes.pose(f);
+      f.state = 'windup'; f.t = f.windup * .9; const h2 = at(hd), P2 = Foes.pose(f);
+      f.state = 'recover'; f.t = .05; const h3 = at(hd), c3 = at(ch), P3 = Foes.pose(f);
+      const glued = [[h1, P1, hd], [h2, P2, hd], [h3, P3, hd]].every(([w, P, s]) => far(w, [f.side * P.head[0], P.head[1]]) < 6);
+      res.stuck = { части: [!!hd, !!ch], головаСдвиг: [Math.round(far(h1, h2)), Math.round(far(h1, h3))], грудьСдвиг: Math.round(far(c1, c3)), наклон: +(P3.tilt - P1.tilt).toFixed(2), уГоловы: glued };
+      Foes.start(3); const a = Foes.list[0], b = Foes.list[1]; b.state = 'recover'; b.t = -99; a.hp = 5; a.state = 'recover'; a.t = -99; Hero.place({ x: a.x + 120, y: a.y }); run(300, { mx: 0, my: 0, hit: true }, () => Foes.gone.length < 1);
+      const body = Foes.gone[0]; b.x = 100; b.y = 250; b.state = 'recover'; b.t = -999; CRYPT.Bow.reset(); run(300);
+      res.stuck.наклонЛёжа = +Foes.pose(body).tilt.toFixed(2); res.corpse = { лежит: Foes.gone.includes(body), сек: +body.t.toFixed(1), стрел: body.arrows.length, неМишень: !Targets.list.includes(body), неПреграда: !Room.blocked(body.x, body.y, 9, 4) }; }
     // 5. Стрелы не прерывают атаку: под обстрелом мертвец всё равно бьёт.
     { const f = solo(200, 520, 226, 520); f.hp = f.max = 999; let strikes = 0, was = ''; run(600, { mx: 0, my: 0, hit: true }, () => { if (f.state === 'strike' && was !== 'strike') strikes++; was = f.state; }); res.noLock = { ударов: strikes, попаданий: f.hits }; }
     // 6. Преграды: мертвец за колонной доходит до героя; стрела сквозь колонну не летит.
@@ -32,7 +44,7 @@ srv.listen(0, async () => {
       while (t < 90 && !Foes.won) {
         let inp = { mx: 0, my: 0, hit: true };
         if (policy === 'kite') { const near = Math.min(...Foes.list.map(f => Math.hypot(f.x - Hero.x, f.y - Hero.y))); // отходит, когда подошли ближе 80, и стреляет снова, когда оторвался на 140
-          if (near < 80) flee = true; else if (near > 140) flee = false;
+          if (near < 92) flee = true; else if (near > 150) flee = false;
           if (flee) { if ((hold -= dt) <= 0) { let best = last, bs = -1e9; for (let k = 0; k < 16; k++) { const a = k * Math.PI / 8, dx = Math.cos(a), dy = Math.sin(a); if ([14, 40, 70].some(far => Room.blocked(Hero.x + dx * far, Hero.y + dy * far))) continue;
                 const X = Hero.x + dx * 70, Y = Hero.y + dy * 70, s = Math.min(...Foes.list.map(f => Math.hypot(f.x - X, f.y - Y))) + Math.min(X - 64, 640 - X, Y - 192, 576 - Y, 90) * .5 + (dx * last[0] + dy * last[1]) * 10; if (s > bs) { bs = s; best = [dx, dy]; } }
               last = best; hold = .2; } inp = { mx: last[0], my: last[1], hit: false }; } }
@@ -46,7 +58,7 @@ srv.listen(0, async () => {
       const free = walk(false), thru = walk(true); Foes.start(4); Hero.place({ x: 84, y: 556 }); const L = Foes.list; [[104, 556], [84, 536], [102, 540]].forEach((q, i) => { L[i].x = q[0]; L[i].y = q[1]; L[i].see = 0; L[i].state = 'idle'; });
       const out = run(600, { mx: .7, my: -.7, hit: false }, () => Math.hypot(Hero.x - 84, Hero.y - 556) < 70) * S; res.soft = { свободно: +free.toFixed(2), сквозь: +thru.toFixed(2), изУгла: +out.toFixed(2), геройВСтене: Room.blocked(Hero.x, Hero.y), враги: L.some(f => Room.blocked(f.x, f.y, 7, 4)) }; }
     // 12. Удар сквозь преграду: герой за колонной в зоне удара — урона нет; то же на открытом месте — урон есть.
-    { const strike = (fx, fy, hx, hy) => { Foes.start(1); Hero.place({ x: hx, y: hy }); const f = Foes.list[0]; f.x = fx; f.y = fy; f.state = 'windup'; f.t = 0; f.dir = [0, -1]; const hp0 = Hero.hp; run(40); return [hp0 - Hero.hp, +Math.hypot(Hero.x - fx, Hero.y - fy).toFixed(0), Foes.zone(f, Hero.x, Hero.y)]; };
+    { const strike = (fx, fy, hx, hy) => { Foes.start(1); Hero.place({ x: hx, y: hy }); const f = Foes.list[0]; f.x = fx; f.y = fy; f.state = 'windup'; f.t = 0; f.dir = [0, -1]; const hp0 = Hero.hp; run(50); return [hp0 - Hero.hp, +Math.hypot(Hero.x - fx, Hero.y - fy).toFixed(0), Foes.zone(f, Hero.x, Hero.y)]; };
       res.cover = { заКолонной: strike(234, 427, 234, 394), открыто: strike(352, 527, 352, 494) }; }
     // 13. Группа среди преград: все трое доходят до стоящего героя, никто не в стене, не слипаются.
     { Foes.start(4); for (const f of Foes.list) { f.hp = f.max = 999; } let near = 99, inWall = 0; const hp0 = Hero.hp; run(480, idle, () => { const L = Foes.list; for (let i = 0; i < L.length; i++) { if (Room.blocked(L[i].x, L[i].y, 7, 4)) inWall++; for (let j = i + 1; j < L.length; j++) near = Math.min(near, Math.hypot(L[i].x - L[j].x, L[i].y - L[j].y)); } });
@@ -68,7 +80,7 @@ srv.listen(0, async () => {
   });
   console.log(JSON.stringify(r, null, 1).replace(/\n\s+/g, ' '));
   ok(r.arrows === 3, 'мертвец гибнет от трёх обычных стрел: ' + r.arrows);
-  ok(Math.abs(r.timing.замах - .6) < .02 && Math.abs(r.timing.восстановление - .92) < .03 && r.timing.урон === 10 && r.timing.уронВМигУдара, 'замах 0,6 с, удар и восстановление 0,12 + 0,8 с, урон 10 в миг удара');
+  ok(Math.abs(r.timing.замах - .6) < .02 && Math.abs(r.timing.восстановление - .92) < .03 && r.timing.урон === 10 && r.timing.уронВМигУдара, 'замах 0,6 с, удар и восстановление 0,12 + 0,8 с, урон 10 на кадре контакта (0,09 с от начала удара)');
   ok(r.dodge.урон === 0 && r.dodge.направление, 'направление удара фиксируется в начале замаха: ушедший вбок герой урона не получает');
   ok(r.touch === 0, 'касание урона не наносит');
   ok(r.noLock.ударов >= 5 && r.noLock.попаданий >= 10, 'стрелы не прерывают атаку: ' + r.noLock.ударов + ' ударов под ' + r.noLock.попаданий + ' попаданиями');
@@ -82,6 +94,8 @@ srv.listen(0, async () => {
   ok(r.hold.подГрадом < r.hold.безСтрел * 1.3, `частыми попаданиями не удержать: путь без стрел ${r.hold.безСтрел} с, под градом ${r.hold.подГрадом} с`);
   ok(!r.look.вБою && r.look.внеБоя, 'в бою «Осмотреть» нет, вне боя есть');
   ok(r.fps[0] > 0 && Math.max(...r.fps) - Math.min(...r.fps) < .04, 'при 30, 60 и 120 кадрах удар приходит в одно время: ' + r.fps.join(' / '));
+  ok(r.stuck.части[0] && r.stuck.части[1] && r.stuck.уГоловы && r.stuck.головаСдвиг[0] > 8 && r.stuck.головаСдвиг[1] > 12 && r.stuck.грудьСдвиг > 8 && Math.abs(r.stuck.наклонЛёжа) > .6, 'стрелы держатся за голову и грудь: в замахе голова со стрелой ушла на ' + r.stuck.головаСдвиг[0] + ' точек, после удара на ' + r.stuck.головаСдвиг[1] + ', грудь на ' + r.stuck.грудьСдвиг + '; стрела поворачивается с телом: после удара на ' + r.stuck.наклон + ' рад, в лежащем на ' + r.stuck.наклонЛёжа + ' рад');
+  ok(r.corpse.лежит && r.corpse.сек > 4 && r.corpse.стрел > 0 && r.corpse.неМишень && r.corpse.неПреграда, 'тело лежит до конца боя (' + r.corpse.сек + ' с) со стрелами, не мишень и не преграда');
   ok(r.group > 8, 'трое не слипаются: ближе ' + r.group + ' точки не сходились');
   ok(r.death.ударов === 10 && r.death.пал && r.death.сноваПолное && r.death.бойЗаново, 'герой гибнет от десяти ударов, бой начинается заново');
   ok(r.off.противников === 0 && r.off.мишеней === 2 && r.hidden, 'в бою чучел нет (не мишени и не преграды), бой выключен — чучела вернулись');
