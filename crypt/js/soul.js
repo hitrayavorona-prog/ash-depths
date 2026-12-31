@@ -10,7 +10,7 @@
   // LIFT — просвет над полом, MID — высота груди над низом рисунка, RX/RY — орбита лука вокруг груди, REST — где лук парит в покое.
   // У человека кадры покоя и бега берутся из его листа так же, как в основной игре; он не парит, не светится и не оставляет следа.
   const LOOKS = { soul: { name: 'Душа', src: 'assets/hero/soul/shade.png', FW: 64, CX: 29, BOT: 57, FRAMES: 5, LIFT: 5, MID: 31, RX: 27, RY: 37, REST: [17, 2] },
-    human: { name: 'Человек', src: 'assets/hero/v.png', FW: 96, CX: 47, BOT: 78, FRAMES: 4, LIFT: 0, MID: 30, RX: 25, RY: 42, REST: [19, 4], human: true, cast: 'assets/hero/soul/human-cast.png', HAND: [29, 36] } }; // cast — три кадра жеста при выстреле стоя, HAND — где в них кулак
+    human: { name: 'Человек', src: 'assets/hero/v.png', FW: 96, CX: 47, BOT: 78, FRAMES: 4, LIFT: 0, MID: 30, RX: 25, RY: 42, REST: [19, 4], human: true, cast: 'assets/hero/soul/human-cast.png', HAND: [19, 34] } }; // cast — три кадра стойки при выстреле стоя (рука перед грудью, ладонь раскрывается), HAND — где в них ладонь
   for (const k in LOOKS) { const L = LOOKS[k]; L.img = new Image(); L.img.src = L.src; if (L.cast) { L.castImg = new Image(); L.castImg.src = L.cast; } }
   let FW, CX, BOT, FRAMES, LIFT, MID, RX, RY, REST, HUMAN, img, lookName, castImg, HAND;
   function use(k) { const L = LOOKS[k]; lookName = k; ({ FW, CX, BOT, FRAMES, LIFT, MID, RX, RY, REST, img, castImg, HAND } = L); HUMAN = !!L.human; }
@@ -42,7 +42,7 @@
 
   let last = performance.now(), aimK = 0, ang = 0, lean = 0, flash = 0, was = false, bx = null, by = 0;
   // Состояния души: удар (hurt 1→0), смерть (dead — секунды с гибели, −1 — жива), возвращение (rise 0→1). Клочья дымки и след — мелочи рисунка.
-  let hurt = 0, hurtDir = [0, 0], dead = -1, rise = 1, trailT = 0, ba = -Math.PI / 2; const hits = []; const bits = [], trail = [], DIE = 9, DIE_STEP = .1, GONE = 2.3;
+  let hurt = 0, hurtDir = [0, 0], dead = -1, rise = 1, trailT = 0, ba = -Math.PI / 2, gesture = !/[?&]nogesture/.test(location.search); const hits = []; const bits = [], trail = [], DIE = 9, DIE_STEP = .1, GONE = 2.3;
   const state = { hurt(dx = 0, dy = 0) { if (dead >= 0) return; const L = Math.hypot(dx, dy) || 1; hurt = 1; hurtDir = dx || dy ? [dx / L, dy / L] : [-(Hero.side < 0 ? -1 : 1), 0];
       for (let i = 0; i < 9; i++) { const q = Math.random() * 6.28, v = 18 + Math.random() * 30; bits.push({ x: Hero.x + (Math.random() - .5) * 12, y: Hero.y - LIFT - MID + (Math.random() - .5) * 22, vx: Math.cos(q) * v + hurtDir[0] * 30, vy: Math.sin(q) * v * .7 + hurtDir[1] * 30 - 8, t: 0 }); } },
     die() { if (dead < 0) { dead = 0; hurt = 0; } }, revive() { if (dead >= 0) { dead = -1; rise = 0; } }, get dead() { return dead >= 0; } };
@@ -73,8 +73,8 @@
     const drawn = !!s && aimK > .5 && !loosed && (pull > 0 || nocked), nock = drawn ? [G[0] - au[0] * (BRACE + pull * (DRAW - BRACE)), G[1] - au[1] * (BRACE + pull * (DRAW - BRACE))] : null;
     // тень лука на полу — под телом героя: видно, что лук висит в воздухе, а не лежит
     if (first && alive) { g.fillStyle = `rgba(4,6,14,${.3 * rise})`; g.beginPath(); g.ellipse(Math.round(G[0]), Math.round(G[1]) + 15, 8, 2.5, 0, 0, 7); g.fill(); }
-    // жест человека при выстреле стоя: рука вперёд на подъёме и натяжении, короткая отдача на спуске
-    const cast = HUMAN && s && !h.walking && castImg && castImg.complete ? (loosed ? (s.t < .09 ? 1 : -1) : pull > 0 ? 2 : nocked > .5 ? 1 : 0) : -1;
+    // стойка человека при выстреле стоя: ноги и корпус неподвижны, рука полусогнута перед грудью, ладонь раскрывается с натяжением тетивы
+    const cast = HUMAN && s && !h.walking && castImg && castImg.complete && gesture ? (loosed ? (s.t < .12 ? 2 : 1) : pull > .35 ? 2 : pull > 0 || nocked > .5 ? 1 : 0) : -1;
     const from = cast >= 1 ? [X + f * HAND[0], Y - HAND[1]] : [X + au[0] * 7, Y - MID + au[1] * 7];
     // тело: кадры парения или распада; в движении верх наклоняется вперёд и тянется след дымки; при ударе тело сжимается и вспыхивает
     const body = (x, y, ff, k, sq) => { g.save(); g.translate(x, y); g.transform(ff * (1 + sq * .12), 0, -lean * .16, 1 - sq * .14, 0, 0); g.drawImage(cast >= 0 ? castImg : img, (cast >= 0 ? cast : k) * FW, 0, FW, FW, -CX, -BOT, FW, FW); g.restore(); };
@@ -85,6 +85,7 @@
       g.globalAlpha = a0; }
     for (const b of bits) px(g, b.x, b.y, `rgba(${SOUL},${.8 * (1 - b.t / .55)})`, b.t < .25 ? 2 : 1);
     if (drawn) { const m = Math.hypot(nock[0] - from[0], nock[1] - from[1]); for (let i = 1; i < m - 1; i += 3) px(g, from[0] + (nock[0] - from[0]) * i / m, from[1] + (nock[1] - from[1]) * i / m, `rgba(${SOUL},${.35 + pull * .5})`); } // нить силы к тетиве
+    if (cast >= 0 && first && (flash > 0 || pull > 0)) { g.globalCompositeOperation = 'lighter'; glow(g, X + f * HAND[0], Y - HAND[1], 5 + flash * 7, pull * .16 + flash * .6); g.globalCompositeOperation = 'source-over'; } // свет на ладони: тлеет при натяжении, вспыхивает на спуске
     if (flash > 0 && alive) { const k = 1 - flash; px(g, from[0] + (G[0] - from[0]) * k, from[1] + (G[1] - from[1]) * k, `rgba(${SOUL},${flash})`, 2); } // импульс от героя к луку на спуске
     if (first && alive) { g.globalCompositeOperation = 'lighter'; glow(g, G[0], G[1], 13 + pull * 5, (.12 + pull * .12) * rise); g.globalCompositeOperation = 'source-over'; }
     if (bowA > .02) { g.globalAlpha = bowA; bow(g, G, au, drawn ? pull : 0, nock, s ? shake : 0); g.globalAlpha = a0; }
@@ -103,7 +104,7 @@
       for (let i = f.marks.length - 2, need = .42; i >= 0; i--, need += .42) f.marks[i].t = Math.max(f.marks[i].t, need); }; state.use = k => { use(k); bx = null; }; Object.defineProperty(state, 'look', { get: () => lookName });
     const bar = document.createElement('div'); bar.style.cssText = 'position:fixed;left:8px;top:8px;display:flex;gap:6px;z-index:9;font:12px sans-serif';
     const swap = b => { use(lookName === 'soul' ? 'human' : 'soul'); bx = null; b.textContent = 'Герой: ' + LOOKS[lookName].name; };
-    for (const [name, fn] of [['Герой: ' + LOOKS[lookName].name, swap], ['Удар', () => { const q = Math.random() * 6.28; state.hurt(Math.cos(q), Math.sin(q)); }], ['Гибель', () => state.die()]]) { const b = document.createElement('button'); b.textContent = name;
+    for (const [name, fn] of [['Герой: ' + LOOKS[lookName].name, swap], ['Стойка: ' + (gesture ? 'да' : 'нет'), b => { gesture = !gesture; b.textContent = 'Стойка: ' + (gesture ? 'да' : 'нет'); }], ['Удар', () => { const q = Math.random() * 6.28; state.hurt(Math.cos(q), Math.sin(q)); }], ['Гибель', () => state.die()]]) { const b = document.createElement('button'); b.textContent = name;
       b.style.cssText = 'padding:7px 10px;border-radius:8px;border:1px solid #555;background:rgba(20,22,30,.8);color:#e6dfcc'; b.onclick = e => { e.stopPropagation(); fn(b); }; b.onpointerdown = e => e.stopPropagation(); bar.appendChild(b); }
     document.body.appendChild(bar); }, 50); });
 })();
