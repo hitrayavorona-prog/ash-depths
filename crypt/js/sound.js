@@ -7,12 +7,19 @@ const Sound = (() => {
   function wake() {
     try {
       if (!ac) { const A = window.AudioContext || window.webkitAudioContext; if (!A) return; ac = new A(); }
-      if (ac.state !== 'running') ac.resume(); // suspended или interrupted (телефон свернул страницу, звонок)
+      if (ac.state !== 'running') { ac.resume(); const b = ac.createBufferSource(); b.buffer = ac.createBuffer(1, 1, 22050); b.connect(ac.destination); b.start(0); } // пустой щелчок: без него часть телефонов звук не открывает
+      // suspended или interrupted (телефон свернул страницу, звонок)
     } catch { ac = null; }
   }
   // Будим звук любым касанием, где бы оно ни было (кнопки тоже), и на отпускании пальца: часть телефонов разрешает звук только тогда.
   for (const ev of ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown']) addEventListener(ev, wake, true);
   document.addEventListener('visibilitychange', () => { if (!document.hidden && ac) wake(); });
+  // Телефон открывает звук только коротким касанием (не ведением пальца), а в автоматическом бою коротких касаний нет.
+  // Поэтому вход — один тап по заставке: он и открывает звук. В автоматических проверках заставки нет.
+  addEventListener('load', () => { if (navigator.webdriver || /[?&]nostart/.test(location.search)) return;
+    const v = document.createElement('div'); v.id = 'gate'; v.textContent = 'Коснитесь, чтобы войти';
+    v.style.cssText = 'position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;background:rgba(6,7,12,.82);color:#dfe6f2;font:16px/1.4 sans-serif;letter-spacing:.04em;touch-action:manipulation';
+    const go = () => { wake(); v.remove(); }; v.addEventListener('click', go); v.addEventListener('touchend', go); document.body.appendChild(v); });
   function noise() {
     if (!hiss) { hiss = ac.createBuffer(1, ac.sampleRate * .4, ac.sampleRate); const d = hiss.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
     const n = ac.createBufferSource(); n.buffer = hiss; return n;
