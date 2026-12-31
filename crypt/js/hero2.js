@@ -5,7 +5,7 @@
 
 (() => {
   if (!/[?&]layers/.test(location.search)) return;
-  const FW = 64, FEET = 62, CX = 32, IDLE = 4, WALK = 8, STANCE = 12, WAIST = 35;
+  const FW = 64, FEET = 62, CX = 32, IDLE = 4, WALK = 8, STANCE = 12, FRONT = 13, BACK = 14, WAIST = 35, TURN = .72; // TURN — при каком наклоне выстрела к вертикали тело встаёт лицом или спиной
   // Сменные части: лук и колчан рисуются по числам; тело — один лист (покой, ходьба, боевая стойка), руки — свои рисунки.
   const BOWS = [{ name: 'Короткий', half: 16, curl: 3, bend: 4, draw: 14, wood: ['#a8703f', '#6e4426'], tip: '#3a2416' },
     { name: 'Длинный костяной', half: 21, curl: 1, bend: 5, draw: 14, wood: ['#e6dfcc', '#a9a08b'], tip: '#6b5a48' }];
@@ -68,6 +68,7 @@
     let u = [f, 0], pull = 0, nocked = 0, shake = 0, kick = 0, loosed = false;
     if (s) { const p = h.pose(); u = [s.vx ?? s.x, s.vy ?? s.y]; pull = p.pull; nocked = p.nock; shake = p.twang ? Math.sign(Math.sin(p.twang * 40)) * 2 * p.twang : 0; kick = p.kick; loosed = s.loosed; ang = Math.atan2(u[1], u[0]); }
     else u = [Math.cos(ang), Math.sin(ang)];
+    if (aiming && Math.abs(u[1]) > TURN) return facing(g, u, u[1] > 0, { B, X, Y, pull, nocked, shake, kick, loosed });
     // Кадр тела: покой, ходьба или боевая стойка. В стойке корпус выше пояса отклоняется назад вместе с натяжением и подаётся вперёд на спуске.
     const step = Math.floor(h.gait * WALK) % WALK, n = aiming ? STANCE : h.walking ? IDLE + step : Math.floor(h.t * 4) % IDLE, bob = !aiming && h.walking ? [0, 1, 1, 0, 0, 1, 1, 0][step] : 0;
     const lean = aiming ? (loosed ? 1 : -Math.round(pull * 2)) : 0, low = aiming ? 2 : 0; // стойка ниже: плечи опускаются
@@ -92,8 +93,23 @@
     if (f > 0) { keep(left); pack(); torso(); keep(weapon); if (toUs || away) keep(left); keep(right); }
     else { keep(right); pack(); torso(); if (toUs || away) keep(right); keep(weapon); keep(left); }
   }
+  // Стрельба вниз и вверх: тело стоит лицом или спиной к нам. Руки и стрела уходят вдоль взгляда камеры, поэтому короче (ракурс);
+  // лук лежит поперёк. Вниз: всё оружие перед грудью, колчан выглядывает из-за плеча. Вверх: руки и лук за телом, колчан на спине,
+  // локоть тянущей руки торчит к нам поверх спины. Левая рука с луком — справа на экране, когда герой лицом к нам, и слева — когда спиной.
+  const SHORT = .62, A2 = (X, Y, front) => front ? [X - 2, Y - 43] : [X + 2, Y - 47];
+  function facing(g, u, front, q) {
+    const { B, X, Y } = q, s = front ? 1 : -1, dip = q.loosed ? 0 : Math.round(q.pull), y0 = Y + dip, N0 = A2(X, y0, front), R = (front ? 12 : 13) + q.kick;
+    const shL = [X + s * 10, y0 - 36], shR = [X - s * 9, y0 - 36], G = [N0[0] + u[0] * R, N0[1] + u[1] * R * (front ? .9 : 1)];
+    const nock = !q.loosed && (q.pull > 0 || q.nocked) ? [G[0] - u[0] * (3 + q.pull * (R - 5)), G[1] - u[1] * (3 + q.pull * (R - 5))] : null, handR = nock || [N0[0] + u[0] * 2, N0[1] + u[1] * 2];
+    const alpha = g.globalAlpha, keep = fn => { g.globalAlpha = alpha; fn(); g.globalAlpha = alpha; };
+    const weapon = () => { const m = bow(g, G, u, B, q.pull, nock, q.shake, 1); if (nock && q.nocked) { g.globalAlpha = alpha * Math.min(1, q.nocked * 2); arrow(g, m, u, 20 * SHORT); } };
+    const left = () => arm(g, shL, G, front ? -1 : 1), right = () => arm(g, shR, handR, front ? -1 : 1);
+    const torso = () => { if (body.complete) g.drawImage(body, (front ? FRONT : BACK) * FW, 0, FW, FW, X - CX, y0 - FEET, FW, FW); };
+    if (front) { quiver(g, [X - 8, y0 - 40], 1, QUIVERS[pick.quiver]); torso(); keep(right); keep(weapon); keep(left); }
+    else { keep(left); keep(weapon); torso(); quiver(g, [X + 4, y0 - 36], -1, QUIVERS[pick.quiver]); keep(right); }
+  }
   // Откуда вылетает стрела: середина стрелы на натянутой тетиве, на линии выстрела через точку у щеки.
-  function muzzle(vx, vy) { const N0 = anchor(Hero.side < 0 ? -1 : 1, vy); return [N0[0] + vx * 10, N0[1] + vy * 10 + 2]; }
+  function muzzle(vx, vy) { if (Math.abs(vy) > TURN) { const N = A2(Hero.x, Hero.y, vy > 0); return [N[0] + vx * 6, N[1] + vy * 6]; } const N0 = anchor(Hero.side < 0 ? -1 : 1, vy); return [N0[0] + vx * 10, N0[1] + vy * 10 + 2]; }
 
   addEventListener('load', () => {
     const wait = setInterval(() => { if (!window.CRYPT) return; clearInterval(wait);
