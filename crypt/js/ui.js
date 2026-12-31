@@ -8,7 +8,7 @@ const UI = (() => {
   // Схемы управления. tap — касание круга стреляет, движение отменяет. auto — автоатака: герой сам стреляет, когда стоит и есть цель;
   // круг встаёт под палец где угодно, палец нужен только для ходьбы.
   const SCHEMES = ['tap', 'auto'];
-  let scheme = 'tap';
+  let scheme = 'auto'; // по умолчанию автоматический бой: стоит — стреляет; «касание» включается кнопкой или адресом ?pad=tap
   const free = () => scheme === 'auto' && Bow.mode() === 'new';
   const keys = new Set(), stick = { id: null, x0: 0, y0: 0, x: 0, y: 0 };
   let onAct = () => {}, toastTimer = 0, held = false, tapped = false;

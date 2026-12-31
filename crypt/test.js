@@ -10,7 +10,7 @@ srv.listen(0, async () => {
   const bad = []; page.on('console', m => /error|warning/.test(m.type()) && !/fonts\.g|ERR_/.test(m.text()) && bad.push(m.text())); page.on('pageerror', e => bad.push(String(e)));
   page.on('response', r => r.status() === 404 && !r.url().includes('favicon') && bad.push('404 ' + r.url()));
   const shot = n => out && page.screenshot({ path: path.join(out, n + '.png') });
-  await page.goto(`http://localhost:${srv.address().port}/?archer`); await page.waitForFunction(() => window.CRYPT); await page.evaluate(() => { CRYPT.Bow.spread.k = 0; CRYPT.Bow.mode('old'); }); // тесты проверяют ядро на прежнем лучнике, без случайного разброса
+  await page.goto(`http://localhost:${srv.address().port}/?archer&pad=tap`); await page.waitForFunction(() => window.CRYPT); await page.evaluate(() => UI.scheme("tap")); await page.evaluate(() => { CRYPT.Bow.spread.k = 0; CRYPT.Bow.mode('old'); }); // тесты проверяют ядро на прежнем лучнике, без случайного разброса
   await page.waitForTimeout(400); await shot('1-start');
 
   // --- Стрельба: комната считается ровными шагами без отрисовки ---

@@ -6,7 +6,7 @@ const srv = http.createServer((q, r) => { const u = q.url.split('?')[0]; fs.read
 let bad = 0; const ok = (c, m) => { console.log((c ? 'ок: ' : 'ОШИБКА: ') + m); if (!c) bad++; };
 srv.listen(0, async () => {
   const b = await chromium.launch(), ctx = await b.newContext({ viewport: { width: 390, height: 780 }, hasTouch: true, isMobile: true }), page = await ctx.newPage(); const errs = []; page.on('pageerror', e => errs.push(String(e)));
-  await page.goto(`http://localhost:${srv.address().port}/`); await page.waitForFunction(() => window.CRYPT && CRYPT.Foes && CRYPT.Hero.soul);
+  await page.goto(`http://localhost:${srv.address().port}/?pad=tap`); await page.waitForFunction(() => window.CRYPT && CRYPT.Foes && CRYPT.Hero.soul);
   const logic = mode => page.evaluate(mode => {
     CRYPT.pause = true; const { Foes, Hero, Bow, Room } = CRYPT, S = 1 / 60, res = {}; Bow.mode(mode); Bow.spread.k = 0; Foes.start(0);
     const idle = { mx: 0, my: 0, hit: false }, fire = { mx: 0, my: 0, hit: true }, run = (n, inp = idle, each) => { for (let i = 0; i < n; i++) { CRYPT.step(S, typeof inp === 'function' ? inp(i) : inp); if (each && each(i) === false) return i + 1; } return n; };
