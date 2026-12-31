@@ -1,4 +1,4 @@
-// Проверочные кнопки: схема управления (касание или автоатака) и журнал времени выстрела. Прежняя стрельба — только по адресу ?fire=old.
+// Проверочные кнопки: схема управления (касание или автоатака), журнал времени выстрела и замедленный просмотр. Прежняя стрельба — только по адресу ?fire=old.
 'use strict';
 addEventListener('load', () => { const wait = setInterval(() => { if (!window.CRYPT) return; clearInterval(wait);
   const css = 'position:fixed;right:8px;z-index:5;font:12px/1 sans-serif;padding:8px 10px;border-radius:8px;border:1px solid #556;background:rgba(14,16,24,.78);color:#dfe6f2';
@@ -9,6 +9,7 @@ addEventListener('load', () => { const wait = setInterval(() => { if (!window.CR
   let on = /[?&]log/.test(location.search); const box = document.createElement('pre'); box.id = 'journal';
   box.style.cssText = 'position:fixed;left:8px;top:calc(env(safe-area-inset-top) + 22px);z-index:5;margin:0;font:11px/1.35 monospace;color:#dfe6f2;background:rgba(10,12,18,.72);padding:6px 8px;border-radius:6px;pointer-events:none;white-space:pre';
   document.body.appendChild(box); add(80, () => 'Журнал: ' + (on ? 'да' : 'нет'), () => { on = !on; }).id = 'log';
+  const SLOW = [1, .5, .25, .1]; add(116, () => 'Скорость: ' + ['1×', '½', '¼', '⅒'][SLOW.indexOf(CRYPT.slow || 1)], () => { CRYPT.slow = SLOW[(SLOW.indexOf(CRYPT.slow || 1) + 1) % SLOW.length]; }).id = 'slow'; // замедленный просмотр анимаций
   // Строка на выстрел, миллисекунды от касания: принято, натяжение, выстрел, попадание. Без касания (палец держат) отсчёт от принятия.
   const ms = (e, k, from) => e[k] ? String(Math.round(e[k].real - from.real)).padStart(4) : '   –';
   setInterval(() => { box.hidden = !on; if (!on) return; const rows = Bow.journal.slice(-6).map(e => { const from = e.touch || e.accept; return (e.touch ? 'кас.' : 'удер') + ms(e, 'accept', from) + ms(e, 'pull', from) + ms(e, 'loose', from) + ms(e, 'hit', from); });

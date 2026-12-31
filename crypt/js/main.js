@@ -144,7 +144,7 @@
   window.CRYPT = { Hero, Room, props, step, advance, Bow, Targets, Foes, get near() { return near; }, act, get cam() { return { x: Math.round(cam.x), y: Math.round(cam.y), scale }; } }; // для проверок
   requestAnimationFrame(function loop(ms) {
     const dt = last ? (ms - last) / 1000 : 0; last = ms;
-    if (!window.CRYPT.pause) advance(dt);
+    if (!window.CRYPT.pause) advance(dt * (window.CRYPT.slow || 1)); // slow — замедленный просмотр из проверочных кнопок
     draw(ms / 1000); requestAnimationFrame(loop);
   });
 })();
