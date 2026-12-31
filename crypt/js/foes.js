@@ -18,7 +18,7 @@ const Foes = (() => {
   function spawn(kind, x, y) {
     for (let r = 0; r < 120 && !free(x, y); r += 8) for (let a = 0; a < 6.28; a += .5) if (free(x + Math.cos(a) * r, y + Math.sin(a) * r)) { x += Math.cos(a) * r; y += Math.sin(a) * r; break; } // место занято — встаёт рядом
     const f = Object.assign({ foe: kind, x, y, vx: 0, vy: 0, dir: [0, 1], side: 1, oct: 2, view: 's', turn: 0, state: 'idle', t: 0, walk: 0, flinch: 9, reel: 9, from: [0, 0], crit: false, seed: Math.random() * 9,
-      sway: 0, spin: 0, arrows: [], marks: [], hits: 0, struck: false, mix: 9, was: null }, FOES[kind]);
+      sway: 0, spin: 0, arrows: [], marks: [], hits: 0, struck: false, mix: 9, was: null, off: 0, mv: [0, 1] }, FOES[kind]);
     f.max = f.hp; list.push(f); Targets.list.push(f); return f;
   }
   function clear() { for (const f of list) drop(f); list.length = gone.length = 0; Targets.extra.length = 0; }
@@ -62,6 +62,19 @@ const Foes = (() => {
   }
   function move(f, dx, dy) { if (free(f.x + dx, f.y)) f.x += dx; if (free(f.x, f.y + dy)) f.y += dy; }
 
+  // Пробная походка с волочением: тело идёт не ровно, а рывком — стоит над опорной ногой, подтягивает вторую и переваливается вперёд.
+  // Место в бою (f.x, f.y) движется ровно, как раньше; рывок — только сдвиг рисунка вдоль пути, в среднем нулевой.
+  function lurch(D, ph) {
+    if (!D.at) { D.at = [0]; for (const d of D.dur) D.at.push(D.at[D.at.length - 1] + d); D.mean = 0; let s = 0; for (let i = 0; i < 200; i++) s += lurch(D, (i + .5) / 200); D.mean = s / 200; }
+    let i = 0; while (i < D.dur.length - 1 && ph >= D.at[i + 1]) i++; const v0 = D.adv[i] / D.base, v1 = i + 1 < D.adv.length ? D.adv[i + 1] / D.base : 1;
+    return (v0 - ph) * D.cycle - D.mean; // тело сдвигается на смене кадра (сглажено за 0,04 с), а пока кадр стоит — опорная стопа не едет
+  }
+  const surge = f => f.art && f.art.drag ? lurch(f.art.drag, f.walk % 1) : 0;
+  let stock = null; // прежняя походка, пока включена пробная
+  function gait(i) {
+    const A = FOES.dead.art; if (!stock) stock = { walk: A.walk, speed: FOES.dead.speed }; const T = i ? A.tries[i - 1] : null;
+    A.walk = T ? T.walk : stock.walk; A.drag = T; FOES.dead.speed = T ? T.speed : stock.speed; for (const f of list) if (f.foe === 'dead') f.speed = FOES.dead.speed;
+  }
   // --- Поведение. idle — не заметил; chase — идёт к герою; windup — замах (направление уже выбрано); strike — удар; recover — восстановление.
   const MIX = .1; // столько секунд прежний кадр перетекает в новый при смене движения: без скачка позы, на тайминги не влияет
   const set = (f, s) => { if (f.art && s !== 'strike' && s !== 'recover') { f.was = { n: frame(f), view: f.view, side: f.side }; f.mix = 0; } f.state = s; f.t = 0; };
@@ -76,13 +89,14 @@ const Foes = (() => {
       else { let [hx, hy] = heading(f); const L = Math.hypot(hx, hy) || 1, v = f.speed * (f.reel < f.stagger ? .35 : 1); hx /= L; hy /= L;
         for (const o of list) if (o !== f) { const ax = f.x - o.x, ay = f.y - o.y, q = Math.hypot(ax, ay) || 1; if (q < 1e-3) continue; const e = Math.hypot(ax / 34, ay / 18); if (e < 1) { hx += ax / q * (1 - e) * 2.2; hy += ay / q * (1 - e) * 2.2; } } // не слипаются: вбок держатся на ширину тела, в глубину — ближе
         { const m = Math.hypot(hx, hy); if (m > 1) { hx /= m; hy /= m; } } // расталкивание не разгоняет быстрее собственной скорости
-        { const wx = f.x, wy = f.y; move(f, hx * v * dt, hy * v * dt); f.walk += Math.hypot(f.x - wx, f.y - wy) / (f.art ? f.art.stride : 40); } // шаг считается по пройденному пути: упёрся — ноги стоят
+        { const wx = f.x, wy = f.y; move(f, hx * v * dt, hy * v * dt); const L = Math.hypot(f.x - wx, f.y - wy); f.walk += L / (f.art ? f.art.drag ? f.art.drag.cycle : f.art.stride : 40); if (L > 1e-4) f.mv = [(f.x - wx) / L, (f.y - wy) / L]; } // шаг считается по пройденному пути: упёрся — ноги стоят
         f.dir = [dx / far, dy / far]; f.turn += dt; face(f, 0); }
     } else if (f.state === 'windup') { if (f.t >= f.windup) { set(f, 'strike'); f.struck = false; Sound.play('swing'); } }
     else if (f.state === 'strike') {
       if (!f.struck && f.t >= (f.hitAt || 0) - 1e-6) { f.struck = true; if (alive && zone(f, Hero.x, Hero.y) && open(f.x, f.y, Hero.x, Hero.y)) harm(f.dmg, f.dir); } // урон — на кадре контакта: герой в зоне и между ними нет преграды
       if (f.t >= f.strike) set(f, 'recover');
     } else if (f.state === 'recover') { if (f.t >= f.recover) set(f, 'chase'); }
+    f.off += ((f.state === 'chase' ? surge(f) : 0) - f.off) * (1 - Math.exp(-dt / .04));
     f.vx = (f.x - x0) / dt; f.vy = (f.y - y0) / dt; // скорость — для упреждения стрелка
   }
   function harm(n, dir) {
@@ -170,6 +184,7 @@ const Foes = (() => {
     if (st === 'windup') return pick('wind', f.t / f.windup / .65 * a.wind[1]);              // руки подняты уже к двум третям замаха и там замирают
     if (st === 'strike') return pick('strike', f.t / f.strike * a.strike[1]);                // четыре кадра: руки идут дугой, корпус за ними; последний — контакт
     if (st === 'recover') return f.t < .16 ? pick('recover', 0) : pick('recover', 1 + (f.t - .16) / (f.recover - .16) * (a.recover[1] - 1)); // по инерции стоит согнувшись, потом медленно выпрямляется
+    if (st === 'chase' && a.drag) { const D = a.drag, ph = f.walk % 1; let i = 0, t = D.dur[0]; while (i < D.dur.length - 1 && ph >= t) t += D.dur[++i]; return a.walk[0] + i; }
     if (st === 'chase') { const G = a.gait[f.view], ph = f.walk % 1; let i = 0; while (i < G.length && ph >= G[i]) i++; return a.walk[0] + i % G.length; } // кадр шага выбирается по пройденному пути: каждый показан, пока опорная стопа на своём месте
     return a.idle[0] + Math.floor(f.t * 5 + f.seed) % a.idle[1];
   }
@@ -206,8 +221,8 @@ const Foes = (() => {
   function draw(g, f, arrowImg, lit) {
     const img = sheet(f), st = f.state, q = f.flinch, a0 = g.globalAlpha, R = recoil(f), kick = q < .25 ? Math.exp(-q / .07) * (f.crit ? 4 : 3) : 0, wind = st === 'windup' ? Math.min(1, f.t / f.windup) : 0;
     const lying = st === 'die' && f.t > .5;
-    if (!lit) { g.fillStyle = 'rgba(4,6,14,.42)'; g.beginPath(); g.ellipse(Math.round(f.x + (lying ? f.lie[0] * .7 : 0)), Math.round(f.y), lying ? 20 : 11, lying ? 5 : 4, 0, 0, 7); g.fill(); }
-    g.save(); g.translate(Math.round(f.x + f.from[0] * kick), Math.round(f.y + f.from[1] * kick));
+    if (!lit) { g.fillStyle = 'rgba(4,6,14,.42)'; g.beginPath(); g.ellipse(Math.round(f.x + (lying ? f.lie[0] * .7 : f.mv[0] * f.off)), Math.round(f.y + (lying ? 0 : f.mv[1] * f.off)), lying ? 20 : 11, lying ? 5 : 4, 0, 0, 7); g.fill(); }
+    g.save(); g.translate(Math.round(f.x + f.from[0] * kick + f.mv[0] * f.off), Math.round(f.y + f.from[1] * kick + f.mv[1] * f.off));
     const body = arrows => img ? sprite(g, f, img, arrows, R) : figure(g, f), A = f.art, cell = (src, n, view, side) => { g.save(); g.transform(1, 0, R.shear, R.sy, 0, 0); g.scale(side, 1); g.drawImage(src, n * A.size, view * A.size, A.size, A.size, -A.feet[0], -A.feet[1], A.size, A.size); g.restore(); };
     if (img && !lit && f.was && f.mix < MIX) { cell(img, f.was.n, A.views.indexOf(f.was.view), f.was.side); g.globalAlpha = a0 * f.mix / MIX; } // смена движения: новый кадр проявляется поверх прежнего
     body(arrowImg); g.globalAlpha = a0;
@@ -243,5 +258,5 @@ const Foes = (() => {
     btn.onclick = () => { start((trial + 1) % TRIALS.length); btn.blur(); }; document.body.appendChild(btn); label(); }
   function label() { if (btn) btn.textContent = 'Бой: ' + (trial ? TRIALS[trial].name : 'нет'); }
 
-  return { list, gone, init, start, spawn, update, hit, draw, hud, shake, zone, pose, at: (f, s) => spot(f, pose(f), s.part, s.lx, s.ly), get active() { return !!trial && list.length > 0; }, get trial() { return trial; }, get down() { return !!down; }, get taken() { return taken; }, get won() { return !!rest; }, get diag() { return diag; }, set diag(v) { diag = v; } };
+  return { list, gone, init, start, spawn, update, hit, draw, hud, shake, gait, zone, pose, at: (f, s) => spot(f, pose(f), s.part, s.lx, s.ly), get active() { return !!trial && list.length > 0; }, get trial() { return trial; }, get down() { return !!down; }, get taken() { return taken; }, get won() { return !!rest; }, get diag() { return diag; }, set diag(v) { diag = v; } };
 })();

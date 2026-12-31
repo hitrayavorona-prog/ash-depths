@@ -10,6 +10,7 @@ addEventListener('load', () => { const wait = setInterval(() => { if (!window.CR
   box.style.cssText = 'position:fixed;left:8px;top:calc(env(safe-area-inset-top) + 22px);z-index:5;margin:0;font:11px/1.35 monospace;color:#dfe6f2;background:rgba(10,12,18,.72);padding:6px 8px;border-radius:6px;pointer-events:none;white-space:pre';
   document.body.appendChild(box); add(80, () => 'Журнал: ' + (on ? 'да' : 'нет'), () => { on = !on; }).id = 'log';
   const SLOW = [1, .5, .25, .1]; add(116, () => 'Скорость: ' + ['1×', '½', '¼', '⅒'][SLOW.indexOf(CRYPT.slow || 1)], () => { CRYPT.slow = SLOW[(SLOW.indexOf(CRYPT.slow || 1) + 1) % SLOW.length]; }).id = 'slow'; // замедленный просмотр анимаций
+  let walkTry = 0; const TRY = FOES.dead.art.tries; add(188, () => 'Мертвец: ' + (walkTry ? TRY[walkTry - 1].name : 'как в игре'), () => { walkTry = (walkTry + 1) % (TRY.length + 1); Foes.gait(walkTry); if (Foes.trial) Foes.start(Foes.trial); }).id = 'walktry'; // пробные походки и скорости мертвеца, только для сравнения
   add(152, () => 'Походка', () => { location.href = 'gait.html'; }).id = 'gait'; // отдельная проверка походки мертвеца: камера стоит, боя нет
   // Строка на выстрел, миллисекунды от касания: принято, натяжение, выстрел, попадание. Без касания (палец держат) отсчёт от принятия.
   const ms = (e, k, from) => e[k] ? String(Math.round(e[k].real - from.real)).padStart(4) : '   –';
