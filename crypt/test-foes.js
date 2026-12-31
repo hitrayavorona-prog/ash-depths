@@ -89,6 +89,9 @@ srv.listen(0, async () => {
     { Foes.start(4); let near = 99; run(360, idle, () => { const L = Foes.list; for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) near = Math.min(near, Math.hypot(L[i].x - L[j].x, L[i].y - L[j].y)); }); res.group = +near.toFixed(1); }
     // 10. Гибель героя: десять ударов, бой начинается заново с полным здоровьем.
     { const f = solo(200, 520, 226, 520); f.hp = f.max = 999; let hits = 0, hp = Hero.hp, died = false; run(3000, idle, () => { if (Hero.hp < hp) { hits++; hp = Hero.hp; } if (Foes.down) died = true; if (died && !Foes.down) return false; }); res.death = { ударов: hits, пал: died, сноваПолное: Hero.hp === Hero.max, бойЗаново: Foes.list.length === 1 }; }
+    // смертельный хедшот: голова слетает, катится и ложится на пол, от стены отскакивает; смерть от стрелы в корпус — с головой
+    { const kill = (x, y, dx, dy, head) => { const f = solo(x - dx * 60, y - dy * 60, x, y); f.hp = 1; f.state = 'chase'; Foes.hit(f, { dx, dy, deg: Math.atan2(dy, dx) * 180 / Math.PI, dmg: 8, kind: 'wood', head }, x, y, 14); const h = f.loose; let wall = 0, vx = h && h.vx; run(240, idle, () => { if (h) { if (Room.blocked(h.x, h.y, 5, 3)) wall++; if (Math.sign(h.vx) !== Math.sign(vx)) vx = 'отскок'; } }); return { голова: !!h, лежит: !!h && h.still && h.z === 0, катилась: h ? Math.round(Math.hypot(h.x - x, h.y - y)) : 0, вСтене: wall, отскок: vx === 'отскок', мёртв: f.state === 'die' && !Foes.list.includes(f), стрелы: f.arrows.length }; };
+      let ex = 300; while (!Room.blocked(ex + 24, 520, 7, 4)) ex += 4; res.loose = { голова: kill(300, 520, -1, 0, true), стена: kill(ex, 520, 1, 0, true), корпус: kill(300, 520, -1, 0, false) }; }
     Foes.start(1); res.hidden = CRYPT.Targets.list.length === 1 && !Room.blocked(352, 394) && CRYPT.props.filter(p => p.target).every(p => p.hidden);
     Foes.start(0); res.off = { противников: Foes.list.length, мишеней: CRYPT.Targets.list.length };
     return res;
@@ -115,6 +118,7 @@ srv.listen(0, async () => {
   ok(r.miss.урон === 0 && r.miss.неДовернул, 'промах: герой ушёл — урона нет, мертвец удар не доворачивает');
   ok(r.dies.chase.лежит && r.dies.windup.лежит && r.dies.windup.вФазе === 'windup', 'гибель на ходу и в замахе: падает и остаётся лежать');
   ok(r.heads.chase.урон === 8 && r.heads.windup.урон === 8 && r.heads.chase.вГолове === 'head' && r.heads.windup.вГолове === 'head' && r.heads.windup.вФазе === 'windup' && r.heads.windup.атакаИдёт, 'попадание в голову на ходу и в замахе: урон 8, стрела в голове, атака не сбита');
+  ok(r.loose.голова.голова && r.loose.голова.лежит && r.loose.голова.катилась > 40 && !r.loose.голова.вСтене && r.loose.голова.мёртв && r.loose.стена.отскок && r.loose.стена.лежит && !r.loose.стена.вСтене && !r.loose.корпус.голова && r.loose.корпус.мёртв, `смертельный хедшот: голова отлетает на ${r.loose.голова.катилась} точек и ложится, от стены отскакивает; от стрелы в корпус остаётся на месте`);
   ok(r.group > 8, 'трое не слипаются: ближе ' + r.group + ' точки не сходились');
   ok(r.death.ударов === 10 && r.death.пал && r.death.сноваПолное && r.death.бойЗаново, 'герой гибнет от десяти ударов, бой начинается заново');
   ok(r.off.противников === 0 && r.off.мишеней === 2 && r.hidden, 'в бою чучел нет (не мишени и не преграды), бой выключен — чучела вернулись');

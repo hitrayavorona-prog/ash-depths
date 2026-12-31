@@ -99,6 +99,7 @@
     [...tall.map(p => [p.y, () => drawProp(p, t)]),
       ...Bow.arrows.map(a => [a.y, () => Bow.drawArrow(g, a)]),
       ...Foes.gone.map(f => [f.y - (f.t > .5 ? 24 : 0), () => Foes.draw(g, f, shots)]), // лежащее тело — под теми, кто стоит рядом
+      ...Foes.gone.filter(f => f.loose).map(f => [f.loose.y, () => Foes.skull(g, f, shots)]), // отлетевшая голова
       ...Foes.list.map(f => [f.y, () => Foes.draw(g, f, shots)]),
       [Hero.y, () => Hero.draw(g)]].sort((a, b) => a[0] - b[0]).forEach(q => q[1]());
     g.setTransform(1, 0, 0, 1, 0, 0);
