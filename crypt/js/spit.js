@@ -24,7 +24,10 @@ const Spit = (() => {
   function think(f, dt, K) {
     const dx = Hero.x - f.x, dy = Hero.y - f.y, far = Math.hypot(dx, dy) || 1, S = f.spit;
     f.cool = Math.max(0, (f.cool || 0) - dt); f.back = (f.back ?? -9) - dt;
-    if (f.state === 'idle') { if (!K.down && (far < f.see && Room.shot(f.x, f.y, Hero.x, Hero.y) || f.hits)) { K.set(f, 'chase'); Sound.play('gurgle'); } return; }
+    // Замечает по прямой видимости: далеко, но только без преград и когда сам виден на экране. Заметил — поворачивается к герою и приподнимается; горло ещё пустое.
+    if (f.state === 'idle') { const saw = far < f.see && (!f.fair || [-12, 12].every(d => Bow.visible({ x: f.x + d, y: f.y }))) && Room.shot(f.x, f.y, Hero.x, Hero.y);
+      if (!K.down && (saw || f.hits)) { K.set(f, f.wake && !f.hits ? 'notice' : 'chase'); Sound.play('gurgle'); } return; }
+    if (f.state === 'notice') { if (f.t > f.wake * .35) { f.dir = [dx / far, dy / far]; f.turn += dt; K.face(f, 0); } if (f.t >= f.wake || f.hits) K.set(f, 'chase'); return; }
     if (K.down) { if (f.state === 'chase') K.set(f, 'idle'); }
     if (f.state === 'chase') {
       const see = Bow.visible(f), way = clear(f), ux = dx / far, uy = dy / far; let go = null;
@@ -67,7 +70,8 @@ const Spit = (() => {
     const step = st === 'chase' ? Math.sin(f.walk * 6.28) : 0, breath = Math.sin(f.t * 3 + f.seed) * .7, tip = st === 'windup' ? -4 * full : st === 'strike' ? 5 : 0; // откидывается, потом бросает голову вперёд
     const C = c => white ? '#f4f6ff' : c, box = (x, y, w, h, c) => { g.fillStyle = INK; g.fillRect(Math.round(x) - 1, Math.round(y) - 1, w + 2, h + 2); parts.push([Math.round(x), Math.round(y), w, h, c]); }, parts = [], flush = () => { for (const [x, y, w, h, c] of parts) { g.fillStyle = C(c); g.fillRect(x, y, w, h); } parts.length = 0; };
     g.save(); if (dead) { const k = Math.min(1, f.t / .5); g.scale(1 + .35 * k, 1 - .62 * k); }
-    const hx = s * 7 + tip * (s || .4), hy = -36 + breath + (st === 'windup' ? -2 * full : st === 'strike' ? 4 : 0), sx = s * 9 + tip * s * .5, sy = up ? -37 : -28 - 2 * full;
+    const up1 = st === 'idle' && f.wake ? -5 : st === 'notice' ? -5 + 6 * Math.min(1, f.t / (f.wake * .35)) : 0; // спит с опущенной головой, заметив — вскидывает
+    const hx = s * 7 + tip * (s || .4), hy = -36 - up1 + breath + (st === 'windup' ? -2 * full : st === 'strike' ? 4 : 0), sx = s * 9 + tip * s * .5, sy = up ? -37 : -28 - 2 * full;
     const sac = () => { const k = dead ? 0 : full; disc(g, sx, sy, R + 1, INK); disc(g, sx, sy, R, C(mix([138, 88, 34], [255, 196, 72], k))); if (R > 4) disc(g, sx - 1, sy - 2, Math.max(1, Math.round(R * .45)), C(mix([176, 122, 52], [255, 240, 180], k))); };
     if (up) sac();
     box(-9 + step * 2, -8 - Math.max(0, step) * 2, 6, 8, '#4a4038'); box(3 - step * 2, -8 - Math.max(0, -step) * 2, 6, 8, '#4a4038'); flush();

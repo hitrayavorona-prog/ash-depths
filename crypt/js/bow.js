@@ -25,15 +25,18 @@ const Bow = (() => {
   let kept = null, aimed = false;
   const visible = f => vis(f); let sight = null; const vis = f => !sight || sight(f); // цель должна быть видна на экране: в то, чего игрок не видит, лук сам не целится
   // Спящего врага лук не трогает: бой начинает не он. calm = false — прежнее правило, для сравнения.
+  // hold — пока враг только просыпается, герой держит лук натянутым и стреляет с началом погони. Кто уже идёт — важнее того, кто просыпается.
+  let hold = true; const waking = f => hold && !!f && f.foe && f.state === 'notice';
   let calm = true; const asleep = f => calm && f.foe && f.state === 'idle';
   const can = f => Targets.list.includes(f) && !asleep(f) && vis(f) && Math.hypot(f.x - Hero.x, f.y - Hero.y) < W().shot.range && Room.shot(Hero.x, Hero.y, f.x, f.y);
   function target() {
-    let best = null, bd = W().shot.range;
+    let best = null, bd = W().shot.range, soft = null, sd = bd;
     for (const f of Targets.list) {
       const d = Math.hypot(f.x - Hero.x, f.y - Hero.y);
-      if (d < bd && !asleep(f) && vis(f) && Room.shot(Hero.x, Hero.y, f.x, f.y)) { best = f; bd = d; }
+      if (d < bd && !asleep(f) && vis(f) && Room.shot(Hero.x, Hero.y, f.x, f.y)) { if (!waking(f)) { best = f; bd = d; } else if (d < sd) { soft = f; sd = d; } }
     }
-    if (fast && kept && kept !== best && can(kept) && bd > Math.hypot(kept.x - Hero.x, kept.y - Hero.y) * .5) best = kept;
+    if (!best) return soft;
+    if (fast && kept && kept !== best && !waking(kept) && can(kept) && bd > Math.hypot(kept.x - Hero.x, kept.y - Hero.y) * .5) best = kept;
     return best;
   }
   // Есть цель — целимся в неё, нет — туда, куда герой шёл: стрела летит в любую сторону, не только в восемь.
@@ -54,7 +57,7 @@ const Bow = (() => {
   // Шаг до спуска обрывает выстрел. После спуска идти можно сразу, но следующий выстрел от ходьбы быстрее не станет.
   // Цель выбрана в начале выстрела и держится всё натяжение, пока она жива, в пределах дальности и не закрыта.
   function locked(s) {
-    if (s.tgt && can(s.tgt)) return s.tgt;
+    if (s.tgt && can(s.tgt) && !waking(s.tgt)) return s.tgt;
     return s.tgt = kept = target();
   }
   function update(dt, hit, moving = Hero.walking) {
@@ -75,6 +78,7 @@ const Bow = (() => {
           if (fast && s.had && !f) { journal.splice(journal.indexOf(s.log), 1); Hero.shot = null; return flyAll(dt); } // целился во врага, а его не стало — стрелу в пустоту не пускает
           aim(s, f);
           if (!s.log.pull && s.t >= b.raise - EPS) s.log.pull = stamp();
+          if (waking(f)) s.t = Math.min(s.t, b.raise + b.draw - EPS * 2);
           if (s.t >= b.raise + b.draw - EPS) { s.log.loose = stamp(); loose(s, b); s.loosed = true; s.t = 0; Hero.wait = b.snap + b.rest; }
         } else if (s.t > b.snap + b.rest + .4) Hero.shot = null; // постоял с поднятым луком — опустил
       }
@@ -221,5 +225,5 @@ const Bow = (() => {
     dot(M.G, MARK.palm); dot(M.rest, MARK.rest); dot(M.nock, MARK.nock);
   }
 
-  return { visible, get calm() { return calm; }, set calm(v) { calm = v; }, see(fn) { sight = fn; }, target, mode, touch, journal, spread, reset, ready, update, arrows, drawArrow, drawBow, drawRig, marks, geometry, MARK, nocked, seen, skin(i) { img = i; } };
+  return { visible, get calm() { return calm; }, set calm(v) { calm = v; }, get hold() { return hold; }, set hold(v) { hold = v; }, see(fn) { sight = fn; }, target, mode, touch, journal, spread, reset, ready, update, arrows, drawArrow, drawBow, drawRig, marks, geometry, MARK, nocked, seen, skin(i) { img = i; } };
 })();

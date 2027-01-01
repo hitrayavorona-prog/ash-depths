@@ -118,7 +118,7 @@
     // Герой и летящие стрелы — ещё раз поверх темноты, вполсилы: так они светлее камня и не теряются.
     g.translate(-c.x, -c.y);
     if (!tall.some(covers)) { g.globalAlpha = .3; Hero.draw(g); g.globalAlpha = 1; }
-    for (const f of Foes.list) if (!tall.some(p => hides(p, f.x, f.y - 20, f.y))) { g.globalAlpha = f.state === 'notice' ? .36 + .3 * Math.min(1, f.t / .2, (f.wake - f.t) / .12) : .36; Foes.draw(g, f, shots, true); } // пока просыпается — светлее остальных g.globalAlpha = 1;
+    for (const f of Foes.list) if (!tall.some(p => hides(p, f.x, f.y - 20, f.y))) { g.globalAlpha = f.state === 'notice' ? .36 + .3 * Math.min(1, f.t / .2, (f.wake - f.t) / .12) : .36; Foes.draw(g, f, shots, true); } g.globalAlpha = 1; // пока просыпается — светлее остальных
     g.globalAlpha = .7; for (const d of Spit.drops) if (!tall.some(p => hides(p, d.x, d.y - d.z, d.y))) Spit.draw(g, d, true); g.globalAlpha = 1; // капля поверх темноты: видна в любом углу
     for (const a of Bow.arrows) { const [ax, ay] = a.lie ? [a.x, a.y] : Bow.seen(a); if (!tall.some(p => hides(p, ax, ay, a.y))) Bow.drawArrow(g, a, true); } // за колонной стрела не просвечивает
     if (Hero.diag) Bow.marks(g);

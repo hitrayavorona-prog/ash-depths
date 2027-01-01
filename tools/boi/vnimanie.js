@@ -1,17 +1,17 @@
-// Обнаружение: новый вариант против прежнего (прежняя расстановка, 260, реакция .4, без правила экрана). node vnimanie.js <боёв>
+// Обнаружение: три режима: лук ждёт погони, лук стреляет сразу, прежнее (прежняя расстановка, 260, реакция .4, без правила экрана). node vnimanie.js <боёв>
 const fs = require('fs'); require('./srv.js')(async (b, u) => {
- const code = fs.readFileSync(__dirname + '/bots.js', 'utf8'), N = +process.argv[2] || 12, out = {}, SETS = [['новое', .6, 180, true, 4], ['прежнее', .4, 260, false, 5]], KINDS = [['прямая атака', 'поздно отходит'], ['отступление', 'мимо, без находки', 'мимо, с находкой', 'осматривается']];
+ const code = fs.readFileSync(__dirname + '/bots.js', 'utf8'), N = +process.argv[2] || 12, out = {}, SETS = [['лук ждёт', .7, 180, true, 4, true], ['лук сразу', .6, 180, true, 4, false], ['прежнее', .4, 260, false, 5, false]], KINDS = [['прямая атака', 'поздно отходит'], ['отступление', 'мимо, без находки', 'мимо, с находкой', 'осматривается']];
  const open = async () => { const p = await b.newPage({ viewport: { width: 402, height: 756 }, deviceScaleFactor: 3 }); p.on('pageerror', e => console.log(String(e.stack))); await p.goto(u); await p.waitForFunction(() => window.CRYPT && CRYPT.Hero.soul); await p.evaluate(code); return p; }; // экран как на записи: 302 точки в ширину
- const play = async ([name, wake, see, fair, V], keys) => { const p = await open(); const o = await p.evaluate(([wake, see, fair, V, N, keys]) => {
-   CRYPT.pause = true; const D = FOES.dead, { Foes, Bow } = CRYPT, B = BOT, O = {}; D.wake = wake; D.see = see; D.fair = fair; Bow.calm = fair;
+ const play = async ([name, wake, see, fair, V, hold], keys) => { const p = await open(); const o = await p.evaluate(([wake, see, fair, V, hold, N, keys]) => {
+   CRYPT.pause = true; const D = FOES.dead, { Foes, Bow } = CRYPT, B = BOT, O = {}; D.wake = wake; D.see = see; D.fair = fair; Bow.calm = fair; Bow.hold = hold;
    const H = { ...B.H, 'осматривается': t => Math.floor(t / .8) % 2 ? B.kite(64) : B.kite(64) || B.H['мимо, без находки']() };
    for (const k of keys) { const L = [];
-     for (let s = 1; s <= N; s++) { const st = new Map(), hp = new Map(); let first = 0, seen = 0, blind = 0, slept = 0, guard = null;
-       const r = B.play('hall', V, s, H[k], () => CRYPT.leaving, 60, i => { guard = guard || Foes.list[1]; for (const f of Foes.list) { const was = st.get(f) || 'idle'; if (was === 'idle' && f.state !== 'idle') { if (!first) first = i / 60; if (Bow.visible(f)) seen++; else blind++; } if (was === 'idle' && f.hp < (hp.get(f) ?? f.max)) slept++; hp.set(f, f.hp); st.set(f, f.state); } });
-       L.push({ ...r, first, seen, blind, slept, guard: Foes.list.includes(guard) && guard.state === 'idle' }); }
+     for (let s = 1; s <= N; s++) { const st = new Map(), hp = new Map(); let first = 0, seen = 0, blind = 0, slept = 0, early = 0, both = 0, guard = null;
+       const r = B.play('hall', V, s, H[k], () => CRYPT.leaving, 60, i => { guard = guard || Foes.list[1]; for (const f of Foes.list) { const was = st.get(f) || 'idle'; if (was === 'idle' && f.state !== 'idle') { if (!first) first = i / 60; if (Bow.visible(f)) seen++; else blind++; } if (f.hp < (hp.get(f) ?? f.max)) { if (was === 'idle') slept++; if (was === 'notice') early++; } hp.set(f, f.hp); st.set(f, f.state); } if (Foes.list.filter(f => f.state !== 'idle').length > 1) both += 1 / 60; });
+       L.push({ ...r, first, seen, blind, slept, early, both, guard: Foes.list.includes(guard) && guard.state === 'idle' }); }
      const m = q => L.reduce((a, x) => a + +x[q], 0) / N;
-     O[k] = `урон ${m('урон').toFixed(1).padStart(4)} (макс ${Math.max(...L.map(x => x.урон))}) | ${m('сек').toFixed(1).padStart(4)} с | вышел ${Math.round(m('конец') * 100)}% | первый заметил на ${m('first').toFixed(1)} с | на глазах ${m('seen').toFixed(1)}, вне экрана ${m('blind').toFixed(1)} | стрел в спящих ${m('slept').toFixed(1)} | страж не проснулся ${Math.round(m('guard') * 100)}%`; }
-   return O; }, [wake, see, fair, V, N, keys]); out[name] = { ...out[name], ...o }; };
+     O[k] = `урон ${m('урон').toFixed(1).padStart(4)} (макс ${Math.max(...L.map(x => x.урон))}) | ${m('сек').toFixed(1).padStart(4)} с | вышел ${Math.round(m('конец') * 100)}% | первый заметил на ${m('first').toFixed(1)} с | на глазах ${m('seen').toFixed(1)}, вне экрана ${m('blind').toFixed(1)} | стрел в спящих ${m('slept').toFixed(1)} | в просыпающихся ${m('early').toFixed(1)} | сразу двое ${m('both').toFixed(1)} с | страж не проснулся ${Math.round(m('guard') * 100)}%`; }
+   return O; }, [wake, see, fair, V, hold, N, keys]); out[name] = { ...out[name], ...o }; };
  await Promise.all(SETS.flatMap(s => KINDS.map(k => play(s, k))));
  for (const n in out) { console.log('== ' + n); for (const k in out[n]) console.log(k.padEnd(20), out[n][k]); }
  // Обман краем экрана: разбудить и сбежать за край; подойти вплотную к границе обзора; стрелять из-за края.

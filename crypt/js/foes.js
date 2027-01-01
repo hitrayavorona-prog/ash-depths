@@ -225,7 +225,7 @@ const Foes = (() => {
     if (a.times) {
       const k = st === 'die' ? f.loose ? 'behead' : 'die' : { windup: 'wind', strike: 'strike', recover: 'recover' }[st] || reacting(f); if (k) return timed(a, k, k === 'hit' || k === 'headhit' ? f.flinch : f.t);
       if (st === 'chase') return a.walk[0] + Math.floor(f.walk % 1 * a.walk[1]);
-      if (st === 'idle' && f.wake) return a.recover[0] + [3, 3, 4, 4, 4, 3][Math.floor(f.t * 2.2 + f.seed) % 6];         // поник и покачивается: кадры конца восстановления
+      if (st === 'idle' && f.wake) return a.recover[0] + ((f.t + f.seed) % 5 < .9 ? 4 : 3); // поник и не двигается, раз в пять секунд чуть оседает: кадры конца восстановления
       if (st === 'notice') { const k = f.t / f.wake; return k < .12 ? a.recover[0] + 4 : k < .24 ? a.recover[0] + 6 : k < .36 ? a.recover[0] + 8 : a.hit[0] + (k < .46 ? 0 : k < .58 ? 1 : k < .86 ? 2 : 0); } // распрямился, вскинул голову и развёл руки
     }
     if (st === 'die') return pick('die', f.t / (a.fall / a.die[1]));                                      // 0,72 с: дёрнулся, подкосились ноги, упал, лежит
