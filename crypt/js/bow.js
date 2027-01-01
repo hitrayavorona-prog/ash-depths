@@ -21,8 +21,9 @@ const Bow = (() => {
 
   // Ближайшая мишень, в которую долетит стрела.
   const spread = { k: 1 }; // разброс точки попадания по мишени; тесты ставят 0, чтобы стрела шла точно в середину
-  // В новой стрельбе герой добивает ту цель, в которую стрелял (kept), и бросает её, только если другая вдвое ближе.
-  let kept = null, aimed = false;
+  // Цель выбирается заново перед каждым выстрелом: ближайшая. Прежнюю (kept) герой держит, только пока другая не стала ближе на 15 % — иначе при равных
+  // расстояниях лук метался бы между врагами. keep — какую долю прежнего расстояния должна набрать другая: 1 — строго ближайший, .5 — старое добивание.
+  let kept = null, aimed = false, keep = .85;
   const visible = f => vis(f); let sight = null; const vis = f => !sight || sight(f); // цель должна быть видна на экране: в то, чего игрок не видит, лук сам не целится
   // Спящего врага лук не трогает: бой начинает не он. calm = false — прежнее правило, для сравнения.
   // hold — проба, выключена: пока враг только просыпается, герой держит лук натянутым и стреляет с началом погони.
@@ -36,7 +37,7 @@ const Bow = (() => {
       if (d < bd && !asleep(f) && vis(f) && Room.shot(Hero.x, Hero.y, f.x, f.y)) { if (!waking(f)) { best = f; bd = d; } else if (d < sd) { soft = f; sd = d; } }
     }
     if (!best) return soft;
-    if (fast && kept && kept !== best && !waking(kept) && can(kept) && bd > Math.hypot(kept.x - Hero.x, kept.y - Hero.y) * .5) best = kept;
+    if (fast && kept && kept !== best && !waking(kept) && can(kept) && bd > Math.hypot(kept.x - Hero.x, kept.y - Hero.y) * keep) best = kept;
     return best;
   }
   // Есть цель — целимся в неё, нет — туда, куда герой шёл: стрела летит в любую сторону, не только в восемь.
@@ -225,5 +226,5 @@ const Bow = (() => {
     dot(M.G, MARK.palm); dot(M.rest, MARK.rest); dot(M.nock, MARK.nock);
   }
 
-  return { visible, get calm() { return calm; }, set calm(v) { calm = v; }, get hold() { return hold; }, set hold(v) { hold = v; }, see(fn) { sight = fn; }, target, mode, touch, journal, spread, reset, ready, update, arrows, drawArrow, drawBow, drawRig, marks, geometry, MARK, nocked, seen, skin(i) { img = i; } };
+  return { visible, get keep() { return keep; }, set keep(v) { keep = v; }, get calm() { return calm; }, set calm(v) { calm = v; }, get hold() { return hold; }, set hold(v) { hold = v; }, see(fn) { sight = fn; }, target, mode, touch, journal, spread, reset, ready, update, arrows, drawArrow, drawBow, drawRig, marks, geometry, MARK, nocked, seen, skin(i) { img = i; } };
 })();
