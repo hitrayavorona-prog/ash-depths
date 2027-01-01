@@ -39,7 +39,7 @@ const TARGETS = {
 // Атака: near — с какого расстояния начинает замах; windup — замах; strike — сам удар; recover — восстановление;
 // reach × wide — зона удара перед ним (длина и половина ширины); dmg — урон герою (здоровье героя — 100); stagger — на сколько сбивается с шага от стрелы, steady — как часто это вообще может случиться.
 const FOES = {
-  dead: { name: 'Мертвец', hp: 15, speed: 83, see: 260, wake: .4, r: 9, heart: 28, head: 49, headX: 11, near: 30, windup: .6, strike: .12, recover: .8, reach: 40, wide: 15, dmg: 10, stagger: .18, steady: .9,
+  dead: { name: 'Мертвец', hp: 15, speed: 83, see: 180, wake: .6, fair: true, r: 9, heart: 28, head: 49, headX: 11, near: 30, windup: .6, strike: .12, recover: .8, reach: 40, wide: 15, dmg: 10, stagger: .18, steady: .9,
     hitAt: .08, // удар наносит урон на кадре контакта: через столько секунд после начала удара
     // Прежний рисунок; в игре его заменяет js/dead.js, этот остаётся для сравнения (кнопка в lab.js, gait.html).
     // Лист кадров: строка — ракурс (views), столбец — кадр. Пять ракурсов нарисованы, три остальных направления — зеркало.

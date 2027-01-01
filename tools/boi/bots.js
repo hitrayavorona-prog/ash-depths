@@ -49,7 +49,9 @@ window.BOT = (() => {
     'прямая атака': hunt,
     'отступление': () => kite(64) || hunt(),
     'вокруг колонн': () => { const L = dead(), m = L.length ? Math.min(...L.map(dist)) : 999; if (m < 66) run = 1; else if (m > 115) run = 0; if (run) { const q = walk(path((i, j) => L.every(f => !Room.shot(f.x, f.y, i * G, j * G) && Math.hypot(f.x - i * G, f.y - j * G) > 70), fear(L))); return q || away(L); } return Bow.target() || m < 170 ? null : hunt(); },
-    'мимо, без находки': () => { const w = Hero.y > 460 ? [208, 440] : Hero.y > 300 && Hero.x < 250 ? [208, 290] : null; return w && Foes.list.every(f => dist(f) > 60) ? to({ x: w[0], y: w[1] }, 0) || leave() : leave(); },
-    'мимо, с находкой': loot };
+    'мимо, без находки': () => { const w = Hero.y > 460 ? [196, 440] : Hero.y > 300 && Hero.x < 250 ? [190, 290] : null; return w && Foes.list.every(f => dist(f) > 60) ? to({ x: w[0], y: w[1] }, 0) || leave() : leave(); },
+    'мимо, с находкой': loot,
+    // Новичок: стоит до последнего, отходит, только когда Мертвец уже вплотную
+    'поздно отходит': () => kite(36) || hunt() };
   return { src: play.toString(), film: s => eval('(' + s + ')'), H, P, play, path, walk, kite, away, dead, dist, G, get rnd() { return rnd; } };
 })();
