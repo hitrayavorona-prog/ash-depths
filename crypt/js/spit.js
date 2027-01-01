@@ -27,7 +27,7 @@ const Spit = (() => {
     f.cool = Math.max(0, (f.cool || 0) - dt); f.back = (f.back ?? -9) - dt;
     // Замечает по прямой видимости: далеко, но только без преград и когда сам виден на экране. Заметил — поворачивается к герою и приподнимается; горло ещё пустое.
     if (f.state === 'idle') { const saw = far < f.see && (!f.fair || [-12, 12].every(d => Bow.visible({ x: f.x + d, y: f.y }))) && Room.shot(f.x, f.y, Hero.x, Hero.y);
-      if (!K.down && (saw || f.hits)) { K.set(f, f.wake && !f.hits ? 'notice' : 'chase'); Sound.play('gurgle'); } return; }
+      if (!K.down && (saw || f.hits)) { K.set(f, f.wake && !f.hits ? 'notice' : 'chase'); Sound.play('alert'); } return; }
     if (f.state === 'notice') { if (f.t > f.wake * .35) { f.dir = [dx / far, dy / far]; f.turn += dt; K.face(f, 0); } if (f.t >= f.wake) K.set(f, 'chase'); return; }
     if (K.down) { if (f.state === 'chase') K.set(f, 'idle'); }
     if (f.state === 'chase') {
@@ -41,7 +41,7 @@ const Spit = (() => {
         else if (far > S.back + 20 || f.lost > 3) { const [hx, hy] = K.heading(f), L = Math.hypot(hx, hy) || 1; go = [hx / L, hy / L]; }
       } else if (far > S.keep || !see || way === 'stone') { const [hx, hy] = K.heading(f), L = Math.hypot(hx, hy) || 1; go = [hx / L, hy / L]; }
       else if (way) { const s = way === 'left' ? -1 : 1; go = [uy * -s, ux * s]; } // свой на линии — шаг в сторону, а не плевок ему в спину
-      else if (!f.cool && turn <= 0) { K.set(f, 'windup'); f.dir = [ux, uy]; f.aim = null; K.face(f, 9); turn = S.turn; Sound.play('gurgle'); return; }
+      else if (!f.cool && turn <= 0) { K.set(f, 'windup'); f.dir = [ux, uy]; f.aim = null; K.face(f, 9); turn = S.turn; Sound.play('brew'); return; }
       f.still = (f.still || 0) + dt;
       if (go) { const v = f.speed * (f.reel < f.stagger ? .35 : 1), x = f.x, y = f.y; K.move(f, go[0] * v * dt, go[1] * v * dt); const L = Math.hypot(f.x - x, f.y - y); const w0 = f.walk; f.walk += L / (f.art ? f.art.stride : 32); if (L > 1e-3) f.still = 0;
         if (Math.floor(f.walk * 2) !== Math.floor(w0 * 2)) { Light.step(f.x + go[0] * 9, f.y + go[1] * 6, 2); if (see) Sound.play('tread'); } } // нога встала — корпус просел: пыль и глухой шаг

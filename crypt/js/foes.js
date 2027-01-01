@@ -133,7 +133,7 @@ const Foes = (() => {
     f.arrows.push({ kind: a.kind, part, lx, ly, ang, bury: 7 + Math.random() * 4, half }); if (f.arrows.length > 4) f.arrows.shift();
     f.marks.push({ n: a.dmg, t: 0, x: (Math.random() - .5) * 10, crit: !!a.head });
     const [wx, wy] = spot(f, P, part, lx, ly), X = f.x + wx, Y = f.y + wy; Light.spray(X, Y, a.dx, a.dy, f.gore || '58,70,50', a.head ? 8 : 9); Light.spray(X, Y, a.dx, a.dy, a.head ? '206,200,172' : '104,96,78', a.head ? 9 : 4); Light.puff(X, Y); if (a.head) Light.ring(X, Y, '255,240,200'); // тёмные брызги и пыль по ходу стрелы; из головы — ещё костяная крошка и кольцо искр
-    Sound.play(a.head ? 'skull' : 'flesh');
+    Sound.play(a.head ? 'skull' : 'flesh'); if (f.mind) Sound.play(f.hp > 0 ? a.head ? '' : 'wet' : a.head && f.art.loose ? 'snap' : 'choke');
     if (f.hp <= 0 && a.head && f.art && f.art.loose) behead(f, a, P);
     if (f.hp <= 0) { drop(f); list.splice(list.indexOf(f), 1); gone.push(f); Targets.extra.push(f); set(f, 'die'); f.vx = f.vy = 0; f.thud = false; { const T = f.art ? f.art.track[f.view] : null, e = T ? T[T.length - 1] : [32, 61, 32, 61]; f.lie = [f.side * (e[2] - (f.art ? (f.art.feet || [0])[0] : 32)), 0]; } } // падает там, где стоял; lie — где ляжет тело: туда пыль и тень
   }

@@ -1,4 +1,4 @@
-// Звук: короткие шумы и тоны, собранные на лету, без файлов.
+// Звук: короткие шумы и тоны, собранные на лету. У Плевуна — записанные (js/spit-sound.js); пока не раскодированы, играет собранный на лету.
 'use strict';
 
 const Sound = (() => {
@@ -8,6 +8,7 @@ const Sound = (() => {
     try {
       if (!ac) { const A = window.AudioContext || window.webkitAudioContext; if (!A) return; ac = new A(); }
       if (ac.state !== 'running') { ac.resume(); const b = ac.createBufferSource(); b.buffer = ac.createBuffer(1, 1, 22050); b.connect(ac.destination); b.start(0); } // пустой щелчок: без него часть телефонов звук не открывает
+      decode();
       // suspended или interrupted (телефон свернул страницу, звонок)
     } catch { ac = null; }
   }
@@ -38,6 +39,18 @@ const Sound = (() => {
     const f = ac.createBiquadFilter(), t = ac.currentTime + at, n = noise(); f.type = kind; f.Q.value = 1.2;
     f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f1, t + len); n.connect(f); voice(f, vol, len, at); n.start(t); n.stop(t + len + .02);
   }
+  // Записанные звуки: раскодируются, как только звук открыт. skip — тишина, которую добавляет в начало mp3.
+  let raw = {}; const bank = {}, live = {};
+  function load(q) { Object.assign(raw, q); if (ac) decode(); }
+  function decode() {
+    const q = raw; raw = {};
+    for (const k in q) try { const b = Uint8Array.from(atob(q[k]), c => c.charCodeAt(0)).buffer, keep = a => { const d = a.getChannelData(0); let i = 0; while (i < d.length && Math.abs(d[i]) < .004) i++; bank[k] = { a, skip: Math.max(0, i / a.sampleRate - .002) }; };
+      const p = ac.decodeAudioData(b, keep, () => {}); if (p && p.catch) p.catch(() => {}); } catch {}
+  }
+  function clip(name, vol = 1, spread = .05, at = 0) { // каждый раз чуть выше или ниже — повтор не режет слух
+    const q = bank[name]; if (!q) return false; const n = ac.createBufferSource(), g = ac.createGain(); n.buffer = q.a; n.playbackRate.value = 1 + (Math.random() * 2 - 1) * spread; g.gain.value = vol; n.connect(g).connect(ac.destination); n.start(ac.currentTime + at, q.skip); live[name] = n; return true;
+  }
+  const hush = (...k) => { for (const n of k) if (live[n]) { try { live[n].stop(ac.currentTime); } catch {} live[n] = null; } };
   const SOUNDS = {
     draw: () => rush('bandpass', 500, 1100, .05, .28),                                              // скрип натяжения
     loose: () => { tone('triangle', 240, 95, .3, .16); rush('highpass', 2500, 1500, .12, .05); rush('bandpass', 1500, 500, .1, .22, .03); }, // тетива и свист
@@ -48,8 +61,15 @@ const Sound = (() => {
     wake: () => { tone('sawtooth', 58, 122, .15, .42); tone('sawtooth', 61, 129, .08, .42, .02); rush('bandpass', 240, 900, .22, .46); rush('highpass', 2400, 1600, .05, .16, .14); }, // заметил: хрип на вдохе, снизу вверх — не спутать с замахом
     swing: () => { rush('bandpass', 900, 250, .3, .14); tone('sine', 90, 50, .3, .12, .08); },          // удар руками
     gurgle: () => { for (let i = 0; i < 6; i++) tone('sine', 110 + i * 16, 190 + i * 26, .12 + i * .015, .09, i * .12); rush('lowpass', 300, 900, .12, .7); }, // Плевун раздувает горло: бульканье выше и чаще
-    spit: () => { rush('bandpass', 700, 260, .4, .12); tone('sine', 210, 70, .35, .12); },             // плевок
-    splat: () => { rush('lowpass', 1300, 260, .4, .12); rush('highpass', 3200, 2200, .05, .35, .05); }, // капля разбилась и шипит
+    alert: () => { clip('notice') || SOUNDS.gurgle(); },                                            // Плевун заметил
+    brew: () => { clip('brew', 1, .03) || SOUNDS.gurgle(); },                                       // замах: мешок наливается
+    brim: () => { clip('brim'); },                                                                  // предел: направление закреплено, сейчас плюнет
+    tread: () => { clip('tread', 1, .1); },                                                         // тяжёлый шаг
+    wet: () => { clip('wet'); },                                                                    // стрела в мешок, поверх flesh
+    choke: () => { hush('brew', 'brim', 'notice'); clip('choke'); },                                // гибель
+    snap: () => { hush('brew', 'brim', 'notice'); clip('snap', 1, .05, .05); },                      // голова слетела: хруст сразу вслед за ударом стрелы
+    spit: () => { hush('brew', 'brim'); if (clip('spit')) { tone('sine', 190, 60, .3, .13); return; } rush('bandpass', 700, 260, .4, .12); tone('sine', 210, 70, .35, .12); },             // плевок
+    splat: () => { if (clip('splat')) return; rush('lowpass', 1300, 260, .4, .12); rush('highpass', 3200, 2200, .05, .35, .05); }, // капля разбилась и шипит
     fall: () => { rush('lowpass', 500, 120, .5, .22); tone('sine', 80, 45, .45, .22); },         // упал
     soul: () => { tone('sine', 150, 46, .6, .22); rush('lowpass', 520, 110, .45, .16); tone('sine', 660, 310, .2, .42); tone('sine', 668, 302, .16, .46, .015); rush('bandpass', 2400, 700, .1, .34, .03); }, // удар по душе: глухой толчок и гаснущий двойной тон
     ouch: () => { tone('triangle', 420, 180, .3, .16); rush('highpass', 1800, 900, .12, .1); },         // героя задели
@@ -60,5 +80,5 @@ const Sound = (() => {
   };
   function play(name) { if (ac && ac.state === 'running') try { SOUNDS[name](); } catch {} }
 
-  return { wake, play };
+  return { wake, play, load };
 })();

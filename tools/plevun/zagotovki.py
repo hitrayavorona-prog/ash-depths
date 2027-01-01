@@ -1,5 +1,5 @@
 """Заготовки движений Плевуна в PixelLab (ключ подставляет сеть среды). Запись способа; повторный прогон потратит около 500 генераций.
-1. Ходьба, вздрагивание, хедшот, покой со спины — по скелету: позы суставов считаются здесь (gait, bend), нейросеть только рисует. Стопа на земле закреплена.
+1. Ходьба, вздрагивание, хедшот, покой со спины — по скелету: позы суставов считаются здесь (heavy, bend), нейросеть только рисует. Стопа на земле закреплена.
 2. Замах, дрожь, плевок, отскок, мешок наполняется, «заметил» — между двумя принятыми позами (poses.png) по описанию движения.
 3. Падение — от позы покоя по описанию, без конечной позы.
 Описания без слов «стрела», «брызги»: иначе их рисует. SEL — какие кадры взяты в игру."""
@@ -85,24 +85,24 @@ def skel(d,r='rest'):
         if abs(l[0])>.5 and (a['x']-b['x'])*l[0]<0: a['x'],b['x'],a['y'],b['y']=b['x'],a['x'],b['y'],a['y']
     return K
 def vec(d): a=math.radians(ANG[d]); return (math.cos(a),math.sin(a)*FS),(math.sin(a),-math.cos(a)*FS)
-def gait(d,N=12,cyc=32,duty=.62,lift=5.5,wide=6,sway=2.0,bob=1.6):
+def heavy(d,N=12,cyc=40,duty=.64,lift=5,wide=6.5,sway=3.2,drop=4.2):
+    """Тяжёлый шаг: нога встала — корпус резко проседает, потом медленно выжимается вверх; вес переваливается на опорную ногу, череп клюёт вперёд с опозданием."""
     K={k['label']:(k['x']*80,k['y']*80) for k in skel(d)}; Z={k['label']:k['z_index'] for k in skel(d)}; f,l=vec(d); G=((K['LEFT LEG'][0]+K['RIGHT LEG'][0])/2,(K['LEFT LEG'][1]+K['RIGHT LEG'][1])/2); out=[]
-    hipc=((K['LEFT HIP'][0]+K['RIGHT HIP'][0])/2,(K['LEFT HIP'][1]+K['RIGHT HIP'][1])/2)
+    sink=lambda u:(lambda u:(math.sin(math.pi/2*min(1,(u+.12)/.3)) if u<.18 else math.cos(math.pi/2*min(1,(u-.18)/.55))**1.3 if u<.73 else 0 if u<.88 else math.sin(math.pi/2*(u-.88)/.3)))(u%1)
     for n in range(N):
-        t=n/N; P={}; A={}
+        t=n/N; P={}; A={}; u=t*2
         for s,o in (('LEFT',0),('RIGHT',.5)):
             p=(t+o)%1
             if p<duty: x=cyc*duty*(.5-p/duty); h=0
             else: q=(p-duty)/(1-duty); e=q*q*(3-2*q); x=cyc*duty*(e-.5); h=lift*math.sin(math.pi*q)**.8
             sg=1 if s=='LEFT' else -1; A[s]=(G[0]+f[0]*x+l[0]*sg*wide,G[1]+f[1]*x+l[1]*sg*wide-h,h)
-        sw=sway*math.sin(2*math.pi*(t+.25-duty/2+.0)) # к левой опоре в середине её стойки
-        up=bob*math.cos(4*math.pi*(t-duty/2)); head=.35*sway*math.sin(2*math.pi*(t+.25-duty/2-.08))
+        sw=sway*math.sin(2*math.pi*(t+.25-duty/2)); dn=drop*sink(u)-1.2; late=sink(u-.17)
         for k,(x,y) in K.items():
             if 'KNEE' in k or k.endswith('LEG'): continue
-            w=.6 if 'HIP' in k else 1; hd=head if k in('NOSE','LEFT EYE','RIGHT EYE','LEFT EAR','RIGHT EAR') else 0
-            P[k]=(x+l[0]*(sw*w+hd),y+l[1]*(sw*w+hd)-up)
+            hd=k in('NOSE','LEFT EYE','RIGHT EYE','LEFT EAR','RIGHT EAR'); w=.55 if 'HIP' in k else 1.25 if hd else 1; fw=(0 if 'HIP' in k else 1.2+1.4*late if not hd else 1.5+3*late)
+            P[k]=(x+l[0]*sw*w+f[0]*fw,y+l[1]*sw*w+f[1]*fw*.7+dn*(.75 if 'HIP' in k else 1)+(1.2*late if hd else 0))
         for s in ('LEFT','RIGHT'):
-            h0=P[s+' HIP']; a=A[s]; b=2.5+a[2]*.75; P[s+' LEG']=a[:2]; P[s+' KNEE']=((h0[0]+a[0])/2+f[0]*b+l[0]*(1 if s=='LEFT' else -1)*1.2,(h0[1]+a[1])/2+f[1]*b-.3*a[2])
+            h0=P[s+' HIP']; a=A[s]; b=3+a[2]*.75+max(0,dn)*.5; P[s+' LEG']=a[:2]; P[s+' KNEE']=((h0[0]+a[0])/2+f[0]*b+l[0]*(1 if s=='LEFT' else -1)*1.6,(h0[1]+a[1])/2+f[1]*b-.3*a[2])
         out.append([dict(label=k,x=max(0,min(1,P[k][0]/80)),y=max(0,min(1,P[k][1]/80)),z_index=int(round(Z[k]))) for k in K])
     return out
 def pad(im): W=Image.new('RGBA',(128,128)); W.alpha_composite(im,(24,22)); return W   # ступни 40,74 -> 64,96
@@ -152,7 +152,7 @@ def bend(d,fr,base='rest'): # отдача по скелету: fr — спис�
 FR=dict(hit=[(3,2.5,0),(6,4,1.5),(4,0,2.5),(1,-2.5,2),(-.5,-1.5,1),(0,0,0)],headhit=[(1,6,0),(3,9,1),(4.5,8,2),(4,5,3),(2,1,3),(.5,-2.5,2),(0,-1.5,1),(0,0,0)])
 def sk(ds,acts,tag,seed=7):
     return {f'{tag}_{a}_{d}':('/animate-with-skeleton-v3',dict(description=WHO,action=dict(hit='flinch',headhit='head snaps back')[a],direction=FULL[d],view='low top-down',first_frame=b64(cell('rest',d)),first_frame_keypoints=skel(d),keypoints=bend(d,FR[a]),seed=seed)) for d in ds for a in acts}
-def wk(ds,tag,seed=7): return {f'{tag}_walk_{d}':('/animate-with-skeleton-v3',dict(description=WHO,action='heavy waddling walk',direction=FULL[d],view='low top-down',first_frame=b64(cell('rest',d)),first_frame_keypoints=skel(d),keypoints=gait(d),seed=seed)) for d in ds}
+def wk(ds,tag,seed=7): return {f'{tag}_walk_{d}':('/animate-with-skeleton-v3',dict(description=WHO,action='very heavy waddling walk, body weight sinks onto each foot',direction=FULL[d],view='low top-down',first_frame=b64(cell('rest',d)),first_frame_keypoints=skel(d),keypoints=heavy(d),seed=seed)) for d in ds}
 
 r=lambda a,b:list(range(a,b+1)); all_=lambda t,i:{d:(t,i) for d in D8}
 SEL=dict(
