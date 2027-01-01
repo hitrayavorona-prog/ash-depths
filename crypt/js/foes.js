@@ -73,7 +73,7 @@ const Foes = (() => {
   }
   function move(f, dx, dy) { if (free(f.x + dx, f.y)) f.x += dx; if (free(f.x, f.y + dy)) f.y += dy; }
 
-  // --- Поведение. idle — не заметил; chase — идёт к герою; windup — замах (направление уже выбрано); strike — удар; recover — восстановление.
+  // --- Поведение. idle — не заметил, стоит поникший; notice — заметил: поворачивается, вскидывает голову, хрипит, с места не сходит; chase — идёт к герою; windup — замах (направление уже выбрано); strike — удар; recover — восстановление.
   const MIX = .1; // столько секунд прежний кадр перетекает в новый при смене движения: без скачка позы, на тайминги не влияет
   const set = (f, s) => { if (f.art && s !== 'strike' && s !== 'recover') { f.was = { n: frame(f), view: f.view, side: f.side }; f.mix = 0; } f.state = s; f.t = 0; };
   function zone(f, x, y) { const u = (x - f.x) * f.dir[0] + (y - f.y) * f.dir[1], v = Math.abs(-(x - f.x) * f.dir[1] + (y - f.y) * f.dir[0]); return u > -4 && u < f.reach && v < f.wide; }
@@ -81,7 +81,11 @@ const Foes = (() => {
     const dx = Hero.x - f.x, dy = Hero.y - f.y, far = Math.hypot(dx, dy) || 1, x0 = f.x, y0 = f.y, alive = !down;
     f.t += dt; f.flinch += dt; f.reel += dt; f.mix += dt; if (alive) shove(f, dt);
     if (f.mind) Spit.think(f, dt, kit);
-    else if (f.state === 'idle') { if (alive && (far < f.see && Room.shot(f.x, f.y, Hero.x, Hero.y) || f.hits)) { set(f, 'chase'); Sound.play('groan'); } }
+    else if (f.state === 'idle') {
+      if (alive && f.hits) { set(f, 'chase'); Sound.play('groan'); } // стрела будит сразу
+      else if (alive && far < f.see && (!f.fair || Bow.visible(f)) && Room.shot(f.x, f.y, Hero.x, Hero.y)) { set(f, f.wake ? 'notice' : 'chase'); f.turn = .09; f.rasp = !f.wake; if (!f.wake) Sound.play('groan'); } // замечает каждый сам за себя
+    } else if (f.state === 'notice') { f.dir = [dx / far, dy / far]; f.turn += dt; face(f, 0); if (!f.rasp && f.t > f.wake * .35) { f.rasp = true; Sound.play('wake'); }
+      if (f.hits || f.t >= f.wake) set(f, 'chase'); }
     else if (f.state === 'chase') {
       if (!alive) set(f, 'idle');
       else if (far < f.near && clearWay(f.x, f.y, Hero.x, Hero.y)) { set(f, 'windup'); f.dir = [dx / far, dy / far]; face(f, 9); Sound.play('groan'); } // направление удара решено здесь и больше не меняется
@@ -210,7 +214,7 @@ const Foes = (() => {
   function sheet(f) { const a = f.art; if (!a) return null; let s = sheets[a.src]; if (!s) { s = sheets[a.src] = new Image(); s.src = a.src; } return s.complete && s.naturalWidth ? s : null; }
   // Реакция на стрелу — свои кадры, если они нарисованы. На ходу короче, чем стоя; замах, удар и восстановление она не прерывает.
   function reacting(f) {
-    if (!f.art || !f.art.times || f.state !== 'idle' && f.state !== 'chase') return '';
+    if (!f.art || !f.art.times || f.state !== 'idle' && f.state !== 'chase' && f.state !== 'notice') return '';
     const walking = f.state === 'chase'; return f.crit ? f.flinch < (walking ? .42 : .7) ? 'headhit' : '' : f.flinch < (walking ? .27 : .36) ? 'hit' : '';
   }
   function timed(a, k, t) { const T = a.times[k]; let i = 0; while (i < T.length - 1 && t >= (T[i] + T[i + 1]) / 2) i++; return a[k][0] + i; } // кадр, чьё время ближе всего
@@ -221,6 +225,8 @@ const Foes = (() => {
     if (a.times) {
       const k = st === 'die' ? f.loose ? 'behead' : 'die' : { windup: 'wind', strike: 'strike', recover: 'recover' }[st] || reacting(f); if (k) return timed(a, k, k === 'hit' || k === 'headhit' ? f.flinch : f.t);
       if (st === 'chase') return a.walk[0] + Math.floor(f.walk % 1 * a.walk[1]);
+      if (st === 'idle' && f.wake) return a.recover[0] + [3, 3, 4, 4, 4, 3][Math.floor(f.t * 2.2 + f.seed) % 6];         // поник и покачивается: кадры конца восстановления
+      if (st === 'notice') { const k = f.t / f.wake; return k < .14 ? a.recover[0] + 4 : k < .28 ? a.recover[0] + 6 : k < .42 ? a.recover[0] + 8 : a.hit[0] + (k < .55 ? 0 : k < .88 ? 1 : 0); } // распрямился, вскинул голову и развёл руки
     }
     if (st === 'die') return pick('die', f.t / (a.fall / a.die[1]));                                      // 0,72 с: дёрнулся, подкосились ноги, упал, лежит
     if (st === 'windup') return pick('wind', f.t / f.windup / .65 * a.wind[1]);              // руки подняты уже к двум третям замаха и там замирают
@@ -272,12 +278,19 @@ const Foes = (() => {
       const n = frame(f), s = A.strike[0], late = st === 'recover' && f.t < .07; if (st === 'strike' && n > s || late) { const last = late ? s + A.strike[1] - 1 : n, fade = late ? 1 - f.t / .07 : 1;
         for (const [d, k] of [[2, .16], [1, .3]]) if (last - d >= s) { g.globalAlpha = a0 * k * fade; cell(last - d, f.view, f.side, '#d3d6bf'); } g.globalAlpha = a0; } }
     body(arrowImg); g.globalAlpha = a0;
+    if (img && lit && st === 'notice') glare(g, f); // поверх темноты
     const FL = f.crit ? .17 : .1;
     if (img && !lit && q < FL) { g.globalAlpha = a0 * (f.crit ? 1 : .85) * (1 - q / FL); cell(frame(f), f.view, f.side, f.crit ? '#fff0c8' : '#f4f6ff'); } // вспышка попадания: силуэт на миг белеет; в голову — дольше и теплее
     else if (!lit && wind > .75 && !f.mind) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = a0 * (wind - .75) * 2.4; body(null); g.globalCompositeOperation = 'source-over'; } // конец замаха
     g.restore(); g.globalAlpha = a0;
     if (!lit && st !== 'die' && f.hp < f.max) { const w = 14, x = Math.round(f.x) - w / 2, y = Math.round(f.y) - (f.art ? 64 : 50); g.fillStyle = INK; g.fillRect(x - 1, y - 1, w + 2, 4); g.fillStyle = '#b8473c'; g.fillRect(x, y, Math.ceil(w * f.hp / f.max), 2); }
     if (diag && !lit && st !== 'die') zones(g, f);
+  }
+  // Глаза загораются на миг, когда он вскинул голову: видно и на маленьком экране. Со спины — только отсвет вокруг черепа.
+  function glare(g, f) {
+    const k = Math.max(0, Math.min(1, (f.t / f.wake - .25) / .2)) * Math.min(1, (1 - f.t / f.wake) / .15), P = pose(f), x = Math.round(f.side * P.head[0]), y = Math.round(P.head[1]), back = f.view[0] === 'n'; if (k <= 0) return; const a0 = g.globalAlpha; g.globalAlpha = 1;
+    g.save(); g.globalCompositeOperation = 'lighter'; const r = 15, q = g.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, `rgba(190,225,140,${.38 * k})`); q.addColorStop(1, 'rgba(150,200,110,0)'); g.fillStyle = q; g.fillRect(x - r, y - r, r * 2, r * 2); g.restore();
+    if (!back) { const s = Math.sign(f.dir[0]), side = f.view === 's' ? 0 : s, e = f.view.length === 1 && f.view !== 's' ? [[side * 3, 0]] : [[-2 + side * 2, 0], [2 + side * 2, 0]]; g.globalAlpha = k; g.fillStyle = '#f2ffc8'; for (const [ex, ey] of e) g.fillRect(x + ex - 1, y + ey - 1, 2, 2); } g.globalAlpha = a0;
   }
   // Силуэт кадра, залитый одним цветом.
   const scratch = document.createElement('canvas'), sg = scratch.getContext('2d');

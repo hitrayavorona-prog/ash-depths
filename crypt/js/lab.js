@@ -14,6 +14,10 @@ addEventListener('load', () => { const wait = setInterval(() => { if (!window.CR
   document.body.appendChild(box); add(80, () => 'Журнал: ' + (on ? 'да' : 'нет'), () => { on = !on; }).id = 'log';
   const SLOW = [1, .5, .25, .1]; add(116, () => 'Скорость: ' + ['1×', '½', '¼', '⅒'][SLOW.indexOf(CRYPT.slow || 1)], () => { CRYPT.slow = SLOW[(SLOW.indexOf(CRYPT.slow || 1) + 1) % SLOW.length]; }).id = 'slow'; // замедленный просмотр анимаций
   const D = FOES.dead, LOOKS = [D.art, D.old]; add(188, () => 'Мертвец: ' + (D.art === D.old ? 'прежний' : 'новый'), () => { D.art = LOOKS[D.art === LOOKS[0] ? 1 : 0]; if (Foes.trial) Foes.start(Foes.trial); }).id = 'foelook'; // сравнить новый рисунок с прежним
+  const again = () => { if (Foes.trial) Foes.start(Foes.trial); };
+  // Как враг замечает: сравнить на телефоне. Прежнее — без реакции, как в main.
+  const SEES = [['как было', 0, 260, false], ['реакция', .4, 260, false], ['реакция, 180', .4, 180, false], ['180, на экране', .4, 180, true], ['220, на экране', .4, 220, true]]; let sees = 1;
+  add(260, () => 'Внимание: ' + SEES[sees][0], () => { sees = (sees + 1) % SEES.length; [, D.wake, D.see, D.fair] = SEES[sees]; again(); }).id = 'sees';
   add(152, () => 'Походка', () => { location.href = 'gait.html'; }).id = 'gait'; // проверка походки прежнего мертвеца: камера стоит, боя нет
   // Строка на выстрел, миллисекунды от касания: принято, натяжение, выстрел, попадание. Без касания (палец держат) отсчёт от принятия.
   const ms = (e, k, from) => e[k] ? String(Math.round(e[k].real - from.real)).padStart(4) : '   –';
