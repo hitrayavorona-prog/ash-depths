@@ -6,7 +6,7 @@ const Spit = (() => {
   const drops = [], blots = []; let turn = 0; // turn — сколько ещё ждать следующему Плевуну: двое не раздуваются разом
   const GOO = '176,104,30'; // брызги бальзама: мало, тяжёлые, без искр
   const log = { shots: 0, hero: 0, foe: 0, stone: 0, floor: 0 }; // куда попали капли — для проверок
-  function reset() { drops.length = blots.length = 0; turn = 0; for (const k in log) log[k] = 0; }
+  function reset() { drops.length = blots.length = 0; turn = 0; last = null; for (const k in log) log[k] = 0; }
 
   // Линия до героя чиста: ни стены, ни колонны, ни другого врага.
   function clear(f, X = f.x, Y = f.y) {
@@ -49,16 +49,33 @@ const Spit = (() => {
     } else if (f.state === 'strike') { if (f.t >= f.strike) K.set(f, 'recover'); }
     else if (f.state === 'recover' && f.t >= f.recover) { K.set(f, 'chase'); f.cool = S.rest - f.recover; }
   }
+  // Попадание по герою считается там, где его видно: сгусток капли на экране против нарисованного тела души. Точки на полу для этого не годятся:
+  // капля летит в 16–30 точках над полом, тело — до 60 точек высотой. NIP — на сколько точек сгусток должен войти в тело: касание краем не ранит.
+  const NIP = 0, high = (way, far) => 30 - 14 * Math.min(1, way / far) - (way > far - 40 ? 14 * (way - far + 40) / 40 : 0);
+  // Комки сгустка на экране [x, y, радиус]: по ним капля и рисуется, и попадает. Нить и отставшие капельки не ранят.
+  function lobes(d) { const w = Math.sin(d.t * 17), q = Math.sin(d.t * 11 + 1); return [[0, 0, 3.8], [3.4, w * 2.6, 2.6], [-3.8, -q * 3, 2.8], [-.5, q * 3.4, 2.2]].map(([a, b, r]) => [d.x + d.dx * a - d.dy * b, d.y - d.z + d.dy * a + d.dx * b, r]); }
+  function meets(d) {
+    if (!Hero.soul) return Math.hypot(Hero.x - d.x, Hero.y - d.y) < d.f.spit.r + 8; // прежний лучник — только для проверок ядра
+    const B = Hero.soul.body(); return lobes(d).some(a => B.some(b => Math.hypot(a[0] - b[0], a[1] - b[1]) < a[2] + b[2] - NIP)) && Room.shot(d.x, d.y, Hero.x, Hero.y); // за колонной не достанет
+  }
+  // Показ областей попадания: голубое — тело души, красное — сгусток, белое — площадка у ног для стен и колонн. Место последнего попадания держится секунду.
+  let show = false, last = null;
+  function zones(g) {
+    const ring = ([x, y, r], c) => { g.strokeStyle = c; g.beginPath(); g.arc(x + .5, y + .5, r, 0, 7); g.stroke(); }; g.lineWidth = 1;
+    if (Hero.soul) for (const b of Hero.soul.body()) ring(b, '#5fe0ff'); g.strokeStyle = 'rgba(255,255,255,.7)'; g.strokeRect(Math.round(Hero.x) - 8.5, Math.round(Hero.y) - 3.5, 17, 7);
+    for (const d of drops) { for (const a of lobes(d)) ring(a, '#ff4a4a'); g.fillStyle = 'rgba(255,74,74,.7)'; g.fillRect(Math.round(d.x) - 1, Math.round(d.y) - 1, 2, 2); }
+    if (last && last.t < 1) { g.globalAlpha = 1 - last.t; for (const b of last.body) ring(b, '#ffe14a'); for (const a of last.drop) ring(a, '#ffe14a'); g.globalAlpha = 1; }
+  }
   function update(dt, K) {
+    if (last) last.t += dt;
     turn -= dt; for (let i = blots.length; i--;) if ((blots[i].t += dt) > .55) blots.splice(i, 1);
     for (let i = drops.length; i--;) { const d = drops[i], S = d.f.spit; d.t += dt; let end = '';
-      for (let left = S.v * dt; left > 0 && !end; left -= 3) { const q = Math.min(3, left); d.x += d.dx * q; d.y += d.dy * q; d.way += q;
+      for (let left = S.v * dt; left > 0 && !end; left -= 3) { const q = Math.min(3, left); d.x += d.dx * q; d.y += d.dy * q; d.way += q; d.z = high(d.way, S.far);
         if (Room.stops(d.x, d.y)) end = 'stone';
         else if (Foes.list.some(o => o !== d.f && Math.hypot(o.x - d.x, o.y - d.y) < S.r + 8)) end = 'foe';
-        else if (!K.down && Math.hypot(Hero.x - d.x, Hero.y - d.y) < S.r + 8) { end = 'hero'; K.harm(S.dmg, [d.dx, d.dy]); }
+        else if (!K.down && meets(d)) { end = 'hero'; last = { t: 0, body: Hero.soul ? Hero.soul.body() : [], drop: lobes(d) }; K.harm(S.dmg, [d.dx, d.dy]); }
         else if (d.way > S.far) end = 'floor'; }
-      d.z = 30 - 14 * Math.min(1, d.way / S.far) - (d.way > S.far - 40 ? 14 * (d.way - S.far + 40) / 40 : 0);
-      if (end) { log[end]++; Light.spray(d.x, d.y - d.z, -d.dx * .5, -d.dy * .5 - .3, GOO, 7); if (end !== 'stone') blots.push({ x: d.x, y: d.y, t: 0 }); Sound.play('splat'); drops.splice(i, 1); } }
+      if (end) { log[end]++; Light.spray(d.x, d.y - d.z, -d.dx * .5, -d.dy * .5 - .3, GOO, 7); if (end !== 'stone') blots.push(end === 'hero' ? { x: Hero.x, y: Hero.y, t: 0 } : { x: d.x, y: d.y, t: 0 }); Sound.play('splat'); drops.splice(i, 1); } }
   }
 
   // --- Рисунок. Строки листа — позы, столбцы — стороны с юга против часовой; ячейка 80×80, ступни в точке 40, 74.
@@ -91,11 +108,11 @@ const Spit = (() => {
     if (!lit) { g.fillStyle = 'rgba(4,6,14,.5)'; g.beginPath(); g.ellipse(Math.round(x), Math.round(d.y), 7, 3, 0, 0, 7); g.fill(); }
     const tail = Math.min(20, d.way - 20); g.fillStyle = DARK; for (let i = 6; i < 6 + tail; i++) { const [a, b] = at(-i, Math.sin(i * .5 + t * 9) * 1.2), h = i < 12 ? 3 : i < 18 ? 2 : 1; if (i < 19 || i % 3) g.fillRect(Math.round(a), Math.round(b + i * i * .008), h, h); }
     for (const [i, k, r] of [[15, 4, 1.4], [23, -3, 1]]) if (tail > i - 6) { const [a, b] = at(-i - w, k + q); disc(g, a, b + i * .12, r, MID); }
-    const P = [[0, 0, 3.8], [3.4, w * 2.6, 2.6], [-3.8, -q * 3, 2.8], [-.5, q * 3.4, 2.2]].map(([a, b, r]) => [...at(a, b), r]);
+    const P = lobes(d);
     for (const [a, b, r] of P) disc(g, a, b, r + 1, INK); for (const [a, b, r] of P) disc(g, a, b, r, MID); for (const [a, b, r] of P) disc(g, a, b - 1, r - 1.6, PALE);
     g.fillStyle = SHINE; g.fillRect(Math.round(x - 2), Math.round(y - 3), 2, 1); g.fillRect(Math.round(x - 2), Math.round(y - 2), 1, 1);
   }
   // Клякса на полу: только след попадания, не ранит, высыхает за полсекунды.
   function stain(g) { for (const s of blots) { const k = Math.max(0, 1 - s.t / .55), a = g.globalAlpha; g.globalAlpha = .75 * k; for (const [dx, dy, w, h] of [[-7, -1, 14, 3], [-4, -3, 9, 6], [6, 2, 4, 2], [-10, 1, 3, 2]]) { g.fillStyle = DARK; g.fillRect(Math.round(s.x + dx), Math.round(s.y + dy), w, h); } g.fillStyle = MID; g.fillRect(Math.round(s.x - 4), Math.round(s.y - 2), 6, 2); g.globalAlpha = a; } }
-  return { drops, log, reset, think, update, figure, pose, draw, stain, clear };
+  return { get show() { return show; }, set show(v) { show = v; }, zones, lobes, meets, drops, log, reset, think, update, figure, pose, draw, stain, clear };
 })();

@@ -68,7 +68,12 @@
   // Вариант лука: 0 — прежний, 1 — улучшенные рисунок и физика, 2 — то же и связь души с тетивой. Правила выстрела у всех одни.
   let moving = /[?&]moving/.test(location.search); // проверка: первое чучело ездит влево-вправо
   let V = +(/[?&]bow=(\d)/.exec(location.search) || [0, 2])[1]; const VN = ['прежний', 'новый', 'новый + связь']; const hits = []; const bits = [], trail = [], DIE = 9, DIE_STEP = .1, GONE = 2.3;
-  const state = { hurt(dx = 0, dy = 0) { if (dead >= 0) return; const L = Math.hypot(dx, dy) || 1; hurt = 1; hurtDir = dx || dy ? [dx / L, dy / L] : [-(Hero.side < 0 ? -1 : 1), 0];
+  // Область попадания — тело, каким оно нарисовано: капюшон, грудь, живот, кисть, подол, хвост дымки. Лук не считается.
+  // Круги [x, y, радиус] от низа рисунка, лицом вправо. С преградами герой по-прежнему сталкивается площадкой у ног (Room.blocked).
+  const BODY = [[2.5, -47, 8.5], [2, -32, 10], [2.5, -22, 11.5], [-8, -24, 4.5], [4.5, -10, 8], [-8.5, -4.5, 5.5]];
+  const state = { tick(dt) { lean += ((Hero.walking && dead < 0 && !HUMAN ? (Hero.side < 0 ? -1 : 1) : 0) - lean) * (1 - Math.exp(-dt / .09)); }, // наклон на ходу считает шаг игры, а не кадр: по нему же идёт попадание
+    body() { const f = Hero.side < 0 ? -1 : 1; return BODY.map(([x, y, r]) => [Hero.x + f * x - lean * .16 * y, Hero.y - LIFT + y, r]); },
+    hurt(dx = 0, dy = 0) { if (dead >= 0) return; const L = Math.hypot(dx, dy) || 1; hurt = 1; hurtDir = dx || dy ? [dx / L, dy / L] : [-(Hero.side < 0 ? -1 : 1), 0];
       for (let i = 0; i < 18; i++) { const q = Math.random() * 6.28, v = 14 + Math.random() * 44; bits.push({ x: Hero.x + (Math.random() - .5) * 12, y: Hero.y - LIFT - MID + (Math.random() - .5) * 22, vx: Math.cos(q) * v + hurtDir[0] * 46, vy: Math.sin(q) * v * .7 + hurtDir[1] * 46 - 10, t: 0 }); } },
     die() { if (dead < 0) { dead = 0; hurt = 0; } }, revive() { if (dead >= 0) { dead = -1; rise = 0; } }, get dead() { return dead >= 0; } };
   function draw(g) {
@@ -77,7 +82,7 @@
       X = Math.round(h.x + hurtDir[0] * kn - Math.cos(ang) * rc), Y = Math.round(h.y - LIFT + bob + hurtDir[1] * kn - Math.sin(ang) * rc), C = chest();
     let u = [Math.cos(ang), Math.sin(ang)], pull = 0, nocked = 0, shake = 0, kick = 0, loosed = false;
     if (s) { const p = h.pose(); u = [s.vx ?? s.x, s.vy ?? s.y]; pull = p.pull; nocked = p.nock; shake = p.twang ? Math.sign(Math.sin(p.twang * 40)) * 2 * p.twang : 0; kick = p.kick; loosed = s.loosed; }
-    if (first) { last = now; clock += dt; aimK += ((s ? 1 : 0) - aimK) * (1 - Math.exp(-dt / (s ? .03 : .12))); lean += ((h.walking && alive && !HUMAN ? f : 0) - lean) * (1 - Math.exp(-dt / .09));
+    if (first) { last = now; clock += dt; aimK += ((s ? 1 : 0) - aimK) * (1 - Math.exp(-dt / (s ? .03 : .12)));
       if (s && s.loosed && !was) { flash = 1; since = 0; } since += dt; was = !!(s && s.loosed); flash = Math.max(0, flash - dt * 5); if (s) ang = Math.atan2(u[1], u[0]);
       hurt = Math.max(0, hurt - dt / .38); rise = Math.min(1, rise + dt / .5); if (!alive) { dead += dt; if (dead > GONE) state.revive(); }
       for (const b of bits) { b.t += dt; b.x += b.vx * dt; b.y += b.vy * dt; b.vx *= .93; b.vy = b.vy * .93 - 14 * dt; } while (bits.length && bits[0].t > .7) bits.shift();

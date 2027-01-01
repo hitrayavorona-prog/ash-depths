@@ -13,3 +13,5 @@
 - `NODE_PATH=$(npm root -g) node tools/boi/sostav.js` — три врага в разных составах: сколько стоит каждая тактика. Меняет ли Плевун бой.
 - `NODE_PATH=$(npm root -g) node tools/boi/chitaemost.js` — Плевун: хватает ли времени уклониться при разной реакции, закрывают ли его Мертвецы.
 - `NODE_PATH=$(npm root -g) node tools/boi/cel.js 30` — выбор цели: ближайший, разница 15 %, прежнее добивание.
+- `NODE_PATH=$(npm root -g) node tools/boi/popadanie.js` — совпадает ли видимое касание капли с уроном: восемь сторон, стоя и на ходу.
+- `NODE_PATH=$(npm root -g) node tools/boi/uklon.js` — сколько капель попадает в уклоняющегося бойца.
