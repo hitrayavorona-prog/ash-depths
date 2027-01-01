@@ -37,14 +37,14 @@ srv.listen(0, async () => {
         res.heads[when] = { вФазе: st, урон: hp0 - q.hp, вГолове: q.arrows[0] && q.arrows[0].part }; run(80); res.heads[when].атакаИдёт = when === 'chase' || q.state === 'recover' || q.state === 'strike' || q.state === 'chase' || q.state === 'windup'; }
       sh.head = h0; CRYPT.Bow.spread.k = k0; }
     // стрелы держатся за голову и грудь: в замахе и ударе идут вместе с ними; после гибели остаются в лежащем теле, тело лежит до конца боя
-    { const f = solo(200, 520, 330, 520); f.state = 'recover'; f.t = -99; f.hp = f.max = 999; const sh = WEAPONS[Hero.weapon].shot, h0 = sh.head;
+    { const dice = Math.random; Math.random = () => .5; /* стрела входит в середину: иначе сдвиг груди зависит от случая */ const f = solo(200, 520, 330, 520); f.state = 'recover'; f.t = -99; f.hp = f.max = 999; const sh = WEAPONS[Hero.weapon].shot, h0 = sh.head;
       const k0 = CRYPT.Bow.spread.k; CRYPT.Bow.spread.k = 1; sh.head = 1; run(200, { mx: 0, my: 0, hit: true }, () => f.hits < 1); CRYPT.Bow.reset(); sh.head = 0; CRYPT.Bow.spread.k = k0; run(60); run(200, { mx: 0, my: 0, hit: true }, () => f.hits < 2); sh.head = h0; CRYPT.Bow.reset(); run(60);
       const hd = f.arrows.find(s => s.part === 'head'), ch = f.arrows.find(s => s.part === 'chest'), at = s => Foes.at(f, s), far = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
       f.state = 'idle'; f.t = 0; f.flinch = 9; const h1 = at(hd), c1 = at(ch), P1 = Foes.pose(f);
       f.state = 'windup'; f.t = f.windup * .9; const h2 = at(hd), P2 = Foes.pose(f);
       f.state = 'recover'; f.t = .05; const h3 = at(hd), c3 = at(ch), P3 = Foes.pose(f);
       const glued = [[h1, P1, hd], [h2, P2, hd], [h3, P3, hd]].every(([w, P, s]) => far(w, [f.side * P.head[0], P.head[1]]) < 6);
-      res.stuck = { части: [!!hd, !!ch], головаСдвиг: [Math.round(far(h1, h2)), Math.round(far(h1, h3))], грудьСдвиг: Math.round(far(c1, c3)), наклон: +(P3.tilt - P1.tilt).toFixed(2), уГоловы: glued };
+      res.stuck = { части: [!!hd, !!ch], головаСдвиг: [Math.round(far(h1, h2)), Math.round(far(h1, h3))], грудьСдвиг: Math.round(far(c1, c3)), наклон: +(P3.tilt - P1.tilt).toFixed(2), уГоловы: glued }; Math.random = dice;
       Foes.start(3); const a = Foes.list[0], b = Foes.list[1]; b.state = 'recover'; b.t = -99; a.hp = 5; a.state = 'recover'; a.t = -99; Hero.place({ x: a.x + 120, y: a.y }); run(300, { mx: 0, my: 0, hit: true }, () => Foes.gone.length < 1);
       const body = Foes.gone[0]; b.x = 100; b.y = 250; b.state = 'recover'; b.t = -999; CRYPT.Bow.reset(); run(300);
       res.stuck.наклонЛёжа = Math.round(-Foes.at(body, body.arrows[0])[1]); res.corpse = { лежит: Foes.gone.includes(body), сек: +body.t.toFixed(1), стрел: body.arrows.length, неМишень: !Targets.list.includes(body), неПреграда: !Room.blocked(body.x, body.y, 9, 4) }; }

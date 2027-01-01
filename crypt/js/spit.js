@@ -1,11 +1,12 @@
-// Плевун: дальний враг. Поведение, капля и временный рисунок из прямоугольников. Числа — FOES.spit в data.js.
-// Состояния те же, что у Мертвеца: idle, chase (подходит, выбирает место, ждёт), windup (горло раздувается), strike (плевок), recover (пустое горло).
+// Плевун: дальний враг. Поведение, капля и рисунок: семь неподвижных поз в восьми сторонах (assets/foes/spit.png), анимаций пока нет. Числа — FOES.spit в data.js.
+// Состояния те же, что у Мертвеца: idle, chase (подходит, выбирает место, ждёт), windup (сжимает мешок, тело вытягивается), strike (плевок), recover (пустой мешок).
 'use strict';
 
 const Spit = (() => {
-  const drops = []; let turn = 0; // turn — сколько ещё ждать следующему Плевуну: двое не раздуваются разом
+  const drops = [], blots = []; let turn = 0; // turn — сколько ещё ждать следующему Плевуну: двое не раздуваются разом
+  const GOO = '176,104,30'; // брызги бальзама: мало, тяжёлые, без искр
   const log = { shots: 0, hero: 0, foe: 0, stone: 0, floor: 0 }; // куда попали капли — для проверок
-  function reset() { drops.length = 0; turn = 0; for (const k in log) log[k] = 0; }
+  function reset() { drops.length = blots.length = 0; turn = 0; for (const k in log) log[k] = 0; }
 
   // Линия до героя чиста: ни стены, ни колонны, ни другого врага.
   function clear(f, X = f.x, Y = f.y) {
@@ -44,12 +45,12 @@ const Spit = (() => {
       if (go) { const v = f.speed * (f.reel < f.stagger ? .35 : 1), x = f.x, y = f.y; K.move(f, go[0] * v * dt, go[1] * v * dt); f.walk += Math.hypot(f.x - x, f.y - y) / 26; }
     } else if (f.state === 'windup') {
       if (!f.aim) { f.dir = [dx / far, dy / far]; f.turn += dt; K.face(f, 0); if (f.t >= f.windup - S.lock) { f.aim = f.dir; K.face(f, 9); } } // направление закреплено: дальше не доворачивает
-      if (f.t >= f.windup) { K.set(f, 'strike'); const [ax, ay] = f.aim; drops.push({ f, x: f.x + ax * 8, y: f.y + ay * 8, dx: ax, dy: ay, way: 8, t: 0, z: 30 }); log.shots++; Sound.play('spit'); Light.chips(f.x + ax * 12, f.y + ay * 8 - 30, '255,190,80', 6); }
+      if (f.t >= f.windup) { K.set(f, 'strike'); const [ax, ay] = f.aim; drops.push({ f, x: f.x + ax * 8, y: f.y + ay * 8, dx: ax, dy: ay, way: 8, t: 0, z: 30 }); log.shots++; Sound.play('spit'); Light.spray(f.x + ax * 22, f.y + ay * 10 - 30, ax, ay, GOO, 4); }
     } else if (f.state === 'strike') { if (f.t >= f.strike) K.set(f, 'recover'); }
     else if (f.state === 'recover' && f.t >= f.recover) { K.set(f, 'chase'); f.cool = S.rest - f.recover; }
   }
   function update(dt, K) {
-    turn -= dt;
+    turn -= dt; for (let i = blots.length; i--;) if ((blots[i].t += dt) > .55) blots.splice(i, 1);
     for (let i = drops.length; i--;) { const d = drops[i], S = d.f.spit; d.t += dt; let end = '';
       for (let left = S.v * dt; left > 0 && !end; left -= 3) { const q = Math.min(3, left); d.x += d.dx * q; d.y += d.dy * q; d.way += q;
         if (Room.stops(d.x, d.y)) end = 'stone';
@@ -57,38 +58,44 @@ const Spit = (() => {
         else if (!K.down && Math.hypot(Hero.x - d.x, Hero.y - d.y) < S.r + 8) { end = 'hero'; K.harm(S.dmg, [d.dx, d.dy]); }
         else if (d.way > S.far) end = 'floor'; }
       d.z = 30 - 14 * Math.min(1, d.way / S.far) - (d.way > S.far - 40 ? 14 * (d.way - S.far + 40) / 40 : 0);
-      if (end) { log[end]++; Light.chips(d.x, d.y - d.z, '255,184,70', 12); Light.puff(d.x, d.y - d.z); Sound.play('splat'); drops.splice(i, 1); } }
+      if (end) { log[end]++; Light.spray(d.x, d.y - d.z, -d.dx * .5, -d.dy * .5 - .3, GOO, 7); if (end !== 'stone') blots.push({ x: d.x, y: d.y, t: 0 }); Sound.play('splat'); drops.splice(i, 1); } }
   }
 
-  // --- Временный рисунок. Ниже и шире Мертвеца; горло — единственное яркое место.
-  const disc = (g, x, y, r, c) => { g.fillStyle = c; for (let i = -r; i <= r; i++) { const w = Math.round(Math.sqrt(r * r + r * .8 - i * i)); g.fillRect(Math.round(x - w), Math.round(y + i), w * 2 + 1, 1); } };
-  const mix = (a, b, k) => `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * k)).join()})`;
+  // --- Рисунок. Строки листа — позы, столбцы — стороны с юга против часовой; ячейка 80×80, ступни в точке 40, 74.
+  const REST = 0, ALERT = 1, WIND = 2, READY = 3, SPIT = 4, RECOIL = 5, SPENT = 6;
+  const HEAD = [[[-2, -40], [5, -39], [8, -43], [9, -50], [-1, -54], [-12, -50], [-11, -43], [-9, -39]], [[-2, -43], [4, -42], [6, -46], [7, -53], [-1, -57], [-10, -53], [-9, -46], [-7, -42]], [[-1, -52], [1, -49], [1, -52], [0, -57], [-1, -55], [-3, -57], [-3, -55], [-4, -50]], [[-1, -55], [-3, -55], [-3, -56], [-2, -60], [-1, -58], [-1, -60], [1, -58], [-1, -53]], [[-2, -35], [15, -36], [21, -38], [18, -40], [-1, -45], [-22, -43], [-23, -38], [-18, -36]], [[-2, -42], [9, -42], [12, -44], [11, -45], [-1, -53], [-14, -49], [-15, -43], [-11, -42]], [[-2, -40], [11, -40], [16, -42], [14, -44], [-1, -51], [-17, -47], [-18, -41], [-14, -40]]]; // середина черепа от ступней: туда летит стрела в голову
+  const img = new Image(); img.src = 'assets/foes/spit.png'; let white = null;
+  // Замах в два шага: напрягся — и в последние 0,2 с, когда направление закреплено, вытянулся до предела и дрожит. После плевка голова отскакивает.
+  function row(f) {
+    const st = f.state; if (st === 'windup') return f.aim ? READY : WIND; if (st === 'strike') return SPIT; if (st === 'recover') return f.t < .16 ? RECOIL : SPENT;
+    return st === 'die' ? SPENT : st === 'notice' && f.t > f.wake * .35 ? ALERT : REST;
+  }
+  const col = f => (10 - f.oct) % 8;
+  function pose(f) { const [x, y] = HEAD[row(f)][col(f)]; return { head: [x * f.side, y], chest: [x * f.side * .35, y * .58], tilt: 0 }; }
   function figure(g, f) {
-    const s = f.dir[0] < -.2 ? -1 : f.dir[0] > .2 ? 1 : 0, up = f.dir[1] < -.4, st = f.state, white = f.flinch < .1, INK = '#12161a';
-    const full = st === 'windup' ? Math.min(1, f.t / (f.windup - f.spit.lock)) : 0, lock = st === 'windup' && f.aim, dead = st === 'die';
-    const R = dead ? 3 : st === 'windup' ? Math.round(5 + 9 * full + (lock ? Math.sin(f.t * 60) : 0)) : st === 'strike' ? 4 : st === 'recover' ? 3 : 5;
-    const step = st === 'chase' ? Math.sin(f.walk * 6.28) : 0, breath = Math.sin(f.t * 3 + f.seed) * .7, tip = st === 'windup' ? -4 * full : st === 'strike' ? 5 : 0; // откидывается, потом бросает голову вперёд
-    const C = c => white ? '#f4f6ff' : c, box = (x, y, w, h, c) => { g.fillStyle = INK; g.fillRect(Math.round(x) - 1, Math.round(y) - 1, w + 2, h + 2); parts.push([Math.round(x), Math.round(y), w, h, c]); }, parts = [], flush = () => { for (const [x, y, w, h, c] of parts) { g.fillStyle = C(c); g.fillRect(x, y, w, h); } parts.length = 0; };
-    g.save(); if (dead) { const k = Math.min(1, f.t / .5); g.scale(1 + .35 * k, 1 - .62 * k); }
-    const up1 = st === 'idle' && f.wake ? -5 : st === 'notice' ? -5 + 6 * Math.min(1, f.t / (f.wake * .35)) : 0; // спит с опущенной головой, заметив — вскидывает
-    const hx = s * 7 + tip * (s || .4), hy = -36 - up1 + breath + (st === 'windup' ? -2 * full : st === 'strike' ? 4 : 0), sx = s * 9 + tip * s * .5, sy = up ? -37 : -28 - 2 * full;
-    const sac = () => { const k = dead ? 0 : full; disc(g, sx, sy, R + 1, INK); disc(g, sx, sy, R, C(mix([138, 88, 34], [255, 196, 72], k))); if (R > 4) disc(g, sx - 1, sy - 2, Math.max(1, Math.round(R * .45)), C(mix([176, 122, 52], [255, 240, 180], k))); };
-    if (up) sac();
-    box(-9 + step * 2, -8 - Math.max(0, step) * 2, 6, 8, '#4a4038'); box(3 - step * 2, -8 - Math.max(0, -step) * 2, 6, 8, '#4a4038'); flush();
-    box(-13, -27 + breath, 26, 20, '#6d6250'); box(-10, -31 + breath, 20, 5, '#7d715c'); flush();
-    parts.push([-13, -13, 26, 5, '#4c3f34'], [-12, -26, 4, 10, '#83775f']); flush();
-    box(hx - 5, hy - 5, 11, 9, '#8d8168'); flush();
-    if (!up) { sac(); g.fillStyle = INK; g.fillRect(Math.round(hx + s * 2) - 3, Math.round(hy) - 2, 2, 2); g.fillRect(Math.round(hx + s * 2) + 2, Math.round(hy) - 2, 2, 2); }
-    box(-11 + s * 3, -20, 4, 8, '#83775f'); box(7 + s * 3, -20, 4, 8, '#83775f'); flush();
-    if (full > .05) { g.globalCompositeOperation = 'lighter'; const r = 12 + 22 * full + (lock ? 8 : 0), q = g.createRadialGradient(sx, sy, 0, sx, sy, r); q.addColorStop(0, `rgba(255,170,50,${.22 + .4 * full})`); q.addColorStop(1, 'rgba(255,140,30,0)'); g.fillStyle = q; g.fillRect(sx - r, sy - r, r * 2, r * 2); g.globalCompositeOperation = 'source-over'; }
-    g.restore();
+    if (!img.complete || !img.naturalWidth) return;
+    if (!white) { white = document.createElement('canvas'); white.width = img.width; white.height = img.height; const q = white.getContext('2d'); q.drawImage(img, 0, 0); q.globalCompositeOperation = 'source-in'; q.fillStyle = '#f4f6ff'; q.fillRect(0, 0, img.width, img.height); }
+    const st = f.state, src = f.flinch < .08 ? white : img; let x = 0, y = 0;
+    if (st === 'chase') { const s = Math.sin(f.walk * 6.28); x = Math.round(s); y = -Math.round(Math.abs(s)); } // вперевалку
+    else if (st === 'windup' && f.aim) x = Math.round(Math.sin(f.t * 75));
+    g.save(); if (st === 'die') { const k = Math.min(1, f.t / .45), s = Math.sign(f.from[0]) || f.side; g.rotate(s * 1.45 * k * k); g.translate(0, 8 * k); }
+    g.drawImage(src, col(f) * 80, row(f) * 80, 80, 80, x - 40, y - 74, 80, 80); g.restore();
   }
+
+  // Капля: густой сгусток неправильной формы, за ним тянется нить и отстают две капельки. Не светится.
+  const disc = (g, x, y, r, c) => { g.fillStyle = c; for (let i = -Math.ceil(r); i <= r; i++) { const w = Math.round(Math.sqrt(Math.max(0, r * r + r * .8 - i * i))); g.fillRect(Math.round(x - w), Math.round(y + i), w * 2 + 1, 1); } };
+  const INK = '#1c0f08', DARK = '#7e4414', MID = '#ae641a', PALE = '#d08828', SHINE = '#f2ce84';
   function draw(g, d, lit) {
-    const x = Math.round(d.x), y = Math.round(d.y - d.z), w = Math.round(Math.sin(d.t * 26));
-    if (!lit) { g.fillStyle = 'rgba(4,6,14,.5)'; g.beginPath(); g.ellipse(x, Math.round(d.y), 7, 3, 0, 0, 7); g.fill(); }
-    for (let i = 3; i; i--) disc(g, x - d.dx * i * 5, y - d.dy * i * 5, 4 - i, `rgba(224,140,44,${.6 - i * .14})`);
-    disc(g, x, y, 6 + (w > 0), '#3a2208'); disc(g, x, y, 5 + (w > 0), '#e79a2c'); disc(g, x - 1, y - 2, 2, '#ffe9a0');
-    g.globalCompositeOperation = 'lighter'; const q = g.createRadialGradient(x, y, 0, x, y, 20); q.addColorStop(0, 'rgba(255,170,60,.35)'); q.addColorStop(1, 'rgba(255,150,40,0)'); g.fillStyle = q; g.fillRect(x - 20, y - 20, 40, 40); g.globalCompositeOperation = 'source-over';
+    if (d.way < 20) return; // ещё во рту
+    const x = d.x, y = d.y - d.z, t = d.t, u = [d.dx, d.dy], v = [-d.dy, d.dx], at = (a, b) => [x + u[0] * a + v[0] * b, y + u[1] * a + v[1] * b], w = Math.sin(t * 17), q = Math.sin(t * 11 + 1);
+    if (!lit) { g.fillStyle = 'rgba(4,6,14,.5)'; g.beginPath(); g.ellipse(Math.round(x), Math.round(d.y), 7, 3, 0, 0, 7); g.fill(); }
+    const tail = Math.min(20, d.way - 20); g.fillStyle = DARK; for (let i = 6; i < 6 + tail; i++) { const [a, b] = at(-i, Math.sin(i * .5 + t * 9) * 1.2), h = i < 12 ? 3 : i < 18 ? 2 : 1; if (i < 19 || i % 3) g.fillRect(Math.round(a), Math.round(b + i * i * .008), h, h); }
+    for (const [i, k, r] of [[15, 4, 1.4], [23, -3, 1]]) if (tail > i - 6) { const [a, b] = at(-i - w, k + q); disc(g, a, b + i * .12, r, MID); }
+    const P = [[0, 0, 3.8], [3.4, w * 2.6, 2.6], [-3.8, -q * 3, 2.8], [-.5, q * 3.4, 2.2]].map(([a, b, r]) => [...at(a, b), r]);
+    for (const [a, b, r] of P) disc(g, a, b, r + 1, INK); for (const [a, b, r] of P) disc(g, a, b, r, MID); for (const [a, b, r] of P) disc(g, a, b - 1, r - 1.6, PALE);
+    g.fillStyle = SHINE; g.fillRect(Math.round(x - 2), Math.round(y - 3), 2, 1); g.fillRect(Math.round(x - 2), Math.round(y - 2), 1, 1);
   }
-  return { drops, log, reset, think, update, figure, draw, clear };
+  // Клякса на полу: только след попадания, не ранит, высыхает за полсекунды.
+  function stain(g) { for (const s of blots) { const k = Math.max(0, 1 - s.t / .55), a = g.globalAlpha; g.globalAlpha = .75 * k; for (const [dx, dy, w, h] of [[-7, -1, 14, 3], [-4, -3, 9, 6], [6, 2, 4, 2], [-10, 1, 3, 2]]) { g.fillStyle = DARK; g.fillRect(Math.round(s.x + dx), Math.round(s.y + dy), w, h); } g.fillStyle = MID; g.fillRect(Math.round(s.x - 4), Math.round(s.y - 2), 6, 2); g.globalAlpha = a; } }
+  return { drops, log, reset, think, update, figure, pose, draw, stain, clear };
 })();

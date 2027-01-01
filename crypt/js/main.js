@@ -104,6 +104,7 @@
     g.translate(-c.x, -c.y);
     g.drawImage(ground, 0, 0);
     for (const p of floor) drawProp(p, t);
+    Spit.stain(g);
     shadow(Hero.x, Hero.y, 15, 5); shadow(Hero.x, Hero.y, 9, 3); // тень под ногами: широкая и плотная в середине
     // Всё, что стоит, рисуем сверху вниз: кто ниже на экране, тот ближе.
     [...tall.map(p => [p.y, () => drawProp(p, t)]),

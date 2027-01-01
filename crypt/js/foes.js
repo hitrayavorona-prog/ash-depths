@@ -175,7 +175,7 @@ const Foes = (() => {
   }
   const lean = (P, part) => part === 'head' && P.nod !== undefined ? P.nod : P.tilt; // наклон той части тела, в которой сидит стрела
   function pose(f) {
-    const a = f.art; if (!a) return { head: [3, -f.head], chest: [0, -f.heart], tilt: 0 };
+    const a = f.art; if (f.mind) return Spit.pose(f); if (!a) return { head: [3, -f.head], chest: [0, -f.heart], tilt: 0 };
     const T = a.track[f.view], q = T[frame(f)], b = T[0], [fx, fy] = a.feet || [0, 0], head = [q[0] - fx, q[1] - fy], chest = [q[2] - fx, q[3] - fy];
     if (q.length > 4) { const k = a.turn[f.view] * Math.PI / 180; return { head, chest, tilt: (q[5] - a.upright) * k, nod: q[4] * k }; } // голова наклоняется отдельно от тела
     return { head, chest, tilt: Math.atan2(q[1] - q[3], q[0] - q[2]) - Math.atan2(b[1] - b[3], b[0] - b[2]) };
@@ -189,7 +189,7 @@ const Foes = (() => {
     if (list.length && ((flowT -= dt) <= 0 || !flow)) { flowT = .2; wave(); }
     for (const f of [...list]) think(f, dt);
     apart(dt); Spit.update(dt, kit);
-    for (const f of list) { if (f.art) { const P = pose(f); f.head = -P.head[1]; f.headX = P.head[0]; } } // в голову стрела летит туда, где голова сейчас
+    for (const f of list) { if (f.art || f.mind) { const P = pose(f); f.head = -P.head[1]; f.headX = P.head[0]; } } // в голову стрела летит туда, где голова сейчас
     for (const f of gone) { if (f.loose) tumble(f, dt); f.t += dt; f.flinch += dt; f.mix += dt; // тело остаётся лежать до конца боя и ходить не мешает
       if (!f.thud && f.t > .5) { f.thud = true; Sound.play('fall'); for (let i = -1; i <= 1; i++) Light.puff(f.x + f.lie[0] + i * 8, f.y + f.lie[1] - 2); Light.step(f.x + f.lie[0], f.y + f.lie[1], 2); } // рухнул на камень: пыль и глухой удар
       if (f.t > 1.2) { const i = Targets.extra.indexOf(f); if (i >= 0) Targets.extra.splice(i, 1); } }
@@ -300,7 +300,7 @@ const Foes = (() => {
     if (img && !lit && q < FL) { g.globalAlpha = a0 * (f.crit ? 1 : .85) * (1 - q / FL); cell(frame(f), f.view, f.side, f.crit ? '#fff0c8' : '#f4f6ff'); } // вспышка попадания: силуэт на миг белеет; в голову — дольше и теплее
     else if (!lit && wind > .75 && !f.mind) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = a0 * (wind - .75) * 2.4; body(null); g.globalCompositeOperation = 'source-over'; } // конец замаха
     g.restore(); g.globalAlpha = a0;
-    if (!lit && st !== 'die' && f.hp < f.max) { const w = 14, x = Math.round(f.x) - w / 2, y = Math.round(f.y) - (f.art ? 64 : 50); g.fillStyle = INK; g.fillRect(x - 1, y - 1, w + 2, 4); g.fillStyle = '#b8473c'; g.fillRect(x, y, Math.ceil(w * f.hp / f.max), 2); }
+    if (!lit && st !== 'die' && f.hp < f.max) { const w = 14, x = Math.round(f.x) - w / 2, y = Math.round(f.y) - (f.mind ? 68 : f.art ? 64 : 50); g.fillStyle = INK; g.fillRect(x - 1, y - 1, w + 2, 4); g.fillStyle = '#b8473c'; g.fillRect(x, y, Math.ceil(w * f.hp / f.max), 2); }
     if (diag && !lit && st !== 'die') zones(g, f);
   }
   // Глаза загораются на миг, когда он вскинул голову: видно и на маленьком экране. Со спины — только отсвет вокруг черепа.
