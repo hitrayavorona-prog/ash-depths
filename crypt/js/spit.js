@@ -1,4 +1,4 @@
-// Плевун: дальний враг. Поведение, капля и рисунок: семь неподвижных поз в восьми сторонах (assets/foes/spit.png), анимаций пока нет. Числа — FOES.spit в data.js.
+// Плевун: дальний враг. Поведение, капля и выбор кадра; сами кадры — js/spit-art.js. Числа — FOES.spit в data.js.
 // Состояния те же, что у Мертвеца: idle, chase (подходит, выбирает место, ждёт), windup (сжимает мешок, тело вытягивается), strike (плевок), recover (пустой мешок).
 'use strict';
 
@@ -42,7 +42,8 @@ const Spit = (() => {
       } else if (far > S.keep || !see || way === 'stone') { const [hx, hy] = K.heading(f), L = Math.hypot(hx, hy) || 1; go = [hx / L, hy / L]; }
       else if (way) { const s = way === 'left' ? -1 : 1; go = [uy * -s, ux * s]; } // свой на линии — шаг в сторону, а не плевок ему в спину
       else if (!f.cool && turn <= 0) { K.set(f, 'windup'); f.dir = [ux, uy]; f.aim = null; K.face(f, 9); turn = S.turn; Sound.play('gurgle'); return; }
-      if (go) { const v = f.speed * (f.reel < f.stagger ? .35 : 1), x = f.x, y = f.y; K.move(f, go[0] * v * dt, go[1] * v * dt); f.walk += Math.hypot(f.x - x, f.y - y) / 26; }
+      f.still = (f.still || 0) + dt;
+      if (go) { const v = f.speed * (f.reel < f.stagger ? .35 : 1), x = f.x, y = f.y; K.move(f, go[0] * v * dt, go[1] * v * dt); const L = Math.hypot(f.x - x, f.y - y); f.walk += L / (f.art ? f.art.stride : 32); if (L > 1e-3) f.still = 0; }
     } else if (f.state === 'windup') {
       if (!f.aim) { f.dir = [dx / far, dy / far]; f.turn += dt; K.face(f, 0); if (f.t >= f.windup - S.lock) { f.aim = f.dir; K.face(f, 9); } } // направление закреплено: дальше не доворачивает
       if (f.t >= f.windup) { K.set(f, 'strike'); const [ax, ay] = f.aim; drops.push({ f, x: f.x + ax * 8, y: f.y + ay * 8, dx: ax, dy: ay, way: 8, t: 0, z: 30 }); log.shots++; Sound.play('spit'); Light.spray(f.x + ax * 22, f.y + ay * 10 - 30, ax, ay, GOO, 4); }
@@ -78,25 +79,16 @@ const Spit = (() => {
       if (end) { log[end]++; Light.spray(d.x, d.y - d.z, -d.dx * .5, -d.dy * .5 - .3, GOO, 7); if (end !== 'stone') blots.push(end === 'hero' ? { x: Hero.x, y: Hero.y, t: 0 } : { x: d.x, y: d.y, t: 0 }); Sound.play('splat'); drops.splice(i, 1); } }
   }
 
-  // --- Рисунок. Строки листа — позы, столбцы — стороны с юга против часовой; ячейка 80×80, ступни в точке 40, 74.
-  const REST = 0, ALERT = 1, WIND = 2, READY = 3, SPIT = 4, RECOIL = 5, SPENT = 6;
-  const HEAD = [[[-2, -40], [5, -39], [8, -43], [9, -50], [-1, -54], [-12, -50], [-11, -43], [-9, -39]], [[-2, -43], [4, -42], [6, -46], [7, -53], [-1, -57], [-10, -53], [-9, -46], [-7, -42]], [[-1, -52], [1, -49], [1, -52], [0, -57], [-1, -55], [-3, -57], [-3, -55], [-4, -50]], [[-1, -55], [-3, -55], [-3, -56], [-2, -60], [-1, -58], [-1, -60], [1, -58], [-1, -53]], [[-2, -35], [15, -36], [21, -38], [18, -40], [-1, -45], [-22, -43], [-23, -38], [-18, -36]], [[-2, -42], [9, -42], [12, -44], [11, -45], [-1, -53], [-14, -49], [-15, -43], [-11, -42]], [[-2, -40], [11, -40], [16, -42], [14, -44], [-1, -51], [-17, -47], [-18, -41], [-14, -40]]]; // середина черепа от ступней: туда летит стрела в голову
-  const img = new Image(); img.src = 'assets/foes/spit.png'; let white = null;
-  // Замах в два шага: напрягся — и в последние 0,2 с, когда направление закреплено, вытянулся до предела и дрожит. После плевка голова отскакивает.
-  function row(f) {
-    const st = f.state; if (st === 'windup') return f.aim ? READY : WIND; if (st === 'strike') return SPIT; if (st === 'recover') return f.t < .16 ? RECOIL : SPENT;
-    return st === 'die' ? SPENT : st === 'notice' && f.t > f.wake * .35 ? ALERT : REST;
-  }
-  const col = f => (10 - f.oct) % 8;
-  function pose(f) { const [x, y] = HEAD[row(f)][col(f)]; return { head: [x * f.side, y], chest: [x * f.side * .35, y * .58], tilt: 0 }; }
-  function figure(g, f) {
-    if (!img.complete || !img.naturalWidth) return;
-    if (!white) { white = document.createElement('canvas'); white.width = img.width; white.height = img.height; const q = white.getContext('2d'); q.drawImage(img, 0, 0); q.globalCompositeOperation = 'source-in'; q.fillStyle = '#f4f6ff'; q.fillRect(0, 0, img.width, img.height); }
-    const st = f.state, src = f.flinch < .08 ? white : img; let x = 0, y = 0;
-    if (st === 'chase') { const s = Math.sin(f.walk * 6.28); x = Math.round(s); y = -Math.round(Math.abs(s)); } // вперевалку
-    else if (st === 'windup' && f.aim) x = Math.round(Math.sin(f.t * 75));
-    g.save(); if (st === 'die') { const k = Math.min(1, f.t / .45), s = Math.sign(f.from[0]) || f.side; g.rotate(s * 1.45 * k * k); g.translate(0, 8 * k); }
-    g.drawImage(src, col(f) * 80, row(f) * 80, 80, 80, x - 40, y - 74, 80, 80); g.restore();
+  // --- Рисунок: какой кадр показать (js/spit-art.js). Рисует общий код foes.js — тот же, что у Мертвеца.
+  // Замах в два шага: за 0,6 с раздувается и вытягивается, последние 0,2 с, когда направление закреплено, дрожит на пределе. Плевок — бросок корпусом вперёд; потом отскок и мешок снова наполняется.
+  function frame(f, a, timed, hurt) {
+    const st = f.state, loop = (k, i) => a[k][0] + (Math.floor(i) % a[k][1] + a[k][1]) % a[k][1];
+    if (st === 'windup') return f.aim ? loop('hold', (f.t - f.windup + f.spit.lock) * 20) : timed(a, 'wind', f.t);
+    if (st === 'die' || st === 'strike' || st === 'recover') return timed(a, st, f.t);
+    if (hurt) return timed(a, hurt, f.flinch);
+    if (st === 'notice') return timed(a, 'notice', f.t);
+    if (st === 'chase' && (f.still || 0) < .07) return loop('walk', f.walk * a.walk[1]); // ждёт на месте — дышит, а не стоит на одной ноге
+    return loop('idle', (f.t + f.seed) * 4.2);
   }
 
   // Капля: густой сгусток неправильной формы, за ним тянется нить и отстают две капельки. Не светится.
@@ -114,5 +106,5 @@ const Spit = (() => {
   }
   // Клякса на полу: только след попадания, не ранит, высыхает за полсекунды.
   function stain(g) { for (const s of blots) { const k = Math.max(0, 1 - s.t / .55), a = g.globalAlpha; g.globalAlpha = .75 * k; for (const [dx, dy, w, h] of [[-7, -1, 14, 3], [-4, -3, 9, 6], [6, 2, 4, 2], [-10, 1, 3, 2]]) { g.fillStyle = DARK; g.fillRect(Math.round(s.x + dx), Math.round(s.y + dy), w, h); } g.fillStyle = MID; g.fillRect(Math.round(s.x - 4), Math.round(s.y - 2), 6, 2); g.globalAlpha = a; } }
-  return { get show() { return show; }, set show(v) { show = v; }, zones, lobes, meets, drops, log, reset, think, update, figure, pose, draw, stain, clear };
+  return { get show() { return show; }, set show(v) { show = v; }, zones, lobes, meets, drops, log, reset, think, update, frame, draw, stain, clear };
 })();

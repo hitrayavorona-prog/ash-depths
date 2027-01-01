@@ -10,7 +10,7 @@ const Foes = (() => {
   // Проверочные бои: где стоит герой и где противники.
   let TRIALS = [null], quiet = false, onStart = () => {}; // варианты комнаты — rooms.js
 
-  function init(p, room, reset) { props = p; dummies = p.filter(q => q.target); TRIALS = room.fights; quiet = !!room.quiet; onStart = reset; Hero.hp = Hero.max = HP; if (!btn) button(); const m = /[?&]foes=(\d)/.exec(location.search); start(m && TRIALS[+m[1]] ? +m[1] : room.main); }
+  function init(p, room, reset) { props = p; dummies = p.filter(q => q.target); TRIALS = room.fights; quiet = !!room.quiet; onStart = reset; for (const k in FOES) sheet(FOES[k]); Hero.hp = Hero.max = HP; if (!btn) button(); const m = /[?&]foes=(\d)/.exec(location.search); start(m && TRIALS[+m[1]] ? +m[1] : room.main); }
   // Что из этого файла нужно врагам со своим поведением.
   const kit = { set: (f, s) => set(f, s), face: (f, n) => face(f, n), move: (f, x, y) => move(f, x, y), heading: f => heading(f), harm: (n, d) => harm(n, d), get down() { return !!down; } };
   function spawn(kind, x, y) {
@@ -175,7 +175,7 @@ const Foes = (() => {
   }
   const lean = (P, part) => part === 'head' && P.nod !== undefined ? P.nod : P.tilt; // наклон той части тела, в которой сидит стрела
   function pose(f) {
-    const a = f.art; if (f.mind) return Spit.pose(f); if (!a) return { head: [3, -f.head], chest: [0, -f.heart], tilt: 0 };
+    const a = f.art; if (!a) return { head: [3, -f.head], chest: [0, -f.heart], tilt: 0 };
     const T = a.track[f.view], q = T[frame(f)], b = T[0], [fx, fy] = a.feet || [0, 0], head = [q[0] - fx, q[1] - fy], chest = [q[2] - fx, q[3] - fy];
     if (q.length > 4) { const k = a.turn[f.view] * Math.PI / 180; return { head, chest, tilt: (q[5] - a.upright) * k, nod: q[4] * k }; } // голова наклоняется отдельно от тела
     return { head, chest, tilt: Math.atan2(q[1] - q[3], q[0] - q[2]) - Math.atan2(b[1] - b[3], b[0] - b[2]) };
@@ -189,7 +189,7 @@ const Foes = (() => {
     if (list.length && ((flowT -= dt) <= 0 || !flow)) { flowT = .2; wave(); }
     for (const f of [...list]) think(f, dt);
     apart(dt); Spit.update(dt, kit);
-    for (const f of list) { if (f.art || f.mind) { const P = pose(f); f.head = -P.head[1]; f.headX = P.head[0]; } } // в голову стрела летит туда, где голова сейчас
+    for (const f of list) { if (f.art) { const P = pose(f); f.head = -P.head[1]; f.headX = P.head[0]; } } // в голову стрела летит туда, где голова сейчас
     for (const f of gone) { if (f.loose) tumble(f, dt); f.t += dt; f.flinch += dt; f.mix += dt; // тело остаётся лежать до конца боя и ходить не мешает
       if (!f.thud && f.t > .5) { f.thud = true; Sound.play('fall'); for (let i = -1; i <= 1; i++) Light.puff(f.x + f.lie[0] + i * 8, f.y + f.lie[1] - 2); Light.step(f.x + f.lie[0], f.y + f.lie[1], 2); } // рухнул на камень: пыль и глухой удар
       if (f.t > 1.2) { const i = Targets.extra.indexOf(f); if (i >= 0) Targets.extra.splice(i, 1); } }
@@ -239,6 +239,7 @@ const Foes = (() => {
   const piece = (a, view, n) => a.cut ? a.cut[view][n] : [n * a.size, a.views.indexOf(view) * a.size, a.size, a.size, -a.feet[0], -a.feet[1]];
   function frame(f) {
     const a = f.art, st = f.state, pick = (k, i) => a[k][0] + Math.max(0, Math.min(a[k][1] - 1, Math.floor(i)));
+    if (f.mind) return Spit.frame(f, a, timed, reacting(f));
     if (a.times) {
       const k = st === 'die' ? f.loose ? 'behead' : 'die' : { windup: 'wind', strike: 'strike', recover: 'recover' }[st] || reacting(f); if (k) return timed(a, k, k === 'hit' || k === 'headhit' ? f.flinch : f.t);
       if (st === 'chase') return a.walk[0] + Math.floor(f.walk % 1 * a.walk[1]);
@@ -289,13 +290,13 @@ const Foes = (() => {
     const lying = st === 'die' && f.t > .5;
     if (!lit) { g.fillStyle = 'rgba(4,6,14,.42)'; g.beginPath(); g.ellipse(Math.round(f.x + (lying ? f.lie[0] * .7 : 0)), Math.round(f.y), lying ? 20 : 11, lying ? 5 : 4, 0, 0, 7); g.fill(); }
     g.save(); g.translate(Math.round(f.x + f.from[0] * kick), Math.round(f.y + f.from[1] * kick));
-    const body = arrows => img ? sprite(g, f, img, arrows, R) : f.mind ? (Spit.figure(g, f), arrows && st !== 'die' && f.arrows.forEach(s => stuck(g, f, pose(f), s, arrows))) : figure(g, f), A = f.art, cell = (n, view, side, col) => { const [sx, sy, w, h, dx, dy] = piece(A, view, n); g.save(); g.transform(1, 0, R.shear, R.sy, 0, 0); g.scale(side, 1); if (col) g.drawImage(blank(img, sx, sy, w, h, col), dx, dy); else g.drawImage(img, sx, sy, w, h, dx, dy, w, h); g.restore(); };
+    const body = arrows => img ? sprite(g, f, img, arrows, R) : figure(g, f), A = f.art, cell = (n, view, side, col) => { const [sx, sy, w, h, dx, dy] = piece(A, view, n); g.save(); g.transform(1, 0, R.shear, R.sy, 0, 0); g.scale(side, 1); if (col) g.drawImage(blank(img, sx, sy, w, h, col), dx, dy); else g.drawImage(img, sx, sy, w, h, dx, dy, w, h); g.restore(); };
     if (img && !lit && f.was && f.mix < MIX && !f.loose) { cell(f.was.n, f.was.view, f.was.side); g.globalAlpha = a0 * f.mix / MIX; } // смена движения: новый кадр проявляется поверх прежнего
-    if (img && !lit && A.times) { // след удара: прежние положения рук и корпуса гаснут за быстрым броском
+    if (img && !lit && A.times && !f.mind) { // след удара: прежние положения рук и корпуса гаснут за быстрым броском
       const n = frame(f), s = A.strike[0], late = st === 'recover' && f.t < .07; if (st === 'strike' && n > s || late) { const last = late ? s + A.strike[1] - 1 : n, fade = late ? 1 - f.t / .07 : 1;
         for (const [d, k] of [[2, .16], [1, .3]]) if (last - d >= s) { g.globalAlpha = a0 * k * fade; cell(last - d, f.view, f.side, '#d3d6bf'); } g.globalAlpha = a0; } }
     body(arrowImg); g.globalAlpha = a0;
-    if (img && lit && st === 'notice') glare(g, f); // поверх темноты
+    if (img && lit && st === 'notice' && !f.mind) glare(g, f); // поверх темноты
     const FL = f.crit ? .17 : .1;
     if (img && !lit && q < FL) { g.globalAlpha = a0 * (f.crit ? 1 : .85) * (1 - q / FL); cell(frame(f), f.view, f.side, f.crit ? '#fff0c8' : '#f4f6ff'); } // вспышка попадания: силуэт на миг белеет; в голову — дольше и теплее
     else if (!lit && wind > .75 && !f.mind) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = a0 * (wind - .75) * 2.4; body(null); g.globalCompositeOperation = 'source-over'; } // конец замаха

@@ -1,7 +1,7 @@
 # Позы Плевуна: к рисункам добавлено движение корпуса — рост, наклон, присед. Только целые строки и столбцы, без размытия.
 from PIL import Image
 import numpy as np,os,json
-HERE=os.path.dirname(os.path.abspath(__file__)); OUT=HERE+'/../../crypt/assets/foes/spit.png'
+HERE=os.path.dirname(os.path.abspath(__file__)); OUT=HERE+'/poses.png'
 V=['s','se','e','ne','n','nw','w','sw']; DX=[0,.75,1,.75,0,-.75,-1,-.75]; DY=[1,.7,0,-.7,-1,-.7,0,.7]; F=74
 def load(k,n):
     i=Image.open(f'{HERE}/src/{k}.png').convert('RGBA').crop((n*80,0,n*80+80,80))
