@@ -43,10 +43,12 @@ const Spit = (() => {
       else if (way) { const s = way === 'left' ? -1 : 1; go = [uy * -s, ux * s]; } // свой на линии — шаг в сторону, а не плевок ему в спину
       else if (!f.cool && turn <= 0) { K.set(f, 'windup'); f.dir = [ux, uy]; f.aim = null; K.face(f, 9); turn = S.turn; Sound.play('gurgle'); return; }
       f.still = (f.still || 0) + dt;
-      if (go) { const v = f.speed * (f.reel < f.stagger ? .35 : 1), x = f.x, y = f.y; K.move(f, go[0] * v * dt, go[1] * v * dt); const L = Math.hypot(f.x - x, f.y - y); f.walk += L / (f.art ? f.art.stride : 32); if (L > 1e-3) f.still = 0; }
+      if (go) { const v = f.speed * (f.reel < f.stagger ? .35 : 1), x = f.x, y = f.y; K.move(f, go[0] * v * dt, go[1] * v * dt); const L = Math.hypot(f.x - x, f.y - y); const w0 = f.walk; f.walk += L / (f.art ? f.art.stride : 32); if (L > 1e-3) f.still = 0;
+        if (Math.floor(f.walk * 2) !== Math.floor(w0 * 2)) { Light.step(f.x + go[0] * 9, f.y + go[1] * 6, 2); if (see) Sound.play('tread'); } } // нога встала — корпус просел: пыль и глухой шаг
     } else if (f.state === 'windup') {
-      if (!f.aim) { f.dir = [dx / far, dy / far]; f.turn += dt; K.face(f, 0); if (f.t >= f.windup - S.lock) { f.aim = f.dir; K.face(f, 9); } } // направление закреплено: дальше не доворачивает
-      if (f.t >= f.windup) { K.set(f, 'strike'); const [ax, ay] = f.aim; drops.push({ f, x: f.x + ax * 8, y: f.y + ay * 8, dx: ax, dy: ay, way: 8, t: 0, z: 30 }); log.shots++; Sound.play('spit'); Light.spray(f.x + ax * 22, f.y + ay * 10 - 30, ax, ay, GOO, 4); }
+      if (!f.aim) { f.dir = [dx / far, dy / far]; f.turn += dt; K.face(f, 0); if (f.t >= f.windup - S.lock) { f.aim = f.dir; K.face(f, 9); Sound.play('brim'); } } // направление закреплено: дальше не доворачивает
+      else if (Math.random() < dt * 24) Light.spray(f.x + f.aim[0] * 5, f.y - 40, f.aim[0] * .15, .2, GOO, 1); // переполнен: капает из пасти
+      if (f.t >= f.windup) { K.set(f, 'strike'); const [ax, ay] = f.aim; drops.push({ f, x: f.x + ax * 8, y: f.y + ay * 8, dx: ax, dy: ay, way: 8, t: 0, z: 30 }); log.shots++; Sound.play('spit'); Light.spray(f.x + ax * 22, f.y + ay * 10 - 30, ax, ay, GOO, 6); Light.step(f.x - ax * 6, f.y, 3); } // тело схлопнулось: пыль из-под ног
     } else if (f.state === 'strike') { if (f.t >= f.strike) K.set(f, 'recover'); }
     else if (f.state === 'recover' && f.t >= f.recover) { K.set(f, 'chase'); f.cool = S.rest - f.recover; }
   }
@@ -84,6 +86,7 @@ const Spit = (() => {
   function frame(f, a, timed, hurt) {
     const st = f.state, loop = (k, i) => a[k][0] + (Math.floor(i) % a[k][1] + a[k][1]) % a[k][1];
     if (st === 'windup') return f.aim ? loop('hold', (f.t - f.windup + f.spit.lock) * 20) : timed(a, 'wind', f.t);
+    if (st === 'die' && f.loose) return timed(a, 'behead', f.t);
     if (st === 'die' || st === 'strike' || st === 'recover') return timed(a, st, f.t);
     if (hurt) return timed(a, hurt, f.flinch);
     if (st === 'notice') return timed(a, 'notice', f.t);

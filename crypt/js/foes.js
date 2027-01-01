@@ -132,7 +132,8 @@ const Foes = (() => {
     const lx = (Math.random() - .5) * (a.head ? 5 : 9), ly = (Math.random() - .5) * (a.head ? 5 : 10);
     f.arrows.push({ kind: a.kind, part, lx, ly, ang, bury: 7 + Math.random() * 4, half }); if (f.arrows.length > 4) f.arrows.shift();
     f.marks.push({ n: a.dmg, t: 0, x: (Math.random() - .5) * 10, crit: !!a.head });
-    const [wx, wy] = spot(f, P, part, lx, ly), X = f.x + wx, Y = f.y + wy; Light.spray(X, Y, a.dx, a.dy, '58,70,50', a.head ? 8 : 9); Light.spray(X, Y, a.dx, a.dy, a.head ? '206,200,172' : '104,96,78', a.head ? 9 : 4); Light.puff(X, Y); if (a.head) Light.ring(X, Y, '255,240,200'); // тёмные брызги и пыль по ходу стрелы; из головы — ещё костяная крошка и кольцо искр Sound.play(a.head ? 'skull' : 'flesh');
+    const [wx, wy] = spot(f, P, part, lx, ly), X = f.x + wx, Y = f.y + wy; Light.spray(X, Y, a.dx, a.dy, f.gore || '58,70,50', a.head ? 8 : 9); Light.spray(X, Y, a.dx, a.dy, a.head ? '206,200,172' : '104,96,78', a.head ? 9 : 4); Light.puff(X, Y); if (a.head) Light.ring(X, Y, '255,240,200'); // тёмные брызги и пыль по ходу стрелы; из головы — ещё костяная крошка и кольцо искр
+    Sound.play(a.head ? 'skull' : 'flesh');
     if (f.hp <= 0 && a.head && f.art && f.art.loose) behead(f, a, P);
     if (f.hp <= 0) { drop(f); list.splice(list.indexOf(f), 1); gone.push(f); Targets.extra.push(f); set(f, 'die'); f.vx = f.vy = 0; f.thud = false; { const T = f.art ? f.art.track[f.view] : null, e = T ? T[T.length - 1] : [32, 61, 32, 61]; f.lie = [f.side * (e[2] - (f.art ? (f.art.feet || [0])[0] : 32)), 0]; } } // падает там, где стоял; lie — где ляжет тело: туда пыль и тень
   }
@@ -141,7 +142,7 @@ const Foes = (() => {
     const v = 80 + Math.random() * 30, s = Math.abs(a.dx) > .3 ? Math.sign(a.dx) : f.nodSide, hx = f.x + f.side * P.head[0]; // s — куда катится
     f.loose = { x: Room.blocked(hx, f.y, 5, 3) ? f.x : hx, y: f.y, // у стены голова нависает над камнем — летит от ног
       z: -P.head[1] - 3, vx: a.dx * v, vy: a.dy * v * .75, vz: 140 + Math.random() * 30, rot: f.side * lean(P, 'head'), spin: s * (9 + Math.random() * 3), s, hops: 0, still: false };
-    Light.spray(f.loose.x, f.y + P.head[1] + 10, a.dx * .3, -1, '58,40,34', 10);
+    Light.spray(f.loose.x, f.y + P.head[1] + 10, a.dx * .3, -1, f.gore || '58,40,34', 10);
   }
   // Полёт: кувыркается, отскакивает от плит и стен, докатывается и остаётся лежать.
   function tumble(f, dt) {
@@ -291,7 +292,8 @@ const Foes = (() => {
     if (!lit) { g.fillStyle = 'rgba(4,6,14,.42)'; g.beginPath(); g.ellipse(Math.round(f.x + (lying ? f.lie[0] * .7 : 0)), Math.round(f.y), lying ? 20 : 11, lying ? 5 : 4, 0, 0, 7); g.fill(); }
     g.save(); g.translate(Math.round(f.x + f.from[0] * kick), Math.round(f.y + f.from[1] * kick));
     const body = arrows => img ? sprite(g, f, img, arrows, R) : figure(g, f), A = f.art, cell = (n, view, side, col) => { const [sx, sy, w, h, dx, dy] = piece(A, view, n); g.save(); g.transform(1, 0, R.shear, R.sy, 0, 0); g.scale(side, 1); if (col) g.drawImage(blank(img, sx, sy, w, h, col), dx, dy); else g.drawImage(img, sx, sy, w, h, dx, dy, w, h); g.restore(); };
-    if (img && !lit && f.was && f.mix < MIX && !f.loose) { cell(f.was.n, f.was.view, f.was.side); g.globalAlpha = a0 * f.mix / MIX; } // смена движения: новый кадр проявляется поверх прежнего
+    if (img && !lit && f.was && f.mix < MIX && !f.loose && !(f.mind && st === 'strike')) { // плевок — рывком, без перетекания
+      cell(f.was.n, f.was.view, f.was.side); g.globalAlpha = a0 * f.mix / MIX; } // смена движения: новый кадр проявляется поверх прежнего
     if (img && !lit && A.times && !f.mind) { // след удара: прежние положения рук и корпуса гаснут за быстрым броском
       const n = frame(f), s = A.strike[0], late = st === 'recover' && f.t < .07; if (st === 'strike' && n > s || late) { const last = late ? s + A.strike[1] - 1 : n, fade = late ? 1 - f.t / .07 : 1;
         for (const [d, k] of [[2, .16], [1, .3]]) if (last - d >= s) { g.globalAlpha = a0 * k * fade; cell(last - d, f.view, f.side, '#d3d6bf'); } g.globalAlpha = a0; } }
