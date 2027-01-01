@@ -69,7 +69,7 @@ def epx(a):                                                  # удвоение 
     p = np.pad(a, ((1, 1), (1, 1), (0, 0)), 'edge'); c, u, d, l, r = p[1:-1, 1:-1], p[:-2, 1:-1], p[2:, 1:-1], p[1:-1, :-2], p[1:-1, 2:]; e = lambda q, w: (q == w).all(-1)[..., None]; o = np.zeros((a.shape[0] * 2, a.shape[1] * 2, 4), a.dtype)
     for (i, j), (q, w, s, t) in {(0, 0): (l, u, d, r), (0, 1): (u, r, l, d), (1, 0): (d, l, r, u), (1, 1): (r, d, u, l)}.items(): o[i::2, j::2] = np.where(e(q, w) & ~e(q, s) & ~e(w, t), q, c)
     return o
-def spin(v, N=12):
+def spin(v, N=24):
     a = np.array(SKULLS.crop((v * 40, 0, v * 40 + 40, 40))); a = tone(clean(a, False), ref(REST, 0), ref(REST, 0), 0); y, x = np.nonzero(a[..., 3]); cy, cx = (y.min() + y.max()) / 2, (x.min() + x.max()) / 2; B = epx(epx(epx(a))); out = []; yy, xx = np.mgrid[0:40, 0:40] - 19.5
     for i in range(N):
         t = i * 2 * math.pi / N; c, s = math.cos(t), math.sin(t); X, Y = xx * c + yy * s + cx, -xx * s + yy * c + cy; q = B[np.clip(np.floor((Y + .5) * 8).astype(int), 0, 319), np.clip(np.floor((X + .5) * 8).astype(int), 0, 319)].copy(); q[(X < -.5) | (Y < -.5) | (X > 39.5) | (Y > 39.5)] = 0
@@ -119,7 +119,7 @@ def main():
     ver = hashlib.md5(open(png, 'rb').read()).hexdigest()[:6]; js = lambda q: json.dumps(q, ensure_ascii=False, separators=(',', ':')); rec = ACTS['back'][2] + ACTS['fill'][2]
     box = lambda C: {v: [[*place[k], int(w), int(h_), int(dx), int(dy)] for k, w, h_, dx, dy in C[v]] for v in V}
     art = dict(src=f'assets/foes/spit3.png?v={ver}', views=V, **{k: q for k, q in A.items() if k not in ('back', 'fill')}, recover=[A['back'][0], A['back'][1] + A['fill'][1]], fall=1.05, stride=40, times={**{k: q[2] for k, q in ACTS.items() if q[2] and k not in ('back', 'fill')}, 'recover': rec},
-               skull={v: 7 for v in V}, turn={v: 1 for v in V}, upright=0, track=T, cut=box(cut), loose=dict(turns=12, cut=box(loose)))
+               skull={v: 7 for v in V}, turn={v: 1 for v in V}, upright=0, track=T, cut=box(cut), loose=dict(turns=24, cut=box(loose)))
     art = json.loads(json.dumps(art, default=int)); body = ',\n'.join(f'  {k}: ' + (js(q) if k not in ('track', 'cut') else '{\n' + ',\n'.join(f'    {v}: {js(w)}' for v, w in q.items()) + ' }') for k, q in art.items())
     open(GAME + 'js/spit-art.js', 'w').write(f"""// Собрано tools/plevun/anim.py — руками не править. Движения Плевуна: восемь ракурсов без зеркала.
 // cut — где кадр на листе и как он стоит от ног: [x, y, ширина, высота, dx, dy]; track — [голова x, y, грудь x, y, наклон головы, наклон груди] от ног, градусы на экране; loose — отлетевшая голова, полный оборот.

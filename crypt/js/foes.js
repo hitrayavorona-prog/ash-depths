@@ -143,10 +143,35 @@ const Foes = (() => {
     f.loose = { x: Room.blocked(hx, f.y, 5, 3) ? f.x : hx, y: f.y, // у стены голова нависает над камнем — летит от ног
       z: -P.head[1] - 3, vx: a.dx * v, vy: a.dy * v * .75, vz: 140 + Math.random() * 30, rot: f.side * lean(P, 'head'), spin: s * (9 + Math.random() * 3), s, hops: 0, still: false };
     Light.spray(f.loose.x, f.y + P.head[1] + 10, a.dx * .3, -1, f.gore || '58,40,34', 10);
+    if (f.mind) pin(f, a, s);
+  }
+  // Плевун: в отлетевшей голове остаётся одна стрела — смертельная. Прежние обламываются: несколько торчащих оперений читались как рога и бивни.
+  // Место стрелы решается один раз и дальше только вращается вместе с черепом: угол, точка входа и то, перед черепом она или за ним.
+  // Наружу торчит древко, а не одни перья; выстрел спереди или сзади отводится вбок — древко не закрывает лицо и не свисает из-под челюсти.
+  function pin(f, a, s) {
+    const h = f.loose, old = f.arrows.filter(q => q.part === 'head'), last = old.pop(); if (old.length) Light.chips(h.x, h.y - h.z, '150,110,70', 3 + old.length);
+    f.arrows = [...f.arrows.filter(q => q.part !== 'head'), last]; // смертельная остаётся в списке последней: по ней ставится вспышка попадания
+    const A = Math.atan2(a.dy, a.dx), up = Math.abs(a.dx) < .3, ang = up ? A + (a.dy < 0 ? -s : s) * .75 : A;
+    h.pin = { kind: last.kind, half: last.half, ang, x: -Math.cos(ang) * 5, y: -Math.sin(ang) * 5 + (up && a.dy < 0 ? -1 : 0), back: a.dy > .3 }; h.rot = 0;
+    h.vx = a.dx * (95 + Math.random() * 25) + (up ? s * (38 + Math.random() * 14) : 0); h.vy = a.dy * (70 + Math.random() * 18); h.vz = 100 + Math.random() * 20; h.spin = Math.sign(h.vx) * (7 + Math.random() * 2.5);
+  }
+  // Кость о камень: летит низко, подпрыгивает всё ниже, потом катится по пройденному пути. Стрела мешает катиться: голова качнётся и ляжет так, что древко лежит вдоль пола.
+  const ROLL = 8.5, LEVER = 20; // радиус черепа в точках; насколько сильно древко держит
+  function bones(f, dt) {
+    const h = f.loose, hard = (x, y) => Room.blocked(x, y, 5, 3), nx = h.x + h.vx * dt, ny = h.y + h.vy * dt;
+    if (hard(nx, h.y)) { h.vx *= -.45; h.spin *= -.5; } else h.x = nx; if (hard(h.x, ny)) h.vy *= -.45; else h.y = ny;
+    if (h.vz || h.z > 0) { h.vz -= 620 * dt; h.z += h.vz * dt; h.rot += h.spin * dt;
+      if (h.z <= 0) { h.z = 0; h.hops++; Light.puff(h.x, h.y); Light.spray(h.x, h.y - 2, 0, -.4, f.gore, 3); Sound.play('floor'); h.vx *= .74; h.vy *= .7; h.spin = h.spin * .35 + h.vx / ROLL * .65; h.vz = h.vz < -58 ? h.vz * -.5 : 0; }
+      return; }
+    // Через древко уже не перевалится — быстро успокаивается.
+    const k = Math.sin(2 * (h.rot + h.pin.ang)) + .6 * Math.sin(h.rot); let w = h.vx / ROLL; // второе слагаемое: макушка тяжелее, вверх дном ложится редко
+    w -= LEVER * k * dt; w *= Math.exp(-(w * w < LEVER * 2 ? 6 : 1.5) * dt);
+    h.rot += w * dt; h.vx = w * ROLL; h.vy *= Math.exp(-4 * dt);
+    if (Math.abs(w) < .4 && Math.abs(k) < .18 && Math.abs(h.vy) < 4) { h.vx = h.vy = 0; h.still = true; }
   }
   // Полёт: кувыркается, отскакивает от плит и стен, докатывается и остаётся лежать.
   function tumble(f, dt) {
-    const h = f.loose; if (h.still) return;
+    const h = f.loose; if (h.still) return; if (h.pin) return bones(f, dt);
     const nx = h.x + h.vx * dt, ny = h.y + h.vy * dt;
     if (Room.blocked(nx, h.y, 5, 3)) { h.vx *= -.45; h.spin *= -.6; h.s *= -1; } else h.x = nx;
     if (Room.blocked(h.x, ny, 5, 3)) h.vy *= -.45; else h.y = ny;
@@ -158,10 +183,13 @@ const Foes = (() => {
   // Отлетевшая голова рисуется отдельно от тела: у неё своё место в глубине комнаты.
   function skull(g, f, arrowImg) {
     const h = f.loose, img = sheet(f), L = f.art.loose, n = L.turns; if (!img) return;
-    const k = ((Math.round(h.rot / (Math.PI * 2) * n) % n) + n) % n, [sx, sy, w, q, dx, dy] = L.cut[f.view][k], X = Math.round(h.x), Y = Math.round(h.y - h.z) - dy - q + 1, near = Math.max(.25, 1 - h.z / 70);
+    const k = ((Math.round(h.rot / (Math.PI * 2) * n) % n) + n) % n, [sx, sy, w, q_, dx, dy] = L.cut[f.view][k], X = Math.round(h.x), Y = Math.round(h.y - h.z) - dy - q_ + 1, near = Math.max(.25, 1 - h.z / 70);
     g.fillStyle = `rgba(4,6,14,${.42 * near})`; g.beginPath(); g.ellipse(X, Math.round(h.y), 8 * near, 3 * near, 0, 0, 7); g.fill();
     const P = { head: [0, 0], nod: f.side * k * Math.PI * 2 / n }, arrows = back => { if (arrowImg) for (const s of f.arrows) if (s.part === 'head' && behind(f, P, s) === back) stuck(g, f, P, s, arrowImg); };
-    g.save(); g.translate(X, Y); arrows(true); g.drawImage(img, sx, sy, w, q, dx, dy, w, q); arrows(false); g.restore();
+    if (h.pin) { const q = h.pin, t = k * Math.PI * 2 / n, c = Math.cos(t), s = Math.sin(t), A = q.ang + t, ux = Math.cos(A), uy = Math.sin(A), ex = q.x * c - q.y * s, ey = q.x * s + q.y * c, d = 10 - q.half; // наконечник целиком внутри кости
+      const shaft = () => { if (!arrowImg) return; g.save(); const px = -uy * 40, py = ux * 40; g.beginPath(); g.moveTo(ex + px, ey + py); g.lineTo(ex - px, ey - py); g.lineTo(ex - px - ux * 60, ey - py - uy * 60); g.lineTo(ex + px - ux * 60, ey + py - uy * 60); g.clip(); g.drawImage(Weapon.turn(arrowImg[q.kind], ARROWS[q.kind], A * 180 / Math.PI), Math.round(ex + ux * d) - 40, Math.round(ey + uy * d) - 40); g.restore(); };
+      g.save(); g.translate(X, Y); if (q.back) shaft(); g.drawImage(img, sx, sy, w, q_, dx, dy, w, q_); if (!q.back) shaft(); g.restore(); return; }
+    g.save(); g.translate(X, Y); arrows(true); g.drawImage(img, sx, sy, w, q_, dx, dy, w, q_); arrows(false); g.restore();
   }
   // Поза в текущем кадре: где голова и грудь (от ног, для тела, смотрящего вправо) и наклон тела относительно стойки.
   // Куда смотрит: восемь направлений, пять ракурсов и зеркало. Поворачивается не дальше соседнего ракурса за раз и не дёргается на границе;

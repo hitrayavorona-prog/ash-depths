@@ -108,6 +108,26 @@ const Spit = (() => {
     g.fillStyle = SHINE; g.fillRect(Math.round(x - 2), Math.round(y - 3), 2, 1); g.fillRect(Math.round(x - 2), Math.round(y - 2), 1, 1);
   }
   // Клякса на полу: только след попадания, не ранит, высыхает за полсекунды.
-  function stain(g) { for (const s of blots) { const k = Math.max(0, 1 - s.t / .55), a = g.globalAlpha; g.globalAlpha = .75 * k; for (const [dx, dy, w, h] of [[-7, -1, 14, 3], [-4, -3, 9, 6], [6, 2, 4, 2], [-10, 1, 3, 2]]) { g.fillStyle = DARK; g.fillRect(Math.round(s.x + dx), Math.round(s.y + dy), w, h); } g.fillStyle = MID; g.fillRect(Math.round(s.x - 4), Math.round(s.y - 2), 6, 2); g.globalAlpha = a; } }
+  // Из упавшего тела вытекает бальзам: густо, медленно, под мешком, а без головы — ещё и из ворота. Только рисунок: никого не ранит и ни с чем не сталкивается.
+  // Лужа перерисовывается 12 раз в секунду, пока растёт; через шесть секунд застывает и дальше — готовая картинка.
+  function leak(g, f) {
+    if (f.t <= .5) return; const n = Math.min(72, Math.floor((f.t - .5) * 12)), ox = Math.round(f.x) - 80, oy = Math.round(f.y) - 30;
+    if (!f.pool) { f.pool = document.createElement('canvas'); f.pool.width = 160; f.pool.height = 70; f.pool.n = -1; }
+    if (f.pool.n !== n) { f.pool.n = n; const q = f.pool.getContext('2d'); q.setTransform(1, 0, 0, 1, 0, 0); q.clearRect(0, 0, 160, 70); q.translate(-ox, -oy); pour(q, f, n / 12); }
+    g.drawImage(f.pool, ox, oy);
+  }
+  function pour(g, f, t) {
+    const T = f.art && f.art.track[f.view]; if (!T) return; const e = T[T.length - 1], rnd = i => { const v = Math.sin(f.seed * 91 + i * 37.7) * 9973; return v - Math.floor(v); };
+    const wells = [[f.x + e[2], f.y - 2, 19, 0, 0]]; if (f.loose) wells.push([f.x + e[0] - 1, f.y - 3, 11, .15, 20]); // из-под мешка и из ворота
+    // Край неровный: три волны разной частоты да два наплыва, которые ползут дальше остального.
+    const W = wells.map(([x, y, R, wait, i]) => { const k = Math.max(0, t - wait), q = 1 - Math.exp(-k / 1.2), far = Math.min(1, k / 3.5); return { x, y, R: R * q, a: [0, 1, 2].map(n => rnd(i + n) * 6.28), t: [.5 + rnd(i + 4) * .9, 1.7 + rnd(i + 5) * .9], far }; }).filter(w => w.R > 1);
+    const deep = (x, y) => { let m = -9; for (const w of W) { const dx = x - w.x, dy = (y - w.y) / .44, A = Math.atan2(dy, dx); let r = 1 + .1 * Math.sin(2 * A + w.a[0]) + .09 * Math.sin(3 * A + w.a[1]) + .05 * Math.sin(5 * A + w.a[2]); for (const a of w.t) { const c = Math.cos(A - a); if (c > 0) r += .3 * w.far * c ** 14; } m = Math.max(m, w.R * r - Math.hypot(dx, dy)); } return m; };
+    if (!W.length) return; const X = Math.floor(Math.min(...W.map(w => w.x - w.R * 1.6))), w0 = Math.ceil(Math.max(...W.map(w => w.x + w.R * 1.6))) - X, Y = Math.round(f.y) - 18, h0 = 38, D = new Float32Array(w0 * h0);
+    for (let i = 0; i < D.length; i++) D[i] = deep(X + i % w0, Y + Math.floor(i / w0));
+    for (let i = w0; i < D.length - w0; i++) { const d = D[i], x = X + i % w0, y = Y + Math.floor(i / w0); if (d <= 0 || Room.blocked(x, y, 1, 1)) continue;
+      const up = D[i - w0]; g.fillStyle = D[i + w0] <= 0 || d < 1.2 ? '#2e1709' : up < 3.5 && up > 0 && d > 1.6 ? '#9a5c1e' : d > 7 ? '#5c300f' : '#74400f'; g.fillRect(x, y, 1, 1); } // верхняя кромка ловит свет, середина глубже и темнее
+    for (const w of W) if (w.R > 7) { g.fillStyle = '#cf9444'; const x = Math.round(w.x + w.R * (.25 + rnd(8) * .3)), y = Math.round(w.y + w.R * .2); g.fillRect(x, y, 2, 1); g.fillRect(x - Math.round(w.R * .7), y + 1, 3, 1); }
+  }
+  function stain(g) { for (const f of Foes.gone) if (f.mind) leak(g, f); for (const s of blots) { const k = Math.max(0, 1 - s.t / .55), a = g.globalAlpha; g.globalAlpha = .75 * k; for (const [dx, dy, w, h] of [[-7, -1, 14, 3], [-4, -3, 9, 6], [6, 2, 4, 2], [-10, 1, 3, 2]]) { g.fillStyle = DARK; g.fillRect(Math.round(s.x + dx), Math.round(s.y + dy), w, h); } g.fillStyle = MID; g.fillRect(Math.round(s.x - 4), Math.round(s.y - 2), 6, 2); g.globalAlpha = a; } }
   return { get show() { return show; }, set show(v) { show = v; }, zones, lobes, meets, drops, log, reset, think, update, frame, draw, stain, clear };
 })();

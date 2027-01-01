@@ -17,7 +17,7 @@
 ## Гибель без головы
 
 - `src/anim/behead.png` — те же 12 кадров обычного падения. Голова убрана в PixelLab (`/edit-image-pixen`, по кадру): «Remove the skull. The body is headless: where the skull was there is only a torn dark cloth collar with a black hole and a tiny broken neck bone. Keep the pose, body, arms, legs, cloth and amber exactly the same». Из правки взят только круг вокруг головы, остальное — исходный кадр, поэтому тело не мерцает.
-- `src/anim/skulls.png` — целый череп с восьми сторон: спереди и сбоку вырезан из принятого рисунка, сзади дорисован (`/generate-8-rotations-v3`). Полный оборот из 12 положений считает `anim.py`.
+- `src/anim/skulls.png` — целый череп с восьми сторон: спереди и сбоку вырезан из принятого рисунка без перерисовки (`cherep.py`, границы — таблица `EDGE`), сзади дорисован (`/generate-8-rotations-v3`). Полный оборот из 24 положений считает `anim.py`.
 
 ## Звук
 
