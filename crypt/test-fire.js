@@ -55,7 +55,7 @@ srv.listen(0, async () => {
     return [1, 2, 3, 4].map(trial => { Foes.start(trial); const dt = 1 / 60; let t = 0, last = [0, 0], hold = 0, flee = false;
       while (t < 90 && !Foes.won && !Foes.down) { let inp = { mx: 0, my: 0, hit: true }; const near = Math.min(...Foes.list.map(f => Math.hypot(f.x - Hero.x, f.y - Hero.y))); if (near < 92) flee = true; else if (near > 150) flee = false;
         if (flee) { if ((hold -= dt) <= 0) { let best = last, bs = -1e9; for (let k = 0; k < 16; k++) { const a = k * Math.PI / 8, dx = Math.cos(a), dy = Math.sin(a); if ([14, 40, 70].some(far => Room.blocked(Hero.x + dx * far, Hero.y + dy * far))) continue;
-              const X = Hero.x + dx * 70, Y = Hero.y + dy * 70, s = Math.min(...Foes.list.map(f => Math.hypot(f.x - X, f.y - Y))) + Math.min(X - 64, 640 - X, Y - 192, 576 - Y, 90) * .5 + (dx * last[0] + dy * last[1]) * 10; if (s > bs) { bs = s; best = [dx, dy]; } } last = best; hold = .2; } inp = { mx: last[0], my: last[1], hit: false }; }
+              const X = Hero.x + dx * 70, Y = Hero.y + dy * 70, s = Math.min(...Foes.list.map(f => Math.hypot(f.x - X, f.y - Y))) + (Math.min(X - 64, 640 - X, 90) + Math.min(Y - 192, 576 - Y, 90)) * .5 + (dx * last[0] + dy * last[1]) * 10; if (s > bs) { bs = s; best = [dx, dy]; } } last = best; hold = .2; } inp = { mx: last[0], my: last[1], hit: false }; }
         CRYPT.advance(dt, inp); t += dt; }
       return { победа: Foes.won && !Foes.down, урон: Foes.taken, секунд: +t.toFixed(1) }; }); }, mode);
   const FN = await fights('new'), FO = await fights('old'); console.log('бои, новый  ', JSON.stringify(FN)); console.log('бои, прежний', JSON.stringify(FO));

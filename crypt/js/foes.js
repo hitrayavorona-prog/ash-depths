@@ -71,6 +71,22 @@ const Foes = (() => {
         move(f, px * (1 - e) * APART * dt, py * (1 - e) * APART * dt); }
     }
   }
+  // Обход соседа — заранее, ещё до касания: впереди на пути другой противник — берёт чуть вбок и проходит рядом. Сторону выбирает один раз: ту, с которой уже стоит.
+  // Вбок не пройти (узкий проход) — сбавляет шаг и идёт следом. Никого не окружает: цель у всех по-прежнему одна — герой.
+  let crowd = true; const AHEAD = 84, VEER = 1.1, SMOOTH = 7; // crowd = false — прежнее правило, для сравнения
+  function around(f, hx, hy, dt) {
+    const nx = -hy, ny = hx, need = Math.abs(nx) * WIDE + Math.abs(ny) * (DEEP + 4); let best = null, want = 0, lat = 0, near = 0;
+    for (const o of list) { if (o === f) continue; const rx = o.x - f.x, ry = o.y - f.y, go = rx * hx + ry * hy, l = rx * nx + ry * ny; if (go <= 0 || go > AHEAD || Math.abs(l) >= need) continue;
+      const w = (1 - Math.abs(l) / need * .6) * Math.min(1, 1.35 * (1 - go / AHEAD)); if (w > want) { best = o; want = w; lat = l; near = go; } }
+    let s = 0, slow = 1;
+    if (best) { if (f.pass !== best) { f.pass = best; f.by = Math.abs(lat) > 2 ? -Math.sign(lat) : Math.sin(f.seed * 7) < 0 ? -1 : 1; }
+      const way = k => free(f.x + nx * k * 20 + hx * 6, f.y + ny * k * 20 + hy * 6) && free(f.x + nx * k * 10, f.y + ny * k * 10);
+      if (way(f.by)) s = f.by; else if (way(-f.by)) s = f.by = -f.by; const e = gap(f, best);
+      if (s) slow = e < .9 ? .7 : 1; else if (e < 1.5 && Math.hypot(best.x - Hero.x, best.y - Hero.y) < Math.hypot(f.x - Hero.x, f.y - Hero.y)) slow = Math.max(.2, (e - 1) / .5); } // вплотную в спину не толкает
+    else f.pass = null;
+    f.veer = (f.veer || 0) + (s * want - (f.veer || 0)) * Math.min(1, dt * SMOOTH); f.pace = (f.pace ?? 1) + (slow - (f.pace ?? 1)) * Math.min(1, dt * SMOOTH);
+    const x = hx + nx * f.veer * VEER, y = hy + ny * f.veer * VEER, m = Math.hypot(x, y) || 1; return [x / m, y / m, f.pace];
+  }
   function move(f, dx, dy) { if (free(f.x + dx, f.y)) f.x += dx; if (free(f.x, f.y + dy)) f.y += dy; }
 
   // --- Поведение. idle — не заметил, стоит поникший; notice — заметил: поворачивается, вскидывает голову, хрипит, с места не сходит; chase — идёт к герою; windup — замах (направление уже выбрано); strike — удар; recover — восстановление.
@@ -89,7 +105,8 @@ const Foes = (() => {
     else if (f.state === 'chase') {
       if (!alive) set(f, 'idle');
       else if (far < f.near && clearWay(f.x, f.y, Hero.x, Hero.y)) { set(f, 'windup'); f.dir = [dx / far, dy / far]; face(f, 9); Sound.play('groan'); } // направление удара решено здесь и больше не меняется
-      else { let [hx, hy] = heading(f); const L = Math.hypot(hx, hy) || 1, v = f.speed * (f.reel < f.stagger ? .35 : 1); hx /= L; hy /= L;
+      else { let [hx, hy] = heading(f); const L = Math.hypot(hx, hy) || 1, v0 = f.speed * (f.reel < f.stagger ? .35 : 1); let v = v0; hx /= L; hy /= L;
+        if (crowd) { const w = around(f, hx, hy, dt); hx = w[0]; hy = w[1]; v = v0 * w[2]; }
         for (const o of list) if (o !== f) { const ax = f.x - o.x, ay = f.y - o.y, q = Math.hypot(ax, ay) || 1; if (q < 1e-3) continue; const e = gap(f, o); if (e < 1) { hx += ax / q * (1 - e) * 2.2; hy += ay / q * (1 - e) * 2.2; } } // не слипаются: вбок держатся на ширину тела, в глубину — ближе
         { const m = Math.hypot(hx, hy); if (m > 1) { hx /= m; hy /= m; } } // расталкивание не разгоняет быстрее собственной скорости
         { const wx = f.x, wy = f.y; move(f, hx * v * dt, hy * v * dt); const L = Math.hypot(f.x - wx, f.y - wy); f.walk += L / (f.art ? f.art.stride : 40); if (L > 1e-4) f.mv = [(f.x - wx) / L, (f.y - wy) / L]; } // шаг считается по пройденному пути: упёрся — ноги стоят
@@ -317,5 +334,5 @@ const Foes = (() => {
     btn.onclick = () => { start((trial + 1) % TRIALS.length); btn.blur(); }; document.body.appendChild(btn); label(); }
   function label() { if (btn) btn.textContent = (quiet ? 'Зал: ' : 'Бой: ') + (trial ? TRIALS[trial].name : 'нет'); }
 
-  return { list, gone, init, start, spawn, update, hit, draw, hud, shake, skull, zone, pose, at: (f, s) => spot(f, pose(f), s.part, s.lx, s.ly), get active() { return !!trial && list.length > 0; }, get trial() { return trial; }, get down() { return !!down; }, get taken() { return taken; }, get won() { return !!rest || quiet && !!trial && !list.length; }, get diag() { return diag; }, set diag(v) { diag = v; } };
+  return { get crowd() { return crowd; }, set crowd(v) { crowd = v; }, list, gone, init, start, spawn, update, hit, draw, hud, shake, skull, zone, pose, at: (f, s) => spot(f, pose(f), s.part, s.lx, s.ly), get active() { return !!trial && list.length > 0; }, get trial() { return trial; }, get down() { return !!down; }, get taken() { return taken; }, get won() { return !!rest || quiet && !!trial && !list.length; }, get diag() { return diag; }, set diag(v) { diag = v; } };
 })();

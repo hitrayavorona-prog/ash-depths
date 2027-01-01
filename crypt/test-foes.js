@@ -61,7 +61,7 @@ srv.listen(0, async () => {
         if (policy === 'kite') { const near = Math.min(...Foes.list.map(f => Math.hypot(f.x - Hero.x, f.y - Hero.y))); // отходит, когда подошли ближе 80, и стреляет снова, когда оторвался на 140
           if (near < 92) flee = true; else if (near > 150) flee = false;
           if (flee) { if ((hold -= dt) <= 0) { let best = last, bs = -1e9; for (let k = 0; k < 16; k++) { const a = k * Math.PI / 8, dx = Math.cos(a), dy = Math.sin(a); if ([14, 40, 70].some(far => Room.blocked(Hero.x + dx * far, Hero.y + dy * far))) continue;
-                const X = Hero.x + dx * 70, Y = Hero.y + dy * 70, s = Math.min(...Foes.list.map(f => Math.hypot(f.x - X, f.y - Y))) + Math.min(X - 64, 640 - X, Y - 192, 576 - Y, 90) * .5 + (dx * last[0] + dy * last[1]) * 10; if (s > bs) { bs = s; best = [dx, dy]; } }
+                const X = Hero.x + dx * 70, Y = Hero.y + dy * 70, s = Math.min(...Foes.list.map(f => Math.hypot(f.x - X, f.y - Y))) + (Math.min(X - 64, 640 - X, 90) + Math.min(Y - 192, 576 - Y, 90)) * .5 + (dx * last[0] + dy * last[1]) * 10; if (s > bs) { bs = s; best = [dx, dy]; } }
               last = best; hold = .2; } inp = { mx: last[0], my: last[1], hit: false }; } }
         else if (policy === 'stand') inp = { mx: 0, my: 0, hit: true };
         CRYPT.advance(dt, inp); t += dt; if (Foes.down) break; }

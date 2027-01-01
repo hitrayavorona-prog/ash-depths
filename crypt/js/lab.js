@@ -19,6 +19,7 @@ addEventListener('load', () => { const wait = setInterval(() => { if (!window.CR
   const RULES = { 'лук сразу': [.6, 180, true, true, false, 4, .6], 'лук ждёт': [.7, 180, true, true, true, 4, .6], прежнее: [.4, 260, false, false, false, 5, 0] }, KEYS = Object.keys(RULES); let rule = KEYS[0];
   const rules = name => { let n, w; rule = name; [D.wake, D.see, D.fair, Bow.calm, Bow.hold, n, w] = RULES[name]; FOES.spit.wake = w; FOES.spit.fair = D.fair; if (CRYPT.place === 'hall') Foes.start(n); else again(); };
   add(224, () => 'Обнаружение: ' + rule, () => rules(KEYS[(KEYS.indexOf(rule) + 1) % 3])).id = 'rules';
+  add(260, () => 'Толпа: ' + (Foes.crowd ? 'обход' : 'прежняя'), () => { Foes.crowd = !Foes.crowd; again(); }).id = 'crowd'; // обходят друг друга заранее или только расталкиваются
   add(116, () => 'Походка', () => { location.href = 'gait.html'; }).id = 'gait'; // проверка походки прежнего мертвеца: камера стоит, боя нет
   // Строка на выстрел, миллисекунды от касания: принято, натяжение, выстрел, попадание. Без касания (палец держат) отсчёт от принятия.
   const ms = (e, k, from) => e[k] ? String(Math.round(e[k].real - from.real)).padStart(4) : '   –';
