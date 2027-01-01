@@ -38,9 +38,11 @@ srv.listen(0, async () => {
       // случайная стрела ранит и будит спящего за пределами обзора
       f = lone(0); run(2); const h0 = f.hp; Bow.arrows.push({ x: f.x, y: f.y + 30, dx: 0, dy: -1, v: 440, dmg: 5, head: false, way: 0, max: 200, sx: f.x, sy: f.y, ux: 0, uy: -1, deg: -90, life: 0, t: 0, lie: null, kind: Object.keys(ARROWS)[0] }); run(8); R.stray = [h0 - f.hp, f.state];
       // пока просыпается — лук натянут, но молчит; первая стрела — с началом погони. Режим «сразу» стреляет раньше.
-      const first = hold => { Bow.hold = hold; f = lone(); Hero.place({ x: 288, y: 350 }); let at = '', up = false; run(90, auto, () => { if (f.state === 'notice' && Hero.shot) up = true; if (!at && Bow.arrows.length) at = f.state; }); Bow.hold = true; return [up, at]; }; R.hold = [...first(true), ...first(false)];
+      const first = hold => { Bow.hold = hold; f = lone(); Hero.place({ x: 288, y: 350 }); let at = '', up = false; run(90, auto, () => { if (f.state === 'notice' && Hero.shot) up = true; if (!at && Bow.arrows.length) at = f.state; }); Bow.hold = false; return [up, at]; }; R.hold = [...first(false), ...first(true)];
+      // попадание не обрывает пробуждение: встаёт полные 0,6 с с любого расстояния и получает за это время не больше одной стрелы
+      R.whole = [80, 110, 170].map(d => { f = lone(); f.x = 288; Hero.place({ x: 288, y: f.y + d }); let w = 0, hits = 0; run(90, auto, () => { if (f.state === 'notice') { w++; hits = f.hits; } }); return [Math.round(w / 6) / 10, hits]; });
       // один уже идёт, другой ближе и только просыпается — стреляет в идущего
-      Foes.start(4); const [c, e] = Foes.list; c.state = 'chase'; c.x = 288; c.y = 210; e.state = 'notice'; e.t = 0; e.x = 330; e.y = 300; Hero.place({ x: 288, y: 350 }); R.first = Bow.target() === c;
+      Foes.start(4); const [c, e] = Foes.list; c.state = 'chase'; c.x = 288; c.y = 210; e.state = 'notice'; e.t = 0; e.x = 330; e.y = 300; Hero.place({ x: 288, y: 350 }); Bow.hold = true; R.first = Bow.target() === c; Bow.hold = false; R.near = Bow.target() === e;
       // Плевун: за колонной спит, на виду поворачивается, потом начинает бой; во время пробуждения не плюёт
       Foes.start(3); Foes.list[0].see = 0; Foes.list[0].x = 480; const z = Foes.spawn('spit', 224, 290); Hero.place({ x: 224, y: 190 }); run(30); const hid = z.state; z.x = 288; z.y = 250; Hero.place({ x: 200, y: 400 }); const sq = []; run(60, no, () => { if (sq[sq.length - 1] !== z.state) sq.push(z.state); }); R.spitSees = [hid, ...sq.slice(0, 2), z.dir[0] < 0]; }
     // --- Плевун --- одиночный на просторе
@@ -62,12 +64,12 @@ srv.listen(0, async () => {
   ok(r.place.join() === 'hall,4,576,576,2', 'игра начинается с Погребального зала: 9×9 клеток, основной вариант, два Мертвеца');
   ok(r.reach[0] === r.reach[1], `весь пол доступен (${r.reach.join(' из ')})`); ok(r.free, 'герой и враги во всех вариантах стоят на свободных местах');
   ok(r.calm && r.woke > 0, 'в проёме героя не замечают; пошёл вглубь — заметили'); 
-  ok(r.notice[0] === 'notice,chase' && Math.abs(r.notice[1] - .7) < .03 && r.notice[2] === 0, `заметил — ${r.notice[1].toFixed(2)} с стоит и поднимает голову, потом идёт`); ok(r.shotWakes.join() === 'idle,chase', 'стрела будит сразу');
+  ok(r.notice[0] === 'notice,chase' && Math.abs(r.notice[1] - .6) < .03 && r.notice[2] === 0, `заметил — ${r.notice[1].toFixed(2)} с стоит и поднимает голову, потом идёт`); ok(r.shotWakes.join() === 'idle,chase', 'стрела будит сразу');
   ok(r.behind === 'idle', 'за колонной героя не видно'); ok(r.alone.join() === 'chase,idle', 'проснулся один — второй не просыпается'); ok(r.fair.join() === 'false,idle,true', 'режим «на экране»: за краем экрана не замечает, на экране — замечает');
   ok(r.nearChest && r.found === 1 && r.open === 'chest-open', 'сундук открывается и при живых врагах');
   ok(r.look, 'у входа можно стоять и осматриваться: никто не просыпается, лук молчит'); ok(r.sight, 'оба врага целиком видны с порога');
   ok(r.chases.join() === 'true,chase,true', 'проснувшийся преследует и за краем экрана ' + r.chases); ok(r.bow.join() === 'false,true,notice,true', 'спящего лук не трогает, в момент обнаружения — уже цель'); ok(r.stray.join() === '5,chase', 'случайная стрела ранит спящего и будит');
-  ok(r.hold.join() === 'true,chase,true,notice', 'пока враг просыпается, лук натянут и ждёт: первая стрела с началом погони ' + r.hold); ok(r.first, 'идущий враг важнее просыпающегося'); ok(r.spitSees.join() === 'idle,notice,chase,true', 'Плевун: за преградой спит, на виду поворачивается, потом бой ' + r.spitSees);
+  ok(r.hold.join() === 'true,notice,true,chase', 'лук стреляет сразу, как враг начал просыпаться; проба «ждёт» — с началом погони ' + r.hold); ok(r.whole.every(w => w[0] === .6 && w[1] <= 1), 'попадание не обрывает пробуждение ' + r.whole); ok(r.first && r.near, 'цель — ближайший'); ok(r.spitSees.join() === 'idle,notice,chase,true', 'Плевун: за преградой спит, на виду поворачивается, потом бой ' + r.spitSees);
   ok(r.sneak, 'левым путём до выхода можно дойти, не разбудив стража сундука'); ok(r.nearDoor && r.left, 'выйти можно, не убивая всех'); ok(r.again.join() === '0,chest,2,566', 'после выхода зал начинается заново'); ok(r.quiet, 'после победы бой сам не повторяется');
   ok(Math.abs(r.time[0] - .8) < .04 && r.time[2] === 8, `подготовка ${r.time[0].toFixed(2)} с, капля летит 150 точек ${r.time[1].toFixed(2)} с, урон ${r.time[2]}`); ok(r.once === 8, 'одна капля бьёт один раз');
   ok(r.dodge[0] === 0 && r.dodge[1] > 0, 'шаг в сторону после закрепления направления спасает'); ok(r.vuln.every(v => v === 1), 'уязвим в подготовке, плевке и восстановлении'); ok(r.keeps >= 1, 'стрела не сбивает плевок');

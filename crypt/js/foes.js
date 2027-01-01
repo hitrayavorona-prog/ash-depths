@@ -85,7 +85,7 @@ const Foes = (() => {
       if (alive && f.hits) { set(f, 'chase'); Sound.play('groan'); } // стрела будит сразу
       else if (alive && far < f.see && (!f.fair || [-12, 12].every(d => Bow.visible({ x: f.x + d, y: f.y }))) && Room.shot(f.x, f.y, Hero.x, Hero.y)) { set(f, f.wake ? 'notice' : 'chase'); f.turn = .09; f.rasp = !f.wake; if (!f.wake) Sound.play('groan'); } // замечает каждый сам за себя
     } else if (f.state === 'notice') { f.dir = [dx / far, dy / far]; f.turn += dt; face(f, 0); if (!f.rasp && f.t > f.wake * .3) { f.rasp = true; Sound.play('wake'); }
-      if (f.hits || f.t >= f.wake) set(f, 'chase'); }
+      if (f.t >= f.wake) set(f, 'chase'); } // стрела ранит, но пробуждение не обрывает
     else if (f.state === 'chase') {
       if (!alive) set(f, 'idle');
       else if (far < f.near && clearWay(f.x, f.y, Hero.x, Hero.y)) { set(f, 'windup'); f.dir = [dx / far, dy / far]; face(f, 9); Sound.play('groan'); } // направление удара решено здесь и больше не меняется

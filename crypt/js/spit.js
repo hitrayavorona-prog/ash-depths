@@ -27,7 +27,7 @@ const Spit = (() => {
     // Замечает по прямой видимости: далеко, но только без преград и когда сам виден на экране. Заметил — поворачивается к герою и приподнимается; горло ещё пустое.
     if (f.state === 'idle') { const saw = far < f.see && (!f.fair || [-12, 12].every(d => Bow.visible({ x: f.x + d, y: f.y }))) && Room.shot(f.x, f.y, Hero.x, Hero.y);
       if (!K.down && (saw || f.hits)) { K.set(f, f.wake && !f.hits ? 'notice' : 'chase'); Sound.play('gurgle'); } return; }
-    if (f.state === 'notice') { if (f.t > f.wake * .35) { f.dir = [dx / far, dy / far]; f.turn += dt; K.face(f, 0); } if (f.t >= f.wake || f.hits) K.set(f, 'chase'); return; }
+    if (f.state === 'notice') { if (f.t > f.wake * .35) { f.dir = [dx / far, dy / far]; f.turn += dt; K.face(f, 0); } if (f.t >= f.wake) K.set(f, 'chase'); return; }
     if (K.down) { if (f.state === 'chase') K.set(f, 'idle'); }
     if (f.state === 'chase') {
       const see = Bow.visible(f), way = clear(f), ux = dx / far, uy = dy / far; let go = null;

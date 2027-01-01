@@ -25,8 +25,8 @@ const Bow = (() => {
   let kept = null, aimed = false;
   const visible = f => vis(f); let sight = null; const vis = f => !sight || sight(f); // цель должна быть видна на экране: в то, чего игрок не видит, лук сам не целится
   // Спящего врага лук не трогает: бой начинает не он. calm = false — прежнее правило, для сравнения.
-  // hold — пока враг только просыпается, герой держит лук натянутым и стреляет с началом погони. Кто уже идёт — важнее того, кто просыпается.
-  let hold = true; const waking = f => hold && !!f && f.foe && f.state === 'notice';
+  // hold — проба, выключена: пока враг только просыпается, герой держит лук натянутым и стреляет с началом погони.
+  let hold = false; const waking = f => hold && !!f && f.foe && f.state === 'notice';
   let calm = true; const asleep = f => calm && f.foe && f.state === 'idle';
   const can = f => Targets.list.includes(f) && !asleep(f) && vis(f) && Math.hypot(f.x - Hero.x, f.y - Hero.y) < W().shot.range && Room.shot(Hero.x, Hero.y, f.x, f.y);
   function target() {

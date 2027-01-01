@@ -15,8 +15,8 @@ addEventListener('load', () => { const wait = setInterval(() => { if (!window.CR
   const SLOW = [1, .5, .25, .1]; add(80, () => 'Скорость: ' + ['1×', '½', '¼', '⅒'][SLOW.indexOf(CRYPT.slow || 1)], () => { CRYPT.slow = SLOW[(SLOW.indexOf(CRYPT.slow || 1) + 1) % SLOW.length]; }).id = 'slow'; // замедленный просмотр анимаций
   const D = FOES.dead, LOOKS = [D.art, D.old]; add(152, () => 'Мертвец: ' + (D.art === D.old ? 'прежний' : 'новый'), () => { D.art = LOOKS[D.art === LOOKS[0] ? 1 : 0]; if (Foes.trial) Foes.start(Foes.trial); }).id = 'foelook'; // сравнить новый рисунок с прежним
   const again = () => { if (Foes.trial) Foes.start(Foes.trial); };
-  // Обнаружение целиком, вместе с расстановкой. «лук ждёт» — стреляет с началом погони; «лук сразу» — как только враг начал просыпаться; «прежнее» — как на записи 1 января.
-  const RULES = { 'лук ждёт': [.7, 180, true, true, true, 4, .6], 'лук сразу': [.6, 180, true, true, false, 4, .6], прежнее: [.4, 260, false, false, false, 5, 0] }, KEYS = Object.keys(RULES); let rule = KEYS[0];
+  // Обнаружение целиком, вместе с расстановкой. «лук сразу» — основной: стреляет, как только враг начал просыпаться; «лук ждёт» — с началом погони; «прежнее» — как на записи 1 января.
+  const RULES = { 'лук сразу': [.6, 180, true, true, false, 4, .6], 'лук ждёт': [.7, 180, true, true, true, 4, .6], прежнее: [.4, 260, false, false, false, 5, 0] }, KEYS = Object.keys(RULES); let rule = KEYS[0];
   const rules = name => { let n, w; rule = name; [D.wake, D.see, D.fair, Bow.calm, Bow.hold, n, w] = RULES[name]; FOES.spit.wake = w; FOES.spit.fair = D.fair; if (CRYPT.place === 'hall') Foes.start(n); else again(); };
   add(224, () => 'Обнаружение: ' + rule, () => rules(KEYS[(KEYS.indexOf(rule) + 1) % 3])).id = 'rules';
   add(116, () => 'Походка', () => { location.href = 'gait.html'; }).id = 'gait'; // проверка походки прежнего мертвеца: камера стоит, боя нет
