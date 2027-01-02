@@ -15,6 +15,7 @@ const SCENES = [
 
   { id: 'dead-2', group: 'same', name: 'Два Мертвеца', task: 'Не дать зажать себя с двух сторон', variants: [['hall', 'Зал', 'hall', 2], ['arena', 'Арена', 'arena', 3], ['crowd', 'Толпа в зале', 'hordehall', 1], ['crowd-open', 'Толпа, простор', 'hordeopen', 1]] },
   { id: 'dead-3', group: 'same', name: 'Три Мертвеца', task: 'Отходить так, чтобы они шли друг за другом', variants: [['crowd', 'Толпа в зале', 'hordehall', 2], ['crowd-open', 'Толпа, простор', 'hordeopen', 2]] },
+  { id: 'dead-5', group: 'same', name: 'Пять Мертвецов', task: 'Не дать толпе сомкнуться вокруг тебя', variants: [['crowd', 'Толпа в зале', 'hordehall', 3], ['crowd-open', 'Толпа, простор', 'hordeopen', 3]] },
   { id: 'spit-2', group: 'same', name: 'Два Плевуна', task: 'Уходить от двух линий огня', variants: [['hall', 'Зал', 'spits', 2], ['open', 'Простор', 'open', 2]] },
 
   { id: 'dead-spit', group: 'mix', name: 'Мертвец + Плевун', task: 'Решить, кого убить первым, и уклоняться под натиском', variants: [['together', 'Вместе', 'spits', 3], ['control', 'Контроль', 'spits', 6], ['open', 'Простор', 'open', 3]] },
@@ -25,6 +26,5 @@ const SCENES = [
   { id: 'loot', group: 'explore', name: 'Добыча под охраной', task: 'Забрать находку из сундука и уйти', until: 'exit', variants: [['main', 'Основной', 'hall', 3]] },
   { id: 'obstacles', group: 'explore', name: 'Противники среди препятствий', task: 'Использовать преграды в бою с тремя', variants: [['main', 'Основной', 'arena', 4]] },
 
-  { id: 'dead-5', group: 'service', name: 'Пять Мертвецов', task: 'Как толпа обходит друг друга', variants: [['crowd', 'Толпа в зале', 'hordehall', 3], ['crowd-open', 'Толпа, простор', 'hordeopen', 3]] },
   { id: 'dummies', group: 'service', name: 'Чучела', task: 'Стрельба без врагов', variants: [['main', 'Прежняя арена', 'arena', 0]] },
 ];
