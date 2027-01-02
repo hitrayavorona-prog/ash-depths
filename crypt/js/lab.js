@@ -17,7 +17,7 @@ addEventListener('load', () => { const wait = setInterval(() => { if (!window.CR
   const again = () => { if (Foes.trial) Foes.start(Foes.trial); };
   // Обнаружение целиком, вместе с расстановкой. «лук сразу» — основной: стреляет, как только враг начал просыпаться; «лук ждёт» — с началом погони; «прежнее» — как на записи 1 января.
   const RULES = { 'лук сразу': [.6, 180, true, true, false, 4, .6], 'лук ждёт': [.7, 180, true, true, true, 4, .6], прежнее: [.4, 260, false, false, false, 5, 0] }, KEYS = Object.keys(RULES); let rule = KEYS[0];
-  const rules = name => { let n, w; rule = name; [D.wake, D.see, D.fair, Bow.calm, Bow.hold, n, w] = RULES[name]; FOES.spit.wake = w; FOES.spit.fair = D.fair; if (CRYPT.place === 'hall') Foes.start(n); else again(); };
+  const rules = name => { let n, w; rule = name; [D.wake, D.see, D.fair, Bow.calm, Bow.hold, n, w] = RULES[name]; FOES.spit.wake = w; FOES.spit.fair = D.fair; FOES.spit.see = D.fair ? 220 : 260; if (CRYPT.place === 'hall') Foes.start(n); else again(); };
   add(224, () => 'Обнаружение: ' + rule, () => rules(KEYS[(KEYS.indexOf(rule) + 1) % 3])).id = 'rules';
   add(260, () => 'Толпа: ' + (Foes.crowd ? 'обход' : 'прежняя'), () => { Foes.crowd = !Foes.crowd; again(); }).id = 'crowd'; // обходят друг друга заранее или только расталкиваются
   const KEEP = { 'ближе на 15 %': .85, 'строго ближайший': 1, 'прежняя (вдвое)': .5 }, KN = Object.keys(KEEP), kn = () => KN.find(k => KEEP[k] === Bow.keep);
