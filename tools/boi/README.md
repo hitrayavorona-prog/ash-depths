@@ -16,3 +16,5 @@
 - `NODE_PATH=$(npm root -g) node tools/boi/cel.js 30` — выбор цели: ближайший, разница 15 %, прежнее добивание.
 - `NODE_PATH=$(npm root -g) node tools/boi/popadanie.js` — совпадает ли видимое касание капли с уроном: восемь сторон, стоя и на ходу.
 - `NODE_PATH=$(npm root -g) node tools/boi/uklon.js` — сколько капель попадает в уклоняющегося бойца.
+- `NODE_PATH=$(npm root -g) node tools/boi/strely.js 4` — стрелы по Плевуну: совпадает ли попадание с рисунком, восемь сторон на восемь направлений, прежний круг против тела.
+- `NODE_PATH=$(npm root -g) node tools/boi/zazhim.js 8` — ждут ли Мертвецы очереди и может ли герой выйти из зажима.

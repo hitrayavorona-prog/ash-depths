@@ -23,7 +23,7 @@ addEventListener('load', () => { const wait = setInterval(() => { if (!window.CR
       { id: 'crowd', name: 'Толпа', note: 'Только для прежнего перемещения.', fair: 1, list: [[true, 'обход'], [false, 'прежняя']], get: () => Foes.crowd, set: v => { Foes.crowd = v; } }]],
     ['Просмотр', [
       { id: 'slow', name: 'Скорость', fair: 1, list: [[1, '1×'], [.5, '½'], [.25, '¼'], [.1, '⅒']], get: () => CRYPT.slow || 1, set: v => { CRYPT.slow = v; } },
-      { id: 'zones', name: 'Области попадания', note: 'Тело души и капля, как их считает игра.', list: [[false, 'нет'], [true, 'да']], get: () => Spit.show, set: v => { Spit.show = v; } },
+      { id: 'zones', name: 'Области попадания', note: 'Голубое — душа, красное — капля. Зелёное — куда попадают стрелы, оранжевое — голова.', list: [[false, 'нет'], [true, 'да']], get: () => Spit.show, set: v => { Spit.show = v; } },
       { id: 'points', name: 'Точки прицела', list: [[false, 'нет'], [true, 'да']], get: () => !!Hero.diag, set: v => { Hero.diag = v; } },
       { id: 'journal', name: 'Журнал выстрелов', note: 'Миллисекунды от команды до попадания.', list: [[false, 'нет'], [true, 'да']], get: () => journal, set: v => { journal = v; } },
       { id: 'look', name: 'Рисунок Мертвеца', redo: 1, list: [[0, 'новый'], [1, 'прежний']], get: () => LOOKS.indexOf(D.art), set: v => { D.art = LOOKS[v]; } }]]];

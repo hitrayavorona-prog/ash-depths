@@ -93,7 +93,7 @@ const Bow = (() => {
   function loose(s, b) {
     const [sx, sy] = Hero.muzzle(s.vx, s.vy), far = Math.max(1, s.far);
     const top = !!(s.head && s.to);
-    arrows.push({ x: Hero.x, y: Hero.y, dx: s.x, dy: s.y, v: b.speed, dmg: top ? Math.round(b.dmg * (b.headDmg || 1)) : b.dmg, head: top, kind: W().arrow, way: 0, max: b.range * 1.3, sx, sy,
+    arrows.push({ x: Hero.x, y: Hero.y, dx: s.x, dy: s.y, v: b.speed, dmg: top ? Math.round(b.dmg * (b.headDmg || 1)) : b.dmg, base: b.dmg, head: top, kind: W().arrow, way: 0, max: b.range * 1.3, sx, sy,
       ux: s.to ? (s.to[0] - sx) / far : s.x, uy: s.to ? (s.to[1] - sy) / far : s.y, deg: Math.atan2(s.vy, s.vx) * 180 / Math.PI, life: 0, t: 0, lie: null, to: s.to, log: s.log });
     Sound.play('loose');
   }
@@ -110,7 +110,7 @@ const Bow = (() => {
     for (let left = a.v * dt; left > 0; left -= 4) { // мелкими шагами, чтобы не проскочить мишень
       const q = Math.min(4, left); a.x += a.dx * q; a.y += a.dy * q; a.way += q;
       const [sx, sy] = seen(a);
-      for (const f of Targets.list) if (Math.hypot(f.x - a.x, f.y - a.y) < f.r) { if (a.log) a.log.hit = stamp(); Targets.hit(f, a, sx, sy, half()); return false; }
+      for (const f of Targets.list) if (f.hull ? Foes.struck(f, a, sx, sy, half()) : Math.hypot(f.x - a.x, f.y - a.y) < f.r) { if (a.log) a.log.hit = stamp(); Targets.hit(f, a, sx, sy, half()); return false; }
       const m = Room.stops(a.x, a.y);
       if (m === 'wood') { a.lie = 'wood'; a.life = 3; Light.chips(sx, sy, '150,110,70', 7); Sound.play('wood'); return true; } // воткнулась и дрожит
       if (m) { // от камня отскакивает и падает на пол под ним

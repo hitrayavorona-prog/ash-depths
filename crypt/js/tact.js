@@ -22,6 +22,7 @@ const Tact = (() => {
   function flood(f) { const { W, H, ok } = grid(f), d = new Int32Array(W * H).fill(1e9), from = new Int32Array(W * H).fill(-1), extra = new Uint8Array(W * H), B = [];
     for (const o of Foes.list) if (o !== f && (fixed(o) || o.rest)) for (let r = -2; r <= 2; r++) for (let c = -3; c <= 3; c++) { const a = Math.floor(o.x / G) + c, b = Math.floor(o.y / G) + r; if (a >= 0 && b >= 0 && a < W && b < H && gap(a * G + 8, b * G + 8, f, o.x, o.y, o) < 1) extra[b * W + a] = 26; }
     const s = Math.floor(f.y / G) * W + Math.floor(f.x / G); d[s] = 0; (B[0] = []).push(s);
+    const c0 = s % W, r0 = (s - c0) / W; for (let r = Math.max(0, r0 - 2); r <= Math.min(H - 1, r0 + 2); r++) for (let c = Math.max(0, c0 - 2); c <= Math.min(W - 1, c0 + 2); c++) { const j = r * W + c, x = c * G + 8, y = r * G + 8, n = Math.round(Math.hypot(x - f.x, y - f.y) * 10 / G) + extra[j]; if (j !== s && ok[j] && straight(f, f.x, f.y, x, y)) { d[j] = n; from[j] = s; (B[n] || (B[n] = [])).push(j); } } // вплотную к преграде сетка груба для широкого тела: первый шаг — в любую клетку, куда можно пройти прямо
     for (let v = 0; v < B.length; v++) { const q = B[v]; if (!q) continue; for (const i of q) { if (d[i] !== v) continue; const c = i % W, r = (i - c) / W;
       for (const [dc, dr, w] of STEP8) { const a = c + dc, b = r + dr; if (a < 0 || b < 0 || a >= W || b >= H) continue; const j = b * W + a; if (!ok[j] || dc && dr && (!ok[r * W + a] || !ok[b * W + c])) continue; const n = v + w + extra[j]; if (n < d[j]) { d[j] = n; from[j] = i; (B[n] || (B[n] = [])).push(j); } } } }
     return { W, H, d, from, s }; }
@@ -29,6 +30,8 @@ const Tact = (() => {
   function reach(f, F, x, y) { let best = null, bd = 1e9; const c0 = Math.floor(x / G - .5), r0 = Math.floor(y / G - .5);
     for (let r = r0; r < r0 + 2; r++) for (let c = c0; c < c0 + 2; c++) { if (c < 0 || r < 0 || c >= F.W || r >= F.H) continue; const i = r * F.W + c; if (F.d[i] > 1e8) continue; const v = F.d[i] * G / 10 + Math.hypot(x - c * G - 8, y - r * G - 8); if (v < bd && straight(f, c * G + 8, r * G + 8, x, y)) { bd = v; best = i; } }
     return best === null ? null : { i: best, far: Math.max(Math.hypot(x - f.x, y - f.y), bd - 8) }; }
+  // К самой точке телу не подойти (герой у колонны, а враг широкий) — ближайшая к ней доступная клетка.
+  function beside(F, x, y) { let best = F.s, bd = 1e9; for (let i = 0; i < F.d.length; i++) if (F.d[i] < 1e8) { const v = Math.hypot(i % F.W * G + 8 - x, Math.floor(i / F.W) * G + 8 - y) + F.d[i] * .1; if (v < bd) { bd = v; best = i; } } return best; }
   function trace(F, i) { const L = []; for (; i >= 0 && i !== F.s; i = F.from[i]) L.push([i % F.W * G + 8, Math.floor(i / F.W) * G + 8]); return L.reverse(); }
   // Куда идти прямо сейчас: к самой точке, если дорога чиста, иначе к самому дальнему повороту, до которого можно пройти по прямой.
   function next(f, x, y) { if (straight(f, f.x, f.y, x, y)) { f.turnAt = null; return [x, y]; } const L = f.way || []; for (let k = L.length - 1; k >= 0; k--) if (straight(f, f.x, f.y, L[k][0], L[k][1]) && Math.hypot(L[k][0] - f.x, L[k][1] - f.y) > 3) { f.turnAt = L[k]; return L[k]; } return L[0] || null; }
@@ -36,18 +39,18 @@ const Tact = (() => {
   // --- Слой 1. Выбор места. Кандидат — { x, y, cost, ... }; меньше цена — лучше.
   // Сначала дешёвое: список уже с ценой и без явно негодных. Дорогое (hard) проверяем от лучшего к худшему и останавливаемся на первом годном.
   function best(f, list, hard) { list.sort((a, b) => a.cost - b.cost); let got = null; for (const c of list) { c.ok = !got && hard(c); if (c.ok) { got = c; if (!show) break; } } if (show) f.seen = list; return got; }
-  const spoken = (f, x, y, mine) => Foes.list.some(o => o !== f && o.state !== 'idle' && (fixed(o) || o.goal) && gap(x, y, f, fixed(o) ? o.x : o.goal[0], fixed(o) ? o.y : o.goal[1], o) < .85 // место занято или обещано…
+  const spoken = (f, x, y, mine) => Foes.list.some(o => o !== f && o.state !== 'idle' && (fixed(o) || o.goal) && gap(x, y, f, fixed(o) ? o.x : o.goal[0], fixed(o) ? o.y : o.goal[1], o) < .85 - Math.min(.3, Math.max(0, (f.bored || 0) - .4) * .3) // место занято или обещано; кто ждёт дольше 0,4 с, согласен на всё более тесное: протискивается плечом, а не стоит в очереди…
     && (fixed(o) || o.rest || Math.hypot(o.x - Hero.x, o.y - Hero.y) < mine + 20)); // …но кто заметно ближе к герою, тот идёт первым
   const PICK = {
     // Мертвец: идёт напролом к ближайшему свободному боку героя. Отряда нет: никто не заходит со спины нарочно и не ждёт других. Все бока заняты — стоит поодаль со своей стороны.
     dead(f) { const far = Math.hypot(f.x - Hero.x, f.y - Hero.y), own = Math.atan2(f.y - Hero.y, f.x - Hero.x), F = flood(f), R = f.near - 4, L = [];
       for (let i = -1; i < 16; i++) { const a = i < 0 ? own : i * Math.PI / 8, x = Hero.x + Math.cos(a) * R, y = Hero.y + Math.sin(a) * R, off = turnTo(a, own); if (!fits(f, x, y)) continue;
         L.push({ x, y, a, cost: off * 34 + Math.sin(f.seed * 9 + i) * 3 - (f.slot != null && !f.queue && turnTo(a, f.slot) < .2 ? 16 : 0) }); }
-      const free = c => { if (spoken(f, c.x, c.y, far) || !K.open(c.x, c.y, Hero.x, Hero.y)) return false; c.to = reach(f, F, c.x, c.y); return !!c.to && (c.to.far < far * 1.3 + 46 || !Foes.list.some(o => o !== f && o.state !== 'idle')); }; // ради свободного бока не бежит вокруг всего зала
+      const free = c => { if (spoken(f, c.x, c.y, far) || !K.open(c.x, c.y, Hero.x, Hero.y)) return false; c.to = reach(f, F, c.x, c.y); return !!c.to && (c.to.far < far * 1.3 + 46 + (f.bored || 0) * 90 || !Foes.list.some(o => o !== f && o.state !== 'idle')); }; // ради свободного бока не бежит вокруг всего зала, но и не ждёт вечно: чем дольше стоит без дела, тем дальше готов обойти
       let c = best(f, L, free); f.queue = !c; const seen = f.seen;
       if (!c) { const W = []; for (const R of [58, 80]) for (let i = -2; i <= 2; i++) { const a = own + i * .42, x = Hero.x + Math.cos(a) * R, y = Hero.y + Math.sin(a) * R; if (fits(f, x, y)) W.push({ x, y, a, R, cost: Math.hypot(x - f.x, y - f.y) + Math.abs(i) * 4 }); } c = best(f, W, q => !spoken(f, q.x, q.y, far) && !!(q.to = reach(f, F, q.x, q.y))); if (show) f.seen = [...(seen || []), ...(f.seen || [])]; }
       if (c) { f.slot = c.a; f.ring = f.queue ? c.R : R; f.way = trace(F, c.to.i); f.why = f.queue ? 'ждёт: занято' : turnTo(c.a, own) > .5 ? 'обход: занято' : 'к удару'; }
-      else { f.slot = own; f.ring = R; const to = reach(f, F, Hero.x, Hero.y); f.way = to ? trace(F, to.i) : []; f.why = 'к герою: нет места'; } },
+      else { f.slot = own; f.ring = R; const to = reach(f, F, Hero.x, Hero.y); f.way = trace(F, to ? to.i : beside(F, Hero.x, Hero.y)); f.why = 'к герою: нет места'; } },
     // Плевун: место с чистой линией, на удобной дистанции, не за спиной у своих и не на одной линии с другим Плевуном. Ходит мало: близкое место ценнее идеального. need — зачем ищет.
     spit(f, need) { const S = f.spit, F = flood(f), far = Math.hypot(f.x - Hero.x, f.y - Hero.y), L = [], add = (x, y, kind) => { const d = Math.hypot(x - Hero.x, y - Hero.y), walk = Math.hypot(x - f.x, y - f.y); if (d < S.back || d > S.keep - 6 || kind && !fits(f, x, y)) return;
         let cost = walk + Math.max(0, 135 - d, d - 168) * .5; // удобно с 135 до 168: успевает плюнуть, а герой — шагнуть
@@ -60,10 +63,11 @@ const Tact = (() => {
         if (f.goal && Math.hypot(x - f.goal[0], y - f.goal[1]) < 10) cost -= 14; L.push({ x, y, cost }); };
       add(f.x, f.y, 0); if (f.goal) add(f.goal[0], f.goal[1], 1); for (const r of [26, 38, 56]) for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6 + f.seed; add(f.x + Math.cos(a) * r, f.y + Math.sin(a) * r, 1); }
       if (need !== 'шаг' && need !== 'отход') for (const R of [135, 160]) for (let i = 0; i < 16; i++) { const a = i * Math.PI / 8; add(Hero.x + Math.cos(a) * R, Hero.y + Math.sin(a) * R, 1); }
-      const c = best(f, L, q => !Spit.clear(f, q.x, q.y) && Bow.visible({ x: q.x, y: q.y }) && !!(q.to = reach(f, F, q.x, q.y)) && q.to.far < Math.hypot(q.x - f.x, q.y - f.y) * 1.5 + 30);
+      const firm = q => { const a = q.x - f.x, b = q.y - f.y, n = Math.hypot(a, b); return n > 7 && !Spit.clear(f, q.x - a / n * 5, q.y - b / n * 5); }; // линия чиста с запасом: иначе встанет на волосок от неё и замрёт
+      const c = best(f, L, q => !(need === 'шаг' && poor(f, q.x, q.y)) && !Spit.clear(f, q.x, q.y) && (need !== 'место' || firm(q)) && Bow.visible({ x: q.x, y: q.y }) && !!(q.to = reach(f, F, q.x, q.y)) && q.to.far < Math.hypot(q.x - f.x, q.y - f.y) * 1.5 + 30);
       if (c) { f.goal = [c.x, c.y]; f.way = trace(F, c.to.i); return true; }
       if (need === 'шаг' || need === 'отход') return false;
-      const to = reach(f, F, Hero.x, Hero.y); f.goal = null; f.way = to ? trace(F, to.i) : []; return false; } }; // стрелять неоткуда — просто идёт к герою по пути
+      const to = reach(f, F, Hero.x, Hero.y); f.goal = null; f.way = trace(F, to ? to.i : beside(F, Hero.x, Hero.y)); return false; } }; // стрелять неоткуда — просто идёт к герою по пути
 
   // --- Слой 3. Шаг. Ведёт тело к точке: плавно разворачивает ход, обходит соседа заранее, не заходит в него. Быстрее своей скорости никто не ходит. soft — за сколько точек до цели замедляется.
   const first = (f, o) => Math.hypot(f.x - Hero.x, f.y - Hero.y) + f.seed * 3 < Math.hypot(o.x - Hero.x, o.y - Hero.y) + o.seed * 3; // в тесноте первым идёт ближний к герою, второй уступает: в дверях не толкаются на равных
@@ -79,18 +83,25 @@ const Tact = (() => {
   function dead(f, dt) { const far = Math.hypot(Hero.x - f.x, Hero.y - f.y) || 1; f.plan = (f.plan ?? f.seed * .03) - dt; if (f.plan <= 0 || f.slot == null) { f.plan = .24 + (f.seed * 7 % 1) * .08; PICK.dead(f); }
     let R = f.ring; if (!f.queue) { for (R = Math.min(120, f.ring + Math.max(0, far - 60) * .7); R > f.ring; R -= 14) { const x = Hero.x + Math.cos(f.slot) * R, y = Hero.y + Math.sin(f.slot) * R; if (fits(f, x, y) && K.open(x, y, Hero.x, Hero.y)) break; } R = Math.max(R, f.ring); }
     const x = Hero.x + Math.cos(f.slot) * R, y = Hero.y + Math.sin(f.slot) * R; f.goal = [Hero.x + Math.cos(f.slot) * f.ring, Hero.y + Math.sin(f.slot) * f.ring]; f.aimAt = [x, y];
-    const near = f.queue && Math.hypot(x - f.x, y - f.y) < (f.rest ? 16 : 4), v = f.speed * (f.reel < f.stagger ? .35 : 1), s = near ? (f.u = [0, 0], 0) : go(f, x, y, v, dt, f.queue ? 24 : 0, 11);
+    f.bored = f.queue ? (f.bored || 0) + dt : Math.max(0, (f.bored || 0) - dt * .5); const near = f.queue && Math.hypot(x - f.x, y - f.y) < (f.rest ? 16 : 4), v = f.speed * (f.reel < f.stagger ? .35 : 1), s = near ? (f.u = [0, 0], 0) : go(f, x, y, v, dt, f.queue ? 24 : 0, 11);
     f.rest = near; f.walk += s / f.art.stride; f.still = s > .15 ? 0 : (f.still || 0) + dt; look(f, (Hero.x - f.x) / far, (Hero.y - f.y) / far, far > 62 && s > .3); if (f.turnAt && !f.queue) f.why = 'обход: преграда'; }
 
+  // Чем плохо место (x, y), с которого сейчас можно плюнуть. Пусто — стоять дальше. Той же меркой проверяется и новое место: менять плохое на плохое незачем.
+  function poor(f, x, y) { const far = Math.hypot(Hero.x - x, Hero.y - y) || 1, ux = (Hero.x - x) / far, uy = (Hero.y - y) / far;
+    for (const o of Foes.list) if (o !== f && o.state !== 'idle' && o.state !== 'notice') { const a = o.x - x, b = o.y - y, u = a * ux + b * uy, v = a * uy - b * ux;
+      if (gap(x, y, f, o.x, o.y, o) < .95) return 'переходит: тесно';
+      if (!o.mind && o.state === 'chase' && !o.rest && u > 10 && u < far - 45 && Math.abs(v) < 24) return 'переходит: свой идёт на линию'; // вот-вот закроет; кто уже у героя — не мешает
+      if (o.mind && o.seed < f.seed && turnTo(Math.atan2(y - Hero.y, x - Hero.x), Math.atan2(o.y - Hero.y, o.x - Hero.x)) < .4) return 'переходит: стреляют с одной стороны'; } // уступает один из двух
+    return far < 122 ? 'переходит: герой подобрался' : ''; }
   // Плевун между плевками. Возвращает true, если пора плевать. clearNow — что мешает линии: '', 'stone', 'left', 'right'.
   function spit(f, dt, far, see, clearNow, ready) { const S = f.spit, ux = (Hero.x - f.x) / far, uy = (Hero.y - f.y) / far, good = far <= S.keep && see && !clearNow; f.plan = (f.plan || 0) - dt; f.moved = (f.moved || 0) + dt;
     if (good && ready && !(f.goal && f.why === 'отход: герой рядом')) { f.goal = null; f.why = 'плюёт'; return true; }
     if (far < S.back && f.back < -3) { f.back = .8; if (PICK.spit(f, 'отход')) { f.why = 'отход: герой рядом'; f.moved = 0; } } // пятится не чаще раза в 3,8 с и не дольше 0,8 с — как и прежде
-    else if (good && f.shot) { f.shot = false; f.spat = (f.spat || 0) + 1; if (f.spat % 2 && PICK.spit(f, 'шаг')) { f.why = 'переступает'; f.moved = 0; } } // через раз: плюнул — переступил, в следующий раз стоит
-    else if (!good && f.plan <= 0) { f.plan = .3; const why = clearNow === 'stone' ? 'нет прострела' : clearNow ? 'свой на линии' : far > S.keep ? 'далеко' : 'за краем экрана'; PICK.spit(f, 'место'); f.why = why; f.moved = 0; }
+    else if (good && !f.goal && f.cool > .25 && (f.moved > 1.5 || f.shot) && f.plan <= 0) { f.plan = .25; f.shot = false; const why = poor(f, f.x, f.y); if (why && PICK.spit(f, 'шаг')) { f.why = why; f.moved = 0; } } // стоит, пока место хорошее; между плевками переходит только по поводу
+    else if (!good && f.plan <= 0) { f.plan = .3; f.shot = false; const why = clearNow === 'stone' ? 'нет прострела' : clearNow ? 'свой на линии' : far > S.keep ? 'далеко' : 'за краем экрана'; PICK.spit(f, 'место'); f.why = why; f.moved = 0; }
     if (f.why === 'отход: герой рядом' && f.back <= 0) f.goal = null;
     if (good && f.goal && f.moved > 1.1) f.goal = null; // не успел дойти — и так хорошо
-    const wait = !f.goal && !good && see && far < (clearNow === 'stone' ? S.back + 20 : S.keep - 20); if (wait) f.why = clearNow === 'stone' ? 'ждёт: нет прострела' : 'ждёт: свой на линии'; // чистого места нет совсем — стоит на своей дистанции, а не лезет в свалку
+    f.idle = f.goal || good ? 0 : (f.idle || 0) + dt; const wait = !f.goal && !good && see && far < (clearNow === 'stone' ? S.back + 20 : S.keep - 20) && !(clearNow === 'stone' && f.idle > 1.2); if (wait) f.why = clearNow === 'stone' ? 'ждёт: нет прострела' : 'ждёт: свой на линии'; // чистого места нет совсем — стоит на своей дистанции, а не лезет в свалку; за камнем ждёт недолго: иначе оба могут стоять вечно
     const to = f.goal || (good || wait ? null : [Hero.x, Hero.y]); let s = 0;
     if (to) { const v = f.speed * (f.reel < f.stagger ? .35 : 1) * Gait.pace(f); s = go(f, to[0], to[1], v, dt, 16, 8); if (f.goal && Math.hypot(to[0] - f.x, to[1] - f.y) < 3) { f.goal = null; } } else { f.u = [0, 0]; if (good) f.why = far > S.keep - 1 ? f.why : 'место годится'; }
     if (!f.goal && good && f.why !== 'плюёт') f.why = 'место годится';
