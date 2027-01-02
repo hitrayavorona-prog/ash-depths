@@ -12,10 +12,11 @@
 
 ## Сон и подъём
 
-- Поза сна — `/edit-image-pixen` от покоя: «a dead body collapsed on his knees and folded fully forward with the forehead on the floor: the back is a low round mound covered by the black ragged shroud… The round bare top of the skull lies low in front, no face visible. Long thin bony arms lie limp on the floor. No sack visible». Лишняя высота убрана удалением строк ткани, все стороны — 30–35 точек.
-- Подъём — `/animate-with-text-v3` от сна к «насторожился», 8 кадров, взяты 1, 2, 4, 5, 6, 7, 8. Для видов со спины в описании «seen strictly from behind, never a face», иначе лицо рисуется на затылке.
-- В первых двух кадрах спереди и сбоку стоит принятый череп из `skulls.png`: модель поднимает лицо слишком поздно.
-- `src/anim/wake.json` — место черепа в этих кадрах: лежащий ниже, чем ищет `skull()`.
+- Сон: правка покоя (`/edit-image-pixen`) — «hangs lifeless like a puppet with cut strings… knuckles of the limp hands rest on the floor», остальные стороны — `/generate-8-rotations-v3` от вида спереди, затем правка: вернуть комки бальзама и рваный край савана. Лишняя высота убрана удалением строк ткани: 42 точки.
+- Подъём: `/animate-with-text-v3` от сна к стойке, 8 кадров. Взяты только 1–4: дальше модель выпрямляет его во весь рост. Последние три кадра — принятая стойка, сжатая до 51 и 54 точек и целая.
+- Высота тела по кадрам: 42, 41, 44, 48, 51, 54, 57. Ритм тяжести — в ней и во временах `ACTS['notice']`.
+- Спереди и сбоку в кадрах 1–4 стоит принятый череп из `skulls.png`, на 3–8 точек ниже верха горба.
+- `src/anim/wake.json` — место черепа в этих кадрах.
 
 ## Сжатие и растяжение
 

@@ -13,7 +13,7 @@ REST, ALERT, WIND, READY, SPIT, RECOIL, SPENT = range(7); ref = lambda r, v: POS
 # движение: (начальная поза, конечная поза — по ним яркость; время кадров). Времена подогнаны под бой: замах .6 + .2, плевок .15, восстановление .5.
 FALL = [.02, .09, .17, .25, .32, .39, .45, .51, .58, .67, .8, 1.05]
 ACTS = dict(sleep=(REST, REST, None), idle=(REST, REST, None), walk=(REST, REST, None), wind=(REST, READY, [.03, .1, .18, .26, .34, .42, .49, .56]), hold=(READY, READY, None), strike=(READY, SPIT, [.01, .04, .075, .12]),
-            back=(SPIT, SPENT, [.03, .09, .15, .21]), fill=(SPENT, REST, [.27, .33, .38, .43, .48]), notice=(REST, ALERT, [.05, .11, .18, .26, .36, .46, .56]), hit=(REST, REST, [.02, .06, .11, .17, .24, .32]),
+            back=(SPIT, SPENT, [.03, .09, .15, .21]), fill=(SPENT, REST, [.27, .33, .38, .43, .48]), notice=(REST, REST, [.04, .12, .22, .32, .41, .49, .57]), hit=(REST, REST, [.02, .06, .11, .17, .24, .32]),
             headhit=(REST, REST, [.02, .06, .12, .19, .27, .36, .47, .6]), die=(REST, REST, FALL), behead=(REST, REST, FALL))
 NOD = dict(wind=(0, -32), hold=(-34, -34), strike=(-20, 34), back=(30, 22), fill=(16, 0), headhit=None)      # наклон черепа вперёд, градусы: стрела в нём поворачивается вместе с ним
 def kinds(a):

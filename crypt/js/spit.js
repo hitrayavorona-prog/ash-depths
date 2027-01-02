@@ -25,7 +25,7 @@ const Spit = (() => {
   function think(f, dt, K) {
     const dx = Hero.x - f.x, dy = Hero.y - f.y, far = Math.hypot(dx, dy) || 1, S = f.spit;
     f.cool = Math.max(0, (f.cool || 0) - dt); f.back = (f.back ?? -9) - dt;
-    // Замечает по прямой видимости: далеко, но только без преград и когда сам виден на экране. Заметил — вскидывает череп, рывком встаёт во весь рост и поворачивается к герою; горло ещё пустое.
+    // Замечает по прямой видимости: далеко, но только без преград и когда сам виден на экране. Заметил — сразу поднимает череп, потом тяжело выжимает корпус, не разгибая горба, и поворачивается к герою; горло ещё пустое.
     if (f.state === 'idle') { const saw = far < f.see && (!f.fair || [-12, 12].every(d => Bow.visible({ x: f.x + d, y: f.y }))) && Room.shot(f.x, f.y, Hero.x, Hero.y);
       if (!K.down && (saw || f.hits)) { K.set(f, f.wake && !f.hits ? 'notice' : 'chase'); f.up = true; f.jolt = !!f.hits; Sound.play('alert'); } return; }
     if (f.state === 'notice') { if (f.t > f.wake * .35) { f.dir = [dx / far, dy / far]; f.turn += dt; K.face(f, 0); } if (f.t >= f.wake) K.set(f, 'chase'); return; }
@@ -88,8 +88,8 @@ const Spit = (() => {
     if (st === 'windup') return f.aim ? loop('hold', (f.t - f.windup + f.spit.lock) * 20) : timed(a, 'wind', f.t);
     if (st === 'die' && f.loose) return timed(a, 'behead', f.t);
     if (st === 'die' || st === 'strike' || st === 'recover') return timed(a, st, f.t);
-    if (f.jolt && st === 'chase' && f.t < .24) return a.notice[0] + 1 + Math.floor(f.t / .08); // разбудила стрела: вскакивает за четверть секунды, уже на ходу
-    if (st === 'idle' && !f.up) return a.sleep[0]; // ещё не поднимался: лежит грудой, не дышит
+    if (f.jolt && st === 'chase' && f.t < .24) return a.notice[0] + 2 + Math.floor(f.t / .08); // разбудила стрела: поднимается за четверть секунды, уже на ходу
+    if (st === 'idle' && !f.up) return a.sleep[0] + ((f.t + f.seed) % 5 < .9 ? 1 : 0); // ещё не поднимался: обвис на руках, не дышит, раз в пять секунд чуть оседает — как Мертвец
     if (hurt) return timed(a, hurt, f.flinch);
     if (st === 'notice') return timed(a, 'notice', f.t);
     if (st === 'chase' && (f.still || 0) < .07) return loop('walk', f.walk * a.walk[1]); // ждёт на месте — дышит, а не стоит на одной ноге
