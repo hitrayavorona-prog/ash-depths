@@ -320,11 +320,11 @@ const Foes = (() => {
   function draw(g, f, arrowImg, lit) {
     const img = sheet(f), st = f.state, q = f.flinch, a0 = g.globalAlpha, R = recoil(f), kick = q < .5 && st !== 'die' ? Math.exp(-q / .11) * 6 : 0, // стрела отбрасывает рисунок тела по своему ходу; само место врага не меняется
       wind = st === 'windup' ? Math.min(1, f.t / f.windup) : 0;
-    const lying = st === 'die' && f.t > .5;
-    if (!lit) { g.fillStyle = 'rgba(4,6,14,.42)'; g.beginPath(); g.ellipse(Math.round(f.x + (lying ? f.lie[0] * .7 : 0)), Math.round(f.y), lying ? 20 : 11, lying ? 5 : 4, 0, 0, 7); g.fill(); }
+    const lying = st === 'die' && f.t > .5, heap = f.mind && st === 'idle' && !f.up && img;
+    if (!lit) { g.fillStyle = 'rgba(4,6,14,.42)'; g.beginPath(); g.ellipse(Math.round(f.x + (lying ? f.lie[0] * .7 : 0)), Math.round(f.y), lying ? 20 : heap ? 24 : 11, lying || heap ? 5 : 4, 0, 0, 7); g.fill(); }
     g.save(); g.translate(Math.round(f.x + f.from[0] * kick), Math.round(f.y + f.from[1] * kick));
     const body = arrows => img ? sprite(g, f, img, arrows, R) : figure(g, f), A = f.art, cell = (n, view, side, col) => { const [sx, sy, w, h, dx, dy] = piece(A, view, n); g.save(); g.transform(1, 0, R.shear, R.sy, 0, 0); g.scale(side, 1); if (col) g.drawImage(blank(img, sx, sy, w, h, col), dx, dy); else g.drawImage(img, sx, sy, w, h, dx, dy, w, h); g.restore(); };
-    if (img && !lit && f.was && f.mix < MIX && !f.loose && !(f.mind && st === 'strike')) { // плевок — рывком, без перетекания
+    if (img && !lit && f.was && f.mix < MIX && !f.loose && !(f.mind && (st === 'strike' || st === 'notice' || f.jolt && st === 'chase' && f.t < .24))) { // плевок и подъём — рывком, без перетекания
       cell(f.was.n, f.was.view, f.was.side); g.globalAlpha = a0 * f.mix / MIX; } // смена движения: новый кадр проявляется поверх прежнего
     if (img && !lit && A.times && !f.mind) { // след удара: прежние положения рук и корпуса гаснут за быстрым броском
       const n = frame(f), s = A.strike[0], late = st === 'recover' && f.t < .07; if (st === 'strike' && n > s || late) { const last = late ? s + A.strike[1] - 1 : n, fade = late ? 1 - f.t / .07 : 1;

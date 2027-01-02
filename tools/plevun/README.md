@@ -10,6 +10,13 @@
 
 `python anim.py [проверка.png]` — нужны pillow, numpy, scipy.
 
+## Сон и подъём
+
+- Поза сна — `/edit-image-pixen` от покоя: «a dead body collapsed on his knees and folded fully forward with the forehead on the floor: the back is a low round mound covered by the black ragged shroud… The round bare top of the skull lies low in front, no face visible. Long thin bony arms lie limp on the floor. No sack visible». Лишняя высота убрана удалением строк ткани, все стороны — 30–35 точек.
+- Подъём — `/animate-with-text-v3` от сна к «насторожился», 8 кадров, взяты 1, 2, 4, 5, 6, 7, 8. Для видов со спины в описании «seen strictly from behind, never a face», иначе лицо рисуется на затылке.
+- В первых двух кадрах спереди и сбоку стоит принятый череп из `skulls.png`: модель поднимает лицо слишком поздно.
+- `src/anim/wake.json` — место черепа в этих кадрах: лежащий ниже, чем ищет `skull()`.
+
 ## Сжатие и растяжение
 
 Замах, предел, плевок и отскок дополнительно меняют форму тела: таблица `FORM` в `anim.py` (выше или ниже, бросок вперёд, ширина, мешок). Ступни стоят, череп не мнётся. Усилить или ослабить — там же, без новых генераций.

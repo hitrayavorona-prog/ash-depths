@@ -12,8 +12,8 @@ V = ['s', 'se', 'e', 'ne', 'n', 'nw', 'w', 'sw']; FX = [0, .7, 1, .7, 0, -.7, -1
 REST, ALERT, WIND, READY, SPIT, RECOIL, SPENT = range(7); ref = lambda r, v: POSE[r * 80:r * 80 + 80, v * 80:v * 80 + 80]
 # движение: (начальная поза, конечная поза — по ним яркость; время кадров). Времена подогнаны под бой: замах .6 + .2, плевок .15, восстановление .5.
 FALL = [.02, .09, .17, .25, .32, .39, .45, .51, .58, .67, .8, 1.05]
-ACTS = dict(idle=(REST, REST, None), walk=(REST, REST, None), wind=(REST, READY, [.03, .1, .18, .26, .34, .42, .49, .56]), hold=(READY, READY, None), strike=(READY, SPIT, [.01, .04, .075, .12]),
-            back=(SPIT, SPENT, [.03, .09, .15, .21]), fill=(SPENT, REST, [.27, .33, .38, .43, .48]), notice=(REST, ALERT, [.06, .15, .25, .34, .44, .55]), hit=(REST, REST, [.02, .06, .11, .17, .24, .32]),
+ACTS = dict(sleep=(REST, REST, None), idle=(REST, REST, None), walk=(REST, REST, None), wind=(REST, READY, [.03, .1, .18, .26, .34, .42, .49, .56]), hold=(READY, READY, None), strike=(READY, SPIT, [.01, .04, .075, .12]),
+            back=(SPIT, SPENT, [.03, .09, .15, .21]), fill=(SPENT, REST, [.27, .33, .38, .43, .48]), notice=(REST, ALERT, [.05, .11, .18, .26, .36, .46, .56]), hit=(REST, REST, [.02, .06, .11, .17, .24, .32]),
             headhit=(REST, REST, [.02, .06, .12, .19, .27, .36, .47, .6]), die=(REST, REST, FALL), behead=(REST, REST, FALL))
 NOD = dict(wind=(0, -32), hold=(-34, -34), strike=(-20, 34), back=(30, 22), fill=(16, 0), headhit=None)      # наклон черепа вперёд, градусы: стрела в нём поворачивается вместе с ним
 def kinds(a):
@@ -82,7 +82,7 @@ def skull(a, near):
         if len(y) > 14 and s > bs: bs = s; best = (x.mean(), y.mean())
     return best
 def main():
-    F, T, A, n = {v: [] for v in V}, {v: [] for v in V}, {}, 0; bones = json.load(open(SRC + 'die.json')); lim = lambda d: (d + 180) % 360 - 180
+    F, T, A, n = {v: [] for v in V}, {v: [] for v in V}, {}, 0; bones = json.load(open(SRC + 'die.json')); wake = json.load(open(SRC + 'wake.json')); lim = lambda d: (d + 180) % 360 - 180
     for act, (p0, p1, times) in ACTS.items():
         z = 128 if act in ('die', 'behead') else 80; W = np.array(Image.open(SRC + act + '.png').convert('RGBA')); N = W.shape[1] // z; A[act] = [n, N]; n += N; fx, fy = (64, 96) if z == 128 else (40, 74)
         for r, v in enumerate(V):
@@ -97,7 +97,7 @@ def main():
                     if h is None or neck is None or hip is None: T[v].append(list(T[v][-1])); F[v].append((a, fx, fy)); continue
                     chest = neck * .6 + hip * .4; ang = math.degrees(math.atan2(*(neck - hip)[::-1])) if np.hypot(*(neck - hip)) > 3 else (up if up is not None else -90); up = ang if up is None else up; bend = nod = lim(ang - up); hx, hy, cx, cy = *h, *chest
                 else:
-                    near = skull(a, near or skull(ref(p0, r), rest)); hx, hy = near[0] - fx, near[1] - fy; cx, cy = hx * .35, hy * .58
+                    near = wake[v][act][c] if act in wake[v] else skull(a, near or skull(ref(p0, r), rest)); hx, hy = near[0] - fx, near[1] - fy; cx, cy = hx * .35, hy * .58
                     bend = lim(math.degrees(math.atan2(hy + 20, hx * .8) - math.atan2(rest[1] - 74 + 20, (rest[0] - 40) * .8))) if abs(FX[r]) > .5 else 0; nod = bend
                     if NOD.get(act): nod = (NOD[act][0] * (1 - t) + NOD[act][1] * t) * FX[r]
                     if act == 'headhit': nod = -34 * FX[r] * [.5, 1, .9, .6, .2, -.2, -.1, 0][c]
