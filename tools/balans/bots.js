@@ -23,7 +23,7 @@ window.PLAY = (() => {
   const P = {
     стоит: () => Bow.target() ? null : hunt(),
     // Всё время отходит: кто ближе 120 — отбегает, пока не станет 160 или пока есть куда, пускает стрелу и отбегает снова. От капель нарочно не уклоняется.
-    отступает: () => { const A = awake(), m = A.length ? Math.min(...A.map(dist)) : 999, n = Balans.cur ? Balans.cur.arrows : 0; if (!run && m < 120 && (n > mark || m < 45)) run = true; else if (run && m > 160) { run = false; mark = n; }
+    отступает: () => { const A = awake(), m = A.length ? Math.min(...A.map(dist)) : 999, n = Meter.cur ? Meter.cur.arrows : 0; if (!run && m < 120 && (n > mark || m < 45)) run = true; else if (run && m > 160) { run = false; mark = n; }
       if (run) { for (const D of [165, 140, 120, 95]) { if (m >= D) break; const q = walk(path((i, j) => A.every(f => Math.hypot(f.x - i * G, f.y - j * G) > D), (x, y) => { let c = 0; for (const f of A) { const d = Math.hypot(f.x - x, f.y - y); c += d < 40 ? 40 : d < 62 ? 9 : 0; } return c; })); if (q) return q; } run = false; mark = n; }
       return Bow.target() ? null : hunt(); },
     'уклон сразу': () => dodge(false) || (Bow.target() ? null : hunt()),
@@ -32,9 +32,9 @@ window.PLAY = (() => {
   };
   // Один бой. Здоровье восстанавливается каждый шаг, поэтому урон считается до конца; смертью считаем 100 и больше.
   function fight(room, n, pol, sd, lim = 60, film) {
-    seed = sd * 7919 + 13; let r2 = sd * 104729 + 7; Math.random = () => (r2 = r2 * 16807 % 2147483647) / 2147483647; if (CRYPT.place !== room) CRYPT.enter(room, n); Foes.start(n); going = run = false; mark = -1; hold = 0; human = pol === 'уклон как человек';
-    Hero.place({ x: Hero.x + (rnd() - .5) * 20, y: Hero.y }); let R = null, dir = null, th = rnd() * .1; Balans.done = r => { R = r; };
+    seed = sd * 7919 + 13; let r2 = sd * 104729 + 7; Math.random = () => (r2 = r2 * 16807 % 2147483647) / 2147483647; if (CRYPT.place !== room) CRYPT.enter(room, n); Meter.drop(); Foes.start(n); going = run = false; mark = -1; hold = 0; human = pol === 'уклон как человек';
+    Hero.place({ x: Hero.x + (rnd() - .5) * 20, y: Hero.y }); let R = null, dir = null, th = rnd() * .1; Meter.on.end = r => { R = r; };
     for (let i = 0; i < lim * 60 && !R; i++) { if ((th -= S) <= 0) { th = .05 + rnd() * .04; if (!going && !(human && i % 30)) react = human ? .3 + rnd() * .2 : .2 + rnd() * .15; dir = P[pol](); } const inp = dir ? { mx: dir[0], my: dir[1], hit: false } : { mx: 0, my: 0, hit: !!Bow.target() }; CRYPT.step(S, inp); Hero.hp = Hero.max; if (film) film(i); }
-    return R || { ...Balans.cur, lim: 1 }; }
+    R = R || { ...Meter.cur, lim: 1 }; return { ...R, spits: Spit.log.shots, spitDmg: Spit.log.hero * FOES.spit.spit.dmg }; }
   return { fight, P };
 })();

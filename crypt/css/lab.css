@@ -1,0 +1,41 @@
+/* Лаборатория боя: полоска во время боя, список, отчёт, технические настройки. */
+#trial { display: none !important; } /* прежняя кнопка «Бой: …» — её заменил список */
+#labbar { position: fixed; z-index: 5; left: calc(8px + env(safe-area-inset-left)); bottom: calc(4px + env(safe-area-inset-bottom) * .5); pointer-events: none; font: 13px/1 system-ui, sans-serif; } /* живёт в нижних 84 точках: камера держит их пустыми под комнатой */
+#labbar[hidden] { display: none; }
+#labname { margin-bottom: 6px; color: #c8cfdd; text-shadow: 0 1px 2px #000, 0 0 3px #000; white-space: nowrap; }
+#labbar button { pointer-events: auto; height: 44px; min-width: 44px; margin-right: 6px; padding: 0 10px; font: 600 14px/1 system-ui, sans-serif; color: #e6e1d3; background: #141826; border: 1px solid #3d4763; border-radius: 8px; touch-action: manipulation; }
+#labbar svg, .lab svg { width: 20px; height: 20px; display: block; margin: auto; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+#labsum { color: #ffcf6b !important; border-color: #8f7a55 !important; }
+
+.lab { position: fixed; z-index: 8; left: 0; right: 0; display: flex; flex-direction: column; color: #e6e1d3; background: #0c0f18; font: 15px/1.35 system-ui, sans-serif; touch-action: pan-y; }
+.lab.full { top: 0; bottom: 0; padding-top: env(safe-area-inset-top); }
+.lab.sheet { bottom: 0; max-height: 92%; border-top: 2px solid #3d4763; }
+.lab * { margin: 0; }
+.lab button, .lab a { font: inherit; color: inherit; text-align: left; text-decoration: none; background: #171c2b; border: 1px solid #2f3850; border-radius: 8px; touch-action: manipulation; cursor: pointer; }
+.lab button:active, .lab a:active { background: #252d45; }
+.lab button:focus-visible, .lab a:focus-visible { outline: 2px solid #fff; outline-offset: 1px; }
+.lab .body { overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 12px 14px; flex: 1; min-height: 0; }
+.lab .foot { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 10px 14px calc(10px + env(safe-area-inset-bottom)); border-top: 1px solid #2f3850; background: #10141f; }
+.lab .foot button { min-height: 48px; padding: 6px 10px; text-align: center; line-height: 1.15; }
+.lab .foot .main { background: #ffcf6b; border-color: #ffcf6b; color: #1b1509; font-weight: 600; }
+.lab h1 { font: 700 25px/1.1 Philosopher, Georgia, serif; }
+.lab h2 { font: 700 18px/1.2 Philosopher, Georgia, serif; color: #c9a46a; margin: 20px 0 8px; }
+.lab p { color: #a9b2c6; }
+
+.scene { margin-bottom: 8px; background: #141826; border: 1px solid #2f3850; border-radius: 10px; overflow: hidden; }
+.scene.on { border-color: #c9a46a; }
+.scene .go { display: block; width: 100%; min-height: 52px; padding: 9px 12px; background: none; border: 0; border-radius: 0; }
+.scene .go b { font-weight: 600; font-size: 16px; } .scene .go i { float: right; font-style: normal; color: #8d97ad; font-size: 13px; line-height: 22px; }
+.scene .go small { display: block; clear: both; color: #a9b2c6; font-size: 13px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.scene .chips { padding: 0 12px 10px; }
+.chips button { min-height: 40px; padding: 0 12px; font-size: 14px; }
+.chips button.on { border-color: #c9a46a; color: #ffcf6b; }
+
+.nums { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px 8px; margin: 12px 0; }
+.nums b { display: block; font-size: 21px; line-height: 1.1; font-weight: 600; font-variant-numeric: tabular-nums; } .nums span { display: block; color: #a9b2c6; font-size: 12px; line-height: 1.25; }
+.cmp { display: block; width: 100%; margin-bottom: 8px; padding: 9px 10px; }
+.cmp.on { border-color: #c9a46a; } .cmp i { font-style: normal; color: #8d97ad; float: right; font-size: 13px; }
+.cmp div { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; margin-top: 5px; } .cmp div > span { font-size: 15px; font-variant-numeric: tabular-nums; } .cmp small { display: block; color: #8d97ad; font-size: 11px; line-height: 1.2; }
+.opt { margin-bottom: 14px; } .opt p { margin-bottom: 6px; } .opt p b { color: #e6e1d3; font-weight: 600; }
+.lab .wide { display: block; width: 100%; min-height: 44px; padding: 11px 12px; margin-bottom: 8px; }

@@ -23,7 +23,7 @@ const Foes = (() => {
   const drop = f => { const i = Targets.list.indexOf(f); if (i >= 0) Targets.list.splice(i, 1); };
   // Бой n: чучела убираются из комнаты, герой встаёт на место, здоровье полное. Бой 0 — чучела возвращаются.
   function start(n) {
-    clear(); Spit.reset(); onStart(); trial = n; rest = 0; taken = 0; down = 0; Bow.reset(); Hero.hp = Hero.max; flow = null;
+    clear(); Spit.reset(); onStart(); trial = n; rest = 0; taken = 0; down = 0; hurtT = 9; Bow.reset(); Hero.hp = Hero.max; flow = null;
     Targets.list.length = 0; for (const d of dummies) d.hidden = !!n; Room.hide(n ? dummies : []); // в бою чучел нет совсем: ни мишеней, ни преград
     if (!n) { for (const d of dummies) Targets.list.push(d); label(); return; }
     const T = TRIALS[n]; Hero.place({ x: T.hero[0], y: T.hero[1] }); for (const [x, y, kind = 'dead', st = 'chase'] of T.at) { const f = spawn(kind, x, y), L = Math.hypot(Hero.x - f.x, Hero.y - f.y) || 1; f.state = st; f.dir = st === 'idle' ? [0, 1] : [(Hero.x - f.x) / L, (Hero.y - f.y) / L]; face(f, 9); } label(); // в проверочном бою противники сразу идут к герою
@@ -223,7 +223,7 @@ const Foes = (() => {
     for (const f of gone) { if (f.loose) tumble(f, dt); f.t += dt; f.flinch += dt; f.mix += dt; // тело остаётся лежать до конца боя и ходить не мешает
       if (!f.thud && f.t > .5) { f.thud = true; Sound.play('fall'); for (let i = -1; i <= 1; i++) Light.puff(f.x + f.lie[0] + i * 8, f.y + f.lie[1] - 2); Light.step(f.x + f.lie[0], f.y + f.lie[1], 2); } // рухнул на камень: пыль и глухой удар
       if (f.t > 1.2) { const i = Targets.extra.indexOf(f); if (i >= 0) Targets.extra.splice(i, 1); } }
-    if (trial && !list.length && !down && !quiet) { if (!rest) { rest = 1e-6; UI.toast('Победа', taken ? 'Получено урона: ' + taken + '.' : 'Без единого удара.'); } else if ((rest += dt) > 3.5) start(trial); }
+    if (trial && !list.length && !Spit.drops.length && !down && !quiet) { if (!rest) { rest = 1e-6; UI.toast('Победа', taken ? 'Получено урона: ' + taken + '.' : 'Без единого удара.'); } else if ((rest += dt) > 3.5) start(trial); } // капля ранит и после смерти Плевуна: победа — когда упала последняя
   }
 
   // --- Временный рисунок: сутулая фигура с длинными руками, собранная из прямоугольников. Ноги стоят в (0, 0).
