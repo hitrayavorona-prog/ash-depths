@@ -130,7 +130,9 @@ const Foes = (() => {
     // как если бы тело смотрело вправо и стояло прямо: поворот и наклон добавляются при рисовании.
     const part = a.head ? 'head' : 'chest', P = pose(f), ang = a.deg * Math.PI / 180 - f.oct * Math.PI / 4 - f.side * lean(P, part); // угол стрелы относительно того, куда смотрит тело
     const lx = (Math.random() - .5) * (a.head ? 5 : 9), ly = (Math.random() - .5) * (a.head ? 5 : 10);
-    f.arrows.push({ kind: a.kind, part, lx, ly, ang, bury: 7 + Math.random() * 4, half }); if (f.arrows.length > 4) f.arrows.shift();
+    // Плевун: в черепе держится одна стрела, последняя. Прежняя обламывается: пучок оперений у челюсти читался как бивни и рога.
+    if (f.mind && a.head && f.arrows.some(q => q.part === 'head')) { f.arrows = f.arrows.filter(q => q.part !== 'head'); const [cx, cy] = spot(f, P, part, lx, ly); Light.chips(f.x + cx, f.y + cy, '150,110,70', 4); }
+    f.arrows.push({ kind: a.kind, part, lx, ly, ang, bury: 7 + Math.random() * 4, half, side: f.mind && a.head ? f.nodSide : 0 }); if (f.arrows.length > 4) f.arrows.shift();
     f.marks.push({ n: a.dmg, t: 0, x: (Math.random() - .5) * 10, crit: !!a.head });
     const [wx, wy] = spot(f, P, part, lx, ly), X = f.x + wx, Y = f.y + wy; Light.spray(X, Y, a.dx, a.dy, f.gore || '58,70,50', a.head ? 8 : 9); Light.spray(X, Y, a.dx, a.dy, a.head ? '206,200,172' : '104,96,78', a.head ? 9 : 4); Light.puff(X, Y); if (a.head) Light.ring(X, Y, '255,240,200'); // тёмные брызги и пыль по ходу стрелы; из головы — ещё костяная крошка и кольцо искр
     Sound.play(a.head ? 'skull' : 'flesh'); if (f.mind) Sound.play(f.hp > 0 ? a.head ? '' : 'wet' : a.head && f.art.loose ? 'snap' : 'choke');
@@ -145,12 +147,11 @@ const Foes = (() => {
     Light.spray(f.loose.x, f.y + P.head[1] + 10, a.dx * .3, -1, f.gore || '58,40,34', 10);
     if (f.mind) pin(f, a, s);
   }
-  // Плевун: в отлетевшей голове остаётся одна стрела — смертельная. Прежние обламываются: несколько торчащих оперений читались как рога и бивни.
+  // Плевун: в отлетевшей голове остаётся одна стрела — смертельная (прежние обломились в hit).
   // Место стрелы решается один раз и дальше только вращается вместе с черепом: угол, точка входа и то, перед черепом она или за ним.
   // Наружу торчит древко, а не одни перья; выстрел спереди или сзади отводится вбок — древко не закрывает лицо и не свисает из-под челюсти.
   function pin(f, a, s) {
-    const h = f.loose, old = f.arrows.filter(q => q.part === 'head'), last = old.pop(); if (old.length) Light.chips(h.x, h.y - h.z, '150,110,70', 3 + old.length);
-    f.arrows = [...f.arrows.filter(q => q.part !== 'head'), last]; // смертельная остаётся в списке последней: по ней ставится вспышка попадания
+    const h = f.loose, last = f.arrows[f.arrows.length - 1]; // остаётся и в списке: по ней ставится вспышка попадания
     const A = Math.atan2(a.dy, a.dx), up = Math.abs(a.dx) < .3, ang = up ? A + (a.dy < 0 ? -s : s) * .75 : A;
     h.pin = { kind: last.kind, half: last.half, ang, x: -Math.cos(ang) * 5, y: -Math.sin(ang) * 5 + (up && a.dy < 0 ? -1 : 0), back: a.dy > .3 }; h.rot = 0;
     h.vx = a.dx * (95 + Math.random() * 25) + (up ? s * (38 + Math.random() * 14) : 0); h.vy = a.dy * (70 + Math.random() * 18); h.vz = 100 + Math.random() * 20; h.spin = Math.sign(h.vx) * (7 + Math.random() * 2.5);
@@ -305,10 +306,13 @@ const Foes = (() => {
     g.restore();
   }
   // Стрела в теле: точка входа и угол считаются от части тела в текущем кадре; что вошло в тело — не видно.
-  const aim = (f, P, s) => s.ang + f.oct * Math.PI / 4 + f.side * lean(P, s.part);    // угол стрелы на экране: поворачивается вместе с телом и его наклоном
+  // Плевун, стрела в черепе: выстрел прямо в лицо или в затылок отведён вбок (side), иначе раздвоенное оперение под челюстью читается как клыки.
+  // Решается по стороне, куда он повёрнут, без наклона головы — поэтому стрела не перескакивает, пока он качается. Так же она стоит и в отлетевшей голове (pin).
+  const askew = (f, s) => { const A = s.ang + f.oct * Math.PI / 4; return s.side && Math.abs(Math.cos(A)) < .38 ? (Math.sin(A) < 0 ? -s.side : s.side) * .75 : 0; };
+  const aim = (f, P, s) => s.ang + f.oct * Math.PI / 4 + f.side * lean(P, s.part) + askew(f, s);    // угол стрелы на экране: поворачивается вместе с телом и его наклоном
   const behind = (f, P, s) => Math.sin(aim(f, P, s)) > .35;                    // вошла с дальней от нас стороны: рисуется за телом, хвост торчит над ним
   function stuck(g, f, P, s, arrowImg) {
-    const [px, py] = spot(f, P, s.part, s.lx, s.ly), deg = aim(f, P, s), c = Math.cos(deg), sn = Math.sin(deg), k = s.bury - s.half;
+    const [ex, ey] = spot(f, P, s.part, s.lx, s.ly), deg = aim(f, P, s), c = Math.cos(deg), sn = Math.sin(deg), k = s.bury - s.half, out = s.side && !behind(f, P, s) ? 5 : 0, px = ex - c * out, py = ey - sn * out; // out: вход у края черепа, наружу торчит древко
     g.save();
     if (!behind(f, P, s)) { const nx = -sn * 40, ny = c * 40; g.beginPath(); g.moveTo(px + nx, py + ny); g.lineTo(px - nx, py - ny); g.lineTo(px - nx - c * 60, py - ny - sn * 60); g.lineTo(px + nx - c * 60, py + ny - sn * 60); g.clip(); }
     g.drawImage(Weapon.turn(arrowImg[s.kind], ARROWS[s.kind], deg * 180 / Math.PI), Math.round(px + c * k) - 40, Math.round(py + sn * k) - 40); g.restore();
