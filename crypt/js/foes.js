@@ -10,11 +10,11 @@ const Foes = (() => {
   // Проверочные бои: где стоит герой и где противники.
   let TRIALS = [null], quiet = false, onStart = () => {}; // варианты комнаты — rooms.js
 
-  function init(p, room, reset) { props = p; dummies = p.filter(q => q.target); TRIALS = room.fights; quiet = !!room.quiet; onStart = reset; for (const k in FOES) sheet(FOES[k]); Hero.hp = Hero.max = HP; if (!btn) button(); const m = /[?&]foes=(\d)/.exec(location.search); start(m && TRIALS[+m[1]] ? +m[1] : room.main); }
+  function init(p, room, reset) { Tact.init({ around, move, open }); props = p; dummies = p.filter(q => q.target); TRIALS = room.fights; quiet = !!room.quiet; onStart = reset; for (const k in FOES) sheet(FOES[k]); Hero.hp = Hero.max = HP; if (!btn) button(); const m = /[?&]foes=(\d)/.exec(location.search); start(m && TRIALS[+m[1]] ? +m[1] : room.main); }
   // Что из этого файла нужно врагам со своим поведением.
   const kit = { set: (f, s) => set(f, s), face: (f, n) => face(f, n), move: (f, x, y) => move(f, x, y), heading: f => heading(f), harm: (n, d) => harm(n, d), get down() { return !!down; } };
   function spawn(kind, x, y) {
-    for (let r = 0; r < 120 && !free(x, y); r += 8) for (let a = 0; a < 6.28; a += .5) if (free(x + Math.cos(a) * r, y + Math.sin(a) * r)) { x += Math.cos(a) * r; y += Math.sin(a) * r; break; } // место занято — встаёт рядом
+    for (let r = 0; r < 120 && !free(x, y, FOES[kind]); r += 8) for (let a = 0; a < 6.28; a += .5) if (free(x + Math.cos(a) * r, y + Math.sin(a) * r, FOES[kind])) { x += Math.cos(a) * r; y += Math.sin(a) * r; break; } // место занято — встаёт рядом
     const f = Object.assign({ foe: kind, x, y, vx: 0, vy: 0, dir: [0, 1], side: 1, oct: 2, view: 's', turn: 0, state: 'idle', t: 0, walk: 0, flinch: 9, reel: 9, from: [0, 0], crit: false, seed: Math.random() * 9,
       sway: 0, spin: 0, arrows: [], marks: [], hits: 0, struck: false, mix: 9, was: null, mv: [0, 1], loose: null }, FOES[kind]);
     f.max = f.hp; list.push(f); Targets.list.push(f); return f;
@@ -30,7 +30,7 @@ const Foes = (() => {
   }
 
   // --- Обход преград: волна по сетке от героя; каждый идёт в соседнюю клетку, которая ближе к герою.
-  const free = (x, y) => !Room.blocked(x, y, box[0], box[1]);
+  const free = (x, y, f) => { const b = f ? Tact.feet(f) : box; return !Room.blocked(x, y, b[0], b[1]); };
   function wave() {
     const W = Math.ceil(Room.w / G), H = Math.ceil(Room.h / G), d = new Int16Array(W * H).fill(-1), q = [];
     const c0 = Math.floor(Hero.x / G), r0 = Math.floor(Hero.y / G); d[r0 * W + c0] = 0; q.push(c0, r0);
@@ -51,17 +51,17 @@ const Foes = (() => {
   function open(x0, y0, x1, y1) { const n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 3); for (let i = 1; i < n; i++) if (Room.blocked(x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n, .5, .5)) return false; return true; }
   // Мягкое столкновение с героем: тела расталкиваются тем сильнее, чем глубже зашли друг в друга, но не намертво —
   // герой может протиснуться, а запереть его нельзя. Противник уступает больше (70 %); кого держит стена — тот стоит, двигается другой.
-  const BODY = 15, PUSH = 14;
+  const PUSH = 14; // на каком расстоянии тела упираются — Tact.push
   function shove(f, dt) {
-    let ax = f.x - Hero.x, ay = f.y - Hero.y, q = Math.hypot(ax, ay); if (q >= BODY) return; if (q < .01) { ax = Math.cos(f.seed); ay = Math.sin(f.seed); q = 1; }
+    let ax = f.x - Hero.x, ay = f.y - Hero.y, q = Math.hypot(ax, ay); const BODY = Tact.push(f); if (q >= BODY) return; if (q < .01) { ax = Math.cos(f.seed); ay = Math.sin(f.seed); q = 1; }
     const k = Math.min(BODY - q, (BODY - q) * PUSH * dt), ux = ax / q, uy = ay / q, x0 = f.x, y0 = f.y;
     move(f, ux * k * .7, uy * k * .7); const left = k - Math.hypot(f.x - x0, f.y - y0); // что не смог пройти противник, проходит герой
     if (Room.blocked(Hero.x - ux * left, Hero.y)) { if (!Room.blocked(Hero.x, Hero.y - uy * left)) Hero.y -= uy * left; } else { Hero.x -= ux * left; if (!Room.blocked(Hero.x, Hero.y - uy * left)) Hero.y -= uy * left; }
   }
   // Живые противники мягко расходятся, если зашли друг в друга: вбок держатся на ширину тела, в глубину — ближе. Кто замахнулся или бьёт — стоит на месте, уступают ему.
   // К герою расталкивание не подталкивает: ближе он подходит только своим шагом. Сквозь друг друга пройти можно, проход они не запирают.
-  const WIDE = 36, DEEP = 20, APART = 70;
-  const gap = (a, b) => Math.hypot((a.x - b.x) / WIDE, (a.y - b.y) / DEEP);
+  const APART = 70; // сколько места занимает каждый — girth в tact.js
+  const gap = (a, b) => Tact.gap(a.x, a.y, a, b.x, b.y, b);
   function apart(dt) {
     for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) {
       const a = list[i], b = list[j], e = gap(a, b); if (e >= 1) continue;
@@ -74,20 +74,20 @@ const Foes = (() => {
   // Обход соседа — заранее, ещё до касания: впереди на пути другой противник — берёт чуть вбок и проходит рядом. Сторону выбирает один раз: ту, с которой уже стоит.
   // Вбок не пройти (узкий проход) — сбавляет шаг и идёт следом. Никого не окружает: цель у всех по-прежнему одна — герой.
   let crowd = true; const AHEAD = 84, VEER = 1.1, SMOOTH = 7; // crowd = false — прежнее правило, для сравнения
-  function around(f, hx, hy, dt) {
-    const nx = -hy, ny = hx, need = Math.abs(nx) * WIDE + Math.abs(ny) * (DEEP + 4); let best = null, want = 0, lat = 0, near = 0;
-    for (const o of list) { if (o === f) continue; const rx = o.x - f.x, ry = o.y - f.y, go = rx * hx + ry * hy, l = rx * nx + ry * ny; if (go <= 0 || go > AHEAD || Math.abs(l) >= need) continue;
+  function around(f, hx, hy, dt, lim = 1e9) { // lim — дальше своей цели никого не обходит
+    const nx = -hy, ny = hx, g0 = Tact.girth(f); let best = null, want = 0, lat = 0, near = 0;
+    for (const o of list) { if (o === f) continue; const g1 = Tact.girth(o), need = Math.abs(nx) * (g0[0] + g1[0]) + Math.abs(ny) * (g0[1] + g1[1] + 4), rx = o.x - f.x, ry = o.y - f.y, go = rx * hx + ry * hy, l = rx * nx + ry * ny; if (go <= 0 || go > AHEAD || go > lim + 8 || Math.abs(l) >= need) continue;
       const w = (1 - Math.abs(l) / need * .6) * Math.min(1, 1.35 * (1 - go / AHEAD)); if (w > want) { best = o; want = w; lat = l; near = go; } }
     let s = 0, slow = 1;
     if (best) { if (f.pass !== best) { f.pass = best; f.by = Math.abs(lat) > 2 ? -Math.sign(lat) : Math.sin(f.seed * 7) < 0 ? -1 : 1; }
-      const way = k => free(f.x + nx * k * 20 + hx * 6, f.y + ny * k * 20 + hy * 6) && free(f.x + nx * k * 10, f.y + ny * k * 10);
+      const way = k => free(f.x + nx * k * 20 + hx * 6, f.y + ny * k * 20 + hy * 6, f) && free(f.x + nx * k * 10, f.y + ny * k * 10, f);
       if (way(f.by)) s = f.by; else if (way(-f.by)) s = f.by = -f.by; const e = gap(f, best);
       if (s) slow = e < .9 ? .7 : 1; else if (e < 1.5 && Math.hypot(best.x - Hero.x, best.y - Hero.y) < Math.hypot(f.x - Hero.x, f.y - Hero.y)) slow = Math.max(.2, (e - 1) / .5); } // вплотную в спину не толкает
     else f.pass = null;
     f.veer = (f.veer || 0) + (s * want - (f.veer || 0)) * Math.min(1, dt * SMOOTH); f.pace = (f.pace ?? 1) + (slow - (f.pace ?? 1)) * Math.min(1, dt * SMOOTH);
     const x = hx + nx * f.veer * VEER, y = hy + ny * f.veer * VEER, m = Math.hypot(x, y) || 1; return [x / m, y / m, f.pace];
   }
-  function move(f, dx, dy) { if (free(f.x + dx, f.y)) f.x += dx; if (free(f.x, f.y + dy)) f.y += dy; }
+  function move(f, dx, dy) { if (free(f.x + dx, f.y, f)) f.x += dx; if (free(f.x, f.y + dy, f)) f.y += dy; }
 
   // --- Поведение. idle — не заметил, стоит поникший; notice — заметил: поворачивается, вскидывает голову, хрипит, с места не сходит; chase — идёт к герою; windup — замах (направление уже выбрано); strike — удар; recover — восстановление.
   const MIX = .1; // столько секунд прежний кадр перетекает в новый при смене движения: без скачка позы, на тайминги не влияет
@@ -105,6 +105,7 @@ const Foes = (() => {
     else if (f.state === 'chase') {
       if (!alive) set(f, 'idle');
       else if (far < f.near && clearWay(f.x, f.y, Hero.x, Hero.y)) { set(f, 'windup'); f.dir = [dx / far, dy / far]; face(f, 9); Sound.play('groan'); } // направление удара решено здесь и больше не меняется
+      else if (Tact.on) { Tact.dead(f, dt); f.turn += dt; face(f, 0); }
       else { let [hx, hy] = heading(f); const L = Math.hypot(hx, hy) || 1, v0 = f.speed * (f.reel < f.stagger ? .35 : 1); let v = v0; hx /= L; hy /= L;
         if (crowd) { const w = around(f, hx, hy, dt); hx = w[0]; hy = w[1]; v = v0 * w[2]; }
         for (const o of list) if (o !== f) { const ax = f.x - o.x, ay = f.y - o.y, q = Math.hypot(ax, ay) || 1; if (q < 1e-3) continue; const e = gap(f, o); if (e < 1) { hx += ax / q * (1 - e) * 2.2; hy += ay / q * (1 - e) * 2.2; } } // не слипаются: вбок держатся на ширину тела, в глубину — ближе
@@ -115,7 +116,7 @@ const Foes = (() => {
     else if (f.state === 'strike') {
       if (!f.struck && f.t >= (f.hitAt || 0) - 1e-6) { f.struck = true; Light.step(f.x + f.dir[0] * 16, f.y + f.dir[1] * 12, 1); if (alive && zone(f, Hero.x, Hero.y) && open(f.x, f.y, Hero.x, Hero.y)) harm(f.dmg, f.dir); } // урон — на кадре контакта: герой в зоне и между ними нет преграды
       if (f.t >= f.strike) set(f, 'recover');
-    } else if (f.state === 'recover') { if (f.t >= f.recover) set(f, 'chase'); }
+    } else if (f.state === 'recover') { if (f.t >= f.recover) { set(f, 'chase'); Tact.fresh(f); } }
     f.vx = (f.x - x0) / dt; f.vy = (f.y - y0) / dt; // скорость — для упреждения стрелка
   }
   function harm(n, dir) {
@@ -272,7 +273,7 @@ const Foes = (() => {
     if (f.mind) return Spit.frame(f, a, timed, reacting(f));
     if (a.times) {
       const k = st === 'die' ? f.loose ? 'behead' : 'die' : { windup: 'wind', strike: 'strike', recover: 'recover' }[st] || reacting(f); if (k) return timed(a, k, k === 'hit' || k === 'headhit' ? f.flinch : f.t);
-      if (st === 'chase') return a.walk[0] + Math.floor(f.walk % 1 * a.walk[1]);
+      if (st === 'chase') return Tact.on && f.still > .12 ? a.idle[0] + Math.floor(f.t * 5 + f.seed) % a.idle[1] : a.walk[0] + Math.floor(f.walk % 1 * a.walk[1]); // ждёт места — стоит, а не замирает на одной ноге
       if (st === 'idle' && f.wake) return a.recover[0] + ((f.t + f.seed) % 5 < .9 ? 4 : 3); // поник и не двигается, раз в пять секунд чуть оседает: кадры конца восстановления
       if (st === 'notice') { const k = f.t / f.wake; return k < .12 ? a.recover[0] + 4 : k < .24 ? a.recover[0] + 6 : k < .36 ? a.recover[0] + 8 : a.hit[0] + (k < .46 ? 0 : k < .58 ? 1 : k < .86 ? 2 : 0); } // распрямился, вскинул голову и развёл руки
     }
@@ -289,6 +290,7 @@ const Foes = (() => {
     if (f.art && f.art.times && (f.state === 'die' || reacting(f))) return { shear: 0, sy: 1, nod: 0, up: 0 }; // отдача уже нарисована в кадрах
     const q = f.flinch, d = f.from, k = q < .45 ? Math.exp(-q / .09) * Math.cos(q * 20) : 0, shear = -d[0] * (f.crit ? .2 : .36) * k, sy = 1 - Math.abs(d[1]) * (f.crit ? .07 : .12) * k; let nod = 0, up = 0; // вбок — скос от ног по ходу стрелы, спереди и сзади — тело на миг оседает
     if (f.crit && q < .7 && f.state !== 'die') { const u = Math.max(0, q - .08), k = Math.exp(-u / .16) * Math.cos(u * 13); nod = (d[0] * .8 + f.nodSide * .35 * Math.abs(d[1])) * k; up = d[1] * 3 * k; }
+    if (f.mind) { const [a, b] = Gait.settle(f); return { shear: shear + a, sy: sy * b, nod, up }; }
     return { shear, sy, nod, up };
   }
   // Тело с листа кадров и стрелы в нём. Голова рисуется отдельным кругом вокруг своей точки, чтобы её можно было откинуть вместе с её стрелами.
@@ -321,7 +323,7 @@ const Foes = (() => {
     const img = sheet(f), st = f.state, q = f.flinch, a0 = g.globalAlpha, R = recoil(f), kick = q < .5 && st !== 'die' ? Math.exp(-q / .11) * 6 : 0, // стрела отбрасывает рисунок тела по своему ходу; само место врага не меняется
       wind = st === 'windup' ? Math.min(1, f.t / f.windup) : 0;
     const lying = st === 'die' && f.t > .5, heap = f.mind && st === 'idle' && !f.up && img;
-    if (!lit) { g.fillStyle = 'rgba(4,6,14,.42)'; g.beginPath(); g.ellipse(Math.round(f.x + (lying ? f.lie[0] * .7 : 0)), Math.round(f.y), lying ? 20 : heap ? 18 : 11, lying ? 5 : 4, 0, 0, 7); g.fill(); }
+    if (!lit) { g.fillStyle = 'rgba(4,6,14,.42)'; g.beginPath(); g.ellipse(Math.round(f.x + (lying ? f.lie[0] * .7 : 0)), Math.round(f.y), lying ? f.mind ? 30 : 20 : heap || f.mind ? 20 : 11, lying ? 5 : 4, 0, 0, 7); g.fill(); }
     g.save(); g.translate(Math.round(f.x + f.from[0] * kick), Math.round(f.y + f.from[1] * kick));
     const body = arrows => img ? sprite(g, f, img, arrows, R) : figure(g, f), A = f.art, cell = (n, view, side, col) => { const [sx, sy, w, h, dx, dy] = piece(A, view, n); g.save(); g.transform(1, 0, R.shear, R.sy, 0, 0); g.scale(side, 1); if (col) g.drawImage(blank(img, sx, sy, w, h, col), dx, dy); else g.drawImage(img, sx, sy, w, h, dx, dy, w, h); g.restore(); };
     if (img && !lit && f.was && f.mix < MIX && !f.loose && !(f.mind && (st === 'strike' || st === 'notice' || f.jolt && st === 'chase' && f.t < .24))) { // плевок и подъём — рывком, без перетекания
@@ -335,7 +337,7 @@ const Foes = (() => {
     if (img && !lit && q < FL) { g.globalAlpha = a0 * (f.crit ? 1 : .85) * (1 - q / FL); cell(frame(f), f.view, f.side, f.crit ? '#fff0c8' : '#f4f6ff'); } // вспышка попадания: силуэт на миг белеет; в голову — дольше и теплее
     else if (!lit && wind > .75 && !f.mind) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = a0 * (wind - .75) * 2.4; body(null); g.globalCompositeOperation = 'source-over'; } // конец замаха
     g.restore(); g.globalAlpha = a0;
-    if (!lit && st !== 'die' && f.hp < f.max) { const w = 14, x = Math.round(f.x) - w / 2, y = Math.round(f.y) - (f.mind ? 68 : f.art ? 64 : 50); g.fillStyle = INK; g.fillRect(x - 1, y - 1, w + 2, 4); g.fillStyle = '#b8473c'; g.fillRect(x, y, Math.ceil(w * f.hp / f.max), 2); }
+    if (!lit && st !== 'die' && f.hp < f.max) { const w = 14, x = Math.round(f.x) - w / 2, y = Math.round(f.y) - (f.mind ? 78 : f.art ? 64 : 50); g.fillStyle = INK; g.fillRect(x - 1, y - 1, w + 2, 4); g.fillStyle = '#b8473c'; g.fillRect(x, y, Math.ceil(w * f.hp / f.max), 2); }
     if (diag && !lit && st !== 'die') zones(g, f);
   }
   // Глаза загораются на миг, когда он вскинул голову: видно и на маленьком экране. Со спины — только отсвет вокруг черепа.
@@ -351,7 +353,7 @@ const Foes = (() => {
   function shake() { if (hurtT > .42) return [0, 0]; const k = 3.4 * Math.exp(-hurtT / .1), a = Math.cos(hurtT * 58), b = Math.sin(hurtT * 77) * .4; return [(hurtDir[0] * a - hurtDir[1] * b) * k, (hurtDir[1] * a + hurtDir[0] * b) * k]; }
   // Диагностика: зона попадания стрелы (зелёная), тело (синее), зона удара (красная — в замахе и ударе).
   function zones(g, f) {
-    g.lineWidth = 1; g.strokeStyle = '#4dff7a'; g.beginPath(); g.arc(f.x, f.y, f.r, 0, 7); g.stroke();
+    const box = Tact.feet(f); g.lineWidth = 1; g.strokeStyle = '#4dff7a'; g.beginPath(); g.arc(f.x, f.y, f.r, 0, 7); g.stroke();
     g.strokeStyle = '#4aa3ff'; g.strokeRect(f.x - box[0] + .5, f.y - box[1] + .5, box[0] * 2, box[1] * 2);
     if (f.state === 'windup' || f.state === 'strike') { const [dx, dy] = f.dir, nx = -dy * f.wide, ny = dx * f.wide; g.strokeStyle = '#ff5a4a'; g.beginPath();
       g.moveTo(f.x - dx * 4 + nx, f.y - dy * 4 + ny); g.lineTo(f.x + dx * f.reach + nx, f.y + dy * f.reach + ny); g.lineTo(f.x + dx * f.reach - nx, f.y + dy * f.reach - ny); g.lineTo(f.x - dx * 4 - nx, f.y - dy * 4 - ny); g.closePath(); g.stroke(); }

@@ -4,7 +4,7 @@
 
 const Spit = (() => {
   const drops = [], blots = []; let turn = 0; // turn — сколько ещё ждать следующему Плевуну: двое не раздуваются разом
-  const GOO = '176,104,30'; // брызги бальзама: мало, тяжёлые, без искр
+  const GOO = '112,176,38'; // брызги бальзама: мало, тяжёлые, без искр
   const log = { shots: 0, hero: 0, foe: 0, stone: 0, floor: 0 }; // куда попали капли — для проверок
   function reset() { drops.length = blots.length = 0; turn = 0; last = null; for (const k in log) log[k] = 0; }
 
@@ -32,6 +32,7 @@ const Spit = (() => {
     if (K.down) { if (f.state === 'chase') K.set(f, 'idle'); }
     if (f.state === 'chase') {
       const see = Bow.visible(f), way = clear(f), ux = dx / far, uy = dy / far; let go = null;
+      if (Tact.on) { f.turn += dt; if (Tact.spit(f, dt, far, see, way, !f.cool && turn <= 0)) { K.set(f, 'windup'); f.shot = true; f.dir = [ux, uy]; f.aim = null; K.face(f, 9); turn = S.turn; Sound.play('brew'); } else K.face(f, 0); return; } // выбор места, путь и шаг — js/tact.js; плюёт по тем же правилам
       f.dir = [ux, uy]; f.turn += dt; K.face(f, 0);
       if (far < S.back && f.back < -3) f.back = .8;
       if (f.back > 0) go = [-ux, -uy];
@@ -47,8 +48,8 @@ const Spit = (() => {
         if (Math.floor(f.walk * 2) !== Math.floor(w0 * 2)) { Light.step(f.x + go[0] * 9, f.y + go[1] * 6, 2); if (see) Sound.play('tread'); } } // нога встала — корпус просел: пыль и глухой шаг
     } else if (f.state === 'windup') {
       if (!f.aim) { f.dir = [dx / far, dy / far]; f.turn += dt; K.face(f, 0); if (f.t >= f.windup - S.lock) { f.aim = f.dir; K.face(f, 9); Sound.play('brim'); } } // направление закреплено: дальше не доворачивает
-      else if (Math.random() < dt * 24) Light.spray(f.x + f.aim[0] * 5, f.y - 40, f.aim[0] * .15, .2, GOO, 1); // переполнен: капает из пасти
-      if (f.t >= f.windup) { K.set(f, 'strike'); const [ax, ay] = f.aim; drops.push({ f, x: f.x + ax * 8, y: f.y + ay * 8, dx: ax, dy: ay, way: 8, t: 0, z: 30 }); log.shots++; Sound.play('spit'); Light.spray(f.x + ax * 22, f.y + ay * 10 - 30, ax, ay, GOO, 6); Light.step(f.x - ax * 6, f.y, 3); } // тело схлопнулось: пыль из-под ног
+      else if (Math.random() < dt * 24) Light.spray(f.x + f.aim[0] * 19, f.y - 42, f.aim[0] * .15, .2, GOO, 1); // переполнен: капает из пасти
+      if (f.t >= f.windup) { K.set(f, 'strike'); const [ax, ay] = f.aim; drops.push({ f, x: f.x + ax * 8, y: f.y + ay * 8, dx: ax, dy: ay, way: 8, t: 0, z: 30 }); log.shots++; Sound.play('spit'); Light.spray(f.x + ax * MOUTH[0], f.y + ay * 2 - MOUTH[1] - MOUTH[2] * Math.abs(ax), ax, ay, GOO, 6); Light.step(f.x - ax * 6, f.y, 3); } // тело схлопнулось: пыль из-под ног
     } else if (f.state === 'strike') { if (f.t >= f.strike) K.set(f, 'recover'); }
     else if (f.state === 'recover' && f.t >= f.recover) { K.set(f, 'chase'); f.cool = S.rest - f.recover; }
   }
@@ -98,14 +99,18 @@ const Spit = (() => {
 
   // Капля: густой сгусток неправильной формы, за ним тянется нить и отстают две капельки. Не светится.
   const disc = (g, x, y, r, c) => { g.fillStyle = c; for (let i = -Math.ceil(r); i <= r; i++) { const w = Math.round(Math.sqrt(Math.max(0, r * r + r * .8 - i * i))); g.fillRect(Math.round(x - w), Math.round(y + i), w * 2 + 1, 1); } };
-  const INK = '#1c0f08', DARK = '#7e4414', MID = '#ae641a', PALE = '#d08828', SHINE = '#f2ce84';
+  const MOUTH = [28, 37, 3]; // пасть в миг плевка: вперёд от ног, высота анфас, сколько добавить сбоку
+  const INK = '#0b1a0a', DARK = '#2f6d1c', MID = '#5aa524', PALE = '#93d136', SHINE = '#e4f7a0';
   function draw(g, d, lit) {
-    if (d.way < 20) return; // ещё во рту
-    const x = d.x, y = d.y - d.z, t = d.t, u = [d.dx, d.dy], v = [-d.dy, d.dx], at = (a, b) => [x + u[0] * a + v[0] * b, y + u[1] * a + v[1] * b], w = Math.sin(t * 17), q = Math.sin(t * 11 + 1);
+    if (d.way < 10) return; // ещё во рту
+    // Только рисунок: капля выходит из пасти и к 70-й точке полёта ложится на свою настоящую линию. Попадание считается по-прежнему.
+    const side = Math.abs(d.dx), mx = d.dx * MOUTH[0], my = -MOUTH[1] - MOUTH[2] * side + d.dy * 2, k = (1 - Math.min(1, Math.max(0, (d.way - 10) / 60))) ** 2;
+    const x = d.x + (mx - d.dx * 10) * k, y = d.y - d.z + (my - d.dy * 10 + 30) * k, t = d.t, u = [d.dx, d.dy], v = [-d.dy, d.dx], at = (a, b) => [x + u[0] * a + v[0] * b, y + u[1] * a + v[1] * b], w = Math.sin(t * 17), q = Math.sin(t * 11 + 1);
     if (!lit) { g.fillStyle = 'rgba(4,6,14,.5)'; g.beginPath(); g.ellipse(Math.round(x), Math.round(d.y), 7, 3, 0, 0, 7); g.fill(); }
-    const tail = Math.min(20, d.way - 20); g.fillStyle = DARK; for (let i = 6; i < 6 + tail; i++) { const [a, b] = at(-i, Math.sin(i * .5 + t * 9) * 1.2), h = i < 12 ? 3 : i < 18 ? 2 : 1; if (i < 19 || i % 3) g.fillRect(Math.round(a), Math.round(b + i * i * .008), h, h); }
-    for (const [i, k, r] of [[15, 4, 1.4], [23, -3, 1]]) if (tail > i - 6) { const [a, b] = at(-i - w, k + q); disc(g, a, b + i * .12, r, MID); }
-    const P = lobes(d);
+    const tail = Math.max(0, Math.min(20, (x - d.x + d.way * d.dx - mx) * d.dx + (y - d.y + d.way * d.dy - my) * d.dy - 5 - 8 * side)); // хвост не заходит за губы
+    g.fillStyle = DARK; for (let i = 6; i < 6 + tail; i++) { const [a, b] = at(-i, Math.sin(i * .5 + t * 9) * 1.2), h = i < 12 ? 3 : i < 18 ? 2 : 1; if (i < 19 || i % 3) g.fillRect(Math.round(a), Math.round(b + i * i * .008), h, h); }
+    for (const [i, k, r] of [[15, 4, 1.4], [23, -3, 1]]) if (tail > i - 3) { const [a, b] = at(-i - w, k + q); disc(g, a, b + i * .12, r, MID); }
+    const P = lobes(d).map(([a, b, r]) => [a + x - d.x, b + y - d.y + d.z, r]); // сгусток сдвинут вместе с хвостом
     for (const [a, b, r] of P) disc(g, a, b, r + 1, INK); for (const [a, b, r] of P) disc(g, a, b, r, MID); for (const [a, b, r] of P) disc(g, a, b - 1, r - 1.6, PALE);
     g.fillStyle = SHINE; g.fillRect(Math.round(x - 2), Math.round(y - 3), 2, 1); g.fillRect(Math.round(x - 2), Math.round(y - 2), 1, 1);
   }
@@ -120,15 +125,15 @@ const Spit = (() => {
   }
   function pour(g, f, t) {
     const T = f.art && f.art.track[f.view]; if (!T) return; const e = T[T.length - 1], rnd = i => { const v = Math.sin(f.seed * 91 + i * 37.7) * 9973; return v - Math.floor(v); };
-    const wells = [[f.x + e[2], f.y - 2, 19, 0, 0]]; if (f.loose) wells.push([f.x + e[0] - 1, f.y - 3, 11, .15, 20]); // из-под мешка и из ворота
+    const wells = [[f.x + e[2], f.y - 1, 32, 0, 0]]; if (f.loose) wells.push([f.x + e[0] - 1, f.y - 3, 11, .15, 20]); // из-под мешка и из ворота
     // Край неровный: три волны разной частоты да два наплыва, которые ползут дальше остального.
     const W = wells.map(([x, y, R, wait, i]) => { const k = Math.max(0, t - wait), q = 1 - Math.exp(-k / 1.2), far = Math.min(1, k / 3.5); return { x, y, R: R * q, a: [0, 1, 2].map(n => rnd(i + n) * 6.28), t: [.5 + rnd(i + 4) * .9, 1.7 + rnd(i + 5) * .9], far }; }).filter(w => w.R > 1);
     const deep = (x, y) => { let m = -9; for (const w of W) { const dx = x - w.x, dy = (y - w.y) / .44, A = Math.atan2(dy, dx); let r = 1 + .1 * Math.sin(2 * A + w.a[0]) + .09 * Math.sin(3 * A + w.a[1]) + .05 * Math.sin(5 * A + w.a[2]); for (const a of w.t) { const c = Math.cos(A - a); if (c > 0) r += .3 * w.far * c ** 14; } m = Math.max(m, w.R * r - Math.hypot(dx, dy)); } return m; };
-    if (!W.length) return; const X = Math.floor(Math.min(...W.map(w => w.x - w.R * 1.6))), w0 = Math.ceil(Math.max(...W.map(w => w.x + w.R * 1.6))) - X, Y = Math.round(f.y) - 18, h0 = 38, D = new Float32Array(w0 * h0);
+    if (!W.length) return; const X = Math.floor(Math.min(...W.map(w => w.x - w.R * 1.6))), w0 = Math.ceil(Math.max(...W.map(w => w.x + w.R * 1.6))) - X, Y = Math.round(f.y) - 22, h0 = 46, D = new Float32Array(w0 * h0);
     for (let i = 0; i < D.length; i++) D[i] = deep(X + i % w0, Y + Math.floor(i / w0));
     for (let i = w0; i < D.length - w0; i++) { const d = D[i], x = X + i % w0, y = Y + Math.floor(i / w0); if (d <= 0 || Room.blocked(x, y, 1, 1)) continue;
-      const up = D[i - w0]; g.fillStyle = D[i + w0] <= 0 || d < 1.2 ? '#2e1709' : up < 3.5 && up > 0 && d > 1.6 ? '#9a5c1e' : d > 7 ? '#5c300f' : '#74400f'; g.fillRect(x, y, 1, 1); } // верхняя кромка ловит свет, середина глубже и темнее
-    for (const w of W) if (w.R > 7) { g.fillStyle = '#cf9444'; const x = Math.round(w.x + w.R * (.25 + rnd(8) * .3)), y = Math.round(w.y + w.R * .2); g.fillRect(x, y, 2, 1); g.fillRect(x - Math.round(w.R * .7), y + 1, 3, 1); }
+      const up = D[i - w0]; g.fillStyle = D[i + w0] <= 0 || d < 1.2 ? '#10260c' : up < 3.5 && up > 0 && d > 1.6 ? '#5f9a26' : d > 7 ? '#234f16' : '#32681b'; g.fillRect(x, y, 1, 1); } // верхняя кромка ловит свет, середина глубже и темнее
+    for (const w of W) if (w.R > 7) { g.fillStyle = '#a9d650'; const x = Math.round(w.x + w.R * (.25 + rnd(8) * .3)), y = Math.round(w.y + w.R * .2); g.fillRect(x, y, 2, 1); g.fillRect(x - Math.round(w.R * .7), y + 1, 3, 1); }
   }
   function stain(g) { for (const f of Foes.gone) if (f.mind) leak(g, f); for (const s of blots) { const k = Math.max(0, 1 - s.t / .55), a = g.globalAlpha; g.globalAlpha = .75 * k; for (const [dx, dy, w, h] of [[-7, -1, 14, 3], [-4, -3, 9, 6], [6, 2, 4, 2], [-10, 1, 3, 2]]) { g.fillStyle = DARK; g.fillRect(Math.round(s.x + dx), Math.round(s.y + dy), w, h); } g.fillStyle = MID; g.fillRect(Math.round(s.x - 4), Math.round(s.y - 2), 6, 2); g.globalAlpha = a; } }
   return { get show() { return show; }, set show(v) { show = v; }, zones, lobes, meets, drops, log, reset, think, update, frame, draw, stain, clear };

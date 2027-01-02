@@ -9,6 +9,10 @@ addEventListener('load', () => { const wait = setInterval(() => { if (!window.CR
   const S = FOES.spit.spit, D = FOES.dead, P = FOES.spit, LOOKS = [D.art, D.old]; let journal = /[?&]log/.test(Q);
   const DET = { 'лук сразу': [.6, 180, true, true, false, .6], 'лук ждёт': [.7, 180, true, true, true, .6], прежнее: [.4, 260, false, false, false, 0] }; let det = 'лук сразу';
   const OPTS = [
+    ['Перемещение врагов', [
+      { id: 'move', name: 'Перемещение', note: 'Новое — каждый выбирает место под свою задачу. Прежнее — все идут к герою.', fair: 1, keep: 1, list: [[true, 'новое'], [false, 'прежнее']], get: () => Tact.on, set: v => { Tact.on = v; } },
+      { id: 'gait', name: 'Походка Плевуна', fair: 1, keep: 1, list: [[true, 'тяжёлая'], [false, 'прежняя']], get: () => Gait.on, set: v => { Gait.on = v; } },
+      { id: 'why', name: 'Показ решений', note: 'Крест — выбранное место, линия — путь, число — расстояние до героя, подпись — почему идёт. Точки — рассмотренные места.', keep: 1, list: [[false, 'нет'], [true, 'да']], get: () => Tact.show, set: v => { Tact.show = v; } }]],
     ['Баланс Плевуна', [
       { id: 'keep', name: 'Дальность атаки', fair: 1, list: [[180, '180'], [200, '200']], get: () => S.keep, set: v => { S.keep = v; } },
       { id: 'rest', name: 'Пауза между плевками, с', fair: 1, list: [[1.2, '1,2'], [.8, '0,8']], get: () => S.rest, set: v => { S.rest = v; } },
@@ -16,7 +20,7 @@ addEventListener('load', () => { const wait = setInterval(() => { if (!window.CR
     ['Поведение и прицеливание', [
       { id: 'det', name: 'Обнаружение', note: '«Лук ждёт» — стреляет с началом погони. «Прежнее» — как до 1 января.', fair: 1, list: Object.keys(DET).map(k => [k, k]), get: () => det, set: v => { det = v; [D.wake, D.see, D.fair, Bow.calm, Bow.hold, P.wake] = DET[v]; P.fair = D.fair; P.see = D.fair ? 220 : 260; } },
       { id: 'aim', name: 'Смена цели', note: 'Насколько ближе должен быть другой враг, чтобы лук перешёл на него.', fair: 1, list: [[.85, 'на 15 %'], [1, 'строго ближайший'], [.5, 'вдвое']], get: () => Bow.keep, set: v => { Bow.keep = v; } },
-      { id: 'crowd', name: 'Толпа', fair: 1, list: [[true, 'обход'], [false, 'прежняя']], get: () => Foes.crowd, set: v => { Foes.crowd = v; } }]],
+      { id: 'crowd', name: 'Толпа', note: 'Только для прежнего перемещения.', fair: 1, list: [[true, 'обход'], [false, 'прежняя']], get: () => Foes.crowd, set: v => { Foes.crowd = v; } }]],
     ['Просмотр', [
       { id: 'slow', name: 'Скорость', fair: 1, list: [[1, '1×'], [.5, '½'], [.25, '¼'], [.1, '⅒']], get: () => CRYPT.slow || 1, set: v => { CRYPT.slow = v; } },
       { id: 'zones', name: 'Области попадания', note: 'Тело души и капля, как их считает игра.', list: [[false, 'нет'], [true, 'да']], get: () => Spit.show, set: v => { Spit.show = v; } },
@@ -28,10 +32,11 @@ addEventListener('load', () => { const wait = setInterval(() => { if (!window.CR
   // --- Каталог и замеры. Ключ замера: ситуация / вариант @ отпечаток расстановки и чисел # свои настройки. Поменяются расстановка или числа — старые замеры с новыми не смешаются.
   const fight = v => ROOMS[v[2]].fights[v[3]], V = (s, id) => s.variants.find(v => v[0] === id) || s.variants[0];
   const crew = v => { const n = {}; for (const e of fight(v) ? fight(v).at : []) n[e[2] || 'dead'] = (n[e[2] || 'dead'] || 0) + 1; return Object.keys(n).map(k => FOES[k].name + (n[k] > 1 ? ' ×' + n[k] : '')).join(', ') || 'без врагов'; };
-  const NUM = JSON.stringify([WEAPONS.bow.shot, Object.keys(FOES).map(k => Object.entries(FOES[k]).filter(([, v]) => typeof v !== 'object' || v === S))]);
+  const NUM = JSON.stringify(['движение 2', WEAPONS.bow.shot, Object.keys(FOES).map(k => Object.entries(FOES[k]).filter(([, v]) => typeof v !== 'object' || v === S))]);
   const mark = v => { let h = 7; for (const c of JSON.stringify([fight(v), ROOMS[v[2]].map]) + NUM) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h.toString(36); };
   const KEY = 'krypta-lab', F = ['t', 'dmg', 'attacks', 'hits', 'both', 'idle', 'cut'], keyOf = (s, v, o = own()) => `${s.id}/${v[0]}@${mark(v)}${o ? '#' + o : ''}`;
   let mem = { runs: {}, pick: {} }; try { const q = JSON.parse(localStorage.getItem(KEY)); if (q && q.runs && q.pick) mem = q; } catch { /* хранилище закрыто или испорчено — живём до перезагрузки */ }
+  for (const o of ALL) if (o.keep && mem.opts && o.list.some(q => q[0] === mem.opts[o.id])) o.set(mem.opts[o.id]); // эти три помнит и после перезагрузки
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(mem)); } catch { /* то же */ } };
   const record = (k, r) => { const a = mem.runs[k] = mem.runs[k] || { n: 0, dead: 0, sum: F.map(() => 0) }; a.n++; if (r.end === 'dead') a.dead++; F.forEach((f, i) => { a.sum[i] += r[f]; }); save(); };
   const mean = k => { const a = mem.runs[k]; return a && a.n ? Object.fromEntries(F.map((f, i) => [f, a.sum[i] / a.n])) : null; };
@@ -62,20 +67,24 @@ addEventListener('load', () => { const wait = setInterval(() => { if (!window.CR
   function show(e) { if (sheet) sheet.remove(); const was = sheet; sheet = e; strip.hidden = !!e; if (!e) { if (was) CRYPT.pause = false; return; }
     if (!was) { dispatchEvent(new Event('blur')); born = performance.now(); } CRYPT.pause = true; e.addEventListener('touchmove', q => q.stopPropagation(), { passive: true }); // в игре движение пальца запрещено целиком, а список должен прокручиваться
     e.addEventListener('click', q => { const b = q.target.closest('[data-do]'); if (b && performance.now() - born > 350) ACT[b.dataset.do](b.dataset.a, b.dataset.b); }); document.body.appendChild(e); } // первые мгновения не слушает: палец мог ещё вести героя
+  const note = () => { mem.opts = Object.fromEntries(ALL.filter(o => o.keep).map(o => [o.id, o.get()])); save(); };
+  const move = act => `<div class="chips" style="margin-top:10px">${ALL[0].list.map(([v, t], i) => btn(act, 'Перемещение: ' + t, ALL[0].get() === v ? 'on' : '', act === 'opt' ? 'move' : i, i)).join('')}</div>`;
   const ACT = {
     go: (id, v) => { const s = SCENES.find(q => q.id === id); launch(s, V(s, v || mem.pick[id])); }, again, next, list: () => list(), tech: () => tech(), report: () => report(), compare: () => compare(),
     back: () => { if (dirty && scene) again(); else { show(null); bar(); } },
-    opt: (id, i) => { const o = ALL.find(q => q.id === id), v = o.list[i][0]; if (o.get() === v) return; o.set(v); if (o.fair || o.redo) dirty = true; tech(); },
-    base: () => { for (const o of ALL) if (o.get() !== BASE.get(o)) { o.set(BASE.get(o)); dirty = true; } tech(); },
+    opt: (id, i) => { const o = ALL.find(q => q.id === id), v = o.list[i][0]; if (o.get() === v) return; o.set(v); note(); if (o.fair || o.redo) dirty = true; sheet.id === 'lablist' ? list(true) : tech(); },
+    // Прямо из сравнения: тот же бой с другим перемещением
+    swap: i => { const o = ALL[0]; o.set(o.list[i][0]); note(); again(); },
+    base: () => { for (const o of ALL) if (o.get() !== BASE.get(o)) { o.set(BASE.get(o)); dirty = true; } note(); tech(); },
     wipe: (sure) => { if (!sure) return tech(true); mem.runs = {}; save(); tech(); } };
   const btn = (act, text, cls = '', a = '', b = '') => `<button class="${cls}" data-do="${act}" data-a="${a}" data-b="${b}">${text}</button>`;
   const card = s => { const now = V(s, mem.pick[s.id]); return `<div class="scene${s === scene ? ' on' : ''}"><button class="go" data-do="go" data-a="${s.id}"><i>${crew(now)}</i><b>${s.name}</b><small>${s.task}</small></button>` +
     (s.variants.length > 1 ? `<div class="chips">${s.variants.map(v => btn('go', v[1], v === now ? 'on' : '', s.id, v[0])).join('')}</div>` : '') + '</div>'; };
   function open(cls, body, foot, keep) { const y = keep && sheet ? sheet.querySelector('.body').scrollTop : 0, e = el('lab ' + cls, `<div class="body">${body}</div><div class="foot">${foot}</div>`); show(e); e.querySelector('.body').scrollTop = y; return e; }
 
-  function list() { clearTimeout(timer); const live = !scene || Foes.active && !dirty && !Foes.down && !left;
-    const e = open('full', '<h1>Лаборатория боя</h1>' + Object.keys(GROUPS).filter(g => g !== 'service').map(g => `<h2>${GROUPS[g]}</h2>` + SCENES.filter(s => s.group === g).map(card).join('')).join(''), btn('tech', 'Технические настройки') + btn(live ? 'back' : 'again', live ? 'Продолжить бой' : 'Повторить бой', 'main')); e.id = 'lablist';
-    const on = e.querySelector('.scene.on'), b = e.querySelector('.body'); if (on) b.scrollTop = Math.max(0, on.offsetTop - b.clientHeight * .5); }
+  function list(stay) { clearTimeout(timer); const live = !scene || Foes.active && !dirty && !Foes.down && !left;
+    const e = open('full', '<h1>Лаборатория боя</h1>' + move('opt') + Object.keys(GROUPS).filter(g => g !== 'service').map(g => `<h2>${GROUPS[g]}</h2>` + SCENES.filter(s => s.group === g).map(card).join('')).join(''), btn('tech', 'Технические настройки') + btn(live ? 'back' : 'again', live ? 'Продолжить бой' : 'Повторить бой', 'main'), stay); e.id = 'lablist';
+    const on = e.querySelector('.scene.on'), b = e.querySelector('.body'); if (on && !stay) b.scrollTop = Math.max(0, on.offsetTop - b.clientHeight * .5); }
 
   const TILES = [['t', 'время боя, с', n1], ['dmg', 'урон', n0], ['hits', 'попаданий из атак врагов', n0], ['both', 'двое и больше разом, с', n1], ['idle', 'готовый лук ждал, с', n1], ['cut', 'прервано натяжений', n0]];
   const val = (r, [k, , f]) => k === 'hits' ? `${f(r.hits)} из ${f(r.attacks)}` : f(r[k]);
@@ -88,7 +97,7 @@ addEventListener('load', () => { const wait = setInterval(() => { if (!window.CR
   function compare() { const SHORT = ['время', 'урон', 'попало', 'разом', 'лук ждал', 'срывов'], row = (name, k, on, act) => { const m = mean(k), a = mem.runs[k]; return `<button class="cmp${on ? ' on' : ''}" ${act}><b>${name}</b><i>${m ? `боёв ${a.n}${a.dead ? ', гибелей ' + a.dead : ''}` : 'не сыгран'}</i>` + (m ? `<div>${TILES.map((q, i) => `<span>${q[0] === 'hits' ? n1(m.hits) + '/' + n1(m.attacks) : n1(m[q[0]])}<small>${SHORT[i]}</small></span>`).join('')}</div>` : '') + '</button>'; };
     const now = own(), rows = scene.variants.map(v => row(v[1], keyOf(scene, v), v === vari, `data-do="go" data-a="${scene.id}" data-b="${v[0]}"`));
     const rest = scene.variants.flatMap(v => { const b = keyOf(scene, v, ''); return Object.keys(mem.runs).filter(k => (k === b || k.startsWith(b + '#')) && k !== keyOf(scene, v)).map(k => row(`${v[1]} · ${k.split('#')[1] || 'игровые настройки'}`, k, false, 'disabled')); });
-    open('sheet', `<h1>${scene.name}</h1><p>Среднее за бой${now ? ' · ' + now : ''}. Нажми вариант, чтобы сыграть.</p><div style="height:10px"></div>${rows.join('')}${rest.length ? '<h2>С другими настройками</h2>' + rest.join('') : ''}`, btn('list', 'Вернуться к списку') + btn('report', 'К отчёту', 'main')).id = 'labcompare'; }
+    open('sheet', `<h1>${scene.name}</h1><p>Среднее за бой${now ? ' · ' + now : ''}. Нажми вариант, чтобы сыграть.</p>${move('swap')}<div style="height:12px"></div>${rows.join('')}${rest.length ? '<h2>С другими настройками</h2>' + rest.join('') : ''}`, btn('list', 'Вернуться к списку') + btn('report', 'К отчёту', 'main')).id = 'labcompare'; }
 
   function tech(sure) { const o = own(); open('full', '<h1>Технические настройки</h1><p>' + (o ? `Изменено: ${o}. Замеры с этими настройками хранятся отдельно.` : 'Всё как в игре.') + '</p>' +
       OPTS.map(([g, L]) => `<h2>${g}</h2>` + L.map(q => `<div class="opt"><p><b>${q.name}</b>${q.note ? '<br>' + q.note : ''}</p><div class="chips">${q.list.map(([v, t], i) => btn('opt', t, q.get() === v ? 'on' : '', q.id, i)).join('')}</div></div>`).join('')).join('') +
