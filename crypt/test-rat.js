@@ -1,0 +1,32 @@
+// Крыса: агрессия в две ступени, писк своим, закреплённая точка, шаг вбок, камень, пауза, очередь двух Крыс, стрелы. node crypt/test-rat.js
+const fs = require('fs'); require('../tools/boi/srv.js')(async (b, u) => { const p = await b.newPage({ viewport: { width: 402, height: 756 } }), errs = []; p.on('pageerror', e => errs.push(String(e.stack))); await p.goto(u + '?room=arena'); await p.waitForFunction(() => window.CRYPT && CRYPT.Hero.soul); await p.waitForTimeout(400);
+  const R = await p.evaluate(() => { CRYPT.pause = true; const { Hero, Foes, Room, Bow } = CRYPT, S = 1 / 60, O = [], ok = (v, n) => O.push([!!v, n]), R = FOES.rat, J = R.leap;
+    ROOMS.ratsopen.fights[9] = { name: 'проверка', hero: [352, 480], at: [] }; CRYPT.enter('ratsopen', 0);
+    const put = (hero, at) => { Object.assign(ROOMS.ratsopen.fights[9], { hero, at }); Foes.start(9); Hero.place({ x: hero[0], y: hero[1] }); Hero.hp = Hero.max; for (let i = 0; i < 30; i++) CRYPT.step(.0001, { mx: 0, my: 0, hit: false }); return Foes.list; };
+    const step = (mx = 0, my = 0, hit = false) => CRYPT.step(S, { mx, my, hit });
+    // Агрессия
+    let L = put([352, 540], [[352, 300, 'rat', 'idle']]), f = L[0]; for (let i = 0; i < 120; i++) step(); ok(f.state === 'idle' && !f.wary, 'в 240 точках спит');
+    L = put([352, 485], [[352, 300, 'rat', 'idle']]); f = L[0]; for (let i = 0; i < 180; i++) step(); ok(f.state === 'idle' && f.wary > 0, 'в 185 — насторожилась, но не нападает'); ok(!Bow.target(), 'настороженную лук сам не берёт');
+    Hero.place({ x: 352, y: 545 }); for (let i = 0; i < 120; i++) step(); ok(f.state === 'idle' && !f.wary, 'герой отошёл — снова спит');
+    L = put([352, 440], [[352, 300, 'rat', 'idle']]); f = L[0]; step(); step(); ok(f.state === 'notice', 'в 140 — нападает'); let n = 0; while (f.state === 'notice' && n++ < 99) step(); ok(Math.abs(n * S - R.wake) < .05, `замирает на ${(n * S).toFixed(2)} с`);
+    L = put([352, 440], [[352, 300, 'rat', 'idle'], [440, 300, 'rat', 'idle']]); L[1].see = L[1].leap.hear; L[1].see = 0; n = 0; while (L[1].state === 'idle' && n++ < 90) step(); ok(L[1].state === 'notice' && n * S > .2 && n * S < .6, `писк поднял соседку через ${(n * S).toFixed(2)} с`);
+    L = put([352, 440], [[352, 300, 'rat', 'idle'], [600, 300, 'rat', 'idle']]); for (let i = 0; i < 40; i++) step(); ok(L[1].state === 'idle', 'дальнюю писк не будит');
+    // Прыжок: подготовка .7, за lock до конца точка закреплена, пауза 1 с
+    const jump = (move, hero = [352, 440]) => { const L = put(hero, [[hero[0], hero[1] - 90, 'rat']]), f = L[0]; f.up = true; f.state = 'windup'; f.t = 0; f.aim = null; f.u = [0, 0]; const q = { to: null, same: true, wind: 0, rest: 0, over: 0, x0: f.x, y0: f.y }; let prev = null;
+      for (let i = 0; i < 400; i++) { const m = move(f, i); step(m[0], m[1]); if (f.state === 'windup') q.wind += S; if (f.to) { if (q.to && (q.to[0] !== f.to[0] || q.to[1] !== f.to[1])) q.same = false; q.to = q.to || f.to.slice(); } if (f.state === 'recover') q.rest += S; if (prev === 'recover' && f.state !== 'recover') break; prev = f.state; }
+      q.hurt = Hero.max - Hero.hp; q.x = f.x; q.y = f.y; q.wall = f.hitWall; return q; };
+    let q = jump(() => [0, 0]); ok(q.hurt === R.dmg, `стоящего ранит один раз на ${q.hurt}`); ok(Math.abs(q.wind - R.windup) < .05 && Math.abs(q.rest - R.recover) < .05, `подготовка ${q.wind.toFixed(2)}, пауза ${q.rest.toFixed(2)}`); ok(q.same && Math.hypot(q.x - q.to[0], q.y - q.to[1]) < 9, 'приземляется в закреплённую точку'); ok(q.y > 440 + 10, 'пролетает за героя');
+    for (const [nm, d] of [['влево', [-1, 0]], ['вправо', [1, 0]]]) { q = jump(f => f.state === 'windup' && f.aim || f.state === 'strike' ? d : [0, 0]); ok(!q.hurt, `шаг ${nm} после шипения спасает`); }
+    q = jump(f => f.state === 'windup' && f.aim && f.t > R.windup - .12 || f.state === 'strike' ? [1, 0] : [0, 0]); O.push([true, `  шаг за ,12 с до прыжка: урон ${q.hurt}`]);
+    const far0 = q => Math.hypot(q.to[0] - q.x0, q.to[1] - q.y0), stand = far0(jump(() => [0, 0])); q = jump(() => [0, 1]); ok(far0(q) > stand + 40, `за убегающим прыгает дальше: ${Math.round(far0(q))} против ${Math.round(stand)}`); O.push([true, `  бежит по прямой всю подготовку: урон ${q.hurt}`]);
+    // Камень между ними: прыжок останавливается и не ранит
+    CRYPT.enter('arena', 0); const st = []; for (let y = 220; y < 560; y += 6) for (let x = 90; x < 600; x += 6) if (Room.blocked(x, y, 2, 2) && !Room.blocked(x, y - 46, 9, 5) && !Room.blocked(x, y + 46, 9, 5)) st.push([x, y]); let bad = 0, wall = 0, tried = 0;
+    ROOMS.arena.fights[9] = { name: 'x', hero: [0, 0], at: [] }; for (const [x, y] of st.filter((_, i) => i % Math.ceil(st.length / 24) === 0)) { Object.assign(ROOMS.arena.fights[9], { hero: [x, y + 46], at: [[x, y - 46, 'rat']] }); Foes.start(9); Hero.place({ x, y: y + 46 }); Hero.hp = Hero.max; const f = Foes.list[0]; if (!f) continue; tried++; f.up = true; f.state = 'windup'; f.t = R.windup - J.lock; f.aim = null; for (let i = 0; i < 70; i++) step(); if (Hero.hp < Hero.max) bad++; if (f.hitWall) wall++; }
+    ok(tried && !bad && wall === tried, `сквозь камень не прыгает: ${wall} из ${tried} остановлены, ранений ${bad}`);
+    // Две: не сжимаются разом
+    CRYPT.enter('ratsopen', 0); let close = 9, last = -9, t = 0, jumps = 0; L = put([352, 440], [[280, 360, 'rat'], [424, 360, 'rat']]); for (const f of L) { f.hp = f.max = 1e6; f.up = true; } const was = new Map(); for (let i = 0; i < 60 * 40; i++) { Hero.hp = Hero.max; step(); t += S; for (const f of L) { if (f.state === 'windup' && was.get(f) !== 'windup') { jumps++; close = Math.min(close, t - last); last = t; } was.set(f, f.state); } } ok(close >= J.turn - .02, `две сжимаются не ближе ${close.toFixed(2)} с друг от друга (прыжков за 40 с ${jumps})`); ok(jumps > 16, 'обе прыгают постоянно');
+    // Стрелы: две обычные; подготовку не сбивают
+    L = put([352, 440], [[352, 350, 'rat']]); f = L[0]; f.up = true; f.state = 'windup'; f.t = 0; f.aim = null; const hp = f.hp; let w = 0, j = false; for (; w < 200 && f.hp > 0; w++) { Hero.hp = Hero.max; step(0, 0, true); if (f.state === 'strike') j = true; }
+    ok(f.hp <= 0 && f.hits <= 2, `здоровье ${hp}: пала от ${f.hits} стрел`); ok(j, 'стрела не сбивает подготовку прыжка');
+    return O; });
+  let bad = 0; for (const [v, n] of R) { if (!v) bad++; console.log(v ? '  ок ' : 'ПЛОХО', n); } if (errs.length) { bad++; console.log(errs[0]); } console.log(bad ? 'ПЛОХО: ' + bad : 'Всё хорошо'); process.exitCode = bad ? 1 : 0; });

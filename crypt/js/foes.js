@@ -23,7 +23,7 @@ const Foes = (() => {
   const drop = f => { const i = Targets.list.indexOf(f); if (i >= 0) Targets.list.splice(i, 1); };
   // Бой n: чучела убираются из комнаты, герой встаёт на место, здоровье полное. Бой 0 — чучела возвращаются.
   function start(n) {
-    clear(); Spit.reset(); onStart(); trial = n; rest = 0; taken = 0; down = 0; hurtT = 9; Bow.reset(); Hero.hp = Hero.max; flow = null;
+    clear(); Spit.reset(); Rat.reset(); onStart(); trial = n; rest = 0; taken = 0; down = 0; hurtT = 9; Bow.reset(); Hero.hp = Hero.max; flow = null;
     Targets.list.length = 0; for (const d of dummies) d.hidden = !!n; Room.hide(n ? dummies : []); // в бою чучел нет совсем: ни мишеней, ни преград
     if (!n) { for (const d of dummies) Targets.list.push(d); label(); return; }
     const T = TRIALS[n]; Hero.place({ x: T.hero[0], y: T.hero[1] }); for (const [x, y, kind = 'dead', st = 'chase'] of T.at) { const f = spawn(kind, x, y), L = Math.hypot(Hero.x - f.x, Hero.y - f.y) || 1; f.state = st; f.dir = st === 'idle' ? [0, 1] : [(Hero.x - f.x) / L, (Hero.y - f.y) / L]; face(f, 9); } label(); // в проверочном бою противники сразу идут к герою
@@ -95,8 +95,9 @@ const Foes = (() => {
   function zone(f, x, y) { const u = (x - f.x) * f.dir[0] + (y - f.y) * f.dir[1], v = Math.abs(-(x - f.x) * f.dir[1] + (y - f.y) * f.dir[0]); return u > -4 && u < f.reach && v < f.wide; }
   function think(f, dt) {
     const dx = Hero.x - f.x, dy = Hero.y - f.y, far = Math.hypot(dx, dy) || 1, x0 = f.x, y0 = f.y, alive = !down;
-    f.t += dt; f.flinch += dt; f.reel += dt; f.mix += dt; if (alive) shove(f, dt);
-    if (f.mind) Spit.think(f, dt, kit);
+    f.t += dt; f.flinch += dt; f.reel += dt; f.mix += dt; if (alive && !(f.leap && f.state === 'strike')) shove(f, dt); // в прыжке пролетает сквозь
+    if (f.leap) Rat.think(f, dt, kit);
+    else if (f.mind) Spit.think(f, dt, kit);
     else if (f.state === 'idle') {
       if (alive && f.hits) { set(f, 'chase'); Sound.play('groan'); } // стрела будит сразу
       else if (alive && far < f.see && (!f.fair || [-12, 12].every(d => Bow.visible({ x: f.x + d, y: f.y }))) && Room.shot(f.x, f.y, Hero.x, Hero.y)) { set(f, f.wake ? 'notice' : 'chase'); f.turn = .09; f.rasp = !f.wake; if (!f.wake) Sound.play('groan'); } // замечает каждый сам за себя
@@ -137,7 +138,7 @@ const Foes = (() => {
     f.arrows.push({ kind: a.kind, part, lx, ly, ang, bury, half, side: f.mind && a.head ? f.nodSide : 0 }); if (f.arrows.length > 4) f.arrows.shift();
     f.marks.push({ n: a.dmg, t: 0, x: (Math.random() - .5) * 10, crit: !!a.head });
     const [wx, wy] = spot(f, P, part, lx, ly), X = f.x + wx, Y = f.y + wy; Light.spray(X, Y, a.dx, a.dy, f.gore || '58,70,50', a.head ? 8 : 9); Light.spray(X, Y, a.dx, a.dy, a.head ? '206,200,172' : '104,96,78', a.head ? 9 : 4); Light.puff(X, Y); if (a.head) Light.ring(X, Y, '255,240,200'); // тёмные брызги и пыль по ходу стрелы; из головы — ещё костяная крошка и кольцо искр
-    Sound.play(a.head ? 'skull' : 'flesh'); if (f.mind) Sound.play(f.hp > 0 ? a.head ? '' : 'wet' : a.head && f.art.loose ? 'snap' : 'choke');
+    Sound.play(a.head ? 'skull' : 'flesh'); if (f.leap) Sound.play(f.hp > 0 ? 'squeak' : 'squeal'); if (f.mind) Sound.play(f.hp > 0 ? a.head ? '' : 'wet' : a.head && f.art.loose ? 'snap' : 'choke');
     if (f.hp <= 0 && a.head && f.art && f.art.loose) behead(f, a, P);
     if (f.hp <= 0) { drop(f); list.splice(list.indexOf(f), 1); gone.push(f); Targets.extra.push(f); set(f, 'die'); f.vx = f.vy = 0; f.thud = false; { const T = f.art ? f.art.track[f.view] : null, e = T ? T[T.length - 1] : [32, 61, 32, 61]; f.lie = [f.side * (e[2] - (f.art ? (f.art.feet || [0])[0] : 32)), 0]; } } // падает там, где стоял; lie — где ляжет тело: туда пыль и тень
   }
@@ -220,8 +221,8 @@ const Foes = (() => {
     hurtT += dt;
     if (list.length && ((flowT -= dt) <= 0 || !flow)) { flowT = .2; wave(); }
     for (const f of [...list]) think(f, dt);
-    apart(dt); Spit.update(dt, kit);
-    for (const f of list) { if (f.art) { const P = pose(f); f.head = -P.head[1]; f.headX = P.head[0]; } } // в голову стрела летит туда, где голова сейчас
+    apart(dt); Spit.update(dt, kit); Rat.update(dt);
+    for (const f of list) { if (f.art) { const P = pose(f); f.head = -P.head[1] + (f.z || 0); f.headX = P.head[0]; } } // в голову стрела летит туда, где голова сейчас
     for (const f of gone) { if (f.loose) tumble(f, dt); f.t += dt; f.flinch += dt; f.mix += dt; // тело остаётся лежать до конца боя и ходить не мешает
       if (!f.thud && f.t > .5) { f.thud = true; Sound.play('fall'); for (let i = -1; i <= 1; i++) Light.puff(f.x + f.lie[0] + i * 8, f.y + f.lie[1] - 2); Light.step(f.x + f.lie[0], f.y + f.lie[1], 2); } // рухнул на камень: пыль и глухой удар
       if (f.t > 1.2) { const i = Targets.extra.indexOf(f); if (i >= 0) Targets.extra.splice(i, 1); } }
@@ -263,12 +264,12 @@ const Foes = (() => {
   function sheet(f) { const a = f.art; if (!a) return null; let s = sheets[a.src]; if (!s) { s = sheets[a.src] = new Image(); if (f.hull) s.onload = () => learn(a, s); s.src = a.src; } return s.complete && s.naturalWidth ? s : null; }
   // --- Зона попадания по рисунку (hull): стрела попала, когда её остриё вошло в нарисованное тело в этом кадре и ракурсе. Только для стрел: стены считаются по ступням, толпа — по girth.
   // Голова — своя область, круг вокруг точки головы: засчитывается лишь стреле, пущенной в голову. Промахнулась мимо головы, но вошла в тело — обычный урон.
-  const masks = {}, SKULL = 9, THICK = [28, 16]; // THICK — насколько тело широко и глубоко по полу: стрела, что летит дальше или ближе него, проходит позади или перед ним
+  const masks = {}, SKULL0 = 9, THICK0 = [28, 16]; // THICK — насколько тело широко и глубоко по полу: стрела, что летит дальше или ближе него, проходит позади или перед ним
   function learn(a, img) { const c = document.createElement('canvas'), W = c.width = img.naturalWidth, H = c.height = img.naturalHeight, q = c.getContext('2d', { willReadFrequently: true }); q.drawImage(img, 0, 0); const d = q.getImageData(0, 0, W, H).data, m = new Uint8Array(W * H); for (let i = 0; i < m.length; i++) m[i] = d[i * 4 + 3] > 100 ? 1 : 0; masks[a.src] = { W, m }; }
-  const solid = (f, M, x, y) => { const [sx, sy, w, h, ox, oy] = piece(f.art, f.view, frame(f)), px = Math.round(f.side * (x - f.x)) - ox, py = Math.round(y - f.y) - oy; return px >= 0 && py >= 0 && px < w && py < h && !!M.m[(sy + py) * M.W + sx + px]; };
+  const solid = (f, M, x, y) => { const [sx, sy, w, h, ox, oy] = piece(f.art, f.view, frame(f)), px = Math.round(f.side * (x - f.x)) - ox, py = Math.round(y - f.y + (f.z || 0)) - oy; return px >= 0 && py >= 0 && px < w && py < h && !!M.m[(sy + py) * M.W + sx + px]; };
   function struck(f, a, x, y, half) {
     const M = f.hull && f.art && masks[f.art.src]; if (!M) return Math.hypot(f.x - a.x, f.y - a.y) < f.r;
-    const c = Math.cos(a.deg * Math.PI / 180), s = Math.sin(a.deg * Math.PI / 180), tx = x + c * half, ty = y + s * half, go = (f.x - a.x) * a.dx + (f.y - a.y) * a.dy - half; // go — сколько острию до середины тела по полу
+    const THICK = f.thick || THICK0, SKULL = f.skullR || SKULL0, c = Math.cos(a.deg * Math.PI / 180), s = Math.sin(a.deg * Math.PI / 180), tx = x + c * half, ty = y + s * half, go = (f.x - a.x) * a.dx + (f.y - a.y) * a.dy - half; // go — сколько острию до середины тела по полу
     if (Math.abs(go) > Math.hypot(THICK[0] * a.dx, THICK[1] * a.dy)) return false;
     const more = a.dy < 0 && !a.head ? go - Math.hypot(THICK[0] * a.dx, 3 * a.dy) : 0; if (more > 0 && solid(f, M, tx + c * more, ty + s * more)) return false; // снизу долетает до живота, а не втыкается в ступни
     if (a.head) { const hx = f.x + f.side * f.headX - tx, hy = f.y - f.head - ty; if (Math.hypot(hx, hy) < SKULL) return true; if (hx * c + hy * s > 0 && Math.abs(hx * s - hy * c) < SKULL) return false; } // голова ещё впереди на линии — летит к ней
@@ -279,9 +280,9 @@ const Foes = (() => {
   function entry(f, a, P, x, y, half, bury) {
     const M = masks[f.art.src], c = Math.cos(a.deg * Math.PI / 180), s = Math.sin(a.deg * Math.PI / 180); let X = x + c * half, Y = y + s * half;
     if (s > .35) { let n = 0; while (n < 70 && solid(f, M, X - c * n, Y - s * n)) n++; const k = n - (half * 2 - bury - 9); X -= c * k; Y -= s * k; }
-    const q = lean(P, 'chest'), C = Math.cos(q), S = Math.sin(q), u = f.side * (X - f.x) - P.chest[0], v = Y - f.y - P.chest[1], e = s > .35 ? 1 : 1 - PULL; return [(u * C + v * S) * e, (v * C - u * S) * e]; }
+    const q = lean(P, 'chest'), C = Math.cos(q), S = Math.sin(q), u = f.side * (X - f.x) - P.chest[0], v = Y - f.y + (f.z || 0) - P.chest[1], e = s > .35 ? 1 : 1 - PULL; return [(u * C + v * S) * e, (v * C - u * S) * e]; }
   // Показ: зелёным — тело для стрел, оранжевым — голова.
-  function target(g, f) { const img = sheet(f); g.lineWidth = 1; if (f.hull && img) { const [sx, sy, w, h, ox, oy] = piece(f.art, f.view, frame(f)); g.save(); g.globalAlpha = .45; g.translate(Math.round(f.x), Math.round(f.y)); g.scale(f.side, 1); g.drawImage(blank(img, sx, sy, w, h, '#4dff7a'), ox, oy); g.restore(); g.strokeStyle = '#ffb347'; g.beginPath(); g.arc(f.x + f.side * f.headX, f.y - f.head, SKULL, 0, 7); g.stroke(); } else { g.strokeStyle = '#4dff7a'; g.beginPath(); g.arc(f.x, f.y, f.r, 0, 7); g.stroke(); } }
+  function target(g, f) { const img = sheet(f); g.lineWidth = 1; if (f.hull && img) { const [sx, sy, w, h, ox, oy] = piece(f.art, f.view, frame(f)); g.save(); g.globalAlpha = .45; g.translate(Math.round(f.x), Math.round(f.y - (f.z || 0))); g.scale(f.side, 1); g.drawImage(blank(img, sx, sy, w, h, '#4dff7a'), ox, oy); g.restore(); g.strokeStyle = '#ffb347'; g.beginPath(); g.arc(f.x + f.side * f.headX, f.y - f.head, f.skullR || SKULL0, 0, 7); g.stroke(); } else { g.strokeStyle = '#4dff7a'; g.beginPath(); g.arc(f.x, f.y, f.r, 0, 7); g.stroke(); } }
   // Реакция на стрелу — свои кадры, если они нарисованы. На ходу короче, чем стоя; замах, удар и восстановление она не прерывает.
   function reacting(f) {
     if (!f.art || !f.art.times || f.state !== 'idle' && f.state !== 'chase' && f.state !== 'notice') return '';
@@ -292,6 +293,7 @@ const Foes = (() => {
   const piece = (a, view, n) => a.cut ? a.cut[view][n] : [n * a.size, a.views.indexOf(view) * a.size, a.size, a.size, -a.feet[0], -a.feet[1]];
   function frame(f) {
     const a = f.art, st = f.state, pick = (k, i) => a[k][0] + Math.max(0, Math.min(a[k][1] - 1, Math.floor(i)));
+    if (f.leap) return Rat.frame(f, a, timed, reacting(f));
     if (f.mind) return Spit.frame(f, a, timed, reacting(f));
     if (a.times) {
       const k = st === 'die' ? f.loose ? 'behead' : 'die' : { windup: 'wind', strike: 'strike', recover: 'recover' }[st] || reacting(f); if (k) return timed(a, k, k === 'hit' || k === 'headhit' ? f.flinch : f.t);
@@ -345,21 +347,21 @@ const Foes = (() => {
     const img = sheet(f), st = f.state, q = f.flinch, a0 = g.globalAlpha, R = recoil(f), kick = q < .5 && st !== 'die' ? Math.exp(-q / .11) * 6 : 0, // стрела отбрасывает рисунок тела по своему ходу; само место врага не меняется
       wind = st === 'windup' ? Math.min(1, f.t / f.windup) : 0;
     const lying = st === 'die' && f.t > .5, heap = f.mind && st === 'idle' && !f.up && img;
-    if (!lit) { g.fillStyle = 'rgba(4,6,14,.42)'; g.beginPath(); g.ellipse(Math.round(f.x + (lying ? f.lie[0] * .7 : 0)), Math.round(f.y), lying ? f.mind ? 30 : 20 : heap || f.mind ? 20 : 11, lying ? 5 : 4, 0, 0, 7); g.fill(); }
-    g.save(); g.translate(Math.round(f.x + f.from[0] * kick), Math.round(f.y + f.from[1] * kick));
+    if (!lit) { g.fillStyle = 'rgba(4,6,14,.42)'; g.beginPath(); g.ellipse(Math.round(f.x + (lying ? f.lie[0] * .7 : 0)), Math.round(f.y), lying ? f.mind ? 30 : 20 : heap || f.mind ? 20 : f.leap ? 14 - (f.z || 0) * .3 : 11, lying ? 5 : 4, 0, 0, 7); g.fill(); }
+    g.save(); g.translate(Math.round(f.x + f.from[0] * kick), Math.round(f.y - (f.z || 0) + f.from[1] * kick));
     const body = arrows => img ? sprite(g, f, img, arrows, R) : figure(g, f), A = f.art, cell = (n, view, side, col) => { const [sx, sy, w, h, dx, dy] = piece(A, view, n); g.save(); g.transform(1, 0, R.shear, R.sy, 0, 0); g.scale(side, 1); if (col) g.drawImage(blank(img, sx, sy, w, h, col), dx, dy); else g.drawImage(img, sx, sy, w, h, dx, dy, w, h); g.restore(); };
-    if (img && !lit && f.was && f.mix < MIX && !f.loose && !(f.mind && (st === 'strike' || st === 'notice' || f.jolt && st === 'chase' && f.t < .24))) { // плевок и подъём — рывком, без перетекания
+    if (img && !lit && f.was && f.mix < MIX && !f.loose && !(f.mind && (st === 'strike' || st === 'notice' || f.jolt && st === 'chase' && f.t < .24)) && !(f.leap && st !== 'die')) { // плевок и подъём — рывком, без перетекания
       cell(f.was.n, f.was.view, f.was.side); g.globalAlpha = a0 * f.mix / MIX; } // смена движения: новый кадр проявляется поверх прежнего
-    if (img && !lit && A.times && !f.mind) { // след удара: прежние положения рук и корпуса гаснут за быстрым броском
+    if (img && !lit && A.times && !f.mind && !f.leap) { // след удара: прежние положения рук и корпуса гаснут за быстрым броском
       const n = frame(f), s = A.strike[0], late = st === 'recover' && f.t < .07; if (st === 'strike' && n > s || late) { const last = late ? s + A.strike[1] - 1 : n, fade = late ? 1 - f.t / .07 : 1;
         for (const [d, k] of [[2, .16], [1, .3]]) if (last - d >= s) { g.globalAlpha = a0 * k * fade; cell(last - d, f.view, f.side, '#d3d6bf'); } g.globalAlpha = a0; } }
     body(arrowImg); g.globalAlpha = a0;
-    if (img && lit && st === 'notice' && !f.mind) glare(g, f); // поверх темноты
+    if (img && lit && st === 'notice' && !f.mind && !f.leap) glare(g, f); // поверх темноты
     const FL = f.crit ? .17 : .1;
     if (img && !lit && q < FL) { g.globalAlpha = a0 * (f.crit ? 1 : .85) * (1 - q / FL); cell(frame(f), f.view, f.side, f.crit ? '#fff0c8' : '#f4f6ff'); } // вспышка попадания: силуэт на миг белеет; в голову — дольше и теплее
     else if (!lit && wind > .75 && !f.mind) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = a0 * (wind - .75) * 2.4; body(null); g.globalCompositeOperation = 'source-over'; } // конец замаха
     g.restore(); g.globalAlpha = a0;
-    if (!lit && st !== 'die' && f.hp < f.max) { const w = 14, x = Math.round(f.x) - w / 2, y = Math.round(f.y) - (f.mind ? 78 : f.art ? 64 : 50); g.fillStyle = INK; g.fillRect(x - 1, y - 1, w + 2, 4); g.fillStyle = '#b8473c'; g.fillRect(x, y, Math.ceil(w * f.hp / f.max), 2); }
+    if (!lit && st !== 'die' && f.hp < f.max) { const w = 14, x = Math.round(f.x) - w / 2, y = Math.round(f.y) - (f.mind ? 78 : f.leap ? 34 + (f.z || 0) : f.art ? 64 : 50); g.fillStyle = INK; g.fillRect(x - 1, y - 1, w + 2, 4); g.fillStyle = '#b8473c'; g.fillRect(x, y, Math.ceil(w * f.hp / f.max), 2); }
     if (diag && !lit && st !== 'die') zones(g, f);
   }
   // Глаза загораются на миг, когда он вскинул голову: видно и на маленьком экране. Со спины — только отсвет вокруг черепа.

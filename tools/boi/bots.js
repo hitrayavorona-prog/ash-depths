@@ -18,7 +18,7 @@ window.BOT = (() => {
       for (const [a, b] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1]]) { const x = i + a, y = j + b; if (!free(x, y) || a && b && (!free(i, y) || !free(x, j))) continue; const n = c + Math.hypot(a, b) + cost(x * G, y * G); if (n < (best.get(key(x, y)) ?? 1e9)) { best.set(key(x, y), n); from.set(key(x, y), [i, j]); push(Q, [n, x, y]); } } }
     return null; }
   const walk = L => { if (!L) return null; for (let k = Math.min(L.length - 1, 4); k >= 0; k--) { const [x, y] = L[k], d = Math.hypot(x - Hero.x, y - Hero.y); if (d < 3) continue; let ok = 1; for (let q = 6; q < d && ok; q += 6) if (Room.blocked(Hero.x + (x - Hero.x) * q / d, Hero.y + (y - Hero.y) * q / d)) ok = 0; if (ok || k === 0) return [(x - Hero.x) / d, (y - Hero.y) / d]; } return null; };
-  const dead = () => Foes.list.filter(f => !f.mind && f.state !== 'idle'), spits = () => Foes.list.filter(f => f.mind), dist = f => Math.hypot(f.x - Hero.x, f.y - Hero.y);
+  const dead = () => Foes.list.filter(f => f.foe === 'dead' && f.state !== 'idle'), spits = () => Foes.list.filter(f => f.mind), dist = f => Math.hypot(f.x - Hero.x, f.y - Hero.y);
   const fear = L => (x, y) => { let c = 0; for (const f of L) { const d = Math.hypot(f.x - x, f.y - y); if (d < 40) c += 40; else if (d < 62) c += 9; } return c; };
   // Куда отходить: к ближайшей точке, где до всех Мертвецов далеко, в обход их рук.
   const away = L => walk(path((i, j) => L.every(f => Math.hypot(f.x - i * G, f.y - j * G) > 135), fear(L))) || walk(path((i, j) => L.every(f => Math.hypot(f.x - i * G, f.y - j * G) > 90), fear(L)));

@@ -67,6 +67,7 @@ const Spit = (() => {
   function zones(g) {
     const ring = ([x, y, r], c) => { g.strokeStyle = c; g.beginPath(); g.arc(x + .5, y + .5, r, 0, 7); g.stroke(); }; g.lineWidth = 1;
     for (const f of Foes.list) Foes.target(g, f); if (Hero.soul) for (const b of Hero.soul.body()) ring(b, '#5fe0ff'); g.strokeStyle = 'rgba(255,255,255,.7)'; g.strokeRect(Math.round(Hero.x) - 8.5, Math.round(Hero.y) - 3.5, 17, 7);
+    Rat.zones(g);
     for (const d of drops) { for (const a of lobes(d)) ring(a, '#ff4a4a'); g.fillStyle = 'rgba(255,74,74,.7)'; g.fillRect(Math.round(d.x) - 1, Math.round(d.y) - 1, 2, 2); }
     if (last && last.t < 1) { g.globalAlpha = 1 - last.t; for (const b of last.body) ring(b, '#ffe14a'); for (const a of last.drop) ring(a, '#ffe14a'); g.globalAlpha = 1; }
   }

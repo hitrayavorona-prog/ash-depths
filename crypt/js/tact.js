@@ -6,7 +6,7 @@
 
 const Tact = (() => {
   const G = 16; let on = !/[?&]move=old/.test(location.search), show = /[?&]tact/.test(location.search), K = null; // K — инструменты из foes.js
-  Object.assign(FOES.dead, { feet: [7, 4], girth: [18, 13] }); Object.assign(FOES.spit, { feet: [13, 6], girth: [30, 18] }); // рисунок Плевуна почти вдвое шире: 50 точек против 28
+  Object.assign(FOES.dead, { feet: [7, 4], girth: [18, 13] }); Object.assign(FOES.spit, { feet: [13, 6], girth: [30, 18] }); Object.assign(FOES.rat, { feet: [7, 4], girth: [20, 12] }); // рисунок Плевуна почти вдвое шире: 50 точек против 28
   const feet = f => on && f.feet || [7, 4], girth = f => on && f.girth || [18, 10], push = f => on ? f.girth[0] - 3 : 15; // push — на каком расстоянии тело упирается в героя
   const gap = (ax, ay, a, bx, by, b) => { const p = girth(a), q = girth(b); return Math.hypot((ax - bx) / (p[0] + q[0]), (ay - by) / (p[1] + q[1])); }; // меньше 1 — стоят друг в друге
   const fits = (f, x, y) => { const b = feet(f); return !Room.blocked(x, y, b[0], b[1]); };
@@ -69,6 +69,25 @@ const Tact = (() => {
       if (need === 'шаг' || need === 'отход') return false;
       const to = reach(f, F, Hero.x, Hero.y); f.goal = null; f.way = trace(F, to ? to.i : beside(F, Hero.x, Hero.y)); return false; } }; // стрелять неоткуда — просто идёт к герою по пути
 
+  // Крыса: место для прыжка — в 62–96 точках, с чистой дорогой к герою, не рядом с другой Крысой и не у неё за спиной. Издалека ей всё равно куда; после промаха отбегает, а не кусает в упор.
+  PICK.rat = f => { const J = f.leap, F = flood(f), far = Math.hypot(f.x - Hero.x, f.y - Hero.y), L = [];
+    for (const R of [66, 92]) for (let i = 0; i < 16; i++) { const a = i * Math.PI / 8 + f.seed, x = Hero.x + Math.cos(a) * R, y = Hero.y + Math.sin(a) * R; if (!fits(f, x, y)) continue; let cost = Math.hypot(x - f.x, y - f.y) + Math.sin(f.seed * 9 + i * 2.3 + (f.hop || 0)) * 14;
+      const ok = !Foes.list.some(o => { if (o === f || o.state === 'idle') return false; const p = o.goal || [o.x, o.y], e = gap(x, y, f, p[0], p[1], o); if (e < 1) return true; if (o.leap) { const q = turnTo(Math.atan2(p[1] - Hero.y, p[0] - Hero.x), a); if (q < .9) cost += (.9 - q) * 50; } return false; });
+      for (const [p, q] of [[20, 0], [-20, 0], [0, 15], [0, -15]]) if (!fits(f, x + p, y + q)) cost += 4; if (f.shun && Math.hypot(x - f.shun[0], y - f.shun[1]) < 30) cost += 150; if (ok) L.push({ x, y, cost }); }
+    const c = best(f, L, q => !Rat.clear(f, q.x, q.y) && Bow.visible(q) && !!(q.to = reach(f, F, q.x, q.y)) && q.to.far < Math.hypot(q.x - f.x, q.y - f.y) * 1.6 + 40);
+    if (c) { f.goal = [c.x, c.y]; f.way = trace(F, c.to.i); f.why = far < J.near ? 'отбегает' : 'к прыжку'; } else { const to = reach(f, F, Hero.x, Hero.y); f.goal = null; f.way = trace(F, to ? to.i : beside(F, Hero.x, Hero.y)); f.why = 'к герою: нет места'; } };
+  // Перебежки: бежит быстро, замирает на миг. Возвращает true, если пора сжиматься для прыжка: только с места и не на бегу.
+  function rat(f, dt, far, way, ready) { const J = f.leap, ux = (Hero.x - f.x) / far, uy = (Hero.y - f.y) / far; f.plan = (f.plan || 0) - dt; f.bored = (f.bored || 0) + dt;
+    const there = f.goal && Math.hypot(f.goal[0] - f.x, f.goal[1] - f.y) < (way ? 1.5 : 7); if (ready && (there || f.hush > 0 || f.bored > 1.6)) { f.goal = null; f.why = 'прыгает'; return true; }
+    if (f.hits !== f.felt) { f.felt = f.hits; f.hush = 0; f.dash = 0; f.hop = (f.hop || 0) + 1; f.plan = 0; } // попали — шарахнулась в другую сторону
+    if (f.hush > 0) { f.hush -= dt; f.u = [0, 0]; f.still = (f.still || 0) + dt; f.rest = true; f.why = 'замерла'; f.dir = [ux, uy]; if (f.hush <= 0) { f.hop++; f.plan = 0; } return false; }
+    f.rest = false; if (f.plan <= 0 || there) { f.plan = .3; PICK.rat(f); }
+    let to = f.goal || [Hero.x, Hero.y]; const gx = to[0] - f.x, gy = to[1] - f.y, gl = Math.hypot(gx, gy); // бежит рывками из стороны в сторону: на бегу стрелы мажут, зато сжавшаяся и упавшая — лёгкая цель
+    if (gl > 30) { const a = Math.atan2(gy, gx) + ((f.hop || 0) % 2 ? 1 : -1) * J.zig, r = Math.min(50, gl * .8), x = f.x + Math.cos(a) * r, y = f.y + Math.sin(a) * r; if (straight(f, f.x, f.y, x, y)) to = [x, y]; }
+    const s = go(f, to[0], to[1], f.speed * (f.reel < f.stagger ? .35 : 1), dt, 0, 20); f.walk += s / f.art.stride; f.still = s > .3 ? 0 : (f.still || 0) + dt; f.dir = f.mv && s > .3 ? f.mv : [ux, uy];
+    if (f.still > .4 && !there) { f.shun = f.goal || null; f.still = 0; f.plan = 0; f.hop = (f.hop || 0) + 1; } // упёрлась — берёт другое место
+    f.dash = (f.dash || 0) + dt; if (f.dash > J.dash + f.seed * 7 % .1) { f.dash = 0; f.hop = (f.hop || 0) + 1; if (far < 170 && f.hop % 3 === 0) f.hush = J.hush + f.seed * 5 % .08; } return false; }
+
   // --- Слой 3. Шаг. Ведёт тело к точке: плавно разворачивает ход, обходит соседа заранее, не заходит в него. Быстрее своей скорости никто не ходит. soft — за сколько точек до цели замедляется.
   const first = (f, o) => Math.hypot(f.x - Hero.x, f.y - Hero.y) + f.seed * 3 < Math.hypot(o.x - Hero.x, o.y - Hero.y) + o.seed * 3; // в тесноте первым идёт ближний к герою, второй уступает: в дверях не толкаются на равных
   function go(f, x, y, v, dt, soft, accel) { const p = next(f, x, y); if (!p) return 0; let hx = p[0] - f.x, hy = p[1] - f.y; const L = Math.hypot(hx, hy), end = Math.hypot(x - f.x, y - f.y); if (end < 1.5) { f.u = [0, 0]; return 0; } hx /= L || 1; hy /= L || 1;
@@ -122,7 +141,7 @@ const Tact = (() => {
   function fresh(f) { f.plan = null; f.goal = f.aimAt = f.slot = f.turnAt = null; f.u = [0, 0]; f.rest = false; } // после удара место выбирает заново
   setInterval(() => { if (window.CRYPT && (show || box && !box.hidden)) label(); }, 33);
 
-  return { get on() { return on; }, set on(v) { on = v; }, get show() { return show; }, set show(v) { show = v; if (box) box.hidden = !v; }, init(k) { K = k; }, feet, girth, push, gap, dead, spit, fresh, draw };
+  return { get on() { return on; }, set on(v) { on = v; }, get show() { return show; }, set show(v) { show = v; if (box) box.hidden = !v; }, init(k) { K = k; }, feet, girth, push, gap, straight, dead, spit, rat, fresh, draw };
 })();
 
 // Походка Плевуна: ход неровный, как у тяжёлого тела, — рывок, пока переносит вес, и заминка, когда нога приняла его. Средняя скорость прежняя.

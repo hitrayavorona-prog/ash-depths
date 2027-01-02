@@ -32,8 +32,8 @@ addEventListener('load', () => { const wait = setInterval(() => { if (!window.CR
   // --- Каталог и замеры. Ключ замера: ситуация / вариант @ отпечаток расстановки и чисел # свои настройки. Поменяются расстановка или числа — старые замеры с новыми не смешаются.
   const fight = v => ROOMS[v[2]].fights[v[3]], V = (s, id) => s.variants.find(v => v[0] === id) || s.variants[0];
   const crew = v => { const n = {}; for (const e of fight(v) ? fight(v).at : []) n[e[2] || 'dead'] = (n[e[2] || 'dead'] || 0) + 1; return Object.keys(n).map(k => FOES[k].name + (n[k] > 1 ? ' ×' + n[k] : '')).join(', ') || 'без врагов'; };
-  const NUM = JSON.stringify(['движение 2', WEAPONS.bow.shot, Object.keys(FOES).map(k => Object.entries(FOES[k]).filter(([, v]) => typeof v !== 'object' || v === S))]);
-  const mark = v => { let h = 7; for (const c of JSON.stringify([fight(v), ROOMS[v[2]].map]) + NUM) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h.toString(36); };
+  const NUM = JSON.stringify(['движение 2', WEAPONS.bow.shot, Object.keys(FOES).filter(k => k !== 'rat').map(k => Object.entries(FOES[k]).filter(([, v]) => typeof v !== 'object' || v === S))]), RAT = JSON.stringify(Object.entries(FOES.rat).filter(([, v]) => typeof v !== 'object' || v === FOES.rat.leap)); // числа Крысы входят только в бои с ней: прежние замеры не пропадают
+  const mark = v => { let h = 7; for (const c of JSON.stringify([fight(v), ROOMS[v[2]].map]) + NUM + (fight(v) && fight(v).at.some(e => e[2] === 'rat') ? RAT : '')) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h.toString(36); };
   const KEY = 'krypta-lab', F = ['t', 'dmg', 'attacks', 'hits', 'both', 'idle', 'cut'], keyOf = (s, v, o = own()) => `${s.id}/${v[0]}@${mark(v)}${o ? '#' + o : ''}`;
   let mem = { runs: {}, pick: {} }; try { const q = JSON.parse(localStorage.getItem(KEY)); if (q && q.runs && q.pick) mem = q; } catch { /* хранилище закрыто или испорчено — живём до перезагрузки */ }
   for (const o of ALL) if (o.keep && mem.opts && o.list.some(q => q[0] === mem.opts[o.id])) o.set(mem.opts[o.id]); // эти три помнит и после перезагрузки

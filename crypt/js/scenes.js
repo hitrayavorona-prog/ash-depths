@@ -12,15 +12,20 @@ const GROUPS = { solo: 'Одиночные противники', same: 'Одн�
 const SCENES = [
   { id: 'dead-1', group: 'solo', name: 'Мертвец', task: 'Держать дистанцию и не дать подойти', variants: [['hall', 'Зал', 'hall', 1], ['arena', 'Арена', 'arena', 1], ['close', 'Вплотную', 'arena', 2]] },
   { id: 'spit-1', group: 'solo', name: 'Плевун', task: 'Увидеть плевок и шагнуть в сторону', variants: [['hall', 'Зал', 'spits', 1], ['open', 'Простор', 'open', 1]] },
+  { id: 'rat-1', group: 'solo', name: 'Крыса', task: 'Дождаться прыжка, шагнуть вбок и стрелять в паузу', variants: [['hall', 'Зал', 'rats', 1], ['open', 'Простор', 'ratsopen', 1]] },
 
   { id: 'dead-2', group: 'same', name: 'Два Мертвеца', task: 'Не дать зажать себя с двух сторон', variants: [['hall', 'Зал', 'hall', 2], ['arena', 'Арена', 'arena', 3], ['crowd', 'Толпа в зале', 'hordehall', 1], ['crowd-open', 'Толпа, простор', 'hordeopen', 1]] },
   { id: 'dead-3', group: 'same', name: 'Три Мертвеца', task: 'Отходить так, чтобы они шли друг за другом', variants: [['crowd', 'Толпа в зале', 'hordehall', 2], ['crowd-open', 'Толпа, простор', 'hordeopen', 2]] },
   { id: 'dead-5', group: 'same', name: 'Пять Мертвецов', task: 'Не дать толпе сомкнуться вокруг тебя', variants: [['crowd', 'Толпа в зале', 'hordehall', 3], ['crowd-open', 'Толпа, простор', 'hordeopen', 3]] },
   { id: 'spit-2', group: 'same', name: 'Два Плевуна', task: 'Уходить от двух линий огня', variants: [['hall', 'Зал', 'spits', 2], ['open', 'Простор', 'open', 2]] },
+  { id: 'rat-2', group: 'same', name: 'Две Крысы', task: 'Пока стреляешь в одну, сжимается другая', variants: [['hall', 'Зал', 'rats', 2], ['open', 'Простор', 'ratsopen', 2]] },
 
   { id: 'dead-spit', group: 'mix', name: 'Мертвец + Плевун', task: 'Решить, кого убить первым, и уклоняться под натиском', variants: [['together', 'Вместе', 'spits', 3], ['control', 'Контроль', 'spits', 6], ['open', 'Простор', 'open', 3]] },
   { id: 'dead2-spit', group: 'mix', name: 'Два Мертвеца + Плевун', task: 'Отходить и не подставляться под плевок', variants: [['control', 'Контроль', 'spits', 4], ['together', 'Вместе', 'spits', 7], ['open', 'Простор', 'open', 4]] },
   { id: 'dead-spit2', group: 'mix', name: 'Мертвец + два Плевуна', task: 'Найти место, где не достают оба стрелка', variants: [['control', 'Контроль', 'spits', 5], ['together', 'Вместе', 'spits', 8], ['open', 'Простор', 'open', 5]] },
+  { id: 'dead-rat', group: 'mix', name: 'Мертвец + Крыса', task: 'Не отступить от одного под прыжок другой', variants: [['hall', 'Зал', 'rats', 3], ['open', 'Простор', 'ratsopen', 3]] },
+  { id: 'spit-rat', group: 'mix', name: 'Плевун + Крыса', task: 'Крыса забирает стрелы на себя, пока Плевун плюёт', variants: [['hall', 'Зал', 'rats', 4], ['open', 'Простор', 'ratsopen', 4]] },
+  { id: 'trio-rat', group: 'mix', name: 'Мертвец, Плевун и Крыса', task: 'Три разные угрозы сразу', variants: [['hall', 'Зал', 'rats', 5], ['open', 'Простор', 'ratsopen', 5]] },
 
   { id: 'hall', group: 'explore', name: 'Погребальный зал', task: 'Пройти до двери: врагов можно убить или обойти', until: 'exit', variants: [['main', 'Основной', 'hall', 4], ['before', 'Прежняя расстановка', 'hall', 5]] },
   { id: 'loot', group: 'explore', name: 'Добыча под охраной', task: 'Забрать находку из сундука и уйти', until: 'exit', variants: [['main', 'Основной', 'hall', 3]] },

@@ -7,8 +7,8 @@ srv.listen(0, async () => { const b = await chromium.launch(), errs = [], url = 
   const p = await open(402, 756), shot = async n => out && p.screenshot({ path: path.join(out, n + '.png') });
 
   // --- Каталог: у каждой ситуации всё указано, номера боёв верны, состав — тот, что обещан
-  const cat = await p.evaluate(() => SCENES.flatMap(s => s.variants.map(v => { const f = ROOMS[v[2]] && ROOMS[v[2]].fights[v[3]], n = k => (f ? f.at : []).filter(e => (e[2] || 'dead') === k).length; return { id: s.id, v: v[0], full: !!(s.id && s.name && s.task && GROUPS[s.group] && v[1]), ok: v[3] === 0 || !!f, crew: n('dead') + '+' + n('spit') }; })));
-  const WANT = { 'dead-1': '1+0', 'spit-1': '0+1', 'dead-2': '2+0', 'dead-3': '3+0', 'spit-2': '0+2', 'dead-spit': '1+1', 'dead2-spit': '2+1', 'dead-spit2': '1+2', hall: '2+0', loot: '1+0', obstacles: '3+0', 'dead-5': '5+0', dummies: '0+0' };
+  const cat = await p.evaluate(() => SCENES.flatMap(s => s.variants.map(v => { const f = ROOMS[v[2]] && ROOMS[v[2]].fights[v[3]], n = k => (f ? f.at : []).filter(e => (e[2] || 'dead') === k).length; return { id: s.id, v: v[0], full: !!(s.id && s.name && s.task && GROUPS[s.group] && v[1]), ok: v[3] === 0 || !!f, crew: n('dead') + '+' + n('spit') + (n('rat') ? '+' + n('rat') : '') }; })));
+  const WANT = { 'dead-1': '1+0', 'spit-1': '0+1', 'dead-2': '2+0', 'dead-3': '3+0', 'spit-2': '0+2', 'dead-spit': '1+1', 'dead2-spit': '2+1', 'dead-spit2': '1+2', hall: '2+0', loot: '1+0', obstacles: '3+0', 'dead-5': '5+0', 'rat-1': '0+0+1', 'rat-2': '0+0+2', 'dead-rat': '1+0+1', 'spit-rat': '0+1+1', 'trio-rat': '1+1+1', dummies: '0+0' };
   ok(cat.every(c => c.full && c.ok), `каталог полон: вариантов ${cat.length}`); ok(Object.keys(WANT).every(id => cat.some(c => c.id === id)) && cat.every(c => c.crew === WANT[c.id]), 'состав каждого варианта совпадает с названием ' + cat.filter(c => c.crew !== WANT[c.id]).map(c => c.id + '/' + c.v));
   ok(new Set(cat.map(c => c.id + '/' + c.v)).size === cat.length, 'имена вариантов не повторяются');
 
